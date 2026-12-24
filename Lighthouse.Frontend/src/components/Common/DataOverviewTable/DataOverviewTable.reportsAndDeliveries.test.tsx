@@ -6,13 +6,13 @@ import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { Delivery } from "../../../models/Delivery";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
-import type {
-	IReportList,
-	IReportListItem,
-	IReportOwner,
-} from "../../../models/Reports/Report";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { reportsQueryKeyOf } from "../../../pages/Common/Reports/reportOwner";
+import {
+	type IReportList,
+	type IReportListItem,
+	type IReportOwner,
+	reportsQueryKeyOf,
+} from "../../../modules/reports";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IDeliveryService } from "../../../services/Api/DeliveryService";
 import type { IReportService } from "../../../services/Api/ReportService";

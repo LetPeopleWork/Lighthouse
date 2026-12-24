@@ -8,8 +8,8 @@ import type {
 	IReportOwner,
 	IReportTemplates,
 	IReportValue,
-} from "../../models/Reports/Report";
-import { ownerOfReport } from "../../pages/Common/Reports/reportOwner";
+} from "../../modules/reports/models/Report";
+import { ownerOfReport } from "../../modules/reports/unit/reportOwner";
 import { ApiError } from "./ApiError";
 import { ReportService } from "./ReportService";
 

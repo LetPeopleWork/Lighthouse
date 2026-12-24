@@ -1,8 +1,7 @@
 import { CircularProgress } from "@mui/material";
 import type React from "react";
 import DeleteConfirmationDialog from "../../components/Common/DeleteConfirmationDialog/DeleteConfirmationDialog";
-import type { IReportOwner } from "../../models/Reports/Report";
-import { useOwnerReports } from "../Common/Reports/useOwnerReports";
+import { type IReportOwner, useOwnerReports } from "../../modules/reports";
 
 /** What goes with a Team or Portfolio besides itself, said once its reports have been counted. */
 const reportsClauseOf = (

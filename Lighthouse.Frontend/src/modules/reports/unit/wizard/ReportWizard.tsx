@@ -1,0 +1,229 @@
+import { Dialog, DialogTitle } from "@mui/material";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type React from "react";
+import { useContext, useState } from "react";
+import { useNavigate } from "react-router";
+import WizardStepperFrame from "../../../../components/Common/CreateWizards/WizardStepperFrame";
+import { queryStatusOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
+import {
+	usageDataReportTemplateFor,
+	useUsageDataReporter,
+} from "../../../../services/UsageData/usageDataReporter";
+import { reportFailedNavigation } from "../../../../utils/navigation";
+import type {
+	IReport,
+	IReportOwner,
+	IReportTemplates,
+	ReportTemplateKey,
+} from "../../models/Report";
+import {
+	ALL_REPORTS_QUERY_KEY,
+	reportPathOf,
+	reportQueryKeyOf,
+	reportsQueryKeyOf,
+} from "../reportOwner";
+import { refusalCopyFor, useRefusalWords } from "./reportRefusalCopy";
+import { reportTypes } from "./reportTypes";
+import {
+	canMoveOn,
+	firstStepOf,
+	isThenBeforeCutoff,
+	saveFailureCopyFor,
+	TYPE_STEP,
+} from "./reportWizardRules";
+import TypeStep from "./TypeStep";
+
+const TITLE_ID = "report-wizard-title";
+
+const CREATING = { title: "Create Report", action: "Create" };
+const EDITING = { title: "Edit report", action: "Save" };
+
+interface ReportWizardProps {
+	owner: IReportOwner;
+	/** The Team's or Portfolio's name, which a refusal of the window names. */
+	ownerName?: string;
+	onClose: () => void;
+	/** The report as it was read, when the wizard changes it instead of creating one. */
+	editing?: IReport;
+}
+
+/** Creates a report, or edits one: the Type first, then the steps that Type adds. */
+const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
+	owner,
+	ownerName,
+	onClose,
+	editing,
+}) => {
+	const { reportService } = useContext(ApiServiceContext);
+	const queryClient = useQueryClient();
+	const navigate = useNavigate();
+	const reportUsage = useUsageDataReporter();
+	const chosen: ReportTemplateKey = "then-and-now";
+	const type = reportTypes[chosen];
+	const isEditing = editing !== undefined;
+	const [activeStep, setActiveStep] = useState(firstStepOf(isEditing));
+	const words = isEditing ? EDITING : CREATING;
+	const [draft, setDraft] = useState(() =>
+		editing === undefined ? type.newDraft() : type.draftOf(editing),
+	);
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [refusal, setRefusal] = useState<string | null>(null);
+
+	// Today and the bounds are the server's; an answer kept from an earlier opening may name yesterday.
+	const { data, isFetching, isError, refetch } = useQuery({
+		queryKey: ["reportTemplates", owner.level, owner.id],
+		queryFn: () => reportService.getTemplates(owner),
+		staleTime: 0,
+		refetchOnMount: "always",
+		refetchOnWindowFocus: false,
+	});
+
+	const status = queryStatusOf(isFetching, isError);
+	const templates = status === "ready" ? data : undefined;
+	const typeStep = activeStep - 1;
+	const current = typeStep >= 0 ? type.steps[typeStep] : undefined;
+	const isFrozen = isEditing && current?.frozenOnEdit === true;
+	const isLastStep = activeStep === type.steps.length;
+	const isComplete = canMoveOn(current, isFrozen, draft, templates);
+
+	const wordsFor = useRefusalWords(owner, ownerName);
+	const refusalWordsFor = (bounds: IReportTemplates) =>
+		wordsFor(bounds, type.windowLengthOf(draft));
+
+	const startSubmitting = () => {
+		setIsSubmitting(true);
+		setRefusal(null);
+	};
+
+	const refuse = (copy: string) => {
+		setRefusal(copy);
+		setIsSubmitting(false);
+	};
+
+	const create = async (bounds: IReportTemplates) => {
+		startSubmitting();
+		let reportId: number;
+		try {
+			reportId = await reportService.createReport(
+				owner,
+				type.toNewReport(draft, bounds),
+			);
+		} catch (error) {
+			refuse(refusalCopyFor(error, refusalWordsFor(bounds)));
+			// The oldest kept day has moved on since the wizard opened; ask again so Then's own check agrees.
+			if (isThenBeforeCutoff(error)) {
+				refetch().catch(() => undefined);
+			}
+			return;
+		}
+
+		reportUsage({
+			name: "ReportCreated",
+			reportTemplate: usageDataReportTemplateFor(chosen),
+		});
+		await Promise.all([
+			queryClient.invalidateQueries({ queryKey: reportsQueryKeyOf(owner) }),
+			queryClient.invalidateQueries({ queryKey: ALL_REPORTS_QUERY_KEY }),
+		]);
+		onClose();
+		reportFailedNavigation(navigate(reportPathOf(owner, reportId)));
+	};
+
+	const save = async (report: IReport, bounds: IReportTemplates) => {
+		startSubmitting();
+		let saved: IReport;
+		try {
+			saved = await reportService.editReport(owner, report.id, {
+				...type.toChange(draft, bounds),
+				concurrencyToken: report.concurrencyToken,
+			});
+		} catch (error) {
+			refuse(saveFailureCopyFor(error, refusalWordsFor(bounds)));
+			return;
+		}
+
+		// The saved report carries the new token, so the next edit is not refused as somebody else's change.
+		queryClient.setQueryData(reportQueryKeyOf(owner, report.id), saved);
+		// Not awaited: the page shows the saved report, dimmed, while it is read again.
+		queryClient
+			.invalidateQueries({ queryKey: reportQueryKeyOf(owner, report.id) })
+			.catch(() => undefined);
+		queryClient
+			.invalidateQueries({ queryKey: reportsQueryKeyOf(owner) })
+			.catch(() => undefined);
+		queryClient
+			.invalidateQueries({ queryKey: ALL_REPORTS_QUERY_KEY })
+			.catch(() => undefined);
+		onClose();
+	};
+
+	const submit = (bounds: IReportTemplates) =>
+		editing === undefined ? create(bounds) : save(editing, bounds);
+
+	const StepContent = current?.component;
+
+	return (
+		<Dialog
+			open
+			onClose={isSubmitting ? undefined : onClose}
+			aria-labelledby={TITLE_ID}
+			maxWidth="md"
+			fullWidth
+		>
+			<DialogTitle id={TITLE_ID}>{words.title}</DialogTitle>
+			<WizardStepperFrame
+				steps={["Type", ...type.steps.map((step) => step.label)]}
+				activeStep={activeStep}
+				busy={false}
+				navigationDisabled={isSubmitting}
+				onCancel={onClose}
+				onBack={
+					activeStep > TYPE_STEP
+						? () => setActiveStep(activeStep - 1)
+						: undefined
+				}
+				next={
+					isLastStep
+						? undefined
+						: {
+								label: "Next",
+								onClick: () => setActiveStep(activeStep + 1),
+								disabled: !isComplete,
+							}
+				}
+				primaryAction={
+					isLastStep && templates !== undefined
+						? {
+								label: words.action,
+								onClick: () => submit(templates),
+								disabled: !isComplete || isSubmitting,
+							}
+						: undefined
+				}
+				error={refusal === null ? null : { message: refusal }}
+			>
+				{StepContent === undefined || templates === undefined ? (
+					<TypeStep
+						status={status}
+						chosen={chosen}
+						onRetry={() => refetch()}
+						frozen={isEditing}
+					/>
+				) : (
+					<StepContent
+						owner={owner}
+						templates={templates}
+						draft={draft}
+						onChange={setDraft}
+						disabled={isSubmitting}
+						frozen={isFrozen}
+						ownerName={ownerName}
+					/>
+				)}
+			</WizardStepperFrame>
+		</Dialog>
+	);
+};
+
+export default ReportWizard;

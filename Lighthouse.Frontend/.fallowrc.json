@@ -6,6 +6,7 @@
 			{ "name": "context", "patterns": ["src/context/**"] },
 			{ "name": "hooks", "patterns": ["src/hooks/**"] },
 			{ "name": "models", "patterns": ["src/models/**"] },
+			{ "name": "modules", "patterns": ["src/modules/**"] },
 			{ "name": "pages", "patterns": ["src/pages/**"] },
 			{ "name": "services", "patterns": ["src/services/**"] },
 			{ "name": "utils", "patterns": ["src/utils/**"] }
@@ -21,7 +22,26 @@
 			},
 			{
 				"from": "services",
-				"allow": ["components", "context", "models", "pages", "utils"]
+				"allow": [
+					"components",
+					"context",
+					"models",
+					"modules",
+					"pages",
+					"utils"
+				]
+			},
+			{
+				"from": "modules",
+				"allow": [
+					"components",
+					"context",
+					"hooks",
+					"models",
+					"pages",
+					"services",
+					"utils"
+				]
 			},
 			{
 				"from": "models",

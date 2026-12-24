@@ -11,6 +11,7 @@ import type React from "react";
 import { MemoryRouter } from "react-router";
 import { vi } from "vitest";
 import SnackbarErrorHandler from "../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
+import { TERMINOLOGY_KEYS } from "../models/TerminologyKeys";
 import type {
 	IReport,
 	IReportList,
@@ -20,9 +21,8 @@ import type {
 	IReportValue,
 	ReportAbsentReason,
 	ReportMetricKey,
-} from "../models/Reports/Report";
-import { TERMINOLOGY_KEYS } from "../models/TerminologyKeys";
-import { roleOfOwner } from "../pages/Common/Reports/reportOwner";
+} from "../modules/reports/models/Report";
+import { roleOfOwner } from "../modules/reports/unit/reportOwner";
 import { ApiError } from "../services/Api/ApiError";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { IReportService } from "../services/Api/ReportService";

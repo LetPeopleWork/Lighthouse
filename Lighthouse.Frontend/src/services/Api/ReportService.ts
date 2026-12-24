@@ -1,3 +1,4 @@
+import { unitAddress } from "../../models/Units/unitAddress";
 import {
 	type INewReport,
 	type IReport,
@@ -8,12 +9,12 @@ import {
 	ReportListSchema,
 	ReportSchema,
 	ReportTemplatesSchema,
-} from "../../models/Reports/Report";
+} from "../../modules/reports/models/Report";
 import {
 	type IReportNote,
 	ReportNoteSchema,
 	ReportNotesSchema,
-} from "../../models/Reports/ReportNote";
+} from "../../modules/reports/models/ReportNote";
 import {
 	type INewReportsForOwners,
 	type IReportCreationOptions,
@@ -24,8 +25,7 @@ import {
 	ReportCreationOutcomesSchema,
 	ReportRemovalOutcomesSchema,
 	ReportsAcrossOwnersSchema,
-} from "../../models/Reports/ReportsAcrossOwners";
-import { unitAddress } from "../../models/Units/unitAddress";
+} from "../../modules/reports/models/ReportsAcrossOwners";
 import { BaseApiService } from "./BaseApiService";
 
 /** The reports of one Team or one Portfolio. Refusals arrive as an ApiError carrying the reason's code. */

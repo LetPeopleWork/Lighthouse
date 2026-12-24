@@ -35,6 +35,7 @@ import type { Team } from "../../../models/Team/Team";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { unitAddress } from "../../../models/Units/unitAddress";
+import { ReportsTab, ReportView } from "../../../modules/reports";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -43,8 +44,6 @@ import { useFeaturesHeldForUsageData } from "../../../services/UsageData/usageDa
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import { reportFailedNavigation } from "../../../utils/navigation";
-import ReportsTab from "../../Common/Reports/ReportsTab";
-import ReportView from "../../Common/Reports/ReportView";
 import LeafUnitFeaturesView from "./LeafUnitFeaturesView";
 import RefinementView from "./Refinement/RefinementView";
 import TeamForecastView from "./TeamForecastView";

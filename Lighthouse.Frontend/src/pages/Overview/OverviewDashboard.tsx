@@ -33,21 +33,21 @@ import {
 	type UpperLevelOfList,
 } from "../../models/Mapping/UnitLevel";
 import type { Portfolio } from "../../models/Portfolio/Portfolio";
-import type { IReportOwner } from "../../models/Reports/Report";
 import type { Team } from "../../models/Team/Team";
 import { TERMINOLOGY_KEYS } from "../../models/TerminologyKeys";
 import { isUpperLevel, newUnitAddress } from "../../models/Units/unitAddress";
 import type { IWorkTrackingSystemConnection } from "../../models/WorkTracking/WorkTrackingSystemConnection";
+import {
+	type IReportOwner,
+	ownerReportQueryKeysOf,
+	reportsQueryKeyOf,
+} from "../../modules/reports";
 import { ApiError } from "../../services/Api/ApiError";
 import { ApiServiceContext } from "../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../services/TerminologyContext";
 import { useUsageDataReporter } from "../../services/UsageData/usageDataReporter";
 import { reportFailedNavigation } from "../../utils/navigation";
-import {
-	ownerReportQueryKeysOf,
-	reportsQueryKeyOf,
-} from "../Common/Reports/reportOwner";
 import { useTopLevelChanges } from "../Settings/Organization/useTopLevelChanges";
 import ConnectFirstHint from "./ConnectFirstHint";
 import OwnerDeleteDialog from "./OwnerDeleteDialog";

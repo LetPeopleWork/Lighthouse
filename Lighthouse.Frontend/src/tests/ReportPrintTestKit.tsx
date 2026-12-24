@@ -25,19 +25,19 @@ import {
 	useUsageDataConsentIfKnown,
 } from "../hooks/useUsageDataConsent";
 import { Portfolio, PortfolioSchema } from "../models/Portfolio/Portfolio";
-import type { IReportOwner } from "../models/Reports/Report";
 import { Team, TeamSchema } from "../models/Team/Team";
 import type { ITerminology } from "../models/Terminology";
+import type { IReportOwner } from "../modules/reports/models/Report";
 import {
 	type PrintPageStandIns,
 	reportPrintRoutes,
-} from "../pages/Common/Reports/print/reportPrintRoutes";
-import ReportsTab from "../pages/Common/Reports/ReportsTab";
-import ReportView from "../pages/Common/Reports/ReportView";
+} from "../modules/reports/unit/print/reportPrintRoutes";
+import ReportsTab from "../modules/reports/unit/ReportsTab";
+import ReportView from "../modules/reports/unit/ReportView";
 import {
 	reportPathOf,
 	reportsPathOf,
-} from "../pages/Common/Reports/reportOwner";
+} from "../modules/reports/unit/reportOwner";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { IPortfolioService } from "../services/Api/PortfolioService";
 import type { IReportService } from "../services/Api/ReportService";

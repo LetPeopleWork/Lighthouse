@@ -43,7 +43,7 @@ vi.mock(
 	"../../../components/Common/ProjectSettings/ModifyUpperUnitSettings",
 	() => ({ default: () => <div>settings form</div> }),
 );
-vi.mock("../../Common/Reports/ReportsTab", () => ({
+vi.mock("../../../modules/reports/unit/ReportsTab", () => ({
 	default: () => <div>reports tab</div>,
 }));
 

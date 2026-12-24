@@ -18,7 +18,7 @@ const plainRun: TimeBudgetOptions = {
 };
 const scaledRun: TimeBudgetOptions = { ...plainRun, runKind: "scaled" };
 
-const reportsFile = "src/pages/Reports/ReportsPage.test.tsx";
+const reportsFile = "src/modules/reports/all/ReportsPage.test.tsx";
 const settingsFile = "src/pages/Teams/ModifyTeamSettings.test.tsx";
 const slowOne = "picks at most fifty rows";
 

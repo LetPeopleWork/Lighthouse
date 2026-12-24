@@ -18,6 +18,9 @@ import type { ILicenseStatus } from "../models/ILicenseStatus";
 import type { ILevel } from "../models/Levels/Level";
 import { TEAM_LEVEL } from "../models/Mapping/UnitLevel";
 import { Portfolio, PortfolioSchema } from "../models/Portfolio/Portfolio";
+import { Team, TeamSchema } from "../models/Team/Team";
+import { TERMINOLOGY_KEYS } from "../models/TerminologyKeys";
+import ReportsPage from "../modules/reports/all/ReportsPage";
 import type {
 	IReportAcrossOwners,
 	IReportCreationOptions,
@@ -25,10 +28,7 @@ import type {
 	IReportCreationOwner,
 	IReportRemovalOutcome,
 	IReportsAcrossOwners,
-} from "../models/Reports/ReportsAcrossOwners";
-import { Team, TeamSchema } from "../models/Team/Team";
-import { TERMINOLOGY_KEYS } from "../models/TerminologyKeys";
-import ReportsPage from "../pages/Reports/ReportsPage";
+} from "../modules/reports/models/ReportsAcrossOwners";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { IReportService } from "../services/Api/ReportService";
 import type { IUsageDataService } from "../services/Api/UsageDataService";
