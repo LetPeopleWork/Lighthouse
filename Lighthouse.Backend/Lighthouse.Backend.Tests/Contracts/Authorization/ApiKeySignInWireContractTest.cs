@@ -1,4 +1,5 @@
 using System.Net;
+using Lighthouse.Backend.Configuration;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Modules.Access.Application;
@@ -8,6 +9,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.Contracts.Authorization
@@ -21,6 +23,8 @@ namespace Lighthouse.Backend.Tests.Contracts.Authorization
         private const string Owner = "oidc|alex-chen";
 
         private const string ARouteThatNeedsSignIn = "/api/latest/apikeys";
+
+        private const string ARouteOpenToEveryone = "/api/latest/auth/mode";
 
         protected override WebApplicationFactory<Program> AdjustTheHost(TestWebApplicationFactory<Program> unchanged)
             => unchanged.WithWebHostBuilder(builder =>
@@ -70,6 +74,57 @@ namespace Lighthouse.Backend.Tests.Contracts.Authorization
             }
         }
 
+        [Test]
+        public async Task A_request_beyond_the_limit_on_slow_checks_gets_429_with_the_wait_on_every_route()
+        {
+            await AnOldKeyNobodyHasUsed();
+            var limits = Services.GetRequiredService<IOptionsMonitor<RateLimitingConfiguration>>().CurrentValue;
+            var (wereOn, policy) = (limits.Enabled, limits.Policies.GetValueOrDefault("SlowApiKeyChecks"));
+            limits.Enabled = true;
+            limits.Policies["SlowApiKeyChecks"] = new FixedWindowPolicyConfiguration { PermitLimit = 1, WindowSeconds = 60 };
+            try
+            {
+                var wrongKey = new string('w', 43);
+                await AskWith(wrongKey);
+
+                var onAProtectedRoute = await AskWith(wrongKey);
+                var onAnOpenRoute = await AskWith(wrongKey, ARouteOpenToEveryone);
+
+                using (Assert.EnterMultipleScope())
+                {
+                    Assert.That(onAProtectedRoute.Status, Is.EqualTo(HttpStatusCode.TooManyRequests), $"WHAT: a request beyond the limit answered {(int)onAProtectedRoute.Status}. WHY: a script must tell this from a wrong key. HOW: let the key handler write 429 itself.");
+                    Assert.That(onAProtectedRoute.Headers, Does.Contain("Retry-After: 60"), "WHAT: the answer does not say how long to wait. WHY: a script would try again at once. HOW: send Retry-After in seconds.");
+                    Assert.That(onAnOpenRoute.Status, Is.EqualTo(HttpStatusCode.TooManyRequests), $"WHAT: an open route answered {(int)onAnOpenRoute.Status} to a request beyond the limit. WHY: the answer comes before the route. HOW: end the request in the key handler.");
+                }
+            }
+            finally
+            {
+                limits.Enabled = wereOn;
+                if (policy is null)
+                {
+                    limits.Policies.Remove("SlowApiKeyChecks");
+                }
+                else
+                {
+                    limits.Policies["SlowApiKeyChecks"] = policy;
+                }
+            }
+        }
+
+        private async Task AnOldKeyNobodyHasUsed()
+        {
+            using var scope = NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            context.ApiKeys.Add(new ApiKey
+            {
+                Name = "old",
+                OwnerSubject = Owner,
+                Salt = Convert.ToBase64String(new byte[16]),
+                KeyHash = Convert.ToBase64String(new byte[32]),
+            });
+            await context.SaveChangesAsync();
+        }
+
         private async Task<ApiKeyCreationResult> AKeyOfTheOwner()
         {
             using var scope = NewScope();
@@ -79,9 +134,9 @@ namespace Lighthouse.Backend.Tests.Contracts.Authorization
             return await scope.ServiceProvider.GetRequiredService<IApiKeyService>().CreateApiKeyAsync("CI", string.Empty, "Alex Chen", Owner);
         }
 
-        private async Task<(HttpStatusCode Status, string Headers, string Body)> AskWith(string plainTextKey)
+        private async Task<(HttpStatusCode Status, string Headers, string Body)> AskWith(string plainTextKey, string route = ARouteThatNeedsSignIn)
         {
-            using var request = new HttpRequestMessage(HttpMethod.Get, ARouteThatNeedsSignIn);
+            using var request = new HttpRequestMessage(HttpMethod.Get, route);
             request.Headers.Add("X-Api-Key", plainTextKey);
             using var response = await Client.SendAsync(request);
             return (response.StatusCode, HeadersOf(response), await response.Content.ReadAsStringAsync());

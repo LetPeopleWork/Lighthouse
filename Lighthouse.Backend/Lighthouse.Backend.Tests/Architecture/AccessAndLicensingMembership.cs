@@ -49,6 +49,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "IUserProfileReader",
             "OidcGroupSnapshotWriter",
             "RbacAdministrationService",
+            "SlowKeyCheckLimit",
             "UnitDeletedMembershipCleanupHandler",
         ];
 

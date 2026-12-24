@@ -1041,6 +1041,221 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Takes and clock steps around the end of a window, broken settings, limits switched off, a raised limit
+</code></pre>
+
+<pre><code>Each window allows the configured number and no more; a missing or impossible number means ten a minute; the switch for all limits removes this one; a raised number applies without restart
+</code></pre>
+
+<pre><code>An administrator can set the limit and can never remove it by a typing error
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/SlowKeyCheckLimitTest.cs</p>
+
+<p>No_window_lets_more_slow_checks_start_than_configured_and_the_next_window_lets_them_start_again</p>
+
+<pre><code>the count is not locked against requests arriving at the same instant
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>A request beyond the limit reaches a real host, on a protected and on an open route
+</code></pre>
+
+<pre><code>429 with Retry-After on both, not 401 or 200
+</code></pre>
+
+<pre><code>A script can tell too many attempts from a wrong key and knows how long to wait
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Authorization/ApiKeySignInWireContractTest.cs</p>
+
+<p>A_request_beyond_the_limit_on_slow_checks_gets_429_with_the_wait_on_every_route</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The key check answers too many attempts to the request handling
+</code></pre>
+
+<pre><code>429 with the wait in whole seconds rounded up, the request ends, the key is checked once, and a warning without the key is logged
+</code></pre>
+
+<pre><code>The wait a script reads is never too short and the log never holds a key
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Adapters/Http/ApiKeyAuthenticationHandlerTest.cs</p>
+
+<p>HandleRequestAsync_TooManyAttempts_Answers429WithTheWaitInWholeSecondsAndEndsTheRequest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A reader opens the documentation
+</code></pre>
+
+<pre><code>It describes the form of a key, the Key column, what happens to existing keys, the limit and that switching rate limits off removes it
+</code></pre>
+
+<pre><code>An administrator can understand keys, the switch and the limit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>prose; verified by EXAMINE, not pinned by a test
+</code></pre>
+
+<p>EXAMINE</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>More wrong or unused old-form keys arrive within a minute than the limit allows
+</code></pre>
+
+<pre><code>The requests beyond the limit are told there were too many attempts, with the time left of the minute, and no slow check runs; several old keys tried by one request count once
+</code></pre>
+
+<pre><code>A flood of wrong keys no longer keeps the server busy
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/SlowKeyChecksAreLimitedTest.cs</p>
+
+<p>Beyond_the_limit_an_old_form_key_is_told_how_long_to_wait_and_costs_no_slow_check</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>An old key that was told to wait is sent again after the announced wait
+</code></pre>
+
+<pre><code>It signs in
+</code></pre>
+
+<pre><code>A script that waits as told works again
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/SlowKeyChecksAreLimitedTest.cs</p>
+
+<p>An_old_key_that_was_told_to_wait_signs_in_once_the_wait_is_over</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>A new key, a used old key and a wrong new-form key are sent while the limit is used up
+</code></pre>
+
+<pre><code>The new and the used key sign in; the wrong new-form key is simply refused
+</code></pre>
+
+<pre><code>A flood never locks out keys that need no slow check
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/SlowKeyChecksAreLimitedTest.cs</p>
+
+<p>New_keys_and_used_old_keys_are_never_touched_by_a_used_up_limit</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Wrong old-form keys are sent while every old key has been used
+</code></pre>
+
+<pre><code>Each is simply refused and none of them uses up the limit
+</code></pre>
+
+<pre><code>Once all old keys are switched nobody meets the limit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/SlowKeyChecksAreLimitedTest.cs</p>
+
+<p>Wrong_old_form_keys_do_not_count_while_every_old_key_has_been_used</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

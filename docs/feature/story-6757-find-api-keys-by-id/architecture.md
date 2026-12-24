@@ -2003,6 +2003,8 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 #### Supports
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ApiKeys\/SlowKeyCheckScenario\.cs
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/SlowKeyCheckLimitTest\.cs
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Adapters\/Http\/ApiKeyAuthenticationHandlerTest\.cs

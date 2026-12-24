@@ -318,3 +318,17 @@ step that adds the new port member, and nothing else in the file. The approvals 
 - `ApiKeyOfAPersonWithoutAProfileTest` closes a gap that S1's mutation run found: a key whose owner has no profile any more.
 - `ApiKeyAlreadySwitchedIsFoundFirstTest` closes a gap that S2's code review found: every fast hash is compared before the
   first slow check, in whatever order the database lists the keys.
+
+## S3: three tests change together with the constructor of `ApiKeyService`
+
+`ApiKeyService` takes the limit in its constructor. Three tests build the service directly and stop compiling: `ApiKeyServiceTest`
+(frozen after S1), `ApiKeyOfAPersonWithoutAProfileTest` and `ApiKeyAlreadySwitchedIsFoundFirstTest`. So S3's crafter may change
+exactly their `new ApiKeyService(...)` call, with the `using` it needs, and nothing else in them. The limit they pass has the built-in
+numbers. The approvals of S1, S2 and S3 are then renewed.
+
+What the design left open and S3 settles:
+
+- `SlowKeyCheckLimit` has `bool TryTake(out TimeSpan wait)`; the wait is the time left of the window.
+- A window opens with the first take after the last one has ended.
+- A stored key that has an ID but no fast hash never gets a slow check, so it is no reason to take from the limit. The product cannot
+  create such a key, so this has no test; the code reviewer checks it.

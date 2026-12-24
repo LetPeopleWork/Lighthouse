@@ -1015,6 +1015,247 @@ A new test is slow for another reason than starting a server.
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P6
+
+```text
+Takes and clock steps around the end of a window, broken settings, limits switched off, a raised limit
+```
+
+```text
+Each window allows the configured number and no more; a missing or impossible number means ten a minute; the switch for all limits removes this one; a raised number applies without restart
+```
+
+```text
+An administrator can set the limit and can never remove it by a typing error
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/SlowKeyCheckLimitTest\.cs
+
+No\_window\_lets\_more\_slow\_checks\_start\_than\_configured\_and\_the\_next\_window\_lets\_them\_start\_again
+
+```text
+the count is not locked against requests arriving at the same instant
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P6
+
+```text
+A request beyond the limit reaches a real host, on a protected and on an open route
+```
+
+```text
+429 with Retry-After on both, not 401 or 200
+```
+
+```text
+A script can tell too many attempts from a wrong key and knows how long to wait
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/Authorization\/ApiKeySignInWireContractTest\.cs
+
+A\_request\_beyond\_the\_limit\_on\_slow\_checks\_gets\_429\_with\_the\_wait\_on\_every\_route
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+The key check answers too many attempts to the request handling
+```
+
+```text
+429 with the wait in whole seconds rounded up, the request ends, the key is checked once, and a warning without the key is logged
+```
+
+```text
+The wait a script reads is never too short and the log never holds a key
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Adapters\/Http\/ApiKeyAuthenticationHandlerTest\.cs
+
+HandleRequestAsync\_TooManyAttempts\_Answers429WithTheWaitInWholeSecondsAndEndsTheRequest
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+A reader opens the documentation
+```
+
+```text
+It describes the form of a key, the Key column, what happens to existing keys, the limit and that switching rate limits off removes it
+```
+
+```text
+An administrator can understand keys, the switch and the limit
+```
+
+##### Disposition
+
+NotTested
+
+```text
+prose; verified by EXAMINE, not pinned by a test
+```
+
+EXAMINE
+
+##### Covers
+
+P6
+
+```text
+More wrong or unused old-form keys arrive within a minute than the limit allows
+```
+
+```text
+The requests beyond the limit are told there were too many attempts, with the time left of the minute, and no slow check runs; several old keys tried by one request count once
+```
+
+```text
+A flood of wrong keys no longer keeps the server busy
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ApiKeys\/SlowKeyChecksAreLimitedTest\.cs
+
+Beyond\_the\_limit\_an\_old\_form\_key\_is\_told\_how\_long\_to\_wait\_and\_costs\_no\_slow\_check
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+An old key that was told to wait is sent again after the announced wait
+```
+
+```text
+It signs in
+```
+
+```text
+A script that waits as told works again
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ApiKeys\/SlowKeyChecksAreLimitedTest\.cs
+
+An\_old\_key\_that\_was\_told\_to\_wait\_signs\_in\_once\_the\_wait\_is\_over
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+A new key, a used old key and a wrong new-form key are sent while the limit is used up
+```
+
+```text
+The new and the used key sign in; the wrong new-form key is simply refused
+```
+
+```text
+A flood never locks out keys that need no slow check
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ApiKeys\/SlowKeyChecksAreLimitedTest\.cs
+
+New\_keys\_and\_used\_old\_keys\_are\_never\_touched\_by\_a\_used\_up\_limit
+
+None.
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P7
+
+```text
+Wrong old-form keys are sent while every old key has been used
+```
+
+```text
+Each is simply refused and none of them uses up the limit
+```
+
+```text
+Once all old keys are switched nobody meets the limit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ApiKeys\/SlowKeyChecksAreLimitedTest\.cs
+
+Wrong\_old\_form\_keys\_do\_not\_count\_while\_every\_old\_key\_has\_been\_used
+
+None.
+
+###### Obligations
+
+
+
 ## Expectations
 
 ### Rows
