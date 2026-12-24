@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Tests.Architecture.StateTimeRuleFixtures.Clean;
 using Lighthouse.Backend.Tests.Architecture.StateTimeRuleFixtures.Offending;
 using Mono.Cecil;
@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] SortingMethods = ["Order", "OrderDescending", "OrderBy", "OrderByDescending", "ThenBy", "ThenByDescending", "Sort"];
 
-        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(BaseMetricsService).Assembly));
+        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(LighthouseAppContext).Assembly));
 
         private static readonly Lazy<ModuleDefinition> TestModule = new(() => IlDependencies.ReadModule(typeof(StateTimeRulesStandInTheDomainArchUnitTest).Assembly));
 
@@ -78,6 +78,34 @@ namespace Lighthouse.Backend.Tests.Architecture
                 sorting,
                 [$"{TheDomain()}.{StateHistory}"],
                 $"Why it matters: a second walk over the state changes can disagree with the first. How to fix: ask {TheDomain()}.{StateHistory} for the changes in order instead of sorting them here.");
+        }
+
+        [Test]
+        public void OnlyTheModulesDomain_ReadsWhenAStateChangeHappened()
+        {
+            var readers = ReadersOfWhenAStateChanged(InFlowMetrics(ProductionModule.Value), TheDomain());
+
+            Assert.That(readers, Is.Empty,
+                $"These read when a state change happened:{Environment.NewLine}{string.Join(Environment.NewLine, readers)}{Environment.NewLine}" +
+                "Why it matters: whoever reads that instant can walk the changes by hand, and a second walk can disagree with the first. " +
+                $"How to fix: ask a class in {TheDomain()} for the answer instead.");
+        }
+
+        [Test]
+        public void TheReadCheck_NamesAWalkWrittenByHand_ButNeitherAMappingFromAFeaturesChangeNorTheDomain()
+        {
+            var domain = typeof(StateTimeRuleFixtures.Clean.StateHistory).Namespace!;
+            var made = TypesUnder(domain).Concat(TypesUnder(typeof(AServiceWithItsOwnCopies).Namespace!)).ToList();
+
+            var readers = ReadersOfWhenAStateChanged(made, domain);
+
+            Assert.That(readers, Is.EquivalentTo(new[]
+            {
+                $"{typeof(AServiceWithItsOwnLoop).FullName}.{nameof(AServiceWithItsOwnLoop.Earliest)}",
+                $"{typeof(AServiceWithItsOwnCopies).FullName}.{nameof(AServiceWithItsOwnCopies.Walk)}",
+                $"{typeof(ASorterOfDays).FullName}.{nameof(ASorterOfDays.Days)}",
+                $"{typeof(ASorterInPlace).FullName}.{nameof(ASorterInPlace.Arrange)}",
+            }), "A loop that picks the earliest change without sorting must be named. Writing a change from a Feature's change, and reading inside the Domain, must not.");
         }
 
         [TestCase(AgeInState, CumulativeStateTime)]
@@ -211,6 +239,30 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static bool Declares(MethodDefinition method, string rule)
             => method.Name == rule || method.Name.Contains($">g__{rule}|", StringComparison.Ordinal);
 
+        private static List<string> ReadersOfWhenAStateChanged(IEnumerable<TypeDefinition> types, string domain)
+            => [.. types
+                .Where(type => type.Namespace != domain)
+                .SelectMany(TypeAndItsNestedTypes)
+                .SelectMany(type => type.Methods
+                    .Where(ReadsWhenAStateChanged)
+                    .Select(method => $"{IlDependencies.DeclaringTypeOf(type.FullName.Replace('/', '+'))}.{WrittenNameOf(method)}"))
+                .Distinct(StringComparer.Ordinal)
+                .Order(StringComparer.Ordinal)];
+
+        private static bool ReadsWhenAStateChanged(MethodDefinition method)
+            => method.HasBody && method.Body.Instructions.Any(instruction => instruction.Operand is MethodReference called
+                && called.Name == $"get_{nameof(WorkItemStateTransition.TransitionedAt)}"
+                && called.DeclaringType.FullName == typeof(WorkItemStateTransition).FullName);
+
+        // A lambda or an async method carries the name of the method it was written in between angle brackets.
+        private static string WrittenNameOf(MethodDefinition method)
+        {
+            var written = method.Name.StartsWith('<') ? method.Name : method.DeclaringType.Name;
+            var end = written.IndexOf('>', StringComparison.Ordinal);
+
+            return written.StartsWith('<') && end > 1 ? written[1..end] : method.Name;
+        }
+
         private static List<string> TypesSortingStateChanges(IEnumerable<TypeDefinition> types)
             => [.. types
                 .SelectMany(TypeAndItsNestedTypes)
@@ -250,6 +302,11 @@ namespace Lighthouse.Backend.Tests.Architecture
 
 namespace Lighthouse.Backend.Tests.Architecture.StateTimeRuleFixtures.Clean
 {
+    internal static class AReaderInTheDomain
+    {
+        public static DateTime When(WorkItemStateTransition transition) => transition.TransitionedAt;
+    }
+
     internal static class StateHistory
     {
         public static int GroupTransitionsByItem() => 1;
@@ -325,6 +382,29 @@ namespace Lighthouse.Backend.Tests.Architecture.StateTimeRuleFixtures.Offending
                 .Select(history => history.OrderBy(transition => transition.TransitionedAt).ToList())
                 .ToList();
         }
+    }
+
+    internal static class AServiceWithItsOwnLoop
+    {
+        public static WorkItemStateTransition? Earliest(List<WorkItemStateTransition> history)
+        {
+            WorkItemStateTransition? earliest = null;
+            foreach (var transition in history)
+            {
+                if (earliest is null || transition.TransitionedAt < earliest.TransitionedAt)
+                {
+                    earliest = transition;
+                }
+            }
+
+            return earliest;
+        }
+    }
+
+    internal static class AMappingFromAFeatureChange
+    {
+        public static WorkItemStateTransition Map(FeatureStateTransition change)
+            => new() { ToState = change.ToState, TransitionedAt = change.TransitionedAt };
     }
 
     internal static class ASorterOfDays

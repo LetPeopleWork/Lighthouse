@@ -75,7 +75,6 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F330",
 "test": "OnlyTheStateHistory_PutsAnItemsStateChangesInOrder",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/StateTimeRulesStandInTheDomainArchUnitTest.cs"
 },
@@ -190,6 +189,20 @@
 "expected": "F352",
 "stimulus": "F351",
 "user_result": "F353"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F357",
+"test": "OnlyTheModulesDomain_ReadsWhenAStateChangeHappened",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/StateTimeRulesStandInTheDomainArchUnitTest.cs"
+},
+"expected": "F355",
+"stimulus": "F354",
+"user_result": "F356"
 }
 ]
 },
@@ -198,7 +211,7 @@
 "C": 2,
 "D": 14,
 "E": 7,
-"F": 353,
+"F": 357,
 "K": 17,
 "L": 6,
 "N": 3,
@@ -3973,7 +3986,6 @@
 "F328": "Only the state history does",
 "F329": "A maintainer finds one walk over the state changes",
 "F33": "Behaviour-free. Routes, DTO shapes, answers, cache lifetimes and event reactions stay the same. A cache key may change its spelling, never whose entry is whose.",
-"F330": "A second walk picks the earliest or latest change by hand without sorting",
 "F331": "Look at what the age in state and time per state calculators use",
 "F332": "Both exist and neither uses the other",
 "F333": "A maintainer can change one of the two computations without moving the other",
@@ -3999,6 +4011,10 @@
 "F351": "Ask for time in state when an item entered its current state after the window ends",
 "F352": "It adds nothing for that stay and never a negative amount",
 "F353": "No state shows time from after the chosen dates",
+"F354": "Look at which parts of flow metrics outside its pure rules read the instant of a state change",
+"F355": "None does, so none can walk the changes by hand; writing a change from a feature's change stays allowed",
+"F356": "A maintainer finds no second walk, sorted or written by hand",
+"F357": "A hand-written walk reads the instant from a feature's own change before it is copied",
 "F36": "Open, for the maintainer (L9): Cycle Time percentiles with nothing closed answer four zeros on a leaf unit and an empty list on an upper unit, so the comparison with the previous period differs too. Part A keeps each answer in one named place and pins it.",
 "F39": "Ratchets: every architecture list is written inline, compared both ways and never loosened. An entry moves to the type that now holds the code and the old key leaves in the same commit.",
 "F4": "A unit is never shown the numbers of another unit, also when a leaf unit and an upper unit have the same number.",

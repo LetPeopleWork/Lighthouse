@@ -292,8 +292,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>OnlyTheStateHistory_PutsAnItemsStateChangesInOrder</p>
 
-<pre><code>A second walk picks the earliest or latest change by hand without sorting
-</code></pre>
+<p>None.</p>
 
 <h6>Obligations</h6>
 
@@ -484,6 +483,34 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Obligations</h6>
 
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Look at which parts of flow metrics outside its pure rules read the instant of a state change
+</code></pre>
+
+<pre><code>None does, so none can walk the changes by hand; writing a change from a feature&#x27;s change stays allowed
+</code></pre>
+
+<pre><code>A maintainer finds no second walk, sorted or written by hand
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/StateTimeRulesStandInTheDomainArchUnitTest.cs</p>
+
+<p>OnlyTheModulesDomain_ReadsWhenAStateChangeHappened</p>
+
+<pre><code>A hand-written walk reads the instant from a feature&#x27;s own change before it is copied
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h2>Expectations</h2>
 

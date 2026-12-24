@@ -155,9 +155,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/StateTimeRulesSta
 
 OnlyTheStateHistory\_PutsAnItemsStateChangesInOrder
 
-```text
-A second walk picks the earliest or latest change by hand without sorting
-```
+None.
 
 ###### Obligations
 
@@ -371,6 +369,38 @@ None.
 
 ###### Obligations
 
+
+##### Covers
+
+P3
+
+```text
+Look at which parts of flow metrics outside its pure rules read the instant of a state change
+```
+
+```text
+None does, so none can walk the changes by hand; writing a change from a feature's change stays allowed
+```
+
+```text
+A maintainer finds no second walk, sorted or written by hand
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/StateTimeRulesStandInTheDomainArchUnitTest\.cs
+
+OnlyTheModulesDomain\_ReadsWhenAStateChangeHappened
+
+```text
+A hand-written walk reads the instant from a feature's own change before it is copied
+```
+
+###### Obligations
+
+None.
 
 ## Expectations
 
