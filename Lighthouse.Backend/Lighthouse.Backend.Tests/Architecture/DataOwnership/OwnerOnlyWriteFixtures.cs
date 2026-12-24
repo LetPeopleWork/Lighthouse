@@ -23,9 +23,9 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
     }
 
     /// <summary>
-    /// Where the writers live: the pattern a context's namespace matches (its first group named "context" is the context), and the
-    /// pattern the Platform lane's namespaces match. A namespace that matches neither is a writer not yet in a module.
-    /// OwnerByModelsType names, by full type name, who owns a type that still sits in the Models.
+    /// Which context a writer belongs to: the pattern a context's namespace matches (its first group named "context" is the context),
+    /// the pattern the Platform lane's namespaces match, and, for a type that still sits in the Models, its owner by full type name.
+    /// A type nested in another belongs where its outermost type does. A writer that none of the three places is not yet in a module.
     /// </summary>
     internal sealed record WriterRoots(Regex ContextNamespace, Regex PlatformNamespace, IReadOnlyDictionary<string, string> OwnerByModelsType)
     {
@@ -50,8 +50,9 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
     /// same rule. A write is a call, read from the compiled code of every type including lambdas and async methods (counted against
     /// the type that wrote them), to: an add, update, remove or attach on a DbSet or on the database context; an ExecuteUpdate or
     /// ExecuteDelete over a table; an add, update or remove on a repository; or a property setter of a table's entity.
-    /// A repository deriving the generic repository base of a table is that table's owner's adapter. The database context itself
-    /// is exempt, because it prepares what is saved.
+    /// A repository deriving the generic repository base of a table is that table's owner's adapter. An aggregate that still sits in
+    /// the Models counts as part of the context the kernel catalogue gives it, and one without an owner there as not yet in a module.
+    /// The database context itself is exempt, because it prepares what is saved.
     /// </summary>
     internal static class OwnerOnlyWriteRule
     {
@@ -103,18 +104,32 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
                 return writerContext == owner ? null : new TableWrite(writer, table, WriterKind.CrossContext);
             }
 
-            if (roots.PlatformNamespace.IsMatch(writerType.Namespace))
+            var context = ContextOf(writerType, roots);
+            if (context == owner)
             {
-                return owner == ThePlatformLane ? null : new TableWrite(writer, table, WriterKind.PlatformByDesign);
+                return null;
             }
 
-            var context = roots.ContextNamespace.Match(writerType.Namespace);
-            if (context.Success)
+            return new TableWrite(writer, table, context switch
             {
-                return context.Groups["context"].Value == owner ? null : new TableWrite(writer, table, WriterKind.CrossContext);
+                null => WriterKind.NotYetInAModule,
+                ThePlatformLane => WriterKind.PlatformByDesign,
+                _ => WriterKind.CrossContext,
+            });
+        }
+
+        private static string? ContextOf(TypeDefinition writer, WriterRoots roots)
+        {
+            var home = IlDependencies.NamespaceOf(writer);
+            if (roots.PlatformNamespace.IsMatch(home))
+            {
+                return ThePlatformLane;
             }
 
-            return new TableWrite(writer, table, WriterKind.NotYetInAModule);
+            var context = roots.ContextNamespace.Match(home);
+            var outermostType = NameOf(writer).Split('+')[0];
+
+            return context.Success ? context.Groups["context"].Value : roots.OwnerByModelsType.GetValueOrDefault(outermostType);
         }
 
         private static string? AdaptedTableOf(TypeDefinition type, Dictionary<string, TypeDefinition> byName)
