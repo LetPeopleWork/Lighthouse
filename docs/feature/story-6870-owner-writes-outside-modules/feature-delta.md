@@ -310,3 +310,10 @@ Open for the maintainer, found by the A4 review: the two catalogues name differe
 
 For every dispatch: a test filter never selects connector tests. On 2026-12-23 a filter on `TrackerIntegration` ran the
 live Azure DevOps, Jira and Linear tests by accident; end each filter with the five category exclusions.
+
+## Wave: DELIVER / [REF] Where it stands (2026-12-24, evening)
+
+Features A and B are done: reviewed, examined and mutation tested. `WritersNotYetInAModule` went from 10 to 6 lines with
+feature B. Two of the six go with feature C, and four stay on purpose.
+
+Next: feature C (embed session tokens and the seeder for signed-in users, both to Access).
