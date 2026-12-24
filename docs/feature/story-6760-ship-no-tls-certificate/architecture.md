@@ -59,7 +59,7 @@ HTTPS is off is logged as Information, because Warnings are listed to administra
 #### D9
 
 ```text
-The chart keeps its 8443 setting until its appVersion moves to the first image with this change. The listener itself is gone with that image.
+M8: The chart keeps its 8443 setting for good, so that older pinned images still start. The listener itself is gone with the first image that ships no certificate.
 ```
 
 ### Constraints
@@ -134,6 +134,12 @@ M5: CI gets no certificate and no HTTPS run. A backend test makes its own certif
 
 ```text
 M7: An own certificate is enough. When no address is configured, Lighthouse opens https://localhost:5001 beside http://localhost:5000.
+```
+
+#### K13
+
+```text
+M9: CI checks the new image over HTTP only. HTTPS is proven by the backend test.
 ```
 
 ### Reuse

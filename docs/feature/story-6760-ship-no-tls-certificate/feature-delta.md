@@ -34,6 +34,8 @@ certificate is in the public repository, so anyone can read or impersonate that 
 | M4 | The session cookie stays HTTPS-only. The documentation and the start-up log say that sign-in needs HTTPS. | Confirmed |
 | M5 | CI gets no certificate and no HTTPS run. A backend test makes its own certificate. This replaces that sentence of the Story. | Confirmed |
 | M7 | An own certificate is enough: when no address is configured, Lighthouse opens `https://localhost:5001` beside `http://localhost:5000`. Decided during DESIGN. | Confirmed |
+| M8 | The chart keeps its 8443 line, so that older pinned images still start. This replaces that sentence of the Story; the listener itself is gone with the new image. Decided after DEVOPS. | Confirmed |
+| M9 | CI checks the new image over HTTP only. This confirms M5 with the corrected fact. Decided after DEVOPS. | Confirmed |
 | M6 | DESIGN and DEVOPS run now. The work holds after DEVOPS; DELIVER does not start. | Confirmed |
 
 ### Cases looked at
@@ -99,7 +101,7 @@ S1 is the walking skeleton. Both slices ship in one release: S1 alone would leav
 ## DESIGN (2026-12-24)
 
 The records are in `handoff.json`, readable as `architecture.md`; the lasting decision is
-`docs/product/architecture/ADR-018.md` (Proposed). Nothing is built. The facts come from ten starts of today's
+`docs/product/architecture/ADR-018.md`. Nothing is built. The facts come from ten starts of today's
 application with different settings and from a small prototype of the switch.
 
 ### Answers to the questions of DISCUSS
@@ -156,7 +158,7 @@ proxy is a normal set-up.
 
 `ci_docker.yml` starts every new image and checks it through port 443. The job runs only on `main`, after the image is
 pushed, and blocks the release. The commit that removes the certificate therefore also moves this check to port 80.
-M5 was decided without this fact, so it goes back to the maintainer.
+M5 was decided without this fact; the maintainer confirmed it afterwards as M9.
 
 ### Environments
 
@@ -164,7 +166,7 @@ M5 was decided without this fact, so it goes back to the maintainer.
 |---|---|---|
 | CI, image check | Goes red if left as it is | Port 80, in the same commit (S1) |
 | CI, zip and auth runs | None, all HTTP | – |
-| CI, chart install | None while the chart keeps its 8443 setting | See below |
+| CI, chart install | None, because the chart keeps its 8443 setting | See below |
 | Local `docker-*` scripts of the E2E project | They use the image's HTTPS port | HTTP port, in S1 |
 | Users of `dev-latest` | The HTTPS port stops with the push to `main`, before any release | Announce with the push |
 | Users of a released image | The HTTPS port stops with the update | Release note |
@@ -173,8 +175,7 @@ M5 was decided without this fact, so it goes back to the maintainer.
 
 The chart always installs the last released image, and its CI install test does too. If the 8443 line went now, that image
 would fall back to its own address on port 443, which a non-root pod may not open, and the pod would crash in a loop. With the
-new image the listener is gone even with the line in place. The line can go only together with the `appVersion` bump of the
-release. After that, a chart with an older `image.tag` pinned would still crash.
+new image the listener is gone even with the line in place. So the line stays (M8), with a comment that says why.
 
 ### Going back
 
@@ -196,8 +197,6 @@ version on Lighthouse ships no certificate.
 N/A, because this removes something unsafe and adds no feature to count. Whether an instance runs HTTPS would describe its
 security, and we do not collect that.
 
-### Open for the maintainer
+### Answered by the maintainer
 
-1. M5 with the corrected fact: check the image over HTTP only, or also over HTTPS with a throwaway certificate?
-2. The chart line: remove it in the release's chart bump, or keep it so that older pinned images still start?
-3. Accept ADR-018.
+M8 and M9 above. ADR-018 is accepted.

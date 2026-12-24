@@ -2,8 +2,8 @@
 "counters": {
 "B": 2,
 "D": 9,
-"F": 123,
-"K": 12,
+"F": 125,
+"K": 13,
 "L": 1,
 "P": 10,
 "S": 2,
@@ -129,6 +129,10 @@
 {
 "id": "K12",
 "text": "F123"
+},
+{
+"id": "K13",
+"text": "F125"
 }
 ],
 "decisions": [
@@ -166,7 +170,7 @@
 },
 {
 "id": "D9",
-"text": "F50"
+"text": "F124"
 }
 ],
 "impact": [
@@ -500,6 +504,8 @@
 "F121": "The old certificate is recognised by its path when the file is missing, and by its public key when it is there. Answered in DESIGN.",
 "F122": "Development without an ASP.NET dev certificate runs HTTP only. Answered in DESIGN.",
 "F123": "M7: An own certificate is enough. When no address is configured, Lighthouse opens https://localhost:5001 beside http://localhost:5000.",
+"F124": "M8: The chart keeps its 8443 setting for good, so that older pinned images still start. The listener itself is gone with the first image that ships no certificate.",
+"F125": "M9: CI checks the new image over HTTP only. HTTPS is proven by the backend test.",
 "F13": "settings that name a certificate file that is missing, unreadable, or opened with a wrong password",
 "F14": "it refuses to start, and the log names the file and the reason, never the password",
 "F15": "Old default named, file gone",
@@ -538,7 +544,6 @@
 "F48": "Development without a configured certificate uses the ASP.NET dev certificate when a valid one is in the user's store, and is HTTP only when there is none. Outside Development a dev certificate is never used; today it is.",
 "F49": "HTTPS is off is logged as Information, because Warnings are listed to administrators as problems and HTTP behind a proxy is a normal set-up. The published key is logged as Warning, so it also appears in that list.",
 "F5": "a new install whose settings name no certificate",
-"F50": "The chart keeps its 8443 setting until its appVersion moves to the first image with this change. The listener itself is gone with that image.",
 "F51": "A certificate password never appears in a log line or in a refusal.",
 "F52": "An expired own certificate is served as today.",
 "F53": "The chart always installs the last released image. Removing its 8443 setting while that image still ships a certificate makes a non-root pod bind 443 and fail.",
