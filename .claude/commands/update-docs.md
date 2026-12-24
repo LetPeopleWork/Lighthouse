@@ -221,5 +221,5 @@ Do NOT commit or push. The user reviews the diff.
 - If Phase 4 surfaces unrelated failing E2E tests (not in the @screenshot grep), do not chase them — note them and move on. This command is scoped to docs/screenshots.
 - Don't write CSS-/style-only tests or "assert renders" placeholder tests. Every new `@screenshot` test must end in at least one `takePageScreenshot` / `takeDialogScreenshot` call against a deterministic page state.
 - Never hard-code a renameable term in docs prose or in a component's fallback default. Check
-  `Lighthouse.Backend/.../Seeding/TerminologySeeder.cs` for the default wording before writing the
+  `Lighthouse.Backend/.../OrganisationSetup/Adapters/Startup/TerminologySeeder.cs` for the default wording before writing the
   heading. A default that contradicts the app's own is a bug, not a nicety (Epic #5585, 2026-08-02).

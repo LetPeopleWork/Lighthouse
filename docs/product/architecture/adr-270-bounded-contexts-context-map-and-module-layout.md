@@ -510,7 +510,7 @@ Placement decisions the measurement settled:
 - The update queue's mechanics (the queue, its status store and the round summary) are platform. The Team and Portfolio
   pipelines stay in the update code until Epic 6474 slice 12 replaces them.
 - Stay outside, each with an owner: `Data` and the migrations, every repository with `RepositoryBase<T>` (whose condition members are `protected`, so only a repository reads its own table by a condition) and the generic `IRepository<T>`, which is `internal`: only the composition root, the repository classes and the modules' persistence adapters hold it, and every other caller uses a role port with only the members it needs
-  (the repositories-by-role work), the seven context seeders, the host band (`Program`, start-up, health) and the
+  (the repositories-by-role work), the context seeders that are not in a module yet (Story 6870 moved the four of Organisation set-up, and the API key seeder is in Access), the host band (`Program`, start-up, health) and the
   domain-event handlers (each context's own).
 
 ### Edges measured by packaging Refinement (2026-11-24)
@@ -598,7 +598,7 @@ rule and per list position. Set-up is an **open host**: it is upstream of every 
 
 | Rule | What it allows | Baseline (outside types, or edges) |
 |---|---|---|
-| R-OS1, layout | Every listed set-up type lives in its layer, and none is left under `Services` | 27 production files: `Domain` 2, `Application` 16, `Application.Connections` 5, `Application.OptionalFeatures` 4 |
+| R-OS1, layout | Every listed set-up type lives in its layer, and none is left under `Services` | 27 production files: `Domain` 2, `Application` 16, `Application.Connections` 5, `Application.OptionalFeatures` 4. Since Story 6870 the seeders of app settings, optional features, terminology and category lists sit in `Adapters/Startup`, registered by the module at their turn of the start-up |
 | R-OS2, Domain outbound | `Domain` reaches only the kernel and the .NET base library | empty |
 | R-OS3, Application outbound | `Application` reaches no `API`, module `Adapters`, `Data`, EF Core or downstream context (Work Items, Flow metrics, Forecasting, Promises, Refinement, Reports) except along one inline list, by full type name, compared both ways | 3 edges: `ConnectionSaveService` to Work Items' `FetchFingerprint` and two EF Core query types. Feature ranking and its seeder write through Work Items' `IManualFeatureOrder` (Story 6384, 2026-12-10) |
 | R-OS4, Tracker integration inbound | Tracker integration reaches set-up only along one listed edge | 1: `ConnectionHealthCadence` to `IAppSettingService` (the health cadence reads its interval from the settings) |
