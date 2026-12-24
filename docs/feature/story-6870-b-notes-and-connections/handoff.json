@@ -292,7 +292,7 @@
 "counters": {
 "D": 3,
 "E": 7,
-"F": 165,
+"F": 166,
 "K": 3,
 "P": 4,
 "S": 2,
@@ -639,6 +639,11 @@
 "change": "Extend",
 "path": "docs/product/architecture/adr-292-every-table-has-one-owning-context-and-only-that-context-writes-or-navigates-into-it.md",
 "reason": "F31"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNotesControllerTest.cs",
+"reason": "F166"
 }
 ],
 "verification": [
@@ -790,6 +795,7 @@
 "F163": "Save an empty list of settings on a connection without an address that holds one plain setting and one secret",
 "F164": "The save is stored once; the plain setting is gone and only the secret is left, with its stored value",
 "F165": "Clearing every plain setting works and does not lose the secret",
+"F166": "Three assertions on the notes of a Delivery get a failure message",
 "F17": "the port to the stored notes",
 "F18": "the port over the database context",
 "F19": "registers the new types as scoped",

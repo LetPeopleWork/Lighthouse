@@ -595,6 +595,14 @@ Extend
 state table and the list of what remains
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveryNotesControllerTest\.cs
+
+Extend
+
+```text
+Three assertions on the notes of a Delivery get a failure message
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionSaveOptionsTest\.cs
 
 #### Verification
