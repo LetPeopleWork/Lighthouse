@@ -290,7 +290,7 @@ If you build a custom connector in Power Apps instead of using the wizard, the s
 | --- | --- | --- |
 | `404` when the connector is tested | The server URL is missing `/mcp`, or `/mcp` was set in both the base URL and the operation path | Use exactly one `/mcp` in the final URL |
 | `401` with a `WWW-Authenticate` header | No credential reached the server | Check that the header name is `X-Api-Key` and that the connection actually holds a key |
-| A call reports `429` or too many requests | The connection uses an API key created by an earlier version that has not signed in since, and Lighthouse has reached its [limit on slow key checks](./settings/apikeys.html#too-many-attempts) | Wait the number of seconds in the `Retry-After` header and try again, or create a new key and put it into the connection, which helps at once |
+| A call reports `429` or too many requests | The connection uses an API key in the older form, without `lh_` at the start, that has not signed in since the update, is mistyped or was deleted, and Lighthouse has reached its [limit on slow key checks](./settings/apikeys.html#too-many-attempts) | Wait the number of seconds in the `Retry-After` header and try again, or create a new key and put it into the connection, which helps at once |
 | `406 Not Acceptable` | The request did not accept both `application/json` and `text/event-stream` | Expected when probing by hand with `curl`; Copilot Studio sends the correct `Accept` header itself |
 | Tools appear, but every call reports `unauthorized` | The API key is wrong, revoked, or lacks permission for the requested data | Re-create the key under Settings → Access → API Keys and update the connection |
 

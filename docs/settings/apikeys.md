@@ -98,13 +98,13 @@ The first time such a key signs in after the update, Lighthouse stores a fast wa
 
 The slow check of an older key costs the server a lot of work, and anyone can send wrong keys in the older form without signing in. So Lighthouse limits it: in 60 seconds, at most 10 requests can cause a slow check. The limit counts all callers together, separately in each running Lighthouse server.
 
-A request beyond the limit is not checked. It is answered with `429 Too Many Requests` and a `Retry-After` header that gives the seconds to wait. This does not mean that the key is wrong.
+A request beyond the limit is not checked. It is answered with `429 Too Many Requests` and a `Retry-After` header that gives the seconds to wait. The answer says nothing about whether the key is right or wrong.
 
 A script should read `Retry-After`, wait that many seconds, and send the same request again.
 
-Keys in the `lh_` form never meet this limit, and neither does an older key that has signed in since the update. Only an older key that has not been used since then can be told to wait, and as long as somebody keeps sending wrong keys, that can happen again and again. What helps at once is to create a new key and use it instead.
+Keys in the `lh_` form never meet this limit, and neither does an older key that has signed in since the update. As long as Lighthouse still has an older key that has not signed in since the update, every other key in the older form can be told to wait: that key itself, but also one that is mistyped or was deleted. If somebody keeps sending wrong keys, this can happen again and again. What helps at once is to create a new key and use it instead.
 
-An administrator can [change the limit](../Installation/configuration.html#limit-on-slow-api-key-checks).
+Whoever runs the Lighthouse server can change the limit in the [server configuration](../Installation/configuration.html#limit-on-slow-api-key-checks). There is no setting for it in the app.
 
 ## Using the Key
 
