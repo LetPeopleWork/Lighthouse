@@ -24,6 +24,8 @@ namespace Lighthouse.Backend.API
         ILighthouseClock clock)
         : ControllerBase
     {
+        private CancellationToken RequestAborted => HttpContext?.RequestAborted ?? default;
+
         [CheckedInHandler("Looks up the Portfolio of the Delivery and requires read access to it.")]
         [HttpGet]
         public async Task<ActionResult<IEnumerable<DeliveryNoteDto>>> GetNotes(int deliveryId)
@@ -34,7 +36,7 @@ namespace Lighthouse.Backend.API
                 return scopeCheck;
             }
 
-            var notes = await noteQueries.NotesOf(deliveryId, HttpContext?.RequestAborted ?? default);
+            var notes = await noteQueries.NotesOf(deliveryId, RequestAborted);
 
             var currentAuthor = await CurrentAuthorAsync();
 
@@ -57,8 +59,7 @@ namespace Lighthouse.Backend.API
 
             var author = await CurrentAuthorAsync();
 
-            var note = await noteCommands.Add(
-                deliveryId, text, clock.Now.UtcDateTime, author?.Id, author?.DisplayName, HttpContext?.RequestAborted ?? default);
+            var note = await noteCommands.Add(deliveryId, text, clock.Now.UtcDateTime, author?.Id, author?.DisplayName, RequestAborted);
 
             return Ok(ToDto(note, author));
         }
@@ -75,7 +76,7 @@ namespace Lighthouse.Backend.API
 
             RefuseWhenArchived(deliveryId);
 
-            var note = await noteCommands.Find(deliveryId, noteId, HttpContext?.RequestAborted ?? default);
+            var note = await noteCommands.Find(deliveryId, noteId, RequestAborted);
             if (note is null)
             {
                 return NotFound();
@@ -87,8 +88,7 @@ namespace Lighthouse.Backend.API
                 return Forbid();
             }
 
-            await noteCommands.Edit(
-                note, DeliveryNoteText.Of(request?.Text), clock.Now.UtcDateTime, HttpContext?.RequestAborted ?? default);
+            await noteCommands.Edit(note, DeliveryNoteText.Of(request?.Text), clock.Now.UtcDateTime, RequestAborted);
 
             return Ok(ToDto(note, author));
         }
@@ -105,7 +105,7 @@ namespace Lighthouse.Backend.API
 
             RefuseWhenArchived(deliveryId);
 
-            var note = await noteCommands.Find(deliveryId, noteId, HttpContext?.RequestAborted ?? default);
+            var note = await noteCommands.Find(deliveryId, noteId, RequestAborted);
             if (note is null)
             {
                 return NotFound();
@@ -116,7 +116,7 @@ namespace Lighthouse.Backend.API
                 return Forbid();
             }
 
-            await noteCommands.Remove(note, HttpContext?.RequestAborted ?? default);
+            await noteCommands.Remove(note, RequestAborted);
 
             return NoContent();
         }
@@ -142,8 +142,7 @@ namespace Lighthouse.Backend.API
 
         private Task<UserProfile?> CurrentAuthorAsync()
         {
-            return currentUserProfileService.GetOrCreateFromPrincipalAsync(
-                User, HttpContext?.RequestAborted ?? default);
+            return currentUserProfileService.GetOrCreateFromPrincipalAsync(User, RequestAborted);
         }
 
         private DeliveryNoteDto ToDto(DeliveryNote note, UserProfile? currentAuthor)
@@ -167,7 +166,7 @@ namespace Lighthouse.Backend.API
                     User,
                     requirement,
                     portfolioId.Value,
-                    HttpContext?.RequestAborted ?? default))
+                    RequestAborted))
             {
                 return Forbid();
             }
