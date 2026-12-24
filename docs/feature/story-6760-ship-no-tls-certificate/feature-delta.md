@@ -200,3 +200,18 @@ security, and we do not collect that.
 ### Answered by the maintainer
 
 M8 and M9 above. ADR-018 is accepted.
+
+## DELIVER (2026-12-24)
+
+### Maintainer decisions at the start
+
+| # | Decision |
+|---|---|
+| M10 | The four log texts in the DESIGN section are used as proposed. Tests check them. |
+| M11 | Rigor profile `thorough` for S1 and S2: `opus` builds, `sonnet` reviews and examines. |
+| M12 | One push after S2, with all gates green. S1 is never pushed alone. |
+| M13 | Each slice ends with refactoring and a review. Mutation testing runs once, at the end. |
+
+No page, chart or dialog changes, so there is no UI sketch. The log texts are the only thing a user reads in the application.
+
+Host-starting tests on this subject: none exists. The new tests follow `HostRunTest`, on free local ports.
