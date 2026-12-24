@@ -43,8 +43,6 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             "Lighthouse.Backend.API.Helpers.PortfolioExtensions -> Portfolio",
             "Lighthouse.Backend.API.Helpers.PortfolioExtensions -> Unit",
             "Lighthouse.Backend.API.Helpers.TeamExtensions -> Unit",
-            "Lighthouse.Backend.Services.Implementation.Repositories.EmbedSessionTokenRepository -> EmbedSessionToken",
-            "Lighthouse.Backend.Services.Implementation.Seeding.EveryoneSignedInSeeder -> EveryoneSignedInSetting",
         ];
     }
 }

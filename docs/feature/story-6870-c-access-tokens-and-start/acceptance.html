@@ -156,7 +156,247 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Build the product and run the ownership rule on the compiled code against the list of writers outside a module without its two Access lines.
+</code></pre>
+
+<pre><code>The rule passes: only the new-Delivery line and the three unit-settings lines are listed, and no other ownership list has grown.
+</code></pre>
+
+<pre><code>Access writes embed session tokens and the everyone-signed-in setting from its own code; only the four writers kept on purpose are outside a module.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs</p>
+
+<p>EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites</p>
+
 <p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Redeem a token that was redeemed, revoked or has expired, and one at and a second before the instant it expires.
+</code></pre>
+
+<pre><code>Each spent or expired token is refused; a live one is redeemed exactly once.
+</code></pre>
+
+<pre><code>A used, revoked or expired embed token signs nobody in.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/EmbedSessionTokenRepositoryTest.cs</p>
+
+<p>A_token_is_refused_at_the_instant_it_expires_and_redeemed_a_second_before</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Many callers redeem one viewer token at the same moment on PostgreSQL.
+</code></pre>
+
+<pre><code>Exactly one session is established and every other attempt is refused.
+</code></pre>
+
+<pre><code>Of several attempts only one succeeds.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/EmbedSessionSingleUseConcurrencyTests.cs</p>
+
+<p>Enter_ManySimultaneousRedemptionsOfOneViewerToken_ExactlyOneEstablishesASession</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Collect a sign-in outcome twice, after a refusal, and at the instant its window closes.
+</code></pre>
+
+<pre><code>Only the first collection succeeds, it stores the secret and the token lifetime together, and a closed window refuses.
+</code></pre>
+
+<pre><code>One sign-in yields at most one embed session, and only in time.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/EmbedSessionTokenRepositoryTest.cs</p>
+
+<p>A_sign_in_outcome_cannot_be_collected_at_or_after_the_instant_its_window_closes</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Clear spent tokens with redeemed, revoked, expired, waiting and collected-but-not-redeemed tokens stored.
+</code></pre>
+
+<pre><code>Exactly the redeemed, revoked and expired ones are removed.
+</code></pre>
+
+<pre><code>A sign-in in progress survives the clearing.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/EmbedSessionTokenRepositoryTest.cs</p>
+
+<p>Clearing_spent_tokens_removes_the_redeemed_revoked_and_expired_ones_and_keeps_the_rest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Start twice with no stored everyone-signed-in setting, with it stored on, and with it stored off.
+</code></pre>
+
+<pre><code>A missing setting is stored as off; a stored one is never changed; there is one setting.
+</code></pre>
+
+<pre><code>A start never opens the instance to everyone and never overwrites an admin&#x27;s choice.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SystemWideAccess/EveryoneSignedInSeederTest.cs</p>
+
+<p>Two_starts_leave_one_setting_and_never_change_a_stored_one</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read the start-up registrations of the seeders.
+</code></pre>
+
+<pre><code>They come in the written-out order, the everyone-signed-in seeder after the category list one and before the predefined fields one.
+</code></pre>
+
+<pre><code>Start-up runs in the same order as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/StartUpSeederOrderPinTest.cs</p>
+
+<p>Seeders_AreHandedOutAtStartUpInTheOrderWrittenOutHere</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Check what the composition root registers and looks up.
+</code></pre>
+
+<pre><code>It names no Access type it may not; Access registers its own repository and seeder.
+</code></pre>
+
+<pre><code>The start-up code leaves Access to register its own parts.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CompositionRootNamesModulesOnlyThroughTheirModuleArchUnitTest.cs</p>
+
+<p>TheCompositionRoot_RegistersNoTypeOfTheFiveContexts_ButTheirDomainEventHandlersAndWhatItLooksUpToSetTheHostUp</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Check where every Access type lives and what Access reaches.
+</code></pre>
+
+<pre><code>Every type is in its layer and the outbound edges match the list in both directions.
+</code></pre>
+
+<pre><code>Access keeps its own code in its own folders.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>AnAccessListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

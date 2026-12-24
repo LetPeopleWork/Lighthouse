@@ -2,7 +2,274 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+```text
+Build the product and run the ownership rule on the compiled code against the list of writers outside a module without its two Access lines.
+```
+
+```text
+The rule passes: only the new-Delivery line and the three unit-settings lines are listed, and no other ownership list has grown.
+```
+
+```text
+Access writes embed session tokens and the everyone-signed-in setting from its own code; only the four writers kept on purpose are outside a module.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
+
+EveryWriteOfATableByCodeInNoModule\_IsOnTheNotYetInAModuleList\_AndEveryListedWriterStillWrites
+
 None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Redeem a token that was redeemed, revoked or has expired, and one at and a second before the instant it expires.
+```
+
+```text
+Each spent or expired token is refused; a live one is redeemed exactly once.
+```
+
+```text
+A used, revoked or expired embed token signs nobody in.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/EmbedSessionTokenRepositoryTest\.cs
+
+A\_token\_is\_refused\_at\_the\_instant\_it\_expires\_and\_redeemed\_a\_second\_before
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Many callers redeem one viewer token at the same moment on PostgreSQL.
+```
+
+```text
+Exactly one session is established and every other attempt is refused.
+```
+
+```text
+Of several attempts only one succeeds.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/EmbedSessionSingleUseConcurrencyTests\.cs
+
+Enter\_ManySimultaneousRedemptionsOfOneViewerToken\_ExactlyOneEstablishesASession
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Collect a sign-in outcome twice, after a refusal, and at the instant its window closes.
+```
+
+```text
+Only the first collection succeeds, it stores the secret and the token lifetime together, and a closed window refuses.
+```
+
+```text
+One sign-in yields at most one embed session, and only in time.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/EmbedSessionTokenRepositoryTest\.cs
+
+A\_sign\_in\_outcome\_cannot\_be\_collected\_at\_or\_after\_the\_instant\_its\_window\_closes
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Clear spent tokens with redeemed, revoked, expired, waiting and collected-but-not-redeemed tokens stored.
+```
+
+```text
+Exactly the redeemed, revoked and expired ones are removed.
+```
+
+```text
+A sign-in in progress survives the clearing.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/EmbedSessionTokenRepositoryTest\.cs
+
+Clearing\_spent\_tokens\_removes\_the\_redeemed\_revoked\_and\_expired\_ones\_and\_keeps\_the\_rest
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Start twice with no stored everyone-signed-in setting, with it stored on, and with it stored off.
+```
+
+```text
+A missing setting is stored as off; a stored one is never changed; there is one setting.
+```
+
+```text
+A start never opens the instance to everyone and never overwrites an admin's choice.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/SystemWideAccess\/EveryoneSignedInSeederTest\.cs
+
+Two\_starts\_leave\_one\_setting\_and\_never\_change\_a\_stored\_one
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Read the start-up registrations of the seeders.
+```
+
+```text
+They come in the written-out order, the everyone-signed-in seeder after the category list one and before the predefined fields one.
+```
+
+```text
+Start-up runs in the same order as before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/StartUpSeederOrderPinTest\.cs
+
+Seeders\_AreHandedOutAtStartUpInTheOrderWrittenOutHere
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Check what the composition root registers and looks up.
+```
+
+```text
+It names no Access type it may not; Access registers its own repository and seeder.
+```
+
+```text
+The start-up code leaves Access to register its own parts.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/CompositionRootNamesModulesOnlyThroughTheirModuleArchUnitTest\.cs
+
+TheCompositionRoot\_RegistersNoTypeOfTheFiveContexts\_ButTheirDomainEventHandlersAndWhatItLooksUpToSetTheHostUp
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Check where every Access type lives and what Access reaches.
+```
+
+```text
+Every type is in its layer and the outbound edges match the list in both directions.
+```
+
+```text
+Access keeps its own code in its own folders.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessModuleBoundariesArchUnitTest\.cs
+
+AnAccessListedRule\_MatchesWhatTheCompiledCodeReaches\_InBothDirections
+
+None.
+
+###### Obligations
+
 
 ## Expectations
 

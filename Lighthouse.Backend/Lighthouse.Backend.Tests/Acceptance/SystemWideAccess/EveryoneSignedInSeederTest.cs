@@ -1,8 +1,8 @@
 namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
 {
     /// <summary>
-    /// L12: the start-up seeder of the switch is idempotent. Whatever a database holds when the instance starts, two
-    /// starts leave exactly one switch, off when none was stored, and never change a stored one.
+    /// Whatever a database holds when the instance starts, two starts leave exactly one everyone-signed-in setting:
+    /// stored as off when there was none, and never changed when there was one.
     /// </summary>
     [TestFixture]
     public class EveryoneSignedInSeederTest
@@ -15,10 +15,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
         [TearDown]
         public void Dispose() => scenario.Dispose();
 
-        [TestCase(StoredBefore.Nothing, false, TestName = "L12_with_no_switch_stored_two_starts_store_one_switch_off")]
-        [TestCase(StoredBefore.On, true, TestName = "L12_a_switch_stored_on_stays_on_and_single_after_two_starts")]
-        [TestCase(StoredBefore.Off, false, TestName = "L12_a_switch_stored_off_stays_off_and_single_after_two_starts")]
-        public async Task L12_two_starts_leave_one_switch_and_never_change_a_stored_one(StoredBefore storedBefore, bool onAfterwards)
+        [TestCase(StoredBefore.Nothing, false, TestName = "A_start_with_no_stored_everyone_signed_in_setting_stores_it_as_off_and_a_later_start_keeps_it")]
+        [TestCase(StoredBefore.On, true, TestName = "A_later_start_never_changes_an_everyone_signed_in_setting_stored_as_on")]
+        [TestCase(StoredBefore.Off, false, TestName = "A_later_start_never_changes_an_everyone_signed_in_setting_stored_as_off")]
+        public async Task Two_starts_leave_one_setting_and_never_change_a_stored_one(StoredBefore storedBefore, bool onAfterwards)
         {
             TheDatabaseHolds(storedBefore);
             await scenario.TheInstanceHasStarted();

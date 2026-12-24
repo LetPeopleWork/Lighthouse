@@ -1,7 +1,137 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+},
+"expected": "F67",
+"stimulus": "F27",
+"user_result": "F68"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_token_is_refused_at_the_instant_it_expires_and_redeemed_a_second_before",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/EmbedSessionTokenRepositoryTest.cs"
+},
+"expected": "F70",
+"stimulus": "F69",
+"user_result": "F71"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Enter_ManySimultaneousRedemptionsOfOneViewerToken_ExactlyOneEstablishesASession",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/EmbedSessionSingleUseConcurrencyTests.cs"
+},
+"expected": "F73",
+"stimulus": "F72",
+"user_result": "F74"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_sign_in_outcome_cannot_be_collected_at_or_after_the_instant_its_window_closes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/EmbedSessionTokenRepositoryTest.cs"
+},
+"expected": "F76",
+"stimulus": "F75",
+"user_result": "F77"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Clearing_spent_tokens_removes_the_redeemed_revoked_and_expired_ones_and_keeps_the_rest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/EmbedSessionTokenRepositoryTest.cs"
+},
+"expected": "F79",
+"stimulus": "F78",
+"user_result": "F80"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Two_starts_leave_one_setting_and_never_change_a_stored_one",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SystemWideAccess/EveryoneSignedInSeederTest.cs"
+},
+"expected": "F82",
+"stimulus": "F81",
+"user_result": "F83"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Seeders_AreHandedOutAtStartUpInTheOrderWrittenOutHere",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/StartUpSeederOrderPinTest.cs"
+},
+"expected": "F85",
+"stimulus": "F84",
+"user_result": "F86"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"test": "TheCompositionRoot_RegistersNoTypeOfTheFiveContexts_ButTheirDomainEventHandlersAndWhatItLooksUpToSetTheHostUp",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CompositionRootNamesModulesOnlyThroughTheirModuleArchUnitTest.cs"
+},
+"expected": "F88",
+"stimulus": "F87",
+"user_result": "F89"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "AnAccessListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F91",
+"stimulus": "F90",
+"user_result": "F92"
+}
+]
+},
 "counters": {
 "E": 5,
-"F": 66,
+"F": 92,
 "P": 3,
 "S": 1,
 "T": 3
@@ -509,9 +639,35 @@
 "F64": "Only the order the printed result names is seen. A seeder that runs outside that record, or in another order under another configuration, is not seen.",
 "F65": "The database model is unchanged and no migration file was added or changed since the base revision. Observed with: ef-model-unchanged <base-revision>.",
 "F66": "The command compares the model and the migration file list only. It does not read stored data, so rows read back from an older database, or values rewritten in place under an unchanged model, are not seen.",
+"F67": "The rule passes: only the new-Delivery line and the three unit-settings lines are listed, and no other ownership list has grown.",
+"F68": "Access writes embed session tokens and the everyone-signed-in setting from its own code; only the four writers kept on purpose are outside a module.",
+"F69": "Redeem a token that was redeemed, revoked or has expired, and one at and a second before the instant it expires.",
 "F7": "New path of the repository (git mv); plain-words comments.",
+"F70": "Each spent or expired token is refused; a live one is redeemed exactly once.",
+"F71": "A used, revoked or expired embed token signs nobody in.",
+"F72": "Many callers redeem one viewer token at the same moment on PostgreSQL.",
+"F73": "Exactly one session is established and every other attempt is refused.",
+"F74": "Of several attempts only one succeeds.",
+"F75": "Collect a sign-in outcome twice, after a refusal, and at the instant its window closes.",
+"F76": "Only the first collection succeeds, it stores the secret and the token lifetime together, and a closed window refuses.",
+"F77": "One sign-in yields at most one embed session, and only in time.",
+"F78": "Clear spent tokens with redeemed, revoked, expired, waiting and collected-but-not-redeemed tokens stored.",
+"F79": "Exactly the redeemed, revoked and expired ones are removed.",
 "F8": "Old path: the file leaves by git mv.",
-"F9": "New path of the port (git mv); plain-words comments."
+"F80": "A sign-in in progress survives the clearing.",
+"F81": "Start twice with no stored everyone-signed-in setting, with it stored on, and with it stored off.",
+"F82": "A missing setting is stored as off; a stored one is never changed; there is one setting.",
+"F83": "A start never opens the instance to everyone and never overwrites an admin's choice.",
+"F84": "Read the start-up registrations of the seeders.",
+"F85": "They come in the written-out order, the everyone-signed-in seeder after the category list one and before the predefined fields one.",
+"F86": "Start-up runs in the same order as before.",
+"F87": "Check what the composition root registers and looks up.",
+"F88": "It names no Access type it may not; Access registers its own repository and seeder.",
+"F89": "The start-up code leaves Access to register its own parts.",
+"F9": "New path of the port (git mv); plain-words comments.",
+"F90": "Check where every Access type lives and what Access reaches.",
+"F91": "Every type is in its layer and the outbound edges match the list in both directions.",
+"F92": "Access keeps its own code in its own folders."
 },
 "product": {
 "promises": [
