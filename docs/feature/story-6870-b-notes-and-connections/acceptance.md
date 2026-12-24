@@ -815,23 +815,17 @@ probe backend-tests DeliveryNote (exit 0): 63 of 63 passed. Refusals: ChangingAN
 
 ### E3
 
-unmet
+met
 
 #### Observations
 
 ```text
-probe backend-tests DeliveryNote (exit 0): 63 of 63 passed. Refusals: ChangingANoteThatDoesNotExist_IsNotFound_AndCreatesNoProfile (edit, delete); ChangingTheNotesOfAnArchivedDelivery_IsRefusedAsArchived_BeforeAMissingNoteIsMentioned_AndCreatesNoProfile (add, edit, delete); ACallerWhoMayOnlyRead_IsForbidden_BeforeAnArchivedDeliveryOrAMissingNoteIsMentioned_AndGetsNoProfile (add, edit, delete); SomebodyElseMayNotCorrectAnAuthoredNote; SomebodyElseMayNotWithdrawAnAuthoredNote; AddNote_WithoutWriteAccess_IsRefusedAndStoresNothing; blank text answers BadRequest, Conflict when archived, NotFound for a missing note, Forbidden for another's note, and the note stays. Success: AddNote_StoresTheTextAndReturnsIt, GetNotes_ReturnsTheNewestFirst, TheAuthorMayCorrectTheirOwnNote, TheAuthorMayWithdrawTheirOwnNote, CorrectingANoteMarksItEditedWithoutMovingItsCreationDay. Routes: EachNoteAction_AnswersAtTheMethodAndAddressClientsCall GET '', POST '', PUT /{noteId:int}, DELETE /{noteId:int}. No passing test name states the status of a successful call, the wire field names a client reads, or a comparison with the earlier version.
+backend-tests DeliveryNote on 54011f93a: 63 of 63 passed. Refusals: ACallerWhoMayOnlyRead_IsForbidden_BeforeAnArchivedDeliveryOrAMissingNoteIsMentioned_AndGetsNoProfile (add, edit missing, delete missing), AddNote_WithoutWriteAccess_IsRefusedAndStoresNothing, ChangingANoteThatDoesNotExist_IsNotFound_AndCreatesNoProfile (edit, delete), ChangingTheNotesOfAnArchivedDelivery_IsRefusedAsArchived_BeforeAMissingNoteIsMentioned_AndCreatesNoProfile (add, edit, delete), SomebodyElseMayNotCorrect/Withdraw..., blank text 400/409/403/404 cases leaving notes as they were. Routes and use: EachNoteAction_AnswersAtTheMethodAndAddressClientsCall (GET, POST, PUT /{noteId}, DELETE /{noteId}), AddNote_StoresTheTextAndReturnsIt, CorrectingANoteMarksItEdited..., TheAuthorMayWithdrawTheirOwnNote, GetNotes tests.
 ```
 
 ```text
-probe deliveries-answers-compare 452aa3c87f8e6438d0fb0b9ae80bda469d3eac65 (exit 2) gave no comparison. Exact message: 'WHAT: ProbeTimedOut: deliveries-answers-compare did not exit within 60 seconds / WHY: command deliveries-answers-compare was still running at its timeout of 60 seconds, so it was ended. / HOW: ... If the command is only slow, raise its timeout in .nwave/examine.json (at most 7200 seconds), commit it, then rebuild the examine prompt.'
+deliveries-answers-compare bdcfc571c (before the feature) against candidate 54011f93a: rc 0, VERDICT IDENTICAL, all 48 Delivery answers match. Notes on 3 Deliveries in both versions: listed as written, listed as edited, gone after delete; statuses add 200, list 200, edit 200, list 200, delete 204, list 200; fields id, deliveryId, text, createdAt, createdOn, lastEditedAt, lastEditedOn, authorDisplayName, canModify; note-1..note-6 rows 3 compared 0 different each. Values of lastUpdated, creationTime, concurrencyToken, createdAt, lastEditedAt are masked.
 ```
-
-observation_gap
-
-#### Waiver
-
-None.
 
 ### E4
 
@@ -865,20 +859,14 @@ probe backend-tests DemoData (exit 0): 109 of 109 passed. Includes The_demo_conn
 
 ### E7
 
-unmet
+met
 
 #### Observations
 
 ```text
-probe backend-tests DeliveryNote (exit 0): 63 of 63 passed. Refusals: ChangingANoteThatDoesNotExist_IsNotFound_AndCreatesNoProfile (edit, delete); ChangingTheNotesOfAnArchivedDelivery_IsRefusedAsArchived_BeforeAMissingNoteIsMentioned_AndCreatesNoProfile (add, edit, delete); ACallerWhoMayOnlyRead_IsForbidden_BeforeAnArchivedDeliveryOrAMissingNoteIsMentioned_AndGetsNoProfile (add, edit, delete); SomebodyElseMayNotCorrectAnAuthoredNote; SomebodyElseMayNotWithdrawAnAuthoredNote; AddNote_WithoutWriteAccess_IsRefusedAndStoresNothing; blank text answers BadRequest, Conflict when archived, NotFound for a missing note, Forbidden for another's note, and the note stays. Success: AddNote_StoresTheTextAndReturnsIt, GetNotes_ReturnsTheNewestFirst, TheAuthorMayCorrectTheirOwnNote, TheAuthorMayWithdrawTheirOwnNote, CorrectingANoteMarksItEditedWithoutMovingItsCreationDay. Routes: EachNoteAction_AnswersAtTheMethodAndAddressClientsCall GET '', POST '', PUT /{noteId:int}, DELETE /{noteId:int}. No passing test name states the status of a successful call, the wire field names a client reads, or a comparison with the earlier version.
+backend-tests DeliveryNote on 54011f93a: 63 of 63 passed. Refusals: ACallerWhoMayOnlyRead_IsForbidden_BeforeAnArchivedDeliveryOrAMissingNoteIsMentioned_AndGetsNoProfile (add, edit missing, delete missing), AddNote_WithoutWriteAccess_IsRefusedAndStoresNothing, ChangingANoteThatDoesNotExist_IsNotFound_AndCreatesNoProfile (edit, delete), ChangingTheNotesOfAnArchivedDelivery_IsRefusedAsArchived_BeforeAMissingNoteIsMentioned_AndCreatesNoProfile (add, edit, delete), SomebodyElseMayNotCorrect/Withdraw..., blank text 400/409/403/404 cases leaving notes as they were. Routes and use: EachNoteAction_AnswersAtTheMethodAndAddressClientsCall (GET, POST, PUT /{noteId}, DELETE /{noteId}), AddNote_StoresTheTextAndReturnsIt, CorrectingANoteMarksItEdited..., TheAuthorMayWithdrawTheirOwnNote, GetNotes tests.
 ```
 
 ```text
-probe deliveries-answers-compare 452aa3c87f8e6438d0fb0b9ae80bda469d3eac65 (exit 2) gave no comparison. Exact message: 'WHAT: ProbeTimedOut: deliveries-answers-compare did not exit within 60 seconds / WHY: command deliveries-answers-compare was still running at its timeout of 60 seconds, so it was ended. / HOW: ... If the command is only slow, raise its timeout in .nwave/examine.json (at most 7200 seconds), commit it, then rebuild the examine prompt.'
+deliveries-answers-compare bdcfc571c (before the feature) against candidate 54011f93a: rc 0, VERDICT IDENTICAL, all 48 Delivery answers match. Notes on 3 Deliveries in both versions: listed as written, listed as edited, gone after delete; statuses add 200, list 200, edit 200, list 200, delete 204, list 200; fields id, deliveryId, text, createdAt, createdOn, lastEditedAt, lastEditedOn, authorDisplayName, canModify; note-1..note-6 rows 3 compared 0 different each. Values of lastUpdated, creationTime, concurrencyToken, createdAt, lastEditedAt are masked.
 ```
-
-observation_gap
-
-#### Waiver
-
-None.

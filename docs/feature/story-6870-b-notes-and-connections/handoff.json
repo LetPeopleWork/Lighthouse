@@ -292,7 +292,7 @@
 "counters": {
 "D": 3,
 "E": 7,
-"F": 187,
+"F": 189,
 "K": 3,
 "P": 4,
 "S": 2,
@@ -669,12 +669,11 @@
 "verdict": "met"
 },
 "E3": {
-"class": "observation_gap",
 "observations": [
-"F179",
-"F180"
+"F188",
+"F189"
 ],
-"verdict": "unmet"
+"verdict": "met"
 },
 "E4": {
 "observations": [
@@ -695,12 +694,11 @@
 "verdict": "met"
 },
 "E7": {
-"class": "observation_gap",
 "observations": [
-"F179",
-"F180"
+"F188",
+"F189"
 ],
-"verdict": "unmet"
+"verdict": "met"
 }
 },
 "expectations": {
@@ -848,14 +846,11 @@
 "F178": "probe architecture-rules (exit 0): Total tests 3058, Passed 3058, Test Run Successful. Passing tests include NoApiType_HoldsTheDatabaseContext and ATypeThatHoldsTheDatabaseContext_IsNamed_AndOneThatOnlyReadsThroughARepositoryIsNot (the rule names a made-up offender).",
 "F179": "probe backend-tests DeliveryNote (exit 0): 63 of 63 passed. Refusals: ChangingANoteThatDoesNotExist_IsNotFound_AndCreatesNoProfile (edit, delete); ChangingTheNotesOfAnArchivedDelivery_IsRefusedAsArchived_BeforeAMissingNoteIsMentioned_AndCreatesNoProfile (add, edit, delete); ACallerWhoMayOnlyRead_IsForbidden_BeforeAnArchivedDeliveryOrAMissingNoteIsMentioned_AndGetsNoProfile (add, edit, delete); SomebodyElseMayNotCorrectAnAuthoredNote; SomebodyElseMayNotWithdrawAnAuthoredNote; AddNote_WithoutWriteAccess_IsRefusedAndStoresNothing; blank text answers BadRequest, Conflict when archived, NotFound for a missing note, Forbidden for another's note, and the note stays. Success: AddNote_StoresTheTextAndReturnsIt, GetNotes_ReturnsTheNewestFirst, TheAuthorMayCorrectTheirOwnNote, TheAuthorMayWithdrawTheirOwnNote, CorrectingANoteMarksItEditedWithoutMovingItsCreationDay. Routes: EachNoteAction_AnswersAtTheMethodAndAddressClientsCall GET '', POST '', PUT /{noteId:int}, DELETE /{noteId:int}. No passing test name states the status of a successful call, the wire field names a client reads, or a comparison with the earlier version.",
 "F18": "the port over the database context",
-"F180": "probe deliveries-answers-compare 452aa3c87f8e6438d0fb0b9ae80bda469d3eac65 (exit 2) gave no comparison. Exact message: 'WHAT: ProbeTimedOut: deliveries-answers-compare did not exit within 60 seconds / WHY: command deliveries-answers-compare was still running at its timeout of 60 seconds, so it was ended. / HOW: ... If the command is only slow, raise its timeout in .nwave/examine.json (at most 7200 seconds), commit it, then rebuild the examine prompt.'",
 "F181": "probe ef-model-unchanged 452aa3c87f8e6438d0fb0b9ae80bda469d3eac65 (exit 0): Sqlite and Postgres each 'No changes have been made to the model since the last migration.'; migration files changed since that commit: none, for both.",
 "F182": "probe backend-tests Connection (exit 0): 1401 of 1401 passed. Includes A_stored_secret_left_out_of_a_save_keeps_its_value; A_stored_secret_sent_without_a_value_keeps_its_value_even_when_it_is_not_marked_as_a_secret; UpdateWorkTrackingSystemConnection_EmptySecretValue_PreservesExistingSecretAsync; UpdateWorkTrackingSystemConnection_NonEmptySecretValue_UpdatesSecretAsync; A_save_replaces_the_values_of_stored_settings_but_not_whether_they_are_secret_or_optional; A_setting_the_connection_did_not_have_is_added_with_its_secret_and_optional_marks; A_plain_setting_sent_blank_is_stored_blank.",
 "F183": "probe backend-tests DemoData (exit 0): 109 of 109 passed. Includes The_demo_connection_has_its_fixed_id_its_name_and_every_setting_the_demo_files_need; LoadScenario_AddsDemoDataWorkTrackingConnection; CreateDemoTeam_GoodThroughputTeam_EstimatesInStoryPointsFromTheDemoConnection; LoadScenario_AddsTeamsForScenarios; LoadScenario_AddsProjectsForScenarios; Loading_a_demo_scenario_leaves_only_the_demo_connection_where_two_other_connections_were_stored; DemoScenarioZero_EveryCompletedItem_HasInterpolatedJourney_SoLastDoingStatePaceBandEqualsCycleTimePercentiles.",
-"F184": "The before/after comparison of Delivery answers cannot run: the examine probe ends deliveries-answers-compare after 60 seconds.",
-"F185": "E3 (status and fields) and E7 (same answer as before) have no other public observation. This is a gap in evidence, not an observed product failure.",
-"F186": "Owner: host. Raise the timeout of deliveries-answers-compare in .nwave/examine.json, commit, rebuild the examine prompt, and examine E3 and E7 again, or waive the two observation_gap rows.",
-"F187": "O13",
+"F188": "backend-tests DeliveryNote on 54011f93a: 63 of 63 passed. Refusals: ACallerWhoMayOnlyRead_IsForbidden_BeforeAnArchivedDeliveryOrAMissingNoteIsMentioned_AndGetsNoProfile (add, edit missing, delete missing), AddNote_WithoutWriteAccess_IsRefusedAndStoresNothing, ChangingANoteThatDoesNotExist_IsNotFound_AndCreatesNoProfile (edit, delete), ChangingTheNotesOfAnArchivedDelivery_IsRefusedAsArchived_BeforeAMissingNoteIsMentioned_AndCreatesNoProfile (add, edit, delete), SomebodyElseMayNotCorrect/Withdraw..., blank text 400/409/403/404 cases leaving notes as they were. Routes and use: EachNoteAction_AnswersAtTheMethodAndAddressClientsCall (GET, POST, PUT /{noteId}, DELETE /{noteId}), AddNote_StoresTheTextAndReturnsIt, CorrectingANoteMarksItEdited..., TheAuthorMayWithdrawTheirOwnNote, GetNotes tests.",
+"F189": "deliveries-answers-compare bdcfc571c (before the feature) against candidate 54011f93a: rc 0, VERDICT IDENTICAL, all 48 Delivery answers match. Notes on 3 Deliveries in both versions: listed as written, listed as edited, gone after delete; statuses add 200, list 200, edit 200, list 200, delete 204, list 200; fields id, deliveryId, text, createdAt, createdOn, lastEditedAt, lastEditedOn, authorDisplayName, canModify; note-1..note-6 rows 3 compared 0 different each. Values of lastUpdated, creationTime, concurrencyToken, createdAt, lastEditedAt are masked.",
 "F19": "registers the new types as scoped",
 "F2": "Promises writes the notes of a Delivery and Tracker integration writes its connections, so six writers outside a module remain",
 "F20": "calls Promises instead of the database context",
@@ -943,16 +938,6 @@
 "F95": "Through the notes controller, edit and delete a note id that does not exist, on a Delivery that holds one note.",
 "F96": "Both answer Not Found, the caller's profile is never asked for, and the one stored note keeps its text and has no edit mark.",
 "F97": "A person who changes a note that is gone is told it is not found, and no user profile is stored for that call."
-},
-"outside": {
-"notes": [
-{
-"how": "F186",
-"locator": "F187",
-"what": "F184",
-"why": "F185"
-}
-]
 },
 "product": {
 "promises": [
