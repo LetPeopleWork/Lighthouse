@@ -26,6 +26,17 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
         }
 
         /// <summary>
+        /// When the item last left <paramref name="state"/>, or null when it never did.
+        /// </summary>
+        public static DateTime? LastExitFrom(IEnumerable<WorkItemStateTransition> transitions, string state)
+        {
+            return transitions
+                .Where(transition => transition.FromState == state)
+                .Select(transition => (DateTime?)transition.TransitionedAt)
+                .Max();
+        }
+
+        /// <summary>
         /// The state an item was in on <paramref name="asOf"/> and when it entered it, or null when the history says
         /// nothing about that day and the caller should keep the item's current state.
         /// </summary>

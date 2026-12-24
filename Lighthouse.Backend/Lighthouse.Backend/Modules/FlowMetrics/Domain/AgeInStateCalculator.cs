@@ -63,11 +63,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
                 return null;
             }
 
-            var lastExit = item.SyncedTransitions
-                .Where(transition => transition.FromState == state)
-                .Select(transition => (DateTime?)transition.TransitionedAt)
-                .DefaultIfEmpty(null)
-                .Max();
+            var lastExit = StateHistory.LastExitFrom(item.SyncedTransitions, state);
 
             return lastExit.HasValue
                 ? CumulativeAgeAtExit(item.StartedDate.Value, lastExit.Value)
