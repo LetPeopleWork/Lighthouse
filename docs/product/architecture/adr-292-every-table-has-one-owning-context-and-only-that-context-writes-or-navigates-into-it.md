@@ -62,20 +62,21 @@ context. Those references force a load across the border and hide who may change
 
 ## State of the lists
 
-| List of today's exceptions | When the rule came (2026-12-06) | Epic 6511 ended (2026-12-11) | Before Story 6870 (2026-12-23) | Story 6870, feature A (2026-12-24) | Story 6870, delivery notes (2026-12-24) |
-|---|---|---|---|---|---|
-| Navigations into another context's entity | 12 | 4 | 6 | 6 | **6** |
-| Writes into another context's table | 26 | 20 | 17 | 17 | **17** |
-| Platform writes by design | 6 | 6 | 5 | 5 | **5** |
-| Writers not yet in a module | 38 | 38 | 30 | 10 | **9** |
+| List of today's exceptions | When the rule came (2026-12-06) | Epic 6511 ended (2026-12-11) | Before Story 6870 (2026-12-23) | Story 6870, feature A (2026-12-24) | Story 6870, delivery notes (2026-12-24) | Story 6870, connection settings (2026-12-24) |
+|---|---|---|---|---|---|---|
+| Navigations into another context's entity | 12 | 4 | 6 | 6 | 6 | **6** |
+| Writes into another context's table | 26 | 20 | 17 | 17 | 17 | **17** |
+| Platform writes by design | 6 | 6 | 5 | 5 | 5 | **5** |
+| Writers not yet in a module | 38 | 38 | 30 | 10 | 9 | **6** |
 
 - The six navigations are `WorkItem.Team`, `Feature.UpperUnits` (before Epic 6455 `Feature.Portfolios`),
   `LeafCapacity.Team`, `DefaultSizeGuess.Portfolio`, `UnitRefinementSettingsRecord.Team` and
   `WorkTrackingSystemConnection.DefaultsByLevel`.
 - Of the 17 writes, 13 are connectors and the parent selection filling items they hand to Work Items; a setter on such
   an object counts as a write. They have no Story yet.
-- Of the 21 lines that left the last list, 19 went with feature A and one with the delivery notes, which Promises now
-  writes itself. The API key seeder moved into Access before them.
-- Of the 9 writers not yet in a module, four stay on purpose (decision 4). The other five are the subject of the rest of
-  Story 6870: the connection's settings, the demo connection (two lines), and Access's embed tokens and its "everyone
-  signed in" seeder.
+- Of the 24 lines that left the last list, 19 went with feature A and one with the delivery notes, which Promises now
+  writes itself. Three went with the connection settings: a connection merges its own name, sign-in method and options
+  (`WorkTrackingSystemConnection.ChangeSettings`), and Tracker integration builds the demo connection
+  (`IWorkTrackingSystemFactory.CreateDemoConnection`). The API key seeder moved into Access before them.
+- Of the 6 writers not yet in a module, four stay on purpose (decision 4). The other two are the subject of the rest of
+  Story 6870: Access's embed tokens and its "everyone signed in" seeder.
