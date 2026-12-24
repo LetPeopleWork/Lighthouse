@@ -139,6 +139,30 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
                 (service, team) => service.GetAgeInStatePercentilesForTeam(team, Start, End),
                 (service, portfolio) => service.GetAgeInStatePercentilesForPortfolio(portfolio, Start, End))];
 
+        public IReadOnlyDictionary<string, IReadOnlyDictionary<int, int>> CycleTimeData(int? definitionId = null)
+            => Ask<IReadOnlyDictionary<string, IReadOnlyDictionary<int, int>>>(
+                (service, team) => service.GetCycleTimeDataForTeam(team, Start, End, definitionId)
+                    .ToDictionary(entry => entry.WorkItem.ReferenceId, entry => (IReadOnlyDictionary<int, int>)DaysByDefinition(entry.NamedCycleTimes)),
+                (service, portfolio) => service.GetNamedCycleTimeDataForPortfolio(portfolio, Start, End, definitionId)
+                    .ToDictionary(entry => entry.Feature.ReferenceId, entry => (IReadOnlyDictionary<int, int>)DaysByDefinition(entry.NamedCycleTimes)));
+
+        public IReadOnlyList<int> CycleTimePercentiles(int? definitionId = null)
+            => [.. Ask(
+                (service, team) => definitionId.HasValue
+                    ? service.GetNamedCycleTimePercentilesForTeam(team, Start, End, definitionId.Value)
+                    : service.GetCycleTimePercentilesForTeam(team, Start, End),
+                (service, portfolio) => definitionId.HasValue
+                    ? service.GetNamedCycleTimePercentilesForPortfolio(portfolio, Start, End, definitionId.Value)
+                    : service.GetCycleTimePercentilesForPortfolio(portfolio, Start, End)).Select(entry => entry.Value)];
+
+        public CycleTimePercentilesInfoDto PercentilesInfo(int? definitionId = null, DateTime? from = null, DateTime? to = null)
+            => Ask(
+                (service, team) => service.GetCycleTimePercentilesInfoForTeam(team, from ?? Start, to ?? End, definitionId),
+                (service, portfolio) => service.GetCycleTimePercentilesInfoForPortfolio(portfolio, from ?? Start, to ?? End, definitionId));
+
+        private static Dictionary<int, int> DaysByDefinition(IReadOnlyList<NamedCycleTimeValue> values)
+            => values.ToDictionary(value => value.DefinitionId, value => value.Days);
+
         private TAnswer Ask<TAnswer>(
             Func<ITeamMetricsService, Team, TAnswer> leaf,
             Func<IUpperUnitMetricsService, Portfolio, TAnswer> upper)
