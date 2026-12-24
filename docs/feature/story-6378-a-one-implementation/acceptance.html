@@ -241,6 +241,250 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Look at where each rule for age in state, time per state, flow efficiency and named cycle time is declared in the built product
+</code></pre>
+
+<pre><code>Each rule is declared once, on its own calculator among the module&#x27;s pure rules, and on no contract; each calculator can be called without a metrics service
+</code></pre>
+
+<pre><code>A maintainer finds each state-time rule once, in a class named after what it does
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/StateTimeRulesStandInTheDomainArchUnitTest.cs</p>
+
+<p>EachStateTimeRule_IsDeclaredOnce_OnItsOwnCalculatorInTheDomain</p>
+
+<pre><code>A second copy of a rule under a different name stays on a metrics service
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Look at which parts of flow metrics put an item&#x27;s state changes in order
+</code></pre>
+
+<pre><code>Only the state history does
+</code></pre>
+
+<pre><code>A maintainer finds one walk over the state changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/StateTimeRulesStandInTheDomainArchUnitTest.cs</p>
+
+<p>OnlyTheStateHistory_PutsAnItemsStateChangesInOrder</p>
+
+<pre><code>A second walk picks the earliest or latest change by hand without sorting
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Look at what the age in state and time per state calculators use
+</code></pre>
+
+<pre><code>Both exist and neither uses the other
+</code></pre>
+
+<pre><code>A maintainer can change one of the two computations without moving the other
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/StateTimeRulesStandInTheDomainArchUnitTest.cs</p>
+
+<p>AgeInStateAndTimePerState_DoNotDependOnEachOther</p>
+
+<pre><code>Both reach each other through a third type
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Look at what the shared base class still hands the metrics services, who fetches services and who uses the process-wide cache
+</code></pre>
+
+<pre><code>The list of members left on the base class is shorter by the moved ones and matches the product both ways; the other two lists are unchanged
+</code></pre>
+
+<pre><code>The base class only gets smaller
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsServicesAreComposedArchUnitTest.cs</p>
+
+<p>TheMetricsBaseClass_HoldsOnlyTheMembersStillOnTheList</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>List the product files that use one of the two old metrics contracts
+</code></pre>
+
+<pre><code>The list matches both ways, so a new use fails; this step adds no use
+</code></pre>
+
+<pre><code>The old contracts do not spread
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OldMetricsContractsAreNotSpreadArchUnitTest.cs</p>
+
+<p>OldMetricsContractsAreNotSpreadArchUnitTest</p>
+
+<pre><code>This step adds a use of an old contract, because the list test is written by a later step and does not exist yet
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask the API for time in state, flow efficiency, age in state and named cycle times of units on each level
+</code></pre>
+
+<pre><code>Every answer is the same as before; the existing API tests pass unmodified
+</code></pre>
+
+<pre><code>No chart or number changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/CumulativeStateTimeReadApiIntegrationTest.cs</p>
+
+<p>CumulativeStateTimeReadApiIntegrationTest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask for age-in-state percentiles of twenty finished items over three states
+</code></pre>
+
+<pre><code>The percentiles never fall along the workflow, with the same values as before
+</code></pre>
+
+<pre><code>The age in state chart is unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Domain/AgeInStateCalculatorTest.cs</p>
+
+<p>ComputeAgeInStatePercentiles_AllReturnedStates_RisesMonotonicallyLeftToRight</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask for the items behind one state&#x27;s bar
+</code></pre>
+
+<pre><code>The rows of the items add up to the bar, as before
+</code></pre>
+
+<pre><code>The time in state drill-down agrees with its bar
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Domain/CumulativeStateTimeCalculatorTest.cs</p>
+
+<p>ComputeCumulativeStateTimeItems_KnownState_ReturnsOneRowPerContributingItemWhoseDaysSumToBarTotal</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask for time in state when an item entered its current state after the window ends
+</code></pre>
+
+<pre><code>It adds nothing for that stay and never a negative amount
+</code></pre>
+
+<pre><code>No state shows time from after the chosen dates
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Domain/CumulativeStateTimeCalculatorTest.cs</p>
+
+<p>Cumulative_InFlightItemEnteredCurrentStateAfterWindowEnd_ContributesZeroOngoingNotNegative</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

@@ -53,6 +53,144 @@
 "stimulus": "F317",
 "user_result": "F319"
 }
+],
+"S2": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F326",
+"test": "EachStateTimeRule_IsDeclaredOnce_OnItsOwnCalculatorInTheDomain",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/StateTimeRulesStandInTheDomainArchUnitTest.cs"
+},
+"expected": "F324",
+"stimulus": "F323",
+"user_result": "F325"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F330",
+"test": "OnlyTheStateHistory_PutsAnItemsStateChangesInOrder",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/StateTimeRulesStandInTheDomainArchUnitTest.cs"
+},
+"expected": "F328",
+"stimulus": "F327",
+"user_result": "F329"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F334",
+"test": "AgeInStateAndTimePerState_DoNotDependOnEachOther",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/StateTimeRulesStandInTheDomainArchUnitTest.cs"
+},
+"expected": "F332",
+"stimulus": "F331",
+"user_result": "F333"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "TheMetricsBaseClass_HoldsOnlyTheMembersStillOnTheList",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsServicesAreComposedArchUnitTest.cs"
+},
+"expected": "F336",
+"stimulus": "F335",
+"user_result": "F337"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F341",
+"test": "OldMetricsContractsAreNotSpreadArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OldMetricsContractsAreNotSpreadArchUnitTest.cs"
+},
+"expected": "F339",
+"stimulus": "F338",
+"user_result": "F340"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "CumulativeStateTimeReadApiIntegrationTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/CumulativeStateTimeReadApiIntegrationTest.cs"
+},
+"expected": "F343",
+"stimulus": "F342",
+"user_result": "F344"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F160"
+],
+"test": "ComputeAgeInStatePercentiles_AllReturnedStates_RisesMonotonicallyLeftToRight",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Domain/AgeInStateCalculatorTest.cs"
+},
+"expected": "F346",
+"stimulus": "F345",
+"user_result": "F347"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F161"
+],
+"test": "ComputeCumulativeStateTimeItems_KnownState_ReturnsOneRowPerContributingItemWhoseDaysSumToBarTotal",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Domain/CumulativeStateTimeCalculatorTest.cs"
+},
+"expected": "F349",
+"stimulus": "F348",
+"user_result": "F350"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F162"
+],
+"test": "Cumulative_InFlightItemEnteredCurrentStateAfterWindowEnd_ContributesZeroOngoingNotNegative",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Domain/CumulativeStateTimeCalculatorTest.cs"
+},
+"expected": "F352",
+"stimulus": "F351",
+"user_result": "F353"
+}
 ]
 },
 "counters": {
@@ -60,7 +198,7 @@
 "C": 2,
 "D": 14,
 "E": 7,
-"F": 322,
+"F": 353,
 "K": 17,
 "L": 6,
 "N": 3,
@@ -3827,9 +3965,40 @@
 "F320": "The refresh interval is 10 minutes for leaf units and 40 minutes for upper units. A metric of a leaf unit, of an upper unit and of a unit one level higher is remembered and asked again one second before its level's interval is over, and once it is over.",
 "F321": "One second before, the remembered answer comes back; once the interval is over, the metric is calculated again. This holds for a leaf unit at 10 minutes and at 40 minutes for an upper unit on the second and on the third level.",
 "F322": "Numbers are as fresh as before: a unit's metrics are recalculated after the refresh interval set for its own level, on every level.",
+"F323": "Look at where each rule for age in state, time per state, flow efficiency and named cycle time is declared in the built product",
+"F324": "Each rule is declared once, on its own calculator among the module's pure rules, and on no contract; each calculator can be called without a metrics service",
+"F325": "A maintainer finds each state-time rule once, in a class named after what it does",
+"F326": "A second copy of a rule under a different name stays on a metrics service",
+"F327": "Look at which parts of flow metrics put an item's state changes in order",
+"F328": "Only the state history does",
+"F329": "A maintainer finds one walk over the state changes",
 "F33": "Behaviour-free. Routes, DTO shapes, answers, cache lifetimes and event reactions stay the same. A cache key may change its spelling, never whose entry is whose.",
+"F330": "A second walk picks the earliest or latest change by hand without sorting",
+"F331": "Look at what the age in state and time per state calculators use",
+"F332": "Both exist and neither uses the other",
+"F333": "A maintainer can change one of the two computations without moving the other",
+"F334": "Both reach each other through a third type",
+"F335": "Look at what the shared base class still hands the metrics services, who fetches services and who uses the process-wide cache",
+"F336": "The list of members left on the base class is shorter by the moved ones and matches the product both ways; the other two lists are unchanged",
+"F337": "The base class only gets smaller",
+"F338": "List the product files that use one of the two old metrics contracts",
+"F339": "The list matches both ways, so a new use fails; this step adds no use",
 "F34": "SonarAnalyzer S107 allows 7 constructor parameters and does not count those passed to a base constructor. No new suppression. UpperUnitMetricsService has at most 7 when the base class goes in S4. TeamMetricsService keeps its existing suppression until part B.",
+"F340": "The old contracts do not spread",
+"F341": "This step adds a use of an old contract, because the list test is written by a later step and does not exist yet",
+"F342": "Ask the API for time in state, flow efficiency, age in state and named cycle times of units on each level",
+"F343": "Every answer is the same as before; the existing API tests pass unmodified",
+"F344": "No chart or number changes",
+"F345": "Ask for age-in-state percentiles of twenty finished items over three states",
+"F346": "The percentiles never fall along the workflow, with the same values as before",
+"F347": "The age in state chart is unchanged",
+"F348": "Ask for the items behind one state's bar",
+"F349": "The rows of the items add up to the bar, as before",
 "F35": "Maintainer decision M5: a difference between levels is an error until a reason is shown. A difference found while merging is never merged away silently and never changed here: it is pinned by a test, added to the difference table and put to the maintainer.",
+"F350": "The time in state drill-down agrees with its bar",
+"F351": "Ask for time in state when an item entered its current state after the window ends",
+"F352": "It adds nothing for that stay and never a negative amount",
+"F353": "No state shows time from after the chosen dates",
 "F36": "Open, for the maintainer (L9): Cycle Time percentiles with nothing closed answer four zeros on a leaf unit and an empty list on an upper unit, so the comparison with the previous period differs too. Part A keeps each answer in one named place and pins it.",
 "F39": "Ratchets: every architecture list is written inline, compared both ways and never loosened. An entry moves to the type that now holds the code and the old key leaves in the same commit.",
 "F4": "A unit is never shown the numbers of another unit, also when a leaf unit and an upper unit have the same number.",

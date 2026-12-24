@@ -97,6 +97,281 @@ None.
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P3
+
+```text
+Look at where each rule for age in state, time per state, flow efficiency and named cycle time is declared in the built product
+```
+
+```text
+Each rule is declared once, on its own calculator among the module's pure rules, and on no contract; each calculator can be called without a metrics service
+```
+
+```text
+A maintainer finds each state-time rule once, in a class named after what it does
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/StateTimeRulesStandInTheDomainArchUnitTest\.cs
+
+EachStateTimeRule\_IsDeclaredOnce\_OnItsOwnCalculatorInTheDomain
+
+```text
+A second copy of a rule under a different name stays on a metrics service
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Look at which parts of flow metrics put an item's state changes in order
+```
+
+```text
+Only the state history does
+```
+
+```text
+A maintainer finds one walk over the state changes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/StateTimeRulesStandInTheDomainArchUnitTest\.cs
+
+OnlyTheStateHistory\_PutsAnItemsStateChangesInOrder
+
+```text
+A second walk picks the earliest or latest change by hand without sorting
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Look at what the age in state and time per state calculators use
+```
+
+```text
+Both exist and neither uses the other
+```
+
+```text
+A maintainer can change one of the two computations without moving the other
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/StateTimeRulesStandInTheDomainArchUnitTest\.cs
+
+AgeInStateAndTimePerState\_DoNotDependOnEachOther
+
+```text
+Both reach each other through a third type
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Look at what the shared base class still hands the metrics services, who fetches services and who uses the process-wide cache
+```
+
+```text
+The list of members left on the base class is shorter by the moved ones and matches the product both ways; the other two lists are unchanged
+```
+
+```text
+The base class only gets smaller
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsServicesAreComposedArchUnitTest\.cs
+
+TheMetricsBaseClass\_HoldsOnlyTheMembersStillOnTheList
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+List the product files that use one of the two old metrics contracts
+```
+
+```text
+The list matches both ways, so a new use fails; this step adds no use
+```
+
+```text
+The old contracts do not spread
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OldMetricsContractsAreNotSpreadArchUnitTest\.cs
+
+OldMetricsContractsAreNotSpreadArchUnitTest
+
+```text
+This step adds a use of an old contract, because the list test is written by a later step and does not exist yet
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Ask the API for time in state, flow efficiency, age in state and named cycle times of units on each level
+```
+
+```text
+Every answer is the same as before; the existing API tests pass unmodified
+```
+
+```text
+No chart or number changes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/CumulativeStateTimeReadApiIntegrationTest\.cs
+
+CumulativeStateTimeReadApiIntegrationTest
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Ask for age-in-state percentiles of twenty finished items over three states
+```
+
+```text
+The percentiles never fall along the workflow, with the same values as before
+```
+
+```text
+The age in state chart is unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Domain\/AgeInStateCalculatorTest\.cs
+
+ComputeAgeInStatePercentiles\_AllReturnedStates\_RisesMonotonicallyLeftToRight
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Ask for the items behind one state's bar
+```
+
+```text
+The rows of the items add up to the bar, as before
+```
+
+```text
+The time in state drill-down agrees with its bar
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Domain\/CumulativeStateTimeCalculatorTest\.cs
+
+ComputeCumulativeStateTimeItems\_KnownState\_ReturnsOneRowPerContributingItemWhoseDaysSumToBarTotal
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Ask for time in state when an item entered its current state after the window ends
+```
+
+```text
+It adds nothing for that stay and never a negative amount
+```
+
+```text
+No state shows time from after the chosen dates
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Domain\/CumulativeStateTimeCalculatorTest\.cs
+
+Cumulative\_InFlightItemEnteredCurrentStateAfterWindowEnd\_ContributesZeroOngoingNotNegative
+
+None.
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
