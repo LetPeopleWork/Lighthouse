@@ -1,13 +1,23 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Services.Implementation.Seeding;
 using Lighthouse.Backend.Tests.TestHelpers;
-using Microsoft.Extensions.Logging;
-using Moq;
+using Lighthouse.Backend.Data;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
 {
-    public class TerminologySeederTests() : IntegrationTestBase
+    [TestFixture]
+    public class TerminologySeederTests
     {
+        private ServicePortHarness harness = null!;
+
+        [SetUp]
+        public void SetUp() => harness = new ServicePortHarness();
+
+        [TearDown]
+        public void TearDown() => harness.Dispose();
+
         [Test]
         [TestCase("workItem", "Work Item")]
         [TestCase("workItems", "Work Items")]
@@ -32,11 +42,9 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         [TestCase("deliveries", "Deliveries")]
         public async Task SeedAsync_AddsTerminology_WhenDatabaseIsEmpty(string key, string expectedDefaultValue)
         {
-            var subject = CreateSubject();
+            await Seed();
 
-            await subject.Seed();
-
-            var entry = DatabaseContext.TerminologyEntries.Single(t => t.Key == key);
+            var entry = Stored(context => context.TerminologyEntries.Single(t => t.Key == key));
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(entry.DefaultValue, Is.EqualTo(expectedDefaultValue));
@@ -48,21 +56,18 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         public async Task SeedAsync_UpdatesDefaultValueAndDescription_WhenEntryExists()
         {
             // Arrange
-            DatabaseContext.TerminologyEntries.Add(new TerminologyEntry
+            await Given(new TerminologyEntry
             {
                 Key = "workItem",
                 DefaultValue = "Old Value",
                 Description = "Old Description"
             });
-            await DatabaseContext.SaveChangesAsync();
-
-            var subject = CreateSubject();
 
             // Act
-            await subject.Seed();
+            await Seed();
 
             // Assert
-            var entry = DatabaseContext.TerminologyEntries.Single(t => t.Key == "workItem");
+            var entry = Stored(context => context.TerminologyEntries.Single(t => t.Key == "workItem"));
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(entry.DefaultValue, Is.EqualTo("Work Item"));
@@ -74,23 +79,20 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         public async Task SeedAsync_DoesNotDuplicate_WhenTerminologyAlreadyExists()
         {
             // Arrange
-            DatabaseContext.TerminologyEntries.Add(new TerminologyEntry
+            await Given(new TerminologyEntry
             {
                 Key = "team",
                 DefaultValue = "Team",
                 Description = "Existing description"
             });
-            await DatabaseContext.SaveChangesAsync();
-
-            var subject = CreateSubject();
 
             // Act
-            await subject.Seed();
+            await Seed();
 
             // Assert
-            var entries = DatabaseContext.TerminologyEntries
+            var entries = Stored(context => context.TerminologyEntries
                 .Where(t => t.Key == "team")
-                .ToList();
+                .ToList());
 
             Assert.That(entries, Has.Count.EqualTo(1));
         }
@@ -101,22 +103,19 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         public async Task SeedAsync_RemovesDeprecatedTerminology(string deprecatedKey)
         {
             // Arrange
-            DatabaseContext.TerminologyEntries.Add(new TerminologyEntry
+            await Given(new TerminologyEntry
             {
                 Key = deprecatedKey,
                 DefaultValue = "Deprecated",
                 Description = "Old terminology"
             });
-            await DatabaseContext.SaveChangesAsync();
-
-            var subject = CreateSubject();
 
             // Act
-            await subject.Seed();
+            await Seed();
 
             // Assert
-            var deprecatedEntry = DatabaseContext.TerminologyEntries
-                .FirstOrDefault(t => t.Key == deprecatedKey);
+            var deprecatedEntry = Stored(context => context.TerminologyEntries
+                .FirstOrDefault(t => t.Key == deprecatedKey));
 
             Assert.That(deprecatedEntry, Is.Null);
         }
@@ -124,11 +123,9 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         [Test]
         public async Task SeedAsync_AddsAllExpectedTerminology()
         {
-            var subject = CreateSubject();
+            await Seed();
 
-            await subject.Seed();
-
-            var entries = DatabaseContext.TerminologyEntries.ToList();
+            var entries = Stored(context => context.TerminologyEntries.ToList());
 
             Assert.That(entries, Has.Count.EqualTo(23));
         }
@@ -136,15 +133,13 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         [Test]
         public async Task SeedAsync_CanBeCalledMultipleTimes_WithoutErrors()
         {
-            var subject = CreateSubject();
-
             // Act
-            await subject.Seed();
-            await subject.Seed();
-            await subject.Seed();
+            await Seed();
+            await Seed();
+            await Seed();
 
             // Assert
-            var entries = DatabaseContext.TerminologyEntries.ToList();
+            var entries = Stored(context => context.TerminologyEntries.ToList());
             Assert.That(entries, Has.Count.EqualTo(23)); // Should still be 23, not duplicated
         }
 
@@ -154,26 +149,20 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
             // Arrange
             var deprecatedKeys = new[] { "workItemQuery", "query" };
             
-            foreach (var key in deprecatedKeys)
+            await Given(deprecatedKeys.Select(key => (object)new TerminologyEntry
             {
-                DatabaseContext.TerminologyEntries.Add(new TerminologyEntry
-                {
-                    Key = key,
-                    DefaultValue = "Deprecated",
-                    Description = "Old"
-                });
-            }
-            await DatabaseContext.SaveChangesAsync();
-
-            var subject = CreateSubject();
+                Key = key,
+                DefaultValue = "Deprecated",
+                Description = "Old"
+            }).ToArray());
 
             // Act
-            await subject.Seed();
+            await Seed();
 
             // Assert
-            var remainingDeprecated = DatabaseContext.TerminologyEntries
+            var remainingDeprecated = Stored(context => context.TerminologyEntries
                 .Where(t => deprecatedKeys.Contains(t.Key))
-                .ToList();
+                .ToList());
 
             Assert.That(remainingDeprecated, Is.Empty);
         }
@@ -182,28 +171,42 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         public async Task SeedAsync_PreservesId_WhenUpdatingExistingEntry()
         {
             // Arrange
-            DatabaseContext.TerminologyEntries.Add(new TerminologyEntry
+            await Given(new TerminologyEntry
             {
                 Key = "portfolio",
                 DefaultValue = "Old",
                 Description = "Old"
             });
-            await DatabaseContext.SaveChangesAsync();
 
-            var originalId = DatabaseContext.TerminologyEntries.Single(t => t.Key == "portfolio").Id;
-            var subject = CreateSubject();
+            var originalId = Stored(context => context.TerminologyEntries.Single(t => t.Key == "portfolio").Id);
 
             // Act
-            await subject.Seed();
+            await Seed();
 
             // Assert
-            var entry = DatabaseContext.TerminologyEntries.Single(t => t.Key == "portfolio");
+            var entry = Stored(context => context.TerminologyEntries.Single(t => t.Key == "portfolio"));
             Assert.That(entry.Id, Is.EqualTo(originalId)); // ID should not change
         }
 
-        private TerminologySeeder CreateSubject()
+        private async Task Given(params object[] rows)
         {
-            return new TerminologySeeder(DatabaseContext, Mock.Of<ILogger<TerminologySeeder>>());
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            context.AddRange(rows);
+            await context.SaveChangesAsync();
+        }
+
+        private async Task Seed()
+        {
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            await new TerminologySeeder(context, NullLogger<TerminologySeeder>.Instance).Seed();
+        }
+
+        private TFound Stored<TFound>(Func<LighthouseAppContext, TFound> read)
+        {
+            using var scope = harness.NewScope();
+            return read(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>());
         }
     }
 }

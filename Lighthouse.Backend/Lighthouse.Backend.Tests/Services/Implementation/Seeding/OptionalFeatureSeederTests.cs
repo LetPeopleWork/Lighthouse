@@ -2,14 +2,24 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.OptionalFeatures;
 using Lighthouse.Backend.Services.Implementation.Seeding;
 using Lighthouse.Backend.Tests.TestHelpers;
-using Microsoft.Extensions.Logging;
-using Moq;
+using Lighthouse.Backend.Data;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 
 namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
 {
-    public class OptionalFeatureSeederTests() : IntegrationTestBase
+    [TestFixture]
+    public class OptionalFeatureSeederTests
     {
+        private ServicePortHarness harness = null!;
+
+        [SetUp]
+        public void SetUp() => harness = new ServicePortHarness();
+
+        [TearDown]
+        public void TearDown() => harness.Dispose();
+
         private static readonly string[] TheSettingsTheProductSeeds =
         [
             OptionalFeatureKeys.FeatureOrderingKey,
@@ -37,7 +47,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         public async Task SeedAsync_RemovesDeprecatedFeatures(string deprecatedKey, bool leftEnabled)
         {
             // Arrange
-            DatabaseContext.OptionalFeatures.Add(new OptionalFeature
+            await Given(new OptionalFeature
             {
                 Id = 0,
                 Key = deprecatedKey,
@@ -46,16 +56,13 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
                 Enabled = leftEnabled,
                 IsPreview = false
             });
-            await DatabaseContext.SaveChangesAsync();
-
-            var subject = CreateSubject();
 
             // Act
-            await subject.Seed();
+            await Seed();
 
             // Assert
-            var deprecatedFeature = DatabaseContext.OptionalFeatures
-                .FirstOrDefault(f => f.Key == deprecatedKey);
+            var deprecatedFeature = Stored(context => context.OptionalFeatures
+                .FirstOrDefault(f => f.Key == deprecatedKey));
 
             Assert.That(deprecatedFeature, Is.Null);
         }
@@ -63,28 +70,24 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         [Test]
         public async Task SeedAsync_OnAnEmptyDatabase_NeverAddsTheRetiredFasterUpdatesSwitch()
         {
-            var subject = CreateSubject();
-
             // Act
-            await subject.Seed();
+            await Seed();
 
             // Assert
-            Assert.That(DatabaseContext.OptionalFeatures.Any(f => f.Key == OptionalFeatureKeys.DeltaSyncKey), Is.False);
+            Assert.That(Stored(context => context.OptionalFeatures.Any(f => f.Key == OptionalFeatureKeys.DeltaSyncKey)), Is.False);
         }
 
         // The fill always runs, so a new instance has neither the setting nor any record of having switched it.
         [Test]
         public async Task SeedAsync_OnAnEmptyDatabase_NeverAddsTheHistoryFillNorARecordAboutIt()
         {
-            var subject = CreateSubject();
-
-            await subject.Seed();
+            await Seed();
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(DatabaseContext.OptionalFeatures.Any(feature => feature.Key == OverTimeHistoryFillKey), Is.False,
+                Assert.That(Stored(context => context.OptionalFeatures.Any(feature => feature.Key == OverTimeHistoryFillKey)), Is.False,
                     "A new instance was given a history fill setting, though there is nothing left to switch.");
-                Assert.That(DatabaseContext.AppSettings.Any(setting => setting.Key == "OptionalFeatures:HistoryFillSwitchedOnByDefault"), Is.False,
+                Assert.That(Stored(context => context.AppSettings.Any(setting => setting.Key == "OptionalFeatures:HistoryFillSwitchedOnByDefault")), Is.False,
                     "A new instance was given a record of switching the history fill on, which nothing reads any more.");
             }
         }
@@ -92,15 +95,13 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         [Test]
         public async Task SeedAsync_CanBeCalledMultipleTimes_WithoutErrors()
         {
-            var subject = CreateSubject();
-
             // Act
-            await subject.Seed();
-            await subject.Seed();
-            await subject.Seed();
+            await Seed();
+            await Seed();
+            await Seed();
 
             // Assert
-            var features = DatabaseContext.OptionalFeatures.ToList();
+            var features = Stored(context => context.OptionalFeatures.ToList());
 
             Assert.That(features.Select(feature => feature.Key), Is.EquivalentTo(TheSettingsTheProductSeeds));
         }
@@ -115,29 +116,23 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
                 OptionalFeatureKeys.CycleTimeScatterPlotKey
             };
 
-            foreach (var key in deprecatedKeys)
+            await Given(deprecatedKeys.Select(key => (object)new OptionalFeature
             {
-                DatabaseContext.OptionalFeatures.Add(new OptionalFeature
-                {
-                    Id = 12,
-                    Key = key,
-                    Name = $"Deprecated {key}",
-                    Description = "Old",
-                    Enabled = false,
-                    IsPreview = false
-                });
-            }
-            await DatabaseContext.SaveChangesAsync();
-
-            var subject = CreateSubject();
+                Id = 12,
+                Key = key,
+                Name = $"Deprecated {key}",
+                Description = "Old",
+                Enabled = false,
+                IsPreview = false
+            }).ToArray());
 
             // Act
-            await subject.Seed();
+            await Seed();
 
             // Assert
-            var remainingDeprecated = DatabaseContext.OptionalFeatures
+            var remainingDeprecated = Stored(context => context.OptionalFeatures
                 .Where(f => deprecatedKeys.Contains(f.Key))
-                .ToList();
+                .ToList());
 
             Assert.That(remainingDeprecated, Is.Empty);
         }
@@ -146,7 +141,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         public async Task SeedAsync_FeatureWasRenamedOrRedescribed_RefreshesTheTextWithoutTouchingTheOperatorsChoice()
         {
             // Arrange - an instance that already carries the row from an earlier release, switched on.
-            DatabaseContext.OptionalFeatures.Add(new OptionalFeature
+            await Given(new OptionalFeature
             {
                 Id = 0,
                 Key = OptionalFeatureKeys.UsageDataKey,
@@ -155,15 +150,12 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
                 Enabled = true,
                 IsPreview = true
             });
-            await DatabaseContext.SaveChangesAsync();
-
-            var subject = CreateSubject();
 
             // Act
-            await subject.Seed();
+            await Seed();
 
             // Assert
-            var usageData = DatabaseContext.OptionalFeatures.Single(f => f.Key == OptionalFeatureKeys.UsageDataKey);
+            var usageData = Stored(context => context.OptionalFeatures.Single(f => f.Key == OptionalFeatureKeys.UsageDataKey));
 
             using (Assert.EnterMultipleScope())
             {
@@ -186,17 +178,14 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
             // an app setting, and only the one word meant this instance had taken the order over.
             if (storedPolicy != null)
             {
-                DatabaseContext.AppSettings.Add(new AppSetting { Key = AppSettingKeys.FeatureOrderingPolicy, Value = storedPolicy });
-                await DatabaseContext.SaveChangesAsync();
+                await Given(new AppSetting { Key = AppSettingKeys.FeatureOrderingPolicy, Value = storedPolicy });
             }
 
-            var subject = CreateSubject();
-
             // Act
-            await subject.Seed();
+            await Seed();
 
             // Assert
-            var featureOrdering = DatabaseContext.OptionalFeatures.Single(feature => feature.Key == OptionalFeatureKeys.FeatureOrderingKey);
+            var featureOrdering = Stored(context => context.OptionalFeatures.Single(feature => feature.Key == OptionalFeatureKeys.FeatureOrderingKey));
 
             using (Assert.EnterMultipleScope())
             {
@@ -209,35 +198,29 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         [Test]
         public async Task SeedAsync_FeatureOrderingSwitchedOnSinceTheUpgrade_KeepsTheInstancesOwnAnswer()
         {
-            DatabaseContext.AppSettings.Add(new AppSetting { Key = AppSettingKeys.FeatureOrderingPolicy, Value = nameof(FeatureOrderingPolicy.SourceOrder) });
-            await DatabaseContext.SaveChangesAsync();
+            await Given(new AppSetting { Key = AppSettingKeys.FeatureOrderingPolicy, Value = nameof(FeatureOrderingPolicy.SourceOrder) });
+            await Seed();
 
-            var subject = CreateSubject();
-            await subject.Seed();
-
-            DatabaseContext.OptionalFeatures.Single(feature => feature.Key == OptionalFeatureKeys.FeatureOrderingKey).Enabled = true;
-            await DatabaseContext.SaveChangesAsync();
+            await SwitchOnFeatureOrdering();
 
             // Act
-            await subject.Seed();
+            await Seed();
 
             // Assert
-            var featureOrdering = DatabaseContext.OptionalFeatures.Single(feature => feature.Key == OptionalFeatureKeys.FeatureOrderingKey);
+            var featureOrdering = Stored(context => context.OptionalFeatures.Single(feature => feature.Key == OptionalFeatureKeys.FeatureOrderingKey));
             Assert.That(featureOrdering.Enabled, Is.True, "The carry-across happens once, when the row is added. After that the switch belongs to whoever flipped it.");
         }
 
         [Test]
         public async Task SeedAsync_FeatureOrdering_ReadsTheWayAnAdministratorSeesIt()
         {
-            var subject = CreateSubject();
-
             // Act
-            await subject.Seed();
+            await Seed();
 
             // Assert - spelled out rather than read off the seeder, because a test that compares a value
             // to the constant it came from passes even when the words are blanked. These are the words an
             // administrator reads, and the docs fold the same help text in.
-            var featureOrdering = DatabaseContext.OptionalFeatures.Single(feature => feature.Key == OptionalFeatureKeys.FeatureOrderingKey);
+            var featureOrdering = Stored(context => context.OptionalFeatures.Single(feature => feature.Key == OptionalFeatureKeys.FeatureOrderingKey));
 
             using (Assert.EnterMultipleScope())
             {
@@ -246,9 +229,33 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
             }
         }
 
-        private OptionalFeatureSeeder CreateSubject()
+        private async Task SwitchOnFeatureOrdering()
         {
-            return new OptionalFeatureSeeder(DatabaseContext, Mock.Of<ILogger<OptionalFeatureSeeder>>());
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            context.OptionalFeatures.Single(feature => feature.Key == OptionalFeatureKeys.FeatureOrderingKey).Enabled = true;
+            await context.SaveChangesAsync();
+        }
+
+        private async Task Given(params object[] rows)
+        {
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            context.AddRange(rows);
+            await context.SaveChangesAsync();
+        }
+
+        private async Task Seed()
+        {
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            await new OptionalFeatureSeeder(context, NullLogger<OptionalFeatureSeeder>.Instance).Seed();
+        }
+
+        private TFound Stored<TFound>(Func<LighthouseAppContext, TFound> read)
+        {
+            using var scope = harness.NewScope();
+            return read(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>());
         }
     }
 }

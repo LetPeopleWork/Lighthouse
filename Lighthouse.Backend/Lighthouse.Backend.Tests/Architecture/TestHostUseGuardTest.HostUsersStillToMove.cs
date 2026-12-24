@@ -269,8 +269,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.RepositoryBaseTest",
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.TeamRepositoryTest",
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.WorkTrackingSystemConnectionRepositoryTest",
-            "Lighthouse.Backend.Tests.Services.Implementation.Seeding.OptionalFeatureSeederTests",
-            "Lighthouse.Backend.Tests.Services.Implementation.Seeding.TerminologySeederTests",
             "Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connectors.ConnectorsWithoutDependenciesTest",
             "Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connectors.Csv.CsvDemoJourneyWithStateMappingTest",
             "Lighthouse.Backend.Tests.Startup.EncryptionBootstrapOrderTests",
