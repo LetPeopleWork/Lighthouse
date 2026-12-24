@@ -27,6 +27,7 @@ version, which had kept one metrics service per kind of unit. No production code
 | M8 | **Team and Portfolio are not the names any more.** Code and tests a slice touches are renamed to unit, leaf unit, upper unit and level. What the slice does not touch stays. |
 | M9 | A cached metric is keyed by **level and id**. |
 | M10 | Rigor: A1, A4 and A5 `thorough` (crafter and acceptance designer `opus`, reviewers `sonnet`); A2, A3 and B1 to B4 `standard` (`sonnet`, `haiku`). |
+| M11 | DELIVER runs in AFK mode over Parts A and B: mutation testing per slice, each slice pushed once its gates are green, no review windows. This replaces the hold after Part A. |
 
 ## Wave: DESIGN / [REF] Inherited
 
@@ -119,6 +120,9 @@ is added here and judged the same way, not merged away silently.
 | L6b | Not cached: a leaf unit's size percentiles and their comparison | Reason: a refresh of the upper unit changes them and does not clear the leaf unit's cache | Stays uncached for leaf units |
 | L7 | Leaf only: throughput filter modes, forecast inputs, created items, Features worked on, Features with open work, SLE risk | Reason for all but SLE risk: they are about generating throughput. SLE risk on upper units is a missing feature, not part of this Story | Classes of their own that take a leaf unit |
 | L8 | Upper only: size process behaviour chart, size against estimate | Missing on leaf units, not part of this Story | In `UnitSizeMetrics` |
+| L9 | With nothing closed, the Cycle Time percentiles are four zeros on a leaf unit and an empty list on an upper unit | Open: M5 calls it an error, but not which side is right, and it changes what a user sees | Pinned as it is until the maintainer decides |
+| L10 | An upper unit measured time in state on copies without the creation date | **Error**, fixed before A1. A measure that starts in a To Do state counts from creation | One rule on every level |
+| L11 | An upper unit measured named Cycle Times on copies without the current state | **Error**, fixed before A1. An item without a recorded state change is measured from the state it is in | One rule on every level |
 
 L1, L2, L3, L5 and L6b are pinned by a test on both levels before the code is merged.
 
@@ -273,4 +277,14 @@ cost from the latest `test-timings-backend` artifact at the start of DELIVER, as
 
 ## Hold
 
-The rigor profile is agreed (M10). DELIVER starts with the fix of M6, then A1. The next hold is after the last slice of Part A.
+The rigor profile is agreed (M10). DELIVER starts with the fix of M6, then A1. The fixes of L10 and L11 come before A1 too. The next hold is after the final gates of Part B (M11).
+
+### Corrections from recording Part A (2026-12-24)
+
+Taken by the host in AFK mode; engineering choices, open to revision.
+
+- `UpperUnitItems` also takes `ItemSizes` until B1, because `UpperUnitMetricsService` would otherwise have 8 constructor parameters after A4.
+- The list of base-class members is empty after A4, not A3: the caches, the clock and the predictability score stay until the base class goes.
+- 20 test files register the services by hand, not 7. A1 gives them one shared wiring helper beside the builder.
+- In A5 the old contracts only forward the shared metrics. Sizes and the leaf-only answers follow in B1.
+- `IUnitMetrics` and `IUnitThroughput` live in `Application` during Part A; they move to `Contracts` when other modules use them in Part B.
