@@ -2,6 +2,9 @@ using System.Reflection;
 using ArchUnitNET.NUnit;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
+using Lighthouse.Backend.Tests.Architecture.StateHistoryUseFixtures;
+using Mono.Cecil;
+using Mono.Cecil.Cil;
 using ArchitectureModel = ArchUnitNET.Domain.Architecture;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 
@@ -18,8 +21,59 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly Assembly ProductionAssembly = typeof(BaseMetricsService).Assembly;
 
+        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(BaseMetricsService).Assembly));
+
+        private static readonly Lazy<ModuleDefinition> TestModule = new(() => IlDependencies.ReadModule(typeof(NamedCycleTimeSeamArchUnitTest).Assembly));
+
         private static readonly BindingFlags AllMemberFlags =
             BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+
+        [Test]
+        public void InsideTheModulesDomain_OnlyTheStateHistoryWorksOnAnItemsStateChanges()
+        {
+            var offenders = MethodsWorkingOnStateChangesThemselves(TypesOfTheModulesDomain(), $"{TheDomain()}.StateHistory");
+
+            Assert.That(offenders, Is.Empty,
+                $"These work on an item's state changes themselves:{Environment.NewLine}{string.Join(Environment.NewLine, offenders)}{Environment.NewLine}" +
+                "Why it matters: a second walk over the changes can disagree with the first. " +
+                "How to fix: hand the changes to a StateHistory method and ask it for the answer. Only counting them is fine.");
+        }
+
+        [Test]
+        public void TheStateChangeCheck_NamesAWalkOfItsOwn_ButNotHandingTheChangesOnOrCountingThem()
+        {
+            var made = TestModule.Value.Types.Where(type => type.Namespace == typeof(AStateHistory).Namespace);
+
+            var offenders = MethodsWorkingOnStateChangesThemselves(made, typeof(AStateHistory).FullName!);
+
+            Assert.That(offenders, Is.EquivalentTo(new[]
+            {
+                $"{typeof(AReaderOfStateChanges).FullName}.{nameof(AReaderOfStateChanges.LoopsOverThem)}",
+                $"{typeof(AReaderOfStateChanges).FullName}.{nameof(AReaderOfStateChanges.FiltersThemBeforeHandingThemOn)}",
+            }));
+        }
+
+        [Test]
+        public void OutsideTheModulesDomain_OnlyTheMappingReadsWhenAFeatureChangedState()
+        {
+            var readers = ReadersOfWhenAFeatureChangedState(
+                ProductionModule.Value.Types.Where(type => type.Namespace.StartsWith(TheModule(), StringComparison.Ordinal) && type.Namespace != TheDomain()));
+
+            InlineBaseline.AssertMatches(
+                readers,
+                [$"{TheModule()}.Application.UpperUnitMetricsService.ToWorkItemStateTransition"],
+                "Why it matters: whoever reads that instant can walk a Feature's state changes by hand, and a second walk can disagree with the first. " +
+                "How to fix: copy the change with ToWorkItemStateTransition and ask StateHistory for the answer.");
+        }
+
+        [Test]
+        public void TheFeatureChangeCheck_NamesAWalkOverAFeaturesOwnChanges()
+        {
+            var made = TestModule.Value.Types.Where(type => type.Namespace == typeof(AStateHistory).Namespace);
+
+            Assert.That(ReadersOfWhenAFeatureChangedState(made),
+                Is.EqualTo(new[] { $"{typeof(AReaderOfFeatureChanges).FullName}.{nameof(AReaderOfFeatureChanges.Latest)}" }));
+        }
 
         [Test]
         public void WorkItemBaseCycleTime_StaysASummaryDateComputationOffTheOwner()
@@ -86,6 +140,61 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "Offending members: " +
                 string.Join(", ", otherMembersBuildingAPresenceSetFromAllStates) + ".");
         }
+
+        // Spelled in methods: a constant field with a namespace in it is read as a rule pattern by other rules.
+        private static string TheModule() => "Lighthouse.Backend.Modules.FlowMetrics";
+
+        private static string TheDomain() => $"{TheModule()}.Domain";
+
+        private static IEnumerable<TypeDefinition> TypesOfTheModulesDomain()
+            => ProductionModule.Value.Types.Where(type => type.Namespace == TheDomain());
+
+        private static List<string> MethodsWorkingOnStateChangesThemselves(IEnumerable<TypeDefinition> types, string stateHistory)
+            => MethodsWhere(types.Where(type => type.FullName != stateHistory), method => method.Body.Instructions
+                .Where(instruction => Calls(instruction, $"get_{nameof(WorkItemBase.SyncedTransitions)}"))
+                .Any(read => !IsHandedOnOrCounted(read, stateHistory)));
+
+        // Between reading the changes and the call that takes them, only the other arguments of that call may be loaded.
+        private static bool IsHandedOnOrCounted(Instruction read, string stateHistory)
+        {
+            var next = read.Next;
+            while (next is not null && next.OpCode.Code.ToString().StartsWith("Ld", StringComparison.Ordinal))
+            {
+                next = next.Next;
+            }
+
+            return next?.Operand is MethodReference taker
+                && (taker.DeclaringType.FullName == stateHistory || taker.Name == $"get_{nameof(List<int>.Count)}");
+        }
+
+        private static List<string> ReadersOfWhenAFeatureChangedState(IEnumerable<TypeDefinition> types)
+            => MethodsWhere(types, method => method.Body.Instructions.Any(instruction =>
+                Calls(instruction, $"get_{nameof(FeatureStateTransition.TransitionedAt)}")
+                && ((MethodReference)instruction.Operand).DeclaringType.FullName == typeof(FeatureStateTransition).FullName));
+
+        private static bool Calls(Instruction instruction, string method)
+            => instruction.Operand is MethodReference called && called.Name == method;
+
+        private static List<string> MethodsWhere(IEnumerable<TypeDefinition> types, Func<MethodDefinition, bool> offends)
+            => [.. types
+                .SelectMany(TypeAndItsNestedTypes)
+                .SelectMany(type => type.Methods
+                    .Where(method => method.HasBody && offends(method))
+                    .Select(method => $"{IlDependencies.DeclaringTypeOf(type.FullName.Replace('/', '+'))}.{WrittenNameOf(method)}"))
+                .Distinct(StringComparer.Ordinal)
+                .Order(StringComparer.Ordinal)];
+
+        // A lambda or an iterator carries the name of the method it was written in between angle brackets.
+        private static string WrittenNameOf(MethodDefinition method)
+        {
+            var written = method.Name.StartsWith('<') ? method.Name : method.DeclaringType.Name;
+            var end = written.IndexOf('>', StringComparison.Ordinal);
+
+            return written.StartsWith('<') && end > 1 ? written[1..end] : method.Name;
+        }
+
+        private static IEnumerable<TypeDefinition> TypeAndItsNestedTypes(TypeDefinition type)
+            => [type, .. type.NestedTypes.SelectMany(TypeAndItsNestedTypes)];
 
         private static IEnumerable<MethodInfo> AllProductionMethods()
         {
@@ -162,7 +271,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             return targets;
         }
 
-        private static MethodBody? SafeGetMethodBody(MethodBase caller)
+        private static System.Reflection.MethodBody? SafeGetMethodBody(MethodBase caller)
         {
             try
             {
@@ -205,5 +314,39 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             return type.GetGenericArguments();
         }
+    }
+}
+
+namespace Lighthouse.Backend.Tests.Architecture.StateHistoryUseFixtures
+{
+    internal static class AStateHistory
+    {
+        public static int Ask(IReadOnlyList<WorkItemStateTransition> changes, string state) => changes.Count + state.Length;
+    }
+
+    internal static class AReaderOfStateChanges
+    {
+        public static int HandsThemOn(WorkItem item, string state) => AStateHistory.Ask(item.SyncedTransitions, state);
+
+        public static bool CountsThem(WorkItem item) => item.SyncedTransitions.Count == 0;
+
+        public static int LoopsOverThem(WorkItem item)
+        {
+            var seen = 0;
+            foreach (var change in item.SyncedTransitions)
+            {
+                seen += change.ToState.Length;
+            }
+
+            return seen;
+        }
+
+        public static int FiltersThemBeforeHandingThemOn(WorkItem item, string state)
+            => AStateHistory.Ask(item.SyncedTransitions.Where(change => change.FromState == state).ToList(), state);
+    }
+
+    internal static class AReaderOfFeatureChanges
+    {
+        public static DateTime Latest(IEnumerable<FeatureStateTransition> changes) => changes.Max(change => change.TransitionedAt);
     }
 }
