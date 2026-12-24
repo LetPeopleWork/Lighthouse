@@ -49,6 +49,12 @@ namespace Lighthouse.Backend.Tests.API.Swagger
             return required is null ? new HashSet<string>() : required.Select(item => item!.GetValue<string>()).ToHashSet();
         }
 
+        public IReadOnlyList<string> PropertyNamesOf(string schemaName)
+            => (Schema(schemaName)?["properties"] as JsonObject)?.Select(property => property.Key).ToList() ?? [];
+
+        public IReadOnlyList<string> ParameterNamesOf(string path, string method)
+            => (document["paths"]?[path]?[method]?["parameters"] as JsonArray)?.Select(parameter => parameter!["name"]!.GetValue<string>()).ToList() ?? [];
+
         public bool PropertyAcceptsNull(string schemaName, string propertyName)
         {
             var property = Schema(schemaName)?["properties"]?[propertyName];

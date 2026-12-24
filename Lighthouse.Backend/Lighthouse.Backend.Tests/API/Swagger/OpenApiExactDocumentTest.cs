@@ -29,6 +29,31 @@ namespace Lighthouse.Backend.Tests.API.Swagger
         }
 
         [Test]
+        public void A_time_per_state_candidate_carries_no_parent()
+        {
+            var properties = fixture.PropertyNamesOf("CumulativeStateTimeCandidateRowDto");
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(properties, Does.Contain("referenceId"));
+                Assert.That(properties, Does.Not.Contain("parentReferenceId"));
+            }
+        }
+
+        [TestCase("/api/v1/teams/{teamId}/metrics/flowEfficiencyInfo")]
+        [TestCase("/api/v1/portfolios/{portfolioId}/metrics/flowEfficiencyInfo")]
+        public void Flow_efficiency_takes_no_selection_of_items(string path)
+        {
+            var parameters = fixture.ParameterNamesOf(path, "get");
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(parameters, Does.Contain("startDate"));
+                Assert.That(parameters, Does.Not.Contain("itemIds"));
+            }
+        }
+
+        [Test]
         public void Document_lists_every_property_a_feature_answer_always_writes_as_required()
         {
             // Read off FeatureDto and WorkItemDto: every public property except IsStale and StaleReasons,

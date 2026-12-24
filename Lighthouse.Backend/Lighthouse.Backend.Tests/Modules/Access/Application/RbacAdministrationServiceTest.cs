@@ -1728,6 +1728,39 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             Assert.That(result, Is.False);
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task CanSatisfyRequirementAsync_PortfolioRead_TakesARoleOnThatUnit(bool isViewer)
+        {
+            using var context = new LighthouseAppContext(options, cryptoService.Object, appContextLogger.Object);
+            licenseService.Setup(l => l.CanUsePremiumFeatures()).Returns(true);
+
+            context.UserProfiles.Add(new UserProfile { Id = 1, Subject = "auth0|system-admin", SubjectClaimType = "sub" });
+            context.UserProfiles.Add(new UserProfile { Id = 2, Subject = "auth0|user", SubjectClaimType = "sub" });
+            context.UserPermissions.Add(new UserPermission { UserProfileId = 1, Role = UserRole.SystemAdmin, ScopeType = PermissionScopeType.System });
+            if (isViewer)
+            {
+                context.UserPermissions.Add(new UserPermission { UserProfileId = 2, Role = UserRole.Viewer, ScopeType = PermissionScopeType.Portfolio, ScopeId = 44 });
+            }
+
+            await context.SaveChangesAsync();
+
+            var principal = BuildPrincipal(new Claim("sub", "auth0|user"));
+            currentUserProfileService
+                .Setup(s => s.GetOrCreateFromPrincipalAsync(principal, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(context.UserProfiles.Single(x => x.Id == 2));
+
+            var subject = CreateSubject(context, emergencySubjects: []);
+
+            var result = await subject.CanSatisfyRequirementAsync(
+                principal,
+                RbacGuardRequirement.PortfolioRead,
+                44,
+                CancellationToken.None);
+
+            Assert.That(result, Is.EqualTo(isViewer));
+        }
+
         [Test]
         public async Task CanSatisfyRequirementAsync_PortfolioRead_WithoutScopeId_ReturnsFalse()
         {
