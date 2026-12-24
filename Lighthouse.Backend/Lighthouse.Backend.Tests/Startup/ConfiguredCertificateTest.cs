@@ -13,18 +13,38 @@ namespace Lighthouse.Backend.Tests.Startup
             try
             {
                 using var otherProgram = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
-                var settings = new ConfigurationBuilder()
-                    .AddInMemoryCollection([KeyValuePair.Create("Certificate:Path", (string?)path)])
-                    .Build();
 
-                Assert.That(() => ConfiguredCertificate.ReadFrom(settings), Throws.InvalidOperationException.With.Message.EqualTo(
-                    $"The certificate {path} cannot be used: the file cannot be read, perhaps because another program is using it. "
-                    + "Correct Certificate:Path and Certificate:Password, or remove both to run without HTTPS."));
+                AssertRefused(path, "the file cannot be read, perhaps because another program is using it");
             }
             finally
             {
                 File.Delete(path);
             }
+        }
+
+        [Test]
+        public void AFolder_IsRefusedAsOneAndNotAsAMissingPermission()
+        {
+            var folder = Directory.CreateTempSubdirectory();
+            try
+            {
+                AssertRefused(folder.FullName, "it is a folder, not a file");
+            }
+            finally
+            {
+                folder.Delete();
+            }
+        }
+
+        private static void AssertRefused(string path, string reason)
+        {
+            var settings = new ConfigurationBuilder()
+                .AddInMemoryCollection([KeyValuePair.Create("Certificate:Path", (string?)path)])
+                .Build();
+
+            Assert.That(() => ConfiguredCertificate.ReadFrom(settings), Throws.InvalidOperationException.With.Message.EqualTo(
+                $"The certificate {path} cannot be used: {reason}. "
+                + "Correct Certificate:Path and Certificate:Password, or remove both to run without HTTPS."));
         }
     }
 }

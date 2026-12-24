@@ -6,8 +6,8 @@ using Microsoft.Extensions.Configuration;
 namespace Lighthouse.Backend.Tests.Startup
 {
     /// <summary>
-    /// When the ASP.NET development certificate is used. A machine either has one or not, so a test that
-    /// starts the web server can never show both.
+    /// What is decided about HTTPS from the settings alone. The ASP.NET development certificate is tested only
+    /// here: a machine either has one or not, so a test that starts the web server can never show both.
     /// </summary>
     [TestFixture]
     public class HttpsPostureTest
@@ -65,10 +65,11 @@ namespace Lighthouse.Backend.Tests.Startup
             Assert.That(CertificateOf(posture), Is.SameAs(ownCertificate));
         }
 
-        [Test]
-        public void Development_ACertificateOfTheWebServerGoesBeforeTheDevelopmentCertificate()
+        [TestCase("Path", "own.pfx")]
+        [TestCase("Subject", "lighthouse.example.com", Description = "a certificate in the machine's certificate store")]
+        public void Development_ACertificateOfTheWebServerGoesBeforeTheDevelopmentCertificate(string namedBy, string name)
         {
-            var addresses = Addresses([.. AnHttpsAddress, ("Kestrel:Certificates:Default:Path", "own.pfx")]);
+            var addresses = Addresses([.. AnHttpsAddress, ($"Kestrel:Certificates:Default:{namedBy}", name)]);
 
             var posture = HttpsPosture.Decide(addresses, null, NoPublishedKeys, () => developmentCertificate, isDevelopment: true);
 
@@ -81,6 +82,22 @@ namespace Lighthouse.Backend.Tests.Startup
             var posture = HttpsPosture.Decide(Addresses([]), null, NoPublishedKeys, () => developmentCertificate, isDevelopment: true);
 
             Assert.That(posture.Addresses, Is.EqualTo(AddressChange.None));
+        }
+
+        [Test]
+        public void WithoutACertificate_EveryHttpsEndpointIsClosedAndTheHttpEndpointStays()
+        {
+            var addresses = Addresses([
+                ("Kestrel:Endpoints:Web:Url", "http://localhost:8080"),
+                ("Kestrel:Endpoints:Secure:Url", "https://localhost:8443"),
+                ("Kestrel:Endpoints:SecureToo:Url", "https://localhost:9443"),
+            ]);
+
+            var posture = HttpsPosture.Decide(addresses, null, NoPublishedKeys, () => null, isDevelopment: false);
+
+            Assert.That(
+                posture.Addresses.WebServerSettings?.GetSection("Endpoints").GetChildren().Select(endpoint => endpoint.Key),
+                Is.EqualTo(["Web"]));
         }
 
         private static X509Certificate2? CertificateOf(HttpsPosture posture) => (posture as HttpsPosture.On)?.Certificate;
