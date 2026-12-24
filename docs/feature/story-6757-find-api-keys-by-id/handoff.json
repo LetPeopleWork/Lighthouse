@@ -652,7 +652,7 @@
 "C": 3,
 "D": 7,
 "E": 12,
-"F": 501,
+"F": 531,
 "K": 9,
 "L": 5,
 "N": 4,
@@ -2068,84 +2068,79 @@
 "examination": {
 "E1": {
 "observations": [
-"F478"
+"F502",
+"F503"
 ],
 "verdict": "met"
 },
 "E10": {
 "observations": [
-"F485"
+"F506"
 ],
-"reason": "F486",
-"verdict": "not_examined"
+"verdict": "met"
 },
 "E11": {
 "observations": [
-"F479",
-"F485"
+"F506"
 ],
-"reason": "F487",
-"verdict": "not_examined"
+"verdict": "met"
 },
 "E12": {
 "observations": [
-"F488",
-"F478",
-"F483"
+"F507",
+"F506",
+"F505"
 ],
-"reason": "F489",
-"verdict": "not_examined"
+"verdict": "met"
 },
 "E2": {
 "observations": [
-"F479"
+"F504"
 ],
-"reason": "F480",
-"verdict": "not_examined"
+"verdict": "met"
 },
 "E3": {
 "observations": [
-"F478"
+"F502",
+"F504"
 ],
 "verdict": "met"
 },
 "E4": {
 "observations": [
-"F479"
+"F504"
 ],
 "verdict": "met"
 },
 "E5": {
 "observations": [
-"F478"
+"F503"
 ],
-"reason": "F481",
-"verdict": "not_examined"
+"verdict": "met"
 },
 "E6": {
 "observations": [
-"F478"
+"F503",
+"F505"
 ],
-"reason": "F482",
-"verdict": "not_examined"
+"verdict": "met"
 },
 "E7": {
 "observations": [
-"F483"
+"F505"
 ],
 "verdict": "met"
 },
 "E8": {
 "observations": [
-"F483",
-"F479"
+"F505",
+"F506"
 ],
-"reason": "F484",
-"verdict": "not_examined"
+"verdict": "met"
 },
 "E9": {
 "observations": [
-"F483"
+"F505"
 ],
 "verdict": "met"
 }
@@ -2652,37 +2647,43 @@
 "F475": "Wrong old-form keys are sent while every old key has been used",
 "F476": "Each is simply refused and none of them uses up the limit",
 "F477": "Once all old keys are switched nobody meets the limit",
-"F478": "PROBE sign-in (api-keys-show sign-in), real server. Alex and Sam each created a key; value shown at creation: 'lh_1d52c71f...' (63 chars; parts lh, ID 16 chars, secret 43) and 'lh_16da94b1...' (63 chars). Sending exactly that value and listing own keys: with Alex's key -> list: 'Alex older key', 'Alex new key'; with Sam's key -> 'Sam older key', 'Sam new key'. Key column field keyStart: Alex older key = None; Alex new key = 'lh_1d52c71f'. Secret of Alex's key appears in list answer: False. Wrong keys in new form: unknown ID -> status 401, body empty, headers content-length 0, connection close, server Kestrel (Date header excluded). Wrong secret for real ID: exactly same answer. Sam's secret with Alex's ID: same. Secret missing: same. Extra separator: same. Wrong characters: same. Last character missing: same. Delete Sam's new key: status 204; with deleted key -> 401; with Alex's key -> 200.",
-"F479": "PROBE speed (api-keys-show speed), real server, middle of 30 requests in ms measured from outside. 2 stored keys: sign-in new key 5.2; refused unknown ID 2.1; refused wrong secret real ID 2.2; statuses of 60 refusals [401]. About 500 stored keys, key created first: sign-in new key 14.9; refused unknown ID 2.9; refused wrong secret 3.4; statuses [401]. About 500 stored keys, key created last: sign-in new key 4.7; refused unknown ID 4.2; refused wrong secret 2.4; statuses [401]. 200 wrong new keys in a row while an unused older key exists: statuses [401], middle 1.4, slowest 3.1. Unused older key right after them: status 200 (429 would mean limit used up).",
 "F48": "IUserProfileReader",
-"F480": "unobservable: only one 30-request middle per case; first-created key with 500 stored keys read 14.9 ms against 5.2 ms with 2 keys and 4.7 ms for the last-created key; cannot tell a stored-count effect from warm-up; internal lookup and hash counts not visible",
-"F481": "unobservable: data column value lh_1d52c71f read for the new key, dash for old; column position after Name, narrow-screen look, loading and failure looks not captured; frontend test name only, not a rendered observation",
-"F482": "unobservable: list answer holds no secret and old key keyStart is None; the rendered dash, the view after a reload, and whether the secret is sent elsewhere were not captured",
-"F483": "PROBE upgrade (api-keys-show upgrade), real server. Older key stored by earlier version, first use after update: list of keys returned with older keys 1..k (list shown as 'older key 1, older key 2, older key 3, older k...'); times first 168 ms, second 16 ms, third 7 ms. Key column keyStart for older keys 1-6 = None (dash). Middle of 30 requests: used older key 7.1 ms, new key 7.6 ms. After server restart: used older key status 200, 20 ms. Two requests at same moment with unused older keys 2,3,4: statuses [200,200] each; next use status 200 (6, 4, 3 ms). Databases covered: not stated by output.",
-"F484": "unobservable: after first use the old key matched a new key in timing (7.1 vs 7.6 ms) and survived restart; behaviour of a used old key under a used-up limit and a failed first attempt not captured (limit probe timed out, O4)",
-"F485": "PROBE limit (api-keys-show limit) produced no observation: refused by probe with ProbeTimedOut: 'api-keys-show did not exit within 60 seconds', command ended. Remedy named by host: a suite in .nwave/examine.json, or a raised timeout committed and prompt rebuilt. No suite is listed in this workspace; no retry made (identical call would time out the same way).",
-"F486": "unobservable: limit probe ended by ProbeTimedOut at 60 s; no burst of old-form slow checks observed",
-"F487": "unobservable: limit never reached in the captures; O2 used only new-form wrong keys; O4 produced nothing",
-"F488": "READ docs/settings/apikeys.md (public user page, nwdes examine read). Says: key form lh_<id>_<secret>; ID 16 chars, shown as lh_ plus first 8 chars of ID followed by an ellipsis in Key column; old-form key shows a dash; plaintext shown once only, no reveal; older keys keep working, no end date, first sign-in stores a fast check by itself, Key column keeps a dash; limit 10 requests per 60 s causing slow check, counted across all callers per server; beyond limit answered 429 Too Many Requests with Retry-After, says nothing about right or wrong key; heading 'Too Many Attempts'; lh_ form never meets limit; older key that signed in since update never meets limit. Does not use the words 'too many attempts' as answer text. Consistent with O1 (keyStart, dash, lh_ form, refusals), O2 (lh_ form not limited), O3 (dash after first use, restart). Limit statements not checked: O4 timed out.",
-"F489": "unobservable: form, Key column dash, and first-use text agree with O1 and O3; the limit text (429, Retry-After, 10 per 60 s, per server) was not checked against any product observation (O4 timed out)",
 "F49": "Http adapters -> Access.Application -> Access.Domain and the shared ApiKey; the persistence adapter implements IApiKeyRepository. Access.Domain reaches only the shared kernel and the base library.",
-"F490": "api-keys-show limit ended by ProbeTimedOut at 60 s; E10 and E11 and part of E8 unobserved",
-"F491": "a burst of old-form slow checks needs the limit topic, which runs about 90 s and cannot finish within the probe timeout",
-"F492": "owner declares a suite in .nwave/examine.json that starts the server, runs the burst and stops it, or raises the probe timeout (committed, prompt rebuilt); then re-examine E8, E10, E11",
-"F493": "nwdes examine probe api-keys-show limit (observation O4)",
-"F494": "EXA-2 answer no: wrong-key refusals say nothing about what failed or how to fix",
-"F495": "401 with empty body for unknown ID, wrong secret, broken forms (O1); EXA-2 expects a user-facing reason and fix; P2 requires the answer to hide which was wrong, so the two requirements conflict for this surface",
-"F496": "owner decides whether EXA-2 covers API key refusals, given P2",
-"F497": "nwdes examine probe api-keys-show sign-in (observation O1)",
-"F498": "E12 wording gap: user page names 429 Too Many Requests, promise names a too many attempts answer",
-"F499": "the page heading says Too Many Attempts but the answer described is status 429 with Retry-After; the wording of the body was not observed",
 "F5": "any number of stored API keys",
 "F50": "The answer to a request with a key: signed in as an owner, refused, or too many attempts",
-"F500": "owner confirms the answer text the product sends and aligns page or promise",
-"F501": "docs/settings/apikeys.md section Too Many Attempts (observation O5)",
+"F502": "api-keys-show sign-in (public, real server): two users each created a key shown as lh_<16 chars>... (63 chars: lh, 16-char ID, 43-char secret). Each key signed in its own owner (list showed own older and new key). Alex new key keyStart='lh_cdb6003e'; old key keyStart=None; secret not in list answer. Wrong new-form keys (unknown ID, wrong secret for real ID, Sam secret with Alex ID, secret missing, extra separator, wrong characters, last char missing) all returned identical 401, empty body, headers content-length 0, connection close, server Kestrel (Date excluded). Deleted key then 401; other user's key still 200.",
+"F503": "api-keys-show screen (real browser, real server): list header order Name | Key | Description | Scopes | Created At | Last Used | Actions. Old key Key cell '–'; new key 'lh_c685c526…'. Created in dialog 'lh_0edc32be...' (63 chars); after close row shows 'lh_0edc32be…' (same start); after reload same. Secret in page: false; kept in browser: false; server answers since dialog containing secret: 0. Narrow 390px: table 714px in 286px box, scrolls sideways. While list loads: 0 tables, 0 spinners, text 'New API Key No API keys configured. Create one to allow CLI and MCP clients to authenticate.' When list fails: 'Failed to load API keys. New API Key No API keys configured. Create one...'. Note: loading state shows the empty-state text, not a loading look (not in E5 promise; lacuna names loading/failure).",
+"F504": "api-keys-show speed (public, real server): middle of 200 requests ms. 2 stored keys: sign-in new key 4.6; wrong unknown ID 2.1, wrong secret real ID 2.3, all 401. ~500 stored keys, two keys alternating: sign-in key created first 3.7, created last 3.8; wrong unknown ID 1.2, wrong secret 1.3, all 401. 200 wrong new-form keys in a row with unused older key present: all 401 (no 429), middle 1.2, slowest 9.5. Unused older key right after: 200 (limit not used up). Lacuna: outside timing only, no lookup/hash counts.",
+"F505": "api-keys-show upgrade (public, real server, older-version stored keys): first use of an older key 149 ms, second 14 ms, third 5 ms, all listing that owner's keys (status 200). List keyStart None (dash) for all six older keys, before and after use. Middle of 200 alternating requests: used older key 4.8 ms, new key 4.4 ms. After server restart used older key 200 (18 ms). Two simultaneous first uses of unused older keys 2,3,4: statuses [200,200] each, next use 200 (3-4 ms). Lacuna: no DB-engine variation, no stored digest/hash counts, no older-key-with-prefix lh_ result shown in this output.",
+"F506": "api-keys-show limit (public, real server, isolated run): older key A used once (200); older key B unused. B sent once with wrong last char: 401 (failed attempt did not make B used). Then 15 wrong older-form keys: requests 1-8 status 401 Retry-After None 16-25 ms (slow); requests 9-15 status 429 Retry-After 60 2-3 ms body ''. So 10 slow checks per window (B first use and wrong B attempt counted as 2). While limited: new key 200; older key A 200; older key B 429 Retry-After 60; wrong new key 401. After 100 more wrong older keys (all 429): new key 200, A 200, B 429 Retry-After 60, wrong new key 401; request without key to open page 200. After waiting 60 s: B 200 (first use signed in). After all older keys used, 30 wrong older keys all 401 (no 429). Lacuna: single caller only; per-caller vs whole-server and reopen behaviour not separated; no DB variation.",
+"F507": "api-keys-show docs (public user pages, read in full): docs/settings/apikeys.md documents lh_<id>_<secret> form (ID 16 chars, shown in list), Key column = lh_ + first 8 ID chars + ellipsis, dash for keys created before ID; 'Keys Created by an Earlier Version' says they keep working, first sign-in stores fast check by itself, Key column keeps dash; 'Too Many Attempts' says 10 slow-check requests per 60 s, all callers together, per running server, beyond limit 429 with Retry-After, body says nothing about right/wrong key, lh_ keys and used old keys never limited. Also docs/security.md (SHA-256 for new keys, PBKDF2 slow hash for earlier-version compatibility, slow until first use), docs/aiintegration.md (troubleshooting row: 429 / Retry-After for older-form keys), docs/Installation/configuration.md (limit settings PermitLimit 10, WindowSeconds 60, env var names). Lacuna: docs statements not verified against behaviour here; page locatability not shown.",
+"F508": "API Keys list while loading shows the empty-state text, not a loading look",
+"F509": "Screen probe: while the list is on its way, 0 tables, 0 spinners, text 'New API Key No API keys configured. Create one to allow CLI and MCP clients to authenticate.' A user can read this as no keys exist. Outside E5 promise (E5 lacuna names loading), so not a row verdict; owner decides whether it is a silent-wrong finding.",
 "F51": "An unknown ID, a wrong secret and a broken form",
+"F510": "Owner: product UI (WidgetShell-style loading look). Re-observe with api-keys-show screen while list loads.",
+"F511": "api-keys-show screen, loading observation (O5)",
+"F512": "API Keys list failure look also shows the no-keys text",
+"F513": "Screen probe: when list cannot be loaded, text 'Failed to load API keys. New API Key No API keys configured. Create one...'. The failure signal is present, but the no-keys sentence is still shown. Outside E5 promise.",
+"F514": "Owner: product UI. Re-observe with api-keys-show screen failure case.",
+"F515": "api-keys-show screen, failure observation (O5)",
+"F516": "Refusals carry no reason and no fix text",
+"F517": "EXA-2 standing request: 401 and 429 answers have empty body (O1, O6). P2 requires wrong-key answers not to say which failure; 429 body is empty too. Expected under P2 for wrong keys, but 429 gives no text saying why or how to fix (Retry-After only). Judged as a designed trade-off, not a row failure.",
+"F518": "Candidate review: confirm whether 429 should carry body text. Not a row verdict.",
+"F519": "api-keys-show sign-in (O1), api-keys-show limit (O6)",
 "F52": "The keys of an owner as listed, with the start of each new key",
+"F520": "EXA-1 public help: api-keys-show --help runs and states what it does",
+"F521": "Probe of api-keys-show --help exit 0, lists five topics with a description each. Other changed verbs of the feature were not probed; no claim made for them.",
+"F522": "Owner: confirm the other changed verbs (if any) have public help.",
+"F523": "nwdes examine probe -- api-keys-show --help",
+"F524": "Narrow screen: table scrolls sideways",
+"F525": "Screen probe at 390 px: table 714 px in 286 px box, scrolls sideways. E5 lacuna names narrow screen; observation only, not a row failure.",
+"F526": "Owner: design review of narrow layout if wanted.",
+"F527": "api-keys-show screen (O5)",
+"F528": "frontend-tests Settings/ApiKeys suite not runnable",
+"F529": "nwdes examine suite --workspace W frontend-tests refused: project declares no suite named frontend-tests; declared suites none. Not looked for further.",
 "F53": "A switched old key from one not switched yet",
+"F530": "Owner: declare the suite in the workspace if a frontend run is wanted. Browser coverage comes from api-keys-show screen.",
+"F531": "nwdes examine suite refusal, exit 2",
 "F54": "Two keys are equal when every presented text gets the same answer with the same owner and limits; how the key is stored does not count.",
 "F55": "Looking for the digest first and listing the keys without a digest afterwards finds every valid key",
 "F56": "Between the two reads another request can switch the key, so it is in neither answer",
@@ -2737,22 +2738,40 @@
 "outside": {
 "notes": [
 {
-"how": "F492",
-"locator": "F493",
-"what": "F490",
-"why": "F491"
+"how": "F510",
+"locator": "F511",
+"what": "F508",
+"why": "F509"
 },
 {
-"how": "F496",
-"locator": "F497",
-"what": "F494",
-"why": "F495"
+"how": "F514",
+"locator": "F515",
+"what": "F512",
+"why": "F513"
 },
 {
-"how": "F500",
-"locator": "F501",
-"what": "F498",
-"why": "F499"
+"how": "F518",
+"locator": "F519",
+"what": "F516",
+"why": "F517"
+},
+{
+"how": "F522",
+"locator": "F523",
+"what": "F520",
+"why": "F521"
+},
+{
+"how": "F526",
+"locator": "F527",
+"what": "F524",
+"why": "F525"
+},
+{
+"how": "F530",
+"locator": "F531",
+"what": "F528",
+"why": "F529"
 }
 ]
 },
