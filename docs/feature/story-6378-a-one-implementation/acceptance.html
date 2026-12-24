@@ -512,6 +512,253 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Ask for items finished, created and started per day, and closed in a range, with moments one minute either side of the instance&#x27;s midnight and on the first and last day
+</code></pre>
+
+<pre><code>Each item stands on the instance&#x27;s day; days outside the range are left out
+</code></pre>
+
+<pre><code>Daily counts match the instance&#x27;s calendar
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs</p>
+
+<p>CountsAndChartsWithoutAMetricsServiceTest.Items_are_counted_on_the_day_of_the_instance_from_the_first_to_the_last_day_asked_for</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Ask for work in progress and total age per day for items starting and closing around midnight
+</code></pre>
+
+<pre><code>An item is in progress from its local start day to the day before its local closing day
+</code></pre>
+
+<pre><code>Work in progress and age are unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs</p>
+
+<p>CountsAndChartsWithoutAMetricsServiceTest.Work_in_progress_and_age_per_day_start_and_end_at_midnight_of_the_instance</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Compare hand-written current and previous totals, including a previous total of zero
+</code></pre>
+
+<pre><code>Direction, percentage and labels are today&#x27;s; a zero previous total gives no percentage change
+</code></pre>
+
+<pre><code>Count comparisons are unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs</p>
+
+<p>CountsAndChartsWithoutAMetricsServiceTest.A_count_is_compared_with_the_previous_period</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Compare Cycle Time and size percentiles, with an empty current or previous period
+</code></pre>
+
+<pre><code>Direction follows the median; with an empty Cycle Time period the direction is none
+</code></pre>
+
+<pre><code>No trend is shown when there is nothing to compare with
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs</p>
+
+<p>CountsAndChartsWithoutAMetricsServiceTest.Percentiles_report_no_trend_when_a_period_is_empty</p>
+
+<pre><code>size percentiles with an empty previous period and items now show any direction
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Ask for the standard percentiles of twenty different values
+</code></pre>
+
+<pre><code>50th, 70th, 85th and 95th are 10, 14, 17 and 19
+</code></pre>
+
+<pre><code>Percentiles are unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs</p>
+
+<p>CountsAndChartsWithoutAMetricsServiceTest.The_percentiles_are_the_50th_70th_85th_and_95th</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Ask for each process behaviour chart against a valid baseline
+</code></pre>
+
+<pre><code>Hand-written average, limits, points and special causes
+</code></pre>
+
+<pre><code>Charts are unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs</p>
+
+<p>CountsAndChartsWithoutAMetricsServiceTest.A_process_behaviour_chart_of_daily_values_is_judged_against_the_baseline</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Ask for each process behaviour chart with a baseline that is too short, or ends in the future on the instance&#x27;s day or the day asked about
+</code></pre>
+
+<pre><code>A chart with its reason and no points
+</code></pre>
+
+<pre><code>A bad baseline is reported, never ignored
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs</p>
+
+<p>CountsAndChartsWithoutAMetricsServiceTest.A_baseline_that_is_not_valid_gives_a_chart_with_its_reason_and_no_points</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Ask for Cycle Time outliers and named samples with items around midnight
+</code></pre>
+
+<pre><code>Only the item above the limit is an outlier; the sample holds the items that reached the end state in the range
+</code></pre>
+
+<pre><code>Outliers and named samples are unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs</p>
+
+<p>CountsAndChartsWithoutAMetricsServiceTest.The_outlier_is_the_item_above_the_limit_of_the_baseline</p>
+
+<pre><code>named Cycle Time days are counted differently for moments where the UTC day and the instance day differ
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Ask for both estimation charts with three valid estimates and one invalid
+</code></pre>
+
+<pre><code>Each estimate stands on its own item with its Cycle Time
+</code></pre>
+
+<pre><code>Estimation charts are unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs</p>
+
+<p>CountsAndChartsWithoutAMetricsServiceTest.The_estimation_charts_place_each_estimate_on_its_own_item</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
