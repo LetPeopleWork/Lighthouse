@@ -78,7 +78,7 @@
 "counters": {
 "D": 3,
 "E": 7,
-"F": 113,
+"F": 114,
 "K": 3,
 "P": 4,
 "S": 2,
@@ -275,6 +275,11 @@
 "change": "Extend",
 "path": "docs/product/architecture/adr-292-every-table-has-one-owning-context-and-only-that-context-writes-or-navigates-into-it.md",
 "reason": "F31"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs",
+"reason": "F114"
 }
 ],
 "verification": [
@@ -516,6 +521,7 @@
 "F111": "A caller who may read but not write adds a note, and edits and deletes a note id that does not exist, all on an archived Delivery.",
 "F112": "Each answers Forbidden, not the archived refusal and not Not Found. The caller's profile is never asked for, and the one stored note stays as it was.",
 "F113": "A person without the right to write is told only that, and learns nothing about the Delivery or its notes. No user profile is stored.",
+"F114": "The notes controller no longer takes the database context, so 47 stored types stop counting as reached by the web API",
 "F12": "No ownership, module-boundary or repository list grows and no rule is loosened. API.DeliveriesController -> Delivery and the three unit-settings lines stay on purpose, each with its comment. The API key start-up writer is not touched.",
 "F13": "Every new test must be able to fail for a real defect, shown once by a deliberate break that is then restored. New tests start no web host and no container. No feature ids or workflow tags in code; comments are rare, in plain words, and give only a reason the code cannot show. New names say unit and level, never the two level names of today.",
 "F14": "Moves and edits are separate commits, and a moved file goes with git mv. dotnet build ends with zero warnings. Every dotnet test filter ends with the five live-tracker exclusions, and an OR group stands in parentheses in front of them. The project's test-writing skill wins over the general test rules.",

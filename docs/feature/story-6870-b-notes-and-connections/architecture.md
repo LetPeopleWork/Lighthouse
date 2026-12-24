@@ -264,6 +264,14 @@ Extend
 state table and the list of what remains
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs
+
+Extend
+
+```text
+The notes controller no longer takes the database context, so 47 stored types stop counting as reached by the web API
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveryNoteRefusalsCreateNoProfileTest\.cs
 
 #### Verification
