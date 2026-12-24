@@ -57,15 +57,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
         }
 
         /// <summary>The switch adds Viewer reach only, only for a resolved profile, and an absent row equals off.</summary>
-        [TestCase(Someone.Morgan, SwitchAtStart.On, true, false, true, false, TestName = "L10_on_a_person_with_a_profile_and_no_group_reads_every_Team_and_writes_none")]
-        [TestCase(Someone.MorgansKey, SwitchAtStart.On, true, false, true, false, TestName = "L10_on_a_key_reads_as_its_owner_and_writes_nothing")]
-        [TestCase(Someone.Stranger, SwitchAtStart.On, false, false, false, false, TestName = "L10_on_a_person_with_no_profile_reads_nothing")]
-        [TestCase(Someone.StrangersKey, SwitchAtStart.On, false, false, false, false, TestName = "L10_on_a_key_whose_owner_has_no_profile_reads_nothing")]
-        [TestCase(Someone.Morgan, SwitchAtStart.Off, false, false, false, false, TestName = "L10_off_a_person_with_no_role_reads_nothing")]
-        [TestCase(Someone.Morgan, SwitchAtStart.NoRowStored, false, false, false, false, TestName = "L10_with_no_switch_stored_it_reads_as_off")]
-        [TestCase(Someone.Jordan, SwitchAtStart.On, true, true, true, false, TestName = "L10_on_a_Team_Admin_keeps_admin_on_their_Team_and_only_reads_another")]
-        [TestCase(Someone.Jordan, SwitchAtStart.Off, true, true, false, false, TestName = "L10_off_a_Team_Admin_keeps_admin_on_their_Team_and_reads_no_other")]
-        public async Task L10_the_switch_adds_Viewer_reach_only_for_a_resolved_profile(
+        [TestCase(Someone.Morgan, SwitchAtStart.On, true, false, true, false, TestName = "With_the_switch_on_a_person_with_a_profile_and_no_group_reads_every_Team_and_writes_none")]
+        [TestCase(Someone.MorgansKey, SwitchAtStart.On, true, false, true, false, TestName = "With_the_switch_on_a_key_reads_as_its_owner_and_writes_nothing")]
+        [TestCase(Someone.Stranger, SwitchAtStart.On, false, false, false, false, TestName = "With_the_switch_on_a_person_with_no_profile_reads_nothing")]
+        [TestCase(Someone.StrangersKey, SwitchAtStart.On, false, false, false, false, TestName = "With_the_switch_on_a_key_whose_owner_has_no_profile_reads_nothing")]
+        [TestCase(Someone.Morgan, SwitchAtStart.Off, false, false, false, false, TestName = "With_the_switch_off_a_person_with_no_role_reads_nothing")]
+        [TestCase(Someone.Morgan, SwitchAtStart.NoRowStored, false, false, false, false, TestName = "With_no_switch_stored_it_reads_as_off")]
+        [TestCase(Someone.Jordan, SwitchAtStart.On, true, true, true, false, TestName = "With_the_switch_on_a_Team_Admin_keeps_admin_on_their_Team_and_only_reads_another")]
+        [TestCase(Someone.Jordan, SwitchAtStart.Off, true, true, false, false, TestName = "With_the_switch_off_a_Team_Admin_keeps_admin_on_their_Team_and_reads_no_other")]
+        public async Task The_switch_adds_Viewer_reach_only_for_a_resolved_profile(
             Someone who, SwitchAtStart switchAtStart, bool readsZenith, bool writesZenith, bool readsApollo, bool writesApollo)
         {
             await scenario.TheSwitchStartsAs(switchAtStart);
@@ -142,7 +142,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
 
         /// <summary>The System role never reads the switch, so a failing switch read leaves System Admin true and makes unit reads errors.</summary>
         [Test]
-        public async Task L13_when_the_switch_cannot_be_read_a_System_Admin_still_manages_access_and_a_read_of_a_unit_is_an_error_not_a_grant()
+        public async Task When_the_switch_cannot_be_read_a_System_Admin_still_manages_access_and_a_read_of_a_unit_is_an_error_not_a_grant()
         {
             await scenario.TheInstanceHasStarted();
             await scenario.AlexHasTurnedTheSwitchOn();
