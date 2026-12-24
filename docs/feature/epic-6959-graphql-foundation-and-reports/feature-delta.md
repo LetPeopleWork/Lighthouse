@@ -190,10 +190,16 @@ list, **"You don't have access to these reports."**, in the place and style of t
 - **#6963 Flow metrics:** adds its fields to `Unit`. That is where rule 3 pays off most, and where the few real differences need
   a decision of their own.
 
+## Wave: DELIVER / Maintainer decisions (2026-12-24)
+
+| # | Decision |
+|---|---|
+| M1 | Rigor: S1 `thorough` (makers `opus`, reviewers `sonnet`), S2 to S5 `standard` (makers `sonnet`, reviewers `haiku`) |
+| M2 | The two texts are approved as written: "You don't have access to this report." and, for a unit's list, "You don't have access to these reports." Place and style as under Looks |
+| M3 | DELIVER starts with an independent architecture review of the design, before the first oracle |
+
 ## Open for DELIVER
 
 | Point | Owner |
 |---|---|
-| Rigor profile per slice, proposed at the start: S1 `thorough` (access and shared contract), S2 to S5 `standard` | maintainer |
-| The two "no access" texts under Looks | maintainer, before S1 |
 | How long a cold start takes with the schema; measured in S1 | S1 |
