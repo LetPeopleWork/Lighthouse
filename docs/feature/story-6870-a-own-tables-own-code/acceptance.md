@@ -668,7 +668,59 @@ None.
 
 ### Waivers
 
-None.
+#### E1
+
+```text
+Benjamin (maintainer)
+```
+
+```text
+2026-12-24T09:52:56Z
+```
+
+```text
+The public commands print test names and results, not which writers are still on the exception list.
+```
+
+```text
+EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites and its two sister rules fail when a writer is missing from a list or a listed one no longer writes. The whole-candidate review accepted it.
+```
+
+#### E5
+
+```text
+Benjamin (maintainer)
+```
+
+```text
+2026-12-24T09:52:56Z
+```
+
+```text
+No public output shows how often a setting is written.
+```
+
+```text
+The write rule names the two unit endpoints if they write the setting again, and the unit save tests check the stored value. The whole-candidate review accepted it.
+```
+
+#### E6
+
+```text
+Benjamin (maintainer)
+```
+
+```text
+2026-12-24T09:52:57Z
+```
+
+```text
+No public output shows how an object is built.
+```
+
+```text
+The write rule names the controller if it fills the closure record again, and DeliveriesControllerArchiveTest checks the stored closure values. The whole-candidate review accepted it.
+```
 
 ## Charter
 

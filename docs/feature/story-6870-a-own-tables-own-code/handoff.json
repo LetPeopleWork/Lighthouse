@@ -235,7 +235,7 @@
 },
 "counters": {
 "E": 7,
-"F": 115,
+"F": 124,
 "P": 5,
 "S": 4
 },
@@ -968,7 +968,27 @@
 ],
 "text": "F36"
 }
-]
+],
+"waivers": {
+"E1": {
+"by": "F116",
+"coverage": "F119",
+"reason": "F118",
+"waived_at": "F117"
+},
+"E5": {
+"by": "F116",
+"coverage": "F121",
+"reason": "F120",
+"waived_at": "F117"
+},
+"E6": {
+"by": "F116",
+"coverage": "F124",
+"reason": "F123",
+"waived_at": "F122"
+}
+}
 },
 "facts": {
 "F1": "Story 6870, feature A: move the writers outside a module into the context that owns the table. Behaviour-free: routes, answers, stored data and the order of start-up steps stay the same.",
@@ -990,7 +1010,16 @@
 "F113": "Public output cannot show which lines were deleted or how often a value is written; these are implementation facts for candidate review",
 "F114": "Owner: candidate review or the owner's waiver; or have the architecture run print the list lines per module (examine command owner)",
 "F115": "architecture-rules output, DataOwnership list rules",
+"F116": "Benjamin (maintainer)",
+"F117": "2026-12-24T09:52:56Z",
+"F118": "The public commands print test names and results, not which writers are still on the exception list.",
+"F119": "EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites and its two sister rules fail when a writer is missing from a list or a listed one no longer writes. The whole-candidate review accepted it.",
 "F12": "The start-up steps run in the same order as before, and the write rule passes without the four lines",
+"F120": "No public output shows how often a setting is written.",
+"F121": "The write rule names the two unit endpoints if they write the setting again, and the unit save tests check the stored value. The whole-candidate review accepted it.",
+"F122": "2026-12-24T09:52:57Z",
+"F123": "No public output shows how an object is built.",
+"F124": "The write rule names the controller if it fills the closure record again, and DeliveriesControllerArchiveTest checks the stored closure values. The whole-candidate review accepted it.",
 "F13": "A start-up step runs earlier or later than before, or the rule names one of the four seeders",
 "F14": "The API stops writing a setting twice, filling in stored objects piece by piece and filling the closure record of a Delivery",
 "F15": "No unit setting is written twice, new objects are built whole by their own type, and Promises fills the closure record of a Delivery",
