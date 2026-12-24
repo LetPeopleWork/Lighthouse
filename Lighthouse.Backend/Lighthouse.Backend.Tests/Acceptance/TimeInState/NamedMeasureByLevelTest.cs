@@ -150,16 +150,19 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
         }
 
         [Test]
-        public void With_nothing_in_the_period_before_the_previous_value_is_shown_as_absent()
+        public void With_nothing_in_the_period_before_the_previous_value_is_shown_as_absent_and_no_trend_is_claimed()
         {
             GivenAClosedItem("BOTH", startedOn: 40);
 
             var widget = unit.PercentilesInfo(ImplementationToDone);
+            var byDefault = unit.PercentilesInfo();
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(widget.Comparison.DetailRows!.Select(row => row.PreviousValue), Is.All.EqualTo("\u2013"));
-                Assert.That(unit.PercentilesInfo().Comparison.DetailRows!.Select(row => row.PreviousValue), Is.All.EqualTo("\u2013"));
+                Assert.That(byDefault.Comparison.DetailRows!.Select(row => row.PreviousValue), Is.All.EqualTo("\u2013"), "by the default measure");
+                Assert.That(widget.Comparison.Direction, Is.EqualTo("none"));
+                Assert.That(byDefault.Comparison.Direction, Is.EqualTo("none"), "by the default measure");
             }
         }
 

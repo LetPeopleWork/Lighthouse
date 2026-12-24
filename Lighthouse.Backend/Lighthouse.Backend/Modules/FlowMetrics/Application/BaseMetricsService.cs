@@ -715,7 +715,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             var currentMedian = currentPercentiles.FirstOrDefault(p => p.Percentile == 50)?.Value ?? 0;
             var previousMedian = previousPercentiles.FirstOrDefault(p => p.Percentile == 50)?.Value ?? 0;
-            var direction = DetermineIntCountDirection(currentMedian, previousMedian);
+            // Nothing closed before means there is no median to have risen from.
+            var direction = previousPercentiles.Count == 0 ? "none" : DetermineIntCountDirection(currentMedian, previousMedian);
 
             var currentLabel = $"{currentStart:yyyy-MM-dd} – {currentEnd:yyyy-MM-dd}";
             var previousLabel = $"{previousStart:yyyy-MM-dd} – {previousEnd:yyyy-MM-dd}";
