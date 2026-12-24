@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Text.Unicode;
 
 namespace Lighthouse.Backend.Platform.Host
 {
@@ -32,13 +33,20 @@ namespace Lighthouse.Backend.Platform.Host
 
         private static GraphQlRequestBody? Parse(ReadOnlyMemory<byte> json)
         {
+            // The parser takes text it cannot decode, and only a later read of that text fails.
+            if (!Utf8.IsValid(json.Span))
+            {
+                return null;
+            }
+
             try
             {
                 using var document = JsonDocument.Parse(json);
                 return document.RootElement.ValueKind == JsonValueKind.Object ? From(document.RootElement) : null;
             }
-            catch (JsonException)
+            catch (Exception unreadable) when (unreadable is JsonException or InvalidOperationException)
             {
+                // Half of a character, written as an escape, is valid JSON but no text: reading it is an invalid operation.
                 return null;
             }
         }
