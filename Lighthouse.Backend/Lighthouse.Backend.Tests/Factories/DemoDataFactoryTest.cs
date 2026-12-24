@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.Factories
         private static readonly object[] FibonacciPoints = ["1", "2", "3", "5", "8", "13"];
 
         [Test]
-        public void CreateDemoWorkTrackingSystemConnection_CreatesWorkTrackingSystemConnectionWithCorrectDetails()
+        public void The_demo_connection_has_its_fixed_id_its_name_and_every_setting_the_demo_files_need()
         {
             var subject = CreateSubject();
 
@@ -42,6 +42,7 @@ namespace Lighthouse.Backend.Tests.Factories
 
             using (Assert.EnterMultipleScope())
             {
+                Assert.That(workTrackingSystemConnection.Id, Is.EqualTo(1886));
                 Assert.That(workTrackingSystemConnection.Name, Is.EqualTo("Demo Data CSV Connector"));
                 Assert.That(workTrackingSystemConnection.WorkTrackingSystem, Is.EqualTo(WorkTrackingSystems.Csv));
 
@@ -59,6 +60,7 @@ namespace Lighthouse.Backend.Tests.Factories
                 Assert.That(GetWorkTrackingSystemOptionValue(CsvWorkTrackingOptionNames.TagsHeader, options), Is.EqualTo("Tags"));
                 Assert.That(GetWorkTrackingSystemOptionValue(CsvWorkTrackingOptionNames.StateEnteredDateHeader, options), Is.EqualTo("StateEnteredDate"));
                 Assert.That(GetWorkTrackingSystemOptionValue(CsvWorkTrackingOptionNames.DependsOnHeader, options), Is.EqualTo("DependsOn"));
+                Assert.That(GetWorkTrackingSystemOptionValue(CsvWorkTrackingOptionNames.SynthesizeStateJourneyForDemo, options), Is.EqualTo("True"));
             }
         }
 
@@ -101,7 +103,7 @@ namespace Lighthouse.Backend.Tests.Factories
 
                 // A published target, so the demo shows everything that depends on one: the SLE
                 // line, the risk column, the at-risk count and the chart's risk background. Without
-                // it a whole feature is invisible to anyone evaluating Lighthouse (Epic #4127).
+                // it a whole feature is invisible to anyone evaluating Lighthouse.
                 Assert.That(demoTeam.ServiceLevelExpectationProbability, Is.EqualTo(85));
                 Assert.That(demoTeam.ServiceLevelExpectationRange, Is.EqualTo(7));
                 Assert.That(demoTeam.BlockedRuleSetJson, Does.Contain("Blocked"));
@@ -364,7 +366,7 @@ namespace Lighthouse.Backend.Tests.Factories
         }
 
         /// <summary>
-        /// Bug #5567: 23:30 UTC is already the next day in Zurich, so the UTC day and the instance
+        /// 23:30 UTC is already the next day in Zurich, so the UTC day and the instance
         /// day disagree - and every migrated read path reports the instance day.
         /// </summary>
         [Test]

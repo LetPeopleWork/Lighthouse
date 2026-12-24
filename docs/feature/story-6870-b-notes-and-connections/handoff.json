@@ -73,12 +73,213 @@
 "stimulus": "F111",
 "user_result": "F113"
 }
+],
+"S2": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_stored_secret_left_out_of_a_save_keeps_its_value",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs"
+},
+"expected": "F116",
+"stimulus": "F115",
+"user_result": "F117"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_stored_secret_sent_without_a_value_keeps_its_value_even_when_it_is_not_marked_as_a_secret",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs"
+},
+"expected": "F119",
+"stimulus": "F118",
+"user_result": "F120"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_plain_setting_left_out_of_a_save_is_removed_and_the_others_stay",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs"
+},
+"expected": "F122",
+"stimulus": "F121",
+"user_result": "F123"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_plain_setting_sent_blank_is_stored_blank",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs"
+},
+"expected": "F125",
+"stimulus": "F124",
+"user_result": "F126"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_save_replaces_the_values_of_stored_settings_but_not_whether_they_are_secret_or_optional",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs"
+},
+"expected": "F128",
+"stimulus": "F127",
+"user_result": "F129"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_setting_the_connection_did_not_have_is_added_with_its_secret_and_optional_marks",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs"
+},
+"expected": "F131",
+"stimulus": "F130",
+"user_result": "F132"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_new_setting_sent_twice_is_stored_once_with_the_value_sent_last",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs"
+},
+"expected": "F134",
+"stimulus": "F133",
+"user_result": "F135"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_Jira_address_is_stored_without_its_trailing_slash_even_when_the_save_names_another_tracker",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs"
+},
+"expected": "F137",
+"stimulus": "F136",
+"user_result": "F138"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F142",
+"test": "A_new_name_a_new_sign_in_method_and_new_settings_are_stored_together_in_one_save",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs"
+},
+"expected": "F140",
+"stimulus": "F139",
+"user_result": "F141"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_save_without_the_options_is_told_which_field_is_missing_and_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs"
+},
+"expected": "F144",
+"stimulus": "F143",
+"user_result": "F145"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_save_with_an_unsupported_default_is_refused_for_the_default_before_its_missing_options_and_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs"
+},
+"expected": "F147",
+"stimulus": "F146",
+"user_result": "F148"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_save_of_an_outdated_copy_is_refused_as_outdated_before_anything_else_it_gets_wrong_and_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs"
+},
+"expected": "F150",
+"stimulus": "F149",
+"user_result": "F151"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_demo_connection_has_its_fixed_id_its_name_and_every_setting_the_demo_files_need",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Factories/DemoDataFactoryTest.cs"
+},
+"expected": "F153",
+"stimulus": "F152",
+"user_result": "F154"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "CreateDemoTeam_GoodThroughputTeam_EstimatesInStoryPointsFromTheDemoConnection",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Factories/DemoDataFactoryTest.cs"
+},
+"expected": "F156",
+"stimulus": "F155",
+"user_result": "F157"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"test": "EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+},
+"expected": "F159",
+"stimulus": "F158",
+"user_result": "F160"
+}
 ]
 },
 "counters": {
 "D": 3,
 "E": 7,
-"F": 114,
+"F": 160,
 "K": 3,
 "P": 4,
 "S": 2,
@@ -522,11 +723,57 @@
 "F112": "Each answers Forbidden, not the archived refusal and not Not Found. The caller's profile is never asked for, and the one stored note stays as it was.",
 "F113": "A person without the right to write is told only that, and learns nothing about the Delivery or its notes. No user profile is stored.",
 "F114": "The notes controller no longer takes the database context, so 47 stored types stop counting as reached by the web API",
+"F115": "Save a Jira connection with a list of settings that leaves out the stored secret",
+"F116": "The save is stored once and the secret keeps its key, its stored value and its secret mark",
+"F117": "The connection still signs in after an edit that did not mention the secret",
+"F118": "Save with the stored secret sent without a value and without its secret mark",
+"F119": "The secret keeps its stored value",
 "F12": "No ownership, module-boundary or repository list grows and no rule is loosened. API.DeliveriesController -> Delivery and the three unit-settings lines stay on purpose, each with its comment. The API key start-up writer is not touched.",
+"F120": "A save cannot blank a secret by forgetting to say that it is one",
+"F121": "Save with a stored plain setting left out",
+"F122": "That setting is gone; the address and the secret stay",
+"F123": "Settings of the former sign-in method leave the connection",
+"F124": "Save with a stored plain setting sent blank",
+"F125": "The setting is stored blank",
+"F126": "An admin can clear a plain setting",
+"F127": "Save new values for a stored plain setting and the stored secret, each sent with the opposite marks",
+"F128": "Both values are the new ones; the secret and optional marks are the stored ones",
+"F129": "A new secret replaces the old one and stays protected",
 "F13": "Every new test must be able to fail for a real defect, shown once by a deliberate break that is then restored. New tests start no web host and no container. No feature ids or workflow tags in code; comments are rare, in plain words, and give only a reason the code cannot show. New names say unit and level, never the two level names of today.",
+"F130": "Save with one new secret setting and one new optional setting",
+"F131": "Both are added with key, value and their own marks",
+"F132": "New settings of a sign-in method are kept as they were entered",
+"F133": "Save with a new setting sent twice with different values",
+"F134": "The connection holds it once with the last value",
+"F135": "The connection stays usable after a doubled setting",
+"F136": "Save a Jira address with a trailing slash in a save that names another tracker",
+"F137": "The address is stored without the slash",
+"F138": "The connection reaches the Jira site",
+"F139": "Save a new name, a new sign-in method and a new setting value",
 "F14": "Moves and edits are separate commits, and a moved file goes with git mv. dotnet build ends with zero warnings. Every dotnet test filter ends with the five live-tracker exclusions, and an OR group stands in parentheses in front of them. The project's test-writing skill wins over the general test rules.",
+"F140": "The one stored save holds all three",
+"F141": "An edit is stored whole or not at all",
+"F142": "The settings were merged later in the same save, after fields, mappings and defaults but still before it is stored; nothing a user can see differs",
+"F143": "Save a new name and sign-in method without any list of settings on a connection with an address",
+"F144": "The answer names the missing field; name, sign-in method and settings are as before and nothing is stored",
+"F145": "An incomplete save cannot remove the address",
+"F146": "The same save, which also names a default this version does not know",
+"F147": "The answer is about the default; the connection is as before and nothing is stored",
+"F148": "The admin gets the same first answer as today",
+"F149": "The same save, which also carries an outdated version",
 "F15": "finds, adds, edits and removes a note",
+"F150": "It is refused as outdated; the connection is as before and nothing is stored",
+"F151": "The admin learns first that someone else saved the connection",
+"F152": "Create the demo connection",
+"F153": "Id 1886, its name, the CSV tracker and every setting by value, the state journey for the demo included",
+"F154": "Demo data loads and its charts show time spent in each state",
+"F155": "Create the demo connection and the demo unit that estimates in story points",
+"F156": "The connection holds the Story Points field under the id the unit reads",
+"F157": "The demo shows estimates in story points",
+"F158": "Run the ownership rule without the connection-settings line and the two demo-connection lines",
+"F159": "No writer outside a module writes a connection or its options; six lines are left",
 "F16": "lists the notes of a Delivery",
+"F160": "No visible change; the settings rule has one place",
 "F17": "the port to the stored notes",
 "F18": "the port over the database context",
 "F19": "registers the new types as scoped",

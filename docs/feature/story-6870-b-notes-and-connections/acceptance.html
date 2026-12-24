@@ -292,6 +292,413 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Save a Jira connection with a list of settings that leaves out the stored secret
+</code></pre>
+
+<pre><code>The save is stored once and the secret keeps its key, its stored value and its secret mark
+</code></pre>
+
+<pre><code>The connection still signs in after an edit that did not mention the secret
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs</p>
+
+<p>A_stored_secret_left_out_of_a_save_keeps_its_value</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Save with the stored secret sent without a value and without its secret mark
+</code></pre>
+
+<pre><code>The secret keeps its stored value
+</code></pre>
+
+<pre><code>A save cannot blank a secret by forgetting to say that it is one
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs</p>
+
+<p>A_stored_secret_sent_without_a_value_keeps_its_value_even_when_it_is_not_marked_as_a_secret</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Save with a stored plain setting left out
+</code></pre>
+
+<pre><code>That setting is gone; the address and the secret stay
+</code></pre>
+
+<pre><code>Settings of the former sign-in method leave the connection
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs</p>
+
+<p>A_plain_setting_left_out_of_a_save_is_removed_and_the_others_stay</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Save with a stored plain setting sent blank
+</code></pre>
+
+<pre><code>The setting is stored blank
+</code></pre>
+
+<pre><code>An admin can clear a plain setting
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs</p>
+
+<p>A_plain_setting_sent_blank_is_stored_blank</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Save new values for a stored plain setting and the stored secret, each sent with the opposite marks
+</code></pre>
+
+<pre><code>Both values are the new ones; the secret and optional marks are the stored ones
+</code></pre>
+
+<pre><code>A new secret replaces the old one and stays protected
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs</p>
+
+<p>A_save_replaces_the_values_of_stored_settings_but_not_whether_they_are_secret_or_optional</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Save with one new secret setting and one new optional setting
+</code></pre>
+
+<pre><code>Both are added with key, value and their own marks
+</code></pre>
+
+<pre><code>New settings of a sign-in method are kept as they were entered
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs</p>
+
+<p>A_setting_the_connection_did_not_have_is_added_with_its_secret_and_optional_marks</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Save with a new setting sent twice with different values
+</code></pre>
+
+<pre><code>The connection holds it once with the last value
+</code></pre>
+
+<pre><code>The connection stays usable after a doubled setting
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs</p>
+
+<p>A_new_setting_sent_twice_is_stored_once_with_the_value_sent_last</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Save a Jira address with a trailing slash in a save that names another tracker
+</code></pre>
+
+<pre><code>The address is stored without the slash
+</code></pre>
+
+<pre><code>The connection reaches the Jira site
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs</p>
+
+<p>A_Jira_address_is_stored_without_its_trailing_slash_even_when_the_save_names_another_tracker</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Save a new name, a new sign-in method and a new setting value
+</code></pre>
+
+<pre><code>The one stored save holds all three
+</code></pre>
+
+<pre><code>An edit is stored whole or not at all
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs</p>
+
+<p>A_new_name_a_new_sign_in_method_and_new_settings_are_stored_together_in_one_save</p>
+
+<pre><code>The settings were merged later in the same save, after fields, mappings and defaults but still before it is stored; nothing a user can see differs
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Save a new name and sign-in method without any list of settings on a connection with an address
+</code></pre>
+
+<pre><code>The answer names the missing field; name, sign-in method and settings are as before and nothing is stored
+</code></pre>
+
+<pre><code>An incomplete save cannot remove the address
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs</p>
+
+<p>A_save_without_the_options_is_told_which_field_is_missing_and_changes_nothing</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The same save, which also names a default this version does not know
+</code></pre>
+
+<pre><code>The answer is about the default; the connection is as before and nothing is stored
+</code></pre>
+
+<pre><code>The admin gets the same first answer as today
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs</p>
+
+<p>A_save_with_an_unsupported_default_is_refused_for_the_default_before_its_missing_options_and_changes_nothing</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The same save, which also carries an outdated version
+</code></pre>
+
+<pre><code>It is refused as outdated; the connection is as before and nothing is stored
+</code></pre>
+
+<pre><code>The admin learns first that someone else saved the connection
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs</p>
+
+<p>A_save_of_an_outdated_copy_is_refused_as_outdated_before_anything_else_it_gets_wrong_and_changes_nothing</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Create the demo connection
+</code></pre>
+
+<pre><code>Id 1886, its name, the CSV tracker and every setting by value, the state journey for the demo included
+</code></pre>
+
+<pre><code>Demo data loads and its charts show time spent in each state
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Factories/DemoDataFactoryTest.cs</p>
+
+<p>The_demo_connection_has_its_fixed_id_its_name_and_every_setting_the_demo_files_need</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Create the demo connection and the demo unit that estimates in story points
+</code></pre>
+
+<pre><code>The connection holds the Story Points field under the id the unit reads
+</code></pre>
+
+<pre><code>The demo shows estimates in story points
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Factories/DemoDataFactoryTest.cs</p>
+
+<p>CreateDemoTeam_GoodThroughputTeam_EstimatesInStoryPointsFromTheDemoConnection</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Run the ownership rule without the connection-settings line and the two demo-connection lines
+</code></pre>
+
+<pre><code>No writer outside a module writes a connection or its options; six lines are left
+</code></pre>
+
+<pre><code>No visible change; the settings rule has one place
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs</p>
+
+<p>EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

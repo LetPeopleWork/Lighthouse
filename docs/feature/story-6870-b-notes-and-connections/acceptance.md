@@ -154,6 +154,459 @@ None.
 
 None.
 
+### S2
+
+##### Covers
+
+P3
+
+```text
+Save a Jira connection with a list of settings that leaves out the stored secret
+```
+
+```text
+The save is stored once and the secret keeps its key, its stored value and its secret mark
+```
+
+```text
+The connection still signs in after an edit that did not mention the secret
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionSaveOptionsTest\.cs
+
+A\_stored\_secret\_left\_out\_of\_a\_save\_keeps\_its\_value
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Save with the stored secret sent without a value and without its secret mark
+```
+
+```text
+The secret keeps its stored value
+```
+
+```text
+A save cannot blank a secret by forgetting to say that it is one
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionSaveOptionsTest\.cs
+
+A\_stored\_secret\_sent\_without\_a\_value\_keeps\_its\_value\_even\_when\_it\_is\_not\_marked\_as\_a\_secret
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Save with a stored plain setting left out
+```
+
+```text
+That setting is gone; the address and the secret stay
+```
+
+```text
+Settings of the former sign-in method leave the connection
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionSaveOptionsTest\.cs
+
+A\_plain\_setting\_left\_out\_of\_a\_save\_is\_removed\_and\_the\_others\_stay
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Save with a stored plain setting sent blank
+```
+
+```text
+The setting is stored blank
+```
+
+```text
+An admin can clear a plain setting
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionSaveOptionsTest\.cs
+
+A\_plain\_setting\_sent\_blank\_is\_stored\_blank
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Save new values for a stored plain setting and the stored secret, each sent with the opposite marks
+```
+
+```text
+Both values are the new ones; the secret and optional marks are the stored ones
+```
+
+```text
+A new secret replaces the old one and stays protected
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionSaveOptionsTest\.cs
+
+A\_save\_replaces\_the\_values\_of\_stored\_settings\_but\_not\_whether\_they\_are\_secret\_or\_optional
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Save with one new secret setting and one new optional setting
+```
+
+```text
+Both are added with key, value and their own marks
+```
+
+```text
+New settings of a sign-in method are kept as they were entered
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionSaveOptionsTest\.cs
+
+A\_setting\_the\_connection\_did\_not\_have\_is\_added\_with\_its\_secret\_and\_optional\_marks
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Save with a new setting sent twice with different values
+```
+
+```text
+The connection holds it once with the last value
+```
+
+```text
+The connection stays usable after a doubled setting
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionSaveOptionsTest\.cs
+
+A\_new\_setting\_sent\_twice\_is\_stored\_once\_with\_the\_value\_sent\_last
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Save a Jira address with a trailing slash in a save that names another tracker
+```
+
+```text
+The address is stored without the slash
+```
+
+```text
+The connection reaches the Jira site
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionSaveOptionsTest\.cs
+
+A\_Jira\_address\_is\_stored\_without\_its\_trailing\_slash\_even\_when\_the\_save\_names\_another\_tracker
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Save a new name, a new sign-in method and a new setting value
+```
+
+```text
+The one stored save holds all three
+```
+
+```text
+An edit is stored whole or not at all
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionSaveOptionsTest\.cs
+
+A\_new\_name\_a\_new\_sign\_in\_method\_and\_new\_settings\_are\_stored\_together\_in\_one\_save
+
+```text
+The settings were merged later in the same save, after fields, mappings and defaults but still before it is stored; nothing a user can see differs
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Save a new name and sign-in method without any list of settings on a connection with an address
+```
+
+```text
+The answer names the missing field; name, sign-in method and settings are as before and nothing is stored
+```
+
+```text
+An incomplete save cannot remove the address
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionSaveOptionsTest\.cs
+
+A\_save\_without\_the\_options\_is\_told\_which\_field\_is\_missing\_and\_changes\_nothing
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+The same save, which also names a default this version does not know
+```
+
+```text
+The answer is about the default; the connection is as before and nothing is stored
+```
+
+```text
+The admin gets the same first answer as today
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionSaveOptionsTest\.cs
+
+A\_save\_with\_an\_unsupported\_default\_is\_refused\_for\_the\_default\_before\_its\_missing\_options\_and\_changes\_nothing
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+The same save, which also carries an outdated version
+```
+
+```text
+It is refused as outdated; the connection is as before and nothing is stored
+```
+
+```text
+The admin learns first that someone else saved the connection
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionSaveOptionsTest\.cs
+
+A\_save\_of\_an\_outdated\_copy\_is\_refused\_as\_outdated\_before\_anything\_else\_it\_gets\_wrong\_and\_changes\_nothing
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Create the demo connection
+```
+
+```text
+Id 1886, its name, the CSV tracker and every setting by value, the state journey for the demo included
+```
+
+```text
+Demo data loads and its charts show time spent in each state
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Factories\/DemoDataFactoryTest\.cs
+
+The\_demo\_connection\_has\_its\_fixed\_id\_its\_name\_and\_every\_setting\_the\_demo\_files\_need
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Create the demo connection and the demo unit that estimates in story points
+```
+
+```text
+The connection holds the Story Points field under the id the unit reads
+```
+
+```text
+The demo shows estimates in story points
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Factories\/DemoDataFactoryTest\.cs
+
+CreateDemoTeam\_GoodThroughputTeam\_EstimatesInStoryPointsFromTheDemoConnection
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Run the ownership rule without the connection-settings line and the two demo-connection lines
+```
+
+```text
+No writer outside a module writes a connection or its options; six lines are left
+```
+
+```text
+No visible change; the settings rule has one place
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
+
+EveryWriteOfATableByCodeInNoModule\_IsOnTheNotYetInAModuleList\_AndEveryListedWriterStillWrites
+
+None.
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
