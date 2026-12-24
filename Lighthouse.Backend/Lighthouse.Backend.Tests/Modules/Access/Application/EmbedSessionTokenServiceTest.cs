@@ -10,7 +10,7 @@ using Moq;
 namespace Lighthouse.Backend.Tests.Modules.Access.Application
 {
     /// <summary>
-    /// Epic 5146 slice 01 (#5692) — ADR-137. The edges the journey and container tests cannot reach
+    /// The edges the journey and container tests cannot reach
     /// cheaply: the outcome window's closing instant, the malformed-token guard, a grant row carrying
     /// no digest, and the two lifetimes an unconfigured instance falls back to.
     /// </summary>
@@ -72,7 +72,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             var outcome = await CreateSubject().ConsumeHandshakeAsync(Nonce, TestContext.CurrentContext.CancellationToken);
 
             Assert.That(outcome, Is.EqualTo(EmbedHandshakeOutcome.Unresolved),
-                "D45: the window is closed at the instant it expires, so an outcome reaching this poll one "
+                "The window is closed at the instant it expires, so an outcome reaching this poll one "
                 + "tick late is indistinguishable from one that never existed");
         }
 
@@ -138,7 +138,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             await CreateSubject().RecordHandshakeGrantAsync("viewer", Nonce, TestContext.CurrentContext.CancellationToken);
 
             Assert.That(recorded?.ExpiresAt, Is.EqualTo(FixedNow.UtcDateTime.AddSeconds(expectedSeconds)),
-                "DQ-2: the outcome window is the one a human finishing a login has to fit inside, and an "
+                "The outcome window is the one a human finishing a login has to fit inside, and an "
                 + "unconfigured instance falls back to it rather than to zero");
         }
 

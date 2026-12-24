@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
             }
         }
 
-        /// <summary>L10: the switch adds Viewer reach only, only for a resolved profile, and an absent row equals off.</summary>
+        /// <summary>The switch adds Viewer reach only, only for a resolved profile, and an absent row equals off.</summary>
         [TestCase(Someone.Morgan, SwitchAtStart.On, true, false, true, false, TestName = "L10_on_a_person_with_a_profile_and_no_group_reads_every_Team_and_writes_none")]
         [TestCase(Someone.MorgansKey, SwitchAtStart.On, true, false, true, false, TestName = "L10_on_a_key_reads_as_its_owner_and_writes_nothing")]
         [TestCase(Someone.Stranger, SwitchAtStart.On, false, false, false, false, TestName = "L10_on_a_person_with_no_profile_reads_nothing")]
@@ -140,7 +140,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
             }
         }
 
-        /// <summary>L13: the System role never reads the switch, so a failing switch read leaves System Admin true and makes unit reads errors.</summary>
+        /// <summary>The System role never reads the switch, so a failing switch read leaves System Admin true and makes unit reads errors.</summary>
         [Test]
         public async Task L13_when_the_switch_cannot_be_read_a_System_Admin_still_manages_access_and_a_read_of_a_unit_is_an_error_not_a_grant()
         {

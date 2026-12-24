@@ -3,7 +3,7 @@ using Lighthouse.Backend.Models.Auth;
 namespace Lighthouse.Backend.Modules.Access.Application
 {
     // Deliberately not IRepository<T>: single use is a conditional update returning an affected-row
-    // count, which the generic add/save shape cannot express (ADR-131).
+    // count, which the generic add/save shape cannot express.
     public interface IEmbedSessionTokenRepository
     {
         Task AddAsync(EmbedSessionToken token, CancellationToken cancellationToken);
@@ -19,9 +19,9 @@ namespace Lighthouse.Backend.Modules.Access.Application
         Task<EmbedSessionToken?> FindByHandshakeNonceHashAsync(string nonceHash, CancellationToken cancellationToken);
 
         /// <summary>
-        /// ADR-137 D68/DQ-2: stamps the outcome consumed only if nobody has consumed it yet, and in the
-        /// same statement writes the secret the poll just minted (D71) and swaps the outcome window for
-        /// the token window redemption enforces. Racing pollers see exactly one 1.
+        /// Stamps the outcome consumed only if nobody has consumed it yet, and in the same statement
+        /// writes the secret the poll just minted and swaps the outcome window for the token window that
+        /// redemption enforces. One statement, so racing pollers see exactly one 1.
         /// </summary>
         Task<int> TryConsumeHandshakeGrantAsync(
             string nonceHash,

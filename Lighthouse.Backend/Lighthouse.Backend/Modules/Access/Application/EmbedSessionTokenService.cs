@@ -23,8 +23,8 @@ namespace Lighthouse.Backend.Modules.Access.Application
         public Task RecordHandshakeGrantAsync(string? subject, string nonce, CancellationToken cancellationToken)
         {
             // CK_EmbedSessionTokens_GrantOrRefusal requires a grant row to carry a secret hash, but
-            // nobody may hold the secret until the outcome is claimed — D68's consumption writes the
-            // one the viewer actually receives.
+            // nobody may hold the secret until the outcome is claimed — collecting the outcome writes
+            // the one the viewer actually receives.
             return RecordHandshakeOutcomeAsync(
                 new EmbedSessionToken
                 {
@@ -63,8 +63,8 @@ namespace Lighthouse.Backend.Modules.Access.Application
             var now = timeProvider.GetUtcNow().UtcDateTime;
             var stored = await repository.FindByHandshakeNonceHashAsync(nonceHash, cancellationToken);
 
-            // D45: never resolved, never existed and long expired are one answer, because a channel
-            // that can tell them apart is an oracle for live sessions.
+            // Never resolved, never existed and long expired are one answer, because a channel that
+            // can tell them apart tells a stranger which sign-ins are live.
             if (stored is null || stored.ExpiresAt <= now)
             {
                 return EmbedHandshakeOutcome.Unresolved;
@@ -98,8 +98,8 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
             var stored = await repository.FindByTokenIdAsync(tokenId, cancellationToken);
 
-            // ADR-137 D63: a grant row names either an API key or a viewer. One that names neither is
-            // redeemable by nobody, and letting it through would sign a caller in as no-one.
+            // A grant row names either an API key or a viewer. One that names neither is redeemable by
+            // nobody, and letting it through would sign a caller in as no-one.
             if (stored is null || !SecretMatches(secret, stored.SecretHash) || !NamesAnIdentity(stored))
             {
                 return EmbedSessionTokenRedemption.Refused;
@@ -123,12 +123,12 @@ namespace Lighthouse.Backend.Modules.Access.Application
             DateTime now,
             CancellationToken cancellationToken)
         {
-            // D71: the digest written at resolution has no plaintext anywhere, so a grant row that
-            // leaks before the poll is unredeemable — the secret only exists once this poll mints it.
+            // The digest written when the outcome was recorded has no plaintext anywhere, so a grant
+            // row that leaks before the poll is unredeemable: the secret exists once this poll mints it.
             var secret = GenerateUrlSafeValue(SecretByteLength);
 
-            // DQ-2: the row leaves the 300-second outcome window for the 60-second token window, so
-            // the expiry advertised here is the one TryMarkRedeemedAsync actually enforces.
+            // The row leaves the window for collecting an outcome for the shorter window of the token,
+            // so the expiry advertised here is the one TryMarkRedeemedAsync actually enforces.
             var expiresAt = now.AddSeconds(ResolveTokenLifetimeSeconds());
 
             var affectedRows = await repository.TryConsumeHandshakeGrantAsync(
@@ -160,8 +160,8 @@ namespace Lighthouse.Backend.Modules.Access.Application
             return new EmbedHandshakeOutcome(null, null, refusalCode);
         }
 
-        // D62: an invisible impersonation becomes a visible anomaly for one log line. N1 still applies
-        // — neither the nonce nor its hash may appear here.
+        // A second read can be someone else presenting a stolen nonce, so one log line makes it
+        // visible. Neither the nonce nor its hash may appear in it, as either would help the thief.
         private void LogNonceReplayed()
         {
             logger.LogWarning(NonceReplayedEvent, "An embed handshake nonce was read again after it had been spent");
@@ -223,8 +223,8 @@ namespace Lighthouse.Backend.Modules.Access.Application
             return true;
         }
 
-        // The secret is 256-bit random, so a fast digest is correct here and a password KDF is not
-        // (ADR-129). Comparison stays constant-time.
+        // The secret is 256-bit random, so nobody can guess it from its digest: a fast digest is
+        // correct here and a slow password KDF is not. Comparison stays constant-time.
         private static string HashSecret(string secret)
         {
             return Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(secret)));

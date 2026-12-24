@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.Persistence
                 .SingleOrDefaultAsync(token => token.TokenId == tokenId, cancellationToken);
         }
 
-        // ADR-131: one predicate, so the affected-row count is the single-use verdict.
+        // One conditional statement, so the number of changed rows says who won and a token is used once.
         public Task<int> TryMarkRedeemedAsync(string tokenId, DateTime redeemedAt, CancellationToken cancellationToken)
         {
             return context.EmbedSessionTokens
@@ -73,8 +73,8 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.Persistence
                 .ExecuteDeleteAsync(cancellationToken);
         }
 
-        // D68 keeps the nonce hash after consumption, so the row stays findable and the precondition
-        // that decides the winner is HandshakeConsumedAt rather than the hash's absence.
+        // The nonce hash stays on the row after collection, so the row can still be found. What decides
+        // the winner is therefore that nobody has collected it yet, not that the hash is missing.
         private IQueryable<EmbedSessionToken> UnconsumedOutcome(string nonceHash, DateTime consumedAt)
         {
             return context.EmbedSessionTokens
