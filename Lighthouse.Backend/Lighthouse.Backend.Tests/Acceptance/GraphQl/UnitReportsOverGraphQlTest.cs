@@ -54,20 +54,21 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
             Assert.That(said, Is.EqualTo(TheOwnReportsOfEach), "WHAT: a unit's list is refused, or holds other reports than the ones stored for it. WHY: whoever may read a unit sees exactly its reports, on every level, also where another level has a unit of the same number. HOW: check the read right on the level asked, and read the list by level and number together.");
         }
 
-        [TestCase(1)]
-        [TestCase(2)]
-        [TestCase(3)]
-        public async Task Someone_who_may_not_read_a_unit_is_told_the_same_whether_or_not_it_exists(int level)
+        [TestCase(1, 2)]
+        [TestCase(2, 1)]
+        [TestCase(3, 1)]
+        public async Task Someone_who_may_not_read_a_unit_is_told_the_same_whether_or_not_it_exists(int level, int levelInesMayRead)
         {
             await GivenAccessRulesAreOn();
             await GivenAUnit(level, 7, new ReportToStore(1, "Not for Ines"));
+            await GivenInesMayRead(await GivenAUnit(levelInesMayRead, 7));
 
             var stored = await WhenTheReportsAreAsked(Ines, level, 7);
             var missing = await WhenTheReportsAreAsked(Ines, level, ANumberNoUnitHas);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(WhatItSays(stored), Is.EqualTo(NotAllowed), $"WHAT: Ines, who has no right on the unit, was answered {stored}. WHY: without the right the answer is not allowed. HOW: check the read right before anything is read, and answer unit null with the code not-allowed.");
+                Assert.That(WhatItSays(stored), Is.EqualTo(NotAllowed), $"WHAT: Ines, who may read number 7 on level {levelInesMayRead} but not on level {level}, was answered {stored}. WHY: a right belongs to one unit, and another level can have a unit of the same number. HOW: check the read right on the level asked before anything is read, and answer unit null with the code not-allowed.");
                 Assert.That(stored, Is.EqualTo(missing.Replace($"{ANumberNoUnitHas}", "7", StringComparison.Ordinal)), "WHAT: a stored unit and a number no unit has are refused with different texts. WHY: the difference tells somebody without the right which units exist. HOW: refuse before looking the unit up, with one and the same message, path and extensions.");
             }
         }
@@ -128,6 +129,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
         {
             await GivenAccessRulesAreOn(moreSchema: schema => schema.AddTypeExtension<AnotherWayToAUnit>());
             await GivenAUnit(2, 7, new ReportToStore(1, "Not for Ines"));
+            await GivenInesMayRead(await GivenAUnit(1, 7));
             const string query = "{ unitByAnotherWay { reports { reports { name } } } }";
 
             var reader = await WhenAsked(Alex, query);
@@ -136,7 +138,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(reader, Does.Contain("Not for Ines").And.Not.Contain("errors"), $"WHAT: Alex, who may read every unit, was answered {reader}. WHY: a unit's reports are read through whichever field leads to the unit. HOW: let the reports field take level and number from the unit it sits on.");
-                Assert.That(stranger, Does.Contain("not-allowed").And.Not.Contain("Not for Ines"), $"WHAT: Ines reached the reports of a unit she may not read: {stranger}. WHY: a later field that hands out units must not open their reports. HOW: check the read right on the reports field itself, not only on the field unit.");
+                Assert.That(stranger, Does.Contain("not-allowed").And.Not.Contain("Not for Ines"), $"WHAT: Ines reached the reports of a unit she may not read: {stranger}. WHY: a later field that hands out units must not open their reports. HOW: check the read right on the reports field itself, on the level of the unit it sits on.");
             }
         }
 

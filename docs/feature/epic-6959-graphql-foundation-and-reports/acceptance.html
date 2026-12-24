@@ -189,13 +189,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>Someone without the right asks for a stored unit and for a number no unit has, on levels 1, 2 and 3.
+<pre><code>Someone who may read a unit of the same number on another level asks for a stored unit and for a number no unit has, on levels 1, 2 and 3.
 </code></pre>
 
 <pre><code>No unit and the reason not allowed; both whole answers are the same text apart from the number sent.
 </code></pre>
 
-<pre><code>Nobody learns from a refusal whether a unit exists.
+<pre><code>A right on one unit opens no other unit, and nobody learns from a refusal whether a unit exists.
 </code></pre>
 
 <h5>Disposition</h5>
@@ -301,7 +301,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>Another field of the schema leads to a unit without checking the right itself.
+<pre><code>Another field of the schema leads to a unit without checking the right itself; the caller may read only the unit of that number on another level.
 </code></pre>
 
 <pre><code>The reports field refuses there too, and answers whoever has the right.
@@ -648,10 +648,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P10</p>
 
-<pre><code>The address gets a GET, a plain text body and a refused body.
+<pre><code>The address gets a GET, a plain text body, a list of requests and a body one byte too large.
 </code></pre>
 
-<pre><code>405, 415, and 400 with an error in GraphQL shape.
+<pre><code>405, 415, 400 and 413, the refused bodies with an error in GraphQL shape.
 </code></pre>
 
 <pre><code>Only a proper request reaches the data.
@@ -774,8 +774,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>An_operation_name_stands_in_the_log_as_sent; Any_other_operation_name_is_unnamed_in_the_log</p>
 
-<pre><code>The address writes the name as sent to the log and not the cleaned one.
-</code></pre>
+<p>None.</p>
 
 <h6>Obligations</h6>
 
@@ -994,6 +993,33 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>The_Reports_module_never_sees_who_is_asking</p>
 
 <p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>The address runs a named request and one whose name holds a line break and more text.
+</code></pre>
+
+<pre><code>The log names the first; for the second it says unnamed and repeats nothing of the text.
+</code></pre>
+
+<pre><code>An operator finds a failing screen in the log, and nobody can forge an entry.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/GraphQlAddressWireContractTest.cs</p>
+
+<p>The_log_names_the_operation_but_never_repeats_a_text_that_is_no_name</p>
+
+<pre><code>The name is logged at a level that a normal installation does not show.
+</code></pre>
 
 <h6>Obligations</h6>
 

@@ -39,7 +39,7 @@ None.
 P1
 
 ```text
-Someone without the right asks for a stored unit and for a number no unit has, on levels 1, 2 and 3.
+Someone who may read a unit of the same number on another level asks for a stored unit and for a number no unit has, on levels 1, 2 and 3.
 ```
 
 ```text
@@ -47,7 +47,7 @@ No unit and the reason not allowed; both whole answers are the same text apart f
 ```
 
 ```text
-Nobody learns from a refusal whether a unit exists.
+A right on one unit opens no other unit, and nobody learns from a refusal whether a unit exists.
 ```
 
 ##### Disposition
@@ -164,7 +164,7 @@ None.
 P1
 
 ```text
-Another field of the schema leads to a unit without checking the right itself.
+Another field of the schema leads to a unit without checking the right itself; the caller may read only the unit of that number on another level.
 ```
 
 ```text
@@ -550,11 +550,11 @@ None.
 P10
 
 ```text
-The address gets a GET, a plain text body and a refused body.
+The address gets a GET, a plain text body, a list of requests and a body one byte too large.
 ```
 
 ```text
-405, 415, and 400 with an error in GraphQL shape.
+405, 415, 400 and 413, the refused bodies with an error in GraphQL shape.
 ```
 
 ```text
@@ -690,9 +690,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/Host\/GraphQlRequestB
 
 An\_operation\_name\_stands\_in\_the\_log\_as\_sent\; Any\_other\_operation\_name\_is\_unnamed\_in\_the\_log
 
-```text
-The address writes the name as sent to the log and not the cleaned one.
-```
+None.
 
 ###### Obligations
 
@@ -937,6 +935,37 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReportsModuleArch
 The\_Reports\_module\_never\_sees\_who\_is\_asking
 
 None.
+
+###### Obligations
+
+
+##### Covers
+
+P10
+
+```text
+The address runs a named request and one whose name holds a line break and more text.
+```
+
+```text
+The log names the first; for the second it says unnamed and repeats nothing of the text.
+```
+
+```text
+An operator finds a failing screen in the log, and nobody can forge an entry.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/Reports\/GraphQlAddressWireContractTest\.cs
+
+The\_log\_names\_the\_operation\_but\_never\_repeats\_a\_text\_that\_is\_no\_name
+
+```text
+The name is logged at a level that a normal installation does not show.
+```
 
 ###### Obligations
 

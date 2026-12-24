@@ -31,8 +31,8 @@
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs"
 },
 "expected": "F443",
-"stimulus": "F442",
-"user_result": "F444"
+"stimulus": "F536",
+"user_result": "F537"
 },
 {
 "covers": [
@@ -92,7 +92,7 @@
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs"
 },
 "expected": "F456",
-"stimulus": "F455",
+"stimulus": "F538",
 "user_result": "F457"
 },
 {
@@ -291,8 +291,8 @@
 "test": "Only_a_JSON_body_that_is_posted_reaches_the_schema",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/GraphQlAddressWireContractTest.cs"
 },
-"expected": "F495",
-"stimulus": "F494",
+"expected": "F540",
+"stimulus": "F539",
 "user_result": "F496"
 },
 {
@@ -361,7 +361,6 @@
 "L5/F412",
 "L5/F413"
 ],
-"still_passes_if": "F509",
 "test": "An_operation_name_stands_in_the_log_as_sent; Any_other_operation_name_is_unnamed_in_the_log",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/GraphQlRequestBodyTest.cs"
 },
@@ -486,6 +485,23 @@
 "expected": "F534",
 "stimulus": "F533",
 "user_result": "F535"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F544",
+"test": "The_log_names_the_operation_but_never_repeats_a_text_that_is_no_name",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/GraphQlAddressWireContractTest.cs"
+},
+"expected": "F542",
+"stimulus": "F541",
+"user_result": "F543"
 }
 ]
 },
@@ -493,7 +509,7 @@
 "B": 11,
 "D": 19,
 "E": 10,
-"F": 535,
+"F": 544,
 "K": 10,
 "L": 5,
 "P": 11,
@@ -3087,9 +3103,7 @@
 "F44": "No formal model: the slice adds no state, order, protocol or concurrency. The access answer is one total function over three classes of level, right or no right, and unit present or absent, so finite tests cover every class. Nothing is claimed as proved.",
 "F440": "Each unit answers exactly its own stored reports, with names, days and cap facts.",
 "F441": "A reader sees the right list for a unit on any level.",
-"F442": "Someone without the right asks for a stored unit and for a number no unit has, on levels 1, 2 and 3.",
 "F443": "No unit and the reason not allowed; both whole answers are the same text apart from the number sent.",
-"F444": "Nobody learns from a refusal whether a unit exists.",
 "F445": "The two answers take a different time.",
 "F446": "A reader asks for a number that only another level has, and for levels 0 and -1.",
 "F447": "No unit and the reason not found.",
@@ -3100,7 +3114,6 @@
 "F452": "The list and one refusal are asked for with the data of the two committed sample answers.",
 "F453": "Both answers equal the samples byte for byte.",
 "F454": "The screens are tested with answers the server really gives.",
-"F455": "Another field of the schema leads to a unit without checking the right itself.",
 "F456": "The reports field refuses there too, and answers whoever has the right.",
 "F457": "A later way to a unit cannot open its reports by accident.",
 "F458": "A unit is deleted after it was found and before its list is read.",
@@ -3140,8 +3153,6 @@
 "F491": "Sign-in is on and no premium license covers it.",
 "F492": "403 with the same text as another address of the server.",
 "F493": "Blocked mode closes the new address too.",
-"F494": "The address gets a GET, a plain text body and a refused body.",
-"F495": "405, 415, and 400 with an error in GraphQL shape.",
 "F496": "Only a proper request reaches the data.",
 "F497": "Bodies with a query alone, with a name and variables, with both null, and with an unknown property are read.",
 "F498": "Query, name and variables are taken as sent.",
@@ -3157,7 +3168,6 @@
 "F506": "Operation names that are plain, start with an underscore or have 100 characters, and nine texts that are no such name.",
 "F507": "The three names are kept; the nine become unnamed.",
 "F508": "Nobody can forge a log entry.",
-"F509": "The address writes the name as sent to the log and not the cleaned one.",
 "F51": "Without the right the answer is not allowed, whether or not the unit exists. With the right a missing unit is not found, and never the unit with the same number on another level.",
 "F510": "The frontend posts a question to the server and, in the desktop app, before and after the server has started.",
 "F511": "It waits for the start, then always uses the one address, sends query and variables, and hands on the data.",
@@ -3186,7 +3196,16 @@
 "F533": "The compiled reports module is read for any use of the signed-in caller.",
 "F534": "There is none.",
 "F535": "Who may read is decided in one place for every unit.",
+"F536": "Someone who may read a unit of the same number on another level asks for a stored unit and for a number no unit has, on levels 1, 2 and 3.",
+"F537": "A right on one unit opens no other unit, and nobody learns from a refusal whether a unit exists.",
+"F538": "Another field of the schema leads to a unit without checking the right itself; the caller may read only the unit of that number on another level.",
+"F539": "The address gets a GET, a plain text body, a list of requests and a body one byte too large.",
 "F54": "No name in the schema contains Team or Portfolio, and the old ownerKind is not carried over.",
+"F540": "405, 415, 400 and 413, the refused bodies with an error in GraphQL shape.",
+"F541": "The address runs a named request and one whose name holds a line break and more text.",
+"F542": "The log names the first; for the second it says unnamed and repeats nothing of the text.",
+"F543": "An operator finds a failing screen in the log, and nobody can forge an entry.",
+"F544": "The name is logged at a level that a normal installation does not show.",
 "F55": "The REST endpoints keep working unchanged. The OpenAPI document does not change.",
 "F56": "GraphQL works with API keys and may still change. No usage-data event.",
 "F58": "Program size and cold start are compared before and after; the time a cold start takes is measured, no limit is set.",
