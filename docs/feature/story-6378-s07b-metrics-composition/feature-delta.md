@@ -367,3 +367,9 @@ named Cycle Time. An independent review found no other reader that needs four va
 - For the docs at the end: `docs/metrics/flow-overview.md`, Cycle Time Percentiles, does not say that the widget shows "No data
   available" when nothing was closed.
 - For the difference list of the final examination: this answer differs from the state before the Story on purpose.
+
+**Maintainer decision, 2026-12-24: days count in the instance's time zone everywhere.** The default Cycle Time counts its days in the
+instance's zone; a named Cycle Time (`NamedCycleTimeCalculator.InclusiveDays`) and the age in state
+(`AgeInStateCalculator.CumulativeAgeAtExit`) count them on UTC dates, so an item that changes state around midnight can be one day off.
+Both are to be fixed, in a commit of their own, failing test first. Some numbers shift by one day on purpose; the final examination's
+difference list names it.
