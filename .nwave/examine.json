@@ -117,7 +117,8 @@
     },
     {
       "name": "api-keys-show",
-      "path": "Scripts/examine/bin/api-keys-show"
+      "path": "Scripts/examine/bin/api-keys-show",
+      "timeout": 600
     }
   ],
   "build": "Scripts/examine/build-examine-commands"

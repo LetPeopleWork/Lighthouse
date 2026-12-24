@@ -5,6 +5,8 @@ Usage: api-keys-show <topic>
   speed     how long sign-in and refusals take with a few and with 500 stored keys
   upgrade   keys as an earlier version stored them: first and later use, across a restart, two first uses at once
   limit     more wrong keys in the older form than allowed in a minute, and who can still sign in then (about 90 s)
+  screen    the API keys page in a real browser: the list, a new key, after a reload, on a narrow screen,
+            while it loads and when it cannot be loaded
   docs      prints the user page about API keys, and what other user pages say about them
 
 It builds the checked-out version, runs it on its own port with its own database, and removes both at the end.
@@ -219,31 +221,35 @@ def sign_in(app):
     say(f"  with Alex's key      -> status {ask(good)['status']}")
 
 
-def times(texts):
-    """Asks for the list of teams, which is empty here: the list of keys would itself take longer with more keys."""
-    answers = [ask(text, "/api/latest/teams") for text in texts for _ in range(max(1, 30 // len(texts)))]
-    assert {a["status"] for a in answers} == {200}
-    return [a["ms"] for a in answers]
+def times(texts, requests=200):
+    """The middle time per key, over many requests that take turns. Asks for the list of teams, which is empty here:
+    the list of keys would itself take longer with more keys."""
+    taken = {text: [] for text in texts}
+    for number in range(requests + 5):
+        for text in texts:
+            answer = ask(text, "/api/latest/teams")
+            assert answer["status"] == 200
+            if number >= 5:
+                taken[text].append(answer["ms"])
+    return [middle(taken[text]) for text in texts]
 
 
 def speed(app):
     older = [an_older_key("start", "Alex")]
     prepare(app, older)
     first = create(older[0][0], "created first")["plainTextKey"]
-    say("Each number is the middle of 30 requests, in milliseconds, measured from outside.")
+    say("Each number is the middle of 200 requests, in milliseconds, measured from outside.")
 
-    def measure(label, own_list_of):
-        kind, key_id, _ = own_list_of.split("_", 2)
-        unknown = [f"lh_{secrets.token_hex(8)}_{random_part()}" for _ in range(30)]
-        bad = [f"{kind}_{key_id}_{random_part()}" for _ in range(30)]
-        answers = [ask(text) for text in unknown + bad]
-        say(f"{label}:")
-        say(f"  signing in with a new key:       {middle(times([own_list_of])):.1f}")
-        say(f"  refused, unknown ID:             {middle([a['ms'] for a in answers[:30]]):.1f}")
-        say(f"  refused, wrong secret, real ID:  {middle([a['ms'] for a in answers[30:]]):.1f}")
-        say(f"  statuses of these 60 refusals: {sorted({a['status'] for a in answers})}")
+    def refusals(label, real_key):
+        kind, key_id, _ = real_key.split("_", 2)
+        unknown = [ask(f"lh_{secrets.token_hex(8)}_{random_part()}") for _ in range(200)]
+        wrong = [ask(f"{kind}_{key_id}_{random_part()}") for _ in range(200)]
+        say(f"  {label}: refused for an unknown ID {middle([a['ms'] for a in unknown]):.1f}, for a wrong secret of a real ID "
+            f"{middle([a['ms'] for a in wrong]):.1f}, statuses {sorted({a['status'] for a in unknown + wrong})}")
 
-    measure("2 stored keys", first)
+    say("With 2 stored keys:")
+    say(f"  signing in with a new key: {times([first])[0]:.1f}")
+    refusals("wrong keys", first)
     rows = []
     for number in range(500):
         key_id, secret = secrets.token_hex(8), random_part()
@@ -254,8 +260,11 @@ def speed(app):
                      "ConcurrencyToken": str(uuid.uuid4()).upper()})
     app.store("ApiKeys", rows)
     last = create(first, "created last")["plainTextKey"]
-    measure("about 500 stored keys, the key created first", first)
-    measure("about 500 stored keys, the key created last", last)
+    say("With about 500 stored keys, the two keys taking turns:")
+    of_first, of_last = times([first, last])
+    say(f"  signing in with the key created first: {of_first:.1f}")
+    say(f"  signing in with the key created last:  {of_last:.1f}")
+    refusals("wrong keys", first)
     late, row = an_older_key("older, not used yet", "Alex")
     app.store("ApiKeys", [row])
     refused = [ask(f"lh_{secrets.token_hex(8)}_{random_part()}") for _ in range(200)]
@@ -277,7 +286,8 @@ def upgrade(app):
     for entry in json.loads(ask(key)["body"]):
         say(f"  {entry['name']}: keyStart = {entry.get('keyStart')!r}")
     new = create(key, "new key")["plainTextKey"]
-    say(f"Middle of 30 requests: the used older key {middle(times([key])):.1f} ms, a new key {middle(times([new])):.1f} ms")
+    of_used, of_new = times([key, new])
+    say(f"Middle of 200 requests taking turns: the used older key {of_used:.1f} ms, a new key {of_new:.1f} ms")
     app.stop()
     app.start(sign_in=True)
     ask(new)
@@ -300,11 +310,14 @@ def upgrade(app):
 
 def limit(app):
     older = [an_older_key("used after the update", "Alex"), an_older_key("not used yet", "Alex")]
+    mistyped = older[1][0][:-1] + ("A" if older[1][0][-1] != "A" else "E")
     prepare(app, older)
     used, unused = older[0][0], older[1][0]
     say(f"One older key is used once (status {ask(used)['status']}), one is not used yet. A new key is created.")
     new = create(used, "new key")["plainTextKey"]
-    say("That first use needed a slow check, so it counts as one. Now 15 wrong keys in the older form, one after the other:")
+    say(f"The key not used yet is sent once with a wrong last character: status {ask(mistyped)['status']}. "
+        "A failed attempt must not count as its first use.")
+    say("That first use needed a slow check, and so did the wrong attempt, so they count as two. Now 15 wrong keys in the older form, one after the other:")
     wait = None
     for number in range(1, 16):
         answer = ask(random_part())
@@ -313,7 +326,7 @@ def limit(app):
     say("While the limit is used up:")
 
     def table():
-        for label, text in (("a new key", new), ("the older key used before", used), ("the older key not used yet", unused),
+        for label, text in (("a new key", new), ("the older key used before", used), ("the older key not used yet, tried once with a mistake", unused),
                             ("a wrong new key", f"lh_{secrets.token_hex(8)}_{random_part()}")):
             answer = ask(text)
             say(f"  {label}: status {answer['status']}, Retry-After {answer['headers'].get('retry-after')}")
@@ -334,6 +347,18 @@ def limit(app):
         f"{sorted({ask(random_part())['status'] for _ in range(30)})}")
 
 
+def screen(app):
+    older = [an_older_key("older key", "Alex")]
+    prepare(app, older)
+    new = create(older[0][0], "new key")["plainTextKey"]
+    say(f"Alex has an older key and a new one that starts with {new[:11]}.")
+    seen = subprocess.run(["node", f"{REPO}/Scripts/examine/api-keys-screen.mjs", REPO, URL], text=True,
+                          capture_output=True, env=dict(os.environ, EXAMINE_KEY=new))
+    say(seen.stdout.rstrip())
+    if seen.returncode:
+        say(f"the browser stopped: {seen.stderr[-1500:]}")
+
+
 def main():
     if TOPIC == "docs":
         for page in PAGES:
@@ -344,7 +369,7 @@ def main():
             about_keys = [part for part in re.split(r"(?m)^(?=#{1,4} )", whole) if re.search("api key|api-key|RateLimits", part, re.I)]
             say(f"##### {page} (only the sections that mention API keys or the rate limits)\n{''.join(about_keys)}")
         return
-    topics = {"sign-in": sign_in, "speed": speed, "upgrade": upgrade, "limit": limit}
+    topics = {"sign-in": sign_in, "speed": speed, "upgrade": upgrade, "limit": limit, "screen": screen}
     if TOPIC not in topics:
         say(__doc__)
         return
