@@ -75,6 +75,8 @@ Added by the maintainer on the same day:
 | D21 | An exception to a WIP limit is written as a sentence in an optional `rule`, not as a filter such as `without_label`. |
 | D22 | Tasks are ignored, like Removed items. |
 | D23 | A checker says whether cards and workflow files are valid. It also runs as CI in `lighthouse-backlog`. |
+| D24 | The backfill keeps the comments of an item, at the end of its card. |
+| D25 | The backfill downloads images and attachments and links them from the card. |
 
 Carried over from today's rules: **only the maintainer moves an Epic.** Nothing in this Epic changes that.
 
@@ -212,6 +214,7 @@ Each feature is its own nwdes feature with its own oracle, review and EXAMINE.
 | F1-S2 | The checker names what is wrong with a broken card or workflow file, and CI in `lighthouse-backlog` fails for it. | M |
 | F1-S3 | Every Epic, User Story, Bug and Initiative that is not Removed at that moment is exported (1,236 on 2026-12-24), with a report of what was left out. | M |
 | F1-S4 | The backfill can run any number of times while ADO is still in use. Each run brings the cards in line with ADO: new items are added, changed ones updated, removed ones deleted, and none is duplicated. If nothing changed, not one byte changes and there is no commit. | S |
+| F1-S5 | Cards show the comments, images and attachments of their ADO item, without a link that needs ADO. | M |
 
 DESIGN: `f1-ado-backfill/design.md`.
 

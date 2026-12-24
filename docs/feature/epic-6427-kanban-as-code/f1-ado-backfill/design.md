@@ -154,14 +154,13 @@ manual check in `lighthouse-backlog`. PyYAML is the only dependency.
 | F1-S2 | The checker names what is wrong with a broken card or workflow file, and CI in `lighthouse-backlog` fails for it | M |
 | F1-S3 | All items are exported, with a report of what was left out | M |
 | F1-S4 | Repeated runs change only what changed in ADO; a run with nothing to do makes no commit | S |
+| F1-S5 | Cards show the comments, images and attachments of their ADO item, without a link that needs ADO | M |
 
-## Open, for the maintainer
+## Decided by the maintainer (2026-12-24)
 
-| # | Question | Proposal |
-|---|---|---|
-| O1 | 322 items have 554 comments. ADO is the only place that has them. | Keep them: a "Comments" part at the end of the card, with who and when |
-| O2 | 28 items show 38 images, and there are 63 links to ADO attachments. They break when ADO goes away. | Download them into an `attachments/` folder and link them from the card |
-
-If both are kept, they become one more slice (F1-S5).
+| # | Decision |
+|---|---|
+| D24 | Comments are kept: a "Comments" part at the end of the card, with who and when |
+| D25 | Images and attachments are downloaded into an `attachments/` folder and linked from the card |
 
 **Limit found:** the local board reads `cards/` next to one workflow file, so it shows one level at a time.
