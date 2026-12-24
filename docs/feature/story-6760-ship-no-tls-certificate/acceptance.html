@@ -643,7 +643,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Start with an own certificate and an HTTPS address, where the file is missing, is a folder, holds something else, is opened with a wrong password, needs a password that is not configured, or has no private key
 </code></pre>
 
-<pre><code>Each start is refused with the agreed text, which names the file and a reason; the password is neither in the text nor in anything that caused it
+<pre><code>Each start is refused with the agreed text, which names the file and a reason; the password is neither in the text, nor in anything that caused it, nor in the log of the refused start
 </code></pre>
 
 <pre><code>Lighthouse does not start, and the log tells the operator which file is wrong, why, and what to do
@@ -749,7 +749,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P5</p>
 
-<pre><code>Start with a missing file whose path only resembles the old default: another ending, a longer file name, another folder
+<pre><code>Start with a missing file whose path only resembles the old default: another ending, a longer file name, another folder, a folder whose name only ends in certs
 </code></pre>
 
 <pre><code>The start is refused with the agreed text
@@ -766,8 +766,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>PathThatOnlyResemblesTheOldDefault_IsAnOwnCertificateAndStopsTheStart</p>
 
-<pre><code>A folder whose name merely ends in certs, such as mycerts, is taken for the old folder
-</code></pre>
+<p>None.</p>
 
 <h6>Obligations</h6>
 
@@ -856,10 +855,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P6</p>
 
-<pre><code>Start with a certificate at the old path whose key is on the list of published keys, with the HTTPS address set as endpoint, as url or as port
+<pre><code>Start with a certificate at the old path whose key is on the list of published keys and which has a password, with the HTTPS address set as endpoint, as url or as port
 </code></pre>
 
-<pre><code>HTTP and HTTPS open; the warning is logged exactly once
+<pre><code>HTTP and HTTPS open; the warning is logged exactly once; the password is not in the log
 </code></pre>
 
 <pre><code>HTTPS keeps working after an update, and the operator is told that its key is public
@@ -902,8 +901,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>OldCertificateUnderAnotherName_StillWarns</p>
 
-<pre><code>In development another certificate answers while the warning is still written
-</code></pre>
+<p>None.</p>
 
 <h6>Obligations</h6>
 
@@ -913,13 +911,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P6</p>
 
-<pre><code>Connect over HTTPS to an install whose old certificate has expired
+<pre><code>Connect over HTTPS to an install whose old certificate has expired, in production and in development
 </code></pre>
 
 <pre><code>The connection is answered with that certificate
 </code></pre>
 
-<pre><code>HTTPS keeps working after an update
+<pre><code>HTTPS keeps working after an update, and no other certificate of the machine takes its place
 </code></pre>
 
 <h5>Disposition</h5>
@@ -933,6 +931,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>None.</p>
 
 <h6>Obligations</h6>
+
 
 
 <h5>Covers</h5>
@@ -1122,7 +1121,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Covers</h5>
 
-<p>P5</p>
+<p>P2</p>
 
 <pre><code>Start with only an HTTPS url, which stands in the settings file of the installation, and no certificate
 </code></pre>
@@ -1168,6 +1167,34 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 </code></pre>
 
 <p>The examiner of the whole candidate</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<pre><code>Start with something unusable at the old default path: a folder, or a certificate opened with a wrong password
+</code></pre>
+
+<pre><code>The start is refused with the agreed text; the password is in neither the refusal nor the log
+</code></pre>
+
+<pre><code>Only a path with nothing behind it counts as no certificate; anything else that cannot be used is reported
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<p>SomethingUnusableAtTheOldDefaultPath_StopsTheStartLikeAnyOther</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

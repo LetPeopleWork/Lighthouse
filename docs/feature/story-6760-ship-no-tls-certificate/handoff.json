@@ -291,7 +291,7 @@
 "test": "OwnCertificateThatCannotBeUsed_StopsTheStartAndNamesTheFileAndTheReason",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
 },
-"expected": "F216",
+"expected": "F277",
 "stimulus": "F215",
 "user_result": "F217"
 },
@@ -354,12 +354,11 @@
 "obligations": [
 "L1"
 ],
-"still_passes_if": "F229",
 "test": "PathThatOnlyResemblesTheOldDefault_IsAnOwnCertificateAndStopsTheStart",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
 },
 "expected": "F223",
-"stimulus": "F227",
+"stimulus": "F278",
 "user_result": "F228"
 },
 {
@@ -427,8 +426,8 @@
 "test": "OldCertificateThatIsStillThere_KeepsHttpsOpenAndWarnsOnce",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
 },
-"expected": "F240",
-"stimulus": "F239",
+"expected": "F280",
+"stimulus": "F279",
 "user_result": "F241"
 },
 {
@@ -441,7 +440,6 @@
 "L1",
 "L1/F92"
 ],
-"still_passes_if": "F246",
 "test": "OldCertificateUnderAnotherName_StillWarns",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
 },
@@ -456,14 +454,15 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L1"
+"L1",
+"L1/F92"
 ],
 "test": "OldCertificateThatIsStillThere_IsTheOneThatAnswersAlthoughItExpired",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
 },
 "expected": "F248",
-"stimulus": "F247",
-"user_result": "F249"
+"stimulus": "F281",
+"user_result": "F282"
 },
 {
 "covers": [
@@ -578,7 +577,7 @@
 },
 {
 "covers": [
-"P5"
+"P2"
 ],
 "disposition": {
 "kind": "Tested",
@@ -605,6 +604,23 @@
 "expected": "F274",
 "stimulus": "F273",
 "user_result": "F275"
+},
+{
+"covers": [
+"P4",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "SomethingUnusableAtTheOldDefaultPath_StopsTheStartLikeAnyOther",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
+},
+"expected": "F284",
+"stimulus": "F283",
+"user_result": "F285"
 }
 ]
 },
@@ -612,7 +628,7 @@
 "B": 2,
 "D": 9,
 "E": 12,
-"F": 276,
+"F": 285,
 "K": 14,
 "L": 1,
 "P": 10,
@@ -1344,7 +1360,6 @@
 "F213": "Start the host as the real application builds it, without a certificate: with no address, with HTTP and HTTPS addresses, with only an HTTPS address in each of the three places, with an HTTP port behind an HTTPS url, and with urls behind an HTTPS endpoint",
 "F214": "Lighthouse runs over HTTP, wherever the HTTPS address was set, and says that HTTPS is off and how to turn it on",
 "F215": "Start with an own certificate and an HTTPS address, where the file is missing, is a folder, holds something else, is opened with a wrong password, needs a password that is not configured, or has no private key",
-"F216": "Each start is refused with the agreed text, which names the file and a reason; the password is neither in the text nor in anything that caused it",
 "F217": "Lighthouse does not start, and the log tells the operator which file is wrong, why, and what to do",
 "F218": "The reason describes the wrong mistake, as long as every mistake keeps a reason of its own",
 "F219": "Compare the reasons of these six refusals",
@@ -1356,9 +1371,7 @@
 "F224": "A broken certificate is noticed at once, not on the day HTTPS is turned on",
 "F225": "Start in development with an own certificate whose file is missing",
 "F226": "A developer is not quietly given another certificate",
-"F227": "Start with a missing file whose path only resembles the old default: another ending, a longer file name, another folder",
 "F228": "An own certificate is never mistaken for the old default",
-"F229": "A folder whose name merely ends in certs, such as mycerts, is taken for the old folder",
 "F23": "the HTTPS-is-off log line adds that sign-in from another machine needs HTTPS, through an own certificate or a reverse proxy; the session cookie stays HTTPS-only",
 "F230": "Start with the old default path and no such file: relative, below /app, with backslashes, in other case, and with a password left behind",
 "F231": "Only the HTTP address opens; the information line is logged once; nothing is logged as a warning",
@@ -1369,18 +1382,13 @@
 "F236": "Start with the old default path, no such file, and a usable certificate in the settings of the web server",
 "F237": "HTTPS opens beside HTTP; no line says that HTTPS is off",
 "F238": "A left-over setting does not turn off HTTPS that works",
-"F239": "Start with a certificate at the old path whose key is on the list of published keys, with the HTTPS address set as endpoint, as url or as port",
 "F24": "The Kubernetes chart opens only the HTTP port that its service uses",
-"F240": "HTTP and HTTPS open; the warning is logged exactly once",
 "F241": "HTTPS keeps working after an update, and the operator is told that its key is public",
 "F242": "The start of the application does not hand over the real list of published keys: their private halves may not be used in a test",
 "F243": "Start with the same certificate under another file name, in production and in development",
 "F244": "HTTPS opens; the warning is logged exactly once",
 "F245": "Renaming the old file does not hide that its key is public",
-"F246": "In development another certificate answers while the warning is still written",
-"F247": "Connect over HTTPS to an install whose old certificate has expired",
 "F248": "The connection is answered with that certificate",
-"F249": "HTTPS keeps working after an update",
 "F25": "The documentation explains HTTPS with an own certificate or behind a reverse proxy, that authentication needs HTTPS, what changes for users of the old certificate, and who chooses the key exchange for post-quantum TLS",
 "F250": "Start with the old certificate and with no address, or with only an HTTP address",
 "F251": "Only HTTP opens, on http://localhost:5000 or the configured address, never on 5001; neither the warning nor the line that HTTPS is off is logged",
@@ -1411,7 +1419,16 @@
 "F274": "It explains an own certificate and a reverse proxy, that authentication needs HTTPS, what changes for users of the old certificate, and who chooses the key exchange for post-quantum TLS",
 "F275": "An operator can set up HTTPS and knows what the update changes",
 "F276": "The promise is prose; a test could only pin its wording. The independent examination reads it.",
+"F277": "Each start is refused with the agreed text, which names the file and a reason; the password is neither in the text, nor in anything that caused it, nor in the log of the refused start",
+"F278": "Start with a missing file whose path only resembles the old default: another ending, a longer file name, another folder, a folder whose name only ends in certs",
+"F279": "Start with a certificate at the old path whose key is on the list of published keys and which has a password, with the HTTPS address set as endpoint, as url or as port",
 "F28": "Removing the old certificate file from installs that already have it",
+"F280": "HTTP and HTTPS open; the warning is logged exactly once; the password is not in the log",
+"F281": "Connect over HTTPS to an install whose old certificate has expired, in production and in development",
+"F282": "HTTPS keeps working after an update, and no other certificate of the machine takes its place",
+"F283": "Start with something unusable at the old default path: a folder, or a certificate opened with a wrong password",
+"F284": "The start is refused with the agreed text; the password is in neither the refusal nor the log",
+"F285": "Only a path with nothing behind it counts as no certificate; anything else that cannot be used is reported",
 "F29": "An expired own certificate: it is served as today",
 "F3": "The repository, the image, the zip packages, the default settings and the examples contain no TLS certificate and no private key for one",
 "F30": "Renewing or reloading a certificate while Lighthouse runs, and redirecting HTTP to HTTPS",

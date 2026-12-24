@@ -52,10 +52,14 @@ namespace Lighthouse.Backend.Tests.Startup
 
         private string installation = string.Empty;
 
+        // Kept by the test, because a refused start leaves nothing else to ask.
+        private CapturedLogMessages log = new();
+
         [SetUp]
         public void MakeAnInstallation()
         {
             installation = Directory.CreateTempSubdirectory("lighthouse-https-problems-").FullName;
+            log = new CapturedLogMessages();
         }
 
         [TearDown]
@@ -67,21 +71,21 @@ namespace Lighthouse.Backend.Tests.Startup
         private static IEnumerable<UnusableCertificate> UnusableCertificates()
         {
             yield return new("no file", _ => { }, ConfiguredPassword);
-            yield return new("a folder in place of the file", path => Directory.CreateDirectory(path), ConfiguredPassword);
+            yield return AFolderInPlaceOfTheFile();
             yield return new("a file that holds something else", path => File.WriteAllText(path, "not a certificate"), ConfiguredPassword);
-            yield return new("a wrong password", path => MakeCertificate(path, PasswordOfTheFile), ConfiguredPassword);
-            yield return new("a password that is not configured", path => MakeCertificate(path, PasswordOfTheFile), null);
+            yield return WithAWrongPassword();
+            yield return new("a password that is not configured", path => MakeCertificate(path, PasswordOfTheFile).Dispose(), null);
             yield return WithoutItsPrivateKey();
         }
 
         [TestCaseSource(nameof(UnusableCertificates))]
         public async Task OwnCertificateThatCannotBeUsed_StopsTheStartAndNamesTheFileAndTheReason(UnusableCertificate certificate)
         {
-            var settings = Configure(certificate);
+            var settings = Configure(certificate, OwnPath);
 
             var refusal = await RefusalToStart([.. settings, BothAddresses]);
 
-            ThenItNamesTheFileAndTheReasonButNotThePassword(refusal);
+            ThenItNamesTheFileAndTheReasonButNotThePassword(refusal, OwnPath);
         }
 
         [Test]
@@ -102,11 +106,11 @@ namespace Lighthouse.Backend.Tests.Startup
         [Test]
         public async Task OwnCertificateThatCannotBeUsed_StopsTheStartAlsoWhenNoHttpsAddressIsConfigured()
         {
-            var settings = Configure(WithoutItsPrivateKey());
+            var settings = Configure(WithoutItsPrivateKey(), OwnPath);
 
             var refusal = await RefusalToStart([.. settings, ("urls", HttpAddress)]);
 
-            ThenItNamesTheFileAndTheReasonButNotThePassword(refusal);
+            ThenItNamesTheFileAndTheReasonButNotThePassword(refusal, OwnPath);
         }
 
         [Test]
@@ -114,17 +118,35 @@ namespace Lighthouse.Backend.Tests.Startup
         {
             var refusal = await RefusalToStart([("Certificate:Path", OwnPath), BothAddresses], "Development");
 
-            ThenItNamesTheFileAndTheReasonButNotThePassword(refusal);
+            ThenItNamesTheFileAndTheReasonButNotThePassword(refusal, OwnPath);
         }
 
         [TestCase("certs/LighthouseCert.pfx.bak")]
         [TestCase("certs/MyLighthouseCert.pfx")]
         [TestCase("tls/LighthouseCert.pfx")]
+        [TestCase("mycerts/LighthouseCert.pfx")]
         public async Task PathThatOnlyResemblesTheOldDefault_IsAnOwnCertificateAndStopsTheStart(string path)
         {
             var refusal = await RefusalToStart([("Certificate:Path", path), BothAddresses]);
 
             Assert.That(ReasonIn(refusal, path), Is.Not.Empty);
+        }
+
+        private static IEnumerable<UnusableCertificate> UnusableAtTheOldDefaultPath()
+        {
+            yield return AFolderInPlaceOfTheFile();
+            yield return WithAWrongPassword();
+        }
+
+        [TestCaseSource(nameof(UnusableAtTheOldDefaultPath))]
+        public async Task SomethingUnusableAtTheOldDefaultPath_StopsTheStartLikeAnyOther(UnusableCertificate certificate)
+        {
+            var path = PathOfTheOldDefault();
+            var settings = Configure(certificate, path);
+
+            var refusal = await RefusalToStart([.. settings, BothAddresses]);
+
+            ThenItNamesTheFileAndTheReasonButNotThePassword(refusal, path);
         }
 
         [TestCase(OldDefaultPath, null)]
@@ -185,12 +207,16 @@ namespace Lighthouse.Backend.Tests.Startup
         [TestCaseSource(nameof(HttpsAddressesInEachPlace))]
         public async Task OldCertificateThatIsStillThere_KeepsHttpsOpenAndWarnsOnce((string, string)[] addresses, string[] opened)
         {
-            using var published = MakeCertificate(PathOfTheOldDefault());
+            using var published = MakeCertificate(PathOfTheOldDefault(), ConfiguredPassword);
 
             await using var lighthouse = await StartLighthouse(
-                [("Certificate:Path", PathOfTheOldDefault()), .. addresses], ListOf(published));
+                [("Certificate:Path", PathOfTheOldDefault()), .. PasswordSetting(ConfiguredPassword), .. addresses], ListOf(published));
 
-            ThenHttpsIsOpenWithAWarning(lighthouse, opened);
+            using (Assert.EnterMultipleScope())
+            {
+                ThenHttpsIsOpenWithAWarning(lighthouse, opened);
+                ThenThePasswordIsNotInTheLog();
+            }
         }
 
         [TestCase("Production")]
@@ -206,13 +232,17 @@ namespace Lighthouse.Backend.Tests.Startup
         }
 
         // The certificate that was shipped expired long ago, and installs use it all the same.
-        [Test]
-        public async Task OldCertificateThatIsStillThere_IsTheOneThatAnswersAlthoughItExpired()
+        [TestCase("Production")]
+        [TestCase("Development")]
+        public async Task OldCertificateThatIsStillThere_IsTheOneThatAnswersAlthoughItExpired(string environment)
         {
             using var published = MakeCertificate(PathOfTheOldDefault(), expiresInDays: -30);
 
             await using var lighthouse = await StartLighthouse(
-                [("Certificate:Path", PathOfTheOldDefault()), ("urls", "https://127.0.0.1:0")], ListOf(published), onARealPort: true);
+                [("Certificate:Path", PathOfTheOldDefault()), ("urls", "https://127.0.0.1:0")],
+                ListOf(published),
+                environment,
+                onARealPort: true);
 
             Assert.That(await ThumbprintServedAt(lighthouse.Addresses.Single()), Is.EqualTo(published.Thumbprint),
                 "An update must not take HTTPS away from an install that still has the old certificate.");
@@ -360,15 +390,22 @@ namespace Lighthouse.Backend.Tests.Startup
             }
         }
 
-        private void ThenItNamesTheFileAndTheReasonButNotThePassword(Exception refusal)
+        private void ThenItNamesTheFileAndTheReasonButNotThePassword(Exception refusal, string path)
         {
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(ReasonIn(refusal, OwnPath), Is.Not.Empty.And.Not.EndsWith("."),
+                Assert.That(ReasonIn(refusal, path), Is.Not.Empty.And.Not.EndsWith("."),
                     "The refusal must say in one sentence why the certificate cannot be used.");
                 Assert.That(refusal.ToString(), Does.Not.Contain(ConfiguredPassword),
                     "The refusal is written to the log with everything that caused it, so none of that may hold the password.");
+                ThenThePasswordIsNotInTheLog();
             }
+        }
+
+        private void ThenThePasswordIsNotInTheLog()
+        {
+            Assert.That(log.ContainsMessageFragment(ConfiguredPassword), Is.False,
+                "Whoever reads the log must not learn the password of the certificate.");
         }
 
         private static string ReasonIn(Exception refusal, string path)
@@ -384,7 +421,7 @@ namespace Lighthouse.Backend.Tests.Startup
 
         private async Task<string> ReasonFor(UnusableCertificate certificate)
         {
-            var settings = Configure(certificate);
+            var settings = Configure(certificate, OwnPath);
             var refusal = await RefusalToStart([.. settings, BothAddresses]);
 
             if (Directory.Exists(OwnPath))
@@ -407,11 +444,11 @@ namespace Lighthouse.Backend.Tests.Startup
             return refusal!;
         }
 
-        private (string, string)[] Configure(UnusableCertificate certificate)
+        private (string, string)[] Configure(UnusableCertificate certificate, string path)
         {
-            certificate.PutAt(OwnPath);
+            certificate.PutAt(path);
 
-            return [("Certificate:Path", OwnPath), .. PasswordSetting(certificate.Password)];
+            return [("Certificate:Path", path), .. PasswordSetting(certificate.Password)];
         }
 
         private static (string, string)[] PasswordSetting(string? password) =>
@@ -441,6 +478,12 @@ namespace Lighthouse.Backend.Tests.Startup
         }
 
         private static string Fingerprint(byte[] publicKey) => Convert.ToHexStringLower(SHA256.HashData(publicKey));
+
+        private static UnusableCertificate AFolderInPlaceOfTheFile() =>
+            new("a folder in place of the file", path => Directory.CreateDirectory(path), ConfiguredPassword);
+
+        private static UnusableCertificate WithAWrongPassword() =>
+            new("a wrong password", path => MakeCertificate(path, PasswordOfTheFile).Dispose(), ConfiguredPassword);
 
         private static UnusableCertificate WithoutItsPrivateKey() => new("no private key", path =>
         {
@@ -493,7 +536,6 @@ namespace Lighthouse.Backend.Tests.Startup
                 builder.Services.AddSingleton<IConnectionListenerFactory, OpensNoRealPort>();
             }
 
-            var log = new CapturedLogMessages();
             await using var logger = new LoggerConfiguration().MinimumLevel.Verbose().WriteTo.Sink(log).CreateLogger();
             Backend.Program.ConfigureHttps(builder, logger, publishedKeys ?? PublishedKeys.ShippedWithLighthouse);
 

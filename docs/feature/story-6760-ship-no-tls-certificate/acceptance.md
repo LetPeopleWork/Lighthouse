@@ -550,7 +550,7 @@ Start with an own certificate and an HTTPS address, where the file is missing, i
 ```
 
 ```text
-Each start is refused with the agreed text, which names the file and a reason; the password is neither in the text nor in anything that caused it
+Each start is refused with the agreed text, which names the file and a reason; the password is neither in the text, nor in anything that caused it, nor in the log of the refused start
 ```
 
 ```text
@@ -668,7 +668,7 @@ P4
 P5
 
 ```text
-Start with a missing file whose path only resembles the old default: another ending, a longer file name, another folder
+Start with a missing file whose path only resembles the old default: another ending, a longer file name, another folder, a folder whose name only ends in certs
 ```
 
 ```text
@@ -687,9 +687,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProb
 
 PathThatOnlyResemblesTheOldDefault\_IsAnOwnCertificateAndStopsTheStart
 
-```text
-A folder whose name merely ends in certs, such as mycerts, is taken for the old folder
-```
+None.
 
 ###### Obligations
 
@@ -788,11 +786,11 @@ None.
 P6
 
 ```text
-Start with a certificate at the old path whose key is on the list of published keys, with the HTTPS address set as endpoint, as url or as port
+Start with a certificate at the old path whose key is on the list of published keys and which has a password, with the HTTPS address set as endpoint, as url or as port
 ```
 
 ```text
-HTTP and HTTPS open; the warning is logged exactly once
+HTTP and HTTPS open; the warning is logged exactly once; the password is not in the log
 ```
 
 ```text
@@ -840,9 +838,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProb
 
 OldCertificateUnderAnotherName\_StillWarns
 
-```text
-In development another certificate answers while the warning is still written
-```
+None.
 
 ###### Obligations
 
@@ -853,7 +849,7 @@ In development another certificate answers while the warning is still written
 P6
 
 ```text
-Connect over HTTPS to an install whose old certificate has expired
+Connect over HTTPS to an install whose old certificate has expired, in production and in development
 ```
 
 ```text
@@ -861,7 +857,7 @@ The connection is answered with that certificate
 ```
 
 ```text
-HTTPS keeps working after an update
+HTTPS keeps working after an update, and no other certificate of the machine takes its place
 ```
 
 ##### Disposition
@@ -875,6 +871,7 @@ OldCertificateThatIsStillThere\_IsTheOneThatAnswersAlthoughItExpired
 None.
 
 ###### Obligations
+
 
 
 ##### Covers
@@ -1085,7 +1082,7 @@ None.
 
 ##### Covers
 
-P5
+P2
 
 ```text
 Start with only an HTTPS url, which stands in the settings file of the installation, and no certificate
@@ -1138,6 +1135,37 @@ The promise is prose; a test could only pin its wording. The independent examina
 ```
 
 The examiner of the whole candidate
+
+##### Covers
+
+P4
+
+P5
+
+```text
+Start with something unusable at the old default path: a folder, or a certificate opened with a wrong password
+```
+
+```text
+The start is refused with the agreed text; the password is in neither the refusal nor the log
+```
+
+```text
+Only a path with nothing behind it counts as no certificate; anything else that cannot be used is reported
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProblemsTest\.cs
+
+SomethingUnusableAtTheOldDefaultPath\_StopsTheStartLikeAnyOther
+
+None.
+
+###### Obligations
+
 
 ## Expectations
 
