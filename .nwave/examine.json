@@ -2,11 +2,13 @@
   "commands": [
     {
       "name": "architecture-rules",
-      "path": "Scripts/examine/bin/architecture-rules"
+      "path": "Scripts/examine/bin/architecture-rules",
+      "timeout": 1800
     },
     {
       "name": "ef-model-unchanged",
-      "path": "Scripts/examine/bin/ef-model-unchanged"
+      "path": "Scripts/examine/bin/ef-model-unchanged",
+      "timeout": 1800
     },
     {
       "name": "metrics-answers-compare",
@@ -66,7 +68,8 @@
     },
     {
       "name": "backend-tests",
-      "path": "Scripts/examine/bin/backend-tests"
+      "path": "Scripts/examine/bin/backend-tests",
+      "timeout": 1800
     },
     {
       "name": "connector-throws-count",
