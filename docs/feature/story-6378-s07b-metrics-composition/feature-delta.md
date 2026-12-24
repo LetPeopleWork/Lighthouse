@@ -307,3 +307,11 @@ gets its reason here.
 | Not moved here | `MetricsEndpoint` (4, 11.8) checks the operations endpoint, not Flow metrics. `CycleTimeDefinitionValidity`, `CycleTimeDefinitionSettings`, `TeamThroughputHistoryValidation` check settings. `DeliveryMetrics*` and `BlackoutForecastShiftItemPrediction` belong to other modules. Their subjects do not change |
 
 Left for B4: `UnitMetricsCachesTest` finds the cache classes by name, because they did not exist when it was written. It then calls them directly.
+
+### Decisions while building Part A
+
+- **A1, the kernel rule counts owners (host, 2026-12-24, open to revision).** With the cache keyed by `UnitId`, Flow metrics no longer names
+  `IEntity`, and `EveryKernelRow_IsUsedByTwoOrMoreContexts` reported it as used by one context. That was a false alarm: the rule looked
+  only under `Modules`, while entities of eight contexts still wait in `Models` with their owner named in the catalogue. The rule now
+  counts those owners too. The limit stays two, there is no exception list, and made-up cases show it still names a type that one
+  context uses, also when only the platform uses it besides.
