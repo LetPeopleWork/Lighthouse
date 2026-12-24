@@ -361,8 +361,9 @@ and its checks stand in `StateTimeRulesStandInTheDomainArchUnitTest`, which nobo
 **L9 is fixed (2026-12-24).** Every level answers no Cycle Time percentiles when nothing was closed in the dates, for the default and a
 named Cycle Time. An independent review found no other reader that needs four values. Left open:
 
-- For the maintainer: with an EMPTY PREVIOUS period and a current one that has items, the comparison says "up", on every level, as it
-  did before. Whether that should be "none" is not decided.
+- **Maintainer decision, 2026-12-24: no trend.** With an EMPTY PREVIOUS period and a current one that has items, the Cycle Time
+  comparison says "up" today, on every level. It must say "none", for the default and a named Cycle Time. Own fix commit, before A3's
+  craft moves the comparisons. Counts are not part of it: zero items in the previous period is a real number to compare with.
 - For the docs at the end: `docs/metrics/flow-overview.md`, Cycle Time Percentiles, does not say that the widget shows "No data
   available" when nothing was closed.
 - For the difference list of the final examination: this answer differs from the state before the Story on purpose.
