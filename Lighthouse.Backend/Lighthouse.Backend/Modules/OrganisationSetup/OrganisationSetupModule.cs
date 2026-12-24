@@ -57,6 +57,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
             return services;
         }
 
+        public static IServiceCollection AddOptionalFeatureAndTerminologySeeding(this IServiceCollection services)
+        {
+            services.AddScoped<ISeeder, OptionalFeatureSeeder>();
+
+            return services;
+        }
+
         public static IServiceCollection AddOrganisationStructure(this IServiceCollection services)
         {
             services.AddScoped<IOrganisationStructureStore, OrganisationStructureStore>();

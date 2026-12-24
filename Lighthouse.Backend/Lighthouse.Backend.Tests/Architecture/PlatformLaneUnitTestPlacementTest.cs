@@ -66,7 +66,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             ("Services/Implementation/Repositories/WorkTrackingSystemConnectionRepository.cs", "Tracker integration, its persistence"),
             ("Services/Implementation/Seeding/CategoryListNormalisationSeeder.cs", "Organisation set-up"),
             ("Services/Implementation/Seeding/EveryoneSignedInSeeder.cs", "Access"),
-            ("Services/Implementation/Seeding/OptionalFeatureSeeder.cs", "Organisation set-up"),
             ("Services/Implementation/Seeding/RefreshLogSeeder.cs", "Work Items"),
             ("Services/Implementation/Seeding/TerminologySeeder.cs", "Organisation set-up"),
             ("Services/Interfaces/FeatureListRead.cs", "Work Items"),

@@ -104,7 +104,6 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "Organisation set-up",
                 "a context seeder; module start-up decides where seeders live, and the seeders keep their registration order until then",
                 "Services/Implementation/Seeding/TerminologySeeder.cs",
-                "Services/Implementation/Seeding/OptionalFeatureSeeder.cs",
                 "Services/Implementation/Seeding/CategoryListNormalisationSeeder.cs"),
             .. Staying(
                 "the feature list",

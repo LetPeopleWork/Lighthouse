@@ -5,7 +5,7 @@ using Lighthouse.Backend.Platform.Seeding;
 using Microsoft.EntityFrameworkCore;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 
-namespace Lighthouse.Backend.Services.Implementation.Seeding
+namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
 {
     public class OptionalFeatureSeeder(LighthouseAppContext context, ILogger<OptionalFeatureSeeder> logger)
         : ISeeder

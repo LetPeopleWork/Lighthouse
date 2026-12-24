@@ -1322,7 +1322,7 @@ namespace Lighthouse.Backend
             // Seeding Services - Register in order they should run
             builder.Services.AddAppSettingSeeding();
             builder.Services.AddScoped<ISeeder, InstallTimestampSeeder>();
-            builder.Services.AddScoped<ISeeder, OptionalFeatureSeeder>();
+            builder.Services.AddOptionalFeatureAndTerminologySeeding();
             builder.Services.AddScoped<ISeeder, TerminologySeeder>();
             builder.Services.AddOrganisationStructure();
             builder.Services.AddScoped<ISeeder, RefreshLogSeeder>();

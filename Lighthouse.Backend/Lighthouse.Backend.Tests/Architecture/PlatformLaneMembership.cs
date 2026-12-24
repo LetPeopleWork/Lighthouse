@@ -270,7 +270,6 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "IFeaturePositionMap"),
             .. Stays("Organisation set-up", "Lighthouse.Backend.Services.Implementation.Seeding",
                 "CategoryListNormalisationSeeder",
-                "OptionalFeatureSeeder",
                 "TerminologySeeder"),
             .. Stays("Access", "Lighthouse.Backend.Services.Implementation.Seeding",
                 "EveryoneSignedInSeeder"),

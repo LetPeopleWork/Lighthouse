@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] TheContextSeeders =
         [
             "CategoryListNormalisationSeeder", "EveryoneSignedInSeeder",
-            "OptionalFeatureSeeder", "RefreshLogSeeder", "TerminologySeeder",
+            "RefreshLogSeeder", "TerminologySeeder",
         ];
 
         // The context seeders that already live in their context's module.
@@ -46,6 +46,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             new("ApiKeyOwnerReconciliationSeeder", "Lighthouse.Backend.Modules.Access.Adapters.Startup", "Access"),
             new("AppSettingSeeder", "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup", "Organisation set-up"),
+            new("OptionalFeatureSeeder", "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup", "Organisation set-up"),
         ];
 
         private static readonly string[] TheSuppressedTypes = ["PostgresDatabaseManagementProvider"];

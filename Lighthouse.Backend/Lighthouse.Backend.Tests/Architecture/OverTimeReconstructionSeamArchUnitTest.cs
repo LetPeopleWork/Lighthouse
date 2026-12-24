@@ -108,7 +108,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string TheKeyList = "Modules/OrganisationSetup/Domain/OptionalFeatureKeys.cs";
 
-        private const string TheOptionalFeatureSeeder = "Services/Implementation/Seeding/OptionalFeatureSeeder.cs";
+        private const string TheOptionalFeatureSeeder = "Modules/OrganisationSetup/Adapters/Startup/OptionalFeatureSeeder.cs";
 
         private static readonly string[] WhereTheRetiredFillKeyMayBeNamed = [TheKeyList, TheOptionalFeatureSeeder];
 

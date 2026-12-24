@@ -1,13 +1,13 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.OptionalFeatures;
-using Lighthouse.Backend.Services.Implementation.Seeding;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.Data;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 
-namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
+namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Startup
 {
     [TestFixture]
     public class OptionalFeatureSeederTests
