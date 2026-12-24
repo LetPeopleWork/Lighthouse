@@ -38,7 +38,6 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             // Stays on purpose: a new Delivery is built from the request, which a module may not know, so a service in Promises would only
             // pass on the one add and the one save.
             "Lighthouse.Backend.API.DeliveriesController -> Delivery",
-            "Lighthouse.Backend.API.DeliveryNotesController -> DeliveryNote",
             // The next three stay on purpose: they copy the saved settings from the request onto the unit. A module may not know the request,
             // so moving the copy would take a second settings type with the same fields and a second copy step.
             "Lighthouse.Backend.API.Helpers.PortfolioExtensions -> Portfolio",

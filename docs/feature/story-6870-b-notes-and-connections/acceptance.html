@@ -156,7 +156,114 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Through the notes controller, edit and delete a note id that does not exist, on a Delivery that holds one note.
+</code></pre>
+
+<pre><code>Both answer Not Found, the caller&#x27;s profile is never asked for, and the one stored note keeps its text and has no edit mark.
+</code></pre>
+
+<pre><code>A person who changes a note that is gone is told it is not found, and no user profile is stored for that call.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteRefusalsCreateNoProfileTest.cs</p>
+
+<p>ChangingANoteThatDoesNotExist_IsNotFound_AndCreatesNoProfile</p>
+
 <p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Through the notes controller, add, edit and delete a note on an archived Delivery.
+</code></pre>
+
+<pre><code>Each is refused with the reason delivery-archived, the caller&#x27;s profile is never asked for, and the one stored note stays as it was.
+</code></pre>
+
+<pre><code>The notes of an archived Delivery cannot be changed, and trying it stores no user profile.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteRefusalsCreateNoProfileTest.cs</p>
+
+<p>ChangingTheNotesOfAnArchivedDelivery_IsRefusedAsArchived_AndCreatesNoProfile</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Scan every type of the web API for the database context, with an empty list of exceptions.
+</code></pre>
+
+<pre><code>No API type is named. A made-up type that holds the context is named, and types that only use a repository are not.
+</code></pre>
+
+<pre><code>Nothing visible changes: notes are read and written as before, by the code that owns them.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs</p>
+
+<p>NoApiType_HoldsTheDatabaseContext</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Compare every write of a table by code in no module with the list of known writers, after the delivery-notes line is deleted.
+</code></pre>
+
+<pre><code>The comparison passes: no code outside Promises writes delivery notes.
+</code></pre>
+
+<pre><code>Nothing visible changes: notes are added, edited and deleted as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs</p>
+
+<p>EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites</p>
+
+<pre><code>the controller calls the store of the notes itself, because a call to a port named Store is not seen as a write
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

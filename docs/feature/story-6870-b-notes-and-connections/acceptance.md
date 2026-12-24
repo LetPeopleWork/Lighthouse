@@ -2,7 +2,127 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P2
+
+```text
+Through the notes controller, edit and delete a note id that does not exist, on a Delivery that holds one note.
+```
+
+```text
+Both answer Not Found, the caller's profile is never asked for, and the one stored note keeps its text and has no edit mark.
+```
+
+```text
+A person who changes a note that is gone is told it is not found, and no user profile is stored for that call.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveryNoteRefusalsCreateNoProfileTest\.cs
+
+ChangingANoteThatDoesNotExist\_IsNotFound\_AndCreatesNoProfile
+
 None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Through the notes controller, add, edit and delete a note on an archived Delivery.
+```
+
+```text
+Each is refused with the reason delivery-archived, the caller's profile is never asked for, and the one stored note stays as it was.
+```
+
+```text
+The notes of an archived Delivery cannot be changed, and trying it stores no user profile.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveryNoteRefusalsCreateNoProfileTest\.cs
+
+ChangingTheNotesOfAnArchivedDelivery\_IsRefusedAsArchived\_AndCreatesNoProfile
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Scan every type of the web API for the database context, with an empty list of exceptions.
+```
+
+```text
+No API type is named. A made-up type that holds the context is named, and types that only use a repository are not.
+```
+
+```text
+Nothing visible changes: notes are read and written as before, by the code that owns them.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RepositoryLeakRatchetArchUnitTest\.cs
+
+NoApiType\_HoldsTheDatabaseContext
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Compare every write of a table by code in no module with the list of known writers, after the delivery-notes line is deleted.
+```
+
+```text
+The comparison passes: no code outside Promises writes delivery notes.
+```
+
+```text
+Nothing visible changes: notes are added, edited and deleted as before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
+
+EveryWriteOfATableByCodeInNoModule\_IsOnTheNotYetInAModuleList\_AndEveryListedWriterStillWrites
+
+```text
+the controller calls the store of the notes itself, because a call to a port named Store is not seen as a write
+```
+
+###### Obligations
+
 
 ## Expectations
 

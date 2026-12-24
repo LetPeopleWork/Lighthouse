@@ -1,8 +1,71 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "ChangingANoteThatDoesNotExist_IsNotFound_AndCreatesNoProfile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteRefusalsCreateNoProfileTest.cs"
+},
+"expected": "F96",
+"stimulus": "F95",
+"user_result": "F97"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "ChangingTheNotesOfAnArchivedDelivery_IsRefusedAsArchived_AndCreatesNoProfile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteRefusalsCreateNoProfileTest.cs"
+},
+"expected": "F99",
+"stimulus": "F98",
+"user_result": "F100"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "NoApiType_HoldsTheDatabaseContext",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs"
+},
+"expected": "F102",
+"stimulus": "F101",
+"user_result": "F103"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F107",
+"test": "EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+},
+"expected": "F105",
+"stimulus": "F104",
+"user_result": "F106"
+}
+]
+},
 "counters": {
 "D": 3,
 "E": 7,
-"F": 94,
+"F": 107,
 "K": 3,
 "P": 4,
 "S": 2,
@@ -426,6 +489,14 @@
 "facts": {
 "F1": "Story 6870, feature B: Promises writes delivery notes from its own code, a connection merges its own settings, and Tracker integration builds the demo connection. Behaviour-free: routes, answers, stored data and the order of checks stay the same.",
 "F10": "Each slice makes the ownership rule red first: the acceptance designer deletes that slice's lines from WritersNotYetInAModule in WritesIntoAnotherContextsTable.cs, and OnlyTheOwnerWritesItsTablesArchUnitTest then names the writer that still sits outside its context. The behaviour pins are green before and after the move. Reason: a behaviour-free move has no behaviour that can be red; the structure is what changes. The list holds 10 lines today, 9 after S1 and 6 after S2.",
+"F100": "The notes of an archived Delivery cannot be changed, and trying it stores no user profile.",
+"F101": "Scan every type of the web API for the database context, with an empty list of exceptions.",
+"F102": "No API type is named. A made-up type that holds the context is named, and types that only use a repository are not.",
+"F103": "Nothing visible changes: notes are read and written as before, by the code that owns them.",
+"F104": "Compare every write of a table by code in no module with the list of known writers, after the delivery-notes line is deleted.",
+"F105": "The comparison passes: no code outside Promises writes delivery notes.",
+"F106": "Nothing visible changes: notes are added, edited and deleted as before.",
+"F107": "the controller calls the store of the notes itself, because a call to a port named Store is not seen as a write",
 "F11": "No formal model is made and no decision record is added. Reason: the slices add no shared state, protocol, concurrency or new save, and the ownership decision itself already exists in ADR-292.",
 "F12": "No ownership, module-boundary or repository list grows and no rule is loosened. API.DeliveriesController -> Delivery and the three unit-settings lines stay on purpose, each with its comment. The API key start-up writer is not touched.",
 "F13": "Every new test must be able to fail for a real defect, shown once by a deliberate break that is then restored. New tests start no web host and no container. No feature ids or workflow tags in code; comments are rare, in plain words, and give only a reason the code cannot show. New names say unit and level, never the two level names of today.",
@@ -517,7 +588,12 @@
 "F91": "Loading demo data still creates the demo connection with the same settings as before, and the demo data that uses it loads. Observed with backend-tests on the demo data tests.",
 "F92": "Only the settings that a test names are compared. A setting that was dropped or added and that no test asserts is not seen, and the demo is not looked at on screen.",
 "F93": "A user can add a note to a Delivery and see it in that Delivery, edit it and see the new content, and delete it so that it is gone; each gets the same answer as before. Observed with backend-tests on the note tests.",
-"F94": "The tests do not use the screen. They do not show notes written before the change, two users on one note at the same time, or a restart between save and read."
+"F94": "The tests do not use the screen. They do not show notes written before the change, two users on one note at the same time, or a restart between save and read.",
+"F95": "Through the notes controller, edit and delete a note id that does not exist, on a Delivery that holds one note.",
+"F96": "Both answer Not Found, the caller's profile is never asked for, and the one stored note keeps its text and has no edit mark.",
+"F97": "A person who changes a note that is gone is told it is not found, and no user profile is stored for that call.",
+"F98": "Through the notes controller, add, edit and delete a note on an archived Delivery.",
+"F99": "Each is refused with the reason delivery-archived, the caller's profile is never asked for, and the one stored note stays as it was."
 },
 "product": {
 "promises": [

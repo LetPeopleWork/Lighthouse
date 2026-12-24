@@ -1,4 +1,5 @@
 using System.Reflection;
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Tests.Architecture.RatchetFixtures;
 using Mono.Cecil;
@@ -10,17 +11,18 @@ namespace Lighthouse.Backend.Tests.Architecture
     /// driving-adapter types that depend on a repository. A list that held only a count would let one
     /// offender leave and another arrive unseen, so the list names its entries and is compared in both
     /// directions: a newcomer fails, and an entry that no longer offends fails until it is deleted.
+    /// The database context itself has no list: no driving adapter may hold it.
     ///
     /// The comparison is a small pure step, driven here with made-up lists, because the two failure
     /// directions cannot be shown on the real code without breaking it. Asking a repository for a
     /// condition needs no list: the condition members are protected, so such a call does not compile.
     /// </summary>
     [TestFixture]
-    [Category("stories-6367-6369")]
-    [Category("slice-s05a")]
     public class RepositoryLeakRatchetArchUnitTest
     {
         private const string ApiNamespace = @"^Lighthouse\.Backend\.API(\.|$)";
+
+        private const string ThisNamespace = @"^Lighthouse\.Backend\.Tests\.Architecture$";
 
         private const string FixtureNamespace = @"^Lighthouse\.Backend\.Tests\.Architecture\.RatchetFixtures$";
 
@@ -38,7 +40,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.API.LeafUnitEndpoints",
             "Lighthouse.Backend.API.LeafUnitCollectionEndpoints",
         ];
-
 
         private static readonly Lazy<ModuleDefinition> FixtureModule = new(() => IlDependencies.ReadModule(typeof(ConstructorDependent).Assembly));
 
@@ -66,6 +67,15 @@ namespace Lighthouse.Backend.Tests.Architecture
                 RepositoryDependentsIn(ProductionModule.Value, ApiNamespace),
                 ApiTypesThatDependOnARepository,
                 "The driving adapter asks a service, not a repository: move the data access behind a service.");
+        }
+
+        [Test]
+        public void NoApiType_HoldsTheDatabaseContext()
+        {
+            InlineBaseline.AssertMatches(
+                HoldersOfTheDatabaseContextIn(ProductionModule.Value, ApiNamespace),
+                [],
+                "The driving adapter asks the context that owns the table: move the reads and writes into its module.");
         }
 
         // ---- The two-way comparison, driven with made-up lists ----
@@ -199,6 +209,21 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(IlDependencies.DeclaringTypeOf(typeof(ConstructorDependent).FullName!), Is.EqualTo(typeof(ConstructorDependent).FullName));
         }
 
+        // ---- The database context rule, read from the compiled types ----
+
+        [Test]
+        public void ATypeThatHoldsTheDatabaseContext_IsNamed_AndOneThatOnlyReadsThroughARepositoryIsNot()
+        {
+            var holders = HoldersOfTheDatabaseContextIn(FixtureModule.Value, ThisNamespace);
+            var repositoryUsers = HoldersOfTheDatabaseContextIn(FixtureModule.Value, FixtureNamespace);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(holders, Does.Contain(typeof(HoldsTheDatabaseContext).FullName));
+                Assert.That(repositoryUsers, Is.Empty);
+            }
+        }
+
         // ---- The two scans the comparison is fed from ----
 
         // Read from the compiled IL rather than from ArchUnitNET's dependency graph: in a Release build,
@@ -207,5 +232,15 @@ namespace Lighthouse.Backend.Tests.Architecture
             => IlDependencies.DependentsIn(module, namespacePattern, RepositoryRecognition.IsRepository)
                 .Select(dependent => dependent.TypeName)
                 .ToList();
+
+        private static List<string> HoldersOfTheDatabaseContextIn(ModuleDefinition module, string namespacePattern)
+            => IlDependencies.DependentsIn(module, namespacePattern, type => type.FullName == typeof(LighthouseAppContext).FullName)
+                .Select(dependent => dependent.TypeName)
+                .ToList();
+
+        private sealed class HoldsTheDatabaseContext(LighthouseAppContext context)
+        {
+            public LighthouseAppContext Context { get; } = context;
+        }
     }
 }
