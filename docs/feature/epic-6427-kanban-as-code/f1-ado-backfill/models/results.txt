@@ -1,0 +1,8 @@
+Quint 0.33.1, quint run --max-steps=25 --seed=6427, 2026-12-24
+all rules: holds (expected: holds)
+reached: a second commit that settles: violated (expected: violated)
+reached: a run that stopped halfway: violated (expected: violated)
+break "finish before all cards are written", everyCommitIsComplete: violated (expected: violated)
+same break, cardsAreTheTracker: violated (expected: violated)
+break "start over uncommitted work", personsWorkIsKept: violated (expected: violated)
+break "cards depend on the run", idleRunIsSilent: violated (expected: violated)

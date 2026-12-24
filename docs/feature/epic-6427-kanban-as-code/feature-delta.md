@@ -201,7 +201,7 @@ several pages and were not read here; the backfill must read all pages.
 | Reported by | an extra field, because release notes credit the reporter |
 | Link to the item | `url` |
 
-ADO has no single "blocked" field for us to copy; F1's DESIGN checks how blocked items are marked today.
+ADO has no single "blocked" field. The tag `Blocked` is the only mark in use, on one item, and becomes `blocked: true`.
 
 ## Features and slices
 
@@ -234,6 +234,8 @@ DESIGN: `f2-git-connector/design.md` and ADR-302.
 | F2-S3 | The user sees which cards could not be read, and why. | S |
 | F2-S4 | For the same items, Lighthouse shows the same numbers from ADO and from the files. Each difference is explained. | M |
 | F2-S5 | With "keep a local copy" switched on, a large repository is downloaded once and later refreshes fetch only what is new. | M |
+
+Later, as its own Story #6983: Standalone reads a repository in a folder on the user's computer.
 
 ### F3. nWave moves the cards (Story #6981)
 
@@ -290,7 +292,7 @@ Emotion: not supplied.
 | SP2 | F1 | An item is set to Removed after it was exported | Its card is deleted, and the report says so |
 | SP3 | F1 | The run stops halfway | Nothing is committed; the next run starts clean |
 | SP4 | F2 | The repo cannot be reached during a refresh | The last good data stays, and the refresh is shown as failed |
-| SP5 | F2 | A card is invalid, for example its status and history disagree | It is left out and named; the other cards are read |
+| SP5 | F2 | A card is invalid, for example its status and history disagree | It is named and keeps its last good data; the other cards are read |
 | SP6 | F2 | A `parent` points to a card that does not exist | The card is shown without a parent |
 | SP7 | F3 | Two writers move the same card | The second push is refused; the skill reads the new state and tries again |
 | SP9 | F3 | Two writers take the same new number | The card file is named by its ID only, so git reports a conflict; the second writer takes the next number |
@@ -323,6 +325,7 @@ A1 is confirmed (D9). The others are proposals.
 | A7 | An item is finished when it first enters any `done` state and stays in one. Moving on from Released to Done keeps the finish date | The last entry into a done state counts, so Done would move the finish date |
 | A8 | The optional `wip` field described above | WIP control is free text only |
 | A9 | The Initiative workflow has no `sle` | A workflow without `sle` is invalid |
+| A10 | A workflow file is every `workflow.md` whose header has `key` and `states` | The standard leaves open how a tool finds them |
 
 Known gap that we do not solve here: the standard says whether a card is blocked, but not since when.
 
@@ -351,7 +354,7 @@ Known gap that we do not solve here: the standard says whether a card is blocked
 | RBAC impact | F2 adds a connection type to the existing connection page and uses its existing permissions. No new role or scope. F1, F3, F4: N/A, because they do not touch the app. |
 | Lighthouse-Clients CLI / MCP | N/A, because the maintainer decided on 2026-12-22 to ignore client compatibility until the clients are reworked. |
 | Website marketing surface | F2 is worth a line once released, and the Kanban as Code site lists a Lighthouse integration as planned. Decide at F2's finalize. |
-| Context map | F2 touches **Tracker integration** only, as a new driven adapter behind the connector port. New terms there: *card*, translated to a Work Item or a Feature at the boundary, and *workflow file*, which supplies the states. No new domain events. UI surface: the existing connection page. Update ADR-270 with F2. F1, F3, F4: N/A, because they are outside the app. |
+| Context map | F2 touches **Tracker integration**, and Work Items for one new kind of refresh finding, as a new driven adapter behind the connector port. New terms there: *card*, translated to a Work Item or a Feature at the boundary, and *workflow file*, which supplies the states. No new domain events. UI surface: the existing connection page. Update ADR-270 with F2. F1, F3, F4: N/A, because they are outside the app. |
 
 ## Improvement items before this Epic
 

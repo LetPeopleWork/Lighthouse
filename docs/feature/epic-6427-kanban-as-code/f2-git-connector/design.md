@@ -26,22 +26,28 @@ Story #6980. Decisions are in `../feature-delta.md`, the git choice is ADR-302. 
 | `ICardRepositoryReader`: address, token → the text files of the newest commit | new driven port, so tests need no network |
 | Card and workflow model | new, pure |
 | `WorkTrackingSystems.KanbanAsCode` | new, added at the end because the number is stored |
-| Factory, sign-in methods, unit set-up schema (backend and its frontend twin), `LevelReach` (every level), `ProposedItemTypes`, `SupportedConnectionDefaults` (none), wizard list | one new entry each |
+| Backend lists of trackers: both factories, module registration, `AuthenticationMethodKeys`, `AuthenticationMethodSchema`, `DataRetrievalSchemaDto`, `LevelReach` (every level), `ProposedItemTypes`, `SupportedConnectionDefaults` (none), `WizardsController`, `UsageDataWorkTrackingSystem` | one new entry each |
+| Frontend lists of trackers: `WorkTrackingSystemType`, `nameOfTracker`, `DataRetrievalSchemaDefaults`, `DataRetrievalWizardRegistry`, `TRACKERS_WITHOUT_ITEM_TYPES`, `AdditionalFieldsEditor`, `UsageData`, `usageDataReporter` | one new entry each |
+| The picker's noun, today only "Board" or one other word in `CreateWizardShell` and `GeneralSettingsComponent` | comes from the wizard entry, so "Workflow" fits |
+| Refresh findings: kind, log sentence, `refreshFindingSentences.ts` | one new kind; it concerns no setting, so the setting becomes optional |
 | Database | no migration |
 | Domain events, roles, forecasting, metrics | unchanged |
 
 ## What the user sets up
 
-- **Connection:** the repository address and an optional access token. The token is stored encrypted like every other
-  tracker secret, and has to be entered again when the address changes, as today.
+- **Connection:** the repository address, and one of two sign-in methods: **none** or **access token**. Two methods, because
+  Lighthouse asks for every secret of a method again when the address changes, and an empty optional token would block that.
+  The address is marked as the address (`IsAddress`), so the token never goes to a new one unasked.
 - **Unit:** the user picks a workflow file. States and their categories come from it. The path of that file is the unit's
   query value. Item types stay optional: without any, all cards count.
-
 - **Branch (optional):** empty means the default branch. Only this branch is fetched.
 - **Keep a local copy (optional, off):** see "Large repositories".
 
-A `sources` entry may name folders in the same repository; one that names another repository or branch is refused with a
-clear message.
+**Which files are workflow files:** every file called `workflow.md` whose header has `key` and `states`. The standard does
+not say this yet (assumption A10). Two files with the same `key` are both refused and named.
+
+A `sources` entry may name folders of this repository, with no branch or the connection's own. Anything else is refused with
+a clear message.
 
 ## From card to work item
 
@@ -49,11 +55,11 @@ clear message.
 |---|---|
 | Reference id, name, tags, order | `id`, `title`, `labels`, `order` |
 | Type | `type`, or `Card` if there is none |
-| State | the `name` of the state, or its `id` |
+| State | the `name` of the state, or its `id`. The unit's own lists say what counts as to do, doing and done, as for every tracker; the workflow file only fills them in at set-up. |
 | History | `transitions`, always complete |
 | Created | first transition |
-| Started | first time in a doing state |
-| Closed | first time in a done state since it was last outside one (assumption A7) |
+| Started | first time in a doing state of the unit |
+| Closed | first time in a done state of the unit since it was last outside one (assumption A7) |
 | Parent | `parent`, looked up in every workflow file of the repository |
 | Dependencies | `dependencies` |
 | Link | `url`, only `http` and `https` |
@@ -65,17 +71,19 @@ clear message.
 | # | Decision | Why |
 |---|---|---|
 | DE1 | Reuse the board picker; a workflow file is a "board". | It already fills in states and categories. |
-| DE2 | An invalid card is left out and reported. An invalid workflow file fails the refresh. | One bad card must not hide the others. Without states nothing can be read, and an empty answer would delete the stored items. |
-| DE3 | Unreadable cards are reported by a separate small capability that the refresh asks after the download. | Findings travel on work items today, and an unreadable card has none. The other connectors stay as they are. |
-| DE4 | A state in the workflow that the unit does not know is reported too. | Renaming a state would otherwise make its cards disappear without a word. |
-| DE5 | No update of only the changed cards. | A full read takes about a second. |
+| DE2 | An unreadable card is reported and keeps what Lighthouse stored for it. Its ID comes from the header or else from the file name. If neither gives one, this refresh removes nothing. | Lighthouse deletes stored items that a refresh does not name. One typing error would otherwise delete the item, its history and its place in a Delivery. |
+| DE7 | An invalid workflow file, a missing cards folder or a folder without cards fails the refresh. | Each would look like "everything was removed". Git cannot store an empty folder, so a folder without cards is a missing one. |
+| DE3 | One read gives one answer: the items, the IDs to keep, and what could not be read. It is a small optional capability of a connector; the others stay as they are. | Asking a second time would fetch again and could see a newer commit. |
+| DE4 | A state the unit does not list does not exist for it, without a warning. This includes a renamed state, until the unit's lists are changed. | The same rule as for every tracker. The cards carry their full history, so the dates come back with them. |
+| DE5 | Every refresh reads all cards. | Reading them is quick. What takes time is the download, which the local copy solves. |
+| DE8 | The features and their parents of one refresh are read from the same commit. | Otherwise a parent could be missing for one refresh. |
 | DE6 | A wrong token and a missing repository get one message. | The host gives the same answer for both. |
 
 ## Safety
 
-Only System Admins create connections, as today. Addresses follow ADR-302. Files are read from the commit and never from
-disk, so a path or link inside the repository cannot reach the server's own files. YAML aliases are limited. The token never
-appears in a log or message.
+Only System Admins create connections, as today. The rules for addresses are in ADR-302. Files are read from the commit and
+never from disk, so a path or link inside the repository cannot reach the server's own files. One card may have at most
+1 MB. YAML aliases are limited. The token never appears in a log or message.
 
 ## Sketches (to confirm at the start of DELIVER)
 
@@ -86,7 +94,8 @@ Connection, same form as the other trackers:
  Name                   [ Lighthouse backlog       ]
  Repository URL         [ https://github.com/…     ]
  Branch (optional)      [ default branch           ]
- Access token (optional)[ ••••••••                 ]
+ Sign-in                [ Access token            ▾]   (None / Access token)
+ Access token           [ ••••••••                 ]
  [ ] Keep a local copy (for large repositories)
                                    [ Validate ] [ Save ]
 ```
@@ -115,9 +124,9 @@ Unit set-up, the existing picker with its own noun:
 
 | # | Law | Checked by |
 |---|---|---|
-| M1 | A failed or partial read never removes stored items | test at the refresh service with a failing reader |
+| M1 | A stored item is removed only when its card is gone from a complete, valid read | tests at the refresh service: failing reader, unreadable card, card without an ID, missing or empty folder, broken workflow file |
 | M2 | Readable cards plus reported cards are all cards in the folders | property test |
-| M3 | Started and Closed follow only from the moves and their categories | property test |
+| M3 | Started and Closed follow only from the moves and the unit's lists | property test |
 | M4 | A card the F1 checker accepts is readable here, and one it calls an error is not | one shared set of example files, used by both |
 
 M4 matters because the rules exist twice, in Python and in C#. The example files live in `kanban-as-code`; Lighthouse
@@ -137,9 +146,9 @@ keeps a copy with the version it came from. No state model is needed: a read has
 
 | Slice | Change against DISCUSS |
 |---|---|
-| F2-S1 lowest level | starts by trying the git library in Standalone on Windows, macOS and Linux. If one fails, the git choice is reopened before anything else is built. |
+| F2-S1 lowest level | starts by trying the git library: in Standalone on Windows, macOS and Linux, with a token on GitHub, GitLab and Azure DevOps, with a redirect, and with a server that stops answering. If one fails, the git choice is reopened before anything else is built. M1 is part of this slice. |
 | F2-S2 levels above | none |
-| F2-S3 unreadable cards | none |
+| F2-S3 unreadable cards | only shows them; keeping their data is already in S1 |
 | F2-S4 comparison with ADO | needs F1 |
 | F2-S5 local copy | new (D27) |
 
@@ -162,7 +171,8 @@ git library fetches the whole history of a branch.
    text says.
 
 Without a copy a fetch stops at 60 seconds or 200 MB, and the message names both ways out. With a copy the first fetch may
-take 10 minutes and has no size limit.
+take 10 minutes and 5 GB. Only one refresh at a time uses a copy, a changed address or branch discards it, and the token is
+never written into it.
 
 ## Later: writing back (own Epic, D5)
 
@@ -184,7 +194,7 @@ Nothing in this design stands in the way. What it would look like:
 | Case | Today's design |
 |---|---|
 | A git server in the company network | works, it is a normal `https` address |
-| A folder on the user's computer, with Standalone | not in this Epic, small to add: the reader takes a path instead of an address. The trial read one in 42 ms. |
+| A folder on the user's computer, with Standalone | its own Story #6983, after this one: the reader takes a path instead of an address |
 | A folder on the machine of a shared server | refused. Anyone who may create connections could otherwise read files of the server. An operator could allow one folder in the configuration. |
 | A folder without git | the standard allows it; it would be another small reader behind the same port |
 

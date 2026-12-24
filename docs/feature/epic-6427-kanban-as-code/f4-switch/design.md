@@ -11,6 +11,10 @@ Story #6982. This is an outline on purpose: the details depend on how F3 works i
 | `CLAUDE.md` | points to the skill and the workflow files; "ADO Work-Item Sync", the definition of a Feature and an Epic, and "each Epic ships on its own" move out | S4 |
 | Lighthouse's own connection to our ADO project | the git connection from F2 | S4 |
 
+**What Lighthouse will not carry over:** item numbers change from `6870` to `LH-6870`, so our own Deliveries lose their
+chosen Features and are set up again. History comes back from the cards. Snapshots taken for the old items stay with them.
+F4's design lists the open Deliveries first.
+
 **The day of the switch:** nobody moves anything in ADO; last backfill; compare counts per state; change `mapping.yaml` so that the
 backfill refuses to run; set ADO to read-only; push the new `CLAUDE.md`.
 **Way back:** until the first card is moved by hand, ADO is still complete. After that there is no way back without

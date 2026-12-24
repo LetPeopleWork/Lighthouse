@@ -10,8 +10,11 @@ git installed.
 
 ## Decision
 
-1. Lighthouse fetches through **LibGit2Sharp**, over `https`. `http` is allowed only without a token. `ssh`, `git` and
-   `file` addresses are refused.
+1. Lighthouse fetches through **LibGit2Sharp**, over `https`. `http` is allowed only without a token. Every
+   other form is refused before the library sees it: `ssh`, `git`, `file`, plain paths, and an address with a user name or
+   password in it, which would be stored unencrypted. Addresses inside the company network are allowed on purpose, because
+   that is where many git servers are.
+   The token is never sent to another host or over `http` after a redirect.
 2. Each read fetches one branch into a new temporary folder without a checkout, reads the files from the commit, and
    deletes the folder. By default nothing is kept between reads.
 3. Such a fetch stops after 60 seconds or 200 MB. For larger repositories a connection can **keep a local copy**: a cache
@@ -23,7 +26,9 @@ git installed.
 A trial on 2026-12-24 with LibGit2Sharp 0.32.0 on .NET 11 read a 16-commit repository in about 0.5 seconds, on the machine
 and in `aspnet:11.0` with a read-only disk. A private repository without a token and a missing one give the same answer.
 The `Depth` setting had no effect in the trial, so the full history is fetched. **Not tried yet:** the single-file
-Standalone build, Windows, and macOS. The first slice starts with them.
+Standalone build, Windows, and macOS. The first slice starts with them. It also tries
+tokens on GitHub, GitLab and Azure DevOps (git wants a user name next to a token, and hosts differ), redirects, and a server
+that stops answering: the library's progress callback cannot stop a fetch that receives nothing.
 
 ## Rejected
 
