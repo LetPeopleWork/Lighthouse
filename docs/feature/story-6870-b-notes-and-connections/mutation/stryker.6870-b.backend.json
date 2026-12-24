@@ -1,0 +1,33 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/DeliveryNotesController.cs",
+      "**/API/WorkTrackingSystemConnectionController.cs",
+      "**/Models/WorkTrackingSystemConnection.cs",
+      "**/Modules/Promises/Adapters/Persistence/DeliveryNoteStore.cs",
+      "**/Modules/Promises/Application/DeliveryNoteCommands.cs",
+      "**/Modules/Promises/Application/DeliveryNoteQueries.cs",
+      "**/Modules/TrackerIntegration/Application/WorkTrackingSystemFactory.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.DeliveryNoteAuthorshipTest|FullyQualifiedName~.DeliveryNoteRefusalsCreateNoProfileTest|FullyQualifiedName~.DeliveryNotesControllerTest|FullyQualifiedName~.DeliveryNoteTextRefusalTest|FullyQualifiedName~.ConnectionSaveOptionsTest|FullyQualifiedName~.ConnectionInUseRefusalTest|FullyQualifiedName~.ConnectionReadIsReadOnlyTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerTest|FullyQualifiedName~.ConnectionWriteBackRefusalsTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerWriteBackTest|FullyQualifiedName~.WriteBackLicenseGateTest|FullyQualifiedName~.WorkTrackingSystemConnectionTest|FullyQualifiedName~.SupportedConnectionDefaultsTest|FullyQualifiedName~.WorkTrackingSystemFactoryTest|FullyQualifiedName~.DemoDataFactoryTest)",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
