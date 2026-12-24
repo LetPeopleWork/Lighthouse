@@ -73,6 +73,8 @@ Added by the maintainer on the same day:
 | D19 | **Initiative** is a third level above Epic, with the 4 existing items. It is there to test more than two levels. It has no WIP limit and no SLE, and nWave does not touch it. |
 | D20 | An Epic is finished when it is Released. Released stays a state of its own, so that we can see whether feedback came. |
 | D21 | An exception to a WIP limit is written as a sentence in an optional `rule`, not as a filter such as `without_label`. |
+| D22 | Tasks are ignored, like Removed items. |
+| D23 | A checker says whether cards and workflow files are valid. It also runs as CI in `lighthouse-backlog`. |
 
 Carried over from today's rules: **only the maintainer moves an Epic.** Nothing in this Epic changes that.
 
@@ -84,8 +86,8 @@ Carried over from today's rules: **only the maintainer moves an Epic.** Nothing 
 | User Story | 943 | 25 | 224 have no parent; 150 Removed left out |
 | Bug | 166 | 0 | 145 have no parent; 8 Removed left out |
 | **Total** | **1,232** | 49 | |
-| Task | 16 | 0 | below a Story, so no level for them (Q2) |
-| Initiatives | 4 | 3 | above 9 Epics, so no level for them (Q1) |
+| Task | 16 | 0 | not exported (D22) |
+| Initiatives | 4 | 3 | above 9 Epics; exported as the third level (D19), so they come on top of the total |
 
 "Open" means any state other than Closed, so it includes the 3 Released Epics.
 
@@ -313,7 +315,7 @@ Known gap that we do not solve here: the standard says whether a card is blocked
 | # | Question | Proposal | Owner | Needed by |
 |---|---|---|---|---|
 | Q1 | Answered: see D19. | | | |
-| Q2 | What happens to the 16 old Tasks? All are closed steps of four finished Stories. | Leave them out, like Removed items; the report names them | Maintainer | F1-S2 |
+| Q2 | Answered: see D22. | | | |
 | Q3 | Answered: see D18. | | | |
 | Q4 | Answered: see D17. | | | |
 | Q5 | How is F3 tried before the switch? | On a trial workflow with its own key, for example `LHT`, holding copies of this Epic's Features | Maintainer | F3 |
@@ -323,6 +325,7 @@ Known gap that we do not solve here: the standard says whether a card is blocked
 | Q8 | Is the connector free or Premium? | None | Maintainer | F2 DESIGN |
 | Q9 | Answered: see D16. | | | |
 | Q10 | Where does the generic skill live? | In `kanban-as-code/skills/`, which exists for this | Maintainer | F3-S1 |
+| Q13 | Is breaking work down by the definition of value part of the generic skill, or a skill of its own? | Its own skill. The generic one covers reading, creating and moving cards | Maintainer | F3-S3 |
 | Q11 | Who moves the card when CI turns green: the agent session, or a CI job with access to the card repo? | The session, as today; a CI job would need a token to the private repo inside a public one | Maintainer | F3 DESIGN |
 
 ## DISCUSS checklist
