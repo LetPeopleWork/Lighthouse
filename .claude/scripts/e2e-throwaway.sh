@@ -10,6 +10,8 @@
 #      examples/keycloak, unless one is running, and Lighthouse with sign-in on, the way ci_verifyauth.yml does.
 #      The port is then 5169, because the realm only sends a browser back there. Run @auth and @rbac specs apart:
 #      each expects a fresh instance.
+#      E2E_SCREENSHOTS=1 runs @screenshot tests instead of leaving them out. They overwrite docs/assets, so always
+#      name the one test: ... AuthScreenshots.spec.ts --grep "API Keys settings page"
 #
 # The frontend it serves is whatever `pnpm build` last wrote into the backend's wwwroot: build first if the
 # frontend changed. It builds the backend into the checkout's own bin, so run it when no other dotnet build or
@@ -128,5 +130,7 @@ fi
 
 echo "== specs: $*"
 cd "$repo/Lighthouse.EndToEndTests" || fail "no Lighthouse.EndToEndTests"
-LIGHTHOUSEURL="http://localhost:$port/" pnpm exec playwright test "$@" --grep-invert @screenshot --reporter=line
+without_screenshots=(--grep-invert @screenshot)
+[ -n "${E2E_SCREENSHOTS:-}" ] && without_screenshots=()
+LIGHTHOUSEURL="http://localhost:$port/" pnpm exec playwright test "$@" "${without_screenshots[@]}" --reporter=line
 finish $?

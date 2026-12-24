@@ -160,8 +160,13 @@ test.describe("@screenshot @auth", () => {
 			const settingsPage = await overview.lightHousePage.goToSettings();
 			const apiKeys = await settingsPage.goToApiKeys();
 
-			await expect(apiKeys.panel).toBeVisible();
-			await expect(apiKeys.createButton).toBeVisible();
+			const createDialog = await apiKeys.openCreateDialog();
+			await createDialog.setName("Build Server");
+			await createDialog.createAndRevealKey();
+			await createDialog.clickDone();
+			await expect(
+				apiKeys.panel.getByRole("cell", { name: "Build Server", exact: true }),
+			).toBeVisible();
 
 			await takePageScreenshot(apiKeys.page, "settings/apikeys.png");
 		},
