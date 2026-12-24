@@ -12,7 +12,10 @@
       "docs/reports/*.md",
       "docs/scenarios/*.md",
       "docs/settings/*.md",
-      "docs/teams/*.md"
+      "docs/teams/*.md",
+      "docs/security.md",
+      "docs/aiintegration.md",
+      "docs/Installation/configuration.md"
     ]
   },
   "jev": "unauthorized",
