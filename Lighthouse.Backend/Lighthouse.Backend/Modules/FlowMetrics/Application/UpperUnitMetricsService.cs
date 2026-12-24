@@ -423,7 +423,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         private List<WorkItem> ResolveCumulativeStateTimeCandidates(Portfolio portfolio, DateTime startDate, DateTime endDate)
         {
             var portfolioFeatures = featureRepository.EveryFeatureOfPortfolio(portfolio.Id);
-            var itemsWithTransitions = AssociateSyncedTransitionsPreservingCurrentState(portfolioFeatures);
+            var itemsWithTransitions = AssociateSyncedTransitions(portfolioFeatures);
 
             return itemsWithTransitions
                 .Where(item => item.StateCategory != StateCategories.ToDo)
@@ -431,7 +431,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 .ToList();
         }
 
-        private List<WorkItem> AssociateSyncedTransitionsPreservingCurrentState(IReadOnlyCollection<Feature> features)
+        private List<WorkItem> AssociateSyncedTransitions(IReadOnlyCollection<Feature> features)
         {
             var featureIds = features.Select(feature => feature.Id).ToHashSet();
             var transitionsByFeature = GroupTransitionsByItem(featureStateTransitionRepository
@@ -449,6 +449,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                     State = feature.State,
                     StateCategory = feature.StateCategory,
                     Url = feature.Url,
+                    CreatedDate = feature.CreatedDate,
                     StartedDate = feature.StartedDate,
                     ClosedDate = feature.ClosedDate,
                     CurrentStateEnteredAt = feature.CurrentStateEnteredAt,
@@ -485,23 +486,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         private static List<string> BuildCumulativeWorkflowStateOrder(Portfolio portfolio)
         {
             return portfolio.DisplayStatesFor(StateCategories.Doing);
-        }
-
-        private List<WorkItem> AssociateSyncedTransitions(IReadOnlyCollection<Feature> features)
-        {
-            var featureIds = features.Select(feature => feature.Id).ToHashSet();
-            var transitionsByFeature = GroupTransitionsByItem(featureStateTransitionRepository
-                .TransitionsOfFeatures(featureIds)
-                .Select(transition => (transition.FeatureId, ToWorkItemStateTransition(transition))));
-
-            return features
-                .Select(feature => new WorkItem
-                {
-                    Id = feature.Id,
-                    StartedDate = feature.StartedDate,
-                    SyncedTransitions = transitionsByFeature.TryGetValue(feature.Id, out var transitions) ? transitions : [],
-                })
-                .ToList();
         }
 
         private static WorkItemStateTransition ToWorkItemStateTransition(FeatureStateTransition transition)

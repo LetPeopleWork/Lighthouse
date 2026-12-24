@@ -23,12 +23,14 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
     [TestFixture]
     public class NamedCycleTimeAnswerTest
     {
+        private const string New = "New";
         private const string Analysis = "Analysis";
         private const string InProgress = "In Progress";
         private const string ReadyForRelease = "Ready for Release";
         private const string Done = "Done";
         private const int AnalysisToReadyForRelease = 7;
         private const int InProgressToReadyForRelease = 8;
+        private const int NewToReadyForRelease = 9;
 
         private static readonly DateTime FirstOfNovember = new(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc);
         private static readonly DateTime LastOfNovember = new(2026, 11, 30, 0, 0, 0, DateTimeKind.Utc);
@@ -36,6 +38,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private static readonly DateTime LastOfOctober = new(2026, 10, 31, 0, 0, 0, DateTimeKind.Utc);
         private static readonly FakeLighthouseClock FifthOfDecember = new(new DateTimeOffset(2026, 12, 5, 12, 0, 0, TimeSpan.Zero));
         private static readonly (int Percentile, int Value)[] TheOnlyClosedItemTookTwentyFiveDays = [(50, 25), (70, 25), (85, 25), (95, 25)];
+        private static readonly (int Percentile, int Value)[] TwentyDaysSinceItsCreation = [(50, 20), (70, 20), (85, 20), (95, 20)];
+        private static readonly (int Percentile, int Value)[] OneDay = [(50, 1), (70, 1), (85, 1), (95, 1)];
 
         [Test]
         public void The_named_items_are_listed_by_the_day_they_reached_the_end_state_and_by_id_on_the_same_instant()
@@ -142,6 +146,37 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 "Only the first Feature was closed in November, after 25 days counting both 27 October and 20 November.");
         }
 
+        [Test]
+        public void A_named_Cycle_Time_that_starts_in_a_To_Do_state_counts_from_the_creation_of_the_item_on_every_level()
+        {
+            (string State, DateTime On)[] journey = [(New, Oct(20)), (Analysis, Oct(27)), (InProgress, Oct(30)), (ReadyForRelease, Nov(5))];
+
+            AssertEveryLevelAnswers(journey, NewToReadyForRelease, TwentyDaysSinceItsCreation, "The item was created on 17 October and reached Ready for Release on 5 November.");
+        }
+
+        [Test]
+        public void An_item_without_a_recorded_state_change_is_measured_from_the_state_it_is_in_on_every_level()
+        {
+            AssertEveryLevelAnswers([(ReadyForRelease, Nov(5))], AnalysisToReadyForRelease, OneDay, "The item was in Ready for Release when its work started.");
+        }
+
+        private static void AssertEveryLevelAnswers((string State, DateTime On)[] journey, int definitionId, (int Percentile, int Value)[] expected, string because)
+        {
+            var leafUnit = new TeamWithReleaseWorkflow();
+            leafUnit.AnItemWent(1, "A", journey);
+            var upperUnit = new PortfolioWithReleaseWorkflow();
+            upperUnit.AFeatureWent(1, journey);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(PercentilesOf(leafUnit.PercentilesWidget(FirstOfNovember, LastOfNovember, definitionId)), Is.EqualTo(expected), $"Leaf unit: {because}");
+                Assert.That(PercentilesOf(upperUnit.PercentilesWidget(FirstOfNovember, LastOfNovember, definitionId)), Is.EqualTo(expected), $"Upper unit: {because}");
+            }
+        }
+
+        private static IEnumerable<(int Percentile, int Value)> PercentilesOf(CycleTimePercentilesInfoDto widget)
+            => widget.Percentiles.Select(entry => (entry.Percentile, entry.Value));
+
         private static DateTime Oct(int day) => new(2026, 10, day, 9, 0, 0, DateTimeKind.Utc);
 
         private static DateTime Nov(int day) => new(2026, 11, day, 9, 0, 0, DateTimeKind.Utc);
@@ -150,6 +185,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [
             new CycleTimeDefinition { Id = AnalysisToReadyForRelease, Name = "Analysis to Ready for Release", StartState = Analysis, EndState = ReadyForRelease },
             new CycleTimeDefinition { Id = InProgressToReadyForRelease, Name = "In Progress to Ready for Release", StartState = InProgress, EndState = ReadyForRelease },
+            new CycleTimeDefinition { Id = NewToReadyForRelease, Name = "New to Ready for Release", StartState = New, EndState = ReadyForRelease },
         ];
 
         private static TItem Moved<TItem>(TItem item, (string State, DateTime On)[] journey) where TItem : WorkItemBase
@@ -159,7 +195,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             item.State = currentState;
             item.StateCategory = isDone ? StateCategories.Done : StateCategories.Doing;
             item.CreatedDate = journey[0].On.AddDays(-3);
-            item.StartedDate = journey[0].On;
+            item.StartedDate = journey.First(step => step.State != New).On;
             item.ClosedDate = isDone ? lastMove : null;
             return item;
         }

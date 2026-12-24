@@ -1806,7 +1806,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             };
             feature.UpperUnits.Add(portfolio);
 
-            transitions.Add(new FeatureStateTransition { FeatureId = id, FromState = "Analyzing", ToState = doingState, TransitionedAt = startedDate });
+            transitions.Add(new FeatureStateTransition { FeatureId = id, FromState = "New", ToState = doingState, TransitionedAt = startedDate });
             transitions.Add(new FeatureStateTransition { FeatureId = id, FromState = doingState, ToState = "Done", TransitionedAt = exit });
 
             return feature;
