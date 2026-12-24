@@ -74,10 +74,11 @@ namespace Lighthouse.Backend.API
                 return refusal;
             }
 
-            existingConnection.Name = updatedConnection.Name;
-            existingConnection.AuthenticationMethodKey = updatedConnection.AuthenticationMethodKey;
+            existingConnection.ChangeSettings(
+                updatedConnection.Name,
+                updatedConnection.AuthenticationMethodKey,
+                OptionsWithACleanAddress(updatedConnection.Options, existingConnection.WorkTrackingSystem));
 
-            MergeOptions(existingConnection, updatedConnection.Options);
             var newFields = new NewAdditionalFieldTargets();
             if (updatedConnection.AdditionalFieldDefinitions is { } sentFields)
             {
@@ -87,7 +88,6 @@ namespace Lighthouse.Backend.API
             {
                 existingConnection.ReplaceWriteBackMappings(sentMappings.Select(newFields.CreateMapping).ToList());
             }
-
 
             if (updatedConnection.Defaults is { } defaults)
             {
@@ -169,45 +169,16 @@ namespace Lighthouse.Backend.API
             return Ok();
         }
 
-        private void MergeOptions(
-            WorkTrackingSystemConnection existingConnection,
-            IEnumerable<WorkTrackingSystemConnectionOptionDto> incomingOptions)
-        {
-            var incomingKeys = incomingOptions.Select(o => o.Key).ToHashSet();
-
-            // Only remove non-secret options that are no longer needed (e.g. switching auth method).
-            // Secret options are never removed here; they are preserved when the incoming value is empty.
-            var toRemove = existingConnection.Options.Where(o => !incomingKeys.Contains(o.Key) && !o.IsSecret).ToList();
-            foreach (var removed in toRemove)
+        private static List<WorkTrackingSystemConnectionOption> OptionsWithACleanAddress(
+            IEnumerable<WorkTrackingSystemConnectionOptionDto> sent,
+            WorkTrackingSystems tracker)
+            => [.. sent.Select(option => new WorkTrackingSystemConnectionOption
             {
-                existingConnection.Options.Remove(removed);
-            }
-
-            foreach (var option in incomingOptions)
-            {
-                var value = JiraSiteAddress.ForOption(existingConnection.WorkTrackingSystem, option.Key, option.Value);
-                var existingOption = existingConnection.Options.SingleOrDefault(o => o.Key == option.Key);
-
-                if (existingOption == null)
-                {
-                    existingConnection.Options.Add(new WorkTrackingSystemConnectionOption
-                    {
-                        Key = option.Key,
-                        Value = value,
-                        IsSecret = option.IsSecret,
-                        IsOptional = option.IsOptional,
-                    });
-                    continue;
-                }
-
-                if (existingOption.IsSecret && string.IsNullOrEmpty(value))
-                {
-                    continue;
-                }
-
-                existingOption.Value = value;
-            }
-        }
+                Key = option.Key,
+                Value = JiraSiteAddress.ForOption(tracker, option.Key, option.Value),
+                IsSecret = option.IsSecret,
+                IsOptional = option.IsOptional,
+            })];
 
         // A default must name a field this connection still has once the save is merged, or one this save adds.
         // Anything else, such as another connection's field, would leave every owner that follows the default

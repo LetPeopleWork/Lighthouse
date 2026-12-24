@@ -248,6 +248,43 @@ namespace Lighthouse.Backend.Models
             => additionalFieldDefinitionId > 0 && AdditionalFieldDefinitions.Exists(field => field.Id == additionalFieldDefinitionId);
 
         /// <summary>
+        /// Takes the name, the sign-in method and the settings of a save. A plain setting that was not sent is removed,
+        /// which is how a setting of the former sign-in method leaves. A stored secret stays when it is not sent or is
+        /// sent without a value, because no caller can read it and send it back. Whether a stored setting is secret or
+        /// optional never changes.
+        /// </summary>
+        public void ChangeSettings(string name, string authenticationMethodKey, IReadOnlyCollection<WorkTrackingSystemConnectionOption> sent)
+        {
+            Name = name;
+            AuthenticationMethodKey = authenticationMethodKey;
+
+            var sentKeys = sent.Select(option => option.Key).ToHashSet();
+            Options.RemoveAll(option => !option.IsSecret && !sentKeys.Contains(option.Key));
+
+            foreach (var option in sent)
+            {
+                AddOrOverwrite(option);
+            }
+        }
+
+        private void AddOrOverwrite(WorkTrackingSystemConnectionOption sent)
+        {
+            var stored = Options.SingleOrDefault(option => option.Key == sent.Key);
+            if (stored is null)
+            {
+                Options.Add(sent);
+                return;
+            }
+
+            if (stored.IsSecret && string.IsNullOrEmpty(sent.Value))
+            {
+                return;
+            }
+
+            stored.Value = sent.Value;
+        }
+
+        /// <summary>
         /// Makes the admin's own fields match the wanted list: a stored one keeps its id and takes the wanted name and
         /// reference, one not stored is added, and one not listed is removed. A predefined field is never removed or
         /// changed, because the tracker supplies it and a save that leaves it out must keep it. An added field is the
