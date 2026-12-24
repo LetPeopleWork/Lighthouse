@@ -10,9 +10,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly HashSet<string> HostUsersStillToMove = new(StringComparer.Ordinal)
         {
             "Lighthouse.Backend.Tests.API.ForecastControllerCalendarDayAnchorTest",
-            "Lighthouse.Backend.Tests.API.Integration.AgeInStatePercentilesNonLinearFlowReadApiIntegrationTest",
-            "Lighthouse.Backend.Tests.API.Integration.AgeInStatePercentilesPortfolioReadApiIntegrationTest",
-            "Lighthouse.Backend.Tests.API.Integration.AgeInStatePercentilesReadApiIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.ApiVersioningRoutingTests",
             "Lighthouse.Backend.Tests.API.Integration.ArchivedDeliveryReadStabilityIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.ArchivedDeliveryWriteRefusalIntegrationTest",

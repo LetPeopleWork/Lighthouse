@@ -25,8 +25,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly IReadOnlyDictionary<string, string> TypesAllowedToKeepAHostWithoutDrainingTheQueue = new Dictionary<string, string>
         {
             ["Lighthouse.Backend.Tests.API.ForecastControllerCalendarDayAnchorTest"] = NeverStartsARefresh,
-            ["Lighthouse.Backend.Tests.API.Integration.AgeInStatePercentilesNonLinearFlowReadApiIntegrationTest"] = NeverStartsARefresh,
-            ["Lighthouse.Backend.Tests.API.Integration.AgeInStatePercentilesReadApiIntegrationTest"] = NeverStartsARefresh,
             ["Lighthouse.Backend.Tests.API.Integration.EncryptionControllerTests"] = NeverStartsARefresh,
             ["Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures.FastWithManyFeaturesAcceptanceTest"] = NeverStartsARefresh,
             ["Lighthouse.Backend.Tests.API.Integration.InstanceDayForecastWindowIntegrationTest"] = NeverStartsARefresh,

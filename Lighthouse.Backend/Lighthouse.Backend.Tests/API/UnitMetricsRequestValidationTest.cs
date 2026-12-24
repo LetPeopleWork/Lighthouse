@@ -6,7 +6,7 @@ using Moq;
 namespace Lighthouse.Backend.Tests.API
 {
     /// <summary>
-    /// What the time per state and flow efficiency routes refuse before any metric is worked out, on both levels.
+    /// What the time-in-state routes refuse before any metric is worked out, on both levels.
     /// </summary>
     [TestFixture]
     public class UnitMetricsRequestValidationTest
@@ -25,6 +25,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(leaf.GetCumulativeStateTime(1, Later, Earlier).Result, Is.InstanceOf<BadRequestObjectResult>());
                 Assert.That(leaf.GetFlowEfficiencyInfo(1, Later, Earlier).Result, Is.InstanceOf<BadRequestObjectResult>());
                 Assert.That(upper.GetFlowEfficiencyInfo(1, Later, Earlier).Result, Is.InstanceOf<BadRequestObjectResult>());
+                Assert.That(leaf.GetAgeInStatePercentilesForTeam(1, Later, Earlier).Result, Is.InstanceOf<BadRequestObjectResult>());
             }
         }
 

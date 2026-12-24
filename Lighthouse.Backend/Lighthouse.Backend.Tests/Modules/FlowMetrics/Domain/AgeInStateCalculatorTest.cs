@@ -16,6 +16,10 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
 
         private static readonly string[] InProgressAndTest = ["In Progress", "Test"];
 
+        private static readonly List<int> CycleTimesOfEveryItem = [31, 11, 41];
+
+        private static readonly string[] ReviewBeforeInProgress = ["Review", "In Progress", "Test"];
+
         [Test]
         public void ComputeAgeInStatePercentiles_CompletedItemsAcrossThreeStates_ReturnsExactCumulativeAgeAtExitPercentilesPerState()
         {
@@ -96,6 +100,74 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
             var result = Compute([item], WorkflowOrder, RequestedPercentiles).ToList();
 
             AssertPercentiles(result, "Review", (50, 9), (70, 9), (85, 9), (95, 9));
+        }
+
+        [Test]
+        public void ComputeAgeInStatePercentiles_FasterItemsThatSkipAState_DoNotMakeALaterStateLowerThanAnEarlierOne()
+        {
+            var slow = Enumerable.Range(0, 3)
+                .Select(index => Closed(("In Progress", "Review", 5 + index), ("Review", "Test", 39 + index), ("Test", "Done", 41 + index)));
+            var fast = Enumerable.Range(1, 7)
+                .Select(days => Closed(("In Progress", "Test", days), ("Test", "Done", days + 1)));
+
+            var result = Compute([.. slow, .. fast], WorkflowOrder, RequestedPercentiles).ToList();
+
+            foreach (var percentile in RequestedPercentiles)
+            {
+                Assert.That(ValuesLeftToRight(result, percentile), Is.Ordered.Ascending, $"p{percentile}");
+            }
+        }
+
+        [Test]
+        public void ComputeAgeInStatePercentiles_ItemsClosingFromDifferentStates_LastStateRepeatsTheCycleTime()
+        {
+            var result = Compute(
+                [
+                    Closed(("In Progress", "Done", 30)),
+                    Closed(("In Progress", "Review", 2), ("Review", "Done", 10)),
+                    Closed(("In Progress", "Review", 3), ("Review", "Test", 8), ("Test", "Done", 40)),
+                ],
+                WorkflowOrder,
+                RequestedPercentiles).ToList();
+
+            var overEveryItem = RequestedPercentiles.Select(percentile => (percentile, PercentileCalculator.CalculatePercentile(CycleTimesOfEveryItem, percentile)));
+            AssertPercentiles(result, "Test", [.. overEveryItem]);
+        }
+
+        [Test]
+        public void ComputeAgeInStatePercentiles_WorkflowOrderThatItemsDoNotFollow_NeverDropsBelowTheStateBefore()
+        {
+            var item = Closed(("In Progress", "Review", 10), ("Review", "Test", 20), ("Test", "Done", 30));
+
+            var result = Compute([item], ReviewBeforeInProgress, RequestedPercentiles).ToList();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(StatesInOrder(result), Is.EqualTo(ReviewBeforeInProgress));
+                AssertPercentiles(result, "Review", (50, 21), (95, 21));
+                AssertPercentiles(result, "In Progress", (50, 21), (95, 21));
+                AssertPercentiles(result, "Test", (50, 31), (95, 31));
+            }
+        }
+
+        [Test]
+        public void ComputeAgeInStatePercentiles_StateOutsideTheWorkflow_IsLeftOut()
+        {
+            var item = Closed(("In Progress", "Review", 3), ("Review", "Waiting", 8), ("Waiting", "Test", 12), ("Test", "Done", 18));
+
+            var result = Compute([item], WorkflowOrder, RequestedPercentiles).ToList();
+
+            Assert.That(StatesInOrder(result), Is.EqualTo(WorkflowOrder));
+        }
+
+        private static IEnumerable<int> ValuesLeftToRight(IEnumerable<AgeInStatePercentilesDto> result, int percentile)
+            => result.Select(state => state.Percentiles.Single(p => p.Percentile == percentile).Value);
+
+        private static WorkItem Closed(params (string From, string To, int AgeAtExit)[] exits)
+        {
+            var closed = ItemStartedAtFixtureStart();
+            closed.ClosedDate = FixtureStart.AddDays(exits[^1].AgeAtExit);
+            return WithTransitions(closed, [.. exits.Select(exit => Transition(exit.From, exit.To, FixtureStart.AddDays(exit.AgeAtExit)))]);
         }
 
         private static void AssertPercentiles(

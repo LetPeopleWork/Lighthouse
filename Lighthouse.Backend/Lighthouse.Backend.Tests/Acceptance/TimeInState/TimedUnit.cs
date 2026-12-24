@@ -134,6 +134,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
                 (service, team) => service.GetFlowEfficiencyInfoForTeam(team, Start, End),
                 (service, portfolio) => service.GetFlowEfficiencyInfoForPortfolio(portfolio, Start, End));
 
+        public IReadOnlyList<AgeInStatePercentilesDto> AgeInState()
+            => [.. Ask(
+                (service, team) => service.GetAgeInStatePercentilesForTeam(team, Start, End),
+                (service, portfolio) => service.GetAgeInStatePercentilesForPortfolio(portfolio, Start, End))];
+
         private TAnswer Ask<TAnswer>(
             Func<ITeamMetricsService, Team, TAnswer> leaf,
             Func<IUpperUnitMetricsService, Portfolio, TAnswer> upper)

@@ -256,6 +256,25 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
             Assert.That(inFlight, Is.EqualTo(expected));
         }
 
+        [Test]
+        public void ComputeCumulativeStateTime_VisitToAStateOutsideTheWorkflow_GetsNoBar()
+        {
+            var item = new WorkItem
+            {
+                StartedDate = FixtureStart,
+                StateCategory = StateCategories.Done,
+                SyncedTransitions =
+                [
+                    Transition("In Progress", "Waiting", FixtureStart.AddDays(2)),
+                    Transition("Waiting", "Done", FixtureStart.AddDays(5)),
+                ],
+            };
+
+            var rows = CumulativeStateTimeCalculator.ComputeCumulativeStateTime([item], CumulativeWorkflowOrder, FixtureStart.AddDays(10));
+
+            Assert.That(rows.Select(row => row.State), Is.EqualTo(CumulativeWorkflowOrder));
+        }
+
         private static WorkItem SingleDoingVisitItem(string doingState, int days)
         {
             var enter = FixtureStart;
