@@ -159,8 +159,19 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(widget.Comparison.DetailRows!.Select(row => row.PreviousValue), Is.All.EqualTo("\u2013"));
-                // With nothing closed a leaf unit answers four zeros by the default measure, an upper unit nothing.
-                Assert.That(unit.PercentilesInfo().Comparison.DetailRows!.Select(row => row.PreviousValue), Is.All.EqualTo(level == UnitLevel.Leaf ? "0" : "\u2013"));
+                Assert.That(unit.PercentilesInfo().Comparison.DetailRows!.Select(row => row.PreviousValue), Is.All.EqualTo("\u2013"));
+            }
+        }
+
+        [Test]
+        public void With_nothing_closed_in_the_dates_there_are_no_percentiles()
+        {
+            GivenItemsTaking(startedOn: -100, 8, 9, 11);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(unit.CycleTimePercentiles(), Is.Empty, "by the default measure");
+                Assert.That(unit.CycleTimePercentiles(ImplementationToDone), Is.Empty, "by a named measure");
             }
         }
 
@@ -170,11 +181,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
             GivenAQuickItem("BEFORE", startedOn: -100);
 
             var widget = unit.PercentilesInfo(ImplementationToDone);
+            var byDefault = unit.PercentilesInfo();
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(widget.Percentiles, Is.Empty);
                 Assert.That(widget.Comparison.Direction, Is.EqualTo("none"));
+                Assert.That(byDefault.Percentiles, Is.Empty, "by the default measure");
+                Assert.That(byDefault.Comparison.Direction, Is.EqualTo("none"), "by the default measure");
             }
         }
 

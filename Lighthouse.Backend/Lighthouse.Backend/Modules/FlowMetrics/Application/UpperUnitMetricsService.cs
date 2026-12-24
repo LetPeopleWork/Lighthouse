@@ -280,18 +280,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 var closedFeaturesInDateRange = GetFeaturesClosedInDateRange(portfolio, startDate, endDate);
                 var cycleTimes = closedFeaturesInDateRange.Select(f => f.CycleTime(Clock.Zone)).Where(ct => ct > 0).ToList();
 
-                if (cycleTimes.Count == 0)
-                {
-                    return Enumerable.Empty<PercentileValue>();
-                }
-
-                return
-                [
-                    new PercentileValue(50, PercentileCalculator.CalculatePercentile(cycleTimes, 50)),
-                    new PercentileValue(70, PercentileCalculator.CalculatePercentile(cycleTimes, 70)),
-                    new PercentileValue(85, PercentileCalculator.CalculatePercentile(cycleTimes, 85)),
-                    new PercentileValue(95, PercentileCalculator.CalculatePercentile(cycleTimes, 95))
-                ];
+                return PercentilesOrNone(cycleTimes);
             }, logger);
         }
 
@@ -389,7 +378,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             logger.LogDebug("Getting Named Cycle Time Percentiles for Portfolio {PortfolioName} definition {DefinitionId} between {StartDate} and {EndDate}", portfolio.Name, definitionId, startDate.Date, endDate.Date);
 
             return Caches.Of(portfolio).GetOrCalculate(portfolio, $"NamedCycleTimePercentiles_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}_Def_{definitionId}", () =>
-                BuildPercentiles(NamedCycleTimesBetween(portfolio, definitionId, CycleTimeItemsOf(portfolio))(startDate, endDate)), logger);
+                PercentilesOrNone(NamedCycleTimesBetween(portfolio, definitionId, CycleTimeItemsOf(portfolio))(startDate, endDate)), logger);
         }
 
         public CumulativeStateTimeItemsDto GetCumulativeStateTimeItemsForPortfolio(Portfolio portfolio, string state, DateTime startDate, DateTime endDate, IReadOnlyList<int>? itemIds = null)

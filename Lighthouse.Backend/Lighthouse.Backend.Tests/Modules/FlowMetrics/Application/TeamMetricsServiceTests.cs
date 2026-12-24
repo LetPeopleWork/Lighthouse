@@ -721,29 +721,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         [Test]
-        public void GetCycleTimePercentilesForTeam_NoClosedItems_ReturnsZeros()
-        {
-            var cycleTimePercentiles = subject.GetCycleTimePercentilesForTeam(testTeam, TestToday.FrozenNow.UtcDateTime.AddDays(-10), TestToday.FrozenNow.UtcDateTime).ToList();
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(cycleTimePercentiles, Has.Count.EqualTo(4));
-
-                Assert.That(cycleTimePercentiles[0].Percentile, Is.EqualTo(50));
-                Assert.That(cycleTimePercentiles[0].Value, Is.Zero);
-
-                Assert.That(cycleTimePercentiles[1].Percentile, Is.EqualTo(70));
-                Assert.That(cycleTimePercentiles[1].Value, Is.Zero);
-
-                Assert.That(cycleTimePercentiles[2].Percentile, Is.EqualTo(85));
-                Assert.That(cycleTimePercentiles[2].Value, Is.Zero);
-
-                Assert.That(cycleTimePercentiles[3].Percentile, Is.EqualTo(95));
-                Assert.That(cycleTimePercentiles[3].Value, Is.Zero);
-            }
-        }
-
-        [Test]
         public void GetWorkItemAgePercentilesForTeam_InProgressItemsOfKnownAges_ReturnsNearestRankPercentiles()
         {
             foreach (var age in new[] { 1, 2, 2, 3, 3, 4, 5, 6, 7, 9 })

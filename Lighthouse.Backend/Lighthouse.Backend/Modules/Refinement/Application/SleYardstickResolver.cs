@@ -29,8 +29,7 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
                 .GetCycleTimePercentilesForTeam(team, window.StartDate, window.EndDate)
                 .FirstOrDefault(percentile => percentile.Percentile == FallbackPercentile);
 
-            // With nothing finished in the window the percentile comes back as zero days, which is not a
-            // number anyone could size against.
+            // With nothing finished in the window there is no percentile to size against.
             if (fallback is null || fallback.Value <= 0)
             {
                 return Yardstick.None;

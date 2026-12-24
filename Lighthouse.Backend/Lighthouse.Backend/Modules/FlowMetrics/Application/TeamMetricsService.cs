@@ -301,7 +301,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 var closedItemsInDateRange = GetWorkItemsClosedInDateRange(team, startDate, endDate);
                 var cycleTimes = closedItemsInDateRange.Select(i => i.CycleTime(Clock.Zone)).Where(ct => ct > 0).ToList();
 
-                return BuildPercentiles(cycleTimes);
+                return PercentilesOrNone(cycleTimes);
             }, logger);
         }
 
@@ -403,7 +403,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             logger.LogDebug("Getting Named Cycle Time Percentiles for Team {TeamName} definition {DefinitionId} between {StartDate} and {EndDate}", team.Name, definitionId, startDate.Date, endDate.Date);
 
             return Caches.Of(team).GetOrCalculate(team, $"NamedCycleTimePercentiles_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}_Def_{definitionId}", () =>
-                BuildPercentiles(NamedCycleTimesBetween(team, definitionId, CycleTimeItemsOf(team))(startDate, endDate)), logger);
+                PercentilesOrNone(NamedCycleTimesBetween(team, definitionId, CycleTimeItemsOf(team))(startDate, endDate)), logger);
         }
 
         private List<CycleTimeWorkItem> ComputeCycleTimeData(Team team, DateTime startDate, DateTime endDate)

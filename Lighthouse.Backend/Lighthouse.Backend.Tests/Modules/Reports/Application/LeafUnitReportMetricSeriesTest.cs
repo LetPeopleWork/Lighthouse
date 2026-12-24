@@ -66,6 +66,21 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         }
 
         [Test]
+        public void A_leaf_unit_with_nothing_finished_reads_no_percentiles_and_no_finished_items()
+        {
+            var leafUnit = new Team { Name = "Team Lightspeed", Id = SharedId };
+            var metrics = new Mock<ITeamMetricsService>();
+            metrics.Setup(service => service.GetCycleTimePercentilesForTeam(leafUnit, FirstDay, LastDay)).Returns([]);
+            metrics.Setup(service => service.GetClosedItemsForTeam(leafUnit, FirstDay, LastDay)).Returns([]);
+            units.Setup(repository => repository.FindTeam(SharedId)).Returns(leafUnit);
+            var reading = new LeafUnitReportMetricSeries(units.Object, metrics.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
+
+            var percentiles = reading.CycleTimePercentiles(new ReportOwner(UnitId.ForTeam(SharedId)), Window);
+
+            Assert.That(percentiles, Is.EqualTo(new CycleTimePercentiles(0, 0, 0, 0, 0)));
+        }
+
+        [Test]
         public void An_upper_unit_asking_the_leaf_unit_series_is_told_what_it_asked_for_and_what_it_is()
         {
             Assert.That(() => subject.CycleTimePercentiles(new ReportOwner(UnitId.ForPortfolio(SharedId)), Window),
