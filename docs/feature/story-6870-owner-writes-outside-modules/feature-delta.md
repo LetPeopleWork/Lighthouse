@@ -303,7 +303,9 @@ Next, in this order:
 
 1. Done on 2026-12-23: rebased onto `origin/main` at `9ab2529b1`, with the API key seeder move in it; the list is at 18.
    The rebase changed commit ids, so check that the closed oracle approvals of S1 and S3 still hold.
-2. A2 (S2), then A4 (S4).
+2. A2 (S2) is done and its slice review accepted on 2026-12-24; the list is at 14. Next is A4 (S4). It also repairs a blind spot found in A2:
+   the rule cannot tell which module a nested type is in, so commit `72fcd0887` bent `CategoryListNormalisationSeeder`. A4 fixes the rule
+   and puts the seeder back.
 3. The four lines that stay on purpose still need their comment saying why (`DeliveriesController -> Delivery`,
    `PortfolioExtensions -> Portfolio`, `PortfolioExtensions -> Unit`, `TeamExtensions -> Unit`). Do it in A4.
 4. Whole-candidate review, full gates beside EXAMINE, mutation testing, document edits, finalize checklist, then hold for
