@@ -119,6 +119,11 @@
       "name": "api-keys-show",
       "path": "Scripts/examine/bin/api-keys-show",
       "timeout": 600
+    },
+    {
+      "name": "https-show",
+      "path": "Scripts/examine/bin/https-show",
+      "timeout": 1800
     }
   ],
   "build": "Scripts/examine/build-examine-commands"

@@ -2055,3 +2055,29 @@ export PATH="$node_bin:\$PATH"
 python3 "$repo/Scripts/examine/api-keys-show.py" "$repo" "\${1:-}" 2>&1
 EOF
 chmod +x "$out/api-keys-show"
+
+cat > "$out/https-show" <<EOF
+#!/usr/bin/env bash
+# Starts a real Lighthouse with different certificate and address settings and prints what answers over HTTP and
+# HTTPS, with which certificate, and what the log says about it. Every start has its own folder and database, and
+# everything is removed at the end.
+# Usage: https-show <topic>
+#   new       a new install without a certificate, with no address, with both kinds, and with only an HTTPS address
+#   own       an own certificate, with addresses and without any
+#   broken    certificates that cannot be used: no file, wrong or missing password, no permission, damaged, no key
+#   updated   settings of an earlier version, with its old certificate file gone, still there, or replaced
+#   sign-in   sign-in switched on, without and with a certificate: the log, and whether the session cookie needs HTTPS
+#   package   what an installation package holds and how it starts
+#   image     the Docker image: what it holds, as it comes, with an own certificate, with the Kubernetes addresses
+#             (several minutes, it builds the image)
+#   docs      prints what the user pages say about HTTPS and certificates
+set -euo pipefail
+if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+python3 "$repo/Scripts/examine/https-show.py" "$repo" "\${1:-}" 2>&1
+EOF
+chmod +x "$out/https-show"

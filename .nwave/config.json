@@ -15,7 +15,9 @@
       "docs/teams/*.md",
       "docs/security.md",
       "docs/aiintegration.md",
-      "docs/Installation/configuration.md"
+      "docs/Installation/configuration.md",
+      "docs/Installation/server.md",
+      "docs/Installation/authentication.md"
     ]
   },
   "jev": "unauthorized",
