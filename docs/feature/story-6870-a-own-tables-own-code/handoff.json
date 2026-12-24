@@ -235,7 +235,7 @@
 },
 "counters": {
 "E": 7,
-"F": 100,
+"F": 115,
 "P": 5,
 "S": 4
 },
@@ -849,6 +849,60 @@
 }
 }
 },
+"examination": {
+"E1": {
+"class": "observation_gap",
+"observations": [
+"F101",
+"F102"
+],
+"verdict": "unmet"
+},
+"E2": {
+"observations": [
+"F103"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F104",
+"F105",
+"F102"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F102",
+"F104"
+],
+"verdict": "met"
+},
+"E5": {
+"class": "observation_gap",
+"observations": [
+"F106",
+"F105"
+],
+"verdict": "unmet"
+},
+"E6": {
+"class": "observation_gap",
+"observations": [
+"F106",
+"F105"
+],
+"verdict": "unmet"
+},
+"E7": {
+"observations": [
+"F107",
+"F101"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -920,7 +974,22 @@
 "F1": "Story 6870, feature A: move the writers outside a module into the context that owns the table. Behaviour-free: routes, answers, stored data and the order of start-up steps stay the same.",
 "F10": "Organisation set-up fills its own tables at the start: app settings, optional features, terminology and category lists",
 "F100": "A developer sees a nested writer reported under the context or the platform lane it lives in",
+"F101": "architecture-rules, whole run (Debug), exit 0: 'Test Run Successful. Total tests: 3035, Passed: 3035'. Run directly from the examiner scratch as Scripts/examine/bin/architecture-rules, because the probe verb ended it at its 60 s timeout (ProbeTimedOut). Passing list rules by name: EveryTableOfTheDatabaseHasExactlyOneOwner_AndEveryCatalogueEntryNamesATable; EveryWriteOfAnotherContextsTableByAnotherContext_IsOnTheCrossContextList_AndEveryListedWriterStillWrites; the same ByThePlatformLane on the Platform list; EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites; AnUnlistedWriterOfAnotherContextsTable_FailsTheListComparisonNamingWriterAndTable. The output prints no list contents, so it does not show which writers are listed or were deleted.",
+"F102": "Same architecture-rules run: Reports types live in Modules.Reports layers including Adapters.Persistence with none left under Services; NoFileOfTheMovingReportsSet and RefinementSet _IsLeftUnderTheOldServicesFolders, EveryTypeTheMapListsForThePlatformLane_LivesInItsPlatformArea, EachOfTheSevenContextSeeders_LivesWhereItsContextKeepsIt_AndNowhereElse, Seeders_AreHandedOutAtStartUpInTheOrderWrittenOutHere and HandlersOfAUnitDeletion_..._CleanUpOrphanedFeaturesThenRemoveAccessRowsAndSnapshots all passed. The order itself is not printed.",
+"F103": "Probe 'ef-model-unchanged' (exit 0): for Sqlite and for Postgres it printed 'No changes have been made to the model since the last migration.'",
+"F104": "backend-tests by name fragment, run directly from examiner scratch (same script; probe timeout 60 s), each 'Test Run Successful', 0 failed: StartUp 18, Startup 213, Seeder 133, OrganisationSetup 1037, Route 117. Route tests include EverySettingsRouteExceptTheOrderingPolicyReadRequiresSystemAdmin and latest/v1 contract matches; StartUp includes Seeders_AreHandedOutAtStartUpInTheOrderWrittenOutHere.",
+"F105": "backend-tests by name fragment, 0 failed: Report 19905 selected, 19903 passed, 2 skipped (a broad fragment); TeamControllerTest 65, PortfolioControllerTest 49, DeliveriesController 110, DeliveryClosure 9, InProgressFeature 20, WriteBackMapping 106, AdditionalField 177, SizingLog 48, UsageData 663, OrphanedFeature 16, Refinement 1701. The unfiltered backend-tests run did not finish within the job limit and is not counted.",
+"F106": "In those runs, unit save tests (UpdateTeam_*, UpdatePortfolio_*), archive tests (ArchiveDelivery_*, Archive_WhenNoSnapshotWasEverRecorded_PinsOneCompleteRecord, ArchiveUnarchiveArchive_..._KeepsTheNewerRecordAndOnlyThat) and the new-field write-back refusal (TargetsANewFieldNotYetStored: refused, nothing stored) passed. No test name seen among the unit save or closure tests states that a setting is written only once, that no stored object is filled piece by piece, or that the closure record is filled in one write.",
+"F107": "Same architecture-rules run, aggregate cases passed: OwnedAggregateRenamingAnotherContextsGadget (in Models) is named CrossContext; a part of such an aggregate (PartRenamingAnotherContextsGadget) is named CrossContext; OwnedAggregateRenumberingItsOwnContextsCog is not named (AWriterOfATableItsOwnContextOwns_IsNotNamed); KernelTypeRenamingAGadget (no owner) is on NotYetInAModule; PlatformTypeRenamingAContextsGadget is PlatformByDesign. These are made-up aggregates; the list rules over the compiled backend passed in the same run.",
+"F108": "architecture-rules cannot run through nwdes examine probe: ProbeTimedOut after 60 s",
+"F109": "No command timeout is declared, so long declared commands are ended; the examiner ran the same script directly",
 "F11": "Read the start-up registrations in order, and run the write rule with the four seeder lines deleted from the list",
+"F110": "Raise the timeout of architecture-rules and backend-tests in .nwave/examine.json and commit it before the next examination",
+"F111": ".nwave/examine.json",
+"F112": "The write rule passes without printing its allow lists (E1); no test name shows single writes or whole construction (E5, E6). No counterexample was observed",
+"F113": "Public output cannot show which lines were deleted or how often a value is written; these are implementation facts for candidate review",
+"F114": "Owner: candidate review or the owner's waiver; or have the architecture run print the list lines per module (examine command owner)",
+"F115": "architecture-rules output, DataOwnership list rules",
 "F12": "The start-up steps run in the same order as before, and the write rule passes without the four lines",
 "F13": "A start-up step runs earlier or later than before, or the rule names one of the four seeders",
 "F14": "The API stops writing a setting twice, filling in stored objects piece by piece and filling the closure record of a Delivery",
@@ -1012,6 +1081,22 @@
 "F97": "Each is named once with the gadget table: the first two as writing across contexts, the third as the platform lane, and the last as a writer in no module",
 "F98": "Run the write rule over two nested types that rename a gadget of another context: one two levels deep in a context's type, and one in a type of the platform lane",
 "F99": "Each is named with the gadget table: the first as writing across contexts, the second as the platform lane, and neither as a writer in no module"
+},
+"outside": {
+"notes": [
+{
+"how": "F110",
+"locator": "F111",
+"what": "F108",
+"why": "F109"
+},
+{
+"how": "F114",
+"locator": "F115",
+"what": "F112",
+"why": "F113"
+}
+]
 },
 "product": {
 "promises": [
