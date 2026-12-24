@@ -21,6 +21,9 @@ version, which had kept one metrics service per kind of unit. No production code
 | M2 | The Story is delivered in **two parts**, A and B, each releasable on its own. |
 | M3 | The save after a refresh moves into the refresh reaction (D6). |
 | M4 | The late forecast lookup inside Forecasting stays (D7). |
+| M5 | **All levels answer alike. A difference counts as an error until a reason for it is shown.** |
+| M6 | The predictability score follows the leaf unit's rule on every level. It changes numbers, so it is a bug fix of its own, delivered **before A1**; the Story itself stays behaviour-free. |
+| M7 | One Story, two nwdes features. The slices of both parts and ADR-302 are accepted. |
 
 ## Wave: DESIGN / [REF] Inherited
 
@@ -99,25 +102,28 @@ also found copies the base class did not prevent: `IntersectsWindow` and `IsInFl
 
 ## Wave: DESIGN / [REF] What really differs between the levels
 
-Read method by method from both services. Everything not listed is the same code twice. **Each row is pinned by a test on both
-levels before the code is merged**; a difference found later is added here, not smoothed over.
+Read method by method from both services and judged by M5. Everything not listed is the same code twice. A difference found later
+is added here and judged the same way, not merged away silently.
 
-| # | Difference today | In the unit service |
-|---|---|---|
-| L1 | Leaf units read Work Items and their history; upper units read Features and theirs | An item reader per level behind `UnitItems` |
-| L2 | The cache lifetime is the refresh interval of the unit's kind | `UnitMetricsCaches` picks it by level |
-| L3 | The predictability score of a leaf unit skips blackout days **and** applies its throughput filter; an upper unit's does neither | `UnitThroughput.ForForecasts(unit)` holds the rule per level |
-| L4 | Work in progress on a past day: Work Items are handed out as copies with the state of that day; Features stay as stored and the states come in a separate answer | The lists stay typed per level (D5); counts and ages are the same rule |
-| L5 | Size: a leaf unit counts its own share of a Feature with real work; an upper unit reads `ItemSizes` and leaves out size 0 | `UnitSizeMetrics` picks the size reader by level |
-| L6 | Not cached: a leaf unit's size percentiles and their comparison; an upper unit's arrivals chart and named Cycle Time list | Stays as it is per level. Caching them could serve an old answer after a change that does not clear that unit's cache |
-| L7 | Leaf only: throughput filter modes, SLE risk, created items, Features worked on, forecast inputs, Features with open work | Classes of their own that take a leaf unit |
-| L8 | Upper only: size process behaviour chart, size against estimate, states on a past day | In `UnitSizeMetrics` and the upper item lists |
+| # | Difference today | Verdict | In the unit service |
+|---|---|---|---|
+| L1 | Leaf units read Work Items and their history; upper units read Features and theirs | Reason: two tables | An item reader per level behind `UnitItems` |
+| L2 | The cache lifetime is the refresh interval of the unit's kind | Reason: two settings | `UnitMetricsCaches` picks it by level |
+| L3 | A leaf unit's predictability score leaves out blackout days; an upper unit's does not | **Error**, fixed before A1 (M6). `docs/settings/calendar.md` promises that forecasts skip blackout days for every Team and Portfolio | One rule: leave out blackout days, then apply the unit's throughput filter if it has one. Only leaf units have that setting |
+| L4 | State on a past day: Work Items are handed out as copies carrying it; for Features it comes as a separate answer | Same result, two techniques | The lists stay typed per level (D5) |
+| L5 | A leaf unit counts its own share of a Feature; an upper unit counts the whole item | Reason: a Feature can be shared by several leaf units. Both leave out Features without real work | `UnitSizeMetrics` picks the size reader by level |
+| L6 | Not cached: an upper unit's arrivals chart and named Cycle Time list | No reason: the sibling charts are cached | Cached on every level |
+| L6b | Not cached: a leaf unit's size percentiles and their comparison | Reason: a refresh of the upper unit changes them and does not clear the leaf unit's cache | Stays uncached for leaf units |
+| L7 | Leaf only: throughput filter modes, forecast inputs, created items, Features worked on, Features with open work, SLE risk | Reason for all but SLE risk: they are about generating throughput. SLE risk on upper units is a missing feature, not part of this Story | Classes of their own that take a leaf unit |
+| L8 | Upper only: size process behaviour chart, size against estimate | Missing on leaf units, not part of this Story | In `UnitSizeMetrics` |
 
-L3 looks like an oversight for upper units. Changing it changes numbers, so it is a Story of its own if the maintainer wants it.
+L1, L2, L3, L5 and L6b are pinned by a test on both levels before the code is merged.
 
 **Trap: the cache key.** `MetricsCacheKey` names the owner by the *compile-time type* the caller passes. A method that takes a
 `Unit` would write `Unit_3_…` for Team 3 and for Portfolio 3, and one would be served the other's numbers. A1 therefore builds the
-key from the unit's `UnitId` (level and number) before anything takes a `Unit`.
+key from the unit's `UnitId` (level and number) before anything takes a `Unit`. Unit numbers do not make this unnecessary: since
+Epic #6455 new units take their number from one counter for all levels, but units that existed before kept theirs (ADR-293), so an
+upgraded installation can hold a Team 3 and a Portfolio 3 for good.
 
 ## Wave: DESIGN / [REF] Decisions
 
@@ -190,7 +196,7 @@ Names of the leaf-only classes may still change in their slice.
 |---|---|
 | Every Flow metrics answer is identical before and after | `metrics-answers-compare <parent of A1> HEAD` after each slice. It captures every Flow metrics API answer on both revisions; in #6386 it matched on 366 responses. This carries the proof, because the unit tests alone would miss much in the two services. |
 | No unit is served another's numbers, and lifetimes are unchanged | `MetricsCacheKeyTest` restated on `UnitId`, with a Team and a Portfolio of the same number both passed as `Unit`; unit tests on `MetricsCache` for hit, expiry per level and dropping one unit only |
-| The levels differ in L1 to L8 and nowhere else | One test per row on both levels, written against the old services in A5's first commit and kept green through the merge |
+| The levels differ only where the table above gives a reason | One test on both levels per pinned row, written against the old services in A5's first commit and kept green through the merge |
 | Cached metrics are dropped before the save; a failed save leaves the refresh succeeded and the Team due again | Quint model `story-6360-s03b-c-edge-and-rules/models/team_refresh_reactions.qnt`, module `c1`. D6 keeps its order. Re-run 2026-12-24 with `quint run`, seed 7, 5,000 samples, 12 steps: no violation of `MetricsFailureLeavesRefreshOkAndSaveUndone`, `ReadersNeverSeeStaleMetrics`, `SuccessfulSaveIsKept`. Bound to the code by `TeamMetricsFollowTheTeamRefreshTest` and `DomainEventHandlerOrderPinTest`. |
 | The container can build both services | The wirings of the port tests and the host start-up tests |
 | The calculators keep their laws (percentiles never fall along the workflow; cumulative items add up to their bar) | The existing tests, moved with the code |
@@ -198,6 +204,8 @@ Names of the leaf-only classes may still change in their slice.
 No new state or concurrency is introduced, so there is no new model.
 
 ## Wave: DESIGN / [REF] Slices
+
+The bug fix of M6 goes first, as its own item, so the comparison of answers has one fixed base: the parent of A1.
 
 Two nwdes features. Every slice leaves `main` releasable, and Part A is worth shipping without Part B.
 
@@ -209,7 +217,7 @@ Two nwdes features. Every slice leaves `main` releasable, and Part A is worth sh
 | **A2** State history | The four state and named Cycle Time calculators in `Domain`, the copied window checks once, the two base-class test files moved to them | The four seam rules restated; members list shrinks |
 | **A3** Counts, comparisons, charts | `DailyCounts`, `PeriodComparison`, `ProcessBehaviourCharts`, `CycleTimeSamples`, `EstimationCharts` | Estimate rule restated; members list is empty |
 | **A4** Items per level, base class gone | `LeafUnitItems`, `UpperUnitItems`, `UnitItems`; the save in the reaction; `BaseMetricsService` deleted | The type does not exist; sole-writer lists re-keyed |
-| **A5** Metrics for any unit | Tests for L1 to L8 first; then `UnitThroughput` and `UnitMetrics`; the two services forward to them | List of files using the old contracts |
+| **A5** Metrics for any unit | Tests for the level differences that stay first; then `UnitThroughput` and `UnitMetrics`; the two services forward to them | List of files using the old contracts |
 
 **Part B: one contract**
 
@@ -238,6 +246,7 @@ cost from the latest `test-timings-backend` artifact at the start of DELIVER, as
 |---|---|
 | Contexts (ADR-270) | Flow metrics. In B3 its consumers (Forecasting, Refinement, Reports, Work Items) switch to the new contract and change nothing else. No new concept, event or context. One use of an existing edge changes: Flow metrics → Organisation set-up through `IUnitStore`, a published contract. |
 | UI surface, sketches, loading and failure looks | N/A, nothing visible changes |
+| GraphQL | #6963 needs one contract that takes a unit; Part B leaves exactly that. Part B is therefore done before #6963. The REST routes stay until #6969, so moving the controllers in B3 is not wasted. |
 | RBAC | N/A, no route or guard changes |
 | Lighthouse-Clients, website | N/A, no API or product change |
 | Slow connection | N/A, no new fetch |
@@ -246,13 +255,18 @@ cost from the latest `test-timings-backend` artifact at the start of DELIVER, as
 
 ## Wave: DESIGN / [REF] Risks
 
-1. **A small difference between the levels is merged away.** L1 to L8 are pinned first, and the answers comparison runs after each
+1. **A small difference between the levels is merged away.** The differences that stay are pinned first, and the answers comparison runs after each
    slice. It covers only what the backup database holds, so the tests carry the rare cases.
 2. **A wiring that lacks the forecaster fails when the service is built, not on first use.** A1 fixes the known test wirings; the product registers it in `Program.cs`.
 3. **Low mutation scores in the two services** hide a slip in a moved call. The answers comparison after each slice covers it.
 4. **Forwarders that stay.** If Part B stalls, two layers remain. The caller list keeps them from growing.
 5. **Parallel work.** Story #6870, in another worktree, edits `WritesIntoAnotherContextsTable`; A4 re-keys three lines there. Expect a small merge.
 
+## Wave: DEVOPS / [REF] Platform and usage data (2026-12-24)
+
+- **Platform risk:** none. No new service, setting, table, migration, port or external call; deployment and rollback are unchanged.
+- **Usage-data event:** N/A, because the Story is behaviour-free; no user can tell it was delivered, so there is no use to count.
+
 ## Hold
 
-DESIGN ends here. DEVOPS starts after the maintainer has reviewed the slices of both parts.
+DELIVER starts with the rigor profile per slice, agreed with the maintainer, and the bug fix of M6.
