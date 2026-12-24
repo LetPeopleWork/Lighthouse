@@ -175,11 +175,67 @@
 "stimulus": "F71",
 "user_result": "F73"
 }
+],
+"S4": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F86",
+"test": "AWriterOfATableItsContextDoesNotOwn_IsNamedWithThatTable_OnTheListOfWhoeverOwnsTheWriter",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/AnAggregateInModelsCountsAsItsContextArchUnitTest.cs"
+},
+"expected": "F84",
+"stimulus": "F83",
+"user_result": "F85"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "AWriterOfATableItsOwnContextOwns_IsNotNamed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/AnAggregateInModelsCountsAsItsContextArchUnitTest.cs"
+},
+"expected": "F88",
+"stimulus": "F87",
+"user_result": "F89"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "AWriterOfATableItsContextDoesNotOwn_IsNamedWithThatTable_OnTheListOfWhoeverOwnsTheWriter",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/AnAggregateInModelsCountsAsItsContextArchUnitTest.cs"
+},
+"expected": "F91",
+"stimulus": "F90",
+"user_result": "F92"
+},
+{
+"covers": [
+"P5",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+},
+"expected": "F94",
+"stimulus": "F93",
+"user_result": "F95"
+}
 ]
 },
 "counters": {
 "E": 7,
-"F": 82,
+"F": 95,
 "P": 5,
 "S": 4
 },
@@ -942,7 +998,20 @@
 "F80": "The rule passes without the four lines, and no other list of writers grows",
 "F81": "Organisation set-up fills its own tables at the start, and nothing a user sees or stores changes",
 "F82": "A moved seeder writes another value or runs at another step: this rule reads only who writes which table",
-"F9": "Organisation set-up fills its own tables at the start, in the same order as before"
+"F83": "Run the write rule over made-up types in Models that rename a gadget they do not own: one that a context owns, one nested in such a type, one that the platform lane owns, one of the shared kernel and one that the catalogue does not name",
+"F84": "Each is named once with the gadget table: the first two as writing across contexts, the third as the platform lane, and the last two as writers in no module",
+"F85": "A developer whose aggregate in Models writes a table of another context sees it named in the build, and a writer without an owner stays in sight",
+"F86": "The rule misses a way of writing other than setting a value on a stored object; the other ways are observed by the existing test of the made-up contexts",
+"F87": "Run the write rule over a made-up aggregate in Models and a type nested in a context's type, each writing a table that its own context owns",
+"F88": "Neither is named",
+"F89": "A developer may let an aggregate in Models, or a nested type, write its own context's table without a failing build",
+"F9": "Organisation set-up fills its own tables at the start, in the same order as before",
+"F90": "Run the write rule over a type nested two levels deep in a context's type, which renames a gadget of another context",
+"F91": "It is named with the gadget table as writing across contexts, not as a writer in no module",
+"F92": "A developer sees a nested writer reported under the context it lives in",
+"F93": "Run the write rule over the compiled backend, with the item forecast and the tracker connection taken off the list of writers in no module",
+"F94": "The writers found in no module are exactly the ten that stay listed; the two aggregates that write their own context's tables are not named, and no other list changes",
+"F95": "The list of writers in no module holds only code that really has no context yet, while the product itself is unchanged"
 },
 "product": {
 "promises": [

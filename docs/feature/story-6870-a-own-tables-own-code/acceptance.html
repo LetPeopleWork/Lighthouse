@@ -502,6 +502,119 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Run the write rule over made-up types in Models that rename a gadget they do not own: one that a context owns, one nested in such a type, one that the platform lane owns, one of the shared kernel and one that the catalogue does not name
+</code></pre>
+
+<pre><code>Each is named once with the gadget table: the first two as writing across contexts, the third as the platform lane, and the last two as writers in no module
+</code></pre>
+
+<pre><code>A developer whose aggregate in Models writes a table of another context sees it named in the build, and a writer without an owner stays in sight
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/AnAggregateInModelsCountsAsItsContextArchUnitTest.cs</p>
+
+<p>AWriterOfATableItsContextDoesNotOwn_IsNamedWithThatTable_OnTheListOfWhoeverOwnsTheWriter</p>
+
+<pre><code>The rule misses a way of writing other than setting a value on a stored object; the other ways are observed by the existing test of the made-up contexts
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Run the write rule over a made-up aggregate in Models and a type nested in a context&#x27;s type, each writing a table that its own context owns
+</code></pre>
+
+<pre><code>Neither is named
+</code></pre>
+
+<pre><code>A developer may let an aggregate in Models, or a nested type, write its own context&#x27;s table without a failing build
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/AnAggregateInModelsCountsAsItsContextArchUnitTest.cs</p>
+
+<p>AWriterOfATableItsOwnContextOwns_IsNotNamed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Run the write rule over a type nested two levels deep in a context&#x27;s type, which renames a gadget of another context
+</code></pre>
+
+<pre><code>It is named with the gadget table as writing across contexts, not as a writer in no module
+</code></pre>
+
+<pre><code>A developer sees a nested writer reported under the context it lives in
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/AnAggregateInModelsCountsAsItsContextArchUnitTest.cs</p>
+
+<p>AWriterOfATableItsContextDoesNotOwn_IsNamedWithThatTable_OnTheListOfWhoeverOwnsTheWriter</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<p>P2</p>
+
+<pre><code>Run the write rule over the compiled backend, with the item forecast and the tracker connection taken off the list of writers in no module
+</code></pre>
+
+<pre><code>The writers found in no module are exactly the ten that stay listed; the two aggregates that write their own context&#x27;s tables are not named, and no other list changes
+</code></pre>
+
+<pre><code>The list of writers in no module holds only code that really has no context yet, while the product itself is unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs</p>
+
+<p>EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

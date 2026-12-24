@@ -396,6 +396,132 @@ Another placeholder value changes for this case only; all placeholders are built
 
 None.
 
+### S4
+
+##### Covers
+
+P5
+
+```text
+Run the write rule over made-up types in Models that rename a gadget they do not own: one that a context owns, one nested in such a type, one that the platform lane owns, one of the shared kernel and one that the catalogue does not name
+```
+
+```text
+Each is named once with the gadget table: the first two as writing across contexts, the third as the platform lane, and the last two as writers in no module
+```
+
+```text
+A developer whose aggregate in Models writes a table of another context sees it named in the build, and a writer without an owner stays in sight
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/AnAggregateInModelsCountsAsItsContextArchUnitTest\.cs
+
+AWriterOfATableItsContextDoesNotOwn\_IsNamedWithThatTable\_OnTheListOfWhoeverOwnsTheWriter
+
+```text
+The rule misses a way of writing other than setting a value on a stored object; the other ways are observed by the existing test of the made-up contexts
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Run the write rule over a made-up aggregate in Models and a type nested in a context's type, each writing a table that its own context owns
+```
+
+```text
+Neither is named
+```
+
+```text
+A developer may let an aggregate in Models, or a nested type, write its own context's table without a failing build
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/AnAggregateInModelsCountsAsItsContextArchUnitTest\.cs
+
+AWriterOfATableItsOwnContextOwns\_IsNotNamed
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Run the write rule over a type nested two levels deep in a context's type, which renames a gadget of another context
+```
+
+```text
+It is named with the gadget table as writing across contexts, not as a writer in no module
+```
+
+```text
+A developer sees a nested writer reported under the context it lives in
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/AnAggregateInModelsCountsAsItsContextArchUnitTest\.cs
+
+AWriterOfATableItsContextDoesNotOwn\_IsNamedWithThatTable\_OnTheListOfWhoeverOwnsTheWriter
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+P2
+
+```text
+Run the write rule over the compiled backend, with the item forecast and the tracker connection taken off the list of writers in no module
+```
+
+```text
+The writers found in no module are exactly the ten that stay listed; the two aggregates that write their own context's tables are not named, and no other list changes
+```
+
+```text
+The list of writers in no module holds only code that really has no context yet, while the product itself is unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
+
+EveryWriteOfATableByCodeInNoModule\_IsOnTheNotYetInAModuleList\_AndEveryListedWriterStillWrites
+
+None.
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows
