@@ -202,7 +202,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.WorkItemAgePercentilesPortfolioReadApiIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.WorkItemAgePercentilesReadApiIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.WorkItemEstimateApiIntegrationTest",
-            "Lighthouse.Backend.Tests.API.Integration.WriteBackMappingForNewAdditionalFieldIntegrationTest",
             "Lighthouse.Backend.Tests.API.Security.DeleteUnitRightsTests",
             "Lighthouse.Backend.Tests.API.Security.S13_ViewerEmbedHandshakeTests",
             "Lighthouse.Backend.Tests.API.Security.S14_ViewerEmbedSubjectValidatorTests",
