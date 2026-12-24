@@ -1,0 +1,71 @@
+{
+"counters": {
+"F": 8,
+"P": 4,
+"S": 2
+},
+"facts": {
+"F1": "Story 6870, feature B: Promises writes delivery notes from its own code, a connection merges its own settings, and Tracker integration builds the demo connection. Behaviour-free: routes, answers, stored data and the order of checks stay the same.",
+"F2": "Promises writes the notes of a Delivery and Tracker integration writes its connections, so six writers outside a module remain",
+"F3": "Promises adds, edits and deletes the notes of a Delivery from its own code, and no API type holds the database context",
+"F4": "Routes, answers, stored data and the order of checks stay the same",
+"F5": "A connection merges the settings a save sends into its own, and a stored secret is neither lost nor blanked",
+"F6": "Tracker integration builds the demo connection, with the same settings as before",
+"F7": "Notes of a Delivery are added, edited and deleted as before, and a refused call creates no user profile",
+"F8": "Saving a connection merges its settings as before, a secret the list leaves out stays stored, and the demo connection has the same settings"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+}
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F7",
+"promises": [
+"P1",
+"P2"
+]
+},
+{
+"id": "S2",
+"observation": "F8",
+"promises": [
+"P3",
+"P4",
+"P2"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6870-b-notes-and-connections",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}
