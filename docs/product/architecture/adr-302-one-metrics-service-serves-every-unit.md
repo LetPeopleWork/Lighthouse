@@ -1,11 +1,12 @@
-# ADR-302: Flow metrics share named calculators, not a base class
+# ADR-302: One metrics service serves every unit, composed of named calculators
 
-- **Status**: **Proposed** (waits for the maintainer's DESIGN hold)
+- **Status**: **Proposed** (direction chosen by the maintainer on 2026-12-24; accepted with the slices)
 - **Date**: 2026-12-24
 - **Feature**: story-6378-s07b-metrics-composition (Story S07b, ADO #6378, Epic #6508)
 - **Deciders**: Benjamin Huser-Berta (maintainer)
 - **Relates to**: [ADR-270](./adr-270-bounded-contexts-context-map-and-module-layout.md) (layout and role names),
-  [ADR-298](./adr-298-a-read-side-query-port-composes-the-answer-a-route-serves.md) (query ports compose, metrics services compute)
+  [ADR-298](./adr-298-a-read-side-query-port-composes-the-answer-a-route-serves.md) (query ports compose, metrics services compute),
+  [ADR-301](./adr-301-the-api-moves-to-graphql-module-by-module-and-rest-is-retired.md) (an operation exists once for units on every level)
 - **Amends the placement in**: ADR-021, ADR-024, ADR-054 and ADR-061. Their other decisions stand.
 
 ## Context
@@ -15,12 +16,18 @@ metrics cache, the walk over an item's state changes, the counts per day, the pr
 previous period and the predictability score. A change to any of them reaches both services, none can be tested without a
 subclass, and the class finds two of its collaborators through the service provider.
 
+The two services on top of it are mostly the same code twice. They differ in where the items come from, how long an answer is
+cached, how size is counted, what the predictability score leaves out, and in a few answers only one level has.
+
 ADR-021, ADR-024, ADR-054 and ADR-061 put the per-state calculations there as `protected` helpers. Their reason was that the
 calculations differ in which items they count and how, so nobody should merge them or publish them as one shared service.
 
 ## Decision
 
-1. **`BaseMetricsService` is deleted.** The two metrics services share behaviour through collaborators with a role name.
+1. **One `IUnitMetrics` answers each metric for any unit.** `BaseMetricsService`, `ITeamMetricsService` and
+   `IUpperUnitMetricsService` are deleted. What differs by level sits in a collaborator that picks by the unit's level: the item
+   reader, the cache lifetime, the throughput a forecast uses, the size. An answer only one level has gets a class of its own; no
+   method refuses a level.
 2. **A rule that needs nothing but its input is a static calculator in the module's `Domain`.** A rule that needs the instance's
    calendar is a plain class in `Application`, built from the clock by the service that uses it.
 3. **No calculator gets an interface.** There is one implementation of each, and the per-state calculations must not become a
@@ -29,23 +36,27 @@ calculations differ in which items they count and how, so nobody should merge th
    other. Both use one walk over the state changes, `StateHistory`, and there is no second one.
 5. **Collaborators are injected, not looked up.** Flow metrics' `Application` takes no service provider, except the background
    fill-in, which opens its own scopes.
-6. **A metrics service reads and invalidates.** Saving a unit's update time after a refresh belongs to the reaction to that
+6. **A cached metric is named after the unit's level and number**, never after the type a caller happens to pass. A Team and a
+   Portfolio can have the same number.
+7. **A metrics service reads and invalidates.** Saving a unit's update time after a refresh belongs to the reaction to that
    refresh, through Organisation set-up's `IUnitStore`.
 
-Architecture rules check decisions 1 and 3 to 5.
+Architecture rules check decisions 1 and 3 to 5, a unit test decision 6.
 
 ## Alternatives considered
 
 - **Keep the base class and split it into partial files.** Rejected: the files get shorter and the coupling stays.
 - **One facade over all calculations.** Rejected: the same class under another name, with the same six reasons to change.
 - **An interface per calculator.** Rejected: nothing would implement it a second time, and it opens the door ADR-024 closed.
-- **One metrics service for every level.** Rejected here: it changes the published contracts. The move of Flow metrics to
-  GraphQL can take it up.
+- **Keep one service per kind of unit on top of the calculators.** Rejected by the maintainer: it keeps the duplicate, and the
+  GraphQL move would have to merge the two anyway.
+- **One generic service per item type.** Rejected: every caller would have to know the item type.
 
 ## Consequences
 
 - Each rule can be tested directly, and the GraphQL fields for the charts can use a calculator without the whole service.
-- The analyzer no longer discounts constructor parameters passed to a base class, so each service's real number of
-  collaborators counts. The upper-unit service stays within the limit; the leaf-unit service keeps its suppression until its
-  reads are split by capability.
+- The per-level differences are named in one place each instead of being found by comparing two files.
+- Lists of the items themselves stay typed per level, as Work Items or Features, until the GraphQL move gives them common types.
+- While callers move, the two old contracts exist as forwarders. A list of their users may only shrink.
+- No metrics class needs a suppression for too many constructor parameters.
 - A service that lacks the forecaster in its wiring fails when it is built instead of on the first question.

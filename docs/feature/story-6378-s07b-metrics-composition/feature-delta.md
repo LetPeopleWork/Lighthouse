@@ -4,14 +4,23 @@ Story #6378 · S07b `BaseMetricsService` inheritance → composition · Epic #65
 
 - Catalogue: [`docs/feature/epic-6264-modular-monolith/feature-delta.md`](../epic-6264-modular-monolith/feature-delta.md)
 - Brief: [`slices/slice-22-s07b-metrics-composition.md`](../epic-6264-modular-monolith/slices/slice-22-s07b-metrics-composition.md) (with its update after S03b)
-- Decision record: [ADR-302](../../product/architecture/adr-302-flow-metrics-share-named-calculators-not-a-base-class.md) (Proposed)
+- Decision record: [ADR-302](../../product/architecture/adr-302-one-metrics-service-serves-every-unit.md) (Proposed)
 - What waits for it: Story #6963, Flow metrics move to GraphQL (hard, on the board)
 
 DISCUSS: covered at Epic level (Wave Decisions D-6264-3 and D-6264-4; "How to pick up a Story", step 2); waves start at DESIGN.
 
-DESIGN run 2026-12-24 at `81e783442`, in a worktree, docs only. Every decision is **RECOMMENDED** until the maintainer's DESIGN
-hold. No production code was changed. Code facts were read from the files and counted with `git grep`, so they are text matches;
+DESIGN run 2026-12-24 at `81e783442`, in a worktree, docs only. Rewritten the same day after the maintainer's review of the first
+version, which had kept one metrics service per kind of unit. No production code was changed. Code facts were read from the files and counted with `git grep`, so they are text matches;
 `code-fact` is not used on this machine.
+
+## Wave: DESIGN / [REF] Maintainer decisions (2026-12-24)
+
+| # | Decision |
+|---|---|
+| M1 | There is **no metrics service per kind of unit**. One `IUnitMetrics` serves any unit; `ITeamMetricsService` and `IUpperUnitMetricsService` go. |
+| M2 | The Story is delivered in **two parts**, A and B, each releasable on its own. |
+| M3 | The save after a refresh moves into the refresh reaction (D6). |
+| M4 | The late forecast lookup inside Forecasting stays (D7). |
 
 ## Wave: DESIGN / [REF] Inherited
 
@@ -23,6 +32,7 @@ Linked, not copied:
   ADR-298 (query ports compose, metrics services compute and cache); ADR-292 (only the owner writes).
 - ADR-021, ADR-024, ADR-054 and ADR-061: the per-state calculations stay independent and off every interface. ADR-302 keeps
   those rules and replaces only the place they name, "a protected helper on `BaseMetricsService`".
+- ADR-301 rule 3: an operation exists once, for units on every level. M1 brings the backend to that before #6963 adds the schema.
 
 ## Wave: DESIGN / [REF] DoR re-run (2026-12-24)
 
@@ -32,11 +42,11 @@ Linked, not copied:
 | 2 Persona | PASS | `lighthouse-maintainer` and the CI build; `@infrastructure`. |
 | 3 Domain examples | PASS | Real members and callers below. |
 | 4 UAT | PASS (catalogue) | Three CI-observable criteria; the acceptance designer writes the scenarios in DELIVER. |
-| 5 AC from UAT | PASS | They map to the Elevator Pitch "After". One is not met as the catalogue words it: see D8. |
-| 6 Right-sized | PASS by waiver | The brief says M. Re-measured it is **L**: five slices of at most a day, one nwdes feature. |
+| 5 AC from UAT | PASS | They map to the Elevator Pitch "After", the S107 suppression included (D8). |
+| 6 Right-sized | PASS by waiver | The brief says M. With M1 it is **L**: two nwdes features, five and four slices. |
 | 7 Technical notes, cross-cutting | PASS | Answered below. |
 | 8 Dependencies | PASS | Soft S02 #6358 and S05f #6374, both Closed. No hard dependency, no gate. |
-| 9 Outcome KPIs | PASS | KPI 6 (S107 suppressions, unchanged) and KPI 12 (mutation). |
+| 9 Outcome KPIs | PASS | KPI 6 (S107 suppressions, one fewer) and KPI 12 (mutation). |
 
 ## Wave: DESIGN / [REF] Baseline re-count (2026-12-24)
 
@@ -49,6 +59,7 @@ Linked, not copied:
 | Test files naming the base class | not in the brief | **25**: 21 architecture files, of which 12 use it only to find the assembly or register it, and 4 others |
 | Test construction sites of the two services | not in the brief | **17** in 12 files, all handing over a mocked `IServiceProvider` |
 | Test wirings that build a metrics service without registering `IHowManyForecaster` | not in the brief | at least **7** (three Cycle Time outlier classes, `FeatureWipIsANumberTest`, `OneHolderPerItemTest`, `RefreshesStayTheSameTest`, `TeamMetricsFollowTheTeamRefreshTest`) |
+| Files naming one of the two service contracts | not in the brief | 34 in production, the contracts and services included; **120** test files, 48 of them with mocks |
 | Mutation score (S02 baseline, without the host tests) | "held" | base 67.75 %, Team 30.58 %, upper unit 27.60 % |
 
 **Finding: deleting the base class makes S107 fire on `UpperUnitMetricsService`.** The analyzer does not count constructor
@@ -58,7 +69,8 @@ Story would add a suppression instead of removing one. D5 answers it.
 
 ## Wave: DESIGN / [REF] Checklist (ticked through DELIVER)
 
-- [ ] Behaviour-free: routes, DTO shapes, answers, cache keys, cache lifetimes and domain-event reactions unchanged. Existing
+- [ ] Behaviour-free: routes, DTO shapes, answers, cache lifetimes and domain-event reactions unchanged. Cache keys are
+      in memory only and may change their spelling, never whose entry is whose. Existing
       tests stay green unmodified, apart from construction sites, wirings and tests that move with their code.
 - [ ] Ratchet in the same commit range that makes it pass; inline lists, compared both ways, never loosened.
 - [ ] Moves separate from edits (`refactor(metrics): move …`, then the edit).
@@ -66,7 +78,7 @@ Story would add a suppression instead of removing one. D5 answers it.
 - [ ] Mutation per slice on frozen code: no survivor or uncovered mutant added in moved code, 80 % or more on new code.
 - [ ] `ARCHITECTURE.md` §6 ("`BaseMetricsService` and subclasses"), `brief.md`, `c4-diagrams.md` and ADR-270 updated in the
       same change; ADR-021, 024, 054 and 061 point to ADR-302.
-- [ ] One context at a time: only Flow metrics changes.
+- [ ] One context at a time: only Flow metrics changes; other modules only switch the contract they call (B3).
 - [ ] Names follow the glossary; nothing new is named after Team or Portfolio.
 - [ ] Cross-cutting answers below re-checked before close-out.
 - [ ] No release note. No performance claim, so no before/after timing.
@@ -85,24 +97,54 @@ Story would add a suppression instead of removing one. D5 answers it.
 The brief's hypothesis **holds**: these are cohesive concerns, and both services use nearly all of them in the same way. It
 also found copies the base class did not prevent: `IntersectsWindow` and `IsInFlightAtWindowEnd` are identical in both services.
 
+## Wave: DESIGN / [REF] What really differs between the levels
+
+Read method by method from both services. Everything not listed is the same code twice. **Each row is pinned by a test on both
+levels before the code is merged**; a difference found later is added here, not smoothed over.
+
+| # | Difference today | In the unit service |
+|---|---|---|
+| L1 | Leaf units read Work Items and their history; upper units read Features and theirs | An item reader per level behind `UnitItems` |
+| L2 | The cache lifetime is the refresh interval of the unit's kind | `UnitMetricsCaches` picks it by level |
+| L3 | The predictability score of a leaf unit skips blackout days **and** applies its throughput filter; an upper unit's does neither | `UnitThroughput.ForForecasts(unit)` holds the rule per level |
+| L4 | Work in progress on a past day: Work Items are handed out as copies with the state of that day; Features stay as stored and the states come in a separate answer | The lists stay typed per level (D5); counts and ages are the same rule |
+| L5 | Size: a leaf unit counts its own share of a Feature with real work; an upper unit reads `ItemSizes` and leaves out size 0 | `UnitSizeMetrics` picks the size reader by level |
+| L6 | Not cached: a leaf unit's size percentiles and their comparison; an upper unit's arrivals chart and named Cycle Time list | Stays as it is per level. Caching them could serve an old answer after a change that does not clear that unit's cache |
+| L7 | Leaf only: throughput filter modes, SLE risk, created items, Features worked on, forecast inputs, Features with open work | Classes of their own that take a leaf unit |
+| L8 | Upper only: size process behaviour chart, size against estimate, states on a past day | In `UnitSizeMetrics` and the upper item lists |
+
+L3 looks like an oversight for upper units. Changing it changes numbers, so it is a Story of its own if the maintainer wants it.
+
+**Trap: the cache key.** `MetricsCacheKey` names the owner by the *compile-time type* the caller passes. A method that takes a
+`Unit` would write `Unit_3_…` for Team 3 and for Portfolio 3, and one would be served the other's numbers. A1 therefore builds the
+key from the unit's `UnitId` (level and number) before anything takes a `Unit`.
+
 ## Wave: DESIGN / [REF] Decisions
 
 | # | Decision | Why |
 |---|---|---|
 | D1 | **Pure rules go to the module's `Domain` as static calculators**: `StateHistory` (the one walk over the transitions), `AgeInStateCalculator`, `CumulativeStateTimeCalculator` (with the flow-efficiency fold and the two copied window checks), `NamedCycleTimeCalculator`, `PeriodComparison`. | They need no collaborator. `Domain` may reach only the kernel and the module's contracts, and a rule already checks it. |
-| D2 | **Rules that need the calendar go to `Application`**: `DailyCounts`, `ProcessBehaviourCharts`, `CycleTimeSamples`, `EstimationCharts`. Each service builds them from its clock; they are not injected and get no interface. | `ILighthouseClock` is not allowed in `Domain`. They are fixed rules with one implementation, so injecting them would only lengthen the constructors. |
-| D3 | **`MetricsCache`** (entity, identifier, calculation) replaces the two cache members. `UnitMetricsCaches` is injected and hands one out for leaf units and one for upper units, reading that level's refresh interval at the moment the service is built. | Same keys, same lifetime, and the same single settings read per service as today. It replaces two parameters: the settings service and the service provider. |
-| D4 | **`IHowManyForecaster` is injected, the service provider goes.** | The lazy lookup here protects nothing: `ForecastingAnswersToFlowMetrics`, which answers it, is already injected as `ITeamForecastWindow`, and it does its own late lookup of the forecast service. |
-| D5 | **`LeafUnitItems` and `UpperUnitItems`** read a unit's items with their state history. Each joins the item repository and its transition repository. | Every history read needs both. It brings the upper-unit service to 7 parameters, so no new suppression. The names follow `LeafUnitBlockedHistory` and `UpperUnitBlockedHistory`. |
-| D6 | **The refresh reaction saves, not the metrics service.** `TeamDataRefreshedTeamMetricsUpdateHandler` drops the cached metrics, sets the update time and saves through `IUnitStore.SaveChanges`, in that order. `UpdateTeamMetrics` leaves `ITeamMetricsService`. | The update time belongs to the unit, whose write port is `IUnitStore`; today it is saved through the Work Item repository. The handler is the only production caller, and the metrics contract becomes read and invalidate only. Both paths save the same scope's context. |
-| D7 | **The late lookup inside `ForecastingAnswersToFlowMetrics` stays.** | S03c's record says it goes with S07b. It cannot: the forecast service needs the Team metrics, which need the forecaster. Cutting that loop means splitting How-many out of `ForecastService`, which is Forecasting's change and touches 33 test files that name the port. The record is corrected at close-out. |
-| D8 | **`TeamMetricsService` keeps its S107 suppression**, 11 → 10 parameters. | Below 7 it needs a split by capability, not more grouping. Story #6963 will cut the reads by chart, and #6380 owns the remaining suppressions. The brief allows this; the catalogue's Elevator Pitch does not, so it is question Q1. |
+| D2 | **Rules that need the calendar go to `Application`**: `DailyCounts`, `ProcessBehaviourCharts`, `CycleTimeSamples`, `EstimationCharts`. The service that uses them builds them from its clock; they are not injected and get no interface. | `ILighthouseClock` is not allowed in `Domain`. They are fixed rules with one implementation. |
+| D3 | **`MetricsCache`** replaces the two cache members, and its key names the unit by level and number. `UnitMetricsCaches` is injected and gives a unit the cache with its level's lifetime. | Closes the trap above. It replaces two parameters: the settings service and the service provider. |
+| D4 | **`IHowManyForecaster` is injected, the service provider goes.** | The lazy lookup here protects nothing: `ForecastingAnswersToFlowMetrics`, which answers it, is already injected as `ITeamForecastWindow`, and does its own late lookup. |
+| D5 | **`UnitItems`** answers for any unit what the charts need (items done, items in progress or done, all items, each with its history) and picks `LeafUnitItems` or `UpperUnitItems`. Lists of the items themselves (closed, in progress, blocked-eligible, Cycle Time data) stay on those two, typed as Work Item or Feature. | The charts only need what both kinds share. The lists become different rows on the screen; the GraphQL move can unify them with its own types. |
+| D6 | **The refresh reaction saves, not the metrics service** (M3). `TeamDataRefreshedTeamMetricsUpdateHandler` drops the cached metrics, sets the update time and saves through `IUnitStore.SaveChanges`, in that order. | The update time belongs to the unit, whose write port is `IUnitStore`. The handler is the only production caller. Both paths save the same scope's context. |
+| D7 | **The late lookup inside `ForecastingAnswersToFlowMetrics` stays** (M4); the S03c record that says otherwise is corrected at close-out. | The forecast service needs throughput, which needs the forecaster. Cutting that loop means splitting How-many out of `ForecastService`. |
+| D8 | **`IUnitMetrics`** has each metric once, taking a `Unit`: throughput, arrivals, WIP, age, Cycle Time, state time, flow efficiency, predictability, their charts and comparisons, and dropping a unit's cache. **No S107 suppression is left.** | M1. The leaf-only and size parts are classes of their own, so no method refuses a level. |
+| D9 | **Expand, then contract.** Part A puts the two old contracts on top of `IUnitMetrics` as thin forwarders; Part B moves the callers and deletes them. | 30 production files and 120 test files use the old contracts. One step would be a change nobody can review. |
 
-### Constructors after the Story
+### The classes after the Story
 
-- `UpperUnitMetricsService` (7): logger, `UpperUnitItems`, `UnitMetricsCaches`, `IHowManyForecaster`, clock, `ItemSizes`, outlier definition.
-- `TeamMetricsService` (10): logger, `LeafUnitItems`, `IFeatureRepository`, `UnitMetricsCaches`, `IHowManyForecaster`,
-  `IBlackoutPeriodService`, `IThroughputFilter`, `ITeamForecastWindow`, clock, outlier definition.
+| Class | Serves | Constructor |
+|---|---|---|
+| `UnitMetrics : IUnitMetrics` | any unit | 7: logger, `UnitItems`, `UnitMetricsCaches`, `UnitThroughput`, `IHowManyForecaster`, clock, outlier definition |
+| `UnitThroughput : IUnitThroughput` | any unit; filter modes for a leaf unit | 5: `UnitItems`, `UnitMetricsCaches`, `IBlackoutPeriodService`, `IThroughputFilter`, clock |
+| `UnitSizeMetrics : IUnitSizeMetrics` | any unit | 5: `UnitItems`, `UnitMetricsCaches`, `ItemSizes`, `IFeatureRepository`, clock |
+| `SleRisk`, `WorkOnFeatures` | leaf unit | few each |
+| `LeafUnitItems`, `UpperUnitItems` | one level each | item repository and its transition repository, clock |
+
+`PercentileFamilies` and `WithinSleFamilies`, which hold the same list once per kind of unit, become one list each in Part B.
+Names of the leaf-only classes may still change in their slice.
 
 ### Reuse analysis
 
@@ -114,33 +156,41 @@ also found copies the base class did not prevent: `IntersectsWindow` and `IsInFl
 | Calculators and samples of D1 and D2 | CREATE_NEW by moving | The base class is their only home today and is deleted |
 | Cache access | CREATE_NEW | `Cache<,>` knows neither owners nor lifetimes per level |
 | Items with history | CREATE_NEW | The repositories each hold one half; ADR-270 keeps their named reads |
+| Metrics for any unit | REPLACE | One `UnitMetrics` replaces the two services |
+| Estimation input | REUSE | `UnitOnItsConnection` is already the common base |
 
 ### Alternatives rejected
 
 - **One injected `MetricsCalculations` facade.** The base class under another name.
 - **An interface per calculator.** One implementation each, and ADR-021 and ADR-024 forbid exactly that promotion.
-- **One generic metrics service for both levels.** Attractive after Epic #6455, but the two read different items and cache under
-  different identifiers. It changes contracts, so it belongs to #6963.
+- **Keep one service per kind of unit and share only the calculators.** The first version of this design. Rejected by the
+  maintainer: the two are the same code twice, and #6963 would have to merge them anyway.
+- **One service with every metric, leaf-only ones included.** Methods that throw for some levels, and far more than 7 parameters.
+- **A generic `UnitMetrics<TItem>`.** Callers would need to know the item type, which is the level split in another form.
+- **Merge the two in one step.** See D9.
 - **Extension methods on the clock.** Hides the calendar the comments insist on naming.
 
 ## Wave: DESIGN / [REF] Rules, restated
 
 | Rule today | After |
 |---|---|
-| Cumulative, flow-efficiency, age-in-state and named helpers are `protected` on `BaseMetricsService` | They are declared on their one `Domain` calculator, on no interface, and only the two metrics services call them |
+| Cumulative, flow-efficiency, age-in-state and named helpers are `protected` on `BaseMetricsService` | They are declared on their one `Domain` calculator, on no interface, and only `UnitMetrics` calls them (in Part A, until A5, the two services) |
 | Cumulative helpers never call the age-in-state helper | `CumulativeStateTimeCalculator` and `AgeInStateCalculator` do not depend on each other |
 | No second transition walk outside `BaseMetricsService` | No second walk outside `StateHistory` |
 | Both estimation builders read through `EstimatesOf` | Same rule, on `EstimationCharts` |
 | Lists naming the base class or a service (`CategoryListOwnershipGuardTest`, `TimeInStateSeamArchUnitTest`, `WorkItemTransitionSoleWriterArchUnitTest`, `FeatureTransitionSoleWriterArchUnitTest`, `WritesIntoAnotherContextsTable`, module layout, test placement) | Each entry moves to the type that now holds the code; the old key leaves in the same commit; no list grows |
-| **New, shrinking from S1** | The members left on `BaseMetricsService`, listed by name; S5 replaces the list with "the type does not exist" |
-| **New, S1** | No type in Flow metrics' `Application` takes `IServiceProvider`, except the listed `OverTimeFillTarget` |
+| Only `TeamMetricsService` applies the throughput filter (`ForecastFilterSeamArchUnitTest`) | Only `UnitThroughput` does |
+| **New, shrinking from A1** | The members left on `BaseMetricsService`, listed by name; A4 replaces the list with "the type does not exist" |
+| **New, shrinking from A5** | The files that use `ITeamMetricsService` or `IUpperUnitMetricsService`, compared both ways, so a new use fails; B4 replaces it with "neither type exists" |
+| **New, A1** | No type in Flow metrics' `Application` takes `IServiceProvider`, except the listed `OverTimeFillTarget` |
 
 ## Wave: DESIGN / [REF] Claims and how each is checked
 
 | Claim | Checked by |
 |---|---|
-| Every Flow metrics answer is identical before and after | `metrics-answers-compare <parent of S1> HEAD` after each slice. It captures every Flow metrics API answer on both revisions; in #6386 it matched on 366 responses. This carries the proof, because the unit tests alone would miss much in the two services. |
-| Cache keys and lifetimes are unchanged | `MetricsCacheKeyTest` unmodified; new unit tests on `MetricsCache` for hit, expiry per level and invalidating one owner only |
+| Every Flow metrics answer is identical before and after | `metrics-answers-compare <parent of A1> HEAD` after each slice. It captures every Flow metrics API answer on both revisions; in #6386 it matched on 366 responses. This carries the proof, because the unit tests alone would miss much in the two services. |
+| No unit is served another's numbers, and lifetimes are unchanged | `MetricsCacheKeyTest` restated on `UnitId`, with a Team and a Portfolio of the same number both passed as `Unit`; unit tests on `MetricsCache` for hit, expiry per level and dropping one unit only |
+| The levels differ in L1 to L8 and nowhere else | One test per row on both levels, written against the old services in A5's first commit and kept green through the merge |
 | Cached metrics are dropped before the save; a failed save leaves the refresh succeeded and the Team due again | Quint model `story-6360-s03b-c-edge-and-rules/models/team_refresh_reactions.qnt`, module `c1`. D6 keeps its order. Re-run 2026-12-24 with `quint run`, seed 7, 5,000 samples, 12 steps: no violation of `MetricsFailureLeavesRefreshOkAndSaveUndone`, `ReadersNeverSeeStaleMetrics`, `SuccessfulSaveIsKept`. Bound to the code by `TeamMetricsFollowTheTeamRefreshTest` and `DomainEventHandlerOrderPinTest`. |
 | The container can build both services | The wirings of the port tests and the host start-up tests |
 | The calculators keep their laws (percentiles never fall along the workflow; cumulative items add up to their bar) | The existing tests, moved with the code |
@@ -149,20 +199,35 @@ No new state or concurrency is introduced, so there is no new model.
 
 ## Wave: DESIGN / [REF] Slices
 
-One nwdes feature. Every slice leaves `main` releasable.
+Two nwdes features. Every slice leaves `main` releasable, and Part A is worth shipping without Part B.
+
+**Part A: one implementation**
 
 | Slice | Delivers | Ratchet |
 |---|---|---|
-| **S1** Cache and forecaster | `MetricsCache`, `UnitMetricsCaches`, injected `IHowManyForecaster`. First, one test builder for the 17 construction sites, as its own commit, so later slices change one place. | No service provider in `Application`; list of members left on the base class |
-| **S2** State history | The four state and named Cycle Time calculators in `Domain`, the copied window checks once, `BaseMetricsServiceTests` and `BaseMetricsServiceNamedCycleTimeTest` moved to them | The four seam rules restated; members list shrinks |
-| **S3** Counting and comparing | `DailyCounts`, `PeriodComparison` | Members list shrinks |
-| **S4** Charts and Cycle Time samples | `ProcessBehaviourCharts`, `CycleTimeSamples`, `EstimationCharts` | Estimate rule restated; members list is empty |
-| **S5** The base class goes | `LeafUnitItems`, `UpperUnitItems`, the save in the reaction, `BaseMetricsService` deleted, documents updated | The type does not exist; sole-writer lists re-keyed; no new S107 suppression |
+| **A1** Cache and forecaster | `MetricsCache` keyed by level and number, `UnitMetricsCaches`, injected `IHowManyForecaster`. First, one test builder for the 17 construction sites, as its own commit. | No service provider in `Application`; list of members left on the base class |
+| **A2** State history | The four state and named Cycle Time calculators in `Domain`, the copied window checks once, the two base-class test files moved to them | The four seam rules restated; members list shrinks |
+| **A3** Counts, comparisons, charts | `DailyCounts`, `PeriodComparison`, `ProcessBehaviourCharts`, `CycleTimeSamples`, `EstimationCharts` | Estimate rule restated; members list is empty |
+| **A4** Items per level, base class gone | `LeafUnitItems`, `UpperUnitItems`, `UnitItems`; the save in the reaction; `BaseMetricsService` deleted | The type does not exist; sole-writer lists re-keyed |
+| **A5** Metrics for any unit | Tests for L1 to L8 first; then `UnitThroughput` and `UnitMetrics`; the two services forward to them | List of files using the old contracts |
 
-S1 comes first because it touches every construction site. S2 to S4 could swap. S5 must be last.
+**Part B: one contract**
 
-**Tests touched on purpose.** S1: construction sites and the wirings that lack the forecaster. S2: the two base-class test
-files. S5: the 9 calls of `UpdateTeamMetrics` in 7 test files, which move to the handler or publish the event.
+| Slice | Delivers | Ratchet |
+|---|---|---|
+| **B1** Sizes and leaf-only answers | `UnitSizeMetrics`, `SleRisk`, `WorkOnFeatures`; the old services hold no rule of their own any more | S107 list loses `TeamMetricsService` |
+| **B2** Flow metrics' own callers | Handlers, snapshot writers, fill-in, blocked history and query ports use the new contracts; the paired per-kind lists become one | Caller list shrinks |
+| **B3** Other modules and routes | Forecasting, Refinement, Reports, Work Items, the Feature list and the controllers; routes and answers unchanged | Caller list shrinks |
+| **B4** The old contracts go | Both interfaces and forwarders deleted, their tests moved to the new classes, documents updated | Neither type exists |
+
+A1 comes first because it touches every construction site and closes the cache-key trap. If A3 or A5 turns out larger than a day,
+it is split and the last slice of the part moves on to the next part.
+
+**Until B1, `UpperUnitMetricsService` must not exceed 7 parameters**, or S107 fires the moment the base class goes in A4.
+
+**Tests touched on purpose.** A1: construction sites, the cache-key test and the wirings that lack the forecaster. A2: the two
+base-class test files. A4: the 9 calls of `UpdateTeamMetrics` in 7 test files. B1 to B4: the 120 test files that name an old
+contract, 48 of them through mocks; each moves with its caller.
 
 **Expensive tests in the area.** Not planned yet: the host-starting classes on Flow metrics answers are to be listed with their
 cost from the latest `test-timings-backend` artifact at the start of DELIVER, as CLAUDE.md allows.
@@ -171,7 +236,7 @@ cost from the latest `test-timings-backend` artifact at the start of DELIVER, as
 
 | Question | Answer |
 |---|---|
-| Contexts (ADR-270) | Flow metrics only. No new concept, event or context. One use of an existing edge changes: Flow metrics → Organisation set-up through `IUnitStore`, a published contract. |
+| Contexts (ADR-270) | Flow metrics. In B3 its consumers (Forecasting, Refinement, Reports, Work Items) switch to the new contract and change nothing else. No new concept, event or context. One use of an existing edge changes: Flow metrics → Organisation set-up through `IUnitStore`, a published contract. |
 | UI surface, sketches, loading and failure looks | N/A, nothing visible changes |
 | RBAC | N/A, no route or guard changes |
 | Lighthouse-Clients, website | N/A, no API or product change |
@@ -181,16 +246,13 @@ cost from the latest `test-timings-backend` artifact at the start of DELIVER, as
 
 ## Wave: DESIGN / [REF] Risks
 
-1. **A wiring that lacks the forecaster fails when the service is built, not on first use.** S1 fixes the known test wirings; the product registers it in `Program.cs`.
-2. **Low mutation scores in the two services** hide a slip in a moved call. The answers comparison after each slice covers it.
-3. **Parallel work.** Story #6870, in another worktree, edits `WritesIntoAnotherContextsTable`; S5 re-keys three lines there. Expect a small merge.
-
-## Open questions for the maintainer
-
-- **Q1** `TeamMetricsService` keeps its S107 suppression for #6380 (D8). Recommended: yes.
-- **Q2** The save moves into the refresh reaction and `UpdateTeamMetrics` leaves the contract (D6). Recommended: yes.
-- **Q3** The late lookup in Forecasting stays and the S03c note is corrected (D7). Recommended: yes.
+1. **A small difference between the levels is merged away.** L1 to L8 are pinned first, and the answers comparison runs after each
+   slice. It covers only what the backup database holds, so the tests carry the rare cases.
+2. **A wiring that lacks the forecaster fails when the service is built, not on first use.** A1 fixes the known test wirings; the product registers it in `Program.cs`.
+3. **Low mutation scores in the two services** hide a slip in a moved call. The answers comparison after each slice covers it.
+4. **Forwarders that stay.** If Part B stalls, two layers remain. The caller list keeps them from growing.
+5. **Parallel work.** Story #6870, in another worktree, edits `WritesIntoAnotherContextsTable`; A4 re-keys three lines there. Expect a small merge.
 
 ## Hold
 
-DESIGN ends here. DEVOPS starts after the maintainer has reviewed the slices and answered Q1 to Q3.
+DESIGN ends here. DEVOPS starts after the maintainer has reviewed the slices of both parts.
