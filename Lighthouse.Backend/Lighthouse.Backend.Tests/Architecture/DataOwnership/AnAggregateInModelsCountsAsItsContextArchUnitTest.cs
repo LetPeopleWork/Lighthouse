@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models.DataOwnershipFixtures;
 using Lighthouse.Backend.Modules.DataOwnershipFixtures.Alpha;
+using Lighthouse.Backend.Modules.DataOwnershipFixtures.PlatformLane;
 
 namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
 {
@@ -17,8 +18,8 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
         [TestCase(typeof(OwnedAggregateWithAPart.PartRenamingAnotherContextsGadget), WriterKind.CrossContext)]
         [TestCase(typeof(PlatformTypeRenamingAContextsGadget), WriterKind.PlatformByDesign)]
         [TestCase(typeof(KernelTypeRenamingAGadget), WriterKind.NotYetInAModule)]
-        [TestCase(typeof(UncataloguedTypeRenamingAGadget), WriterKind.NotYetInAModule)]
         [TestCase(typeof(StoreRoom.Shelf.LabelRenamingAnotherContextsGadget), WriterKind.CrossContext)]
+        [TestCase(typeof(CleaningRound.StepRenamingAContextsGadget), WriterKind.PlatformByDesign)]
         public void AWriterOfATableItsContextDoesNotOwn_IsNamedWithThatTable_OnTheListOfWhoeverOwnsTheWriter(Type writer, WriterKind expectedList)
         {
             var writes = WritesNamedFor(writer);
@@ -98,11 +99,6 @@ namespace Lighthouse.Backend.Models.DataOwnershipFixtures
     {
         public void Rename(Gadget gadget) => gadget.Name = "renamed";
     }
-
-    internal sealed class UncataloguedTypeRenamingAGadget
-    {
-        public void Rename(Gadget gadget) => gadget.Name = "renamed";
-    }
 }
 
 namespace Lighthouse.Backend.Modules.DataOwnershipFixtures.Alpha
@@ -121,6 +117,17 @@ namespace Lighthouse.Backend.Modules.DataOwnershipFixtures.Alpha
             {
                 public void Rename(Beta.Gadget gadget) => gadget.Name = "renamed";
             }
+        }
+    }
+}
+
+namespace Lighthouse.Backend.Modules.DataOwnershipFixtures.PlatformLane
+{
+    internal static class CleaningRound
+    {
+        internal sealed class StepRenamingAContextsGadget
+        {
+            public void Rename(Beta.Gadget gadget) => gadget.Name = "renamed";
         }
     }
 }
