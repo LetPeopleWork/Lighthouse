@@ -324,11 +324,11 @@
 "L4/F304",
 "L4/F305"
 ],
-"test": "Any_other_body_is_a_bad_request",
+"test": "Any_other_body_is_a_bad_request; A_body_in_another_encoding_than_UTF_8_is_a_bad_request",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/GraphQlRequestBodyTest.cs"
 },
 "expected": "F501",
-"stimulus": "F500",
+"stimulus": "F545",
 "user_result": "F502"
 },
 {
@@ -374,10 +374,10 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "reaches the one address of the server with every question, early or late; waits until the server has started, then reaches it where it listens, early or late; posts the query and its variables, and hands on the data",
+"test": "reaches the one address of the server with every question, early or late; waits until the server has started, then reaches it where it listens, early or late; posts the query, its name for the server's log and its variables, and hands on the data",
 "test_path": "Lighthouse.Frontend/src/services/Api/askGraphQl.test.ts"
 },
-"expected": "F511",
+"expected": "F546",
 "stimulus": "F510",
 "user_result": "F512"
 },
@@ -509,7 +509,7 @@
 "B": 11,
 "D": 19,
 "E": 10,
-"F": 544,
+"F": 546,
 "K": 10,
 "L": 5,
 "P": 11,
@@ -3159,7 +3159,6 @@
 "F499": "Every usual client is understood.",
 "F5": "A report opens with the same numbers as today, on screen and in the PDF",
 "F50": "level and number on Unit are resolver methods of UnitType marked ChecksAccessItself, because they only give back the key the caller named and unit has already checked the right. The shared-kernel UnitId stays without attributes.",
-"F500": "Broken JSON, an empty body, a list, a plain value and properties of the wrong kind are read.",
 "F501": "Each is refused with 400.",
 "F502": "A caller learns that the request is wrong, not that the server failed.",
 "F503": "A body of exactly 102400 bytes, one byte more, and an endless one are read without a stated length.",
@@ -3170,7 +3169,6 @@
 "F508": "Nobody can forge a log entry.",
 "F51": "Without the right the answer is not allowed, whether or not the unit exists. With the right a missing unit is not found, and never the unit with the same number on another level.",
 "F510": "The frontend posts a question to the server and, in the desktop app, before and after the server has started.",
-"F511": "It waits for the start, then always uses the one address, sends query and variables, and hands on the data.",
 "F512": "Reports load on a server and in the desktop app.",
 "F513": "The answer is a named refusal, a blocked-mode refusal, an unexpected error with status 200, or a web page.",
 "F514": "Only the two named refusals carry their reason; every other failure is one the screens already know.",
@@ -3206,6 +3204,8 @@
 "F542": "The log names the first; for the second it says unnamed and repeats nothing of the text.",
 "F543": "An operator finds a failing screen in the log, and nobody can forge an entry.",
 "F544": "The name is logged at a level that a normal installation does not show.",
+"F545": "Broken JSON, an empty body, a list, a plain value, properties of the wrong kind, half a character in the query, the operation name or the name of a property, and text that is not sent as UTF-8 are read.",
+"F546": "It waits for the start, then always uses the one address, sends the query, its name and the variables, and hands on the data.",
 "F55": "The REST endpoints keep working unchanged. The OpenAPI document does not change.",
 "F56": "GraphQL works with API keys and may still change. No usage-data event.",
 "F58": "Program size and cold start are compared before and after; the time a cold start takes is measured, no limit is set.",

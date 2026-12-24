@@ -609,7 +609,7 @@ None.
 P10
 
 ```text
-Broken JSON, an empty body, a list, a plain value and properties of the wrong kind are read.
+Broken JSON, an empty body, a list, a plain value, properties of the wrong kind, half a character in the query, the operation name or the name of a property, and text that is not sent as UTF-8 are read.
 ```
 
 ```text
@@ -626,7 +626,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/Host\/GraphQlRequestBodyTest\.cs
 
-Any\_other\_body\_is\_a\_bad\_request
+Any\_other\_body\_is\_a\_bad\_request\; A\_body\_in\_another\_encoding\_than\_UTF\_8\_is\_a\_bad\_request
 
 None.
 
@@ -708,7 +708,7 @@ The frontend posts a question to the server and, in the desktop app, before and 
 ```
 
 ```text
-It waits for the start, then always uses the one address, sends query and variables, and hands on the data.
+It waits for the start, then always uses the one address, sends the query, its name and the variables, and hands on the data.
 ```
 
 ```text
@@ -721,7 +721,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/services\/Api\/askGraphQl\.test\.ts
 
-reaches the one address of the server with every question\, early or late\; waits until the server has started\, then reaches it where it listens\, early or late\; posts the query and its variables\, and hands on the data
+reaches the one address of the server with every question\, early or late\; waits until the server has started\, then reaches it where it listens\, early or late\; posts the query\, its name for the server\'s log and its variables\, and hands on the data
 
 None.
 

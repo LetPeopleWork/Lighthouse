@@ -40,11 +40,23 @@ namespace Lighthouse.Backend.Tests.Platform.Host
         [TestCase("""{"query":{"kind":"Document"}}""", TestName = "A query that is not text is refused")]
         [TestCase("""{"query":"{ __typename }","operationName":7}""", TestName = "An operation name that is not text is refused")]
         [TestCase("""{"query":"{ __typename }","variables":[1]}""", TestName = "Variables that are not an object are refused")]
+        [TestCase("""{"query":"{ __typename } # \ud800"}""", TestName = "A query with half a character is refused")]
+        [TestCase("""{"query":"{ __typename }","operationName":"\ud800"}""", TestName = "An operation name with half a character is refused")]
+        [TestCase("""{"query":"{ __typename }","\ud800":1}""", TestName = "A property whose name is half a character is refused")]
         public async Task Any_other_body_is_a_bad_request(string body)
         {
             var read = await WhenRead(body);
 
             Assert.That(read.RefusedWith, Is.EqualTo(400), $"WHAT: the body {body} was answered {read.RefusedWith?.ToString() ?? "as a request"}. WHY: it is no single request with query text, and the caller must learn that rather than get a server error. HOW: refuse it with 400.");
+        }
+
+        [TestCase("""{"query":"{ __typename } # café"}""", TestName = "A query that is not sent as UTF-8 is refused")]
+        [TestCase("""{"query":"{ __typename }","variables":{"unit":"café"}}""", TestName = "Variables that are not sent as UTF-8 are refused")]
+        public async Task A_body_in_another_encoding_than_UTF_8_is_a_bad_request(string body)
+        {
+            var read = await WhenRead(body, Encoding.Latin1);
+
+            Assert.That(read.RefusedWith, Is.EqualTo(400), $"WHAT: the body {body}, sent as Latin-1, was answered {read.RefusedWith?.ToString() ?? "as a request"}. WHY: JSON is sent as UTF-8, and text in another encoding cannot be read later, so the caller would get a server error. HOW: refuse the whole body with 400 when its bytes are not UTF-8.");
         }
 
         [Test]
@@ -98,9 +110,9 @@ namespace Lighthouse.Backend.Tests.Platform.Host
         private static async Task<string> NameInTheLogFor(string? operationName)
             => (await WhenRead(JsonSerializer.Serialize(new { query = "{ __typename }", operationName }))).NameForTheLog;
 
-        private static async Task<GraphQlRequestBody> WhenRead(string body)
+        private static async Task<GraphQlRequestBody> WhenRead(string body, Encoding? sentAs = null)
         {
-            using var stream = new ABodyInSmallParts(Encoding.UTF8.GetBytes(body));
+            using var stream = new ABodyInSmallParts((sentAs ?? Encoding.UTF8).GetBytes(body));
             return await GraphQlRequestBody.ReadAsync(stream, CancellationToken.None);
         }
 

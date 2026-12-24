@@ -216,6 +216,14 @@ After the architecture review of the same day: the DISCUSS line "no new edge" no
 Access, for the guard attributes in its Contracts only, because `unit` is a guarded field of Organisation set-up. This follows from C1.
 S1 updates the context map in ADR-270 and `ARCHITECTURE.md` section 4.
 
+## Wave: DELIVER / Changes outside the slice (2026-12-24, taken in AFK mode)
+
+| Change | Why it is here | Who decided |
+|---|---|---|
+| `6a9f628ec`: "Copied!" on a table stays for two seconds after the last copy instead of the first, and its timer ends with the toolbar | The old timer kept running after a test had ended and failed the full `pnpm test`, which must be green before the push | The run itself. The maintainer was told in chat and has not answered yet; it is its own commit, so it can be taken out |
+
+The REST address of the list is not marked deprecated in S1. The plan does that in S5 (#6970), once all of Reports has moved (G9).
+
 ## Open for DELIVER
 
 | Point | Owner |

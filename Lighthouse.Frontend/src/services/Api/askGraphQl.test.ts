@@ -58,7 +58,7 @@ describe("Asking the server over GraphQL", () => {
 		theServerAnswers({ data: { unit: null } });
 	});
 
-	it("posts the query and its variables, and hands on the data", async () => {
+	it("posts the query, its name for the server's log and its variables, and hands on the data", async () => {
 		theServerAnswers(unitReports);
 
 		const answer = await askGraphQl(NAMES_QUERY, { level: 3 }).catch(
@@ -68,6 +68,7 @@ describe("Asking the server over GraphQL", () => {
 		expect(answer).toEqual(unitReports.data);
 		expect(JSON.parse(server.mock.calls[0][0].data)).toMatchObject({
 			query: NAMES_QUERY,
+			operationName: "Names",
 			variables: { level: 3 },
 		});
 	});

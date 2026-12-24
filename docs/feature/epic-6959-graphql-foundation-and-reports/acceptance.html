@@ -701,7 +701,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P10</p>
 
-<pre><code>Broken JSON, an empty body, a list, a plain value and properties of the wrong kind are read.
+<pre><code>Broken JSON, an empty body, a list, a plain value, properties of the wrong kind, half a character in the query, the operation name or the name of a property, and text that is not sent as UTF-8 are read.
 </code></pre>
 
 <pre><code>Each is refused with 400.
@@ -716,7 +716,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/GraphQlRequestBodyTest.cs</p>
 
-<p>Any_other_body_is_a_bad_request</p>
+<p>Any_other_body_is_a_bad_request; A_body_in_another_encoding_than_UTF_8_is_a_bad_request</p>
 
 <p>None.</p>
 
@@ -790,7 +790,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>The frontend posts a question to the server and, in the desktop app, before and after the server has started.
 </code></pre>
 
-<pre><code>It waits for the start, then always uses the one address, sends query and variables, and hands on the data.
+<pre><code>It waits for the start, then always uses the one address, sends the query, its name and the variables, and hands on the data.
 </code></pre>
 
 <pre><code>Reports load on a server and in the desktop app.
@@ -802,7 +802,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/services/Api/askGraphQl.test.ts</p>
 
-<p>reaches the one address of the server with every question, early or late; waits until the server has started, then reaches it where it listens, early or late; posts the query and its variables, and hands on the data</p>
+<p>reaches the one address of the server with every question, early or late; waits until the server has started, then reaches it where it listens, early or late; posts the query, its name for the server&#x27;s log and its variables, and hands on the data</p>
 
 <p>None.</p>
 
