@@ -128,7 +128,7 @@ None.
 P2
 
 ```text
-Start without a certificate, with no address, with HTTP and HTTPS addresses, and with only an HTTPS address set in each of the three places
+Start the host as the real application builds it, without a certificate: with no address, with HTTP and HTTPS addresses, with only an HTTPS address in each of the three places, with an HTTP port behind an HTTPS url, and with urls behind an HTTPS endpoint
 ```
 
 ```text
@@ -136,7 +136,7 @@ Only the HTTP address opens, or http://localhost:5000 when none is left; it answ
 ```
 
 ```text
-Lighthouse runs over HTTP and says that HTTPS is off and how to turn it on
+Lighthouse runs over HTTP, wherever the HTTPS address was set, and says that HTTPS is off and how to turn it on
 ```
 
 ##### Disposition

@@ -76,8 +76,8 @@
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs"
 },
 "expected": "F164",
-"stimulus": "F163",
-"user_result": "F165"
+"stimulus": "F213",
+"user_result": "F214"
 },
 {
 "covers": [
@@ -281,7 +281,7 @@
 "B": 2,
 "D": 9,
 "E": 12,
-"F": 212,
+"F": 214,
 "K": 14,
 "L": 1,
 "P": 10,
@@ -948,9 +948,7 @@
 "F160": "Read the settings a new install starts with",
 "F161": "They name no certificate",
 "F162": "A new install does not point at a file it does not have",
-"F163": "Start without a certificate, with no address, with HTTP and HTTPS addresses, and with only an HTTPS address set in each of the three places",
 "F164": "Only the HTTP address opens, or http://localhost:5000 when none is left; it answers; the information line is logged once",
-"F165": "Lighthouse runs over HTTP and says that HTTPS is off and how to turn it on",
 "F166": "Start with the addresses the image and the chart set, and no certificate",
 "F167": "Only port 80 of the image and only port 8080 of the chart open; the information line is logged",
 "F168": "A container or a Kubernetes install starts and is reachable over HTTP",
@@ -1004,6 +1002,8 @@
 "F210": "Start with an HTTPS address and no certificate, then reload the unchanged settings file",
 "F211": "No HTTPS address opens, the web server reports no problem, and HTTP keeps answering",
 "F212": "Changing the log level does not disturb a running Lighthouse",
+"F213": "Start the host as the real application builds it, without a certificate: with no address, with HTTP and HTTPS addresses, with only an HTTPS address in each of the three places, with an HTTP port behind an HTTPS url, and with urls behind an HTTPS endpoint",
+"F214": "Lighthouse runs over HTTP, wherever the HTTPS address was set, and says that HTTPS is off and how to turn it on",
 "F22": "authentication is on and HTTPS is off",
 "F23": "the HTTPS-is-off log line adds that sign-in from another machine needs HTTPS, through an own certificate or a reverse proxy; the session cookie stays HTTPS-only",
 "F24": "The Kubernetes chart opens only the HTTP port that its service uses",

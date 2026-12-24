@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration.EnvironmentVariables;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
@@ -33,6 +34,8 @@ namespace Lighthouse.Backend.Tests.Startup
             + "or put a reverse proxy with HTTPS in front of Lighthouse.";
 
         private const string Password = "correct horse battery staple";
+
+        private static readonly string[] HostSettingsForAddresses = ["urls", "http_ports", "https_ports", "preferHostingUrls"];
 
         private string certificateFolder = string.Empty;
         private OwnCertificate ownCertificate = null!;
@@ -72,6 +75,13 @@ namespace Lighthouse.Backend.Tests.Startup
             yield return Addresses("only an HTTPS port",
                 [("https_ports", "8443")],
                 "http://localhost:5000");
+
+            yield return Addresses("an HTTP port behind an HTTPS url",
+                [("urls", "https://localhost:8443"), ("http_ports", "8080")],
+                "http://[::]:8080");
+            yield return Addresses("urls behind an HTTPS endpoint",
+                [("Kestrel:Endpoints:Secure:Url", "https://localhost:8443"), ("urls", "https://localhost:8444;http://localhost:8080")],
+                "http://localhost:8080");
         }
 
         [TestCaseSource(nameof(AddressesWithoutACertificate))]
@@ -126,13 +136,13 @@ namespace Lighthouse.Backend.Tests.Startup
         [Test]
         public async Task HttpsThatIsOff_StaysOffWhenTheSettingsAreReloaded()
         {
-            var settingsFile = Path.Combine(certificateFolder, "appsettings.json");
-            await File.WriteAllTextAsync(settingsFile, """
+            var installation = NewInstallation();
+            await File.WriteAllTextAsync(Path.Combine(installation, "appsettings.json"), """
                 { "Kestrel": { "Endpoints": {
                     "Web": { "Url": "http://localhost:8080" },
                     "Secure": { "Url": "https://localhost:8443" } } } }
                 """);
-            await using var lighthouse = await StartLighthouseIn("Production", settings => settings.AddJsonFile(settingsFile));
+            await using var lighthouse = await StartLighthouseIn(installation, "Production", []);
 
             lighthouse.ReloadTheSettings();
 
@@ -257,7 +267,7 @@ namespace Lighthouse.Backend.Tests.Startup
         public async Task DevelopmentWithoutACertificate_StartsAndTheLogMatchesWhatOpened()
         {
             await using var lighthouse = await StartLighthouseIn(
-                "Development", [("urls", "http://localhost:8080;https://localhost:8443")]);
+                NewInstallation(), "Development", [("urls", "http://localhost:8080;https://localhost:8443")]);
 
             var httpsOpened = lighthouse.Addresses.Contains("https://localhost:8443");
 
@@ -311,24 +321,27 @@ namespace Lighthouse.Backend.Tests.Startup
                 "A certificate is configured, so the log must not say that there is none.");
         }
 
-        private static Task<RunningLighthouse> StartLighthouse(params (string Name, string Value)[] settings) =>
-            StartLighthouseIn("Production", settings);
+        private string NewInstallation() => Directory.CreateDirectory(Path.Combine(certificateFolder, Guid.NewGuid().ToString("N"))).FullName;
 
-        private static Task<RunningLighthouse> StartLighthouseIn(string environment, (string Name, string Value)[] settings) =>
-            StartLighthouseIn(environment, configuration => configuration.AddInMemoryCollection(
-                settings.Select(setting => KeyValuePair.Create(setting.Name, (string?)setting.Value))));
+        private Task<RunningLighthouse> StartLighthouse(params (string Name, string Value)[] settings) =>
+            StartLighthouseIn(NewInstallation(), "Production", settings);
 
-        // The web server is set up with the same call the real application makes, so it reads the same settings.
-        private static async Task<RunningLighthouse> StartLighthouseIn(string environment, Action<IConfigurationBuilder> addSettings)
+        // The host is built as the real application builds it. That host keeps the addresses it read while it was
+        // created and goes back to them when the setting is empty later; a simpler host does not, and hides it.
+        private static async Task<RunningLighthouse> StartLighthouseIn(
+            string installation, string environment, (string Name, string Value)[] settings)
         {
             var log = new CapturedLogMessages();
             var ports = new FreeLocalPorts();
             var webServerLog = new RecordingLoggerFactory("Microsoft.AspNetCore.Server.Kestrel");
 
-            var builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions { EnvironmentName = environment });
-            addSettings(builder.Configuration);
-            builder.WebHost.UseKestrel((context, options) =>
-                options.Configure(context.Configuration.GetSection("Kestrel"), reloadOnChange: true));
+            var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+            {
+                Args = [.. EmptyHostSettingsOfThisMachine(), .. settings.Select(setting => $"--{setting.Name}={setting.Value}")],
+                ContentRootPath = installation,
+                EnvironmentName = environment,
+            });
+            ForgetTheSettingsOfThisMachine(builder.Configuration);
 
             builder.Services.AddSingleton<ILoggerFactory>(webServerLog);
             builder.Services.RemoveAll<IConnectionListenerFactory>();
@@ -343,9 +356,47 @@ namespace Lighthouse.Backend.Tests.Startup
             var app = builder.Build();
             app.Run(context => context.Response.WriteAsync(RunningLighthouse.Answer));
 
-            Assert.That(async () => await app.StartAsync(), Throws.Nothing, "Lighthouse must start with these settings.");
+            try
+            {
+                Assert.That(async () => await app.StartAsync(), Throws.Nothing, "Lighthouse must start with these settings.");
+            }
+            catch
+            {
+                await app.DisposeAsync();
+                throw;
+            }
 
             return new RunningLighthouse(app, log, ports, webServerLog);
+        }
+
+        // The host reads these once, while it is created, so removing the environment variables afterwards is too
+        // late. The command line wins over them. Only what this machine sets is emptied, so that elsewhere a
+        // setting that is not there stays absent, as in the real application.
+        private static string[] EmptyHostSettingsOfThisMachine()
+        {
+            var machine = new ConfigurationBuilder()
+                .AddEnvironmentVariables()
+                .AddEnvironmentVariables("DOTNET_")
+                .AddEnvironmentVariables("ASPNETCORE_")
+                .Build();
+
+            return
+            [
+                .. HostSettingsForAddresses
+                    .Where(name => machine[name] is not null)
+                    .Select(name => $"--{name}="),
+            ];
+        }
+
+        // The real application reads environment variables too, but here they would let the machine that runs the
+        // test decide the result. User secrets are not read: they belong to the project that starts the process.
+        private static void ForgetTheSettingsOfThisMachine(ConfigurationManager configuration)
+        {
+            var sources = ((IConfigurationBuilder)configuration).Sources;
+            foreach (var source in sources.OfType<EnvironmentVariablesConfigurationSource>().ToList())
+            {
+                sources.Remove(source);
+            }
         }
 
         [GeneratedRegex("""^\s*(?:ENV\s+)?(?<name>(?:Kestrel|Certificate)__\w+)\s*[=:]\s*"?(?<value>[^"\r\n]*)"?\s*$""",
