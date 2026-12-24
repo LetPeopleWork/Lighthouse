@@ -53,7 +53,7 @@ A used, revoked or expired embed token signs nobody in.
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/EmbedSessionTokenRepositoryTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Adapters\/Persistence\/EmbedSessionTokenRepositoryTest\.cs
 
 A\_token\_is\_refused\_at\_the\_instant\_it\_expires\_and\_redeemed\_a\_second\_before
 
@@ -113,7 +113,7 @@ One sign-in yields at most one embed session, and only in time.
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/EmbedSessionTokenRepositoryTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Adapters\/Persistence\/EmbedSessionTokenRepositoryTest\.cs
 
 A\_sign\_in\_outcome\_cannot\_be\_collected\_at\_or\_after\_the\_instant\_its\_window\_closes
 
@@ -143,7 +143,7 @@ A sign-in in progress survives the clearing.
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/EmbedSessionTokenRepositoryTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Adapters\/Persistence\/EmbedSessionTokenRepositoryTest\.cs
 
 Clearing\_spent\_tokens\_removes\_the\_redeemed\_revoked\_and\_expired\_ones\_and\_keeps\_the\_rest
 

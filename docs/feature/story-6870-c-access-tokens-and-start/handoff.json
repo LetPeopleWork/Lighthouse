@@ -24,7 +24,7 @@
 "disposition": {
 "kind": "Tested",
 "test": "A_token_is_refused_at_the_instant_it_expires_and_redeemed_a_second_before",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/EmbedSessionTokenRepositoryTest.cs"
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Adapters/Persistence/EmbedSessionTokenRepositoryTest.cs"
 },
 "expected": "F70",
 "stimulus": "F69",
@@ -50,7 +50,7 @@
 "disposition": {
 "kind": "Tested",
 "test": "A_sign_in_outcome_cannot_be_collected_at_or_after_the_instant_its_window_closes",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/EmbedSessionTokenRepositoryTest.cs"
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Adapters/Persistence/EmbedSessionTokenRepositoryTest.cs"
 },
 "expected": "F76",
 "stimulus": "F75",
@@ -63,7 +63,7 @@
 "disposition": {
 "kind": "Tested",
 "test": "Clearing_spent_tokens_removes_the_redeemed_revoked_and_expired_ones_and_keeps_the_rest",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/EmbedSessionTokenRepositoryTest.cs"
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Adapters/Persistence/EmbedSessionTokenRepositoryTest.cs"
 },
 "expected": "F79",
 "stimulus": "F78",
