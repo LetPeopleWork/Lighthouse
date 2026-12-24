@@ -25,6 +25,13 @@ namespace Lighthouse.Backend.Tests.Architecture
         // secret. It is named rather than pattern-matched so that a second one has to be argued for.
         private const string BackupArchiveReader = "Platform/DatabaseManagement/DatabaseManagementService.cs";
 
+        // The certificate for HTTPS is a file that the operator supplies and unlocks with its own password.
+        // .NET reports a wrong password and a file that is no certificate only by throwing, and the start has to
+        // tell the operator which one it was. No stored secret and no key from the ring passes through here.
+        private const string HttpsCertificateReader = "Startup/ConfiguredCertificate.cs";
+
+        private static readonly string[] ReadersOfPasswordProtectedFiles = [BackupArchiveReader, HttpsCertificateReader];
+
         private static readonly string[] DirectoriesThatAreNotSource = ["/obj/", "/bin/"];
 
         [Test]
@@ -82,7 +89,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             var offenders = ProductionSourceFiles()
                 .Where(file => !file.RelativePath.StartsWith(EncryptionImplementationDirectory, StringComparison.Ordinal))
-                .Where(file => !string.Equals(file.RelativePath, BackupArchiveReader, StringComparison.Ordinal))
+                .Where(file => !ReadersOfPasswordProtectedFiles.Contains(file.RelativePath, StringComparer.Ordinal))
                 .SelectMany(file => LinesWithACatchClause(file.Source)
                     .Where(entry => entry.Text.Contains("CryptographicException", StringComparison.Ordinal))
                     .Select(entry => $"{file.RelativePath}:{entry.Line}"))
@@ -96,15 +103,15 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "code actually handles instead. Found at: " + string.Join(", ", offenders));
         }
 
-        [Test]
-        public void TheBackupArchiveExemption_StillDescribesRealCode()
+        [TestCaseSource(nameof(ReadersOfPasswordProtectedFiles))]
+        public void AnExemption_StillDescribesRealCode(string exemptFile)
         {
-            var source = ProductionSourceOf(BackupArchiveReader);
+            var source = ProductionSourceOf(exemptFile);
 
             Assert.That(
                 LinesWithACatchClause(source).Any(entry => entry.Text.Contains("CryptographicException", StringComparison.Ordinal)),
                 Is.True,
-                $"{BackupArchiveReader} is exempted from the rule above but no longer catches a cryptographic " +
+                $"{exemptFile} is exempted from the rule above but no longer catches a cryptographic " +
                 "failure. Remove the exemption, so it cannot go on excusing something else that moves into " +
                 "this file later.");
         }

@@ -88,11 +88,10 @@ If you don't have Docker installed, you can find installation instructions in th
 ### Running Lighthouse
 
 ```bash
-docker run -d -p 8081:443 -p 8080:80 -v lighthouse-data:/app/data -v lighthouse-logs:/app/logs -e "Database__ConnectionString=Data Source=/app/data/LighthouseAppContext.db" ghcr.io/letpeoplework/lighthouse:latest
+docker run -d -p 8080:80 -v lighthouse-data:/app/data -v lighthouse-logs:/app/logs -e "Database__ConnectionString=Data Source=/app/data/LighthouseAppContext.db" ghcr.io/letpeoplework/lighthouse:latest
 ```
 
 This will:
-- Map host port 8081 to container port 443 (HTTPS)
 - Map host port 8080 to container port 80 (HTTP)
 - Keep the database, the key that encrypts your credentials, and the logs in Docker volumes that outlive the container
 
@@ -101,6 +100,8 @@ The `lighthouse-data` volume holds more than the database. On its first start Li
 
 {: .important}
 Use Docker volumes, not folders from your machine. The image runs as a non-root user, so a bind mount like `-v ".:/app/data"` is a directory it is not allowed to write: Lighthouse stops with `Access to the path '/app/data/keys' is denied.` A bind mount for the logs fails more quietly — Lighthouse starts, says it is logging to `/app/logs`, and writes nothing there. Both are why the command above names volumes.
+
+Lighthouse then answers on `http://localhost:8080`. For HTTPS, mount [your own certificate](./configuration.html#certificate) or put a reverse proxy in front. You need one of them if people [sign in](./authentication.html#signing-in-needs-https) from another machine.
 
 You can find more information on the configuration options under [Configuration](./configuration.html).
 
@@ -115,6 +116,21 @@ Published packages do not include the database — your data is preserved across
 
 {: .recommendation}
 We recommend staying on the latest version. We continuously update Lighthouse with new features and bug fixes, and only offer support on the latest version.
+
+### Updating from a Version with a built-in Certificate
+
+Versions up to v26.12.23.1 shipped a certificate for HTTPS. Its private key is public, so it protected nothing, and later versions do not ship it. If you use your own certificate or a reverse proxy, nothing changes. Otherwise it depends on how you run Lighthouse:
+
+| You run Lighthouse | After the update |
+|---|---|
+| With Docker | Port 443 no longer answers. Use the HTTP port, mount your own certificate, or put a reverse proxy in front. |
+| On Windows or Linux, updated from within the app | Your settings and the old certificate file stay. If you set an HTTPS address, it keeps working, and a warning asks you to replace the certificate. |
+| On Windows or Linux, files replaced by hand | The packaged `appsettings.json` names no certificate, so HTTPS is off. To use HTTPS, set your own certificate. |
+| With the Helm chart on Kubernetes | Nothing changes. The Ingress provides HTTPS. |
+
+If an address of Lighthouse changes from `https` to `http` or gets another port, also correct it where you wrote it down: bookmarks, `Lighthouse:BaseUrl`, `Authentication:AllowedOrigins`, the redirect address at your identity provider, and the target of your reverse proxy.
+
+See [Certificate](./configuration.html#certificate) for how to set up your own.
 
 ### Binary: Automatic Update
 

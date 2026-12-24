@@ -1527,6 +1527,7 @@ namespace Lighthouse.Backend
             var posture = HttpsPosture.Decide(
                 new ConfiguredAddresses(builder.Configuration),
                 ownCertificate?.Certificate,
+                publishedKeys,
                 () => DevelopmentCertificate.InTheUserStore(TimeProvider.System.GetUtcNow()),
                 builder.Environment.IsDevelopment());
 
@@ -1541,6 +1542,11 @@ namespace Lighthouse.Backend
                 {
                     log.Information("Using Certificate stored at {CertificatePath}", ownCertificate.Path);
                 }
+
+                if (on.ProtectsNothing)
+                {
+                    log.Warning(HttpsPosture.On.Warning);
+                }
             }
 
             if (posture is HttpsPosture.Off)
@@ -1550,7 +1556,7 @@ namespace Lighthouse.Backend
                 builder.WebHost.ConfigureKestrel(options =>
                     options.ConfigureHttpsDefaults(https => https.ServerCertificateSelector = (_, _) => null));
 
-                log.Information(HttpsPosture.Off.Notice);
+                log.Information(HttpsPosture.Off.NoticeFor(LoadAuthenticationConfiguration(builder).Enabled));
             }
         }
 

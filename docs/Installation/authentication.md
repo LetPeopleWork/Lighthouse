@@ -84,6 +84,17 @@ All authentication settings live under the `Authentication` key in `appsettings.
 {: .note}
 `TrustedProxies` and `TrustedNetworks` are lists, so set through environment variables they need an index per entry: `Authentication__TrustedNetworks__0=10.0.0.0/8`, `Authentication__TrustedNetworks__1=…`. A value without the `__0` suffix is not read as a list.
 
+### Signing In Needs HTTPS
+
+People who open Lighthouse from another machine can sign in only over HTTPS. After signing in, the browser keeps a session cookie, and it accepts and sends that cookie only over HTTPS, so that nobody on the network can copy it. Over plain HTTP the sign-in does not complete. Most browsers make an exception for `http://localhost`, so you can try it out on the same machine without HTTPS.
+
+There are two ways to get HTTPS:
+
+- [Your own certificate](./configuration.html#certificate) in Lighthouse
+- A reverse proxy with HTTPS in front of Lighthouse, see [below](#running-behind-a-reverse-proxy)
+
+If authentication is on and HTTPS is off in Lighthouse, the start-up log reminds you: *Signing in from another machine needs HTTPS.* With a reverse proxy that provides HTTPS, you have already done what it asks.
+
 ### Running Behind a Reverse Proxy
 
 Lighthouse builds the sign-in redirect URI (`{scheme}://{host}/api/auth/callback`) from the request it receives. It does **not** use `Lighthouse__BaseUrl` for this.

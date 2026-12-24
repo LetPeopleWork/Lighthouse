@@ -122,7 +122,7 @@ Lighthouse is **not** intended for:
 │                    (React Frontend)                         │
 └─────────────────────────────────────────────────────────────┘
                               │
-                              │ HTTPS
+                              │ HTTP, or HTTPS (see 4.4)
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
 │                    Lighthouse Backend                       │
@@ -154,7 +154,7 @@ Lighthouse is **not** intended for:
 | Backend | .NET 11, ASP.NET Core |
 | Database | SQLite (default) or PostgreSQL |
 | Authentication | Token-based (user-configured) |
-| Communication | HTTPS (TLS 1.2+) |
+| Communication | Outbound: HTTPS (TLS 1.2+). Browser to Lighthouse: HTTPS with a certificate of the operator or a reverse proxy, otherwise HTTP |
 
 ### 3.3 External Integrations
 
@@ -200,8 +200,10 @@ See architecture diagram in Section 3. Key flows:
 ### 4.4 Data in Transit
 
 - All external API calls use HTTPS (TLS 1.2+)
-- Local UI-to-backend communication uses HTTPS by default
-- Certificate can be user-provided or self-signed (for development)
+- Lighthouse ships no certificate. Without one it answers over HTTP only. Outside a container it listens only on the machine it runs on until the operator sets an address
+- The operator turns on HTTPS with an own certificate, or puts a reverse proxy with HTTPS in front
+- A configured certificate that cannot be used stops the start; Lighthouse does not fall back to HTTP
+- The session cookie is sent only over HTTPS, so signing in from another machine needs it
 
 ---
 
@@ -214,7 +216,7 @@ A full risk assessment is maintained separately. Summary of key risk areas:
 | Risk Area | Severity | Likelihood | Mitigation |
 |-----------|----------|------------|------------|
 | Credential exposure | High | Low | Encryption at rest, secure configuration |
-| Unauthorized access | High | Low | HTTPS, user-managed access control |
+| Unauthorized access | High | Low | HTTPS set up by the operator, user-managed access control |
 | Dependency vulnerabilities | Medium | Medium | Dependabot alerts; Renovate updates (7-day minimum release age, merged automatically once the required checks pass) |
 | Data integrity | Medium | Low | Database transactions, input validation |
 | Denial of service | Low | Low | Self-hosted (user manages infrastructure) |
@@ -247,7 +249,7 @@ Lighthouse is self-hosted software. Users accept responsibility for:
 |-----------|----------------|
 | Least privilege | Minimal permissions required for operation |
 | Defense in depth | Multiple layers of validation and protection |
-| Secure defaults | HTTPS enabled, minimal default exposure |
+| Secure defaults | Minimal default exposure: a server that is not in a container answers only on its own machine until the operator sets an address; no shared TLS certificate is shipped |
 | Fail secure | Errors do not expose sensitive information |
 
 ### 6.2 Implemented Controls
@@ -255,7 +257,7 @@ Lighthouse is self-hosted software. Users accept responsibility for:
 | Control | Description | Status |
 |---------|-------------|--------|
 | Token encryption | API tokens encrypted at rest with unique per-installation keys | ✅ Implemented |
-| HTTPS | TLS encryption for all connections | ✅ Implemented |
+| HTTPS | TLS encryption for all outbound connections to work tracking systems; for browser connections with a certificate of the operator or a reverse proxy | ✅ Implemented |
 | Input validation | API input validation and sanitization | ✅ Implemented |
 | Dependency scanning | Dependabot vulnerability alerts; automated dependency updates via Renovate (7-day minimum release age) | ✅ Implemented |
 | Code signing | Signed executables (Windows, macOS) | ✅ Implemented |

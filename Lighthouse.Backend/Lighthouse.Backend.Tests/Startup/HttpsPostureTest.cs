@@ -14,6 +14,8 @@ namespace Lighthouse.Backend.Tests.Startup
     {
         private static readonly (string, string)[] AnHttpsAddress = [("urls", "http://localhost:8080;https://localhost:8443")];
 
+        private static readonly PublishedKeys NoPublishedKeys = new([]);
+
         private X509Certificate2 developmentCertificate = null!;
         private X509Certificate2 ownCertificate = null!;
 
@@ -34,7 +36,7 @@ namespace Lighthouse.Backend.Tests.Startup
         [Test]
         public void Development_WithADevelopmentCertificate_UsesIt()
         {
-            var posture = HttpsPosture.Decide(Addresses(AnHttpsAddress), null, () => developmentCertificate, isDevelopment: true);
+            var posture = HttpsPosture.Decide(Addresses(AnHttpsAddress), null, NoPublishedKeys, () => developmentCertificate, isDevelopment: true);
 
             Assert.That(CertificateOf(posture), Is.SameAs(developmentCertificate));
         }
@@ -42,7 +44,7 @@ namespace Lighthouse.Backend.Tests.Startup
         [Test]
         public void Development_WithoutADevelopmentCertificate_TurnsHttpsOff()
         {
-            var posture = HttpsPosture.Decide(Addresses(AnHttpsAddress), null, () => null, isDevelopment: true);
+            var posture = HttpsPosture.Decide(Addresses(AnHttpsAddress), null, NoPublishedKeys, () => null, isDevelopment: true);
 
             Assert.That(posture, Is.InstanceOf<HttpsPosture.Off>());
         }
@@ -50,7 +52,7 @@ namespace Lighthouse.Backend.Tests.Startup
         [Test]
         public void OutsideDevelopment_ADevelopmentCertificateIsNeverUsed()
         {
-            var posture = HttpsPosture.Decide(Addresses(AnHttpsAddress), null, () => developmentCertificate, isDevelopment: false);
+            var posture = HttpsPosture.Decide(Addresses(AnHttpsAddress), null, NoPublishedKeys, () => developmentCertificate, isDevelopment: false);
 
             Assert.That(posture, Is.InstanceOf<HttpsPosture.Off>());
         }
@@ -58,7 +60,7 @@ namespace Lighthouse.Backend.Tests.Startup
         [Test]
         public void Development_AnOwnCertificateGoesBeforeTheDevelopmentCertificate()
         {
-            var posture = HttpsPosture.Decide(Addresses(AnHttpsAddress), ownCertificate, () => developmentCertificate, isDevelopment: true);
+            var posture = HttpsPosture.Decide(Addresses(AnHttpsAddress), ownCertificate, NoPublishedKeys, () => developmentCertificate, isDevelopment: true);
 
             Assert.That(CertificateOf(posture), Is.SameAs(ownCertificate));
         }
@@ -68,7 +70,7 @@ namespace Lighthouse.Backend.Tests.Startup
         {
             var addresses = Addresses([.. AnHttpsAddress, ("Kestrel:Certificates:Default:Path", "own.pfx")]);
 
-            var posture = HttpsPosture.Decide(addresses, null, () => developmentCertificate, isDevelopment: true);
+            var posture = HttpsPosture.Decide(addresses, null, NoPublishedKeys, () => developmentCertificate, isDevelopment: true);
 
             Assert.That(posture, Is.InstanceOf<HttpsPosture.LeftToTheWebServer>());
         }
@@ -76,7 +78,7 @@ namespace Lighthouse.Backend.Tests.Startup
         [Test]
         public void Development_ADevelopmentCertificateOpensNoAddressThatWasNotConfigured()
         {
-            var posture = HttpsPosture.Decide(Addresses([]), null, () => developmentCertificate, isDevelopment: true);
+            var posture = HttpsPosture.Decide(Addresses([]), null, NoPublishedKeys, () => developmentCertificate, isDevelopment: true);
 
             Assert.That(posture.Addresses, Is.EqualTo(AddressChange.None));
         }

@@ -17,7 +17,7 @@ After you're done with the configuration, check out the [Concepts](../concepts/c
 Lighthouse is using the file `appsettings.json` for it's configuration. You can either override/provide your own file, or use command line parameters or environment variables to override individual values.
 
 ## Environment Variables
-You can use environment variables to override the default configuration options specified in the `appsettings.json` file. For this, simply set a variable with the value you'd like to have. As an example, if you want to adjust the _Https Endpoint Url_ to be listening on port **1886**, you can do so by setting the variable `Kestrel__Endpoints__Https__Url` to `https://*:1886`
+You can use environment variables to override the default configuration options specified in the `appsettings.json` file. For this, simply set a variable with the value you'd like to have. As an example, if you want to adjust the _Https Endpoint Url_ to be listening on port **1886**, you can do so by setting the variable `Kestrel__Endpoints__Https__Url` to `https://*:1886`. An HTTPS address opens only when a [certificate](#certificate) is configured.
 
 Environment variables are the preferred way to provide configuration if you run Lighthouse via docker.
 
@@ -88,35 +88,43 @@ Instants are deliberately **not** affected: audit stamps, token expiry, sync boo
 Changing the zone on a running instance shifts the day the next readings are filed under. Existing history is not rewritten and nothing is lost — a chart may show one day's reading landing on the neighbouring day at the moment of the change. See the release notes for the details.
 
 ## Http & Https URL
-By default, Lighthouse will listen on Ports 5000 (http) and 5001 (https). On macOS, the HTTP port defaults to 5002 instead of 5000 to avoid conflicts with the AirPlay Receiver service that commonly uses port 5000. You might want to override this, for example if you want to expose Lighthouse on the default ports (80/443), or need to adjust it to whatever makes sense in your environment.
+By default, Lighthouse answers over HTTP on `http://localhost:5000`, which only the machine it runs on can reach. HTTPS opens only when a [certificate](#certificate) is configured.
 
 **Default Values:**
-- Http URL: `http://*:5000` (Windows/Linux) or `http://*:5002` (macOS)
-- Https URL: `https://*:5001`
+
+| | Http URL | Https URL |
+|---|---|---|
+| Without a certificate | `http://localhost:5000` | none |
+| With your own certificate | `http://localhost:5000` | `https://localhost:5001` |
+
+You can override this, for example to make Lighthouse reachable from other machines, or to use the default ports (80/443).
 
 **Override Options:**
-- Command Line: 
+- Command Line:
   - `--Kestrel:Endpoints:Http:Url`
   - `--Kestrel:Endpoints:Https:Url`
 - Environment Variables:
   - `Kestrel__Endpoints__Http__Url`
   - `Kestrel__Endpoints__Https__Url`
 
+An address with `*` instead of `localhost`, such as `http://*:5000`, is reachable from other machines. As soon as you set an address, the default addresses no longer apply: if you want both HTTP and HTTPS, set both.
+
+If you set an HTTPS address but no certificate, Lighthouse still starts. That address stays closed, your HTTP address works as before, and the log says that HTTPS is off. If you set no HTTP address either, Lighthouse answers on `http://localhost:5000`.
+
 ### Docker
-When running in Docker, Lighthouse internally uses port 443 (HTTPS) and port 80 (HTTP). You can map these ports to any external port you want:
+When running in Docker, Lighthouse answers on port 80 (HTTP) inside the container. You can map it to any port you want:
 ```bash
-docker run -p 443:443 -p 80:80 ghcr.io/letpeoplework/lighthouse:latest
+docker run -p 80:80 ghcr.io/letpeoplework/lighthouse:latest
 ```
 
 This mapping means: `-p [host-port]:[container-port]`
 
-For example, to map container port 443 to host port 8081:
+For example, to map container port 80 to host port 8080:
 ```bash
-docker run -p 8081:443 ghcr.io/letpeoplework/lighthouse:latest
+docker run -p 8080:80 ghcr.io/letpeoplework/lighthouse:latest
 ```
 
-{: .note}
-When running Lighthouse outside of Docker, it will use the default ports 5000/5001 (Windows/Linux) or 5002/5001 (macOS) unless overridden.
+Port 443 (HTTPS) answers only when you mount a certificate into the container, see [Certificate](#certificate-in-docker).
 
 ## Database
 Lighthouse can work with different databases. Currently it supports [SQLite](https://www.sqlite.org/) and [postgresql](https://www.postgresql.org/) databases to store the data.
@@ -335,11 +343,14 @@ The pass is safe to interrupt and safe to repeat. A rotation only ever **adds** 
 Only one rotation or move runs at a time. Starting a second one while the first is still going waits for it rather than running alongside it, and two started at the same moment do not interfere.
 
 ## Certificate
-In order to run Lighthouse via secure https connection, we need to specify a certificate.
+Lighthouse comes without a certificate and answers over HTTP only. There are two ways to use HTTPS:
 
-**Default Values:**
-- Certificate File: `certs/LighthouseCert.pfx`
-- Certificate Password: none
+- Give Lighthouse your own certificate, as described here.
+- Put a reverse proxy (nginx, Traefik, a load balancer, a Kubernetes Ingress) in front of Lighthouse. The proxy has the certificate and answers over HTTPS, and Lighthouse needs none. If people sign in, also tell Lighthouse which proxy to trust, see [Running Behind a Reverse Proxy](./authentication.html#running-behind-a-reverse-proxy).
+
+You need one of the two if people [sign in](./authentication.html#signing-in-needs-https) to Lighthouse from another machine.
+
+**Default Values:** none
 
 **Override Options:**
 - Command Line:
@@ -349,10 +360,44 @@ In order to run Lighthouse via secure https connection, we need to specify a cer
   - `Certificate__Path`
   - `Certificate__Password`
 
-There is a default certificate delivered with the app, however, this is not tailored for your environment and you must trust it first.
+The certificate must be a `.pfx` file that also holds the private key. If you set no address, Lighthouse then opens `https://localhost:5001` beside `http://localhost:5000`. To use other addresses, see [Http & Https URL](#http--https-url).
 
 {: .important}
 If your certificate has no password, don't pass an empty string, but omit the whole password. On certain operating systems, an empty password is treated differently from an omitted one, potentially causing errors during startup.
+
+{: .note}
+Lighthouse does not choose how a browser and the server agree on the encryption keys. The TLS library of the operating system does that (OpenSSL in the Docker image and on Linux, Schannel on Windows), or the reverse proxy in front with its own TLS library. OpenSSL 3.5 or newer offers a post-quantum key exchange (the hybrid X25519MLKEM768) by default. Your certificate and the settings of Lighthouse have no influence on it.
+
+### When the Certificate cannot be used
+If you configure a certificate that Lighthouse cannot use, Lighthouse does not start. It does not fall back to HTTP, because you would then believe that the connection is encrypted. The log names the file and the reason:
+
+```
+FATAL: The certificate MyCustomCertificate.pfx cannot be used: the password in Certificate:Password is wrong. Correct Certificate:Path and Certificate:Password, or remove both to run without HTTPS.
+```
+
+| The log says | What to do |
+|---|---|
+| there is no file at … | Correct the path. A path that is not absolute starts in the folder from which Lighthouse is started. |
+| it is a folder, not a file | Name the file. Docker creates an empty folder when the file you mount does not exist on your machine. |
+| the user that runs Lighthouse has no permission to read the file | Let that user read the file. For Docker, see [below](#certificate-in-docker). |
+| the file cannot be read, perhaps because another program is using it | Close the other program, or check the disk or network share. |
+| it is not a certificate in the .pfx format, or the file is damaged | Create a `.pfx` file, for example with step 3 [below](#creating-a-new-certificate). |
+| the password in Certificate:Password is wrong | Correct the password. |
+| it needs a password, and Certificate:Password is not set | Set the password. |
+| it holds no private key | Create the `.pfx` file again with the private key. |
+
+### The Certificate of earlier Versions
+Versions up to v26.12.23.1 shipped a certificate, `certs/LighthouseCert.pfx`. Its private key is public, so anyone can read or fake a connection that uses it. Later versions do not ship it.
+
+If your installation still has that file and uses it for an HTTPS address, HTTPS keeps working, and every start writes this warning to the log and to [Recent problems](../settings/taskmanager.html#recent-problems):
+
+```
+HTTPS uses the certificate that earlier versions of Lighthouse shipped. Its private key is public, so this connection is not protected. Replace it with your own certificate.
+```
+
+To replace it, set `Certificate:Path` (and `Certificate:Password`, if yours has one) to your own certificate, restart Lighthouse, and delete the old file. If you want no HTTPS, remove both settings instead.
+
+If your settings still name `certs/LighthouseCert.pfx` but the file is gone, Lighthouse starts over HTTP only, and the log says that HTTPS is off.
 
 ### Creating a new Certificate
 If you want to create a new certificate, you can do so via [OpenSSL](https://www.openssl.org/).
@@ -369,18 +414,24 @@ In step 3, you will be asked to provide a password. If you do, you have to speci
 
 ### Using a custom Certificate
 
-You know have a new file `MyCustomCertificate.pfx` that you could use instead of the default:
+You now have a new file `MyCustomCertificate.pfx` that Lighthouse can use:
 ```bash
 Lighthouse.exe --Certificate:Path="MyCustomCertificate.pfx" --Certificate:Password="Password"
 ```
 
-If you then navigate to the Lighthouse URL, your browser might ask you to trust the certificate first. You can also inspect it and it should show the data you provided during the creation process.
+If you then open `https://localhost:5001`, your browser might ask you to trust the certificate first. You can also inspect it and it should show the data you provided during the creation process.
 
 ### Docker
+{: #certificate-in-docker}
 To provide the custom certificate to your instance running in docker, mount the certificate file itself read-only and point at it. In the following example, we assume that *MyCustomCertificate.pfx* is in the local folder:
 ```bash
-docker run -v "./MyCustomCertificate.pfx:/app/certs/MyCustomCertificate.pfx:ro" -e "Certificate__Path=/app/certs/MyCustomCertificate.pfx" -e "Certificate__Password=Password" ghcr.io/letpeoplework/lighthouse:latest
+docker run -p 80:80 -p 443:443 -v "./MyCustomCertificate.pfx:/app/certs/MyCustomCertificate.pfx:ro" -e "Certificate__Path=/app/certs/MyCustomCertificate.pfx" -e "Certificate__Password=Password" ghcr.io/letpeoplework/lighthouse:latest
 ```
+
+Port 443 now answers over HTTPS, and port 80 still answers over HTTP.
+
+{: .important}
+The user inside the container must be able to read the file. A `.pfx` file that openssl creates is readable only by the person who created it (`ls -l` shows `-rw-------`), so Lighthouse would not start. On Linux, give the file to the container's user, which has the number 1654: `sudo chown 1654 MyCustomCertificate.pfx`. It then stays unreadable for everyone else on your machine.
 
 {: .note}
 Reading a file from your machine is fine; writing to a folder on it is not, because the image runs as a non-root user. That is why the certificate is mounted read-only and on its own path, rather than through the data directory.
