@@ -1,0 +1,20 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": [
+      "**/Modules/FlowMetrics/Domain/StateHistory.cs",
+      "**/Modules/FlowMetrics/Domain/AgeInStateCalculator.cs",
+      "**/Modules/FlowMetrics/Domain/CumulativeStateTimeCalculator.cs",
+      "**/Modules/FlowMetrics/Domain/NamedCycleTimeCalculator.cs"
+    ],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.AgeInStateCalculatorTest|FullyQualifiedName~.CumulativeStateTimeCalculatorTest|FullyQualifiedName~.NamedCycleTimeCalculatorTest|FullyQualifiedName~.NamedCycleTimeAnswerTest|FullyQualifiedName~.NamedCycleTimePopulationTest|FullyQualifiedName~.TeamMetricsServiceTests|FullyQualifiedName~.UpperUnitMetricsServiceTests|FullyQualifiedName~Tests.Acceptance.TimeInState)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
