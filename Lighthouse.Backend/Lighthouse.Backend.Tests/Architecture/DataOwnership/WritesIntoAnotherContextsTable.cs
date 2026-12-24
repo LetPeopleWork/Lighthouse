@@ -48,11 +48,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             "Lighthouse.Backend.Models.WorkTrackingSystemConnection -> AdditionalFieldDefinition",
             "Lighthouse.Backend.Models.WorkTrackingSystemConnection -> WriteBackMappingDefinition",
             "Lighthouse.Backend.Services.Implementation.Repositories.EmbedSessionTokenRepository -> EmbedSessionToken",
-            "Lighthouse.Backend.Services.Implementation.Seeding.AppSettingSeeder -> AppSetting",
-            "Lighthouse.Backend.Services.Implementation.Seeding.CategoryListNormalisationSeeder+ListsSnapshot -> Unit",
             "Lighthouse.Backend.Services.Implementation.Seeding.EveryoneSignedInSeeder -> EveryoneSignedInSetting",
-            "Lighthouse.Backend.Services.Implementation.Seeding.OptionalFeatureSeeder -> OptionalFeature",
-            "Lighthouse.Backend.Services.Implementation.Seeding.TerminologySeeder -> TerminologyEntry",
         ];
     }
 }
