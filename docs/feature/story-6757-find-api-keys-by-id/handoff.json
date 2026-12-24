@@ -652,7 +652,7 @@
 "C": 3,
 "D": 7,
 "E": 12,
-"F": 477,
+"F": 501,
 "K": 9,
 "L": 5,
 "N": 4,
@@ -2065,6 +2065,91 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F478"
+],
+"verdict": "met"
+},
+"E10": {
+"observations": [
+"F485"
+],
+"reason": "F486",
+"verdict": "not_examined"
+},
+"E11": {
+"observations": [
+"F479",
+"F485"
+],
+"reason": "F487",
+"verdict": "not_examined"
+},
+"E12": {
+"observations": [
+"F488",
+"F478",
+"F483"
+],
+"reason": "F489",
+"verdict": "not_examined"
+},
+"E2": {
+"observations": [
+"F479"
+],
+"reason": "F480",
+"verdict": "not_examined"
+},
+"E3": {
+"observations": [
+"F478"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F479"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F478"
+],
+"reason": "F481",
+"verdict": "not_examined"
+},
+"E6": {
+"observations": [
+"F478"
+],
+"reason": "F482",
+"verdict": "not_examined"
+},
+"E7": {
+"observations": [
+"F483"
+],
+"verdict": "met"
+},
+"E8": {
+"observations": [
+"F483",
+"F479"
+],
+"reason": "F484",
+"verdict": "not_examined"
+},
+"E9": {
+"observations": [
+"F483"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -2567,10 +2652,34 @@
 "F475": "Wrong old-form keys are sent while every old key has been used",
 "F476": "Each is simply refused and none of them uses up the limit",
 "F477": "Once all old keys are switched nobody meets the limit",
+"F478": "PROBE sign-in (api-keys-show sign-in), real server. Alex and Sam each created a key; value shown at creation: 'lh_1d52c71f...' (63 chars; parts lh, ID 16 chars, secret 43) and 'lh_16da94b1...' (63 chars). Sending exactly that value and listing own keys: with Alex's key -> list: 'Alex older key', 'Alex new key'; with Sam's key -> 'Sam older key', 'Sam new key'. Key column field keyStart: Alex older key = None; Alex new key = 'lh_1d52c71f'. Secret of Alex's key appears in list answer: False. Wrong keys in new form: unknown ID -> status 401, body empty, headers content-length 0, connection close, server Kestrel (Date header excluded). Wrong secret for real ID: exactly same answer. Sam's secret with Alex's ID: same. Secret missing: same. Extra separator: same. Wrong characters: same. Last character missing: same. Delete Sam's new key: status 204; with deleted key -> 401; with Alex's key -> 200.",
+"F479": "PROBE speed (api-keys-show speed), real server, middle of 30 requests in ms measured from outside. 2 stored keys: sign-in new key 5.2; refused unknown ID 2.1; refused wrong secret real ID 2.2; statuses of 60 refusals [401]. About 500 stored keys, key created first: sign-in new key 14.9; refused unknown ID 2.9; refused wrong secret 3.4; statuses [401]. About 500 stored keys, key created last: sign-in new key 4.7; refused unknown ID 4.2; refused wrong secret 2.4; statuses [401]. 200 wrong new keys in a row while an unused older key exists: statuses [401], middle 1.4, slowest 3.1. Unused older key right after them: status 200 (429 would mean limit used up).",
 "F48": "IUserProfileReader",
+"F480": "unobservable: only one 30-request middle per case; first-created key with 500 stored keys read 14.9 ms against 5.2 ms with 2 keys and 4.7 ms for the last-created key; cannot tell a stored-count effect from warm-up; internal lookup and hash counts not visible",
+"F481": "unobservable: data column value lh_1d52c71f read for the new key, dash for old; column position after Name, narrow-screen look, loading and failure looks not captured; frontend test name only, not a rendered observation",
+"F482": "unobservable: list answer holds no secret and old key keyStart is None; the rendered dash, the view after a reload, and whether the secret is sent elsewhere were not captured",
+"F483": "PROBE upgrade (api-keys-show upgrade), real server. Older key stored by earlier version, first use after update: list of keys returned with older keys 1..k (list shown as 'older key 1, older key 2, older key 3, older k...'); times first 168 ms, second 16 ms, third 7 ms. Key column keyStart for older keys 1-6 = None (dash). Middle of 30 requests: used older key 7.1 ms, new key 7.6 ms. After server restart: used older key status 200, 20 ms. Two requests at same moment with unused older keys 2,3,4: statuses [200,200] each; next use status 200 (6, 4, 3 ms). Databases covered: not stated by output.",
+"F484": "unobservable: after first use the old key matched a new key in timing (7.1 vs 7.6 ms) and survived restart; behaviour of a used old key under a used-up limit and a failed first attempt not captured (limit probe timed out, O4)",
+"F485": "PROBE limit (api-keys-show limit) produced no observation: refused by probe with ProbeTimedOut: 'api-keys-show did not exit within 60 seconds', command ended. Remedy named by host: a suite in .nwave/examine.json, or a raised timeout committed and prompt rebuilt. No suite is listed in this workspace; no retry made (identical call would time out the same way).",
+"F486": "unobservable: limit probe ended by ProbeTimedOut at 60 s; no burst of old-form slow checks observed",
+"F487": "unobservable: limit never reached in the captures; O2 used only new-form wrong keys; O4 produced nothing",
+"F488": "READ docs/settings/apikeys.md (public user page, nwdes examine read). Says: key form lh_<id>_<secret>; ID 16 chars, shown as lh_ plus first 8 chars of ID followed by an ellipsis in Key column; old-form key shows a dash; plaintext shown once only, no reveal; older keys keep working, no end date, first sign-in stores a fast check by itself, Key column keeps a dash; limit 10 requests per 60 s causing slow check, counted across all callers per server; beyond limit answered 429 Too Many Requests with Retry-After, says nothing about right or wrong key; heading 'Too Many Attempts'; lh_ form never meets limit; older key that signed in since update never meets limit. Does not use the words 'too many attempts' as answer text. Consistent with O1 (keyStart, dash, lh_ form, refusals), O2 (lh_ form not limited), O3 (dash after first use, restart). Limit statements not checked: O4 timed out.",
+"F489": "unobservable: form, Key column dash, and first-use text agree with O1 and O3; the limit text (429, Retry-After, 10 per 60 s, per server) was not checked against any product observation (O4 timed out)",
 "F49": "Http adapters -> Access.Application -> Access.Domain and the shared ApiKey; the persistence adapter implements IApiKeyRepository. Access.Domain reaches only the shared kernel and the base library.",
+"F490": "api-keys-show limit ended by ProbeTimedOut at 60 s; E10 and E11 and part of E8 unobserved",
+"F491": "a burst of old-form slow checks needs the limit topic, which runs about 90 s and cannot finish within the probe timeout",
+"F492": "owner declares a suite in .nwave/examine.json that starts the server, runs the burst and stops it, or raises the probe timeout (committed, prompt rebuilt); then re-examine E8, E10, E11",
+"F493": "nwdes examine probe api-keys-show limit (observation O4)",
+"F494": "EXA-2 answer no: wrong-key refusals say nothing about what failed or how to fix",
+"F495": "401 with empty body for unknown ID, wrong secret, broken forms (O1); EXA-2 expects a user-facing reason and fix; P2 requires the answer to hide which was wrong, so the two requirements conflict for this surface",
+"F496": "owner decides whether EXA-2 covers API key refusals, given P2",
+"F497": "nwdes examine probe api-keys-show sign-in (observation O1)",
+"F498": "E12 wording gap: user page names 429 Too Many Requests, promise names a too many attempts answer",
+"F499": "the page heading says Too Many Attempts but the answer described is status 429 with Retry-After; the wording of the body was not observed",
 "F5": "any number of stored API keys",
 "F50": "The answer to a request with a key: signed in as an owner, refused, or too many attempts",
+"F500": "owner confirms the answer text the product sends and aligns page or promise",
+"F501": "docs/settings/apikeys.md section Too Many Attempts (observation O5)",
 "F51": "An unknown ID, a wrong secret and a broken form",
 "F52": "The keys of an owner as listed, with the start of each new key",
 "F53": "A switched old key from one not switched yet",
@@ -2624,6 +2733,28 @@
 "F97": "A key is deleted, or one of its limiting rows is removed with its unit, while it is being checked",
 "F98": "No access for the deleted key",
 "F99": "That one request fails with a server error, as today"
+},
+"outside": {
+"notes": [
+{
+"how": "F492",
+"locator": "F493",
+"what": "F490",
+"why": "F491"
+},
+{
+"how": "F496",
+"locator": "F497",
+"what": "F494",
+"why": "F495"
+},
+{
+"how": "F500",
+"locator": "F501",
+"what": "F498",
+"why": "F499"
+}
+]
 },
 "product": {
 "decisions": [

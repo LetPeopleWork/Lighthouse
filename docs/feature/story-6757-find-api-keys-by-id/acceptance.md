@@ -1510,4 +1510,194 @@ None.
 
 ## Examination
 
+### E1
+
+met
+
+#### Observations
+
+```text
+PROBE sign-in (api-keys-show sign-in), real server. Alex and Sam each created a key; value shown at creation: 'lh_1d52c71f...' (63 chars; parts lh, ID 16 chars, secret 43) and 'lh_16da94b1...' (63 chars). Sending exactly that value and listing own keys: with Alex's key -> list: 'Alex older key', 'Alex new key'; with Sam's key -> 'Sam older key', 'Sam new key'. Key column field keyStart: Alex older key = None; Alex new key = 'lh_1d52c71f'. Secret of Alex's key appears in list answer: False. Wrong keys in new form: unknown ID -> status 401, body empty, headers content-length 0, connection close, server Kestrel (Date header excluded). Wrong secret for real ID: exactly same answer. Sam's secret with Alex's ID: same. Secret missing: same. Extra separator: same. Wrong characters: same. Last character missing: same. Delete Sam's new key: status 204; with deleted key -> 401; with Alex's key -> 200.
+```
+
+### E2
+
+not_examined
+
+#### Observations
+
+```text
+PROBE speed (api-keys-show speed), real server, middle of 30 requests in ms measured from outside. 2 stored keys: sign-in new key 5.2; refused unknown ID 2.1; refused wrong secret real ID 2.2; statuses of 60 refusals [401]. About 500 stored keys, key created first: sign-in new key 14.9; refused unknown ID 2.9; refused wrong secret 3.4; statuses [401]. About 500 stored keys, key created last: sign-in new key 4.7; refused unknown ID 4.2; refused wrong secret 2.4; statuses [401]. 200 wrong new keys in a row while an unused older key exists: statuses [401], middle 1.4, slowest 3.1. Unused older key right after them: status 200 (429 would mean limit used up).
+```
+
+```text
+unobservable: only one 30-request middle per case; first-created key with 500 stored keys read 14.9 ms against 5.2 ms with 2 keys and 4.7 ms for the last-created key; cannot tell a stored-count effect from warm-up; internal lookup and hash counts not visible
+```
+
+#### Waiver
+
+None.
+
+### E3
+
+met
+
+#### Observations
+
+```text
+PROBE sign-in (api-keys-show sign-in), real server. Alex and Sam each created a key; value shown at creation: 'lh_1d52c71f...' (63 chars; parts lh, ID 16 chars, secret 43) and 'lh_16da94b1...' (63 chars). Sending exactly that value and listing own keys: with Alex's key -> list: 'Alex older key', 'Alex new key'; with Sam's key -> 'Sam older key', 'Sam new key'. Key column field keyStart: Alex older key = None; Alex new key = 'lh_1d52c71f'. Secret of Alex's key appears in list answer: False. Wrong keys in new form: unknown ID -> status 401, body empty, headers content-length 0, connection close, server Kestrel (Date header excluded). Wrong secret for real ID: exactly same answer. Sam's secret with Alex's ID: same. Secret missing: same. Extra separator: same. Wrong characters: same. Last character missing: same. Delete Sam's new key: status 204; with deleted key -> 401; with Alex's key -> 200.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+PROBE speed (api-keys-show speed), real server, middle of 30 requests in ms measured from outside. 2 stored keys: sign-in new key 5.2; refused unknown ID 2.1; refused wrong secret real ID 2.2; statuses of 60 refusals [401]. About 500 stored keys, key created first: sign-in new key 14.9; refused unknown ID 2.9; refused wrong secret 3.4; statuses [401]. About 500 stored keys, key created last: sign-in new key 4.7; refused unknown ID 4.2; refused wrong secret 2.4; statuses [401]. 200 wrong new keys in a row while an unused older key exists: statuses [401], middle 1.4, slowest 3.1. Unused older key right after them: status 200 (429 would mean limit used up).
+```
+
+### E5
+
+not_examined
+
+#### Observations
+
+```text
+PROBE sign-in (api-keys-show sign-in), real server. Alex and Sam each created a key; value shown at creation: 'lh_1d52c71f...' (63 chars; parts lh, ID 16 chars, secret 43) and 'lh_16da94b1...' (63 chars). Sending exactly that value and listing own keys: with Alex's key -> list: 'Alex older key', 'Alex new key'; with Sam's key -> 'Sam older key', 'Sam new key'. Key column field keyStart: Alex older key = None; Alex new key = 'lh_1d52c71f'. Secret of Alex's key appears in list answer: False. Wrong keys in new form: unknown ID -> status 401, body empty, headers content-length 0, connection close, server Kestrel (Date header excluded). Wrong secret for real ID: exactly same answer. Sam's secret with Alex's ID: same. Secret missing: same. Extra separator: same. Wrong characters: same. Last character missing: same. Delete Sam's new key: status 204; with deleted key -> 401; with Alex's key -> 200.
+```
+
+```text
+unobservable: data column value lh_1d52c71f read for the new key, dash for old; column position after Name, narrow-screen look, loading and failure looks not captured; frontend test name only, not a rendered observation
+```
+
+#### Waiver
+
+None.
+
+### E6
+
+not_examined
+
+#### Observations
+
+```text
+PROBE sign-in (api-keys-show sign-in), real server. Alex and Sam each created a key; value shown at creation: 'lh_1d52c71f...' (63 chars; parts lh, ID 16 chars, secret 43) and 'lh_16da94b1...' (63 chars). Sending exactly that value and listing own keys: with Alex's key -> list: 'Alex older key', 'Alex new key'; with Sam's key -> 'Sam older key', 'Sam new key'. Key column field keyStart: Alex older key = None; Alex new key = 'lh_1d52c71f'. Secret of Alex's key appears in list answer: False. Wrong keys in new form: unknown ID -> status 401, body empty, headers content-length 0, connection close, server Kestrel (Date header excluded). Wrong secret for real ID: exactly same answer. Sam's secret with Alex's ID: same. Secret missing: same. Extra separator: same. Wrong characters: same. Last character missing: same. Delete Sam's new key: status 204; with deleted key -> 401; with Alex's key -> 200.
+```
+
+```text
+unobservable: list answer holds no secret and old key keyStart is None; the rendered dash, the view after a reload, and whether the secret is sent elsewhere were not captured
+```
+
+#### Waiver
+
+None.
+
+### E7
+
+met
+
+#### Observations
+
+```text
+PROBE upgrade (api-keys-show upgrade), real server. Older key stored by earlier version, first use after update: list of keys returned with older keys 1..k (list shown as 'older key 1, older key 2, older key 3, older k...'); times first 168 ms, second 16 ms, third 7 ms. Key column keyStart for older keys 1-6 = None (dash). Middle of 30 requests: used older key 7.1 ms, new key 7.6 ms. After server restart: used older key status 200, 20 ms. Two requests at same moment with unused older keys 2,3,4: statuses [200,200] each; next use status 200 (6, 4, 3 ms). Databases covered: not stated by output.
+```
+
+### E8
+
+not_examined
+
+#### Observations
+
+```text
+PROBE upgrade (api-keys-show upgrade), real server. Older key stored by earlier version, first use after update: list of keys returned with older keys 1..k (list shown as 'older key 1, older key 2, older key 3, older k...'); times first 168 ms, second 16 ms, third 7 ms. Key column keyStart for older keys 1-6 = None (dash). Middle of 30 requests: used older key 7.1 ms, new key 7.6 ms. After server restart: used older key status 200, 20 ms. Two requests at same moment with unused older keys 2,3,4: statuses [200,200] each; next use status 200 (6, 4, 3 ms). Databases covered: not stated by output.
+```
+
+```text
+PROBE speed (api-keys-show speed), real server, middle of 30 requests in ms measured from outside. 2 stored keys: sign-in new key 5.2; refused unknown ID 2.1; refused wrong secret real ID 2.2; statuses of 60 refusals [401]. About 500 stored keys, key created first: sign-in new key 14.9; refused unknown ID 2.9; refused wrong secret 3.4; statuses [401]. About 500 stored keys, key created last: sign-in new key 4.7; refused unknown ID 4.2; refused wrong secret 2.4; statuses [401]. 200 wrong new keys in a row while an unused older key exists: statuses [401], middle 1.4, slowest 3.1. Unused older key right after them: status 200 (429 would mean limit used up).
+```
+
+```text
+unobservable: after first use the old key matched a new key in timing (7.1 vs 7.6 ms) and survived restart; behaviour of a used old key under a used-up limit and a failed first attempt not captured (limit probe timed out, O4)
+```
+
+#### Waiver
+
+None.
+
+### E9
+
+met
+
+#### Observations
+
+```text
+PROBE upgrade (api-keys-show upgrade), real server. Older key stored by earlier version, first use after update: list of keys returned with older keys 1..k (list shown as 'older key 1, older key 2, older key 3, older k...'); times first 168 ms, second 16 ms, third 7 ms. Key column keyStart for older keys 1-6 = None (dash). Middle of 30 requests: used older key 7.1 ms, new key 7.6 ms. After server restart: used older key status 200, 20 ms. Two requests at same moment with unused older keys 2,3,4: statuses [200,200] each; next use status 200 (6, 4, 3 ms). Databases covered: not stated by output.
+```
+
+### E10
+
+not_examined
+
+#### Observations
+
+```text
+PROBE limit (api-keys-show limit) produced no observation: refused by probe with ProbeTimedOut: 'api-keys-show did not exit within 60 seconds', command ended. Remedy named by host: a suite in .nwave/examine.json, or a raised timeout committed and prompt rebuilt. No suite is listed in this workspace; no retry made (identical call would time out the same way).
+```
+
+```text
+unobservable: limit probe ended by ProbeTimedOut at 60 s; no burst of old-form slow checks observed
+```
+
+#### Waiver
+
+None.
+
+### E11
+
+not_examined
+
+#### Observations
+
+```text
+PROBE speed (api-keys-show speed), real server, middle of 30 requests in ms measured from outside. 2 stored keys: sign-in new key 5.2; refused unknown ID 2.1; refused wrong secret real ID 2.2; statuses of 60 refusals [401]. About 500 stored keys, key created first: sign-in new key 14.9; refused unknown ID 2.9; refused wrong secret 3.4; statuses [401]. About 500 stored keys, key created last: sign-in new key 4.7; refused unknown ID 4.2; refused wrong secret 2.4; statuses [401]. 200 wrong new keys in a row while an unused older key exists: statuses [401], middle 1.4, slowest 3.1. Unused older key right after them: status 200 (429 would mean limit used up).
+```
+
+```text
+PROBE limit (api-keys-show limit) produced no observation: refused by probe with ProbeTimedOut: 'api-keys-show did not exit within 60 seconds', command ended. Remedy named by host: a suite in .nwave/examine.json, or a raised timeout committed and prompt rebuilt. No suite is listed in this workspace; no retry made (identical call would time out the same way).
+```
+
+```text
+unobservable: limit never reached in the captures; O2 used only new-form wrong keys; O4 produced nothing
+```
+
+#### Waiver
+
+None.
+
+### E12
+
+not_examined
+
+#### Observations
+
+```text
+READ docs/settings/apikeys.md (public user page, nwdes examine read). Says: key form lh_<id>_<secret>; ID 16 chars, shown as lh_ plus first 8 chars of ID followed by an ellipsis in Key column; old-form key shows a dash; plaintext shown once only, no reveal; older keys keep working, no end date, first sign-in stores a fast check by itself, Key column keeps a dash; limit 10 requests per 60 s causing slow check, counted across all callers per server; beyond limit answered 429 Too Many Requests with Retry-After, says nothing about right or wrong key; heading 'Too Many Attempts'; lh_ form never meets limit; older key that signed in since update never meets limit. Does not use the words 'too many attempts' as answer text. Consistent with O1 (keyStart, dash, lh_ form, refusals), O2 (lh_ form not limited), O3 (dash after first use, restart). Limit statements not checked: O4 timed out.
+```
+
+```text
+PROBE sign-in (api-keys-show sign-in), real server. Alex and Sam each created a key; value shown at creation: 'lh_1d52c71f...' (63 chars; parts lh, ID 16 chars, secret 43) and 'lh_16da94b1...' (63 chars). Sending exactly that value and listing own keys: with Alex's key -> list: 'Alex older key', 'Alex new key'; with Sam's key -> 'Sam older key', 'Sam new key'. Key column field keyStart: Alex older key = None; Alex new key = 'lh_1d52c71f'. Secret of Alex's key appears in list answer: False. Wrong keys in new form: unknown ID -> status 401, body empty, headers content-length 0, connection close, server Kestrel (Date header excluded). Wrong secret for real ID: exactly same answer. Sam's secret with Alex's ID: same. Secret missing: same. Extra separator: same. Wrong characters: same. Last character missing: same. Delete Sam's new key: status 204; with deleted key -> 401; with Alex's key -> 200.
+```
+
+```text
+PROBE upgrade (api-keys-show upgrade), real server. Older key stored by earlier version, first use after update: list of keys returned with older keys 1..k (list shown as 'older key 1, older key 2, older key 3, older k...'); times first 168 ms, second 16 ms, third 7 ms. Key column keyStart for older keys 1-6 = None (dash). Middle of 30 requests: used older key 7.1 ms, new key 7.6 ms. After server restart: used older key status 200, 20 ms. Two requests at same moment with unused older keys 2,3,4: statuses [200,200] each; next use status 200 (6, 4, 3 ms). Databases covered: not stated by output.
+```
+
+```text
+unobservable: form, Key column dash, and first-use text agree with O1 and O3; the limit text (429, Retry-After, 10 per 60 s, per server) was not checked against any product observation (O4 timed out)
+```
+
+#### Waiver
+
 None.
