@@ -1,0 +1,29 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Models/Auth/ApiKey.cs",
+      "**/Modules/Access/Application/ApiKeyService.cs",
+      "**/Services/Implementation/Repositories/ApiKeyRepository.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "FullyQualifiedName~.KeysAreFoundByTheirIdTest|FullyQualifiedName~.ApiKeyTextTest|FullyQualifiedName~.ApiKeyServiceTest|FullyQualifiedName~.ApiKeysAtThePortTest|FullyQualifiedName~.ApiKeyServiceCreatesAllOrNothingTest|FullyQualifiedName~.LimitedKeyUnderRuleAtThePortTest|FullyQualifiedName~.EmergencyAdminKeyLimitsTest|FullyQualifiedName~.ApiKeyAlreadySwitchedIsFoundFirstTest|FullyQualifiedName~.OldKeysAreSwitchedOnFirstUseTest|FullyQualifiedName~.ApiKeyOfAPersonWithoutAProfileTest",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
