@@ -1,0 +1,492 @@
+{
+"counters": {
+"F": 56,
+"P": 3,
+"S": 1,
+"T": 3
+},
+"design": {
+"paradigm": "object_oriented",
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WritesIntoAnotherContextsTable.cs",
+"public_oracle": {
+"expected": "F28",
+"falsifier": "F29",
+"promises": [
+"P1",
+"P2",
+"P3"
+],
+"stimulus": "F27"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter '(FullyQualifiedName~OnlyTheOwnerWritesItsTablesArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"id": "T1",
+"obligation": "F54",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter '(FullyQualifiedName~CompositionRootNamesModulesOnlyThroughTheirModuleArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"id": "T2",
+"obligation": "F55",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CompositionRootNamesModulesOnlyThroughTheirModuleArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter '(FullyQualifiedName~AccessModuleBoundariesArchUnitTest|FullyQualifiedName~AccessAndLicensing)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"id": "T3",
+"obligation": "F56",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+}
+],
+"constraints": [
+"F41",
+"F42",
+"F43"
+],
+"decisions": [
+"F30",
+"F31",
+"F32",
+"F33",
+"F34",
+"F35",
+"F36",
+"F37",
+"F38",
+"F39",
+"F40"
+],
+"impact": [
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Persistence/EmbedSessionTokenRepository.cs",
+"reason": "F7"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/EmbedSessionTokenRepository.cs",
+"reason": "F8"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IEmbedSessionTokenRepository.cs",
+"reason": "F9"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IEmbedSessionTokenRepository.cs",
+"reason": "F8"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Startup/EveryoneSignedInSeeder.cs",
+"reason": "F10"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Seeding/EveryoneSignedInSeeder.cs",
+"reason": "F8"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs",
+"reason": "F11"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F12"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/EmbedSessionTokenService.cs",
+"reason": "F13"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Adapters/Persistence/EmbedSessionTokenRepositoryTest.cs",
+"reason": "F14"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/EmbedSessionTokenRepositoryTest.cs",
+"reason": "F8"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/EmbedSessionTokenServiceTest.cs",
+"reason": "F15"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SystemWideAccess/EveryoneSignedInAtThePortTest.cs",
+"reason": "F16"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs",
+"reason": "F17"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs",
+"reason": "F18"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformDatabaseAndSeedingLayoutArchUnitTest.cs",
+"reason": "F19"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneMembership.cs",
+"reason": "F20"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneUnitTestPlacementTest.cs",
+"reason": "F21"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs",
+"reason": "F22"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "ARCHITECTURE.md",
+"reason": "F23"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
+"reason": "F24"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/product/architecture/adr-292-every-table-has-one-owning-context-and-only-that-context-writes-or-navigates-into-it.md",
+"reason": "F25"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/product/architecture/brief.md",
+"reason": "F26"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "catalogue",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs",
+"reason": "F49"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/StartUpSeederOrderPinTest.cs",
+"reason": "F50"
+}
+],
+"not_applicable": [
+{
+"analysis": "agreement",
+"reason": "F51"
+},
+{
+"analysis": "contract_tests",
+"reason": "F52"
+},
+{
+"analysis": "prefactoring",
+"reason": "F53"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/EmbedSessionTokenRepository.cs:8",
+"reason": "F44",
+"symbol": "EmbedSessionTokenRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs:9",
+"reason": "F45",
+"symbol": "AccessModule"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Startup/ApiKeyOwnerReconciliationSeeder.cs:8",
+"reason": "F46",
+"symbol": "ApiKeyOwnerReconciliationSeeder"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyPermissionStore.cs:6",
+"reason": "F47",
+"symbol": "IApiKeyPermissionStore"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ServicePortHarness.cs:28",
+"reason": "F48",
+"symbol": "ServicePortHarness"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/StartUpSeederOrderPinTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SystemWideAccess/EveryoneSignedInSeederTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ViewerEmbedSessionJourneyTests.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/EmbedSessionSingleUseConcurrencyTests.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Persistence/EmbedSessionTokenRepository.cs",
+"reason": "F7"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/EmbedSessionTokenRepository.cs",
+"reason": "F8"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IEmbedSessionTokenRepository.cs",
+"reason": "F9"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IEmbedSessionTokenRepository.cs",
+"reason": "F8"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Startup/EveryoneSignedInSeeder.cs",
+"reason": "F10"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Seeding/EveryoneSignedInSeeder.cs",
+"reason": "F8"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs",
+"reason": "F11"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F12"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/EmbedSessionTokenService.cs",
+"reason": "F13"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Adapters/Persistence/EmbedSessionTokenRepositoryTest.cs",
+"reason": "F14"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/EmbedSessionTokenRepositoryTest.cs",
+"reason": "F8"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/EmbedSessionTokenServiceTest.cs",
+"reason": "F15"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SystemWideAccess/EveryoneSignedInAtThePortTest.cs",
+"reason": "F16"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs",
+"reason": "F17"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs",
+"reason": "F18"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformDatabaseAndSeedingLayoutArchUnitTest.cs",
+"reason": "F19"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneMembership.cs",
+"reason": "F20"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneUnitTestPlacementTest.cs",
+"reason": "F21"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs",
+"reason": "F22"
+},
+{
+"change": "Extend",
+"path": "ARCHITECTURE.md",
+"reason": "F23"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
+"reason": "F24"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-292-every-table-has-one-owning-context-and-only-that-context-writes-or-navigates-into-it.md",
+"reason": "F25"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/brief.md",
+"reason": "F26"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter '(FullyQualifiedName~OnlyTheOwnerWritesItsTablesArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter '(FullyQualifiedName~EmbedSessionTokenRepositoryTest|FullyQualifiedName~EmbedSessionTokenServiceTest|FullyQualifiedName~EveryoneSignedInSeederTest|FullyQualifiedName~EveryoneSignedInAtThePortTest|FullyQualifiedName~StartUpSeederOrderPinTest|FullyQualifiedName~AccessAndLicensing|FullyQualifiedName~AccessModuleBoundariesArchUnitTest|FullyQualifiedName~PlatformDatabaseAndSeedingLayoutArchUnitTest|FullyQualifiedName~PlatformLane|FullyQualifiedName~CompositionRootNamesModulesOnlyThroughTheirModuleArchUnitTest|FullyQualifiedName~TestHostUseGuardTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter '(FullyQualifiedName~ViewerEmbedSessionJourneyTests|FullyQualifiedName~EmbedSessionSingleUseConcurrencyTests)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'"
+]
+}
+}
+},
+"facts": {
+"F1": "Story 6870, feature C: the embed session token repository and the seeder of the everyone-signed-in setting move into Access. Behaviour-free: single use of a token, stored data and the start-up order of the seeders stay the same.",
+"F10": "New path of the seeder (git mv).",
+"F11": "Registers the repository and adds AddEveryoneSignedInSeeding.",
+"F12": "Drops the repository line; calls AddEveryoneSignedInSeeding at the seeder's turn.",
+"F13": "The old repository using goes; comments that cite numbers are rewritten.",
+"F14": "New path of the repository test, on ServicePortHarness.",
+"F15": "Using and header comment only.",
+"F16": "Using of the seeder's new namespace only.",
+"F17": "Adds the port to AccessApplication, the repository to AccessAdaptersPersistence, the seeder to AccessAdaptersStartup.",
+"F18": "Deletes the edge from EmbedSessionTokenService to the old port namespace; the comment above the list stops saying embed sessions use platform repositories.",
+"F19": "EveryoneSignedInSeeder goes from the seeders that stay to those in their module, leaving only RefreshLogSeeder.",
+"F2": "Access keeps its embed tokens and its start-up setting in its own code, so only the four writers that stay on purpose remain outside a module",
+"F20": "Deletes the Access entry that keeps the seeder in Services.Implementation.Seeding.",
+"F21": "Deletes the three production files that no longer stay.",
+"F22": "Deletes the line of the repository test.",
+"F23": "One context seeder left outside a module; Access has its token adapter and both seeders; the embed-session edge and the six-repositories wording in the Access rows are corrected.",
+"F24": "Platform lane row and stay-outside notes name RefreshLogSeeder only; Access gets its persistence adapter; the embed-session edge leaves the Access outbound rule row.",
+"F25": "State table gets a column for this feature: writers not yet in a module 4, other counts unchanged.",
+"F26": "The Access packaging section gets a dated note where it counts the repositories, seeders and embed-session edge outside the module.",
+"F27": "Build the product and run the ownership rule on the compiled code against the list of writers outside a module without its two Access lines.",
+"F28": "The rule passes: the list holds only the Delivery line and the three unit-settings lines, and no other ownership list has grown.",
+"F29": "The not-yet-in-a-module check names EmbedSessionTokenRepository or EveryoneSignedInSeeder, or the cross-context check names a new writer.",
+"F3": "Access writes embed session tokens and the everyone-signed-in setting from its own code, and only the four writers that stay on purpose are left outside a module",
+"F30": "Move only, behaviour stays: Move only: no route, answer, stored data, service lifetime or start-up order changes. Every conditional update keeps its predicate and returns its affected-row count, so single use of a token is decided by the same statement.",
+"F31": "Repository and port move into Access: EmbedSessionTokenRepository moves to Modules.Access.Adapters.Persistence. IEmbedSessionTokenRepository moves to Modules.Access.Application, beside its only user EmbedSessionTokenService, after the pattern of IApiKeyPermissionStore and ApiKeyPermissionStore. Both names stay: this is a move, not a rename.",
+"F32": "Access registers the token repository: AccessModule.AddAccess registers IEmbedSessionTokenRepository as scoped, and the line in Program.cs goes: the composition root may not name a type inside a module.",
+"F33": "Seeder moves, keeps its turn: EveryoneSignedInSeeder moves to Modules.Access.Adapters.Startup, after the pattern of ApiKeyOwnerReconciliationSeeder. AccessModule.AddEveryoneSignedInSeeding registers it as a scoped ISeeder, and Program.cs calls that method exactly where the seeder is registered today, after AddCategoryListNormalisation.",
+"F34": "Carriers and owners stay unchanged: Carriers are unchanged: EmbedSessionToken and EveryoneSignedInSetting stay in Models, the affected-row count stays the single-use decision, the database context stays the only store, and there is no new error type and no per-process state.",
+"F35": "No formal model for this move: The change adds no shared state, protocol step or crash window: the statement that decides which of two redeemers wins moves unchanged, and the race test on PostgreSQL and the seeder test already check it.",
+"F36": "One oracle: the shortened ownership list: The oracle is the ownership list without its two Access lines; OnlyTheOwnerWritesItsTablesArchUnitTest holds it unchanged. Before the move its not-yet-in-a-module check fails and names both writers. Before craft only this list is edited, because a test that already names the new namespaces would not compile and would hide that failure.",
+"F37": "Repository test leaves the web host: The moved repository test sits at Modules/Access/Adapters/Persistence, drops IntegrationTestBase for ServicePortHarness with a real SQLite database, keeps its three tests and seeds the two API keys its tokens refer to. It leaves HostUsersStillToMove in the same change. It adds no test; show it still bites by breaking the expiry comparison once and restoring it.",
+"F38": "Seeder test stays in Acceptance: EveryoneSignedInSeederTest stays in Acceptance/SystemWideAccess: it already starts no host and runs on ServicePortHarness, and the placement rule does not judge the Acceptance folder. EveryoneSignedInAtThePortTest, which creates the seeder for it, only changes a using.",
+"F39": "Journey and race tests stay: ViewerEmbedSessionJourneyTests stays as the journey and EmbedSessionSingleUseConcurrencyTests as the race on a real database; neither changes.",
+"F4": "An embed session token can still be redeemed once only, and the everyone-signed-in setting is still stored as off on a first start and never overwritten",
+"F40": "Move first, comments after: Moves and edits are separate commits, with git mv: first the moves with namespaces, registrations and rule lists, then the comment rewrites. Comments in the moved and touched files that cite decision, record or story numbers are rewritten to say why in plain words; in Program.cs only comments beside the changed lines.",
+"F41": "No other ownership list grows and no rule is loosened. WritersNotYetInAModule ends with exactly four lines, each keeping its comment.",
+"F42": "The seeder order stays as StartUpSeederOrderPinTest writes it out, with EveryoneSignedInSeeder after CategoryListNormalisationSeeder and before the predefined additional fields seeder. That test is not edited.",
+"F43": "No database migration and no change to token lifetimes, hashing, pruning or the setting's concurrency token. The API key seeder is not touched.",
+"F44": "The only owner of the token statements; it moves unchanged.",
+"F45": "The module already registers its services and one seeder at its turn.",
+"F46": "Pattern for a seeder inside Access with its own registration method.",
+"F47": "Pattern for a port in Application with its adapter in Adapters.Persistence.",
+"F48": "In-process SQLite database with foreign keys, no web host.",
+"F49": "Both entities stay named by the database context and owned by Access, so no row or reason changes.",
+"F5": "The seeders run in the same order at start-up, and the stored data keeps its shape",
+"F50": "It lists class names without namespaces and the order is kept.",
+"F51": "The repository port has one consumer and one implementation in the same deployable and keeps its members; routes, payloads and stored data do not change.",
+"F52": "No producer and consumer can change apart: the move stays inside one assembly and no wire or persisted form changes.",
+"F53": "The slice is itself a preserving move. EmbedSessionTokenRepository, IEmbedSessionTokenRepository, EveryoneSignedInSeeder, AccessModule, Program and EmbedSessionTokenService each hold one type. EveryoneSignedInAtThePortTest, AccessModuleBoundariesArchUnitTest, PlatformLaneMembership and PlatformLaneUnitTestPlacementTest hold several types but only a using, a comment or a list line changes, so splitting them would be unrelated work.",
+"F54": "Only the owning context writes a table, and the list of writers outside a module only shrinks.",
+"F55": "Program names no Access type it may not; Access registers its own repository and seeder.",
+"F56": "Every Access type lives in its layer and Access's outbound edges match its list in both directions.",
+"F6": "Embed session tokens and the everyone-signed-in setting behave as before, and the list of writers outside a module holds only the four that stay on purpose",
+"F7": "New path of the repository (git mv); plain-words comments.",
+"F8": "Old path: the file leaves by git mv.",
+"F9": "New path of the port (git mv); plain-words comments."
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+}
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F6",
+"promises": [
+"P1",
+"P2",
+"P3"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6870-c-access-tokens-and-start",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}
