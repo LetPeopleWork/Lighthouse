@@ -692,15 +692,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Create</p>
 
-<pre><code>No existing type owns this
-</code></pre>
+<p>None.</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Startup/ConfiguredCertificate.cs</p>
 
 <p>Create</p>
 
-<pre><code>No existing type owns this
-</code></pre>
+<p>None.</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
 
@@ -756,16 +754,22 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<p>chart/templates/configmap.yaml</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs</p>
 
 <h4>Verification</h4>
 
-<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~HttpsAddressesTest
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~HttpsAddressesTest|FullyQualifiedName~NoPublishedPrivateKeyTest
 </code></pre>
 
 <h4>Supports</h4>
 
-<p>None.</p>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoPublishedPrivateKeyTest.cs</p>
 
 <p>None.</p>
 
@@ -1050,6 +1054,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>ADRs</h2>
 
-<p>- 018 HTTPS opens only with a configured certificate, and Lighthouse ships none — Proposed</p>
+<p>- 018 HTTPS opens only with a configured certificate, and Lighthouse ships none — Accepted</p>
 
 </body></html>

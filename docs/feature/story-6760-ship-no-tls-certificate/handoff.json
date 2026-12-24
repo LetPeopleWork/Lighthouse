@@ -2,7 +2,8 @@
 "counters": {
 "B": 2,
 "D": 9,
-"F": 125,
+"E": 12,
+"F": 149,
 "K": 13,
 "L": 1,
 "P": 10,
@@ -14,7 +15,7 @@
 "adrs": [
 {
 "key": "018",
-"status": "Proposed",
+"status": "Accepted",
 "title": "HTTPS opens only with a configured certificate, and Lighthouse ships none"
 }
 ],
@@ -365,16 +366,17 @@
 }
 ]
 },
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoPublishedPrivateKeyTest.cs"
+],
 "targets": [
 {
 "change": "Create",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Startup/HttpsPosture.cs",
-"reason": "F109"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Startup/HttpsPosture.cs"
 },
 {
 "change": "Create",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Startup/ConfiguredCertificate.cs",
-"reason": "F109"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Startup/ConfiguredCertificate.cs"
 },
 {
 "change": "Extend",
@@ -411,10 +413,14 @@
 {
 "change": "Extend",
 "path": ".github/workflows/ci_docker.yml"
+},
+{
+"change": "Extend",
+"path": "chart/templates/configmap.yaml"
 }
 ],
 "verification": [
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~HttpsAddressesTest"
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~HttpsAddressesTest|FullyQualifiedName~NoPublishedPrivateKeyTest"
 ]
 },
 "S2": {
@@ -475,6 +481,122 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"lacuna": "F127",
+"promises": [
+"P1"
+],
+"text": "F126"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"lacuna": "F129",
+"promises": [
+"P2"
+],
+"text": "F128"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"lacuna": "F131",
+"promises": [
+"P3"
+],
+"text": "F130"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"lacuna": "F133",
+"promises": [
+"P4"
+],
+"text": "F132"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"lacuna": "F135",
+"promises": [
+"P5"
+],
+"text": "F134"
+},
+{
+"blocking": "yes",
+"id": "E6",
+"lacuna": "F137",
+"promises": [
+"P6"
+],
+"text": "F136"
+},
+{
+"blocking": "yes",
+"id": "E7",
+"lacuna": "F139",
+"promises": [
+"P7"
+],
+"text": "F138"
+},
+{
+"blocking": "yes",
+"id": "E8",
+"lacuna": "F141",
+"promises": [
+"P8"
+],
+"text": "F140"
+},
+{
+"blocking": "yes",
+"id": "E9",
+"lacuna": "F143",
+"promises": [
+"P9"
+],
+"text": "F142"
+},
+{
+"blocking": "yes",
+"id": "E10",
+"lacuna": "F145",
+"promises": [
+"P10"
+],
+"text": "F144"
+},
+{
+"blocking": "yes",
+"id": "E11",
+"lacuna": "F147",
+"promises": [
+"P9",
+"P5",
+"P6"
+],
+"text": "F146"
+},
+{
+"blocking": "yes",
+"id": "E12",
+"lacuna": "F149",
+"promises": [
+"P9",
+"P2",
+"P3"
+],
+"text": "F148"
+}
+]
+},
 "facts": {
 "F1": "Ship no TLS certificate; HTTPS only with a configured certificate. The image and every zip install ship LighthouseCert.pfx as the default certificate. The file is in the public repository, so its private key is public: HTTPS with it can be read or impersonated by anyone. Remove the certificate from the repo, the image (Dockerfile), the build output (.csproj), appsettings.json and examples/. Start the HTTPS endpoint only when a certificate is configured. Without one, run HTTP only and log that HTTPS is off. Start-up must not fail. Dev uses the ASP.NET dev certificate; CI generates a throwaway certificate for the E2E runs that need HTTPS (Secure session cookie). Helm chart: remove the unused 8443 listener. Docs: rewrite the Certificate section (own certificate or reverse proxy). Add one line on post-quantum TLS: behind a reverse proxy, the proxy's TLS library chooses the key exchange; OpenSSL 3.5 or newer gives the post-quantum hybrid (X25519MLKEM768) by default, as the Lighthouse image already does (OpenSSL 3.5.5, checked 2026-12-07). Release note: breaking for users who relied on the default certificate.",
 "F10": "Lighthouse starts",
@@ -487,7 +609,6 @@
 "F106": "No warning",
 "F107": "The published key stays in use unnoticed; nobody is known to do this",
 "F108": "No tracked file in the repository is a certificate container or a private key, whatever its name",
-"F109": "No existing type owns this",
 "F11": "it answers over HTTPS with that certificate, and over HTTP as before",
 "F110": "Start the web server on free local ports through Program.ConfigureHttps with no certificate, with a certificate the test makes, and with that certificate but no address",
 "F111": "The reported addresses and answers: HTTP only with the log line; HTTPS with that certificate beside HTTP; https://localhost:5001 as the default address",
@@ -506,8 +627,32 @@
 "F123": "M7: An own certificate is enough. When no address is configured, Lighthouse opens https://localhost:5001 beside http://localhost:5000.",
 "F124": "M8: The chart keeps its 8443 setting for good, so that older pinned images still start. The listener itself is gone with the first image that ships no certificate.",
 "F125": "M9: CI checks the new image over HTTP only. HTTPS is proven by the backend test.",
+"F126": "Nothing a person gets from Lighthouse (the repository, the Docker image, the zip packages, the default settings, the examples) contains a TLS certificate or a private key for one.",
+"F127": "A check of repository files and settings does not see inside the built Docker image or the unpacked zip packages that a person downloads, or a certificate that a build or packaging step generates or copies in.",
+"F128": "A new install with no certificate configured starts and answers over HTTP, opens no HTTPS address even when one is configured, and its start-up log says that HTTPS is off and how to turn it on.",
+"F129": "A check of the server started from a build does not see the packaged install: whether the log line is visible with the default log level, whether another start-up line or an opened browser window still sends the person to an https address, and whether a container or zip install behaves the same.",
 "F13": "settings that name a certificate file that is missing, unreadable, or opened with a wrong password",
+"F130": "With their own certificate file configured, with its password if it has one, a person reaches Lighthouse over HTTPS, sees their own certificate presented, and still reaches it over HTTP as before.",
+"F131": "A check with a generated test certificate does not see the formats, file locations and mounted volumes a person really uses, or whether a browser on another machine accepts the chain that is served.",
+"F132": "When the configured certificate file is missing, unreadable or opened with a wrong password, Lighthouse does not start, and the log names the file and the reason and never shows the password.",
+"F133": "A check of the one error message does not see the rest of the output: the password in an error trace or a settings dump, whether the reason is understandable to the person, or how a service manager or container that restarts it looks to them.",
+"F134": "An install updated from an earlier version, whose settings still name certs/LighthouseCert.pfx (with its old password) but which no longer has the file, starts on HTTP only and logs that HTTPS is off.",
+"F135": "A check with hand-written settings does not see a real updated install: other spellings of the old path (Windows separators, absolute form), or a person whose https bookmark, port mapping or proxy target stops answering with only the log to tell them why.",
+"F136": "An install updated from inside Lighthouse that kept its settings and the old certificate file keeps answering over HTTPS, and a start-up warning says that the private key of this certificate is public and that it should be replaced.",
+"F137": "A check that places the old file by hand does not see whether the in-app update really keeps the file and the settings, and a warning in the log does not reach a person who never reads it.",
+"F138": "With authentication on and HTTPS off, the HTTPS-is-off log line also says that sign-in from another machine needs HTTPS, through an own certificate or a reverse proxy, and the session cookie stays HTTPS-only.",
+"F139": "A check of the log and the cookie does not see what the person at another machine sees when sign-in does not work over HTTP, or whether sign-in works behind a reverse proxy that provides HTTPS.",
 "F14": "it refuses to start, and the log names the file and the reason, never the password",
+"F140": "A Lighthouse installed or upgraded with the Kubernetes chart and the new image opens only the HTTP port that its service uses; nothing listens on an HTTPS port.",
+"F141": "Reading the rendered chart does not see what the running container really listens on, or an upgrade over an existing release with its old values. The 8443 setting line stays on purpose for older pinned images and is not judged here.",
+"F142": "The documentation explains how to get HTTPS with an own certificate or behind a reverse proxy, states that authentication needs HTTPS, and says who chooses the key exchange for post-quantum TLS.",
+"F143": "A check that the topics are present does not see whether a reader can follow the steps with the setting names and ports as written, whether the statements are true, or whether another page or example still says that HTTPS works without a certificate of their own.",
+"F144": "With a usable own certificate and no address configured, Lighthouse answers on http://localhost:5000 and on https://localhost:5001.",
+"F145": "A check of one way of starting does not see whether the zip package or other ways of running supply their own addresses, so that a person who configures only a certificate gets different ports than these.",
+"F146": "A person who used the old shipped certificate finds in the documentation what changes for them: HTTPS is off when the file is gone, it keeps working with a warning when the file was kept, and how to replace it with their own.",
+"F147": "A check of the documentation page does not see whether an updating person finds it before or after their https address stops answering, or whether it covers their way of installing (Docker, zip, in-app update, chart).",
+"F148": "A reader who copies a Docker command from the documentation as written gets a running Lighthouse at the address the text gives them: over HTTP when the command supplies no certificate, over HTTPS only when it supplies their own.",
+"F149": "Product checks do not run the documented commands, so they miss a published HTTPS port or an https link with nothing behind it, a wrong mount path or setting name, or an outdated command in another page or the README.",
 "F15": "Old default named, file gone",
 "F16": "settings from an earlier version that name certs/LighthouseCert.pfx, and no such file",
 "F17": "it counts as no certificate: Lighthouse starts, HTTP only, and logs that HTTPS is off",

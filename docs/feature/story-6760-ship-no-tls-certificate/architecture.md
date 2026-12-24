@@ -614,17 +614,13 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Startup\/HttpsPosture\.cs
 
 Create
 
-```text
-No existing type owns this
-```
+None.
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Startup\/ConfiguredCertificate\.cs
 
 Create
 
-```text
-No existing type owns this
-```
+None.
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Program\.cs
 
@@ -680,17 +676,23 @@ Extend
 
 None.
 
+chart\/templates\/configmap\.yaml
+
+Extend
+
+None.
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsAddressesTest\.cs
 
 #### Verification
 
 ```text
-dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~HttpsAddressesTest
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~HttpsAddressesTest|FullyQualifiedName~NoPublishedPrivateKeyTest
 ```
 
 #### Supports
 
-None.
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/NoPublishedPrivateKeyTest\.cs
 
 None.
 
@@ -984,4 +986,4 @@ None.
 
 ## ADRs
 
-- 018 HTTPS opens only with a configured certificate\, and Lighthouse ships none — Proposed
+- 018 HTTPS opens only with a configured certificate\, and Lighthouse ships none — Accepted

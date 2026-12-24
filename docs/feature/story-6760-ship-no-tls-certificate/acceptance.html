@@ -160,6 +160,234 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Nothing a person gets from Lighthouse (the repository, the Docker image, the zip packages, the default settings, the examples) contains a TLS certificate or a private key for one.
+</code></pre>
+
+<pre><code>A check of repository files and settings does not see inside the built Docker image or the unpacked zip packages that a person downloads, or a certificate that a build or packaging step generates or copies in.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>A new install with no certificate configured starts and answers over HTTP, opens no HTTPS address even when one is configured, and its start-up log says that HTTPS is off and how to turn it on.
+</code></pre>
+
+<pre><code>A check of the server started from a build does not see the packaged install: whether the log line is visible with the default log level, whether another start-up line or an opened browser window still sends the person to an https address, and whether a container or zip install behaves the same.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>With their own certificate file configured, with its password if it has one, a person reaches Lighthouse over HTTPS, sees their own certificate presented, and still reaches it over HTTP as before.
+</code></pre>
+
+<pre><code>A check with a generated test certificate does not see the formats, file locations and mounted volumes a person really uses, or whether a browser on another machine accepts the chain that is served.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>When the configured certificate file is missing, unreadable or opened with a wrong password, Lighthouse does not start, and the log names the file and the reason and never shows the password.
+</code></pre>
+
+<pre><code>A check of the one error message does not see the rest of the output: the password in an error trace or a settings dump, whether the reason is understandable to the person, or how a service manager or container that restarts it looks to them.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>An install updated from an earlier version, whose settings still name certs/LighthouseCert.pfx (with its old password) but which no longer has the file, starts on HTTP only and logs that HTTPS is off.
+</code></pre>
+
+<pre><code>A check with hand-written settings does not see a real updated install: other spellings of the old path (Windows separators, absolute form), or a person whose https bookmark, port mapping or proxy target stops answering with only the log to tell them why.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>An install updated from inside Lighthouse that kept its settings and the old certificate file keeps answering over HTTPS, and a start-up warning says that the private key of this certificate is public and that it should be replaced.
+</code></pre>
+
+<pre><code>A check that places the old file by hand does not see whether the in-app update really keeps the file and the settings, and a warning in the log does not reach a person who never reads it.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>With authentication on and HTTPS off, the HTTPS-is-off log line also says that sign-in from another machine needs HTTPS, through an own certificate or a reverse proxy, and the session cookie stays HTTPS-only.
+</code></pre>
+
+<pre><code>A check of the log and the cookie does not see what the person at another machine sees when sign-in does not work over HTTP, or whether sign-in works behind a reverse proxy that provides HTTPS.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>A Lighthouse installed or upgraded with the Kubernetes chart and the new image opens only the HTTP port that its service uses; nothing listens on an HTTPS port.
+</code></pre>
+
+<pre><code>Reading the rendered chart does not see what the running container really listens on, or an upgrade over an existing release with its old values. The 8443 setting line stays on purpose for older pinned images and is not judged here.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P9</p>
+
+<pre><code>The documentation explains how to get HTTPS with an own certificate or behind a reverse proxy, states that authentication needs HTTPS, and says who chooses the key exchange for post-quantum TLS.
+</code></pre>
+
+<pre><code>A check that the topics are present does not see whether a reader can follow the steps with the setting names and ports as written, whether the statements are true, or whether another page or example still says that HTTPS works without a certificate of their own.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E10</h4>
+
+<h5>Promises</h5>
+
+<p>P10</p>
+
+<pre><code>With a usable own certificate and no address configured, Lighthouse answers on http://localhost:5000 and on https://localhost:5001.
+</code></pre>
+
+<pre><code>A check of one way of starting does not see whether the zip package or other ways of running supply their own addresses, so that a person who configures only a certificate gets different ports than these.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E11</h4>
+
+<h5>Promises</h5>
+
+<p>P9</p>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<pre><code>A person who used the old shipped certificate finds in the documentation what changes for them: HTTPS is off when the file is gone, it keeps working with a warning when the file was kept, and how to replace it with their own.
+</code></pre>
+
+<pre><code>A check of the documentation page does not see whether an updating person finds it before or after their https address stops answering, or whether it covers their way of installing (Docker, zip, in-app update, chart).
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E12</h4>
+
+<h5>Promises</h5>
+
+<p>P9</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<pre><code>A reader who copies a Docker command from the documentation as written gets a running Lighthouse at the address the text gives them: over HTTP when the command supplies no certificate, over HTTPS only when it supplies their own.
+</code></pre>
+
+<pre><code>Product checks do not run the documented commands, so they miss a published HTTPS port or an https link with nothing behind it, a wrong mount path or setting name, or an outdated command in another page or the README.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
