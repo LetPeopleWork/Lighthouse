@@ -292,7 +292,7 @@
 "counters": {
 "D": 3,
 "E": 7,
-"F": 177,
+"F": 187,
 "K": 3,
 "P": 4,
 "S": 2,
@@ -658,48 +658,47 @@
 "examination": {
 "E1": {
 "observations": [
-"F167"
+"F178"
 ],
 "verdict": "met"
 },
 "E2": {
 "observations": [
-"F168"
+"F179"
 ],
 "verdict": "met"
 },
 "E3": {
 "class": "observation_gap",
 "observations": [
-"F169",
-"F170"
+"F179",
+"F180"
 ],
 "verdict": "unmet"
 },
 "E4": {
-"class": "observation_gap",
 "observations": [
-"F171"
+"F181"
 ],
-"verdict": "unmet"
+"verdict": "met"
 },
 "E5": {
 "observations": [
-"F172"
+"F182"
 ],
 "verdict": "met"
 },
 "E6": {
 "observations": [
-"F173"
+"F183"
 ],
 "verdict": "met"
 },
 "E7": {
 "class": "observation_gap",
 "observations": [
-"F169",
-"F170"
+"F179",
+"F180"
 ],
 "verdict": "unmet"
 }
@@ -845,19 +844,18 @@
 "F164": "The save is stored once; the plain setting is gone and only the secret is left, with its stored value",
 "F165": "Clearing every plain setting works and does not lose the secret",
 "F166": "Three assertions on the notes of a Delivery get a failure message",
-"F167": "probe architecture-rules (exit 0, 553 s incl. lock wait): 3039/3039 passed, none failed or skipped. NoApiType_HoldsTheDatabaseContext passed; ATypeThatHoldsTheDatabaseContext_IsNamed_AndOneThatOnlyReadsThroughARepositoryIsNot passed (a made-up offender is named).",
-"F168": "probe backend-tests DeliveryNote (exit 0, 63/63 passed): ChangingANoteThatDoesNotExist_IsNotFound_AndCreatesNoProfile (edit, delete); ChangingTheNotesOfAnArchivedDelivery_IsRefusedAsArchived_BeforeAMissingNoteIsMentioned_AndCreatesNoProfile (add, edit, delete); ACallerWhoMayOnlyRead_IsForbidden_BeforeAnArchivedDeliveryOrAMissingNoteIsMentioned_AndGetsNoProfile (add, edit, delete); AddNote_WithoutWriteAccess_IsRefusedAndStoresNothing; SomebodyElseMayNotCorrectAnAuthoredNote and SomebodyElseMayNotWithdrawAnAuthoredNote; blank-text refusals leave no note or the note as it was; a blank edit of a missing note answers NotFound and of an archived one Conflict.",
-"F169": "probe backend-tests DeliveryNote, successful paths: AddNote_StoresTheTextAndReturnsIt, GetNotes_ReturnsOnlyTheNotesOfTheDeliveryAskedFor, GetNotes_ReturnsTheNewestFirst, TheAuthorMayCorrectTheirOwnNote, EditingAOwnNoteToTextWithBlankSpaceAround_StoresTheTextWithoutThatSpace, TheAuthorMayWithdrawTheirOwnNote. EachNoteAction_AnswersAtTheMethodAndAddressClientsCall gives method and relative address: GET '', POST '', PUT /{noteId:int}, DELETE /{noteId:int}. No test name states the success status code of add, edit or delete, the list of response fields a client reads, the base address, or a read after delete showing the note gone.",
 "F17": "the port to the stored notes",
-"F170": "Further probes: backend-tests Note (364/364) and backend-tests Route (117/117) added no Delivery-note test naming success status, response fields or base address. deliveries-answers-compare was refused (exit 2): it needs a base revision; not rerun (limit of three probing calls; finding the revision is outside examine read and probe).",
-"F171": "probe ef-model-unchanged (exit 0): 'No changes have been made to the model since the last migration.' for Sqlite and Postgres. It compares the model with the newest migration, so a change shipped with its own new migration would also pass. architecture-rules RealMigrations_AddedAfterBaseline_AreAdditiveOnly shows additive only, not that none was added.",
-"F172": "probe backend-tests Connection (exit 0, 1401/1401): A_stored_secret_left_out_of_a_save_keeps_its_value; A_stored_secret_sent_without_a_value_keeps_its_value_even_when_it_is_not_marked_as_a_secret; UpdateWorkTrackingSystemConnection_EmptySecretValue_PreservesExistingSecretAsync; UpdateWorkTrackingSystemConnection_NonEmptySecretValue_UpdatesSecretAsync; A_changed_secret_is_stored_encrypted_when_the_connection_is_saved; A_save_replaces_the_values_of_stored_settings_but_not_whether_they_are_secret_or_optional; A_plain_setting_left_out_of_a_save_is_removed_and_the_others_stay; A_setting_the_connection_did_not_have_is_added_with_its_secret_and_optional_marks.",
-"F173": "probe backend-tests DemoData (exit 0, 109/109): The_demo_connection_has_its_fixed_id_its_name_and_every_setting_the_demo_files_need; LoadScenario_AddsDemoDataWorkTrackingConnection; CreateDemoTeam_GoodThroughputTeam_EstimatesInStoryPointsFromTheDemoConnection; CreateDemoTeam_CreatesTeamWithCorrectSettings and CreateDemoProject_CreatesProjectWithCorrectSettings; Loading_a_demo_scenario_leaves_only_the_demo_connection_where_two_other_connections_were_stored.",
-"F174": "deliveries-answers-compare was not run: it needs the base revision",
-"F175": "It may be the one command that shows note answers against the version before the change (E3, E7)",
-"F176": "Run it with the commit before the feature's first commit and see whether it compares Delivery note status codes and fields",
-"F177": "O4",
+"F178": "probe architecture-rules (exit 0): Total tests 3058, Passed 3058, Test Run Successful. Passing tests include NoApiType_HoldsTheDatabaseContext and ATypeThatHoldsTheDatabaseContext_IsNamed_AndOneThatOnlyReadsThroughARepositoryIsNot (the rule names a made-up offender).",
+"F179": "probe backend-tests DeliveryNote (exit 0): 63 of 63 passed. Refusals: ChangingANoteThatDoesNotExist_IsNotFound_AndCreatesNoProfile (edit, delete); ChangingTheNotesOfAnArchivedDelivery_IsRefusedAsArchived_BeforeAMissingNoteIsMentioned_AndCreatesNoProfile (add, edit, delete); ACallerWhoMayOnlyRead_IsForbidden_BeforeAnArchivedDeliveryOrAMissingNoteIsMentioned_AndGetsNoProfile (add, edit, delete); SomebodyElseMayNotCorrectAnAuthoredNote; SomebodyElseMayNotWithdrawAnAuthoredNote; AddNote_WithoutWriteAccess_IsRefusedAndStoresNothing; blank text answers BadRequest, Conflict when archived, NotFound for a missing note, Forbidden for another's note, and the note stays. Success: AddNote_StoresTheTextAndReturnsIt, GetNotes_ReturnsTheNewestFirst, TheAuthorMayCorrectTheirOwnNote, TheAuthorMayWithdrawTheirOwnNote, CorrectingANoteMarksItEditedWithoutMovingItsCreationDay. Routes: EachNoteAction_AnswersAtTheMethodAndAddressClientsCall GET '', POST '', PUT /{noteId:int}, DELETE /{noteId:int}. No passing test name states the status of a successful call, the wire field names a client reads, or a comparison with the earlier version.",
 "F18": "the port over the database context",
+"F180": "probe deliveries-answers-compare 452aa3c87f8e6438d0fb0b9ae80bda469d3eac65 (exit 2) gave no comparison. Exact message: 'WHAT: ProbeTimedOut: deliveries-answers-compare did not exit within 60 seconds / WHY: command deliveries-answers-compare was still running at its timeout of 60 seconds, so it was ended. / HOW: ... If the command is only slow, raise its timeout in .nwave/examine.json (at most 7200 seconds), commit it, then rebuild the examine prompt.'",
+"F181": "probe ef-model-unchanged 452aa3c87f8e6438d0fb0b9ae80bda469d3eac65 (exit 0): Sqlite and Postgres each 'No changes have been made to the model since the last migration.'; migration files changed since that commit: none, for both.",
+"F182": "probe backend-tests Connection (exit 0): 1401 of 1401 passed. Includes A_stored_secret_left_out_of_a_save_keeps_its_value; A_stored_secret_sent_without_a_value_keeps_its_value_even_when_it_is_not_marked_as_a_secret; UpdateWorkTrackingSystemConnection_EmptySecretValue_PreservesExistingSecretAsync; UpdateWorkTrackingSystemConnection_NonEmptySecretValue_UpdatesSecretAsync; A_save_replaces_the_values_of_stored_settings_but_not_whether_they_are_secret_or_optional; A_setting_the_connection_did_not_have_is_added_with_its_secret_and_optional_marks; A_plain_setting_sent_blank_is_stored_blank.",
+"F183": "probe backend-tests DemoData (exit 0): 109 of 109 passed. Includes The_demo_connection_has_its_fixed_id_its_name_and_every_setting_the_demo_files_need; LoadScenario_AddsDemoDataWorkTrackingConnection; CreateDemoTeam_GoodThroughputTeam_EstimatesInStoryPointsFromTheDemoConnection; LoadScenario_AddsTeamsForScenarios; LoadScenario_AddsProjectsForScenarios; Loading_a_demo_scenario_leaves_only_the_demo_connection_where_two_other_connections_were_stored; DemoScenarioZero_EveryCompletedItem_HasInterpolatedJourney_SoLastDoingStatePaceBandEqualsCycleTimePercentiles.",
+"F184": "The before/after comparison of Delivery answers cannot run: the examine probe ends deliveries-answers-compare after 60 seconds.",
+"F185": "E3 (status and fields) and E7 (same answer as before) have no other public observation. This is a gap in evidence, not an observed product failure.",
+"F186": "Owner: host. Raise the timeout of deliveries-answers-compare in .nwave/examine.json, commit, rebuild the examine prompt, and examine E3 and E7 again, or waive the two observation_gap rows.",
+"F187": "O13",
 "F19": "registers the new types as scoped",
 "F2": "Promises writes the notes of a Delivery and Tracker integration writes its connections, so six writers outside a module remain",
 "F20": "calls Promises instead of the database context",
@@ -949,10 +947,10 @@
 "outside": {
 "notes": [
 {
-"how": "F176",
-"locator": "F177",
-"what": "F174",
-"why": "F175"
+"how": "F186",
+"locator": "F187",
+"what": "F184",
+"why": "F185"
 }
 ]
 },
