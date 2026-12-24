@@ -362,8 +362,7 @@ and its checks stand in `StateTimeRulesStandInTheDomainArchUnitTest`, which nobo
 named Cycle Time. An independent review found no other reader that needs four values. Left open:
 
 - **Maintainer decision, 2026-12-24: no trend.** With an EMPTY PREVIOUS period and a current one that has items, the Cycle Time
-  comparison says "up" today, on every level. It must say "none", for the default and a named Cycle Time. Own fix commit, before A3's
-  craft moves the comparisons. Counts are not part of it: zero items in the previous period is a real number to compare with.
+  comparison says "up" today, on every level. It must say "none", for the default and a named Cycle Time. Fixed in `f65224f92`. Counts are not part of it: zero items in the previous period is a real number to compare with.
 - For the docs at the end: `docs/metrics/flow-overview.md`, Cycle Time Percentiles, does not say that the widget shows "No data
   available" when nothing was closed.
 - For the difference list of the final examination: this answer differs from the state before the Story on purpose.
@@ -373,3 +372,19 @@ instance's zone; a named Cycle Time (`NamedCycleTimeCalculator.InclusiveDays`) a
 (`AgeInStateCalculator.CumulativeAgeAtExit`) count them on UTC dates, so an item that changes state around midnight can be one day off.
 Both are to be fixed, in a commit of their own, failing test first. Some numbers shift by one day on purpose; the final examination's
 difference list names it.
+
+## Resume here (2026-12-24, evening)
+
+Pushed and green in CI: A1, A2, L9 (`46875a2b0`). Committed locally, not pushed: A3's oracle (`0f7ee0eb0`, red on purpose, so nothing
+can be pushed before A3 is built) and the "no trend" fix (`f65224f92`; its E2E check still has to run with A3's gates).
+
+Next, in this order:
+
+1. The time zone fix above (named Cycle Time and age in state), failing test first.
+2. Approval of A3's oracle, then craft, review, slow-test moves, mutation, answers comparison, gates, push.
+3. A4, A5, the whole-candidate review of part A, the examination; then part B.
+
+Open questions for the maintainer, both the "empty previous period" case that is now "no trend" for Cycle Time:
+
+- Work Item Age percentiles: the comparison is made in the frontend, counts the empty period as 0 and says "up".
+- Feature Size percentiles: says "none" only when both periods are empty.
