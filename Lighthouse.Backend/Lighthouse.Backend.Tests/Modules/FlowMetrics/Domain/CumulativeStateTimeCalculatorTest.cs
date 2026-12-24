@@ -79,8 +79,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
                 Assert.That(inProgress.CompletedItemCount, Is.EqualTo(3));
                 Assert.That(inProgress.OngoingItemCount, Is.EqualTo(1));
                 Assert.That(inProgress.ItemCount, Is.EqualTo(4));
-                Assert.That(inProgress.MeanDays, Is.GreaterThan(0.0));
-                Assert.That(inProgress.MedianDays, Is.Not.Null);
+                Assert.That(inProgress.MeanDays, Is.EqualTo(20.0 / 3).Within(Tolerance));
+                Assert.That(inProgress.MedianDays, Is.EqualTo(5));
             }
         }
 
@@ -96,6 +96,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
                 Assert.That(result.Select(r => r.State), Is.EqualTo(CumulativeWorkflowOrder));
                 Assert.That(result.Select(r => r.WorkflowOrder), Is.EqualTo(CumulativeWorkflowOrderIndices));
                 Assert.That(Row(result, "Review").TotalDays, Is.Zero);
+                Assert.That(Row(result, "Review").MeanDays, Is.Zero);
+                Assert.That(Row(result, "Review").MedianDays, Is.Null);
             }
         }
 
@@ -227,16 +229,17 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
                 "An item that entered its current state after the window end has no ongoing time in the window — the bar segment must never go negative.");
         }
 
-        [TestCase(5, 9, false)]
-        [TestCase(5, 10, true)]
-        [TestCase(20, 25, true)]
-        [TestCase(21, 25, false)]
-        public void IntersectsWindow_AVisitAndTheDaysTenToTwenty(int entered, int left, bool expected)
+        [TestCase(5, false, 9)]
+        [TestCase(5, true, 10)]
+        [TestCase(20, true, 25)]
+        [TestCase(21, false, 25)]
+        [TestCase(0, true, 5, 15)]
+        public void IntersectsWindow_VisitsAndTheDaysTenToTwenty(int entered, bool expected, params int[] left)
         {
             var item = new WorkItem
             {
                 StartedDate = FixtureStart.AddDays(entered),
-                SyncedTransitions = [Transition("In Progress", "Done", FixtureStart.AddDays(left))],
+                SyncedTransitions = [.. left.Select(day => Transition("In Progress", "Done", FixtureStart.AddDays(day)))],
             };
 
             var inside = CumulativeStateTimeCalculator.IntersectsWindow(item, FixtureStart.AddDays(10), FixtureStart.AddDays(20));
@@ -273,6 +276,84 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
             var rows = CumulativeStateTimeCalculator.ComputeCumulativeStateTime([item], CumulativeWorkflowOrder, FixtureStart.AddDays(10));
 
             Assert.That(rows.Select(row => row.State), Is.EqualTo(CumulativeWorkflowOrder));
+        }
+
+        [Test]
+        public void NarrowToSelectedItems_NothingSelected_KeepsEveryItem()
+        {
+            var items = new List<WorkItem> { new() { Id = 1 }, new() { Id = 2 } };
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(CumulativeStateTimeCalculator.NarrowToSelectedItems(items, []), Is.EqualTo(items));
+                Assert.That(CumulativeStateTimeCalculator.NarrowToSelectedItems(items, null), Is.EqualTo(items));
+            }
+        }
+
+        [Test]
+        public void ComputeCumulativeStateTime_ItemWithNeitherStartNorCreationDate_CountsFromItsFirstRecordedChange()
+        {
+            var item = new WorkItem
+            {
+                StateCategory = StateCategories.Done,
+                SyncedTransitions =
+                [
+                    Transition("In Progress", "Review", FixtureStart.AddDays(2)),
+                    Transition("Review", "Done", FixtureStart.AddDays(5)),
+                ],
+            };
+
+            var rows = CumulativeStateTimeCalculator.ComputeCumulativeStateTime([item], CumulativeWorkflowOrder, FixtureStart.AddDays(10));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(Row(rows, "In Progress").TotalDays, Is.Zero);
+                Assert.That(Row(rows, "Review").TotalDays, Is.EqualTo(3.0).Within(Tolerance));
+            }
+        }
+
+        [TestCase(StateCategories.Done, 2)]
+        [TestCase(StateCategories.ToDo, 2)]
+        [TestCase(StateCategories.Doing, null)]
+        public void ComputeCumulativeStateTime_OnlyADoingItemWithAnEntryDateIsStillRunning(StateCategories category, int? enteredOnDay)
+        {
+            var item = new WorkItem
+            {
+                State = "Review",
+                StateCategory = category,
+                StartedDate = FixtureStart,
+                CurrentStateEnteredAt = enteredOnDay.HasValue ? FixtureStart.AddDays(enteredOnDay.Value) : null,
+                SyncedTransitions = [],
+            };
+
+            var review = Row(CumulativeStateTimeCalculator.ComputeCumulativeStateTime([item], CumulativeWorkflowOrder, FixtureStart.AddDays(10)), "Review");
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(review.OngoingItemCount, Is.Zero);
+                Assert.That(review.TotalDays, Is.Zero);
+            }
+        }
+
+        [Test]
+        public void ComputeCumulativeStateTimeItems_ItemBackInAStateItHadLeft_AddsTheRunningVisitToTheFinishedOne()
+        {
+            var item = new WorkItem
+            {
+                State = "In Progress",
+                StateCategory = StateCategories.Doing,
+                StartedDate = FixtureStart,
+                CurrentStateEnteredAt = FixtureStart.AddDays(5),
+                SyncedTransitions =
+                [
+                    Transition("In Progress", "Review", FixtureStart.AddDays(2)),
+                    Transition("Review", "In Progress", FixtureStart.AddDays(5)),
+                ],
+            };
+
+            var items = CumulativeStateTimeCalculator.ComputeCumulativeStateTimeItems([item], "In Progress", FixtureStart.AddDays(10));
+
+            Assert.That(items.Single().DaysContributed, Is.EqualTo(7.0).Within(Tolerance));
         }
 
         private static WorkItem SingleDoingVisitItem(string doingState, int days)

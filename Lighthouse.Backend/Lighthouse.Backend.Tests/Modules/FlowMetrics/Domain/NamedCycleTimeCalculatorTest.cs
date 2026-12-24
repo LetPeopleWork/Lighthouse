@@ -190,6 +190,32 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
             Assert.That(result, Is.EqualTo(15));
         }
 
+        [Test]
+        public void NamedCycleTimeDays_ItemWithACreationDateButNoStartDate_MeasuresFromCreation()
+        {
+            var item = ItemWithDates(FixtureStart, FixtureStart,
+                Transition("Planned", "In Progress", FixtureStart.AddDays(3)),
+                Transition("In Progress", "Done", FixtureStart.AddDays(13)));
+            item.StartedDate = null;
+
+            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Planned", "Done");
+
+            Assert.That(result, Is.EqualTo(14));
+        }
+
+        [Test]
+        public void NamedCycleTimeDays_ItemWithNeitherStartNorCreationDate_HasNone()
+        {
+            var item = ItemWithTransitions(FixtureStart,
+                Transition("Planned", "In Progress", FixtureStart.AddDays(3)),
+                Transition("In Progress", "Done", FixtureStart.AddDays(13)));
+            item.StartedDate = null;
+
+            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Planned", "Done");
+
+            Assert.That(result, Is.Null);
+        }
+
         private static WorkItem ItemWithTransitions(DateTime startedDate, params WorkItemStateTransition[] transitions)
         {
             return new WorkItem
