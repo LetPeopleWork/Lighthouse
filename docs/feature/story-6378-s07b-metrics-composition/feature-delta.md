@@ -345,3 +345,13 @@ rule that counts the owners of `Models` types, and to the A2 test going on altho
 | The test against spreading the old contracts is missing | It belongs to A5 and is written there; the design record lists it too early |
 | The new rules have a file of their own | Kept: the design names this file, and it belongs to the test already agreed |
 
+**Review of A2, round 2 (2026-12-24).** The three fixes are accepted and no wrong behaviour was found. The record stays on "rejected", the
+second and last round, for two points outside the code:
+
+- A2's acceptance list asks for the test against spreading the old contracts, which A5 writes. The reviewer is right: the design listed
+  it as shared by every slice. Corrected in the design and the acceptance list, so that only A5 asks for it.
+- The new rules stand in a file of their own, and nWave wants every rule to be a row of an existing one. Kept: the design names the file,
+  each architecture concern here has its own file, and nothing about what is checked would change.
+
+This is not an approval. The whole-candidate review of part A judges both again.
+
