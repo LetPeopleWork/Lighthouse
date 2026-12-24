@@ -288,3 +288,22 @@ Taken by the host in AFK mode; engineering choices, open to revision.
 - 20 test files register the services by hand, not 7. A1 gives them one shared wiring helper beside the builder.
 - In A5 the old contracts only forward the shared metrics. Sizes and the leaf-only answers follow in B1.
 - `IUnitMetrics` and `IUnitThroughput` live in `Application` during Part A; they move to `Contracts` when other modules use them in Part B.
+
+### Host-starting tests in this area and where they move
+
+Cost in seconds from the `test-timings-backend` artifact of CI run 51566802831 (2026-12-24). All are on `HostUsersStillToMove`.
+A class moves after the GREEN commit of the slice that changes its subject, as commits of its own: its rules go to the new class or
+to the service port, and at most one host test per route stays where the answer's shape is not pinned elsewhere. What cannot move
+gets its reason here.
+
+| Slice | Classes (tests, seconds) |
+|---|---|
+| A2 | `CumulativeStateTimeReadApi` (25, 11.9), `CycleTimeDefinitionOverAMapping` (24, 11.4), `NamedCycleTimeTrendInfoApi` (17, 8.8), `CumulativeStateTimePortfolioReadApi` (15, 8.1), `AgeInStatePercentilesNonLinearFlowReadApi` (13, 7.1), `FlowEfficiencyReadApi` (13, 6.7), `NamedCycleTimeReadApi` (7, 3.6), `NamedCycleTimePortfolio` (6, 3.4), `FlowEfficiencyPortfolioReadApi` (6, 3.4), `AgeInStatePercentilesReadApi` (7, 3.1), `NamedCycleTimeCumulativeScope` (5, 2.6), `AgeInStatePercentilesPortfolioReadApi` (2, 2.6) |
+| A3 | `Slice04ProcessBehaviorMetricTypes` (15, 7.2), `Slice03ThroughputProcessBehavior` (12, 5.4) |
+| A4 | `ForecastFilterThroughputChart` (12, 6.2) |
+| A5 | `WorkItemAgePercentilesReadApi` (10, 4.4), `WorkItemAgePercentilesPortfolioReadApi` (6, 3.3), `Slice02WorkItemAgePercentiles` (5, 2.6), `Slice00OwnerScopedMetrics` (6, 4.7) |
+| B1 | `Slice01TeamFeatureSize` (28, 26.8), `Slice01SleRiskRead` (22, 21.3), `Slice02TeamFeatureSizePercentiles` (12, 11.2) |
+| B2 | `Slice05ReconstructCycleTimeHistory` (3, 26.4), `Slice07BandPercentiles` (18, 13.6), `Slice06EveryPercentileTabSpansTheSamePeriod` (1, 6.4), `Slice01PercentilesOverTime` (3, 1.7) |
+| Not moved here | `MetricsEndpoint` (4, 11.8) checks the operations endpoint, not Flow metrics. `CycleTimeDefinitionValidity`, `CycleTimeDefinitionSettings`, `TeamThroughputHistoryValidation` check settings. `DeliveryMetrics*` and `BlackoutForecastShiftItemPrediction` belong to other modules. Their subjects do not change |
+
+Left for B4: `UnitMetricsCachesTest` finds the cache classes by name, because they did not exist when it was written. It then calls them directly.
