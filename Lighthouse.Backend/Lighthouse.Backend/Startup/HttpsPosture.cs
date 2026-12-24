@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Startup
             if (ownCertificate is not null)
             {
                 return addresses.AreNone
-                    ? new On(ownCertificate, IsNeeded: true, ConfiguredAddresses.OpenTheDefaults())
+                    ? new On(ownCertificate, IsNeeded: true, new AddressChange(HostAddresses.Defaults, null))
                     : new On(ownCertificate, addresses.NeedACertificate, AddressChange.None);
             }
 

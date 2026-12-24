@@ -8,16 +8,20 @@ namespace Lighthouse.Backend.Startup
         // Marks a certificate as an ASP.NET Core development certificate.
         private const string MarkerExtension = "1.3.6.1.4.1.311.84.1.1";
 
-        public static X509Certificate2? InTheUserStore(TimeProvider timeProvider)
+        public static X509Certificate2? InTheUserStore(DateTimeOffset now)
         {
             using var store = new X509Store(StoreName.My, StoreLocation.CurrentUser);
             store.Open(OpenFlags.ReadOnly);
 
-            var now = timeProvider.GetLocalNow().DateTime;
+            return NewestUsableIn(store.Certificates, now);
+        }
 
-            return store.Certificates
+        public static X509Certificate2? NewestUsableIn(X509Certificate2Collection certificates, DateTimeOffset now)
+        {
+            return certificates
                 .Find(X509FindType.FindByExtension, MarkerExtension, validOnly: false)
-                .Where(certificate => certificate.HasPrivateKey && certificate.NotBefore <= now && now <= certificate.NotAfter)
+                .Where(certificate => certificate.HasPrivateKey
+                    && certificate.NotBefore <= now.LocalDateTime && now.LocalDateTime <= certificate.NotAfter)
                 .MaxBy(certificate => certificate.NotAfter);
         }
     }

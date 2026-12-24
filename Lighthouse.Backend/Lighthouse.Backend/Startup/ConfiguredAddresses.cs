@@ -7,18 +7,18 @@ namespace Lighthouse.Backend.Startup
     public sealed class ConfiguredAddresses(IConfiguration settings)
     {
         private const string WebServerSection = "Kestrel";
-        private const string DefaultAddresses = "http://localhost:5000;https://localhost:5001";
 
         private readonly IConfigurationSection[] endpoints =
             [.. settings.GetSection($"{WebServerSection}:Endpoints").GetChildren()];
 
         private string[] Urls => ValuesOf(WebHostDefaults.ServerUrlsKey);
 
+        private string[] HttpPorts => ValuesOf(WebHostDefaults.HttpPortsKey);
+
         private string[] HttpsPorts => ValuesOf(WebHostDefaults.HttpsPortsKey);
 
         public bool AreNone =>
-            endpoints.Length == 0 && Urls.Length == 0 && HttpsPorts.Length == 0
-            && ValuesOf(WebHostDefaults.HttpPortsKey).Length == 0;
+            endpoints.Length == 0 && Urls.Length == 0 && HttpPorts.Length == 0 && HttpsPorts.Length == 0;
 
         public bool ShareACertificateOfTheWebServer =>
             NamesACertificate(settings.GetSection($"{WebServerSection}:Certificates:Default"));
@@ -38,26 +38,22 @@ namespace Lighthouse.Backend.Startup
             }
         }
 
-        public static AddressChange OpenTheDefaults() =>
-            new(new Dictionary<string, string?> { [WebHostDefaults.ServerUrlsKey] = DefaultAddresses }, null);
-
         // Every place is cleaned, also one that another place wins over today: once the winner has no
         // address left, the web server turns to the next one.
         public AddressChange CloseThoseThatNeedACertificate()
         {
-            var hostingSettings = new Dictionary<string, string?>();
+            var hostNamesHttps = Urls.Any(IsHttps) || HttpsPorts.Length > 0;
 
-            if (Urls.Any(IsHttps))
-            {
-                hostingSettings[WebHostDefaults.ServerUrlsKey] = string.Join(';', Urls.Where(url => !IsHttps(url)));
-            }
+            return new AddressChange(
+                hostNamesHttps ? HostAddresses.HttpOnly(HttpUrls()) : null,
+                WebServerSettingsWithout([.. endpoints.Where(NeedsACertificate)]));
+        }
 
-            if (HttpsPorts.Length > 0)
-            {
-                hostingSettings[WebHostDefaults.HttpsPortsKey] = string.Empty;
-            }
+        private string[] HttpUrls()
+        {
+            string[] urls = [.. Urls.Where(url => !IsHttps(url))];
 
-            return new AddressChange(hostingSettings, WebServerSettingsWithout([.. endpoints.Where(NeedsACertificate)]));
+            return urls.Length > 0 ? urls : [.. HttpPorts.Select(port => $"{Uri.UriSchemeHttp}://*:{port}")];
         }
 
         private IConfigurationSection? WebServerSettingsWithout(IConfigurationSection[] closed)

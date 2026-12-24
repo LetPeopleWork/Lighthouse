@@ -1522,7 +1522,7 @@ namespace Lighthouse.Backend
             var posture = HttpsPosture.Decide(
                 new ConfiguredAddresses(builder.Configuration),
                 ownCertificate?.Certificate,
-                () => DevelopmentCertificate.InTheUserStore(TimeProvider.System),
+                () => DevelopmentCertificate.InTheUserStore(TimeProvider.System.GetUtcNow()),
                 builder.Environment.IsDevelopment());
 
             Apply(posture.Addresses, builder);
@@ -1540,18 +1540,30 @@ namespace Lighthouse.Backend
 
             if (posture is HttpsPosture.Off)
             {
+                // Left alone, the web server looks for a development certificate for any HTTPS address that
+                // was missed here, and stops the start when there is none.
+                builder.WebHost.ConfigureKestrel(options =>
+                    options.ConfigureHttpsDefaults(https => https.ServerCertificateSelector = (_, _) => null));
+
                 log.Information(HttpsPosture.Off.Notice);
             }
         }
 
-        // The hosting settings go in as one more source on top, and the web server gets a copy of its own
+        // The host's urls go in as one more source on top, and the web server gets a copy of its own
         // settings that it does not watch: the settings file is rewritten when the log level changes, and
         // an address that was closed must not come back then.
         private static void Apply(AddressChange change, WebApplicationBuilder builder)
         {
-            if (change.HostingSettings.Count > 0)
+            if (change.Host is { } host)
             {
-                builder.Configuration.AddInMemoryCollection(change.HostingSettings);
+                // The urls win over the ports. The ports are cleared only because the host warns about ports
+                // that it ignores.
+                builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    [WebHostDefaults.ServerUrlsKey] = host.Urls,
+                    [WebHostDefaults.HttpPortsKey] = string.Empty,
+                    [WebHostDefaults.HttpsPortsKey] = string.Empty,
+                });
             }
 
             if (change.WebServerSettings is { } webServerSettings)
