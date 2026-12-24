@@ -1,34 +1,2012 @@
 {
 "counters": {
-"F": 34,
+"B": 11,
+"D": 16,
+"F": 307,
+"K": 10,
+"L": 4,
 "P": 11,
-"S": 5
+"S": 5,
+"T": 6,
+"Y": 7
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"agreement": [
+{
+"contract": "GraphQL schema",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/schema.graphql",
+"party": "Producer",
+"reason": "F61"
+},
+{
+"contract": "GraphQL schema",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/modules/reports/unitReportsQuery.ts",
+"party": "Consumer",
+"reason": "F62"
+},
+{
+"contract": "Report list of a unit over REST",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UnitReportsController.cs",
+"party": "Producer",
+"reason": "F63"
+},
+{
+"contract": "Report list of a unit in the frontend",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/modules/reports/ReportsApi.ts",
+"party": "Producer",
+"reason": "F64"
+},
+{
+"contract": "Report list of a unit in the frontend",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/ReportsChips.tsx",
+"party": "Consumer",
+"reason": "F65"
+},
+{
+"contract": "Report list of a unit in the frontend",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Frontend/src/pages/Overview/OwnerDeleteDialog.tsx",
+"party": "Consumer",
+"reason": "F66"
+},
+{
+"contract": "Right on a level",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/RbacGuardAttribute.cs",
+"party": "Consumer",
+"reason": "F67"
+},
+{
+"contract": "GraphQL over HTTP",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlEndpoint.cs",
+"party": "Producer",
+"reason": "F68"
+},
+{
+"contract": "GraphQL over HTTP",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/services/Api/askGraphQl.ts",
+"party": "Consumer",
+"reason": "F69"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~GraphQlFieldsDeclareTheirAccessTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T1",
+"obligation": "F141",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/GraphQlFieldsDeclareTheirAccessTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~ContextContractsArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T2",
+"obligation": "F142",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~ReportsModuleArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T3",
+"obligation": "F143",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F75",
+"driven_ports": [
+"F71",
+"F72",
+"F73",
+"F74"
+],
+"driving_port": "F70"
+},
+"closure": [
+{
+"axis": "Safety",
+"basis": "F99",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F98"
+},
+{
+"axis": "Inhabitation",
+"basis": "F101",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F100"
+},
+{
+"axis": "PublicReachability",
+"basis": "F103",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F102"
+},
+{
+"axis": "Liveness",
+"basis": "F105",
+"design": "Pass",
+"runtime": "Indeterminate",
+"subject": "F104"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"text": "F51"
+},
+{
+"id": "K2",
+"text": "F52"
+},
+{
+"id": "K3",
+"text": "F53"
+},
+{
+"id": "K4",
+"text": "F54"
+},
+{
+"id": "K5",
+"text": "F55"
+},
+{
+"id": "K6",
+"text": "F56"
+},
+{
+"id": "K7",
+"text": "F57"
+},
+{
+"id": "K8",
+"text": "F58"
+},
+{
+"id": "K9",
+"text": "F59"
+},
+{
+"id": "K10",
+"text": "F60"
+}
+],
+"constructors": [
+{
+"name": "RightOnLevel.For",
+"signature": "(LevelId level, RbacGuardRequirement leafUnitRight) -> RbacGuardRequirement or none"
+},
+{
+"name": "unit",
+"signature": "(level: Int!, number: Int!) -> Unit or null with code not-allowed or not-found"
+},
+{
+"name": "Unit.reports",
+"signature": "UnitId -> UnitReports { reports creationBlockedByCap communityCap }"
+}
+],
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~CommittedGraphQlSchemaTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"consumer": "Lighthouse.Frontend/schema.graphql",
+"contract": "GraphQL schema",
+"id": "T4",
+"obligation": "F144",
+"observation": "F80",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs",
+"producer": "Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlApi.cs"
+},
+{
+"command": "pnpm --dir Lighthouse.Frontend build-docker",
+"consumer": "Lighthouse.Frontend/src/modules/reports/unitReportsQuery.ts",
+"contract": "GraphQL schema",
+"id": "T5",
+"obligation": "F145",
+"observation": "F146",
+"oracle": "Lighthouse.Frontend/codegen.ts",
+"producer": "Lighthouse.Frontend/schema.graphql"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~GraphQlAddressWireContractTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"consumer": "Lighthouse.Frontend/src/services/Api/askGraphQl.ts",
+"contract": "GraphQL over HTTP",
+"id": "T6",
+"obligation": "F147",
+"observation": "F148",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/GraphQlAddressWireContractTest.cs",
+"producer": "Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlEndpoint.cs"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F35"
+},
+{
+"id": "D2",
+"text": "F36"
+},
+{
+"id": "D3",
+"text": "F37"
+},
+{
+"id": "D4",
+"text": "F38"
+},
+{
+"id": "D5",
+"text": "F39"
+},
+{
+"id": "D6",
+"text": "F40"
+},
+{
+"id": "D7",
+"text": "F41"
+},
+{
+"id": "D8",
+"text": "F42"
+},
+{
+"id": "D9",
+"text": "F43"
+},
+{
+"id": "D10",
+"text": "F44"
+},
+{
+"id": "D11",
+"text": "F45"
+},
+{
+"id": "D12",
+"text": "F46"
+},
+{
+"id": "D13",
+"text": "F47"
+},
+{
+"id": "D14",
+"text": "F48"
+},
+{
+"id": "D15",
+"text": "F49"
+},
+{
+"id": "D16",
+"text": "F50"
+}
+],
+"equality": [
+{
+"definition": "F84",
+"under": "answer to a unit query"
+},
+{
+"definition": "F85",
+"under": "schema text"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F77",
+"description": "F76",
+"result_type": "data for unit, or null with one error code"
+},
+{
+"cannot_distinguish": "F79",
+"description": "F78",
+"result_type": "status and body"
+},
+{
+"cannot_distinguish": "F81",
+"description": "F80",
+"result_type": "text"
+},
+{
+"cannot_distinguish": "F83",
+"description": "F82",
+"result_type": "loading look, list, empty text, could-not-load text with Retry, or no-access text without Retry"
+}
+],
+"refuted": [
+{
+"cause": "F87",
+"counterexample": "F88",
+"statement": "F86"
+},
+{
+"cause": "F90",
+"counterexample": "F91",
+"statement": "F89"
+}
+],
+"risks": [
+{
+"allowed": "F108",
+"forbidden": "F109",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "Reports module",
+"preserved": "F107",
+"residue": "F110",
+"source": "F106"
+},
+{
+"allowed": "F113",
+"forbidden": "F114",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "Host set-up",
+"preserved": "F112",
+"residue": "F115",
+"source": "F111"
+},
+{
+"allowed": "F118",
+"forbidden": "F119",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "Host set-up",
+"preserved": "F117",
+"residue": "F120",
+"source": "F116"
+},
+{
+"allowed": "F123",
+"forbidden": "F124",
+"id": "Y4",
+"kind": "Stressor",
+"owner": "Reports module",
+"preserved": "F122",
+"residue": "F125",
+"source": "F121"
+},
+{
+"allowed": "F128",
+"forbidden": "F129",
+"id": "Y5",
+"kind": "Bypass",
+"owner": "Host set-up",
+"preserved": "F127",
+"residue": "F130",
+"source": "F126"
+},
+{
+"allowed": "F133",
+"forbidden": "F134",
+"id": "Y6",
+"kind": "Bypass",
+"owner": "CI selection rule",
+"preserved": "F132",
+"residue": "F135",
+"source": "F131"
+},
+{
+"allowed": "F138",
+"forbidden": "F139",
+"id": "Y7",
+"kind": "SinglePointOfFailure",
+"owner": "Frontend build",
+"preserved": "F137",
+"residue": "F140",
+"source": "F136"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"state": "F92"
+},
+{
+"kind": "Admitted",
+"state": "F93"
+},
+{
+"kind": "Excluded",
+"state": "F94"
+},
+{
+"kind": "Excluded",
+"state": "F95"
+},
+{
+"kind": "Excluded",
+"state": "F96"
+},
+{
+"kind": "Unknown",
+"owner": "Maintainer, through CI",
+"state": "F97"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Adapters/Http/RbacGuardAttributeTest.cs",
+"move": "F201",
+"preserved": "F202",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~RbacGuardAttributeTest|FullyQualifiedName~UnitReportRoutesGuardTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~Tests.Architecture)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"pnpm --dir Lighthouse.Frontend test",
+"pnpm --dir Lighthouse.Frontend build"
+]
+},
+"public_oracle": {
+"expected": "F199",
+"falsifier": "F200",
+"promises": [
+"P1",
+"P2",
+"P9",
+"P10",
+"P11"
+],
+"stimulus": "F198"
+},
+"records": {
+"boundaries": {
+"dependency_direction": "F263",
+"driven_ports": [
+"F71",
+"F72",
+"F73",
+"F74"
+],
+"driving_port": "F70",
+"failures": [
+{
+"condition": "F264",
+"id": "B1",
+"observation": "F265",
+"outcome": "Refusal"
+},
+{
+"condition": "F266",
+"id": "B2",
+"observation": "F267",
+"outcome": "Refusal"
+},
+{
+"condition": "F268",
+"id": "B3",
+"observation": "F269",
+"outcome": "Refusal"
+},
+{
+"condition": "F270",
+"id": "B4",
+"observation": "F271",
+"outcome": "Refusal"
+},
+{
+"condition": "F272",
+"id": "B5",
+"observation": "F273",
+"outcome": "Retry"
+},
+{
+"condition": "F274",
+"id": "B6",
+"observation": "F267",
+"outcome": "Refusal"
+},
+{
+"condition": "F275",
+"id": "B7",
+"observation": "F276",
+"outcome": "Refusal"
+},
+{
+"condition": "F277",
+"id": "B8",
+"observation": "F278",
+"outcome": "Refusal"
+},
+{
+"condition": "F279",
+"id": "B9",
+"observation": "F280",
+"outcome": "Refusal"
+},
+{
+"condition": "F281",
+"id": "B10",
+"observation": "F282",
+"outcome": "Refusal"
+},
+{
+"condition": "F283",
+"id": "B11",
+"observation": "F284",
+"outcome": "Refusal"
+}
+]
+},
+"impact": [
+{
+"decision": "Changed",
+"kind": "published interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/RightOnLevel.cs",
+"reason": "F149"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/UnitAccessCheck.cs",
+"reason": "F150"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/GraphQlBlockedMode.cs",
+"reason": "F151"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/GraphQl/UnitQuery.cs",
+"reason": "F152"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/GraphQl/UnitType.cs",
+"reason": "F153"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportsField.cs",
+"reason": "F154"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReports.cs",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportSummaryType.cs",
+"reason": "F156"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlApi.cs",
+"reason": "F157"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/Host/UnexpectedGraphQlErrors.cs",
+"reason": "F158"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/RbacGuardAttribute.cs",
+"reason": "F159"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs",
+"reason": "F160"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs",
+"reason": "F161"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs",
+"reason": "F161"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "build file",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj",
+"reason": "F163"
+},
+{
+"decision": "Changed",
+"kind": "lock file",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/packages.lock.json",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "lock file",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/packages.lock.json",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "lock file",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/packages.lock.json",
+"reason": "F165"
+},
+{
+"decision": "Changed",
+"kind": "lock file",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/packages.lock.json",
+"reason": "F165"
+},
+{
+"decision": "Changed",
+"kind": "architecture law",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "architecture law",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs",
+"reason": "F167"
+},
+{
+"decision": "Changed",
+"kind": "architecture law",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneMembership.cs",
+"reason": "F168"
+},
+{
+"decision": "Changed",
+"kind": "CI selection",
+"locator": "Scripts/test-selection/path-classifier.sh",
+"reason": "F169"
+},
+{
+"decision": "Changed",
+"kind": "CI selection",
+"locator": "Scripts/test-selection/test-path-classifier.sh",
+"reason": "F170"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": ".gitattributes",
+"reason": "F171"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": ".gitignore",
+"reason": "F172"
+},
+{
+"decision": "Changed",
+"kind": "published interface",
+"locator": "Lighthouse.Frontend/schema.graphql",
+"reason": "F173"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/codegen.ts",
+"reason": "F174"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/services/Api/askGraphQl.ts",
+"reason": "F175"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/modules/reports/index.ts",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/modules/reports/ReportsApi.ts",
+"reason": "F177"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/modules/reports/unitReportsQuery.ts",
+"reason": "F178"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/useOwnerReports.ts",
+"reason": "F179"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.tsx",
+"reason": "F180"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/reportReadFailures.ts",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "build file",
+"locator": "Lighthouse.Frontend/package.json",
+"reason": "F182"
+},
+{
+"decision": "Changed",
+"kind": "lock file",
+"locator": "Lighthouse.Frontend/pnpm-lock.yaml",
+"reason": "F183"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/biome.json",
+"reason": "F184"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/.fallowrc.json",
+"reason": "F185"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/layerBoundaries.enforcement.test.ts",
+"reason": "F186"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/levelNumberPlaces.enforcement.test.ts",
+"reason": "F187"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts",
+"reason": "F188"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/services/Api/ReportService.ts",
+"reason": "F189"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/services/UsageData/usageDataReporter.ts",
+"reason": "F190"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/App.tsx",
+"reason": "F191"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/ReportsChips.tsx",
+"reason": "F190"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx",
+"reason": "F190"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Overview/OwnerDeleteDialog.tsx",
+"reason": "F190"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx",
+"reason": "F190"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx",
+"reason": "F190"
+},
+{
+"decision": "Changed",
+"kind": "test support",
+"locator": "Lighthouse.Frontend/src/tests/ReportsTestKit.tsx",
+"reason": "F192"
+},
+{
+"decision": "Changed",
+"kind": "test support",
+"locator": "Lighthouse.Frontend/src/tests/BulkReportsTestKit.tsx",
+"reason": "F191"
+},
+{
+"decision": "Changed",
+"kind": "test support",
+"locator": "Lighthouse.Frontend/src/tests/ReportPrintTestKit.tsx",
+"reason": "F191"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "REST interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UnitReportsController.cs",
+"reason": "F259"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "published interface",
+"locator": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F260"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "build file",
+"locator": "Dockerfile",
+"reason": "F261"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "end-to-end test",
+"locator": "Lighthouse.EndToEndTests/tests/specs/units/UnitOnAnyLevel.spec.ts",
+"reason": "F262"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitReadAttribute.cs",
+"reason": "F193"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/ChecksAccessItselfAttribute.cs",
+"reason": "F194"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlEndpoint.cs",
+"reason": "F195"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlRequestBody.cs",
+"reason": "F196"
+},
+{
+"decision": "Changed",
+"kind": "architecture law",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs",
+"reason": "F197"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/UnitAccessCheck.cs",
+"statement": "F285",
+"treatment": {
+"cases": [
+"F286",
+"F287",
+"F288"
+],
+"kind": "Finite",
+"reason": "F289"
+}
+},
+{
+"id": "L2",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/GraphQl/UnitQuery.cs",
+"statement": "F290",
+"treatment": {
+"cases": [
+"F291",
+"F292",
+"F293"
+],
+"kind": "Finite",
+"reason": "F294"
+}
+},
+{
+"id": "L3",
+"kind": "Refinement",
+"layer": "Domain",
+"owner": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/RightOnLevel.cs",
+"statement": "F295",
+"treatment": {
+"cases": [
+"F296",
+"F297",
+"F298",
+"F299"
+],
+"kind": "Finite",
+"reason": "F300"
+}
+},
+{
+"id": "L4",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlRequestBody.cs",
+"statement": "F301",
+"treatment": {
+"cases": [
+"F302",
+"F303",
+"F304",
+"F305",
+"F306"
+],
+"kind": "Finite",
+"reason": "F307"
+}
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/RightOnLevel.cs",
+"reason": "F203",
+"symbol": "RightOnLevel"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/UnitAccessCheck.cs",
+"reason": "F204",
+"symbol": "UnitAccessCheck"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/GraphQlBlockedMode.cs",
+"reason": "F205",
+"symbol": "GraphQlBlockedMode"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/GraphQl/UnitQuery.cs",
+"reason": "F206",
+"symbol": "UnitQuery"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/GraphQl/UnitType.cs",
+"reason": "F206",
+"symbol": "UnitType"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportsField.cs",
+"reason": "F207",
+"symbol": "UnitReportsField"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReports.cs",
+"reason": "F208",
+"symbol": "UnitReports"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportSummaryType.cs",
+"reason": "F209",
+"symbol": "ReportSummaryType"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlApi.cs",
+"reason": "F210",
+"symbol": "GraphQlApi"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/Host/UnexpectedGraphQlErrors.cs",
+"reason": "F211",
+"symbol": "UnexpectedGraphQlErrors"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/RbacGuardAttribute.cs:60",
+"reason": "F212",
+"symbol": "RequirementAt"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs:11",
+"reason": "F213",
+"symbol": "AddAccess"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:17",
+"reason": "F213",
+"symbol": "AddOrganisationSetup"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs:9",
+"reason": "F213",
+"symbol": "AddReports"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:217",
+"reason": "F214",
+"symbol": "MapControllers"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj:33",
+"reason": "F215",
+"symbol": "PackageReference"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/packages.lock.json:3",
+"reason": "F216",
+"symbol": "dependencies"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/packages.lock.json:3",
+"reason": "F217",
+"symbol": "dependencies"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/packages.lock.json:3",
+"reason": "F217",
+"symbol": "dependencies"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/packages.lock.json:3",
+"reason": "F217",
+"symbol": "dependencies"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:56",
+"reason": "F218",
+"symbol": "AccessContracts"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs:4",
+"reason": "F219",
+"symbol": "ReportsLayer"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneMembership.cs:4",
+"reason": "F220",
+"symbol": "PlatformMove"
+},
+{
+"decision": "Extend",
+"locator": "Scripts/test-selection/path-classifier.sh:9",
+"reason": "F221",
+"symbol": "BACKEND_REGEX"
+},
+{
+"decision": "Extend",
+"locator": "Scripts/test-selection/test-path-classifier.sh:15",
+"reason": "F222",
+"symbol": "assert"
+},
+{
+"decision": "Extend",
+"locator": ".gitattributes:60",
+"reason": "F223",
+"symbol": "openapi"
+},
+{
+"decision": "Extend",
+"locator": ".gitignore:410",
+"reason": "F224",
+"symbol": "Lighthouse.Frontend/coverage"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/schema.graphql",
+"reason": "F225",
+"symbol": "schema"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/codegen.ts",
+"reason": "F226",
+"symbol": "codegen"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/services/Api/askGraphQl.ts",
+"reason": "F227",
+"symbol": "askGraphQl"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/index.ts",
+"reason": "F228",
+"symbol": "index"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/ReportsApi.ts",
+"reason": "F229",
+"symbol": "ReportsApi"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/unitReportsQuery.ts",
+"reason": "F230",
+"symbol": "unitReportsQuery"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/useOwnerReports.ts",
+"reason": "F231",
+"symbol": "useOwnerReports"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.tsx",
+"reason": "F232",
+"symbol": "ReportsTab"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/reportReadFailures.ts",
+"reason": "F233",
+"symbol": "reportReadFailures"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/package.json:14",
+"reason": "F234",
+"symbol": "build-docker"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/pnpm-lock.yaml:2",
+"reason": "F235",
+"symbol": "lockfileVersion"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/biome.json:231",
+"reason": "F236",
+"symbol": "printPageState"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/.fallowrc.json:4",
+"reason": "F237",
+"symbol": "zones"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/layerBoundaries.enforcement.test.ts:19",
+"reason": "F238",
+"symbol": "ALLOWED_LEAKS"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/levelNumberPlaces.enforcement.test.ts:13",
+"reason": "F236",
+"symbol": "reportPrintRoutes"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts:122",
+"reason": "F239",
+"symbol": "reportService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/ReportService.ts:34",
+"reason": "F240",
+"symbol": "getReports"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/UsageData/usageDataReporter.ts:3",
+"reason": "F241",
+"symbol": "ReportTemplateKey"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/App.tsx:33",
+"reason": "F242",
+"symbol": "reportPrintRoutes"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/ReportsChips.tsx:12",
+"reason": "F243",
+"symbol": "useOwnerReports"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx:36",
+"reason": "F241",
+"symbol": "IReportOwner"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Overview/OwnerDeleteDialog.tsx:5",
+"reason": "F243",
+"symbol": "useOwnerReports"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx:46",
+"reason": "F244",
+"symbol": "ReportsTab"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx:49",
+"reason": "F244",
+"symbol": "ReportsTab"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/tests/ReportsTestKit.tsx:45",
+"reason": "F245",
+"symbol": "LIGHTSPEED"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/tests/BulkReportsTestKit.tsx:1",
+"reason": "F246",
+"symbol": "import"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/tests/ReportPrintTestKit.tsx:1",
+"reason": "F246",
+"symbol": "import"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportQueries.cs:9",
+"reason": "F247",
+"symbol": "List"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:23",
+"reason": "F248",
+"symbol": "Exists"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IRbacAdministrationService.cs:44",
+"reason": "F249",
+"symbol": "CanSatisfyRequirementAsync"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ServicePortHarness.cs:28",
+"reason": "F250",
+"symbol": "ServicePortHarness"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/WireContractTest.cs:17",
+"reason": "F251",
+"symbol": "WireContractTest"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiDocumentWriter.cs:13",
+"reason": "F252",
+"symbol": "OpenApiDocumentWriter"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/WidgetShell.tsx:216",
+"reason": "F253",
+"symbol": "WidgetBody"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitReadAttribute.cs",
+"reason": "F254",
+"symbol": "UnitReadAttribute"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/ChecksAccessItselfAttribute.cs",
+"reason": "F255",
+"symbol": "ChecksAccessItselfAttribute"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlEndpoint.cs",
+"reason": "F256",
+"symbol": "GraphQlEndpoint"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlRequestBody.cs",
+"reason": "F257",
+"symbol": "GraphQlRequestBody"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:153",
+"reason": "F258",
+"symbol": "ReachedButNotPublished"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/GraphQlAtThePortTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/GraphQlAddressWireContractTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/GraphQlFieldsDeclareTheirAccessTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Contracts/RightOnLevelTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/GraphQlRequestBodyTest.cs",
+"Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.access.test.tsx",
+"Lighthouse.Frontend/src/services/Api/askGraphQl.test.ts"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/RightOnLevel.cs",
+"reason": "F149"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/UnitAccessCheck.cs",
+"reason": "F150"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/GraphQlBlockedMode.cs",
+"reason": "F151"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/GraphQl/UnitQuery.cs",
+"reason": "F152"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/GraphQl/UnitType.cs",
+"reason": "F153"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportsField.cs",
+"reason": "F154"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReports.cs",
+"reason": "F155"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportSummaryType.cs",
+"reason": "F156"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlApi.cs",
+"reason": "F157"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/Host/UnexpectedGraphQlErrors.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/RbacGuardAttribute.cs",
+"reason": "F159"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs",
+"reason": "F160"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs",
+"reason": "F161"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs",
+"reason": "F161"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F162"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj",
+"reason": "F163"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/packages.lock.json",
+"reason": "F164"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/packages.lock.json",
+"reason": "F164"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/packages.lock.json",
+"reason": "F165"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/packages.lock.json",
+"reason": "F165"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs",
+"reason": "F166"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs",
+"reason": "F167"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneMembership.cs",
+"reason": "F168"
+},
+{
+"change": "Extend",
+"path": "Scripts/test-selection/path-classifier.sh",
+"reason": "F169"
+},
+{
+"change": "Extend",
+"path": "Scripts/test-selection/test-path-classifier.sh",
+"reason": "F170"
+},
+{
+"change": "Extend",
+"path": ".gitattributes",
+"reason": "F171"
+},
+{
+"change": "Extend",
+"path": ".gitignore",
+"reason": "F172"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/schema.graphql",
+"reason": "F173"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/codegen.ts",
+"reason": "F174"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/services/Api/askGraphQl.ts",
+"reason": "F175"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/reports/index.ts",
+"reason": "F176"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/reports/ReportsApi.ts",
+"reason": "F177"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/reports/unitReportsQuery.ts",
+"reason": "F178"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/useOwnerReports.ts",
+"reason": "F179"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.tsx",
+"reason": "F180"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/reportReadFailures.ts",
+"reason": "F181"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/package.json",
+"reason": "F182"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/pnpm-lock.yaml",
+"reason": "F183"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/biome.json",
+"reason": "F184"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/.fallowrc.json",
+"reason": "F185"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/layerBoundaries.enforcement.test.ts",
+"reason": "F186"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/levelNumberPlaces.enforcement.test.ts",
+"reason": "F187"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts",
+"reason": "F188"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/ReportService.ts",
+"reason": "F189"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/UsageData/usageDataReporter.ts",
+"reason": "F190"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/App.tsx",
+"reason": "F191"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/ReportsChips.tsx",
+"reason": "F190"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx",
+"reason": "F190"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Overview/OwnerDeleteDialog.tsx",
+"reason": "F190"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx",
+"reason": "F190"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx",
+"reason": "F190"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/tests/ReportsTestKit.tsx",
+"reason": "F192"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/tests/BulkReportsTestKit.tsx",
+"reason": "F191"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/tests/ReportPrintTestKit.tsx",
+"reason": "F191"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitReadAttribute.cs",
+"reason": "F193"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/ChecksAccessItselfAttribute.cs",
+"reason": "F194"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlEndpoint.cs",
+"reason": "F195"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlRequestBody.cs",
+"reason": "F196"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs",
+"reason": "F197"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~Acceptance.GraphQl|FullyQualifiedName~GraphQlFieldsDeclareTheirAccessTest|FullyQualifiedName~RightOnLevelTest|FullyQualifiedName~GraphQlRequestBodyTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~GraphQlAddressWireContractTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"pnpm --dir Lighthouse.Frontend test src/modules/reports src/services/Api/askGraphQl.test.ts",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~Tests.Architecture)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"bash Scripts/test-selection/test-path-classifier.sh",
+"dotnet build Lighthouse.Backend/Lighthouse.sln",
+"pnpm --dir Lighthouse.Frontend build-docker",
+"pnpm --dir Lighthouse.Frontend build"
+]
+}
+}
 },
 "facts": {
 "F1": "Move everything a user does with reports to GraphQL: the foundation every module needs (Story 6960) and reports (Story 6970). Screens, words, refusals and the PDF stay as today, except that someone who may not read a unit is told so.",
 "F10": "Creating or removing many reports answers per unit or per report, so one refusal does not hide the others; creating many needs Premium",
+"F100": "A stored unit with reports gives its list",
+"F101": "UnitId from the arguments -> IUnitReader.Exists -> IReportQueries.List -> UnitReports.",
+"F102": "The list reaches the Reports tab",
+"F103": "unit query at /api/graphql -> askGraphQl -> ReportsApi.getReports -> useOwnerReports -> ReportsTab. The no-access text is reached when the right goes away while the page is open, because the unit page itself refuses first.",
+"F104": "A query ends",
+"F105": "Not applicable: one bounded request and answer with no waiting on another party's progress.",
+"F106": "Assumption negated: the right stays while the page is open",
+"F107": "No data after the right is gone on the next read",
+"F108": "The list shown before the refusal stays dimmed until the answer comes",
+"F109": "The old list shown as current after a refusal",
 "F11": "A failed or slow request for reports looks as it does today",
+"F110": "One read may race with the change of the right",
+"F111": "Assumption negated: resolvers do not throw",
+"F112": "The general error, and the exception in the log",
+"F113": "The list shows its could-not-load text with Retry",
+"F114": "Exception text in the answer",
+"F115": "Operators need the log to see the cause",
+"F116": "Assumption negated: one query is cheap",
+"F117": "Other requests keep being served",
+"F118": "A query above the cost limit is refused before it runs",
+"F119": "Limits switched off to let a query pass",
 "F12": "The GraphQL address keeps the protections of the REST address: a caller who is not signed in is refused, blocked mode refuses, an API key works, and an unexpected error shows no internals",
+"F120": "The default limits are not tuned to our data",
+"F121": "Assumption negated: browser and server have the same version",
+"F122": "Data stays correct",
+"F123": "An old tab shows its could-not-load look until reloaded",
+"F124": "A wrong value shown because a field changed its meaning",
+"F125": "Known and accepted until the schema is stable",
+"F126": "An answer to an MVC request passes filters that this address does not",
+"F127": "Blocked mode and safe errors hold here through their own checks",
+"F128": "Different body shape from REST",
+"F129": "A protection of the REST address missing here",
 "F13": "A change to the schema that the frontend does not match, or a field that does not say how it checks access, stops the build or the fast tests and is named",
+"F130": "A filter added to MVC later must be asked for here as well",
+"F131": "Only the committed schema file changes, so the backend tests are not selected",
+"F132": "The frontend run still checks its queries against the file",
+"F133": "None once the file is in the backend selection rule",
+"F134": "A schema file that differs from the code on main",
+"F135": "None",
+"F136": "The generation of the frontend types",
+"F137": "Every build and test command generates first",
+"F138": "The command stops and names the query and the field",
+"F139": "A build with stale types",
+"F140": "An IDE run outside the scripts needs one generation by hand",
+"F141": "Every field on Query, Mutation and Unit declares how it checks access, read from the built schema; a field without it, or a marker without a real reason, is named",
+"F142": "A context reaches another context only through its Contracts, so no module names another module's schema types",
+"F143": "The Reports module never sees who is asking",
+"F144": "The committed schema equals the schema the code builds, and no name in it contains Team or Portfolio",
+"F145": "The frontend's queries fit the committed schema; one that asks for an unknown field stops the build and is named",
+"F146": "The build ends with the query and the field named",
+"F147": "The address keeps the protections of the REST address",
+"F148": "Not signed in 401; blocked mode 403; a valid API key is answered; GET 405; a form 415; a batch 400; a query above the cost limit is refused with 200 and an error; an unexpected exception gives a general error without its text",
+"F149": "Which right counts on which level",
 "F15": "The GraphQL foundation: schema, access check with guard test, generated types in build and CI, blocked mode and errors",
+"F150": "Enforces the declared check on a field",
+"F151": "Refuses this address in blocked mode",
+"F152": "The entry field unit",
+"F153": "The type Unit with its key",
+"F154": "Adds reports to Unit",
+"F155": "The list with its cap facts as a GraphQL type",
+"F156": "One listed report as a GraphQL type, without ownerKind",
+"F157": "Schema set-up: cost analyser, no introspection, no exception details",
+"F158": "Turns an unexpected exception into a general error and logs it",
+"F159": "Asks RightOnLevel",
 "F16": "Report parts and their settings (Epic 6707) and charts in reports (Epic 6299)",
+"F160": "Registers the GraphQL check",
+"F161": "Registers its schema part",
+"F162": "Adds and maps the address",
+"F163": "The three Hot Chocolate core packages and the build check that refuses a ChilliCream package",
+"F164": "Written by restore",
+"F165": "Written by restore, only if it changes",
+"F166": "Lists the new Access types",
+"F167": "Lists the GraphQL layer and its types",
+"F168": "Lists the new host types",
+"F169": "A changed schema file selects the backend tests",
 "F17": "Any other module on GraphQL",
+"F170": "Case for the schema file",
+"F171": "schema.graphql with LF only",
+"F172": "Ignores the generated types",
+"F173": "Written from the code",
+"F174": "Generates the types from schema.graphql and the queries",
+"F175": "Sends one named operation and maps errors to ApiError",
+"F176": "The one public entry of the module",
+"F177": "Narrow port and its adapter",
+"F178": "The query of the list, typed by generation",
+"F179": "Moved; does not retry a final refusal",
 "F18": "Removing REST or the OpenAPI check (Story 6969)",
+"F180": "Moved; shows the no-access text",
+"F181": "Moved; 403 joins the final refusals",
+"F182": "Generation first in the six commands; the generator as a development dependency",
+"F183": "Written by install",
+"F184": "Moved path; generated types left out",
+"F185": "A zone for modules",
+"F186": "The two report entries give way to the module's public entry",
+"F187": "Moved path",
+"F188": "Hands out ReportsApi",
+"F189": "Loses getReports; import paths",
 "F19": "A documented public GraphQL API",
+"F190": "Import path",
+"F191": "Import paths",
+"F192": "Import paths; stands in for ReportsApi",
+"F193": "Declares that a field needs the read right on its unit",
+"F194": "Declares, with a reason, that a field checks access itself",
+"F195": "Maps the POST address, runs the request and writes the answer",
+"F196": "Turns the bytes of a body into a request or a refusal with its status; names the operation safely for the log",
+"F197": "Lists the two attributes among the types other contexts reach that are not published shapes",
+"F198": "Run the query unit(level, number) { level number reports { creationBlockedByCap communityCap reports { id name templateKey createdOn thenRebuildable } } } on the built schema as a reader of one unit, for units stored on levels 1, 2 and 3 with reports of their own, for a unit the caller may not read, and for numbers no unit has",
+"F199": "A readable unit gives exactly the reports stored for it, with the names, days and cap facts the scenario stored. Without the right: null and not-allowed, the same for a stored and a missing unit. With the right: null and not-found for a missing number and for a number that exists only on another level.",
 "F2": "Reports run over one GraphQL schema for units on every level, so the next report features are built on it once",
 "F20": "Opening the reports of a unit on any level lists them over GraphQL, with today's look, or says that access is missing",
+"F200": "A guard that always allows, one that checks existence first, one that ignores the level, or a list read by number alone makes a scenario fail.",
+"F201": "Commit 1: move RequirementAt out of RbacGuardAttribute into RightOnLevel in Modules/Access/Contracts and let the guard ask it; follow-up: the GraphQL check uses the same rule. Commit 2: move the report files into src/modules/reports by the recorded mapping, with index.ts as the public entry, renames and imports only; follow-up: getReports changes behind ReportsApi in one place. Per file: RbacGuardAttribute.cs holds one type, the mapping it contains goes to RightOnLevel.cs. The three module start-up files and Program.cs hold one type each, nothing moves. ReportService.ts holds its interface, its class and answer schemas; it is left as it is, because it goes away with the last report operation.",
+"F202": "Every REST status per right and level, and every screen, word and address of the reports pages",
+"F203": "Holds the mapping that is private in RbacGuardAttribute today; no published owner exists.",
+"F204": "The REST guard is an MVC filter and does not run for GraphQL.",
+"F205": "BlockedModeFilter is an MVC filter and does not run for GraphQL.",
+"F206": "No schema exists in the product.",
+"F207": "The controllers translate for REST only.",
+"F208": "Schema types are the module's own types.",
+"F209": "ReportSummary carries the deprecated owner kind, so it is not exposed.",
 "F21": "The first real page on GraphQL, with the access check, generated types and protections every later module uses",
+"F210": "Nothing sets up a GraphQL server today.",
+"F211": "The REST exception filters are MVC filters.",
+"F212": "Its mapping moves out; its answers stay.",
+"F213": "The context's start-up registers its own types.",
+"F214": "The one composition root.",
+"F215": "The one package list of the backend.",
+"F216": "Docker restores in locked mode.",
+"F217": "Holds the same dependency closure.",
+"F218": "The compiled Access types must equal this list.",
+"F219": "The compiled Reports types must equal this map.",
+"F220": "The compiled platform types must equal this map.",
+"F221": "The one selection rule for the backend tests.",
+"F222": "The rule's own test.",
+"F223": "Same treatment as the committed OpenAPI file.",
+"F224": "The one ignore list for the frontend's output.",
+"F225": "No committed schema exists.",
+"F226": "No type generation exists.",
+"F227": "BaseApiService serves REST addresses with hand-written schemas.",
+"F228": "src/modules does not exist yet.",
+"F229": "IReportService is the REST service; its method names are kept.",
+"F230": "No query exists.",
+"F231": "Moved from src/pages/Common/Reports/useOwnerReports.ts with its query key.",
+"F232": "Moved from src/pages/Common/Reports/ReportsTab.tsx.",
+"F233": "Moved from src/pages/Common/Reports/reportReadFailures.ts.",
+"F234": "The one place the commands are defined.",
+"F235": "The frontend's lock file.",
+"F236": "Names a moved file.",
+"F237": "The one layer rule of the frontend.",
+"F238": "Names two moved files; the list does not grow.",
+"F239": "The one place services are handed to the screens.",
+"F240": "Stays the adapter for the operations that have not moved.",
+"F241": "Imports a moved type.",
+"F242": "Mounts moved pages.",
+"F243": "Reads the same list.",
+"F244": "Mounts moved components.",
+"F245": "The one test kit of the reports pages.",
+"F246": "Imports moved files.",
+"F247": "Already answers the list and the cap for a unit on any level.",
+"F248": "Answers per level and number.",
+"F249": "The one access decision.",
+"F250": "Runs the services with a real database and no host.",
+"F251": "The one base a wire contract starts a host on.",
+"F252": "Model for the committed schema file; not shared, because it writes OpenAPI.",
+"F253": "Shows a failure text, and leaves Retry out when none is given.",
+"F254": "RbacGuardAttribute is an MVC filter; a schema field needs a plain declaration that other contexts may name.",
+"F255": "The REST markers live in an adapter, which other contexts may not name.",
+"F256": "The package's own endpoint brings the Nitro package.",
+"F257": "Nothing reads a GraphQL request body without the AspNetCore package.",
+"F258": "The compiled types other contexts reach must equal this map.",
+"F259": "Keeps its answers.",
+"F260": "No REST address or DTO changes.",
+"F261": "Copies Lighthouse.Frontend and runs build-docker, which now generates first.",
+"F262": "Waits for the address of one report, which stays REST in this slice.",
+"F263": "A module's GraphQL adapter depends on its own Application, on the Contracts of other contexts and on the shared kernel. The platform maps the address and names no context's adapter; Program.cs joins them.",
+"F264": "The caller may not read the unit, stored or not",
+"F265": "unit is null with code not-allowed; the tab says You don't have access to these reports. and offers no Retry",
+"F266": "The caller may read, and no unit has this number on this level, or the level is 0 or below",
+"F267": "unit is null with code not-found",
+"F268": "Nobody is signed in while sign-in is on",
+"F269": "HTTP 401",
+"F270": "The instance is in blocked mode",
+"F271": "HTTP 403 with the text of the REST address",
+"F272": "A resolver throws, the server is unreachable or answers with a server error",
+"F273": "The tab shows Reports couldn't be loaded. Reload to try again. with Retry; the answer holds no internals",
+"F274": "The unit is deleted between the existence check and the list read",
+"F275": "Another method than POST",
+"F276": "HTTP 405",
+"F277": "An upload, a form, or any content type other than application/json",
+"F278": "HTTP 415",
+"F279": "A body above 100 KB",
+"F280": "HTTP 413",
+"F281": "A batch (a JSON array), unreadable JSON, no query text, or a property of the wrong kind",
+"F282": "HTTP 400 with a GraphQL error; no resolver runs and no exception text is shown",
+"F283": "A query above the cost limit, or one that asks for introspection",
+"F284": "HTTP 200 with an error and no data; no resolver runs",
+"F285": "Without the read right on a level, the answer for a stored unit and for a number no unit has is equal.",
+"F286": "level 1, stored and not stored",
+"F287": "level 2, stored and not stored",
+"F288": "level 3, stored and not stored",
+"F289": "The answer depends only on the class of the level and on the right, so one case per class covers it.",
+"F290": "With the read right, a number that exists only on another level is not-found.",
+"F291": "number stored on level 1, asked on level 2",
+"F292": "number stored on level 2, asked on levels 1 and 3",
+"F293": "level 0 and level -1",
+"F294": "Existence is asked per level and number; each case is one way to name the wrong level.",
+"F295": "RightOnLevel gives the same right for every requirement and level as the REST guard gave before the move.",
+"F296": "every RbacGuardRequirement on level 1",
+"F297": "every RbacGuardRequirement on level 2",
+"F298": "every RbacGuardRequirement on level 3",
+"F299": "every RbacGuardRequirement on level 0",
 "F30": "Someone who may read a unit sees the list of its reports, on any level. Someone who may not is refused access, whether or not the unit exists, and the list says: 'You don't have access to these reports.'",
+"F300": "The requirement is a closed enum and levels fall into three classes.",
+"F301": "A body is taken only when it is one JSON object with query text, and every other body is refused before the schema runs.",
+"F302": "query alone; with operationName and variables; with both null; with a property we do not know",
+"F303": "unreadable JSON, an empty body, an array, a plain value",
+"F304": "no query, a blank query, a query that is not text",
+"F305": "an operationName that is not text, variables that are not an object",
+"F306": "exactly 100 KB and one byte more",
+"F307": "A body differs only in its shape and size class, so one case per class covers it.",
 "F31": "Maintainer, 2026-12-24",
 "F32": "note for now we just want to deliver 6960. the other slices come later",
 "F33": "Reports: the list of a unit's reports, on any level (Story 6960)",
 "F34": "Opening, exporting, changing and noting reports, and the page of all reports (Story 6970, later)",
+"F35": "One schema at /api/graphql in the one process. Each module adds its part from Modules/<Module>/Adapters/GraphQl and names another module's things by key only. GraphQL types are the module's own types; no domain type, stored entity or REST DTO is exposed.",
+"F36": "Unit is one type for every level and holds only its key, level and number. Its underlying value is the shared-kernel UnitId, so a module adds a field by the schema name Unit and reads UnitId as the parent, without naming a type of Organisation set-up. Unit and the entry field unit belong to Organisation set-up.",
+"F37": "Access is checked before existence. The right is found from the level by RightOnLevel and asked of IRbacAdministrationService; only then does IUnitReader.Exists run. unit is null with an error of code not-allowed or not-found. A level without a right mapping (0 or below) is not-found. UnitId.Role is never read before the mapping has answered, because it throws for such a level.",
+"F38": "RightOnLevel in Modules/Access/Contracts owns which right counts on which level. RbacGuardAttribute and the GraphQL check both ask it, so the rule has one owner.",
+"F39": "Every field on Query, on Mutation and on Unit declares how it checks access. The check that enforces the declaration lives in Modules/Access/Adapters/GraphQl. A field without a declaration is named by a test over the built schema, so a field added later is covered too.",
 "F4": "For someone who may read, a unit number that does not exist on the named level is not found, and never answers with the unit of the same number on another level",
+"F40": "Carriers: access answer is allowed, not-allowed or not-found, owned by Access; the list is ReportOutcome of ReportList from IReportQueries.List, translated by Reports into its own GraphQL types; an unexpected exception becomes one general error, owned by the host set-up. No state is kept per process.",
+"F41": "The schema is written from the code to Lighthouse.Frontend/schema.graphql and committed with LF only. LIGHTHOUSE_WRITE_GRAPHQL_SCHEMA=1 rewrites it on a developer machine and never on CI, as OpenApiDocumentWriter does. Frontend types are generated from that file into src/generated, are ignored by git, and are generated first by build, build-docker, dev, test, test:fast and test:coverage. The generation runs without package install scripts.",
+"F42": "The frontend asks through askGraphQl, which turns not-allowed into ApiError 403, not-found into ApiError 404, and any other failure or an unreachable server into the ApiError the screens know. ReportsApi is the module's narrow port with the method names of ReportService. In this slice getReports runs over GraphQL without a way back to REST; the other methods still go to ReportService.",
+"F43": "Report files move with git mv, names kept: src/pages/Common/Reports/** to src/modules/reports/unit/**, src/pages/Reports/** to src/modules/reports/all/**, src/models/Reports/** to src/modules/reports/models/**. This mapping authorises every file under those three folders. Other code imports the module through src/modules/reports/index.ts. The test kits stay in src/tests.",
+"F44": "No formal model: the slice adds no state, order, protocol or concurrency. The access answer is one total function over three classes of level, right or no right, and unit present or absent, so finite tests cover every class. Nothing is claimed as proved.",
+"F45": "Each request hands the executor the signed-in user (SetUser), the services of its own scope (SetServices) and RequestAborted. AddCostAnalyzer is called explicitly, because without it the core runs a query of any cost and ignores the limits; the package default limits stay, with EnforceCostLimits true. IncludeExceptionDetails is false in every environment, because its default follows an attached debugger. Introspection is off, because the committed schema file serves readers and tools; __typename keeps working.",
+"F46": "The log names the operation only when operationName is a GraphQL name (a letter or underscore, then letters, digits or underscores) of at most 100 characters; otherwise it says unnamed. Query text and variables are never logged.",
+"F47": "The declarations are two plain attributes in Modules/Access/Contracts: UnitRead, and ChecksAccessItself with a written reason. They derive from System.Attribute only and name no Hot Chocolate type. Access reads them while the schema is built and puts its check in front of the resolver. A declaration for writing comes with the first operation that writes.",
+"F48": "Endpoint: our own MapPost in Platform/Host runs Hot Chocolate's core. It takes one JSON object with query, operationName and variables; other properties are ignored. Answers: 405 for another method; 415 when the content type is not application/json, so uploads and plain browser forms are refused; 413 above 100 KB, counted by the endpoint while it reads; 400 for unreadable JSON, an array, no query text, an operationName that is not text, or variables that are not an object. Once the schema has run the request the answer is 200 with application/json, also when it holds errors. A refused body gets the GraphQL error shape without exception text.",
+"F49": "Sign-in comes from the existing fallback policy. MVC filters do not run here, so blocked mode has its own endpoint filter in Access with the same status and text as BlockedModeFilter, and only while sign-in is on. Program.cs adds it to the address, because the platform may not name a context's adapter.",
 "F5": "A report opens with the same numbers as today, on screen and in the PDF",
+"F50": "level and number on Unit are resolver methods of UnitType marked ChecksAccessItself, because they only give back the key the caller named and unit has already checked the right. The shared-kernel UnitId stays without attributes.",
+"F51": "Without the right the answer is not allowed, whether or not the unit exists. With the right a missing unit is not found, and never the unit with the same number on another level.",
+"F52": "Level and number are 32-bit whole numbers with no further range in the schema. Level 1 is the leaf level, every number above 1 is an upper level, 0 and below names no level.",
+"F53": "Approved text for a unit's list: You don't have access to these reports. It stands in the place and style of today's could-not-load message. Nothing else a user sees changes, and the text for one report is not part of this slice.",
+"F54": "No name in the schema contains Team or Portfolio, and the old ownerKind is not carried over.",
+"F55": "The REST endpoints keep working unchanged. The OpenAPI document does not change.",
+"F56": "GraphQL works with API keys and may still change. No usage-data event.",
+"F57": "Behaviour-free work goes first in commits of its own: the right mapping, then the file move. The move commit holds renames and import lines only.",
+"F58": "Program size and cold start are compared before and after; the time a cold start takes is measured, no limit is set.",
+"F59": "Packages: HotChocolate, HotChocolate.CostAnalysis and HotChocolate.Transport.Formatters 16.8.3, all MIT. HotChocolate.AspNetCore and HotChocolate.AspNetCore.Pipeline are not used, directly or through another package, because they bring ChilliCream.Nitro.App under a licence of its own. A target in the csproj stops the build when a ChilliCream package is among the files to ship. The generated attribution list covers the MIT packages, so NOTICE stays unchanged.",
 "F6": "Creating, editing and deleting a report need write access on the unit, and each refusal of today keeps its reason: the limit of the free version, a window that starts too early, unusable input, a template this version does not know",
+"F60": "Oracles drive the schema in process with the real access rules and no web host. Each request gets a service scope of its own, because the executor refuses a second request in the same scope. One wire contract test starts a host, on WireContractTest; every body that is refused is tested on GraphQlRequestBody without a host.",
+"F61": "New contract, written from the code.",
+"F62": "The first query generated and checked against the schema.",
+"F63": "Keeps answering as today for clients and scripts.",
+"F64": "Answers the same list shape to the hooks.",
+"F65": "Reads the same query and shape; only the import changes.",
+"F66": "Counts the same list; only the import changes.",
+"F67": "Asks RightOnLevel instead of its own copy; every REST answer stays.",
+"F68": "New contract: one JSON object by POST, with the recorded status codes.",
+"F69": "Sends that object and reads the error code from an answer with status 200.",
 "F7": "An edit made on an outdated report is refused, and nothing of the other person's is lost",
+"F70": "The GraphQL schema: unit(level, number) and the reports field on Unit, run in process or over POST /api/graphql",
+"F71": "IRbacAdministrationService",
+"F72": "IUnitReader",
+"F73": "IReportQueries",
+"F74": "IAuthModeResolver",
+"F75": "A module's GraphQL adapter depends on its own Application, on the Contracts of other contexts and on the shared kernel. Application and Domain never name Hot Chocolate. The host set-up maps the address and names modules only.",
+"F76": "The answer to a query for a unit's reports",
+"F77": "Two units whose lists hold the same values; why a right is missing; whether a refused unit exists",
+"F78": "The answer of the address to one HTTP request",
+"F79": "Which internal step refused, or what exception was thrown",
 "F8": "Notes of a report can be read, written, edited and deleted under today's rules",
-"F9": "The list across units shows only reports of units the reader may read"
+"F80": "The schema text built from the code",
+"F81": "Whether a field's check runs, only that it is declared",
+"F82": "What the Reports tab shows",
+"F83": "A slow answer from one that never comes",
+"F84": "Two answers are equal when their data and their error codes are equal; message wording, timing and trace ids do not count.",
+"F85": "Byte for byte, with LF line ends and one final newline.",
+"F86": "A denied read is told not found, as REST does.",
+"F87": "The answer then cannot tell a missing right from a missing unit, and the screen cannot say which it is.",
+"F88": "A caller without the right on a stored unit of level 2 reads not found and believes the unit was deleted.",
+"F89": "A guard on the entry field unit alone protects every field below it.",
+"F9": "The list across units shows only reports of units the reader may read",
+"F90": "The access rule belongs to each field a module adds, not to the path that leads there.",
+"F91": "A later entry field returns a Unit without the guard; its reports field would answer for a unit the caller may not read.",
+"F92": "A unit of any level from 1 up, read with the right: its list, also when empty",
+"F93": "No access rules in force: everybody reads every stored unit",
+"F94": "A Unit with a level or number other than the one asked for",
+"F95": "A field on Query, Mutation or Unit without a declared check: the fast tests name it",
+"F96": "An answer with exception text, stack or type name",
+"F97": "Whether the program starts and answers on Windows, macOS, Standalone and PostgreSQL; the packaging and verify workflows show it",
+"F98": "A reader without the right never gets data of a unit nor learns that it exists",
+"F99": "unit and Unit.reports carry UnitRead -> the check in Access runs before the resolver -> RightOnLevel -> IRbacAdministrationService -> not-allowed. A field without a declaration is named by the schema test."
 },
 "product": {
 "promises": [

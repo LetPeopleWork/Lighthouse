@@ -209,6 +209,8 @@ list, **"You don't have access to these reports."**, in the place and style of t
 | C3 | D4 moves to the slices that need it (S4 and S5) | Nothing in S1 uses it |
 | C4 | The unit page stays as it is. It reads the unit first and stops with its own message when that is refused, so the new list text shows only when the right goes away while the page is open | Nothing else changes for the user (G5) |
 
+C1 to C4 are confirmed by the maintainer (2026-12-24).
+
 ## Open for DELIVER
 
 | Point | Owner |
