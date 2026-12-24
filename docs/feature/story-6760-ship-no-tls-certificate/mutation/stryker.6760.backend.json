@@ -1,0 +1,24 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": [
+      "**/Startup/AddressChange.cs",
+      "**/Startup/ConfiguredAddresses.cs",
+      "**/Startup/ConfiguredCertificate.cs",
+      "**/Startup/DevelopmentCertificate.cs",
+      "**/Startup/HostAddresses.cs",
+      "**/Startup/HttpsPosture.cs",
+      "**/Startup/PublishedKeys.cs",
+      "**/Lighthouse.Backend/Program.cs"
+    ],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "FullyQualifiedName~.HttpsAddressesTest|FullyQualifiedName~.HttpsConfigurationProblemsTest|FullyQualifiedName~.HttpsPostureTest|FullyQualifiedName~.DevelopmentCertificateTest|FullyQualifiedName~.MissedHttpsAddressTest|FullyQualifiedName~.ConfiguredCertificateTest|FullyQualifiedName~.ClosedHttpsPortTest|FullyQualifiedName~.PreferredAddressesTest",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

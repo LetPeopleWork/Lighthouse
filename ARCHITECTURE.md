@@ -35,7 +35,7 @@ graph LR
     Core --> Hub
     Core --> EF
   end
-  Browser -->|HTTPS REST| API
+  Browser -->|HTTP or HTTPS, REST| API
   Hub -->|live updates| Browser
   API -->|OIDC| IdP
   Queue -->|sync| WTS
@@ -56,7 +56,7 @@ graph LR
 
 ## 3. Runtime shape (how a request and a refresh flow)
 
-**Synchronous read/command (UI → API).** Browser → `https://…/api/{v1|latest}/…` → an MVC **controller** (driving adapter) → an application **service** (port) → a **repository** (driven adapter) → EF Core → DB. The controller maps the result to a DTO and returns it. Read endpoints (metrics, forecasts) are served from cached DTOs where hot.
+**Synchronous read/command (UI → API).** Browser → `…/api/{v1|latest}/…` → an MVC **controller** (driving adapter) → an application **service** (port) → a **repository** (driven adapter) → EF Core → DB. The controller maps the result to a DTO and returns it. Read endpoints (metrics, forecasts) are served from cached DTOs where hot.
 
 **Background refresh (the write/sync path).** One hosted `UnitUpdater` loop checks every unit against its level's data freshness (one value per level, read through `IDataFreshnessPolicy`; it wakes early on `LevelFreshnessChanged`) and asks for a refresh of each unit whose data is due; the level's steps (`TeamUpdater` for the leaf, `UpperUnitUpdater` for the Feature level) run on the **single-reader update queue**: pull work items from the connector, reconcile the local projection, recompute deliveries/forecasts, write back. Because one reader drains the channel, operations on the same entity are serialised — this is the canonical "exclusive operation on entity X" primitive (use `IUpdateQueueService.EnqueueUpdate` / `EnqueueAndAwaitAsync`, never a parallel semaphore). Admission goes through `IUpdateStatusStore.TryAdmit` and execution through `IUpdateExecutionLock`, so in a multi-replica deployment "at most one active lifecycle per `UpdateKey`" is a *fleet-wide* invariant held by a Postgres advisory lock rather than a process-local one (ADR-076). A rejected admission parks a single coalesced follow-up and `Requeue`s the key, so the key never reads as idle during the handover. The sync reports its own scope back to the updater as a `SyncOutcome` (mode, records scanned, records fetched), sourced where the fetch happens rather than counted afterwards; the updater persists it on the `RefreshLog` row and emits one Information-level summary line per completed update. Everything the update *iterated over* is Debug (Epic #5687). How much a refresh downloads is decided per cycle by the pure `SyncModeResolver` (ADR-138): with a connector that offers the incremental-sync capability (`IIncrementalSource`) and whose probe on it, `SupportsIncrementalSync(connection)`, says yes (ADR-139, ADR-285 — asked per connection, because Jira cannot sweep until it has learned the connection's deployment), the fetch runs in two phases — sweep the whole query for `(referenceId, changedAt)`, then download payloads only for the records whose stamp moved. Removal stays a set difference against the **swept** set, never against what was downloaded, so nothing about deletion changes with the mode. Anything ambiguous — connector cannot sweep, sweep failed, a stored record without a stamp — resolves to a full download; there is no partial mode. Time-driven derivations (staleness, rollup, extrapolation, forecasts) run over the *stored* set every cycle regardless of mode (ADR-141), because the record that stops being fetched is exactly the record that goes stale.
 
