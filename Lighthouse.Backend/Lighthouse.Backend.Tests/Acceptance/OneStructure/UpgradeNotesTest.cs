@@ -7,7 +7,7 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Platform.Seeding;
-using Lighthouse.Backend.Services.Implementation.Seeding;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

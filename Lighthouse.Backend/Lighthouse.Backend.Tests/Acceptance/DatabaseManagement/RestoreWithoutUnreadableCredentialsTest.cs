@@ -6,7 +6,7 @@ using Lighthouse.Backend.Models.Encryption;
 using Lighthouse.Backend.Models.OAuth;
 using Lighthouse.Backend.Platform.DatabaseManagement;
 using Lighthouse.Backend.Platform.Encryption;
-using Lighthouse.Backend.Services.Implementation.Seeding;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
 using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Data.Sqlite;

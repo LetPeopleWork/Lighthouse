@@ -12,7 +12,7 @@ using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Services.Implementation.Repositories;
-using Lighthouse.Backend.Services.Implementation.Seeding;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.Acceptance.OneStructure;
 using Lighthouse.Backend.Tests.Integration.Containers;

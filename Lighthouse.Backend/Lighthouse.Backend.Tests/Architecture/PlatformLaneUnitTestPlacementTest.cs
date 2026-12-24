@@ -67,7 +67,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             ("Services/Implementation/Seeding/CategoryListNormalisationSeeder.cs", "Organisation set-up"),
             ("Services/Implementation/Seeding/EveryoneSignedInSeeder.cs", "Access"),
             ("Services/Implementation/Seeding/RefreshLogSeeder.cs", "Work Items"),
-            ("Services/Implementation/Seeding/TerminologySeeder.cs", "Organisation set-up"),
             ("Services/Interfaces/FeatureListRead.cs", "Work Items"),
             ("Services/Interfaces/IFeatureListService.cs", "Work Items"),
             ("Services/Interfaces/IFeaturePositionMap.cs", "Organisation set-up"),

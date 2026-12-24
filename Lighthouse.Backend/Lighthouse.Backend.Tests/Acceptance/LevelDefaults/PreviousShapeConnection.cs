@@ -13,7 +13,6 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Domain;
 using Lighthouse.Backend.Platform.Seeding;
-using Lighthouse.Backend.Services.Implementation.Seeding;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.Acceptance.OneStructure;
 using Lighthouse.Backend.Tests.TestHelpers;

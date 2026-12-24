@@ -3,7 +3,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Platform.Seeding;
 using Microsoft.EntityFrameworkCore;
 
-namespace Lighthouse.Backend.Services.Implementation.Seeding
+namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
 {
     public class TerminologySeeder(LighthouseAppContext context, ILogger<TerminologySeeder> logger)
         : ISeeder

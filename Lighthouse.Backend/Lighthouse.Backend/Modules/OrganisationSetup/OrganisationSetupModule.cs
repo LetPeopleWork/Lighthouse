@@ -60,6 +60,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
         public static IServiceCollection AddOptionalFeatureAndTerminologySeeding(this IServiceCollection services)
         {
             services.AddScoped<ISeeder, OptionalFeatureSeeder>();
+            services.AddScoped<ISeeder, TerminologySeeder>();
 
             return services;
         }

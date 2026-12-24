@@ -23,7 +23,7 @@ using Lighthouse.Backend.Modules.WorkItems;
 using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
 using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Services.Implementation;
-using Lighthouse.Backend.Services.Implementation.Seeding;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Tests.Acceptance.DeliverySources;
 using Lighthouse.Backend.Tests.Acceptance.OneStructure;

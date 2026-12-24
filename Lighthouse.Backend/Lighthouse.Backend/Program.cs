@@ -1323,7 +1323,6 @@ namespace Lighthouse.Backend
             builder.Services.AddAppSettingSeeding();
             builder.Services.AddScoped<ISeeder, InstallTimestampSeeder>();
             builder.Services.AddOptionalFeatureAndTerminologySeeding();
-            builder.Services.AddScoped<ISeeder, TerminologySeeder>();
             builder.Services.AddOrganisationStructure();
             builder.Services.AddScoped<ISeeder, RefreshLogSeeder>();
             builder.Services.AddApiKeyOwnerReconciliation();

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Modules.WorkItems;
@@ -463,7 +464,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             using (var scope = harness.NewScope())
             {
-                await scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Services.Implementation.Seeding.TerminologySeeder>().Seed();
+                await scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup.TerminologySeeder>().Seed();
             }
 
             await WhenTheApplicationStartsAgain();
