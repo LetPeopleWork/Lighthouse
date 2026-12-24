@@ -156,7 +156,7 @@ A limit counts the cards in its states together, so one shape covers a system li
 `min` and `max` and shows `rule` as text. Whether the rule is kept is for people and agents to judge, so a tool would not
 notice two ordinary Epics in Implementation.
 
-States that only appear in old history are kept as `retired`, as the spec asks. The backfill lists them.
+Old column names are renames and map to today's states, so no retired state is needed (see the F1 design).
 
 ## Measured in ADO (2026-12-24)
 
@@ -208,9 +208,12 @@ Each feature is its own nwdes feature with its own oracle, review and EXAMINE.
 
 | Slice | What can be observed | Size |
 |---|---|---|
-| F1-S1 (walking skeleton) | One Epic with its Stories and Bugs is exported from the real ADO project into the private repo. The existing local board (`kanban-as-code-ui`) shows it with the right states and dates. | M |
-| F1-S2 | Every Epic, User Story and Bug that is not Removed at that moment is exported (1,232 on 2026-12-24). A report names every item that was left out and every state that had to be added as retired. | M |
-| F1-S3 | The backfill can run any number of times while ADO is still in use. Each run brings the cards in line with ADO: new items are added, changed ones updated, removed ones deleted, and none is duplicated. If nothing changed, not one byte changes and there is no commit. | S |
+| F1-S1 (walking skeleton) | One Epic with its Initiative, Features and bugs is exported from the real ADO project into the private repo. The existing local board (`kanban-as-code-ui`) shows it with the right states and dates. | M |
+| F1-S2 | The checker names what is wrong with a broken card or workflow file, and CI in `lighthouse-backlog` fails for it. | M |
+| F1-S3 | Every Epic, User Story, Bug and Initiative that is not Removed at that moment is exported (1,236 on 2026-12-24), with a report of what was left out. | M |
+| F1-S4 | The backfill can run any number of times while ADO is still in use. Each run brings the cards in line with ADO: new items are added, changed ones updated, removed ones deleted, and none is duplicated. If nothing changed, not one byte changes and there is no commit. | S |
+
+DESIGN: `f1-ado-backfill/design.md`.
 
 ### F2. Lighthouse reads Kanban as Code
 
@@ -280,8 +283,8 @@ Emotion: not supplied.
 | SP9 | F3 | Two writers take the same new number | The card file is named by its ID only, so git reports a conflict; the second writer takes the next number |
 | SP10 | F3 | CI is red after the push | The card stays in Verification |
 | SP11 | F1 | The parent is Removed in ADO | The card has no `parent`, and the report names it |
-| SP12 | F1 | An item changed its type, so its history has states of the other level | Those states are added as retired |
-| SP13 | F1 | A retired state needs a category, which decides start and finish dates | It takes the category ADO gives it, and the report lists it for the maintainer to correct |
+| SP12 | F1 | An item changed its type, so its history has states of the other level | Its old columns are read with the mapping of the level it is on now |
+| SP13 | F1 | The history has a column the mapping does not know | The run stops, writes nothing and names the column |
 | SP14 | F2 | The repo has no workflow file, or the file is invalid | The connection check says which file and what is missing |
 | SP8 | F3 | The card repo cannot be reached while nWave works | The work goes on, and the missed move is reported |
 
