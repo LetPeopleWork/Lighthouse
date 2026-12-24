@@ -156,18 +156,895 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Paradigm</h2>
 
-<p>None.</p>
+<p>object_oriented</p>
 
 <h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>One decision is taken once, before the web server binds: HttpsPosture.Decide(settings, certificate, development certificate) answers Off, On with a certificate, or On left to the web server&#x27;s own settings. It is pure; reading files and the certificate store stays outside it.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>Configured means one of: Certificate:Path; Kestrel:Certificates:Default; a Certificate or Sni section on an HTTPS endpoint. The last two are the web server&#x27;s own settings, work today, and stay untouched, per endpoint.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>Off removes only the HTTPS addresses, wherever they come from: Kestrel:Endpoints, urls and https_ports. HTTP addresses stay as they are. If no address is left, the web server&#x27;s default http://localhost:5000 applies.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>When nothing has to be removed, the web server&#x27;s configuration is not touched at all.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>The old default is recognised in two ways. File missing: the path ends in certs/LighthouseCert.pfx, with either slash and any case, so /app/certs/LighthouseCert.pfx counts too. File present: its public key is on a closed list of two published keys, so a renamed copy still warns and an own certificate stored under the old name does not.
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>M7: an own certificate with no address configured at all opens https://localhost:5001 beside http://localhost:5000. A certificate with a published key never opens an address that was not configured.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>Development without a configured certificate uses the ASP.NET dev certificate when a valid one is in the user&#x27;s store, and is HTTP only when there is none. Outside Development a dev certificate is never used; today it is.
+</code></pre>
+
+<h4>D8</h4>
+
+<pre><code>HTTPS is off is logged as Information, because Warnings are listed to administrators as problems and HTTP behind a proxy is a normal set-up. The published key is logged as Warning, so it also appears in that list.
+</code></pre>
+
+<h4>D9</h4>
+
+<pre><code>The chart keeps its 8443 setting until its appVersion moves to the first image with this change. The listener itself is gone with that image.
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>A certificate password never appears in a log line or in a refusal.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>An expired own certificate is served as today.
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>The chart always installs the last released image. Removing its 8443 setting while that image still ships a certificate makes a non-root pod bind 443 and fail.
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>The commit that removes the certificate also moves the image check in ci_docker.yml from port 443 to port 80. That job runs only on main, after the image is pushed, and it blocks the release.
+</code></pre>
+
+<h4>K5</h4>
+
+<pre><code>Going back to an earlier image needs no step: no data changes, and the earlier image brings its own certificate.
+</code></pre>
+
+<h4>K6</h4>
+
+<pre><code>The desktop app never reaches this code: it only uses HTTP on the same machine.
+</code></pre>
+
+<h4>K7</h4>
+
+<pre><code>M1: Lighthouse only stops shipping the certificate. An install that still has the old file keeps its HTTPS and gets a start-up warning.
+</code></pre>
+
+<h4>K8</h4>
+
+<pre><code>M2: Settings that name the old default path without a file there count as no certificate.
+</code></pre>
+
+<h4>K9</h4>
+
+<pre><code>M3: A configured own certificate that cannot be used stops the start.
+</code></pre>
+
+<h4>K10</h4>
+
+<pre><code>M4: The session cookie stays HTTPS-only. The documentation and the start-up log say that sign-in needs HTTPS.
+</code></pre>
+
+<h4>K11</h4>
+
+<pre><code>M5: CI gets no certificate and no HTTPS run. A backend test makes its own certificate. This replaces that sentence of the Story.
+</code></pre>
+
+<h4>K12</h4>
+
+<pre><code>M7: An own certificate is enough. When no address is configured, Lighthouse opens https://localhost:5001 beside http://localhost:5000.
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>ConfigureHttps</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1524</p>
+
+<p>Extend</p>
+
+<pre><code>Already the one place that sets the certificate; it becomes a thin caller
+</code></pre>
+
+<p>Application terminated unexpectedly</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:137</p>
+
+<p>Reuse</p>
+
+<pre><code>A thrown start-up error already ends as FATAL on the error output with exit code 1
+</code></pre>
+
+<p>RecentProblemsSink</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Logging/RecentProblemsSink.cs:21</p>
+
+<p>Reuse</p>
+
+<pre><code>Already shows start-up warnings to administrators
+</code></pre>
+
+<p>HttpsPosture</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Startup/HttpsPosture.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No type decides whether HTTPS opens; the framework decides it implicitly and refuses to start
+</code></pre>
+
+<p>ConfiguredCertificate</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Startup/ConfiguredCertificate.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Reads the file, words the refusal and knows the published keys; keeps input and output out of the decision
+</code></pre>
+
+<h3>Impact</h3>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Calls the decision and logs it
+</code></pre>
+
+<p>settings</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/appsettings.json</p>
+
+<p>Changed</p>
+
+<pre><code>The Certificate section goes
+</code></pre>
+
+<p>build</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj</p>
+
+<p>Changed</p>
+
+<pre><code>No certificate is copied to the output
+</code></pre>
+
+<p>image</p>
+
+<p>Dockerfile</p>
+
+<p>Changed</p>
+
+<pre><code>No certificate is copied; the HTTPS address setting stays, so a mounted certificate works as documented
+</code></pre>
+
+<p>examples</p>
+
+<p>examples</p>
+
+<p>Changed</p>
+
+<pre><code>Certificates and key removed; both examples run HTTP only
+</code></pre>
+
+<p>ignore</p>
+
+<p>.gitignore</p>
+
+<p>Changed</p>
+
+<pre><code>The two exceptions go, so *.pfx is ignored everywhere
+</code></pre>
+
+<p>chart</p>
+
+<p>chart/templates/configmap.yaml</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Its HTTPS address opens nothing without a certificate; the line goes with the release
+</code></pre>
+
+<p>documentation</p>
+
+<p>docs/Installation/configuration.md</p>
+
+<p>Changed</p>
+
+<pre><code>Addresses and Certificate sections
+</code></pre>
+
+<p>documentation</p>
+
+<p>docs/Installation/server.md</p>
+
+<p>Changed</p>
+
+<pre><code>Docker command and update notes
+</code></pre>
+
+<p>documentation</p>
+
+<p>README.md</p>
+
+<p>Changed</p>
+
+<pre><code>Docker command maps the HTTP port only
+</code></pre>
+
+<p>pipeline</p>
+
+<p>.github/workflows/ci_docker.yml</p>
+
+<p>Changed</p>
+
+<pre><code>Its check of every new image goes through port 443 with the shipped certificate; it moves to port 80
+</code></pre>
+
+<p>tooling</p>
+
+<p>Lighthouse.EndToEndTests/package.json</p>
+
+<p>Changed</p>
+
+<pre><code>The local docker scripts reach the image through its HTTPS port; they move to the HTTP port
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/StartupAddressSourceCollisionTest.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>The image and the chart keep their endpoint settings
+</code></pre>
+
+<h3>Agreement</h3>
+
+<p>Operator settings for HTTPS</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/appsettings.json</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>No longer names a certificate
+</code></pre>
+
+<p>Operator settings for HTTPS</p>
+
+<p>Dockerfile</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Keeps naming the HTTPS address
+</code></pre>
+
+<p>Operator settings for HTTPS</p>
+
+<p>chart/templates/configmap.yaml</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Works with the old and the new image
+</code></pre>
+
+<p>Operator settings for HTTPS</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the same setting names; kept settings of earlier versions stay valid
+</code></pre>
+
+<h3>Not applicable</h3>
+
+<p>contract_tests</p>
+
+<pre><code>Producer and consumer of these settings ship together; settings kept from earlier versions are covered by the oracle of S2
+</code></pre>
+
+<h3>Boundaries</h3>
+
+<pre><code>Program.ConfigureHttps at start-up, through the settings an operator writes
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>the certificate file
+</code></pre>
+
+<pre><code>the user&#x27;s certificate store, for the dev certificate
+</code></pre>
+
+<pre><code>the start-up log
+</code></pre>
+
+<pre><code>Program calls the reader and the decision; the decision knows neither files, nor the store, nor the web server
+</code></pre>
+
+<h4>Failures</h4>
+
+<h5>B1</h5>
+
+<pre><code>The configured certificate is missing, unreadable, has a wrong password, or has no private key
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>Exit code 1; FATAL names the file and the reason
+</code></pre>
+
+<h5>B2</h5>
+
+<pre><code>Port 5001 is taken when an own certificate opens it by default
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>The web server&#x27;s own address-in-use message; setting an HTTPS address avoids it
+</code></pre>
+
+<h3>Observations</h3>
+
+<p>None.</p>
+
+<h3>Equality</h3>
+
+<p>None.</p>
+
+<h3>Constructors</h3>
+
+<p>None.</p>
+
+<h3>Laws</h3>
+
+<h4>L1</h4>
+
+<pre><code>Every combination has exactly one outcome: no certificate opens no HTTPS address; HTTP addresses are never changed; a published key never opens an address that was not configured; only an unusable own certificate stops the start
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>HttpsPosture</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>certificate source: none, old path without file, published key, own, unusable, web server&#x27;s own settings, dev certificate
+</code></pre>
+
+<pre><code>HTTPS address: none, endpoint, urls, https_ports
+</code></pre>
+
+<pre><code>environment: Development, other
+</code></pre>
+
+<pre><code>The combinations are few and are listed in full. Letting a published key open the default address must turn a case red.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<p>None.</p>
+
+<h3>States</h3>
+
+<p>None.</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>An operator reaches Lighthouse only through the Docker HTTPS port
+</code></pre>
+
+<pre><code>The instance runs and answers over HTTP
+</code></pre>
+
+<pre><code>The HTTPS port stops answering
+</code></pre>
+
+<pre><code>A failed start
+</code></pre>
+
+<pre><code>Bookmarks, Lighthouse:BaseUrl, Authentication:AllowedOrigins and the identity provider&#x27;s redirect address may still name https; release note and docs list them
+</code></pre>
+
+<p>Product</p>
+
+<h4>Y2</h4>
+
+<p>Stressor</p>
+
+<pre><code>The settings file is rewritten while Lighthouse runs, as the log level switch does
+</code></pre>
+
+<pre><code>HTTPS stays off
+</code></pre>
+
+<pre><code>Address changes need a restart
+</code></pre>
+
+<pre><code>A failed or reopened HTTPS address
+</code></pre>
+
+<pre><code>None
+</code></pre>
+
+<p>Design</p>
+
+<h4>Y3</h4>
+
+<p>Bypass</p>
+
+<pre><code>The published certificate is configured through the web server&#x27;s own settings
+</code></pre>
+
+<pre><code>HTTPS works as today
+</code></pre>
+
+<pre><code>No warning
+</code></pre>
+
+<pre><code>A failed start
+</code></pre>
+
+<pre><code>The published key stays in use unnoticed; nobody is known to do this
+</code></pre>
+
+<p>Product</p>
+
+<h3>Architectural tests</h3>
+
+<h4>T1</h4>
+
+<pre><code>No tracked file in the repository is a certificate container or a private key, whatever its name
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoPublishedPrivateKeyTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~NoPublishedPrivateKeyTest
+</code></pre>
+
+<h3>Contract tests</h3>
 
 <p>None.</p>
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Startup/HttpsPosture.cs</p>
+
+<p>Create</p>
+
+<pre><code>No existing type owns this
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Startup/ConfiguredCertificate.cs</p>
+
+<p>Create</p>
+
+<pre><code>No existing type owns this
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/appsettings.json</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Dockerfile</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>.gitignore</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>examples/postgres/docker-compose.yml</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>examples/sqlite/run.bat</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.EndToEndTests/package.json</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>.github/workflows/ci_docker.yml</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~HttpsAddressesTest
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Start the web server on free local ports through Program.ConfigureHttps with no certificate, with a certificate the test makes, and with that certificate but no address
+</code></pre>
+
+<pre><code>The reported addresses and answers: HTTP only with the log line; HTTPS with that certificate beside HTTP; https://localhost:5001 as the default address
+</code></pre>
+
+<pre><code>Keep the HTTPS address when no certificate is configured: the start fails
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<p>P8</p>
+
+<p>P10</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>None.</p>
+
+<h5>Impact</h5>
+
+<p>None.</p>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Program.cs holds one type, and the new files hold one type or one closed choice each; the change replaces the body of ConfigureHttps
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Startup/HttpsPosture.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Startup/ConfiguredCertificate.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>docs/Installation/configuration.md</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>docs/Installation/server.md</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>docs/Installation/authentication.md</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>README.md</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~HttpsConfigurationProblemsTest
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Call Program.ConfigureHttps with a missing file, a wrong password, the old default path with and without its file, and authentication on
+</code></pre>
+
+<pre><code>A refusal that names file and reason without the password; HTTP only; HTTPS with a warning; the sign-in hint
+</code></pre>
+
+<pre><code>Treat a missing own certificate as none: the refusal disappears
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<p>P7</p>
+
+<p>P9</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>None.</p>
+
+<h5>Impact</h5>
+
+<p>None.</p>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Program.cs holds one type, and the new files hold one type or one closed choice each; the change replaces the body of ConfigureHttps
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
 <p>None.</p>
 
 <h2>ADRs</h2>
 
-<p>None.</p>
+<p>- 018 HTTPS opens only with a configured certificate, and Lighthouse ships none — Proposed</p>
 
 </body></html>

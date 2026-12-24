@@ -1,14 +1,505 @@
 {
 "counters": {
-"F": 41,
-"P": 9,
-"S": 2
+"B": 2,
+"D": 9,
+"F": 123,
+"K": 12,
+"L": 1,
+"P": 10,
+"S": 2,
+"T": 1,
+"Y": 3
+},
+"design": {
+"adrs": [
+{
+"key": "018",
+"status": "Proposed",
+"title": "HTTPS opens only with a configured certificate, and Lighthouse ships none"
+}
+],
+"paradigm": "object_oriented",
+"shared": {
+"agreement": [
+{
+"contract": "Operator settings for HTTPS",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/appsettings.json",
+"party": "Producer",
+"reason": "F75"
+},
+{
+"contract": "Operator settings for HTTPS",
+"decision": "UnchangedCompatible",
+"locator": "Dockerfile",
+"party": "Producer",
+"reason": "F76"
+},
+{
+"contract": "Operator settings for HTTPS",
+"decision": "UnchangedCompatible",
+"locator": "chart/templates/configmap.yaml",
+"party": "Producer",
+"reason": "F77"
+},
+{
+"contract": "Operator settings for HTTPS",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"party": "Consumer",
+"reason": "F78"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~NoPublishedPrivateKeyTest",
+"id": "T1",
+"obligation": "F108",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoPublishedPrivateKeyTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F84",
+"driven_ports": [
+"F81",
+"F82",
+"F83"
+],
+"driving_port": "F80",
+"failures": [
+{
+"condition": "F85",
+"id": "B1",
+"observation": "F86",
+"outcome": "Refusal"
+},
+{
+"condition": "F87",
+"id": "B2",
+"observation": "F88",
+"outcome": "Refusal"
+}
+]
+},
+"constraints": [
+{
+"id": "K1",
+"text": "F51"
+},
+{
+"id": "K2",
+"text": "F52"
+},
+{
+"id": "K3",
+"text": "F53"
+},
+{
+"id": "K4",
+"text": "F54"
+},
+{
+"id": "K5",
+"text": "F55"
+},
+{
+"id": "K6",
+"text": "F56"
+},
+{
+"id": "K7",
+"text": "F32"
+},
+{
+"id": "K8",
+"text": "F33"
+},
+{
+"id": "K9",
+"text": "F34"
+},
+{
+"id": "K10",
+"text": "F35"
+},
+{
+"id": "K11",
+"text": "F36"
+},
+{
+"id": "K12",
+"text": "F123"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F42"
+},
+{
+"id": "D2",
+"text": "F43"
+},
+{
+"id": "D3",
+"text": "F44"
+},
+{
+"id": "D4",
+"text": "F45"
+},
+{
+"id": "D5",
+"text": "F46"
+},
+{
+"id": "D6",
+"text": "F47"
+},
+{
+"id": "D7",
+"text": "F48"
+},
+{
+"id": "D8",
+"text": "F49"
+},
+{
+"id": "D9",
+"text": "F50"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F62"
+},
+{
+"decision": "Changed",
+"kind": "settings",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/appsettings.json",
+"reason": "F63"
+},
+{
+"decision": "Changed",
+"kind": "build",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj",
+"reason": "F64"
+},
+{
+"decision": "Changed",
+"kind": "image",
+"locator": "Dockerfile",
+"reason": "F65"
+},
+{
+"decision": "Changed",
+"kind": "examples",
+"locator": "examples",
+"reason": "F66"
+},
+{
+"decision": "Changed",
+"kind": "ignore",
+"locator": ".gitignore",
+"reason": "F67"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "chart",
+"locator": "chart/templates/configmap.yaml",
+"reason": "F68"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/Installation/configuration.md",
+"reason": "F69"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/Installation/server.md",
+"reason": "F70"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "README.md",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "pipeline",
+"locator": ".github/workflows/ci_docker.yml",
+"reason": "F72"
+},
+{
+"decision": "Changed",
+"kind": "tooling",
+"locator": "Lighthouse.EndToEndTests/package.json",
+"reason": "F73"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/StartupAddressSourceCollisionTest.cs",
+"reason": "F74"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "HttpsPosture",
+"statement": "F89",
+"treatment": {
+"cases": [
+"F90",
+"F91",
+"F92"
+],
+"kind": "Finite",
+"reason": "F93"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F79"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1524",
+"reason": "F57",
+"symbol": "ConfigureHttps"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:137",
+"reason": "F58",
+"symbol": "Application terminated unexpectedly"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/Logging/RecentProblemsSink.cs:21",
+"reason": "F59",
+"symbol": "RecentProblemsSink"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Startup/HttpsPosture.cs",
+"reason": "F60",
+"symbol": "HttpsPosture"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Startup/ConfiguredCertificate.cs",
+"reason": "F61",
+"symbol": "ConfiguredCertificate"
+}
+],
+"risks": [
+{
+"allowed": "F96",
+"forbidden": "F97",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "Product",
+"preserved": "F95",
+"residue": "F98",
+"source": "F94"
+},
+{
+"allowed": "F101",
+"forbidden": "F102",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "Design",
+"preserved": "F100",
+"residue": "F103",
+"source": "F99"
+},
+{
+"allowed": "F106",
+"forbidden": "F97",
+"id": "Y3",
+"kind": "Bypass",
+"owner": "Product",
+"preserved": "F105",
+"residue": "F107",
+"source": "F104"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs",
+"public_oracle": {
+"expected": "F111",
+"falsifier": "F112",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P8",
+"P10"
+],
+"stimulus": "F110"
+},
+"records": {
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F113"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Startup/HttpsPosture.cs",
+"reason": "F109"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Startup/ConfiguredCertificate.cs",
+"reason": "F109"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/appsettings.json"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj"
+},
+{
+"change": "Extend",
+"path": "Dockerfile"
+},
+{
+"change": "Extend",
+"path": ".gitignore"
+},
+{
+"change": "Extend",
+"path": "examples/postgres/docker-compose.yml"
+},
+{
+"change": "Extend",
+"path": "examples/sqlite/run.bat"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.EndToEndTests/package.json"
+},
+{
+"change": "Extend",
+"path": ".github/workflows/ci_docker.yml"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~HttpsAddressesTest"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs",
+"public_oracle": {
+"expected": "F115",
+"falsifier": "F116",
+"promises": [
+"P4",
+"P5",
+"P6",
+"P7",
+"P9"
+],
+"stimulus": "F114"
+},
+"records": {
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F113"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Startup/HttpsPosture.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Startup/ConfiguredCertificate.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs"
+},
+{
+"change": "Extend",
+"path": "docs/Installation/configuration.md"
+},
+{
+"change": "Extend",
+"path": "docs/Installation/server.md"
+},
+{
+"change": "Extend",
+"path": "docs/Installation/authentication.md"
+},
+{
+"change": "Extend",
+"path": "README.md"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~HttpsConfigurationProblemsTest"
+]
+}
+}
 },
 "facts": {
 "F1": "Ship no TLS certificate; HTTPS only with a configured certificate. The image and every zip install ship LighthouseCert.pfx as the default certificate. The file is in the public repository, so its private key is public: HTTPS with it can be read or impersonated by anyone. Remove the certificate from the repo, the image (Dockerfile), the build output (.csproj), appsettings.json and examples/. Start the HTTPS endpoint only when a certificate is configured. Without one, run HTTP only and log that HTTPS is off. Start-up must not fail. Dev uses the ASP.NET dev certificate; CI generates a throwaway certificate for the E2E runs that need HTTPS (Secure session cookie). Helm chart: remove the unused 8443 listener. Docs: rewrite the Certificate section (own certificate or reverse proxy). Add one line on post-quantum TLS: behind a reverse proxy, the proxy's TLS library chooses the key exchange; OpenSSL 3.5 or newer gives the post-quantum hybrid (X25519MLKEM768) by default, as the Lighthouse image already does (OpenSSL 3.5.5, checked 2026-12-07). Release note: breaking for users who relied on the default certificate.",
 "F10": "Lighthouse starts",
+"F100": "HTTPS stays off",
+"F101": "Address changes need a restart",
+"F102": "A failed or reopened HTTPS address",
+"F103": "None",
+"F104": "The published certificate is configured through the web server's own settings",
+"F105": "HTTPS works as today",
+"F106": "No warning",
+"F107": "The published key stays in use unnoticed; nobody is known to do this",
+"F108": "No tracked file in the repository is a certificate container or a private key, whatever its name",
+"F109": "No existing type owns this",
 "F11": "it answers over HTTPS with that certificate, and over HTTP as before",
+"F110": "Start the web server on free local ports through Program.ConfigureHttps with no certificate, with a certificate the test makes, and with that certificate but no address",
+"F111": "The reported addresses and answers: HTTP only with the log line; HTTPS with that certificate beside HTTP; https://localhost:5001 as the default address",
+"F112": "Keep the HTTPS address when no certificate is configured: the start fails",
+"F113": "Program.cs holds one type, and the new files hold one type or one closed choice each; the change replaces the body of ConfigureHttps",
+"F114": "Call Program.ConfigureHttps with a missing file, a wrong password, the old default path with and without its file, and authentication on",
+"F115": "A refusal that names file and reason without the password; HTTP only; HTTPS with a warning; the sign-in hint",
+"F116": "Treat a missing own certificate as none: the refusal disappears",
+"F117": "Own certificate, no address",
+"F118": "settings that name a usable own certificate and no address",
+"F119": "it answers on http://localhost:5000 and on https://localhost:5001",
 "F12": "Own certificate cannot be used",
+"F120": "A certificate set through the web server's own settings counts as configured. Answered in DESIGN.",
+"F121": "The old certificate is recognised by its path when the file is missing, and by its public key when it is there. Answered in DESIGN.",
+"F122": "Development without an ASP.NET dev certificate runs HTTP only. Answered in DESIGN.",
+"F123": "M7: An own certificate is enough. When no address is configured, Lighthouse opens https://localhost:5001 beside http://localhost:5000.",
 "F13": "settings that name a certificate file that is missing, unreadable, or opened with a wrong password",
 "F14": "it refuses to start, and the log names the file and the reason, never the password",
 "F15": "Old default named, file gone",
@@ -35,17 +526,72 @@
 "F34": "M3: A configured own certificate that cannot be used stops the start.",
 "F35": "M4: The session cookie stays HTTPS-only. The documentation and the start-up log say that sign-in needs HTTPS.",
 "F36": "M5: CI gets no certificate and no HTTPS run. A backend test makes its own certificate. This replaces that sentence of the Story.",
-"F37": "Does a certificate set through the web server's own settings (Kestrel:Certificates or an endpoint's Certificate) count as configured? Today it can work.",
-"F38": "How is the old certificate recognised: by its path, by its fingerprint, or both? A container can name it by its full path.",
-"F39": "What does development do on a machine without an ASP.NET dev certificate?",
 "F4": "No certificate configured",
 "F40": "A new install, image, example or chart carries no certificate and starts HTTP only with a log line; with an own certificate it also answers over HTTPS",
 "F41": "An updated or wrongly configured install behaves predictably: a broken own certificate stops the start, the old default never does, and the log and the documentation say what to do",
+"F42": "One decision is taken once, before the web server binds: HttpsPosture.Decide(settings, certificate, development certificate) answers Off, On with a certificate, or On left to the web server's own settings. It is pure; reading files and the certificate store stays outside it.",
+"F43": "Configured means one of: Certificate:Path; Kestrel:Certificates:Default; a Certificate or Sni section on an HTTPS endpoint. The last two are the web server's own settings, work today, and stay untouched, per endpoint.",
+"F44": "Off removes only the HTTPS addresses, wherever they come from: Kestrel:Endpoints, urls and https_ports. HTTP addresses stay as they are. If no address is left, the web server's default http://localhost:5000 applies.",
+"F45": "When nothing has to be removed, the web server's configuration is not touched at all.",
+"F46": "The old default is recognised in two ways. File missing: the path ends in certs/LighthouseCert.pfx, with either slash and any case, so /app/certs/LighthouseCert.pfx counts too. File present: its public key is on a closed list of two published keys, so a renamed copy still warns and an own certificate stored under the old name does not.",
+"F47": "M7: an own certificate with no address configured at all opens https://localhost:5001 beside http://localhost:5000. A certificate with a published key never opens an address that was not configured.",
+"F48": "Development without a configured certificate uses the ASP.NET dev certificate when a valid one is in the user's store, and is HTTP only when there is none. Outside Development a dev certificate is never used; today it is.",
+"F49": "HTTPS is off is logged as Information, because Warnings are listed to administrators as problems and HTTP behind a proxy is a normal set-up. The published key is logged as Warning, so it also appears in that list.",
 "F5": "a new install whose settings name no certificate",
+"F50": "The chart keeps its 8443 setting until its appVersion moves to the first image with this change. The listener itself is gone with that image.",
+"F51": "A certificate password never appears in a log line or in a refusal.",
+"F52": "An expired own certificate is served as today.",
+"F53": "The chart always installs the last released image. Removing its 8443 setting while that image still ships a certificate makes a non-root pod bind 443 and fail.",
+"F54": "The commit that removes the certificate also moves the image check in ci_docker.yml from port 443 to port 80. That job runs only on main, after the image is pushed, and it blocks the release.",
+"F55": "Going back to an earlier image needs no step: no data changes, and the earlier image brings its own certificate.",
+"F56": "The desktop app never reaches this code: it only uses HTTP on the same machine.",
+"F57": "Already the one place that sets the certificate; it becomes a thin caller",
+"F58": "A thrown start-up error already ends as FATAL on the error output with exit code 1",
+"F59": "Already shows start-up warnings to administrators",
 "F6": "Lighthouse starts, also when an HTTPS address is configured",
+"F60": "No type decides whether HTTPS opens; the framework decides it implicitly and refuses to start",
+"F61": "Reads the file, words the refusal and knows the published keys; keeps input and output out of the decision",
+"F62": "Calls the decision and logs it",
+"F63": "The Certificate section goes",
+"F64": "No certificate is copied to the output",
+"F65": "No certificate is copied; the HTTPS address setting stays, so a mounted certificate works as documented",
+"F66": "Certificates and key removed; both examples run HTTP only",
+"F67": "The two exceptions go, so *.pfx is ignored everywhere",
+"F68": "Its HTTPS address opens nothing without a certificate; the line goes with the release",
+"F69": "Addresses and Certificate sections",
 "F7": "it starts, answers over HTTP, opens no HTTPS address, and logs that HTTPS is off and how to turn it on",
+"F70": "Docker command and update notes",
+"F71": "Docker command maps the HTTP port only",
+"F72": "Its check of every new image goes through port 443 with the shipped certificate; it moves to port 80",
+"F73": "The local docker scripts reach the image through its HTTPS port; they move to the HTTP port",
+"F74": "The image and the chart keep their endpoint settings",
+"F75": "No longer names a certificate",
+"F76": "Keeps naming the HTTPS address",
+"F77": "Works with the old and the new image",
+"F78": "Reads the same setting names; kept settings of earlier versions stay valid",
+"F79": "Producer and consumer of these settings ship together; settings kept from earlier versions are covered by the oracle of S2",
 "F8": "Own certificate configured",
-"F9": "settings that name a certificate file the user made, with its password if it has one"
+"F80": "Program.ConfigureHttps at start-up, through the settings an operator writes",
+"F81": "the certificate file",
+"F82": "the user's certificate store, for the dev certificate",
+"F83": "the start-up log",
+"F84": "Program calls the reader and the decision; the decision knows neither files, nor the store, nor the web server",
+"F85": "The configured certificate is missing, unreadable, has a wrong password, or has no private key",
+"F86": "Exit code 1; FATAL names the file and the reason",
+"F87": "Port 5001 is taken when an own certificate opens it by default",
+"F88": "The web server's own address-in-use message; setting an HTTPS address avoids it",
+"F89": "Every combination has exactly one outcome: no certificate opens no HTTPS address; HTTP addresses are never changed; a published key never opens an address that was not configured; only an unusable own certificate stops the start",
+"F9": "settings that name a certificate file the user made, with its password if it has one",
+"F90": "certificate source: none, old path without file, published key, own, unusable, web server's own settings, dev certificate",
+"F91": "HTTPS address: none, endpoint, urls, https_ports",
+"F92": "environment: Development, other",
+"F93": "The combinations are few and are listed in full. Letting a published key open the default address must turn a case red.",
+"F94": "An operator reaches Lighthouse only through the Docker HTTPS port",
+"F95": "The instance runs and answers over HTTP",
+"F96": "The HTTPS port stops answering",
+"F97": "A failed start",
+"F98": "Bookmarks, Lighthouse:BaseUrl, Authentication:AllowedOrigins and the identity provider's redirect address may still name https; release note and docs list them",
+"F99": "The settings file is rewritten while Lighthouse runs, as the log level switch does"
 },
 "product": {
 "decisions": [
@@ -81,24 +627,27 @@
 },
 {
 "status": {
-"kind": "Open",
-"owner": "Design"
+"kind": "Confirmed"
 },
-"text": "F37"
-},
-{
-"status": {
-"kind": "Open",
-"owner": "Design"
-},
-"text": "F38"
+"text": "F120"
 },
 {
 "status": {
-"kind": "Open",
-"owner": "Design"
+"kind": "Confirmed"
 },
-"text": "F39"
+"text": "F121"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F122"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F123"
 }
 ],
 "promises": [
@@ -164,6 +713,14 @@
 "id": "P9",
 "kind": "Outcome",
 "text": "F25"
+},
+{
+"given": "F118",
+"id": "P10",
+"kind": "Scenario",
+"then": "F119",
+"title": "F117",
+"when": "F10"
 }
 ],
 "scope_in": [
@@ -184,7 +741,8 @@
 "P1",
 "P2",
 "P3",
-"P8"
+"P8",
+"P10"
 ]
 },
 {

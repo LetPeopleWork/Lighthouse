@@ -296,6 +296,22 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>P10</h3>
+
+<p>Scenario</p>
+
+<p>Own certificate, no address</p>
+
+<p>settings that name a usable own certificate and no address</p>
+
+<p>Lighthouse starts</p>
+
+<p>it answers on http://localhost:5000 and on https://localhost:5001</p>
+
+<h4>Amendment</h4>
+
+<p>None.</p>
+
 <h2>Scope</h2>
 
 <p>The shipped certificate and the example private key in examples/sqlite/certs; when the HTTPS address opens; the start-up log; the chart port; HTTPS in development with the ASP.NET dev certificate; the documentation and the examples</p>
@@ -347,29 +363,33 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Confirmed</p>
 
 
-<p>Does a certificate set through the web server&#x27;s own settings (Kestrel:Certificates or an endpoint&#x27;s Certificate) count as configured? Today it can work.</p>
+<p>A certificate set through the web server&#x27;s own settings counts as configured. Answered in DESIGN.</p>
 
 <h4>Status</h4>
 
-<p>Open</p>
+<p>Confirmed</p>
 
-<p>Design</p>
 
-<p>How is the old certificate recognised: by its path, by its fingerprint, or both? A container can name it by its full path.</p>
-
-<h4>Status</h4>
-
-<p>Open</p>
-
-<p>Design</p>
-
-<p>What does development do on a machine without an ASP.NET dev certificate?</p>
+<p>The old certificate is recognised by its path when the file is missing, and by its public key when it is there. Answered in DESIGN.</p>
 
 <h4>Status</h4>
 
-<p>Open</p>
+<p>Confirmed</p>
 
-<p>Design</p>
+
+<p>Development without an ASP.NET dev certificate runs HTTP only. Answered in DESIGN.</p>
+
+<h4>Status</h4>
+
+<p>Confirmed</p>
+
+
+<p>M7: An own certificate is enough. When no address is configured, Lighthouse opens https://localhost:5001 beside http://localhost:5000.</p>
+
+<h4>Status</h4>
+
+<p>Confirmed</p>
+
 
 <h2>Journey</h2>
 
@@ -390,6 +410,8 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>P3</p>
 
 <p>P8</p>
+
+<p>P10</p>
 
 <h4>Depends on</h4>
 

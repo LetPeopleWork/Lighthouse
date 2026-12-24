@@ -200,6 +200,30 @@ The documentation explains HTTPS with an own certificate or behind a reverse pro
 
 None.
 
+### P10
+
+Scenario
+
+```text
+Own certificate, no address
+```
+
+```text
+settings that name a usable own certificate and no address
+```
+
+```text
+Lighthouse starts
+```
+
+```text
+it answers on http://localhost:5000 and on https://localhost:5001
+```
+
+#### Amendment
+
+None.
+
 ## Scope
 
 ```text
@@ -274,34 +298,40 @@ Confirmed
 
 
 ```text
-Does a certificate set through the web server's own settings (Kestrel:Certificates or an endpoint's Certificate) count as configured? Today it can work.
+A certificate set through the web server's own settings counts as configured. Answered in DESIGN.
 ```
 
 #### Status
 
-Open
+Confirmed
 
-Design
 
 ```text
-How is the old certificate recognised: by its path, by its fingerprint, or both? A container can name it by its full path.
+The old certificate is recognised by its path when the file is missing, and by its public key when it is there. Answered in DESIGN.
 ```
 
 #### Status
 
-Open
+Confirmed
 
-Design
 
 ```text
-What does development do on a machine without an ASP.NET dev certificate?
+Development without an ASP.NET dev certificate runs HTTP only. Answered in DESIGN.
 ```
 
 #### Status
 
-Open
+Confirmed
 
-Design
+
+```text
+M7: An own certificate is enough. When no address is configured, Lighthouse opens https://localhost:5001 beside http://localhost:5000.
+```
+
+#### Status
+
+Confirmed
+
 
 ## Journey
 
@@ -324,6 +354,8 @@ P2
 P3
 
 P8
+
+P10
 
 #### Depends on
 
