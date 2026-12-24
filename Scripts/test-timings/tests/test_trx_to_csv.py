@@ -946,7 +946,7 @@ class TheRealTreeTests(unittest.TestCase):
         ),
         "parametrised": (
             f"{TESTS}.API.Integration"
-            ".CycleTimeDefinitionOverAMappingIntegrationTest(Team)",
+            ".CategoryListsHoldRawStatesSettingsIntegrationTest(Team)",
             "Integration",
         ),
         "regular": (f"{TESTS}.Models.AdditionalFieldDefinitionTest", "Unit"),
