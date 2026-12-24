@@ -385,4 +385,52 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+architecture-rules, no argument, all rules, run through the shared lock with workspace probe. Result: Total tests 3055, Passed 3055, no Failed lines, exit 0. Named passing rules include AWriterOfATableItsContextDoesNotOwn_IsNamedWithThatTable (CrossContext, NotYetInAModule, PlatformByDesign), EveryWriteOfAnotherContextsTableByAnotherContext_IsOnTheCrossContextList_AndEveryListedWriterStillWrites, EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites, EveryWriteOfAnotherContextsTableByThePlatformLane_IsOnThePlatformList_AndEveryListedWriterStillWrites, TheContextType_IsFoundOnlyInTheDomainOfItsOwner(EmbedSessionTokenRedemption). Log: scratchpad arch.log, finished 19:42:36. The printout names passes only; list contents are not printed.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+backend-tests EmbedSession, workspace probe. Result: Total tests 43, Passed 43, exit 0. Named passing cases include A_token_that_was_redeemed_revoked_or_has_expired_is_refused, A_token_is_refused_at_the_instant_it_expires_and_redeemed_a_second_before, Enter_ManySimultaneousRedemptionsOfOneViewerToken_ExactlyOneEstablishesASession (16 s), Handshake_ManySimultaneousPollsOfOneNonce_ExactlyOneReceivesTheGrant, OnPostgres_DeletingAnApiKey_StillRemovesTheEmbedSessionRowsItMinted, OnSqlite_DeletingAnApiKey_StillRemovesTheEmbedSessionRowsItMinted. Log: scratchpad embed.log, exit line present.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+backend-tests EveryoneSignedIn, workspace probe. Result: Total tests 37, Passed 37, exit 0. Named passing cases include A_start_with_no_stored_everyone_signed_in_setting_stores_it_as_off_and_a_later_start_keeps_it, A_later_start_never_changes_an_everyone_signed_in_setting_stored_as_on, A_later_start_never_changes_an_everyone_signed_in_setting_stored_as_off, The_start_up_seeders_store_the_switch_off, With_no_switch_stored_it_reads_as_off. Log: scratchpad everyone.log, exit line present.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+backend-tests StartUpSeederOrder, workspace probe. Result: Total tests 1, Passed 1, exit 0. Named passing case Seeders_AreHandedOutAtStartUpInTheOrderWrittenOutHere. The printout shows the pass only, not the order list. Log: scratchpad seeder.log, exit line present.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+ef-model-unchanged 6426b59cc7a96e706fe3ca41f34b9011c82e4e2f, workspace probe, Sqlite and Postgres. Both print: No changes have been made to the model since the last migration. Migration files changed between 6426b59cc and the working tree: none (both providers). Exit 0. Log: scratchpad ef.log.
+```
