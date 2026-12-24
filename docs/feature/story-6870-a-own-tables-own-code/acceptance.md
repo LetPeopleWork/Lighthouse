@@ -735,18 +735,28 @@ unmet
 #### Observations
 
 ```text
-architecture-rules, whole run (Debug), exit 0: 'Test Run Successful. Total tests: 3035, Passed: 3035'. Run directly from the examiner scratch as Scripts/examine/bin/architecture-rules, because the probe verb ended it at its 60 s timeout (ProbeTimedOut). Passing list rules by name: EveryTableOfTheDatabaseHasExactlyOneOwner_AndEveryCatalogueEntryNamesATable; EveryWriteOfAnotherContextsTableByAnotherContext_IsOnTheCrossContextList_AndEveryListedWriterStillWrites; the same ByThePlatformLane on the Platform list; EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites; AnUnlistedWriterOfAnotherContextsTable_FailsTheListComparisonNamingWriterAndTable. The output prints no list contents, so it does not show which writers are listed or were deleted.
-```
-
-```text
-Same architecture-rules run: Reports types live in Modules.Reports layers including Adapters.Persistence with none left under Services; NoFileOfTheMovingReportsSet and RefinementSet _IsLeftUnderTheOldServicesFolders, EveryTypeTheMapListsForThePlatformLane_LivesInItsPlatformArea, EachOfTheSevenContextSeeders_LivesWhereItsContextKeepsIt_AndNowhereElse, Seeders_AreHandedOutAtStartUpInTheOrderWrittenOutHere and HandlersOfAUnitDeletion_..._CleanUpOrphanedFeaturesThenRemoveAccessRowsAndSnapshots all passed. The order itself is not printed.
+architecture-rules (this run, no fragment): 3035 passed, 0 failed, exit 0. Passed rules include: every table has exactly one owner; every write of another context's table by another context / by the Platform lane / by code in no module is on its list and every listed writer still writes; an unlisted writer of another context's table fails the comparison. The output prints none of the lists' entries, so it does not show which Reports, Refinement, Work Items or Platform writers are or are not listed.
 ```
 
 observation_gap
 
 #### Waiver
 
-None.
+```text
+Benjamin (maintainer)
+```
+
+```text
+2026-12-24T09:52:56Z
+```
+
+```text
+The public commands print test names and results, not which writers are still on the exception list.
+```
+
+```text
+EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites and its two sister rules fail when a writer is missing from a list or a listed one no longer writes. The whole-candidate review accepted it.
+```
 
 ### E2
 
@@ -755,7 +765,7 @@ met
 #### Observations
 
 ```text
-Probe 'ef-model-unchanged' (exit 0): for Sqlite and for Postgres it printed 'No changes have been made to the model since the last migration.'
+ef-model-unchanged: 'No changes have been made to the model since the last migration.' printed twice, exit 0.
 ```
 
 ### E3
@@ -765,15 +775,11 @@ met
 #### Observations
 
 ```text
-backend-tests by name fragment, run directly from examiner scratch (same script; probe timeout 60 s), each 'Test Run Successful', 0 failed: StartUp 18, Startup 213, Seeder 133, OrganisationSetup 1037, Route 117. Route tests include EverySettingsRouteExceptTheOrderingPolicyReadRequiresSystemAdmin and latest/v1 contract matches; StartUp includes Seeders_AreHandedOutAtStartUpInTheOrderWrittenOutHere.
+backend-tests, all exit 0 and 0 failed: StartUpSeederOrder 1, TeamControllerTest 65, PortfolioControllerTest 49, DeliveriesController 110, DeliveryClosure 9, InProgressFeature 20, WriteBackMapping 106, SizingLog 48, UsageData 663, OrphanedFeature 16, Refinement 1701, ReportsController 22, ReportOwner 15. Passed names cover route access checks, refusal status codes, created-report address, settings save and refusal answers.
 ```
 
 ```text
-backend-tests by name fragment, 0 failed: Report 19905 selected, 19903 passed, 2 skipped (a broad fragment); TeamControllerTest 65, PortfolioControllerTest 49, DeliveriesController 110, DeliveryClosure 9, InProgressFeature 20, WriteBackMapping 106, AdditionalField 177, SizingLog 48, UsageData 663, OrphanedFeature 16, Refinement 1701. The unfiltered backend-tests run did not finish within the job limit and is not counted.
-```
-
-```text
-Same architecture-rules run: Reports types live in Modules.Reports layers including Adapters.Persistence with none left under Services; NoFileOfTheMovingReportsSet and RefinementSet _IsLeftUnderTheOldServicesFolders, EveryTypeTheMapListsForThePlatformLane_LivesInItsPlatformArea, EachOfTheSevenContextSeeders_LivesWhereItsContextKeepsIt_AndNowhereElse, Seeders_AreHandedOutAtStartUpInTheOrderWrittenOutHere and HandlersOfAUnitDeletion_..._CleanUpOrphanedFeaturesThenRemoveAccessRowsAndSnapshots all passed. The order itself is not printed.
+backend-tests StartUpSeederOrder: Seeders_AreHandedOutAtStartUpInTheOrderWrittenOutHere passed. backend-tests OrganisationSetup: 1037 passed, 0 failed.
 ```
 
 ### E4
@@ -783,11 +789,7 @@ met
 #### Observations
 
 ```text
-Same architecture-rules run: Reports types live in Modules.Reports layers including Adapters.Persistence with none left under Services; NoFileOfTheMovingReportsSet and RefinementSet _IsLeftUnderTheOldServicesFolders, EveryTypeTheMapListsForThePlatformLane_LivesInItsPlatformArea, EachOfTheSevenContextSeeders_LivesWhereItsContextKeepsIt_AndNowhereElse, Seeders_AreHandedOutAtStartUpInTheOrderWrittenOutHere and HandlersOfAUnitDeletion_..._CleanUpOrphanedFeaturesThenRemoveAccessRowsAndSnapshots all passed. The order itself is not printed.
-```
-
-```text
-backend-tests by name fragment, run directly from examiner scratch (same script; probe timeout 60 s), each 'Test Run Successful', 0 failed: StartUp 18, Startup 213, Seeder 133, OrganisationSetup 1037, Route 117. Route tests include EverySettingsRouteExceptTheOrderingPolicyReadRequiresSystemAdmin and latest/v1 contract matches; StartUp includes Seeders_AreHandedOutAtStartUpInTheOrderWrittenOutHere.
+backend-tests StartUpSeederOrder: Seeders_AreHandedOutAtStartUpInTheOrderWrittenOutHere passed. backend-tests OrganisationSetup: 1037 passed, 0 failed.
 ```
 
 ### E5
@@ -797,18 +799,28 @@ unmet
 #### Observations
 
 ```text
-In those runs, unit save tests (UpdateTeam_*, UpdatePortfolio_*), archive tests (ArchiveDelivery_*, Archive_WhenNoSnapshotWasEverRecorded_PinsOneCompleteRecord, ArchiveUnarchiveArchive_..._KeepsTheNewerRecordAndOnlyThat) and the new-field write-back refusal (TargetsANewFieldNotYetStored: refused, nothing stored) passed. No test name seen among the unit save or closure tests states that a setting is written only once, that no stored object is filled piece by piece, or that the closure record is filled in one write.
-```
-
-```text
-backend-tests by name fragment, 0 failed: Report 19905 selected, 19903 passed, 2 skipped (a broad fragment); TeamControllerTest 65, PortfolioControllerTest 49, DeliveriesController 110, DeliveryClosure 9, InProgressFeature 20, WriteBackMapping 106, AdditionalField 177, SizingLog 48, UsageData 663, OrphanedFeature 16, Refinement 1701. The unfiltered backend-tests run did not finish within the job limit and is not counted.
+Setting-save tests (TeamControllerTest, PortfolioControllerTest, WriteBackMapping) pass and name stored values, refusals and tokens; no passed test name or output states how many times a setting is written.
 ```
 
 observation_gap
 
 #### Waiver
 
-None.
+```text
+Benjamin (maintainer)
+```
+
+```text
+2026-12-24T09:52:56Z
+```
+
+```text
+No public output shows how often a setting is written.
+```
+
+```text
+The write rule names the two unit endpoints if they write the setting again, and the unit save tests check the stored value. The whole-candidate review accepted it.
+```
 
 ### E6
 
@@ -817,18 +829,28 @@ unmet
 #### Observations
 
 ```text
-In those runs, unit save tests (UpdateTeam_*, UpdatePortfolio_*), archive tests (ArchiveDelivery_*, Archive_WhenNoSnapshotWasEverRecorded_PinsOneCompleteRecord, ArchiveUnarchiveArchive_..._KeepsTheNewerRecordAndOnlyThat) and the new-field write-back refusal (TargetsANewFieldNotYetStored: refused, nothing stored) passed. No test name seen among the unit save or closure tests states that a setting is written only once, that no stored object is filled piece by piece, or that the closure record is filled in one write.
-```
-
-```text
-backend-tests by name fragment, 0 failed: Report 19905 selected, 19903 passed, 2 skipped (a broad fragment); TeamControllerTest 65, PortfolioControllerTest 49, DeliveriesController 110, DeliveryClosure 9, InProgressFeature 20, WriteBackMapping 106, AdditionalField 177, SizingLog 48, UsageData 663, OrphanedFeature 16, Refinement 1701. The unfiltered backend-tests run did not finish within the job limit and is not counted.
+DeliveryClosure and DeliveriesController tests pass (archive pins one complete record, a second record cannot be stored, pinned once per scope change); no output shows the closure record being filled in one write, or a stored object not being filled piece by piece.
 ```
 
 observation_gap
 
 #### Waiver
 
-None.
+```text
+Benjamin (maintainer)
+```
+
+```text
+2026-12-24T09:52:57Z
+```
+
+```text
+No public output shows how an object is built.
+```
+
+```text
+The write rule names the controller if it fills the closure record again, and DeliveriesControllerArchiveTest checks the stored closure values. The whole-candidate review accepted it.
+```
 
 ### E7
 
@@ -837,9 +859,5 @@ met
 #### Observations
 
 ```text
-Same architecture-rules run, aggregate cases passed: OwnedAggregateRenamingAnotherContextsGadget (in Models) is named CrossContext; a part of such an aggregate (PartRenamingAnotherContextsGadget) is named CrossContext; OwnedAggregateRenumberingItsOwnContextsCog is not named (AWriterOfATableItsOwnContextOwns_IsNotNamed); KernelTypeRenamingAGadget (no owner) is on NotYetInAModule; PlatformTypeRenamingAContextsGadget is PlatformByDesign. These are made-up aggregates; the list rules over the compiled backend passed in the same run.
-```
-
-```text
-architecture-rules, whole run (Debug), exit 0: 'Test Run Successful. Total tests: 3035, Passed: 3035'. Run directly from the examiner scratch as Scripts/examine/bin/architecture-rules, because the probe verb ended it at its 60 s timeout (ProbeTimedOut). Passing list rules by name: EveryTableOfTheDatabaseHasExactlyOneOwner_AndEveryCatalogueEntryNamesATable; EveryWriteOfAnotherContextsTableByAnotherContext_IsOnTheCrossContextList_AndEveryListedWriterStillWrites; the same ByThePlatformLane on the Platform list; EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites; AnUnlistedWriterOfAnotherContextsTable_FailsTheListComparisonNamingWriterAndTable. The output prints no list contents, so it does not show which writers are listed or were deleted.
+architecture-rules: made-up Models aggregate OwnedAggregateRenamingAnotherContextsGadget (and one with a part) is named CrossContext; OwnedAggregateRenumberingItsOwnContextsCog is not named; KernelTypeRenamingAGadget is named NotYetInAModule; the comparison of writers in no module over the compiled backend passed.
 ```
