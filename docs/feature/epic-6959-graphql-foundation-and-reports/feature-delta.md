@@ -211,6 +211,10 @@ list, **"You don't have access to these reports."**, in the place and style of t
 
 C1 to C4 are confirmed by the maintainer (2026-12-24).
 
+After the architecture review of the same day: the DISCUSS line "no new edge" no longer holds. Organisation set-up now depends on
+Access, for the guard attributes in its Contracts only, because `unit` is a guarded field of Organisation set-up. This follows from C1.
+S1 updates the context map in ADR-270 and `ARCHITECTURE.md` section 4.
+
 ## Open for DELIVER
 
 | Point | Owner |
