@@ -349,9 +349,12 @@ rule that counts the owners of `Models` types, and to the A2 test going on altho
 second and last round, for two points outside the code:
 
 - A2's acceptance list asks for the test against spreading the old contracts, which A5 writes. The reviewer is right: the design listed
-  it as shared by every slice. Corrected in the design and the acceptance list, so that only A5 asks for it.
+  it as shared by every slice. Left as it is: nwdes saves a correction only if finished slices drop the test files they changed, which
+  would make the record less true. The test exists from A5 on, before the whole-candidate review.
 - The new rules stand in a file of their own, and nWave wants every rule to be a row of an existing one. Kept: the design names the file,
   each architecture concern here has its own file, and nothing about what is checked would change.
 
-This is not an approval. The whole-candidate review of part A judges both again.
+This is not an approval. The maintainer decided (2026-12-24) that A2 is pushed when its gates are green; the whole-candidate review of
+part A judges both points again. For A5: the design still names `CumulativeStateTimeSeamArchUnitTest` as a file to extend. It is gone,
+and its checks stand in `StateTimeRulesStandInTheDomainArchUnitTest`, which nobody edits.
 
