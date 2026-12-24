@@ -1518,6 +1518,11 @@ namespace Lighthouse.Backend
 
         internal static void ConfigureHttps(WebApplicationBuilder builder, Serilog.ILogger log)
         {
+            ConfigureHttps(builder, log, PublishedKeys.ShippedWithLighthouse);
+        }
+
+        internal static void ConfigureHttps(WebApplicationBuilder builder, Serilog.ILogger log, PublishedKeys publishedKeys)
+        {
             var ownCertificate = ConfiguredCertificate.ReadFrom(builder.Configuration);
             var posture = HttpsPosture.Decide(
                 new ConfiguredAddresses(builder.Configuration),
