@@ -120,7 +120,7 @@ const renderWithRouter = (ui: React.ReactNode) => {
 		defaultOptions: { queries: { retry: false } },
 	});
 	const services = createMockApiServiceContext({
-		reportService: aReportService({
+		reportsApi: aReportService({
 			getReports: vi.fn().mockResolvedValue(aReportList([])),
 		}),
 	});

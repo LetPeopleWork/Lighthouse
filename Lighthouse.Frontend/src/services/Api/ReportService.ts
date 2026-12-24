@@ -3,10 +3,8 @@ import {
 	type INewReport,
 	type IReport,
 	type IReportEdit,
-	type IReportList,
 	type IReportOwner,
 	type IReportTemplates,
-	ReportListSchema,
 	ReportSchema,
 	ReportTemplatesSchema,
 } from "../../modules/reports/models/Report";
@@ -28,10 +26,9 @@ import {
 } from "../../modules/reports/models/ReportsAcrossOwners";
 import { BaseApiService } from "./BaseApiService";
 
-/** The reports of one Team or one Portfolio. Refusals arrive as an ApiError carrying the reason's code. */
+/** The reports of one unit; the list of them is read through ReportsApi. Refusals arrive as an ApiError carrying the reason's code. */
 export interface IReportService {
 	getTemplates(owner: IReportOwner): Promise<IReportTemplates>;
-	getReports(owner: IReportOwner): Promise<IReportList>;
 	getReport(owner: IReportOwner, reportId: number): Promise<IReport>;
 	/** Answers the new report's id. */
 	createReport(owner: IReportOwner, report: INewReport): Promise<number>;
@@ -82,13 +79,6 @@ export class ReportService extends BaseApiService implements IReportService {
 				`${reportsOf(owner)}/templates`,
 			);
 			return BaseApiService.parse(ReportTemplatesSchema, response.data);
-		});
-	}
-
-	public getReports(owner: IReportOwner): Promise<IReportList> {
-		return this.withErrorHandling(async () => {
-			const response = await this.apiService.get<unknown>(reportsOf(owner));
-			return BaseApiService.parse(ReportListSchema, response.data);
 		});
 	}
 

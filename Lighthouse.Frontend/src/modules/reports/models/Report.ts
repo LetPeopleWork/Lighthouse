@@ -166,12 +166,6 @@ export const ReportListItemSchema = z.object({
 	thenAndNow: z.object({ thenRebuildable: z.boolean() }).optional(),
 });
 
-export const ReportListSchema: z.ZodType<IReportList> = z.object({
-	reports: z.array(ReportListItemSchema),
-	creationBlockedByCap: z.boolean(),
-	communityCap: z.number(),
-});
-
 const KNOWN_ABSENT_REASONS: readonly ReportAbsentReason[] = [
 	"no-finished-items",
 ];

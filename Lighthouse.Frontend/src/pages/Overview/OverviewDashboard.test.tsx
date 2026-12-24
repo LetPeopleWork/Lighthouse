@@ -1068,7 +1068,7 @@ describe("OverviewDashboard", () => {
 			});
 			const { queryClient, apiContext } = renderWithProviders(
 				<OverviewDashboard />,
-				{ rbacService, reportService },
+				{ rbacService, reportsApi: reportService },
 				{ staleTime },
 			);
 			await waitFor(() => {

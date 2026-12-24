@@ -19,6 +19,9 @@
 		"./biome-plugins/use-optional-chain-for-null-check.grit",
 		"./biome-plugins/render-prefix-for-markup-props.grit"
 	],
+	"files": {
+		"includes": ["**", "!src/generated", "!src/modules/*/samples"]
+	},
 	"linter": {
 		"rules": {
 			"preset": "recommended",

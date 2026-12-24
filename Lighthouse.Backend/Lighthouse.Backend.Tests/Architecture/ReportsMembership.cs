@@ -6,6 +6,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         Domain,
         Application,
         ApplicationMetrics,
+        AdaptersGraphQl,
         AdaptersPersistence,
     }
 
@@ -23,7 +24,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
     /// <summary>
     /// A type of the Reports module: found today in its old namespace, after the move in Lighthouse.Backend.Modules.Reports.Domain,
-    /// .Application, .Application.Metrics or .Adapters.Persistence. File is the source file that declares it, which moves whole, so every type of one file
+    /// .Application, .Application.Metrics, .Adapters.GraphQl or .Adapters.Persistence. File is the source file that declares it, which moves whole, so every type of one file
     /// has one layer. A port file declares a port interface and stays in Application with every record and enum it declares.
     /// </summary>
     internal sealed record ReportsType(string Name, ReportsLayer Layer, string OldNamespace, string File, bool InAPortFile)
@@ -35,8 +36,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             ReportsLayer.Domain => $"{NewRootNamespace}.Domain",
             ReportsLayer.Application => $"{NewRootNamespace}.Application",
             ReportsLayer.ApplicationMetrics => $"{NewRootNamespace}.Application.Metrics",
+            ReportsLayer.AdaptersGraphQl => $"{NewRootNamespace}.Adapters.GraphQl",
             ReportsLayer.AdaptersPersistence => $"{NewRootNamespace}.Adapters.Persistence",
-            _ => throw new ArgumentOutOfRangeException(nameof(Layer), Layer, "A Reports type goes to the Domain, the Application, the Application's Metrics or the persistence adapters."),
+            _ => throw new ArgumentOutOfRangeException(nameof(Layer), Layer, "A Reports type goes to the Domain, the Application, the Application's Metrics, the GraphQL adapters or the persistence adapters."),
         };
 
         public string OldFullName => $"{OldNamespace}.{Name}";
@@ -106,6 +108,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             .. File(MetricsNamespace, ReportsLayer.ApplicationMetrics, "WipReportMetric.cs", "WipReportMetric"),
             .. File(MetricsNamespace, ReportsLayer.ApplicationMetrics, "WorkItemAgeReportMetric.cs", "WorkItemAgeReportMetric"),
             .. File("Lighthouse.Backend.Services.Implementation.Repositories", ReportsLayer.AdaptersPersistence, "ReportRepository.cs", "ReportRepository"),
+            .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "ReportSummaryType.cs", "ReportSummaryType"),
+            .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "UnitReports.cs", "UnitReports"),
+            .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "UnitReportsField.cs", "UnitReportsField"),
             .. PortFile("IReportBulkCommands.cs", "IReportBulkCommands"),
             .. PortFile("IReportBulkRemover.cs", "IReportBulkRemover"),
             .. PortFile("IReportCommands.cs", "IReportCommands", "ReportEdit"),

@@ -8,6 +8,7 @@ import { WidgetBody } from "../../../pages/Common/MetricsView/WidgetShell";
 import { queryStatusOf } from "../../../pages/Common/MetricsView/widgetStatus";
 import type { IReportListItem, IReportOwner } from "../models/Report";
 import ReportList, { type ReportListActions } from "./ReportList";
+import { isAReadNotAllowed } from "./reportReadFailures";
 import { useMayEditReports } from "./useMayEditReports";
 import { useOwnerReports } from "./useOwnerReports";
 import { useReportDeletion } from "./useReportDeletion";
@@ -17,6 +18,7 @@ import ReportWizard from "./wizard/ReportWizard";
 import { capSentenceFor } from "./wizard/reportRefusalCopy";
 
 const LIST_COULD_NOT_LOAD = "Reports couldn't be loaded. Reload to try again.";
+const NO_ACCESS = "You don't have access to these reports.";
 const NO_REPORTS = "No reports yet.";
 const LIST_MIN_HEIGHT = 120;
 
@@ -49,7 +51,11 @@ const ReportsTab: React.FC<Readonly<ReportsTabProps>> = ({
 	const editing = useReportEditing(owner);
 	const pdfExport = useReportPdfExport(owner);
 
-	const { data, isFetching, isError, refetch } = useOwnerReports(owner);
+	const reports = useOwnerReports(owner);
+	const { isFetching, isError, refetch } = reports;
+	const isNotAllowed = isAReadNotAllowed(reports.error);
+	// A list read while the reader still had access must not stay on the page.
+	const data = isNotAllowed ? undefined : reports.data;
 
 	const status = queryStatusOf(isFetching, isError);
 	const isAtTheCap = data?.creationBlockedByCap === true;
@@ -114,8 +120,8 @@ const ReportsTab: React.FC<Readonly<ReportsTabProps>> = ({
 					widgetKey="reports-list"
 					status={status}
 					hasContentToDim={data !== undefined}
-					failureMessage={LIST_COULD_NOT_LOAD}
-					onRetry={() => refetch()}
+					failureMessage={isNotAllowed ? NO_ACCESS : LIST_COULD_NOT_LOAD}
+					onRetry={isNotAllowed ? undefined : () => refetch()}
 				>
 					{data !== undefined && (
 						<ListOrEmpty

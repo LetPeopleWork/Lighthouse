@@ -59,7 +59,7 @@ Existing patterns in `lighthouse-clients`:
 ## Consequence for the skill
 
 The knowledge the web encodes for showing a Then & Now report moves into the `lighthouse-reports` skill
-(`references/then-and-now.md`), copied at DELIVER from these sources in `Lighthouse.Frontend/src/pages/Common/Reports/`:
+(`references/then-and-now.md`), copied at DELIVER from these sources in `Lighthouse.Frontend/src/modules/reports/unit/`:
 
 | Knowledge | Source |
 |---|---|

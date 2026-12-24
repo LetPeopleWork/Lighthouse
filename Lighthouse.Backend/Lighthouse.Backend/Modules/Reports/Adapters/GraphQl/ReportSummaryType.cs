@@ -1,0 +1,24 @@
+using HotChocolate;
+using HotChocolate.Types;
+using Lighthouse.Backend.Models.Reports;
+
+namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
+{
+    /// <summary>One report in a list. The unit it belongs to is not repeated, because the list is read from the unit.</summary>
+    public class ReportSummaryType : ObjectType<ReportSummary>
+    {
+        protected override void Configure(IObjectTypeDescriptor<ReportSummary> descriptor)
+        {
+            descriptor.Name("ReportSummary").BindFieldsExplicitly();
+            descriptor.Field(report => report.Id);
+            descriptor.Field(report => report.Name);
+            descriptor.Field(report => report.TemplateKey);
+            descriptor.Field(report => report.CreatedOn);
+
+            // The value is already read with the report, so it does not count against the limit of one request.
+            descriptor.Field("thenRebuildable").ResolveWith<ReportSummaryType>(_ => ThenRebuildableOf(default!)).Cost(0);
+        }
+
+        public static bool? ThenRebuildableOf([Parent] ReportSummary report) => report.ThenAndNow?.ThenRebuildable;
+    }
+}

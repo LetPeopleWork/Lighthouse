@@ -361,6 +361,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 (AccessAndLicensingMembership.AccessDomain.Concat(AccessAndLicensingMembership.ModelsTypesThatMoveIntoAccess), $"{AccessFolder}/Domain"),
                 (AccessAndLicensingMembership.AccessApplication, $"{AccessFolder}/Application"),
                 (AccessAndLicensingMembership.AccessContracts, $"{AccessFolder}/Contracts"),
+                (AccessAndLicensingMembership.AccessAdaptersGraphQl, $"{AccessFolder}/Adapters/GraphQl"),
                 (AccessAndLicensingMembership.AccessAdaptersHttp, $"{AccessFolder}/Adapters/Http"),
                 (AccessAndLicensingMembership.AccessAdaptersPersistence, $"{AccessFolder}/Adapters/Persistence"),
                 (AccessAndLicensingMembership.AccessAdaptersStartup, $"{AccessFolder}/Adapters/Startup"),

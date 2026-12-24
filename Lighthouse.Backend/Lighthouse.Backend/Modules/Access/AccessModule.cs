@@ -1,3 +1,5 @@
+using HotChocolate.Execution.Configuration;
+using Lighthouse.Backend.Modules.Access.Adapters.GraphQl;
 using Lighthouse.Backend.Modules.Access.Adapters.Persistence;
 using Lighthouse.Backend.Modules.Access.Adapters.Startup;
 using Lighthouse.Backend.Modules.Access.Application;
@@ -25,6 +27,12 @@ namespace Lighthouse.Backend.Modules.Access
 
             return serviceCollection;
         }
+
+        public static IRequestExecutorBuilder AddAccessToSchema(this IRequestExecutorBuilder schema)
+            => schema.TryAddTypeInterceptor<UnitAccessCheck>();
+
+        public static RouteHandlerBuilder RefuseInBlockedMode(this RouteHandlerBuilder address)
+            => address.AddEndpointFilter<GraphQlBlockedMode>();
 
         // Seeders run in the order they are registered, so the composition root calls this at this seeder's turn.
         public static IServiceCollection AddApiKeyOwnerReconciliation(this IServiceCollection serviceCollection)

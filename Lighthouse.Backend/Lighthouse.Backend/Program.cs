@@ -215,6 +215,7 @@ namespace Lighthouse.Backend
             app.UseAuthorization();
 
             app.MapControllers();
+            MapGraphQl(app);
 
             app.MapHub<UpdateNotificationHub>(UpdateNotificationHub.Route);
 
@@ -1232,6 +1233,16 @@ namespace Lighthouse.Backend
                 request.Cookies[SmartAuthSchemeSelector.SessionCookieName]);
         }
 
+        private static void MapGraphQl(WebApplication app)
+        {
+            var graphQl = app.MapGraphQlApi();
+
+            if (app.Services.GetRequiredService<IOptions<AuthenticationConfiguration>>().Value.Enabled)
+            {
+                graphQl.RefuseInBlockedMode();
+            }
+        }
+
         private static string ResolvePresentedHandlePartitionKey(HttpContext httpContext, params string?[] presentedInOrder)
         {
             var presented = Array.Find(presentedInOrder, handle => !string.IsNullOrWhiteSpace(handle));
@@ -1256,14 +1267,17 @@ namespace Lighthouse.Backend
             return 60;
         }
 
-        /// <summary>The one method that joins every part of the GraphQL schema. No part exists yet, so the schema answers no field.</summary>
+        /// <summary>The one method that joins every part of the GraphQL schema, so whatever reads the schema sees all of it.</summary>
         internal static IRequestExecutorBuilder AddGraphQlSchema(IServiceCollection services)
-            => services.AddGraphQL()
-                .AddQueryType(query => query.Name("Query"))
-                .ModifyOptions(options => options.StrictValidation = false);
+            => services.AddGraphQlApi()
+                .AddAccessToSchema()
+                .AddOrganisationSetupToSchema()
+                .AddReportsToSchema();
 
         private static void RegisterServices(WebApplicationBuilder builder)
         {
+            AddGraphQlSchema(builder.Services);
+
             // Repos
             builder.Services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
             builder.Services.AddScoped<TeamRepository>();

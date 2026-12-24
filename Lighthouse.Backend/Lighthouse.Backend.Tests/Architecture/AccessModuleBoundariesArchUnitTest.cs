@@ -39,6 +39,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string AccessApplicationNamespace = "Lighthouse.Backend.Modules.Access.Application";
 
+        private const string AccessAdaptersGraphQlNamespace = "Lighthouse.Backend.Modules.Access.Adapters.GraphQl";
+
         private const string AccessAdaptersHttpNamespace = "Lighthouse.Backend.Modules.Access.Adapters.Http";
 
         private const string AccessAdaptersPersistenceNamespace = "Lighthouse.Backend.Modules.Access.Adapters.Persistence";
@@ -92,6 +94,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             [AccessDomainNamespace] = [.. AccessAndLicensingMembership.AccessDomain, .. AccessAndLicensingMembership.ModelsTypesThatMoveIntoAccess],
             [AccessApplicationNamespace] = AccessAndLicensingMembership.AccessApplication,
+            [AccessAdaptersGraphQlNamespace] = AccessAndLicensingMembership.AccessAdaptersGraphQl,
             [AccessAdaptersHttpNamespace] = AccessAndLicensingMembership.AccessAdaptersHttp,
             [AccessAdaptersPersistenceNamespace] = AccessAndLicensingMembership.AccessAdaptersPersistence,
             [AccessAdaptersStartupNamespace] = AccessAndLicensingMembership.AccessAdaptersStartup,
@@ -104,9 +107,13 @@ namespace Lighthouse.Backend.Tests.Architecture
         ];
 
         // The outside types, besides the API and the composition root, that reach Access's Application. Each of them
-        // asks Access who the user is or what they may see. The list only shrinks.
+        // asks Access who the user is or what they may see, and that part of the list only shrinks. The GraphQL adapters only
+        // carry Access's declaration of who may read a field, so every module that adds a field to the schema adds its type here.
         private static readonly string[] OtherOutsideTypesReachingTheApplication =
         [
+            "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.UnitQuery",
+            "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.UnitType",
+            "Lighthouse.Backend.Modules.Reports.Adapters.GraphQl.UnitReportsField",
             "Lighthouse.Backend.Modules.WorkItems.Application.Dependencies.FeatureDependencyRendering",
             "Lighthouse.Backend.Services.Implementation.FeatureListActiveWork",
             "Lighthouse.Backend.Services.Implementation.FeatureListService",

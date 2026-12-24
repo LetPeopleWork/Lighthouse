@@ -1,24 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
-	ReportListSchema,
+	ReportListItemSchema,
 	ReportSchema,
 	ReportTemplatesSchema,
 } from "./Report";
 
-const aListWithOwnerLevel = (ownerLevel: unknown) => ({
-	reports: [
-		{
-			id: 42,
-			name: "Then & Now — engagement start",
-			templateKey: "then-and-now",
-			ownerKind: "Portfolio",
-			ownerLevel,
-			ownerId: 3,
-			createdOn: "2026-08-01",
-		},
-	],
-	creationBlockedByCap: false,
-	communityCap: 2,
+const aListedReportWithOwnerLevel = (ownerLevel: unknown) => ({
+	id: 42,
+	name: "Then & Now — engagement start",
+	templateKey: "then-and-now",
+	ownerKind: "Portfolio",
+	ownerLevel,
+	ownerId: 3,
+	createdOn: "2026-08-01",
 });
 
 const aReportWhoseThenIsADash = (absentReason: string) => ({
@@ -46,7 +40,7 @@ const aReportWhoseThenIsADash = (absentReason: string) => ({
 
 describe("the report schemas", () => {
 	it("read the owner by its level and number, and nothing of its kind", () => {
-		const read = ReportListSchema.parse(aListWithOwnerLevel(3)).reports[0];
+		const read = ReportListItemSchema.parse(aListedReportWithOwnerLevel(3));
 
 		expect(read.ownerLevel).toBe(3);
 		expect(read.ownerId).toBe(3);
@@ -55,7 +49,8 @@ describe("the report schemas", () => {
 
 	it("refuse a listed report that does not name its owner's level", () => {
 		expect(
-			ReportListSchema.safeParse(aListWithOwnerLevel(undefined)).success,
+			ReportListItemSchema.safeParse(aListedReportWithOwnerLevel(undefined))
+				.success,
 		).toBe(false);
 	});
 

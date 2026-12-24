@@ -45,6 +45,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string ReportsMetricsNamespace = "Lighthouse.Backend.Modules.Reports.Application.Metrics";
 
+        private const string ReportsGraphQlNamespace = "Lighthouse.Backend.Modules.Reports.Adapters.GraphQl";
+
         private const string ReportsPersistenceNamespace = "Lighthouse.Backend.Modules.Reports.Adapters.Persistence";
 
         private const string ReportsModule = @"^Lighthouse\.Backend\.Modules\.Reports(\.|$)";
@@ -138,6 +140,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "WipReportMetric",
                 "WorkItemAgeReportMetric",
             ],
+            [ReportsGraphQlNamespace] = ["ReportSummaryType", "UnitReports", "UnitReportsField"],
             [ReportsPersistenceNamespace] = ["ReportRepository"],
         };
 

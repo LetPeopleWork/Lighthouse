@@ -40,7 +40,6 @@ import {
 } from "../modules/reports/unit/reportOwner";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { IPortfolioService } from "../services/Api/PortfolioService";
-import type { IReportService } from "../services/Api/ReportService";
 import type { ITeamService } from "../services/Api/TeamService";
 import type { ITerminologyService } from "../services/Api/TerminologyService";
 import type { IUsageDataService } from "../services/Api/UsageDataService";
@@ -61,6 +60,7 @@ import {
 	defaultTerms,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
+	type ReportServices,
 	readingOf,
 	summaryFor,
 	type Viewer,
@@ -262,7 +262,7 @@ const OwnersReport: React.FC = () => {
 };
 
 export interface ExportScene {
-	readonly reportService: IReportService;
+	readonly reportService: ReportServices;
 	/** Where the reader starts: a report, a Reports list or a print page, by address. */
 	readonly startAt: string;
 	/** What the first history entry carries, as a reload of a page the reader had reached keeps it. */
@@ -315,6 +315,7 @@ export const renderTheExportScene = (
 	const services = createMockApiServiceContext({
 		levelService: levelsFollowingTheTerms(),
 		reportService: scene.reportService,
+		reportsApi: scene.reportService,
 		rbacService,
 		teamService:
 			scene.teamService ?? aTeamServiceAnswering(Promise.resolve(lightspeed())),

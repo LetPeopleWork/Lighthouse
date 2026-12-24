@@ -51,6 +51,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             [
                 "DefaultOptionalFeatureApplier", "FeatureOrderingApplier", "IOptionalFeatureApplier", "OptionalFeatureApplierRegistry",
             ],
+            ["Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl"] = ["UnitQuery", "UnitType"],
         };
 
         // Set-up's Application reaches no database type and no layer below it. The list only shrinks.

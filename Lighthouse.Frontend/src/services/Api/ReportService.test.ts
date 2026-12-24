@@ -4,7 +4,6 @@ import type {
 	INewReport,
 	IReport,
 	IReportEdit,
-	IReportList,
 	IReportOwner,
 	IReportTemplates,
 	IReportValue,
@@ -52,12 +51,6 @@ const aListedReportOfALaterType = () => ({
 	ownerLevel: 1,
 	ownerId: 1,
 	createdOn: "2026-09-20",
-});
-
-const aReportList = (reports: IReportList["reports"]): IReportList => ({
-	reports,
-	creationBlockedByCap: false,
-	communityCap: 2,
 });
 
 const aTemplateList = (earliestStart: string | null): IReportTemplates => ({
@@ -138,23 +131,6 @@ describe("ReportService", () => {
 		vi.resetAllMocks();
 	});
 
-	it.each([
-		[LIGHTSPEED, "/levels/1/units/1/reports"],
-		[APOLLO, "/levels/2/units/3/reports"],
-		[DIGITAL, "/levels/3/units/8/reports"],
-	])(
-		"lists the reports of %o from %s, a report of a later type included",
-		async (owner, path) => {
-			const list = aReportList([aListedReport(), aListedReportOfALaterType()]);
-			mockedAxios.get.mockResolvedValueOnce({ data: list });
-
-			const result = await subject.getReports(owner);
-
-			expect(mockedAxios.get).toHaveBeenCalledWith(path);
-			expect(result).toEqual(list);
-		},
-	);
-
 	it("lists every report the caller can read from one call, each with its owner's name", async () => {
 		const everyReport = {
 			reports: [
@@ -228,21 +204,14 @@ describe("ReportService", () => {
 	});
 
 	it("reads the owner's level as the server sends it, a unit two levels above the Teams included", async () => {
-		const listed = { ...aListedReport(), ownerLevel: 1 };
 		const higherReport = theEngagementStartReport({
 			ownerLevel: 3,
 			ownerId: 8,
 		});
-		mockedAxios.get
-			.mockResolvedValueOnce({
-				data: { ...aReportList([]), reports: [listed] },
-			})
-			.mockResolvedValueOnce({ data: higherReport });
+		mockedAxios.get.mockResolvedValueOnce({ data: higherReport });
 
-		const list = await subject.getReports(LIGHTSPEED);
 		const report = await subject.getReport(DIGITAL, ENGAGEMENT_START_ID);
 
-		expect(ownerOfReport(list.reports[0])).toEqual(LIGHTSPEED);
 		expect(ownerOfReport(report)).toEqual(DIGITAL);
 	});
 
@@ -481,9 +450,7 @@ describe("ReportService", () => {
 			data: { reports: [{ id: 1, name: null }] },
 		});
 
-		await expect(subject.getReports(LIGHTSPEED)).rejects.toBeInstanceOf(
-			ApiError,
-		);
+		await expect(subject.getAllReports()).rejects.toBeInstanceOf(ApiError);
 	});
 
 	it("creates a report and answers its id", async () => {

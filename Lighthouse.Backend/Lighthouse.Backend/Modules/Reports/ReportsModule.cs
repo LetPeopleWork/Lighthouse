@@ -1,3 +1,5 @@
+using HotChocolate.Execution.Configuration;
+using Lighthouse.Backend.Modules.Reports.Adapters.GraphQl;
 using Lighthouse.Backend.Modules.Reports.Adapters.Persistence;
 using Lighthouse.Backend.Modules.Reports.Application.Metrics;
 using Lighthouse.Backend.Modules.Reports.Application;
@@ -32,5 +34,8 @@ namespace Lighthouse.Backend.Modules.Reports
 
             return serviceCollection;
         }
+
+        public static IRequestExecutorBuilder AddReportsToSchema(this IRequestExecutorBuilder schema)
+            => schema.AddTypeExtension<UnitReportsField>().AddType<ReportSummaryType>();
     }
 }

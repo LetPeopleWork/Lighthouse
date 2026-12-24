@@ -108,6 +108,7 @@ context records its choice (see "Left open" at the end).
                             └──────┬───────┘ └─────────────┘
                                    │ published language (PDF, scheduled) → people outside Lighthouse
   Public HTTP API = open host / published language → SPA, Lighthouse-Clients (CLI, MCP)
+  Access → Organisation set-up: the access declarations in Access's Contracts only (Story 6960)
 ```
 
 An arrow points from upstream to downstream: the downstream context depends on the upstream one, never the other way.
@@ -155,6 +156,7 @@ flowchart TB
   REP -->|published language| OUT
   LIC -->|"events (derived by the ADR)"| SYNC
   ACC -->|guards| REP
+  ACC -->|access declarations| ORG
   API["Public HTTP API<br/>open host + published language"] --> SPA
   API --> CLI
 ```
@@ -207,13 +209,13 @@ them from the code or the walk, and the maintainer accepted them with the ADR.
 | Flow metrics → Reports | conformist ("a report and the tab never disagree") | Reads through the same metrics contract the tab uses | Yes (Reports depends on Metrics) | |
 | Signals → Reports | conformist | Includes signals as they are | Target only | |
 | Reports → people outside Lighthouse | published language | PDF export today; scheduled delivery in future | n/a (outbound) | |
-| Access → every context except Organisation set-up | generic; guards | Guards at each context's API adapter; owner-scoped listing through `IRbacAdministrationService`. Since Story 6363 (2026-11-22) the guards live in `Modules.Access.Adapters.Http`, the service in `Modules.Access.Application`, and five outside types besides `API` and the composition root ask Access's `Application` (listed in R-A4) | Yes for Reports (depends on RBAC); elsewhere the guards sit in the API band | |
-| Organisation set-up → Access | conformist: memberships follow the units that exist | Unit identifiers. Since Story 6485 the edge is the domain event `UnitDeleted`: Access's `UnitDeletedMembershipCleanupHandler` removes every user permission, SSO group mapping and API-key row on a deleted Team or Portfolio, and deletes each key left with no row rather than widening it; Organisation set-up's `Application` reaches no Access type | Yes (Access reacts to `UnitDeleted` from Organisation set-up's Contracts) | **Derived** |
+| Access → every context | generic; guards | Guards at each context's API adapter; owner-scoped listing through `IRbacAdministrationService`. Since Story 6363 (2026-11-22) the guards live in `Modules.Access.Adapters.Http`, the service in `Modules.Access.Application`, and five outside types besides `API` and the composition root ask Access's `Application` (listed in R-A4). Since Story 6960 (2026-12-24) a GraphQL field says how its access is checked with a plain attribute from Access's `Contracts` (`UnitReadAttribute`, `ChecksAccessItselfAttribute`), and Access's `Adapters/GraphQl` checks it before the field is read. Organisation set-up uses these declarations too, because its `unit` field is guarded; that is all it reaches of Access. Which right counts on which level, and the two refusal codes, are in the same `Contracts`, shared with the REST guard | Yes for Reports (depends on RBAC); elsewhere the guards sit in the API band | |
+| Organisation set-up → Access | conformist: memberships follow the units that exist | Unit identifiers. Since Story 6485 the edge is the domain event `UnitDeleted`: Access's `UnitDeletedMembershipCleanupHandler` removes every user permission, SSO group mapping and API-key row on a deleted Team or Portfolio, and deletes each key left with no row rather than widening it; Organisation set-up's `Application` reaches no Access type. The other direction, set-up's GraphQL adapter putting Access's declarations on its fields, is the row above | Yes (Access reacts to `UnitDeleted` from Organisation set-up's Contracts) | **Derived** |
 | OIDC identity provider → Access | external upstream; thin translation of claims (a small ACL) | Claims parsed into roles and groups (`GroupClaimParser` in `Modules.Access.Domain` since Story 6363, called from the composition root) | Yes | |
 | Licensing → every context except Organisation set-up | generic; published events (loaded, last 30 days, expired) | Reacts to licence events; asks "is Premium available" through its contract. Since Story 6363 (2026-11-22) eleven outside types besides `API`, the composition root and Access's `Application` ask `ILicenseService`, each listed by name in R-L3 | Today checked on read; the refresh paths (Portfolio/Delivery) depend on RBAC/Identity, which §4 does not allow. Ratchet candidate | |
 | Licensing → Work Items | generic; published events | Stops refreshing when the licence expires and more units exist than the free tier allows | Same ratchet candidate as above | **Derived** |
 | Organisation set-up → Licensing | customer/supplier | Counts units against the free-tier limit, and says which level a unit sits on by its place; the count of a level is read only when a decision asks for it (`UnitsHeldOn`, since Epic 6455 feature C) | Through the kernel today | **Derived** |
-| Public HTTP API → SPA, Lighthouse-Clients (CLI and MCP) | open host service with a published language | HTTP, the clients' contract. Target only (ADR-301): one GraphQL schema to which each module adds its part from its own `Adapters/GraphQl`; REST goes at the end | Yes (the API is the driving adapter) | |
+| Public HTTP API → SPA, Lighthouse-Clients (CLI and MCP) | open host service with a published language | HTTP, the clients' contract: REST, and since Story 6960 (2026-12-24) also one GraphQL schema at `POST /api/graphql` (ADR-301), to which each module adds its part from its own `Adapters/GraphQl`. So far it holds the unit (Organisation set-up) and the list of a unit's reports (Reports), and the SPA reads that list there; the clients use REST. Target only: every other module's part, and the end of REST | Yes (the API is the driving adapter) | |
 | Platform lane → PostHog | external downstream | The usage-data pipe forwards events the clients hand in | n/a (composition root) | |
 | GitHub Releases → Platform lane | external upstream | Version check and release notes | n/a (composition root) | |
 | Forecasting → Work Items | customer/supplier, by events | Work Items reacts to `ForecastRoundFinished` (Forecasting's Contracts) and writes the round's entry in its own refresh log; Forecasting no longer calls Work Items to write it | Yes, by event only, through Contracts. The reverse of Work Items → Forecasting above; both run in one deployable | |
@@ -1098,7 +1100,9 @@ Chosen over:
   rules the backend follows.
 
 **Frontend.** `src/modules/<context>/`, each with one public `index.ts`. Code outside a module imports only from that
-entry. Chosen over `features/` (collides with the domain word Feature) and `contexts/` (collides with React Context and
+entry. Reports is the first one (Story 6960): it holds its screens, its GraphQL query and its own API port, `ReportsApi`.
+`ApiServiceContext`, which puts the services together, names that port by its file.
+Chosen over `features/` (collides with the domain word Feature) and `contexts/` (collides with React Context and
 the existing `src/context/`).
 
 **Coexistence.** Old and new layouts live side by side until a context is fully moved. A context is moved in one

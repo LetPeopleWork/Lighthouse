@@ -6,7 +6,8 @@
 # `git diff --name-only` would emit) and echoes "true" or "false".
 
 # The root Dockerfile counts as backend: the backend's SonarCloud analysis is what scans it.
-BACKEND_REGEX='^(Lighthouse.Backend(/|.Tests/)|Scripts/test-timings/|\.github/actions/|Dockerfile$)'
+# Backend tests compare the GraphQL schema and the sample answers of the frontend's modules byte for byte, so these count too.
+BACKEND_REGEX='^(Lighthouse.Backend(/|.Tests/)|Scripts/test-timings/|\.github/actions/|Dockerfile$|Lighthouse\.Frontend/schema\.graphql$|Lighthouse\.Frontend/src/modules/[^/]+/samples/[^/]+\.json$)'
 # The parent-source code decides what the Jira connector reads, so a change to it needs the live Jira suite.
 # Its tests and busier neighbours (WorkItemBase, WorkTrackingSystemOptionsOwner) stay out: each run spends live
 # Jira quota, and those change far more often than what the connector reads does.

@@ -22,6 +22,7 @@ import type {
 	ReportAbsentReason,
 	ReportMetricKey,
 } from "../modules/reports/models/Report";
+import type { IReportsApi } from "../modules/reports/ReportsApi";
 import { roleOfOwner } from "../modules/reports/unit/reportOwner";
 import { ApiError } from "../services/Api/ApiError";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
@@ -244,10 +245,13 @@ export const theEngagementStartReport = (
 	...overrides,
 });
 
-/** A report service answering every read with the engagement-start report of Team Lightspeed. */
+/** The two services reports are read and changed through, stood in for by one object. */
+export type ReportServices = IReportService & IReportsApi;
+
+/** Answers every read with the engagement-start report of Team Lightspeed. */
 export const aReportService = (
-	overrides: Partial<IReportService> = {},
-): IReportService => ({
+	overrides: Partial<ReportServices> = {},
+): ReportServices => ({
 	getTemplates: vi.fn().mockResolvedValue(aTemplateList()),
 	getReports: vi.fn().mockResolvedValue(aReportList([aListedReport()])),
 	getReport: vi.fn().mockResolvedValue(theEngagementStartReport()),
@@ -307,7 +311,7 @@ export const renderWithReports = (
 		owner = LIGHTSPEED,
 		retry = false,
 	}: {
-		reportService: IReportService;
+		reportService: ReportServices;
 		viewer?: Viewer;
 		owner?: IReportOwner;
 		retry?: number | false;
@@ -331,6 +335,7 @@ export const renderWithReports = (
 				<ApiServiceContext.Provider
 					value={createMockApiServiceContext({
 						reportService,
+						reportsApi: reportService,
 						rbacService,
 						levelService: levelsFollowingTheTerms(),
 					})}
