@@ -222,3 +222,4 @@ Host-starting tests on this subject: none exists. The new tests follow `HostRunT
 |---|---|
 | Does the web server's own certificate setting, with no address, open `https://localhost:5001` too? | No. Those settings stay with the web server, as today, and no "HTTPS is off" line is written. Taken while the maintainer was away, to be confirmed by them; one test in `HttpsAddressesTest` holds it. |
 | HTTP/3 | Not tested by the start-up tests. |
+| Why did 36 green tests miss a start that fails when `urls` names only HTTPS addresses? | The tests built an empty host and handed over the settings directly. The real host passes them on through one more layer, which treats an emptied value as not set. The tests now build the host the way the application does. |
