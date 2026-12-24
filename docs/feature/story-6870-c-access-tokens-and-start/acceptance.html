@@ -160,6 +160,100 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>architecture-rules prints every rule as passed, including the rule that fails when code outside a table owner writes that table, so embed session tokens and the everyone-signed-in setting are written only by Access. Observed with: architecture-rules.
+</code></pre>
+
+<pre><code>The rules see only the write paths they name. A write through raw SQL, reflection or an unmatched path passes unseen. The command prints pass or fail, not which writes exist.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>An embed session token that was redeemed, revoked or has expired is refused, and of several attempts on one token only one succeeds. Observed with: backend-tests &lt;embed-session fragment&gt;.
+</code></pre>
+
+<pre><code>The printed results show only the cases the suite contains. Cases it does not contain, and attempts across a real backend restart, are not seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>A start with no stored everyone-signed-in setting stores it as off, and a later start never changes a stored one. Observed with: backend-tests &lt;everyone-signed-in fragment&gt;.
+</code></pre>
+
+<pre><code>Only the starts the suite contains are seen. A store that already holds a value from before this change, and a real restart against stored data, are not seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>The seeders run at start-up in the recorded order. Observed with: backend-tests &lt;seeder-order fragment&gt; or architecture-rules, whichever prints the order.
+</code></pre>
+
+<pre><code>Only the order the printed result names is seen. A seeder that runs outside that record, or in another order under another configuration, is not seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>The database model is unchanged and no migration file was added or changed since the base revision. Observed with: ef-model-unchanged &lt;base-revision&gt;.
+</code></pre>
+
+<pre><code>The command compares the model and the migration file list only. It does not read stored data, so rows read back from an older database, or values rewritten in place under an unchanged model, are not seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>

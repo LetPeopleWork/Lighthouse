@@ -1,6 +1,7 @@
 {
 "counters": {
-"F": 56,
+"E": 5,
+"F": 66,
 "P": 3,
 "S": 1,
 "T": 3
@@ -390,6 +391,60 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"isolated": "no",
+"lacuna": "F58",
+"promises": [
+"P1"
+],
+"text": "F57"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"isolated": "no",
+"lacuna": "F60",
+"promises": [
+"P2"
+],
+"text": "F59"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"isolated": "no",
+"lacuna": "F62",
+"promises": [
+"P2"
+],
+"text": "F61"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"isolated": "no",
+"lacuna": "F64",
+"promises": [
+"P3"
+],
+"text": "F63"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"isolated": "no",
+"lacuna": "F66",
+"promises": [
+"P3"
+],
+"text": "F65"
+}
+]
+},
 "facts": {
 "F1": "Story 6870, feature C: the embed session token repository and the seeder of the everyone-signed-in setting move into Access. Behaviour-free: single use of a token, stored data and the start-up order of the seeders stay the same.",
 "F10": "New path of the seeder (git mv).",
@@ -443,7 +498,17 @@
 "F54": "Only the owning context writes a table, and the list of writers outside a module only shrinks.",
 "F55": "Program names no Access type it may not; Access registers its own repository and seeder.",
 "F56": "Every Access type lives in its layer and Access's outbound edges match its list in both directions.",
+"F57": "architecture-rules prints every rule as passed, including the rule that fails when code outside a table owner writes that table, so embed session tokens and the everyone-signed-in setting are written only by Access. Observed with: architecture-rules.",
+"F58": "The rules see only the write paths they name. A write through raw SQL, reflection or an unmatched path passes unseen. The command prints pass or fail, not which writes exist.",
+"F59": "An embed session token that was redeemed, revoked or has expired is refused, and of several attempts on one token only one succeeds. Observed with: backend-tests <embed-session fragment>.",
 "F6": "Embed session tokens and the everyone-signed-in setting behave as before, and the list of writers outside a module holds only the four that stay on purpose",
+"F60": "The printed results show only the cases the suite contains. Cases it does not contain, and attempts across a real backend restart, are not seen.",
+"F61": "A start with no stored everyone-signed-in setting stores it as off, and a later start never changes a stored one. Observed with: backend-tests <everyone-signed-in fragment>.",
+"F62": "Only the starts the suite contains are seen. A store that already holds a value from before this change, and a real restart against stored data, are not seen.",
+"F63": "The seeders run at start-up in the recorded order. Observed with: backend-tests <seeder-order fragment> or architecture-rules, whichever prints the order.",
+"F64": "Only the order the printed result names is seen. A seeder that runs outside that record, or in another order under another configuration, is not seen.",
+"F65": "The database model is unchanged and no migration file was added or changed since the base revision. Observed with: ef-model-unchanged <base-revision>.",
+"F66": "The command compares the model and the migration file list only. It does not read stored data, so rows read back from an older database, or values rewritten in place under an unchanged model, are not seen.",
 "F7": "New path of the repository (git mv); plain-words comments.",
 "F8": "Old path: the file leaves by git mv.",
 "F9": "New path of the port (git mv); plain-words comments."
