@@ -1,0 +1,31 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/Access/Application/SlowKeyCheckLimit.cs",
+      "**/Modules/Access/Application/ApiKeyService.cs",
+      "**/Modules/Access/Adapters/Http/ApiKeyAuthenticationHandler.cs",
+      "**/Modules/Access/Domain/ApiKeyValidationResult.cs",
+      "**/Models/Auth/ApiKey.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "FullyQualifiedName~.KeysAreFoundByTheirIdTest|FullyQualifiedName~.ApiKeyTextTest|FullyQualifiedName~.ApiKeyServiceTest|FullyQualifiedName~.ApiKeysAtThePortTest|FullyQualifiedName~.ApiKeyServiceCreatesAllOrNothingTest|FullyQualifiedName~.LimitedKeyUnderRuleAtThePortTest|FullyQualifiedName~.EmergencyAdminKeyLimitsTest|FullyQualifiedName~.ApiKeyAlreadySwitchedIsFoundFirstTest|FullyQualifiedName~.OldKeysAreSwitchedOnFirstUseTest|FullyQualifiedName~.ApiKeyOfAPersonWithoutAProfileTest|FullyQualifiedName~.SlowKeyChecksAreLimitedTest|FullyQualifiedName~.SlowKeyCheckLimitTest|FullyQualifiedName~.ApiKeyAuthenticationHandlerTest",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
