@@ -38,6 +38,74 @@ A moved class changes a query, a save point, a registration lifetime or a start-
 
 None.
 
+### S2
+
+##### Covers
+
+P3
+
+P2
+
+```text
+Read the start-up registrations of the seeders in order, without starting the product
+```
+
+```text
+The thirteen start-up steps are handed out in the order written out by hand, which is the order of today
+```
+
+```text
+The product fills its tables at the start in the same order as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/StartUpSeederOrderPinTest\.cs
+
+Seeders\_AreHandedOutAtStartUpInTheOrderWrittenOutHere
+
+```text
+A move changes the lifetime of a seeder registration, or changes what a seeder writes, while the order stays the same; the existing seeder tests hold what each seeder writes
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Run the write rule with the lines for the app settings, optional features, terminology and category list seeders deleted from the list of writers outside a module
+```
+
+```text
+The rule passes without the four lines, and no other list of writers grows
+```
+
+```text
+Organisation set-up fills its own tables at the start, and nothing a user sees or stores changes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
+
+EveryWriteOfATableByCodeInNoModule\_IsOnTheNotYetInAModuleList\_AndEveryListedWriterStillWrites
+
+```text
+A moved seeder writes another value or runs at another step: this rule reads only who writes which table
+```
+
+###### Obligations
+
+None.
+
 ### S3
 
 ##### Covers

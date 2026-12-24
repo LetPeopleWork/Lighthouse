@@ -17,6 +17,37 @@
 "user_result": "F40"
 }
 ],
+"S2": [
+{
+"covers": [
+"P3",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F78",
+"test": "Seeders_AreHandedOutAtStartUpInTheOrderWrittenOutHere",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/StartUpSeederOrderPinTest.cs"
+},
+"expected": "F76",
+"stimulus": "F75",
+"user_result": "F77"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F82",
+"test": "EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+},
+"expected": "F80",
+"stimulus": "F79",
+"user_result": "F81"
+}
+],
 "S3": [
 {
 "covers": [
@@ -148,7 +179,7 @@
 },
 "counters": {
 "E": 7,
-"F": 74,
+"F": 82,
 "P": 5,
 "S": 4
 },
@@ -595,7 +626,15 @@
 "F72": "Each is answered by a placeholder whose name and reference both say Unknown",
 "F73": "Work without a parent is listed as before",
 "F74": "Another placeholder value changes for this case only; all placeholders are built by the same step, which the previous row asserts.",
+"F75": "Read the start-up registrations of the seeders in order, without starting the product",
+"F76": "The thirteen start-up steps are handed out in the order written out by hand, which is the order of today",
+"F77": "The product fills its tables at the start in the same order as before",
+"F78": "A move changes the lifetime of a seeder registration, or changes what a seeder writes, while the order stays the same; the existing seeder tests hold what each seeder writes",
+"F79": "Run the write rule with the lines for the app settings, optional features, terminology and category list seeders deleted from the list of writers outside a module",
 "F8": "The rule names one of the four classes, or another list of the rule grows",
+"F80": "The rule passes without the four lines, and no other list of writers grows",
+"F81": "Organisation set-up fills its own tables at the start, and nothing a user sees or stores changes",
+"F82": "A moved seeder writes another value or runs at another step: this rule reads only who writes which table",
 "F9": "Organisation set-up fills its own tables at the start, in the same order as before"
 },
 "product": {
