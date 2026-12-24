@@ -13,11 +13,11 @@ Read the content of every file tracked in the repository
 ```
 
 ```text
-No file is a certificate container or a private key, whatever its name
+No file is a certificate container or a private key, whatever its name, and no file of the backend or the examples is a TLS certificate
 ```
 
 ```text
-The repository, and the image, packages and examples built from it, give away no private key
+The repository, and the image, packages and examples built from it, carry no certificate and give away no private key
 ```
 
 ##### Disposition
@@ -417,6 +417,127 @@ These certificate sources and the sign-in sentence belong to slice S2 and are co
 ```
 
 nw\-acceptance\-designer
+
+##### Covers
+
+P1
+
+```text
+Judge a certificate made during the test, as text and in binary form
+```
+
+```text
+Both forms are recognised
+```
+
+```text
+A certificate cannot come back into the product or its examples unnoticed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/NoPublishedPrivateKeyTest\.cs
+
+ACertificateIsRecognisedInEveryForm
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Read the two examples that start Lighthouse in a container
+```
+
+```text
+They configure no certificate and map a host port to port 80 of the container, never to 443
+```
+
+```text
+Someone who follows an example reaches Lighthouse over HTTP and is sent to no dead port or missing file
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsAddressesTest\.cs
+
+AnExampleWithoutACertificate\_MapsOnlyTheHttpPort
+
+```text
+The port is given through a variable instead of a number
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Start with a certificate for all addresses in the web server's own settings and no address
+```
+
+```text
+Only http://localhost:5000 opens and the log does not say that HTTPS is off
+```
+
+```text
+Settings of the web server keep their meaning
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsAddressesTest\.cs
+
+CertificateForEveryAddressOfTheWebServerButNoAddress\_OpensNoHttpsAddress
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Start with an HTTPS address and no certificate, then reload the unchanged settings file
+```
+
+```text
+No HTTPS address opens, the web server reports no problem, and HTTP keeps answering
+```
+
+```text
+Changing the log level does not disturb a running Lighthouse
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsAddressesTest\.cs
+
+HttpsThatIsOff\_StaysOffWhenTheSettingsAreReloaded
+
+None.
+
+###### Obligations
+
+None.
 
 ## Expectations
 

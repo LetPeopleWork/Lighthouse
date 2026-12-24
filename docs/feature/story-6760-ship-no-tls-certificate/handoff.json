@@ -14,9 +14,9 @@
 "test": "NoTrackedFileIsACertificateContainerOrAPrivateKey",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoPublishedPrivateKeyTest.cs"
 },
-"expected": "F151",
+"expected": "F198",
 "stimulus": "F150",
-"user_result": "F152"
+"user_result": "F199"
 },
 {
 "covers": [
@@ -218,6 +218,62 @@
 "expected": "F193",
 "stimulus": "F192",
 "user_result": "F194"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "ACertificateIsRecognisedInEveryForm",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoPublishedPrivateKeyTest.cs"
+},
+"expected": "F201",
+"stimulus": "F200",
+"user_result": "F202"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F206",
+"test": "AnExampleWithoutACertificate_MapsOnlyTheHttpPort",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs"
+},
+"expected": "F204",
+"stimulus": "F203",
+"user_result": "F205"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "CertificateForEveryAddressOfTheWebServerButNoAddress_OpensNoHttpsAddress",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs"
+},
+"expected": "F208",
+"stimulus": "F207",
+"user_result": "F209"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "HttpsThatIsOff_StaysOffWhenTheSettingsAreReloaded",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs"
+},
+"expected": "F211",
+"stimulus": "F210",
+"user_result": "F212"
 }
 ]
 },
@@ -225,7 +281,7 @@
 "B": 2,
 "D": 9,
 "E": 12,
-"F": 197,
+"F": 212,
 "K": 14,
 "L": 1,
 "P": 10,
@@ -881,8 +937,6 @@
 "F149": "Product checks do not run the documented commands, so they miss a published HTTPS port or an https link with nothing behind it, a wrong mount path or setting name, or an outdated command in another page or the README.",
 "F15": "Old default named, file gone",
 "F150": "Read the content of every file tracked in the repository",
-"F151": "No file is a certificate container or a private key, whatever its name",
-"F152": "The repository, and the image, packages and examples built from it, give away no private key",
 "F153": "A binary private key that is encrypted, a Java key store or a key in base64 without its header is added",
 "F154": "Judge a key or container made during the test, in each of eight forms",
 "F155": "Every form is recognised",
@@ -932,9 +986,24 @@
 "F195": "These certificate sources and the sign-in sentence belong to slice S2 and are covered by its oracle",
 "F196": "The web server's own certificate setting without any HTTPS address opens no address of its own and writes no line that HTTPS is off: those settings are left to the web server.",
 "F197": "Its HTTPS address opens nothing without a certificate. The line stays for good, so that older pinned images still start; only a comment that says so is added",
+"F198": "No file is a certificate container or a private key, whatever its name, and no file of the backend or the examples is a TLS certificate",
+"F199": "The repository, and the image, packages and examples built from it, carry no certificate and give away no private key",
 "F2": "Nobody who installs Lighthouse gets HTTPS whose private key is public",
 "F20": "HTTPS keeps working, and a start-up warning says that the private key of this certificate is public and that it should be replaced",
+"F200": "Judge a certificate made during the test, as text and in binary form",
+"F201": "Both forms are recognised",
+"F202": "A certificate cannot come back into the product or its examples unnoticed",
+"F203": "Read the two examples that start Lighthouse in a container",
+"F204": "They configure no certificate and map a host port to port 80 of the container, never to 443",
+"F205": "Someone who follows an example reaches Lighthouse over HTTP and is sent to no dead port or missing file",
+"F206": "The port is given through a variable instead of a number",
+"F207": "Start with a certificate for all addresses in the web server's own settings and no address",
+"F208": "Only http://localhost:5000 opens and the log does not say that HTTPS is off",
+"F209": "Settings of the web server keep their meaning",
 "F21": "Sign-in without HTTPS",
+"F210": "Start with an HTTPS address and no certificate, then reload the unchanged settings file",
+"F211": "No HTTPS address opens, the web server reports no problem, and HTTP keeps answering",
+"F212": "Changing the log level does not disturb a running Lighthouse",
 "F22": "authentication is on and HTTPS is off",
 "F23": "the HTTPS-is-off log line adds that sign-in from another machine needs HTTPS, through an own certificate or a reverse proxy; the session cookie stays HTTPS-only",
 "F24": "The Kubernetes chart opens only the HTTP port that its service uses",

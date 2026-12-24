@@ -9,7 +9,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 {
     /// <summary>
     /// The repository is public, so a private key in it is known to everyone, and anything it protects can be
-    /// read or impersonated. Files are judged by what they hold, because a key keeps its value under any name.
+    /// read or impersonated. The product and its examples also carry no TLS certificate, because each install
+    /// needs its own. Files are judged by what they hold, because a key keeps its value under any name.
     /// </summary>
     [TestFixture]
     public partial class NoPublishedPrivateKeyTest
@@ -22,6 +23,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             "examples/postgres/docker-compose.yml",
         ];
 
+        // Elsewhere a public certificate is legitimate: code signing needs the one of its authority.
+        private static readonly string[] FoldersWithoutCertificates = ["Lighthouse.Backend/", "examples/"];
+
         [Test]
         public async Task NoTrackedFileIsACertificateContainerOrAPrivateKey()
         {
@@ -32,7 +36,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             var offenders = files
                 .AsParallel()
-                .Where(file => HoldsAPrivateKey(File.ReadAllBytes(Path.Combine(root, file))))
+                .Where(file => MustNotBePublished(file, File.ReadAllBytes(Path.Combine(root, file))))
                 .Order(StringComparer.Ordinal)
                 .ToList();
 
@@ -41,8 +45,9 @@ namespace Lighthouse.Backend.Tests.Architecture
                 Assert.That(files, Is.SupersetOf(FilesTheScanMustReach),
                     "The scan did not reach files it must read, so finding no key would prove nothing.");
                 Assert.That(offenders, Is.Empty,
-                    "These tracked files hold a private key. The repository is public, so the key is too, and nothing it "
-                    + "protects is safe. Delete the file; a test that needs a certificate makes one while it runs: "
+                    "These tracked files hold a private key, or a TLS certificate in the product or its examples. The repository "
+                    + "is public, so the key is too, and nothing it protects is safe. Delete the file; a test that needs a "
+                    + "certificate makes one while it runs: "
                     + string.Join(", ", offenders));
             }
         }
@@ -79,6 +84,21 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(HoldsAPrivateKey(Encoding.UTF8.GetBytes($"const string Header = \"{header}\";\nconst string Footer = \"\";")), Is.False);
         }
 
+        private static IEnumerable<TestCaseData> Certificates()
+        {
+            using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+            using var certificate = SelfSigned(key);
+
+            yield return Content("certificate as text", certificate.ExportCertificatePem());
+            yield return Content("binary certificate", certificate.Export(X509ContentType.Cert));
+        }
+
+        [TestCaseSource(nameof(Certificates))]
+        public void ACertificateIsRecognisedInEveryForm(byte[] content)
+        {
+            Assert.That(HoldsACertificate(content), Is.True);
+        }
+
         private static TestCaseData Content(string name, string text) => Content(name, Encoding.UTF8.GetBytes(text));
 
         private static TestCaseData Content(string name, byte[] content) => new TestCaseData(content).SetArgDisplayNames(name);
@@ -89,36 +109,50 @@ namespace Lighthouse.Backend.Tests.Architecture
             return new CertificateRequest("CN=localhost", key, HashAlgorithmName.SHA256).CreateSelfSigned(now.AddDays(-1), now.AddDays(1));
         }
 
-        private static bool HoldsAPrivateKey(byte[] content) => IsABinaryKeyOrContainer(content) || HoldsAKeyAsText(content);
+        private static bool MustNotBePublished(string file, byte[] content) =>
+            HoldsAPrivateKey(content)
+            || (FoldersWithoutCertificates.Any(folder => file.StartsWith(folder, StringComparison.Ordinal)) && HoldsACertificate(content));
+
+        private static bool HoldsAPrivateKey(byte[] content) =>
+            IsABinaryKeyOrContainer(content) || HoldsAsText(content, "PRIVATE KEY"u8, KeyAsText());
+
+        private static bool HoldsACertificate(byte[] content) =>
+            IsABinaryCertificate(content) || HoldsAsText(content, "CERTIFICATE"u8, CertificateAsText());
 
         // A certificate container and an unencrypted private key are both a sequence that begins with a small
-        // version number: 0 or 1 for a key, 3 for a container. A public certificate begins with another sequence.
-        private static bool IsABinaryKeyOrContainer(ReadOnlySpan<byte> content)
+        // version number: 0 or 1 for a key, 3 for a container.
+        private static bool IsABinaryKeyOrContainer(ReadOnlySpan<byte> content) =>
+            InsideSequence(content) is [0x02, 0x01, 0 or 1 or 3, ..];
+
+        // A certificate is a sequence that begins with another one, whose first part is the marked version number.
+        private static bool IsABinaryCertificate(ReadOnlySpan<byte> content) =>
+            InsideSequence(InsideSequence(content)) is [0xA0, 0x03, 0x02, 0x01, ..];
+
+        private static ReadOnlySpan<byte> InsideSequence(ReadOnlySpan<byte> content)
         {
             if (content.Length < 2 || content[0] != 0x30)
             {
-                return false;
+                return [];
             }
 
             var lengthBytes = content[1] > 0x80 ? content[1] - 0x80 : 0;
-            var body = content[Math.Min(2 + lengthBytes, content.Length)..];
 
-            return body.Length > 3 && body[0] == 0x02 && body[1] == 0x01 && body[2] is 0 or 1 or 3;
+            return content[Math.Min(2 + lengthBytes, content.Length)..];
         }
 
-        private static bool HoldsAKeyAsText(ReadOnlySpan<byte> content)
+        private static bool HoldsAsText(ReadOnlySpan<byte> content, ReadOnlySpan<byte> label, Regex withItsData)
         {
             const int beginLength = 40;
             const int bodyLength = 400;
 
             var searched = 0;
             int found;
-            while ((found = content[searched..].IndexOf("PRIVATE KEY"u8)) >= 0)
+            while ((found = content[searched..].IndexOf(label)) >= 0)
             {
                 var position = searched + found;
                 var from = Math.Max(0, position - beginLength);
                 var to = Math.Min(content.Length, position + bodyLength);
-                if (KeyAsText().IsMatch(Encoding.Latin1.GetString(content[from..to])))
+                if (withItsData.IsMatch(Encoding.Latin1.GetString(content[from..to])))
                 {
                     return true;
                 }
@@ -133,6 +167,10 @@ namespace Lighthouse.Backend.Tests.Architecture
         [GeneratedRegex(@"-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY( BLOCK)?-----(\s|\\[rn]|[A-Za-z-]+: [^\r\n\\]*)+[A-Za-z0-9+/]{40}",
             RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
         private static partial Regex KeyAsText();
+
+        [GeneratedRegex(@"-----BEGIN ([A-Z0-9]+ )*CERTIFICATE-----(\s|\\[rn])+[A-Za-z0-9+/]{40}",
+            RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
+        private static partial Regex CertificateAsText();
 
         private static async Task<string[]> TrackedFiles(string root)
         {

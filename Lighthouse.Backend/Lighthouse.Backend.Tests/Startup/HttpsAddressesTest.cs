@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using Serilog;
 using Serilog.Events;
 
@@ -105,6 +106,47 @@ namespace Lighthouse.Backend.Tests.Startup
                 "The shipped settings name a certificate. Lighthouse ships none, so a new install would point at a file it does not have.");
         }
 
+        [TestCase("examples/sqlite/run.bat")]
+        [TestCase("examples/postgres/docker-compose.yml")]
+        public void AnExampleWithoutACertificate_MapsOnlyTheHttpPort(string example)
+        {
+            var text = File.ReadAllText(ShippedFile(example));
+            var containerPorts = PortMapping().Matches(text).Select(match => match.Groups["container"].Value).ToList();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(CertificateSetting().Matches(text), Is.Empty,
+                    $"{example} configures a certificate, but Lighthouse ships none, so it would name a file the user does not have.");
+                Assert.That(containerPorts, Does.Contain("80"), $"{example} must make Lighthouse reachable over HTTP.");
+                Assert.That(containerPorts, Does.Not.Contain("443"),
+                    $"{example} maps a host port to the HTTPS port, where nothing answers without a certificate.");
+            }
+        }
+
+        [Test]
+        public async Task HttpsThatIsOff_StaysOffWhenTheSettingsAreReloaded()
+        {
+            var settingsFile = Path.Combine(certificateFolder, "appsettings.json");
+            await File.WriteAllTextAsync(settingsFile, """
+                { "Kestrel": { "Endpoints": {
+                    "Web": { "Url": "http://localhost:8080" },
+                    "Secure": { "Url": "https://localhost:8443" } } } }
+                """);
+            await using var lighthouse = await StartLighthouseIn("Production", settings => settings.AddJsonFile(settingsFile));
+
+            lighthouse.ReloadTheSettings();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(lighthouse.PortsOpenedSoFar, Is.EqualTo([8080]),
+                    "Lighthouse rewrites its settings file when the log level changes. That must not open HTTPS without a certificate.");
+                Assert.That(lighthouse.ProblemsOfTheWebServer, Is.Empty,
+                    "The web server must not try to open HTTPS either; without a certificate it fails and reports a problem.");
+                Assert.That(await lighthouse.AnswerFrom("http://localhost:8080"), Is.EqualTo(RunningLighthouse.Answer),
+                    "HTTP must keep answering after the reload.");
+            }
+        }
+
         private static IEnumerable<TestCaseData> AddressesWithAnOwnCertificate()
         {
             yield return Addresses("endpoints",
@@ -168,6 +210,21 @@ namespace Lighthouse.Backend.Tests.Startup
 
             await ThenItAnswersOverHttpsBesideHttp(
                 lighthouse, "http://localhost:8080", "https://localhost:8443", protectedCertificate);
+        }
+
+        [Test]
+        public async Task CertificateForEveryAddressOfTheWebServerButNoAddress_OpensNoHttpsAddress()
+        {
+            await using var lighthouse = await StartLighthouse(
+                ("Kestrel:Certificates:Default:Path", protectedCertificate.Path),
+                ("Kestrel:Certificates:Default:Password", Password));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(lighthouse.Addresses, Is.EqualTo(["http://localhost:5000"]),
+                    "The web server's own settings are left to the web server, so Lighthouse adds no address to them.");
+                ThenItDoesNotSayThatHttpsIsOff(lighthouse);
+            }
         }
 
         [Test]
@@ -257,18 +314,23 @@ namespace Lighthouse.Backend.Tests.Startup
         private static Task<RunningLighthouse> StartLighthouse(params (string Name, string Value)[] settings) =>
             StartLighthouseIn("Production", settings);
 
+        private static Task<RunningLighthouse> StartLighthouseIn(string environment, (string Name, string Value)[] settings) =>
+            StartLighthouseIn(environment, configuration => configuration.AddInMemoryCollection(
+                settings.Select(setting => KeyValuePair.Create(setting.Name, (string?)setting.Value))));
+
         // The web server is set up with the same call the real application makes, so it reads the same settings.
-        private static async Task<RunningLighthouse> StartLighthouseIn(string environment, (string Name, string Value)[] settings)
+        private static async Task<RunningLighthouse> StartLighthouseIn(string environment, Action<IConfigurationBuilder> addSettings)
         {
             var log = new CapturedLogMessages();
             var ports = new FreeLocalPorts();
+            var webServerLog = new RecordingLoggerFactory("Microsoft.AspNetCore.Server.Kestrel");
 
             var builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions { EnvironmentName = environment });
-            builder.Configuration.AddInMemoryCollection(
-                settings.Select(setting => KeyValuePair.Create(setting.Name, (string?)setting.Value)));
+            addSettings(builder.Configuration);
             builder.WebHost.UseKestrel((context, options) =>
                 options.Configure(context.Configuration.GetSection("Kestrel"), reloadOnChange: true));
 
+            builder.Services.AddSingleton<ILoggerFactory>(webServerLog);
             builder.Services.RemoveAll<IConnectionListenerFactory>();
             builder.Services.RemoveAll<IMultiplexedConnectionListenerFactory>();
             builder.Services.AddSingleton<SocketTransportFactory>();
@@ -283,12 +345,18 @@ namespace Lighthouse.Backend.Tests.Startup
 
             Assert.That(async () => await app.StartAsync(), Throws.Nothing, "Lighthouse must start with these settings.");
 
-            return new RunningLighthouse(app, log, ports);
+            return new RunningLighthouse(app, log, ports, webServerLog);
         }
 
         [GeneratedRegex("""^\s*(?:ENV\s+)?(?<name>(?:Kestrel|Certificate)__\w+)\s*[=:]\s*"?(?<value>[^"\r\n]*)"?\s*$""",
             RegexOptions.Multiline | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
         private static partial Regex WebServerSetting();
+
+        [GeneratedRegex(@"Certificates?(__|:)", RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
+        private static partial Regex CertificateSetting();
+
+        [GeneratedRegex(@"\b\d+:(?<container>\d+)\b", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
+        private static partial Regex PortMapping();
 
         private static (string Name, string Value)[] WebServerSettingsIn(string packagingFile) =>
         [
@@ -325,13 +393,21 @@ namespace Lighthouse.Backend.Tests.Startup
             }
         }
 
-        private sealed class RunningLighthouse(WebApplication app, CapturedLogMessages log, FreeLocalPorts ports) : IAsyncDisposable
+        private sealed class RunningLighthouse(
+            WebApplication app, CapturedLogMessages log, FreeLocalPorts ports, RecordingLoggerFactory webServerLog) : IAsyncDisposable
         {
             public const string Answer = "Lighthouse answers";
 
             public string[] Addresses { get; } = [.. app.Urls];
 
             public string WholeLog => string.Join(" | ", log.AtOrAbove(LogEventLevel.Verbose));
+
+            public IReadOnlyCollection<int> PortsOpenedSoFar => ports.Requested;
+
+            public IReadOnlyList<string> ProblemsOfTheWebServer => webServerLog.Warnings;
+
+            // The web server applies a reload before this returns, so there is nothing to wait for.
+            public void ReloadTheSettings() => ((IConfigurationRoot)app.Configuration).Reload();
 
             public bool Said(string message) => log.ContainsMessageFragment(message);
 
@@ -376,6 +452,8 @@ namespace Lighthouse.Backend.Tests.Startup
         private sealed class FreeLocalPorts
         {
             private readonly ConcurrentDictionary<int, IPEndPoint> actualByRequestedPort = new();
+
+            public IReadOnlyCollection<int> Requested => [.. actualByRequestedPort.Keys.Order()];
 
             public void Remember(EndPoint requested, EndPoint actual) =>
                 actualByRequestedPort.TryAdd(((IPEndPoint)requested).Port, (IPEndPoint)actual);

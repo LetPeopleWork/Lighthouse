@@ -165,10 +165,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Read the content of every file tracked in the repository
 </code></pre>
 
-<pre><code>No file is a certificate container or a private key, whatever its name
+<pre><code>No file is a certificate container or a private key, whatever its name, and no file of the backend or the examples is a TLS certificate
 </code></pre>
 
-<pre><code>The repository, and the image, packages and examples built from it, give away no private key
+<pre><code>The repository, and the image, packages and examples built from it, carry no certificate and give away no private key
 </code></pre>
 
 <h5>Disposition</h5>
@@ -525,6 +525,114 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 </code></pre>
 
 <p>nw-acceptance-designer</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Judge a certificate made during the test, as text and in binary form
+</code></pre>
+
+<pre><code>Both forms are recognised
+</code></pre>
+
+<pre><code>A certificate cannot come back into the product or its examples unnoticed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoPublishedPrivateKeyTest.cs</p>
+
+<p>ACertificateIsRecognisedInEveryForm</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the two examples that start Lighthouse in a container
+</code></pre>
+
+<pre><code>They configure no certificate and map a host port to port 80 of the container, never to 443
+</code></pre>
+
+<pre><code>Someone who follows an example reaches Lighthouse over HTTP and is sent to no dead port or missing file
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs</p>
+
+<p>AnExampleWithoutACertificate_MapsOnlyTheHttpPort</p>
+
+<pre><code>The port is given through a variable instead of a number
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Start with a certificate for all addresses in the web server&#x27;s own settings and no address
+</code></pre>
+
+<pre><code>Only http://localhost:5000 opens and the log does not say that HTTPS is off
+</code></pre>
+
+<pre><code>Settings of the web server keep their meaning
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs</p>
+
+<p>CertificateForEveryAddressOfTheWebServerButNoAddress_OpensNoHttpsAddress</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Start with an HTTPS address and no certificate, then reload the unchanged settings file
+</code></pre>
+
+<pre><code>No HTTPS address opens, the web server reports no problem, and HTTP keeps answering
+</code></pre>
+
+<pre><code>Changing the log level does not disturb a running Lighthouse
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs</p>
+
+<p>HttpsThatIsOff_StaysOffWhenTheSettingsAreReloaded</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h2>Expectations</h2>
 
