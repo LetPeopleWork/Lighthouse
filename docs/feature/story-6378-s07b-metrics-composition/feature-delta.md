@@ -315,3 +315,18 @@ Left for B4: `UnitMetricsCachesTest` finds the cache classes by name, because th
   only under `Modules`, while entities of eight contexts still wait in `Models` with their owner named in the catalogue. The rule now
   counts those owners too. The limit stays two, there is no exception list, and made-up cases show it still names a type that one
   context uses, also when only the platform uses it besides.
+
+**The test for A2 goes to craft with its review record on "rejected" (host decision, 2026-12-24).** Round 1 found a real gap, a walk
+over the state changes written by hand, and the repaired test names it. Round 2 found no blocker, but two answers about form keep the
+record on "rejected", and the two rounds are used up:
+
+- A test title names `StateHistory`. Kept: the test checks which class holds the rule, so the class is its subject.
+- No generated property test for "age in state percentiles never fall along the workflow". Not added: `CLAUDE.md` lets the test-writing
+  skill win over nWave on property tests, and the examples that move with the calculator cover the rule.
+
+This changes neither what the test checks nor the failures seen before the build (8 of 17 cases). It is not an approval: the slice
+review and the whole-candidate review judge the test again.
+
+**`StateHistory.ResolveStateAsOf` gives back the state and the moment it was entered (host decision, 2026-12-24).** `ProjectStateAsOf` and
+`GetFeatureStatesAsOf` then no longer read the state change themselves, and the check needs no exception.
+
