@@ -18,7 +18,7 @@ The **Predictability** category answers *can we trust our forecasts*. Forecasts 
 | **Flow Metric** | Throughput |
 | **Affected by Filtering** | Yes |
 
-The Predictability Score is showing you the result of a how many forecast, based on the Throughput Run Chart of the currently selected range. Lighthouse will forecast how many items you can close in the next 30 days based on the specific Throughput run chart.
+The Predictability Score is showing you the result of a how many forecast, based on the Throughput Run Chart of the currently selected range. Lighthouse will forecast how many items you can close in the next 30 days based on the specific Throughput run chart. [Blackout Periods](../settings/calendar.html) are left out, as in every other forecast.
 
 ![Predictability Score Overview](../assets/features/metrics/predictabilityScore.png)
 

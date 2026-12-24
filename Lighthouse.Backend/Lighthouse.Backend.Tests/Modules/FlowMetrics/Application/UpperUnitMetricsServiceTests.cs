@@ -24,6 +24,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private Mock<IFeatureRepository> featureRepository;
         private Mock<IAppSettingService> appSettingService;
         private Mock<IForecastService> forecastServiceMock;
+        private Mock<IBlackoutPeriodService> blackoutPeriodService;
         private Mock<IFeatureStateTransitionRepository> featureStateTransitionRepository;
 
         private const string CycleTimeChart = "CycleTime";
@@ -32,6 +33,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private UpperUnitMetricsService subject;
         private Portfolio portfolio;
         private List<Feature> features;
+
+        private static readonly int[] ClosedPerDayWithoutTheBlackout = [0, 0, 0, 0, 1, 0, 1];
 
         private static readonly string[] ExpectedBlockedEligibleReferenceIds = ["F3", "F4", "F5"];
 
@@ -56,7 +59,10 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             featureStateTransitionRepository = new Mock<IFeatureStateTransitionRepository>();
             featureStateTransitionRepository.AnswersTransitionReadsFrom([]);
 
-            subject = new UpperUnitMetricsService(logger.Object, featureRepository.Object, appSettingService.Object, serviceProvider.Object, featureStateTransitionRepository.Object, TestToday.Clock, TestDoubles.ItemSizesWithoutLevels.Read());
+            blackoutPeriodService = new Mock<IBlackoutPeriodService>();
+            blackoutPeriodService.Setup(calendar => calendar.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
+
+            subject = new UpperUnitMetricsService(logger.Object, featureRepository.Object, appSettingService.Object, serviceProvider.Object, blackoutPeriodService.Object, featureStateTransitionRepository.Object, TestToday.Clock, TestDoubles.ItemSizesWithoutLevels.Read());
 
             featureRepository.AnswersPortfolioReadsFrom(() => features);
 
@@ -409,6 +415,24 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                     Assert.That(percentile.Value, Is.EqualTo(expectedResult.Percentiles.Single(p => p.Percentile == percentile.Percentile).Value));
                 }
             }
+        }
+
+        [Test]
+        public void PredictabilityScoreOfAnUpperUnit_WithBlackoutDays_IsForecastFromTheOtherDaysOnly()
+        {
+            var firstDay = new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            var lastDay = new DateTime(2023, 1, 10, 0, 0, 0, DateTimeKind.Utc);
+            blackoutPeriodService.Setup(calendar => calendar.GetEffectiveBlackoutDays(firstDay, lastDay))
+                .Returns([new BlackoutPeriod(new DateOnly(2023, 1, 6), new DateOnly(2023, 1, 8), string.Empty)]);
+
+            Throughput? forecastFrom = null;
+            forecastServiceMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), 30))
+                .Callback((Throughput throughput, int _) => forecastFrom = throughput)
+                .Returns(new HowManyForecast());
+
+            subject.GetMultiItemForecastPredictabilityScoreForPortfolio(portfolio, firstDay, lastDay);
+
+            Assert.That(forecastFrom!.CountPerDay, Is.EqualTo(ClosedPerDayWithoutTheBlackout));
         }
 
         [Test]

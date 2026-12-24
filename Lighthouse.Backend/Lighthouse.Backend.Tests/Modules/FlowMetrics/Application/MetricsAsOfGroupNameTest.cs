@@ -97,6 +97,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Mock.Of<IFeatureRepository>(),
                 appSettings.Object,
                 ACacheOnly(Mock.Of<IHowManyForecaster>()),
+                Mock.Of<IBlackoutPeriodService>(),
                 transitionRepository.Object,
                 TestToday.Clock, TestDoubles.ItemSizesWithoutLevels.Read());
 

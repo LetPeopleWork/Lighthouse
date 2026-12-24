@@ -15,6 +15,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         IFeatureRepository featureRepository,
         IAppSettingService appSettingService,
         IServiceProvider serviceProvider,
+        IBlackoutPeriodService blackoutPeriodService,
         IFeatureStateTransitionRepository featureStateTransitionRepository,
         ILighthouseClock clock,
         ItemSizes itemSizes,
@@ -213,7 +214,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             return GetFromCacheIfExists(portfolio, $"ForecastPredictabilityScore_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var throughput = GetThroughputForPortfolio(portfolio, startDate, endDate);
+                var blackoutDays = blackoutPeriodService.GetEffectiveBlackoutDays(startDate, endDate).GetBlackoutDayIndices(startDate, endDate);
+                var throughput = GetThroughputForPortfolio(portfolio, startDate, endDate).WithoutDays(blackoutDays);
                 return GetMultiItemForecastPredictabilityScore(throughput);
             }, logger);
         }

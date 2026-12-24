@@ -131,6 +131,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 featureRepository.Object,
                 appSettings.Object,
                 AFreshCache(),
+                Mock.Of<IBlackoutPeriodService>(),
                 featureTransitionRepository.Object,
                 ClockIn(zone), TestDoubles.ItemSizesWithoutLevels.Read());
         }
