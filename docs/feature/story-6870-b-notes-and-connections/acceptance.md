@@ -793,4 +793,98 @@ None.
 
 ## Examination
 
+### E1
+
+met
+
+#### Observations
+
+```text
+probe architecture-rules (exit 0, 553 s incl. lock wait): 3039/3039 passed, none failed or skipped. NoApiType_HoldsTheDatabaseContext passed; ATypeThatHoldsTheDatabaseContext_IsNamed_AndOneThatOnlyReadsThroughARepositoryIsNot passed (a made-up offender is named).
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+probe backend-tests DeliveryNote (exit 0, 63/63 passed): ChangingANoteThatDoesNotExist_IsNotFound_AndCreatesNoProfile (edit, delete); ChangingTheNotesOfAnArchivedDelivery_IsRefusedAsArchived_BeforeAMissingNoteIsMentioned_AndCreatesNoProfile (add, edit, delete); ACallerWhoMayOnlyRead_IsForbidden_BeforeAnArchivedDeliveryOrAMissingNoteIsMentioned_AndGetsNoProfile (add, edit, delete); AddNote_WithoutWriteAccess_IsRefusedAndStoresNothing; SomebodyElseMayNotCorrectAnAuthoredNote and SomebodyElseMayNotWithdrawAnAuthoredNote; blank-text refusals leave no note or the note as it was; a blank edit of a missing note answers NotFound and of an archived one Conflict.
+```
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+probe backend-tests DeliveryNote, successful paths: AddNote_StoresTheTextAndReturnsIt, GetNotes_ReturnsOnlyTheNotesOfTheDeliveryAskedFor, GetNotes_ReturnsTheNewestFirst, TheAuthorMayCorrectTheirOwnNote, EditingAOwnNoteToTextWithBlankSpaceAround_StoresTheTextWithoutThatSpace, TheAuthorMayWithdrawTheirOwnNote. EachNoteAction_AnswersAtTheMethodAndAddressClientsCall gives method and relative address: GET '', POST '', PUT /{noteId:int}, DELETE /{noteId:int}. No test name states the success status code of add, edit or delete, the list of response fields a client reads, the base address, or a read after delete showing the note gone.
+```
+
+```text
+Further probes: backend-tests Note (364/364) and backend-tests Route (117/117) added no Delivery-note test naming success status, response fields or base address. deliveries-answers-compare was refused (exit 2): it needs a base revision; not rerun (limit of three probing calls; finding the revision is outside examine read and probe).
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E4
+
+unmet
+
+#### Observations
+
+```text
+probe ef-model-unchanged (exit 0): 'No changes have been made to the model since the last migration.' for Sqlite and Postgres. It compares the model with the newest migration, so a change shipped with its own new migration would also pass. architecture-rules RealMigrations_AddedAfterBaseline_AreAdditiveOnly shows additive only, not that none was added.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E5
+
+met
+
+#### Observations
+
+```text
+probe backend-tests Connection (exit 0, 1401/1401): A_stored_secret_left_out_of_a_save_keeps_its_value; A_stored_secret_sent_without_a_value_keeps_its_value_even_when_it_is_not_marked_as_a_secret; UpdateWorkTrackingSystemConnection_EmptySecretValue_PreservesExistingSecretAsync; UpdateWorkTrackingSystemConnection_NonEmptySecretValue_UpdatesSecretAsync; A_changed_secret_is_stored_encrypted_when_the_connection_is_saved; A_save_replaces_the_values_of_stored_settings_but_not_whether_they_are_secret_or_optional; A_plain_setting_left_out_of_a_save_is_removed_and_the_others_stay; A_setting_the_connection_did_not_have_is_added_with_its_secret_and_optional_marks.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+probe backend-tests DemoData (exit 0, 109/109): The_demo_connection_has_its_fixed_id_its_name_and_every_setting_the_demo_files_need; LoadScenario_AddsDemoDataWorkTrackingConnection; CreateDemoTeam_GoodThroughputTeam_EstimatesInStoryPointsFromTheDemoConnection; CreateDemoTeam_CreatesTeamWithCorrectSettings and CreateDemoProject_CreatesProjectWithCorrectSettings; Loading_a_demo_scenario_leaves_only_the_demo_connection_where_two_other_connections_were_stored.
+```
+
+### E7
+
+unmet
+
+#### Observations
+
+```text
+probe backend-tests DeliveryNote, successful paths: AddNote_StoresTheTextAndReturnsIt, GetNotes_ReturnsOnlyTheNotesOfTheDeliveryAskedFor, GetNotes_ReturnsTheNewestFirst, TheAuthorMayCorrectTheirOwnNote, EditingAOwnNoteToTextWithBlankSpaceAround_StoresTheTextWithoutThatSpace, TheAuthorMayWithdrawTheirOwnNote. EachNoteAction_AnswersAtTheMethodAndAddressClientsCall gives method and relative address: GET '', POST '', PUT /{noteId:int}, DELETE /{noteId:int}. No test name states the success status code of add, edit or delete, the list of response fields a client reads, the base address, or a read after delete showing the note gone.
+```
+
+```text
+Further probes: backend-tests Note (364/364) and backend-tests Route (117/117) added no Delivery-note test naming success status, response fields or base address. deliveries-answers-compare was refused (exit 2): it needs a base revision; not rerun (limit of three probing calls; finding the revision is outside examine read and probe).
+```
+
+observation_gap
+
+#### Waiver
+
 None.
