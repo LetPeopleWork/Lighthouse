@@ -319,6 +319,10 @@ step that adds the new port member, and nothing else in the file. The approvals 
 - `ApiKeyAlreadySwitchedIsFoundFirstTest` closes a gap that S2's code review found: every fast hash is compared before the
   first slow check, in whatever order the database lists the keys.
 
+These two stay outside the approved tests on purpose. The project's rule for them is in `CLAUDE.md`: "Tests of a mutation kill round
+go into classes that are not declared oracle files." They add cases the approved tests do not have, and each was shown to fail when
+the code is broken for its case. So they are admitted as they are and do not move into the approved tests.
+
 ## S3: three tests change together with the constructor of `ApiKeyService`
 
 `ApiKeyService` takes the limit in its constructor. Three tests build the service directly and stop compiling: `ApiKeyServiceTest`
