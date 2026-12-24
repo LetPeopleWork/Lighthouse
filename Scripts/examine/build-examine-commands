@@ -19,7 +19,7 @@ cat > "$out/architecture-rules" <<EOF
 set -euo pipefail
 # The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
 export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
-filter="(FullyQualifiedName~Lighthouse.Backend.Tests.Architecture|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.FeatureSourceCapabilityTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.WriteBackTargetCapabilityTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.IncrementalSourceCapabilityTest)"
+filter="(FullyQualifiedName~Lighthouse.Backend.Tests.Architecture|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.FeatureSourceCapabilityTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.WriteBackTargetCapabilityTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.IncrementalSourceCapabilityTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
 if [ \$# -gt 0 ] && [ -n "\$1" ]; then
   filter="\${filter}&FullyQualifiedName~\$1"
 fi
