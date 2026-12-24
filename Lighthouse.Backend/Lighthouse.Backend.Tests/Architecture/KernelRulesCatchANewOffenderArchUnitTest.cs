@@ -6,6 +6,7 @@ using Lighthouse.Backend.Services.KernelFixtures;
 using System.Text.RegularExpressions;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Tests.Architecture.KernelRowFixtures;
+using Lighthouse.Backend.Tests.Architecture.KernelRowFixtures.Models;
 using Mono.Cecil;
 
 namespace Lighthouse.Backend.Tests.Architecture.KernelRowFixtures
@@ -17,11 +18,34 @@ namespace Lighthouse.Backend.Tests.Architecture.KernelRowFixtures
     internal interface IUsedByTwoContexts
     {
     }
+
+    internal interface IUsedByAContextAndAnotherContextsModelsType
+    {
+    }
+
+    internal interface IUsedByAContextAndAPlatformModelsType
+    {
+    }
+}
+
+namespace Lighthouse.Backend.Tests.Architecture.KernelRowFixtures.Models
+{
+    internal sealed class AModelsTypeOfAlpha : IUsedByOneContext
+    {
+    }
+
+    internal sealed class AModelsTypeOfBeta : IUsedByAContextAndAnotherContextsModelsType
+    {
+    }
+
+    internal sealed class AModelsTypeOfThePlatform : IUsedByAContextAndAPlatformModelsType
+    {
+    }
 }
 
 namespace Lighthouse.Backend.Tests.Architecture.KernelRowFixtures.Modules.Alpha
 {
-    internal sealed class AlphaRecord : IUsedByOneContext, IUsedByTwoContexts
+    internal sealed class AlphaRecord : IUsedByOneContext, IUsedByTwoContexts, IUsedByAContextAndAnotherContextsModelsType, IUsedByAContextAndAPlatformModelsType
     {
     }
 }
@@ -57,19 +81,42 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(LighthouseAppContext).Assembly));
 
-        // Contexts are the Modules.<X> namespaces only; the API, the data layer, the platform and the loose services are not.
-        private static List<string> ContextsUsing(ModuleDefinition module, string modulesRoot, string rowFullName)
-        {
-            var contextRoot = new Regex($@"^{Regex.Escape(modulesRoot)}\.(?<context>[A-Za-z0-9_]+)(\.|$)", RegexOptions.None, TimeSpan.FromSeconds(1));
+        private static List<string> RowsUsedByFewerThanTwoContexts(CataloguedCode code, IEnumerable<string> kernelTypes)
+            => [.. kernelTypes
+                .Select(type => (Type: type, Contexts: ContextsUsing(code, type)))
+                .Where(row => row.Contexts.Count < 2)
+                .Select(row => $"{row.Type} is used by [{string.Join(", ", row.Contexts)}]")];
 
-            return [.. module.Types
+        // Many types a context owns still wait in the Models for their move, so a context uses a kernel row through its
+        // module and through the Models types the catalogue names it the owner of. Only the namespaces under the modules
+        // are contexts, so an owner that has none there, such as the platform or the kernel itself, does not count.
+        private static List<string> ContextsUsing(CataloguedCode code, string kernelType)
+        {
+            var owners = code.Rows.ToDictionary(row => $"{code.ModelsRoot}.{row.Type}", row => row.Owner, StringComparer.Ordinal);
+            var ownersUsingIt = UsersIn(code.Module, code.ModelsRoot, kernelType)
+                .Select(user => owners.GetValueOrDefault(user.Split('+')[0]))
+                .ToHashSet(StringComparer.Ordinal);
+
+            return [.. ContextsOf(code)
+                .Where(context => UsersIn(code.Module, $"{code.ModulesRoot}.{context}", kernelType).Any() || ownersUsingIt.Contains(context))
+                .Order(StringComparer.Ordinal)];
+        }
+
+        private static IEnumerable<string> ContextsOf(CataloguedCode code)
+        {
+            var contextRoot = new Regex($@"^{Regex.Escape(code.ModulesRoot)}\.(?<context>[A-Za-z0-9_]+)(\.|$)", RegexOptions.None, TimeSpan.FromSeconds(1));
+
+            return code.Module.Types
                 .Select(type => contextRoot.Match(type.Namespace))
                 .Where(found => found.Success)
                 .Select(found => found.Groups["context"].Value)
-                .Distinct(StringComparer.Ordinal)
-                .Where(context => IlDependencies.DependentsIn(module, $@"^{Regex.Escape(modulesRoot)}\.{Regex.Escape(context)}(\.|$)", type => type.FullName == rowFullName).Count > 0)
-                .Order(StringComparer.Ordinal)];
+                .Distinct(StringComparer.Ordinal);
         }
+
+        private static IEnumerable<string> UsersIn(ModuleDefinition module, string root, string kernelType)
+            => IlDependencies.DependentsIn(module, $@"^{Regex.Escape(root)}(\.|$)", type => type.FullName == kernelType).Select(user => user.TypeName);
+
+        private sealed record CataloguedCode(ModuleDefinition Module, string ModulesRoot, string ModelsRoot, IReadOnlyList<CatalogueRow> Rows);
 
         [OneTimeTearDown]
         public void DisposeModule()
@@ -92,14 +139,12 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void EveryKernelRow_IsUsedByTwoOrMoreContexts()
         {
-            var contextsByRow = KernelCatalogue.TheKernelTypes.ToDictionary(
-                row => $"{KernelCatalogue.TheModelsRoot}.{row}",
-                row => ContextsUsing(ProductionModule.Value, "Lighthouse.Backend.Modules", $"{KernelCatalogue.TheModelsRoot}.{row}"));
+            var code = new CataloguedCode(ProductionModule.Value, "Lighthouse.Backend.Modules", KernelCatalogue.TheModelsRoot, KernelCatalogue.Rows);
 
-            var tooFew = contextsByRow.Where(entry => entry.Value.Count < 2).Select(entry => $"{entry.Key} is used by [{string.Join(", ", entry.Value)}]").ToList();
+            var tooFew = RowsUsedByFewerThanTwoContexts(code, KernelCatalogue.TheKernelTypes.Select(type => $"{KernelCatalogue.TheModelsRoot}.{type}"));
 
             Assert.That(tooFew, Is.Empty,
-                $"{tooFew.Count} of the {contextsByRow.Count} Kernel rows are used by fewer than two contexts: {string.Join("; ", tooFew)}." + Environment.NewLine +
+                $"{tooFew.Count} of the {KernelCatalogue.TheKernelTypes.Count} Kernel rows are used by fewer than two contexts: {string.Join("; ", tooFew)}." + Environment.NewLine +
                 "Why it matters: a type only one context uses is that context's own type, and the shared kernel is meant for what several contexts build on. " +
                 "How to fix: move the type to its single user, and take its Kernel row off the catalogue.");
         }
@@ -107,14 +152,31 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void AKernelRowUsedByOnlyOneContext_IsNamedAndOneUsedByTwoIsNot()
         {
-            var rows = new[] { typeof(IUsedByOneContext).FullName!, typeof(IUsedByTwoContexts).FullName! };
-            var root = "Lighthouse.Backend.Tests.Architecture.KernelRowFixtures.Modules";
+            CatalogueRow[] rows =
+            [
+                CatalogueRow.Free(nameof(AModelsTypeOfAlpha), "Alpha"),
+                CatalogueRow.Free(nameof(AModelsTypeOfBeta), "Beta"),
+                CatalogueRow.Free(nameof(AModelsTypeOfThePlatform), "Platform"),
+            ];
+            var fixtures = typeof(IUsedByOneContext).Namespace;
+            var code = new CataloguedCode(FixtureModule.Value, $"{fixtures}.Modules", $"{fixtures}.Models", rows);
+            string[] kernelTypes =
+            [
+                typeof(IUsedByOneContext).FullName!,
+                typeof(IUsedByTwoContexts).FullName!,
+                typeof(IUsedByAContextAndAnotherContextsModelsType).FullName!,
+                typeof(IUsedByAContextAndAPlatformModelsType).FullName!,
+            ];
 
-            var tooFew = rows.Where(row => ContextsUsing(FixtureModule.Value, root, row).Count < 2).ToList();
+            var tooFew = RowsUsedByFewerThanTwoContexts(code, kernelTypes);
 
-            Assert.That(tooFew, Is.EqualTo(new[] { typeof(IUsedByOneContext).FullName }),
-                $"Of {rows.Length} made-up Kernel rows the rule named [{string.Join("; ", tooFew)}], and should name only the one that a single context uses." + Environment.NewLine +
-                "Why it matters: a rule that cannot fail lets a context-owned type sit in the kernel. How to fix: count the distinct Modules contexts whose types reference the row.");
+            Assert.That(tooFew, Is.EqualTo(new[]
+                {
+                    $"{typeof(IUsedByOneContext).FullName} is used by [Alpha]",
+                    $"{typeof(IUsedByAContextAndAPlatformModelsType).FullName} is used by [Alpha]",
+                }),
+                $"Of {kernelTypes.Length} made-up Kernel rows the rule named [{string.Join("; ", tooFew)}], and should name only the two that a single context uses." + Environment.NewLine +
+                "Why it matters: a rule that cannot fail lets a context-owned type sit in the kernel. How to fix: count each context once, whether its module or a Models type it owns uses the row, and count no owner that is not a context.");
         }
 
         [Test]
