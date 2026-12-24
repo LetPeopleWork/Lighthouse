@@ -102,7 +102,7 @@ A request beyond the limit is not checked. It is answered with `429 Too Many Req
 
 A script should read `Retry-After`, wait that many seconds, and send the same request again.
 
-Keys in the `lh_` form never meet this limit, and neither does an older key that has signed in since the update. As long as Lighthouse still has an older key that has not signed in since the update, every other key in the older form can be told to wait: that key itself, but also one that is mistyped or was deleted. If somebody keeps sending wrong keys, this can happen again and again. What helps at once is to create a new key and use it instead.
+Keys in the `lh_` form never meet this limit, and neither does an older key that has signed in since the update. A request can be told to wait when it sends an older key that has not signed in since the update, or a key in the older form that is mistyped or was deleted. If somebody keeps sending wrong keys, this can happen again and again. Once every older key in Lighthouse has signed in, nobody is told to wait any more. What helps at once is to create a new key and use it instead.
 
 Whoever runs the Lighthouse server can change the limit in the [server configuration](../Installation/configuration.html#limit-on-slow-api-key-checks). There is no setting for it in the app.
 
