@@ -174,77 +174,19 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Outcome</p>
 
-<p>Someone who may read a unit sees its reports, on any level. Someone who may not is told they do not have access, whether or not the unit exists: &#x27;You don&#x27;t have access to this report.&#x27; for a report and &#x27;You don&#x27;t have access to these reports.&#x27; for a unit&#x27;s list</p>
+<p>Someone who may read a unit sees the list of its reports, on any level. Someone who may not is refused access, whether or not the unit exists, and the list says: &#x27;You don&#x27;t have access to these reports.&#x27;</p>
 
 <h4>Amendment</h4>
 
-<p>None.</p>
+<p>Maintainer, 2026-12-24</p>
+
+<p>note for now we just want to deliver 6960. the other slices come later</p>
 
 <h3>P2</h3>
 
 <p>Outcome</p>
 
 <p>For someone who may read, a unit number that does not exist on the named level is not found, and never answers with the unit of the same number on another level</p>
-
-<h4>Amendment</h4>
-
-<p>None.</p>
-
-<h3>P3</h3>
-
-<p>Outcome</p>
-
-<p>A report opens with the same numbers as today, on screen and in the PDF</p>
-
-<h4>Amendment</h4>
-
-<p>None.</p>
-
-<h3>P4</h3>
-
-<p>Outcome</p>
-
-<p>Creating, editing and deleting a report need write access on the unit, and each refusal of today keeps its reason: the limit of the free version, a window that starts too early, unusable input, a template this version does not know</p>
-
-<h4>Amendment</h4>
-
-<p>None.</p>
-
-<h3>P5</h3>
-
-<p>Outcome</p>
-
-<p>An edit made on an outdated report is refused, and nothing of the other person&#x27;s is lost</p>
-
-<h4>Amendment</h4>
-
-<p>None.</p>
-
-<h3>P6</h3>
-
-<p>Outcome</p>
-
-<p>Notes of a report can be read, written, edited and deleted under today&#x27;s rules</p>
-
-<h4>Amendment</h4>
-
-<p>None.</p>
-
-<h3>P7</h3>
-
-<p>Outcome</p>
-
-<p>The list across units shows only reports of units the reader may read</p>
-
-<h4>Amendment</h4>
-
-<p>None.</p>
-
-<h3>P8</h3>
-
-<p>Outcome</p>
-
-<p>Creating or removing many reports answers per unit or per report, so one refusal does not hide the others; creating many needs Premium</p>
 
 <h4>Amendment</h4>
 
@@ -282,9 +224,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Scope</h2>
 
-<p>Reports: list, read, PDF, create, edit, delete, notes, and the page of all reports</p>
-
 <p>The GraphQL foundation: schema, access check with guard test, generated types in build and CI, blocked mode and errors</p>
+
+<p>Reports: the list of a unit&#x27;s reports, on any level (Story 6960)</p>
 
 <p>Report parts and their settings (Epic 6707) and charts in reports (Epic 6299)</p>
 
@@ -293,6 +235,8 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Removing REST or the OpenAPI check (Story 6969)</p>
 
 <p>A documented public GraphQL API</p>
+
+<p>Opening, exporting, changing and noting reports, and the page of all reports (Story 6970, later)</p>
 
 <h2>Decisions</h2>
 
@@ -329,108 +273,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>L</p>
 
 <p>The first real page on GraphQL, with the access check, generated types and protections every later module uses</p>
-
-<h5>Rework</h5>
-
-<p>None.</p>
-
-<h3>S2</h3>
-
-<p>Opening a report over GraphQL shows today&#x27;s numbers on screen and in the PDF</p>
-
-<h4>Promises</h4>
-
-<p>P1</p>
-
-<p>P2</p>
-
-<p>P3</p>
-
-<p>P9</p>
-
-<h4>Depends on</h4>
-
-<p>S1</p>
-
-<h4>Slice work</h4>
-
-<p>M</p>
-
-<p>Reports can be read and exported over GraphQL</p>
-
-<h5>Rework</h5>
-
-<p>None.</p>
-
-<h3>S3</h3>
-
-<p>Creating, editing and deleting a report over GraphQL works as today, with every refusal and its reason</p>
-
-<h4>Promises</h4>
-
-<p>P4</p>
-
-<p>P5</p>
-
-<h4>Depends on</h4>
-
-<p>S2</p>
-
-<h4>Slice work</h4>
-
-<p>M</p>
-
-<p>Reports can be managed over GraphQL</p>
-
-<h5>Rework</h5>
-
-<p>None.</p>
-
-<h3>S4</h3>
-
-<p>The notes of a report are read, written, edited and deleted over GraphQL under today&#x27;s rules</p>
-
-<h4>Promises</h4>
-
-<p>P6</p>
-
-<h4>Depends on</h4>
-
-<p>S2</p>
-
-<h4>Slice work</h4>
-
-<p>S</p>
-
-<p>Notes move with their report</p>
-
-<h5>Rework</h5>
-
-<p>None.</p>
-
-<h3>S5</h3>
-
-<p>The page of all reports lists, creates for several units and removes several over GraphQL, and the REST report endpoints are marked deprecated</p>
-
-<h4>Promises</h4>
-
-<p>P7</p>
-
-<p>P8</p>
-
-<p>P9</p>
-
-<h4>Depends on</h4>
-
-<p>S3</p>
-
-<p>S4</p>
-
-<h4>Slice work</h4>
-
-<p>M</p>
-
-<p>No report screen uses REST any more</p>
 
 <h5>Rework</h5>
 

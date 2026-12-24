@@ -25,12 +25,18 @@ None.
 Outcome
 
 ```text
-Someone who may read a unit sees its reports, on any level. Someone who may not is told they do not have access, whether or not the unit exists: 'You don't have access to this report.' for a report and 'You don't have access to these reports.' for a unit's list
+Someone who may read a unit sees the list of its reports, on any level. Someone who may not is refused access, whether or not the unit exists, and the list says: 'You don't have access to these reports.'
 ```
 
 #### Amendment
 
-None.
+```text
+Maintainer, 2026-12-24
+```
+
+```text
+note for now we just want to deliver 6960. the other slices come later
+```
 
 ### P2
 
@@ -38,78 +44,6 @@ Outcome
 
 ```text
 For someone who may read, a unit number that does not exist on the named level is not found, and never answers with the unit of the same number on another level
-```
-
-#### Amendment
-
-None.
-
-### P3
-
-Outcome
-
-```text
-A report opens with the same numbers as today, on screen and in the PDF
-```
-
-#### Amendment
-
-None.
-
-### P4
-
-Outcome
-
-```text
-Creating, editing and deleting a report need write access on the unit, and each refusal of today keeps its reason: the limit of the free version, a window that starts too early, unusable input, a template this version does not know
-```
-
-#### Amendment
-
-None.
-
-### P5
-
-Outcome
-
-```text
-An edit made on an outdated report is refused, and nothing of the other person's is lost
-```
-
-#### Amendment
-
-None.
-
-### P6
-
-Outcome
-
-```text
-Notes of a report can be read, written, edited and deleted under today's rules
-```
-
-#### Amendment
-
-None.
-
-### P7
-
-Outcome
-
-```text
-The list across units shows only reports of units the reader may read
-```
-
-#### Amendment
-
-None.
-
-### P8
-
-Outcome
-
-```text
-Creating or removing many reports answers per unit or per report, so one refusal does not hide the others; creating many needs Premium
 ```
 
 #### Amendment
@@ -155,11 +89,11 @@ None.
 ## Scope
 
 ```text
-Reports: list, read, PDF, create, edit, delete, notes, and the page of all reports
+The GraphQL foundation: schema, access check with guard test, generated types in build and CI, blocked mode and errors
 ```
 
 ```text
-The GraphQL foundation: schema, access check with guard test, generated types in build and CI, blocked mode and errors
+Reports: the list of a unit's reports, on any level (Story 6960)
 ```
 
 ```text
@@ -176,6 +110,10 @@ Removing REST or the OpenAPI check (Story 6969)
 
 ```text
 A documented public GraphQL API
+```
+
+```text
+Opening, exporting, changing and noting reports, and the page of all reports (Story 6970, later)
 ```
 
 ## Decisions
@@ -216,124 +154,6 @@ L
 
 ```text
 The first real page on GraphQL, with the access check, generated types and protections every later module uses
-```
-
-##### Rework
-
-None.
-
-### S2
-
-```text
-Opening a report over GraphQL shows today's numbers on screen and in the PDF
-```
-
-#### Promises
-
-P1
-
-P2
-
-P3
-
-P9
-
-#### Depends on
-
-S1
-
-#### Slice work
-
-M
-
-```text
-Reports can be read and exported over GraphQL
-```
-
-##### Rework
-
-None.
-
-### S3
-
-```text
-Creating, editing and deleting a report over GraphQL works as today, with every refusal and its reason
-```
-
-#### Promises
-
-P4
-
-P5
-
-#### Depends on
-
-S2
-
-#### Slice work
-
-M
-
-```text
-Reports can be managed over GraphQL
-```
-
-##### Rework
-
-None.
-
-### S4
-
-```text
-The notes of a report are read, written, edited and deleted over GraphQL under today's rules
-```
-
-#### Promises
-
-P6
-
-#### Depends on
-
-S2
-
-#### Slice work
-
-S
-
-```text
-Notes move with their report
-```
-
-##### Rework
-
-None.
-
-### S5
-
-```text
-The page of all reports lists, creates for several units and removes several over GraphQL, and the REST report endpoints are marked deprecated
-```
-
-#### Promises
-
-P7
-
-P8
-
-P9
-
-#### Depends on
-
-S3
-
-S4
-
-#### Slice work
-
-M
-
-```text
-No report screen uses REST any more
 ```
 
 ##### Rework

@@ -197,6 +197,17 @@ list, **"You don't have access to these reports."**, in the place and style of t
 | M1 | Rigor: S1 `thorough` (makers `opus`, reviewers `sonnet`), S2 to S5 `standard` (makers `sonnet`, reviewers `haiku`) |
 | M2 | The two texts are approved as written: "You don't have access to this report." and, for a unit's list, "You don't have access to these reports." Place and style as under Looks |
 | M3 | DELIVER starts with an independent architecture review of the design, before the first oracle |
+| M4 | This DELIVER covers Story #6960 (S1) only. S2 to S5 (Story #6970) come later, as an nwdes feature of their own |
+| M5 | S1 wraps up with refactor and review, mutation testing runs once at the end, and S1 is pushed to main once its gates are green |
+
+## Wave: DELIVER / Corrections to the design (2026-12-24, taken in AFK mode, before the oracle)
+
+| # | Correction | Why |
+|---|---|---|
+| C1 | Changes D2: the access attributes of the schema are plain attributes in `Modules/Access/Contracts`. The check that enforces them stays in `Modules/Access/Adapters/GraphQl` | Other modules put them on their fields, and a module may reach another one only through its Contracts |
+| C2 | Changes D10: the product does not use `HotChocolate.AspNetCore`. A small POST-only endpoint of our own in `Platform/Host` runs Hot Chocolate's core | That package brings `ChilliCream.Nitro.App`: 17.9 MB under the ChilliCream License 1.0, whose terms would have to be passed on to every customer. The standard endpoint does not start without it (probed). The core packages do not need it (probed: a query, an unknown field, GET refused) |
+| C3 | D4 moves to the slices that need it (S4 and S5) | Nothing in S1 uses it |
+| C4 | The unit page stays as it is. It reads the unit first and stops with its own message when that is refused, so the new list text shows only when the right goes away while the page is open | Nothing else changes for the user (G5) |
 
 ## Open for DELIVER
 
