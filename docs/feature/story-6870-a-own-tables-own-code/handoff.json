@@ -187,8 +187,8 @@
 "test": "AWriterOfATableItsContextDoesNotOwn_IsNamedWithThatTable_OnTheListOfWhoeverOwnsTheWriter",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/AnAggregateInModelsCountsAsItsContextArchUnitTest.cs"
 },
-"expected": "F84",
-"stimulus": "F83",
+"expected": "F97",
+"stimulus": "F96",
 "user_result": "F85"
 },
 {
@@ -213,9 +213,9 @@
 "test": "AWriterOfATableItsContextDoesNotOwn_IsNamedWithThatTable_OnTheListOfWhoeverOwnsTheWriter",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/AnAggregateInModelsCountsAsItsContextArchUnitTest.cs"
 },
-"expected": "F91",
-"stimulus": "F90",
-"user_result": "F92"
+"expected": "F99",
+"stimulus": "F98",
+"user_result": "F100"
 },
 {
 "covers": [
@@ -235,7 +235,7 @@
 },
 "counters": {
 "E": 7,
-"F": 95,
+"F": 100,
 "P": 5,
 "S": 4
 },
@@ -919,6 +919,7 @@
 "facts": {
 "F1": "Story 6870, feature A: move the writers outside a module into the context that owns the table. Behaviour-free: routes, answers, stored data and the order of start-up steps stay the same.",
 "F10": "Organisation set-up fills its own tables at the start: app settings, optional features, terminology and category lists",
+"F100": "A developer sees a nested writer reported under the context or the platform lane it lives in",
 "F11": "Read the start-up registrations in order, and run the write rule with the four seeder lines deleted from the list",
 "F12": "The start-up steps run in the same order as before, and the write rule passes without the four lines",
 "F13": "A start-up step runs earlier or later than before, or the rule names one of the four seeders",
@@ -998,20 +999,19 @@
 "F80": "The rule passes without the four lines, and no other list of writers grows",
 "F81": "Organisation set-up fills its own tables at the start, and nothing a user sees or stores changes",
 "F82": "A moved seeder writes another value or runs at another step: this rule reads only who writes which table",
-"F83": "Run the write rule over made-up types in Models that rename a gadget they do not own: one that a context owns, one nested in such a type, one that the platform lane owns, one of the shared kernel and one that the catalogue does not name",
-"F84": "Each is named once with the gadget table: the first two as writing across contexts, the third as the platform lane, and the last two as writers in no module",
 "F85": "A developer whose aggregate in Models writes a table of another context sees it named in the build, and a writer without an owner stays in sight",
 "F86": "The rule misses a way of writing other than setting a value on a stored object; the other ways are observed by the existing test of the made-up contexts",
 "F87": "Run the write rule over a made-up aggregate in Models and a type nested in a context's type, each writing a table that its own context owns",
 "F88": "Neither is named",
 "F89": "A developer may let an aggregate in Models, or a nested type, write its own context's table without a failing build",
 "F9": "Organisation set-up fills its own tables at the start, in the same order as before",
-"F90": "Run the write rule over a type nested two levels deep in a context's type, which renames a gadget of another context",
-"F91": "It is named with the gadget table as writing across contexts, not as a writer in no module",
-"F92": "A developer sees a nested writer reported under the context it lives in",
 "F93": "Run the write rule over the compiled backend, with the item forecast and the tracker connection taken off the list of writers in no module",
 "F94": "The writers found in no module are exactly the ten that stay listed; the two aggregates that write their own context's tables are not named, and no other list changes",
-"F95": "The list of writers in no module holds only code that really has no context yet, while the product itself is unchanged"
+"F95": "The list of writers in no module holds only code that really has no context yet, while the product itself is unchanged",
+"F96": "Run the write rule over made-up types in Models that rename a gadget they do not own: one that a context owns, one nested in such a type, one that the platform lane owns and one of the shared kernel, which no context owns",
+"F97": "Each is named once with the gadget table: the first two as writing across contexts, the third as the platform lane, and the last as a writer in no module",
+"F98": "Run the write rule over two nested types that rename a gadget of another context: one two levels deep in a context's type, and one in a type of the platform lane",
+"F99": "Each is named with the gadget table: the first as writing across contexts, the second as the platform lane, and neither as a writer in no module"
 },
 "product": {
 "promises": [

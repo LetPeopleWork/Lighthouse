@@ -403,11 +403,11 @@ None.
 P5
 
 ```text
-Run the write rule over made-up types in Models that rename a gadget they do not own: one that a context owns, one nested in such a type, one that the platform lane owns, one of the shared kernel and one that the catalogue does not name
+Run the write rule over made-up types in Models that rename a gadget they do not own: one that a context owns, one nested in such a type, one that the platform lane owns and one of the shared kernel, which no context owns
 ```
 
 ```text
-Each is named once with the gadget table: the first two as writing across contexts, the third as the platform lane, and the last two as writers in no module
+Each is named once with the gadget table: the first two as writing across contexts, the third as the platform lane, and the last as a writer in no module
 ```
 
 ```text
@@ -465,15 +465,15 @@ None.
 P5
 
 ```text
-Run the write rule over a type nested two levels deep in a context's type, which renames a gadget of another context
+Run the write rule over two nested types that rename a gadget of another context: one two levels deep in a context's type, and one in a type of the platform lane
 ```
 
 ```text
-It is named with the gadget table as writing across contexts, not as a writer in no module
+Each is named with the gadget table: the first as writing across contexts, the second as the platform lane, and neither as a writer in no module
 ```
 
 ```text
-A developer sees a nested writer reported under the context it lives in
+A developer sees a nested writer reported under the context or the platform lane it lives in
 ```
 
 ##### Disposition
