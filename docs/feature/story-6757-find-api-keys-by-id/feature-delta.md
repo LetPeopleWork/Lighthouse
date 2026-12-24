@@ -312,3 +312,9 @@ a unit the caller may not read is answered as not found
 `ApiKeyServiceTest` was frozen after S1. Eleven of its cases use old keys and mock `GetAll()`, which S2 replaces with
 `FindByDigestOrWithoutOneAsync`. So S2's crafter may change exactly the seven lines that set up that mock, in the same
 step that adds the new port member, and nothing else in the file. The approvals of S1 and S2 are then renewed.
+
+## S2: two tests that are not oracle files
+
+- `ApiKeyOfAPersonWithoutAProfileTest` closes a gap that S1's mutation run found: a key whose owner has no profile any more.
+- `ApiKeyAlreadySwitchedIsFoundFirstTest` closes a gap that S2's code review found: every fast hash is compared before the
+  first slow check, in whatever order the database lists the keys.
