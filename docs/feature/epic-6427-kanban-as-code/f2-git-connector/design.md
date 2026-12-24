@@ -35,8 +35,17 @@ Story #6980. Decisions are in `../feature-delta.md`, the git choice is ADR-302. 
 
 ## What the user sets up
 
-- **Connection:** the repository address, and one of two sign-in methods: **none** or **access token**. Two methods, because
-  Lighthouse asks for every secret of a method again when the address changes, and an empty optional token would block that.
+- **Connection:** how the repository is reached (D30), with the fields that belong to it. This is the sign-in choice every
+  tracker already has, so a new way in is one more entry and no new form:
+
+  | Choice | Fields | When |
+  |---|---|---|
+  | HTTPS, no sign-in | address, branch, local copy | this Story |
+  | HTTPS with access token | the same, and the token | this Story |
+  | Folder on this computer | folder, branch | Story #6983, offered only in Standalone and refused by any other server |
+  | SSH | | not planned (D29) |
+
+  HTTPS is there twice, because Lighthouse asks for every secret of a method again when the address changes, and an empty optional token would block that.
   The address is marked as the address (`IsAddress`), so the token never goes to a new one unasked.
 - **Unit:** the user picks a workflow file. States and their categories come from it. The path of that file is the unit's
   query value. Item types stay optional: without any, all cards count.
@@ -92,9 +101,9 @@ Connection, same form as the other trackers:
 ```
  Work tracking system   [ Kanban as Code (git Repo) ▾]
  Name                   [ Lighthouse backlog       ]
+ Access                 [ HTTPS with access token ▾]
  Repository URL         [ https://github.com/…     ]
  Branch (optional)      [ default branch           ]
- Sign-in                [ Access token            ▾]   (None / Access token)
  Access token           [ ••••••••                 ]
  [ ] Keep a local copy (for large repositories)
                                    [ Validate ] [ Save ]

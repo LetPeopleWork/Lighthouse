@@ -57,7 +57,7 @@ Added by the maintainer on the same day:
 | D4 | Order: ADO backfill, connector, nWave moves the cards, switch away from ADO. ADO stays the source of truth until the switch. |
 | D5 | Write-back is not in this Epic. It becomes its own later Epic. |
 | D6 | The backfill covers every Epic, User Story and Bug except Removed ones, open and closed, with full state history. Tasks and Initiatives: see Q1 and Q2. |
-| D7 | The connector reads **any git URL**, with an optional token. |
+| D7 | The connector reads **any git URL**, with an optional token. Narrowed by D29. |
 | D8 | Backfilled cards keep their ADO number. Cards created **after the switch** continue the counter (highest number plus one). Until then only ADO gives out numbers. |
 | D9 | Each workflow file carries a **definition of value** now, although spec v0.1 does not have it. |
 | D10 | Nothing goes back into the public standard yet. We try it and demo it here first, and keep the list below. |
@@ -80,6 +80,8 @@ Added by the maintainer on the same day:
 | D26 | The connector is free and is called "Kanban as Code (git Repo)". |
 | D27 | Large repositories must work: keeping a local copy becomes an option of the connection. |
 | D28 | Breaking work down is a skill of its own. |
+| D29 | The first version reads `https` addresses, and `http` without a token. SSH is not planned, but the design leaves room for it. |
+| D30 | How a repository is reached is a choice in the connection form, and each choice shows its own fields. The folder on this computer is one of them (Story #6983). |
 
 Carried over from today's rules: **only the maintainer moves an Epic.** Nothing in this Epic changes that.
 
