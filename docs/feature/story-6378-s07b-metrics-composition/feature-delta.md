@@ -120,7 +120,7 @@ is added here and judged the same way, not merged away silently.
 | L6b | Not cached: a leaf unit's size percentiles and their comparison | Reason: a refresh of the upper unit changes them and does not clear the leaf unit's cache | Stays uncached for leaf units |
 | L7 | Leaf only: throughput filter modes, forecast inputs, created items, Features worked on, Features with open work, SLE risk | Reason for all but SLE risk: they are about generating throughput. SLE risk on upper units is a missing feature, not part of this Story | Classes of their own that take a leaf unit |
 | L8 | Upper only: size process behaviour chart, size against estimate | Missing on leaf units, not part of this Story | In `UnitSizeMetrics` |
-| L9 | With nothing closed, the Cycle Time percentiles are four zeros on a leaf unit and an empty list on an upper unit | Open: M5 calls it an error, but not which side is right, and it changes what a user sees | Pinned as it is until the maintainer decides |
+| L9 | With nothing closed, the Cycle Time percentiles are four zeros on a leaf unit and an empty list on an upper unit | Error (maintainer, 2026-12-24): empty on every level | Fixed on its own, after A2 and before A5 |
 | L10 | An upper unit measured time in state on copies without the creation date | **Error**, fixed before A1. A measure that starts in a To Do state counts from creation | One rule on every level |
 | L11 | An upper unit measured named Cycle Times on copies without the current state | **Error**, fixed before A1. An item without a recorded state change is measured from the state it is in | One rule on every level |
 
@@ -329,4 +329,19 @@ review and the whole-candidate review judge the test again.
 
 **`StateHistory.ResolveStateAsOf` gives back the state and the moment it was entered (host decision, 2026-12-24).** `ProjectStateAsOf` and
 `GetFeatureStatesAsOf` then no longer read the state change themselves, and the check needs no exception.
+
+**Maintainer decisions, 2026-12-24.** L9: with nothing closed in the dates, the Cycle Time percentiles are empty on every level, so the
+leaf unit changes. It is a fix of its own, with its failing test first, after A2 and before A5. The maintainer also agreed to the kernel
+rule that counts the owners of `Models` types, and to the A2 test going on although its record says "rejected".
+
+**Review of A2, round 1 (host decision on each blocker, 2026-12-24).**
+
+| Finding | Decision |
+|---|---|
+| `AgeInStateCalculator` walks the state changes itself, against ADR-302 | Fixed: `StateHistory` answers when an item last left a state |
+| Nothing makes the named Cycle Time use the shared walk any more | Fixed: a rule that every calculator reading an item's state changes asks `StateHistory` |
+| A second walk over a Feature's own state changes is not seen | Fixed: only the mapping in `UpperUnitMetricsService` may read when a Feature changed state |
+| No public "per state aggregation" member on the base class is no longer checked | Already covered, more strictly: the base class may hold only the members on its list, and that list only shrinks |
+| The test against spreading the old contracts is missing | It belongs to A5 and is written there; the design record lists it too early |
+| The new rules have a file of their own | Kept: the design names this file, and it belongs to the test already agreed |
 
