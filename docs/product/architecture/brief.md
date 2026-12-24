@@ -1421,7 +1421,7 @@ flowchart TB
 | **Forecasting** | `Services.Implementation.Forecast.*`, `PercentileCalculator`, `XmRCalculator` | Monte-Carlo / forecast computation, forecast filter rules | Subscribes to `UnitItemsRefreshed` |
 | **Portfolio / Delivery** (its Delivery half packaged as **Promises** by Story 6362) | `Modules.Promises.{Domain, Application, Application.Policies}` (Delivery rules, sources, forecast publishing, the forecast block); `PortfolioMetricsService`, delivery repos and the update code stay in `Services` | Portfolio + Delivery config, delivery rule recompute | Subscribes to refresh events |
 | **Metrics / Time-in-state** | `Services.Implementation.BaseMetricsService`, `TeamMetricsService`, `PortfolioMetricsService`, `Cache` | Read-side metric projections + cache + invalidation | The CQRS-lite read side (Q3) |
-| **RBAC / Identity** (packaged as **Access** and **Licensing** by Story 6363) | `Modules.Access.{Domain, Application, Adapters.Http}`, `Modules.Licensing.{Application, Adapters.Http}` (RBAC administration, API keys, embed sessions, the guards and authentication handlers; the licence service, verifier and guard); the repositories, seeders and controllers stay outside | Authn/authz, group mappings, API keys, the premium gate | Cross-cutting guard at controller boundary |
+| **RBAC / Identity** (packaged as **Access** and **Licensing** by Story 6363) | `Modules.Access.{Domain, Application, Adapters.Persistence, Adapters.Startup, Adapters.Http}`, `Modules.Licensing.{Application, Adapters.Http}` (RBAC administration, API keys, embed sessions, the guards and authentication handlers; the licence service, verifier and guard; the controllers and the repositories not yet moved stay outside, and Access's seeders are inside since Story 6870) | Authn/authz, group mappings, API keys, the premium gate | Cross-cutting guard at controller boundary |
 | **Platform / Persistence** | `Services.Implementation.Repositories.*`, `DatabaseManagement.*` | `IRepository<T>`, provider switch, backup/restore, maintenance gate | Shared kernel for all modules |
 
 **Options for boundary enforcement:**
@@ -11788,6 +11788,11 @@ Outside the modules, unchanged and each with an owner: the entities and the type
 S12c); the controllers and DTOs (`API`, S12); the six repositories (platform, repositories by role); the two seeders and
 `Program.cs` (S09a); the voter identity resolver (Refinement, S03g); three Access services that use the database
 context directly (listed).
+
+**Note, 2026-12-24 (Story 6870).** The embed session token repository and its port are now in Access
+(`Adapters.Persistence` and `Application`), and both Access seeders are in `Adapters.Startup`. Outside the module, of the
+repositories, are only the API key repository and the user profile lookup. The embed session edge of R-A6 is gone; R-A6
+lists 34 edges, and four services use the database context directly.
 
 ### Decisions and rejected options
 
