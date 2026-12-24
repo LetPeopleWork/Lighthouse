@@ -1,10 +1,232 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F153",
+"test": "NoTrackedFileIsACertificateContainerOrAPrivateKey",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoPublishedPrivateKeyTest.cs"
+},
+"expected": "F151",
+"stimulus": "F150",
+"user_result": "F152"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "APrivateKeyIsRecognisedInEveryForm",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoPublishedPrivateKeyTest.cs"
+},
+"expected": "F155",
+"stimulus": "F154",
+"user_result": "F156"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "SourceCodeThatMentionsTheHeaderIsNotTakenForAPrivateKey",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoPublishedPrivateKeyTest.cs"
+},
+"expected": "F158",
+"stimulus": "F157",
+"user_result": "F159"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "TheShippedSettings_NameNoCertificate",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs"
+},
+"expected": "F161",
+"stimulus": "F160",
+"user_result": "F162"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "NoCertificate_OpensHttpOnlyAndSaysHttpsIsOff",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs"
+},
+"expected": "F164",
+"stimulus": "F163",
+"user_result": "F165"
+},
+{
+"covers": [
+"P2",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "TheImageAndTheChart_OpenOnlyTheirHttpPort",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs"
+},
+"expected": "F167",
+"stimulus": "F166",
+"user_result": "F168"
+},
+{
+"covers": [
+"P3",
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "OwnCertificate_AnswersOverHttpsBesideHttp",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs"
+},
+"expected": "F170",
+"stimulus": "F169",
+"user_result": "F171"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "OwnCertificateWithAPassword_AnswersOverHttps",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs"
+},
+"expected": "F173",
+"stimulus": "F172",
+"user_result": "F174"
+},
+{
+"covers": [
+"P3",
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "OwnCertificateAndOnlyAnHttpAddress_OpensNoOtherAddress",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs"
+},
+"expected": "F176",
+"stimulus": "F175",
+"user_result": "F177"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "CertificateForEveryAddressOfTheWebServer_AnswersOverHttpsBesideHttp",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs"
+},
+"expected": "F179",
+"stimulus": "F178",
+"user_result": "F180"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "CertificateOnSomeHttpsAddresses_ClosesOnlyTheOneWithoutACertificate",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs"
+},
+"expected": "F182",
+"stimulus": "F181",
+"user_result": "F183"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F187",
+"test": "DevelopmentWithoutACertificate_StartsAndTheLogMatchesWhatOpened",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs"
+},
+"expected": "F185",
+"stimulus": "F184",
+"user_result": "F186"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F191"
+},
+"expected": "F189",
+"stimulus": "F188",
+"user_result": "F190"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-acceptance-designer",
+"reason": "F195"
+},
+"expected": "F193",
+"stimulus": "F192",
+"user_result": "F194"
+}
+]
+},
 "counters": {
 "B": 2,
 "D": 9,
 "E": 12,
-"F": 149,
-"K": 13,
+"F": 197,
+"K": 14,
 "L": 1,
 "P": 10,
 "S": 2,
@@ -134,6 +356,10 @@
 {
 "id": "K13",
 "text": "F125"
+},
+{
+"id": "K14",
+"text": "F196"
 }
 ],
 "decisions": [
@@ -212,10 +438,10 @@
 "reason": "F67"
 },
 {
-"decision": "UnchangedCompatible",
+"decision": "Changed",
 "kind": "chart",
 "locator": "chart/templates/configmap.yaml",
-"reason": "F68"
+"reason": "F197"
 },
 {
 "decision": "Changed",
@@ -654,10 +880,58 @@
 "F148": "A reader who copies a Docker command from the documentation as written gets a running Lighthouse at the address the text gives them: over HTTP when the command supplies no certificate, over HTTPS only when it supplies their own.",
 "F149": "Product checks do not run the documented commands, so they miss a published HTTPS port or an https link with nothing behind it, a wrong mount path or setting name, or an outdated command in another page or the README.",
 "F15": "Old default named, file gone",
+"F150": "Read the content of every file tracked in the repository",
+"F151": "No file is a certificate container or a private key, whatever its name",
+"F152": "The repository, and the image, packages and examples built from it, give away no private key",
+"F153": "A binary private key that is encrypted, a Java key store or a key in base64 without its header is added",
+"F154": "Judge a key or container made during the test, in each of eight forms",
+"F155": "Every form is recognised",
+"F156": "A key cannot come back under another name or format unnoticed",
+"F157": "Judge source code that only mentions the header of a key",
+"F158": "It is not taken for a key",
+"F159": "The check does not block harmless changes",
 "F16": "settings from an earlier version that name certs/LighthouseCert.pfx, and no such file",
+"F160": "Read the settings a new install starts with",
+"F161": "They name no certificate",
+"F162": "A new install does not point at a file it does not have",
+"F163": "Start without a certificate, with no address, with HTTP and HTTPS addresses, and with only an HTTPS address set in each of the three places",
+"F164": "Only the HTTP address opens, or http://localhost:5000 when none is left; it answers; the information line is logged once",
+"F165": "Lighthouse runs over HTTP and says that HTTPS is off and how to turn it on",
+"F166": "Start with the addresses the image and the chart set, and no certificate",
+"F167": "Only port 80 of the image and only port 8080 of the chart open; the information line is logged",
+"F168": "A container or a Kubernetes install starts and is reachable over HTTP",
+"F169": "Start with an own certificate, with addresses in each of the three places and with no address",
 "F17": "it counts as no certificate: Lighthouse starts, HTTP only, and logs that HTTPS is off",
+"F170": "HTTPS answers with that certificate beside HTTP; without an address on http://localhost:5000 and https://localhost:5001",
+"F171": "The operator gets HTTPS with their own certificate and keeps HTTP",
+"F172": "Start with an own certificate that has a password",
+"F173": "HTTPS answers with that certificate",
+"F174": "A certificate protected by a password works",
+"F175": "Start with an own certificate and only an HTTP address, in each of the three places",
+"F176": "Only that HTTP address opens and the log does not say that no certificate is configured",
+"F177": "Lighthouse opens no address the operator did not choose",
+"F178": "Start with a certificate for all addresses in the web server's own settings",
+"F179": "HTTPS answers with it beside HTTP",
 "F18": "Old default named, file still there",
+"F180": "A set-up that works today keeps working",
+"F181": "Start with three HTTPS addresses: one with its own certificate, one with a certificate per host name, one without",
+"F182": "Only the one without a certificate stays closed; the other two answer with their certificates and HTTP stays",
+"F183": "One forgotten certificate neither stops Lighthouse nor closes the other addresses",
+"F184": "Start in development without a configured certificate",
+"F185": "The start succeeds, HTTP opens, and the log says that HTTPS is off exactly when no HTTPS address opened",
+"F186": "A developer can start Lighthouse on any machine",
+"F187": "Development never uses the dev certificate and always runs over HTTP only",
+"F188": "Start in development on a machine with, and on one without, an ASP.NET dev certificate",
+"F189": "HTTPS opens with the dev certificate in the first case and stays closed in the second",
 "F19": "an install updated from inside Lighthouse, whose settings and old certificate file were kept",
+"F190": "A developer gets HTTPS when the machine has a dev certificate",
+"F191": "The set-up reads the dev certificate from the user's certificate store, which a test may neither depend on nor write to. The crafter adds a unit test on the pure decision: dev certificate present or absent, in Development and elsewhere; elsewhere it is never used.",
+"F192": "Start with settings kept from an earlier version: the old default path without its file, the published certificate, an unusable certificate, or sign-in turned on",
+"F193": "As the other slice of this feature defines",
+"F194": "An updated or wrongly configured install behaves as announced",
+"F195": "These certificate sources and the sign-in sentence belong to slice S2 and are covered by its oracle",
+"F196": "The web server's own certificate setting without any HTTPS address opens no address of its own and writes no line that HTTPS is off: those settings are left to the web server.",
+"F197": "Its HTTPS address opens nothing without a certificate. The line stays for good, so that older pinned images still start; only a comment that says so is added",
 "F2": "Nobody who installs Lighthouse gets HTTPS whose private key is public",
 "F20": "HTTPS keeps working, and a start-up warning says that the private key of this certificate is public and that it should be replaced",
 "F21": "Sign-in without HTTPS",
@@ -707,7 +981,6 @@
 "F65": "No certificate is copied; the HTTPS address setting stays, so a mounted certificate works as documented",
 "F66": "Certificates and key removed; both examples run HTTP only",
 "F67": "The two exceptions go, so *.pfx is ignored everywhere",
-"F68": "Its HTTPS address opens nothing without a certificate; the line goes with the release",
 "F69": "Addresses and Certificate sections",
 "F7": "it starts, answers over HTTP, opens no HTTPS address, and logs that HTTPS is off and how to turn it on",
 "F70": "Docker command and update notes",

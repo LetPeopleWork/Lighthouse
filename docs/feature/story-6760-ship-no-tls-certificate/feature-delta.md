@@ -215,3 +215,10 @@ M8 and M9 above. ADR-018 is accepted.
 No page, chart or dialog changes, so there is no UI sketch. The log texts are the only thing a user reads in the application.
 
 Host-starting tests on this subject: none exists. The new tests follow `HostRunTest`, on free local ports.
+
+### Settled while building
+
+| Question | Answer |
+|---|---|
+| Does the web server's own certificate setting, with no address, open `https://localhost:5001` too? | No. Those settings stay with the web server, as today, and no "HTTPS is off" line is written. Taken while the maintainer was away; no test pins it. |
+| HTTP/3 | Not tested by the start-up tests. |

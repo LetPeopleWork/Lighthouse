@@ -274,6 +274,11 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>M9: CI checks the new image over HTTP only. HTTPS is proven by the backend test.
 </code></pre>
 
+<h4>K14</h4>
+
+<pre><code>The web server&#x27;s own certificate setting without any HTTPS address opens no address of its own and writes no line that HTTPS is off: those settings are left to the web server.
+</code></pre>
+
 <h3>Reuse</h3>
 
 <p>ConfigureHttps</p>
@@ -381,9 +386,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>chart/templates/configmap.yaml</p>
 
-<p>UnchangedCompatible</p>
+<p>Changed</p>
 
-<pre><code>Its HTTPS address opens nothing without a certificate; the line goes with the release
+<pre><code>Its HTTPS address opens nothing without a certificate. The line stays for good, so that older pinned images still start; only a comment that says so is added
 </code></pre>
 
 <p>documentation</p>

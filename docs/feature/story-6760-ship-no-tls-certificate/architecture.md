@@ -142,6 +142,12 @@ M7: An own certificate is enough. When no address is configured, Lighthouse open
 M9: CI checks the new image over HTTP only. HTTPS is proven by the backend test.
 ```
 
+#### K14
+
+```text
+The web server's own certificate setting without any HTTPS address opens no address of its own and writes no line that HTTPS is off: those settings are left to the web server.
+```
+
 ### Reuse
 
 ConfigureHttps
@@ -260,10 +266,10 @@ chart
 
 chart\/templates\/configmap\.yaml
 
-UnchangedCompatible
+Changed
 
 ```text
-Its HTTPS address opens nothing without a certificate; the line goes with the release
+Its HTTPS address opens nothing without a certificate. The line stays for good, so that older pinned images still start; only a comment that says so is added
 ```
 
 documentation

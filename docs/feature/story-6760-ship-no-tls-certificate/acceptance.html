@@ -156,7 +156,375 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the content of every file tracked in the repository
+</code></pre>
+
+<pre><code>No file is a certificate container or a private key, whatever its name
+</code></pre>
+
+<pre><code>The repository, and the image, packages and examples built from it, give away no private key
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoPublishedPrivateKeyTest.cs</p>
+
+<p>NoTrackedFileIsACertificateContainerOrAPrivateKey</p>
+
+<pre><code>A binary private key that is encrypted, a Java key store or a key in base64 without its header is added
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Judge a key or container made during the test, in each of eight forms
+</code></pre>
+
+<pre><code>Every form is recognised
+</code></pre>
+
+<pre><code>A key cannot come back under another name or format unnoticed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoPublishedPrivateKeyTest.cs</p>
+
+<p>APrivateKeyIsRecognisedInEveryForm</p>
+
 <p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Judge source code that only mentions the header of a key
+</code></pre>
+
+<pre><code>It is not taken for a key
+</code></pre>
+
+<pre><code>The check does not block harmless changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoPublishedPrivateKeyTest.cs</p>
+
+<p>SourceCodeThatMentionsTheHeaderIsNotTakenForAPrivateKey</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the settings a new install starts with
+</code></pre>
+
+<pre><code>They name no certificate
+</code></pre>
+
+<pre><code>A new install does not point at a file it does not have
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs</p>
+
+<p>TheShippedSettings_NameNoCertificate</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Start without a certificate, with no address, with HTTP and HTTPS addresses, and with only an HTTPS address set in each of the three places
+</code></pre>
+
+<pre><code>Only the HTTP address opens, or http://localhost:5000 when none is left; it answers; the information line is logged once
+</code></pre>
+
+<pre><code>Lighthouse runs over HTTP and says that HTTPS is off and how to turn it on
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs</p>
+
+<p>NoCertificate_OpensHttpOnlyAndSaysHttpsIsOff</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P8</p>
+
+<pre><code>Start with the addresses the image and the chart set, and no certificate
+</code></pre>
+
+<pre><code>Only port 80 of the image and only port 8080 of the chart open; the information line is logged
+</code></pre>
+
+<pre><code>A container or a Kubernetes install starts and is reachable over HTTP
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs</p>
+
+<p>TheImageAndTheChart_OpenOnlyTheirHttpPort</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<p>P10</p>
+
+<pre><code>Start with an own certificate, with addresses in each of the three places and with no address
+</code></pre>
+
+<pre><code>HTTPS answers with that certificate beside HTTP; without an address on http://localhost:5000 and https://localhost:5001
+</code></pre>
+
+<pre><code>The operator gets HTTPS with their own certificate and keeps HTTP
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs</p>
+
+<p>OwnCertificate_AnswersOverHttpsBesideHttp</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Start with an own certificate that has a password
+</code></pre>
+
+<pre><code>HTTPS answers with that certificate
+</code></pre>
+
+<pre><code>A certificate protected by a password works
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs</p>
+
+<p>OwnCertificateWithAPassword_AnswersOverHttps</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<p>P10</p>
+
+<pre><code>Start with an own certificate and only an HTTP address, in each of the three places
+</code></pre>
+
+<pre><code>Only that HTTP address opens and the log does not say that no certificate is configured
+</code></pre>
+
+<pre><code>Lighthouse opens no address the operator did not choose
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs</p>
+
+<p>OwnCertificateAndOnlyAnHttpAddress_OpensNoOtherAddress</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Start with a certificate for all addresses in the web server&#x27;s own settings
+</code></pre>
+
+<pre><code>HTTPS answers with it beside HTTP
+</code></pre>
+
+<pre><code>A set-up that works today keeps working
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs</p>
+
+<p>CertificateForEveryAddressOfTheWebServer_AnswersOverHttpsBesideHttp</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<pre><code>Start with three HTTPS addresses: one with its own certificate, one with a certificate per host name, one without
+</code></pre>
+
+<pre><code>Only the one without a certificate stays closed; the other two answer with their certificates and HTTP stays
+</code></pre>
+
+<pre><code>One forgotten certificate neither stops Lighthouse nor closes the other addresses
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs</p>
+
+<p>CertificateOnSomeHttpsAddresses_ClosesOnlyTheOneWithoutACertificate</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Start in development without a configured certificate
+</code></pre>
+
+<pre><code>The start succeeds, HTTP opens, and the log says that HTTPS is off exactly when no HTTPS address opened
+</code></pre>
+
+<pre><code>A developer can start Lighthouse on any machine
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsAddressesTest.cs</p>
+
+<p>DevelopmentWithoutACertificate_StartsAndTheLogMatchesWhatOpened</p>
+
+<pre><code>Development never uses the dev certificate and always runs over HTTP only
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Start in development on a machine with, and on one without, an ASP.NET dev certificate
+</code></pre>
+
+<pre><code>HTTPS opens with the dev certificate in the first case and stays closed in the second
+</code></pre>
+
+<pre><code>A developer gets HTTPS when the machine has a dev certificate
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>The set-up reads the dev certificate from the user&#x27;s certificate store, which a test may neither depend on nor write to. The crafter adds a unit test on the pure decision: dev certificate present or absent, in Development and elsewhere; elsewhere it is never used.
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Start with settings kept from an earlier version: the old default path without its file, the published certificate, an unusable certificate, or sign-in turned on
+</code></pre>
+
+<pre><code>As the other slice of this feature defines
+</code></pre>
+
+<pre><code>An updated or wrongly configured install behaves as announced
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>These certificate sources and the sign-in sentence belong to slice S2 and are covered by its oracle
+</code></pre>
+
+<p>nw-acceptance-designer</p>
 
 <h2>Expectations</h2>
 
