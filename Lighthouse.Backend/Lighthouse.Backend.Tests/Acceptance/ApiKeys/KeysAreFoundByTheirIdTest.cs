@@ -130,6 +130,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
             GivenAnOldKeyWhoseSaltCannotBeRead("old report");
             var created = await WhenAKeyIsCreated("CI", Alex);
             GivenTheSaltCanNoLongerBeRead(created.Id);
+            var before = JsonSerializer.Serialize(StoredKey(created.Id));
 
             var answer = await WhenSomeoneSignsInWith(spoil(created.PlainTextKey));
 
@@ -138,6 +139,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
                 ThenNoSlowCheckRan(answer);
                 Assert.That(answer.WholeAnswer, Is.EqualTo(JsonSerializer.Serialize(new ApiKeyValidationResult { IsValid = false })), "WHAT: the refusal is not the one plain refusal. WHY: the answer must not tell whether the ID or the secret was wrong. HOW: give the same empty refusal for every wrong key.");
                 Assert.That(answer.StoredKeysRead, Is.LessThanOrEqualTo(1), "WHAT: a wrong key made the server read more than one stored key. WHY: anyone can send wrong keys without signing in. HOW: read at most the key with this ID.");
+                Assert.That(JsonSerializer.Serialize(StoredKey(created.Id)), Is.EqualTo(before), "WHAT: a wrong key changed the stored key it names. WHY: its owner would see a use that never happened. HOW: note the time of use only once the key has been opened.");
             }
         }
 
