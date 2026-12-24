@@ -389,11 +389,13 @@ FATAL: The certificate MyCustomCertificate.pfx cannot be used: the password in C
 ### The Certificate of earlier Versions
 Versions up to v26.12.23.1 shipped a certificate, `certs/LighthouseCert.pfx`. Its private key is public, so anyone can read or fake a connection that uses it. Later versions do not ship it.
 
-If your installation still has that file and uses it for an HTTPS address, HTTPS keeps working, and every start writes this warning to the log and to [Recent problems](../settings/taskmanager.html#recent-problems):
+If `Certificate:Path` still names that file and you use an HTTPS address, HTTPS keeps working, and every start writes this warning to the log and to [Recent problems](../settings/taskmanager.html#recent-problems):
 
 ```
 HTTPS uses the certificate that earlier versions of Lighthouse shipped. Its private key is public, so this connection is not protected. Replace it with your own certificate.
 ```
+
+Lighthouse does not check certificates that are named in the `Kestrel` settings. If you named the old file there, you get no warning, and you need to replace it all the same.
 
 To replace it, set `Certificate:Path` (and `Certificate:Password`, if yours has one) to your own certificate, restart Lighthouse, and delete the old file. If you want no HTTPS, remove both settings instead.
 

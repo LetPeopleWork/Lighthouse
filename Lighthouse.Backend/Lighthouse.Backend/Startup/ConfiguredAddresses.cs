@@ -2,7 +2,8 @@ namespace Lighthouse.Backend.Startup
 {
     /// <summary>
     /// The addresses an operator configured, in the three places the web server takes them from: its own
-    /// endpoints, a list of urls, or a list of ports. The first place that names any address wins.
+    /// endpoints, a list of urls, or a list of ports. It opens only the first place that names any address, unless
+    /// a setting puts the urls and ports before the endpoints.
     /// </summary>
     public sealed class ConfiguredAddresses(IConfiguration settings)
     {
@@ -17,19 +18,27 @@ namespace Lighthouse.Backend.Startup
 
         private string[] HttpsPorts => ValuesOf(WebHostDefaults.HttpsPortsKey);
 
-        public bool AreNone =>
-            endpoints.Length == 0 && Urls.Length == 0 && HttpPorts.Length == 0 && HttpsPorts.Length == 0;
+        private bool HostNamesNone => Urls.Length == 0 && HttpPorts.Length == 0 && HttpsPorts.Length == 0;
+
+        private bool HostIsPreferred =>
+            settings[WebHostDefaults.PreferHostingUrlsKey] is { } value
+            && (value == "1" || value.Equals("true", StringComparison.OrdinalIgnoreCase));
+
+        private bool EndpointsWin => endpoints.Length > 0 && (HostNamesNone || !HostIsPreferred);
+
+        public bool AreNone => endpoints.Length == 0 && HostNamesNone;
 
         public bool ShareACertificateOfTheWebServer =>
             NamesACertificate(settings.GetSection($"{WebServerSection}:Certificates:Default"));
 
-        public bool IncludeOneWithItsOwnCertificate => endpoints.Any(endpoint => IsHttps(endpoint) && BringsItsOwnCertificate(endpoint));
+        public bool IncludeOneWithItsOwnCertificate =>
+            EndpointsWin && endpoints.Any(endpoint => IsHttps(endpoint) && BringsItsOwnCertificate(endpoint));
 
         public bool NeedACertificate
         {
             get
             {
-                if (endpoints.Length > 0)
+                if (EndpointsWin)
                 {
                     return endpoints.Any(NeedsACertificate);
                 }

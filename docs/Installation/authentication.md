@@ -93,7 +93,7 @@ There are two ways to get HTTPS:
 - [Your own certificate](./configuration.html#certificate) in Lighthouse
 - A reverse proxy with HTTPS in front of Lighthouse, see [below](#running-behind-a-reverse-proxy)
 
-If authentication is on and HTTPS is off in Lighthouse, the start-up log reminds you: *Signing in from another machine needs HTTPS.* With a reverse proxy that provides HTTPS, you have already done what it asks.
+When authentication is on and the start-up log says that HTTPS is off because no certificate is configured, it adds: *Signing in from another machine needs HTTPS.* With a reverse proxy that provides HTTPS, you have already done what it asks.
 
 ### Running Behind a Reverse Proxy
 
