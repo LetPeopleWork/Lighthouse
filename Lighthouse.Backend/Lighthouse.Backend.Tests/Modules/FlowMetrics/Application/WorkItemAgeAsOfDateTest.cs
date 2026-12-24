@@ -1,14 +1,10 @@
-using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
-using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
-using Microsoft.Extensions.Logging;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
@@ -45,36 +41,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         public void Setup()
         {
             workItemRepositoryMock = new Mock<IWorkItemRepository>();
-            var featureRepositoryMock = new Mock<IFeatureRepository>();
-            var blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
-            blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
-                .Returns([]);
-
-            var appSettingsServiceMock = new Mock<IAppSettingService>();
-            appSettingsServiceMock.Setup(x => x.GetTeamDataRefreshSettings())
-                .Returns(new RefreshSettings { Interval = 1 });
-
-            var serviceProvider = new Mock<IServiceProvider>();
-            serviceProvider.Setup(sp => sp.GetService(typeof(Lighthouse.Backend.Cache.Cache<string, object>)))
-                .Returns(new Lighthouse.Backend.Cache.Cache<string, object>());
-            serviceProvider.Setup(sp => sp.GetService(typeof(IHowManyForecaster)))
-                .Returns(Mock.Of<IHowManyForecaster>());
-
             var transitionRepositoryMock = new Mock<IWorkItemStateTransitionRepository>();
             transitionRepositoryMock.AnswersTransitionReadsFrom([]);
 
             testTeam = new Team { Id = 1, Name = "Test Team", ThroughputHistory = 30 };
-            subject = new TeamMetricsService(
-                Mock.Of<ILogger<TeamMetricsService>>(),
-                workItemRepositoryMock.Object,
-                featureRepositoryMock.Object,
-                appSettingsServiceMock.Object,
-                serviceProvider.Object,
-                blackoutPeriodServiceMock.Object,
-                new ThroughputFilterThatKeepsEverything(),
-                new ForecastWindowFromTheTeam(),
-                transitionRepositoryMock.Object,
-                TestToday.Clock);
+            subject = new MetricsServiceBuilder { WorkItems = workItemRepositoryMock.Object, WorkItemTransitions = transitionRepositoryMock.Object }.ForLeafUnits();
 
             workItems = new List<WorkItem>();
             workItemRepositoryMock.AnswersTeamReadsFrom(workItems);
@@ -241,27 +212,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         public void Setup()
         {
             featureRepository = new Mock<IFeatureRepository>();
-            var appSettingService = new Mock<IAppSettingService>();
-            appSettingService.Setup(m => m.GetFeatureRefreshSettings()).Returns(new RefreshSettings { Interval = 30 });
-
-            var serviceProvider = new Mock<IServiceProvider>();
-            serviceProvider.Setup(sp => sp.GetService(typeof(Lighthouse.Backend.Cache.Cache<string, object>)))
-                .Returns(new Lighthouse.Backend.Cache.Cache<string, object>());
-            serviceProvider.Setup(sp => sp.GetService(typeof(IHowManyForecaster)))
-                .Returns(Mock.Of<IHowManyForecaster>());
-
             var featureTransitionRepository = new Mock<IFeatureStateTransitionRepository>();
             featureTransitionRepository.AnswersTransitionReadsFrom([]);
 
             portfolio = new Portfolio { Id = 1, Name = "Test Portfolio" };
-            subject = new UpperUnitMetricsService(
-                Mock.Of<ILogger<UpperUnitMetricsService>>(),
-                featureRepository.Object,
-                appSettingService.Object,
-                serviceProvider.Object,
-                Mock.Of<IBlackoutPeriodService>(),
-                featureTransitionRepository.Object,
-                TestToday.Clock, TestDoubles.ItemSizesWithoutLevels.Read());
+            subject = new MetricsServiceBuilder { Features = featureRepository.Object, FeatureTransitions = featureTransitionRepository.Object }.ForUpperUnits();
 
             features = new List<Feature>();
             featureRepository.AnswersPortfolioReadsFrom(() => features);

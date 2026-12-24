@@ -3,7 +3,6 @@ using System.Data.Common;
 using System.Diagnostics;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
@@ -82,7 +81,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
 
             var measurement = MeasureOnAFreshDatabase(closedItemsToSeed, teamSamplingWindowDays, (team, metrics, forecasts) =>
             {
-                var result = new ForecastRealityCheckService(forecasts, metrics, NoBlackoutPeriods(), TestToday.Clock)
+                var result = new ForecastRealityCheckService(forecasts, metrics, MetricsServiceBuilder.NoBlackoutPeriods(), TestToday.Clock)
                     .Run(team, UnitSettingsForms.CapacityOf(team), ThroughputFilterMode.SkipFilter);
                 cellsChecked = result.Denominator.RunsAttempted;
                 cellsEvaluated = result.Denominator.RunsEvaluated;
@@ -114,7 +113,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
                 var periodStart = periodEnd.AddDays(-BacktestHorizonDays);
                 var history = metrics.GetBlackoutAwareThroughputForTeam(
                     team, periodStart.AddDays(-BacktestSamplingWindowDays), periodStart, ThroughputFilterMode.SkipFilter);
-                var forecastDays = NoBlackoutPeriods()
+                var forecastDays = MetricsServiceBuilder.NoBlackoutPeriods()
                     .GetEffectiveBlackoutDays(periodStart, periodEnd)
                     .CountWorkingDays(periodStart, periodEnd);
 
@@ -255,28 +254,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
         }
 
         private static TeamMetricsService BuildMetricsService(LighthouseAppContext context)
-        {
-            var appSettingService = new Mock<IAppSettingService>();
-            appSettingService.Setup(service => service.GetTeamDataRefreshSettings())
-                .Returns(new RefreshSettings { Interval = 1 });
-
-            var serviceProvider = new Mock<IServiceProvider>();
-            serviceProvider
-                .Setup(provider => provider.GetService(typeof(Lighthouse.Backend.Cache.Cache<string, object>)))
-                .Returns(new Lighthouse.Backend.Cache.Cache<string, object>());
-
-            return new TeamMetricsService(
-                Mock.Of<ILogger<TeamMetricsService>>(),
-                new WorkItemRepository(context, Mock.Of<ILogger<WorkItemRepository>>()),
-                Mock.Of<IFeatureRepository>(),
-                appSettingService.Object,
-                serviceProvider.Object,
-                NoBlackoutPeriods(),
-                new ThroughputFilterThatKeepsEverything(),
-                new ForecastWindowFromTheTeam(),
-                Mock.Of<IWorkItemStateTransitionRepository>(),
-                TestToday.Clock);
-        }
+            => new MetricsServiceBuilder { WorkItems = new WorkItemRepository(context, Mock.Of<ILogger<WorkItemRepository>>()) }.ForLeafUnits();
 
         private static ForecastService BuildForecastService(LighthouseAppContext context)
         {
@@ -291,15 +269,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
                 new ForecastSimulation(new DrawsAfreshEveryTime(), ForecastSimulationLimits.Default),
                 TimeProvider.System,
                 new UnitReader(new TeamRepository(context, Mock.Of<ILogger<TeamRepository>>()), UnitRepositoryDoubles.Portfolios().Object, Moq.Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>()));
-        }
-
-        private static IBlackoutPeriodService NoBlackoutPeriods()
-        {
-            var blackoutPeriodService = new Mock<IBlackoutPeriodService>();
-            blackoutPeriodService
-                .Setup(service => service.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
-                .Returns([]);
-            return blackoutPeriodService.Object;
         }
 
         private static LighthouseAppContext BuildContext(string databaseFile, QueryCounter queryCounter)

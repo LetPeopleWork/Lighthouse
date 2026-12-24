@@ -1,9 +1,7 @@
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Application.Policies;
-using Lighthouse.Backend.Cache;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Services.Implementation;
@@ -143,30 +141,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         private static TeamMetricsService TeamMetricsServiceReading(ILighthouseClock clock)
-        {
-            var appSettingService = new Mock<IAppSettingService>();
-            appSettingService.Setup(service => service.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 1 });
-
-            var serviceProvider = new Mock<IServiceProvider>();
-            serviceProvider
-                .Setup(provider => provider.GetService(typeof(Cache<string, object>)))
-                .Returns(new Cache<string, object>());
-
-            var workItemRepository = new Mock<IWorkItemRepository>();
-            workItemRepository.Setup(repository => repository.Save()).Returns(Task.CompletedTask);
-
-            return new TeamMetricsService(
-                Mock.Of<ILogger<TeamMetricsService>>(),
-                workItemRepository.Object,
-                Mock.Of<IFeatureRepository>(),
-                appSettingService.Object,
-                serviceProvider.Object,
-                Mock.Of<IBlackoutPeriodService>(),
-                new ThroughputFilterThatKeepsEverything(),
-                new ForecastWindowFromTheTeam(),
-                Mock.Of<IWorkItemStateTransitionRepository>(),
-                clock);
-        }
+            => new MetricsServiceBuilder { Clock = clock }.ForLeafUnits();
 
         private static void GivenAnInstanceZoneThatMovesTheCalendarDay()
         {

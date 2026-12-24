@@ -1,6 +1,5 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
-using Lighthouse.Backend.Cache;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.Metrics;
@@ -16,7 +15,6 @@ using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Lighthouse.Backend.Platform.Host;
-using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 
 namespace Lighthouse.Backend.Tests.Acceptance.CycleTimeOutliers
 {
@@ -351,7 +349,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.CycleTimeOutliers
         private void RegisterTheMetricsAsTheProductBuildsThem(IServiceCollection services)
         {
             services.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(Now, TimeZoneInfo.Utc));
-            services.AddSingleton<Cache<string, object>>();
             services.AddScoped(_ => RefreshSettingsAsSeeded());
             services.AddScoped(_ => Mock.Of<IDomainEventDispatcher>());
             services.AddScoped(_ => Mock.Of<IThroughputFilter>());
@@ -362,15 +359,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.CycleTimeOutliers
             services.AddScoped<TeamRepository>();
 
             services.AddScoped<IRepository<Team>>(provider => provider.GetRequiredService<TeamRepository>());
-            services.AddScoped<IWorkItemRepository, WorkItemRepository>();
-            services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
-            services.AddScoped<IBlackoutPeriodStore, BlackoutPeriodStore>();
-            services.AddScoped<IRecurringBlackoutRuleStore, RecurringBlackoutRuleStore>();
-            services.AddScoped<IBlackoutPeriodService, BlackoutPeriodService>();
             services.AddSingleton<ICycleTimeOutlierDefinition, UpperNaturalProcessLimitOutlierDefinition>();
-            services.AddScoped<ITeamMetricsService, TeamMetricsService>();
-            services.AddScoped<IUpperUnitMetricsService, UpperUnitMetricsService>();
-            services.AddScoped<ItemSizes>();
+            services.AddMetricsServices();
         }
 
         private static IAppSettingService RefreshSettingsAsSeeded()

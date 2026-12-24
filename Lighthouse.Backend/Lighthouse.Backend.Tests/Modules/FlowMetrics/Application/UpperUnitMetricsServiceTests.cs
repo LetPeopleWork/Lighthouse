@@ -1,6 +1,5 @@
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
@@ -8,11 +7,8 @@ using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
-using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
@@ -20,9 +16,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
     [TestFixture]
     public class UpperUnitMetricsServiceTests
     {
-        private Mock<ILogger<UpperUnitMetricsService>> logger;
         private Mock<IFeatureRepository> featureRepository;
-        private Mock<IAppSettingService> appSettingService;
         private Mock<IForecastService> forecastServiceMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodService;
         private Mock<IFeatureStateTransitionRepository> featureStateTransitionRepository;
@@ -41,20 +35,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [SetUp]
         public void Setup()
         {
-            logger = new Mock<ILogger<UpperUnitMetricsService>>();
             featureRepository = new Mock<IFeatureRepository>();
-            appSettingService = new Mock<IAppSettingService>();
-
-            appSettingService.Setup(m => m.GetFeatureRefreshSettings()).Returns(new RefreshSettings { Interval = 30 });
-
             forecastServiceMock = new Mock<IForecastService>();
-            var serviceProvider = new Mock<IServiceProvider>();
-            serviceProvider.Setup(sp => sp.GetService(typeof(Lighthouse.Backend.Cache.Cache<string, object>)))
-                .Returns(new Lighthouse.Backend.Cache.Cache<string, object>());
-            serviceProvider.Setup(sp => sp.GetService(typeof(IForecastService)))
-                .Returns(forecastServiceMock.Object);
-            serviceProvider.Setup(sp => sp.GetService(typeof(IHowManyForecaster)))
-                .Returns(new ForecastingAnswersToFlowMetrics(serviceProvider.Object, LeafCapacityFromTheTeam.OfNoTeam));
 
             featureStateTransitionRepository = new Mock<IFeatureStateTransitionRepository>();
             featureStateTransitionRepository.AnswersTransitionReadsFrom([]);
@@ -62,7 +44,13 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             blackoutPeriodService = new Mock<IBlackoutPeriodService>();
             blackoutPeriodService.Setup(calendar => calendar.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
 
-            subject = new UpperUnitMetricsService(logger.Object, featureRepository.Object, appSettingService.Object, serviceProvider.Object, blackoutPeriodService.Object, featureStateTransitionRepository.Object, TestToday.Clock, TestDoubles.ItemSizesWithoutLevels.Read());
+            subject = new MetricsServiceBuilder
+            {
+                Features = featureRepository.Object,
+                FeatureTransitions = featureStateTransitionRepository.Object,
+                BlackoutPeriods = blackoutPeriodService.Object,
+                Forecaster = MetricsServiceBuilder.TheForecasterAsking(forecastServiceMock.Object),
+            }.ForUpperUnits();
 
             featureRepository.AnswersPortfolioReadsFrom(() => features);
 

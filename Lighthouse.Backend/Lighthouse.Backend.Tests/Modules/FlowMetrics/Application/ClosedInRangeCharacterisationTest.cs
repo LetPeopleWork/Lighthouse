@@ -1,14 +1,10 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
-using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.Tests.TestDoubles;
-using Microsoft.Extensions.Logging;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
@@ -123,17 +119,12 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var featureTransitionRepository = new Mock<IFeatureStateTransitionRepository>();
             featureTransitionRepository.AnswersTransitionReadsFrom([]);
 
-            var appSettings = new Mock<IAppSettingService>();
-            appSettings.Setup(service => service.GetFeatureRefreshSettings()).Returns(new RefreshSettings { Interval = 30 });
-
-            return new UpperUnitMetricsService(
-                Mock.Of<ILogger<UpperUnitMetricsService>>(),
-                featureRepository.Object,
-                appSettings.Object,
-                AFreshCache(),
-                Mock.Of<IBlackoutPeriodService>(),
-                featureTransitionRepository.Object,
-                ClockIn(zone), TestDoubles.ItemSizesWithoutLevels.Read());
+            return new MetricsServiceBuilder
+            {
+                Features = featureRepository.Object,
+                FeatureTransitions = featureTransitionRepository.Object,
+                Clock = ClockIn(zone),
+            }.ForUpperUnits();
         }
 
         private TeamMetricsService TeamMetrics(string zone)
@@ -143,20 +134,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var workItemRepository = new Mock<IWorkItemRepository>();
             workItemRepository.AnswersTeamReadsFrom(workItems);
 
-            var appSettings = new Mock<IAppSettingService>();
-            appSettings.Setup(service => service.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 30 });
-
-            return new TeamMetricsService(
-                Mock.Of<ILogger<TeamMetricsService>>(),
-                workItemRepository.Object,
-                Mock.Of<IFeatureRepository>(),
-                appSettings.Object,
-                AFreshCache(),
-                Mock.Of<IBlackoutPeriodService>(),
-                new ThroughputFilterThatKeepsEverything(),
-                new ForecastWindowFromTheTeam(),
-                Mock.Of<IWorkItemStateTransitionRepository>(),
-                ClockIn(zone));
+            return new MetricsServiceBuilder { WorkItems = workItemRepository.Object, Clock = ClockIn(zone) }.ForLeafUnits();
         }
 
         private Feature AFeatureOfThePortfolio((string Name, StateCategories State, DateTime? ClosedAt, int Size) item)
@@ -182,18 +160,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             StateCategory = item.State,
             ClosedDate = item.ClosedAt,
         };
-
-        private static IServiceProvider AFreshCache()
-        {
-            var serviceProvider = new Mock<IServiceProvider>();
-            serviceProvider
-                .Setup(provider => provider.GetService(typeof(Lighthouse.Backend.Cache.Cache<string, object>)))
-                .Returns(new Lighthouse.Backend.Cache.Cache<string, object>());
-            serviceProvider
-                .Setup(provider => provider.GetService(typeof(IHowManyForecaster)))
-                .Returns(Mock.Of<IHowManyForecaster>());
-            return serviceProvider.Object;
-        }
 
         private static FakeLighthouseClock ClockIn(string zone) => new(
             new DateTimeOffset(2026, 10, 13, 9, 0, 0, TimeSpan.Zero),

@@ -1,16 +1,12 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
-using Lighthouse.Backend.Modules.Forecasting.Application;
-using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
-using Microsoft.Extensions.Logging;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
@@ -228,15 +224,14 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 transitionRepository.AnswersTransitionReadsFrom(transitions);
                 var featureRepository = new Mock<IFeatureRepository>();
                 featureRepository.Holds([]);
-                var blackoutPeriods = new Mock<IBlackoutPeriodService>();
-                blackoutPeriods.Setup(service => service.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(Array.Empty<BlackoutPeriod>());
-                var appSettings = new Mock<IAppSettingService>();
-                appSettings.Setup(service => service.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 1 });
-                var serviceProvider = ServiceProviderWithACache();
 
-                subject = new TeamMetricsService(Mock.Of<ILogger<TeamMetricsService>>(), workItemRepository.Object, featureRepository.Object, appSettings.Object,
-                    serviceProvider.Object, blackoutPeriods.Object, new ThroughputFilterThatKeepsEverything(), new ForecastWindowFromTheTeam(),
-                    transitionRepository.Object, FifthOfDecember);
+                subject = new MetricsServiceBuilder
+                {
+                    WorkItems = workItemRepository.Object,
+                    WorkItemTransitions = transitionRepository.Object,
+                    Features = featureRepository.Object,
+                    Clock = FifthOfDecember,
+                }.ForLeafUnits();
             }
 
             public void AnItemWent(int id, string reference, params (string State, DateTime On)[] journey)
@@ -281,11 +276,13 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 featureRepository.AnswersPortfolioReadsFrom(() => features);
                 var transitionRepository = new Mock<IFeatureStateTransitionRepository>();
                 transitionRepository.AnswersTransitionReadsFrom(transitions);
-                var appSettings = new Mock<IAppSettingService>();
-                appSettings.Setup(service => service.GetFeatureRefreshSettings()).Returns(new RefreshSettings { Interval = 1 });
 
-                subject = new UpperUnitMetricsService(Mock.Of<ILogger<UpperUnitMetricsService>>(), featureRepository.Object, appSettings.Object,
-                    ServiceProviderWithACache().Object, Mock.Of<IBlackoutPeriodService>(), transitionRepository.Object, FifthOfDecember, TestDoubles.ItemSizesWithoutLevels.Read());
+                subject = new MetricsServiceBuilder
+                {
+                    Features = featureRepository.Object,
+                    FeatureTransitions = transitionRepository.Object,
+                    Clock = FifthOfDecember,
+                }.ForUpperUnits();
             }
 
             public void AFeatureWent(int id, params (string State, DateTime On)[] journey)
@@ -301,18 +298,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             public OutlierVerdict Outliers(DateTime startDate, DateTime endDate, int? definitionId)
                 => subject.GetCycleTimeOutliers(portfolio, startDate, endDate, definitionId);
-        }
-
-        private static Mock<IServiceProvider> ServiceProviderWithACache()
-        {
-            var serviceProvider = new Mock<IServiceProvider>();
-            serviceProvider.Setup(provider => provider.GetService(typeof(Lighthouse.Backend.Cache.Cache<string, object>)))
-                .Returns(new Lighthouse.Backend.Cache.Cache<string, object>());
-            serviceProvider.Setup(provider => provider.GetService(typeof(IForecastService)))
-                .Returns(Mock.Of<IForecastService>());
-            serviceProvider.Setup(provider => provider.GetService(typeof(IHowManyForecaster)))
-                .Returns(() => new ForecastingAnswersToFlowMetrics(serviceProvider.Object, LeafCapacityFromTheTeam.OfNoTeam));
-            return serviceProvider;
         }
     }
 }

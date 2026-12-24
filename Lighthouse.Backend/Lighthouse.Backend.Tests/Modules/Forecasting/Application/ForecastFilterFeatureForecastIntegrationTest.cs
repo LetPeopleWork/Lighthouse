@@ -1,7 +1,6 @@
 using Lighthouse.Backend.Tests.TestDoubles;
 using System.Text.Json;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
@@ -15,7 +14,6 @@ using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.Modules.WorkItems.Application;
-using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
 
@@ -33,7 +31,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private Mock<IWorkItemRepository> workItemRepositoryMock;
         private Mock<IFeatureRepository> featureRepositoryMock;
-        private Mock<IForecastService> forecastServiceMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
         private Mock<ILicenseService> licenseServiceMock;
         private List<WorkItem> workItems;
@@ -46,16 +43,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         {
             workItemRepositoryMock = new Mock<IWorkItemRepository>();
             featureRepositoryMock = new Mock<IFeatureRepository>();
-            forecastServiceMock = new Mock<IForecastService>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
             blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
 
             licenseServiceMock = new Mock<ILicenseService>();
             licenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(true);
-
-            var appSettingsServiceMock = new Mock<IAppSettingService>();
-            appSettingsServiceMock.Setup(x => x.GetTeamDataRefreshSettings())
-                .Returns(new RefreshSettings { Interval = 1 });
 
             var forecastFilterRuleService = new ForecastFilterRuleService(
                 new RuleEvaluator<WorkItem>(),
@@ -63,28 +55,16 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 licenseServiceMock.Object,
                 Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam);
 
-            var serviceProvider = new Mock<IServiceProvider>();
-            serviceProvider.Setup(sp => sp.GetService(typeof(Lighthouse.Backend.Cache.Cache<string, object>)))
-                .Returns(new Lighthouse.Backend.Cache.Cache<string, object>());
-            serviceProvider.Setup(sp => sp.GetService(typeof(IForecastService)))
-                .Returns(forecastServiceMock.Object);
-            serviceProvider.Setup(sp => sp.GetService(typeof(IHowManyForecaster)))
-                .Returns(new ForecastingAnswersToFlowMetrics(serviceProvider.Object, LeafCapacityFromTheTeam.OfNoTeam));
-
             workItems = new List<WorkItem>();
             workItemRepositoryMock.AnswersTeamReadsFrom(workItems);
 
-            subject = new TeamMetricsService(
-                Mock.Of<ILogger<TeamMetricsService>>(),
-                workItemRepositoryMock.Object,
-                featureRepositoryMock.Object,
-                appSettingsServiceMock.Object,
-                serviceProvider.Object,
-                blackoutPeriodServiceMock.Object,
-                forecastFilterRuleService,
-                new ForecastWindowFromTheTeam(),
-                Mock.Of<IWorkItemStateTransitionRepository>(),
-                TestToday.Clock);
+            subject = new MetricsServiceBuilder
+            {
+                WorkItems = workItemRepositoryMock.Object,
+                Features = featureRepositoryMock.Object,
+                BlackoutPeriods = blackoutPeriodServiceMock.Object,
+                ThroughputFilter = forecastFilterRuleService,
+            }.ForLeafUnits();
 
             teams.Clear();
             forecastThroughput = new ForecastThroughput(subject, forecastFilterRuleService, LeafCapacityFromTheTeam.OfTheTeams(teams), TestToday.Clock);

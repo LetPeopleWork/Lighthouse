@@ -1,14 +1,9 @@
-using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
-using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
-using Microsoft.Extensions.Logging;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
@@ -24,15 +19,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private static readonly DateTime Day5 = new(2026, 4, 5, 0, 0, 0, DateTimeKind.Utc);
         private static readonly DateTime Day19 = new(2026, 4, 19, 0, 0, 0, DateTimeKind.Utc);
 
-        private static IServiceProvider ACacheOnly(IHowManyForecaster forecaster)
-        {
-            var serviceProvider = new Mock<IServiceProvider>();
-            serviceProvider.Setup(sp => sp.GetService(typeof(Lighthouse.Backend.Cache.Cache<string, object>)))
-                .Returns(new Lighthouse.Backend.Cache.Cache<string, object>());
-            serviceProvider.Setup(sp => sp.GetService(typeof(IHowManyForecaster))).Returns(forecaster);
-            return serviceProvider.Object;
-        }
-
         [Test]
         public void TeamLookingBack_ItemWasInAGroupWhoseNameIsNoStateOfTheTracker_WasStillInDoing()
         {
@@ -46,21 +32,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             workItemRepository.AnswersTeamReadsFrom(workItems);
             var transitionRepository = new Mock<IWorkItemStateTransitionRepository>();
             transitionRepository.AnswersTransitionReadsFrom(transitions);
-            var appSettings = new Mock<IAppSettingService>();
-            appSettings.Setup(x => x.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 1 });
-            var blackouts = new Mock<IBlackoutPeriodService>();
-            blackouts.Setup(s => s.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
-            var subject = new TeamMetricsService(
-                Mock.Of<ILogger<TeamMetricsService>>(),
-                workItemRepository.Object,
-                Mock.Of<IFeatureRepository>(),
-                appSettings.Object,
-                ACacheOnly(Mock.Of<IHowManyForecaster>()),
-                blackouts.Object,
-                new ThroughputFilterThatKeepsEverything(),
-                new ForecastWindowFromTheTeam(),
-                transitionRepository.Object,
-                TestToday.Clock);
+            var subject = new MetricsServiceBuilder { WorkItems = workItemRepository.Object, WorkItemTransitions = transitionRepository.Object }.ForLeafUnits();
 
             try
             {
@@ -89,17 +61,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             var transitionRepository = new Mock<IFeatureStateTransitionRepository>();
             transitionRepository.AnswersTransitionReadsFrom(transitions);
-            var appSettings = new Mock<IAppSettingService>();
-            appSettings.Setup(m => m.GetFeatureRefreshSettings()).Returns(new RefreshSettings { Interval = 30 });
 
-            var subject = new UpperUnitMetricsService(
-                Mock.Of<ILogger<UpperUnitMetricsService>>(),
-                Mock.Of<IFeatureRepository>(),
-                appSettings.Object,
-                ACacheOnly(Mock.Of<IHowManyForecaster>()),
-                Mock.Of<IBlackoutPeriodService>(),
-                transitionRepository.Object,
-                TestToday.Clock, TestDoubles.ItemSizesWithoutLevels.Read());
+            var subject = new MetricsServiceBuilder { FeatureTransitions = transitionRepository.Object }.ForUpperUnits();
 
             var states = subject.GetFeatureStatesAsOf(portfolio, [feature], Day19);
 

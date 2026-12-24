@@ -1,4 +1,3 @@
-using Lighthouse.Backend.Cache;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
@@ -244,21 +243,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
 
         private static void RegisterWhatTheScenariosDrive(IServiceCollection services)
         {
-            services.AddLeafCapacity();
             services.AddDefaultSizeGuess();
             services.AddForecastFingerprint();
 
             var refreshSettings = new Mock<IAppSettingService>();
             refreshSettings.Setup(service => service.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 60, RefreshAfter = 180, StartDelay = 10 });
             services.AddScoped(_ => refreshSettings.Object);
-            services.AddSingleton<Cache<string, object>>();
-            services.AddScoped<IWorkItemRepository, WorkItemRepository>();
-            services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
             services.AddScoped(_ => new Mock<IFeatureRepository>().Object);
             services.AddScoped(_ => new Mock<IBlackoutPeriodService>().Object);
             services.AddScoped(_ => new Mock<IThroughputFilter>().Object);
             services.AddScoped(_ => new Mock<ITeamForecastWindow>().Object);
-            services.AddScoped<ITeamMetricsService, TeamMetricsService>();
+            services.AddMetricsServices();
         }
     }
 }

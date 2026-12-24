@@ -1,7 +1,5 @@
-using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.API.DTO.Reports;
-using Lighthouse.Backend.Cache;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models;
@@ -430,10 +428,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             services.AddSingleton(TimeProvider.System);
             services.AddScoped(_ => NoPremiumLicence());
             services.AddScoped(_ => RefreshSettingsOfTeamsAndPortfolios());
-            services.AddScoped<IFeatureStateTransitionRepository, FeatureStateTransitionRepository>();
-            services.AddScoped<IUpperUnitMetricsService, UpperUnitMetricsService>();
-            services.AddScoped<ItemSizes>();
-            services.AddSingleton<Cache<string, object>>();
             services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
 
             services.AddScoped<TeamRepository>();
@@ -448,22 +442,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             services.AddScoped<IFeatureOrderingPolicyProvider, FeatureOrderingPolicyProvider>();
             services.AddScoped<IOptionalFeatureReader, OptionalFeatureReader>();
             services.AddScoped<IOptionalFeatureStore, OptionalFeatureStore>();
-            services.AddScoped<IWorkItemRepository, WorkItemRepository>();
-            services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
-            services.AddScoped<IBlackoutPeriodStore, BlackoutPeriodStore>();
-            services.AddScoped<IRecurringBlackoutRuleStore, RecurringBlackoutRuleStore>();
-            services.AddScoped<IBlackoutPeriodService, BlackoutPeriodService>();
             services.AddScoped<IRecurringBlackoutRuleService, RecurringBlackoutRuleService>();
-            services.AddScoped<IRuleEvaluator<WorkItem>, RuleEvaluator<WorkItem>>();
-            services.AddScoped<IRuleFieldProvider<WorkItem>, WorkItemFieldProvider>();
-            services.AddScoped<ForecastFilterRuleService>();
-            services.AddScoped<IForecastFilterRuleService>(provider => provider.GetRequiredService<ForecastFilterRuleService>());
-            services.AddScoped<IThroughputFilter>(provider => provider.GetRequiredService<ForecastFilterRuleService>());
-            services.AddScoped<ForecastingAnswersToFlowMetrics>();
-            services.AddScoped<ITeamForecastWindow>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
-            services.AddLeafCapacity();
-            services.AddScoped<IHowManyForecaster>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
-            services.AddScoped<ITeamMetricsService, TeamMetricsService>();
+            services.AddMetricsServices();
 
             services.AddScoped<ReportRepository>();
             services.AddScoped<IReportReader>(provider => provider.GetRequiredService<ReportRepository>());

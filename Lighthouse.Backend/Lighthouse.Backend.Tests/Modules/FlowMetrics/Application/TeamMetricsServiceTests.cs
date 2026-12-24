@@ -1,6 +1,5 @@
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
@@ -8,10 +7,8 @@ using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
-using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
-using Microsoft.Extensions.Logging;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
@@ -44,20 +41,15 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             workItemStateTransitionRepositoryMock.AnswersTransitionReadsFrom([]);
             SetupEffectiveBlackoutDays();
 
-            var appSettingsServiceMock = new Mock<IAppSettingService>();
-            appSettingsServiceMock.Setup(x => x.GetTeamDataRefreshSettings())
-                .Returns(new RefreshSettings { Interval = 1 });
-
-            var serviceProvider = new Mock<IServiceProvider>();
-            serviceProvider.Setup(sp => sp.GetService(typeof(Lighthouse.Backend.Cache.Cache<string, object>)))
-                .Returns(new Lighthouse.Backend.Cache.Cache<string, object>());
-            serviceProvider.Setup(sp => sp.GetService(typeof(IForecastService)))
-                .Returns(forecastServiceMock.Object);
-            serviceProvider.Setup(sp => sp.GetService(typeof(IHowManyForecaster)))
-                .Returns(new ForecastingAnswersToFlowMetrics(serviceProvider.Object, LeafCapacityFromTheTeam.OfNoTeam));
-
             testTeam = new Team { Id = 1, Name = "Test Team", ThroughputHistory = 30 };
-            subject = new TeamMetricsService(Mock.Of<ILogger<TeamMetricsService>>(), workItemRepositoryMock.Object, featureRepositoryMock.Object, appSettingsServiceMock.Object, serviceProvider.Object, blackoutPeriodServiceMock.Object, new ThroughputFilterThatKeepsEverything(), new ForecastWindowFromTheTeam(), workItemStateTransitionRepositoryMock.Object, TestToday.Clock);
+            subject = new MetricsServiceBuilder
+            {
+                WorkItems = workItemRepositoryMock.Object,
+                WorkItemTransitions = workItemStateTransitionRepositoryMock.Object,
+                Features = featureRepositoryMock.Object,
+                BlackoutPeriods = blackoutPeriodServiceMock.Object,
+                Forecaster = MetricsServiceBuilder.TheForecasterAsking(forecastServiceMock.Object),
+            }.ForLeafUnits();
 
             workItems = new List<WorkItem>();
 

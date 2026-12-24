@@ -2,7 +2,6 @@ using Lighthouse.Backend.Tests.TestHelpers;
 using System.Data.Common;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
@@ -13,8 +12,6 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Interfaces;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
-using Lighthouse.Backend.Tests.TestDoubles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging;
@@ -89,7 +86,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
 
         private static void TheProductionSweepRunsOnce(Team team, TeamMetricsService metrics, IForecastService forecasts)
         {
-            var sweep = new ForecastRealityCheckService(forecasts, metrics, NoBlackoutPeriods(), TestToday.Clock);
+            var sweep = new ForecastRealityCheckService(forecasts, metrics, MetricsServiceBuilder.NoBlackoutPeriods(), TestToday.Clock);
 
             sweep.Run(team, UnitSettingsForms.CapacityOf(team), ThroughputFilterMode.SkipFilter);
         }
@@ -130,36 +127,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
         }
 
         private static TeamMetricsService BuildMetricsService(LighthouseAppContext context)
-        {
-            var appSettingService = new Mock<IAppSettingService>();
-            appSettingService.Setup(service => service.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 1 });
-
-            var serviceProvider = new Mock<IServiceProvider>();
-            serviceProvider
-                .Setup(provider => provider.GetService(typeof(Lighthouse.Backend.Cache.Cache<string, object>)))
-                .Returns(new Lighthouse.Backend.Cache.Cache<string, object>());
-
-            return new TeamMetricsService(
-                Mock.Of<ILogger<TeamMetricsService>>(),
-                new WorkItemRepository(context, Mock.Of<ILogger<WorkItemRepository>>()),
-                Mock.Of<IFeatureRepository>(),
-                appSettingService.Object,
-                serviceProvider.Object,
-                NoBlackoutPeriods(),
-                new ThroughputFilterThatKeepsEverything(),
-                new ForecastWindowFromTheTeam(),
-                Mock.Of<IWorkItemStateTransitionRepository>(),
-                TestToday.Clock);
-        }
-
-        private static IBlackoutPeriodService NoBlackoutPeriods()
-        {
-            var blackoutPeriodService = new Mock<IBlackoutPeriodService>();
-            blackoutPeriodService
-                .Setup(service => service.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
-                .Returns([]);
-            return blackoutPeriodService.Object;
-        }
+            => new MetricsServiceBuilder { WorkItems = new WorkItemRepository(context, Mock.Of<ILogger<WorkItemRepository>>()) }.ForLeafUnits();
 
         private static IForecastService ForecastsThatNeverSimulate()
         {
