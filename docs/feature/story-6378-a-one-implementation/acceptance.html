@@ -190,13 +190,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>The refresh interval is 10 minutes for leaf units and 40 minutes for upper units. A metric of a unit is remembered and asked again one second before its level&#x27;s interval is over, and once it is over.
+<pre><code>The refresh interval is 10 minutes for leaf units and 40 minutes for upper units. A metric of a leaf unit, of an upper unit and of a unit one level higher is remembered and asked again one second before its level&#x27;s interval is over, and once it is over.
 </code></pre>
 
-<pre><code>One second before, the remembered answer comes back; once the interval is over, the metric is calculated again. This holds for a leaf unit at 10 minutes and for an upper unit at 40 minutes.
+<pre><code>One second before, the remembered answer comes back; once the interval is over, the metric is calculated again. This holds for a leaf unit at 10 minutes and at 40 minutes for an upper unit on the second and on the third level.
 </code></pre>
 
-<pre><code>Numbers are as fresh as before: a unit&#x27;s metrics are recalculated after the refresh interval set for its own level.
+<pre><code>Numbers are as fresh as before: a unit&#x27;s metrics are recalculated after the refresh interval set for its own level, on every level.
 </code></pre>
 
 <h5>Disposition</h5>

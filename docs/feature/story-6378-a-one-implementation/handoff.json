@@ -32,9 +32,9 @@
 "test": "An_answer_is_remembered_until_the_refresh_interval_of_the_unit_s_own_level_is_over",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsCachesTest.cs"
 },
-"expected": "F315",
-"stimulus": "F314",
-"user_result": "F316"
+"expected": "F321",
+"stimulus": "F320",
+"user_result": "F322"
 },
 {
 "covers": [
@@ -60,7 +60,7 @@
 "C": 2,
 "D": 14,
 "E": 7,
-"F": 319,
+"F": 322,
 "K": 17,
 "L": 6,
 "N": 3,
@@ -3820,13 +3820,13 @@
 "F311": "Each unit gets the answer calculated for it, the first time and again when it is remembered.",
 "F312": "A unit never shows the numbers of another unit that happens to have the same number.",
 "F313": "A metrics service goes around the caches and remembers a metric itself; the architecture rule that only MetricsCache uses the process-wide cache covers that.",
-"F314": "The refresh interval is 10 minutes for leaf units and 40 minutes for upper units. A metric of a unit is remembered and asked again one second before its level's interval is over, and once it is over.",
-"F315": "One second before, the remembered answer comes back; once the interval is over, the metric is calculated again. This holds for a leaf unit at 10 minutes and for an upper unit at 40 minutes.",
-"F316": "Numbers are as fresh as before: a unit's metrics are recalculated after the refresh interval set for its own level.",
 "F317": "Two metrics are remembered for one unit and one for another unit, then the first unit is dropped: leaf unit 3 beside upper unit 3, upper unit 3 beside leaf unit 3, and leaf unit 1 beside leaf unit 11.",
 "F318": "Both metrics of the dropped unit are calculated again. The other unit still gets its remembered answer.",
 "F319": "After a unit is refreshed its numbers are new, and no other unit loses its numbers.",
 "F32": "Rejected: one injected calculations facade (the base class under another name); an interface per calculator (one implementation each, forbidden by ADR-021 and ADR-024); one service per kind of unit that shares only the calculators; one service with the leaf-only metrics included (more than 7 parameters and methods that refuse a level); a generic UnitMetrics of an item type; merging both contracts in one step.",
+"F320": "The refresh interval is 10 minutes for leaf units and 40 minutes for upper units. A metric of a leaf unit, of an upper unit and of a unit one level higher is remembered and asked again one second before its level's interval is over, and once it is over.",
+"F321": "One second before, the remembered answer comes back; once the interval is over, the metric is calculated again. This holds for a leaf unit at 10 minutes and at 40 minutes for an upper unit on the second and on the third level.",
+"F322": "Numbers are as fresh as before: a unit's metrics are recalculated after the refresh interval set for its own level, on every level.",
 "F33": "Behaviour-free. Routes, DTO shapes, answers, cache lifetimes and event reactions stay the same. A cache key may change its spelling, never whose entry is whose.",
 "F34": "SonarAnalyzer S107 allows 7 constructor parameters and does not count those passed to a base constructor. No new suppression. UpperUnitMetricsService has at most 7 when the base class goes in S4. TeamMetricsService keeps its existing suppression until part B.",
 "F35": "Maintainer decision M5: a difference between levels is an error until a reason is shown. A difference found while merging is never merged away silently and never changed here: it is pinned by a test, added to the difference table and put to the maintainer.",

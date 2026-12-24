@@ -99,6 +99,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             yield return new TestCaseData(LeafUnit(3), LeafUnitRefreshMinutes).SetArgDisplayNames("leaf unit", "10 minutes");
             yield return new TestCaseData(UpperUnit(3), UpperUnitRefreshMinutes).SetArgDisplayNames("upper unit", "40 minutes");
+            yield return new TestCaseData(UnitOnTheThirdLevel(3), UpperUnitRefreshMinutes).SetArgDisplayNames("unit on the third level", "40 minutes");
         }
 
         private static IEnumerable<TestCaseData> UnitsWhoseNumbersAreEasyToMixUp()

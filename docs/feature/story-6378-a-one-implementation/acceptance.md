@@ -41,15 +41,15 @@ A metrics service goes around the caches and remembers a metric itself; the arch
 P1
 
 ```text
-The refresh interval is 10 minutes for leaf units and 40 minutes for upper units. A metric of a unit is remembered and asked again one second before its level's interval is over, and once it is over.
+The refresh interval is 10 minutes for leaf units and 40 minutes for upper units. A metric of a leaf unit, of an upper unit and of a unit one level higher is remembered and asked again one second before its level's interval is over, and once it is over.
 ```
 
 ```text
-One second before, the remembered answer comes back; once the interval is over, the metric is calculated again. This holds for a leaf unit at 10 minutes and for an upper unit at 40 minutes.
+One second before, the remembered answer comes back; once the interval is over, the metric is calculated again. This holds for a leaf unit at 10 minutes and at 40 minutes for an upper unit on the second and on the third level.
 ```
 
 ```text
-Numbers are as fresh as before: a unit's metrics are recalculated after the refresh interval set for its own level.
+Numbers are as fresh as before: a unit's metrics are recalculated after the refresh interval set for its own level, on every level.
 ```
 
 ##### Disposition
