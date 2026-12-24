@@ -241,9 +241,9 @@
 "test": "The_demo_connection_has_its_fixed_id_its_name_and_every_setting_the_demo_files_need",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Factories/DemoDataFactoryTest.cs"
 },
-"expected": "F153",
+"expected": "F161",
 "stimulus": "F152",
-"user_result": "F154"
+"user_result": "F162"
 },
 {
 "covers": [
@@ -273,13 +273,26 @@
 "expected": "F159",
 "stimulus": "F158",
 "user_result": "F160"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "An_empty_list_of_settings_removes_every_plain_setting_of_a_connection_without_an_address_and_keeps_its_secret",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs"
+},
+"expected": "F164",
+"stimulus": "F163",
+"user_result": "F165"
 }
 ]
 },
 "counters": {
 "D": 3,
 "E": 7,
-"F": 160,
+"F": 165,
 "K": 3,
 "P": 4,
 "S": 2,
@@ -765,8 +778,6 @@
 "F150": "It is refused as outdated; the connection is as before and nothing is stored",
 "F151": "The admin learns first that someone else saved the connection",
 "F152": "Create the demo connection",
-"F153": "Id 1886, its name, the CSV tracker and every setting by value, the state journey for the demo included",
-"F154": "Demo data loads and its charts show time spent in each state",
 "F155": "Create the demo connection and the demo unit that estimates in story points",
 "F156": "The connection holds the Story Points field under the id the unit reads",
 "F157": "The demo shows estimates in story points",
@@ -774,6 +785,11 @@
 "F159": "No writer outside a module writes a connection or its options; six lines are left",
 "F16": "lists the notes of a Delivery",
 "F160": "No visible change; the settings rule has one place",
+"F161": "Id 1886, the name Demo Data CSV Connector, the CSV tracker, no sign-in, and exactly 18 settings, each with its key, value, secret mark and optional mark, the state journey for the demo included",
+"F162": "Demo data loads as before and its charts show time spent in each state",
+"F163": "Save an empty list of settings on a connection without an address that holds one plain setting and one secret",
+"F164": "The save is stored once; the plain setting is gone and only the secret is left, with its stored value",
+"F165": "Clearing every plain setting works and does not lose the secret",
 "F17": "the port to the stored notes",
 "F18": "the port over the database context",
 "F19": "registers the new types as scoped",

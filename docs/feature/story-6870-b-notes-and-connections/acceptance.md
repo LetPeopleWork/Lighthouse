@@ -527,11 +527,11 @@ Create the demo connection
 ```
 
 ```text
-Id 1886, its name, the CSV tracker and every setting by value, the state journey for the demo included
+Id 1886, the name Demo Data CSV Connector, the CSV tracker, no sign-in, and exactly 18 settings, each with its key, value, secret mark and optional mark, the state journey for the demo included
 ```
 
 ```text
-Demo data loads and its charts show time spent in each state
+Demo data loads as before and its charts show time spent in each state
 ```
 
 ##### Disposition
@@ -606,6 +606,36 @@ None.
 
 ###### Obligations
 
+
+##### Covers
+
+P3
+
+```text
+Save an empty list of settings on a connection without an address that holds one plain setting and one secret
+```
+
+```text
+The save is stored once; the plain setting is gone and only the secret is left, with its stored value
+```
+
+```text
+Clearing every plain setting works and does not lose the secret
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionSaveOptionsTest\.cs
+
+An\_empty\_list\_of\_settings\_removes\_every\_plain\_setting\_of\_a\_connection\_without\_an\_address\_and\_keeps\_its\_secret
+
+None.
+
+###### Obligations
+
+None.
 
 ## Expectations
 

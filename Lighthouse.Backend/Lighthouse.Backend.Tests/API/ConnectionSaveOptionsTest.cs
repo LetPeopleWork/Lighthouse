@@ -34,6 +34,8 @@ namespace Lighthouse.Backend.Tests.API
 
         private static readonly string[] TheAddressAndTheSecret = ["Jira Url", "Api Token"];
 
+        private static readonly string[] TheSecret = ["the-stored-secret"];
+
         private static readonly string[] TheValueSentLast = ["60"];
 
         private readonly List<(string Name, string SignInMethod, List<(string Key, string? Value, bool IsSecret, bool IsOptional)> Settings)> storedSaves = [];
@@ -63,6 +65,18 @@ namespace Lighthouse.Backend.Tests.API
 
             Assert.That(TheOnlySave().Settings.Select(setting => setting.Key), Is.EquivalentTo(TheAddressAndTheSecret),
                 "Only the plain setting that was not sent may go: this is how a setting of the former sign-in method leaves the connection.");
+        }
+
+        [Test]
+        public async Task An_empty_list_of_settings_removes_every_plain_setting_of_a_connection_without_an_address_and_keeps_its_secret()
+        {
+            stored.WorkTrackingSystem = WorkTrackingSystems.Linear;
+            stored.Options.RemoveAll(option => option.Key == "Jira Url");
+
+            await Save("[]");
+
+            Assert.That(TheOnlySave().Settings.Select(setting => setting.Value), Is.EqualTo(TheSecret),
+                "An empty list says that no plain setting is left. It is not the same as a save that does not mention them.");
         }
 
         [Test]

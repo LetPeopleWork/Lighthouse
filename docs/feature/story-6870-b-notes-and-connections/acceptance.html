@@ -626,10 +626,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Create the demo connection
 </code></pre>
 
-<pre><code>Id 1886, its name, the CSV tracker and every setting by value, the state journey for the demo included
+<pre><code>Id 1886, the name Demo Data CSV Connector, the CSV tracker, no sign-in, and exactly 18 settings, each with its key, value, secret mark and optional mark, the state journey for the demo included
 </code></pre>
 
-<pre><code>Demo data loads and its charts show time spent in each state
+<pre><code>Demo data loads as before and its charts show time spent in each state
 </code></pre>
 
 <h5>Disposition</h5>
@@ -698,6 +698,33 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Obligations</h6>
 
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Save an empty list of settings on a connection without an address that holds one plain setting and one secret
+</code></pre>
+
+<pre><code>The save is stored once; the plain setting is gone and only the secret is left, with its stored value
+</code></pre>
+
+<pre><code>Clearing every plain setting works and does not lose the secret
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionSaveOptionsTest.cs</p>
+
+<p>An_empty_list_of_settings_removes_every_plain_setting_of_a_connection_without_an_address_and_keeps_its_secret</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h2>Expectations</h2>
 

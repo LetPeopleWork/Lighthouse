@@ -2,7 +2,6 @@
 using Lighthouse.Backend.Factories;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv;
-using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -33,6 +32,28 @@ namespace Lighthouse.Backend.Tests.Factories
 
         private static readonly object[] FibonacciPoints = ["1", "2", "3", "5", "8", "13"];
 
+        private static readonly (string Key, string Value, bool IsSecret, bool IsOptional)[] EverySettingOfTheDemoConnection =
+        [
+            ("Delimiter", ",", false, false),
+            ("Date Time Format", "yyyy-MM-dd", false, false),
+            ("Tag Separator", "|", false, false),
+            ("ID Column", "ID", false, false),
+            ("Name Column", "Name", false, false),
+            ("State Column", "State", false, false),
+            ("Type Column", "Type", false, false),
+            ("Started Date Column", "StartedDate", false, false),
+            ("Closed Date Column", "ClosedDate", false, false),
+            ("Created Date Column", "Created Date", false, true),
+            ("Current State Since Column", "StateEnteredDate", false, true),
+            ("Synthesize State Journey For Demo", "True", false, true),
+            ("Parent Reference Id Column", "Parent", false, true),
+            ("Tags Column", "Tags", false, true),
+            ("Url Column", "Url", false, true),
+            ("Owning Team Column", "Owning Team", false, true),
+            ("Estimated Size Column", "Estimated Size", false, true),
+            ("Depends On Column", "DependsOn", false, true),
+        ];
+
         [Test]
         public void The_demo_connection_has_its_fixed_id_its_name_and_every_setting_the_demo_files_need()
         {
@@ -46,21 +67,11 @@ namespace Lighthouse.Backend.Tests.Factories
                 Assert.That(workTrackingSystemConnection.Name, Is.EqualTo("Demo Data CSV Connector"));
                 Assert.That(workTrackingSystemConnection.WorkTrackingSystem, Is.EqualTo(WorkTrackingSystems.Csv));
 
-                var options = workTrackingSystemConnection.Options;
-                Assert.That(GetWorkTrackingSystemOptionValue(CsvWorkTrackingOptionNames.Delimiter, options), Is.EqualTo(","));
-                Assert.That(GetWorkTrackingSystemOptionValue(CsvWorkTrackingOptionNames.DateTimeFormat, options), Is.EqualTo("yyyy-MM-dd"));
-                Assert.That(GetWorkTrackingSystemOptionValue(CsvWorkTrackingOptionNames.TagSeparator, options), Is.EqualTo("|"));
-                Assert.That(GetWorkTrackingSystemOptionValue(CsvWorkTrackingOptionNames.IdHeader, options), Is.EqualTo("ID"));
-                Assert.That(GetWorkTrackingSystemOptionValue(CsvWorkTrackingOptionNames.NameHeader, options), Is.EqualTo("Name"));
-                Assert.That(GetWorkTrackingSystemOptionValue(CsvWorkTrackingOptionNames.StateHeader, options), Is.EqualTo("State"));
-                Assert.That(GetWorkTrackingSystemOptionValue(CsvWorkTrackingOptionNames.TypeHeader, options), Is.EqualTo("Type"));
-                Assert.That(GetWorkTrackingSystemOptionValue(CsvWorkTrackingOptionNames.ParentReferenceIdHeader, options), Is.EqualTo("Parent"));
-                Assert.That(GetWorkTrackingSystemOptionValue(CsvWorkTrackingOptionNames.StartedDateHeader, options), Is.EqualTo("StartedDate"));
-                Assert.That(GetWorkTrackingSystemOptionValue(CsvWorkTrackingOptionNames.ClosedDateHeader, options), Is.EqualTo("ClosedDate"));
-                Assert.That(GetWorkTrackingSystemOptionValue(CsvWorkTrackingOptionNames.TagsHeader, options), Is.EqualTo("Tags"));
-                Assert.That(GetWorkTrackingSystemOptionValue(CsvWorkTrackingOptionNames.StateEnteredDateHeader, options), Is.EqualTo("StateEnteredDate"));
-                Assert.That(GetWorkTrackingSystemOptionValue(CsvWorkTrackingOptionNames.DependsOnHeader, options), Is.EqualTo("DependsOn"));
-                Assert.That(GetWorkTrackingSystemOptionValue(CsvWorkTrackingOptionNames.SynthesizeStateJourneyForDemo, options), Is.EqualTo("True"));
+                Assert.That(workTrackingSystemConnection.AuthenticationMethodKey, Is.EqualTo("none"), "The demo files need no sign-in.");
+                Assert.That(
+                    workTrackingSystemConnection.Options.Select(option => (option.Key, option.Value, option.IsSecret, option.IsOptional)),
+                    Is.EquivalentTo(EverySettingOfTheDemoConnection),
+                    "The demo connection must hold exactly these settings, each with this value and these marks, because the demo files are written for them.");
             }
         }
 
@@ -435,11 +446,6 @@ namespace Lighthouse.Backend.Tests.Factories
                 .Where(cells => cells.Length > columnIndex && !string.IsNullOrWhiteSpace(cells[columnIndex]))
                 .Select(cells => DateTime.ParseExact(cells[columnIndex], "yyyy-MM-dd", CultureInfo.InvariantCulture))
                 .ToList();
-        }
-
-        private string GetWorkTrackingSystemOptionValue(string optionName, IEnumerable<WorkTrackingSystemConnectionOption> options)
-        {
-            return options.Single(o => o.Key == optionName).Value;
         }
 
         private static DemoDataFactory CreateSubject(ILighthouseClock? clock = null)
