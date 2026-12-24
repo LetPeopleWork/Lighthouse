@@ -722,6 +722,48 @@ Create
 
 None.
 
+\.claude\/commands\/update\-docs\.md
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ForecastsAskedFor\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitKeyedRows\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitsOnLevelsDeletedTogetherTest\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitsOnLevelsTest\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Background\/ForecastInputsForgottenAtStartSeederTests\.cs
+
+Extend
+
+None.
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/StartUpSeederOrderPinTest\.cs
 
 #### Verification
@@ -880,6 +922,36 @@ Extend
 None.
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OwnerOnlyWriteFixtures\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Startup\/CategoryListNormalisationSeeder\.cs
+
+Extend
+
+None.
+
+docs\/product\/architecture\/adr\-292\-every\-table\-has\-one\-owning\-context\-and\-only\-that\-context\-writes\-or\-navigates\-into\-it\.md
+
+Extend
+
+None.
+
+docs\/product\/architecture\/adr\-270\-bounded\-contexts\-context\-map\-and\-module\-layout\.md
+
+Extend
+
+None.
+
+ARCHITECTURE\.md
 
 Extend
 

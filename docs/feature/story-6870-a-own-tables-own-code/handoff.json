@@ -657,6 +657,34 @@
 {
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Startup/CategoryListNormalisationSeederTests.cs"
+},
+{
+"change": "Extend",
+"path": ".claude/commands/update-docs.md"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ForecastsAskedFor.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitKeyedRows.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsDeletedTogetherTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastInputsForgottenAtStartSeederTests.cs"
 }
 ],
 "verification": [
@@ -736,6 +764,26 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OwnerOnlyWriteFixtures.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/CategoryListNormalisationSeeder.cs"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-292-every-table-has-one-owning-context-and-only-that-context-writes-or-navigates-into-it.md"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md"
+},
+{
+"change": "Extend",
+"path": "ARCHITECTURE.md"
 }
 ],
 "verification": [
