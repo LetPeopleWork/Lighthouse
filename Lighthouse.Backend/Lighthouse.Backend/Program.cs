@@ -1329,7 +1329,7 @@ namespace Lighthouse.Backend
             builder.Services.AddDefaultSizeGuess();
             builder.Services.AddForecastFingerprint();
             builder.Services.AddCategoryListNormalisation();
-            builder.Services.AddScoped<ISeeder, EveryoneSignedInSeeder>();
+            builder.Services.AddEveryoneSignedInSeeding();
 
             // Background Services
             builder.Services.AddSingleton<TeamUpdater>();

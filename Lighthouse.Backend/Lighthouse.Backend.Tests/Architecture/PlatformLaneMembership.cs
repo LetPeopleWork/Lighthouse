@@ -268,8 +268,6 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "FeaturePositionMap"),
             .. Stays("Organisation set-up", "Lighthouse.Backend.Services.Interfaces",
                 "IFeaturePositionMap"),
-            .. Stays("Access", "Lighthouse.Backend.Services.Implementation.Seeding",
-                "EveryoneSignedInSeeder"),
             .. Stays("Platform usage data", "Lighthouse.Backend.Platform.UsageData",
                 "IUsageDataConsentRepository",
                 "UsageDataConsentRepository"),

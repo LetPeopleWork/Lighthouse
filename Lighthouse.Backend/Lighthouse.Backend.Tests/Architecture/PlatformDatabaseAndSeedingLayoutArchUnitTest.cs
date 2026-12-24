@@ -37,7 +37,6 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] TheContextSeeders =
         [
-            "EveryoneSignedInSeeder",
             "RefreshLogSeeder",
         ];
 
@@ -45,6 +44,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly TypeThatStays[] TheContextSeedersInTheirModule =
         [
             new("ApiKeyOwnerReconciliationSeeder", "Lighthouse.Backend.Modules.Access.Adapters.Startup", "Access"),
+            new("EveryoneSignedInSeeder", "Lighthouse.Backend.Modules.Access.Adapters.Startup", "Access"),
             new("AppSettingSeeder", "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup", "Organisation set-up"),
             new("OptionalFeatureSeeder", "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup", "Organisation set-up"),
             new("TerminologySeeder", "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup", "Organisation set-up"),

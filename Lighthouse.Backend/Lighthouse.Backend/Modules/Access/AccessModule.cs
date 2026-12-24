@@ -33,5 +33,13 @@ namespace Lighthouse.Backend.Modules.Access
 
             return serviceCollection;
         }
+
+        // Called apart from the reconciliation above because other seeders run between the two.
+        public static IServiceCollection AddEveryoneSignedInSeeding(this IServiceCollection serviceCollection)
+        {
+            serviceCollection.AddScoped<ISeeder, EveryoneSignedInSeeder>();
+
+            return serviceCollection;
+        }
     }
 }

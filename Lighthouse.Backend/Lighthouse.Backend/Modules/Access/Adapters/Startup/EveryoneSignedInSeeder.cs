@@ -3,7 +3,7 @@ using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Platform.Seeding;
 using Microsoft.EntityFrameworkCore;
 
-namespace Lighthouse.Backend.Services.Implementation.Seeding
+namespace Lighthouse.Backend.Modules.Access.Adapters.Startup
 {
     /// <summary>
     /// Stores the everyone-signed-in switch off when no row exists, after an install or a restore from an older backup.

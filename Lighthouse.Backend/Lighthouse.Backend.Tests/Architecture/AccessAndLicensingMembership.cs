@@ -82,6 +82,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         public static IReadOnlyList<string> AccessAdaptersStartup { get; } =
         [
             "ApiKeyOwnerReconciliationSeeder",
+            "EveryoneSignedInSeeder",
         ];
 
         public static IReadOnlyList<string> AccessModuleRoot { get; } =
