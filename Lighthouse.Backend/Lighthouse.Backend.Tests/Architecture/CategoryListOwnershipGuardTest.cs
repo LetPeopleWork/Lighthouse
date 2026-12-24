@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "API/Helpers/TeamExtensions.cs",
             "API/Helpers/PortfolioExtensions.cs",
-            "Services/Implementation/Seeding/CategoryListNormalisationSeeder.cs",
+            "Modules/OrganisationSetup/Adapters/Startup/CategoryListNormalisationSeeder.cs",
 
             // Builds the demo Teams and Portfolios with lists of plain states and no mappings, so there is nothing to normalise.
             "Factories/DemoDataFactory.cs",

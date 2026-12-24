@@ -7,7 +7,7 @@ using Lighthouse.Backend.Modules.Reports.Application;
 using Lighthouse.Backend.Platform.DemoData;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using Lighthouse.Backend.Services.Implementation;
-using Lighthouse.Backend.Services.Implementation.Seeding;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
 using Mono.Cecil;
 
 namespace Lighthouse.Backend.Tests.Architecture

@@ -4,7 +4,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.Seeding;
 using Microsoft.EntityFrameworkCore;
 
-namespace Lighthouse.Backend.Services.Implementation.Seeding
+namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
 {
     /// <summary>
     /// Rewrites the To Do, Doing and Done lists of every Team and Portfolio with mappings as raw tracker states, once per start. Lists

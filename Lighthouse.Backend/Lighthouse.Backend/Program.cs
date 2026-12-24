@@ -1330,7 +1330,7 @@ namespace Lighthouse.Backend
             builder.Services.AddLeafCapacity();
             builder.Services.AddDefaultSizeGuess();
             builder.Services.AddForecastFingerprint();
-            builder.Services.AddScoped<ISeeder, CategoryListNormalisationSeeder>();
+            builder.Services.AddCategoryListNormalisation();
             builder.Services.AddScoped<ISeeder, EveryoneSignedInSeeder>();
 
             // Background Services

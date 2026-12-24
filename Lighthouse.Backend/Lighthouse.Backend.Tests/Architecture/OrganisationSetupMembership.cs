@@ -101,10 +101,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         public static IReadOnlyList<OrganisationSetupFileThatStays> FilesThatStay { get; } =
         [
             .. Staying(
-                "Organisation set-up",
-                "a context seeder; module start-up decides where seeders live, and the seeders keep their registration order until then",
-                "Services/Implementation/Seeding/CategoryListNormalisationSeeder.cs"),
-            .. Staying(
                 "the feature list",
                 "numbers the Features table by the set-up ordering, so it stays with the feature-list read side that uses it",
                 "Services/Implementation/FeaturePositionMap.cs",

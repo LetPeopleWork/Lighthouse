@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] TheContextSeeders =
         [
-            "CategoryListNormalisationSeeder", "EveryoneSignedInSeeder",
+            "EveryoneSignedInSeeder",
             "RefreshLogSeeder",
         ];
 
@@ -48,6 +48,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             new("AppSettingSeeder", "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup", "Organisation set-up"),
             new("OptionalFeatureSeeder", "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup", "Organisation set-up"),
             new("TerminologySeeder", "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup", "Organisation set-up"),
+            new("CategoryListNormalisationSeeder", "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup", "Organisation set-up"),
         ];
 
         private static readonly string[] TheSuppressedTypes = ["PostgresDatabaseManagementProvider"];

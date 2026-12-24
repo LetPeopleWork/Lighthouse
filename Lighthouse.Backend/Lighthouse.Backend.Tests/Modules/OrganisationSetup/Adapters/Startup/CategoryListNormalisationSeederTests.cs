@@ -1,11 +1,11 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Services.Implementation.Seeding;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.Logging;
 using Moq;
 
-namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
+namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Startup
 {
     public class CategoryListNormalisationSeederTests
     {
