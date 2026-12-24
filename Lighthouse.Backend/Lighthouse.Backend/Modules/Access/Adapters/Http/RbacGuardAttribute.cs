@@ -57,7 +57,7 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.Http
                     return;
                 }
 
-                if (RequirementAt(LevelId.FromNumber(levelNumber!.Value), Requirement) is not { } atLevel)
+                if (RightOnLevel.For(LevelId.FromNumber(levelNumber!.Value), Requirement) is not { } atLevel)
                 {
                     context.Result = new NotFoundResult();
                     return;
@@ -90,39 +90,6 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.Http
         }
 
         public bool RequiresScope() => RequiresScope(Requirement);
-
-        // The right as written names the leaf unit form, and every level above the leaf units takes the upper unit form until
-        // rights per level exist. A right with no form on the level of the address is not offered there: the unit is not
-        // found, and a right added later is refused on every level until it is mapped here.
-        private static RbacGuardRequirement? RequirementAt(LevelId level, RbacGuardRequirement leafUnitRequirement)
-        {
-            if (level == LevelId.Team)
-            {
-                return leafUnitRequirement switch
-                {
-                    RbacGuardRequirement.TeamRead or RbacGuardRequirement.TeamWrite or RbacGuardRequirement.TeamContribute
-                        or RbacGuardRequirement.CanCreateTeam => leafUnitRequirement,
-                    RbacGuardRequirement.SystemAdmin or RbacGuardRequirement.SystemAdminOrBootstrap
-                        or RbacGuardRequirement.AnyScopedAdmin or RbacGuardRequirement.CanDeleteUnit => leafUnitRequirement,
-                    _ => null,
-                };
-            }
-
-            if (!level.IsUpper)
-            {
-                return null;
-            }
-
-            return leafUnitRequirement switch
-            {
-                RbacGuardRequirement.TeamRead => RbacGuardRequirement.PortfolioRead,
-                RbacGuardRequirement.TeamWrite => RbacGuardRequirement.PortfolioWrite,
-                RbacGuardRequirement.CanCreateTeam => RbacGuardRequirement.CanCreatePortfolio,
-                RbacGuardRequirement.SystemAdmin or RbacGuardRequirement.SystemAdminOrBootstrap
-                    or RbacGuardRequirement.AnyScopedAdmin or RbacGuardRequirement.CanDeleteUnit => leafUnitRequirement,
-                _ => null,
-            };
-        }
 
         private static bool RequiresScope(RbacGuardRequirement requirement)
         {

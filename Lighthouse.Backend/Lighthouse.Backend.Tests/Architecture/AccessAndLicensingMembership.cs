@@ -17,6 +17,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "ApiKeyText",
             "ApiKeyWithPermissions",
             "AskedScope",
+            "BlockedModeRefusal",
             "BootstrapPolicy",
             "CurrentUserProfileStatus",
             "EmbedHandshakeOutcome",
@@ -58,6 +59,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "IAuthModeResolver",
             "IRbacAdministrationService",
+            "RightOnLevel",
         ];
 
         public static IReadOnlyList<string> AccessAdaptersHttp { get; } =
