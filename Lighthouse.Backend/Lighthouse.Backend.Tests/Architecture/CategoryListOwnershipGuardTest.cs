@@ -18,7 +18,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Models/Unit.cs",
             "Models/IWorkItemQueryOwner.cs",
             "Modules/Refinement/Application/RefinementList.cs",
-            "Modules/FlowMetrics/Application/BaseMetricsService.cs",
+            "Modules/FlowMetrics/Domain/NamedCycleTimeCalculator.cs",
         ];
 
         // Only the sync of a settings save and the start-up seeder put a list on an owner: both run the owner's

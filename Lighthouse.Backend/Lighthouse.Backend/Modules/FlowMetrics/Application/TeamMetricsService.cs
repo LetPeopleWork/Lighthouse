@@ -408,14 +408,14 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         private List<CycleTimeWorkItem> ComputeCycleTimeData(Team team, DateTime startDate, DateTime endDate)
         {
-            var displayStatesInOrder = DisplayStatesInOrder(team);
-            var resolvedDefinitions = ResolveValidNamedDefinitions(team, displayStatesInOrder);
+            var displayStatesInOrder = NamedCycleTimeCalculator.DisplayStatesInOrder(team);
+            var resolvedDefinitions = NamedCycleTimeCalculator.ResolveValidNamedDefinitions(team, displayStatesInOrder);
 
             var closedItems = GetWorkItemsClosedInDateRange(team, startDate, endDate).ToList();
             var itemsWithTransitions = AssociateSyncedTransitions(closedItems);
 
             return itemsWithTransitions
-                .Select(item => new CycleTimeWorkItem(item, NamedValuesForItem(item, displayStatesInOrder, resolvedDefinitions)))
+                .Select(item => new CycleTimeWorkItem(item, NamedCycleTimeCalculator.NamedValuesForItem(item, displayStatesInOrder, resolvedDefinitions)))
                 .ToList();
         }
 
@@ -429,7 +429,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 var completedItemsWithTransitions = AssociateSyncedTransitions(completedItems);
                 var cycleTimePercentiles = GetCycleTimePercentilesForTeam(team, startDate, endDate).ToList();
 
-                return ComputeAgeInStatePercentiles(completedItemsWithTransitions, team.DisplayStatesFor(StateCategories.Doing), DefaultPacePercentiles, cycleTimePercentiles).ToList();
+                return AgeInStateCalculator.ComputeAgeInStatePercentiles(completedItemsWithTransitions, team.DisplayStatesFor(StateCategories.Doing), DefaultPacePercentiles, cycleTimePercentiles).ToList();
             }, logger);
         }
 
@@ -442,11 +442,11 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 : null;
             var scopeSuffix = scopedDefinition != null ? $"_Def_{definitionId}" : string.Empty;
 
-            return Caches.Of(team).GetOrCalculate(team, $"CumulativeStateTime_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{SelectionCacheSuffix(itemIds)}{scopeSuffix}", () =>
+            return Caches.Of(team).GetOrCalculate(team, $"CumulativeStateTime_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.SelectionCacheSuffix(itemIds)}{scopeSuffix}", () =>
             {
-                var candidateItems = NarrowToSelectedItems(ResolveCumulativeStateTimeCandidates(team, startDate, endDate), itemIds);
+                var candidateItems = CumulativeStateTimeCalculator.NarrowToSelectedItems(ResolveCumulativeStateTimeCandidates(team, startDate, endDate), itemIds);
                 var stateOrder = ResolveCumulativeStateOrder(team, scopedDefinition);
-                var states = ComputeCumulativeStateTime(candidateItems, stateOrder, endDate);
+                var states = CumulativeStateTimeCalculator.ComputeCumulativeStateTime(candidateItems, stateOrder, endDate);
                 return new CumulativeStateTimeDto(states);
             }, logger);
         }
@@ -459,9 +459,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             {
                 var candidateItems = ResolveCumulativeStateTimeCandidates(team, startDate, endDate);
                 var workflowStateOrder = BuildCumulativeWorkflowStateOrder(team);
-                var doingStateRows = ComputeCumulativeStateTime(candidateItems, workflowStateOrder, endDate);
+                var doingStateRows = CumulativeStateTimeCalculator.ComputeCumulativeStateTime(candidateItems, workflowStateOrder, endDate);
 
-                return ComputeFlowEfficiency(doingStateRows, team.WaitStatesAsDisplayed(), team.WaitStates.Count > 0);
+                return CumulativeStateTimeCalculator.ComputeFlowEfficiency(doingStateRows, team.WaitStatesAsDisplayed(), team.WaitStates.Count > 0);
             }, logger);
         }
 
@@ -469,10 +469,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Cumulative State Time Items for Team {TeamName} in state {State} between {StartDate} and {EndDate}", team.Name, state, startDate.Date, endDate.Date);
 
-            return Caches.Of(team).GetOrCalculate(team, $"CumulativeStateTime_Items_{state}_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{SelectionCacheSuffix(itemIds)}", () =>
+            return Caches.Of(team).GetOrCalculate(team, $"CumulativeStateTime_Items_{state}_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.SelectionCacheSuffix(itemIds)}", () =>
             {
-                var candidateItems = NarrowToSelectedItems(ResolveCumulativeStateTimeCandidates(team, startDate, endDate), itemIds);
-                var items = ComputeCumulativeStateTimeItems(candidateItems, state, endDate)
+                var candidateItems = CumulativeStateTimeCalculator.NarrowToSelectedItems(ResolveCumulativeStateTimeCandidates(team, startDate, endDate), itemIds);
+                var items = CumulativeStateTimeCalculator.ComputeCumulativeStateTimeItems(candidateItems, state, endDate)
                     .OrderByDescending(item => item.DaysContributed)
                     .ToList();
 
@@ -487,7 +487,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return Caches.Of(team).GetOrCalculate(team, $"CumulativeStateTime_Candidates_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
                 var candidateItems = ResolveCumulativeStateTimeCandidates(team, startDate, endDate);
-                return new CumulativeStateTimeCandidatesDto(ProjectCumulativeStateTimeCandidates(candidateItems));
+                return new CumulativeStateTimeCandidatesDto(CumulativeStateTimeCalculator.ProjectCumulativeStateTimeCandidates(candidateItems));
             }, logger);
         }
 
@@ -505,7 +505,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         private List<WorkItem> AssociateSyncedTransitionsPreservingCurrentState(Team team, IReadOnlyCollection<WorkItem> items)
         {
             var itemIds = items.Select(item => item.Id).ToHashSet();
-            var transitionsByItem = GroupTransitionsByItem(workItemStateTransitionRepository
+            var transitionsByItem = StateHistory.GroupTransitionsByItem(workItemStateTransitionRepository
                 .TransitionsOfWorkItems(itemIds)
                 .Select(transition => (transition.WorkItemId, transition)));
 
@@ -558,16 +558,16 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 return BuildCumulativeWorkflowStateOrder(team);
             }
 
-            var displayStatesInOrder = DisplayStatesInOrder(team);
-            var startState = ResolveBoundaryState(team, displayStatesInOrder, scopedDefinition.StartState);
-            var endState = ResolveBoundaryState(team, displayStatesInOrder, scopedDefinition.EndState);
-            return ScopedCumulativeStateOrder(displayStatesInOrder, startState, endState);
+            var displayStatesInOrder = NamedCycleTimeCalculator.DisplayStatesInOrder(team);
+            var startState = NamedCycleTimeCalculator.ResolveBoundaryState(team, displayStatesInOrder, scopedDefinition.StartState);
+            var endState = NamedCycleTimeCalculator.ResolveBoundaryState(team, displayStatesInOrder, scopedDefinition.EndState);
+            return NamedCycleTimeCalculator.ScopedCumulativeStateOrder(displayStatesInOrder, startState, endState);
         }
 
         private List<WorkItem> AssociateSyncedTransitions(IReadOnlyCollection<WorkItem> items)
         {
             var itemIds = items.Select(item => item.Id).ToHashSet();
-            var transitionsByItem = GroupTransitionsByItem(workItemStateTransitionRepository
+            var transitionsByItem = StateHistory.GroupTransitionsByItem(workItemStateTransitionRepository
                 .TransitionsOfWorkItems(itemIds)
                 .Select(transition => (transition.WorkItemId, transition)));
 
@@ -686,7 +686,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             foreach (var item in itemsWithTransitions)
             {
-                var stateOnDay = ResolveStateAsOf(item.SyncedTransitions, asOf);
+                var stateOnDay = StateHistory.ResolveStateAsOf(item.SyncedTransitions, asOf);
 
                 if (stateOnDay == null)
                 {

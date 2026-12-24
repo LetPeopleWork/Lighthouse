@@ -242,17 +242,17 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         /// The team side applies the same rule by projecting onto WorkItem copies; a Feature cannot be
         /// copied without dropping the forecast/work/portfolio data FeatureDto reads, and these
         /// entities are EF-tracked, so the projection is handed to the DTO instead of written onto
-        /// the entity. See BaseMetricsService.ResolveStateAsOf.
+        /// the entity. See StateHistory.ResolveStateAsOf.
         /// </remarks>
         public IReadOnlyDictionary<int, StateAsOf> GetFeatureStatesAsOf(Portfolio portfolio, IReadOnlyCollection<Feature> features, DateTime asOfDate)
         {
             var featureIds = features.Select(feature => feature.Id).ToHashSet();
-            var transitionsByFeature = GroupTransitionsByItem(featureStateTransitionRepository
+            var transitionsByFeature = StateHistory.GroupTransitionsByItem(featureStateTransitionRepository
                 .TransitionsOfFeatures(featureIds)
                 .Select(transition => (transition.FeatureId, ToWorkItemStateTransition(transition))));
 
             return transitionsByFeature
-                .Select(entry => (FeatureId: entry.Key, StateOnDay: ResolveStateAsOf(entry.Value, asOfDate)))
+                .Select(entry => (FeatureId: entry.Key, StateOnDay: StateHistory.ResolveStateAsOf(entry.Value, asOfDate)))
                 .Where(entry => entry.StateOnDay != null)
                 .ToDictionary(
                     entry => entry.FeatureId,
@@ -323,7 +323,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 var completedItemsWithTransitions = AssociateSyncedTransitions(completedFeatures);
                 var cycleTimePercentiles = GetCycleTimePercentilesForPortfolio(portfolio, startDate, endDate).ToList();
 
-                return ComputeAgeInStatePercentiles(completedItemsWithTransitions, portfolio.DisplayStatesFor(StateCategories.Doing), DefaultPacePercentiles, cycleTimePercentiles).ToList();
+                return AgeInStateCalculator.ComputeAgeInStatePercentiles(completedItemsWithTransitions, portfolio.DisplayStatesFor(StateCategories.Doing), DefaultPacePercentiles, cycleTimePercentiles).ToList();
             }, logger);
         }
 
@@ -336,12 +336,12 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 : null;
             var scopeSuffix = scopedDefinition != null ? $"_Def_{definitionId}" : string.Empty;
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"CumulativeStateTime_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{SelectionCacheSuffix(itemIds)}{scopeSuffix}", () =>
+            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"CumulativeStateTime_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.SelectionCacheSuffix(itemIds)}{scopeSuffix}", () =>
             {
-                var candidateItems = NarrowToSelectedItems(ResolveCumulativeStateTimeCandidates(portfolio, startDate, endDate), itemIds);
+                var candidateItems = CumulativeStateTimeCalculator.NarrowToSelectedItems(ResolveCumulativeStateTimeCandidates(portfolio, startDate, endDate), itemIds);
                 var stateOrder = ResolveCumulativeStateOrder(portfolio, scopedDefinition);
 
-                var states = ComputeCumulativeStateTime(candidateItems, stateOrder, endDate);
+                var states = CumulativeStateTimeCalculator.ComputeCumulativeStateTime(candidateItems, stateOrder, endDate);
                 return new CumulativeStateTimeDto(states);
             }, logger);
         }
@@ -353,10 +353,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 return BuildCumulativeWorkflowStateOrder(portfolio);
             }
 
-            var displayStatesInOrder = DisplayStatesInOrder(portfolio);
-            var startState = ResolveBoundaryState(portfolio, displayStatesInOrder, scopedDefinition.StartState);
-            var endState = ResolveBoundaryState(portfolio, displayStatesInOrder, scopedDefinition.EndState);
-            return ScopedCumulativeStateOrder(displayStatesInOrder, startState, endState);
+            var displayStatesInOrder = NamedCycleTimeCalculator.DisplayStatesInOrder(portfolio);
+            var startState = NamedCycleTimeCalculator.ResolveBoundaryState(portfolio, displayStatesInOrder, scopedDefinition.StartState);
+            var endState = NamedCycleTimeCalculator.ResolveBoundaryState(portfolio, displayStatesInOrder, scopedDefinition.EndState);
+            return NamedCycleTimeCalculator.ScopedCumulativeStateOrder(displayStatesInOrder, startState, endState);
         }
 
         public IReadOnlyList<CycleTimeFeature> GetNamedCycleTimeDataForPortfolio(Portfolio portfolio, DateTime startDate, DateTime endDate, int? definitionId = null)
@@ -370,14 +370,14 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                     .ToList();
             }
 
-            var displayStatesInOrder = DisplayStatesInOrder(portfolio);
-            var resolvedDefinitions = ResolveValidNamedDefinitions(portfolio, displayStatesInOrder);
+            var displayStatesInOrder = NamedCycleTimeCalculator.DisplayStatesInOrder(portfolio);
+            var resolvedDefinitions = NamedCycleTimeCalculator.ResolveValidNamedDefinitions(portfolio, displayStatesInOrder);
 
             var closedFeatures = GetFeaturesClosedInDateRange(portfolio, startDate, endDate).ToList();
             var itemsWithTransitions = AssociateSyncedTransitions(closedFeatures);
             var namedByItemId = itemsWithTransitions.ToDictionary(
                 item => item.Id,
-                item => (IReadOnlyList<NamedCycleTimeValue>)NamedValuesForItem(item, displayStatesInOrder, resolvedDefinitions));
+                item => (IReadOnlyList<NamedCycleTimeValue>)NamedCycleTimeCalculator.NamedValuesForItem(item, displayStatesInOrder, resolvedDefinitions));
 
             return closedFeatures
                 .Select(feature => new CycleTimeFeature(
@@ -398,10 +398,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Cumulative State Time Items for Portfolio {PortfolioName} in state {State} between {StartDate} and {EndDate}", portfolio.Name, state, startDate.Date, endDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"CumulativeStateTime_Items_{state}_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{SelectionCacheSuffix(itemIds)}", () =>
+            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"CumulativeStateTime_Items_{state}_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.SelectionCacheSuffix(itemIds)}", () =>
             {
-                var candidateItems = NarrowToSelectedItems(ResolveCumulativeStateTimeCandidates(portfolio, startDate, endDate), itemIds);
-                var items = ComputeCumulativeStateTimeItems(candidateItems, state, endDate)
+                var candidateItems = CumulativeStateTimeCalculator.NarrowToSelectedItems(ResolveCumulativeStateTimeCandidates(portfolio, startDate, endDate), itemIds);
+                var items = CumulativeStateTimeCalculator.ComputeCumulativeStateTimeItems(candidateItems, state, endDate)
                     .OrderByDescending(item => item.DaysContributed)
                     .ToList();
 
@@ -416,7 +416,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return Caches.Of(portfolio).GetOrCalculate(portfolio, $"CumulativeStateTime_Candidates_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
                 var candidateItems = ResolveCumulativeStateTimeCandidates(portfolio, startDate, endDate);
-                return new CumulativeStateTimeCandidatesDto(ProjectCumulativeStateTimeCandidates(candidateItems));
+                return new CumulativeStateTimeCandidatesDto(CumulativeStateTimeCalculator.ProjectCumulativeStateTimeCandidates(candidateItems));
             }, logger);
         }
 
@@ -434,7 +434,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         private List<WorkItem> AssociateSyncedTransitions(IReadOnlyCollection<Feature> features)
         {
             var featureIds = features.Select(feature => feature.Id).ToHashSet();
-            var transitionsByFeature = GroupTransitionsByItem(featureStateTransitionRepository
+            var transitionsByFeature = StateHistory.GroupTransitionsByItem(featureStateTransitionRepository
                 .TransitionsOfFeatures(featureIds)
                 .Select(transition => (transition.FeatureId, ToWorkItemStateTransition(transition))));
 
@@ -708,9 +708,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             {
                 var candidateItems = ResolveCumulativeStateTimeCandidates(portfolio, startDate, endDate);
                 var workflowStateOrder = BuildCumulativeWorkflowStateOrder(portfolio);
-                var doingStateRows = ComputeCumulativeStateTime(candidateItems, workflowStateOrder, endDate);
+                var doingStateRows = CumulativeStateTimeCalculator.ComputeCumulativeStateTime(candidateItems, workflowStateOrder, endDate);
 
-                return ComputeFlowEfficiency(doingStateRows, portfolio.WaitStatesAsDisplayed(), portfolio.WaitStates.Count > 0);
+                return CumulativeStateTimeCalculator.ComputeFlowEfficiency(doingStateRows, portfolio.WaitStatesAsDisplayed(), portfolio.WaitStates.Count > 0);
             }, logger);
         }
 

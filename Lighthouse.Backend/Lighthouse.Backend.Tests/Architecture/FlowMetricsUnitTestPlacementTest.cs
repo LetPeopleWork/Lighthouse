@@ -29,12 +29,13 @@ namespace Lighthouse.Backend.Tests.Architecture
         // Each Flow metrics unit-test file, without its .cs, and the module layer folder its subject lives in.
         private static readonly (string TestFile, string Layer)[] FlowMetricsUnitTestFiles =
         [
+            ("AgeInStateCalculatorTest", "Domain"),
             ("BaselineValidationServiceTest", "Domain"),
+            ("CumulativeStateTimeCalculatorTest", "Domain"),
+            ("NamedCycleTimeCalculatorTest", "Domain"),
             ("PercentileCalculatorTest", "Domain"),
             ("SleRiskCalculatorTest", "Domain"),
             ("XmRCalculatorTest", "Domain"),
-            ("BaseMetricsServiceNamedCycleTimeTest", "Application"),
-            ("BaseMetricsServiceTests", "Application"),
             ("BlockedCountSeriesBuilderTests", "Application"),
             ("GapAskingSeriesQueryTest", "Application"),
             ("ItemSizesTest", "Application"),

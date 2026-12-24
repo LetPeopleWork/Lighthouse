@@ -47,7 +47,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] MetricsNameRulesThatStay =
         [
             "NoPerStateAggregationServiceExists_InProductionAssembly",
-            "ComputeAgeInStatePercentiles_IsProtected_AndNoPublicPerStateAggregationMemberIsExposed",
         ];
 
         private static readonly string TheLayersBelowTheApplication =

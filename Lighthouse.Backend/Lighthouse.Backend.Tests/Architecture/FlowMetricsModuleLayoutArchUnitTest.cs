@@ -56,6 +56,10 @@ namespace Lighthouse.Backend.Tests.Architecture
             "BaselineValidationResult",
             "ServiceLevelExpectation",
             "WithinSleShare",
+            "StateHistory",
+            "AgeInStateCalculator",
+            "CumulativeStateTimeCalculator",
+            "NamedCycleTimeCalculator",
         ];
 
         private static readonly string[] PureCalculationFiles =
@@ -66,6 +70,10 @@ namespace Lighthouse.Backend.Tests.Architecture
             "BaselineValidationService.cs",
             "ServiceLevelExpectation.cs",
             "WithinSleShare.cs",
+            "StateHistory.cs",
+            "AgeInStateCalculator.cs",
+            "CumulativeStateTimeCalculator.cs",
+            "NamedCycleTimeCalculator.cs",
         ];
 
         // Every type the contract files declare, the records and companion interfaces that travel with them included.

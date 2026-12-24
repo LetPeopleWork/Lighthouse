@@ -13,5 +13,15 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         public static string For(UnitId unit, string metric) => $"{PrefixFor(unit)}{metric}";
 
         public static string PrefixFor(UnitId unit) => $"Level{unit.Level.ToNumber()}_Unit{unit.Number}_";
+
+        public static string SelectionCacheSuffix(IReadOnlyList<int>? itemIds)
+        {
+            if (itemIds is not { Count: > 0 })
+            {
+                return string.Empty;
+            }
+
+            return $"_Selection_{string.Join("-", itemIds.OrderBy(id => id))}";
+        }
     }
 }

@@ -12,8 +12,6 @@ namespace Lighthouse.Backend.Tests.Architecture
     {
         private const byte CallOpcode = 0x28;
         private const byte CallVirtOpcode = 0x6F;
-        private const string NamedCycleTimeDurationHelperName = "NamedCycleTimeDays";
-        private const string TransitionOrderingHelperName = "OrderedStateEntries";
         private const string ValidityMethodName = "IsCycleTimeDefinitionValid";
 
         private static readonly ArchitectureModel Architecture = LighthouseArchitecture.Production;
@@ -22,68 +20,6 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly BindingFlags AllMemberFlags =
             BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-
-        [Test]
-        public void NamedCycleTimeDuration_IsAProtectedHelperOnBaseMetricsService_NotOnAnyInterface()
-        {
-            MethodMembers().That().AreDeclaredIn(typeof(BaseMetricsService)).And().HaveNameContaining(NamedCycleTimeDurationHelperName)
-                .Should().BeProtected()
-                .Because(
-                    "ADR-061 §1: the named ordered-boundary duration helper NamedCycleTimeDays lives as a protected member " +
-                    "on BaseMetricsService (intra-inheritance only), never public, so it cannot be promoted to a shared " +
-                    "interface. Keep it protected, or update ADR-061 first and amend this test.")
-                .Check(Architecture);
-
-            MethodMembers().That().AreDeclaredIn(Interfaces())
-                .Should().NotHaveNameContaining(NamedCycleTimeDurationHelperName)
-                .Because(
-                    "ADR-061 §1: no interface in the production assembly may declare a member named NamedCycleTimeDays. " +
-                    "The named-duration helper is intra-inheritance only; service interfaces expose definition-scoped " +
-                    "GetNamedCycleTime* methods, not the boundary-duration helper.")
-                .Check(Architecture);
-        }
-
-        [Test]
-        public void NamedCycleTimeDuration_ReusesTheTransitionOrderingPrimitive_NoSecondTransitionWalkOutsideBaseMetricsService()
-        {
-            var transitionOrderingHelper = typeof(BaseMetricsService).GetMethod(TransitionOrderingHelperName, AllMemberFlags);
-            var namedDurationHelper = typeof(BaseMetricsService).GetMethod(NamedCycleTimeDurationHelperName, AllMemberFlags);
-            var namedWindowHelper = typeof(BaseMetricsService).GetMethod("NamedCycleTimeWindow", AllMemberFlags);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(transitionOrderingHelper, Is.Not.Null,
-                    "ADR-061 §1: BaseMetricsService.OrderedStateEntries (the TransitionedAt-ordering primitive the named " +
-                    "duration reuses) must exist for this no-parallel-engine test to be meaningful.");
-                Assert.That(namedDurationHelper, Is.Not.Null,
-                    "ADR-061 §1: BaseMetricsService.NamedCycleTimeDays must exist for this no-parallel-engine test to be meaningful.");
-            }
-
-            // NamedCycleTimeDays delegates to NamedCycleTimeWindow (the shared boundary-resolution point reused by
-            // both the scatter duration and the cumulative scope), which reuses OrderedStateEntries. Either the direct
-            // reuse or the via-window reuse satisfies the single-ordering-walk invariant.
-            var reusesOrderingPrimitive = MethodCalls(namedDurationHelper!, transitionOrderingHelper!)
-                || (namedWindowHelper != null
-                    && MethodCalls(namedDurationHelper!, namedWindowHelper)
-                    && MethodCalls(namedWindowHelper, transitionOrderingHelper!));
-
-            Assert.That(reusesOrderingPrimitive, Is.True,
-                "ADR-061 §1/§3: NamedCycleTimeDays must reuse the BaseMetricsService transition-ordering primitive " +
-                "(OrderedStateEntries, directly or via NamedCycleTimeWindow) rather than walking the transition log itself.");
-
-            var namedFeatureWalkingTransitionsOutsideBaseMetricsService = AllProductionMethods()
-                .Where(method => method.DeclaringType != typeof(BaseMetricsService)
-                    && MethodCalls(method, namedDurationHelper!)
-                    && MethodReferencesMember(method, TransitionOrderingByTransitionedAt()))
-                .Select(FullNameOf)
-                .ToList();
-
-            Assert.That(namedFeatureWalkingTransitionsOutsideBaseMetricsService, Is.Empty,
-                "ADR-061 §1/§3 (no parallel engine): a method outside BaseMetricsService both calls NamedCycleTimeDays " +
-                "AND performs its own OrderBy(TransitionedAt) transition walk, duplicating the ordering primitive. " +
-                "Named-feature orchestrators must delegate the transition walk to BaseMetricsService. Offending members: " +
-                string.Join(", ", namedFeatureWalkingTransitionsOutsideBaseMetricsService) + ".");
-        }
 
         [Test]
         public void WorkItemBaseCycleTime_StaysASummaryDateComputationOffTheOwner()
@@ -158,11 +94,6 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .SelectMany(type => type.GetMethods(AllMemberFlags | BindingFlags.DeclaredOnly));
         }
 
-        private static MethodInfo TransitionOrderingByTransitionedAt()
-        {
-            return typeof(WorkItemStateTransition).GetProperty(nameof(WorkItemStateTransition.TransitionedAt))!.GetGetMethod()!;
-        }
-
         private static bool MethodConsumesType(MethodInfo method, Type consumedType)
         {
             if (method.GetParameters().Any(parameter => parameter.ParameterType == consumedType))
@@ -172,11 +103,6 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             return ScanCallTargets(method).Any(target =>
                 target is MethodInfo info && info.ReturnType == consumedType);
-        }
-
-        private static bool MethodReferencesMember(MethodInfo method, MethodInfo referenced)
-        {
-            return MethodCalls(method, referenced);
         }
 
         private static bool MethodBuildsAMembershipSet(MethodInfo method)

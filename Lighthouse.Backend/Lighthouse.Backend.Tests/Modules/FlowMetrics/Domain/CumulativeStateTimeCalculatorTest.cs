@@ -1,171 +1,14 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
-using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Domain;
 
-namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
+namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
 {
     [TestFixture]
-    public class BaseMetricsServiceTests
+    public class CumulativeStateTimeCalculatorTest
     {
         private static readonly DateTime FixtureStart = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-
-        private static readonly IReadOnlyList<int> RequestedPercentiles = [50, 70, 85, 95];
-
-        private static readonly string[] WorkflowOrder = ["In Progress", "Review", "Test"];
-
-        private static readonly string[] InProgressAndTest = ["In Progress", "Test"];
-
-        [Test]
-        public void ComputeAgeInStatePercentiles_CompletedItemsAcrossThreeStates_ReturnsExactCumulativeAgeAtExitPercentilesPerState()
-        {
-            var completedItems = Enumerable.Range(1, 20)
-                .Select(BuildThreeStateCompletedItem)
-                .ToList();
-
-            var result = TestableBaseMetricsService.Compute(completedItems, WorkflowOrder, RequestedPercentiles).ToList();
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(StatesInOrder(result), Is.EqualTo(WorkflowOrder));
-                AssertPercentiles(result, "In Progress", (50, 10), (70, 14), (85, 17), (95, 19));
-                AssertPercentiles(result, "Review", (50, 30), (70, 34), (85, 37), (95, 39));
-                AssertPercentiles(result, "Test", (50, 50), (70, 54), (85, 57), (95, 59));
-            }
-        }
-
-        [Test]
-        public void ComputeAgeInStatePercentiles_AllReturnedStates_RisesMonotonicallyLeftToRight()
-        {
-            var completedItems = Enumerable.Range(1, 20)
-                .Select(BuildThreeStateCompletedItem)
-                .ToList();
-
-            var result = TestableBaseMetricsService.Compute(completedItems, WorkflowOrder, RequestedPercentiles).ToList();
-
-            foreach (var percentile in RequestedPercentiles)
-            {
-                var valuesLeftToRight = result
-                    .Select(state => state.Percentiles.Single(p => p.Percentile == percentile).Value)
-                    .ToList();
-
-                Assert.That(valuesLeftToRight, Is.Ordered.Ascending, $"Percentile {percentile} must rise left to right");
-            }
-        }
-
-        [Test]
-        public void ComputeAgeInStatePercentiles_NonLastStateWithNoCompletedVisits_OmitsThatStateEntry()
-        {
-            var item = ItemStartedAtFixtureStart();
-            item = WithTransitions(item,
-                Transition("To Do", "In Progress", FixtureStart),
-                Transition("In Progress", "Test", FixtureStart.AddDays(2)),
-                Transition("Test", "Done", FixtureStart.AddDays(5)));
-
-            var result = TestableBaseMetricsService.Compute([item], WorkflowOrder, RequestedPercentiles).ToList();
-
-            Assert.That(StatesInOrder(result), Is.EqualTo(InProgressAndTest));
-        }
-
-        [Test]
-        public void ComputeAgeInStatePercentiles_SingleObservationForState_CollapsesAllPercentilesToThatValue()
-        {
-            var item = ItemStartedAtFixtureStart();
-            item = WithTransitions(item,
-                Transition("To Do", "In Progress", FixtureStart),
-                Transition("In Progress", "Done", FixtureStart.AddDays(6)));
-
-            var result = TestableBaseMetricsService.Compute([item], WorkflowOrder, RequestedPercentiles).ToList();
-
-            AssertPercentiles(result, "In Progress", (50, 7), (70, 7), (85, 7), (95, 7));
-        }
-
-        [Test]
-        public void ComputeAgeInStatePercentiles_ItemRevisitsState_RecordsOnlyTheLastExitCumulativeAge()
-        {
-            var item = ItemStartedAtFixtureStart();
-            item = WithTransitions(item,
-                Transition("To Do", "In Progress", FixtureStart),
-                Transition("In Progress", "Review", FixtureStart.AddDays(1)),
-                Transition("Review", "In Progress", FixtureStart.AddDays(2)),
-                Transition("In Progress", "Review", FixtureStart.AddDays(4)),
-                Transition("Review", "In Progress", FixtureStart.AddDays(5)),
-                Transition("In Progress", "Review", FixtureStart.AddDays(7)),
-                Transition("Review", "Done", FixtureStart.AddDays(8)));
-
-            var result = TestableBaseMetricsService.Compute([item], WorkflowOrder, RequestedPercentiles).ToList();
-
-            AssertPercentiles(result, "Review", (50, 9), (70, 9), (85, 9), (95, 9));
-        }
-
-        private static void AssertPercentiles(
-            IReadOnlyCollection<AgeInStatePercentilesDto> result,
-            string state,
-            params (int Percentile, int Value)[] expected)
-        {
-            var stateDto = result.Single(dto => dto.State == state);
-
-            foreach (var (percentile, value) in expected)
-            {
-                Assert.That(
-                    stateDto.Percentiles.Single(p => p.Percentile == percentile).Value,
-                    Is.EqualTo(value),
-                    $"{state} p{percentile}");
-            }
-        }
-
-        private static IEnumerable<string> StatesInOrder(IEnumerable<AgeInStatePercentilesDto> result)
-        {
-            return result.Select(dto => dto.State);
-        }
-
-        private static WorkItem BuildThreeStateCompletedItem(int sequence)
-        {
-            var leftInProgress = FixtureStart.AddDays(sequence - 1);
-            var leftReview = FixtureStart.AddDays(sequence + 19);
-            var leftTest = FixtureStart.AddDays(sequence + 39);
-
-            var item = ItemStartedAtFixtureStart();
-            item.ClosedDate = leftTest;
-
-            return WithTransitions(item,
-                Transition("To Do", "In Progress", FixtureStart),
-                Transition("In Progress", "Review", leftInProgress),
-                Transition("Review", "Test", leftReview),
-                Transition("Test", "Done", leftTest));
-        }
-
-        private static WorkItem ItemStartedAtFixtureStart()
-        {
-            return new WorkItem
-            {
-                StartedDate = FixtureStart,
-                StateCategory = StateCategories.Done,
-                ClosedDate = FixtureStart.AddDays(60),
-            };
-        }
-
-        private static WorkItem WithTransitions(WorkItem item, params WorkItemStateTransition[] transitions)
-        {
-            return new WorkItem
-            {
-                StartedDate = item.StartedDate,
-                StateCategory = item.StateCategory,
-                ClosedDate = item.ClosedDate,
-                SyncedTransitions = transitions,
-            };
-        }
-
-        private static WorkItemStateTransition Transition(string fromState, string toState, DateTime transitionedAt)
-        {
-            return new WorkItemStateTransition
-            {
-                FromState = fromState,
-                ToState = toState,
-                TransitionedAt = transitionedAt,
-            };
-        }
 
         private static readonly string[] CumulativeWorkflowOrder = ["In Progress", "Review", "Test", "Done"];
 
@@ -185,7 +28,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 InFlightItem("Test", ongoingDays: 25),
             };
 
-            var result = TestableBaseMetricsService.ComputeBars(includedItems, CumulativeWorkflowOrder, FixtureStart.AddDays(200));
+            var result = CumulativeStateTimeCalculator.ComputeCumulativeStateTime(includedItems, CumulativeWorkflowOrder, FixtureStart.AddDays(200));
 
             using (Assert.EnterMultipleScope())
             {
@@ -211,7 +54,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             var straddling = StraddlingReviewItem(reviewEnter: FixtureStart, reviewExit: FixtureStart.AddDays(50));
 
-            var result = TestableBaseMetricsService.ComputeBars([straddling], CumulativeWorkflowOrder, FixtureStart.AddDays(200));
+            var result = CumulativeStateTimeCalculator.ComputeCumulativeStateTime([straddling], CumulativeWorkflowOrder, FixtureStart.AddDays(200));
 
             var review = Row(result, "Review");
             Assert.That(review.TotalDays, Is.EqualTo(50.0).Within(Tolerance));
@@ -228,7 +71,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 InFlightItem("In Progress", ongoingDays: 40),
             };
 
-            var result = TestableBaseMetricsService.ComputeBars(includedItems, CumulativeWorkflowOrder, FixtureStart.AddDays(200));
+            var result = CumulativeStateTimeCalculator.ComputeCumulativeStateTime(includedItems, CumulativeWorkflowOrder, FixtureStart.AddDays(200));
 
             using (Assert.EnterMultipleScope())
             {
@@ -246,7 +89,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             var noReviewItem = ItemWalkingInProgressThenTestSkippingReview();
 
-            var result = TestableBaseMetricsService.ComputeBars([noReviewItem], CumulativeWorkflowOrder, FixtureStart.AddDays(200)).ToList();
+            var result = CumulativeStateTimeCalculator.ComputeCumulativeStateTime([noReviewItem], CumulativeWorkflowOrder, FixtureStart.AddDays(200)).ToList();
 
             using (Assert.EnterMultipleScope())
             {
@@ -259,7 +102,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [Test]
         public void ComputeCumulativeStateTime_NoIncludedItems_ReturnsEmptyBars()
         {
-            var result = TestableBaseMetricsService.ComputeBars([], CumulativeWorkflowOrder, FixtureStart.AddDays(200));
+            var result = CumulativeStateTimeCalculator.ComputeCumulativeStateTime([], CumulativeWorkflowOrder, FixtureStart.AddDays(200));
 
             Assert.That(result, Is.Empty);
         }
@@ -274,8 +117,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 CompletedItemWithReference("DONE-3", inProgressDays: 10, reviewDays: 30, testDays: 0),
             };
 
-            var items = TestableBaseMetricsService.ComputeItems(includedItems, "Review", FixtureStart.AddDays(200)).ToList();
-            var barTotal = Row(TestableBaseMetricsService.ComputeBars(includedItems, CumulativeWorkflowOrder, FixtureStart.AddDays(200)), "Review").TotalDays;
+            var items = CumulativeStateTimeCalculator.ComputeCumulativeStateTimeItems(includedItems, "Review", FixtureStart.AddDays(200)).ToList();
+            var barTotal = Row(CumulativeStateTimeCalculator.ComputeCumulativeStateTime(includedItems, CumulativeWorkflowOrder, FixtureStart.AddDays(200)), "Review").TotalDays;
 
             using (Assert.EnterMultipleScope())
             {
@@ -302,7 +145,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 SingleDoingVisitItem("Ready for Test", days: 156),
             };
 
-            var result = TestableBaseMetricsService.ComputeEfficiency(includedItems, FlowWorkflowOrder, WaitReviewAndTest, isConfigured: true, FixtureStart.AddDays(2000));
+            var result = ComputeEfficiency(includedItems, FlowWorkflowOrder, WaitReviewAndTest, isConfigured: true, FixtureStart.AddDays(2000));
 
             using (Assert.EnterMultipleScope())
             {
@@ -323,7 +166,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 SingleDoingVisitItem("Waiting for Review", days: 90),
             };
 
-            var result = TestableBaseMetricsService.ComputeEfficiency(includedItems, FlowWorkflowOrder, WaitReviewOnly, isConfigured: true, FixtureStart.AddDays(2000));
+            var result = ComputeEfficiency(includedItems, FlowWorkflowOrder, WaitReviewOnly, isConfigured: true, FixtureStart.AddDays(2000));
 
             Assert.That(result.EfficiencyPercent, Is.EqualTo(62.5).Within(EfficiencyTolerance));
         }
@@ -338,7 +181,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 SingleDoingVisitItem("Blocked - External", days: 100),
             };
 
-            var result = TestableBaseMetricsService.ComputeEfficiency(includedItems, FlowWorkflowOrder, WaitReviewAndBlockedExternal, isConfigured: true, FixtureStart.AddDays(2000));
+            var result = ComputeEfficiency(includedItems, FlowWorkflowOrder, WaitReviewAndBlockedExternal, isConfigured: true, FixtureStart.AddDays(2000));
 
             using (Assert.EnterMultipleScope())
             {
@@ -352,8 +195,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             var withDoingTime = new List<WorkItem> { SingleDoingVisitItem("In Progress", days: 100) };
 
-            var notConfigured = TestableBaseMetricsService.ComputeEfficiency(withDoingTime, FlowWorkflowOrder, [], isConfigured: false, FixtureStart.AddDays(2000));
-            var noDataButConfigured = TestableBaseMetricsService.ComputeEfficiency([], FlowWorkflowOrder, WaitReviewOnly, isConfigured: true, FixtureStart.AddDays(2000));
+            var notConfigured = ComputeEfficiency(withDoingTime, FlowWorkflowOrder, [], isConfigured: false, FixtureStart.AddDays(2000));
+            var noDataButConfigured = ComputeEfficiency([], FlowWorkflowOrder, WaitReviewOnly, isConfigured: true, FixtureStart.AddDays(2000));
 
             using (Assert.EnterMultipleScope())
             {
@@ -362,6 +205,26 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Assert.That(noDataButConfigured.IsConfigured, Is.True);
                 Assert.That(noDataButConfigured.HasDataInScope, Is.False);
             }
+        }
+
+        [Test]
+        public void Cumulative_InFlightItemEnteredCurrentStateAfterWindowEnd_ContributesZeroOngoingNotNegative()
+        {
+            var windowEnd = FixtureStart.AddDays(10);
+            var inFlight = new WorkItem
+            {
+                State = "In Progress",
+                StateCategory = StateCategories.Doing,
+                StartedDate = FixtureStart,
+                CurrentStateEnteredAt = windowEnd.AddDays(5),
+                SyncedTransitions = [],
+            };
+
+            var rows = CumulativeStateTimeCalculator.ComputeCumulativeStateTime([inFlight], ["In Progress"], windowEnd);
+            var inProgress = rows.Single(row => row.State == "In Progress");
+
+            Assert.That(inProgress.OngoingContributionDays, Is.Zero,
+                "An item that entered its current state after the window end has no ongoing time in the window — the bar segment must never go negative.");
         }
 
         private static WorkItem SingleDoingVisitItem(string doingState, int days)
@@ -478,49 +341,25 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             };
         }
 
-        private sealed class TestableBaseMetricsService(UnitMetricsCaches caches, IHowManyForecaster forecaster)
-            : BaseMetricsService(caches, forecaster, TestToday.Clock)
+        private static WorkItemStateTransition Transition(string fromState, string toState, DateTime transitionedAt)
         {
-            public static IEnumerable<AgeInStatePercentilesDto> Compute(
-                IEnumerable<WorkItem> completedItemsInWindow,
-                IReadOnlyList<string> doingStatesInWorkflowOrder,
-                IReadOnlyList<int> requestedPercentiles)
+            return new WorkItemStateTransition
             {
-                var items = completedItemsInWindow.ToList();
-                var cycleTimes = items.Select(item => item.CycleTime(TestToday.Zone)).Where(cycleTime => cycleTime > 0).ToList();
-                var cycleTimePercentiles = requestedPercentiles
-                    .Select(percentile => new PercentileValue(percentile, PercentileCalculator.CalculatePercentile(cycleTimes, percentile)))
-                    .ToList();
+                FromState = fromState,
+                ToState = toState,
+                TransitionedAt = transitionedAt,
+            };
+        }
 
-                return ComputeAgeInStatePercentiles(items, doingStatesInWorkflowOrder, requestedPercentiles, cycleTimePercentiles);
-            }
-
-            public static IReadOnlyList<CumulativeStateTimeStateRowDto> ComputeBars(
-                IEnumerable<WorkItem> includedItems,
-                IReadOnlyList<string> workflowStateOrder,
-                DateTime nowSnapshot)
-            {
-                return ComputeCumulativeStateTime(includedItems, workflowStateOrder, nowSnapshot);
-            }
-
-            public static IReadOnlyList<CumulativeStateTimeItemDto> ComputeItems(
-                IEnumerable<WorkItem> includedItems,
-                string state,
-                DateTime nowSnapshot)
-            {
-                return ComputeCumulativeStateTimeItems(includedItems, state, nowSnapshot);
-            }
-
-            public static FlowEfficiencyInfoDto ComputeEfficiency(
-                IEnumerable<WorkItem> includedItems,
-                IReadOnlyList<string> workflowStateOrder,
-                IReadOnlyList<string> expandedWaitStates,
-                bool isConfigured,
-                DateTime nowSnapshot)
-            {
-                var rows = ComputeCumulativeStateTime(includedItems, workflowStateOrder, nowSnapshot);
-                return ComputeFlowEfficiency(rows, expandedWaitStates, isConfigured);
-            }
+        private static FlowEfficiencyInfoDto ComputeEfficiency(
+            IEnumerable<WorkItem> includedItems,
+            IReadOnlyList<string> workflowStateOrder,
+            IReadOnlyList<string> expandedWaitStates,
+            bool isConfigured,
+            DateTime nowSnapshot)
+        {
+            var rows = CumulativeStateTimeCalculator.ComputeCumulativeStateTime(includedItems, workflowStateOrder, nowSnapshot);
+            return CumulativeStateTimeCalculator.ComputeFlowEfficiency(rows, expandedWaitStates, isConfigured);
         }
     }
 }
