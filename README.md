@@ -50,7 +50,7 @@ Docker (recommended):
 
 ```bash
 docker pull ghcr.io/letpeoplework/lighthouse:latest
-docker run -d -p 8080:80 -v ".:/app/Data" -v "./logs:/app/logs" -e "Database__ConnectionString=Data Source=/app/Data/LighthouseAppContext.db" ghcr.io/letpeoplework/lighthouse:latest
+docker run -d -p 8080:80 -v lighthouse-data:/app/data -v lighthouse-logs:/app/logs -e "Database__ConnectionString=Data Source=/app/data/LighthouseAppContext.db" ghcr.io/letpeoplework/lighthouse:latest
 ```
 
 ## Standard Installation (binary packages)

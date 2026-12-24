@@ -180,12 +180,13 @@ The example stack in `examples/keycloak/` in the Lighthouse repository provides 
 Docker environment variables equivalent:
 
 ```bash
-docker run \
+docker run -p 8080:80 \
   -e Authentication__Enabled=true \
   -e Authentication__Authority=http://keycloak:38080/realms/Lighthouse \
   -e Authentication__ClientId=lighthouse-app \
   -e Authentication__ClientSecret=your-client-secret \
   -e Authentication__RequireHttpsMetadata=false \
+  -e Authentication__AllowedOrigins__0=http://localhost:8080 \
   ghcr.io/letpeoplework/lighthouse:latest
 ```
 
