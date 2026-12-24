@@ -204,7 +204,7 @@ ADO has no single "blocked" field for us to copy; F1's DESIGN checks how blocked
 
 Each feature is its own nwdes feature with its own oracle, review and EXAMINE.
 
-### F1. ADO backfill
+### F1. ADO backfill (Story #6979)
 
 *A maintainer turns an ADO project into Kanban as Code cards, with their history, as often as needed.*
 
@@ -218,7 +218,9 @@ Each feature is its own nwdes feature with its own oracle, review and EXAMINE.
 
 DESIGN: `f1-ado-backfill/design.md`.
 
-### F2. Lighthouse reads Kanban as Code
+### F2. Lighthouse reads Kanban as Code (Story #6980)
+
+DESIGN: `f2-git-connector/design.md` and ADR-302.
 
 *A Lighthouse user connects a git repository and sees flow metrics and forecasts from its cards.* Depends on F1 for real data.
 
@@ -229,7 +231,9 @@ DESIGN: `f1-ado-backfill/design.md`.
 | F2-S3 | The user sees which cards could not be read, and why. | S |
 | F2-S4 | For the same items, Lighthouse shows the same numbers from ADO and from the files. Each difference is explained. | M |
 
-### F3. nWave moves the cards
+### F3. nWave moves the cards (Story #6981)
+
+DESIGN: `f3-nwave-moves-cards/design.md`.
 
 *The board stays true while nWave works, without anyone maintaining it by hand.* Depends on F1.
 
@@ -242,7 +246,9 @@ DESIGN: `f1-ado-backfill/design.md`.
 Until F4, a card moved by F3 would be overwritten by the next backfill, because ADO is still the source of truth. F3 is
 therefore tried on a separate trial workflow with its own key and folder, which the backfill never touches (Q5).
 
-### F4. Switch away from ADO
+### F4. Switch away from ADO (Story #6982)
+
+Outline: `f4-switch/design.md`.
 
 *Lighthouse work is planned and tracked only in the card repo.* Depends on F1 to F3.
 
