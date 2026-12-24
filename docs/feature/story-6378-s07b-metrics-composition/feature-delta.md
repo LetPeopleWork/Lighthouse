@@ -120,7 +120,7 @@ is added here and judged the same way, not merged away silently.
 | L6b | Not cached: a leaf unit's size percentiles and their comparison | Reason: a refresh of the upper unit changes them and does not clear the leaf unit's cache | Stays uncached for leaf units |
 | L7 | Leaf only: throughput filter modes, forecast inputs, created items, Features worked on, Features with open work, SLE risk | Reason for all but SLE risk: they are about generating throughput. SLE risk on upper units is a missing feature, not part of this Story | Classes of their own that take a leaf unit |
 | L8 | Upper only: size process behaviour chart, size against estimate | Missing on leaf units, not part of this Story | In `UnitSizeMetrics` |
-| L9 | With nothing closed, the Cycle Time percentiles are four zeros on a leaf unit and an empty list on an upper unit | Error (maintainer, 2026-12-24): empty on every level | Fixed on its own, after A2 and before A5 |
+| L9 | With nothing closed, the Cycle Time percentiles are four zeros on a leaf unit and an empty list on an upper unit | Error (maintainer, 2026-12-24): empty on every level | Fixed on its own on 2026-12-24, after A2, for named Cycle Times as well |
 | L10 | An upper unit measured time in state on copies without the creation date | **Error**, fixed before A1. A measure that starts in a To Do state counts from creation | One rule on every level |
 | L11 | An upper unit measured named Cycle Times on copies without the current state | **Error**, fixed before A1. An item without a recorded state change is measured from the state it is in | One rule on every level |
 
@@ -358,3 +358,11 @@ This is not an approval. The maintainer decided (2026-12-24) that A2 is pushed w
 part A judges both points again. For A5: the design still names `CumulativeStateTimeSeamArchUnitTest` as a file to extend. It is gone,
 and its checks stand in `StateTimeRulesStandInTheDomainArchUnitTest`, which nobody edits.
 
+**L9 is fixed (2026-12-24).** Every level answers no Cycle Time percentiles when nothing was closed in the dates, for the default and a
+named Cycle Time. An independent review found no other reader that needs four values. Left open:
+
+- For the maintainer: with an EMPTY PREVIOUS period and a current one that has items, the comparison says "up", on every level, as it
+  did before. Whether that should be "none" is not decided.
+- For the docs at the end: `docs/metrics/flow-overview.md`, Cycle Time Percentiles, does not say that the widget shows "No data
+  available" when nothing was closed.
+- For the difference list of the final examination: this answer differs from the state before the Story on purpose.
