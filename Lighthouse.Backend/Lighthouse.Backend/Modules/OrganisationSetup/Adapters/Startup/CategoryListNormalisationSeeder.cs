@@ -86,11 +86,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
                 return;
             }
 
-            Write(normalised, owner);
+            normalised.WriteTo(owner);
 
             if (!await TrySave())
             {
-                Write(stored, owner);
+                stored.WriteTo(owner);
                 tally.Skipped++;
                 logger.LogWarning("{OwnerType} {OwnerId} could not be saved and is retried on the next start; Rule {Rule}", ownerType, owner.Id, SaveFailed);
                 return;
@@ -164,14 +164,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
             }
         }
 
-        // The seeder writes this itself: the check that only a table's owner writes it cannot tell which module a nested type is in.
-        private static void Write(ListsSnapshot lists, Unit owner)
-        {
-            owner.ToDoStates = [.. lists.ToDo];
-            owner.DoingStates = [.. lists.Doing];
-            owner.DoneStates = [.. lists.Done];
-        }
-
         private sealed record NormalisationPlan(LegacyListShape? LegacyShape, ListsSnapshot Stored, ListsSnapshot Normalised);
 
         private sealed record ListsSnapshot(List<string> ToDo, List<string> Doing, List<string> Done)
@@ -186,6 +178,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
                 => ToDo.SequenceEqual(other.ToDo, StringComparer.Ordinal)
                     && Doing.SequenceEqual(other.Doing, StringComparer.Ordinal)
                     && Done.SequenceEqual(other.Done, StringComparer.Ordinal);
+
+            public void WriteTo(Unit owner)
+            {
+                owner.ToDoStates = [.. ToDo];
+                owner.DoingStates = [.. Doing];
+                owner.DoneStates = [.. Done];
+            }
         }
 
         private sealed class Tally
