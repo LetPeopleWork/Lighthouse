@@ -43,10 +43,6 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             "Lighthouse.Backend.API.WorkTrackingSystemConnectionController -> WorkTrackingSystemConnection",
             "Lighthouse.Backend.Factories.DemoDataFactory -> WorkTrackingSystemConnection",
             "Lighthouse.Backend.Factories.DemoDataFactory -> WorkTrackingSystemConnectionOption",
-            "Lighthouse.Backend.Models.Forecast.ItemForecast -> StartForecast",
-            "Lighthouse.Backend.Models.Forecast.ItemForecast -> WhenForecast",
-            "Lighthouse.Backend.Models.WorkTrackingSystemConnection -> AdditionalFieldDefinition",
-            "Lighthouse.Backend.Models.WorkTrackingSystemConnection -> WriteBackMappingDefinition",
             "Lighthouse.Backend.Services.Implementation.Repositories.EmbedSessionTokenRepository -> EmbedSessionToken",
             "Lighthouse.Backend.Services.Implementation.Seeding.EveryoneSignedInSeeder -> EveryoneSignedInSetting",
         ];

@@ -25,21 +25,24 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
     /// <summary>
     /// Where the writers live: the pattern a context's namespace matches (its first group named "context" is the context), and the
     /// pattern the Platform lane's namespaces match. A namespace that matches neither is a writer not yet in a module.
+    /// OwnerByModelsType names, by full type name, who owns a type that still sits in the Models.
     /// </summary>
-    internal sealed record WriterRoots(Regex ContextNamespace, Regex PlatformNamespace)
+    internal sealed record WriterRoots(Regex ContextNamespace, Regex PlatformNamespace, IReadOnlyDictionary<string, string> OwnerByModelsType)
     {
         // Built from parts: a whole-string pattern naming the modules root would be read as a rule pattern by the move checks.
         private static string Root => string.Join(@"\.", "Lighthouse", "Backend");
 
         public static WriterRoots OfTheProduct { get; } = new(
             new Regex($@"^{Root}\.Modules\.(?<context>[^.]+)(\.|$)", RegexOptions.None, TimeSpan.FromSeconds(1)),
-            new Regex($@"^{Root}\.Platform(\.|$)", RegexOptions.None, TimeSpan.FromSeconds(1)));
+            new Regex($@"^{Root}\.Platform(\.|$)", RegexOptions.None, TimeSpan.FromSeconds(1)),
+            TheOwnersOfModelsTypes.In(KernelCatalogue.Rows));
 
-        public static Regex OnlyTheMadeUpContexts { get; } = new($@"^{Root}\.Modules\.DataOwnershipFixtures(\.|$)", RegexOptions.None, TimeSpan.FromSeconds(1));
+        public static Regex OnlyTheMadeUpContexts { get; } = new($@"^{Root}\.(Modules|Models)\.DataOwnershipFixtures(\.|$)", RegexOptions.None, TimeSpan.FromSeconds(1));
 
         public static WriterRoots OfTheMadeUpContexts { get; } = new(
             new Regex($@"^{Root}\.Modules\.DataOwnershipFixtures\.(?<context>[^.]+)(\.|$)", RegexOptions.None, TimeSpan.FromSeconds(1)),
-            new Regex($@"^{Root}\.Modules\.DataOwnershipFixtures\.PlatformLane(\.|$)", RegexOptions.None, TimeSpan.FromSeconds(1)));
+            new Regex($@"^{Root}\.Modules\.DataOwnershipFixtures\.PlatformLane(\.|$)", RegexOptions.None, TimeSpan.FromSeconds(1)),
+            TheOwnersOfModelsTypes.In([]));
     }
 
     /// <summary>
@@ -260,6 +263,15 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             => TheDatabaseAndItsCatalogue.Catalogue()
                 .GroupBy(entry => entry.Key, StringComparer.Ordinal)
                 .ToDictionary(group => group.Key, group => group.First().Owner, StringComparer.Ordinal);
+    }
+
+    /// <summary>Who owns each type that still sits in the Models, by full type name. A type of the shared kernel has no owner and is left out.</summary>
+    internal static class TheOwnersOfModelsTypes
+    {
+        public static IReadOnlyDictionary<string, string> In(IReadOnlyList<CatalogueRow> catalogue)
+            => catalogue
+                .Where(row => row.Standing == KernelStanding.Owned)
+                .ToDictionary(row => $"{KernelCatalogue.TheModelsRoot}.{row.Type}", row => row.Owner, StringComparer.Ordinal);
     }
 
     /// <summary>The made-up tables the planted writers write, and who owns them.</summary>
