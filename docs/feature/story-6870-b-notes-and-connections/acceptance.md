@@ -39,15 +39,15 @@ None.
 P2
 
 ```text
-Through the notes controller, add, edit and delete a note on an archived Delivery.
+Through the notes controller, on an archived Delivery: add a note, and edit and delete a note id that does not exist.
 ```
 
 ```text
-Each is refused with the reason delivery-archived, the caller's profile is never asked for, and the one stored note stays as it was.
+Each is refused with the reason delivery-archived, not with Not Found. The caller's profile is never asked for, and the one stored note stays as it was.
 ```
 
 ```text
-The notes of an archived Delivery cannot be changed, and trying it stores no user profile.
+The notes of an archived Delivery cannot be changed, and the person is told that it is archived before anything is said about the note. No user profile is stored.
 ```
 
 ##### Disposition
@@ -56,7 +56,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveryNoteRefusalsCreateNoProfileTest\.cs
 
-ChangingTheNotesOfAnArchivedDelivery\_IsRefusedAsArchived\_AndCreatesNoProfile
+ChangingTheNotesOfAnArchivedDelivery\_IsRefusedAsArchived\_BeforeAMissingNoteIsMentioned\_AndCreatesNoProfile
 
 None.
 
@@ -123,6 +123,36 @@ the controller calls the store of the notes itself, because a call to a port nam
 
 ###### Obligations
 
+
+##### Covers
+
+P2
+
+```text
+A caller who may read but not write adds a note, and edits and deletes a note id that does not exist, all on an archived Delivery.
+```
+
+```text
+Each answers Forbidden, not the archived refusal and not Not Found. The caller's profile is never asked for, and the one stored note stays as it was.
+```
+
+```text
+A person without the right to write is told only that, and learns nothing about the Delivery or its notes. No user profile is stored.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveryNoteRefusalsCreateNoProfileTest\.cs
+
+ACallerWhoMayOnlyRead\_IsForbidden\_BeforeAnArchivedDeliveryOrAMissingNoteIsMentioned\_AndGetsNoProfile
+
+None.
+
+###### Obligations
+
+None.
 
 ## Expectations
 

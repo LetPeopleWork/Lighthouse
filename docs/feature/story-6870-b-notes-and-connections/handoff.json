@@ -20,12 +20,12 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "ChangingTheNotesOfAnArchivedDelivery_IsRefusedAsArchived_AndCreatesNoProfile",
+"test": "ChangingTheNotesOfAnArchivedDelivery_IsRefusedAsArchived_BeforeAMissingNoteIsMentioned_AndCreatesNoProfile",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteRefusalsCreateNoProfileTest.cs"
 },
-"expected": "F99",
-"stimulus": "F98",
-"user_result": "F100"
+"expected": "F109",
+"stimulus": "F108",
+"user_result": "F110"
 },
 {
 "covers": [
@@ -59,13 +59,26 @@
 "expected": "F105",
 "stimulus": "F104",
 "user_result": "F106"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "ACallerWhoMayOnlyRead_IsForbidden_BeforeAnArchivedDeliveryOrAMissingNoteIsMentioned_AndGetsNoProfile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteRefusalsCreateNoProfileTest.cs"
+},
+"expected": "F112",
+"stimulus": "F111",
+"user_result": "F113"
 }
 ]
 },
 "counters": {
 "D": 3,
 "E": 7,
-"F": 107,
+"F": 113,
 "K": 3,
 "P": 4,
 "S": 2,
@@ -489,7 +502,6 @@
 "facts": {
 "F1": "Story 6870, feature B: Promises writes delivery notes from its own code, a connection merges its own settings, and Tracker integration builds the demo connection. Behaviour-free: routes, answers, stored data and the order of checks stay the same.",
 "F10": "Each slice makes the ownership rule red first: the acceptance designer deletes that slice's lines from WritersNotYetInAModule in WritesIntoAnotherContextsTable.cs, and OnlyTheOwnerWritesItsTablesArchUnitTest then names the writer that still sits outside its context. The behaviour pins are green before and after the move. Reason: a behaviour-free move has no behaviour that can be red; the structure is what changes. The list holds 10 lines today, 9 after S1 and 6 after S2.",
-"F100": "The notes of an archived Delivery cannot be changed, and trying it stores no user profile.",
 "F101": "Scan every type of the web API for the database context, with an empty list of exceptions.",
 "F102": "No API type is named. A made-up type that holds the context is named, and types that only use a repository are not.",
 "F103": "Nothing visible changes: notes are read and written as before, by the code that owns them.",
@@ -497,7 +509,13 @@
 "F105": "The comparison passes: no code outside Promises writes delivery notes.",
 "F106": "Nothing visible changes: notes are added, edited and deleted as before.",
 "F107": "the controller calls the store of the notes itself, because a call to a port named Store is not seen as a write",
+"F108": "Through the notes controller, on an archived Delivery: add a note, and edit and delete a note id that does not exist.",
+"F109": "Each is refused with the reason delivery-archived, not with Not Found. The caller's profile is never asked for, and the one stored note stays as it was.",
 "F11": "No formal model is made and no decision record is added. Reason: the slices add no shared state, protocol, concurrency or new save, and the ownership decision itself already exists in ADR-292.",
+"F110": "The notes of an archived Delivery cannot be changed, and the person is told that it is archived before anything is said about the note. No user profile is stored.",
+"F111": "A caller who may read but not write adds a note, and edits and deletes a note id that does not exist, all on an archived Delivery.",
+"F112": "Each answers Forbidden, not the archived refusal and not Not Found. The caller's profile is never asked for, and the one stored note stays as it was.",
+"F113": "A person without the right to write is told only that, and learns nothing about the Delivery or its notes. No user profile is stored.",
 "F12": "No ownership, module-boundary or repository list grows and no rule is loosened. API.DeliveriesController -> Delivery and the three unit-settings lines stay on purpose, each with its comment. The API key start-up writer is not touched.",
 "F13": "Every new test must be able to fail for a real defect, shown once by a deliberate break that is then restored. New tests start no web host and no container. No feature ids or workflow tags in code; comments are rare, in plain words, and give only a reason the code cannot show. New names say unit and level, never the two level names of today.",
 "F14": "Moves and edits are separate commits, and a moved file goes with git mv. dotnet build ends with zero warnings. Every dotnet test filter ends with the five live-tracker exclusions, and an OR group stands in parentheses in front of them. The project's test-writing skill wins over the general test rules.",
@@ -591,9 +609,7 @@
 "F94": "The tests do not use the screen. They do not show notes written before the change, two users on one note at the same time, or a restart between save and read.",
 "F95": "Through the notes controller, edit and delete a note id that does not exist, on a Delivery that holds one note.",
 "F96": "Both answer Not Found, the caller's profile is never asked for, and the one stored note keeps its text and has no edit mark.",
-"F97": "A person who changes a note that is gone is told it is not found, and no user profile is stored for that call.",
-"F98": "Through the notes controller, add, edit and delete a note on an archived Delivery.",
-"F99": "Each is refused with the reason delivery-archived, the caller's profile is never asked for, and the one stored note stays as it was."
+"F97": "A person who changes a note that is gone is told it is not found, and no user profile is stored for that call."
 },
 "product": {
 "promises": [

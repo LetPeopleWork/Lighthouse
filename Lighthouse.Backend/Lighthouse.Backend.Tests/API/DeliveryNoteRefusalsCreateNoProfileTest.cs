@@ -21,7 +21,9 @@ namespace Lighthouse.Backend.Tests.API
 {
     /// <summary>
     /// Asking who the caller is stores a user profile for somebody who has none yet. A call about a note that is
-    /// refused anyway must therefore be refused before that question is asked.
+    /// refused anyway must therefore be refused before that question is asked. The refusals come in a fixed order, so
+    /// that nobody without the right to write learns whether a Delivery is archived or a note exists. Each test
+    /// therefore meets every later reason to refuse as well, and expects the first one.
     /// </summary>
     [TestFixture]
     [FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
@@ -32,28 +34,66 @@ namespace Lighthouse.Backend.Tests.API
         private const int MissingNoteId = 999;
         private const string NoteAsItWas = "Vendor slipped a week";
 
-        private static readonly TestCaseData[] ChangesToANoteThatExists =
+        private static readonly TestCaseData[] ChangesToANoteThatDoesNotExist =
         [
-            AChange("editing", Edit),
-            AChange("deleting", Delete),
+            AChange("editing a note that does not exist", EditAMissingNote),
+            AChange("deleting a note that does not exist", DeleteAMissingNote),
         ];
 
         private static readonly TestCaseData[] EveryChange =
         [
-            AChange("adding", (notes, _) => Add(notes)),
-            .. ChangesToANoteThatExists,
+            AChange("adding a note", Add),
+            .. ChangesToANoteThatDoesNotExist,
         ];
 
         private readonly string databaseName = Guid.NewGuid().ToString();
         private readonly Mock<IDeliveryRepository> deliveries = new();
+        private readonly Mock<IRbacAdministrationService> rights = new();
         private readonly Mock<ICurrentUserProfileService> profiles = new();
 
-        [TestCaseSource(nameof(ChangesToANoteThatExists))]
-        public async Task ChangingANoteThatDoesNotExist_IsNotFound_AndCreatesNoProfile(Func<DeliveryNotesController, int, Task<IActionResult>> change)
+        [TestCaseSource(nameof(EveryChange))]
+        public async Task ACallerWhoMayOnlyRead_IsForbidden_BeforeAnArchivedDeliveryOrAMissingNoteIsMentioned_AndGetsNoProfile(Func<DeliveryNotesController, Task<IActionResult>> change)
         {
             await GivenADeliveryWithOneNote();
+            GivenTheCallerMayOnlyRead();
+            GivenTheDeliveryIsArchived();
 
-            var answer = await WhenTheNotesAreChanged(notes => change(notes, MissingNoteId));
+            using (Assert.EnterMultipleScope())
+            {
+                await Assert.ThatAsync(
+                    () => WhenTheNotesAreChanged(change),
+                    Is.InstanceOf<ForbidResult>(),
+                    "A caller without the right to write must be told only that, because the other reasons say something about the Delivery and its notes.");
+                await ThenTheNoteIsAsItWas();
+                ThenNoProfileWasAskedFor();
+            }
+        }
+
+        [TestCaseSource(nameof(EveryChange))]
+        public async Task ChangingTheNotesOfAnArchivedDelivery_IsRefusedAsArchived_BeforeAMissingNoteIsMentioned_AndCreatesNoProfile(Func<DeliveryNotesController, Task<IActionResult>> change)
+        {
+            await GivenADeliveryWithOneNote();
+            GivenTheCallerMayWrite();
+            GivenTheDeliveryIsArchived();
+
+            using (Assert.EnterMultipleScope())
+            {
+                await Assert.ThatAsync(
+                    () => WhenTheNotesAreChanged(change),
+                    Throws.TypeOf<DeliveryArchivedException>().With.Property(nameof(DeliveryArchivedException.Code)).EqualTo("delivery-archived"),
+                    "The notes of an archived Delivery are closed, so the change must be refused with the reason that it is archived.");
+                await ThenTheNoteIsAsItWas();
+                ThenNoProfileWasAskedFor();
+            }
+        }
+
+        [TestCaseSource(nameof(ChangesToANoteThatDoesNotExist))]
+        public async Task ChangingANoteThatDoesNotExist_IsNotFound_AndCreatesNoProfile(Func<DeliveryNotesController, Task<IActionResult>> change)
+        {
+            await GivenADeliveryWithOneNote();
+            GivenTheCallerMayWrite();
+
+            var answer = await WhenTheNotesAreChanged(change);
 
             using (Assert.EnterMultipleScope())
             {
@@ -64,36 +104,19 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
-        [TestCaseSource(nameof(EveryChange))]
-        public async Task ChangingTheNotesOfAnArchivedDelivery_IsRefusedAsArchived_AndCreatesNoProfile(Func<DeliveryNotesController, int, Task<IActionResult>> change)
-        {
-            var noteId = await GivenADeliveryWithOneNote();
-            GivenTheDeliveryIsArchived();
-
-            using (Assert.EnterMultipleScope())
-            {
-                await Assert.ThatAsync(
-                    () => WhenTheNotesAreChanged(notes => change(notes, noteId)),
-                    Throws.TypeOf<DeliveryArchivedException>().With.Property(nameof(DeliveryArchivedException.Code)).EqualTo("delivery-archived"),
-                    "The notes of an archived Delivery are closed, so the change must be refused with the reason that it is archived.");
-                await ThenTheNoteIsAsItWas();
-                ThenNoProfileWasAskedFor();
-            }
-        }
-
-        private static TestCaseData AChange(string name, Func<DeliveryNotesController, int, Task<IActionResult>> change)
+        private static TestCaseData AChange(string name, Func<DeliveryNotesController, Task<IActionResult>> change)
             => new TestCaseData(change).SetArgDisplayNames(name);
 
         private static async Task<IActionResult> Add(DeliveryNotesController notes)
             => (await notes.AddNote(DeliveryId, new DeliveryNoteRequest { Text = "written too late" })).Result!;
 
-        private static async Task<IActionResult> Edit(DeliveryNotesController notes, int noteId)
-            => (await notes.UpdateNote(DeliveryId, noteId, new DeliveryNoteRequest { Text = "corrected too late" })).Result!;
+        private static async Task<IActionResult> EditAMissingNote(DeliveryNotesController notes)
+            => (await notes.UpdateNote(DeliveryId, MissingNoteId, new DeliveryNoteRequest { Text = "corrected too late" })).Result!;
 
-        private static Task<IActionResult> Delete(DeliveryNotesController notes, int noteId)
-            => notes.DeleteNote(DeliveryId, noteId);
+        private static Task<IActionResult> DeleteAMissingNote(DeliveryNotesController notes)
+            => notes.DeleteNote(DeliveryId, MissingNoteId);
 
-        private async Task<int> GivenADeliveryWithOneNote()
+        private async Task GivenADeliveryWithOneNote()
         {
             deliveries.Setup(repository => repository.GetUpperUnitId(DeliveryId)).Returns(UpperUnitId);
 
@@ -101,9 +124,16 @@ namespace Lighthouse.Backend.Tests.API
             var note = DeliveryNote.Write(DeliveryId, DeliveryNoteText.Of(NoteAsItWas), TestToday.FrozenNow.UtcDateTime, null, null);
             context.DeliveryNotes.Add(note);
             await context.SaveChangesAsync();
-
-            return note.Id;
         }
+
+        private void GivenTheCallerMayOnlyRead() => GivenTheCallerHas(RbacGuardRequirement.PortfolioRead);
+
+        private void GivenTheCallerMayWrite() => GivenTheCallerHas(RbacGuardRequirement.PortfolioWrite);
+
+        private void GivenTheCallerHas(RbacGuardRequirement right)
+            => rights
+                .Setup(service => service.CanSatisfyRequirementAsync(It.IsAny<ClaimsPrincipal>(), right, UpperUnitId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
 
         private void GivenTheDeliveryIsArchived()
             => deliveries.Setup(repository => repository.IsArchived(DeliveryId)).Returns(true);
@@ -115,7 +145,7 @@ namespace Lighthouse.Backend.Tests.API
             services.AddPromises();
             services.AddScoped(_ => CreateContext());
             services.AddScoped(_ => deliveries.Object);
-            services.AddScoped(_ => ARightsServiceThatAllowsEverything());
+            services.AddScoped(_ => rights.Object);
             services.AddScoped(_ => profiles.Object);
             services.AddSingleton<ILighthouseClock>(TestToday.Clock);
 
@@ -145,19 +175,5 @@ namespace Lighthouse.Backend.Tests.API
                 new DbContextOptionsBuilder<LighthouseAppContext>().UseInMemoryDatabase(databaseName).Options,
                 Mock.Of<ICryptoService>(),
                 NullLogger<LighthouseAppContext>.Instance);
-
-        private static IRbacAdministrationService ARightsServiceThatAllowsEverything()
-        {
-            var rights = new Mock<IRbacAdministrationService>();
-            rights
-                .Setup(service => service.CanSatisfyRequirementAsync(
-                    It.IsAny<ClaimsPrincipal>(),
-                    It.IsAny<RbacGuardRequirement>(),
-                    It.IsAny<int?>(),
-                    It.IsAny<CancellationToken>()))
-                .ReturnsAsync(true);
-
-            return rights.Object;
-        }
     }
 }
