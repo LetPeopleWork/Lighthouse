@@ -156,7 +156,8 @@ Type Named(string name) => lighthouse.GetTypes().SingleOrDefault(t => t.Name == 
     ?? throw new InvalidOperationException($"no type named {name} in this revision");
 var drawFactoryType = Named("IDrawStreamFactory");
 PinnedDraws.StreamType = Named("AddressableDrawStream");
-var numbersType = Named("IRandomNumberService");
+// Only older revisions draw random numbers here; since the same day gives the same forecast, there is nothing to pin.
+var numbersType = lighthouse.GetTypes().SingleOrDefault(t => t.Name == "IRandomNumberService");
 
 await using var factory = new WebApplicationFactory<Lighthouse.Backend.Program>().WithWebHostBuilder(builder =>
     builder.ConfigureServices(services =>
@@ -164,8 +165,11 @@ await using var factory = new WebApplicationFactory<Lighthouse.Backend.Program>(
         services.RemoveAll(drawFactoryType);
         services.AddSingleton(drawFactoryType, DispatchProxy.Create(drawFactoryType, typeof(PinnedDraws)));
         // A fresh sequence for every request, so an answer does not depend on what was asked before it.
-        services.RemoveAll(numbersType);
-        services.AddScoped(numbersType, _ => PinnedNumbers.Fresh(numbersType));
+        if (numbersType is not null)
+        {
+            services.RemoveAll(numbersType);
+            services.AddScoped(numbersType, _ => PinnedNumbers.Fresh(numbersType));
+        }
     }));
 var client = factory.CreateClient();
 client.Timeout = TimeSpan.FromMinutes(3);
@@ -501,13 +505,17 @@ capture() {
     >"$work/$side.log" 2>&1
 }
 
+why_the_capture_failed() {
+  { grep -E "^(scenario|licence|FATAL|Unhandled exception)|^ +at .*capture\.cs|error CS" "$1" || true; } | tail -8
+}
+
 prepare "$base_sha"
 prepare "$candidate_sha"
 capture "$base_sha" base & base_pid=$!
 capture "$candidate_sha" candidate & candidate_pid=$!
 failed=0
-wait "$base_pid" || { grep -E "^(scenario|licence|FATAL)" "$work/base.log" | tail -5; echo "base capture failed"; failed=1; }
-wait "$candidate_pid" || { grep -E "^(scenario|licence|FATAL)" "$work/candidate.log" | tail -5; echo "candidate capture failed"; failed=1; }
+wait "$base_pid" || { why_the_capture_failed "$work/base.log"; echo "base capture failed"; failed=1; }
+wait "$candidate_pid" || { why_the_capture_failed "$work/candidate.log"; echo "candidate capture failed"; failed=1; }
 [ "$failed" = 0 ] || { echo "VERDICT: capture failed"; exit 1; }
 grep -E "^(licence|captured)" "$work/base.log" | sed 's/^/base: /'
 grep -E "^(licence|captured)" "$work/candidate.log" | sed 's/^/candidate: /'
