@@ -1,6 +1,9 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Forecasting.Adapters.Background;
+using Lighthouse.Backend.Modules.Promises.Adapters.PromisesFixtures;
+using Lighthouse.Backend.Modules.PromisesFixtures.Adapters;
 using Lighthouse.Backend.Modules.PromisesFixtures.Boundaries.Domain;
 using Lighthouse.Backend.Modules.PromisesFixtures.Boundaries.Services;
 using Lighthouse.Backend.Modules.PromisesFixtures.BoundariesOutbound.AskingTheAppSettings.Application;
@@ -8,6 +11,7 @@ using Lighthouse.Backend.Modules.PromisesFixtures.BoundariesOutbound.AskingTheLi
 using Lighthouse.Backend.Modules.PromisesFixtures.BoundariesOutbound.Compliant.Application;
 using Lighthouse.Backend.Modules.PromisesFixtures.BoundariesOutbound.HoldingADbSet.Application;
 using Lighthouse.Backend.Modules.PromisesFixtures.BoundariesOutbound.RunningAForecastingAdapter.Application;
+using Lighthouse.Backend.Modules.PromisesFixtures.BoundariesOutbound.RunningItsOwnAdapterAndOthers.Application;
 using Lighthouse.Backend.Modules.PromisesFixtures.BoundariesOutbound.RunningTheWriteBackRound.Application;
 using Lighthouse.Backend.Modules.PromisesFixtures.BoundariesOutbound.TouchingTheUpdateCode.Application;
 using Lighthouse.Backend.PromisesBoundariesFixtures.ApplicationNewcomer;
@@ -178,7 +182,10 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         // Apart from the declared pattern, so that this one is a property and no rule pattern the move laws read.
         private static string TheNamespacedUpstreamCodeAndSetUpBehindItsContracts =>
-            $"(?:{TheNamespacedUpstreamCode})|(?:{ModuleRules.SetUpBehindItsContracts})";
+            $"(?:{TheUpstreamCodeOutsidePromises})|(?:{ModuleRules.SetUpBehindItsContracts})";
+
+        // Any module's adapters include Promises' own, which PromisesModule registers and which are not upstream of it.
+        private static string TheUpstreamCodeOutsidePromises => ModuleRules.WithoutTheContextsOf(TheNamespacedUpstreamCode, "Promises");
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(Feature).Assembly));
 
@@ -394,6 +401,36 @@ namespace Lighthouse.Backend.Tests.Architecture
                 : ModuleUpstreamRule(TestModule.Value, namespaces, []);
 
             ThenTheFailureNamesOnly(verdict.Check, $"Not on the list, and offending: {Edge(offender, forbidden)}", [], $"the {target} rule");
+        }
+
+        [Test]
+        public void PromisesOwnAdapter_IsNotUpstreamCode_WhileAnotherModulesAdapterIs_AndTheApplicationMayReachNeither()
+        {
+            var reacher = typeof(ADeliveryServiceRunningItsOwnAdapterAndOthers);
+            var intoItsOwnAdapter = Edge(reacher, typeof(ADeliveryAdapter).FullName!);
+            string[] intoOtherModulesAdapters =
+            [
+                Edge(reacher, typeof(ForecastUpdater).FullName!),
+                Edge(reacher, typeof(AnAdapterOfAModuleWhoseNameStartsLikePromises).FullName!),
+            ];
+
+            var upstream = ModuleUpstreamRule(TestModule.Value, NamespacePatternOf(reacher), []);
+            var belowTheApplication = ApplicationOutboundRule(TestModule.Value, NamespacePatternOf(reacher), TheLayersBelowTheApplicationAndThePlatform, []);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    upstream.Edges,
+                    Is.EquivalentTo(intoOtherModulesAdapters),
+                    "The upstream rule must name every adapter of another module and none of Promises' own. Why it matters: PromisesModule registers " +
+                    "Promises' own adapters, and a module whose name only starts like Promises is still another module. How to fix: leave out the " +
+                    "namespaces of the Promises module and nothing else.");
+                Assert.That(
+                    belowTheApplication.Edges,
+                    Is.EquivalentTo([intoItsOwnAdapter, .. intoOtherModulesAdapters]),
+                    "The rule on the layers below the Application must name every adapter, Promises' own included, because the Application reaches " +
+                    "its adapters only through its ports.");
+            }
         }
 
         private static IEnumerable<TestCaseData> PromisesTypesReachingForbiddenCode()
@@ -756,6 +793,33 @@ namespace Lighthouse.Backend.Modules.PromisesFixtures.BoundariesOutbound.Running
     internal static class ADeliveryServiceRunningAForecastingAdapter
     {
         public static string Describe() => typeof(global::Lighthouse.Backend.Modules.Forecasting.Adapters.Background.ForecastUpdater).Name;
+    }
+}
+
+namespace Lighthouse.Backend.Modules.PromisesFixtures.BoundariesOutbound.RunningItsOwnAdapterAndOthers.Application
+{
+    internal static class ADeliveryServiceRunningItsOwnAdapterAndOthers
+    {
+        public static string Describe()
+            => typeof(global::Lighthouse.Backend.Modules.Promises.Adapters.PromisesFixtures.ADeliveryAdapter).Name
+                + typeof(global::Lighthouse.Backend.Modules.PromisesFixtures.Adapters.AnAdapterOfAModuleWhoseNameStartsLikePromises).Name
+                + typeof(global::Lighthouse.Backend.Modules.Forecasting.Adapters.Background.ForecastUpdater).Name;
+    }
+}
+
+namespace Lighthouse.Backend.Modules.Promises.Adapters.PromisesFixtures
+{
+    internal static class ADeliveryAdapter
+    {
+        public const int Answer = 42;
+    }
+}
+
+namespace Lighthouse.Backend.Modules.PromisesFixtures.Adapters
+{
+    internal static class AnAdapterOfAModuleWhoseNameStartsLikePromises
+    {
+        public const int Answer = 42;
     }
 }
 
