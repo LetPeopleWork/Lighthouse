@@ -313,7 +313,8 @@ live Azure DevOps, Jira and Linear tests by accident; end each filter with the f
 
 ## Wave: DELIVER / [REF] Where it stands (2026-12-24, evening)
 
-Features A and B are done: reviewed, examined and mutation tested. `WritersNotYetInAModule` went from 10 to 6 lines with
-feature B. Two of the six go with feature C, and four stay on purpose.
+Features A, B and C are done: reviewed, examined and mutation tested. `WritersNotYetInAModule` went from 30 to 4 lines. The four
+that are left stay on purpose, each with a comment that says why. What was learnt is in `docs/evolution/story-6870-*`.
 
-Next: feature C (embed session tokens and the seeder for signed-in users, both to Access).
+Open for the maintainer: the two catalogues still name different owners for the write-back mapping. `KernelCatalogue` says
+Forecasting, `TableOwnership` says Tracker integration.
