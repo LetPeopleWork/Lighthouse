@@ -141,7 +141,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
 
             var widget = unit.PercentilesInfo(ImplementationToDone);
 
-            Assert.That(widget.Comparison.DetailRows!.Select(row => row.PreviousValue), Is.All.EqualTo("\u2013"));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(widget.Comparison.DetailRows!.Select(row => row.PreviousValue), Is.All.EqualTo("\u2013"));
+                // With nothing closed a leaf unit answers four zeros by the default measure, an upper unit nothing.
+                Assert.That(unit.PercentilesInfo().Comparison.DetailRows!.Select(row => row.PreviousValue), Is.All.EqualTo(level == UnitLevel.Leaf ? "0" : "\u2013"));
+            }
         }
 
         [Test]
