@@ -634,6 +634,541 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Start with an own certificate and an HTTPS address, where the file is missing, is a folder, holds something else, is opened with a wrong password, needs a password that is not configured, or has no private key
+</code></pre>
+
+<pre><code>Each start is refused with the agreed text, which names the file and a reason; the password is neither in the text nor in anything that caused it
+</code></pre>
+
+<pre><code>Lighthouse does not start, and the log tells the operator which file is wrong, why, and what to do
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<p>OwnCertificateThatCannotBeUsed_StopsTheStartAndNamesTheFileAndTheReason</p>
+
+<pre><code>The reason describes the wrong mistake, as long as every mistake keeps a reason of its own
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Compare the reasons of these six refusals
+</code></pre>
+
+<pre><code>No two of them read the same
+</code></pre>
+
+<pre><code>The operator can tell from the reason what to correct
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<p>EachReasonACertificateCannotBeUsed_ReadsDifferently</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Start with a certificate that has no private key and with only an HTTP address
+</code></pre>
+
+<pre><code>The start is refused with the agreed text
+</code></pre>
+
+<pre><code>A broken certificate is noticed at once, not on the day HTTPS is turned on
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<p>OwnCertificateThatCannotBeUsed_StopsTheStartAlsoWhenNoHttpsAddressIsConfigured</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Start in development with an own certificate whose file is missing
+</code></pre>
+
+<pre><code>The start is refused with the agreed text
+</code></pre>
+
+<pre><code>A developer is not quietly given another certificate
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<p>OwnCertificateThatCannotBeUsed_StopsTheStartAlsoInDevelopment</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<pre><code>Start with a missing file whose path only resembles the old default: another ending, a longer file name, another folder
+</code></pre>
+
+<pre><code>The start is refused with the agreed text
+</code></pre>
+
+<pre><code>An own certificate is never mistaken for the old default
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<p>PathThatOnlyResemblesTheOldDefault_IsAnOwnCertificateAndStopsTheStart</p>
+
+<pre><code>A folder whose name merely ends in certs, such as mycerts, is taken for the old folder
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Start with the old default path and no such file: relative, below /app, with backslashes, in other case, and with a password left behind
+</code></pre>
+
+<pre><code>Only the HTTP address opens; the information line is logged once; nothing is logged as a warning
+</code></pre>
+
+<pre><code>An install with settings from an earlier version starts over HTTP and says that HTTPS is off
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<p>OldDefaultWithoutItsFile_RunsOverHttpOnlyAndSaysHttpsIsOff</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Start with the old default path, no such file and no address
+</code></pre>
+
+<pre><code>Only http://localhost:5000 opens; the information line is logged
+</code></pre>
+
+<pre><code>No HTTPS address opens by itself
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<p>OldDefaultWithoutItsFileAndNoAddress_OpensOnlyTheHttpDefault</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Start with the old default path, no such file, and a usable certificate in the settings of the web server
+</code></pre>
+
+<pre><code>HTTPS opens beside HTTP; no line says that HTTPS is off
+</code></pre>
+
+<pre><code>A left-over setting does not turn off HTTPS that works
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<p>OldDefaultWithoutItsFile_LeavesTheCertificateOfTheWebServerInUse</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Start with a certificate at the old path whose key is on the list of published keys, with the HTTPS address set as endpoint, as url or as port
+</code></pre>
+
+<pre><code>HTTP and HTTPS open; the warning is logged exactly once
+</code></pre>
+
+<pre><code>HTTPS keeps working after an update, and the operator is told that its key is public
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<p>OldCertificateThatIsStillThere_KeepsHttpsOpenAndWarnsOnce</p>
+
+<pre><code>The start of the application does not hand over the real list of published keys: their private halves may not be used in a test
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Start with the same certificate under another file name, in production and in development
+</code></pre>
+
+<pre><code>HTTPS opens; the warning is logged exactly once
+</code></pre>
+
+<pre><code>Renaming the old file does not hide that its key is public
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<p>OldCertificateUnderAnotherName_StillWarns</p>
+
+<pre><code>In development another certificate answers while the warning is still written
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Connect over HTTPS to an install whose old certificate has expired
+</code></pre>
+
+<pre><code>The connection is answered with that certificate
+</code></pre>
+
+<pre><code>HTTPS keeps working after an update
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<p>OldCertificateThatIsStillThere_IsTheOneThatAnswersAlthoughItExpired</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Start with the old certificate and with no address, or with only an HTTP address
+</code></pre>
+
+<pre><code>Only HTTP opens, on http://localhost:5000 or the configured address, never on 5001; neither the warning nor the line that HTTPS is off is logged
+</code></pre>
+
+<pre><code>A public key never opens an address nobody asked for, and the log says nothing untrue
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<p>OldCertificateThatNoAddressUses_OpensNoHttpsAndSaysNothingUntrue</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Start with the old certificate and one HTTPS address that brings its own certificate
+</code></pre>
+
+<pre><code>That address opens; no warning is logged
+</code></pre>
+
+<pre><code>No false alarm about a connection that is protected
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<p>OldCertificateBesideAnAddressWithItsOwn_DoesNotWarn</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Start with an own certificate stored under the old name and with no address
+</code></pre>
+
+<pre><code>http://localhost:5000 and https://localhost:5001 open; no warning is logged
+</code></pre>
+
+<pre><code>Replacing the old file in place is enough
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<p>OwnCertificateUnderTheOldName_OpensHttpsWithoutAWarning</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Compare the list of published keys with the public keys of the shipped certificate and of the example certificate
+</code></pre>
+
+<pre><code>The list holds exactly these two
+</code></pre>
+
+<pre><code>Both certificates whose private key was published are recognised
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<p>TheKeysThatLighthousePublished_AreExactlyThatOfTheShippedAndOfTheExampleCertificate</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Start without a certificate, with authentication on and with authentication off
+</code></pre>
+
+<pre><code>The information line ends with the sentence about signing in only when authentication is on
+</code></pre>
+
+<pre><code>An operator with sign-in learns that other machines need HTTPS
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<p>HttpsIsOff_TheLogMentionsSigningInOnlyWhenPeopleSignIn</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Start with authentication on and with a usable certificate
+</code></pre>
+
+<pre><code>HTTPS opens; the sentence about signing in is absent
+</code></pre>
+
+<pre><code>No advice that is already followed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<p>HttpsIsOn_TheLogDoesNotMentionSigningIn</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Build the session cookie for a request that came over HTTP
+</code></pre>
+
+<pre><code>The cookie is marked HTTPS-only
+</code></pre>
+
+<pre><code>A sign-in is never sent in the open
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Security/S9_EmbedCookiePolicyTests.cs</p>
+
+<p>S9_OrdinarySessionCookie_StillSameSiteLaxAndUnpartitioned</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Start with only an HTTPS url, which stands in the settings file of the installation, and no certificate
+</code></pre>
+
+<pre><code>Only http://localhost:5000 opens; the information line is logged
+</code></pre>
+
+<pre><code>Lighthouse starts wherever the HTTPS address was written
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs</p>
+
+<p>OnlyAnHttpsUrlInTheSettingsFile_RunsOverHttpOnly</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Read the installation documentation about HTTPS
+</code></pre>
+
+<pre><code>It explains an own certificate and a reverse proxy, that authentication needs HTTPS, what changes for users of the old certificate, and who chooses the key exchange for post-quantum TLS
+</code></pre>
+
+<pre><code>An operator can set up HTTPS and knows what the update changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>The promise is prose; a test could only pin its wording. The independent examination reads it.
+</code></pre>
+
+<p>The examiner of the whole candidate</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

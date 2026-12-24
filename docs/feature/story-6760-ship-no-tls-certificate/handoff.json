@@ -275,13 +275,344 @@
 "stimulus": "F210",
 "user_result": "F212"
 }
+],
+"S2": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F90"
+],
+"still_passes_if": "F218",
+"test": "OwnCertificateThatCannotBeUsed_StopsTheStartAndNamesTheFileAndTheReason",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
+},
+"expected": "F216",
+"stimulus": "F215",
+"user_result": "F217"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "EachReasonACertificateCannotBeUsed_ReadsDifferently",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
+},
+"expected": "F220",
+"stimulus": "F219",
+"user_result": "F221"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "OwnCertificateThatCannotBeUsed_StopsTheStartAlsoWhenNoHttpsAddressIsConfigured",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
+},
+"expected": "F223",
+"stimulus": "F222",
+"user_result": "F224"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F92"
+],
+"test": "OwnCertificateThatCannotBeUsed_StopsTheStartAlsoInDevelopment",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
+},
+"expected": "F223",
+"stimulus": "F225",
+"user_result": "F226"
+},
+{
+"covers": [
+"P4",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F229",
+"test": "PathThatOnlyResemblesTheOldDefault_IsAnOwnCertificateAndStopsTheStart",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
+},
+"expected": "F223",
+"stimulus": "F227",
+"user_result": "F228"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F90"
+],
+"test": "OldDefaultWithoutItsFile_RunsOverHttpOnlyAndSaysHttpsIsOff",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
+},
+"expected": "F231",
+"stimulus": "F230",
+"user_result": "F232"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "OldDefaultWithoutItsFileAndNoAddress_OpensOnlyTheHttpDefault",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
+},
+"expected": "F234",
+"stimulus": "F233",
+"user_result": "F235"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F90"
+],
+"test": "OldDefaultWithoutItsFile_LeavesTheCertificateOfTheWebServerInUse",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
+},
+"expected": "F237",
+"stimulus": "F236",
+"user_result": "F238"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F90",
+"L1/F91"
+],
+"still_passes_if": "F242",
+"test": "OldCertificateThatIsStillThere_KeepsHttpsOpenAndWarnsOnce",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
+},
+"expected": "F240",
+"stimulus": "F239",
+"user_result": "F241"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F92"
+],
+"still_passes_if": "F246",
+"test": "OldCertificateUnderAnotherName_StillWarns",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
+},
+"expected": "F244",
+"stimulus": "F243",
+"user_result": "F245"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "OldCertificateThatIsStillThere_IsTheOneThatAnswersAlthoughItExpired",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
+},
+"expected": "F248",
+"stimulus": "F247",
+"user_result": "F249"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F91"
+],
+"test": "OldCertificateThatNoAddressUses_OpensNoHttpsAndSaysNothingUntrue",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
+},
+"expected": "F251",
+"stimulus": "F250",
+"user_result": "F252"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "OldCertificateBesideAnAddressWithItsOwn_DoesNotWarn",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
+},
+"expected": "F254",
+"stimulus": "F253",
+"user_result": "F255"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F90"
+],
+"test": "OwnCertificateUnderTheOldName_OpensHttpsWithoutAWarning",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
+},
+"expected": "F257",
+"stimulus": "F256",
+"user_result": "F258"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "TheKeysThatLighthousePublished_AreExactlyThatOfTheShippedAndOfTheExampleCertificate",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
+},
+"expected": "F260",
+"stimulus": "F259",
+"user_result": "F261"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "HttpsIsOff_TheLogMentionsSigningInOnlyWhenPeopleSignIn",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
+},
+"expected": "F263",
+"stimulus": "F262",
+"user_result": "F264"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "HttpsIsOn_TheLogDoesNotMentionSigningIn",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
+},
+"expected": "F266",
+"stimulus": "F265",
+"user_result": "F267"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "S9_OrdinarySessionCookie_StillSameSiteLaxAndUnpartitioned",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Security/S9_EmbedCookiePolicyTests.cs"
+},
+"expected": "F269",
+"stimulus": "F268",
+"user_result": "F270"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F90"
+],
+"test": "OnlyAnHttpsUrlInTheSettingsFile_RunsOverHttpOnly",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/HttpsConfigurationProblemsTest.cs"
+},
+"expected": "F234",
+"stimulus": "F271",
+"user_result": "F272"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "The examiner of the whole candidate",
+"reason": "F276"
+},
+"expected": "F274",
+"stimulus": "F273",
+"user_result": "F275"
+}
 ]
 },
 "counters": {
 "B": 2,
 "D": 9,
 "E": 12,
-"F": 214,
+"F": 276,
 "K": 14,
 "L": 1,
 "P": 10,
@@ -1012,12 +1343,74 @@
 "F212": "Changing the log level does not disturb a running Lighthouse",
 "F213": "Start the host as the real application builds it, without a certificate: with no address, with HTTP and HTTPS addresses, with only an HTTPS address in each of the three places, with an HTTP port behind an HTTPS url, and with urls behind an HTTPS endpoint",
 "F214": "Lighthouse runs over HTTP, wherever the HTTPS address was set, and says that HTTPS is off and how to turn it on",
+"F215": "Start with an own certificate and an HTTPS address, where the file is missing, is a folder, holds something else, is opened with a wrong password, needs a password that is not configured, or has no private key",
+"F216": "Each start is refused with the agreed text, which names the file and a reason; the password is neither in the text nor in anything that caused it",
+"F217": "Lighthouse does not start, and the log tells the operator which file is wrong, why, and what to do",
+"F218": "The reason describes the wrong mistake, as long as every mistake keeps a reason of its own",
+"F219": "Compare the reasons of these six refusals",
 "F22": "authentication is on and HTTPS is off",
+"F220": "No two of them read the same",
+"F221": "The operator can tell from the reason what to correct",
+"F222": "Start with a certificate that has no private key and with only an HTTP address",
+"F223": "The start is refused with the agreed text",
+"F224": "A broken certificate is noticed at once, not on the day HTTPS is turned on",
+"F225": "Start in development with an own certificate whose file is missing",
+"F226": "A developer is not quietly given another certificate",
+"F227": "Start with a missing file whose path only resembles the old default: another ending, a longer file name, another folder",
+"F228": "An own certificate is never mistaken for the old default",
+"F229": "A folder whose name merely ends in certs, such as mycerts, is taken for the old folder",
 "F23": "the HTTPS-is-off log line adds that sign-in from another machine needs HTTPS, through an own certificate or a reverse proxy; the session cookie stays HTTPS-only",
+"F230": "Start with the old default path and no such file: relative, below /app, with backslashes, in other case, and with a password left behind",
+"F231": "Only the HTTP address opens; the information line is logged once; nothing is logged as a warning",
+"F232": "An install with settings from an earlier version starts over HTTP and says that HTTPS is off",
+"F233": "Start with the old default path, no such file and no address",
+"F234": "Only http://localhost:5000 opens; the information line is logged",
+"F235": "No HTTPS address opens by itself",
+"F236": "Start with the old default path, no such file, and a usable certificate in the settings of the web server",
+"F237": "HTTPS opens beside HTTP; no line says that HTTPS is off",
+"F238": "A left-over setting does not turn off HTTPS that works",
+"F239": "Start with a certificate at the old path whose key is on the list of published keys, with the HTTPS address set as endpoint, as url or as port",
 "F24": "The Kubernetes chart opens only the HTTP port that its service uses",
+"F240": "HTTP and HTTPS open; the warning is logged exactly once",
+"F241": "HTTPS keeps working after an update, and the operator is told that its key is public",
+"F242": "The start of the application does not hand over the real list of published keys: their private halves may not be used in a test",
+"F243": "Start with the same certificate under another file name, in production and in development",
+"F244": "HTTPS opens; the warning is logged exactly once",
+"F245": "Renaming the old file does not hide that its key is public",
+"F246": "In development another certificate answers while the warning is still written",
+"F247": "Connect over HTTPS to an install whose old certificate has expired",
+"F248": "The connection is answered with that certificate",
+"F249": "HTTPS keeps working after an update",
 "F25": "The documentation explains HTTPS with an own certificate or behind a reverse proxy, that authentication needs HTTPS, what changes for users of the old certificate, and who chooses the key exchange for post-quantum TLS",
+"F250": "Start with the old certificate and with no address, or with only an HTTP address",
+"F251": "Only HTTP opens, on http://localhost:5000 or the configured address, never on 5001; neither the warning nor the line that HTTPS is off is logged",
+"F252": "A public key never opens an address nobody asked for, and the log says nothing untrue",
+"F253": "Start with the old certificate and one HTTPS address that brings its own certificate",
+"F254": "That address opens; no warning is logged",
+"F255": "No false alarm about a connection that is protected",
+"F256": "Start with an own certificate stored under the old name and with no address",
+"F257": "http://localhost:5000 and https://localhost:5001 open; no warning is logged",
+"F258": "Replacing the old file in place is enough",
+"F259": "Compare the list of published keys with the public keys of the shipped certificate and of the example certificate",
 "F26": "The shipped certificate and the example private key in examples/sqlite/certs; when the HTTPS address opens; the start-up log; the chart port; HTTPS in development with the ASP.NET dev certificate; the documentation and the examples",
+"F260": "The list holds exactly these two",
+"F261": "Both certificates whose private key was published are recognised",
+"F262": "Start without a certificate, with authentication on and with authentication off",
+"F263": "The information line ends with the sentence about signing in only when authentication is on",
+"F264": "An operator with sign-in learns that other machines need HTTPS",
+"F265": "Start with authentication on and with a usable certificate",
+"F266": "HTTPS opens; the sentence about signing in is absent",
+"F267": "No advice that is already followed",
+"F268": "Build the session cookie for a request that came over HTTP",
+"F269": "The cookie is marked HTTPS-only",
 "F27": "A certificate generated by CI: no E2E run uses Lighthouse's own HTTPS",
+"F270": "A sign-in is never sent in the open",
+"F271": "Start with only an HTTPS url, which stands in the settings file of the installation, and no certificate",
+"F272": "Lighthouse starts wherever the HTTPS address was written",
+"F273": "Read the installation documentation about HTTPS",
+"F274": "It explains an own certificate and a reverse proxy, that authentication needs HTTPS, what changes for users of the old certificate, and who chooses the key exchange for post-quantum TLS",
+"F275": "An operator can set up HTTPS and knows what the update changes",
+"F276": "The promise is prose; a test could only pin its wording. The independent examination reads it.",
 "F28": "Removing the old certificate file from installs that already have it",
 "F29": "An expired own certificate: it is served as today",
 "F3": "The repository, the image, the zip packages, the default settings and the examples contain no TLS certificate and no private key for one",

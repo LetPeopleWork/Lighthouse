@@ -539,6 +539,606 @@ None.
 
 None.
 
+### S2
+
+##### Covers
+
+P4
+
+```text
+Start with an own certificate and an HTTPS address, where the file is missing, is a folder, holds something else, is opened with a wrong password, needs a password that is not configured, or has no private key
+```
+
+```text
+Each start is refused with the agreed text, which names the file and a reason; the password is neither in the text nor in anything that caused it
+```
+
+```text
+Lighthouse does not start, and the log tells the operator which file is wrong, why, and what to do
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProblemsTest\.cs
+
+OwnCertificateThatCannotBeUsed\_StopsTheStartAndNamesTheFileAndTheReason
+
+```text
+The reason describes the wrong mistake, as long as every mistake keeps a reason of its own
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P4
+
+```text
+Compare the reasons of these six refusals
+```
+
+```text
+No two of them read the same
+```
+
+```text
+The operator can tell from the reason what to correct
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProblemsTest\.cs
+
+EachReasonACertificateCannotBeUsed\_ReadsDifferently
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Start with a certificate that has no private key and with only an HTTP address
+```
+
+```text
+The start is refused with the agreed text
+```
+
+```text
+A broken certificate is noticed at once, not on the day HTTPS is turned on
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProblemsTest\.cs
+
+OwnCertificateThatCannotBeUsed\_StopsTheStartAlsoWhenNoHttpsAddressIsConfigured
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Start in development with an own certificate whose file is missing
+```
+
+```text
+The start is refused with the agreed text
+```
+
+```text
+A developer is not quietly given another certificate
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProblemsTest\.cs
+
+OwnCertificateThatCannotBeUsed\_StopsTheStartAlsoInDevelopment
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P4
+
+P5
+
+```text
+Start with a missing file whose path only resembles the old default: another ending, a longer file name, another folder
+```
+
+```text
+The start is refused with the agreed text
+```
+
+```text
+An own certificate is never mistaken for the old default
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProblemsTest\.cs
+
+PathThatOnlyResemblesTheOldDefault\_IsAnOwnCertificateAndStopsTheStart
+
+```text
+A folder whose name merely ends in certs, such as mycerts, is taken for the old folder
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+Start with the old default path and no such file: relative, below /app, with backslashes, in other case, and with a password left behind
+```
+
+```text
+Only the HTTP address opens; the information line is logged once; nothing is logged as a warning
+```
+
+```text
+An install with settings from an earlier version starts over HTTP and says that HTTPS is off
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProblemsTest\.cs
+
+OldDefaultWithoutItsFile\_RunsOverHttpOnlyAndSaysHttpsIsOff
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P5
+
+```text
+Start with the old default path, no such file and no address
+```
+
+```text
+Only http://localhost:5000 opens; the information line is logged
+```
+
+```text
+No HTTPS address opens by itself
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProblemsTest\.cs
+
+OldDefaultWithoutItsFileAndNoAddress\_OpensOnlyTheHttpDefault
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+Start with the old default path, no such file, and a usable certificate in the settings of the web server
+```
+
+```text
+HTTPS opens beside HTTP; no line says that HTTPS is off
+```
+
+```text
+A left-over setting does not turn off HTTPS that works
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProblemsTest\.cs
+
+OldDefaultWithoutItsFile\_LeavesTheCertificateOfTheWebServerInUse
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P6
+
+```text
+Start with a certificate at the old path whose key is on the list of published keys, with the HTTPS address set as endpoint, as url or as port
+```
+
+```text
+HTTP and HTTPS open; the warning is logged exactly once
+```
+
+```text
+HTTPS keeps working after an update, and the operator is told that its key is public
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProblemsTest\.cs
+
+OldCertificateThatIsStillThere\_KeepsHttpsOpenAndWarnsOnce
+
+```text
+The start of the application does not hand over the real list of published keys: their private halves may not be used in a test
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P6
+
+```text
+Start with the same certificate under another file name, in production and in development
+```
+
+```text
+HTTPS opens; the warning is logged exactly once
+```
+
+```text
+Renaming the old file does not hide that its key is public
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProblemsTest\.cs
+
+OldCertificateUnderAnotherName\_StillWarns
+
+```text
+In development another certificate answers while the warning is still written
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P6
+
+```text
+Connect over HTTPS to an install whose old certificate has expired
+```
+
+```text
+The connection is answered with that certificate
+```
+
+```text
+HTTPS keeps working after an update
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProblemsTest\.cs
+
+OldCertificateThatIsStillThere\_IsTheOneThatAnswersAlthoughItExpired
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+Start with the old certificate and with no address, or with only an HTTP address
+```
+
+```text
+Only HTTP opens, on http://localhost:5000 or the configured address, never on 5001; neither the warning nor the line that HTTPS is off is logged
+```
+
+```text
+A public key never opens an address nobody asked for, and the log says nothing untrue
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProblemsTest\.cs
+
+OldCertificateThatNoAddressUses\_OpensNoHttpsAndSaysNothingUntrue
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P6
+
+```text
+Start with the old certificate and one HTTPS address that brings its own certificate
+```
+
+```text
+That address opens; no warning is logged
+```
+
+```text
+No false alarm about a connection that is protected
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProblemsTest\.cs
+
+OldCertificateBesideAnAddressWithItsOwn\_DoesNotWarn
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+Start with an own certificate stored under the old name and with no address
+```
+
+```text
+http://localhost:5000 and https://localhost:5001 open; no warning is logged
+```
+
+```text
+Replacing the old file in place is enough
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProblemsTest\.cs
+
+OwnCertificateUnderTheOldName\_OpensHttpsWithoutAWarning
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P6
+
+```text
+Compare the list of published keys with the public keys of the shipped certificate and of the example certificate
+```
+
+```text
+The list holds exactly these two
+```
+
+```text
+Both certificates whose private key was published are recognised
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProblemsTest\.cs
+
+TheKeysThatLighthousePublished\_AreExactlyThatOfTheShippedAndOfTheExampleCertificate
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+Start without a certificate, with authentication on and with authentication off
+```
+
+```text
+The information line ends with the sentence about signing in only when authentication is on
+```
+
+```text
+An operator with sign-in learns that other machines need HTTPS
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProblemsTest\.cs
+
+HttpsIsOff\_TheLogMentionsSigningInOnlyWhenPeopleSignIn
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+Start with authentication on and with a usable certificate
+```
+
+```text
+HTTPS opens; the sentence about signing in is absent
+```
+
+```text
+No advice that is already followed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProblemsTest\.cs
+
+HttpsIsOn\_TheLogDoesNotMentionSigningIn
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+Build the session cookie for a request that came over HTTP
+```
+
+```text
+The cookie is marked HTTPS-only
+```
+
+```text
+A sign-in is never sent in the open
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Security\/S9\_EmbedCookiePolicyTests\.cs
+
+S9\_OrdinarySessionCookie\_StillSameSiteLaxAndUnpartitioned
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Start with only an HTTPS url, which stands in the settings file of the installation, and no certificate
+```
+
+```text
+Only http://localhost:5000 opens; the information line is logged
+```
+
+```text
+Lighthouse starts wherever the HTTPS address was written
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Startup\/HttpsConfigurationProblemsTest\.cs
+
+OnlyAnHttpsUrlInTheSettingsFile\_RunsOverHttpOnly
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+Read the installation documentation about HTTPS
+```
+
+```text
+It explains an own certificate and a reverse proxy, that authentication needs HTTPS, what changes for users of the old certificate, and who chooses the key exchange for post-quantum TLS
+```
+
+```text
+An operator can set up HTTPS and knows what the update changes
+```
+
+##### Disposition
+
+NotTested
+
+```text
+The promise is prose; a test could only pin its wording. The independent examination reads it.
+```
+
+The examiner of the whole candidate
+
 ## Expectations
 
 ### Rows
