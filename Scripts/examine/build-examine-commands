@@ -2031,3 +2031,25 @@ export HOME="$home"
 bash "$repo/Scripts/examine/test-platform-answers-compare.sh" 2>&1
 EOF
 chmod +x "$out/platform-answers-selftest"
+
+cat > "$out/api-keys-show" <<EOF
+#!/usr/bin/env bash
+# Uses API keys against a real Lighthouse with sign-in on and prints what a caller gets back. It starts its own
+# server with its own database and removes both at the end.
+# Usage: api-keys-show <topic>
+#   sign-in   two people create keys and sign in with them; a deleted key; wrong keys of several kinds, compared
+#   speed     how long sign-in and refusals take with a few and with 500 stored keys
+#   upgrade   keys as an earlier version stored them: first and later use, across a restart, two first uses at once
+#   limit     more wrong keys in the older form than allowed in a minute, and who can still sign in (about 90 s)
+#   docs      prints the user page about API keys, and what other user pages say about them
+# How the list looks on screen is not in here: frontend-tests Settings/ApiKeys shows that.
+set -euo pipefail
+if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+python3 "$repo/Scripts/examine/api-keys-show.py" "$repo" "\${1:-}" 2>&1
+EOF
+chmod +x "$out/api-keys-show"

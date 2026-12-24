@@ -114,6 +114,10 @@
     {
       "name": "address-change-show",
       "path": "Scripts/examine/bin/address-change-show"
+    },
+    {
+      "name": "api-keys-show",
+      "path": "Scripts/examine/bin/api-keys-show"
     }
   ],
   "build": "Scripts/examine/build-examine-commands"
