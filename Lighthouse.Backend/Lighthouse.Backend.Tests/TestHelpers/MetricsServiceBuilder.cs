@@ -42,8 +42,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 Mock.Of<ILogger<TeamMetricsService>>(),
                 WorkItems,
                 Features,
-                RefreshSettingsOfEveryLevel(),
-                ACacheAndTheForecaster(),
+                CachesOfTheirOwn(),
+                Forecaster,
                 BlackoutPeriods,
                 ThroughputFilter,
                 new ForecastWindowFromTheTeam(),
@@ -54,8 +54,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             => new(
                 Mock.Of<ILogger<UpperUnitMetricsService>>(),
                 Features,
-                RefreshSettingsOfEveryLevel(),
-                ACacheAndTheForecaster(),
+                CachesOfTheirOwn(),
+                Forecaster,
                 BlackoutPeriods,
                 FeatureTransitions,
                 Clock,
@@ -78,22 +78,13 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return blackoutPeriods.Object;
         }
 
-        private static IAppSettingService RefreshSettingsOfEveryLevel()
+        private static UnitMetricsCaches CachesOfTheirOwn()
         {
             var settings = new Mock<IAppSettingService>();
             settings.Setup(service => service.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 1 });
             settings.Setup(service => service.GetFeatureRefreshSettings()).Returns(new RefreshSettings { Interval = 30 });
 
-            return settings.Object;
-        }
-
-        private IServiceProvider ACacheAndTheForecaster()
-        {
-            var services = new Mock<IServiceProvider>();
-            services.Setup(provider => provider.GetService(typeof(Cache<string, object>))).Returns(new Cache<string, object>());
-            services.Setup(provider => provider.GetService(typeof(IHowManyForecaster))).Returns(Forecaster);
-
-            return services.Object;
+            return new UnitMetricsCaches(new Cache<string, object>(), settings.Object);
         }
     }
 }

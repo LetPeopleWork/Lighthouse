@@ -1,4 +1,3 @@
-using Lighthouse.Backend.Cache;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
@@ -10,16 +9,13 @@ using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 {
-    public abstract class BaseMetricsService(int refreshRateInMinutes, IServiceProvider serviceProvider, ILighthouseClock clock)
+    public abstract class BaseMetricsService(UnitMetricsCaches caches, IHowManyForecaster forecaster, ILighthouseClock clock)
     {
-        /// <summary>
-        /// Derived services forward the clock here rather than capturing it themselves (CS9107).
-        /// </summary>
+        // A derived service reads the caches and the clock from here. If it used its own constructor parameters
+        // instead, each of the two would be kept twice, and the compiler warns about that.
+        protected UnitMetricsCaches Caches { get; } = caches;
+
         protected ILighthouseClock Clock { get; } = clock;
-
-        private Cache<string, object> MetricsCache => field ??= serviceProvider.GetRequiredService<Cache<string, object>>();
-
-        private IHowManyForecaster HowManyForecaster => field ??= serviceProvider.GetRequiredService<IHowManyForecaster>();
 
         protected record InfoMetric(int Value);
 
@@ -632,7 +628,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             var numberOfDays = 30;
 
-            var howManyForecast = HowManyForecaster.HowMany(throughput, numberOfDays);
+            var howManyForecast = forecaster.HowMany(throughput, numberOfDays);
 
             return new ForecastPredictabilityScore(howManyForecast);
         }
@@ -1076,37 +1072,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return wasStartedOnOrAfterDay && wasClosedOnOrAfterDay;
         }
 
-        protected TMetric GetFromCacheIfExists<TMetric, TEntity>(TEntity entity, string metricIdentifier, Func<TMetric> calculateMetric, ILogger logger) where TMetric : class where TEntity : class, IEntity
-        {
-            var cacheKey = MetricsCacheKey.For(entity, metricIdentifier);
-
-            var cachedMetric = GetMetricFromCache<TMetric>(cacheKey);
-
-            if (cachedMetric != null)
-            {
-                logger.LogDebug("Found {CacheKey} in Cache - Don't calculate", cacheKey);
-                return cachedMetric;
-            }
-
-            logger.LogDebug("Did not find {CacheKey} in Cache - Recalculating", cacheKey);
-            var metric = calculateMetric();
-
-            StoreMetricInCache(cacheKey, metric);
-
-            return metric;
-        }
-
-        protected void InvalidateMetrics<TEntity>(TEntity entity, ILogger logger) where TEntity : class, IEntity
-        {
-            logger.LogDebug("Invalidating Metrics for Entity Id: {EntityId}", entity.Id);
-            var ownerPrefix = MetricsCacheKey.PrefixFor(entity);
-            var entityKeys = MetricsCache.Keys.Where(k => k.StartsWith(ownerPrefix)).ToList();
-            foreach (var entry in entityKeys)
-            {
-                MetricsCache.Remove(entry);
-            }
-        }
-
         protected static ThroughputInfoDto BuildThroughputInfoDto(
             int currentTotal,
             int previousTotal,
@@ -1481,19 +1446,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             }
 
             return runChartData;
-        }
-
-        private void StoreMetricInCache<TMetric>(string key, TMetric metric) where TMetric : class
-        {
-            MetricsCache.Remove(key);
-            MetricsCache.Store(key, metric, TimeSpan.FromMinutes(refreshRateInMinutes));
-        }
-
-        private TMetric? GetMetricFromCache<TMetric>(string key) where TMetric : class
-        {
-            var metric = MetricsCache.Get(key);
-
-            return metric as TMetric;
         }
     }
 }

@@ -4,129 +4,56 @@ using Lighthouse.Backend.Modules.FlowMetrics.Application;
 namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 {
     /// <summary>
-    /// Teams and Portfolios are numbered in separate tables, so Team 3 and Portfolio 3 both exist and
-    /// both have metrics remembered in the same in-process cache. Every metric below is asked of both
-    /// owners under the same name, so if the owner's kind is missing from the key, one owner is served
-    /// the other's numbers and clearing one owner clears the other too.
-    ///
-    /// Every family listed is one both owners cache under a name built from the same id and metric.
-    /// A family added to both goes through the same builder, which is the point of having one.
-    ///
-    /// Two of the tests hold whether or not the owner's kind is part of the name: clearing an owner
-    /// reaches all of its own metrics, and clearing Team 1 leaves Team 11 alone.
+    /// The metrics of every unit are remembered side by side in one cache, under the same metric names. So the key has
+    /// to tell any two units apart, also when their numbers are the same or one number starts with the other, and the
+    /// prefix that drops a unit's metrics has to reach all of its own and none of another unit's.
     /// </summary>
     [TestFixture]
-    [Category("story-6251-team-feature-size")]
-    [Category("slice-00")]
-    [Category("us-00")]
     public class MetricsCacheKeyTest
     {
-        private static readonly string[] MetricsBothOwnersRemember =
-        [
-            "Throughput_2026-08-18_2026-09-16",
-            "StartedItems_2026-08-18_2026-09-16",
-            "ForecastPredictabilityScore_2026-08-18_2026-09-16",
-            "CycleTimePercentiles_2026-08-18_2026-09-16",
-            "WorkItemAgePercentiles_2026-09-16",
-            "NamedCycleTimePercentiles_2026-08-18_2026-09-16_Def_7",
-            "AgeInStatePercentiles_2026-08-18_2026-09-16",
-            "CumulativeStateTime_2026-08-18_2026-09-16",
-            "FlowEfficiencyInfo_2026-08-18_2026-09-16",
-            "CumulativeStateTime_Items_In Progress_2026-08-18_2026-09-16",
-            "CumulativeStateTime_Candidates_2026-08-18_2026-09-16",
-            "EstimationVsCycleTime_2026-08-18_2026-09-16",
-            "TotalWorkItemAge_2026-09-16",
-            "WipSnapshot_2026-09-16",
-            "ThroughputInfo_2026-08-18_2026-09-16",
-            "ArrivalsInfo_2026-08-18_2026-09-16",
-            "WipOverviewInfo_2026-08-18_2026-09-16",
-            "TotalWorkItemAgeInfo_2026-08-18_2026-09-16",
-            "PredictabilityScoreInfo_2026-08-18_2026-09-16",
-            "CycleTimePercentilesInfo_2026-08-18_2026-09-16",
-            "CycleTimePercentilesInfo_2026-08-18_2026-09-16_Def_7",
-        ];
+        private const string Throughput = "Throughput_2026-08-18_2026-09-16";
 
-        // Ids that share digits, so a prefix that forgot where the id ends would reach a neighbour.
-        private static readonly int[] Ids = [1, 3, 10, 11, 42];
+        private const string CycleTimes = "CycleTimePercentiles_2026-08-18_2026-09-16_Def_7";
 
-        [TestCaseSource(nameof(MetricsBothOwnersRemember))]
-        [Category("error")]
-        [Category("contract-shape:pure-function")]
-        public void A_Team_and_a_Portfolio_with_the_same_id_never_share_a_remembered_metric(string metric)
+        [TestCaseSource(nameof(UnitsThatAreEasyToMixUp))]
+        public void Two_units_never_share_a_key_and_the_prefix_of_one_never_reaches_the_other(UnitId one, UnitId other)
         {
-            foreach (var id in Ids)
-            {
-                Assert.That(
-                    TeamKey(id, metric),
-                    Is.Not.EqualTo(PortfolioKey(id, metric)),
-                    $"Team {id} and Portfolio {id} would be served each other's {metric}.");
-            }
-        }
-
-        [TestCaseSource(nameof(MetricsBothOwnersRemember))]
-        [Category("error")]
-        [Category("contract-shape:bounded-change")]
-        public void Clearing_one_owner_reaches_none_of_the_other_owner_s_metrics(string metric)
-        {
-            foreach (var id in Ids)
-            {
-                var teamKey = TeamKey(id, metric);
-                var portfolioKey = PortfolioKey(id, metric);
-
-                using (Assert.EnterMultipleScope())
-                {
-                    Assert.That(portfolioKey, Does.Not.StartWith(TeamPrefix(id)),
-                        $"Clearing Team {id} would also clear Portfolio {id}'s {metric}.");
-                    Assert.That(teamKey, Does.Not.StartWith(PortfolioPrefix(id)),
-                        $"Clearing Portfolio {id} would also clear Team {id}'s {metric}.");
-                }
-            }
-        }
-
-        [TestCaseSource(nameof(MetricsBothOwnersRemember))]
-        [Category("contract-shape:unbounded-preservation")]
-        public void Clearing_an_owner_reaches_every_one_of_its_own_metrics(string metric)
-        {
-            foreach (var id in Ids)
-            {
-                using (Assert.EnterMultipleScope())
-                {
-                    Assert.That(TeamKey(id, metric), Does.StartWith(TeamPrefix(id)),
-                        $"Clearing Team {id} would leave its {metric} behind.");
-                    Assert.That(PortfolioKey(id, metric), Does.StartWith(PortfolioPrefix(id)),
-                        $"Clearing Portfolio {id} would leave its {metric} behind.");
-                }
-            }
-        }
-
-        // Team 11's id starts with Team 1's, so a prefix that does not mark where the id ends would
-        // clear both.
-        [Test]
-        [Category("error")]
-        [Category("contract-shape:unbounded-preservation")]
-        public void Clearing_one_owner_reaches_no_other_owner_of_the_same_kind()
-        {
-            const string metric = "ThroughputInfo_2026-08-18_2026-09-16";
-
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(TeamKey(11, metric), Does.Not.StartWith(TeamPrefix(1)));
-                Assert.That(PortfolioKey(11, metric), Does.Not.StartWith(PortfolioPrefix(1)));
+                Assert.That(MetricsCacheKey.For(one, Throughput), Is.Not.EqualTo(MetricsCacheKey.For(other, Throughput)), "The two units would be served each other's numbers.");
+                Assert.That(MetricsCacheKey.For(one, Throughput), Does.Not.StartWith(MetricsCacheKey.PrefixFor(other)), "Dropping the second unit would also drop the first.");
+                Assert.That(MetricsCacheKey.For(other, Throughput), Does.Not.StartWith(MetricsCacheKey.PrefixFor(one)), "Dropping the first unit would also drop the second.");
             }
         }
 
-        // The owner's kind travels in the type argument, so each owner is named as its own type, the
-        // way the metrics services pass it.
-        private static string TeamKey(int id, string metric) => MetricsCacheKey.For<Team>(ATeam(id), metric);
+        [TestCaseSource(nameof(AUnitOnEachLevel))]
+        public void The_prefix_of_a_unit_reaches_every_metric_of_its_own(UnitId unit)
+        {
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(MetricsCacheKey.For(unit, Throughput), Does.StartWith(MetricsCacheKey.PrefixFor(unit)));
+                Assert.That(MetricsCacheKey.For(unit, CycleTimes), Does.StartWith(MetricsCacheKey.PrefixFor(unit)));
+                Assert.That(MetricsCacheKey.For(unit, Throughput), Is.Not.EqualTo(MetricsCacheKey.For(unit, CycleTimes)), "Two metrics of the unit would overwrite each other.");
+            }
+        }
 
-        private static string PortfolioKey(int id, string metric) => MetricsCacheKey.For<Portfolio>(APortfolio(id), metric);
+        private static IEnumerable<TestCaseData> UnitsThatAreEasyToMixUp()
+        {
+            yield return new TestCaseData(LeafUnit(3), UnitOnLevel(2, 3)).SetArgDisplayNames("leaf unit 3", "unit 3 on level 2");
+            yield return new TestCaseData(UnitOnLevel(2, 3), UnitOnLevel(3, 3)).SetArgDisplayNames("unit 3 on level 2", "unit 3 on level 3");
+            yield return new TestCaseData(LeafUnit(1), LeafUnit(11)).SetArgDisplayNames("leaf unit 1", "leaf unit 11");
+            yield return new TestCaseData(LeafUnit(12), UnitOnLevel(11, 2)).SetArgDisplayNames("leaf unit 12", "unit 2 on level 11");
+        }
 
-        private static string TeamPrefix(int id) => MetricsCacheKey.PrefixFor<Team>(ATeam(id));
+        private static IEnumerable<TestCaseData> AUnitOnEachLevel()
+        {
+            yield return new TestCaseData(LeafUnit(3)).SetArgDisplayNames("leaf unit");
+            yield return new TestCaseData(UnitOnLevel(2, 3)).SetArgDisplayNames("unit on level 2");
+            yield return new TestCaseData(UnitOnLevel(3, 3)).SetArgDisplayNames("unit on level 3");
+        }
 
-        private static string PortfolioPrefix(int id) => MetricsCacheKey.PrefixFor<Portfolio>(APortfolio(id));
+        private static UnitId LeafUnit(int number) => UnitOnLevel(1, number);
 
-        private static Team ATeam(int id) => new() { Id = id, Name = $"Team {id}" };
-
-        private static Portfolio APortfolio(int id) => new() { Id = id, Name = $"Portfolio {id}" };
+        private static UnitId UnitOnLevel(int level, int number) => new(LevelId.FromNumber(level), number);
     }
 }

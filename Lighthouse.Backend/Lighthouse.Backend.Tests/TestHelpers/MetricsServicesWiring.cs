@@ -30,6 +30,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         public static IServiceCollection AddMetricsServices(this IServiceCollection services)
         {
             services.TryAddSingleton<Cache<string, object>>();
+            services.TryAddScoped<UnitMetricsCaches>();
             services.TryAddScoped<ItemSizes>();
             services.TryAddScoped<ITeamMetricsService, TeamMetricsService>();
             services.TryAddScoped<IUpperUnitMetricsService, UpperUnitMetricsService>();

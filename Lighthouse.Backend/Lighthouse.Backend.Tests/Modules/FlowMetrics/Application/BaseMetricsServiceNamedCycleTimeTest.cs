@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 
 namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 {
@@ -245,8 +246,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             };
         }
 
-        private sealed class TestableBaseMetricsService(IServiceProvider serviceProvider)
-            : BaseMetricsService(1, serviceProvider, TestToday.Clock)
+        private sealed class TestableBaseMetricsService(UnitMetricsCaches caches, IHowManyForecaster forecaster)
+            : BaseMetricsService(caches, forecaster, TestToday.Clock)
         {
             public static int? NamedDays(WorkItem item, IReadOnlyList<string> allStatesInOrder, string startState, string endState)
             {

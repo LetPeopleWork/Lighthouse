@@ -42,6 +42,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ("MetricsCacheKeyTest", "Application"),
             ("OverTimeGapReconcilerTest", "Application"),
             ("PercentileSnapshotWriterTest", "Application"),
+            ("UnitMetricsCachesTest", "Application"),
             ("UpperUnitMetricsServiceTests", "Application"),
             ("ProcessBehaviorSnapshotWriterTest", "Application"),
             ("TeamMetricsServiceSnapshotTests", "Application"),
