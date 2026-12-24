@@ -199,6 +199,7 @@ list, **"You don't have access to these reports."**, in the place and style of t
 | M3 | DELIVER starts with an independent architecture review of the design, before the first oracle |
 | M4 | This DELIVER covers Story #6960 (S1) only. S2 to S5 (Story #6970) come later, as an nwdes feature of their own |
 | M5 | S1 wraps up with refactor and review, mutation testing runs once at the end, and S1 is pushed to main once its gates are green |
+| M6 | After the second architecture review: fix its one new finding (the blocked-mode refusal belongs in the Domain of Access) and go on without a third round. The architecture tests check the placement, and the final review sees the whole candidate |
 
 ## Wave: DELIVER / Corrections to the design (2026-12-24, taken in AFK mode, before the oracle)
 
