@@ -156,7 +156,847 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A reader asks for the reports of three units that share one number on levels 1, 2 and 3.
+</code></pre>
+
+<pre><code>Each unit answers exactly its own stored reports, with names, days and cap facts.
+</code></pre>
+
+<pre><code>A reader sees the right list for a unit on any level.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>A_reader_of_units_on_three_levels_sees_the_own_reports_of_each</p>
+
 <p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Someone without the right asks for a stored unit and for a number no unit has, on levels 1, 2 and 3.
+</code></pre>
+
+<pre><code>No unit and the reason not allowed; both whole answers are the same text apart from the number sent.
+</code></pre>
+
+<pre><code>Nobody learns from a refusal whether a unit exists.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>Someone_who_may_not_read_a_unit_is_told_the_same_whether_or_not_it_exists</p>
+
+<pre><code>The two answers take a different time.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A reader asks for a number that only another level has, and for levels 0 and -1.
+</code></pre>
+
+<pre><code>No unit and the reason not found.
+</code></pre>
+
+<pre><code>A reader is told that there is no such unit on this level.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>A_number_that_names_no_unit_on_the_level_asked_is_not_found</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>With access rules off and nobody signed in, a stored and a missing unit are asked for.
+</code></pre>
+
+<pre><code>The stored unit is answered with its cap facts; the missing one is not found.
+</code></pre>
+
+<pre><code>An instance without access rules works as it does today.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>With_access_rules_off_and_nobody_signed_in_every_stored_unit_is_read_and_a_missing_one_is_not_found</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The list and one refusal are asked for with the data of the two committed sample answers.
+</code></pre>
+
+<pre><code>Both answers equal the samples byte for byte.
+</code></pre>
+
+<pre><code>The screens are tested with answers the server really gives.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>The_list_and_the_refusal_are_the_sample_answers_the_frontend_is_tested_with</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Another field of the schema leads to a unit without checking the right itself.
+</code></pre>
+
+<pre><code>The reports field refuses there too, and answers whoever has the right.
+</code></pre>
+
+<pre><code>A later way to a unit cannot open its reports by accident.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>The_reports_of_a_unit_stay_closed_when_another_way_leads_to_the_unit</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A unit is deleted after it was found and before its list is read.
+</code></pre>
+
+<pre><code>No unit and the reason not found, not an empty list.
+</code></pre>
+
+<pre><code>A deleted unit never looks like a unit without reports.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>A_unit_deleted_while_its_list_is_read_is_not_found</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Reading the list fails unexpectedly.
+</code></pre>
+
+<pre><code>An error with no internal text; the cause stands in the log.
+</code></pre>
+
+<pre><code>The reader sees no internals and the operator finds the cause.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>An_unexpected_failure_shows_no_internals_and_leaves_its_cause_in_the_log</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>One request asks for the lists of forty units, another for fifty.
+</code></pre>
+
+<pre><code>Forty are answered; fifty are refused before any list is read.
+</code></pre>
+
+<pre><code>One request cannot overload the server.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>The_lists_of_forty_units_are_answered_in_one_request_and_of_fifty_are_refused_before_anything_is_read</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>A caller asks the schema to describe itself.
+</code></pre>
+
+<pre><code>An error and no description.
+</code></pre>
+
+<pre><code>A running instance does not hand out its schema.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>The_schema_does_not_describe_itself_to_a_caller</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>The schema the code builds is compared with the committed schema file.
+</code></pre>
+
+<pre><code>They are equal; a difference is shown with the way to renew the file.
+</code></pre>
+
+<pre><code>A schema change nobody committed stops the fast tests.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs</p>
+
+<p>The_committed_schema_is_the_schema_the_code_builds</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>All names of the built schema are read.
+</code></pre>
+
+<pre><code>It offers a unit with its reports, and no name says team or portfolio.
+</code></pre>
+
+<pre><code>One question works for units on every level.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs</p>
+
+<p>The_schema_names_units_on_levels_and_never_the_two_kinds_of_unit_from_before</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>Every field that reads or writes in the production schema is scanned.
+</code></pre>
+
+<pre><code>Each declares its access check, and the fields of a unit are among them.
+</code></pre>
+
+<pre><code>A field nobody protected cannot ship.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs</p>
+
+<p>EveryFieldOfTheProductionSchemaDeclaresItsAccess</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>Made-up fields with no declaration, an empty or too short reason, or both declarations are scanned.
+</code></pre>
+
+<pre><code>Each one is named with what is wrong.
+</code></pre>
+
+<pre><code>The developer is told which field to protect.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs</p>
+
+<p>ASchemaFieldWithoutARealDeclarationIsReported</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>Made-up fields claim a unit read but take no unit, only a level or only a number.
+</code></pre>
+
+<pre><code>The schema is not built and the field is named.
+</code></pre>
+
+<pre><code>A check that cannot know its unit cannot ship.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs</p>
+
+<p>AUnitReadThatCannotTellWhichUnitStopsTheSchemaBuild</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Every kind of access requirement is translated for levels 0, 1, 2 and 3.
+</code></pre>
+
+<pre><code>Each gives the right that the REST addresses use.
+</code></pre>
+
+<pre><code>The same people may read a unit as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Contracts/RightOnLevelTest.cs</p>
+
+<p>RightOnLevelTest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>The address is asked with a valid key, with no key and with a wrong key.
+</code></pre>
+
+<pre><code>The key of a reader gets the list; the others get 401.
+</code></pre>
+
+<pre><code>Scripts with a key keep working and strangers stay out.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/GraphQlAddressWireContractTest.cs</p>
+
+<p>A_key_reads_what_its_owner_may_read_and_a_caller_with_no_key_or_a_wrong_one_is_not_signed_in</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Sign-in is on and no premium license covers it.
+</code></pre>
+
+<pre><code>403 with the same text as another address of the server.
+</code></pre>
+
+<pre><code>Blocked mode closes the new address too.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/GraphQlAddressWireContractTest.cs</p>
+
+<p>In_blocked_mode_the_address_refuses_as_the_other_addresses_do</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>The address gets a GET, a plain text body and a refused body.
+</code></pre>
+
+<pre><code>405, 415, and 400 with an error in GraphQL shape.
+</code></pre>
+
+<pre><code>Only a proper request reaches the data.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/GraphQlAddressWireContractTest.cs</p>
+
+<p>Only_a_JSON_body_that_is_posted_reaches_the_schema</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Bodies with a query alone, with a name and variables, with both null, and with an unknown property are read.
+</code></pre>
+
+<pre><code>Query, name and variables are taken as sent.
+</code></pre>
+
+<pre><code>Every usual client is understood.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/GraphQlRequestBodyTest.cs</p>
+
+<p>A_body_with_query_text_is_a_request</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Broken JSON, an empty body, a list, a plain value and properties of the wrong kind are read.
+</code></pre>
+
+<pre><code>Each is refused with 400.
+</code></pre>
+
+<pre><code>A caller learns that the request is wrong, not that the server failed.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/GraphQlRequestBodyTest.cs</p>
+
+<p>Any_other_body_is_a_bad_request</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>A body of exactly 102400 bytes, one byte more, and an endless one are read without a stated length.
+</code></pre>
+
+<pre><code>The first is taken, the second is refused with 413, and reading stops at the limit.
+</code></pre>
+
+<pre><code>Nobody fills the memory of the server.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/GraphQlRequestBodyTest.cs</p>
+
+<p>A_body_of_exactly_the_limit_is_taken_and_one_byte_more_is_too_large; Reading_stops_once_the_body_is_above_the_limit</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Operation names that are plain, start with an underscore or have 100 characters, and nine texts that are no such name.
+</code></pre>
+
+<pre><code>The three names are kept; the nine become unnamed.
+</code></pre>
+
+<pre><code>Nobody can forge a log entry.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/GraphQlRequestBodyTest.cs</p>
+
+<p>An_operation_name_stands_in_the_log_as_sent; Any_other_operation_name_is_unnamed_in_the_log</p>
+
+<pre><code>The address writes the name as sent to the log and not the cleaned one.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The frontend posts a question to the server and, in the desktop app, before and after the server has started.
+</code></pre>
+
+<pre><code>It waits for the start, then always uses the one address, sends query and variables, and hands on the data.
+</code></pre>
+
+<pre><code>Reports load on a server and in the desktop app.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/services/Api/askGraphQl.test.ts</p>
+
+<p>reaches the one address of the server with every question, early or late; waits until the server has started, then reaches it where it listens, early or late; posts the query and its variables, and hands on the data</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>The answer is a named refusal, a blocked-mode refusal, an unexpected error with status 200, or a web page.
+</code></pre>
+
+<pre><code>Only the two named refusals carry their reason; every other failure is one the screens already know.
+</code></pre>
+
+<pre><code>Each failure gets the look it has today.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/services/Api/askGraphQl.test.ts</p>
+
+<p>fails with the reason %s when the answer names it; does not take blocked mode for a unit that may not be read; fails for no named reason on an unexpected error %s, though the status is 200; says that the page is outdated when it is answered with a web page</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The frontend reads the two committed sample answers.
+</code></pre>
+
+<pre><code>The list as the screens know it, with level and number filled and nothing made up for an unknown value; the refusal with its reason.
+</code></pre>
+
+<pre><code>The list shows the same facts as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.test.ts</p>
+
+<p>reads the server&#x27;s list as the screens know it, with the unit each report is on; fails with the reason not-allowed on the server&#x27;s refusal</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A shown list is read again after the right was taken away.
+</code></pre>
+
+<pre><code>You don&#x27;t have access to these reports. in place of the list, no Retry, and no second question.
+</code></pre>
+
+<pre><code>The reader learns at once why the list is gone.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.access.test.tsx</p>
+
+<p>replaces the list by the no-access text once access is gone, and does not ask again</p>
+
+<pre><code>The text stands in another style or place than the message about a missing report.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Blocked mode refuses the list with status 403.
+</code></pre>
+
+<pre><code>The could-not-load text with Retry, not the no-access text.
+</code></pre>
+
+<pre><code>Blocked mode looks as it does today.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.access.test.tsx</p>
+
+<p>says that the reports could not be loaded, with Retry, when blocked mode refuses with the same status</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>A query of the frontend asks for a field the committed schema does not have.
+</code></pre>
+
+<pre><code>The frontend build stops and names the query and the field.
+</code></pre>
+
+<pre><code>A wrong question never reaches a user.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/codegen.ts</p>
+
+<p>The step of the frontend build that generates the types of the queries</p>
+
+<pre><code>Nothing has observed this yet: the craft creates this step, and must show once that a query with an unknown field stops the build and is named.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>The compiled modules are read for uses of another module outside its published types.
+</code></pre>
+
+<pre><code>Every such use is on the known list, so a new one is named.
+</code></pre>
+
+<pre><code>No module can quietly depend on the inside of another.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs</p>
+
+<p>EveryEdgeFromOneContextIntoAnotherOutsideItsContracts_IsListed_AndEveryListedEdgeIsStillMade</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The compiled reports module is read for any use of the signed-in caller.
+</code></pre>
+
+<pre><code>There is none.
+</code></pre>
+
+<pre><code>Who may read is decided in one place for every unit.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleArchUnitTest.cs</p>
+
+<p>The_Reports_module_never_sees_who_is_asking</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

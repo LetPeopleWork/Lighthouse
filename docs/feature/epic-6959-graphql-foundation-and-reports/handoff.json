@@ -1,9 +1,499 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_reader_of_units_on_three_levels_sees_the_own_reports_of_each",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs"
+},
+"expected": "F440",
+"stimulus": "F439",
+"user_result": "F441"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F286",
+"L1/F287",
+"L1/F288"
+],
+"still_passes_if": "F445",
+"test": "Someone_who_may_not_read_a_unit_is_told_the_same_whether_or_not_it_exists",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs"
+},
+"expected": "F443",
+"stimulus": "F442",
+"user_result": "F444"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L2/F291",
+"L2/F292",
+"L2/F293"
+],
+"test": "A_number_that_names_no_unit_on_the_level_asked_is_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs"
+},
+"expected": "F447",
+"stimulus": "F446",
+"user_result": "F448"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "With_access_rules_off_and_nobody_signed_in_every_stored_unit_is_read_and_a_missing_one_is_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs"
+},
+"expected": "F450",
+"stimulus": "F449",
+"user_result": "F451"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"test": "The_list_and_the_refusal_are_the_sample_answers_the_frontend_is_tested_with",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs"
+},
+"expected": "F453",
+"stimulus": "F452",
+"user_result": "F454"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_reports_of_a_unit_stay_closed_when_another_way_leads_to_the_unit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs"
+},
+"expected": "F456",
+"stimulus": "F455",
+"user_result": "F457"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_unit_deleted_while_its_list_is_read_is_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs"
+},
+"expected": "F459",
+"stimulus": "F458",
+"user_result": "F460"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "An_unexpected_failure_shows_no_internals_and_leaves_its_cause_in_the_log",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs"
+},
+"expected": "F462",
+"stimulus": "F461",
+"user_result": "F463"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_lists_of_forty_units_are_answered_in_one_request_and_of_fifty_are_refused_before_anything_is_read",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs"
+},
+"expected": "F465",
+"stimulus": "F464",
+"user_result": "F466"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_schema_does_not_describe_itself_to_a_caller",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs"
+},
+"expected": "F468",
+"stimulus": "F467",
+"user_result": "F469"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"test": "The_committed_schema_is_the_schema_the_code_builds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs"
+},
+"expected": "F471",
+"stimulus": "F470",
+"user_result": "F472"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"test": "The_schema_names_units_on_levels_and_never_the_two_kinds_of_unit_from_before",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs"
+},
+"expected": "F474",
+"stimulus": "F473",
+"user_result": "F475"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "EveryFieldOfTheProductionSchemaDeclaresItsAccess",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs"
+},
+"expected": "F477",
+"stimulus": "F476",
+"user_result": "F478"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "ASchemaFieldWithoutARealDeclarationIsReported",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs"
+},
+"expected": "F480",
+"stimulus": "F479",
+"user_result": "F481"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "AUnitReadThatCannotTellWhichUnitStopsTheSchemaBuild",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs"
+},
+"expected": "F483",
+"stimulus": "F482",
+"user_result": "F484"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F296",
+"L3/F297",
+"L3/F298",
+"L3/F299"
+],
+"test": "RightOnLevelTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Contracts/RightOnLevelTest.cs"
+},
+"expected": "F486",
+"stimulus": "F485",
+"user_result": "F487"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"test": "A_key_reads_what_its_owner_may_read_and_a_caller_with_no_key_or_a_wrong_one_is_not_signed_in",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/GraphQlAddressWireContractTest.cs"
+},
+"expected": "F489",
+"stimulus": "F488",
+"user_result": "F490"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"test": "In_blocked_mode_the_address_refuses_as_the_other_addresses_do",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/GraphQlAddressWireContractTest.cs"
+},
+"expected": "F492",
+"stimulus": "F491",
+"user_result": "F493"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"test": "Only_a_JSON_body_that_is_posted_reaches_the_schema",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/GraphQlAddressWireContractTest.cs"
+},
+"expected": "F495",
+"stimulus": "F494",
+"user_result": "F496"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F302"
+],
+"test": "A_body_with_query_text_is_a_request",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/GraphQlRequestBodyTest.cs"
+},
+"expected": "F498",
+"stimulus": "F497",
+"user_result": "F499"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F303",
+"L4/F304",
+"L4/F305"
+],
+"test": "Any_other_body_is_a_bad_request",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/GraphQlRequestBodyTest.cs"
+},
+"expected": "F501",
+"stimulus": "F500",
+"user_result": "F502"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F408"
+],
+"test": "A_body_of_exactly_the_limit_is_taken_and_one_byte_more_is_too_large; Reading_stops_once_the_body_is_above_the_limit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/GraphQlRequestBodyTest.cs"
+},
+"expected": "F504",
+"stimulus": "F503",
+"user_result": "F505"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F410",
+"L5/F411",
+"L5/F412",
+"L5/F413"
+],
+"still_passes_if": "F509",
+"test": "An_operation_name_stands_in_the_log_as_sent; Any_other_operation_name_is_unnamed_in_the_log",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/GraphQlRequestBodyTest.cs"
+},
+"expected": "F507",
+"stimulus": "F506",
+"user_result": "F508"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "reaches the one address of the server with every question, early or late; waits until the server has started, then reaches it where it listens, early or late; posts the query and its variables, and hands on the data",
+"test_path": "Lighthouse.Frontend/src/services/Api/askGraphQl.test.ts"
+},
+"expected": "F511",
+"stimulus": "F510",
+"user_result": "F512"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "fails with the reason %s when the answer names it; does not take blocked mode for a unit that may not be read; fails for no named reason on an unexpected error %s, though the status is 200; says that the page is outdated when it is answered with a web page",
+"test_path": "Lighthouse.Frontend/src/services/Api/askGraphQl.test.ts"
+},
+"expected": "F514",
+"stimulus": "F513",
+"user_result": "F515"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"test": "reads the server's list as the screens know it, with the unit each report is on; fails with the reason not-allowed on the server's refusal",
+"test_path": "Lighthouse.Frontend/src/modules/reports/ReportsApi.test.ts"
+},
+"expected": "F517",
+"stimulus": "F516",
+"user_result": "F518"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F522",
+"test": "replaces the list by the no-access text once access is gone, and does not ask again",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.access.test.tsx"
+},
+"expected": "F520",
+"stimulus": "F519",
+"user_result": "F521"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "says that the reports could not be loaded, with Retry, when blocked mode refuses with the same status",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.access.test.tsx"
+},
+"expected": "F524",
+"stimulus": "F523",
+"user_result": "F525"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F529",
+"test": "The step of the frontend build that generates the types of the queries",
+"test_path": "Lighthouse.Frontend/codegen.ts"
+},
+"expected": "F527",
+"stimulus": "F526",
+"user_result": "F528"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"test": "EveryEdgeFromOneContextIntoAnotherOutsideItsContracts_IsListed_AndEveryListedEdgeIsStillMade",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs"
+},
+"expected": "F531",
+"stimulus": "F530",
+"user_result": "F532"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "The_Reports_module_never_sees_who_is_asking",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleArchUnitTest.cs"
+},
+"expected": "F534",
+"stimulus": "F533",
+"user_result": "F535"
+}
+]
+},
 "counters": {
 "B": 11,
 "D": 19,
 "E": 10,
-"F": 438,
+"F": 535,
 "K": 10,
 "L": 5,
 "P": 11,
@@ -2593,12 +3083,109 @@
 "F436": "Tests that inject one chosen fault do not see what a real failure in a released, running server puts into the response.",
 "F437": "In a disposable copy of the delivered candidate, when a field that the report list asks for is removed or renamed in the published GraphQL schema, the frontend build or the fast tests fail and the message names that field.",
 "F438": "A passing build on the matching schema does not show that a mismatch is caught at all, or that the message names the field.",
+"F439": "A reader asks for the reports of three units that share one number on levels 1, 2 and 3.",
 "F44": "No formal model: the slice adds no state, order, protocol or concurrency. The access answer is one total function over three classes of level, right or no right, and unit present or absent, so finite tests cover every class. Nothing is claimed as proved.",
+"F440": "Each unit answers exactly its own stored reports, with names, days and cap facts.",
+"F441": "A reader sees the right list for a unit on any level.",
+"F442": "Someone without the right asks for a stored unit and for a number no unit has, on levels 1, 2 and 3.",
+"F443": "No unit and the reason not allowed; both whole answers are the same text apart from the number sent.",
+"F444": "Nobody learns from a refusal whether a unit exists.",
+"F445": "The two answers take a different time.",
+"F446": "A reader asks for a number that only another level has, and for levels 0 and -1.",
+"F447": "No unit and the reason not found.",
+"F448": "A reader is told that there is no such unit on this level.",
+"F449": "With access rules off and nobody signed in, a stored and a missing unit are asked for.",
+"F450": "The stored unit is answered with its cap facts; the missing one is not found.",
+"F451": "An instance without access rules works as it does today.",
+"F452": "The list and one refusal are asked for with the data of the two committed sample answers.",
+"F453": "Both answers equal the samples byte for byte.",
+"F454": "The screens are tested with answers the server really gives.",
+"F455": "Another field of the schema leads to a unit without checking the right itself.",
+"F456": "The reports field refuses there too, and answers whoever has the right.",
+"F457": "A later way to a unit cannot open its reports by accident.",
+"F458": "A unit is deleted after it was found and before its list is read.",
+"F459": "No unit and the reason not found, not an empty list.",
+"F460": "A deleted unit never looks like a unit without reports.",
+"F461": "Reading the list fails unexpectedly.",
+"F462": "An error with no internal text; the cause stands in the log.",
+"F463": "The reader sees no internals and the operator finds the cause.",
+"F464": "One request asks for the lists of forty units, another for fifty.",
+"F465": "Forty are answered; fifty are refused before any list is read.",
+"F466": "One request cannot overload the server.",
+"F467": "A caller asks the schema to describe itself.",
+"F468": "An error and no description.",
+"F469": "A running instance does not hand out its schema.",
 "F47": "The declarations are two plain attributes in Modules/Access/Contracts: UnitRead, and ChecksAccessItself with a written reason. They derive from System.Attribute only and name no Hot Chocolate type. Access reads them while the schema is built and puts its check in front of the resolver. A declaration for writing comes with the first operation that writes.",
+"F470": "The schema the code builds is compared with the committed schema file.",
+"F471": "They are equal; a difference is shown with the way to renew the file.",
+"F472": "A schema change nobody committed stops the fast tests.",
+"F473": "All names of the built schema are read.",
+"F474": "It offers a unit with its reports, and no name says team or portfolio.",
+"F475": "One question works for units on every level.",
+"F476": "Every field that reads or writes in the production schema is scanned.",
+"F477": "Each declares its access check, and the fields of a unit are among them.",
+"F478": "A field nobody protected cannot ship.",
+"F479": "Made-up fields with no declaration, an empty or too short reason, or both declarations are scanned.",
+"F480": "Each one is named with what is wrong.",
+"F481": "The developer is told which field to protect.",
+"F482": "Made-up fields claim a unit read but take no unit, only a level or only a number.",
+"F483": "The schema is not built and the field is named.",
+"F484": "A check that cannot know its unit cannot ship.",
+"F485": "Every kind of access requirement is translated for levels 0, 1, 2 and 3.",
+"F486": "Each gives the right that the REST addresses use.",
+"F487": "The same people may read a unit as before.",
+"F488": "The address is asked with a valid key, with no key and with a wrong key.",
+"F489": "The key of a reader gets the list; the others get 401.",
+"F490": "Scripts with a key keep working and strangers stay out.",
+"F491": "Sign-in is on and no premium license covers it.",
+"F492": "403 with the same text as another address of the server.",
+"F493": "Blocked mode closes the new address too.",
+"F494": "The address gets a GET, a plain text body and a refused body.",
+"F495": "405, 415, and 400 with an error in GraphQL shape.",
+"F496": "Only a proper request reaches the data.",
+"F497": "Bodies with a query alone, with a name and variables, with both null, and with an unknown property are read.",
+"F498": "Query, name and variables are taken as sent.",
+"F499": "Every usual client is understood.",
 "F5": "A report opens with the same numbers as today, on screen and in the PDF",
 "F50": "level and number on Unit are resolver methods of UnitType marked ChecksAccessItself, because they only give back the key the caller named and unit has already checked the right. The shared-kernel UnitId stays without attributes.",
+"F500": "Broken JSON, an empty body, a list, a plain value and properties of the wrong kind are read.",
+"F501": "Each is refused with 400.",
+"F502": "A caller learns that the request is wrong, not that the server failed.",
+"F503": "A body of exactly 102400 bytes, one byte more, and an endless one are read without a stated length.",
+"F504": "The first is taken, the second is refused with 413, and reading stops at the limit.",
+"F505": "Nobody fills the memory of the server.",
+"F506": "Operation names that are plain, start with an underscore or have 100 characters, and nine texts that are no such name.",
+"F507": "The three names are kept; the nine become unnamed.",
+"F508": "Nobody can forge a log entry.",
+"F509": "The address writes the name as sent to the log and not the cleaned one.",
 "F51": "Without the right the answer is not allowed, whether or not the unit exists. With the right a missing unit is not found, and never the unit with the same number on another level.",
+"F510": "The frontend posts a question to the server and, in the desktop app, before and after the server has started.",
+"F511": "It waits for the start, then always uses the one address, sends query and variables, and hands on the data.",
+"F512": "Reports load on a server and in the desktop app.",
+"F513": "The answer is a named refusal, a blocked-mode refusal, an unexpected error with status 200, or a web page.",
+"F514": "Only the two named refusals carry their reason; every other failure is one the screens already know.",
+"F515": "Each failure gets the look it has today.",
+"F516": "The frontend reads the two committed sample answers.",
+"F517": "The list as the screens know it, with level and number filled and nothing made up for an unknown value; the refusal with its reason.",
+"F518": "The list shows the same facts as before.",
+"F519": "A shown list is read again after the right was taken away.",
 "F52": "Level and number are 32-bit whole numbers with no further range in the schema. Level 1 is the leaf level, every number above 1 is an upper level, 0 and below names no level.",
+"F520": "You don't have access to these reports. in place of the list, no Retry, and no second question.",
+"F521": "The reader learns at once why the list is gone.",
+"F522": "The text stands in another style or place than the message about a missing report.",
+"F523": "Blocked mode refuses the list with status 403.",
+"F524": "The could-not-load text with Retry, not the no-access text.",
+"F525": "Blocked mode looks as it does today.",
+"F526": "A query of the frontend asks for a field the committed schema does not have.",
+"F527": "The frontend build stops and names the query and the field.",
+"F528": "A wrong question never reaches a user.",
+"F529": "Nothing has observed this yet: the craft creates this step, and must show once that a query with an unknown field stops the build and is named.",
+"F530": "The compiled modules are read for uses of another module outside its published types.",
+"F531": "Every such use is on the known list, so a new one is named.",
+"F532": "No module can quietly depend on the inside of another.",
+"F533": "The compiled reports module is read for any use of the signed-in caller.",
+"F534": "There is none.",
+"F535": "Who may read is decided in one place for every unit.",
 "F54": "No name in the schema contains Team or Portfolio, and the old ownerKind is not carried over.",
 "F55": "The REST endpoints keep working unchanged. The OpenAPI document does not change.",
 "F56": "GraphQL works with API keys and may still change. No usage-data event.",

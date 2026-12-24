@@ -49,6 +49,7 @@ using System.Data.Common;
 using Microsoft.Extensions.Http;
 using Microsoft.Extensions.Options;
 using Serilog;
+using HotChocolate.Execution.Configuration;
 using StackExchange.Redis;
 using System.Collections.Concurrent;
 using System.Globalization;
@@ -1254,6 +1255,12 @@ namespace Lighthouse.Backend
 
             return 60;
         }
+
+        /// <summary>The one method that joins every part of the GraphQL schema. No part exists yet, so the schema answers no field.</summary>
+        internal static IRequestExecutorBuilder AddGraphQlSchema(IServiceCollection services)
+            => services.AddGraphQL()
+                .AddQueryType(query => query.Name("Query"))
+                .ModifyOptions(options => options.StrictValidation = false);
 
         private static void RegisterServices(WebApplicationBuilder builder)
         {
