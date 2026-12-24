@@ -738,6 +738,10 @@
 },
 {
 "change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Startup/PublishedKeys.cs"
+},
+{
+"change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs"
 },
 {
@@ -751,6 +755,10 @@
 {
 "change": "Extend",
 "path": "docs/Installation/authentication.md"
+},
+{
+"change": "Extend",
+"path": "docs/compliance/cra-technical-file.md"
 },
 {
 "change": "Extend",

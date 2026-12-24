@@ -832,6 +832,12 @@ Extend
 
 None.
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Startup\/PublishedKeys\.cs
+
+Extend
+
+None.
+
 Lighthouse\.Backend\/Lighthouse\.Backend\/Program\.cs
 
 Extend
@@ -851,6 +857,12 @@ Extend
 None.
 
 docs\/Installation\/authentication\.md
+
+Extend
+
+None.
+
+docs\/compliance\/cra\-technical\-file\.md
 
 Extend
 
