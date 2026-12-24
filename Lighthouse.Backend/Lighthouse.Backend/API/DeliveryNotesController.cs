@@ -1,14 +1,13 @@
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
-using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
+using Lighthouse.Backend.Modules.Promises.Application;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.API
@@ -17,7 +16,8 @@ namespace Lighthouse.Backend.API
     [Route("api/latest/deliveries/{deliveryId:int}/notes")]
     [ApiController]
     public class DeliveryNotesController(
-        LighthouseAppContext context,
+        DeliveryNoteQueries noteQueries,
+        DeliveryNoteCommands noteCommands,
         IDeliveryRepository deliveryRepository,
         IRbacAdministrationService rbacAdministrationService,
         ICurrentUserProfileService currentUserProfileService,
@@ -34,11 +34,7 @@ namespace Lighthouse.Backend.API
                 return scopeCheck;
             }
 
-            var notes = await context.DeliveryNotes
-                .Where(note => note.DeliveryId == deliveryId)
-                .OrderByDescending(note => note.CreatedAt)
-                .ThenByDescending(note => note.Id)
-                .ToListAsync(HttpContext?.RequestAborted ?? default);
+            var notes = await noteQueries.NotesOf(deliveryId, HttpContext?.RequestAborted ?? default);
 
             var currentAuthor = await CurrentAuthorAsync();
 
@@ -61,10 +57,8 @@ namespace Lighthouse.Backend.API
 
             var author = await CurrentAuthorAsync();
 
-            var note = DeliveryNote.Write(deliveryId, text, clock.Now.UtcDateTime, author?.Id, author?.DisplayName);
-
-            context.DeliveryNotes.Add(note);
-            await context.SaveChangesAsync(HttpContext?.RequestAborted ?? default);
+            var note = await noteCommands.Add(
+                deliveryId, text, clock.Now.UtcDateTime, author?.Id, author?.DisplayName, HttpContext?.RequestAborted ?? default);
 
             return Ok(ToDto(note, author));
         }
@@ -81,7 +75,7 @@ namespace Lighthouse.Backend.API
 
             RefuseWhenArchived(deliveryId);
 
-            var note = await FindNoteAsync(deliveryId, noteId);
+            var note = await noteCommands.Find(deliveryId, noteId, HttpContext?.RequestAborted ?? default);
             if (note is null)
             {
                 return NotFound();
@@ -93,8 +87,8 @@ namespace Lighthouse.Backend.API
                 return Forbid();
             }
 
-            note.Edit(DeliveryNoteText.Of(request?.Text), clock.Now.UtcDateTime);
-            await context.SaveChangesAsync(HttpContext?.RequestAborted ?? default);
+            await noteCommands.Edit(
+                note, DeliveryNoteText.Of(request?.Text), clock.Now.UtcDateTime, HttpContext?.RequestAborted ?? default);
 
             return Ok(ToDto(note, author));
         }
@@ -111,7 +105,7 @@ namespace Lighthouse.Backend.API
 
             RefuseWhenArchived(deliveryId);
 
-            var note = await FindNoteAsync(deliveryId, noteId);
+            var note = await noteCommands.Find(deliveryId, noteId, HttpContext?.RequestAborted ?? default);
             if (note is null)
             {
                 return NotFound();
@@ -122,8 +116,7 @@ namespace Lighthouse.Backend.API
                 return Forbid();
             }
 
-            context.DeliveryNotes.Remove(note);
-            await context.SaveChangesAsync(HttpContext?.RequestAborted ?? default);
+            await noteCommands.Remove(note, HttpContext?.RequestAborted ?? default);
 
             return NoContent();
         }
@@ -151,16 +144,6 @@ namespace Lighthouse.Backend.API
         {
             return currentUserProfileService.GetOrCreateFromPrincipalAsync(
                 User, HttpContext?.RequestAborted ?? default);
-        }
-
-        private Task<DeliveryNote?> FindNoteAsync(int deliveryId, int noteId)
-        {
-            // Scoped by Delivery as well as id: a note reached through a Delivery it does not belong
-            // to is either a mistake or an attempt, and neither should find anything.
-            return context.DeliveryNotes
-                .SingleOrDefaultAsync(
-                    note => note.Id == noteId && note.DeliveryId == deliveryId,
-                    HttpContext?.RequestAborted ?? default);
         }
 
         private DeliveryNoteDto ToDto(DeliveryNote note, UserProfile? currentAuthor)

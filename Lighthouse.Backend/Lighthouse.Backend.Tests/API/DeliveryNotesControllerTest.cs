@@ -7,6 +7,8 @@ using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
+using Lighthouse.Backend.Modules.Promises.Adapters.Persistence;
+using Lighthouse.Backend.Modules.Promises.Application;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Microsoft.AspNetCore.Mvc;
@@ -296,8 +298,11 @@ namespace Lighthouse.Backend.Tests.API
 
         private DeliveryNotesController CreateSubject(ILighthouseClock clock)
         {
+            var store = new DeliveryNoteStore(CreateContext());
+
             return new DeliveryNotesController(
-                CreateContext(),
+                new DeliveryNoteQueries(store),
+                new DeliveryNoteCommands(store),
                 deliveryRepository.Object,
                 rbacAdministrationService.Object,
                 currentUserProfileService.Object,

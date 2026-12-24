@@ -8,6 +8,8 @@ using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
+using Lighthouse.Backend.Modules.Promises.Adapters.Persistence;
+using Lighthouse.Backend.Modules.Promises.Application;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -271,8 +273,11 @@ namespace Lighthouse.Backend.Tests.API
 
         private DeliveryNotesController CreateSubject()
         {
+            var store = new DeliveryNoteStore(CreateContext());
+
             return new DeliveryNotesController(
-                CreateContext(),
+                new DeliveryNoteQueries(store),
+                new DeliveryNoteCommands(store),
                 deliveryRepository.Object,
                 rbacAdministrationService.Object,
                 currentUserProfileService.Object,

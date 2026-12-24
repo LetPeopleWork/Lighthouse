@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Promises.Adapters.Persistence;
 using Lighthouse.Backend.Modules.Promises.Application;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -19,6 +20,9 @@ namespace Lighthouse.Backend.Modules.Promises
             serviceCollection.AddScoped<IDeliveryForecastPublishingService, DeliveryForecastPublishingService>();
             serviceCollection.AddScoped<DeliveryMetricValuesProjector>();
             serviceCollection.AddScoped<DeliveryContentsReader>();
+            serviceCollection.AddScoped<IDeliveryNoteStore, DeliveryNoteStore>();
+            serviceCollection.AddScoped<DeliveryNoteQueries>();
+            serviceCollection.AddScoped<DeliveryNoteCommands>();
 
             return serviceCollection;
         }

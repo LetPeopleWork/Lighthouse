@@ -45,6 +45,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string PromisesPoliciesNamespace = "Lighthouse.Backend.Modules.Promises.Application.Policies";
 
+        private const string PromisesPersistenceNamespace = "Lighthouse.Backend.Modules.Promises.Adapters.Persistence";
+
         private const string PromisesDomain = @"^Lighthouse\.Backend\.Modules\.Promises\.Domain(\.|$)";
 
         private const string PromisesApplication = @"^Lighthouse\.Backend\.Modules\.Promises\.Application(\.|$)";
@@ -108,11 +110,14 @@ namespace Lighthouse.Backend.Tests.Architecture
                     "DeliveryForecastPublishingService",
                     "DeliveryMetricValues",
                     "DeliveryMetricValuesProjector",
+                    "DeliveryNoteCommands",
+                    "DeliveryNoteQueries",
                     "DeliveryRuleService",
                     "DeliverySourceResolver",
                     "DeliverySourceSyncService",
                     "IDeliveryForecastBlockRenderer",
                     "IDeliveryForecastPublishingService",
+                    "IDeliveryNoteStore",
                     "IDeliveryRuleService",
                     "IDeliverySourceResolver",
                     "IDeliverySourceSyncService",
@@ -121,6 +126,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 KernelRules.TheServices
             ),
             [PromisesPoliciesNamespace] = (["DeliveryForecastPublishingHandler", "DeliveryMetricSnapshotRecordingHandler", "ItemLeftUpperUnitDeliveryHandler"], KernelRules.TheServices),
+            [PromisesPersistenceNamespace] = (["DeliveryNoteStore"], KernelRules.TheServices),
         };
 
         // The outside types that reach Promises' Domain. The list only shrinks.
