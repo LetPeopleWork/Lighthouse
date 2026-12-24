@@ -146,6 +146,18 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
                 (service, portfolio) => service.GetNamedCycleTimeDataForPortfolio(portfolio, Start, End, definitionId)
                     .ToDictionary(entry => entry.Feature.ReferenceId, entry => (IReadOnlyDictionary<int, int>)DaysByDefinition(entry.NamedCycleTimes)));
 
+        public IReadOnlyDictionary<string, int> DefaultCycleTimes()
+            => Ask<IReadOnlyDictionary<string, int>>(
+                (service, team) => service.GetCycleTimeDataForTeam(team, Start, End)
+                    .ToDictionary(entry => entry.WorkItem.ReferenceId, entry => entry.WorkItem.CycleTime(TimeZoneInfo.Utc)),
+                (service, portfolio) => service.GetNamedCycleTimeDataForPortfolio(portfolio, Start, End)
+                    .ToDictionary(entry => entry.Feature.ReferenceId, entry => entry.Feature.CycleTime(TimeZoneInfo.Utc)));
+
+        public Throughput Throughput()
+            => Ask(
+                (service, team) => service.GetThroughputForTeam(team, Start, End),
+                (service, portfolio) => service.GetThroughputForPortfolio(portfolio, Start, End));
+
         public IReadOnlyList<int> CycleTimePercentiles(int? definitionId = null)
             => [.. Ask(
                 (service, team) => definitionId.HasValue

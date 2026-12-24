@@ -18,6 +18,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
         private static readonly string[] InsideAndRunning = ["INSIDE", "RUNNING"];
         private static readonly string[] OnlyInside = ["INSIDE"];
         private static readonly string[] OnlyHealthy = ["HEALTHY"];
+        private static readonly double[] CompletedDays = [19, 15, 0];
+        private static readonly double[] RunningDays = [4, 0, 0];
+        private static readonly double[] TotalDays = [23, 15, 0];
+        private static readonly double[] MeanDays = [4.75, 5, 0];
+        private static readonly double?[] MedianDays = [4, 3, null];
+        private static readonly int[] ItemsPerState = [4, 2, 0];
+        private static readonly int[] FortyOneFourTimes = [41, 41, 41, 41];
 
         private TimedUnit unit = null!;
 
@@ -25,16 +32,49 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
         public void RemoveTheDatabase() => unit.Dispose();
 
         [Test]
-        public void There_is_a_bar_per_Doing_state_in_workflow_order_holding_the_days_of_its_items()
+        public void There_is_a_bar_per_Doing_state_in_workflow_order_with_its_finished_and_running_days()
         {
-            GivenThreeItemsReviewedForTenTwentyAndThirtyDays();
+            GivenItemsThatWentToAndFro();
 
             var bars = unit.Bars().States;
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(bars.Select(bar => bar.State), Is.EqualTo(DoingStates));
-                Assert.That(bars[1].TotalDays, Is.EqualTo(60).Within(Tolerance));
+                Assert.That(bars.Select(bar => bar.CompletedContributionDays), Is.EqualTo(CompletedDays).Within(Tolerance));
+                Assert.That(bars.Select(bar => bar.OngoingContributionDays), Is.EqualTo(RunningDays).Within(Tolerance));
+                Assert.That(bars.Select(bar => bar.TotalDays), Is.EqualTo(TotalDays).Within(Tolerance));
+                Assert.That(bars.Select(bar => bar.MeanDays), Is.EqualTo(MeanDays).Within(Tolerance));
+                Assert.That(bars.Select(bar => bar.MedianDays), Is.EqualTo(MedianDays));
+                Assert.That(bars.Select(bar => bar.ItemCount), Is.EqualTo(ItemsPerState));
+            }
+        }
+
+        [Test]
+        public void The_drill_down_of_a_state_adds_up_each_item_that_was_there()
+        {
+            GivenItemsThatWentToAndFro();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(DaysPerItem(InProgress), Is.EquivalentTo(new Dictionary<string, double> { ["A"] = 9, ["B"] = 8, ["C"] = 6 }));
+                Assert.That(DaysPerItem(Review), Is.EquivalentTo(new Dictionary<string, double> { ["A"] = 11, ["B"] = 4 }));
+                Assert.That(DaysPerItem(Test), Is.Empty);
+            }
+        }
+
+        [Test]
+        public void With_wait_states_but_no_Doing_time_in_the_dates_the_efficiency_has_no_data()
+        {
+            unit = new TimedUnit(level, settings => settings.WaitStates = [Review]);
+            unit.Item("BEFORE", Day(-60), new Move(Review, Day(-50)), new Move(Done, Day(-40)));
+
+            var efficiency = unit.FlowEfficiency();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(efficiency.IsConfigured, Is.True);
+                Assert.That(efficiency.HasDataInScope, Is.False);
             }
         }
 
@@ -157,13 +197,33 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
         }
 
         [Test]
-        public void Wait_states_leave_the_time_per_state_as_it_is()
+        public void Wait_states_leave_every_other_metric_as_it_is()
         {
             unit = new TimedUnit(level, settings => settings.WaitStates = [Review]);
             GivenItemsReviewed();
 
-            Assert.That(unit.Bars().States[1].TotalDays, Is.EqualTo(60).Within(Tolerance));
+            var throughput = unit.Throughput();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(unit.Bars().States[1].TotalDays, Is.EqualTo(60).Within(Tolerance));
+                Assert.That(throughput.Total, Is.EqualTo(3));
+                Assert.That(throughput.GetCountOnDay(45), Is.EqualTo(3));
+                Assert.That(unit.CycleTimePercentiles(), Is.EqualTo(FortyOneFourTimes));
+            }
         }
+
+        // Three items, one of them going back and forth and one still running; none ever reached Test.
+        private void GivenItemsThatWentToAndFro()
+        {
+            unit = new TimedUnit(level);
+            unit.Item("A", Day(10), new Move(Review, Day(12)), new Move(InProgress, Day(15)), new Move(Review, Day(22)), new Move(Done, Day(30)));
+            unit.Item("B", Day(170), new Move(Review, Day(174)), new Move(InProgress, Day(178)));
+            unit.Item("C", Day(40), new Move(Done, Day(46)));
+        }
+
+        private Dictionary<string, double> DaysPerItem(string state)
+            => unit.ItemsIn(state).Items.ToDictionary(item => item.ReferenceId, item => item.DaysContributed);
 
         private void GivenThreeItemsReviewedForTenTwentyAndThirtyDays()
         {

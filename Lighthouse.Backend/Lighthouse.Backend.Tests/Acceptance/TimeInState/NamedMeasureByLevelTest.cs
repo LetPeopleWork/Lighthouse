@@ -26,6 +26,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
         private static readonly string[] ImplementationThenReview = [Implementation, Review];
         private static readonly string[] BacklogUpToDone = [Backlog, Implementation, Review];
         private static readonly string[] DetailRowLabels = ["50th", "70th", "85th", "95th"];
+        private static readonly string[] CurrentRows = ["30", "40", "50", "60"];
+        private static readonly string[] PreviousRows = ["11", "12", "13", "14"];
+        private static readonly string[] CurrentNamedRows = ["25", "35", "45", "55"];
+        private static readonly string[] PreviousNamedRows = ["6", "7", "8", "9"];
+        private static readonly int[] CurrentPercentiles = [30, 40, 50, 60];
+        private static readonly int[] CurrentNamedPercentiles = [25, 35, 45, 55];
 
         private TimedUnit unit = null!;
 
@@ -57,11 +63,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
                 item.ClosedDate = Day(60);
             });
 
+            unit.ItemStartingIn(Backlog, "RUNNING", Day(40), new Move(Implementation, Day(45)));
+
             var data = unit.CycleTimeData();
+            var byDefault = unit.DefaultCycleTimes();
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(data.Keys, Is.SupersetOf(EveryClosedItem));
+                Assert.That(data.Keys, Is.EquivalentTo(EveryClosedItem));
+                Assert.That(byDefault, Is.EquivalentTo(new Dictionary<string, int> { ["BOTH"] = 30, ["NEVER-DONE"] = 21 }));
                 Assert.That(data["BOTH"][ImplementationToDone], Is.EqualTo(20));
                 Assert.That(data["BOTH"][BacklogToDone], Is.EqualTo(30));
                 Assert.That(data["BOTH"].Keys, Does.Not.Contain(Phantom));
@@ -118,10 +128,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
         [Test]
         public void The_widget_compares_with_the_equally_long_period_before_row_by_row()
         {
-            GivenAClosedItem("BOTH", startedOn: 40);
-            GivenAQuickItem("BEFORE", startedOn: -100);
+            GivenItemsTaking(startedOn: 40, 10, 20, 30, 40, 50, 60, 70);
+            GivenItemsTaking(startedOn: -100, 8, 9, 11, 12, 13, 14, 15);
 
             var comparison = unit.PercentilesInfo().Comparison;
+            var named = unit.PercentilesInfo(ImplementationToDone).Comparison;
 
             using (Assert.EnterMultipleScope())
             {
@@ -129,8 +140,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
                 Assert.That(comparison.CurrentLabel, Is.EqualTo("2026-06-01 \u2013 2026-11-30"));
                 Assert.That(comparison.PreviousLabel, Is.EqualTo("2025-11-30 \u2013 2026-05-31"));
                 Assert.That(comparison.DetailRows!.Select(row => row.Label), Is.EqualTo(DetailRowLabels));
-                Assert.That(comparison.DetailRows!.Select(row => row.CurrentValue), Is.All.EqualTo("30"));
-                Assert.That(comparison.DetailRows!.Select(row => row.PreviousValue), Is.All.EqualTo("15"));
+                Assert.That(comparison.DetailRows!.Select(row => row.CurrentValue), Is.EqualTo(CurrentRows));
+                Assert.That(comparison.DetailRows!.Select(row => row.PreviousValue), Is.EqualTo(PreviousRows));
+                Assert.That(named.DetailRows!.Select(row => row.CurrentValue), Is.EqualTo(CurrentNamedRows));
+                Assert.That(named.DetailRows!.Select(row => row.PreviousValue), Is.EqualTo(PreviousNamedRows));
+                Assert.That(unit.CycleTimePercentiles(), Is.EqualTo(CurrentPercentiles));
+                Assert.That(unit.CycleTimePercentiles(ImplementationToDone), Is.EqualTo(CurrentNamedPercentiles));
             }
         }
 
@@ -183,13 +198,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
         {
             GivenAnItemClosedAndOneRunning();
 
-            var unscoped = TimePerState(null);
+            var unscoped = unit.Bars().States;
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(unscoped.Select(bar => bar.State), Is.EqualTo(ImplementationThenReview));
-                Assert.That(TimePerState(0), Is.EqualTo(unscoped));
-                Assert.That(TimePerState(Phantom), Is.EqualTo(unscoped));
+                Assert.That(unit.Bars(definitionId: 0).States, Is.EqualTo(unscoped));
+                Assert.That(unit.Bars(definitionId: Phantom).States, Is.EqualTo(unscoped));
             }
         }
 
@@ -211,8 +226,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
             }
         }
 
-        private List<(string State, double Total)> TimePerState(int? definitionId)
-            => [.. unit.Bars(definitionId: definitionId).States.Select(bar => (bar.State, bar.TotalDays))];
+        // Each takes the given days by the default measure, and five fewer from Implementation to Done.
+        private void GivenItemsTaking(int startedOn, params int[] days)
+        {
+            foreach (var taken in days)
+            {
+                unit.ItemStartingIn(Backlog, $"{startedOn}-{taken}", Day(startedOn), new Move(Implementation, Day(startedOn + 5)), new Move(Done, Day(startedOn + taken - 1)));
+            }
+        }
 
         private void GivenAnItemClosedAndOneRunning()
         {

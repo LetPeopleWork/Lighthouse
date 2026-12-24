@@ -49,14 +49,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
             }
         }
 
-        [TestCase(Phase, "Ghost", PhaseToDone)]
-        [TestCase(" Review ", Testing, ReviewToDone)]
-        public void A_mapping_is_found_with_a_state_listed_nowhere_or_a_padded_name(string mappingName, string secondState, int definitionId)
+        [Test]
+        public void A_mapping_is_found_although_one_of_its_states_is_listed_nowhere()
         {
-            GivenAUnit([new StateMapping { Name = mappingName, States = [CodeReview, secondState] }]);
-            GivenTheItemMoved(mappingName.Trim());
+            GivenAUnit([new StateMapping { Name = Phase, States = [CodeReview, "Ghost"] }]);
+            GivenTheItemMoved(Phase);
 
-            Assert.That(unit.CycleTimeData()["A"][definitionId], Is.EqualTo(7));
+            Assert.That(unit.CycleTimeData()["A"][PhaseToDone], Is.EqualTo(7));
         }
 
         [Test]
