@@ -50,7 +50,8 @@ curl https://your-lighthouse/api/graphql \
 
 - `level` is the level of the unit, counted from 1 for the lowest one, and `number` is the unit's ID on it.
 - A key sees the same units as over REST.
-- A question that cannot be answered still comes back with the status `200`. Read `errors` in the answer: the code `not-allowed` means that you may not read this unit, whether or not it exists, and `not-found` means that there is no such unit.
+- A refusal for one unit comes back with the status `200`. Read `errors` in the answer: the code `not-allowed` means that you may not read this unit, whether or not it exists, and `not-found` means that there is no such unit.
+- Other statuses mean that the request as a whole was not taken: `401` without a valid key, `403` when the instance has no valid license, `400`, `413` or `415` when the body is no GraphQL request, too large or not JSON.
 - One request can be at most 100 KB large, and a request that asks for too much at once is refused.
 
 The schema is not offered for download at this address. You find it as `Lighthouse.Frontend/schema.graphql` in the source code of your version.

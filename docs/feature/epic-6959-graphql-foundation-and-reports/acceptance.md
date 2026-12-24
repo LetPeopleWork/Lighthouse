@@ -1184,4 +1184,102 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+graphql-reports-show list (real throwaway server, real browser): for units on levels 1, 2, 3, incl. level 2 no. 1 and level 3 no. 2 sharing numbers with level 1 units, REST, GraphQL and the Reports tab show the same reports, names, types, created dates (level 1 no. 1: ids 1-4, 2026-12-13/12-02/11-22/11-10; level 3 no. 2: ids 19-22 incl. one 'Not supported in this version' in the tab). Level 2 no. 4: REST [], GraphQL [], tab 'No reports yet.'; reader Sam: 'No reports yet. A Portfolio Admin can create one.'
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+graphql-reports-show refusals: Sam without the right, stored unit vs number 987654 on levels 1, 2, 3: both 'You are not allowed to read this unit.' code not-allowed, data unit null; 'difference in status: none; in body: none, the same text; in headers: none'. Alex: every number on every level where none is stored gives 'No such unit.' code not-found, also when the number exists on another level (number 3 on levels 1 and 3, number 2 on level 2), with no reports of the other unit; stored ones give only their own reports.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+graphql-reports-show right-removed (real right removed, tab open), levels 1, 2, 3: next load ends in state error with text 'You don't have access to these reports.' and no rows (after 0.1 s; levels 1 and 2 show old rows dimmed under a spinner only while loading). Opening the page again: no list; 'This team is unavailable or you no longer have access. Contact a System Admin if you need access restored.' (portfolio wording on levels 2, 3).
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+graphql-reports-show refusals: Sam without the right, stored unit vs number 987654 on levels 1, 2, 3: both 'You are not allowed to read this unit.' code not-allowed, data unit null; 'difference in status: none; in body: none, the same text; in headers: none'. Alex: every number on every level where none is stored gives 'No such unit.' code not-found, also when the number exists on another level (number 3 on levels 1 and 3, number 2 on level 2), with no reports of the other unit; stored ones give only their own reports.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+graphql-reports-show slow-and-failing: pages before this change (REST) and pages now (GraphQL) look the same for a 5 s delay (spinner; dimmed 0.4 rows on return), a 500 and a broken connection (3 requests, 'Reports couldn't be loaded. Reload to try again. Retry', no rows). Now, 200 with an error and no data, and 200 with an error beside an empty list, also show that failure text, not an empty list or no-access text.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+graphql-reports-show sign-in: no key, empty key, made-up key, unknown key in right form, real key with last char changed, made-up cookie, made-up bearer: GraphQL 401 empty body, same as REST. GET/HEAD/OPTIONS/PUT /api/graphql, /ui, /schema, ?sdl and a browser address bar unsigned: 401, no data. With a valid key: GET 405, text/plain 415, introspection refused. POST /graphql (no /api): unsigned 302, valid key 500 empty body.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+graphql-reports-show keys: Alex full key, two limited keys of Alex (owner may read all), Sam full key and limited key: for every unit on levels 1-3 and number 987654, GraphQL permits exactly where REST returns 200 with the same report ids and refuses (not-allowed or not-found) where REST returns 404. Alex's key limited to level 1 no. 1 is refused level 2 no. 1. Deleted key: REST 401, GraphQL 401.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+graphql-reports-show no-licence: licence removed, server restarted, mode 'Blocked'. GraphQL with valid key: 403 'Access denied: Premium license required for authentication feature.' (text/plain); no key 401. REST unit reports with valid key: 404 problem+json; REST teams and reports: 403 same text. No report data.
+```
+
+### E9
+
+met
+
+#### Observations
+
+```text
+graphql-reports-show server-failure: Reports table removed under a running server: GraphQL 200, errors 'Unexpected Execution Error' path unit.reports, data unit null, while the server log held SqliteException 'no such table: Reports'. Database file overwritten: GraphQL 500 empty body. Malformed queries and bodies: parser/validation messages or 400/413 text; no stack trace, exception text, database wording or file path in any response. A wrong operationName still ran the query and returned data.
+```
+
+### E10
+
+met
+
+#### Observations
+
+```text
+probe graphql-schema-break-show (disposable copy, pnpm build). Unchanged schema: exit 0. Field 'name' of a report removed: exit 1, 'Cannot query field "name" on type "ReportSummary"'. 'createdOn' renamed to 'createdDay': exit 1, 'Cannot query field "createdOn" on type "ReportSummary". Did you mean "createdDay"?'. 'communityCap' removed: exit 1, 'Cannot query field "communityCap" on type "UnitReports"'. 'reports' of a unit renamed 'reportList': exit 1, 'Cannot query field "reports" on type "Unit"'. Each names unitReportsQuery.ts and line.
+```

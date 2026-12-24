@@ -509,7 +509,7 @@
 "B": 11,
 "D": 19,
 "E": 10,
-"F": 546,
+"F": 579,
 "K": 10,
 "L": 5,
 "P": 11,
@@ -2691,6 +2691,68 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F547"
+],
+"verdict": "met"
+},
+"E10": {
+"observations": [
+"F555"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F548"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F549"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F548"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F550"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F551"
+],
+"verdict": "met"
+},
+"E7": {
+"observations": [
+"F552"
+],
+"verdict": "met"
+},
+"E8": {
+"observations": [
+"F553"
+],
+"verdict": "met"
+},
+"E9": {
+"observations": [
+"F554"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -3206,8 +3268,41 @@
 "F544": "The name is logged at a level that a normal installation does not show.",
 "F545": "Broken JSON, an empty body, a list, a plain value, properties of the wrong kind, half a character in the query, the operation name or the name of a property, and text that is not sent as UTF-8 are read.",
 "F546": "It waits for the start, then always uses the one address, sends the query, its name and the variables, and hands on the data.",
+"F547": "graphql-reports-show list (real throwaway server, real browser): for units on levels 1, 2, 3, incl. level 2 no. 1 and level 3 no. 2 sharing numbers with level 1 units, REST, GraphQL and the Reports tab show the same reports, names, types, created dates (level 1 no. 1: ids 1-4, 2026-12-13/12-02/11-22/11-10; level 3 no. 2: ids 19-22 incl. one 'Not supported in this version' in the tab). Level 2 no. 4: REST [], GraphQL [], tab 'No reports yet.'; reader Sam: 'No reports yet. A Portfolio Admin can create one.'",
+"F548": "graphql-reports-show refusals: Sam without the right, stored unit vs number 987654 on levels 1, 2, 3: both 'You are not allowed to read this unit.' code not-allowed, data unit null; 'difference in status: none; in body: none, the same text; in headers: none'. Alex: every number on every level where none is stored gives 'No such unit.' code not-found, also when the number exists on another level (number 3 on levels 1 and 3, number 2 on level 2), with no reports of the other unit; stored ones give only their own reports.",
+"F549": "graphql-reports-show right-removed (real right removed, tab open), levels 1, 2, 3: next load ends in state error with text 'You don't have access to these reports.' and no rows (after 0.1 s; levels 1 and 2 show old rows dimmed under a spinner only while loading). Opening the page again: no list; 'This team is unavailable or you no longer have access. Contact a System Admin if you need access restored.' (portfolio wording on levels 2, 3).",
 "F55": "The REST endpoints keep working unchanged. The OpenAPI document does not change.",
+"F550": "graphql-reports-show slow-and-failing: pages before this change (REST) and pages now (GraphQL) look the same for a 5 s delay (spinner; dimmed 0.4 rows on return), a 500 and a broken connection (3 requests, 'Reports couldn't be loaded. Reload to try again. Retry', no rows). Now, 200 with an error and no data, and 200 with an error beside an empty list, also show that failure text, not an empty list or no-access text.",
+"F551": "graphql-reports-show sign-in: no key, empty key, made-up key, unknown key in right form, real key with last char changed, made-up cookie, made-up bearer: GraphQL 401 empty body, same as REST. GET/HEAD/OPTIONS/PUT /api/graphql, /ui, /schema, ?sdl and a browser address bar unsigned: 401, no data. With a valid key: GET 405, text/plain 415, introspection refused. POST /graphql (no /api): unsigned 302, valid key 500 empty body.",
+"F552": "graphql-reports-show keys: Alex full key, two limited keys of Alex (owner may read all), Sam full key and limited key: for every unit on levels 1-3 and number 987654, GraphQL permits exactly where REST returns 200 with the same report ids and refuses (not-allowed or not-found) where REST returns 404. Alex's key limited to level 1 no. 1 is refused level 2 no. 1. Deleted key: REST 401, GraphQL 401.",
+"F553": "graphql-reports-show no-licence: licence removed, server restarted, mode 'Blocked'. GraphQL with valid key: 403 'Access denied: Premium license required for authentication feature.' (text/plain); no key 401. REST unit reports with valid key: 404 problem+json; REST teams and reports: 403 same text. No report data.",
+"F554": "graphql-reports-show server-failure: Reports table removed under a running server: GraphQL 200, errors 'Unexpected Execution Error' path unit.reports, data unit null, while the server log held SqliteException 'no such table: Reports'. Database file overwritten: GraphQL 500 empty body. Malformed queries and bodies: parser/validation messages or 400/413 text; no stack trace, exception text, database wording or file path in any response. A wrong operationName still ran the query and returned data.",
+"F555": "probe graphql-schema-break-show (disposable copy, pnpm build). Unchanged schema: exit 0. Field 'name' of a report removed: exit 1, 'Cannot query field \"name\" on type \"ReportSummary\"'. 'createdOn' renamed to 'createdDay': exit 1, 'Cannot query field \"createdOn\" on type \"ReportSummary\". Did you mean \"createdDay\"?'. 'communityCap' removed: exit 1, 'Cannot query field \"communityCap\" on type \"UnitReports\"'. 'reports' of a unit renamed 'reportList': exit 1, 'Cannot query field \"reports\" on type \"Unit\"'. Each names unitReportsQuery.ts and line.",
+"F556": "EXA-2: refusals 'You are not allowed to read this unit.' and 'You don't have access to these reports.' give no remedy",
+"F557": "A user is not told how to get access; the unit page message does name a System Admin",
+"F558": "Add who to ask to the text",
+"F559": "O3, O4",
 "F56": "GraphQL works with API keys and may still change. No usage-data event.",
+"F560": "A GraphQL request with an operationName that is not in the query still runs and returns data",
+"F561": "An API caller's mistake is silently ignored",
+"F562": "Refuse an unknown operation name, or accept as server behaviour",
+"F563": "O9 server-failure topic",
+"F564": "POST /graphql (without /api) with a valid key answers 500 with an empty body",
+"F565": "A caller who mistypes the address gets a server error, not not-found",
+"F566": "Check whether other unknown POST addresses do the same; answer 404 or 405",
+"F567": "O6 sign-in topic",
+"F568": "docs/concepts/api-versioning.md says a question that cannot be answered still comes back with status 200",
+"F569": "Observed 400, 413, 415, 403 in blocked mode and 500 when the database is broken",
+"F570": "Narrow the sentence to permission and not-found answers",
+"F571": "O6, O8, O9",
+"F572": "In blocked mode the REST unit reports address answers 404 while GraphQL and other REST addresses answer 403 Premium required",
+"F573": "The REST 404 does not tell the caller why; may predate this change",
+"F574": "Product owner decides whether REST should answer 403",
+"F575": "O8",
+"F576": "A caller without rights asking level 0 gets not-found, while other missing or forbidden levels give not-allowed",
+"F577": "Inconsistent answer for a level that cannot exist; no unit is revealed",
+"F578": "Accept, or answer not-allowed for consistency",
+"F579": "O3",
 "F58": "Program size and cold start are compared before and after; the time a cold start takes is measured, no limit is set.",
 "F59": "Packages: HotChocolate, HotChocolate.CostAnalysis and HotChocolate.Transport.Formatters 16.8.3, all MIT. HotChocolate.AspNetCore and HotChocolate.AspNetCore.Pipeline are not used, directly or through another package, because they bring ChilliCream.Nitro.App under a licence of its own. A target in the csproj stops the build when a ChilliCream package is among the files to ship. The generated attribution list covers the MIT packages, so NOTICE stays unchanged.",
 "F6": "Creating, editing and deleting a report need write access on the unit, and each refusal of today keeps its reason: the limit of the free version, a window that starts too early, unusable input, a template this version does not know",
@@ -3250,6 +3345,46 @@
 "F96": "An answer with exception text, stack or type name",
 "F97": "Whether the program starts and answers on Windows, macOS, Standalone and PostgreSQL; the packaging and verify workflows show it",
 "F98": "A reader without the right never gets data of a unit nor learns that it exists"
+},
+"outside": {
+"notes": [
+{
+"how": "F558",
+"locator": "F559",
+"what": "F556",
+"why": "F557"
+},
+{
+"how": "F562",
+"locator": "F563",
+"what": "F560",
+"why": "F561"
+},
+{
+"how": "F566",
+"locator": "F567",
+"what": "F564",
+"why": "F565"
+},
+{
+"how": "F570",
+"locator": "F571",
+"what": "F568",
+"why": "F569"
+},
+{
+"how": "F574",
+"locator": "F575",
+"what": "F572",
+"why": "F573"
+},
+{
+"how": "F578",
+"locator": "F579",
+"what": "F576",
+"why": "F577"
+}
+]
 },
 "product": {
 "promises": [
