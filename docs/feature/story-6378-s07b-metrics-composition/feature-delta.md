@@ -22,8 +22,11 @@ version, which had kept one metrics service per kind of unit. No production code
 | M3 | The save after a refresh moves into the refresh reaction (D6). |
 | M4 | The late forecast lookup inside Forecasting stays (D7). |
 | M5 | **All levels answer alike. A difference counts as an error until a reason for it is shown.** |
-| M6 | The predictability score follows the leaf unit's rule on every level. It changes numbers, so it is a bug fix of its own, delivered **before A1**; the Story itself stays behaviour-free. |
+| M6 | The predictability score follows the leaf unit's rule on every level. It changes numbers, so it is a fix of its own, committed **before A1** without an ADO item; the slices stay behaviour-free. |
 | M7 | One Story, two nwdes features. The slices of both parts and ADR-302 are accepted. |
+| M8 | **Team and Portfolio are not the names any more.** Code and tests a slice touches are renamed to unit, leaf unit, upper unit and level. What the slice does not touch stays. |
+| M9 | A cached metric is keyed by **level and id**. |
+| M10 | Rigor: A1, A4 and A5 `thorough` (crafter and acceptance designer `opus`, reviewers `sonnet`); A2, A3 and B1 to B4 `standard` (`sonnet`, `haiku`). |
 
 ## Wave: DESIGN / [REF] Inherited
 
@@ -216,8 +219,8 @@ Two nwdes features. Every slice leaves `main` releasable, and Part A is worth sh
 | **A1** Cache and forecaster | `MetricsCache` keyed by level and number, `UnitMetricsCaches`, injected `IHowManyForecaster`. First, one test builder for the 17 construction sites, as its own commit. | No service provider in `Application`; list of members left on the base class |
 | **A2** State history | The four state and named Cycle Time calculators in `Domain`, the copied window checks once, the two base-class test files moved to them | The four seam rules restated; members list shrinks |
 | **A3** Counts, comparisons, charts | `DailyCounts`, `PeriodComparison`, `ProcessBehaviourCharts`, `CycleTimeSamples`, `EstimationCharts` | Estimate rule restated; members list is empty |
-| **A4** Items per level, base class gone | `LeafUnitItems`, `UpperUnitItems`, `UnitItems`; the save in the reaction; `BaseMetricsService` deleted | The type does not exist; sole-writer lists re-keyed |
-| **A5** Metrics for any unit | Tests for the level differences that stay first; then `UnitThroughput` and `UnitMetrics`; the two services forward to them | List of files using the old contracts |
+| **A4** Items per level, base class gone | `LeafUnitItems`, `UpperUnitItems`, `UnitItems`, `UnitThroughput`; the save in the reaction; `BaseMetricsService` deleted | The type does not exist; sole-writer lists re-keyed |
+| **A5** Metrics for any unit | Tests for the level differences that stay first; then `UnitMetrics`; the two services forward to them | List of files using the old contracts |
 
 **Part B: one contract**
 
@@ -231,7 +234,8 @@ Two nwdes features. Every slice leaves `main` releasable, and Part A is worth sh
 A1 comes first because it touches every construction site and closes the cache-key trap. If A3 or A5 turns out larger than a day,
 it is split and the last slice of the part moves on to the next part.
 
-**Until B1, `UpperUnitMetricsService` must not exceed 7 parameters**, or S107 fires the moment the base class goes in A4.
+**Until B1, `UpperUnitMetricsService` must not exceed 7 parameters**, or S107 fires the moment the base class goes in A4. The
+score fix of M6 gives it the blackout calendar as one more parameter, so `UnitThroughput`, which takes the calendar over, comes in A4.
 
 **Tests touched on purpose.** A1: construction sites, the cache-key test and the wirings that lack the forecaster. A2: the two
 base-class test files. A4: the 9 calls of `UpdateTeamMetrics` in 7 test files. B1 to B4: the 120 test files that name an old
@@ -269,4 +273,4 @@ cost from the latest `test-timings-backend` artifact at the start of DELIVER, as
 
 ## Hold
 
-DELIVER starts with the rigor profile per slice, agreed with the maintainer, and the bug fix of M6.
+The rigor profile is agreed (M10). DELIVER starts with the fix of M6, then A1. The next hold is after the last slice of Part A.
