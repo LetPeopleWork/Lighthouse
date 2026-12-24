@@ -261,7 +261,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth.OAuthStateSecretPersistenceTest",
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.DeletionTests",
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.DeliveryMetricSnapshotRepositoryTest",
-            "Lighthouse.Backend.Tests.Services.Implementation.Repositories.EmbedSessionTokenRepositoryTest",
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.FeatureBlockedTransitionRepositoryTests",
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.FeatureListReaderRegistrationTest",
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.PortfolioRepositoryTest",

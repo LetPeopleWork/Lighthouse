@@ -1,14 +1,16 @@
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 {
     // Single use and clearing spent rows are each one conditional statement over the stored row.
     // The HTTP tests reach them only at whatever instant the clock is at, so the edges are pinned
     // here at the exact instant.
-    public class EmbedSessionTokenRepositoryTest : IntegrationTestBase
+    public class EmbedSessionTokenRepositoryTest
     {
         private static readonly DateTime Now = new(2026, 8, 4, 12, 0, 0, DateTimeKind.Utc);
         private static readonly DateTime Later = Now.AddMinutes(5);
@@ -20,12 +22,25 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         private static readonly int[] OnlyTheFirstCollectionOfEach = [1, 0, 1, 0];
         private static readonly int[] OnlyTheOpenWindow = [0, 1];
 
+        private ServicePortHarness harness = null!;
+        private LighthouseAppContext databaseContext = null!;
+
         // The tokens carry a foreign key to the owning API key, so the keys have to exist first.
         [SetUp]
-        public void SeedOwningApiKeys()
+        public void SetUp()
         {
-            DatabaseContext.ApiKeys.AddRange(AnApiKey(ApiKeyId), AnApiKey(OtherApiKeyId));
-            DatabaseContext.SaveChanges();
+            harness = new ServicePortHarness();
+            databaseContext = harness.NewScope().ServiceProvider.GetRequiredService<LighthouseAppContext>();
+
+            databaseContext.ApiKeys.AddRange(AnApiKey(ApiKeyId), AnApiKey(OtherApiKeyId));
+            databaseContext.SaveChanges();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            databaseContext.Dispose();
+            harness.Dispose();
         }
 
         [Test]
@@ -83,7 +98,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 Collected(AToken("collected-not-yet-redeemed", expiresAt: Later), collectedAt: Earlier));
 
             var deleted = await CreateSubject().PruneSpentAsync(Now, CancellationToken.None);
-            var survivors = await DatabaseContext.EmbedSessionTokens.AsNoTracking().Select(token => token.TokenId).ToListAsync();
+            var survivors = await databaseContext.EmbedSessionTokens.AsNoTracking().Select(token => token.TokenId).ToListAsync();
 
             using (Assert.EnterMultipleScope())
             {
@@ -104,7 +119,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var grantAgain = await Grant("granted-nonce", Now.AddSeconds(1), "second-secret", Later.AddHours(1));
             var refusal = await CreateSubject().TryConsumeHandshakeRefusalAsync("refused-nonce", Now, CancellationToken.None);
             var grantAfterRefusal = await Grant("refused-nonce", Now.AddSeconds(1), "late-secret", Later.AddHours(1));
-            var rows = await DatabaseContext.EmbedSessionTokens.AsNoTracking().ToDictionaryAsync(token => token.TokenId!);
+            var rows = await databaseContext.EmbedSessionTokens.AsNoTracking().ToDictionaryAsync(token => token.TokenId!);
 
             using (Assert.EnterMultipleScope())
             {
@@ -152,13 +167,13 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
         private EmbedSessionTokenRepository CreateSubject()
         {
-            return new EmbedSessionTokenRepository(DatabaseContext);
+            return new EmbedSessionTokenRepository(databaseContext);
         }
 
         private async Task GivenTokens(params EmbedSessionToken[] tokens)
         {
-            DatabaseContext.EmbedSessionTokens.AddRange(tokens);
-            await DatabaseContext.SaveChangesAsync();
+            databaseContext.EmbedSessionTokens.AddRange(tokens);
+            await databaseContext.SaveChangesAsync();
         }
 
         private static ApiKey AnApiKey(int apiKeyId)
