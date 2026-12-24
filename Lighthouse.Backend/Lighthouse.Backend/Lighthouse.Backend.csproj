@@ -25,7 +25,6 @@
 	</ItemGroup>
 
     <ItemGroup>
-	  <None Remove="certs\LighthouseDefaultCert.pfx" />
 	  <None Remove="Modules\Licensing\Application\public_key.pem" />
 	</ItemGroup>
 
@@ -107,9 +106,6 @@
   	  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
   	</PackageReference>
 	<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />
-	  <None Update="certs\LighthouseCert.pfx">
-	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-	  </None>
 	  <None Update="Factories\DemoData\Project NeuroLink City.csv">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>

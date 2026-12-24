@@ -54,7 +54,6 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.Net;
 using System.Security.Cryptography;
-using System.Security.Cryptography.X509Certificates;
 using System.Text.Json.Serialization;
 using System.Reflection;
 using System.Text;
@@ -1519,22 +1518,46 @@ namespace Lighthouse.Backend
 
         internal static void ConfigureHttps(WebApplicationBuilder builder, Serilog.ILogger log)
         {
-            // Configure Kestrel to use the certificate
-            builder.WebHost.ConfigureKestrel(options =>
+            var ownCertificate = ConfiguredCertificate.ReadFrom(builder.Configuration);
+            var posture = HttpsPosture.Decide(
+                new ConfiguredAddresses(builder.Configuration),
+                ownCertificate?.Certificate,
+                () => DevelopmentCertificate.InTheUserStore(TimeProvider.System),
+                builder.Environment.IsDevelopment());
+
+            Apply(posture.Addresses, builder);
+
+            if (posture is HttpsPosture.On on)
             {
-                options.ConfigureHttpsDefaults(httpsOptions =>
+                builder.WebHost.ConfigureKestrel(options =>
+                    options.ConfigureHttpsDefaults(https => https.ServerCertificate = on.Certificate));
+
+                if (on.IsNeeded && ownCertificate is not null)
                 {
-                    var certPath = builder.Configuration["Certificate:Path"];
-                    var certPassword = builder.Configuration["Certificate:Password"];
+                    log.Information("Using Certificate stored at {CertificatePath}", ownCertificate.Path);
+                }
+            }
 
-                    log.Information("Using Certificate stored at {CertificatePath}", certPath);
+            if (posture is HttpsPosture.Off)
+            {
+                log.Information(HttpsPosture.Off.Notice);
+            }
+        }
 
-                    if (!string.IsNullOrEmpty(certPath) && File.Exists(certPath))
-                    {
-                        httpsOptions.ServerCertificate = X509CertificateLoader.LoadPkcs12FromFile(certPath, certPassword);
-                    }
-                });
-            });
+        // The hosting settings go in as one more source on top, and the web server gets a copy of its own
+        // settings that it does not watch: the settings file is rewritten when the log level changes, and
+        // an address that was closed must not come back then.
+        private static void Apply(AddressChange change, WebApplicationBuilder builder)
+        {
+            if (change.HostingSettings.Count > 0)
+            {
+                builder.Configuration.AddInMemoryCollection(change.HostingSettings);
+            }
+
+            if (change.WebServerSettings is { } webServerSettings)
+            {
+                builder.WebHost.ConfigureKestrel(options => options.Configure(webServerSettings, reloadOnChange: false));
+            }
         }
 
         private static void PrintSystemInfo(WebApplication app, WebApplicationBuilder builder)

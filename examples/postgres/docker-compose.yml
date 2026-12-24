@@ -32,7 +32,6 @@ services:
       # refuses to start rather than fall back to the key published with the product.
       Encryption__KeyStorePath: /app/data/keys
     ports:
-      - "48332:443"
       - "48331:80"
     volumes:
       - lighthouse-data:/app/data

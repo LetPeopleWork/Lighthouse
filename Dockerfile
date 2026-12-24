@@ -7,9 +7,6 @@ USER app
 WORKDIR /app
 EXPOSE 80 443
 
-# Copy the default certificate
-COPY ["Lighthouse.Backend/Lighthouse.Backend/certs/LighthouseCert.pfx", "/app/certs/LighthouseCert.pfx"]
-
 # The exact SDK the CI pipelines install. Each SDK adds its own version of a build package that the
 # NuGet lockfile records, so a newer SDK than the one that wrote the lockfile fails the restore.
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0.101 AS build
