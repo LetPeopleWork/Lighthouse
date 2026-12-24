@@ -29,6 +29,16 @@ context. Those references force a load across the border and hide who may change
    no table. It also fails when an entity that lives in `Modules/<C>/Domain` is owned by another context.
 4. **Rule (b): only the owner writes.** A write to a table that comes from another context is an offender. Today's
    offenders are listed by name in the rule and compared both ways, so the list can only shrink.
+   - **Which context a writer belongs to** (Story 6870, 2026-12-24). A type in `Models` counts as part of the context that
+     `KernelCatalogue` gives it, so an aggregate there may write its own table and is named when it writes another
+     context's. A `Models` type without an owner stays on the list of writers not yet in a module. A nested type counts as
+     part of the context that its outermost type lives in.
+   - **Four writers outside a module stay on purpose.** `DeliveriesController -> Delivery`: the controller builds a new
+     Delivery from the request, adds it and saves it. A module may not know the request, so a service in Promises would
+     only pass the two calls on. `PortfolioExtensions -> Portfolio`, `PortfolioExtensions -> Unit` and
+     `TeamExtensions -> Unit`: they copy the saved settings from the request onto the unit, and a move would need a second
+     settings type with the same fields and a second copy step. Look at them again when a second way to create a Delivery
+     or to save unit settings appears.
 5. **Rule (c): no navigation into another context's entity.** A navigation property whose two ends have different owners
    is an offender. Today's offenders are listed by name and compared both ways. A navigation is replaced by the other
    entity's id, which keeps the column.
@@ -50,16 +60,21 @@ context. Those references force a load across the border and hide who may change
 - The checks read the compiled code, so they see a call and not a raw SQL text. The rule says so in its summary.
 - Moving a table to another owner is an edit of one catalogue entry and one table row.
 
-## State when Epic 6511 ended (2026-12-11)
+## State of the lists
 
-| List of today's exceptions | When the rule came (2026-12-06) | 2026-12-11 |
-|---|---|---|
-| Navigations into another context's entity | 12 | **4** |
-| Writes into another context's table | 26 | **20** |
-| Platform writes by design | 6 | 6 |
-| Writers not yet in a module | 38 | 38 |
+| List of today's exceptions | When the rule came (2026-12-06) | Epic 6511 ended (2026-12-11) | Before Story 6870 (2026-12-23) | Story 6870, feature A (2026-12-24) |
+|---|---|---|---|---|
+| Navigations into another context's entity | 12 | 4 | 6 | **6** |
+| Writes into another context's table | 26 | 20 | 17 | **17** |
+| Platform writes by design | 6 | 6 | 5 | **5** |
+| Writers not yet in a module | 38 | 38 | 30 | **10** |
 
-- The four navigations (`WorkItem.Team`, `Feature.Portfolios`, `LeafCapacity.Team`, `DefaultSizeGuess.Portfolio`) go
-  with Epic 6455, which replaces Team and Portfolio.
-- Of the 20 writes, 14 are connectors and the parent selection filling items they hand to Work Items; a setter on such
-  an object counts as a write. Neither they nor the 38 writers outside a module have a Story yet.
+- The six navigations are `WorkItem.Team`, `Feature.UpperUnits` (before Epic 6455 `Feature.Portfolios`),
+  `LeafCapacity.Team`, `DefaultSizeGuess.Portfolio`, `UnitRefinementSettingsRecord.Team` and
+  `WorkTrackingSystemConnection.DefaultsByLevel`.
+- Of the 17 writes, 13 are connectors and the parent selection filling items they hand to Work Items; a setter on such
+  an object counts as a write. They have no Story yet.
+- Of the 20 lines that left the last list, 19 went with feature A. The API key seeder moved into Access before it.
+- Of the 10 writers not yet in a module, four stay on purpose (decision 4). The other six are the subject of the later
+  features of Story 6870: the delivery notes, the connection's settings and the demo connection, and Access's embed
+  tokens and its "everyone signed in" seeder.
