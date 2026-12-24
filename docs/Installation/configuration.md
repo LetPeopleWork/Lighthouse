@@ -366,7 +366,7 @@ The certificate must be a `.pfx` file that also holds the private key. If you se
 If your certificate has no password, don't pass an empty string, but omit the whole password. On certain operating systems, an empty password is treated differently from an omitted one, potentially causing errors during startup.
 
 {: .note}
-Lighthouse does not choose how a browser and the server agree on the encryption keys. The TLS library of the operating system does that (OpenSSL in the Docker image and on Linux, Schannel on Windows), or the reverse proxy in front with its own TLS library. OpenSSL 3.5 or newer offers a post-quantum key exchange (the hybrid X25519MLKEM768) by default. Your certificate and the settings of Lighthouse have no influence on it.
+Lighthouse does not choose how a browser and the server agree on the encryption keys. The TLS library of the operating system does that (OpenSSL in the Docker image and on Linux, Schannel on Windows), or the reverse proxy in front with its own TLS library. OpenSSL 3.5 or newer offers a post-quantum key exchange (the hybrid X25519MLKEM768) by default, and the Lighthouse Docker image already has such a version. Your certificate and the settings of Lighthouse have no influence on it.
 
 ### When the Certificate cannot be used
 If you configure a certificate that Lighthouse cannot use, Lighthouse does not start. It does not fall back to HTTP, because you would then believe that the connection is encrypted. The log names the file and the reason:
