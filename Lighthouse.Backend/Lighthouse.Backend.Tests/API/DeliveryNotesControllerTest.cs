@@ -254,7 +254,8 @@ namespace Lighthouse.Backend.Tests.API
                 await Assert.ThatAsync(() => subject.DeleteNote(DeliveryId, noteId), Throws.TypeOf<DeliveryArchivedException>());
 
                 using var context = CreateContext();
-                Assert.That(context.DeliveryNotes.Select(n => n.Text), Is.EqualTo(OnlyTheNoteFromBeforeArchiving));
+                Assert.That(context.DeliveryNotes.Select(n => n.Text), Is.EqualTo(OnlyTheNoteFromBeforeArchiving),
+                    "A refused change must leave the stored notes as they were.");
                 currentUserProfileService.Verify(
                     x => x.GetOrCreateFromPrincipalAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<CancellationToken>()),
                     Times.Never,
@@ -270,7 +271,8 @@ namespace Lighthouse.Backend.Tests.API
 
             var notes = ResultOf(await CreateSubject().GetNotes(DeliveryId));
 
-            Assert.That(notes.Select(n => n.Text), Is.EqualTo(OnlyTheNoteFromBeforeArchiving));
+            Assert.That(notes.Select(n => n.Text), Is.EqualTo(OnlyTheNoteFromBeforeArchiving),
+                "Archiving closes a Delivery for changes, not for reading, so its notes must still be listed.");
         }
 
         [TestCase(nameof(DeliveryNotesController.GetNotes), "GET", "")]
@@ -292,7 +294,8 @@ namespace Lighthouse.Backend.Tests.API
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(onTheAction.HttpMethods.Single(), Is.EqualTo(method));
-                Assert.That(addresses, Is.EquivalentTo(expected));
+                Assert.That(addresses, Is.EquivalentTo(expected),
+                    "Clients call a note action at both addresses, so neither may change or go away.");
             }
         }
 
