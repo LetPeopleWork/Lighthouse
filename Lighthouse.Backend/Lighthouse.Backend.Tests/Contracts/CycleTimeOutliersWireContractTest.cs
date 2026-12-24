@@ -2,7 +2,7 @@ using Lighthouse.Backend.Data;
 using System.Net;
 using System.Text.Json;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Services.Implementation.Seeding;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Platform.Seeding;
 using Microsoft.Extensions.DependencyInjection;

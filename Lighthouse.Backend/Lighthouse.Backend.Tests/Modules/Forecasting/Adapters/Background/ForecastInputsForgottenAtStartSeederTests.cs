@@ -1,4 +1,3 @@
-using Lighthouse.Backend.Services.Implementation.Seeding;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Background;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Moq;

@@ -1320,7 +1320,7 @@ namespace Lighthouse.Backend
             builder.Services.AddScoped<IHowManyForecaster>(sp => sp.GetRequiredService<ForecastingAnswersToFlowMetrics>());
 
             // Seeding Services - Register in order they should run
-            builder.Services.AddScoped<ISeeder, AppSettingSeeder>();
+            builder.Services.AddAppSettingSeeding();
             builder.Services.AddScoped<ISeeder, InstallTimestampSeeder>();
             builder.Services.AddScoped<ISeeder, OptionalFeatureSeeder>();
             builder.Services.AddScoped<ISeeder, TerminologySeeder>();

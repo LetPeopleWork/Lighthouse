@@ -1,12 +1,12 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
-using Lighthouse.Backend.Services.Implementation.Seeding;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 
-namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
+namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Startup
 {
     [TestFixture]
     public class AppSettingSeederTests

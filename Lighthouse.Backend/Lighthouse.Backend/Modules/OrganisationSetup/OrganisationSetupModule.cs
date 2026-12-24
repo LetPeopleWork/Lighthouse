@@ -49,6 +49,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
             return serviceCollection;
         }
 
+        // Seeders run in the order they are registered, so the composition root calls each of these at its turn.
+        public static IServiceCollection AddAppSettingSeeding(this IServiceCollection services)
+        {
+            services.AddScoped<ISeeder, AppSettingSeeder>();
+
+            return services;
+        }
+
         public static IServiceCollection AddOrganisationStructure(this IServiceCollection services)
         {
             services.AddScoped<IOrganisationStructureStore, OrganisationStructureStore>();

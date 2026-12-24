@@ -269,7 +269,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             .. Stays("Organisation set-up", "Lighthouse.Backend.Services.Interfaces",
                 "IFeaturePositionMap"),
             .. Stays("Organisation set-up", "Lighthouse.Backend.Services.Implementation.Seeding",
-                "AppSettingSeeder",
                 "CategoryListNormalisationSeeder",
                 "OptionalFeatureSeeder",
                 "TerminologySeeder"),
