@@ -9,6 +9,21 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
 {
     public class WorkTrackingSystemFactory(ILogger<WorkTrackingSystemFactory> logger) : IWorkTrackingSystemFactory
     {
+        private const int DemoConnectionId = 1886;
+
+        // Where the demo files are written differently from what a new CSV connection expects.
+        private static readonly Dictionary<string, string> HowTheDemoFilesAreWritten = new()
+        {
+            [CsvWorkTrackingOptionNames.DateTimeFormat] = "yyyy-MM-dd",
+            [CsvWorkTrackingOptionNames.TagSeparator] = "|",
+            [CsvWorkTrackingOptionNames.ParentReferenceIdHeader] = "Parent",
+            [CsvWorkTrackingOptionNames.StartedDateHeader] = "StartedDate",
+            [CsvWorkTrackingOptionNames.ClosedDateHeader] = "ClosedDate",
+            [CsvWorkTrackingOptionNames.StateEnteredDateHeader] = "StateEnteredDate",
+            [CsvWorkTrackingOptionNames.DependsOnHeader] = "DependsOn",
+            [CsvWorkTrackingOptionNames.SynthesizeStateJourneyForDemo] = bool.TrueString,
+        };
+
         public WorkTrackingSystemConnection CreateDefaultConnectionForWorkTrackingSystem(WorkTrackingSystems workTrackingSystem)
         {
             var newConnection = new WorkTrackingSystemConnection
@@ -22,6 +37,21 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
             newConnection.Options.AddRange(defaultOptions);
 
             return newConnection;
+        }
+
+        public WorkTrackingSystemConnection CreateDemoConnection(AdditionalFieldDefinition estimationField)
+        {
+            var connection = CreateDefaultConnectionForWorkTrackingSystem(WorkTrackingSystems.Csv);
+            connection.Id = DemoConnectionId;
+            connection.Name = "Demo Data CSV Connector";
+
+            foreach (var (key, value) in HowTheDemoFilesAreWritten)
+            {
+                connection.Options.Single(option => option.Key == key).Value = value;
+            }
+
+            connection.AdditionalFieldDefinitions.Add(estimationField);
+            return connection;
         }
 
         private List<WorkTrackingSystemConnectionOption> CreateOptionsForWorkTrackingSystem(WorkTrackingSystems workTrackingSystem)

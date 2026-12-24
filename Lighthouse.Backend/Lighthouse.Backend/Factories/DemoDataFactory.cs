@@ -3,7 +3,6 @@ using Lighthouse.Backend.Models.Refinement;
 using Lighthouse.Backend.Models.WorkItemRules;
 using System.Text.RegularExpressions;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
-using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Factories
@@ -106,30 +105,12 @@ namespace Lighthouse.Backend.Factories
         }
 
         public WorkTrackingSystemConnection CreateDemoWorkTrackingSystemConnection()
-        {
-            var workTrackingSystemConnection = workTrackingSystemFactory.CreateDefaultConnectionForWorkTrackingSystem(WorkTrackingSystems.Csv);
-
-            workTrackingSystemConnection.Name = "Demo Data CSV Connector";
-            workTrackingSystemConnection.Id = 1886;
-
-            workTrackingSystemConnection.Options.Single(x => x.Key == CsvWorkTrackingOptionNames.DateTimeFormat).Value = "yyyy-MM-dd";
-            workTrackingSystemConnection.Options.Single(x => x.Key == CsvWorkTrackingOptionNames.TagSeparator).Value = "|";
-            workTrackingSystemConnection.Options.Single(x => x.Key == CsvWorkTrackingOptionNames.ParentReferenceIdHeader).Value = "Parent";
-            workTrackingSystemConnection.Options.Single(x => x.Key == CsvWorkTrackingOptionNames.StartedDateHeader).Value = "StartedDate";
-            workTrackingSystemConnection.Options.Single(x => x.Key == CsvWorkTrackingOptionNames.ClosedDateHeader).Value = "ClosedDate";
-            workTrackingSystemConnection.Options.Single(x => x.Key == CsvWorkTrackingOptionNames.StateEnteredDateHeader).Value = "StateEnteredDate";
-            workTrackingSystemConnection.Options.Single(x => x.Key == CsvWorkTrackingOptionNames.DependsOnHeader).Value = "DependsOn";
-            workTrackingSystemConnection.Options.Single(x => x.Key == CsvWorkTrackingOptionNames.SynthesizeStateJourneyForDemo).Value = bool.TrueString;
-
-            workTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+            => workTrackingSystemFactory.CreateDemoConnection(new AdditionalFieldDefinition
             {
                 Id = StoryPointsFieldId,
                 DisplayName = StoryPoints,
                 Reference = StoryPoints,
             });
-
-            return workTrackingSystemConnection;
-        }
 
         private static List<CycleTimeDefinition> CreateDemoCycleTimeDefinitions()
         {
