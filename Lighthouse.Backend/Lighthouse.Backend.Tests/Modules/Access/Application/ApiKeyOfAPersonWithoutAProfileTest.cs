@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Configuration;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Application;
@@ -5,6 +6,7 @@ using Lighthouse.Backend.Modules.Access.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.Access.Application
@@ -28,7 +30,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                 context: null!,
                 Mock.Of<IUnitReader>(),
                 NullLogger<ApiKeyService>.Instance,
-                TimeProvider.System);
+                TimeProvider.System,
+                new SlowKeyCheckLimit(Mock.Of<IOptionsMonitor<RateLimitingConfiguration>>(monitor => monitor.CurrentValue == new RateLimitingConfiguration()), TimeProvider.System));
 
             var answer = await service.ValidateApiKeyWithOwnerAsync(text.Text);
 

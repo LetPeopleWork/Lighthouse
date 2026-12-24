@@ -968,6 +968,9 @@ the maintainer). The refresh process itself is still called sync.
 | Report | A frozen record of live numbers, kept for others | `Report`, `IReportTemplate` | |
 | Report part | One block of a report, with its own settings and its place in the order. In Then & Now each metric is a part | `ReportPart`, `ReportParts` | Target, Epic 6707 (ADR-299); today a report only lists its shown metrics |
 | Report note | A short, dated text a person writes on one report to give its numbers context. It shows who wrote it when someone signed it, goes when its report goes, and is never printed | `ReportNote`, `IReportNoteCommands`, `IReportNoteQueries` | Target, Story 6958 (ADR-300): printed when its report says so |
+| Key ID | The public part of an API key, by which the stored key is found. Its beginning is shown in the list of keys | `ApiKey.PublicId`, `ApiKeyText.WithId` | A key from an earlier version has none |
+| Key secret | The long random part of an API key that proves the sender holds it. It is never stored as text or shown again | the last part of `ApiKeyText` | |
+| Slow key check | The costly comparison of a sent key with the slow hash of a stored key that has no fast hash yet. Limited for all callers together | `ApiKey.TryOpenBySlowCheck`, `SlowKeyCheckLimit` | Ends per key at its first successful use |
 | Member | A person with a role on one unit | Team member, Portfolio member | Becomes per unit on any level |
 | System-wide rule | A rule that gives a role on every unit at once, including units created later: an SSO group mapped to Viewer on all or Admin on all, or the everyone signed in switch. Only a System Admin changes it | A group mapping on the `AllUnits` scope; `EveryoneSignedInSetting` | |
 | Everyone signed in | The opt-in switch that gives Viewer on all to every signed-in person. Off after install; it can only say view | `EveryoneSignedInSetting` | |

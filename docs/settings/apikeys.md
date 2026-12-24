@@ -50,6 +50,18 @@ The same rule holds when a key with scopes lists or deletes keys through the API
 {: .important}
 The plaintext API key is shown only once, directly after creation. Lighthouse stores only a protected representation of the key. If you lose the value, you must delete the key and create a new one.
 
+## What a Key Looks Like
+
+A key has this form:
+
+```text
+lh_<id>_<secret>
+```
+
+`lh_` marks it as a Lighthouse key. The ID has 16 characters and tells Lighthouse which key you sent, so it checks only that one. The secret is long and random, and it is what proves that the key is yours. Always use the whole value: part of a key does not sign in.
+
+The ID is not a secret. Lighthouse shows its beginning in the list of keys so you can tell your keys apart. It never shows the secret again.
+
 ## Managing Existing Keys
 
 The API Keys table shows metadata for each configured key:
@@ -57,6 +69,7 @@ The API Keys table shows metadata for each configured key:
 | Field | Meaning |
 | --- | --- |
 | Name | Friendly label for the key |
+| Key | The beginning of the key: `lh_` and the first 8 characters of its ID, followed by `…`. A key created before keys had an ID shows a dash. |
 | Description | Optional note about where the key is used |
 | Created At | When the key was created |
 | Last Used | When the key was most recently used |
@@ -74,6 +87,24 @@ Deletion is permanent. There is no in-place rotate or reveal action. The normal 
 1. Create a new key.
 2. Update the consuming script, CLI config, or MCP server.
 3. Delete the old key.
+
+## Keys Created by an Earlier Version
+
+Keys that were created before keys had the `lh_` form keep working, and they have no end date. You do not have to change your scripts or client set-ups.
+
+The first time such a key signs in after the update, Lighthouse stores a fast way to check it. This happens by itself. The key keeps its value, and the **Key** column keeps showing a dash for it. Until that first use, Lighthouse can only check the key the slow way.
+
+## Too Many Attempts
+
+The slow check of an older key costs the server a lot of work, and anyone can send wrong keys in the older form without signing in. So Lighthouse limits it: in 60 seconds, at most 10 requests can cause a slow check. The limit counts all callers together, separately in each running Lighthouse server.
+
+A request beyond the limit is not checked. It is answered with `429 Too Many Requests` and a `Retry-After` header that gives the seconds to wait. This does not mean that the key is wrong.
+
+A script should read `Retry-After`, wait that many seconds, and send the same request again.
+
+Keys in the `lh_` form never meet this limit, and neither does an older key that has signed in since the update. Only an older key that has not been used since then can be told to wait, and as long as somebody keeps sending wrong keys, that can happen again and again. What helps at once is to create a new key and use it instead.
+
+An administrator can [change the limit](../Installation/configuration.html#limit-on-slow-api-key-checks).
 
 ## Using the Key
 

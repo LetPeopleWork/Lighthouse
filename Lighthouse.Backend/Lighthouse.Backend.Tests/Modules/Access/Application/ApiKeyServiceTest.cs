@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Configuration;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.Auth;
@@ -10,6 +11,7 @@ using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 using System.Security.Cryptography;
@@ -57,7 +59,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                 context,
                 Mock.Of<IUnitReader>(),
                 loggerMock.Object,
-                time);
+                time,
+                new SlowKeyCheckLimit(Mock.Of<IOptionsMonitor<RateLimitingConfiguration>>(monitor => monitor.CurrentValue == new RateLimitingConfiguration()), time));
         }
 
         [TearDown]

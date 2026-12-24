@@ -25,6 +25,9 @@ namespace Lighthouse.Backend.Configuration
         // behind one address is not throttled as one person.
         public const string RefinementContributionPolicy = "RefinementContribution";
 
+        // Not a route limit: it is taken by the key check itself, only when a sent key costs a slow check.
+        public const string SlowApiKeyChecksPolicy = "SlowApiKeyChecks";
+
         public bool Enabled { get; set; } = true;
 
         public Dictionary<string, FixedWindowPolicyConfiguration> Policies { get; set; } = new();

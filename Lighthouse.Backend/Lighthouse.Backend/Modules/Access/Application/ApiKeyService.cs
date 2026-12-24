@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Lighthouse.Backend.Modules.Access.Application
 {
+#pragma warning disable S107 // Each parameter is a distinct port or rule the key check needs; bundling them would only hide the count.
     public class ApiKeyService(
         IApiKeyRepository repository,
         IUserProfileReader userProfileReader,
@@ -16,7 +17,9 @@ namespace Lighthouse.Backend.Modules.Access.Application
         LighthouseAppContext context,
         IUnitReader units,
         ILogger<ApiKeyService> logger,
-        TimeProvider timeProvider) : IApiKeyService
+        TimeProvider timeProvider,
+        SlowKeyCheckLimit slowKeyCheckLimit) : IApiKeyService
+#pragma warning restore S107
     {
         public async Task<PermissionRule> ReadAskedEntryAsync(ApiKeyScopeDto entry, CancellationToken cancellationToken = default)
         {
@@ -200,10 +203,12 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
         public async Task<ApiKeyValidationResult> ValidateApiKeyWithOwnerAsync(string plainTextKey)
         {
-            var key = await FindOpenedKeyAsync(ApiKeyText.Read(plainTextKey));
+            var (key, wait) = await FindOpenedKeyAsync(ApiKeyText.Read(plainTextKey));
             if (key is null)
             {
-                return new ApiKeyValidationResult { IsValid = false };
+                return wait is { } left
+                    ? ApiKeyValidationResult.TooManyAttempts(left)
+                    : new ApiKeyValidationResult { IsValid = false };
             }
 
             var profiles = userProfileReader.GetAll().ToList();
@@ -248,13 +253,13 @@ namespace Lighthouse.Backend.Modules.Access.Application
             };
         }
 
-        private async Task<ApiKey?> FindOpenedKeyAsync(ApiKeyText? sent)
+        private async Task<(ApiKey? Opened, TimeSpan? Wait)> FindOpenedKeyAsync(ApiKeyText? sent)
         {
             return sent switch
             {
-                ApiKeyText.WithId withId => await FindByPublicIdAsync(withId),
+                ApiKeyText.WithId withId => (await FindByPublicIdAsync(withId), null),
                 ApiKeyText.WithoutId withoutId => await FindWithoutPublicIdAsync(withoutId),
-                _ => null,
+                _ => (null, null),
             };
         }
 
@@ -265,13 +270,25 @@ namespace Lighthouse.Backend.Modules.Access.Application
             return named?.IsOpenedByDigest(sent.Digest) == true ? named : null;
         }
 
-        private async Task<ApiKey?> FindWithoutPublicIdAsync(ApiKeyText.WithoutId sent)
+        private async Task<(ApiKey? Opened, TimeSpan? Wait)> FindWithoutPublicIdAsync(ApiKeyText.WithoutId sent)
         {
             var candidates = await repository.FindByDigestOrWithoutOneAsync(sent.Digest);
 
             // All fast hashes first: the slow check of a key nobody uses must not run before the right key is found.
-            return candidates.FirstOrDefault(key => key.IsOpenedByDigest(sent.Digest))
-                ?? candidates.FirstOrDefault(key => key.TryOpenBySlowCheck(sent.Text, sent.Digest));
+            var openedFast = candidates.FirstOrDefault(key => key.IsOpenedByDigest(sent.Digest));
+            if (openedFast is not null)
+            {
+                return (openedFast, null);
+            }
+
+            // One take for the request, however many keys it is then tried against.
+            var toCheckSlowly = candidates.Where(key => key.NeedsTheSlowCheck).ToList();
+            if (toCheckSlowly.Count > 0 && !slowKeyCheckLimit.TryTake(out var wait))
+            {
+                return (null, wait);
+            }
+
+            return (toCheckSlowly.Find(key => key.TryOpenBySlowCheck(sent.Text, sent.Digest)), null);
         }
 
         private static string? TryResolveOwnerSubject(ApiKey apiKey, IReadOnlyList<UserProfile> profiles)

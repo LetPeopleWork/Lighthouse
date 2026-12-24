@@ -68,7 +68,8 @@ namespace Lighthouse.Backend.Models.Auth
             return true;
         }
 
-        private bool NeedsTheSlowCheck => PublicId is null && KeyDigest is null;
+        /// <summary>A key that names an ID is only ever checked by its fast hash.</summary>
+        public bool NeedsTheSlowCheck => PublicId is null && KeyDigest is null;
 
         private string SlowHashOf(string keyText)
         {

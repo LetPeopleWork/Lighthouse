@@ -40,8 +40,8 @@ Everything above is checkable. Lighthouse's source is public and you run it your
 | --- | --- |
 | Work tracking system credentials — personal access tokens, API keys, passwords, client secrets | Encrypted. AES-256-GCM, one nonce per value, and the identifier of the key used is written into the record so a wrong key is detected rather than guessed at. |
 | OAuth access and refresh tokens | The same. |
-| API keys you create *in* Lighthouse | **Not encrypted — hashed**, with PBKDF2-SHA256, 100 000 iterations and a salt per key, compared in constant time. Hashing is the stronger choice here: nothing needs to read the key back, so nothing can. That is why a new API key is shown to you exactly once. |
-| Embed session secrets | Hashed with SHA-256, for the same reason. |
+| API keys you create *in* Lighthouse | **Not encrypted — hashed**, and compared in constant time. Hashing is the stronger choice here: nothing needs to read the key back, so nothing can. That is why a new API key is shown to you exactly once. A key is checked with one SHA-256 hash of the whole key. A fast hash is enough because the secret part of a key is 32 random bytes, not a password somebody chose, so nobody can guess it however fast the check is. Each new key is also stored with PBKDF2-SHA256, 100 000 iterations and a salt of its own, so that an earlier version of Lighthouse can still check it. A key created by an earlier version has only that slow hash until it is first used. |
+| Embed session secrets | Hashed with SHA-256, for the same reason as above. |
 | Database backups you download from Lighthouse | Encrypted as a whole, with AES-256 and PBKDF2-SHA256 at 100 000 iterations, under the password you supply when you create the backup. |
 | Everything else — teams, portfolios, work item history, forecasts, settings | Stored as it is. None of it is a secret, and treating it as one would only make it look protected. |
 

@@ -447,6 +447,30 @@ The value MUST be an absolute URL (scheme + host, optional port). Omit any trail
 
 For the end-to-end Jira and Azure DevOps OAuth setup flows that consume this setting, see the OAuth section under [Jira](../concepts/worktrackingsystems/jira.html#jira-cloud-oauth) or [Azure DevOps](../concepts/worktrackingsystems/azuredevops.html#azure-devops-oauth).
 
+## Limit on Slow API Key Checks
+
+An API key created by an earlier version of Lighthouse needs a slow check until it has signed in once after the update. Lighthouse limits how many requests can cause such a check, for all callers together, in each running server. [API Keys](../settings/apikeys.html#too-many-attempts) describes what a caller sees. With several copies of the server, each copy counts for itself.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `RateLimits:Policies:SlowApiKeyChecks:PermitLimit` | `10` | Requests that can cause a slow check in one window |
+| `RateLimits:Policies:SlowApiKeyChecks:WindowSeconds` | `60` | Length of the window in seconds |
+
+**Override Options:**
+- Command Line: `--RateLimits:Policies:SlowApiKeyChecks:PermitLimit`, `--RateLimits:Policies:SlowApiKeyChecks:WindowSeconds`
+- Environment Variables: `RateLimits__Policies__SlowApiKeyChecks__PermitLimit`, `RateLimits__Policies__SlowApiKeyChecks__WindowSeconds`
+
+A number that is missing, zero or negative means the default, never "no limit".
+
+{: .important}
+`RateLimits:Enabled=false` (`RateLimits__Enabled=false`) switches off all rate limits of Lighthouse, and it also removes this limit. Anyone can then keep the server busy by sending wrong keys, as long as there is a key that has not signed in since the upgrade.
+
+**Example:**
+
+```bash
+docker run -p 80:80 -e "RateLimits__Policies__SlowApiKeyChecks__PermitLimit=30" ghcr.io/letpeoplework/lighthouse:latest
+```
+
 ## Telemetry (Metrics & Structured Logs)
 
 Lighthouse can expose operational telemetry for a monitoring stack (Prometheus / Grafana / Loki). It is **off by default** — the single-container self-hosted deployment behaves exactly as before and pays no overhead unless you turn it on. Lighthouse never phones home; all telemetry is scraped or read by your own stack.

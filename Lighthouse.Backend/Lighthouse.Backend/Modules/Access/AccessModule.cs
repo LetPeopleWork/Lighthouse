@@ -13,6 +13,7 @@ namespace Lighthouse.Backend.Modules.Access
             serviceCollection.AddScoped<IUserProfileReader, UserProfileReader>();
             serviceCollection.AddScoped<IApiKeyPermissionStore, ApiKeyPermissionStore>();
             serviceCollection.AddScoped<IApiKeyService, ApiKeyService>();
+            serviceCollection.AddSingleton<SlowKeyCheckLimit>();
             serviceCollection.AddScoped<IEmbedSessionTokenService, EmbedSessionTokenService>();
             serviceCollection.AddScoped<IFeatureMoveAuthorization, FeatureMoveAuthorization>();
             serviceCollection.AddSingleton<IAuthConfigurationValidator, AuthConfigurationValidator>();

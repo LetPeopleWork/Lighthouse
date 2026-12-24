@@ -332,3 +332,7 @@ What the design left open and S3 settles:
 - A window opens with the first take after the last one has ended.
 - A stored key that has an ID but no fast hash never gets a slow check, so it is no reason to take from the limit. The product cannot
   create such a key, so this has no test; the code reviewer checks it.
+
+`ApiKeyService` now takes eight constructor parameters, one more than the parameter-count rule allows. S3 silences the rule there and
+lists the file in `WorkItemRefreshShapeArchUnitTest`, as that rule's message provides for. Splitting the service into creating keys and
+signing in with them would remove the exception; it is a structural change of its own and a question for the maintainer.
