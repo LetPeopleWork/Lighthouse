@@ -53,7 +53,20 @@ namespace Lighthouse.Backend.Models.Auth
 
         public bool IsOpenedByDigest(string digest) => KeyDigest is not null && AreTheSame(digest, KeyDigest);
 
-        public bool IsOpenedBySlowCheck(string keyText) => NeedsTheSlowCheck && AreTheSame(SlowHashOf(keyText), KeyHash);
+        /// <summary>
+        /// Checks the text the slow way and, when it opens this key, keeps its fast hash, so the slow check is paid for only
+        /// once. The slow hash stays as it is, because an earlier version of Lighthouse checks the key by it.
+        /// </summary>
+        public bool TryOpenBySlowCheck(string keyText, string digest)
+        {
+            if (!NeedsTheSlowCheck || !AreTheSame(SlowHashOf(keyText), KeyHash))
+            {
+                return false;
+            }
+
+            KeyDigest = digest;
+            return true;
+        }
 
         private bool NeedsTheSlowCheck => PublicId is null && KeyDigest is null;
 

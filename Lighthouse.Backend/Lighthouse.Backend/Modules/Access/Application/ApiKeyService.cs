@@ -253,7 +253,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             return sent switch
             {
                 ApiKeyText.WithId withId => await FindByPublicIdAsync(withId),
-                ApiKeyText.WithoutId withoutId => repository.GetAll().FirstOrDefault(key => key.IsOpenedBySlowCheck(withoutId.Text)),
+                ApiKeyText.WithoutId withoutId => await FindWithoutPublicIdAsync(withoutId),
                 _ => null,
             };
         }
@@ -263,6 +263,15 @@ namespace Lighthouse.Backend.Modules.Access.Application
         {
             var named = await repository.FindByPublicIdAsync(sent.PublicId);
             return named?.IsOpenedByDigest(sent.Digest) == true ? named : null;
+        }
+
+        private async Task<ApiKey?> FindWithoutPublicIdAsync(ApiKeyText.WithoutId sent)
+        {
+            var candidates = await repository.FindByDigestOrWithoutOneAsync(sent.Digest);
+
+            // All fast hashes first: the slow check of a key nobody uses must not run before the right key is found.
+            return candidates.FirstOrDefault(key => key.IsOpenedByDigest(sent.Digest))
+                ?? candidates.FirstOrDefault(key => key.TryOpenBySlowCheck(sent.Text, sent.Digest));
         }
 
         private static string? TryResolveOwnerSubject(ApiKey apiKey, IReadOnlyList<UserProfile> profiles)

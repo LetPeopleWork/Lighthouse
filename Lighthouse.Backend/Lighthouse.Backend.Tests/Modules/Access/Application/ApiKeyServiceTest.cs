@@ -97,7 +97,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         {
             var (plainText, hash, salt) = GenerateTestKey();
             var key = new ApiKey { Id = 78, KeyHash = hash, Salt = salt };
-            repositoryMock.Setup(r => r.GetAll()).Returns([key]);
+            repositoryMock.Setup(r => r.FindByDigestOrWithoutOneAsync(It.IsAny<string>())).ReturnsAsync([key]);
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
 
             await subject.ValidateApiKeyWithOwnerAsync(plainText);
@@ -329,7 +329,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                 new UserProfile { Id = 5, Subject = "alice-subject", SubjectClaimType = "sub", DisplayName = "Alice" },
             };
 
-            repositoryMock.Setup(r => r.GetAll()).Returns(keys);
+            repositoryMock.Setup(r => r.FindByDigestOrWithoutOneAsync(It.IsAny<string>())).ReturnsAsync(keys);
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
             userProfileReaderMock.Setup(r => r.GetAll()).Returns(profiles);
 
@@ -352,7 +352,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                 new ApiKey { Id = 1, Name = "k", KeyHash = hash, Salt = salt, CreatedByUser = "unknown" },
             };
 
-            repositoryMock.Setup(r => r.GetAll()).Returns(keys);
+            repositoryMock.Setup(r => r.FindByDigestOrWithoutOneAsync(It.IsAny<string>())).ReturnsAsync(keys);
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
             userProfileReaderMock.Setup(r => r.GetAll()).Returns([]);
 
@@ -444,7 +444,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         {
             var (plainText, hash, salt) = GenerateTestKey();
             var key = new ApiKey { Id = 1, KeyHash = hash, Salt = salt, OwnerUserProfileId = ownerProfileId, OwnerSubject = ownerSubject, CreatedByUser = createdByUser };
-            repositoryMock.Setup(r => r.GetAll()).Returns([key]);
+            repositoryMock.Setup(r => r.FindByDigestOrWithoutOneAsync(It.IsAny<string>())).ReturnsAsync([key]);
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
             userProfileReaderMock.Setup(r => r.GetAll()).Returns(OwnerCandidates());
 
@@ -459,7 +459,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             var (plainText, hash, salt) = GenerateTestKey();
             var key = new ApiKey { Id = 1, KeyHash = hash, Salt = salt, CreatedByUser = "Alice" };
             repositoryMock.Invocations.Clear();
-            repositoryMock.Setup(r => r.GetAll()).Returns([key]);
+            repositoryMock.Setup(r => r.FindByDigestOrWithoutOneAsync(It.IsAny<string>())).ReturnsAsync([key]);
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
             userProfileReaderMock.Setup(r => r.GetAll()).Returns(OwnerCandidates());
 
@@ -489,7 +489,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         {
             var (plainText, hash, salt) = GenerateTestKey();
             var key = new ApiKey { Id = 77, KeyHash = hash, Salt = salt };
-            repositoryMock.Setup(r => r.GetAll()).Returns([key]);
+            repositoryMock.Setup(r => r.FindByDigestOrWithoutOneAsync(It.IsAny<string>())).ReturnsAsync([key]);
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
             userProfileReaderMock.Setup(r => r.GetAll()).Returns([]);
 
@@ -511,7 +511,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             var profile = new UserProfile { Id = 5, Subject = "alice-subject", DisplayName = "Alice" };
             var (plainText, hash, salt) = GenerateTestKey();
             var key = new ApiKey { Id = 88, KeyHash = hash, Salt = salt, OwnerSubject = "alice-subject" };
-            repositoryMock.Setup(r => r.GetAll()).Returns([key]);
+            repositoryMock.Setup(r => r.FindByDigestOrWithoutOneAsync(It.IsAny<string>())).ReturnsAsync([key]);
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
             userProfileReaderMock.Setup(r => r.GetAll()).Returns([profile]);
 

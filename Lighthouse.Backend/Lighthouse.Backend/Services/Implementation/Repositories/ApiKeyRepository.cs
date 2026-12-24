@@ -12,5 +12,10 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         {
             return Context.ApiKeys.SingleOrDefaultAsync(key => key.PublicId == publicId);
         }
+
+        public async Task<IReadOnlyList<ApiKey>> FindByDigestOrWithoutOneAsync(string digest)
+        {
+            return await Context.ApiKeys.Where(key => key.KeyDigest == digest || key.KeyDigest == null).ToListAsync();
+        }
     }
 }
