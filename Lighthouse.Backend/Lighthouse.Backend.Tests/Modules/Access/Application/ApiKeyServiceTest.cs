@@ -1,4 +1,3 @@
-using Lighthouse.Backend.Configuration;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.Auth;
@@ -11,7 +10,6 @@ using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 using System.Security.Cryptography;
@@ -60,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                 Mock.Of<IUnitReader>(),
                 loggerMock.Object,
                 time,
-                new SlowKeyCheckLimit(Mock.Of<IOptionsMonitor<RateLimitingConfiguration>>(monitor => monitor.CurrentValue == new RateLimitingConfiguration()), time));
+                SlowKeyCheckLimits.WithTheBuiltInNumbers(time));
         }
 
         [TearDown]
@@ -453,7 +451,11 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
 
             var result = await subject.ValidateApiKeyWithOwnerAsync(plainText);
 
-            Assert.That(result.OwnerSubject, Is.EqualTo(expectedSubject));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.IsValid, Is.True);
+                Assert.That(result.OwnerSubject, Is.EqualTo(expectedSubject));
+            }
         }
 
         [Test]

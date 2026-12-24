@@ -1,7 +1,5 @@
-using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
 using Lighthouse.Backend.Configuration;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.Auth;
@@ -41,7 +39,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
                 services.AddSingleton(Options.Create(new AuthorizationConfiguration { Enabled = true }));
                 services.AddSingleton(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures()));
                 services.AddSingleton<TimeProvider>(clock);
-                services.Configure<RateLimitingConfiguration>(limits => limits.Policies["SlowApiKeyChecks"] =
+                services.Configure<RateLimitingConfiguration>(limits => limits.Policies[RateLimitingConfiguration.SlowApiKeyChecksPolicy] =
                     new FixedWindowPolicyConfiguration { PermitLimit = slowChecksPerMinute, WindowSeconds = 60 });
                 services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
                 services.AddAccess();
@@ -99,10 +97,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
             try
             {
                 var answer = await keys.ValidateApiKeyWithOwnerAsync(text);
-                var wait = JsonSerializer.SerializeToElement(answer).TryGetProperty("RetryAfter", out var value) && value.ValueKind == JsonValueKind.String
-                    ? TimeSpan.Parse(value.GetString()!, CultureInfo.InvariantCulture)
-                    : (TimeSpan?)null;
-                return new Answer(answer.IsValid, answer.OwnerSubject, wait, ASlowCheckFailed: false);
+                return new Answer(answer.IsValid, answer.OwnerSubject, answer.RetryAfter, ASlowCheckFailed: false);
             }
             catch (FormatException)
             {

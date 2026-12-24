@@ -270,20 +270,12 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Adapters.Http
 
         private void GivenTheKeyIsToldToWait(TimeSpan wait, string key = "some-key")
         {
-            var tooMany = typeof(ApiKeyValidationResult).GetMethod("TooManyAttempts");
-            Assert.That(tooMany, Is.Not.Null, "WHAT: the key check has no answer for too many attempts. WHY: a caller beyond the limit cannot be told to wait. HOW: add ApiKeyValidationResult.TooManyAttempts(TimeSpan wait).");
-
             httpContext.Request.Headers["X-Api-Key"] = key;
             apiKeyServiceMock.Setup(x => x.ValidateApiKeyWithOwnerAsync(key))
-                .ReturnsAsync((ApiKeyValidationResult)tooMany!.Invoke(null, [wait])!);
+                .ReturnsAsync(ApiKeyValidationResult.TooManyAttempts(wait));
         }
 
-        private static async Task<bool> AskBeforeAnythingElse(ApiKeyAuthenticationHandler handler)
-        {
-            var requestHandler = (object)handler as IAuthenticationRequestHandler;
-            Assert.That(requestHandler, Is.Not.Null, "WHAT: the key handler is not asked before the request is handled. WHY: it cannot answer 429 itself. HOW: implement IAuthenticationRequestHandler.");
-            return await requestHandler!.HandleRequestAsync();
-        }
+        private static Task<bool> AskBeforeAnythingElse(IAuthenticationRequestHandler handler) => handler.HandleRequestAsync();
 
         private async Task<ApiKeyAuthenticationHandler> CreateAndInitializeHandler()
         {

@@ -79,9 +79,9 @@ namespace Lighthouse.Backend.Tests.Contracts.Authorization
         {
             await AnOldKeyNobodyHasUsed();
             var limits = Services.GetRequiredService<IOptionsMonitor<RateLimitingConfiguration>>().CurrentValue;
-            var (wereOn, policy) = (limits.Enabled, limits.Policies.GetValueOrDefault("SlowApiKeyChecks"));
+            var (wereOn, policy) = (limits.Enabled, limits.Policies.GetValueOrDefault(RateLimitingConfiguration.SlowApiKeyChecksPolicy));
             limits.Enabled = true;
-            limits.Policies["SlowApiKeyChecks"] = new FixedWindowPolicyConfiguration { PermitLimit = 1, WindowSeconds = 60 };
+            limits.Policies[RateLimitingConfiguration.SlowApiKeyChecksPolicy] = new FixedWindowPolicyConfiguration { PermitLimit = 1, WindowSeconds = 60 };
             try
             {
                 var wrongKey = new string('w', 43);
@@ -103,11 +103,11 @@ namespace Lighthouse.Backend.Tests.Contracts.Authorization
                 limits.Enabled = wereOn;
                 if (policy is null)
                 {
-                    limits.Policies.Remove("SlowApiKeyChecks");
+                    limits.Policies.Remove(RateLimitingConfiguration.SlowApiKeyChecksPolicy);
                 }
                 else
                 {
-                    limits.Policies["SlowApiKeyChecks"] = policy;
+                    limits.Policies[RateLimitingConfiguration.SlowApiKeyChecksPolicy] = policy;
                 }
             }
         }
