@@ -628,7 +628,7 @@
 "B": 2,
 "D": 9,
 "E": 12,
-"F": 285,
+"F": 319,
 "K": 14,
 "L": 1,
 "P": 10,
@@ -1118,6 +1118,90 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F286",
+"F287"
+],
+"verdict": "met"
+},
+"E10": {
+"observations": [
+"F297"
+],
+"verdict": "met"
+},
+"E11": {
+"observations": [
+"F298"
+],
+"verdict": "met"
+},
+"E12": {
+"observations": [
+"F299",
+"F289"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F288"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F289"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F290"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F291"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F292"
+],
+"verdict": "met"
+},
+"E7": {
+"class": "observation_gap",
+"observations": [
+"F293",
+"F294"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F316",
+"coverage": "F319",
+"reason": "F318",
+"waived_at": "F317"
+}
+},
+"E8": {
+"observations": [
+"F295"
+],
+"verdict": "met"
+},
+"E9": {
+"observations": [
+"F296"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -1232,7 +1316,15 @@
 ],
 "text": "F148"
 }
-]
+],
+"waivers": {
+"E7": {
+"by": "F316",
+"coverage": "F319",
+"reason": "F318",
+"waived_at": "F317"
+}
+}
 },
 "facts": {
 "F1": "Ship no TLS certificate; HTTPS only with a configured certificate. The image and every zip install ship LighthouseCert.pfx as the default certificate. The file is in the public repository, so its private key is public: HTTPS with it can be read or impersonated by anyone. Remove the certificate from the repo, the image (Dockerfile), the build output (.csproj), appsettings.json and examples/. Start the HTTPS endpoint only when a certificate is configured. Without one, run HTTP only and log that HTTPS is off. Start-up must not fail. Dev uses the ASP.NET dev certificate; CI generates a throwaway certificate for the E2E runs that need HTTPS (Secure session cookie). Helm chart: remove the unused 8443 listener. Docs: rewrite the Certificate section (own certificate or reverse proxy). Add one line on post-quantum TLS: behind a reverse proxy, the proxy's TLS library chooses the key exchange; OpenSSL 3.5 or newer gives the post-quantum hybrid (X25519MLKEM768) by default, as the Lighthouse image already does (OpenSSL 3.5.5, checked 2026-12-07). Release note: breaking for users who relied on the default certificate.",
@@ -1429,10 +1521,28 @@
 "F283": "Start with something unusable at the old default path: a folder, or a certificate opened with a wrong password",
 "F284": "The start is refused with the agreed text; the password is in neither the refusal nor the log",
 "F285": "Only a path with nothing behind it counts as no certificate; anything else that cannot be used is reported",
+"F286": "https-show package: published app (without web pages), 237 files, certificates or private keys among them: none; packaged settings mention a certificate: False. https-show image: certificates or private keys under /app of the built image: none.",
+"F287": "Extra names-only check of the repository, outside the declared commands: git ls-files for names *.pfx/p12/pem/crt/cer/der/key/jks/keystore/snk gives only Licensing/public_key.pem (a public key) and tools/codesign/SSL_COM_CODE_SIGNING_INTERMEDIATE_CA_ECC_R2.crt (public code-signing intermediate, not TLS); git grep for PEM PRIVATE KEY or CERTIFICATE blocks: no file. examples/: no certificate file; reverse-proxy uses 'tls: {}' with no certificate; keycloak/realm-export.json holds RSA private keys and certificates of the Keycloak realm for token signing and encryption, not for TLS.",
+"F288": "https-show new: with no settings, with HTTP and HTTPS addresses, and with only an HTTPS address, no certificate: Lighthouse runs, HTTP answers 200 (5000 or 18090), the HTTPS port has nothing listening, log at INFORMATION: 'HTTPS is off because no certificate is configured. Set Certificate:Path to turn it on, or put a reverse proxy with HTTPS in front of Lighthouse.' The startup banner shows only the http Url. https-show package as it comes and image as it comes: same (image: port 80 answers 200, 443 nothing).",
+"F289": "https-show own: own .pfx with password, both addresses: http 18090 answers 200, https 18490 answers 200 presenting CN=own with the same SHA-256 fingerprint; password nowhere in output. https-show image with the .pfx mounted read-only and Certificate__Path/Password as the docs write: port 80 answers 200, port 443 answers 200 with the own certificate.",
 "F29": "An expired own certificate: it is served as today",
+"F290": "https-show broken: no file, wrong password, password missing, no read permission, not a certificate, no private key: each 'Lighthouse did not start. Exit code: 1' with 'FATAL: The certificate <path> cannot be used: <reason>. Correct Certificate:Path and Certificate:Password, or remove both to run without HTTPS.' A stack trace follows; the output lines that report on the password all say it appears nowhere.",
+"F291": "https-show updated: old setting certs/LighthouseCert.pfx (also with a backslash, and /app/certs/LighthouseCert.pfx) with old password, file gone, both addresses: runs, http 200, https nothing listens, log says HTTPS is off and how to turn it on; password nowhere in output.",
+"F292": "https-show updated: old file still there with HTTPS address: https answers 200 with the old letpeople.work certificate, http 200, log WARNING 'HTTPS uses the certificate that earlier versions of Lighthouse shipped. Its private key is public, so this connection is not protected. Replace it with your own certificate.' also listed in recent problems. Own certificate under the old name: HTTPS with CN=own, no such warning.",
+"F293": "https-show sign-in: Authentication enabled, no certificate: runs, https port closed, log line ends 'Signing in from another machine needs HTTPS.' and names own certificate (Certificate:Path) or reverse proxy. With an own certificate the line is absent and HTTPS answers.",
+"F294": "https-show sign-in, cookie part: no sign-in was done and no Set-Cookie header was printed; the output only reports one test (S9_OrdinarySessionCookie_StillSameSiteLaxAndUnpartitioned, 1 passed) that is said to require the Secure mark.",
+"F295": "helm template of chart/ with dummy secrets, outside the declared commands: Lighthouse Deployment declares only containerPort 8080, Service port 80 -> http, Ingress -> http; ConfigMap sets Http http://+:8080 and Https https://+:8443. https-show image with those two addresses: port 8080 answers 200; 8443, 443, 80 nothing answers; log says HTTPS is off.",
+"F296": "examine read and https-show docs: configuration.md 'Certificate' explains own .pfx (settings, Docker mount, openssl steps) or a reverse proxy, says who chooses the key exchange (OS TLS library or the proxy; OpenSSL 3.5+ offers X25519MLKEM768); authentication.md 'Signing In Needs HTTPS' says sign-in from another machine works only over HTTPS.",
+"F297": "https-show own: own certificate, no address: http://localhost:5000 answers 200 and https://localhost:5001 answers 200 with the own certificate.",
+"F298": "examine read and https-show docs: server.md 'Updating from a Version with a built-in Certificate' covers Docker, in-app update, files replaced by hand and Helm; configuration.md 'The Certificate of earlier Versions' says it keeps working with a warning if kept and an HTTPS address is used, HTTP only if gone, and how to replace it.",
+"F299": "Public docs Docker commands: README, server.md, configuration.md, authentication.md publish only HTTP port mappings (-p 80:80, -p 8080:80, keycloak 38080:8080) without a certificate; the only -p 443:443 command mounts the reader's own .pfx; examine read over the public pages found no https link to Lighthouse without a certificate. https-show image ran both forms: as it comes HTTP on port 80 only; with own certificate mounted HTTPS on 443 and HTTP on 80.",
 "F3": "The repository, the image, the zip packages, the default settings and the examples contain no TLS certificate and no private key for one",
 "F30": "Renewing or reloading a certificate while Lighthouse runs, and redirecting HTTP to HTTPS",
 "F31": "Removing the old certificate from the Git history",
+"F316": "Maintainer",
+"F317": "2026-12-24T15:42:07Z",
+"F318": "The log line was seen. The examiner could not watch a real sign-in, and the maintainer decided on 2026-12-24 to accept that instead of building one for the examination.",
+"F319": "S9_OrdinarySessionCookie_StillSameSiteLaxAndUnpartitioned builds the session cookie for a plain HTTP request with the settings of the running server and requires the Secure mark; HttpsConfigurationProblemsTest holds the log line.",
 "F32": "M1: Lighthouse only stops shipping the certificate. An install that still has the old file keeps its HTTPS and gets a start-up warning.",
 "F33": "M2: Settings that name the old default path without a file there count as no certificate.",
 "F34": "M3: A configured own certificate that cannot be used stops the start.",

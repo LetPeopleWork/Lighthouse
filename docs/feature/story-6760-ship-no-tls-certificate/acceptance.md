@@ -1421,7 +1421,23 @@ None.
 
 ### Waivers
 
-None.
+#### E7
+
+```text
+Maintainer
+```
+
+```text
+2026-12-24T15:42:07Z
+```
+
+```text
+The log line was seen. The examiner could not watch a real sign-in, and the maintainer decided on 2026-12-24 to accept that instead of building one for the examination.
+```
+
+```text
+S9_OrdinarySessionCookie_StillSameSiteLaxAndUnpartitioned builds the session cookie for a plain HTTP request with the settings of the running server and requires the Secure mark; HttpsConfigurationProblemsTest holds the log line.
+```
 
 ## Charter
 
@@ -1429,4 +1445,154 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+https-show package: published app (without web pages), 237 files, certificates or private keys among them: none; packaged settings mention a certificate: False. https-show image: certificates or private keys under /app of the built image: none.
+```
+
+```text
+Extra names-only check of the repository, outside the declared commands: git ls-files for names *.pfx/p12/pem/crt/cer/der/key/jks/keystore/snk gives only Licensing/public_key.pem (a public key) and tools/codesign/SSL_COM_CODE_SIGNING_INTERMEDIATE_CA_ECC_R2.crt (public code-signing intermediate, not TLS); git grep for PEM PRIVATE KEY or CERTIFICATE blocks: no file. examples/: no certificate file; reverse-proxy uses 'tls: {}' with no certificate; keycloak/realm-export.json holds RSA private keys and certificates of the Keycloak realm for token signing and encryption, not for TLS.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+https-show new: with no settings, with HTTP and HTTPS addresses, and with only an HTTPS address, no certificate: Lighthouse runs, HTTP answers 200 (5000 or 18090), the HTTPS port has nothing listening, log at INFORMATION: 'HTTPS is off because no certificate is configured. Set Certificate:Path to turn it on, or put a reverse proxy with HTTPS in front of Lighthouse.' The startup banner shows only the http Url. https-show package as it comes and image as it comes: same (image: port 80 answers 200, 443 nothing).
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+https-show own: own .pfx with password, both addresses: http 18090 answers 200, https 18490 answers 200 presenting CN=own with the same SHA-256 fingerprint; password nowhere in output. https-show image with the .pfx mounted read-only and Certificate__Path/Password as the docs write: port 80 answers 200, port 443 answers 200 with the own certificate.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+https-show broken: no file, wrong password, password missing, no read permission, not a certificate, no private key: each 'Lighthouse did not start. Exit code: 1' with 'FATAL: The certificate <path> cannot be used: <reason>. Correct Certificate:Path and Certificate:Password, or remove both to run without HTTPS.' A stack trace follows; the output lines that report on the password all say it appears nowhere.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+https-show updated: old setting certs/LighthouseCert.pfx (also with a backslash, and /app/certs/LighthouseCert.pfx) with old password, file gone, both addresses: runs, http 200, https nothing listens, log says HTTPS is off and how to turn it on; password nowhere in output.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+https-show updated: old file still there with HTTPS address: https answers 200 with the old letpeople.work certificate, http 200, log WARNING 'HTTPS uses the certificate that earlier versions of Lighthouse shipped. Its private key is public, so this connection is not protected. Replace it with your own certificate.' also listed in recent problems. Own certificate under the old name: HTTPS with CN=own, no such warning.
+```
+
+### E7
+
+unmet
+
+#### Observations
+
+```text
+https-show sign-in: Authentication enabled, no certificate: runs, https port closed, log line ends 'Signing in from another machine needs HTTPS.' and names own certificate (Certificate:Path) or reverse proxy. With an own certificate the line is absent and HTTPS answers.
+```
+
+```text
+https-show sign-in, cookie part: no sign-in was done and no Set-Cookie header was printed; the output only reports one test (S9_OrdinarySessionCookie_StillSameSiteLaxAndUnpartitioned, 1 passed) that is said to require the Secure mark.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Maintainer
+```
+
+```text
+2026-12-24T15:42:07Z
+```
+
+```text
+The log line was seen. The examiner could not watch a real sign-in, and the maintainer decided on 2026-12-24 to accept that instead of building one for the examination.
+```
+
+```text
+S9_OrdinarySessionCookie_StillSameSiteLaxAndUnpartitioned builds the session cookie for a plain HTTP request with the settings of the running server and requires the Secure mark; HttpsConfigurationProblemsTest holds the log line.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+helm template of chart/ with dummy secrets, outside the declared commands: Lighthouse Deployment declares only containerPort 8080, Service port 80 -> http, Ingress -> http; ConfigMap sets Http http://+:8080 and Https https://+:8443. https-show image with those two addresses: port 8080 answers 200; 8443, 443, 80 nothing answers; log says HTTPS is off.
+```
+
+### E9
+
+met
+
+#### Observations
+
+```text
+examine read and https-show docs: configuration.md 'Certificate' explains own .pfx (settings, Docker mount, openssl steps) or a reverse proxy, says who chooses the key exchange (OS TLS library or the proxy; OpenSSL 3.5+ offers X25519MLKEM768); authentication.md 'Signing In Needs HTTPS' says sign-in from another machine works only over HTTPS.
+```
+
+### E10
+
+met
+
+#### Observations
+
+```text
+https-show own: own certificate, no address: http://localhost:5000 answers 200 and https://localhost:5001 answers 200 with the own certificate.
+```
+
+### E11
+
+met
+
+#### Observations
+
+```text
+examine read and https-show docs: server.md 'Updating from a Version with a built-in Certificate' covers Docker, in-app update, files replaced by hand and Helm; configuration.md 'The Certificate of earlier Versions' says it keeps working with a warning if kept and an HTTPS address is used, HTTP only if gone, and how to replace it.
+```
+
+### E12
+
+met
+
+#### Observations
+
+```text
+Public docs Docker commands: README, server.md, configuration.md, authentication.md publish only HTTP port mappings (-p 80:80, -p 8080:80, keycloak 38080:8080) without a certificate; the only -p 443:443 command mounts the reader's own .pfx; examine read over the public pages found no https link to Lighthouse without a certificate. https-show image ran both forms: as it comes HTTP on port 80 only; with own certificate mounted HTTPS on 443 and HTTP on 80.
+```
+
+```text
+https-show own: own .pfx with password, both addresses: http 18090 answers 200, https 18490 answers 200 presenting CN=own with the same SHA-256 fingerprint; password nowhere in output. https-show image with the .pfx mounted read-only and Certificate__Path/Password as the docs write: port 80 answers 200, port 443 answers 200 with the own certificate.
+```
