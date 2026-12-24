@@ -77,6 +77,9 @@ Added by the maintainer on the same day:
 | D23 | A checker says whether cards and workflow files are valid. It also runs as CI in `lighthouse-backlog`. |
 | D24 | The backfill keeps the comments of an item, at the end of its card. |
 | D25 | The backfill downloads images and attachments and links them from the card. |
+| D26 | The connector is free and is called "Kanban as Code (git Repo)". |
+| D27 | Large repositories must work: keeping a local copy becomes an option of the connection. |
+| D28 | Breaking work down is a skill of its own. |
 
 Carried over from today's rules: **only the maintainer moves an Epic.** Nothing in this Epic changes that.
 
@@ -230,6 +233,7 @@ DESIGN: `f2-git-connector/design.md` and ADR-302.
 | F2-S2 | A unit on the level above shows the Epics, linked to their Features through `parent`, with forecasts. | M |
 | F2-S3 | The user sees which cards could not be read, and why. | S |
 | F2-S4 | For the same items, Lighthouse shows the same numbers from ADO and from the files. Each difference is explained. | M |
+| F2-S5 | With "keep a local copy" switched on, a large repository is downloaded once and later refreshes fetch only what is new. | M |
 
 ### F3. nWave moves the cards (Story #6981)
 
@@ -334,10 +338,10 @@ Known gap that we do not solve here: the standard says whether a card is blocked
 | Q6 | Answered: see D13. | | | |
 | Q12 | Answered: see D20. | | | |
 | Q7 | Answered: the backfill tool lives in the public `kanban-as-code` repo under `tools/`, with nothing Lighthouse-specific in it. It is a tool, not a change to the standard, so D10 still holds. Our mapping and the cards live in `lighthouse-backlog`. | | | |
-| Q8 | Is the connector free or Premium? | None | Maintainer | F2 DESIGN |
+| Q8 | Answered: see D26. | | | |
 | Q9 | Answered: see D16. | | | |
 | Q10 | Where does the generic skill live? | In `kanban-as-code/skills/`, which exists for this | Maintainer | F3-S1 |
-| Q13 | Is breaking work down by the definition of value part of the generic skill, or a skill of its own? | Its own skill. The generic one covers reading, creating and moving cards | Maintainer | F3-S3 |
+| Q13 | Answered: see D28. | | | |
 | Q11 | Who moves the card when CI turns green: the agent session, or a CI job with access to the card repo? | The session, as today; a CI job would need a token to the private repo inside a public one | Maintainer | F3 DESIGN |
 
 ## DISCUSS checklist

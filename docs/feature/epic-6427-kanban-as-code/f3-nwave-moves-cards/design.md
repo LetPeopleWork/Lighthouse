@@ -65,8 +65,4 @@ The extension of the model is written when F3 starts, before its first test. N1 
 As in DISCUSS: the generic skill with `card` (S1), nWave's three moments (S2), the breakdown skill (S3). S2 is tried on
 the trial workflow `LHT` with copies of this Epic's Features.
 
-## Open, for the maintainer
-
-| # | Question | Proposal |
-|---|---|---|
-| Q13 | Breakdown as its own skill? | Yes. Whether it ships with the standard can be decided later. |
+Breaking work down is its own skill (D28). Whether it ships with the standard can be decided later.

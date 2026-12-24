@@ -1,4 +1,4 @@
-# ADR-302: Lighthouse reads Kanban as Code cards from git through a library and keeps no copy
+# ADR-302: Lighthouse reads Kanban as Code cards from git through a library and keeps no copy by default
 
 **Status**: Proposed (2026-12-24, Epic #6427, Story #6980)
 
@@ -12,9 +12,10 @@ git installed.
 
 1. Lighthouse fetches through **LibGit2Sharp**, over `https`. `http` is allowed only without a token. `ssh`, `git` and
    `file` addresses are refused.
-2. Each read fetches into a new temporary folder without a checkout, reads the files from the commit, and deletes the
-   folder. Nothing is kept between reads.
-3. A fetch stops after 60 seconds or 200 MB.
+2. Each read fetches one branch into a new temporary folder without a checkout, reads the files from the commit, and
+   deletes the folder. By default nothing is kept between reads.
+3. Such a fetch stops after 60 seconds or 200 MB. For larger repositories a connection can **keep a local copy**: a cache
+   in the data folder that is fetched again when it is missing or damaged, and is never the source of truth.
 4. Card headers are read with **YamlDotNet**, with every value taken as text and a repeated key treated as an error.
 
 ## Evidence
@@ -28,7 +29,7 @@ Standalone build, Windows, and macOS. The first slice starts with them.
 
 - **The `git` program:** Standalone users may not have it, and the image would grow.
 - **The API of each host:** one adapter per host, and one call per card on some of them.
-- **A local copy that is updated:** faster, but it needs storage that survives, cleaning up, and care with several
+- **A local copy for every connection:** faster, but it needs storage that survives, cleaning up, and care with several
   instances. The fetch is short enough without it.
 
 ## Consequences

@@ -37,8 +37,11 @@ Story #6980. Decisions are in `../feature-delta.md`, the git choice is ADR-302. 
 - **Unit:** the user picks a workflow file. States and their categories come from it. The path of that file is the unit's
   query value. Item types stay optional: without any, all cards count.
 
-The branch is the default branch of the repository. A `sources` entry may name folders in the same repository; one that
-names another repository or branch is refused with a clear message.
+- **Branch (optional):** empty means the default branch. Only this branch is fetched.
+- **Keep a local copy (optional, off):** see "Large repositories".
+
+A `sources` entry may name folders in the same repository; one that names another repository or branch is refused with a
+clear message.
 
 ## From card to work item
 
@@ -79,10 +82,12 @@ appears in a log or message.
 Connection, same form as the other trackers:
 
 ```
- Work tracking system   [ Kanban as Code          ▾]
+ Work tracking system   [ Kanban as Code (git Repo) ▾]
  Name                   [ Lighthouse backlog       ]
  Repository URL         [ https://github.com/…     ]
+ Branch (optional)      [ default branch           ]
  Access token (optional)[ ••••••••                 ]
+ [ ] Keep a local copy (for large repositories)
                                    [ Validate ] [ Save ]
 ```
 
@@ -125,7 +130,7 @@ keeps a copy with the version it came from. No state model is needed: a read has
 | Ports and adapters | Yes, as for every tracker |
 | Small capability interfaces | Yes, for unreadable cards (DE3) |
 | Value objects for card, state and move | Yes, they make an invalid card impossible to pass on |
-| Local copy or cache | No (ADR-302) |
+| Local copy | Only as an option of the connection (D27) |
 | Domain events | None new; a refresh raises the same ones |
 
 ## Slices
@@ -136,6 +141,7 @@ keeps a copy with the version it came from. No state model is needed: a read has
 | F2-S2 levels above | none |
 | F2-S3 unreadable cards | none |
 | F2-S4 comparison with ADO | needs F1 |
+| F2-S5 local copy | new (D27) |
 
 ## Tests in the area
 
@@ -143,9 +149,44 @@ Slow classes that start a host and cover connections: `ConnectionDefaultsAccepta
 `ConnectionFieldChangeAcceptanceTest`, `ServiceNowConnectionAcceptanceTest` and the connection wire contracts. F2 adds to
 none of them. Their cost and any move are planned at the start of DELIVER from the then latest CI timings.
 
-## Open, for the maintainer
+## Large repositories (D27)
 
-| # | Question | Proposal |
-|---|---|---|
-| O3 | Free or Premium? | Free. It helps the standard spread, and existing Premium features work on top. |
-| O4 | What is the connector called in the list? | "Kanban as Code" |
+A repository that holds only cards stays small. Cards next to code do not: Lighthouse's own repository is 269 MB, and the
+git library fetches the whole history of a branch.
+
+1. **Name the branch.** With the cards on a `kanban` branch of their own, as the standard suggests, only that branch is
+   fetched, however large the code is. This is part of F2-S1.
+2. **Keep a local copy** (F2-S5). Lighthouse keeps the fetched repository in its data folder and later fetches only what is
+   new. The copy is only a cache: if it is missing or damaged it is fetched again, each instance has its own, and it goes
+   away with the connection or when the option is switched off. It holds the customer's files unencrypted, which the help
+   text says.
+
+Without a copy a fetch stops at 60 seconds or 200 MB, and the message names both ways out. With a copy the first fetch may
+take 10 minutes and has no size limit.
+
+## Later: writing back (own Epic, D5)
+
+Nothing in this design stands in the way. What it would look like:
+
+- The port exists: `IWriteBackTarget` gets all updates of a round at once. That fits git, because one round becomes **one
+  commit** and one push, not one per card.
+- Lighthouse changes only its own lines in a card, under one field such as `forecast`, and leaves every other byte alone.
+  It uses the same line rules as the `card` command (F3). It writes only values that changed and no "updated at", so a
+  quiet day makes no commit.
+- The commit is built from the fetched repository without a checkout, then pushed. If the push is refused because someone
+  was faster, Lighthouse fetches again and repeats it, at most three times.
+- It needs a token that may write, and a branch that accepts direct pushes. Validation checks both.
+- To decide then: the field names (F-2 and F-3 of the standard), whether forecasts in the card are too noisy and belong in
+  a file of their own, and who the commit's author is.
+
+## Later: a repository on the same machine
+
+| Case | Today's design |
+|---|---|
+| A git server in the company network | works, it is a normal `https` address |
+| A folder on the user's computer, with Standalone | not in this Epic, small to add: the reader takes a path instead of an address. The trial read one in 42 ms. |
+| A folder on the machine of a shared server | refused. Anyone who may create connections could otherwise read files of the server. An operator could allow one folder in the configuration. |
+| A folder without git | the standard allows it; it would be another small reader behind the same port |
+
+A local repository is read at its last **commit**, not with unsaved work, so that it shows the same as after a push.
+`IPlatformService.IsStandalone` already tells the two kinds of installation apart.
