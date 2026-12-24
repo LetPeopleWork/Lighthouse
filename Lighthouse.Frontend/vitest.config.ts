@@ -1,6 +1,7 @@
 import { availableParallelism } from "node:os";
 import { defineConfig } from "vitest/config";
 import { EXPECTED_TEST_FAILURE } from "./src/tests/ExpectedTestFailure.ts";
+import { excludedByCaller } from "./src/tests/excludedByCaller.ts";
 import { resolveTestWorkers } from "./src/tests/testWorkers.ts";
 import { slowTests } from "./src/tests/timeBudget/slowTests.ts";
 import {
@@ -26,6 +27,7 @@ const ignoredPaths = [
 	// bare ".stryker-tmp" matched none of them and a run in progress polluted `pnpm test`.
 	"**/.stryker-tmp*/**",
 	"**/StrykerOutput/**",
+	...excludedByCaller(process.argv),
 ];
 
 // A time zone is process-wide. The default project runs in worker threads pinned to one zone by the
