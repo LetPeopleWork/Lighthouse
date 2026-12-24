@@ -12,11 +12,13 @@
     },
     {
       "name": "metrics-answers-compare",
-      "path": "Scripts/examine/bin/metrics-answers-compare"
+      "path": "Scripts/examine/bin/metrics-answers-compare",
+      "timeout": 1800
     },
     {
       "name": "forecast-answers-compare",
-      "path": "Scripts/examine/bin/forecast-answers-compare"
+      "path": "Scripts/examine/bin/forecast-answers-compare",
+      "timeout": 1800
     },
     {
       "name": "forecast-triggers-show",
@@ -40,7 +42,8 @@
     },
     {
       "name": "refresh-answers-compare",
-      "path": "Scripts/examine/bin/refresh-answers-compare"
+      "path": "Scripts/examine/bin/refresh-answers-compare",
+      "timeout": 1800
     },
     {
       "name": "refresh-reactions-show",
@@ -48,19 +51,23 @@
     },
     {
       "name": "refresh-reactions-compare",
-      "path": "Scripts/examine/bin/refresh-reactions-compare"
+      "path": "Scripts/examine/bin/refresh-reactions-compare",
+      "timeout": 1800
     },
     {
       "name": "deliveries-answers-compare",
-      "path": "Scripts/examine/bin/deliveries-answers-compare"
+      "path": "Scripts/examine/bin/deliveries-answers-compare",
+      "timeout": 1800
     },
     {
       "name": "access-answers-compare",
-      "path": "Scripts/examine/bin/access-answers-compare"
+      "path": "Scripts/examine/bin/access-answers-compare",
+      "timeout": 1800
     },
     {
       "name": "platform-answers-compare",
-      "path": "Scripts/examine/bin/platform-answers-compare"
+      "path": "Scripts/examine/bin/platform-answers-compare",
+      "timeout": 1800
     },
     {
       "name": "workitems-edge-show",
