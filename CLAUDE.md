@@ -325,6 +325,10 @@ A change is **not done** until every gate below passes locally. CI enforces them
   build, and only one of the resulting failures ever names the 429. Run the connector categories
   deliberately, when the connector is what you changed.
 
+  **Every backend filter you write yourself ends with these five exclusions, narrow ones included**, for example
+  `(FullyQualifiedName~Tests.Architecture)&TestCategory!=JiraIntegration&...`. Without them a narrow filter can reach a real
+  tracker, and the architecture tests took about 10 minutes instead of under 2. Put an `|` list in brackets first.
+
   Never narrow a run to a bare `TestCategory=Integration`. It also selects every live connector test,
   and NUnit may run an `[Explicit]` probe it selects directly, one of which rewrites a recorded baseline.
 
