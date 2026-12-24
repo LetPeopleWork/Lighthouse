@@ -109,7 +109,7 @@ namespace Lighthouse.Backend
 
                 if (!isStandalone)
                 {
-                    ConfigureHttps(builder);
+                    ConfigureHttps(builder, Log.Logger);
                 }
 
                 ConfigureServices(builder, keyStore);
@@ -1517,7 +1517,7 @@ namespace Lighthouse.Backend
             return configured > 0 ? configured : RecentProblemsSink.DefaultCapacity;
         }
 
-        private static void ConfigureHttps(WebApplicationBuilder builder)
+        internal static void ConfigureHttps(WebApplicationBuilder builder, Serilog.ILogger log)
         {
             // Configure Kestrel to use the certificate
             builder.WebHost.ConfigureKestrel(options =>
@@ -1527,7 +1527,7 @@ namespace Lighthouse.Backend
                     var certPath = builder.Configuration["Certificate:Path"];
                     var certPassword = builder.Configuration["Certificate:Password"];
 
-                    Log.Information("Using Certificate stored at {CertificatePath}", certPath);
+                    log.Information("Using Certificate stored at {CertificatePath}", certPath);
 
                     if (!string.IsNullOrEmpty(certPath) && File.Exists(certPath))
                     {
