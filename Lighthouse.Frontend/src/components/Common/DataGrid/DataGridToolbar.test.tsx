@@ -1,7 +1,14 @@
 import type { GridApiCommon } from "@mui/x-data-grid";
-import { render, screen, waitFor } from "@testing-library/react";
+import {
+	act,
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+} from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { actAndSettle } from "../../../tests/actAndSettle";
 import DataGridToolbar from "./DataGridToolbar";
 import type { DataGridToolbarProps } from "./types";
 
@@ -246,6 +253,46 @@ describe("DataGridToolbar", () => {
 
 			await waitFor(() => {
 				expect(screen.getByText("Copied!")).toBeInTheDocument();
+			});
+		});
+
+		describe("how long 'Copied!' stays", () => {
+			beforeEach(() => {
+				vi.useFakeTimers();
+			});
+
+			afterEach(() => {
+				vi.useRealTimers();
+			});
+
+			const copy = () =>
+				actAndSettle(() => fireEvent.click(screen.getByTestId("copy-button")));
+
+			it("stays two seconds from the last copy, not from the first", async () => {
+				render(
+					<DataGridToolbar canUsePremiumFeatures={true} enableExport={true} />,
+				);
+
+				await copy();
+				act(() => vi.advanceTimersByTime(1500));
+				await copy();
+				act(() => vi.advanceTimersByTime(1999));
+				expect(screen.getByLabelText("Copied!")).toBeInTheDocument();
+
+				act(() => vi.advanceTimersByTime(1));
+				expect(screen.getByLabelText("Copy to Clipboard")).toBeInTheDocument();
+			});
+
+			it("leaves no timer running when the toolbar goes away", async () => {
+				const { unmount } = render(
+					<DataGridToolbar canUsePremiumFeatures={true} enableExport={true} />,
+				);
+
+				await copy();
+				expect(screen.getByLabelText("Copied!")).toBeInTheDocument();
+				unmount();
+
+				expect(vi.getTimerCount()).toBe(0);
 			});
 		});
 
