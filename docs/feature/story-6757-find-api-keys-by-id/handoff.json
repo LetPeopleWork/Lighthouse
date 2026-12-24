@@ -563,7 +563,7 @@
 "obligations": [
 "T7"
 ],
-"test": "HandleRequestAsync_TooManyAttempts_Answers429WithTheWaitInWholeSecondsAndEndsTheRequest",
+"test": "A_request_with_too_many_attempts_is_told_to_wait_whole_seconds_and_goes_no_further",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Adapters/Http/ApiKeyAuthenticationHandlerTest.cs"
 },
 "expected": "F460",

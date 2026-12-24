@@ -1101,7 +1101,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Adapters\/Http\/ApiKeyAuthenticationHandlerTest\.cs
 
-HandleRequestAsync\_TooManyAttempts\_Answers429WithTheWaitInWholeSecondsAndEndsTheRequest
+A\_request\_with\_too\_many\_attempts\_is\_told\_to\_wait\_whole\_seconds\_and\_goes\_no\_further
 
 None.
 

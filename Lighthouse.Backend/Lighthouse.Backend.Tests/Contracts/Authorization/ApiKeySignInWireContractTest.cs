@@ -95,6 +95,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Authorization
                     Assert.That(onAProtectedRoute.Status, Is.EqualTo(HttpStatusCode.TooManyRequests), $"WHAT: a request beyond the limit answered {(int)onAProtectedRoute.Status}. WHY: a script must tell this from a wrong key. HOW: let the key handler write 429 itself.");
                     Assert.That(onAProtectedRoute.Headers, Does.Contain("Retry-After: 60"), "WHAT: the answer does not say how long to wait. WHY: a script would try again at once. HOW: send Retry-After in seconds.");
                     Assert.That(onAnOpenRoute.Status, Is.EqualTo(HttpStatusCode.TooManyRequests), $"WHAT: an open route answered {(int)onAnOpenRoute.Status} to a request beyond the limit. WHY: the answer comes before the route. HOW: end the request in the key handler.");
+                    Assert.That(onAnOpenRoute.Headers, Does.Contain("Retry-After: 60"), "WHAT: an open route does not say how long to wait. WHY: a script would try again at once. HOW: send Retry-After in seconds on every route.");
                 }
             }
             finally

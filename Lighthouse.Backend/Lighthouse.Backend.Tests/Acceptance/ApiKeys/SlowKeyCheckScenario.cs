@@ -78,7 +78,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         }
 
         // Only a slow check reads a salt, so from here on any slow check, on whichever key, fails.
-        public void GivenNoSaltCanBeRead()
+        public void GivenAnySlowCheckFails()
         {
             using var scope = harness.NewScope();
             var context = Database(scope);

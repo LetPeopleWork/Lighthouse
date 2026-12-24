@@ -120,12 +120,18 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         public void Switching_rate_limits_off_switches_this_limit_off_too()
         {
             Configure(1, 60);
-            settings.CurrentValue.Enabled = false;
             var take = TheLimit();
+            take(out _);
+            var whileOn = take(out _);
+            settings.CurrentValue.Enabled = false;
 
             var takes = Enumerable.Range(0, 25).Select(_ => take(out var _)).ToList();
 
-            Assert.That(takes, Is.All.True, "WHAT: a slow check was refused although rate limits are switched off. WHY: one switch turns all limits off. HOW: read RateLimits:Enabled at each take.");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(whileOn, Is.False, "WHAT: the limit was not used up before rate limits were switched off. WHY: without that this test proves nothing. HOW: apply the configured limit while rate limits are on.");
+                Assert.That(takes, Is.All.True, "WHAT: a slow check was refused although rate limits are switched off. WHY: one switch turns all limits off. HOW: read RateLimits:Enabled at each take.");
+            }
         }
 
         [Test]

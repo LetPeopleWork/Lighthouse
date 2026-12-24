@@ -195,7 +195,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Adapters.Http
         [TestCase(60000, "60")]
         [TestCase(59001, "60")]
         [TestCase(100, "1")]
-        public async Task HandleRequestAsync_TooManyAttempts_Answers429WithTheWaitInWholeSecondsAndEndsTheRequest(int waitInMilliseconds, string retryAfter)
+        public async Task A_request_with_too_many_attempts_is_told_to_wait_whole_seconds_and_goes_no_further(int waitInMilliseconds, string retryAfter)
         {
             GivenTheKeyIsToldToWait(TimeSpan.FromMilliseconds(waitInMilliseconds));
             var handler = await CreateAndInitializeHandler();
@@ -212,7 +212,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Adapters.Http
 
         [TestCase(null)]
         [TestCase("some-key")]
-        public async Task HandleRequestAsync_NoTooManyAttempts_LetsTheRequestGoOn(string? apiKey)
+        public async Task A_request_that_is_not_over_the_limit_goes_on(string? apiKey)
         {
             if (apiKey is not null)
             {
@@ -233,7 +233,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Adapters.Http
         }
 
         [Test]
-        public async Task HandleRequestAsync_ThenAuthenticate_ChecksTheKeyOnlyOnce()
+        public async Task A_key_is_checked_only_once_for_each_request()
         {
             httpContext.Request.Headers["X-Api-Key"] = "some-key";
             apiKeyServiceMock.Setup(x => x.ValidateApiKeyWithOwnerAsync("some-key"))
@@ -247,7 +247,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Adapters.Http
         }
 
         [Test]
-        public async Task HandleRequestAsync_TooManyAttempts_WarnsWithoutTheKey()
+        public async Task A_request_with_too_many_attempts_is_warned_about_without_the_key()
         {
             var logger = new Mock<ILogger>();
             logger.Setup(x => x.IsEnabled(It.IsAny<LogLevel>())).Returns(true);
@@ -259,7 +259,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Adapters.Http
             await AskBeforeAnythingElse(handler);
 
             var written = logger.Invocations.Where(call => call.Method.Name == nameof(ILogger.Log))
-                .Select(call => (Level: (LogLevel)call.Arguments[0]!, Text: call.Arguments[2].ToString()!))
+                .Select(call => (Level: (LogLevel)call.Arguments[0]!, Text: $"{call.Arguments[2]} {call.Arguments[3]}"))
                 .ToList();
             using (Assert.EnterMultipleScope())
             {

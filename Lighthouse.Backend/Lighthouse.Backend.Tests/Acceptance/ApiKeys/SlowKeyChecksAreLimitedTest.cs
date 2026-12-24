@@ -29,7 +29,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
             scenario.GivenAnOldKey("never used", NeverUsed);
             scenario.GivenAnOldKey("also never used", AlsoNeverUsed);
             Answer[] within = [await scenario.WhenSomeoneSignsInWith(AWrongKey(1)), await scenario.WhenSomeoneSignsInWith(AWrongKey(2))];
-            scenario.GivenNoSaltCanBeRead();
+            scenario.GivenAnySlowCheckFails();
             scenario.WhenTimePasses(PartOfTheMinute);
 
             Answer[] beyond = [await scenario.WhenSomeoneSignsInWith(AWrongKey(3)), await scenario.WhenSomeoneSignsInWith(NeverUsed)];
