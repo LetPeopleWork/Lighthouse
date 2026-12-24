@@ -10,8 +10,8 @@ This repo is public. Do not write customer, partner or reporter names into this 
 
 ## Where we stand (2026-12-24)
 
-DISCUSS, DESIGN and DEVOPS are done for F1 to F3; F4 is an outline until F3 is delivered. Nothing is pushed: that happens
-right before DELIVER, which starts when the maintainer says so. First is F1 (Story #6979); agree the rigor profile then, there is no
+DISCUSS, DESIGN and DEVOPS are done for F1 to F3; F4 is an outline until F3 is delivered. The documents are on `main`.
+DELIVER starts when the maintainer says so. First is F1 (Story #6979); agree the rigor profile then, there is no
 UI to sketch. The fixes after the design review have not been reviewed again.
 
 ## The request, unchanged
