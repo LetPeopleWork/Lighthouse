@@ -201,8 +201,10 @@ carries a `// biome-ignore lint/plugin: <reason>`.
 - **Wait for the settled state, not a snapshot**: after a redirect, `waitForURL` the final pattern, or
   use `expect(page).toHaveURL`. A `goTo*` waits for content only the target view renders, and a baseline
   is captured only after its data has loaded (`expect.poll`). Postgres runs are slower and expose every
-  one-shot read. A widget outside Flow Overview waits on its own request (`applyAndWaitFor`). Not
-  automated because: what counts as "settled" differs from view to view.
+  one-shot read. A widget outside Flow Overview waits on its own request (`applyAndWaitFor`). A
+  page-object method that saves returns only once the page shows the saved value: a list that reloads
+  after a save swallows the next click. Not automated because: what counts as "settled" differs from
+  view to view.
 - **A spec sets its own preconditions, and demo-data defaults are global**: a spec that depends on the
   absence of a setting must set it absent itself. Changing a `DemoDataFactory` default, or demo
   throughput or types, changes every E2E that loads demo data. Never pin a spec to a live work-item id on the real board. Fix: grep

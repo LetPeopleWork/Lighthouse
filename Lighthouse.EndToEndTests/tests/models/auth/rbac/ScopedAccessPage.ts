@@ -81,6 +81,11 @@ export class ScopedAccessPage {
 		await memberRow
 			.getByRole("button", { name: this.roleButtonLabel(role) })
 			.click();
+		// The list reloads after every assignment, and a click that lands during a reload is lost. So the
+		// assignment counts as done only once the row shows the new role.
+		await memberRow
+			.getByRole("cell", { name: this.roleButtonLabel(role), exact: true })
+			.waitFor({ state: "visible" });
 	}
 
 	getMemberRow(userEmail: string): Locator {
