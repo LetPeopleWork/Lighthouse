@@ -129,8 +129,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
         [Test]
         public async Task GetWorkItemAgePercentiles_ResponseShapeIsByteCompatibleWithCycleTimePercentiles()
         {
-            // Given a team with in-progress items, both percentile endpoints must return the identical flat shape
-            var teamId = SeedTeamWithKnownInProgressAges();
+            // Given a team with in-progress items and a closed one, both percentile endpoints must return the identical flat shape
+            var teamId = SeedTeamWithKnownInProgressAgesPlusOneOldClosedItem();
 
             client.AsTeamAdmin(teamId);
             var wiaResponse = await client.GetAsync(PercentilesUrl(teamId));
