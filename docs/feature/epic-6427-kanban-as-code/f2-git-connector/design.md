@@ -1,6 +1,6 @@
 # Design F2: Lighthouse reads Kanban as Code cards from git
 
-Story #6980. Decisions are in `../feature-delta.md`, the git choice is ADR-302. Status: proposed, 2026-12-24.
+Story #6980. Decisions are in `../feature-delta.md`, the git choice is ADR-303. Status: proposed, 2026-12-24.
 **Paradigm:** object-oriented, as in the backend. **Contexts:** Tracker integration, plus one finding kind in Work Items.
 
 ## Shape
@@ -90,7 +90,7 @@ a clear message.
 
 ## Safety
 
-Only System Admins create connections, as today. The rules for addresses are in ADR-302. Files are read from the commit and
+Only System Admins create connections, as today. The rules for addresses are in ADR-303. Files are read from the commit and
 never from disk, so a path or link inside the repository cannot reach the server's own files. One card may have at most
 1 MB. YAML aliases are limited. The token never appears in a log or message.
 

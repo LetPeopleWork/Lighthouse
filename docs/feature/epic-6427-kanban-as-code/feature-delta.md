@@ -233,7 +233,7 @@ DESIGN: `f1-ado-backfill/design.md`.
 
 ### F2. Lighthouse reads Kanban as Code (Story #6980)
 
-DESIGN: `f2-git-connector/design.md` and ADR-302.
+DESIGN: `f2-git-connector/design.md` and ADR-303.
 
 *A Lighthouse user connects a git repository and sees flow metrics and forecasts from its cards.* Depends on F1 for real data.
 

@@ -1,4 +1,4 @@
-# ADR-302: Lighthouse reads Kanban as Code cards from git through a library and keeps no copy by default
+# ADR-303: Lighthouse reads Kanban as Code cards from git through a library and keeps no copy by default
 
 **Status**: Proposed (2026-12-24, Epic #6427, Story #6980)
 
