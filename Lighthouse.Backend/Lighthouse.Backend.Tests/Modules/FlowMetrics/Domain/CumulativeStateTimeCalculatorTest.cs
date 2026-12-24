@@ -227,6 +227,35 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
                 "An item that entered its current state after the window end has no ongoing time in the window — the bar segment must never go negative.");
         }
 
+        [TestCase(5, 9, false)]
+        [TestCase(5, 10, true)]
+        [TestCase(20, 25, true)]
+        [TestCase(21, 25, false)]
+        public void IntersectsWindow_AVisitAndTheDaysTenToTwenty(int entered, int left, bool expected)
+        {
+            var item = new WorkItem
+            {
+                StartedDate = FixtureStart.AddDays(entered),
+                SyncedTransitions = [Transition("In Progress", "Done", FixtureStart.AddDays(left))],
+            };
+
+            var inside = CumulativeStateTimeCalculator.IntersectsWindow(item, FixtureStart.AddDays(10), FixtureStart.AddDays(20));
+
+            Assert.That(inside, Is.EqualTo(expected));
+        }
+
+        [TestCase(StateCategories.Doing, 20, true)]
+        [TestCase(StateCategories.Doing, 21, false)]
+        [TestCase(StateCategories.Done, 15, false)]
+        public void IsInFlightAtWindowEnd_AWindowEndingOnDayTwenty(StateCategories category, int enteredCurrentState, bool expected)
+        {
+            var item = new WorkItem { StateCategory = category, CurrentStateEnteredAt = FixtureStart.AddDays(enteredCurrentState) };
+
+            var inFlight = CumulativeStateTimeCalculator.IsInFlightAtWindowEnd(item, FixtureStart.AddDays(20));
+
+            Assert.That(inFlight, Is.EqualTo(expected));
+        }
+
         private static WorkItem SingleDoingVisitItem(string doingState, int days)
         {
             var enter = FixtureStart;
