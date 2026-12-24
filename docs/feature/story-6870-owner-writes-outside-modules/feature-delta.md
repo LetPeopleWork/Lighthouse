@@ -294,22 +294,19 @@ No external call is new. Routes, answers, events and the database schema stay th
 | Platform risk | None: no new service, setting, migration, workflow or external call. |
 | Usage-data event | N/A, because the Story is behaviour-free and adds no user action to count. |
 
-## Wave: DELIVER / [REF] Where it stands (2026-12-23, evening)
+## Wave: DELIVER / [REF] Where it stands (2026-12-24, morning)
 
-A1 and A3 are done and their slice reviews accepted. Nothing is pushed: the maintainer chose to hold locally after A3.
-`WritersNotYetInAModule` went from 30 to 18 lines, one of them by the API key seeder move on `main`.
+All four slices of feature A are done and their slice reviews accepted. `WritersNotYetInAModule` went from 30 to 10 lines:
+19 with feature A, one with the API key seeder move on `main`. Four of the 10 stay on purpose, with a comment each, so the list
+ends at 4 after features B and C, not at the 5 that DESIGN names.
 
-Next, in this order:
+A4 also repaired a blind spot found in A2: the rule could not tell which module a nested type is in.
 
-1. Done on 2026-12-23: rebased onto `origin/main` at `9ab2529b1`, with the API key seeder move in it; the list is at 18.
-   The rebase changed commit ids, so check that the closed oracle approvals of S1 and S3 still hold.
-2. A2 (S2) is done and its slice review accepted on 2026-12-24; the list is at 14. Next is A4 (S4). It also repairs a blind spot found in A2:
-   the rule cannot tell which module a nested type is in, so commit `72fcd0887` bent `CategoryListNormalisationSeeder`. A4 fixes the rule
-   and puts the seeder back.
-3. The four lines that stay on purpose still need their comment saying why (`DeliveriesController -> Delivery`,
-   `PortfolioExtensions -> Portfolio`, `PortfolioExtensions -> Unit`, `TeamExtensions -> Unit`). Do it in A4.
-4. Whole-candidate review, full gates beside EXAMINE, mutation testing, document edits, finalize checklist, then hold for
-   the push.
+Next: whole-candidate review of A, full gates beside EXAMINE, mutation testing, finalize checklist, push (M8). Then feature B.
+
+Open for the maintainer, found by the A4 review: the two catalogues name different owners for the write-back mapping.
+`KernelCatalogue` says Forecasting, `TableOwnership` says Tracker integration. The ownership rule now reads the first one for types in
+`Models`. Nothing is hidden today, because the type only holds properties.
 
 For every dispatch: a test filter never selects connector tests. On 2026-12-23 a filter on `TrackerIntegration` ran the
 live Azure DevOps, Jira and Linear tests by accident; end each filter with the five category exclusions.
