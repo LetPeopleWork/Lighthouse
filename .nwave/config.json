@@ -1,7 +1,19 @@
 {
   "enabled": true,
   "examine": {
-    "level": "extended"
+    "level": "extended",
+    "public": [
+      "README.md",
+      "docs/index.md",
+      "docs/concepts/*.md",
+      "docs/features/*.md",
+      "docs/metrics/*.md",
+      "docs/portfolios/*.md",
+      "docs/reports/*.md",
+      "docs/scenarios/*.md",
+      "docs/settings/*.md",
+      "docs/teams/*.md"
+    ]
   },
   "jev": "unauthorized",
   "schema-version": 1,
