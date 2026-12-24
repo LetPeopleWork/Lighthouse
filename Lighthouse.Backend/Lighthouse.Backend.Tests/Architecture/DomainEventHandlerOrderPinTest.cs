@@ -270,14 +270,14 @@ namespace Lighthouse.Backend.Tests.Architecture
                ?? registration.ImplementationInstance?.GetType()
                ?? registration.ImplementationFactory!(scope).GetType();
 
-        private static IServiceCollection TheStartUpRegistrations()
+        internal static IServiceCollection TheStartUpRegistrations()
         {
             var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
 
             var registerServices = typeof(Program).GetMethod("RegisterServices", BindingFlags.NonPublic | BindingFlags.Static, [typeof(WebApplicationBuilder)])
                 ?? throw new InvalidOperationException(
-                    "The start-up code has no RegisterServices(WebApplicationBuilder) any more, so this test cannot read the handler registrations. " +
-                    "Point it at the method that now registers the domain-event handlers.");
+                    "The start-up code has no RegisterServices(WebApplicationBuilder) any more, so the start-up registrations cannot be read. " +
+                    "Point this reading at the method that now registers the services.");
             registerServices.Invoke(null, [builder]);
 
             return builder.Services;
