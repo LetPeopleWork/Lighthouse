@@ -19,6 +19,7 @@ import base64
 import json
 import os
 import re
+import secrets
 import shutil
 import socket
 import ssl
@@ -34,8 +35,8 @@ TOPIC = sys.argv[2] if len(sys.argv) > 2 else ""
 BACKEND = f"{REPO}/Lighthouse.Backend/Lighthouse.Backend"
 BUILD = f"{BACKEND}/bin/Debug/net11.0/linux-x64"
 SHIPPED_IN = "81e783442"
-PASSWORD = "horse-battery-staple"
-WRONG = "a-password-nobody-may-read"
+PASSWORD = secrets.token_hex(12)
+WRONG = secrets.token_hex(12)
 HTTP = "http://localhost:18090"
 HTTPS = "https://localhost:18490"
 BOTH = {"Kestrel__Endpoints__Http__Url": HTTP, "Kestrel__Endpoints__Https__Url": HTTPS}
