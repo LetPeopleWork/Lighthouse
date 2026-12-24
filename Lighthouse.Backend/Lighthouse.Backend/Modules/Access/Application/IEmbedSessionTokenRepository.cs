@@ -1,6 +1,6 @@
 using Lighthouse.Backend.Models.Auth;
 
-namespace Lighthouse.Backend.Services.Interfaces.Repositories
+namespace Lighthouse.Backend.Modules.Access.Application
 {
     // Deliberately not IRepository<T>: single use is a conditional update returning an affected-row
     // count, which the generic add/save shape cannot express (ADR-131).

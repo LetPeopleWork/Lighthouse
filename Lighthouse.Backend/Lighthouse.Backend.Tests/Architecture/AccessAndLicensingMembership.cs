@@ -43,6 +43,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "IApiKeyService",
             "IAuthConfigurationValidator",
             "ICurrentUserProfileService",
+            "IEmbedSessionTokenRepository",
             "IEmbedSessionTokenService",
             "IFeatureMoveAuthorization",
             "IOidcGroupSnapshotWriter",
@@ -74,6 +75,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         public static IReadOnlyList<string> AccessAdaptersPersistence { get; } =
         [
             "ApiKeyPermissionStore",
+            "EmbedSessionTokenRepository",
             "UserProfileReader",
         ];
 

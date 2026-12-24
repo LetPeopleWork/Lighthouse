@@ -1280,7 +1280,6 @@ namespace Lighthouse.Backend
             builder.Services.AddScoped<IDeliveryMetricSnapshotRepository, DeliveryMetricSnapshotRepository>();
             builder.Services.AddScoped<ConnectionHealthVerdictRepository>();
             builder.Services.AddScoped<IRepository<ConnectionHealthVerdict>>(services => services.GetRequiredService<ConnectionHealthVerdictRepository>());
-            builder.Services.AddScoped<IEmbedSessionTokenRepository, EmbedSessionTokenRepository>();
 
             // Factories
             builder.Services.AddScoped<IDemoDataFactory, DemoDataFactory>();

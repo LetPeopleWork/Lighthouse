@@ -1,11 +1,11 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.Auth;
-using Lighthouse.Backend.Services.Implementation.Repositories;
+using Lighthouse.Backend.Modules.Access.Adapters.Persistence;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
+namespace Lighthouse.Backend.Tests.Modules.Access.Adapters.Persistence
 {
     // Single use and clearing spent rows are each one conditional statement over the stored row.
     // The HTTP tests reach them only at whatever instant the clock is at, so the edges are pinned

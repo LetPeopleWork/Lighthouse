@@ -1,9 +1,9 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.Auth;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.Access.Application;
 using Microsoft.EntityFrameworkCore;
 
-namespace Lighthouse.Backend.Services.Implementation.Repositories
+namespace Lighthouse.Backend.Modules.Access.Adapters.Persistence
 {
     public class EmbedSessionTokenRepository(LighthouseAppContext context) : IEmbedSessionTokenRepository
     {

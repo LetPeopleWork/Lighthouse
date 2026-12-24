@@ -122,7 +122,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         ];
 
         // The edges from Access's Application into EF Core, the data layer, the API, any module's adapters or the
-        // platform. Access keeps its API keys and embed sessions through platform repositories, asks the platform which
+        // platform. Access keeps its API keys through a platform repository, asks the platform which
         // host it runs on, and keeps profiles, group snapshots and role assignments in the database context directly.
         // Removing a deleted unit's assignments needs one transaction that claims each API key it touches, which adds the
         // transaction and execution-strategy edges of the RBAC service. Creating a restricted API key saves the key and its
@@ -147,7 +147,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.Access.Application.CurrentUserProfileService -> Microsoft.EntityFrameworkCore.DbSet`1",
             "Lighthouse.Backend.Modules.Access.Application.CurrentUserProfileService -> Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions",
             "Lighthouse.Backend.Modules.Access.Application.CurrentUserProfileService -> Microsoft.EntityFrameworkCore.Query.UpdateSettersBuilder`1",
-            "Lighthouse.Backend.Modules.Access.Application.EmbedSessionTokenService -> Lighthouse.Backend.Services.Interfaces.Repositories.IEmbedSessionTokenRepository",
             "Lighthouse.Backend.Modules.Access.Application.OidcGroupSnapshotWriter -> Lighthouse.Backend.Data.LighthouseAppContext",
             "Lighthouse.Backend.Modules.Access.Application.OidcGroupSnapshotWriter -> Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry`1",
             "Lighthouse.Backend.Modules.Access.Application.OidcGroupSnapshotWriter -> Microsoft.EntityFrameworkCore.DbContext",
