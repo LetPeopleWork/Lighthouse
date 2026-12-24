@@ -35,6 +35,9 @@ cat > "$out/ef-model-unchanged" <<EOF
 #!/usr/bin/env bash
 # Asks EF Core, for both database providers, whether the code's data model differs from the last migration.
 # Prints "No changes have been made to the model since the last migration." per provider when it does not.
+# Usage: ef-model-unchanged [base-revision]
+#   base-revision  also lists, per provider, every migration file added, changed or removed since that revision,
+#                  or says that there is none
 set -euo pipefail
 # The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
 export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
@@ -47,6 +50,14 @@ for provider in Sqlite Postgres; do
   dotnet ef migrations has-pending-model-changes --no-build --project "Lighthouse.Migrations.\$provider" \\
     --startup-project Lighthouse.Backend --context LighthouseAppContext
 done
+if [ -n "\${1:-}" ]; then
+  base_sha="\$(git -C "$repo" rev-parse --verify "\$1^{commit}")"
+  for provider in Sqlite Postgres; do
+    echo "== \$provider: migration files changed between \${base_sha:0:9} and the working tree"
+    changed="\$(git -C "$repo" diff --name-status "\$base_sha" -- "Lighthouse.Backend/Lighthouse.Migrations.\$provider")"
+    echo "\${changed:-none}"
+  done
+fi
 EOF
 chmod +x "$out/ef-model-unchanged"
 
@@ -499,6 +510,7 @@ wait "$base_pid" || { grep -E "^(scenario|licence|FATAL)" "$work/base.log" | tai
 wait "$candidate_pid" || { grep -E "^(scenario|licence|FATAL)" "$work/candidate.log" | tail -5; echo "candidate capture failed"; failed=1; }
 [ "$failed" = 0 ] || { echo "VERDICT: capture failed"; exit 1; }
 grep -E "^(licence|captured)" "$work/base.log" | sed 's/^/base: /'
+grep -E "^(licence|captured)" "$work/candidate.log" | sed 's/^/candidate: /'
 grep -E "^masked keys:" "$work/base.log" | head -1 | sed 's/$/ (their values are not compared)/'
 compare_captures "$work/base" "$work/candidate"
 EOF
@@ -665,17 +677,85 @@ async Task<List<(string Name, string Path, object? Body)>> RequestsForWhatIsLoad
     return requests;
 }
 EOF
+cat > "$pieces/delivery-note-walk.cs" <<'EOF'
+// Takes one note through its life on the first running Delivery: add, list, edit, list, delete, list. Every answer
+// is written for the comparison; the note must be listed as written, listed as edited, and gone after the delete.
+async Task<int> TakeANoteThroughItsLife(int scenario)
+{
+    foreach (var portfolio in (await Get("/api/v1/portfolios")).AsArray().Select(p => p!["id"]!.GetValue<int>()).Order().ToList())
+    {
+        var running = (await Get($"/api/v1/deliveries/portfolio/{portfolio}"))["active"]?.AsArray() ?? new JsonArray();
+        if (running.Count == 0)
+        {
+            continue;
+        }
+        var delivery = running.Select(d => d!["id"]!.GetValue<int>()).Min();
+        var notes = $"/api/v1/deliveries/{delivery}/notes";
+        var fields = "";
+
+        async Task<JsonNode?> Step(string name, HttpMethod method, string path, object? body)
+        {
+            using var request = new HttpRequestMessage(method, path);
+            if (body is not null)
+            {
+                request.Content = JsonContent.Create(body);
+            }
+            using var response = await client.SendAsync(request);
+            var text = await response.Content.ReadAsStringAsync();
+            var parsed = text.Length == 0 ? null : JsonNode.Parse(text);
+            var answer = new JsonObject
+            {
+                ["status"] = (int)response.StatusCode,
+                ["request"] = $"{method} {path}",
+                ["body"] = parsed is null ? JsonValue.Create(text) : Normalised(parsed.DeepClone()),
+            };
+            var file = Path.Combine(outDir, $"scenario-{scenario}", $"delivery-{delivery}", name + ".json");
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            await File.WriteAllTextAsync(file, answer.ToJsonString(writeOptions) + "\n");
+            noteStatuses[name] = (int)response.StatusCode;
+            return parsed;
+        }
+
+        string? TextOf(JsonNode? list, int id) =>
+            list?.AsArray().Where(n => n!["id"]!.GetValue<int>() == id).Select(n => n!["text"]!.GetValue<string>()).SingleOrDefault();
+
+        var added = await Step("note-1-add", HttpMethod.Post, notes, new { text = "first wording" });
+        var note = added!["id"]!.GetValue<int>();
+        fields = string.Join(", ", added.AsObject().Select(field => field.Key));
+        var afterAdd = TextOf(await Step("note-2-list-after-add", HttpMethod.Get, notes, null), note);
+        await Step("note-3-edit", HttpMethod.Put, $"{notes}/{note}", new { text = "second wording" });
+        var afterEdit = TextOf(await Step("note-4-list-after-edit", HttpMethod.Get, notes, null), note);
+        await Step("note-5-delete", HttpMethod.Delete, $"{notes}/{note}", null);
+        var afterDelete = TextOf(await Step("note-6-list-after-delete", HttpMethod.Get, notes, null), note);
+        if (afterAdd != "first wording" || afterEdit != "second wording" || afterDelete is not null)
+        {
+            throw new InvalidOperationException(
+                $"note {note} was listed as '{afterAdd}' after the add, '{afterEdit}' after the edit and '{afterDelete}' after the delete");
+        }
+        notedDeliveries++;
+        noteFields = fields;
+        return 6;
+    }
+    return 0;
+}
+EOF
 {
   cat "$pieces/project.cs"
   cat <<'EOF'
 // Starts the backend of one revision in this process with its forecast draws started from one fixed number,
 // loads each demo scenario in turn, waits until its updates and forecasts have run, and writes the body of
 // every Delivery answer: per Portfolio its Delivery list, Delivery rules schema and Delivery sources, and per
-// Delivery its metrics history. Arguments: <output-folder> <work-folder> <seed> [licence-file]
+// Delivery its metrics history. Then it takes one note through its life on the scenario's first Delivery.
+// Arguments: <output-folder> <work-folder> <seed> [licence-file]
 EOF
-  cat "$pieces/setup.cs"
-  sed 's/@ANSWERS@/Delivery answers/' "$pieces/loop.cs"
-  cat "$pieces/deliveries-requests.cs" "$pieces/round.cs" "$pieces/refresh-masked.cs" "$pieces/pinned.cs"
+  sed 's/^var total = 0;$/var total = 0;\nvar notedDeliveries = 0;\nvar noteFields = "";\nvar noteStatuses = new SortedDictionary<string, int>(StringComparer.Ordinal);/' "$pieces/setup.cs"
+  sed -e 's/@ANSWERS@/Delivery answers/' \
+    -e 's/^    total += settled.Count;$/    total += settled.Count + await TakeANoteThroughItsLife(scenario);/' \
+    -e 's/^return 0;$/Console.WriteLine($"captured notes on {notedDeliveries} Deliveries: each was listed as written, listed as edited and gone after the delete");\nConsole.WriteLine($"captured note statuses: {string.Join(", ", noteStatuses.Select(step => $"{step.Key} {step.Value}"))}");\nConsole.WriteLine($"captured note fields: {noteFields}");\nreturn notedDeliveries > 0 ? 0 : 1;/' \
+    "$pieces/loop.cs"
+  # When a note was written and edited differs per run; the days beside those instants are still compared.
+  sed 's/"concurrencyToken"\]/"concurrencyToken", "createdAt", "lastEditedAt"]/' "$pieces/refresh-masked.cs" > "$pieces/deliveries-masked.cs"
+  cat "$pieces/deliveries-requests.cs" "$pieces/delivery-note-walk.cs" "$pieces/round.cs" "$pieces/deliveries-masked.cs" "$pieces/pinned.cs"
 } > "$out/deliveries-answers-capture.cs"
 
 cat > "$out/deliveries-answers-compare" <<EOF
@@ -683,7 +763,10 @@ cat > "$out/deliveries-answers-compare" <<EOF
 # Captures the Delivery answers on two git revisions, on the seeded demo data with the forecast's random numbers
 # pinned, and compares them. Each demo scenario is loaded in turn; per Portfolio it reads the Delivery list, the
 # Delivery rules schema and the Delivery sources, and per Delivery its metrics history (the day-by-day record a
-# forecast update leaves behind). Prints one line per kind of answer and a last VERDICT line; exit 0 and
+# forecast update leaves behind). On the first running Delivery of each scenario it also adds a note, lists it,
+# edits it, lists it, deletes it and lists again; it prints the status of each step and the fields of a note, and
+# fails when the note is not listed as written, not listed as edited, or still there after the delete.
+# Prints one line per kind of answer and a last VERDICT line; exit 0 and
 # "IDENTICAL" mean every answer was compared, answered with a 2xx status on both sides, and matches; exit 1 and
 # "DIFFERENT" mean at least one answer differs, and the first lines of the differences name the changed answers.
 # It fails when no answer was compared or when any captured answer is not a 2xx. The values of the keys listed
