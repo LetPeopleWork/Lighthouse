@@ -113,7 +113,7 @@ Unit set-up, the existing picker with its own noun:
 
 ```
  Select Workflow
- Workflow  [ features/workflow.md (LH)            ▾]
+ Workflow  [ features/workflow.md (LH1)            ▾]
    To do   Backlog, Next
    Doing   Implementation, Verification
    Done    Done
@@ -127,7 +127,7 @@ Unit set-up, the existing picker with its own noun:
 | Cannot be read | "The repository was not found, or the token has no access to it." |
 | Invalid workflow file | "features/workflow.md cannot be used: state 'next' has no category." |
 | Refresh fails | the last good data stays; the refresh history shows the failure, as today |
-| Unreadable cards | in the refresh history: "2 cards could not be read: LH-12 (status differs from its last move), LH-40 (no title)." |
+| Unreadable cards | in the refresh history: "2 cards could not be read: LH1-12 (status differs from its last move), LH1-40 (no title)." |
 
 ## What must always hold
 

@@ -8,6 +8,12 @@ Epic is a deliberate small bet that also produces a working demo.
 
 This repo is public. Do not write customer, partner or reporter names into this file.
 
+## Where we stand (2026-12-24)
+
+DISCUSS, DESIGN and DEVOPS are done for F1 to F3; F4 is an outline until F3 is delivered. Nothing is pushed: that happens
+right before DELIVER, which starts when the maintainer says so. First is F1 (Story #6979); agree the rigor profile then, there is no
+UI to sketch. The fixes after the design review have not been reviewed again.
+
 ## The request, unchanged
 
 > epic 6427, the description is very rough. what we starteed in our organization repo as well as in the kanban-as-code
@@ -82,6 +88,8 @@ Added by the maintainer on the same day:
 | D28 | Breaking work down is a skill of its own. |
 | D29 | The first version reads `https` addresses, and `http` without a token. SSH is not planned, but the design leaves room for it. |
 | D30 | How a repository is reached is a choice in the connection form, and each choice shows its own fields. The folder on this computer is one of them (Story #6983). |
+| D31 | The keys follow the flight levels: `LH1` Features and bugs, `LH2` Epics, `LH3` Initiatives. |
+| D32 | The checker also runs as a pre-commit hook in `lighthouse-backlog`, and a skill lets agents check cards and repair them. |
 
 Carried over from today's rules: **only the maintainer moves an Epic.** Nothing in this Epic changes that.
 
@@ -103,7 +111,7 @@ Carried over from today's rules: **only the maintainer moves an Epic.** Nothing 
 The spec wants one key per workflow, so each level has its own prefix, and each needs its own cards folder. "Entered when"
 is the policy of the state. Each file also states its WIP rule (D18) and its SLE (D17).
 
-### Feature workflow, key `LH` (for example `LH-6870`)
+### Feature workflow, key `LH1` (for example `LH1-6870`)
 
 | State | Category | Entered when | ADO state |
 |---|---|---|---|
@@ -118,7 +126,7 @@ its own. A bug fix is a Feature-level item with `type: bug`.
 **Usually not a Feature (guideline):** a technical layer without a result anyone can observe; something that needs more than five nwdes
 slices (split it); one slice of a larger change (it stays inside nwdes).
 
-### Epic workflow, key `LHE` (for example `LHE-6427`)
+### Epic workflow, key `LH2` (for example `LH2-6427`)
 
 These follow the ADO board columns (D13, D20):
 
@@ -139,7 +147,7 @@ released even if no other Epic ever ships.
 **Not an Epic:** a theme or a technical area that never finishes; a group of Features whose value only appears together
 with another Epic (then they are one Epic).
 
-### Initiative workflow, key `LHI`
+### Initiative workflow, key `LH3`
 
 States New, Active and Closed. **Definition of value (proposal).** An outcome we want for our users that takes several
 Epics to reach.
@@ -216,7 +224,7 @@ Each feature is its own nwdes feature with its own oracle, review and EXAMINE.
 | Slice | What can be observed | Size |
 |---|---|---|
 | F1-S1 (walking skeleton) | One Epic with its Initiative, Features and bugs is exported from the real ADO project into the private repo. The existing local board (`kanban-as-code-ui`) shows it with the right states and dates. | M |
-| F1-S2 | The checker names what is wrong with a broken card or workflow file, and CI in `lighthouse-backlog` fails for it. | M |
+| F1-S2 | The checker names what is wrong with a broken card or workflow file. A commit in `lighthouse-backlog` is refused for it, CI fails for it, and an agent can repair it with the skill. | M |
 | F1-S3 | Every Epic, User Story, Bug and Initiative that is not Removed at that moment is exported (1,236 on 2026-12-24), with a report of what was left out. | M |
 | F1-S4 | The backfill can run any number of times while ADO is still in use. Each run brings the cards in line with ADO: new items are added, changed ones updated, removed ones deleted, and none is duplicated. If nothing changed, not one byte changes and there is no commit. | S |
 | F1-S5 | Cards show the comments, images and attachments of their ADO item, without a link that needs ADO. | M |
@@ -328,6 +336,13 @@ A1 is confirmed (D9). The others are proposals.
 | A8 | The optional `wip` field described above | WIP control is free text only |
 | A9 | The Initiative workflow has no `sle` | A workflow without `sle` is invalid |
 | A10 | A workflow file is every `workflow.md` whose header has `key` and `states` | The standard leaves open how a tool finds them |
+| A11 | Candidate for a change: several workflows may share one key, as long as an ID is unique among them | The key must be unique for each workflow |
+
+**On A11.** The key does two jobs today: it keeps IDs apart, and it tells which workflow a card is in. The folder already says
+the second. With a shared key, a card that moves to another level keeps its ID, and links to it stay right (2 of our 1,236
+items changed their type); one counter and one prefix would do. The price: a tool has to look through all workflows with
+that key to find a card, and "unique" must be checked across them. We use three keys and see how it feels. The finding goes
+to the standard later (D10).
 
 Known gap that we do not solve here: the standard says whether a card is blocked, but not since when.
 

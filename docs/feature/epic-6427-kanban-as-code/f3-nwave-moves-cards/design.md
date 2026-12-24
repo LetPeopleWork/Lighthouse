@@ -8,6 +8,7 @@ Story #6981. Decisions are in `../feature-delta.md`. Status: proposed, 2026-12-2
 |---|---|---|
 | `card` command | `kanban-as-code/tools/` | `create`, `move`, `list`. The only thing that writes cards after the switch. |
 | Skill `kanban-as-code` | `kanban-as-code/skills/` | teaches an agent the format, how to read a workflow file, and to use `card` instead of editing files |
+| Skill `check-cards` | `kanban-as-code/skills/` | from F1; checks cards and repairs what is clear |
 | Skill `break-down-work` | `kanban-as-code/skills/` | splits an item by the definition of value of the level below, and proposes cards; creates them after a yes |
 | Our triggers | Lighthouse `.claude/` | say when nWave moves which card |
 
@@ -35,7 +36,7 @@ different state in the meantime, the command stops and says so instead of moving
 
 nwdes has no way to call something when its state changes, so these are rules in our command files, exactly as with ADO
 now. The feature folder starts with the card number, for example `story-6980-…`, so the right card is always known.
-nWave never moves Epics or Initiatives; the command refuses the `LHE` and `LHI` keys unless a person confirms.
+nWave never moves Epics or Initiatives; the command refuses the `LH2` and `LH3` keys unless a person confirms.
 
 **Safety net:** `card list --forgotten` compares the cards with the commits on `main` and their CI result, and names every card
 that is behind: still in Next although work is pushed, or still in Verification although CI is green.
@@ -48,7 +49,7 @@ that is behind: still in Next although work is pushed, or still in Verification 
 | DF2 | The session moves the card to Done, not a CI job | a job in the public repo would need a token for the private one (Q11) |
 | DF3 | New numbers: highest over all three levels plus one, and only after the switch. A trial workflow such as `LHT` counts on its own from 1. | a number stays unique without its prefix, and ADO gives out the numbers until then (D8) |
 | DF7 | A session works in its own clone. A refused push drops the clone's own commit, fetches, and starts the move again. | nothing half-done stays behind, and parallel sessions do not touch each other's files |
-| DF8 | One setting names the workflow that nWave moves: `LHT` during the trial, `LH` after the switch. | the triggers stay the same |
+| DF8 | One setting names the workflow that nWave moves: `LHT` during the trial, `LH1` after the switch. | the triggers stay the same |
 | DF4 | A failed move never stops the work | it is reported and repeated later (SP8) |
 | DF5 | `by` is the person, or `claude` for an agent | the standard has no rule yet |
 | DF6 | WIP limits are shown when a card is pulled, and do not block | the rule text needs judgement |

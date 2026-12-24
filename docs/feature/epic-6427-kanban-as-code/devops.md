@@ -6,7 +6,7 @@ Epic #6427. Status: proposed, 2026-12-24. Nothing new is deployed: no service, n
 
 | Repo | What runs | When |
 |---|---|---|
-| `lighthouse-backlog` (private) | the checker, taken from `kanban-as-code` at a fixed commit, over all three levels | every push. Cards go straight to `main`, so a red run reports a broken card and does not stop it. The backfill and the `card` command check before they push. |
+| `lighthouse-backlog` (private) | the checker, taken from `kanban-as-code` at a fixed commit, over all three levels | every push. Cards go straight to `main`, so a red run reports a broken card and does not stop it. Stopping is the job of the pre-commit hook, which runs the same checker. |
 | `kanban-as-code` (public) | the tests of the tools; new, today it only publishes the site | every push and pull request. No secrets, and no access to ADO. |
 | Lighthouse | the existing pipeline. The git tests read a repository they create themselves, never the network. | as today |
 

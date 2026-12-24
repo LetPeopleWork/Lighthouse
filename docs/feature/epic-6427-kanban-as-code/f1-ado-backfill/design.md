@@ -15,9 +15,9 @@ Part of Epic #6427. Decisions D1 to D28 are in `../feature-delta.md`. Status: pr
 ```
 lighthouse-backlog/
 ├── mapping.yaml
-├── initiatives/  workflow.md  cards/LHI-6935.md
-├── epics/        workflow.md  cards/LHE-6427.md
-└── features/     workflow.md  cards/LH-6870.md  attachments/LH-6870/<ADO attachment id>-<name>
+├── initiatives/  workflow.md  cards/LH3-6935.md
+├── epics/        workflow.md  cards/LH2-6427.md
+└── features/     workflow.md  cards/LH1-6870.md  attachments/LH1-6870/<ADO attachment id>-<name>
 ```
 
 The Lighthouse repo keeps the nwdes records of F1. The CI in `lighthouse-backlog` uses the checker at a fixed commit of
@@ -115,6 +115,18 @@ a card file not named by its ID.
 
 It does not check whether WIP limits are kept. That is about how work flows, not about valid files.
 
+## Where the checker runs
+
+| Where | What happens for an error |
+|---|---|
+| By hand, and at the end of a backfill | it is listed with file and line |
+| Pre-commit hook in `lighthouse-backlog` | the commit is refused. Git does not switch on a hook by itself, so each clone runs one set-up command once; the README says which. It checks all cards, because two cards with one ID are only seen together. |
+| CI in `lighthouse-backlog` | the run fails. It catches what came in without the hook. |
+| Skill `check-cards` in `kanban-as-code/skills/` | the agent runs the checker and repairs what has one right answer, such as a file name or a time without a zone where git knows it. It never invents history or guesses a status: it shows what is in git and asks. |
+
+The hook and CI use the same fixed version of the checker. **Until the switch** a repair by hand does not last, because the
+next backfill writes the card again. The skill then says that the cause is in ADO or in `mapping.yaml`.
+
 ## What must always hold
 
 | # | Law | Checked by |
@@ -163,7 +175,7 @@ manual check in `lighthouse-backlog`. PyYAML and the HTML library are the only d
 | Slice | What can be observed | Size |
 |---|---|---|
 | F1-S1 (walking skeleton) | Epic #6427 or a similar one, named on the command line, its Initiative, Features and bugs are exported from ADO into `lighthouse-backlog`, and the local board shows them with the right states and dates | M |
-| F1-S2 | The checker names what is wrong with a broken card or workflow file, and CI in `lighthouse-backlog` fails for it | M |
+| F1-S2 | The checker names what is wrong with a broken card or workflow file. A commit in `lighthouse-backlog` is refused for it, CI fails for it, and an agent can repair it with the skill | M |
 | F1-S3 | All items are exported, with a report of what was left out | M |
 | F1-S4 | Repeated runs change only what changed in ADO; a run with nothing to do makes no commit | S |
 | F1-S5 | Cards show the comments, images and attachments of their ADO item, without a link that needs ADO. It starts by measuring the total size, because every refresh in Lighthouse downloads these files too (ADR-302). Above 50 MB we decide again. | M |

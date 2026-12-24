@@ -11,7 +11,7 @@ Story #6982. This is an outline on purpose: the details depend on how F3 works i
 | `CLAUDE.md` | points to the skill and the workflow files; "ADO Work-Item Sync", the definition of a Feature and an Epic, and "each Epic ships on its own" move out | S4 |
 | Lighthouse's own connection to our ADO project | the git connection from F2 | S4 |
 
-**What Lighthouse will not carry over:** item numbers change from `6870` to `LH-6870`, so our own Deliveries lose their
+**What Lighthouse will not carry over:** item numbers change from `6870` to `LH1-6870`, so our own Deliveries lose their
 chosen Features and are set up again. History comes back from the cards. Snapshots taken for the old items stay with them.
 F4's design lists the open Deliveries first.
 
