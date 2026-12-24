@@ -1,10 +1,66 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F279",
+"L5/F281"
+],
+"still_passes_if": "F313",
+"test": "Units_on_two_levels_with_the_same_number_each_get_their_own_answer",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsCachesTest.cs"
+},
+"expected": "F311",
+"stimulus": "F310",
+"user_result": "F312"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F284",
+"L6/F285"
+],
+"test": "An_answer_is_remembered_until_the_refresh_interval_of_the_unit_s_own_level_is_over",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsCachesTest.cs"
+},
+"expected": "F315",
+"stimulus": "F314",
+"user_result": "F316"
+},
+{
+"covers": [
+"P2",
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F280"
+],
+"test": "Dropping_a_unit_s_answers_drops_all_of_them_and_none_of_another_unit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsCachesTest.cs"
+},
+"expected": "F318",
+"stimulus": "F317",
+"user_result": "F319"
+}
+]
+},
 "counters": {
 "B": 1,
 "C": 2,
 "D": 14,
 "E": 7,
-"F": 309,
+"F": 319,
 "K": 17,
 "L": 6,
 "N": 3,
@@ -3760,6 +3816,16 @@
 "F308": "When a metrics step fails during the refresh of a leaf unit, the refresh is still reported as successful, as on the base (named test selection that makes a metrics step fail).",
 "F309": "A test selection shows only the failing step it provokes. A failure of another metrics step, or what is stored after a half-finished recomputation, can go unobserved.",
 "F31": "Rigor (maintainer decision M10): S1, S4 and S5 thorough; S2 and S3 standard.",
+"F310": "Two units on different levels have the same number: a leaf unit 3 and an upper unit 3 in either order, and two upper units 3 one level apart. Both are handed over as plain units and asked for the same metric, then both are asked again while the answers are remembered.",
+"F311": "Each unit gets the answer calculated for it, the first time and again when it is remembered.",
+"F312": "A unit never shows the numbers of another unit that happens to have the same number.",
+"F313": "A metrics service goes around the caches and remembers a metric itself; the architecture rule that only MetricsCache uses the process-wide cache covers that.",
+"F314": "The refresh interval is 10 minutes for leaf units and 40 minutes for upper units. A metric of a unit is remembered and asked again one second before its level's interval is over, and once it is over.",
+"F315": "One second before, the remembered answer comes back; once the interval is over, the metric is calculated again. This holds for a leaf unit at 10 minutes and for an upper unit at 40 minutes.",
+"F316": "Numbers are as fresh as before: a unit's metrics are recalculated after the refresh interval set for its own level.",
+"F317": "Two metrics are remembered for one unit and one for another unit, then the first unit is dropped: leaf unit 3 beside upper unit 3, upper unit 3 beside leaf unit 3, and leaf unit 1 beside leaf unit 11.",
+"F318": "Both metrics of the dropped unit are calculated again. The other unit still gets its remembered answer.",
+"F319": "After a unit is refreshed its numbers are new, and no other unit loses its numbers.",
 "F32": "Rejected: one injected calculations facade (the base class under another name); an interface per calculator (one implementation each, forbidden by ADR-021 and ADR-024); one service per kind of unit that shares only the calculators; one service with the leaf-only metrics included (more than 7 parameters and methods that refuse a level); a generic UnitMetrics of an item type; merging both contracts in one step.",
 "F33": "Behaviour-free. Routes, DTO shapes, answers, cache lifetimes and event reactions stay the same. A cache key may change its spelling, never whose entry is whose.",
 "F34": "SonarAnalyzer S107 allows 7 constructor parameters and does not count those passed to a base constructor. No new suppression. UpperUnitMetricsService has at most 7 when the base class goes in S4. TeamMetricsService keeps its existing suppression until part B.",

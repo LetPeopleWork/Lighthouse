@@ -2,7 +2,100 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P2
+
+```text
+Two units on different levels have the same number: a leaf unit 3 and an upper unit 3 in either order, and two upper units 3 one level apart. Both are handed over as plain units and asked for the same metric, then both are asked again while the answers are remembered.
+```
+
+```text
+Each unit gets the answer calculated for it, the first time and again when it is remembered.
+```
+
+```text
+A unit never shows the numbers of another unit that happens to have the same number.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitMetricsCachesTest\.cs
+
+Units\_on\_two\_levels\_with\_the\_same\_number\_each\_get\_their\_own\_answer
+
+```text
+A metrics service goes around the caches and remembers a metric itself; the architecture rule that only MetricsCache uses the process-wide cache covers that.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+The refresh interval is 10 minutes for leaf units and 40 minutes for upper units. A metric of a unit is remembered and asked again one second before its level's interval is over, and once it is over.
+```
+
+```text
+One second before, the remembered answer comes back; once the interval is over, the metric is calculated again. This holds for a leaf unit at 10 minutes and for an upper unit at 40 minutes.
+```
+
+```text
+Numbers are as fresh as before: a unit's metrics are recalculated after the refresh interval set for its own level.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitMetricsCachesTest\.cs
+
+An\_answer\_is\_remembered\_until\_the\_refresh\_interval\_of\_the\_unit\_s\_own\_level\_is\_over
+
 None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+P1
+
+```text
+Two metrics are remembered for one unit and one for another unit, then the first unit is dropped: leaf unit 3 beside upper unit 3, upper unit 3 beside leaf unit 3, and leaf unit 1 beside leaf unit 11.
+```
+
+```text
+Both metrics of the dropped unit are calculated again. The other unit still gets its remembered answer.
+```
+
+```text
+After a unit is refreshed its numbers are new, and no other unit loses its numbers.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitMetricsCachesTest\.cs
+
+Dropping\_a\_unit\_s\_answers\_drops\_all\_of\_them\_and\_none\_of\_another\_unit
+
+None.
+
+###### Obligations
+
 
 ## Expectations
 
