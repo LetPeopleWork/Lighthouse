@@ -12,9 +12,12 @@ using Lighthouse.Backend.Modules.Promises.Application;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ApplicationModels;
+using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Moq;
+using System.Reflection;
 using System.Security.Claims;
 using Lighthouse.Backend.Platform.Host;
 
@@ -241,6 +244,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var noteId = ResultOf(await CreateSubject().AddNote(DeliveryId, new DeliveryNoteRequest { Text = "before archiving" })).Id;
             deliveryRepository.Setup(x => x.IsArchived(DeliveryId)).Returns(true);
+            currentUserProfileService.Invocations.Clear();
             var subject = CreateSubject();
 
             using (Assert.EnterMultipleScope())
@@ -251,6 +255,44 @@ namespace Lighthouse.Backend.Tests.API
 
                 using var context = CreateContext();
                 Assert.That(context.DeliveryNotes.Select(n => n.Text), Is.EqualTo(OnlyTheNoteFromBeforeArchiving));
+                currentUserProfileService.Verify(
+                    x => x.GetOrCreateFromPrincipalAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<CancellationToken>()),
+                    Times.Never,
+                    "A refused change must not look up who the caller is, because that stores a user profile for nothing.");
+            }
+        }
+
+        [Test]
+        public async Task NotesOfAnArchivedDelivery_AreStillListed()
+        {
+            await CreateSubject().AddNote(DeliveryId, new DeliveryNoteRequest { Text = "before archiving" });
+            deliveryRepository.Setup(x => x.IsArchived(DeliveryId)).Returns(true);
+
+            var notes = ResultOf(await CreateSubject().GetNotes(DeliveryId));
+
+            Assert.That(notes.Select(n => n.Text), Is.EqualTo(OnlyTheNoteFromBeforeArchiving));
+        }
+
+        [TestCase(nameof(DeliveryNotesController.GetNotes), "GET", "")]
+        [TestCase(nameof(DeliveryNotesController.AddNote), "POST", "")]
+        [TestCase(nameof(DeliveryNotesController.UpdateNote), "PUT", "/{noteId:int}")]
+        [TestCase(nameof(DeliveryNotesController.DeleteNote), "DELETE", "/{noteId:int}")]
+        public void EachNoteAction_AnswersAtTheMethodAndAddressClientsCall(string action, string method, string belowTheNotes)
+        {
+            var onTheAction = typeof(DeliveryNotesController).GetMethod(action)!.GetCustomAttributes<HttpMethodAttribute>().Single();
+            var addresses = typeof(DeliveryNotesController).GetCustomAttributes<RouteAttribute>()
+                .Select(route => AttributeRouteModel.CombineTemplates(route.Template, onTheAction.Template));
+
+            string[] expected =
+            [
+                $"api/latest/deliveries/{{deliveryId:int}}/notes{belowTheNotes}",
+                $"api/v1/deliveries/{{deliveryId:int}}/notes{belowTheNotes}",
+            ];
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(onTheAction.HttpMethods.Single(), Is.EqualTo(method));
+                Assert.That(addresses, Is.EquivalentTo(expected));
             }
         }
 

@@ -1,7 +1,6 @@
 using Lighthouse.Backend.Tests.TestDoubles;
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json.Nodes;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Data;
@@ -24,8 +23,9 @@ namespace Lighthouse.Backend.Tests.API.Integration
 {
     /// <summary>
     /// A rule enforced at one entrance has as many holes as there are other entrances, so the refusal
-    /// is asserted over HTTP at every one of them. What archiving must NOT block is deleting and
-    /// re-opening: the first because closing a Delivery was never meant to make it permanent, the
+    /// is asserted over HTTP at every one that changes the Delivery itself; what happens to its notes
+    /// is asserted on the notes controller, without a host. What archiving must NOT block is deleting
+    /// and re-opening: the first because closing a Delivery was never meant to make it permanent, the
     /// second because closing it was always meant to be undoable.
     /// </summary>
     [TestFixture]
@@ -170,67 +170,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
         }
 
         [Test]
-        public async Task AddNote_ArchivedDelivery_IsRefusedAndStoresNothing()
-        {
-            var seeded = await SeedArchivedDelivery();
-            var notesBefore = await NoteCountOf(seeded.DeliveryId);
-
-            var response = await AddNote(seeded.DeliveryId, "written after closing");
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Conflict), await response.Content.ReadAsStringAsync());
-                Assert.That(await response.Content.ReadAsStringAsync(), Does.Contain(ArchivedCode));
-                Assert.That(await NoteCountOf(seeded.DeliveryId), Is.EqualTo(notesBefore));
-            }
-        }
-
-        [Test]
-        public async Task CorrectNote_ArchivedDelivery_IsRefusedAndLeavesTheNoteAsItReads()
-        {
-            var seeded = await SeedArchivedDelivery();
-
-            var response = await client.PutAsync(
-                $"/api/latest/deliveries/{seeded.DeliveryId}/notes/{seeded.NoteId}",
-                JsonContent.Create(new DeliveryNoteRequest { Text = "corrected after closing" }));
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Conflict), await response.Content.ReadAsStringAsync());
-                Assert.That(await NoteTextOf(seeded.NoteId), Is.EqualTo("Vendor slipped a week"));
-            }
-        }
-
-        [Test]
-        public async Task WithdrawNote_ArchivedDelivery_IsRefusedAndTheNoteStays()
-        {
-            var seeded = await SeedArchivedDelivery();
-
-            var response = await client.DeleteAsync($"/api/latest/deliveries/{seeded.DeliveryId}/notes/{seeded.NoteId}");
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Conflict), await response.Content.ReadAsStringAsync());
-                Assert.That(await NoteCountOf(seeded.DeliveryId), Is.EqualTo(1));
-            }
-        }
-
-        [Test]
-        public async Task ReadNotes_ArchivedDelivery_StillListsWhatWasWrittenBeforeItClosed()
-        {
-            var seeded = await SeedArchivedDelivery();
-
-            var response = await client.GetAsync($"/api/latest/deliveries/{seeded.DeliveryId}/notes");
-            var body = await response.Content.ReadAsStringAsync();
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), body);
-                Assert.That(JsonNode.Parse(body)!.AsArray(), Has.Count.EqualTo(1), body);
-            }
-        }
-
-        [Test]
         public async Task BeingRefusedBecauseItIsClosed_ReadsDifferentlyFromBeingRefusedForLackOfRights()
         {
             var seeded = await SeedArchivedDelivery();
@@ -282,7 +221,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             }
         }
 
-        private sealed record SeededDelivery(int PortfolioId, int DeliveryId, int NoteId, List<int> FeatureIds);
+        private sealed record SeededDelivery(int PortfolioId, int DeliveryId, List<int> FeatureIds);
 
         private async Task<SeededDelivery> SeedArchivedDelivery()
         {
@@ -310,13 +249,12 @@ namespace Lighthouse.Backend.Tests.API.Integration
             }
 
             await EnsureOk(AddNote(deliveryId, "Vendor slipped a week"));
-            var noteId = await OnlyNoteIdOf(deliveryId);
 
             await EnsureOk(client.PostAsync(
                 $"/api/latest/deliveries/{deliveryId}/archive",
                 JsonContent.Create(new ArchiveDeliveryRequest())));
 
-            return new SeededDelivery(portfolioId, deliveryId, noteId, featureIds);
+            return new SeededDelivery(portfolioId, deliveryId, featureIds);
         }
 
         private Task<HttpResponseMessage> UpdateDelivery(SeededDelivery seeded, string name, DateTime date, List<int>? featureIds = null)
@@ -417,27 +355,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
             using var scope = factory.Services.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             return await context.Set<DeliveryFeature>().CountAsync(link => link.DeliveryId == deliveryId);
-        }
-
-        private async Task<int> NoteCountOf(int deliveryId)
-        {
-            using var scope = factory.Services.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            return await context.DeliveryNotes.CountAsync(note => note.DeliveryId == deliveryId);
-        }
-
-        private async Task<int> OnlyNoteIdOf(int deliveryId)
-        {
-            using var scope = factory.Services.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            return await context.DeliveryNotes.Where(note => note.DeliveryId == deliveryId).Select(note => note.Id).SingleAsync();
-        }
-
-        private async Task<string> NoteTextOf(int noteId)
-        {
-            using var scope = factory.Services.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            return await context.DeliveryNotes.Where(note => note.Id == noteId).Select(note => note.Text).SingleAsync();
         }
     }
 }
