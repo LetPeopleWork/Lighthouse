@@ -239,10 +239,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         /// their current state.
         /// </summary>
         /// <remarks>
-        /// The team side applies the same rule by projecting onto WorkItem copies; a Feature cannot be
-        /// copied without dropping the forecast/work/portfolio data FeatureDto reads, and these
-        /// entities are EF-tracked, so the projection is handed to the DTO instead of written onto
-        /// the entity. See StateHistory.ResolveStateAsOf.
+        /// The projection is handed to the DTO instead of written onto the Feature: see
+        /// StateHistory.ResolveStateAsOf for why.
         /// </remarks>
         public IReadOnlyDictionary<int, StateAsOf> GetFeatureStatesAsOf(Portfolio portfolio, IReadOnlyCollection<Feature> features, DateTime asOfDate)
         {
@@ -257,9 +255,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 .ToDictionary(
                     entry => entry.FeatureId,
                     entry => new StateAsOf(
-                        entry.StateOnDay!.ToState,
-                        portfolio.CategoryOfDisplayName(entry.StateOnDay.ToState),
-                        entry.StateOnDay.TransitionedAt));
+                        entry.StateOnDay!.Value.State,
+                        portfolio.CategoryOfDisplayName(entry.StateOnDay.Value.State),
+                        entry.StateOnDay.Value.EnteredAt));
         }
 
         public IEnumerable<Feature> GetBlockedEligibleFeaturesForPortfolio(Portfolio portfolio)
@@ -427,7 +425,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             return itemsWithTransitions
                 .Where(item => item.StateCategory != StateCategories.ToDo)
-                .Where(item => IntersectsWindow(item, startDate, endDate) || IsInFlightAtWindowEnd(item, endDate))
+                .Where(item => CumulativeStateTimeCalculator.IntersectsWindow(item, startDate, endDate) || CumulativeStateTimeCalculator.IsInFlightAtWindowEnd(item, endDate))
                 .ToList();
         }
 
@@ -456,31 +454,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                     SyncedTransitions = transitionsByFeature.TryGetValue(feature.Id, out var transitions) ? transitions : [],
                 })
                 .ToList();
-        }
-
-        private static bool IntersectsWindow(WorkItem item, DateTime startDate, DateTime endDate)
-        {
-            if (!item.StartedDate.HasValue || item.SyncedTransitions.Count == 0)
-            {
-                return false;
-            }
-
-            var exits = item.SyncedTransitions
-                .OrderBy(transition => transition.TransitionedAt)
-                .Select(transition => transition.TransitionedAt)
-                .ToList();
-
-            return exits
-                .Prepend(item.StartedDate.Value)
-                .Zip(exits, (entry, exit) => entry <= endDate && exit >= startDate)
-                .Any(intersects => intersects);
-        }
-
-        private static bool IsInFlightAtWindowEnd(WorkItem item, DateTime endDate)
-        {
-            return item.StateCategory != StateCategories.Done
-                && item.CurrentStateEnteredAt.HasValue
-                && item.CurrentStateEnteredAt.Value <= endDate;
         }
 
         private static List<string> BuildCumulativeWorkflowStateOrder(Portfolio portfolio)

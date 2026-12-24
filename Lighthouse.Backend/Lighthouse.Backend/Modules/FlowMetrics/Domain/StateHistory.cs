@@ -14,32 +14,33 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
                 .GroupBy(entry => entry.ItemId)
                 .ToDictionary(
                     group => group.Key,
-                    group => (IReadOnlyList<WorkItemStateTransition>)group
-                        .Select(entry => entry.Transition)
-                        .OrderBy(transition => transition.TransitionedAt)
-                        .ToList());
+                    group => (IReadOnlyList<WorkItemStateTransition>)InOrder(group.Select(entry => entry.Transition)));
         }
 
         /// <summary>
-        /// The state an item was in on <paramref name="asOf"/>, or null when the history says nothing
-        /// about that day and the caller should keep the item's current state.
+        /// The changes from the earliest to the latest. Every rule that walks them takes its order from here.
+        /// </summary>
+        public static List<WorkItemStateTransition> InOrder(IEnumerable<WorkItemStateTransition> transitions)
+        {
+            return transitions.OrderBy(transition => transition.TransitionedAt).ToList();
+        }
+
+        /// <summary>
+        /// The state an item was in on <paramref name="asOf"/> and when it entered it, or null when the history says
+        /// nothing about that day and the caller should keep the item's current state.
         /// </summary>
         /// <remarks>
-        /// Day granularity, deliberately: a transition part-way through the end date belongs to that
-        /// day, matching how GenerateWorkInProgressByDay picks the population the caller is projecting.
-        ///
-        /// Teams and portfolios share this rule but apply it differently — a WorkItem can be copied
-        /// wholesale, whereas a Feature cannot (its copy constructor drops Forecasts / FeatureWork /
-        /// Portfolios that FeatureDto needs, and the entities are EF-tracked so mutating them would
-        /// write the projection back to the database). Hence one rule, two applications.
+        /// Day granularity, deliberately: a change part-way through the end date belongs to that day, as it does when
+        /// the items in progress on that day are picked. Leaf units write the answer onto a copy of the item. Upper
+        /// units cannot: a copy of a Feature loses data the answer needs, and writing onto the stored Feature would
+        /// save the past state to the database.
         /// </remarks>
-        public static WorkItemStateTransition? ResolveStateAsOf(
+        public static (string State, DateTime EnteredAt)? ResolveStateAsOf(
             IReadOnlyList<WorkItemStateTransition> transitions, DateTime asOf)
         {
-            return transitions
-                .Where(transition => transition.TransitionedAt.Date <= asOf.Date)
-                .OrderBy(transition => transition.TransitionedAt)
-                .LastOrDefault();
+            var reachedByThen = InOrder(transitions.Where(transition => transition.TransitionedAt.Date <= asOf.Date));
+
+            return reachedByThen.Count == 0 ? null : (reachedByThen[^1].ToState, reachedByThen[^1].TransitionedAt);
         }
 
         public static DateTime? WorkflowEntryIntoFirstState(WorkItem item, List<WorkItemStateTransition> orderedTransitions)

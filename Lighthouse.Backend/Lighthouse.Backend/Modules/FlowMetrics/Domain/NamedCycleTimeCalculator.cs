@@ -113,9 +113,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
 
         private static IEnumerable<(int Rank, DateTime EnteredAt)> OrderedStateEntries(WorkItem item, IReadOnlyList<string> statesInOrder)
         {
-            var orderedTransitions = item.SyncedTransitions
-                .OrderBy(transition => transition.TransitionedAt)
-                .ToList();
+            var orderedTransitions = StateHistory.InOrder(item.SyncedTransitions);
 
             var workflowEntry = StateHistory.WorkflowEntryIntoFirstState(item, orderedTransitions);
             if (!workflowEntry.HasValue)

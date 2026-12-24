@@ -498,7 +498,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             return itemsWithTransitions
                 .Where(item => item.StateCategory != StateCategories.ToDo)
-                .Where(item => IntersectsWindow(item, startDate, endDate) || IsInFlightAtWindowEnd(item, endDate))
+                .Where(item => CumulativeStateTimeCalculator.IntersectsWindow(item, startDate, endDate) || CumulativeStateTimeCalculator.IsInFlightAtWindowEnd(item, endDate))
                 .ToList();
         }
 
@@ -519,31 +519,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                     SyncedTransitions = transitionsByItem.TryGetValue(item.Id, out var transitions) ? transitions : [],
                 })
                 .ToList();
-        }
-
-        private static bool IntersectsWindow(WorkItem item, DateTime startDate, DateTime endDate)
-        {
-            if (!item.StartedDate.HasValue || item.SyncedTransitions.Count == 0)
-            {
-                return false;
-            }
-
-            var exits = item.SyncedTransitions
-                .OrderBy(transition => transition.TransitionedAt)
-                .Select(transition => transition.TransitionedAt)
-                .ToList();
-
-            return exits
-                .Prepend(item.StartedDate.Value)
-                .Zip(exits, (entry, exit) => entry <= endDate && exit >= startDate)
-                .Any(intersects => intersects);
-        }
-
-        private static bool IsInFlightAtWindowEnd(WorkItem item, DateTime endDate)
-        {
-            return item.StateCategory != StateCategories.Done
-                && item.CurrentStateEnteredAt.HasValue
-                && item.CurrentStateEnteredAt.Value <= endDate;
         }
 
         private static List<string> BuildCumulativeWorkflowStateOrder(Team team)
@@ -686,16 +661,14 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             foreach (var item in itemsWithTransitions)
             {
-                var stateOnDay = StateHistory.ResolveStateAsOf(item.SyncedTransitions, asOf);
-
-                if (stateOnDay == null)
+                if (StateHistory.ResolveStateAsOf(item.SyncedTransitions, asOf) is not { } stateOnDay)
                 {
                     continue;
                 }
 
-                item.State = stateOnDay.ToState;
-                item.StateCategory = lists.CategoryOfDisplayName(stateOnDay.ToState);
-                item.CurrentStateEnteredAt = stateOnDay.TransitionedAt;
+                item.State = stateOnDay.State;
+                item.StateCategory = lists.CategoryOfDisplayName(stateOnDay.State);
+                item.CurrentStateEnteredAt = stateOnDay.EnteredAt;
             }
 
             return itemsWithTransitions;

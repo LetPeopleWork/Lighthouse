@@ -9,6 +9,30 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
     /// </summary>
     public static class CumulativeStateTimeCalculator
     {
+        public static bool IntersectsWindow(WorkItem item, DateTime startDate, DateTime endDate)
+        {
+            if (!item.StartedDate.HasValue || item.SyncedTransitions.Count == 0)
+            {
+                return false;
+            }
+
+            var exits = StateHistory.InOrder(item.SyncedTransitions)
+                .Select(transition => transition.TransitionedAt)
+                .ToList();
+
+            return exits
+                .Prepend(item.StartedDate.Value)
+                .Zip(exits, (entry, exit) => entry <= endDate && exit >= startDate)
+                .Any(intersects => intersects);
+        }
+
+        public static bool IsInFlightAtWindowEnd(WorkItem item, DateTime endDate)
+        {
+            return item.StateCategory != StateCategories.Done
+                && item.CurrentStateEnteredAt.HasValue
+                && item.CurrentStateEnteredAt.Value <= endDate;
+        }
+
         public static IReadOnlyList<CumulativeStateTimeStateRowDto> ComputeCumulativeStateTime(
             IEnumerable<WorkItem> includedItems,
             IReadOnlyList<string> workflowStateOrder,
@@ -137,9 +161,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
 
         private static IEnumerable<(string State, int ItemId, DateTime Start, DateTime End)> RawCompletedVisits(WorkItem item)
         {
-            var orderedTransitions = item.SyncedTransitions
-                .OrderBy(transition => transition.TransitionedAt)
-                .ToList();
+            var orderedTransitions = StateHistory.InOrder(item.SyncedTransitions);
 
             var entryIntoState = StateHistory.WorkflowEntryIntoFirstState(item, orderedTransitions);
 
