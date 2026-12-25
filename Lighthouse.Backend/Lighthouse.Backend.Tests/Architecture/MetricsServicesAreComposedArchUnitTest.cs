@@ -39,7 +39,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Caches",
             "Clock",
             "ClosedInDateRange",
-            "CycleTimeItemSource`1",
             "CycleTimeMeasureCacheKeyPart",
             "GenerateCreationRunChart",
             "GenerateStartedRunChart",
@@ -50,12 +49,10 @@ namespace Lighthouse.Backend.Tests.Architecture
             "InSizeChartWindow",
             "InfoMetric",
             "InvalidBaselineChart",
-            "NamedCycleTimeItem`1",
             "NamedCycleTimePopulation",
             "NamedCycleTimesBetween",
             "PercentilesOrNone",
             "ResolveBaseline",
-            "ResolvedBaseline",
         ];
 
         // It runs long after the request that asked for it, in a scope of its own, and takes its services from there.

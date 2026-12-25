@@ -99,17 +99,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 .ToList();
         }
 
-        protected sealed record NamedCycleTimeItem<TItem>(TItem Item, NamedCycleTimeValue Value) where TItem : WorkItemBase;
-
-        /// <summary>
-        /// Where a service finds its items for a Cycle Time: the items closed between two dates, every item that may
-        /// have reached a named end state, and how to attach the state transitions a named Cycle Time is measured on.
-        /// </summary>
-        protected sealed record CycleTimeItemSource<TItem>(
-            Func<DateTime, DateTime, IReadOnlyCollection<TItem>> ClosedBetween,
-            Func<IReadOnlyCollection<TItem>> Candidates,
-            Func<IReadOnlyCollection<TItem>, IReadOnlyList<WorkItem>> WithTransitions) where TItem : WorkItemBase;
-
         protected ForecastPredictabilityScore GetMultiItemForecastPredictabilityScore(Throughput throughput)
         {
             var numberOfDays = 30;
@@ -146,8 +135,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             return BuildDailyProcessBehaviourChart(owner, displayStart, displayEnd, (start, end) => ItemsPerDayOf(getRunChartData(start, end)), asOf);
         }
-
-        protected sealed record ResolvedBaseline(DateTime? Start, DateTime? End, bool Configured, BaselineValidationResult Validation);
 
         protected ResolvedBaseline ResolveBaseline(Unit owner, DateTime displayStart, DateTime displayEnd, DateOnly? asOf)
         {
