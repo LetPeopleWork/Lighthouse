@@ -136,6 +136,49 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public void GetThroughput_AskedForTheFilteredView_ShowsTheFilteredThroughputOfTheLeafUnit()
+        {
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
+            teamMetricsServiceMock.Setup(service => service.GetThroughputForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter))
+                .Returns(RunChartDataGenerator.GenerateThroughput([2, 0, 5]));
+
+            var response = CreateSubject().GetThroughput(team.Id, TestToday.AmbientAsUtcMidnight.AddDays(-2), TestToday.AmbientAsUtcMidnight, "filtered");
+
+            var payload = (RunChartDataDto<RunChartWorkItemDto>)((OkObjectResult)response.Result!).Value!;
+            Assert.That(payload.Total, Is.EqualTo(7));
+        }
+
+        [Test]
+        public void GetThroughputPbc_AskedForTheFilteredView_ShowsTheFilteredChartOfTheLeafUnit()
+        {
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
+            teamMetricsServiceMock.Setup(service => service.GetThroughputProcessBehaviourChart(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter, (DateOnly?)null))
+                .Returns(new ProcessBehaviourChart { Average = 7, DataPoints = [] });
+
+            var response = CreateSubject().GetThroughputProcessBehaviourChart(team.Id, TestToday.AmbientAsUtcMidnight.AddDays(-2), TestToday.AmbientAsUtcMidnight, "filtered");
+
+            var chart = (ProcessBehaviourChart)((OkObjectResult)response.Result!).Value!;
+            Assert.That(chart.Average, Is.EqualTo(7));
+        }
+
+        [TestCase(nameof(TeamMetricsController.GetThroughput), "throughput")]
+        [TestCase(nameof(TeamMetricsController.GetThroughputProcessBehaviourChart), "throughput/pbc")]
+        public void TheThroughputRoutesTakeTheViewFromTheQueryUnderItsPublishedName(string action, string route)
+        {
+            var method = typeof(TeamMetricsController).GetMethod(action)!;
+            var view = method.GetParameters().SingleOrDefault(parameter => parameter.Name == "view");
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(method.GetCustomAttributes(typeof(HttpGetAttribute), false).Cast<HttpGetAttribute>().Single().Template, Is.EqualTo(route));
+                Assert.That(view?.GetCustomAttributes(typeof(FromQueryAttribute), false).Cast<FromQueryAttribute>().Single().Name, Is.Null);
+                Assert.That(view, Is.Not.Null);
+            }
+        }
+
+        [Test]
         public void GetThroughput_DateOnlyInputPreservesCalendarDay()
         {
             // Simulates how ASP.NET model binding parses yyyy-MM-dd query parameters:
