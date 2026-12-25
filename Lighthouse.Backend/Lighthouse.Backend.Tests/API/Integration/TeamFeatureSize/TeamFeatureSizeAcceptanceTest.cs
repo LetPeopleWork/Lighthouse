@@ -254,16 +254,14 @@ namespace Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize
 
         /// <summary>
         /// The step every Team refresh ends with once the Team's Work Items are synced:
-        /// Flow metrics reacts to <c>TeamDataRefreshed</c> by calling <c>ITeamMetricsService.UpdateTeamMetrics</c>,
-        /// before any other reaction to that event, which forgets the Team's remembered metrics and
-        /// moves its last update. The sync before it reaches the work tracking system, which this host
+        /// Flow metrics reacts to <c>TeamDataRefreshed</c> before any other reaction to that event,
+        /// forgets the Team's remembered metrics and moves its last update. The sync before it reaches the work tracking system, which this host
         /// does not have, so the scenarios start from this step.
         /// </summary>
         protected void RefreshTheTeam(int teamId)
         {
             using var scope = Factory.Services.CreateScope();
-            var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(teamId)!;
-            scope.ServiceProvider.GetRequiredService<ITeamMetricsService>().UpdateTeamMetrics(team).GetAwaiter().GetResult();
+            scope.ServiceProvider.UpdateTheMetricsOfTheRefreshedLeafUnit(teamId).GetAwaiter().GetResult();
         }
 
         /// <summary>

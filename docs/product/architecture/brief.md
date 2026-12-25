@@ -11442,7 +11442,8 @@ directly). No schema change.
 Work Items no longer commands Flow metrics. Before, `TeamDataService` saved the items, called
 `ITeamMetricsService.UpdateTeamMetrics` and then published `TeamDataRefreshed`. Now it saves the items and publishes
 the event; a Flow metrics handler, `LeafUnitRefreshedMetricsUpdateHandler` in
-`Modules/FlowMetrics/Application/Policies`, loads the Team and calls the same `UpdateTeamMetrics`. It is registered
+`Modules/FlowMetrics/Application/Policies`, loads the Team, drops its cached metrics, sets its update time and saves
+it through Organisation set-up's `IUnitStore` (since Story 6378; until then it called `UpdateTeamMetrics`). It is registered
 first among the `TeamDataRefreshed` handlers, so the forecast trigger and the snapshot recorders still read fresh
 metrics; `DomainEventHandlerOrderPinTest` fails on a swapped registration.
 
@@ -11456,7 +11457,7 @@ The maintainer accepted the new failure path on 2026-11-16, after a Quint model 
 `TeamMetricsFollowTheTeamRefreshTest`, pins both paths.
 
 Left: `WorkItemService` queries `IPortfolioMetricsService` and `PercentileCalculator` for the default-size guess
-(listed; Epic 6474 slice 10 or S07a), and `UpdateTeamMetrics` saves through Work Items' `IWorkItemRepository` (S07b).
+(listed; Epic 6474 slice 10 or S07a).
 
 Rejected: a port owned by Work Items for the update (still a command, only renamed); a ratchet only (leaves the
 command); turning the Portfolio refresh's calls into Promises and Forecasting into events now (ADR-276 owns that, with

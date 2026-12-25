@@ -168,14 +168,14 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         [Test]
-        public async Task CountingFeaturesInProgress_NeverReadsFeatures()
+        public void CountingFeaturesInProgress_NeverReadsFeatures()
         {
             AddWorkItem(StateCategories.Doing, 1, "Feature1");
             AddWorkItem(StateCategories.Doing, 1, "Feature2");
             var start = TestToday.AmbientAsUtcMidnight.AddDays(-7);
             var end = TestToday.AmbientAsUtcMidnight;
 
-            await subject.UpdateTeamMetrics(testTeam);
+            subject.InvalidateTeamMetrics(testTeam);
             var workedOn = subject.GetFeaturesWorkedOnInfoForTeam(testTeam, start, end);
 
             using (Assert.EnterMultipleScope())
@@ -851,16 +851,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                     Assert.That(closedItemsInRange[index].CycleTime(TestToday.Zone), Is.EqualTo(index + 1));
                 }
             }
-        }
-
-        [Test]
-        public async Task UpdateTeamMetrics_RefreshesUpdateTimeForTeam()
-        {
-            testTeam.UpdateTime = TestToday.FrozenNow.UtcDateTime.AddDays(-1);
-
-            await subject.UpdateTeamMetrics(testTeam);
-
-            Assert.That(testTeam.UpdateTime, Is.EqualTo(TestToday.FrozenNow.UtcDateTime));
         }
 
         [Test]

@@ -43,7 +43,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
             return new TeamMetricsService(
                 Mock.Of<ILogger<TeamMetricsService>>(),
-                WorkItems,
                 ItemsOfLeafUnits(),
                 Features,
                 caches,
@@ -90,7 +89,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
         private UpperUnitItems ItemsOfUpperUnits() => new(Features, FeatureTransitions, Clock, ItemSizesWithoutLevels.Read());
 
-        private static UnitMetricsCaches CachesOfTheirOwn()
+        public static UnitMetricsCaches CachesOfTheirOwn()
         {
             var settings = new Mock<IAppSettingService>();
             settings.Setup(service => service.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 1 });

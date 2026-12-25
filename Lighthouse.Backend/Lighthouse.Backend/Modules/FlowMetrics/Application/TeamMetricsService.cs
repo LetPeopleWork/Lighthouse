@@ -14,7 +14,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 #pragma warning disable S107 // Bug #5567 adds the clock as the named seam for "which calendar day is it?"; folding it into an aggregate with the unrelated repositories would hide it.
     public class TeamMetricsService(
         ILogger<TeamMetricsService> logger,
-        IWorkItemRepository workItemRepository,
         LeafUnitItems leafUnitItems,
         IFeatureRepository featureRepository,
         UnitMetricsCaches caches,
@@ -710,15 +709,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         public void InvalidateTeamMetrics(Team team)
         {
             Caches.Of(team).Drop(team, logger);
-        }
-
-        public async Task UpdateTeamMetrics(Team team)
-        {
-            InvalidateTeamMetrics(team);
-
-            team.RefreshUpdateTime(Clock.Now.UtcDateTime);
-
-            await workItemRepository.Save();
         }
     }
 }

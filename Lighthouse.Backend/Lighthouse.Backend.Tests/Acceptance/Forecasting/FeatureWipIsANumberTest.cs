@@ -5,6 +5,7 @@ using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.WorkItems;
@@ -22,7 +23,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
     /// A Team's Feature WIP is one whole number of at least 1. Forecasting's capacity refuses a Feature WIP below 1
     /// before anything is staged, so neither the Team nor its forecasting inputs change and no Team is created; a
     /// Feature WIP of 1 or more is kept as given. A refresh of the Team's metrics no longer changes it, whatever the
-    /// Team's old auto-adjust setting says. The scenarios drive Forecasting's capacity and the Team metrics service
+    /// Team's old auto-adjust setting says. The scenarios drive Forecasting's capacity and the reaction to a refresh
     /// directly, over a database of their own, with no web host.
     /// </summary>
     [TestFixture]
@@ -173,8 +174,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
         private async Task WhenTheMetricsOfTeamPaymentsAreRefreshed()
         {
             using var scope = harness.NewScope();
-            var team = await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Teams.SingleAsync(candidate => candidate.Id == payments);
-            await scope.ServiceProvider.GetRequiredService<ITeamMetricsService>().UpdateTeamMetrics(team);
+            await scope.ServiceProvider.UpdateTheMetricsOfTheRefreshedLeafUnit(payments);
         }
 
         // --- Then ---
@@ -253,6 +253,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             services.AddScoped(_ => new Mock<IBlackoutPeriodService>().Object);
             services.AddScoped(_ => new Mock<IThroughputFilter>().Object);
             services.AddScoped(_ => new Mock<ITeamForecastWindow>().Object);
+            services.AddScoped<IRepository<Team>>(provider => provider.GetRequiredService<TeamRepository>());
+            services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<PortfolioRepository>());
+            services.AddScoped<IUnitStore, UnitStore>();
             services.AddMetricsServices();
         }
     }

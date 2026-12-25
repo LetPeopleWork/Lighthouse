@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Cache;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
+using Lighthouse.Backend.Modules.FlowMetrics.Application.Policies;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence;
 using Lighthouse.Backend.Modules.Forecasting.Application;
@@ -44,6 +45,10 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
             return services;
         }
+
+        /// <summary>What Flow metrics does once the items of a leaf unit were refreshed, without the other reactions to it.</summary>
+        public static Task UpdateTheMetricsOfTheRefreshedLeafUnit(this IServiceProvider services, int leafUnit)
+            => ActivatorUtilities.CreateInstance<LeafUnitRefreshedMetricsUpdateHandler>(services).HandleAsync(new TeamDataRefreshed(leafUnit), CancellationToken.None);
 
         private static void AddTheItemsAndTheCalendar(IServiceCollection services)
         {

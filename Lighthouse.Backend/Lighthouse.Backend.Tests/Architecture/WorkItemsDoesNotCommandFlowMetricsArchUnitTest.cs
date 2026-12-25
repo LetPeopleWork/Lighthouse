@@ -25,6 +25,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "Lighthouse.Backend.Modules.FlowMetrics.Contracts.ITeamMetricsService",
             "Lighthouse.Backend.Modules.FlowMetrics.Application.TeamMetricsService",
+            "Lighthouse.Backend.Modules.FlowMetrics.Application.Policies.LeafUnitRefreshedMetricsUpdateHandler",
         ];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(Feature).Assembly));
@@ -60,7 +61,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             var failure = Assert.Throws<AssertionException>(
                 verdict.Check,
-                "The rule passed although a made-up Work Items type calls the Team metrics update inside an async method. " +
+                "The rule passed although a made-up Work Items type calls the Team metrics service inside an async method. " +
                 "Why it matters: the rule would let Work Items command Flow metrics again unseen. How to fix: report every Work " +
                 "Items type, async bodies included, that references the Team metrics service.");
 
@@ -104,7 +105,7 @@ namespace Lighthouse.Backend.Modules.WorkItemsFixtures.MetricsCommand.Applicatio
         {
             var teamMetricsService = (global::Lighthouse.Backend.Modules.FlowMetrics.Contracts.ITeamMetricsService)services.GetService(typeof(global::Lighthouse.Backend.Modules.FlowMetrics.Contracts.ITeamMetricsService))!;
             await Task.Yield();
-            await teamMetricsService.UpdateTeamMetrics(team);
+            teamMetricsService.InvalidateTeamMetrics(team);
         }
     }
 
