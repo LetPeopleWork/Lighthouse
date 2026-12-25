@@ -715,6 +715,283 @@ None.
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P3
+
+```text
+An edit is sent with an outdated token, or a delete loses against another change
+```
+
+```text
+CHANGED_MEANWHILE and the stored report is unchanged
+```
+
+```text
+Nothing of the other person's change is lost
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportChangesOverGraphQlTest\.cs
+
+An\_edit\_made\_on\_an\_outdated\_report\_is\_refused\_and\_loses\_nothing
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Somebody creates, edits and deletes a report on a unit of the lowest level and of an upper one, is refused, or lacks the right
+```
+
+```text
+Writers change the report; each refusal gives its reason and earliest day and stores nothing; without the write right the answer is not-allowed whether or not anything exists; a missing unit is not found; a missing or foreign report is NOT_FOUND
+```
+
+```text
+Changes work as today and every refusal keeps its words
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportChangesOverGraphQlTest\.cs
+
+ReportChangesOverGraphQlTest
+
+```text
+a change that reads the report before refusing, but answers a stored and a missing one alike
+```
+
+###### Obligations
+
+
+
+
+
+
+
+
+
+##### Covers
+
+P2
+
+P3
+
+P7
+
+```text
+The reports screens' own interface is given the server's answers, a refusal, not-allowed or a lost connection
+```
+
+```text
+Today's values and errors: the earliest day, changed by someone else, already gone, general words; the choices, new id, saved report and nothing for a delete
+```
+
+```text
+The wizard and delete dialog say what they say today
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/ReportsApiChanges\.test\.ts
+
+Changing a report
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+The compiled code is checked against the module rules
+```
+
+```text
+Each new Reports type sits in its layer and reaches only what is listed
+```
+
+```text
+Nothing a user sees; the module boundaries and access declarations hold
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReportsModuleBoundariesArchUnitTest\.cs
+
+AReportsListedRule\_MatchesWhatTheCompiledCodeReaches\_InBothDirections
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The compiled code is checked against the module rules
+```
+
+```text
+Every new Reports type has its row in the membership map
+```
+
+```text
+Nothing a user sees; the module boundaries and access declarations hold
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReportsMembershipArchUnitTest\.cs
+
+TheReportsTypesInTheCompiledCode\_AreExactlyTheTypesTheMapListsToMove\_EachFoundOnce
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The compiled code is checked against the module rules
+```
+
+```text
+The new Access contracts and adapters stay in place and each outside use is listed
+```
+
+```text
+Nothing a user sees; the module boundaries and access declarations hold
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessModuleBoundariesArchUnitTest\.cs
+
+AnAccessListedRule\_MatchesWhatTheCompiledCodeReaches\_InBothDirections
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The compiled code is checked against the module rules
+```
+
+```text
+A write declaration counts and a field with none is still reported
+```
+
+```text
+Nothing a user sees; the module boundaries and access declarations hold
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/EveryActionDeclaresItsAccessArchitectureTest\.cs
+
+EveryActionDeclaresItsAccessArchitectureTest
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The compiled code is checked against the module rules
+```
+
+```text
+Every new Access contract has its row
+```
+
+```text
+Nothing a user sees; the module boundaries and access declarations hold
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsMembershipArchUnitTest\.cs
+
+ThePublishedSetOfEveryContext\_EqualsTheClosureMeasuredFromTheCompiledCode\_BothWays
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The compiled code is checked against the module rules
+```
+
+```text
+Every new Access type has its row
+```
+
+```text
+Nothing a user sees; the module boundaries and access declarations hold
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessAndLicensingMembershipArchUnitTest\.cs
+
+TheAccessTypesInTheCompiledCode\_AreExactlyTheTypesListed
+
+None.
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

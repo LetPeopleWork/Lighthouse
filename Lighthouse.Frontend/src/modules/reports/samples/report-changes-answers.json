@@ -1,0 +1,169 @@
+{
+	"templates": {
+		"data": {
+			"unit": {
+				"reportTemplates": {
+					"today": "2026-10-02",
+					"earliestStart": "2025-10-02",
+					"minimumLengthDays": 14,
+					"templates": [
+						{
+							"templateKey": "then-and-now",
+							"metrics": [
+								{
+									"key": "cycle-time"
+								},
+								{
+									"key": "throughput"
+								},
+								{
+									"key": "wip"
+								},
+								{
+									"key": "work-item-age"
+								},
+								{
+									"key": "arrivals"
+								}
+							]
+						}
+					]
+				}
+			}
+		}
+	},
+	"created": {
+		"data": {
+			"createReport": {
+				"report": {
+					"id": 5
+				},
+				"refusal": null
+			}
+		}
+	},
+	"edited": {
+		"data": {
+			"editReport": {
+				"report": {
+					"id": 4,
+					"name": "Engagement start, revised",
+					"templateKey": "then-and-now",
+					"createdOn": "2026-09-01",
+					"concurrencyToken": "22222222-2222-2222-2222-222222222222",
+					"shownMetricKeys": [
+						"throughput"
+					],
+					"thenAndNow": {
+						"thenWindow": {
+							"start": "2026-06-01",
+							"end": "2026-06-30",
+							"lengthDays": 30
+						},
+						"nowWindow": {
+							"start": "2026-09-03",
+							"end": "2026-10-02",
+							"lengthDays": 30
+						},
+						"thenRebuildable": true,
+						"metrics": [
+							{
+								"key": "cycle-time",
+								"atThen": [
+									{
+										"number": "p85",
+										"value": 21,
+										"sampleSize": 38,
+										"absentReason": null
+									},
+									{
+										"number": "p50",
+										"value": null,
+										"sampleSize": null,
+										"absentReason": "no-finished-items"
+									}
+								],
+								"atNow": [
+									{
+										"number": "p95",
+										"value": null,
+										"sampleSize": null,
+										"absentReason": "no-finished-items"
+									},
+									{
+										"number": "p85",
+										"value": null,
+										"sampleSize": null,
+										"absentReason": "no-finished-items"
+									},
+									{
+										"number": "p70",
+										"value": null,
+										"sampleSize": null,
+										"absentReason": "no-finished-items"
+									},
+									{
+										"number": "p50",
+										"value": null,
+										"sampleSize": null,
+										"absentReason": "no-finished-items"
+									}
+								]
+							},
+							{
+								"key": "throughput",
+								"atThen": [
+									{
+										"number": "total",
+										"value": 45,
+										"sampleSize": 30,
+										"absentReason": null
+									},
+									{
+										"number": "perDay",
+										"value": 1.5,
+										"sampleSize": 30,
+										"absentReason": null
+									}
+								],
+								"atNow": [
+									{
+										"number": "total",
+										"value": 0,
+										"sampleSize": 30,
+										"absentReason": null
+									},
+									{
+										"number": "perDay",
+										"value": 0,
+										"sampleSize": 30,
+										"absentReason": null
+									}
+								]
+							}
+						]
+					}
+				},
+				"refusal": null
+			}
+		}
+	},
+	"deleted": {
+		"data": {
+			"deleteReport": {
+				"refusal": null
+			}
+		}
+	},
+	"refused": {
+		"data": {
+			"createReport": {
+				"report": null,
+				"refusal": {
+					"reason": "THEN_BEFORE_CUTOFF",
+					"earliestStart": "2025-10-02"
+				}
+			}
+		}
+	}
+}

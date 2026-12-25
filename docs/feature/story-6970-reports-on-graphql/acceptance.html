@@ -797,6 +797,255 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An edit is sent with an outdated token, or a delete loses against another change
+</code></pre>
+
+<pre><code>CHANGED_MEANWHILE and the stored report is unchanged
+</code></pre>
+
+<pre><code>Nothing of the other person&#x27;s change is lost
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportChangesOverGraphQlTest.cs</p>
+
+<p>An_edit_made_on_an_outdated_report_is_refused_and_loses_nothing</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Somebody creates, edits and deletes a report on a unit of the lowest level and of an upper one, is refused, or lacks the right
+</code></pre>
+
+<pre><code>Writers change the report; each refusal gives its reason and earliest day and stores nothing; without the write right the answer is not-allowed whether or not anything exists; a missing unit is not found; a missing or foreign report is NOT_FOUND
+</code></pre>
+
+<pre><code>Changes work as today and every refusal keeps its words
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportChangesOverGraphQlTest.cs</p>
+
+<p>ReportChangesOverGraphQlTest</p>
+
+<pre><code>a change that reads the report before refusing, but answers a stored and a missing one alike
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<p>P7</p>
+
+<pre><code>The reports screens&#x27; own interface is given the server&#x27;s answers, a refusal, not-allowed or a lost connection
+</code></pre>
+
+<pre><code>Today&#x27;s values and errors: the earliest day, changed by someone else, already gone, general words; the choices, new id, saved report and nothing for a delete
+</code></pre>
+
+<pre><code>The wizard and delete dialog say what they say today
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApiChanges.test.ts</p>
+
+<p>Changing a report</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The compiled code is checked against the module rules
+</code></pre>
+
+<pre><code>Each new Reports type sits in its layer and reaches only what is listed
+</code></pre>
+
+<pre><code>Nothing a user sees; the module boundaries and access declarations hold
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>AReportsListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The compiled code is checked against the module rules
+</code></pre>
+
+<pre><code>Every new Reports type has its row in the membership map
+</code></pre>
+
+<pre><code>Nothing a user sees; the module boundaries and access declarations hold
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembershipArchUnitTest.cs</p>
+
+<p>TheReportsTypesInTheCompiledCode_AreExactlyTheTypesTheMapListsToMove_EachFoundOnce</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The compiled code is checked against the module rules
+</code></pre>
+
+<pre><code>The new Access contracts and adapters stay in place and each outside use is listed
+</code></pre>
+
+<pre><code>Nothing a user sees; the module boundaries and access declarations hold
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>AnAccessListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The compiled code is checked against the module rules
+</code></pre>
+
+<pre><code>A write declaration counts and a field with none is still reported
+</code></pre>
+
+<pre><code>Nothing a user sees; the module boundaries and access declarations hold
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs</p>
+
+<p>EveryActionDeclaresItsAccessArchitectureTest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The compiled code is checked against the module rules
+</code></pre>
+
+<pre><code>Every new Access contract has its row
+</code></pre>
+
+<pre><code>Nothing a user sees; the module boundaries and access declarations hold
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembershipArchUnitTest.cs</p>
+
+<p>ThePublishedSetOfEveryContext_EqualsTheClosureMeasuredFromTheCompiledCode_BothWays</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The compiled code is checked against the module rules
+</code></pre>
+
+<pre><code>Every new Access type has its row
+</code></pre>
+
+<pre><code>Nothing a user sees; the module boundaries and access declarations hold
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembershipArchUnitTest.cs</p>
+
+<p>TheAccessTypesInTheCompiledCode_AreExactlyTheTypesListed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

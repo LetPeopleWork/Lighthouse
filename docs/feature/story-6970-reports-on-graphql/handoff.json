@@ -359,13 +359,166 @@
 "stimulus": "F470",
 "user_result": "F467"
 }
+],
+"S2": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F165"
+],
+"test": "An_edit_made_on_an_outdated_report_is_refused_and_loses_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportChangesOverGraphQlTest.cs"
+},
+"expected": "F473",
+"stimulus": "F472",
+"user_result": "F474"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F160",
+"L1/F161",
+"L1/F162",
+"L1/F163",
+"L1/F164",
+"L1/F166",
+"L1/F167",
+"L1/F168"
+],
+"still_passes_if": "F478",
+"test": "ReportChangesOverGraphQlTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportChangesOverGraphQlTest.cs"
+},
+"expected": "F476",
+"stimulus": "F475",
+"user_result": "F477"
+},
+{
+"covers": [
+"P2",
+"P3",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Changing a report",
+"test_path": "Lighthouse.Frontend/src/modules/reports/ReportsApiChanges.test.ts"
+},
+"expected": "F480",
+"stimulus": "F479",
+"user_result": "F481"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"test": "AReportsListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F483",
+"stimulus": "F482",
+"user_result": "F484"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"test": "TheReportsTypesInTheCompiledCode_AreExactlyTheTypesTheMapListsToMove_EachFoundOnce",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembershipArchUnitTest.cs"
+},
+"expected": "F485",
+"stimulus": "F482",
+"user_result": "F484"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"test": "AnAccessListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F486",
+"stimulus": "F482",
+"user_result": "F484"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"test": "EveryActionDeclaresItsAccessArchitectureTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs"
+},
+"expected": "F487",
+"stimulus": "F482",
+"user_result": "F484"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T8"
+],
+"test": "ThePublishedSetOfEveryContext_EqualsTheClosureMeasuredFromTheCompiledCode_BothWays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembershipArchUnitTest.cs"
+},
+"expected": "F488",
+"stimulus": "F482",
+"user_result": "F484"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T9"
+],
+"test": "TheAccessTypesInTheCompiledCode_AreExactlyTheTypesListed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembershipArchUnitTest.cs"
+},
+"expected": "F489",
+"stimulus": "F482",
+"user_result": "F484"
+}
 ]
 },
 "counters": {
 "C": 3,
 "D": 16,
 "E": 11,
-"F": 471,
+"F": 489,
 "K": 14,
 "L": 6,
 "P": 8,
@@ -3950,7 +4103,25 @@
 "F47": "Access is checked before existence. With the right missing, a number never answers for a unit on another level.",
 "F470": "The compiled code that uses access declarations is read",
 "F471": "Only listed outside types reach the access module",
+"F472": "An edit is sent with an outdated token, or a delete loses against another change",
+"F473": "CHANGED_MEANWHILE and the stored report is unchanged",
+"F474": "Nothing of the other person's change is lost",
+"F475": "Somebody creates, edits and deletes a report on a unit of the lowest level and of an upper one, is refused, or lacks the right",
+"F476": "Writers change the report; each refusal gives its reason and earliest day and stores nothing; without the write right the answer is not-allowed whether or not anything exists; a missing unit is not found; a missing or foreign report is NOT_FOUND",
+"F477": "Changes work as today and every refusal keeps its words",
+"F478": "a change that reads the report before refusing, but answers a stored and a missing one alike",
+"F479": "The reports screens' own interface is given the server's answers, a refusal, not-allowed or a lost connection",
 "F48": "Name length at most Report.LongestName (200) after trim; note text at most 2000; a bulk run at most ReportBulkRun.MostPerRun (50): creation counts distinct units, removal counts the ids sent; minimum window 14 days; free limit CommunityCap 1; request body 100 KB; request cost 1000; level and number are Int, level 0 and below names no level.",
+"F480": "Today's values and errors: the earliest day, changed by someone else, already gone, general words; the choices, new id, saved report and nothing for a delete",
+"F481": "The wizard and delete dialog say what they say today",
+"F482": "The compiled code is checked against the module rules",
+"F483": "Each new Reports type sits in its layer and reaches only what is listed",
+"F484": "Nothing a user sees; the module boundaries and access declarations hold",
+"F485": "Every new Reports type has its row in the membership map",
+"F486": "The new Access contracts and adapters stay in place and each outside use is listed",
+"F487": "A write declaration counts and a field with none is still reported",
+"F488": "Every new Access contract has its row",
+"F489": "Every new Access type has its row",
 "F49": "No collection is sized from a request value; list ceilings are checked before the run.",
 "F5": "An edit made on an outdated report is refused as changed by someone else, and nothing of the other person's change is lost",
 "F50": "Modules use no other module's schema types and reach another module only through its Contracts or an already listed Application edge. Reports never depends on ClaimsPrincipal, HttpContext or IRbacAdministrationService.",

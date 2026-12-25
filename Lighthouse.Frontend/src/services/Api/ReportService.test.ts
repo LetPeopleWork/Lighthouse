@@ -2,11 +2,7 @@ import axios from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
 	INewReport,
-	IReport,
-	IReportEdit,
 	IReportOwner,
-	IReportTemplates,
-	IReportValue,
 } from "../../modules/reports/models/Report";
 import { ownerOfReport } from "../../modules/reports/unit/reportOwner";
 import { ApiError } from "./ApiError";
@@ -20,18 +16,6 @@ const APOLLO: IReportOwner = { level: 2, id: 3 };
 const DIGITAL: IReportOwner = { level: 3, id: 8 };
 const ENGAGEMENT_START_ID = 42;
 const ENGAGEMENT_START = "Then & Now — engagement start";
-
-const shown = (value: number, sampleSize: number): IReportValue => ({
-	value,
-	sampleSize,
-	absentReason: null,
-});
-
-const aDash = (absentReason: IReportValue["absentReason"]): IReportValue => ({
-	value: null,
-	sampleSize: null,
-	absentReason,
-});
 
 const aListedReport = () => ({
 	id: ENGAGEMENT_START_ID,
@@ -51,72 +35,6 @@ const aListedReportOfALaterType = () => ({
 	ownerLevel: 1,
 	ownerId: 1,
 	createdOn: "2026-09-20",
-});
-
-const aTemplateList = (earliestStart: string | null): IReportTemplates => ({
-	today: "2026-10-02",
-	earliestStart,
-	minimumLengthDays: 14,
-	templates: [
-		{
-			templateKey: "then-and-now",
-			metrics: [{ key: "cycle-time" }, { key: "wip" }],
-		},
-	],
-});
-
-const theEngagementStartReport = (
-	overrides: Partial<IReport> = {},
-): IReport => ({
-	id: ENGAGEMENT_START_ID,
-	name: ENGAGEMENT_START,
-	templateKey: "then-and-now",
-	ownerLevel: 1,
-	ownerId: 1,
-	createdOn: "2026-08-01",
-	concurrencyToken: "token-1",
-	shownMetricKeys: ["cycle-time", "wip"],
-	thenAndNow: {
-		thenWindow: { start: "2026-05-03", end: "2026-07-31", lengthDays: 90 },
-		nowWindow: { start: "2026-07-05", end: "2026-10-02", lengthDays: 90 },
-		daysSinceThenEnded: 63,
-		thenRebuildable: true,
-		metrics: {
-			"cycle-time": {
-				atThen: { p85: shown(21, 38), p70: shown(10, 38), p50: shown(5, 38) },
-				atNow: {
-					p85: shown(12, 41),
-					p70: aDash("no-finished-items"),
-					p50: shown(4, 41),
-				},
-			},
-			wip: {
-				atThen: {
-					average: shown(8.62, 90),
-					median: shown(9, 90),
-					min: shown(6, 90),
-					max: shown(12, 90),
-				},
-				atNow: {
-					average: shown(7, 90),
-					median: shown(7, 90),
-					min: shown(5, 90),
-					max: shown(9, 90),
-				},
-			},
-		},
-	},
-	...overrides,
-});
-
-const aNewReport = (name: string): INewReport => ({
-	templateKey: "then-and-now",
-	name,
-	shownMetricKeys: ["cycle-time", "wip"],
-	thenAndNow: {
-		thenEndDate: "2026-07-31",
-		thenLengthDays: 90,
-	},
 });
 
 describe("ReportService", () => {
@@ -160,18 +78,6 @@ describe("ReportService", () => {
 		});
 
 		await expect(subject.getAllReports()).rejects.toBeInstanceOf(ApiError);
-	});
-
-	it("reads the report types with no earliest start when every finished item is kept", async () => {
-		const templates = aTemplateList(null);
-		mockedAxios.get.mockResolvedValueOnce({ data: templates });
-
-		const result = await subject.getTemplates(LIGHTSPEED);
-
-		expect(mockedAxios.get).toHaveBeenCalledWith(
-			"/levels/1/units/1/reports/templates",
-		);
-		expect(result).toEqual(templates);
 	});
 
 	it("reads what creating a report needs, each owner on its own level, a unit two levels above the Teams included", async () => {
@@ -412,61 +318,13 @@ describe("ReportService", () => {
 		await expect(subject.getAllReports()).rejects.toBeInstanceOf(ApiError);
 	});
 
-	it("creates a report and answers its id", async () => {
-		const newReport = aNewReport(ENGAGEMENT_START);
-		mockedAxios.post.mockResolvedValueOnce({
-			data: theEngagementStartReport(),
-		});
-
-		const id = await subject.createReport(LIGHTSPEED, newReport);
-
-		expect(mockedAxios.post).toHaveBeenCalledWith(
-			"/levels/1/units/1/reports",
-			newReport,
-		);
-		expect(id).toBe(ENGAGEMENT_START_ID);
-	});
-
-	it("saves an edit over a report and answers the report as saved", async () => {
-		const edit: IReportEdit = {
-			name: "Renamed",
-			shownMetricKeys: ["wip"],
-			concurrencyToken: "token-1",
-		};
-		const saved = theEngagementStartReport({ name: "Renamed" });
-		mockedAxios.put.mockResolvedValueOnce({ data: saved });
-
-		const result = await subject.editReport(APOLLO, ENGAGEMENT_START_ID, edit);
-
-		expect(mockedAxios.put).toHaveBeenCalledWith(
-			"/levels/2/units/3/reports/42",
-			edit,
-		);
-		expect(result).toEqual(saved);
-	});
-
-	it("reads a report's notes and deletes it on that unit's own level, for a unit two levels above the Teams", async () => {
+	it("reads a report's notes on that unit's own level, for a unit two levels above the Teams", async () => {
 		mockedAxios.get.mockResolvedValueOnce({ data: [] });
 
-		await subject.deleteReport(DIGITAL, 14);
 		await subject.getNotes(DIGITAL, 14);
 
-		expect(mockedAxios.delete).toHaveBeenCalledWith(
-			"/levels/3/units/8/reports/14",
-		);
-		expect(mockedAxios.get).toHaveBeenNthCalledWith(
-			1,
+		expect(mockedAxios.get).toHaveBeenCalledWith(
 			"/levels/3/units/8/reports/14/notes",
-		);
-	});
-
-	it("deletes a report", async () => {
-		mockedAxios.delete.mockResolvedValueOnce({ status: 204 });
-
-		await subject.deleteReport(LIGHTSPEED, ENGAGEMENT_START_ID);
-
-		expect(mockedAxios.delete).toHaveBeenCalledWith(
-			"/levels/1/units/1/reports/42",
 		);
 	});
 
@@ -555,50 +413,4 @@ describe("ReportService", () => {
 			).rejects.toBeInstanceOf(Error);
 		});
 	});
-
-	it("hands a refusal on as an ApiError carrying the reason's code", async () => {
-		mockedAxios.isAxiosError.mockReturnValue(true);
-		mockedAxios.post.mockRejectedValueOnce({
-			message: "Forbidden",
-			response: { status: 403, data: { code: "report-cap-reached" } },
-		});
-
-		await expect(
-			subject.createReport(LIGHTSPEED, aNewReport("One too many")),
-		).rejects.toMatchObject({ code: 403, problemCode: "report-cap-reached" });
-	});
-
-	it.each([
-		[
-			"names the oldest kept day",
-			{ earliestStart: "2025-10-03" },
-			"2025-10-03",
-		],
-		["says there is no oldest kept day", { earliestStart: null }, null],
-		["says nothing of an oldest kept day", {}, undefined],
-		[
-			"names something that is not a day",
-			{ earliestStart: 20251003 },
-			undefined,
-		],
-	])(
-		"hands on the oldest kept day a refusal %s exactly as it was given",
-		async (_, body, earliestStart) => {
-			mockedAxios.isAxiosError.mockReturnValue(true);
-			mockedAxios.post.mockRejectedValueOnce({
-				message: "Bad Request",
-				response: {
-					status: 400,
-					data: { code: "then-before-cutoff", ...body },
-				},
-			});
-
-			const refusal = await subject
-				.createReport(LIGHTSPEED, aNewReport("Too far back"))
-				.catch((error: unknown) => error);
-
-			expect(refusal).toBeInstanceOf(ApiError);
-			expect((refusal as ApiError).earliestStart).toBe(earliestStart);
-		},
-	);
 });
