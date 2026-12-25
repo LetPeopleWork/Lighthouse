@@ -39,7 +39,9 @@ const NO_ACCESS = "You don't have access to this report.";
 
 /** The report, or what reading it failed with, so a failure shows as a different answer. */
 const reading = (): Promise<unknown> => {
-	const api = new ReportsApi() as Partial<Pick<IReportService, "getReport">>;
+	const api = new ReportsApi() as {
+		getReport?: (owner: IReportOwner, id: number) => Promise<unknown>;
+	};
 	return Promise.resolve()
 		.then(() => api.getReport?.(CHECKOUT, 4))
 		.catch((error: unknown) => error);
