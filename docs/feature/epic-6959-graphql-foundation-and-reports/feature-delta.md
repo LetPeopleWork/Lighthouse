@@ -220,32 +220,18 @@ S1 updates the context map in ADR-270 and `ARCHITECTURE.md` section 4.
 
 | Change | Why it is here | Who decided |
 |---|---|---|
-| `6a9f628ec`: "Copied!" on a table stays for two seconds after the last copy instead of the first, and its timer ends with the toolbar | The old timer kept running after a test had ended and failed the full `pnpm test`, which must be green before the push | Confirmed by the maintainer (2026-12-24) |
+| `dabbe52ab`: "Copied!" on a table stays for two seconds after the last copy instead of the first, and its timer ends with the toolbar | The old timer kept running after a test had ended and failed the full `pnpm test`, which must be green before the push | Confirmed by the maintainer (2026-12-24) |
 | `pnpm test:fast` leaves the component tests out again | `--exclude` had stopped working when the tests were split into two projects; found while building S1 | Asked for by the maintainer (2026-12-24) |
 
 The REST address of the list is not marked deprecated in S1. The plan does that in S5 (#6970), once all of Reports has moved (G9).
 
-## Where S1 (#6960) stands (2026-12-24, 23:20; paused for the night)
+## Where S1 (#6960) stands (2026-12-25)
 
-Done: built, whole-candidate review accepted (round 2), EXAMINE accepted (E1 to E10 met), docs section in
-`docs/concepts/api-versioning.md`, full backend run green (19,944 passed) on the reviewed code. Nothing is pushed; #6960 is Active.
-
-Left, in this order:
-
-1. Mutation: backend 89.09 %, frontend 73.0 %. `mutation/results.md` holds the raw survivor lists; sort them into tests or reasons.
-2. The finalize checklist (`feature-checklists`) and the evolution record.
-3. Rebase onto `origin/main` (it was 116 commits ahead), then `dotnet build` and `pnpm build`, and the backend tests this touches.
-4. One fully green `pnpm test` on the final code: every full run so far but one had 1 to 17 failures under load, never the same tests.
-5. E2E for the Reports pages with `.claude/scripts/e2e-throwaway.sh`.
-6. Push, #6960 to Resolved, watch CI with `/clean-ci`, then Closed.
-
-Time `pnpm test:fast` once: it picks 285 files again, and a whole run was not timed yet.
-
-Follow-ups, not in S1: a variable name with half a character is logged as a server failure; the two no-access messages name nobody
-to ask (look again in #6970); 21 build-only packages were younger than 7 days on 2026-12-24.
+Built, reviewed, examined, mutation-tested and rebased onto `main`. The closing record, with what is knowingly open, is
+`docs/evolution/epic-6959-graphql-foundation-and-reports/evolution.md`. Next is #6970 (S2 to S5), as an nwdes feature of its own.
 
 ## Open for DELIVER
 
 | Point | Owner |
 |---|---|
-| How long a cold start takes with the schema; measured in S1 | S1 |
+| How long a cold start takes with the schema | Measured in S1: no difference that can be told from chance |
