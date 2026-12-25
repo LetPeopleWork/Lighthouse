@@ -38,6 +38,7 @@ describe("Reading the reports of a unit", () => {
 			.getReports(CHECKOUT)
 			.catch((error: unknown) => error);
 
+		expect(server).toHaveBeenCalledTimes(1);
 		expect(list).toStrictEqual({
 			creationBlockedByCap: false,
 			communityCap: 1,

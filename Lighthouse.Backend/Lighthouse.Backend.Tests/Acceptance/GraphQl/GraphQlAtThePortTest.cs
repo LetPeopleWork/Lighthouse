@@ -3,10 +3,12 @@ using System.IO.Pipelines;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using HotChocolate;
 using HotChocolate.Execution;
 using HotChocolate.Execution.Configuration;
 using HotChocolate.Transport.Formatters;
+using HotChocolate.Types;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Auth;
@@ -37,7 +39,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
     public abstract class GraphQlAtThePortTest
     {
         protected const string ReportsOfOneUnit =
-            "query UnitReports($level: Int!, $number: Int!) { unit(level: $level, number: $number) { level number reports { creationBlockedByCap communityCap reports { id name templateKey createdOn thenRebuildable } } } }";
+            "query UnitReports($level: Int!, $number: Int!) { unit(level: $level, number: $number) { level number reports { reports { id name templateKey createdOn thenRebuildable } } reportCreation { blockedByLimit freeLimit } } }";
+
+        /// <summary>The list alone, for a scenario that stands in the list and nothing else of the reports.</summary>
+        protected const string ReportsListedOfOneUnit =
+            "query UnitReports($level: Int!, $number: Int!) { unit(level: $level, number: $number) { level number reports { reports { id name templateKey createdOn thenRebuildable } } } }";
+
+        protected const string OneReportOfOneUnit =
+            "query Report($level: Int!, $number: Int!, $id: Int!) { unit(level: $level, number: $number) { report(id: $id) { report { id name templateKey createdOn concurrencyToken shownMetricKeys thenAndNow { thenWindow { start end lengthDays } nowWindow { start end lengthDays } thenRebuildable metrics { key atThen { number value sampleSize absentReason } atNow { number value sampleSize absentReason } } } } refusal { reason earliestStart } } } }";
 
         protected static readonly ClaimsPrincipal Alex = SignedIn("oidc|alex-chen");
 
@@ -82,7 +91,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
             Assert.That(made.Succeeded, Is.True, made.Message);
         }
 
-        protected void GivenAccessRulesAreOffAndNoPremiumLicence() => Compose(rulesOn: false, premium: false, null, null);
+        protected void GivenAccessRulesAreOffAndNoPremiumLicence() => GivenAccessRulesAreOff(premium: false);
+
+        protected void GivenAccessRulesAreOff(bool premium) => Compose(rulesOn: false, premium, null, null);
 
         protected async Task<UnitId> GivenAUnit(int level, int number, params ReportToStore[] reports)
         {
@@ -103,8 +114,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
             {
                 using var scope = TheHarness.NewScope();
                 var store = scope.ServiceProvider.GetRequiredService<IReportWriter>();
-                store.Add(report.On(unit));
+                var added = report.On(unit);
+                store.Add(added);
                 await store.Save();
+
+                // A new row is given a token of its own, so a scenario's token is written afterwards.
+                if (report.ConcurrencyToken is { } token)
+                {
+                    added.ConcurrencyToken = token;
+                    await store.Save();
+                }
             }
 
             return unit;
@@ -117,6 +136,26 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
                 ? port.SetPortfolioMemberRoleAsync(profile, unit.Number, UserRole.Viewer)
                 : port.SetTeamMemberRoleAsync(profile, unit.Number, UserRole.Viewer));
             Assert.That(given.Succeeded, Is.True, given.Message);
+        }
+
+        protected async Task GivenInesMayChange(UnitId unit)
+        {
+            var profile = ProfileOf(Ines);
+            var given = await Access(port => unit.Level.IsUpper
+                ? port.SetPortfolioMemberRoleAsync(profile, unit.Number, UserRole.PortfolioAdmin)
+                : port.SetTeamMemberRoleAsync(profile, unit.Number, UserRole.TeamAdmin));
+            Assert.That(given.Succeeded, Is.True, given.Message);
+        }
+
+        /// <summary>A report made the way a user makes one, so Then holds every metric this version captures.</summary>
+        protected async Task<int> GivenAReportMadeFor(UnitId unit, string name, params string[] shownMetricKeys)
+        {
+            using var scope = TheHarness.NewScope();
+            var made = await scope.ServiceProvider.GetRequiredService<IReportCommands>().Create(
+                new ReportOwner(unit),
+                new NewReport(ThenAndNowTemplate.TemplateKey, name, shownMetricKeys, new NewThenAndNow(new DateOnly(2026, 7, 31), 30, null)));
+            Assert.That(made.Status, Is.EqualTo(ReportOutcomeStatus.Done), $"the report was not made: {made.Code}");
+            return made.Value!.Id;
         }
 
         // --- When ---
@@ -143,6 +182,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
         protected Task<string> WhenTheReportsAreAsked(ClaimsPrincipal who, int level, int number)
             => WhenAsked(who, ReportsOfOneUnit, new Dictionary<string, object?> { ["level"] = level, ["number"] = number });
 
+        protected Task<string> WhenTheReportIsAsked(ClaimsPrincipal who, int level, int number, int id)
+            => WhenAsked(who, OneReportOfOneUnit, new Dictionary<string, object?> { ["level"] = level, ["number"] = number, ["id"] = id });
+
+        /// <summary>What the report queries of the application answer for the same question, with no schema between.</summary>
+        protected ReportOutcome<ReportRead> WhatTheServicePortAnswers(UnitId unit, int id)
+        {
+            using var scope = TheHarness.NewScope();
+            return scope.ServiceProvider.GetRequiredService<IReportQueries>().Get(new ReportOwner(unit), id);
+        }
+
         // --- Reading the answer ---
 
         /// <summary>One line that says what a client learns: the reports it was given, or the codes it was refused with.</summary>
@@ -163,6 +212,19 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
 
             var names = unit.GetProperty("reports").GetProperty("reports").EnumerateArray().Select(report => report.GetProperty("name").GetString());
             return $"level {unit.GetProperty("level")} number {unit.GetProperty("number")}: [{string.Join(", ", names)}]";
+        }
+
+        /// <summary>A sample answer both sides are tested with: this side compares with it, the frontend's tests read it.</summary>
+        protected static string TheSample(string file)
+        {
+            var directory = new DirectoryInfo(AppContext.BaseDirectory);
+            while (directory is not null && !Directory.Exists(System.IO.Path.Combine(directory.FullName, "Lighthouse.Frontend")))
+            {
+                directory = directory.Parent;
+            }
+
+            Assert.That(directory, Is.Not.Null, "The repository was not found above the test assembly.");
+            return File.ReadAllText(System.IO.Path.Combine(directory!.FullName, "Lighthouse.Frontend", "src", "modules", "reports", "samples", file));
         }
 
         private static string? CodeOf(JsonElement error)
@@ -267,11 +329,19 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
 
             public DateOnly ThenStartsOn { get; init; } = new(2026, 6, 1);
 
+            public Guid? ConcurrencyToken { get; init; }
+
+            public string[] ShownMetricKeys { get; init; } = [];
+
+            /// <summary>What Then froze, per metric, as the report keeps it; none unless a scenario names some.</summary>
+            public Dictionary<string, JsonObject>? Captures { get; init; }
+
             public Report On(UnitId unit)
             {
                 var report = Report.For(new ReportOwner(unit), Template, Name, CreatedOn.ToDateTime(new TimeOnly(8, 0), DateTimeKind.Utc));
                 report.Id = Id;
-                report.TemplatePayloadJson = new ThenAndNowPayload { ThenWindow = new ReportWindow(ThenStartsOn, ThenStartsOn.AddDays(29), 30) }.ToJson();
+                report.TemplatePayloadJson = new ThenAndNowPayload { ThenWindow = new ReportWindow(ThenStartsOn, ThenStartsOn.AddDays(29), 30), Captures = Captures }.ToJson();
+                report.ShownMetricKeysJson = JsonSerializer.Serialize(ShownMetricKeys);
                 return report;
             }
         }
@@ -301,6 +371,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
                 // Nothing is held: the entries end with the scenario.
             }
         }
+    }
+
+    /// <summary>A field a later change could add: it hands out a unit and leaves the checking to what is read from it.</summary>
+    [ExtendObjectType("Query")]
+    internal sealed class AnotherWayToAUnit
+    {
+        [ChecksAccessItself("Hands out only the key of a unit; what is read from it is checked there.")]
+        public UnitId GetUnitByAnotherWay() => UnitId.ForPortfolio(7);
     }
 
     /// <summary>The schema Lighthouse builds, with no database behind it, for the tests that read what it holds rather than ask it.</summary>

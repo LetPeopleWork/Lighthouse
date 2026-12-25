@@ -1,12 +1,9 @@
 using System.Text.Json;
-using HotChocolate;
-using HotChocolate.Types;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
-using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.Reports.Application;
 using Microsoft.Extensions.DependencyInjection;
-using Path = System.IO.Path;
+using Moq;
 
 namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
 {
@@ -33,6 +30,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
         private const int ANumberNoUnitHas = 987_654;
 
         private const string Internals = "SQLite Error 10: disk I/O error in /srv/lighthouse/data.db";
+
+        private static readonly Dictionary<string, object?> TheFirstUnit = new() { ["level"] = 1, ["number"] = 7 };
 
         [Test]
         public async Task A_reader_of_units_on_three_levels_sees_the_own_reports_of_each()
@@ -100,7 +99,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(WhatItSays(stored), Is.EqualTo("level 1 number 7: [The one free report]"), "WHAT: an instance without access rules refuses a unit's reports. WHY: where no access rules are in force, everybody reads every unit, as over REST. HOW: ask the access service, which knows whether rules are in force, and demand no signed-in person of its own.");
-                Assert.That(stored, Does.Contain("\"creationBlockedByCap\":true,\"communityCap\":1"), "WHAT: the answer does not say that the free report is used up. WHY: the list tells a Community instance why no further report can be made. HOW: pass on both cap facts of the list.");
+                Assert.That(stored, Does.Contain("\"reportCreation\":{\"blockedByLimit\":true,\"freeLimit\":1}"), "WHAT: the answer does not say that the free report is used up. WHY: the unit's page tells a Community instance why no further report can be made. HOW: answer both facts of the limit on the unit's field for creating a report.");
                 Assert.That(WhatItSays(missing), Is.EqualTo(NotFound), "WHAT: a number no unit has is not answered as not found. WHY: everybody may read here, so a missing unit is missing. HOW: answer not-found once the right is there.");
             }
         }
@@ -131,25 +130,28 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
             await GivenAUnit(2, 7, new ReportToStore(1, "Not for Ines"));
             await GivenInesMayRead(await GivenAUnit(1, 7));
             const string query = "{ unitByAnotherWay { reports { reports { name } } } }";
+            const string whatMayBeCreated = "{ unitByAnotherWay { reportCreation { blockedByLimit } } }";
 
             var reader = await WhenAsked(Alex, query);
             var stranger = await WhenAsked(Ines, query);
+            var strangerAskingTheLimit = await WhenAsked(Ines, whatMayBeCreated);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(reader, Does.Contain("Not for Ines").And.Not.Contain("errors"), $"WHAT: Alex, who may read every unit, was answered {reader}. WHY: a unit's reports are read through whichever field leads to the unit. HOW: let the reports field take level and number from the unit it sits on.");
                 Assert.That(stranger, Does.Contain("not-allowed").And.Not.Contain("Not for Ines"), $"WHAT: Ines reached the reports of a unit she may not read: {stranger}. WHY: a later field that hands out units must not open their reports. HOW: check the read right on the reports field itself, on the level of the unit it sits on.");
+                Assert.That(strangerAskingTheLimit, Does.Contain("not-allowed").And.Not.Contain("\"blockedByLimit\":"), $"WHAT: Ines read what may still be created for a unit she may not read: {strangerAskingTheLimit}. WHY: it tells how many reports the unit has. HOW: check the read right on that field itself.");
             }
         }
 
         [Test]
         public async Task A_unit_deleted_while_its_list_is_read_is_not_found()
         {
-            var reports = new ReportsAnsweredBy(_ => ReportOutcome<ReportList>.NotFound());
-            await GivenAccessRulesAreOn(services => services.AddSingleton<IReportQueries>(reports));
+            var reports = ReportQueriesListing(ReportOutcome<ReportList>.NotFound());
+            await GivenAccessRulesAreOn(services => services.AddSingleton(reports.Object));
             await GivenAUnit(1, 7);
 
-            var answer = await WhenTheReportsAreAsked(Alex, 1, 7);
+            var answer = await WhenAsked(Alex, ReportsListedOfOneUnit, TheFirstUnit);
 
             Assert.That(WhatItSays(answer), Is.EqualTo(NotFound), $"WHAT: the list of a unit that is gone by now was answered {answer}. WHY: an empty list would say the unit is there and has no reports. HOW: turn the not-found of the list into unit null with the code not-found.");
         }
@@ -157,15 +159,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
         [Test]
         public async Task An_unexpected_failure_shows_no_internals_and_leaves_its_cause_in_the_log()
         {
-            var reports = new ReportsAnsweredBy(_ => throw new InvalidOperationException(Internals));
-            await GivenAccessRulesAreOn(services => services.AddSingleton<IReportQueries>(reports));
+            var reports = new Mock<IReportQueries>();
+            reports.Setup(queries => queries.List(It.IsAny<ReportOwner>())).Throws(new InvalidOperationException(Internals));
+            await GivenAccessRulesAreOn(services => services.AddSingleton(reports.Object));
             await GivenAUnit(1, 7);
 
-            var answer = await WhenTheReportsAreAsked(Alex, 1, 7);
+            var answer = await WhenAsked(Alex, ReportsListedOfOneUnit, TheFirstUnit);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(reports.ListsRead, Is.EqualTo(1), "WHAT: the list was not read, so nothing failed. WHY: the answer below must be the one a failure gives. HOW: read a unit's list through the report queries.");
+                Assert.That(ListsRead(reports), Is.EqualTo(1), "WHAT: the list was not read, so nothing failed. WHY: the answer below must be the one a failure gives. HOW: read a unit's list through the report queries.");
                 Assert.That(WhatItSays(answer), Does.StartWith("unit null, refused with").And.Not.Contain("not-allowed").And.Not.Contain("not-found"), $"WHAT: a failure was answered {answer}. WHY: the screen must show that the list could not be loaded, not that access is missing. HOW: answer unit null with one general error.");
                 Assert.That(answer, Does.Not.Contain("SQLite").And.Not.Contain("InvalidOperation").And.Not.Contain("stackTrace"), $"WHAT: the answer shows internals: {answer}. WHY: paths and stack traces help an attacker and nobody else. HOW: leave exception details out in every environment.");
                 Assert.That(ErrorsLogged, Has.Some.Contains(Internals), "WHAT: the cause is in no log entry. WHY: the answer hides it, so the log is the only place an operator finds it. HOW: log the exception as an error where the general error is made.");
@@ -176,12 +179,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
         [Test]
         public async Task The_lists_of_forty_units_are_answered_in_one_request_and_of_fifty_are_refused_before_anything_is_read()
         {
-            var reports = new ReportsAnsweredBy(_ => ReportOutcome<ReportList>.Done(new ReportList([], false, 1)));
-            await GivenAccessRulesAreOn(services => services.AddSingleton<IReportQueries>(reports));
+            var reports = ReportQueriesListing(ReportOutcome<ReportList>.Done(new ReportList([], false, 1)));
+            await GivenAccessRulesAreOn(services => services.AddSingleton(reports.Object));
             await GivenAUnit(1, 7);
 
             var forty = await WhenAsked(Alex, TheListOfOneUnitAsked(times: 40));
-            var readForForty = reports.ListsRead;
+            var readForForty = ListsRead(reports);
             var fifty = await WhenAsked(Alex, TheListOfOneUnitAsked(times: 50));
 
             using (Assert.EnterMultipleScope())
@@ -189,7 +192,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
                 Assert.That(forty, Does.Not.Contain("errors"), $"WHAT: forty lists in one request were refused: {forty}. WHY: the limit stops abuse, not a page that shows many units. HOW: give the field unit and the reports of a unit a cost of ten each, and leave the limit at a thousand.");
                 Assert.That(readForForty, Is.EqualTo(40), "WHAT: forty lists in one request were not all read. WHY: the refusal of fifty must be about their number. HOW: read each list asked.");
                 Assert.That(JsonElement.Parse(fifty).TryGetProperty("errors", out _), Is.True, "WHAT: fifty lists in one request were answered. WHY: one request could make the server read every unit's reports. HOW: add the cost analysis to the schema and enforce its limit.");
-                Assert.That(reports.ListsRead, Is.EqualTo(40), "WHAT: lists were read for the refused request. WHY: a refusal that comes after the work protects nothing. HOW: refuse on the cost of the query before it runs.");
+                Assert.That(ListsRead(reports), Is.EqualTo(40), "WHAT: lists were read for the refused request. WHY: a refusal that comes after the work protects nothing. HOW: refuse on the cost of the query before it runs.");
             }
         }
 
@@ -210,50 +213,18 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
 
         private static string TheListOfOneUnitAsked(int times)
         {
-            var asked = Enumerable.Range(1, times).Select(place => $"ask{place}: unit(level: 1, number: 7) {{ level number reports {{ creationBlockedByCap communityCap reports {{ id name templateKey createdOn thenRebuildable }} }} }}");
+            var asked = Enumerable.Range(1, times).Select(place => $"ask{place}: unit(level: 1, number: 7) {{ level number reports {{ reports {{ id name templateKey createdOn thenRebuildable }} }} }}");
             return $"{{ {string.Join(' ', asked)} }}";
         }
 
-        private static string TheSample(string file)
+        private static Mock<IReportQueries> ReportQueriesListing(ReportOutcome<ReportList> list)
         {
-            var directory = new DirectoryInfo(AppContext.BaseDirectory);
-            while (directory is not null && !Directory.Exists(Path.Combine(directory.FullName, "Lighthouse.Frontend")))
-            {
-                directory = directory.Parent;
-            }
-
-            Assert.That(directory, Is.Not.Null, "The repository was not found above the test assembly.");
-            return File.ReadAllText(Path.Combine(directory!.FullName, "Lighthouse.Frontend", "src", "modules", "reports", "samples", file));
+            var reports = new Mock<IReportQueries>();
+            reports.Setup(queries => queries.List(It.IsAny<ReportOwner>())).Returns(list);
+            return reports;
         }
 
-        /// <summary>A field a later change could add: it hands out a unit and leaves the checking to what is read from it.</summary>
-        [ExtendObjectType("Query")]
-        private sealed class AnotherWayToAUnit
-        {
-            [ChecksAccessItself("Hands out only the key of a unit; what is read from it is checked there.")]
-            public UnitId GetUnitByAnotherWay() => UnitId.ForPortfolio(7);
-        }
-
-        /// <summary>Report queries whose list is what the scenario says, and which count how often it is read.</summary>
-        private sealed class ReportsAnsweredBy(Func<ReportOwner, ReportOutcome<ReportList>> list) : IReportQueries
-        {
-            private int listsRead;
-
-            public int ListsRead => listsRead;
-
-            public ReportOutcome<ReportList> List(ReportOwner owner)
-            {
-                Interlocked.Increment(ref listsRead);
-                return list(owner);
-            }
-
-            public ReportOutcome<ReportTemplatesRead> Templates(ReportOwner owner) => throw new NotSupportedException();
-
-            public ReportOutcome<ReportsAcrossOwners> ListAcross(IReadOnlyCollection<ReportOwner> readable) => throw new NotSupportedException();
-
-            public ReportOutcome<ReportCreationOptions> CreationOptions(IReadOnlyCollection<ReportOwner> readable) => throw new NotSupportedException();
-
-            public ReportOutcome<ReportRead> Get(ReportOwner owner, int reportId) => throw new NotSupportedException();
-        }
+        private static int ListsRead(Mock<IReportQueries> reports)
+            => reports.Invocations.Count(asked => asked.Method.Name == nameof(IReportQueries.List));
     }
 }

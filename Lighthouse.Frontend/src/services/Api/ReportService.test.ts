@@ -174,47 +174,6 @@ describe("ReportService", () => {
 		expect(result).toEqual(templates);
 	});
 
-	it("reads a report with its sides named atThen and atNow, as the server sends them, dashes included", async () => {
-		const report = theEngagementStartReport();
-		mockedAxios.get.mockResolvedValueOnce({ data: report });
-
-		const result = await subject.getReport(LIGHTSPEED, ENGAGEMENT_START_ID);
-
-		expect(mockedAxios.get).toHaveBeenCalledWith(
-			"/levels/1/units/1/reports/42",
-		);
-		expect(result).toEqual(report);
-		expect(result.thenAndNow.metrics["cycle-time"]?.atNow.p70).toEqual(
-			aDash("no-finished-items"),
-		);
-	});
-
-	it("reads a report with a metric that has no value and one with nothing on either side", async () => {
-		const report = theEngagementStartReport();
-		report.thenAndNow.metrics.throughput = null;
-		report.thenAndNow.metrics.wip = { atThen: {}, atNow: {} };
-		mockedAxios.get.mockResolvedValueOnce({ data: report });
-
-		const result = await subject.getReport(APOLLO, ENGAGEMENT_START_ID);
-
-		expect(mockedAxios.get).toHaveBeenCalledWith(
-			"/levels/2/units/3/reports/42",
-		);
-		expect(result).toEqual(report);
-	});
-
-	it("reads the owner's level as the server sends it, a unit two levels above the Teams included", async () => {
-		const higherReport = theEngagementStartReport({
-			ownerLevel: 3,
-			ownerId: 8,
-		});
-		mockedAxios.get.mockResolvedValueOnce({ data: higherReport });
-
-		const report = await subject.getReport(DIGITAL, ENGAGEMENT_START_ID);
-
-		expect(ownerOfReport(report)).toEqual(DIGITAL);
-	});
-
 	it("reads what creating a report needs, each owner on its own level, a unit two levels above the Teams included", async () => {
 		mockedAxios.get.mockResolvedValueOnce({
 			data: {
@@ -486,26 +445,17 @@ describe("ReportService", () => {
 		expect(result).toEqual(saved);
 	});
 
-	it("reads a report and its notes and deletes it on that unit's own level, for a unit two levels above the Teams", async () => {
-		mockedAxios.get
-			.mockResolvedValueOnce({
-				data: theEngagementStartReport({ ownerLevel: 3, ownerId: 8 }),
-			})
-			.mockResolvedValueOnce({ data: [] });
+	it("reads a report's notes and deletes it on that unit's own level, for a unit two levels above the Teams", async () => {
+		mockedAxios.get.mockResolvedValueOnce({ data: [] });
 
-		await subject.getReport(DIGITAL, 14);
 		await subject.deleteReport(DIGITAL, 14);
 		await subject.getNotes(DIGITAL, 14);
 
-		expect(mockedAxios.get).toHaveBeenNthCalledWith(
-			1,
-			"/levels/3/units/8/reports/14",
-		);
 		expect(mockedAxios.delete).toHaveBeenCalledWith(
 			"/levels/3/units/8/reports/14",
 		);
 		expect(mockedAxios.get).toHaveBeenNthCalledWith(
-			2,
+			1,
 			"/levels/3/units/8/reports/14/notes",
 		);
 	});

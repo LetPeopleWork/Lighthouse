@@ -1,9 +1,297 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F284",
+"L3/F285"
+],
+"test": "A_reader_of_units_on_three_levels_opens_each_report_as_the_application_reads_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs"
+},
+"expected": "F385",
+"stimulus": "F384",
+"user_result": "F386"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F286",
+"L3/F287",
+"T3"
+],
+"test": "The_report_is_the_sample_answer_the_frontend_is_tested_with",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs"
+},
+"expected": "F388",
+"stimulus": "F387",
+"user_result": "F389"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F290"
+],
+"test": "Someone_who_may_not_read_a_unit_is_told_the_same_for_a_report_that_is_there_and_one_that_is_not",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs"
+},
+"expected": "F391",
+"stimulus": "F390",
+"user_result": "F392"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_report_stays_closed_when_another_way_leads_to_its_unit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs"
+},
+"expected": "F394",
+"stimulus": "F393",
+"user_result": "F395"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F220"
+],
+"test": "A_reader_of_a_unit_is_answered_only_with_the_units_own_reports",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs"
+},
+"expected": "F397",
+"stimulus": "F396",
+"user_result": "F398"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F289"
+],
+"test": "A_report_of_a_type_this_version_does_not_know_is_refused_as_such",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs"
+},
+"expected": "F400",
+"stimulus": "F399",
+"user_result": "F401"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F288"
+],
+"test": "A_metric_and_a_reason_this_version_has_no_words_for_are_passed_on_as_they_are",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs"
+},
+"expected": "F403",
+"stimulus": "F402",
+"user_result": "F404"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_reasons_for_refusing_are_those_of_the_application_and_the_list_no_longer_says_what_may_be_created",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs"
+},
+"expected": "F406",
+"stimulus": "F405",
+"user_result": "F407"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F293"
+],
+"test": "A free instance with no report of the unit may create one",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs"
+},
+"expected": "F409",
+"stimulus": "F408",
+"user_result": "F410"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"test": "A free instance holding more reports than the limit may create none",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs"
+},
+"expected": "F412",
+"stimulus": "F411",
+"user_result": "F413"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F295"
+],
+"test": "A Premium instance may create more than the free limit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs"
+},
+"expected": "F415",
+"stimulus": "F414",
+"user_result": "F410"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F294"
+],
+"test": "With_access_rules_off_and_nobody_signed_in_every_stored_unit_is_read_and_a_missing_one_is_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs"
+},
+"expected": "F417",
+"stimulus": "F416",
+"user_result": "F418"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_reports_of_a_unit_stay_closed_when_another_way_leads_to_the_unit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs"
+},
+"expected": "F420",
+"stimulus": "F419",
+"user_result": "F421"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_list_and_the_refusal_are_the_sample_answers_the_frontend_is_tested_with",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs"
+},
+"expected": "F423",
+"stimulus": "F422",
+"user_result": "F424"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "reads the server's list as the screens know it, with the unit each report is on",
+"test_path": "Lighthouse.Frontend/src/modules/reports/ReportsApi.test.ts"
+},
+"expected": "F426",
+"stimulus": "F425",
+"user_result": "F427"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "reads the server's report as the screens know it, with the unit it was asked for",
+"test_path": "Lighthouse.Frontend/src/modules/reports/ReportsApiReport.test.ts"
+},
+"expected": "F429",
+"stimulus": "F428",
+"user_result": "F430"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "keeps a metric of a later version and reads a reason it has no words for as unknown",
+"test_path": "Lighthouse.Frontend/src/modules/reports/ReportsApiReport.test.ts"
+},
+"expected": "F432",
+"stimulus": "F431",
+"user_result": "F433"
+},
+{
+"covers": [
+"P1",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "says so for good when $when",
+"test_path": "Lighthouse.Frontend/src/modules/reports/ReportsApiReport.test.ts"
+},
+"expected": "F435",
+"stimulus": "F434",
+"user_result": "F436"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "says that access is missing when Edit is asked for on a report of a unit the reader may not read",
+"test_path": "Lighthouse.Frontend/src/modules/reports/ReportsApiReport.test.ts"
+},
+"expected": "F438",
+"stimulus": "F437",
+"user_result": "F439"
+}
+]
+},
 "counters": {
 "C": 3,
 "D": 15,
 "E": 11,
-"F": 383,
+"F": 439,
 "K": 14,
 "L": 6,
 "P": 8,
@@ -3254,11 +3542,67 @@
 "F381": "Does not show a slow answer that arrives after the reader has moved on, nor the loading and failure looks on a throttled connection.",
 "F382": "The REST addresses for reports keep answering as before, and the API description marks them deprecated.",
 "F383": "Does not show the deprecated marker in the published description for each address, nor the answer shape for each address.",
+"F384": "A reader opens a report of a unit on each of three levels",
+"F385": "Each answer holds the same content as the application reads, with every metric and number",
+"F386": "The same numbers as before on any level",
+"F387": "A report with a number that has no value and metrics never captured is asked for",
+"F388": "The answer is the committed sample; the number keeps its reason and an uncaptured metric is not listed",
+"F389": "A dash keeps its reason",
 "F39": "ReportsApi is the narrow port, with the method names of ReportService. Each slice moves its methods and removes them from IReportService and ReportService.ts; no switch back to REST. Screens use generated types behind ReportsApi.",
+"F390": "Someone without the right asks for a stored report, a missing report and a missing unit",
+"F391": "Not allowed, with the same whole answer each time",
+"F392": "Access is refused and nothing is given away",
+"F393": "A report is asked for through another field that leads to a unit",
+"F394": "The report field itself refuses someone without the right",
+"F395": "A later field cannot open a report",
+"F396": "A reader asks for a missing report number, one of another unit and one of another level",
+"F397": "Each is refused as not found",
+"F398": "The page says the report no longer exists",
+"F399": "A report of an unknown type is asked for",
 "F4": "Creating, editing and deleting a report need write access on the unit. Each refusal of today keeps its reason and its words: the limit of the free version, a window that starts before the kept history (with the earliest possible day), unusable input, and a template this version does not know",
 "F40": "No usage-data event, no log line per request; only an unexpected failure is logged with the operation name. No DEVOPS constraint: no new deployable, secret, setting or migration.",
+"F400": "A refusal that the type is not supported",
+"F401": "The page says a newer version made it",
+"F402": "The application answers a metric and a reason this version does not know",
+"F403": "Both are passed on as text",
+"F404": "A report from a later version still opens",
+"F405": "The schema is read",
+"F406": "One refusal reason per code plus the four further ones, and the list holds reports only",
+"F407": "Each refusal can be worded",
+"F408": "What may be created is asked for a free unit with no report",
+"F409": "Not blocked, free limit one",
 "F41": "code-fact: not used (memory). typesafe: unavailable (Jev unauthorized).",
+"F410": "Creating is offered",
+"F411": "What may be created is asked for a free unit with two reports",
+"F412": "Blocked, free limit one",
+"F413": "Creating is not offered",
+"F414": "What may be created is asked under Premium with one report",
+"F415": "Not blocked",
+"F416": "A free instance with its one report asks for the unit's list and limit",
+"F417": "The list, and blocked by the limit of one",
+"F418": "The reader sees why no further report can be made",
+"F419": "The list and the limit are asked through another field that leads to a unit",
 "F42": "ReportService.test.ts cases of a method are removed by the acceptance designer in the slice that moves the method (the file is deleted in S4). Test kits under src/tests change with production in S4 and are not oracle files.",
+"F420": "Both refuse someone without the right",
+"F421": "Nothing of the unit's reports is told",
+"F422": "The list with its limit is asked for",
+"F423": "The answer is the committed sample",
+"F424": "The reports tab reads what the server says",
+"F425": "The app reads the list of a unit",
+"F426": "The list with the limit values, from one request",
+"F427": "The reports tab looks as before",
+"F428": "The app reads the sample report",
+"F429": "The report the screens and the PDF already take, from one request",
+"F430": "Screen and PDF look as before",
+"F431": "The app reads a report with a later metric and reason",
+"F432": "The metric is kept and the reason reads as unknown",
+"F433": "A later report still opens",
+"F434": "Reading a report is refused: gone report, gone unit, newer type, missing right",
+"F435": "The error the screens read, its own words, never asked again; another 403 is not called missing access",
+"F436": "The page says why, with no Retry",
+"F437": "Edit is pressed in the list without the right to read",
+"F438": "You don't have access to this report.",
+"F439": "The reader is told that access is missing",
 "F46": "Nothing else a user sees changes: screens, words, refusals, PDF.",
 "F47": "Access is checked before existence. With the right missing, a number never answers for a unit on another level.",
 "F48": "Name length at most Report.LongestName (200) after trim; note text at most 2000; a bulk run at most ReportBulkRun.MostPerRun (50): creation counts distinct units, removal counts the ids sent; minimum window 14 days; free limit CommunityCap 1; request body 100 KB; request cost 1000; level and number are Int, level 0 and below names no level.",

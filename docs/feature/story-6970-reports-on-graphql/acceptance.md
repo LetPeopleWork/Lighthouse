@@ -2,6 +2,570 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+```text
+A reader opens a report of a unit on each of three levels
+```
+
+```text
+Each answer holds the same content as the application reads, with every metric and number
+```
+
+```text
+The same numbers as before on any level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportReadOverGraphQlTest\.cs
+
+A\_reader\_of\_units\_on\_three\_levels\_opens\_each\_report\_as\_the\_application\_reads\_it
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+A report with a number that has no value and metrics never captured is asked for
+```
+
+```text
+The answer is the committed sample; the number keeps its reason and an uncaptured metric is not listed
+```
+
+```text
+A dash keeps its reason
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportReadOverGraphQlTest\.cs
+
+The\_report\_is\_the\_sample\_answer\_the\_frontend\_is\_tested\_with
+
+None.
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P1
+
+```text
+Someone without the right asks for a stored report, a missing report and a missing unit
+```
+
+```text
+Not allowed, with the same whole answer each time
+```
+
+```text
+Access is refused and nothing is given away
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportReadOverGraphQlTest\.cs
+
+Someone\_who\_may\_not\_read\_a\_unit\_is\_told\_the\_same\_for\_a\_report\_that\_is\_there\_and\_one\_that\_is\_not
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+A report is asked for through another field that leads to a unit
+```
+
+```text
+The report field itself refuses someone without the right
+```
+
+```text
+A later field cannot open a report
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportReadOverGraphQlTest\.cs
+
+A\_report\_stays\_closed\_when\_another\_way\_leads\_to\_its\_unit
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A reader asks for a missing report number, one of another unit and one of another level
+```
+
+```text
+Each is refused as not found
+```
+
+```text
+The page says the report no longer exists
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportReadOverGraphQlTest\.cs
+
+A\_reader\_of\_a\_unit\_is\_answered\_only\_with\_the\_units\_own\_reports
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+A report of an unknown type is asked for
+```
+
+```text
+A refusal that the type is not supported
+```
+
+```text
+The page says a newer version made it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportReadOverGraphQlTest\.cs
+
+A\_report\_of\_a\_type\_this\_version\_does\_not\_know\_is\_refused\_as\_such
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The application answers a metric and a reason this version does not know
+```
+
+```text
+Both are passed on as text
+```
+
+```text
+A report from a later version still opens
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportReadOverGraphQlTest\.cs
+
+A\_metric\_and\_a\_reason\_this\_version\_has\_no\_words\_for\_are\_passed\_on\_as\_they\_are
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The schema is read
+```
+
+```text
+One refusal reason per code plus the four further ones, and the list holds reports only
+```
+
+```text
+Each refusal can be worded
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportReadOverGraphQlTest\.cs
+
+The\_reasons\_for\_refusing\_are\_those\_of\_the\_application\_and\_the\_list\_no\_longer\_says\_what\_may\_be\_created
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+What may be created is asked for a free unit with no report
+```
+
+```text
+Not blocked, free limit one
+```
+
+```text
+Creating is offered
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportReadOverGraphQlTest\.cs
+
+A free instance with no report of the unit may create one
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+What may be created is asked for a free unit with two reports
+```
+
+```text
+Blocked, free limit one
+```
+
+```text
+Creating is not offered
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportReadOverGraphQlTest\.cs
+
+A free instance holding more reports than the limit may create none
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+What may be created is asked under Premium with one report
+```
+
+```text
+Not blocked
+```
+
+```text
+Creating is offered
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportReadOverGraphQlTest\.cs
+
+A Premium instance may create more than the free limit
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+A free instance with its one report asks for the unit's list and limit
+```
+
+```text
+The list, and blocked by the limit of one
+```
+
+```text
+The reader sees why no further report can be made
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/UnitReportsOverGraphQlTest\.cs
+
+With\_access\_rules\_off\_and\_nobody\_signed\_in\_every\_stored\_unit\_is\_read\_and\_a\_missing\_one\_is\_not\_found
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The list and the limit are asked through another field that leads to a unit
+```
+
+```text
+Both refuse someone without the right
+```
+
+```text
+Nothing of the unit's reports is told
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/UnitReportsOverGraphQlTest\.cs
+
+The\_reports\_of\_a\_unit\_stay\_closed\_when\_another\_way\_leads\_to\_the\_unit
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The list with its limit is asked for
+```
+
+```text
+The answer is the committed sample
+```
+
+```text
+The reports tab reads what the server says
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/UnitReportsOverGraphQlTest\.cs
+
+The\_list\_and\_the\_refusal\_are\_the\_sample\_answers\_the\_frontend\_is\_tested\_with
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The app reads the list of a unit
+```
+
+```text
+The list with the limit values, from one request
+```
+
+```text
+The reports tab looks as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/ReportsApi\.test\.ts
+
+reads the server\'s list as the screens know it\, with the unit each report is on
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The app reads the sample report
+```
+
+```text
+The report the screens and the PDF already take, from one request
+```
+
+```text
+Screen and PDF look as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/ReportsApiReport\.test\.ts
+
+reads the server\'s report as the screens know it\, with the unit it was asked for
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The app reads a report with a later metric and reason
+```
+
+```text
+The metric is kept and the reason reads as unknown
+```
+
+```text
+A later report still opens
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/ReportsApiReport\.test\.ts
+
+keeps a metric of a later version and reads a reason it has no words for as unknown
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P7
+
+```text
+Reading a report is refused: gone report, gone unit, newer type, missing right
+```
+
+```text
+The error the screens read, its own words, never asked again; another 403 is not called missing access
+```
+
+```text
+The page says why, with no Retry
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/ReportsApiReport\.test\.ts
+
+says so for good when \$when
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Edit is pressed in the list without the right to read
+```
+
+```text
+You don't have access to this report.
+```
+
+```text
+The reader is told that access is missing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/ReportsApiReport\.test\.ts
+
+says that access is missing when Edit is asked for on a report of a unit the reader may not read
+
+None.
+
+###### Obligations
+
 None.
 
 ## Expectations

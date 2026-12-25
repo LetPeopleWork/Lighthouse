@@ -156,6 +156,513 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A reader opens a report of a unit on each of three levels
+</code></pre>
+
+<pre><code>Each answer holds the same content as the application reads, with every metric and number
+</code></pre>
+
+<pre><code>The same numbers as before on any level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs</p>
+
+<p>A_reader_of_units_on_three_levels_opens_each_report_as_the_application_reads_it</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A report with a number that has no value and metrics never captured is asked for
+</code></pre>
+
+<pre><code>The answer is the committed sample; the number keeps its reason and an uncaptured metric is not listed
+</code></pre>
+
+<pre><code>A dash keeps its reason
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs</p>
+
+<p>The_report_is_the_sample_answer_the_frontend_is_tested_with</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Someone without the right asks for a stored report, a missing report and a missing unit
+</code></pre>
+
+<pre><code>Not allowed, with the same whole answer each time
+</code></pre>
+
+<pre><code>Access is refused and nothing is given away
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs</p>
+
+<p>Someone_who_may_not_read_a_unit_is_told_the_same_for_a_report_that_is_there_and_one_that_is_not</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A report is asked for through another field that leads to a unit
+</code></pre>
+
+<pre><code>The report field itself refuses someone without the right
+</code></pre>
+
+<pre><code>A later field cannot open a report
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs</p>
+
+<p>A_report_stays_closed_when_another_way_leads_to_its_unit</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A reader asks for a missing report number, one of another unit and one of another level
+</code></pre>
+
+<pre><code>Each is refused as not found
+</code></pre>
+
+<pre><code>The page says the report no longer exists
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs</p>
+
+<p>A_reader_of_a_unit_is_answered_only_with_the_units_own_reports</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A report of an unknown type is asked for
+</code></pre>
+
+<pre><code>A refusal that the type is not supported
+</code></pre>
+
+<pre><code>The page says a newer version made it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs</p>
+
+<p>A_report_of_a_type_this_version_does_not_know_is_refused_as_such</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The application answers a metric and a reason this version does not know
+</code></pre>
+
+<pre><code>Both are passed on as text
+</code></pre>
+
+<pre><code>A report from a later version still opens
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs</p>
+
+<p>A_metric_and_a_reason_this_version_has_no_words_for_are_passed_on_as_they_are</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The schema is read
+</code></pre>
+
+<pre><code>One refusal reason per code plus the four further ones, and the list holds reports only
+</code></pre>
+
+<pre><code>Each refusal can be worded
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs</p>
+
+<p>The_reasons_for_refusing_are_those_of_the_application_and_the_list_no_longer_says_what_may_be_created</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>What may be created is asked for a free unit with no report
+</code></pre>
+
+<pre><code>Not blocked, free limit one
+</code></pre>
+
+<pre><code>Creating is offered
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs</p>
+
+<p>A free instance with no report of the unit may create one</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>What may be created is asked for a free unit with two reports
+</code></pre>
+
+<pre><code>Blocked, free limit one
+</code></pre>
+
+<pre><code>Creating is not offered
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs</p>
+
+<p>A free instance holding more reports than the limit may create none</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>What may be created is asked under Premium with one report
+</code></pre>
+
+<pre><code>Not blocked
+</code></pre>
+
+<pre><code>Creating is offered
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs</p>
+
+<p>A Premium instance may create more than the free limit</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A free instance with its one report asks for the unit&#x27;s list and limit
+</code></pre>
+
+<pre><code>The list, and blocked by the limit of one
+</code></pre>
+
+<pre><code>The reader sees why no further report can be made
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>With_access_rules_off_and_nobody_signed_in_every_stored_unit_is_read_and_a_missing_one_is_not_found</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The list and the limit are asked through another field that leads to a unit
+</code></pre>
+
+<pre><code>Both refuse someone without the right
+</code></pre>
+
+<pre><code>Nothing of the unit&#x27;s reports is told
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>The_reports_of_a_unit_stay_closed_when_another_way_leads_to_the_unit</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The list with its limit is asked for
+</code></pre>
+
+<pre><code>The answer is the committed sample
+</code></pre>
+
+<pre><code>The reports tab reads what the server says
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>The_list_and_the_refusal_are_the_sample_answers_the_frontend_is_tested_with</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The app reads the list of a unit
+</code></pre>
+
+<pre><code>The list with the limit values, from one request
+</code></pre>
+
+<pre><code>The reports tab looks as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.test.ts</p>
+
+<p>reads the server&#x27;s list as the screens know it, with the unit each report is on</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The app reads the sample report
+</code></pre>
+
+<pre><code>The report the screens and the PDF already take, from one request
+</code></pre>
+
+<pre><code>Screen and PDF look as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApiReport.test.ts</p>
+
+<p>reads the server&#x27;s report as the screens know it, with the unit it was asked for</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The app reads a report with a later metric and reason
+</code></pre>
+
+<pre><code>The metric is kept and the reason reads as unknown
+</code></pre>
+
+<pre><code>A later report still opens
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApiReport.test.ts</p>
+
+<p>keeps a metric of a later version and reads a reason it has no words for as unknown</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P7</p>
+
+<pre><code>Reading a report is refused: gone report, gone unit, newer type, missing right
+</code></pre>
+
+<pre><code>The error the screens read, its own words, never asked again; another 403 is not called missing access
+</code></pre>
+
+<pre><code>The page says why, with no Retry
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApiReport.test.ts</p>
+
+<p>says so for good when $when</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Edit is pressed in the list without the right to read
+</code></pre>
+
+<pre><code>You don&#x27;t have access to this report.
+</code></pre>
+
+<pre><code>The reader is told that access is missing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApiReport.test.ts</p>
+
+<p>says that access is missing when Edit is asked for on a report of a unit the reader may not read</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
 
 <h2>Expectations</h2>
