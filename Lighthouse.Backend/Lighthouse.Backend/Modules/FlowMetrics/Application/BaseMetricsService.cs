@@ -59,7 +59,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         protected static IEnumerable<PercentileValue> PercentilesOrNone(List<int> values)
             => values.Count == 0 ? [] : BuildPercentiles(values);
 
-        private static List<NamedCycleTimeItem<TItem>> EveryItemThatReachedTheEndState<TItem>(
+        private List<NamedCycleTimeItem<TItem>> EveryItemThatReachedTheEndState<TItem>(
             Unit owner,
             int definitionId,
             CycleTimeItemSource<TItem> source) where TItem : WorkItemBase
@@ -75,7 +75,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             var candidates = source.Candidates();
             var namedValueById = source.WithTransitions(candidates)
-                .SelectMany(item => NamedCycleTimeCalculator.NamedValuesForItem(item, statesInOrder, requestedDefinition).Select(value => (item.Id, Value: value)))
+                .SelectMany(item => NamedCycleTimeCalculator.NamedValuesForItem(item, statesInOrder, requestedDefinition, Clock.Zone).Select(value => (item.Id, Value: value)))
                 .ToDictionary(entry => entry.Id, entry => entry.Value);
 
             return candidates

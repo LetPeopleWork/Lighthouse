@@ -310,7 +310,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 var completedItemsWithTransitions = AssociateSyncedTransitions(completedFeatures);
                 var cycleTimePercentiles = GetCycleTimePercentilesForPortfolio(portfolio, startDate, endDate).ToList();
 
-                return AgeInStateCalculator.ComputeAgeInStatePercentiles(completedItemsWithTransitions, portfolio.DisplayStatesFor(StateCategories.Doing), DefaultPacePercentiles, cycleTimePercentiles).ToList();
+                return AgeInStateCalculator.ComputeAgeInStatePercentiles(completedItemsWithTransitions, portfolio.DisplayStatesFor(StateCategories.Doing), DefaultPacePercentiles, cycleTimePercentiles, Clock.Zone).ToList();
             }, logger);
         }
 
@@ -364,7 +364,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             var itemsWithTransitions = AssociateSyncedTransitions(closedFeatures);
             var namedByItemId = itemsWithTransitions.ToDictionary(
                 item => item.Id,
-                item => (IReadOnlyList<NamedCycleTimeValue>)NamedCycleTimeCalculator.NamedValuesForItem(item, displayStatesInOrder, resolvedDefinitions));
+                item => (IReadOnlyList<NamedCycleTimeValue>)NamedCycleTimeCalculator.NamedValuesForItem(item, displayStatesInOrder, resolvedDefinitions, Clock.Zone));
 
             return closedFeatures
                 .Select(feature => new CycleTimeFeature(

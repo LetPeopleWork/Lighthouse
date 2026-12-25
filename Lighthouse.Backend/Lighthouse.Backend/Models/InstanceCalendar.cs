@@ -16,6 +16,8 @@ namespace Lighthouse.Backend.Models
             return DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utcInstant, zone));
         }
 
+        public static int DaysBothEndsCounted(DateOnly first, DateOnly last) => last.DayNumber - first.DayNumber + 1;
+
         /// <summary>
         /// A day as the instant every caller must hand to EF and to the DateTime-speaking APIs.
         /// <see cref="DateTimeKind.Utc"/> is load-bearing: the global EF converter shifts a

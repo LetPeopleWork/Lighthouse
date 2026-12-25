@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Models
 
                 if (closedDay >= startDay)
                 {
-                    return GetDateDifference(startDay.Value, closedDay.Value);
+                    return InstanceCalendar.DaysBothEndsCounted(startDay.Value, closedDay.Value);
                 }
 
                 // Item is closed, but something is wrong with the Closed Date --> Default to 1
@@ -133,7 +133,7 @@ namespace Lighthouse.Backend.Models
                 var startDay = InstanceDayOrNull(AgingStart, zone);
                 if (startDay <= today)
                 {
-                    return GetDateDifference(startDay.Value, today);
+                    return InstanceCalendar.DaysBothEndsCounted(startDay.Value, today);
                 }
 
                 // Item is in progress,  but started date is in the future or not set --> Default to 1
@@ -167,17 +167,12 @@ namespace Lighthouse.Backend.Models
                 return 0;
             }
 
-            return GetDateDifference(startDay.Value, day);
+            return InstanceCalendar.DaysBothEndsCounted(startDay.Value, day);
         }
 
         private static DateOnly? InstanceDayOrNull(DateTime? instant, TimeZoneInfo zone)
         {
             return instant.HasValue ? InstanceCalendar.DayOf(instant.Value, zone) : null;
-        }
-
-        private static int GetDateDifference(DateOnly start, DateOnly end)
-        {
-            return (end.DayNumber - start.DayNumber) + 1;
         }
 
         internal void Update(WorkItemBase workItemBase)

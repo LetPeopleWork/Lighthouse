@@ -47,14 +47,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
         public const string Test = "Test";
         public const string Done = "Done";
 
-        private readonly ServicePortHarness harness = new(Register);
+        private readonly ServicePortHarness harness;
+        private readonly TimeZoneInfo zone;
         private readonly Dictionary<string, int> idsByReference = [];
         private readonly UnitLevel level;
         private readonly int unitId;
 
-        public TimedUnit(UnitLevel level, Action<Unit>? configure = null)
+        public TimedUnit(UnitLevel level, Action<Unit>? configure = null, TimeZoneInfo? zone = null)
         {
             this.level = level;
+            this.zone = zone ?? TimeZoneInfo.Utc;
+            harness = new ServicePortHarness(services => Register(services, this.zone));
             unitId = AddUnit(configure);
         }
 
@@ -149,9 +152,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
         public IReadOnlyDictionary<string, int> DefaultCycleTimes()
             => Ask<IReadOnlyDictionary<string, int>>(
                 (service, team) => service.GetCycleTimeDataForTeam(team, Start, End)
-                    .ToDictionary(entry => entry.WorkItem.ReferenceId, entry => entry.WorkItem.CycleTime(TimeZoneInfo.Utc)),
+                    .ToDictionary(entry => entry.WorkItem.ReferenceId, entry => entry.WorkItem.CycleTime(zone)),
                 (service, portfolio) => service.GetNamedCycleTimeDataForPortfolio(portfolio, Start, End)
-                    .ToDictionary(entry => entry.Feature.ReferenceId, entry => entry.Feature.CycleTime(TimeZoneInfo.Utc)));
+                    .ToDictionary(entry => entry.Feature.ReferenceId, entry => entry.Feature.CycleTime(zone)));
 
         public Throughput Throughput()
             => Ask(
@@ -253,9 +256,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
             idsByReference[reference] = item.Id;
         }
 
-        private static void Register(IServiceCollection services)
+        private static void Register(IServiceCollection services, TimeZoneInfo zone)
         {
-            services.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(new DateTimeOffset(2026, 12, 5, 12, 0, 0, TimeSpan.Zero)));
+            services.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(new DateTimeOffset(2026, 12, 5, 12, 0, 0, TimeSpan.Zero), zone));
             services.AddSingleton(TimeProvider.System);
             services.AddScoped(_ => NoPremiumLicence());
             services.AddScoped(_ => RefreshSettingsOfTeamsAndPortfolios());

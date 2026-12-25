@@ -13,7 +13,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
             IEnumerable<WorkItem> completedItemsInWindow,
             IReadOnlyList<string> doingStatesInOrder,
             IReadOnlyList<int> requestedPercentiles,
-            IReadOnlyList<PercentileValue> cycleTimePercentiles)
+            IReadOnlyList<PercentileValue> cycleTimePercentiles,
+            TimeZoneInfo zone)
         {
             var items = completedItemsInWindow.Where(item => item.StartedDate.HasValue).ToList();
             if (items.Count == 0 || doingStatesInOrder.Count == 0)
@@ -35,7 +36,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
                 }
 
                 var observations = items
-                    .Select(item => LastExitCumulativeAge(item, state))
+                    .Select(item => LastExitCumulativeAge(item, state, zone))
                     .Where(age => age.HasValue)
                     .Select(age => age!.Value)
                     .ToList();
@@ -56,7 +57,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
                 .ToList();
         }
 
-        private static int? LastExitCumulativeAge(WorkItem item, string state)
+        private static int? LastExitCumulativeAge(WorkItem item, string state, TimeZoneInfo zone)
         {
             if (!item.StartedDate.HasValue)
             {
@@ -66,7 +67,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
             var lastExit = StateHistory.LastExitFrom(item.SyncedTransitions, state);
 
             return lastExit.HasValue
-                ? CumulativeAgeAtExit(item.StartedDate.Value, lastExit.Value)
+                ? CumulativeAgeAtExit(item.StartedDate.Value, lastExit.Value, zone)
                 : null;
         }
 
@@ -106,9 +107,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
             return new AgeInStatePercentilesDto(state, percentiles);
         }
 
-        private static int CumulativeAgeAtExit(DateTime startedDate, DateTime exitedAt)
+        private static int CumulativeAgeAtExit(DateTime startedDate, DateTime exitedAt, TimeZoneInfo zone)
         {
-            return (int)(exitedAt.Date - startedDate.Date).TotalDays + 1;
+            return InstanceCalendar.DaysBothEndsCounted(InstanceCalendar.DayOf(startedDate, zone), InstanceCalendar.DayOf(exitedAt, zone));
         }
     }
 }
