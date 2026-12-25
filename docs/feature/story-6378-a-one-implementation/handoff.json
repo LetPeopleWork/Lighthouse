@@ -219,8 +219,8 @@
 "test": "CountsAndChartsWithoutAMetricsServiceTest.Items_are_counted_on_the_day_of_the_instance_from_the_first_to_the_last_day_asked_for",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
 },
-"expected": "F359",
-"stimulus": "F358",
+"expected": "F388",
+"stimulus": "F387",
 "user_result": "F360"
 },
 {
@@ -245,8 +245,8 @@
 "test": "CountsAndChartsWithoutAMetricsServiceTest.A_count_is_compared_with_the_previous_period",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
 },
-"expected": "F365",
-"stimulus": "F364",
+"expected": "F390",
+"stimulus": "F389",
 "user_result": "F366"
 },
 {
@@ -259,8 +259,8 @@
 "test": "CountsAndChartsWithoutAMetricsServiceTest.Percentiles_report_no_trend_when_a_period_is_empty",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
 },
-"expected": "F368",
-"stimulus": "F367",
+"expected": "F392",
+"stimulus": "F391",
 "user_result": "F369"
 },
 {
@@ -285,9 +285,9 @@
 "test": "CountsAndChartsWithoutAMetricsServiceTest.A_process_behaviour_chart_of_daily_values_is_judged_against_the_baseline",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
 },
-"expected": "F375",
-"stimulus": "F374",
-"user_result": "F376"
+"expected": "F394",
+"stimulus": "F393",
+"user_result": "F395"
 },
 {
 "covers": [
@@ -299,7 +299,7 @@
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
 },
 "expected": "F378",
-"stimulus": "F377",
+"stimulus": "F396",
 "user_result": "F379"
 },
 {
@@ -308,13 +308,12 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F383",
 "test": "CountsAndChartsWithoutAMetricsServiceTest.The_outlier_is_the_item_above_the_limit_of_the_baseline",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
 },
-"expected": "F381",
-"stimulus": "F380",
-"user_result": "F382"
+"expected": "F398",
+"stimulus": "F397",
+"user_result": "F399"
 },
 {
 "covers": [
@@ -325,9 +324,92 @@
 "test": "CountsAndChartsWithoutAMetricsServiceTest.The_estimation_charts_place_each_estimate_on_its_own_item",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
 },
-"expected": "F385",
+"expected": "F400",
 "stimulus": "F384",
 "user_result": "F386"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F185",
+"L2/F186"
+],
+"test": "CountsAndChartsWithoutAMetricsServiceTest.Items_closed_in_the_dates_are_told_by_the_day_of_the_instance",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
+},
+"expected": "F402",
+"stimulus": "F401",
+"user_result": "F403"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "CountsAndChartsWithoutAMetricsServiceTest.A_count_of_zero_in_the_previous_period_gives_no_percentage_change",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
+},
+"expected": "F405",
+"stimulus": "F404",
+"user_result": "F406"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "CountsAndChartsWithoutAMetricsServiceTest.Cycle_Time_and_size_percentiles_are_compared_by_their_median",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
+},
+"expected": "F408",
+"stimulus": "F407",
+"user_result": "F409"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "CountsAndChartsWithoutAMetricsServiceTest.The_Cycle_Time_process_behaviour_chart_counts_days_of_the_instance_in_closing_order",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
+},
+"expected": "F411",
+"stimulus": "F410",
+"user_result": "F412"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "CountsAndChartsWithoutAMetricsServiceTest.A_baseline_is_judged_as_of_the_day_of_the_instance_or_the_day_asked_about",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
+},
+"expected": "F414",
+"stimulus": "F413",
+"user_result": "F415"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F383",
+"test": "CountsAndChartsWithoutAMetricsServiceTest.A_named_sample_holds_the_items_that_reached_the_end_state_on_a_day_in_the_dates",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
+},
+"expected": "F417",
+"stimulus": "F416",
+"user_result": "F418"
 }
 ]
 },
@@ -336,7 +418,7 @@
 "C": 2,
 "D": 14,
 "E": 7,
-"F": 386,
+"F": 418,
 "K": 17,
 "L": 6,
 "N": 3,
@@ -4140,40 +4222,58 @@
 "F355": "None does, so none can walk the changes by hand; writing a change from a feature's change stays allowed",
 "F356": "A maintainer finds no second walk, sorted or written by hand",
 "F357": "A hand-written walk reads the instant from a feature's own change before it is copied",
-"F358": "Ask for items finished, created and started per day, and closed in a range, with moments one minute either side of the instance's midnight and on the first and last day",
-"F359": "Each item stands on the instance's day; days outside the range are left out",
 "F36": "Open, for the maintainer (L9): Cycle Time percentiles with nothing closed answer four zeros on a leaf unit and an empty list on an upper unit, so the comparison with the previous period differs too. Part A keeps each answer in one named place and pins it.",
 "F360": "Daily counts match the instance's calendar",
 "F361": "Ask for work in progress and total age per day for items starting and closing around midnight",
 "F362": "An item is in progress from its local start day to the day before its local closing day",
 "F363": "Work in progress and age are unchanged",
-"F364": "Compare hand-written current and previous totals, including a previous total of zero",
-"F365": "Direction, percentage and labels are today's; a zero previous total gives no percentage change",
 "F366": "Count comparisons are unchanged",
-"F367": "Compare Cycle Time and size percentiles, with an empty current or previous period",
-"F368": "Direction follows the median; with an empty Cycle Time period the direction is none",
 "F369": "No trend is shown when there is nothing to compare with",
 "F370": "size percentiles with an empty previous period and items now show any direction",
 "F371": "Ask for the standard percentiles of twenty different values",
 "F372": "50th, 70th, 85th and 95th are 10, 14, 17 and 19",
 "F373": "Percentiles are unchanged",
-"F374": "Ask for each process behaviour chart against a valid baseline",
-"F375": "Hand-written average, limits, points and special causes",
-"F376": "Charts are unchanged",
-"F377": "Ask for each process behaviour chart with a baseline that is too short, or ends in the future on the instance's day or the day asked about",
 "F378": "A chart with its reason and no points",
 "F379": "A bad baseline is reported, never ignored",
-"F380": "Ask for Cycle Time outliers and named samples with items around midnight",
-"F381": "Only the item above the limit is an outlier; the sample holds the items that reached the end state in the range",
-"F382": "Outliers and named samples are unchanged",
 "F383": "named Cycle Time days are counted differently for moments where the UTC day and the instance day differ",
 "F384": "Ask for both estimation charts with three valid estimates and one invalid",
-"F385": "Each estimate stands on its own item with its Cycle Time",
 "F386": "Estimation charts are unchanged",
+"F387": "Ask for items finished, created and started per day, with moments one minute either side of the instance's midnight and on the first and last day asked for",
+"F388": "Each item stands on the instance's day; items outside the days asked for are left out",
+"F389": "Compare hand-written current and previous totals, work in progress, Features being worked on, total age and predictability score, none of them zero before",
 "F39": "Ratchets: every architecture list is written inline, compared both ways and never loosened. An entry moves to the type that now holds the code and the old key leaves in the same commit.",
+"F390": "Totals, daily averages, direction, percentage or point change and date labels are the hand-written ones",
+"F391": "Compare Cycle Time percentiles with an empty previous period and with an empty current period, and size percentiles with both periods empty",
+"F392": "No direction is given in each case; the current Cycle Time percentiles are still answered",
+"F393": "Ask for the three process behaviour charts of daily values against a valid baseline",
+"F394": "Hand-written average, limits, points, special causes and items",
+"F395": "Charts of daily values are unchanged",
+"F396": "Ask for each of the four process behaviour charts with a baseline that is too short",
+"F397": "Ask for Cycle Time outliers with an item closed just after the instance's midnight, with a valid and with a too short baseline",
+"F398": "Only the item above the limit is an outlier, with the hand-written limit; without a valid baseline there are no limits",
+"F399": "Outliers are unchanged",
 "F4": "A unit is never shown the numbers of another unit, also when a leaf unit and an upper unit have the same number.",
 "F40": "Moves are commits of their own (refactor(metrics): move ...), separate from edits.",
+"F400": "Each estimate stands on its own item; the chart against Cycle Time gives each point its Cycle Time, the unit and the count of the invalid estimate",
+"F401": "Ask for the items closed in the dates, with items closed just after midnight on the first day, just before midnight on the last day, and just outside them",
+"F402": "The items whose closing day on the instance lies in the dates, and no other",
+"F403": "What was closed in the chosen dates follows the instance's calendar",
+"F404": "Compare throughput, arrivals and work in progress with a previous total of zero",
+"F405": "Direction is up, or flat when both totals are zero, and no percentage change is given",
+"F406": "A comparison with nothing before shows no percentage",
+"F407": "Compare Cycle Time and size percentiles of two periods that both have values",
+"F408": "Direction follows the median and the 50th and 85th of both periods are listed",
+"F409": "Percentile trends are unchanged",
 "F41": "Domain may reach only Models, the module's Contracts and the BCL; ILighthouseClock and Services are not allowed there.",
+"F410": "Ask for the Cycle Time process behaviour chart with items closed out of order, one started before and closed after the instance's midnight, and one not closed",
+"F411": "Closed items only, in closing order, with days counted on the instance's calendar against the hand-written limits",
+"F412": "The Cycle Time chart is unchanged",
+"F413": "Ask for a chart just after the instance's midnight with baselines ending the next day and the day after, and as of an earlier day than the baseline's end",
+"F414": "A baseline ending by the instance's next day is accepted; a later one, or one not yet ended on the day asked about, is reported as in the future",
+"F415": "A baseline is judged by the instance's day or the day asked about",
+"F416": "Ask for the named sample and its days between dates, with items reaching the end state either side of the instance's midnight, and for an unknown definition",
+"F417": "The items that reached the end state on a day in the dates, with their hand-written days; an unknown definition gives nothing",
+"F418": "Named Cycle Time samples are unchanged",
 "F42": "A compile failure is not a RED. An oracle that needs a type that does not exist yet looks it up by name, or the empty type is committed first, so the RED is the oracle's own assertion.",
 "F43": "No code-fact on this machine; structural facts in this design are text matches from git grep and full reads.",
 "F44": "One type per new file. Every collaborator a metrics service gains is registered in FlowMetricsModule and in the one shared test wiring, never by hand in each port test.",
