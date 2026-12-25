@@ -384,7 +384,14 @@ Next, in this order:
 2. Approval of A3's oracle, then craft, review, slow-test moves, mutation, answers comparison, gates, push.
 3. A4, A5, the whole-candidate review of part A, the examination; then part B.
 
-Open questions for the maintainer, both the "empty previous period" case that is now "no trend" for Cycle Time:
+**Maintainer decision, 2026-12-25: Work Item Age and Feature Size percentiles show no trend either** when a period has nothing to
+compare. They follow the rule of the Cycle Time percentiles: no trend when one of the two periods is empty. Own fix commit.
 
-- Work Item Age percentiles: the comparison is made in the frontend, counts the empty period as 0 and says "up".
-- Feature Size percentiles: says "none" only when both periods are empty.
+**Days in the instance's zone: fixed** for named Cycle Time and age in state. Found on the way, not changed, other places that still
+count or place whole days on UTC dates:
+
+- `Lighthouse.Frontend/src/utils/date/age.ts`: the age on a past day in the items dialog; can differ by one from the server's age.
+- `Lighthouse.Frontend/src/components/Common/WorkItemsDialog/workItemColumns.tsx` (`utcDayOf`, `underWayOn`): whether an item was
+  under way on a day.
+- `StateHistory.ResolveStateAsOf`: which state an item had on a day; a change near midnight can fall on the neighbouring day.
+- `DemoBlockedHistoryBackfillHandler`: demo data only.
