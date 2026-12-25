@@ -385,7 +385,8 @@ Next, in this order:
 3. A4, A5, the whole-candidate review of part A, the examination; then part B.
 
 **Maintainer decision, 2026-12-25: Work Item Age and Feature Size percentiles show no trend either** when a period has nothing to
-compare. They follow the rule of the Cycle Time percentiles: no trend when one of the two periods is empty. Own fix commit.
+compare. They follow the rule of the Cycle Time percentiles: no trend when one of the two periods is empty. Fixed in
+`4382f7120`.
 
 **Days in the instance's zone: fixed** for named Cycle Time and age in state. Found on the way, not changed, other places that still
 count or place whole days on UTC dates:
@@ -395,3 +396,9 @@ count or place whole days on UTC dates:
   under way on a day.
 - `StateHistory.ResolveStateAsOf`: which state an item had on a day; a change near midnight can fall on the neighbouring day.
 - `DemoBlockedHistoryBackfillHandler`: demo data only.
+
+**Maintainer decision, 2026-12-25: fix the first three of these right after A3**, so that all numbers agree: the items dialog (age and
+under way on a past day), the state an item had on a past day. The server does not send its time zone to the browser yet, and
+`totalAgeOfStartedItems.ts` uses the same age rule. The demo data stays as it is.
+
+Also seen: the Predictability Score scores a period without any throughput as 0 % and compares with it, so it can claim a trend.
