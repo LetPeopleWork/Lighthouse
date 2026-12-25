@@ -14,6 +14,14 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         public static string PrefixFor(UnitId unit) => $"Level{unit.Level.ToNumber()}_Unit{unit.Number}_";
 
+        /// <summary>
+        /// The day a process behaviour question is asked about is part of what makes the answer, because whether a
+        /// pinned baseline is still in reach is judged from it. The same dates asked about on two days are two charts.
+        /// </summary>
+        public static string AsOfSuffix(DateOnly day) => $"_asOf-{day:yyyy-MM-dd}";
+
+        public static string CycleTimeMeasureSuffix(int? definitionId) => definitionId.HasValue ? $"_Def_{definitionId.Value}" : "_Default";
+
         public static string SelectionCacheSuffix(IReadOnlyList<int>? itemIds)
         {
             if (itemIds is not { Count: > 0 })

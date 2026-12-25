@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             var estimatesOf = typeof(EstimateNormalizer).GetMethod(nameof(EstimateNormalizer.EstimatesOf))!;
 
-            var builders = typeof(BaseMetricsService)
+            var builders = typeof(EstimationCharts)
                 .GetMethods(AllMemberFlags | BindingFlags.DeclaredOnly)
                 .Where(method => method.Name is "BuildEstimationVsCycleTimeResponse" or "BuildFeatureSizeEstimationResponse")
                 .ToList();

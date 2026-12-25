@@ -60,6 +60,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "AgeInStateCalculator",
             "CumulativeStateTimeCalculator",
             "NamedCycleTimeCalculator",
+            "PeriodComparison",
+            "StandardPercentiles",
         ];
 
         private static readonly string[] PureCalculationFiles =
@@ -74,6 +76,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "AgeInStateCalculator.cs",
             "CumulativeStateTimeCalculator.cs",
             "NamedCycleTimeCalculator.cs",
+            "PeriodComparison.cs",
+            "StandardPercentiles.cs",
         ];
 
         // Every type the contract files declare, the records and companion interfaces that travel with them included.
@@ -139,6 +143,10 @@ namespace Lighthouse.Backend.Tests.Architecture
             "NamedCycleTimeItem`1",
             "CycleTimeItemSource`1",
             "ResolvedBaseline",
+            "DailyCounts",
+            "ProcessBehaviourCharts",
+            "CycleTimeSamples",
+            "EstimationCharts",
             "TeamMetricsService",
             "UpperUnitMetricsService",
             "MetricsCache",

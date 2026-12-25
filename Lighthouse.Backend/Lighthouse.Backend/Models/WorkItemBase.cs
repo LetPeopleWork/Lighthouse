@@ -155,7 +155,7 @@ namespace Lighthouse.Backend.Models
         /// different questions, and repointing the property would change what Lighthouse writes
         /// back into Jira/ADO.
         ///
-        /// The arithmetic mirrors BaseMetricsService.GenerateTotalWorkItemAgeByDay, which is the
+        /// The arithmetic mirrors the age per day of the over-time chart, which is the
         /// already-trusted definition of "age on a day" and drives the over-time chart. Parity with
         /// it is asserted, so a second definition cannot drift into existence.
         /// </remarks>
