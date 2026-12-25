@@ -201,10 +201,14 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             return Caches.Of(portfolio).GetOrCalculate(portfolio, $"ForecastPredictabilityScore_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var blackoutDays = blackoutPeriodService.GetEffectiveBlackoutDays(startDate, endDate).GetBlackoutDayIndices(startDate, endDate);
-                var throughput = GetThroughputForPortfolio(portfolio, startDate, endDate).WithoutDays(blackoutDays);
-                return GetMultiItemForecastPredictabilityScore(throughput);
+                return GetMultiItemForecastPredictabilityScore(ScoredThroughput(portfolio, startDate, endDate));
             }, logger);
+        }
+
+        private Throughput ScoredThroughput(Portfolio upperUnit, DateTime startDate, DateTime endDate)
+        {
+            var blackoutDays = blackoutPeriodService.GetEffectiveBlackoutDays(startDate, endDate).GetBlackoutDayIndices(startDate, endDate);
+            return GetThroughputForPortfolio(upperUnit, startDate, endDate).WithoutDays(blackoutDays);
         }
 
         public IEnumerable<Feature> GetInProgressFeaturesForPortfolio(Portfolio portfolio, DateTime asOfDate)
@@ -606,14 +610,19 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             return Caches.Of(portfolio).GetOrCalculate(portfolio, $"PredictabilityScoreInfo_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var currentScore = GetMultiItemForecastPredictabilityScoreForPortfolio(portfolio, startDate, endDate);
+                var current = PredictabilityOfPeriod(portfolio, startDate, endDate);
                 var periodDays = (endDate.Date - startDate.Date).Days + 1;
                 var previousEnd = startDate.AddDays(-1);
                 var previousStart = startDate.AddDays(-periodDays);
-                var previousScore = GetMultiItemForecastPredictabilityScoreForPortfolio(portfolio, previousStart, previousEnd);
-                return PeriodComparison.BuildPredictabilityScoreInfoDto(currentScore.PredictabilityScore, previousScore.PredictabilityScore, startDate, endDate, previousStart, previousEnd);
+                var previous = PredictabilityOfPeriod(portfolio, previousStart, previousEnd);
+                return PeriodComparison.BuildPredictabilityScoreInfoDto(current, previous, startDate, endDate, previousStart, previousEnd);
             }, logger);
         }
+
+        private PeriodScore PredictabilityOfPeriod(Portfolio upperUnit, DateTime startDate, DateTime endDate)
+            => new(
+                GetMultiItemForecastPredictabilityScoreForPortfolio(upperUnit, startDate, endDate).PredictabilityScore,
+                ScoredThroughput(upperUnit, startDate, endDate).Total > 0);
 
         public CycleTimePercentilesInfoDto GetCycleTimePercentilesInfoForPortfolio(Portfolio portfolio, DateTime startDate, DateTime endDate, int? definitionId = null)
         {

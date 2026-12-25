@@ -2627,6 +2627,91 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             forecastServiceMock.Verify(x => x.HowMany(It.Is<Throughput>(t => t.History == 7), It.IsAny<int>()), Times.Once);
         }
 
+        private static readonly DateTime TrendStart = new(1991, 4, 11, 0, 0, 0, DateTimeKind.Utc);
+
+        private static readonly DateTime TrendEnd = new(1991, 4, 20, 0, 0, 0, DateTimeKind.Utc);
+
+        private static readonly DateTime InTrendPeriod = new(1991, 4, 15, 0, 0, 0, DateTimeKind.Utc);
+
+        private static readonly DateTime InPeriodBeforeIt = new(1991, 4, 5, 0, 0, 0, DateTimeKind.Utc);
+
+        private void ForecastNothing()
+            => forecastServiceMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), It.IsAny<int>())).Returns(new HowManyForecast(new Dictionary<int, int> { { 0, 10 } }, 30, TrendEnd));
+
+        [Test]
+        public void ThePredictabilityScoreHasNoTrend_WhenNothingWasClosedInThePreviousPeriod()
+        {
+            ForecastNothing();
+            AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = InTrendPeriod;
+
+            var comparison = subject.GetPredictabilityScoreInfoForTeam(testTeam, TrendStart, TrendEnd).Comparison;
+
+            Assert.That((comparison.Direction, comparison.CurrentValue, comparison.PreviousLabel, comparison.PreviousValue, comparison.PercentageDelta),
+                Is.EqualTo(("none", "0%", "1991-04-01 – 1991-04-10", "–", (string?)null)));
+        }
+
+        [Test]
+        public void ThePredictabilityScoreHasNoTrend_WhenNothingWasClosedInTheCurrentPeriod()
+        {
+            ForecastNothing();
+            AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = InPeriodBeforeIt;
+
+            var comparison = subject.GetPredictabilityScoreInfoForTeam(testTeam, TrendStart, TrendEnd).Comparison;
+
+            Assert.That(comparison, Is.EqualTo(new InfoWidgetComparisonDto("none", "Predictability Score", null, null, null, null, null, null)));
+        }
+
+        [Test]
+        public void ThePredictabilityScoreKeepsItsTrend_WhenBothPeriodsHaveThroughputAndScoreNothing()
+        {
+            ForecastNothing();
+            AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = InTrendPeriod;
+            AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = InPeriodBeforeIt;
+
+            var info = subject.GetPredictabilityScoreInfoForTeam(testTeam, TrendStart, TrendEnd);
+
+            Assert.That((info.Score, info.Comparison.Direction), Is.EqualTo((0d, "flat")));
+        }
+
+        [Test]
+        public void ThePredictabilityScoreHasNoTrend_WhenThePreviousPeriodClosedWorkOnBlackoutDaysOnly()
+        {
+            ForecastNothing();
+            AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = InTrendPeriod;
+            AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = InPeriodBeforeIt;
+            SetupEffectiveBlackoutDays(new BlackoutPeriod(DateOnly.FromDateTime(InPeriodBeforeIt), DateOnly.FromDateTime(InPeriodBeforeIt), string.Empty) { Id = 1 });
+
+            var info = subject.GetPredictabilityScoreInfoForTeam(testTeam, TrendStart, TrendEnd);
+
+            Assert.That(info.Comparison.Direction, Is.EqualTo("none"));
+        }
+
+        [Test]
+        public void ThePredictabilityScoreHasNoTrend_WhenTheThroughputFilterLeavesNothingOfThePreviousPeriod()
+        {
+            ForecastNothing();
+            var kept = AddWorkItem(StateCategories.Done, 1, string.Empty);
+            kept.Id = 1;
+            kept.ClosedDate = InTrendPeriod;
+            var filteredOut = AddWorkItem(StateCategories.Done, 1, string.Empty);
+            filteredOut.Id = 2;
+            filteredOut.ClosedDate = InPeriodBeforeIt;
+            var filter = new Mock<IThroughputFilter>();
+            filter.Setup(x => x.Filter(It.IsAny<Throughput>(), testTeam, ThroughputFilterMode.RespectTeamSetting))
+                .Returns((Throughput throughput, Team _, ThroughputFilterMode _) => new FilteredThroughput(throughput.Keeping([kept]), true, null));
+            var filtering = new MetricsServiceBuilder
+            {
+                WorkItems = workItemRepositoryMock.Object,
+                BlackoutPeriods = blackoutPeriodServiceMock.Object,
+                Forecaster = MetricsServiceBuilder.TheForecasterAsking(forecastServiceMock.Object),
+                ThroughputFilter = filter.Object,
+            }.ForLeafUnits();
+
+            var info = filtering.GetPredictabilityScoreInfoForTeam(testTeam, TrendStart, TrendEnd);
+
+            Assert.That(info.Comparison.Direction, Is.EqualTo("none"));
+        }
+
         #endregion
 
         #region State mappings in the state-time charts

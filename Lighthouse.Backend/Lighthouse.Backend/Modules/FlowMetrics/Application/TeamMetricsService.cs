@@ -763,14 +763,19 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             return Caches.Of(team).GetOrCalculate(team, $"PredictabilityScoreInfo_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var currentScore = GetMultiItemForecastPredictabilityScoreForTeam(team, startDate, endDate);
+                var current = PredictabilityOfPeriod(team, startDate, endDate);
                 var periodDays = (endDate.Date - startDate.Date).Days + 1;
                 var previousEnd = startDate.AddDays(-1);
                 var previousStart = startDate.AddDays(-periodDays);
-                var previousScore = GetMultiItemForecastPredictabilityScoreForTeam(team, previousStart, previousEnd);
-                return PeriodComparison.BuildPredictabilityScoreInfoDto(currentScore.PredictabilityScore, previousScore.PredictabilityScore, startDate, endDate, previousStart, previousEnd);
+                var previous = PredictabilityOfPeriod(team, previousStart, previousEnd);
+                return PeriodComparison.BuildPredictabilityScoreInfoDto(current, previous, startDate, endDate, previousStart, previousEnd);
             }, logger);
         }
+
+        private PeriodScore PredictabilityOfPeriod(Team leafUnit, DateTime startDate, DateTime endDate)
+            => new(
+                GetMultiItemForecastPredictabilityScoreForTeam(leafUnit, startDate, endDate).PredictabilityScore,
+                GetBlackoutAwareThroughputForTeam(leafUnit, startDate, endDate).Total > 0);
 
         public CycleTimePercentilesInfoDto GetCycleTimePercentilesInfoForTeam(Team team, DateTime startDate, DateTime endDate, int? definitionId = null)
         {

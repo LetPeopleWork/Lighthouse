@@ -39,6 +39,36 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
         }
 
         [Test]
+        public void The_predictability_score_has_no_trend_when_the_previous_period_closed_nothing()
+        {
+            var info = PeriodComparison.BuildPredictabilityScoreInfoDto(
+                new PeriodScore(0.8, HasThroughput: true), new PeriodScore(0, HasThroughput: false),
+                CurrentStart, CurrentEnd, PreviousStart, PreviousEnd);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(info.Score, Is.EqualTo(0.8));
+                Assert.That(info.Comparison, Is.EqualTo(new InfoWidgetComparisonDto(
+                    "none", "Predictability Score", CurrentRange, "80%", PreviousRange, "–", null, null)));
+            }
+        }
+
+        [Test]
+        public void The_predictability_score_has_no_comparison_when_the_current_period_closed_nothing()
+        {
+            var info = PeriodComparison.BuildPredictabilityScoreInfoDto(
+                new PeriodScore(0, HasThroughput: false), new PeriodScore(0.8, HasThroughput: true),
+                CurrentStart, CurrentEnd, PreviousStart, PreviousEnd);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(info.Score, Is.Zero);
+                Assert.That(info.Comparison, Is.EqualTo(new InfoWidgetComparisonDto(
+                    "none", "Predictability Score", null, null, null, null, null, null)));
+            }
+        }
+
+        [Test]
         public void Percentile_comparisons_are_labelled_and_dated_and_dash_a_percentile_the_previous_period_lacks()
         {
             List<PercentileValue> current = [new(50, 4), new(85, 9)];
