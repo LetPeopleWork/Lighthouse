@@ -312,8 +312,8 @@ and call the shared `ModuleRules` with Work Items' namespaces and a `ModuleWordi
 How the Team metrics update became a reaction, with the same metrics:
 
 - `TeamDataService` saves the Team's items and publishes `TeamDataRefreshed`, and nothing more. The Flow metrics
-  handler loads the Team the event names and calls `ITeamMetricsService.UpdateTeamMetrics`, the one update path that
-  existed before; a Team that is gone by then is left alone.
+  handler loads the leaf unit the event names, drops its cached metrics and sets its update time; a leaf unit that is
+  gone by then is left alone. Until Story 6378 it called `ITeamMetricsService.UpdateTeamMetrics` for this.
 - It is registered first among the `TeamDataRefreshed` handlers, because the forecast trigger and the snapshot
   recorders that follow read the Team's metrics. The order pin fails on a swapped registration.
 - On success nothing a user sees changes: the metrics, refresh and forecast answers compared identical.
@@ -322,8 +322,8 @@ How the Team metrics update became a reaction, with the same metrics:
   it does for every handler (Decision 3, ARCHITECTURE.md §5): the refresh is reported and logged as succeeded, the
   Team's `UpdateTime` and `FeatureWIP` keep their old values, so the Team looks due for a refresh again, and the other
   reactions run in order. The cached metrics were dropped before the save, so no reader sees stale metrics.
-- `UpdateTeamMetrics` still saves through Work Items' `IWorkItemRepository`: Flow metrics writing through Work Items'
-  repository. That goes when the metrics services are composed differently (S07b).
+- *Done (Story 6378, 2026-12-25):* the handler (`LeafUnitRefreshedMetricsUpdateHandler`) saves through Organisation
+  set-up's `IUnitStore`. Until then Flow metrics saved the update time through Work Items' `IWorkItemRepository`.
 
 ### Edges measured by packaging Tracker integration (2026-11-17)
 
