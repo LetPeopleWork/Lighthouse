@@ -1,18 +1,38 @@
 # Mutation testing: 6960 (GraphQL foundation, list of a unit's reports)
 
-First runs on 2026-12-24, on commit `abc1b1b57`. The gate is 80 % on both stacks. **Triage is not finished**: the lists below are raw.
+The gate is 80 % on both stacks. Both are above it, and every survivor is sorted below.
 
-| Stack | Score |
+| Stack | First run (2026-12-24) | Final |
+|---|---|---|
+| Backend (Stryker.NET) | 89.09 % | 89.09 %, not run again: the tests written after it were proven by breaking the code by hand |
+| Frontend (StrykerJS) | 73.0 % | 95.0 % (2026-12-25) |
+
+`GraphQlAddressWireContractTest` starts a host and is in the backend filter on purpose: nothing below the host sees the endpoint.
+
+## Tests this led to
+
+| Test | What nothing noticed before |
 |---|---|
-| Backend (Stryker.NET) | 89.09 % |
-| Frontend (StrykerJS) | 73.0 % |
+| `AFieldWithTheReadRightNamesItsUnitTest` | A guarded field that names only the level, only the number, or neither (`UnitAccessCheck` 47 to 57) |
+| `CallersMistakeOverGraphQlTest`, a refused read | An ordinary refusal logged as a failure of Lighthouse (`UnexpectedGraphQlErrors` 17) |
+| `reportReadFailures.test.ts` | When a failed report read is asked for again |
+| `askGraphQl.unusualAnswers.test.ts` | An answer without data, without a reason, or for a question without a name; a unit answered with nothing |
 
-`AFieldWithTheReadRightNamesItsUnitTest`, written after the backend run, covers the survivors in `UnitAccessCheck.cs` lines 47 to 57.
-Breaking line 47 on purpose made two of its three cases fail.
+## Survivors that stay
 
-`GraphQlAddressWireContractTest` starts a host and is in the filter on purpose: nothing below the host sees the endpoint.
+| Where | Why |
+|---|---|
+| `UnitAccessCheck` 38 (2) | Both members carry the same attribute on every field of the schema |
+| `GraphQlRequestBody` 45, 48, 60 | Equivalent: the wrong kind of value throws on reading, and that is refused with 400 just the same |
+| `GraphQlEndpoint` 65, `UnexpectedGraphQlErrors` 23 and 27 | Wording of a message or of a log entry, and one entry below the level of an error |
+| `BlockedModeFilter` 34, 41 and `RbacGuardAttribute` 57 | REST code from before this Story; only the shared refusal and mapping moved |
+| `DataGridToolbar` 65 | Equivalent: without the early return a timer sets an empty value to empty again |
+| `ReportsTab` 122 | Equivalent on screen: with nothing loaded there is nothing to dim, and the spinner shows either way |
+| `reportReadFailures` 4 | Not real: the runner does not reload a value that is set once per file. Emptied by hand, two tests fail |
+| `useOwnerReports` 10 | The app always sets its defaults for queries |
+| `askGraphQl` 30 | One or several spaces before the name; our queries have one |
 
-## Backend
+## Backend, raw
 
 ```
 GraphQlBlockedMode.cs {'Killed': 2}
@@ -49,41 +69,19 @@ UnexpectedGraphQlErrors.cs {'Killed': 4, 'Survived': 4}
 {'Killed': 146, 'Survived': 14, 'NoCoverage': 4, 'Timeout': 1} score 89.09
 ```
 
-## Frontend
+## Frontend, raw
 
 ```
-ReportsApi.ts {'NoCoverage': 1, 'Killed': 15, 'Survived': 1}
-    NoCoverage 35 StringLiteral | if (unit === null) throw new ApiError(404, "No such unit."); => ""
-    Survived 35 ConditionalExpression | if (unit === null) throw new ApiError(404, "No such unit."); => false
-askGraphQl.ts {'NoCoverage': 3, 'Survived': 7, 'Killed': 25}
-    NoCoverage 54 BlockStatement | if (!data) { => {}
-    NoCoverage 56 StringLiteral | "INVALID_RESPONSE", => ""
-    NoCoverage 57 StringLiteral | "Received an unexpected response from the server.", => ""
-    Survived 30 OptionalChaining | /^\s*(?:query|mutation)\s+(\w+)/.exec(query)?.[1]; => /^\s*(?:query|mutation)\s+(\w+)/.exec(query)[1]
-    Survived 30 Regex | /^\s*(?:query|mutation)\s+(\w+)/.exec(query)?.[1]; => /\s*(?:query|mutation)\s+(\w+)/
-    Survived 30 Regex | /^\s*(?:query|mutation)\s+(\w+)/.exec(query)?.[1]; => /^\S*(?:query|mutation)\s+(\w+)/
-    Survived 30 Regex | /^\s*(?:query|mutation)\s+(\w+)/.exec(query)?.[1]; => /^\s*(?:query|mutation)\s(\w+)/
-    Survived 37 StringLiteral | : new ApiError("GRAPHQL_ERROR", message, reason); => ""
-    Survived 33 OptionalChaining | const reason = extensions?.code; => extensions.code
-    Survived 54 ConditionalExpression | if (!data) { => false
 DataGridToolbar.tsx {'Killed': 6, 'Survived': 1}
     Survived 65 ConditionalExpression | if (lastCopy === null) return; => false
-ReportsTab.tsx {'Killed': 5, 'Survived': 1}
+ReportsApi.ts {'Killed': 17}
+ReportsTab.tsx {'Survived': 1, 'Killed': 5}
     Survived 122 ConditionalExpression | hasContentToDim={data !== undefined} => true
-reportReadFailures.ts {'Killed': 16, 'Survived': 12, 'Timeout': 3}
-    Survived 12 ConditionalExpression | isAReadNotAllowed(error) || => true
-    Survived 13 ConditionalExpression | (error instanceof ApiError && REFUSALS_THAT_DO_NOT_CHANGE.has(error.code)); => false
-    Survived 13 LogicalOperator | (error instanceof ApiError && REFUSALS_THAT_DO_NOT_CHANGE.has(error.code)); => error instanceof ApiError || REFUSALS_THAT_DO_NOT_CHANGE.has(error.code)
-    Survived 18 BlockStatement | (failureCount: number, error: Error): boolean => { => {}
-    Survived 19 ConditionalExpression | if (isAFinalReadRefusal(error)) return false; => true
-    Survived 20 ConditionalExpression | return typeof usualRetry === "number" => true
-    Survived 20 ConditionalExpression | return typeof usualRetry === "number" => false
-    Survived 20 EqualityOperator | return typeof usualRetry === "number" => typeof usualRetry !== "number"
-    Survived 20 StringLiteral | return typeof usualRetry === "number" => ""
-    Survived 21 ConditionalExpression | ? failureCount < usualRetry => false
-    Survived 22 ConditionalExpression | : usualRetry === true; => false
+reportReadFailures.ts {'Survived': 1, 'Killed': 30}
     Survived 4 ArrayDeclaration | const REFUSALS_THAT_DO_NOT_CHANGE = new Set<string | number>([404, 422]); => []
 useOwnerReports.ts {'Killed': 3, 'Survived': 1}
     Survived 10 OptionalChaining | const usualRetry = useQueryClient().getDefaultOptions().queries?.retry; => useQueryClient().getDefaultOptions().queries.retry
-{'NoCoverage': 4, 'Killed': 70, 'Survived': 23, 'Timeout': 3} score 73.0
+askGraphQl.ts {'Killed': 34, 'Survived': 1}
+    Survived 30 Regex | /^\s*(?:query|mutation)\s+(\w+)/.exec(query)?.[1]; => /^\s*(?:query|mutation)\s(\w+)/
+{'Killed': 95, 'Survived': 5} score 95.0
 ```

@@ -26,12 +26,23 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
             ThenOnlyTheCallerHearsOfIt(answer);
         }
 
+        [Test]
+        public async Task A_refused_read_is_not_logged_as_a_failure()
+        {
+            await GivenAccessRulesAreOn();
+            var unit = await GivenAUnit(1, 7);
+
+            var answer = await WhenAsked(Ines, ReportsOfOneUnit, new Dictionary<string, object?> { ["level"] = unit.Level.ToNumber(), ["number"] = unit.Number });
+
+            ThenOnlyTheCallerHearsOfIt(answer);
+        }
+
         private void ThenOnlyTheCallerHearsOfIt(string answer)
         {
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(answer, Does.Contain("\"errors\""), "WHAT: the caller is not told about the number. WHY: only the caller can correct it. HOW: leave the error in the answer.");
-                Assert.That(ErrorsLogged, Is.Empty, "WHAT: a number the caller sent is logged as a failure of Lighthouse. WHY: any caller could fill the log with false alarms. HOW: log an error about an input value below the level of an error.");
+                Assert.That(answer, Does.Contain("\"errors\""), "WHAT: the caller is not told what was wrong. WHY: only the caller can correct it. HOW: leave the error in the answer.");
+                Assert.That(ErrorsLogged, Is.Empty, "WHAT: a mistake of the caller is logged as a failure of Lighthouse. WHY: any caller could fill the log with false alarms. HOW: log it below the level of an error, or not at all.");
             }
         }
     }
