@@ -35,7 +35,7 @@ delivered, the commits, and anything knowingly left open.
 | Clients (CLI, MCP) | Did DISCUSS's client answer ship, and is the client release noted? |
 | Context map, `ARCHITECTURE.md` | Do ADR-270 and `ARCHITECTURE.md` §4 match what shipped? Update them in this commit. |
 | Usage-data event | Is the event emitted and listed in `docs/settings/usagedata.md`? |
-| Expensive tests in the area | Was every host-starting test class on the feature's list (`feature-delta.md`, see CLAUDE.md) moved down, or does it carry a reason to stay? Name any class still on `HostUsersStillToMove` and where its move runs. |
+| Expensive tests in the area | Was every test on the feature's list (`feature-delta.md`, see CLAUDE.md) moved down, or does it carry a reason to stay? Backend: name any class still on `HostUsersStillToMove` and where its move runs. Frontend: name each listed component test file with its time before and after. |
 | Mutation | Stryker on each stack the feature changed, ≥ 80 % (`/mutation-testing`), or N/A because no production code changed. |
 | Release notes | Always "N/A; written at /release". |
 

@@ -238,6 +238,27 @@ Built, reviewed, examined, mutation-tested and rebased onto `main`. The closing 
 - **The first module with a right that belongs to no unit** (system admin settings, creating a unit): its design adds an access
   declaration for it beside `[UnitRead]`, and ADR-301 describes it. The rules exist in `IRbacAdministrationService`.
 
+### Slow component tests in the area of #6970 (asked for by the maintainer, 2026-12-25)
+
+Local full run of 2026-12-25; the start of #6970 replaces the times with those of the latest CI artifact. The whole module: 48
+component test files with 635 tests take 102 s, 25 logic test files with 364 tests take 0.7 s.
+
+| Slice | Test file | Tests | Time |
+|---|---|---|---|
+| S2 (open, PDF) | `ReportView.exportPdf.failures` | 19 | 6.3 s |
+| S2 | `ReportView.exportPdf` | 23 | 4.7 s |
+| S2 | `ReportsTab.exportPdf` | 16 | 4.4 s |
+| S2 | `ReportView` | 91 | 4.1 s |
+| S3 (create, edit, delete) | `ReportsTab.createWizard` | 55 | 7.5 s |
+| S3 | `ReportView.editWizard` | 17 | 4.6 s |
+| S3 | `ReportsTab` | 47 | 8.0 s |
+| S5 (all reports) | `ReportsPage.combinedPdf` | 13 | 8.4 s |
+| S5 | `BulkReportWizard` | 41 | 7.0 s |
+| S5 | `ReportsPage.usageData` | 10 | 4.4 s |
+
+Plan: the rules a slice touches move onto a function, and their tests with them. Start with the two wizards: both create reports, so
+look for cases they share. Nobody has read the files for this yet, so how many tests can move is open.
+
 ## Open for DELIVER
 
 | Point | Owner |

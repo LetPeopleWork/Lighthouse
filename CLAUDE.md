@@ -205,12 +205,16 @@ Two standing principles worth keeping visible here because they're easy to skip 
   comes off `HostUsersStillToMove`. On the frontend, a test moves down a layer the frontend half allows. The skill
   carries the how.
 - **A feature starts by looking at the expensive tests in its area.** "Tests you touch" only fires when a test file
-  is edited; a feature that changes a subject without editing its host tests would never look at them. So at DESIGN
-  (at the start of DELIVER at the latest), list the host-starting test classes whose subject the feature will change,
-  with their cost from the latest CI `test-timings-backend` artifact, and plan their move down: inside the slice
-  that changes the subject when it is cheap, otherwise in a test lane beside the next slice (one class per dispatch,
-  in its own worktree, one writer). Record the list and the plan in `feature-delta.md`. The finalize checklist
-  checks that every class on the list was moved or has a reason to stay.
+  is edited; a feature that changes a subject without editing its slow tests would never look at them. So at DESIGN
+  (at the start of DELIVER at the latest), list the slow tests whose subject the feature will change and plan their
+  move down. Record the list and the plan in `feature-delta.md`; the finalize checklist checks every entry.
+  - **Backend:** the host-starting test classes, with their cost from the latest CI `test-timings-backend` artifact.
+    They move inside the slice that changes the subject when it is cheap, otherwise in a test lane beside the next
+    slice (one class per dispatch, in its own worktree, one writer).
+  - **Frontend:** the slowest component test files (`.test.tsx`) of the screens the feature changes, with their cost
+    from the latest CI `test-timings-frontend` artifact. The rules a slice touches move onto a function or hook, their
+    tests move with them into a `.test.ts`, and one or two component tests stay to prove the wiring. Only what the
+    slice touches: a feature is not a test clean-up.
 - **Every test earns its place, and the fast lane comes first.** No test that cannot fail or adds nothing: each new
   test, or row of one, must be able to fail for a real defect, shown by a deliberate break that makes it fail (then
   restored) or by the mutant it kills. A row that only repeats what another test or rule already proves is not added,
