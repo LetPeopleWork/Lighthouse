@@ -93,6 +93,39 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         }
 
         [Test]
+        public void A_report_of_a_type_from_a_later_version_does_not_use_up_the_free_limit()
+        {
+            Stored(PayloadOf(ThenInsideTheKeptYear)).TemplateKey = "from-a-later-version";
+
+            Assert.That(Subject().List(Lightspeed).Value!.CreationBlockedByCap, Is.False);
+
+            Stored(PayloadOf(ThenInsideTheKeptYear));
+
+            Assert.That(Subject().List(Lightspeed).Value!.CreationBlockedByCap, Is.True);
+        }
+
+        [TestCase("from-a-later-version", "{}")]
+        [TestCase(ThenAndNowTemplate.TemplateKey, "this is not a payload")]
+        public void An_opened_report_this_version_cannot_read_is_refused_and_logged(string templateKey, string payload)
+        {
+            var report = Stored(payload);
+            report.TemplateKey = templateKey;
+
+            var outcome = Subject().Get(Lightspeed, report.Id);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(outcome.Code, Is.EqualTo(ReportRefusalCodes.TemplateNotSupported));
+                logger.Verify(log => log.Log(
+                    LogLevel.Warning,
+                    It.IsAny<EventId>(),
+                    It.IsAny<It.IsAnyType>(),
+                    It.IsAny<Exception?>(),
+                    It.IsAny<Func<It.IsAnyType, Exception?, string>>()), Times.Once);
+            }
+        }
+
+        [Test]
         public void An_opened_report_shows_the_metrics_its_row_names()
         {
             var report = Stored(PayloadOf(ThenInsideTheKeptYear));

@@ -8,6 +8,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { ApiError } from "../../../services/Api/ApiError";
 import { deferred } from "../../../tests/HeldMetricsService";
 import { exportAsPdfLabelOf } from "../../../tests/ReportPrintTestKit";
 import {
@@ -835,7 +836,7 @@ describe("Editing a report from the list", () => {
 				getReport: vi
 					.fn()
 					.mockRejectedValueOnce(new Error("the network dropped"))
-					.mockRejectedValueOnce(new Error("the network dropped"))
+					.mockRejectedValueOnce(new ApiError(500, "the server failed"))
 					.mockResolvedValue(theEngagementStartReport()),
 			}),
 		});

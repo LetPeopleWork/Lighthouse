@@ -19,6 +19,7 @@ export default defineConfig({
 		},
 		// Only the specs that cover the mutated files run; sweeping the whole suite per mutant runs out of node heap.
 		include: [
+			"src/services/Api/askGraphQl.unusualAnswers.test.ts",
 			"src/modules/reports/ReportsApi.test.ts",
 			"src/modules/reports/ReportsApiReport.test.ts",
 			"src/modules/reports/reportRefusalFailure.test.ts",

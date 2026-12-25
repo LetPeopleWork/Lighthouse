@@ -27,7 +27,7 @@
       "break": 0
     },
     "coverage-analysis": "perTest",
-    "test-case-filter": "(FullyQualifiedName~.ReportReadOverGraphQlTest|FullyQualifiedName~.UnitReportsOverGraphQlTest|FullyQualifiedName~.CallersMistakeOverGraphQlTest|FullyQualifiedName~.CommittedGraphQlSchemaTest|FullyQualifiedName~.ReportQueriesTest|FullyQualifiedName~.ReportLoggingTest|FullyQualifiedName~.ReportsControllerTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "test-case-filter": "(FullyQualifiedName~.ReportReadOverGraphQlTest|FullyQualifiedName~.UnitReportsOverGraphQlTest|FullyQualifiedName~.CallersMistakeOverGraphQlTest|FullyQualifiedName~.CommittedGraphQlSchemaTest|FullyQualifiedName~.UnexpectedGraphQlErrorsTest|FullyQualifiedName~.ReportQueriesTest|FullyQualifiedName~.ReportLoggingTest|FullyQualifiedName~.ReportsControllerTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
     "reporters": [
       "progress",
       "json",

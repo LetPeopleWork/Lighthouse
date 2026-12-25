@@ -50,4 +50,33 @@ describe("An unusual question or answer over GraphQL", () => {
 			new ReportsApi().getReports({ level: 3, id: 12 }),
 		).rejects.toMatchObject({ code: 404, message: "No such unit." });
 	});
+
+	it.each([
+		[
+			"no unit as a report that is gone",
+			null,
+			{ code: 404, problemCode: "not-found" },
+		],
+		[
+			"neither a report nor a reason as a failure",
+			{ report: { report: null, refusal: null } },
+			{ code: "INVALID_RESPONSE" },
+		],
+		[
+			"a report without its content as a failure",
+			{
+				report: {
+					report: { id: 5, shownMetricKeys: [], thenAndNow: null },
+					refusal: null,
+				},
+			},
+			{ code: "INVALID_RESPONSE" },
+		],
+	])("reads %s", async (_what, unit, failure) => {
+		theServerAnswers({ data: { unit } });
+
+		await expect(
+			new ReportsApi().getReport({ level: 3, id: 12 }, 5),
+		).rejects.toMatchObject(failure);
+	});
 });
