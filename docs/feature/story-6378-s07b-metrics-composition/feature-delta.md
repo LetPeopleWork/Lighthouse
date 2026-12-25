@@ -427,3 +427,18 @@ identical (366 responses, 3 tables). The record says rejected on three points of
 | The craft record does not name the level and reason of each refactoring | The commit messages say what each commit does; the record stays. |
 
 Seen while building: the age per day of the charts gives 1 for an item without a start date, `WorkItemBase.AgeOnDay` gives 0. Not changed.
+
+### Decisions and fixes between A3 and A4 (2026-12-25)
+
+| Decision of the maintainer | Done in |
+|---|---|
+| State on a past day, item ages and days in a state count in the time zone of the instance. The server sends the three days of an item; the browser counts between days | `354fc0494`, `155251c7c` |
+| Run charts name each day on the reader's calendar, also after the clocks go back. A lint rule refuses `setUTCDate` elsewhere | `031d490c6`, `97993acc3` |
+| No Predictability Score trend when nothing was closed in one of the two periods. A score of 0 with throughput still counts | `f29fc2770` |
+
+- The answers comparison of A4 needs a base after these commits, because they change answers on purpose.
+- `PeriodComparison` keeps the old signature that takes two plain scores only because the approved A3 test calls it. It goes in B4,
+  when that test is next opened.
+- **B3 and Story #6970:** that Story moves Reports to GraphQL at the same time. B3 takes Reports last, in a commit of its own, after
+  a look at what #6970 changed in `LeafUnitReportMetricSeries` and `UpperUnitReportMetricSeries`. While it still works on them,
+  Reports stays on the old contracts and B4 waits.
