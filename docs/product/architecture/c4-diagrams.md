@@ -503,6 +503,9 @@ No L1 diagram is added — the System Context from sibling 1 (time-in-state-and-
 
 ## C4 Level 2 — Container (delta)
 
+> **Since Story 6378 (2026-12-25)** `BaseMetricsService` no longer exists. What this section places on it stands in named classes of the
+> Flow metrics module that the metrics services are composed of; see [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md).
+
 No new containers. The existing Frontend SPA and Backend API gain additive responsibilities — Backend API gains two new endpoints (team + portfolio); Frontend SPA gains a new chart overlay, a new legend chip group, and a new per-dot tooltip annotation. The Database container is unchanged — no schema additions (sibling 1's `WorkItemStateTransitions` table and `WorkItem.CurrentStateEnteredAt` column are consumed read-only). The E2E Test Runner gains one new spec.
 
 ```mermaid
@@ -528,6 +531,9 @@ C4Container
 ---
 
 ## C4 Level 3 — Component: Per-State Percentile Computation and Chart-Overlay Domain
+
+> **Since Story 6378 (2026-12-25)** `BaseMetricsService` no longer exists. What this section places on it stands in named classes of the
+> Flow metrics module that the metrics services are composed of; see [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md).
 
 The per-state percentile computation (ADR-019) + the SVG-overlay chart rendering (ADR-020) + the ADR-018 disposition (ADR-021) are the three architecturally significant decisions for this feature. This diagram makes the consumer-side surfaces explicit: the per-state computation flows through the existing `BaseMetricsService` inheritance; the chart-overlay flows through the existing `<ChartsContainer>` coordinate system; the repository seam (sibling 1's `IWorkItemStateTransitionRepository`) is the only data-layer touchpoint.
 
@@ -606,6 +612,9 @@ No L1 diagram is added — the System Context from sibling 1 (time-in-state-and-
 
 ## C4 Level 2 — Container (delta)
 
+> **Since Story 6378 (2026-12-25)** `BaseMetricsService` no longer exists. What this section places on it stands in named classes of the
+> Flow metrics module that the metrics services are composed of; see [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md).
+
 No new containers. The existing Frontend SPA and Backend API gain additive responsibilities — Backend API gains four new endpoints (team + portfolio x bar + drill-down); Frontend SPA gains a new chart widget, a new drill-down dialog, a new RAG rule, and three new metadata entries (`categoryMetadata`, `widgetInfoMetadata`, `ragRules`). The Database container is unchanged — no schema additions (sibling 1's `WorkItemStateTransitions` table and `WorkItem.CurrentStateEnteredAt` column are consumed read-only, alongside the existing `WorkItem.State` / `StateCategory` fields). The E2E Test Runner gains one new spec.
 
 ```mermaid
@@ -631,6 +640,9 @@ C4Container
 ---
 
 ## C4 Level 3 - Component: Per-State Cumulative Computation, Chart Widget, and Drill-Down Domain
+
+> **Since Story 6378 (2026-12-25)** `BaseMetricsService` no longer exists. What this section places on it stands in named classes of the
+> Flow metrics module that the metrics services are composed of; see [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md).
 
 The per-state cumulative computation (ADR-022), the drill-down endpoint shape and dialog primitive (ADR-023), the ADR-018+021 disposition (ADR-024), and the new chart widget structure (ADR-025) are the four architecturally significant decisions for this feature. This diagram makes the consumer-side surfaces explicit: the cumulative-time computation flows through the existing `BaseMetricsService` inheritance (parallel to sibling F's `ComputeAgeInStatePercentiles`); the chart is a NEW MUI-X `<BarChart>`-based widget (not an extension of an existing chart); the drill-down dialog is a NEW MUI `Dialog`-based component mirroring `WorkItemsDialog`'s structural pattern; the repository seam (sibling 1's `IWorkItemStateTransitionRepository`) is the only data-layer touchpoint.
 
@@ -703,6 +715,9 @@ The diagram makes five architectural commitments visible:
 ---
 
 ## C4 Amend (2026-05-26 — D13–D18, ADR-028)
+
+> **Since Story 6378 (2026-12-25)** `BaseMetricsService` no longer exists. What this section places on it stands in named classes of the
+> Flow metrics module that the metrics services are composed of; see [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md).
 
 The 2026-05-24 diagrams above remain valid for the math, drill-down, no-shared-service, and chart-widget decisions. The amend (ADR-028) adds the US-05 item picker, the `candidates` endpoint per scope, the optional `itemIds` subset filter on the bar+items endpoints, the adaptive-unit `formatDuration` util, and the US-03→US-01 tooltip reframe. L1 is unchanged (no new actors/systems; the `product-owner` secondary persona is the absorbed-B2 deep-dive actor, a refinement of the existing leadership audience). L2 gains two endpoints (now six) and two FE elements (picker + util). The focused L3 below covers only the amend subsystem.
 

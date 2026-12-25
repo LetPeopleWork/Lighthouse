@@ -184,7 +184,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             new("ProcessBehaviourChartBaselineStartDate", Cost.Nothing, "Read path."),
             new("ProcessBehaviourChartBaselineEndDate", Cost.Nothing, "Read path."),
             new("EstimationAdditionalFieldDefinitionId", Cost.Nothing,
-                "Read on the metrics path only (BaseMetricsService), and the underlying value is stored via AdditionalFieldValues - which the connection's field definitions already cover."),
+                "Read on the metrics path only (EstimationCharts), and the underlying value is stored via AdditionalFieldValues - which the connection's field definitions already cover."),
             new("EstimationUnit", Cost.Nothing, "As EstimationAdditionalFieldDefinitionId."),
             new("UseNonNumericEstimation", Cost.Nothing, "As EstimationAdditionalFieldDefinitionId."),
             new("EstimationCategoryValues", Cost.Nothing, "As EstimationAdditionalFieldDefinitionId."),

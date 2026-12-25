@@ -12,6 +12,20 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     /// </summary>
     public sealed class ItemSizes(IFeatureWorkReader featureWork, IOrganisationStructureQuery structureQuery)
     {
+        /// <summary>
+        /// The items a size chart shows for a period: the ones closed in it, and every item that is still open.
+        /// </summary>
+        public static IEnumerable<TItem> InChartWindow<TItem>(DailyCounts dailyCounts, IEnumerable<TItem> items, DateTime startDate, DateTime endDate) where TItem : WorkItemBase
+        {
+            var firstDay = DateOnly.FromDateTime(startDate);
+            var lastDay = DateOnly.FromDateTime(endDate);
+
+            return items.Where(item =>
+                (item.StateCategory == StateCategories.Done && dailyCounts.WasClosedBetween(item, firstDay, lastDay)) ||
+                item.StateCategory == StateCategories.ToDo ||
+                item.StateCategory == StateCategories.Doing);
+        }
+
         /// <summary>The size of each given item, keyed by the item itself.</summary>
         public async Task<IReadOnlyDictionary<Feature, int>> Of(IReadOnlyCollection<Feature> items)
         {

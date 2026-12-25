@@ -139,7 +139,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         // Each implementation file declares exactly one type, named like the file.
         private static readonly string[] Implementations =
         [
-            "BaseMetricsService",
             "NamedCycleTimeItem`1",
             "CycleTimeItemSource`1",
             "ResolvedBaseline",
@@ -151,6 +150,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "UpperUnitItems",
             "UnitItems",
             "UnitThroughput",
+            "PredictabilityForecast",
             "TeamMetricsService",
             "UpperUnitMetricsService",
             "MetricsCache",
