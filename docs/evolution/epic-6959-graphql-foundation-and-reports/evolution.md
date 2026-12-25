@@ -11,17 +11,17 @@ app knows. The user sees one difference: when the right to read a unit goes away
 
 The whole-candidate review was accepted in round 2, after one real finding: unreadable text in a request gave a server error and
 is now a bad request. EXAMINE accepted E1 to E10. Both judged the commits before the rebase onto `main`; the reviewed candidate
-`3852e5b88` is `6c1b7208c` on `main`.
+`3852e5b88` is `f5873fdd2` on `main`.
 
 ## What was delivered
 
 | Part | Main commits |
 |---|---|
-| Preparation without a change in behaviour: one owner for the right per level and for the blocked-mode refusal; the report screens in one frontend module | `3276d6370`, `219ca6a2d` |
-| The list over GraphQL, and the tests that describe it | `928d5be28`, `b33c08445`, `7c2e9fe0b`, `7cf8ac6f3`, `6c1b7208c` |
-| Public docs and the commands that show it from outside | `161b89903`, `983fff6ce` |
-| Tests that mutation testing asked for | `4763e834d`, `39be79d8a`, `5141c7c19` |
-| Found on the way: the "Copied!" timer, a smaller Overview page, `pnpm test:fast` | `dabbe52ab`, `7d14f9d50`, `e43d18a33` |
+| Preparation without a change in behaviour: one owner for the right per level and for the blocked-mode refusal; the report screens in one frontend module | `c483b2276`, `d0586094a` |
+| The list over GraphQL, and the tests that describe it | `fa13242fd`, `2de71e4d9`, `450f391d5`, `46ea8f604`, `f5873fdd2` |
+| Public docs and the commands that show it from outside | `507da7495`, `5f6a128c9` |
+| Tests that mutation testing asked for | `84e524b56`, `eab50fde1`, `dd59089ac` |
+| Found on the way: the "Copied!" timer, a smaller Overview page, `pnpm test:fast` | `b10de35de`, `4f4a73079`, `93d4268af` |
 
 Decisions G1 to G10, D1 to D10, M1 to M6 and corrections C1 to C4 are in the feature's `feature-delta.md`; the rules for
 every module are in ADR-301.
