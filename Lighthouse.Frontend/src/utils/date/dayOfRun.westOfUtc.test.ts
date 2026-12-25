@@ -1,5 +1,5 @@
-import { formatLocalDate } from "../../../utils/date/localDate";
-import { dayOfRun } from "./totalAgeOfStartedItems";
+import { dayOfRun } from "./dayOfRun";
+import { formatLocalDate } from "./localDate";
 
 describe("dayOfRun west of UTC", () => {
 	// New York puts its clocks back on 1 November 2026, so that day lasts 25 hours.
