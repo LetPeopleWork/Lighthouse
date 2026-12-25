@@ -22,8 +22,10 @@ export default defineConfig({
 			"src/components/Common/DataGrid/DataGridToolbar.test.tsx",
 			"src/modules/reports/ReportsApi.test.ts",
 			"src/modules/reports/unit/ReportsTab.access.test.tsx",
+			"src/modules/reports/unit/reportReadFailures.test.ts",
 			"src/modules/reports/unit/ReportsTab.test.tsx",
 			"src/services/Api/askGraphQl.test.ts",
+			"src/services/Api/askGraphQl.unusualAnswers.test.ts",
 		],
 		exclude: [
 			"**/node_modules/**",
