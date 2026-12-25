@@ -22,6 +22,7 @@ holds what is decided during DELIVER of #6970.
 | R3 | Work happens in the main checkout, without a lane. `origin/main` was merged into it first |
 | R4 | A missing right on a report says "You don't have access to this report." and names nobody to ask. The list text stays as shipped |
 | R5 | GraphQL writes no log line per request. The Error entry of an unexpected failure names the operation (`aa5493b24`). Replaces the last sentence of D10 of the Epic |
+| R8 | No 5-minute review window after a slice. The summary is still posted |
 | R7 | Before each slice push, `origin/main` is merged into the local `main`, without asking again. The full gates run on the merged code; a conflict that is not trivial is a stop |
 | R6 | `creationBlockedByCap` and `communityCap` leave the list for a field of their own on `Unit` (agreed before the start): `reportCreation { blockedByLimit freeLimit }`. The names were proposed by the host and not objected to |
 
@@ -40,6 +41,7 @@ Replaces the local times in the Epic's list. All report test files together: 1,1
 | S2 | `ReportsTab` | 47 | 9.9 s |
 | S2 | `ReportsTab.createWizard` | 55 | 8.9 s |
 | S2 | `ReportView.editWizard` | 17 | 6.6 s |
+| S3 | `ReportView`, the rest: summary and panel rules (only its retry tests moved in S1) | not counted | not measured |
 | S4 | `ReportsPage.combinedPdf` | 13 | 12.5 s |
 | S4 | `BulkReportWizard` | 41 | 10.1 s |
 | S4 | `ReportsPage.usageData` | 10 | 7.2 s |
