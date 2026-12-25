@@ -164,4 +164,34 @@ describe("BaseRunChart component", () => {
 
 		expect(passedData.every((d) => d.isBlackout === false)).toBe(true);
 	});
+
+	it("names each day on the reader's calendar after the clocks have gone back", () => {
+		// Zurich puts its clocks back on 25 October 2026.
+		const days = 31;
+		let labels: string[] = [];
+
+		render(
+			<BaseRunChart
+				chartData={
+					new RunChartData(
+						generateWorkItemMapForRunChart(Array(days).fill(0)),
+						days,
+						0,
+					)
+				}
+				startDate={new Date(2026, 9, 1)}
+			>
+				{(data) => {
+					labels = data.map((item) => item.day);
+					return <div />;
+				}}
+			</BaseRunChart>,
+		);
+
+		expect(labels).toEqual(
+			Array.from({ length: days }, (_, index) =>
+				new Date(2026, 9, index + 1).toLocaleDateString(),
+			),
+		);
+	});
 });

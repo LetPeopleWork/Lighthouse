@@ -4,6 +4,7 @@ import { RunChartData } from "../../../models/Metrics/RunChartData";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
+import { generateWorkItemMapForRunChart } from "../../../tests/TestDataProvider";
 import {
 	aWorkItem,
 	cellText,
@@ -86,4 +87,41 @@ describe("LineRunChart's dialog", () => {
 		},
 		RENDER_HEAVY,
 	);
+
+	it("titles the dialog and ages its items on the clicked day after the clocks have gone back", () => {
+		const startedOnTheFirst = aWorkItem({
+			referenceId: "ST-2",
+			startedDate: day("2026-10-01"),
+			closedDate: day("2026-11-20"),
+			cycleTime: 51,
+		});
+		const lastOfOctober = 30;
+		const chartData = new RunChartData(
+			{
+				...generateWorkItemMapForRunChart(Array(31).fill(0)),
+				[lastOfOctober]: [startedOnTheFirst],
+			},
+			31,
+			1,
+		);
+
+		renderWithQueryClient(
+			<ApiServiceContext.Provider value={createMockApiServiceContext({})}>
+				<LineRunChart
+					chartData={chartData}
+					startDate={new Date(2026, 9, 1)}
+					dialogContext="inProgress"
+					ownerKind="team"
+				/>
+			</ApiServiceContext.Provider>,
+		);
+		fireEvent.click(screen.getByTestId(`line-point-${lastOfOctober}`));
+
+		expect(
+			screen.getByText(
+				`Work Items in Progress on ${new Date(2026, 9, 31).toLocaleDateString()}`,
+			),
+		).toBeInTheDocument();
+		expect(cellText("workItemAge", "ST-2")).toBe("31");
+	});
 });

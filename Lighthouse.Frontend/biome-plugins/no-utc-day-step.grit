@@ -1,0 +1,3 @@
+`$date.setUTCDate($next)` as $step where {
+    register_diagnostic(span=$step, message="setUTCDate() steps in 24 hours. On a date at local midnight it lands on the day before once the clocks have gone back. Step a day of a run with dayOfRun in src/utils/date/dayOfRun.ts.", severity="error")
+}

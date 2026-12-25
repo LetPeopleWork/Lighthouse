@@ -265,6 +265,14 @@
 		{
 			"includes": [
 				"src/**",
+				"!src/components/Common/Charts/TimeBlackoutOverlay.tsx",
+				"!src/pages/Common/MetricsView/withinSleLines.ts"
+			],
+			"plugins": ["./biome-plugins/no-utc-day-step.grit"]
+		},
+		{
+			"includes": [
+				"src/**",
 				"!src/**/*.test.ts",
 				"!src/**/*.test.tsx",
 				"!src/tests/**",

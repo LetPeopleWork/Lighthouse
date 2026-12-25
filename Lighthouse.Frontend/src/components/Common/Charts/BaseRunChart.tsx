@@ -3,6 +3,7 @@ import type React from "react";
 import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
+import { dayOfRun } from "../../../utils/date/dayOfRun";
 
 export interface ChartDataItem {
 	day: string;
@@ -31,12 +32,8 @@ const BaseRunChart: React.FC<BaseRunChartProps> = ({
 	const blackoutSet = new Set(chartData.blackoutDayIndices ?? []);
 
 	const data = Array.from({ length: chartData.history }, (_, index) => {
-		const targetDate = new Date(startDate);
-		// Use UTC methods to avoid timezone issues with dates from backend
-		targetDate.setUTCDate(targetDate.getUTCDate() + index);
-
 		return {
-			day: targetDate.toLocaleDateString(),
+			day: dayOfRun(startDate, index).toLocaleDateString(),
 			value: chartData.getValueOnDay(index),
 			isBlackout: blackoutSet.has(index),
 		};

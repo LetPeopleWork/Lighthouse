@@ -6,6 +6,7 @@ import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
 import { useTerminology } from "../../../services/TerminologyContext";
+import { dayOfRun } from "../../../utils/date/dayOfRun";
 import { getWorkItemName } from "../../../utils/featureName";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type {
@@ -46,10 +47,7 @@ const BarRunChart: React.FC<BarRunChartProps> = ({
 	const handleBarClick = (dataIndex: number) => {
 		const items = chartData.workItemsPerUnitOfTime[dataIndex] || [];
 		if (items.length > 0) {
-			const day = new Date(startDate);
-			// Use UTC methods to avoid timezone issues
-			day.setUTCDate(day.getUTCDate() + dataIndex);
-			const formattedDate = day.toLocaleDateString();
+			const formattedDate = dayOfRun(startDate, dataIndex).toLocaleDateString();
 			setDialogTitle(`${workItemsTerm} on ${formattedDate}`);
 			setSelectedItems(items);
 			setDialogOpen(true);
