@@ -134,7 +134,7 @@ class OwnChangeScenario {
 		rbacService: createMockRbacService(),
 		terminologyService: createMockTerminologyService(),
 		workTrackingSystemService: this.workTrackingSystemService,
-		reportService: aReportService({
+		reportsApi: aReportService({
 			getReports: vi.fn().mockResolvedValue(aReportList([])),
 		}),
 		updateSubscriptionService: this.updateSubscriptionService,

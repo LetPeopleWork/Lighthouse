@@ -7,7 +7,7 @@ import {
 } from "./timeBudgetReporter.ts";
 import { aCase, aModule, aSuite } from "./vitestFakes.ts";
 
-const aFile = "src/pages/Reports/ReportsPage.test.tsx";
+const aFile = "src/modules/reports/all/ReportsPage.test.tsx";
 
 function reporterWith(overrides: Partial<TimeBudgetReporterOptions> = {}) {
 	return new TimeBudgetReporter({

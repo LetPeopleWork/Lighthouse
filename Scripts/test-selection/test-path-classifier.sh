@@ -117,6 +117,12 @@ assert "backend: .github/actions=true"   "$(classify_backend $'.github/actions/p
 assert "backend: root Dockerfile=true"   "$(classify_backend $'Dockerfile')" "true"
 assert "backend: other Dockerfile=false" "$(classify_backend $'examples/keycloak/Dockerfile')" "false"
 
+# A frontend file the backend's tests read runs the backend suite, or the two sides could part unseen
+assert "backend: GraphQL schema=true"     "$(classify_backend $'Lighthouse.Frontend/schema.graphql')" "true"
+assert "backend: sample answer=true"      "$(classify_backend $'Lighthouse.Frontend/src/modules/reports/samples/unit-reports-answer.json')" "true"
+assert "backend: other module's sample=true" "$(classify_backend $'Lighthouse.Frontend/src/modules/forecasts/samples/answer.json')" "true"
+assert "backend: module code=false"       "$(classify_backend $'Lighthouse.Frontend/src/modules/reports/ReportsApi.ts')" "false"
+
 # Scenario 17: a change only under .github/actions/ runs the backend suite but no connector suite
 diff_actions_only=$'.github/actions/build-backend/action.yml'
 assert "actions-only: backend=true"        "$(classify_backend "$diff_actions_only")"    "true"

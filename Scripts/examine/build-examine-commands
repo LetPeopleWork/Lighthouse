@@ -2172,3 +2172,51 @@ export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TI
 python3 "$repo/Scripts/examine/https-show.py" "$repo" "\${1:-}" 2>&1
 EOF
 chmod +x "$out/https-show"
+
+cat > "$out/graphql-reports-show" <<EOF
+#!/usr/bin/env bash
+# Reads the reports of units over GraphQL from a real Lighthouse with sign-in on and prints what a caller gets back. It
+# starts its own server with its own database and removes both at the end.
+# Usage: graphql-reports-show <topic>   (each topic takes about a minute, slow-and-failing about four minutes)
+#   list              the reports of units on three levels, two pairs of units with the same number on different levels
+#                     and a unit without reports: the REST answer, the GraphQL answer and the tab in a real browser
+#   refusals          a unit the caller may not read beside a number no unit has, whole answers compared; then somebody
+#                     who may read everything asks for every number on every level
+#   right-removed     a right is taken away while the page is open: before, the next load, and the page opened again
+#   slow-and-failing  the Reports tab while its answer is held back, when the request fails, and when the server answers
+#                     200 with an error in it; the pages from before this change, then the current ones
+#   sign-in           no sign-in and wrong keys, REST and GraphQL beside each other; GET, addresses next to it, other
+#                     content types, and a browser's address bar
+#   keys              a full key, keys with limited access whose owner may do more, and a deleted key, for every unit,
+#                     REST and GraphQL beside each other
+#   no-licence        sign-in on and no licence stored
+#   server-failure    the server's own database breaks while it runs; then queries with mistakes in them
+set -euo pipefail
+if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+export PATH="$node_bin:\$PATH"
+python3 "$repo/Scripts/examine/graphql-reports-show.py" "$repo" "\${1:-}" 2>&1
+EOF
+chmod +x "$out/graphql-reports-show"
+
+cat > "$out/graphql-schema-break-show" <<EOF
+#!/usr/bin/env bash
+# Removes or renames, in throwaway copies of the frontend, one field of the published GraphQL schema that the list of
+# reports asks for, runs the frontend build on each copy and prints the change, the exit code and what the build said.
+# The first copy is unchanged, for comparison. It leaves the checkout as it is.
+# Usage: graphql-schema-break-show   (takes about a minute)
+set -euo pipefail
+if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; node and pnpm live under the user's home.
+export HOME="$home" CI=true NO_COLOR=1 FORCE_COLOR=0
+export PATH="$node_bin:\$PATH"
+bash "$repo/Scripts/examine/graphql-schema-break-show.sh" "$repo" 2>&1
+EOF
+chmod +x "$out/graphql-schema-break-show"

@@ -101,7 +101,7 @@ vi.mock(
 		default: () => <div>upper unit settings form</div>,
 	}),
 );
-vi.mock("../../Common/Reports/ReportView", () => ({
+vi.mock("../../../modules/reports/unit/ReportView", () => ({
 	default: ({
 		owner,
 		reportId,
@@ -114,7 +114,7 @@ vi.mock("../../Common/Reports/ReportView", () => ({
 		</div>
 	),
 }));
-vi.mock("../../Common/Reports/ReportsTab", () => ({
+vi.mock("../../../modules/reports/unit/ReportsTab", () => ({
 	default: ({ owner }: { owner: { level: number; id: number } }) => (
 		<div>
 			reports list of unit {owner.id} on level {owner.level}

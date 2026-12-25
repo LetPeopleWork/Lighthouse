@@ -32,6 +32,9 @@
 		<PackageReference Include="CsvHelper" Version="34.1.0" />
 		<PackageReference Include="GraphQL.Client" Version="6.1.0" />
 		<PackageReference Include="GraphQL.Client.Serializer.Newtonsoft" Version="6.1.0" />
+		<PackageReference Include="HotChocolate" Version="16.8.3" />
+		<PackageReference Include="HotChocolate.CostAnalysis" Version="16.8.3" />
+		<PackageReference Include="HotChocolate.Transport.Formatters" Version="16.8.3" />
 		<PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -150,5 +153,14 @@
 	  </None>
 	</ItemGroup>
 
+
+	<!-- ChilliCream packages are not under an open-source licence, so Lighthouse does not ship them. Some HotChocolate packages bring one
+	     along (HotChocolate.AspNetCore brings ChilliCream.Nitro.App), so the build stops as soon as one is among the files to ship. -->
+	<Target Name="ShipNoChilliCreamPackage" AfterTargets="ResolveAssemblyReferences">
+		<ItemGroup>
+			<_ShippedChilliCreamFile Include="@(ReferenceCopyLocalPaths)" Condition="$([System.String]::Copy('%(ReferenceCopyLocalPaths.NuGetPackageId)').StartsWith('ChilliCream.', System.StringComparison.OrdinalIgnoreCase))" />
+		</ItemGroup>
+		<Error Condition="'@(_ShippedChilliCreamFile)' != ''" Text="Lighthouse would ship @(_ShippedChilliCreamFile->'%(NuGetPackageId) %(NuGetPackageVersion)', ', '), which is not under an open-source licence. Remove the package that brings it along; 'dotnet nuget why' names it." />
+	</Target>
 
 </Project>

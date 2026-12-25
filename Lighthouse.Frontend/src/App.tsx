@@ -30,7 +30,7 @@ import {
 	TEAM_LEVEL,
 } from "./models/Mapping/UnitLevel";
 import { addressOfOldLink } from "./models/Units/unitAddress";
-import { reportPrintRoutes } from "./pages/Common/Reports/print/reportPrintRoutes";
+import { reportPrintRoutes } from "./modules/reports/unit/print/reportPrintRoutes";
 import { settingsRoutes } from "./pages/Settings/settingsRoutes";
 import "./App.css";
 import SurveyNudge from "./components/SurveyNudge/SurveyNudge";
@@ -51,7 +51,7 @@ const OAuthPopupComplete = lazy(
 	() => import("./components/Common/Connections/OAuthPopupComplete"),
 );
 const FeaturesView = lazy(() => import("./pages/Features/FeaturesView"));
-const ReportsPage = lazy(() => import("./pages/Reports/ReportsPage"));
+const ReportsPage = lazy(() => import("./modules/reports/all/ReportsPage"));
 const UnitDetail = lazy(() => import("./pages/Units/Detail/UnitDetail"));
 const UnitCreate = lazy(() => import("./pages/Units/Edit/UnitCreate"));
 

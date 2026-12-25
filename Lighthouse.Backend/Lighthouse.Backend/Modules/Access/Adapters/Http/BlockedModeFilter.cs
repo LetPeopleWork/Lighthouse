@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
+using Lighthouse.Backend.Modules.Access.Domain;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
@@ -38,9 +39,9 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.Http
                 if (!isAllowed)
                 {
                     logger.LogDebug("Blocked-mode access denied for path: {Path}", path);
-                    context.Result = new ObjectResult("Access denied: Premium license required for authentication feature.")
+                    context.Result = new ObjectResult(BlockedModeRefusal.Text)
                     {
-                        StatusCode = StatusCodes.Status403Forbidden,
+                        StatusCode = BlockedModeRefusal.StatusCode,
                     };
                     return;
                 }

@@ -10445,7 +10445,7 @@ print-once hook) are in the feature delta.
 - Vitest structural scans: the print route's module tree imports none of the shell's components; `globalThis.print`
   and `document.fonts` are named in one module (the effect port's binding); the print read port's and terms read's
   keys are pinned at runtime; the print page never calls the usage-data reporter; `index.html` names no external font
-  host; no report mark character remains as text in `src/pages/Common/Reports`; the shipped licence file equals the
+  host; no report mark character remains as text in `src/modules/reports/unit`; the shipped licence file equals the
   package's `LICENSE`.
 - E2E walking skeleton waits for `data-render-ready="true"`, checks header and no chrome, and (from slice 02) that the
   Chromium PDF embeds only Quicksand.

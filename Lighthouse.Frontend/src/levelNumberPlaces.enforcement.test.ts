@@ -10,7 +10,7 @@ const PLACES_TIED_TO_THE_LEVEL_ABOVE_THE_TEAMS: Record<string, string> = {
 	"src/models/Mapping/UnitLevel.ts": "defines the constant",
 	"src/services/Api/LevelService.ts": "the default when a caller omits a level",
 	"src/App.tsx": "the legacy /portfolios route",
-	"src/pages/Common/Reports/print/reportPrintRoutes.tsx":
+	"src/modules/reports/unit/print/reportPrintRoutes.tsx":
 		"the legacy /print/portfolios report route",
 	"src/models/Units/unitAddress.ts":
 		"the level of the legacy portfolios collection",

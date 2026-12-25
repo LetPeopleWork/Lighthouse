@@ -32,11 +32,35 @@ The unit routes under `/api/v1/levels/{level}/units` and the `/teams` and `/port
 
 `/api/latest` can change as Lighthouse evolves and is not the stable contract for external integrations.
 
+# GraphQL (May Still Change)
+
+Lighthouse also answers GraphQL at `/api/graphql`. The web app reads the list of a unit's reports from it, and more of the app follows step by step.
+
+{: .important}
+The GraphQL schema is not a stable contract yet: fields can change or go away with any release. Use `/api/v1` for anything that has to keep working.
+
+You can already try it with an [API key](../settings/apikeys.html), sent in the `X-Api-Key` header. Send one `POST` request with the content type `application/json`:
+
+```bash
+curl https://your-lighthouse/api/graphql \
+  -H "X-Api-Key: $LIGHTHOUSE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "{ unit(level: 1, number: 7) { reports { reports { id name createdOn } } } }"}'
+```
+
+- `level` is the level of the unit, counted from 1 for the lowest one, and `number` is the unit's ID on it.
+- A key sees the same units as over REST.
+- A refusal for one unit comes back with the status `200`. Read `errors` in the answer: the code `not-allowed` means that you may not read this unit, whether or not it exists, and `not-found` means that there is no such unit.
+- Other statuses mean that the request as a whole was not taken: `401` without a valid key, `403` when the instance has no valid license, `400`, `413` or `415` when the body is no GraphQL request, too large or not JSON.
+- One request can be at most 100 KB large, and a request that asks for too much at once is refused.
+
+The schema is not offered for download at this address. You find it as `Lighthouse.Frontend/schema.graphql` in the source code of your version.
+
 # Legacy Unversioned Routes
 
 Unversioned `/api/*` routes are not part of the supported API contract.
 
-All API consumers should call `/api/v1/*` or `/api/latest/*`.
+All API consumers should call `/api/v1/*` or `/api/latest/*`. The one exception is [GraphQL](#graphql-may-still-change).
 
 # State Lists on Teams and Portfolios
 

@@ -25,22 +25,21 @@ import {
 	useUsageDataConsentIfKnown,
 } from "../hooks/useUsageDataConsent";
 import { Portfolio, PortfolioSchema } from "../models/Portfolio/Portfolio";
-import type { IReportOwner } from "../models/Reports/Report";
 import { Team, TeamSchema } from "../models/Team/Team";
 import type { ITerminology } from "../models/Terminology";
+import type { IReportOwner } from "../modules/reports/models/Report";
 import {
 	type PrintPageStandIns,
 	reportPrintRoutes,
-} from "../pages/Common/Reports/print/reportPrintRoutes";
-import ReportsTab from "../pages/Common/Reports/ReportsTab";
-import ReportView from "../pages/Common/Reports/ReportView";
+} from "../modules/reports/unit/print/reportPrintRoutes";
+import ReportsTab from "../modules/reports/unit/ReportsTab";
+import ReportView from "../modules/reports/unit/ReportView";
 import {
 	reportPathOf,
 	reportsPathOf,
-} from "../pages/Common/Reports/reportOwner";
+} from "../modules/reports/unit/reportOwner";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { IPortfolioService } from "../services/Api/PortfolioService";
-import type { IReportService } from "../services/Api/ReportService";
 import type { ITeamService } from "../services/Api/TeamService";
 import type { ITerminologyService } from "../services/Api/TerminologyService";
 import type { IUsageDataService } from "../services/Api/UsageDataService";
@@ -61,6 +60,7 @@ import {
 	defaultTerms,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
+	type ReportServices,
 	readingOf,
 	summaryFor,
 	type Viewer,
@@ -262,7 +262,7 @@ const OwnersReport: React.FC = () => {
 };
 
 export interface ExportScene {
-	readonly reportService: IReportService;
+	readonly reportService: ReportServices;
 	/** Where the reader starts: a report, a Reports list or a print page, by address. */
 	readonly startAt: string;
 	/** What the first history entry carries, as a reload of a page the reader had reached keeps it. */
@@ -315,6 +315,7 @@ export const renderTheExportScene = (
 	const services = createMockApiServiceContext({
 		levelService: levelsFollowingTheTerms(),
 		reportService: scene.reportService,
+		reportsApi: scene.reportService,
 		rbacService,
 		teamService:
 			scene.teamService ?? aTeamServiceAnswering(Promise.resolve(lightspeed())),

@@ -6,16 +6,15 @@ import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { Delivery } from "../../../models/Delivery";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
-import type {
-	IReportList,
-	IReportListItem,
-	IReportOwner,
-} from "../../../models/Reports/Report";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { reportsQueryKeyOf } from "../../../pages/Common/Reports/reportOwner";
+import {
+	type IReportList,
+	type IReportListItem,
+	type IReportOwner,
+	reportsQueryKeyOf,
+} from "../../../modules/reports";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IDeliveryService } from "../../../services/Api/DeliveryService";
-import type { IReportService } from "../../../services/Api/ReportService";
 import { actAndSettle } from "../../../tests/actAndSettle";
 import { deferred } from "../../../tests/HeldMetricsService";
 import {
@@ -27,6 +26,7 @@ import {
 	aListedReportOfALaterType,
 	aReportList,
 	aReportService,
+	type ReportServices,
 } from "../../../tests/ReportsTestKit";
 import { openManageColumns } from "../../../tests/WorkItemsDialogTestKit";
 import { fireAndForget } from "../../../utils/fireAndForget";
@@ -119,7 +119,7 @@ const activeDeliveries = (...deliveries: Delivery[]) => ({
 	archived: [],
 });
 
-const reportsAnswering = (list: IReportList): IReportService =>
+const reportsAnswering = (list: IReportList): ReportServices =>
 	aReportService({ getReports: vi.fn().mockResolvedValue(list) });
 
 const noReports = () => reportsAnswering(aReportList([]));
@@ -152,7 +152,7 @@ const renderTheTable = (
 		deliveryService = createMockDeliveryService(),
 		queryClient = aQueryClient(),
 	}: {
-		reportService?: IReportService;
+		reportService?: ReportServices;
 		deliveryService?: IDeliveryService;
 		queryClient?: QueryClient;
 	} = {},
@@ -162,7 +162,7 @@ const renderTheTable = (
 			<MemoryRouter initialEntries={["/"]}>
 				<ApiServiceContext.Provider
 					value={createMockApiServiceContext({
-						reportService,
+						reportsApi: reportService,
 						deliveryService,
 					})}
 				>

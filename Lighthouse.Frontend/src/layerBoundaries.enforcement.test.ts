@@ -17,8 +17,7 @@ const nodeRequire = createRequire(import.meta.url);
  * promise a leak the code no longer has.
  */
 const ALLOWED_LEAKS = [
-	"src/components/Common/DataOverviewTable/ReportsChips.tsx → src/pages/Common/Reports/reportOwner.ts",
-	"src/components/Common/DataOverviewTable/ReportsChips.tsx → src/pages/Common/Reports/useOwnerReports.ts",
+	"src/components/Common/DataOverviewTable/ReportsChips.tsx → src/modules/reports/index.ts",
 	"src/components/Common/DateRangeSelector/DateRangePresets.tsx → src/pages/Common/MetricsView/dateWindow.ts",
 	"src/components/Common/DateRangeSelector/DateRangeSelector.tsx → src/pages/Common/MetricsView/dateWindow.ts",
 	"src/components/Common/FeatureListDataGrid/FeatureListDataGrid.tsx → src/pages/Common/MetricsView/WidgetShell.tsx",
@@ -209,7 +208,7 @@ describe("the frontend layers", () => {
 			leaksToday = findLeaks(frontendRoot);
 		});
 
-		it("lets components reach into pages only in the eleven listed places, and in all of them", () => {
+		it("lets components reach into pages and modules only in the nine listed places, and in all of them", () => {
 			const drift = compareWithAllowList(
 				leaksUnder("components", leaksToday),
 				leaksUnder("components", ALLOWED_LEAKS),
@@ -221,7 +220,7 @@ describe("the frontend layers", () => {
 			});
 		});
 
-		it("lets the frontend cross its layers only in the twenty listed places, and in all of them", () => {
+		it("lets the frontend cross its layers only in the eighteen listed places, and in all of them", () => {
 			const drift = compareWithAllowList(
 				leaksToday,
 				[...ALLOWED_LEAKS].sort(bySortOrder),
@@ -384,6 +383,21 @@ describe("the frontend layers", () => {
 				rule: "a service reaching into a hook",
 				importer: "src/services/Reporter.ts",
 				target: "src/hooks/useThing.ts",
+			},
+			{
+				rule: "a hook reaching into a module",
+				importer: "src/hooks/useThing.ts",
+				target: "src/modules/thing/index.ts",
+			},
+			{
+				rule: "a model reaching into a module",
+				importer: "src/models/Shape.ts",
+				target: "src/modules/thing/index.ts",
+			},
+			{
+				rule: "a utility reaching into a module",
+				importer: "src/utils/refusal.ts",
+				target: "src/modules/thing/index.ts",
 			},
 			{
 				rule: "a model reaching into a page",

@@ -1,0 +1,137 @@
+import { Box, Button, Stack } from "@mui/material";
+import type React from "react";
+import { useContext, useState } from "react";
+import { Link as RouterLink, useNavigate } from "react-router";
+import { WidgetBody } from "../../../pages/Common/MetricsView/WidgetShell";
+import { queryStatusOf } from "../../../pages/Common/MetricsView/widgetStatus";
+import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
+import { reportFailedNavigation } from "../../../utils/navigation";
+import type { IReport, IReportOwner } from "../models/Report";
+import ReportPanels from "./panels/ReportPanels";
+import ReportNotes from "./ReportNotes";
+import { reportsPathOf } from "./reportOwner";
+import ThenAndNowHeader from "./ThenAndNowHeader";
+import ThenAndNowSummary from "./ThenAndNowSummary";
+import { useMayEditReports } from "./useMayEditReports";
+import { useReportDeletion } from "./useReportDeletion";
+import { useReportOpenedReporter } from "./useReportOpenedReporter";
+import { useReportPdfExport } from "./useReportPdfExport";
+import { useReportRead } from "./useReportRead";
+import ReportWizard from "./wizard/ReportWizard";
+import {
+	COULD_NOT_LOAD_REPORT,
+	finalFailureOf,
+} from "./wizard/reportRefusalCopy";
+import { isShownByThisVersion } from "./wizard/reportTypes";
+
+const LOADING = "Loading report…";
+const BODY_MIN_HEIGHT = 120;
+
+interface ReportViewProps {
+	owner: IReportOwner;
+	reportId: number;
+}
+
+const ReportView: React.FC<Readonly<ReportViewProps>> = ({
+	owner,
+	reportId,
+}) => {
+	const { reportService } = useContext(ApiServiceContext);
+	const {
+		data: report,
+		isFetching,
+		isError,
+		error,
+		refetch,
+	} = useReportRead(owner, reportId, () =>
+		reportService.getReport(owner, reportId),
+	);
+
+	useReportOpenedReporter(isError ? undefined : report);
+
+	const reportsPath = reportsPathOf(owner);
+	const navigate = useNavigate();
+	const { isEditor } = useMayEditReports(owner);
+	const deletion = useReportDeletion(owner, () =>
+		reportFailedNavigation(navigate(reportsPath)),
+	);
+	const [editing, setEditing] = useState<IReport | null>(null);
+	const status = queryStatusOf(isFetching, isError);
+	const finalFailure = finalFailureOf(error);
+	const mayChange = isEditor && report !== undefined;
+	const pdfExport = useReportPdfExport(owner);
+	const exportWaiting = report === undefined && status === "loading";
+	const mayExport =
+		exportWaiting ||
+		(report !== undefined &&
+			!isError &&
+			isShownByThisVersion(report.templateKey));
+	const exportThisReport = () => {
+		// The button cannot be pressed until the report has arrived.
+		if (report !== undefined) {
+			pdfExport.exportPdf(report);
+		}
+	};
+
+	return (
+		<Stack spacing={2} data-report-status={status}>
+			<ThenAndNowHeader
+				reportsPath={reportsPath}
+				name={report?.name}
+				onExport={mayExport ? exportThisReport : undefined}
+				exportWaiting={exportWaiting}
+				exportPreparing={pdfExport.preparingId !== undefined}
+				onEdit={mayChange ? () => setEditing(report) : undefined}
+				onDelete={mayChange ? () => deletion.ask(report) : undefined}
+			/>
+			{report !== undefined && (
+				<ReportNotes owner={owner} reportId={reportId} mayWrite={isEditor} />
+			)}
+			<Box
+				aria-busy={status === "loading" ? "true" : undefined}
+				sx={{
+					display: "flex",
+					flexDirection: "column",
+					minHeight: BODY_MIN_HEIGHT,
+				}}
+			>
+				<WidgetBody
+					widgetKey="report"
+					status={status}
+					hasContentToDim={report !== undefined}
+					loadingMessage={LOADING}
+					failureMessage={finalFailure ?? COULD_NOT_LOAD_REPORT}
+					onRetry={finalFailure === undefined ? () => refetch() : undefined}
+				>
+					{report !== undefined && (
+						<Stack spacing={2}>
+							<ThenAndNowSummary
+								thenAndNow={report.thenAndNow}
+								shownMetricKeys={report.shownMetricKeys}
+							/>
+							<ReportPanels report={report} />
+						</Stack>
+					)}
+				</WidgetBody>
+			</Box>
+			{status === "error" && finalFailure !== undefined && (
+				<Box>
+					<Button component={RouterLink} to={reportsPath}>
+						Back to Reports
+					</Button>
+				</Box>
+			)}
+			{deletion.dialog}
+			{pdfExport.frame}
+			{editing !== null && (
+				<ReportWizard
+					owner={owner}
+					editing={editing}
+					onClose={() => setEditing(null)}
+				/>
+			)}
+		</Stack>
+	);
+};
+
+export default ReportView;

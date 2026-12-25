@@ -153,6 +153,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         public static IReadOnlyList<string> ReachedButNotPublished { get; } =
         [
             string.Join('.', TheModulesRoot, "Access.Application.CurrentUserProfileService"),
+            string.Join('.', TheModulesRoot, "Access.Contracts.ChecksAccessItselfAttribute"),
+            string.Join('.', TheModulesRoot, "Access.Contracts.UnitReadAttribute"),
             string.Join('.', TheModulesRoot, "FlowMetrics.Domain.PercentileCalculator"),
             string.Join('.', TheModulesRoot, "Forecasting.Contracts.ItemOutlook"),
             string.Join('.', TheModulesRoot, "Forecasting.Contracts.OutlookDates"),

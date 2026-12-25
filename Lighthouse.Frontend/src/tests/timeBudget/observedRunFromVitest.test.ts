@@ -13,7 +13,7 @@ import {
 	type FakeParent,
 } from "./vitestFakes.ts";
 
-const reportsFile = "src/pages/Reports/ReportsPage.test.tsx";
+const reportsFile = "src/modules/reports/all/ReportsPage.test.tsx";
 const settingsFile = "src/pages/Teams/ModifyTeamSettings.test.tsx";
 
 function aFile(

@@ -295,6 +295,10 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "IUpdateService"),
             .. Stays("The web host's pipeline", "Lighthouse.Backend.Platform.Host",
                 "BreachSafeResponseCompressionProvider",
+                "GraphQlApi",
+                "GraphQlEndpoint",
+                "GraphQlRequestBody",
+                "UnexpectedGraphQlErrors",
                 "NeverCompressResponseAttribute"),
         ];
 

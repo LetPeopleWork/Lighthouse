@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { quickSearchValues, shownTextQuickFilter } from "./quickSearch";
 
@@ -32,8 +32,8 @@ const withCaseFlipped = (text: string, flips: boolean[]): string =>
 		.join("");
 
 describe("The search text and the cells it is tested against", () => {
-	it("keeps a cell whose shown text contains the typed text, in any letter case", () => {
-		fc.assert(
+	it("keeps a cell whose shown text contains the typed text, in any letter case", async () => {
+		await fc.assert(
 			fc.property(
 				shownText,
 				fc.nat(40),
@@ -98,12 +98,12 @@ describe("The search text and the cells it is tested against", () => {
 		},
 	);
 
-	it("never brings back a row when more text is typed, and keeps exactly the rows whose shown text contains it", () => {
+	it("never brings back a row when more text is typed, and keeps exactly the rows whose shown text contains it", async () => {
 		const denseText = fc.string({
 			unit: fc.constantFrom("a", "b", "A", "B", " ", "(", ".", "1"),
 			maxLength: 6,
 		});
-		fc.assert(
+		await fc.assert(
 			fc.property(
 				fc.array(denseText, { maxLength: 8 }),
 				denseText,

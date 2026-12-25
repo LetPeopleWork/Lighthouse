@@ -1,15 +1,13 @@
 import { Chip } from "@mui/material";
 import type React from "react";
 import { Link } from "react-router";
-import type {
-	IReportListItem,
-	IReportOwner,
-} from "../../../models/Reports/Report";
 import {
+	type IReportListItem,
+	type IReportOwner,
 	reportPathOf,
 	reportsPathOf,
-} from "../../../pages/Common/Reports/reportOwner";
-import { useOwnerReports } from "../../../pages/Common/Reports/useOwnerReports";
+	useOwnerReports,
+} from "../../../modules/reports";
 import { OverviewCellChips, overviewCellStatusOf } from "./OverviewCellChips";
 
 export interface ReportsChipsProps {

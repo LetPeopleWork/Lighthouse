@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
 	type OverflowEdges,
@@ -61,8 +61,8 @@ describe("Which side of a table has hidden columns", () => {
 		},
 	);
 
-	it("never names a side for a table that fits, wherever the scroll position was left", () => {
-		fc.assert(
+	it("never names a side for a table that fits, wherever the scroll position was left", async () => {
+		await fc.assert(
 			fc.property(
 				viewport,
 				fc.integer({ min: 0, max: 1 }),
@@ -77,8 +77,8 @@ describe("Which side of a table has hidden columns", () => {
 		);
 	});
 
-	it("shows no left cue at the start and no right cue at the end of the range", () => {
-		fc.assert(
+	it("shows no left cue at the start and no right cue at the end of the range", async () => {
+		await fc.assert(
 			fc.property(overflowing, ({ viewportWidth, extra }) => {
 				const content = viewportWidth + extra;
 				expect(
@@ -93,8 +93,8 @@ describe("Which side of a table has hidden columns", () => {
 		);
 	});
 
-	it("names both sides when the table is scrolled clear of both ends", () => {
-		fc.assert(
+	it("names both sides when the table is scrolled clear of both ends", async () => {
+		await fc.assert(
 			fc.property(
 				viewport,
 				fc.integer({ min: 5, max: 2000 }),
@@ -110,8 +110,8 @@ describe("Which side of a table has hidden columns", () => {
 		);
 	});
 
-	it("treats the two edges alike: scrolling to the mirror position swaps the sides", () => {
-		fc.assert(
+	it("treats the two edges alike: scrolling to the mirror position swaps the sides", async () => {
+		await fc.assert(
 			fc.property(overflowing, ({ scrollLeft, viewportWidth, extra }) => {
 				const content = viewportWidth + extra;
 				expect(
@@ -122,8 +122,8 @@ describe("Which side of a table has hidden columns", () => {
 		);
 	});
 
-	it("shows a left cue once it has started and keeps it, and a right cue until it ends and never brings it back", () => {
-		fc.assert(
+	it("shows a left cue once it has started and keeps it, and a right cue until it ends and never brings it back", async () => {
+		await fc.assert(
 			fc.property(overflowing, fc.nat(), ({ viewportWidth, extra }, pick) => {
 				const content = viewportWidth + extra;
 				const earlier = pick % (extra + 1);

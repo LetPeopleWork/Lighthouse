@@ -1,0 +1,3599 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Architecture brief: epic-6959-graphql-foundation-and-reports</h1>
+
+<h2>Paradigm</h2>
+
+<p>object_oriented</p>
+
+<h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>One schema at /api/graphql in the one process. Each module adds its part from Modules/&lt;Module&gt;/Adapters/GraphQl and names another module&#x27;s things by key only. GraphQL types are the module&#x27;s own types; no domain type, stored entity or REST DTO is exposed.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>Unit is one type for every level and holds only its key, level and number. Its underlying value is the shared-kernel UnitId, so a module adds a field by the schema name Unit and reads UnitId as the parent, without naming a type of Organisation set-up. Unit and the entry field unit belong to Organisation set-up.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>Access is checked before existence. The right is found from the level by RightOnLevel and asked of IRbacAdministrationService; only then does IUnitReader.Exists run. unit is null with an error of code not-allowed or not-found. A level without a right mapping (0 or below) is not-found. UnitId.Role is never read before the mapping has answered, because it throws for such a level. The two code strings live once on the server, as constants in UnitRefusalCodes in Modules/Access/Contracts; Access, Organisation set-up and Reports read them there. A refused stored unit and a refused missing unit get the same whole answer, message and extensions included.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>RightOnLevel in Modules/Access/Contracts owns which right counts on which level. RbacGuardAttribute and the GraphQL check both ask it, so the rule has one owner.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>Every field on Query, on Mutation and on Unit declares how it checks access. The check that enforces the declaration lives in Modules/Access/Adapters/GraphQl. Program.AddGraphQlSchema(services) is the one method that adds the parts of all modules and the options of GraphQlApi, and it returns the schema builder. Program&#x27;s own start-up, the in-process oracles, the access rule and the schema-file test build the schema only through it, so a part added later is covered too. Each module start-up file offers its part as a method of its own; AddAccess, AddOrganisationSetup and AddReports stay without GraphQL. A field without a declaration is named by the access rule. UnitRead on a field that has neither Unit as its parent nor the arguments level and number stops the schema build with an error that names the field.
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>Carriers: access answer is allowed, not-allowed or not-found, owned by Access; the list is ReportOutcome of ReportList from IReportQueries.List, translated by Reports into its own GraphQL types; an unexpected exception becomes one general error, owned by the host set-up. No state is kept per process.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>The schema is written from the code to Lighthouse.Frontend/schema.graphql and committed. The writer turns every line end into LF, ends the text with one newline and writes UTF-8 without a byte order mark; .gitattributes checks the file out with LF. So Windows, macOS and Linux hold the same bytes. LIGHTHOUSE_WRITE_GRAPHQL_SCHEMA=1 rewrites it on a developer machine and never on CI, as OpenApiDocumentWriter does. Frontend types are generated from that file into src/generated, are ignored by git, and are generated first by build, build-docker, dev, test, test:fast and test:coverage. The generation runs without package install scripts.
+</code></pre>
+
+<h4>D8</h4>
+
+<pre><code>The frontend asks through askGraphQl. It builds on BaseApiService, so the wait for the backend to start, the credentials and the HTML-answer check are the same. The base address of that class ends in /latest and is set again when the backend is ready, so askGraphQl does not use it: after the wait, each request posts to /graphql with baseURL getBackendUrl() of its own, as OAuthService does. That gives /api/graphql on the server and the detected address with /api/graphql in the Standalone app, before and after the class sets its own base address. askGraphQl.test.ts asserts the requested address in both cases. It reads the code from errors[0].extensions.code: not-allowed becomes ApiError 403 with problemCode not-allowed, not-found becomes ApiError 404 with problemCode not-found. A refusal by status, blocked mode&#x27;s 403 included, keeps its status and gets no such code. Any other failure becomes the ApiError the screens know. The no-access text and the missing Retry follow problemCode not-allowed, never the status 403. ReportsApi is the module&#x27;s narrow port, handed out as reportsApi. In this slice it has getReports only, over GraphQL without a way back to REST; getReports leaves ReportService, which keeps the other methods.
+</code></pre>
+
+<h4>D9</h4>
+
+<pre><code>Report files move with git mv, names kept: src/pages/Common/Reports/** to src/modules/reports/unit/**, src/pages/Reports/** to src/modules/reports/all/**, src/models/Reports/** to src/modules/reports/models/**. This mapping authorises every file under those three folders, also the tests there that stand in for getReports. Other code imports the module through src/modules/reports/index.ts, with two exceptions. Code under src/services (ApiServiceContext, ReportService, usageDataReporter) imports the one file it needs, because index.ts exports screens that import ApiServiceContext. App.tsx imports reportPrintRoutes.tsx and, on demand, ReportsPage.tsx from their files, so the page still loads on demand. The test kits stay in src/tests. The Stryker and Vitest settings of Stories 6564 and 6648 name the old paths and stay as the record of finished runs.
+</code></pre>
+
+<h4>D10</h4>
+
+<pre><code>No formal model: the slice adds no state, order, protocol or concurrency. The access answer is one total function over three classes of level, right or no right, and unit present or absent, so finite tests cover every class. Nothing is claimed as proved.
+</code></pre>
+
+<h4>D11</h4>
+
+<pre><code>Each request hands the executor the signed-in user (SetUser), the services of its own scope (SetServices) and RequestAborted. AddCostAnalyzer is called explicitly, because without it the core runs a query of any cost and ignores the limits; EnforceCostLimits is true and the maximum field cost stays at the package default of 1000. unit and Unit.reports each carry an explicit cost of 10, so the reports of one unit cost about 21, and one request can ask for fewer than 50 units&#x27; lists. IncludeExceptionDetails is false in every environment, because its default follows an attached debugger. Introspection is off, because the committed schema file serves readers and tools; __typename keeps working.
+</code></pre>
+
+<h4>D12</h4>
+
+<pre><code>The log names the operation only when the whole operationName is a GraphQL name (an ASCII letter or underscore, then ASCII letters, digits or underscores) of at most 100 characters; otherwise it says unnamed. The match ends at the very end of the text, so a trailing newline is not a name. GraphQlRequestBody owns this rule. Query text and variables are never logged.
+</code></pre>
+
+<h4>D13</h4>
+
+<pre><code>The declarations are two plain attributes in Modules/Access/Contracts: UnitRead, and ChecksAccessItself with a written reason. They derive from System.Attribute only and name no Hot Chocolate type. Access reads them while the schema is built and puts its check in front of the resolver. A declaration for writing comes with the first operation that writes.
+</code></pre>
+
+<h4>D14</h4>
+
+<pre><code>Endpoint: our own MapPost in Platform/Host runs Hot Chocolate&#x27;s core. It takes one JSON object with query, operationName and variables; other properties are ignored. Answers: 405 for another method; 415 when the content type is not application/json, so uploads and plain browser forms are refused; 413 above 100 KB; 400 for unreadable JSON, an array, no query text, an operationName that is not text, or variables that are not an object. GraphQlRequestBody owns the bounded read: it takes the body stream, counts while it reads, stops at the first byte above the limit and does not trust a stated length. The endpoint only passes the stream on and writes the refusal. Once the schema has run the request the answer is 200 with application/json, also when it holds errors. A refused body gets the GraphQL error shape without exception text.
+</code></pre>
+
+<h4>D15</h4>
+
+<pre><code>Sign-in comes from the existing fallback policy. MVC filters do not run here, so blocked mode has its own endpoint filter in Access, and only while sign-in is on. The status and the text of the refusal live once, as constants in BlockedModeRefusal in Modules/Access/Domain, which names no web type; BlockedModeFilter and the endpoint filter both read them, and the REST answer stays the same byte for byte. Program.cs adds the filter to the address, because the platform may not name a context&#x27;s adapter.
+</code></pre>
+
+<h4>D16</h4>
+
+<pre><code>level and number on Unit are resolver methods of UnitType marked ChecksAccessItself, because they only give back the key the caller named and unit has already checked the right. The shared-kernel UnitId stays without attributes.
+</code></pre>
+
+<h4>D17</h4>
+
+<pre><code>New edge: Organisation set-up depends on Access, for the access declarations and the refusal codes in Modules/Access/Contracts only. Access keeps depending on Organisation set-up&#x27;s Contracts as today. The two directions meet only in Contracts. ADR-270 says so in its map and in the row that today excepts Organisation set-up, and ARCHITECTURE.md section 4 draws the edge and says it is declarations only.
+</code></pre>
+
+<h4>D18</h4>
+
+<pre><code>Frontend zone modules covers src/modules/**. It may import components, context, hooks, models, pages, services and utils. pages, App.tsx and services may import it. components, hooks, models and utils may not; the one known exception is ReportsChips.tsx, whose two listed entries become one to src/modules/reports/index.ts. context gets no rule, as today.
+</code></pre>
+
+<h4>D19</h4>
+
+<pre><code>ReportsApi turns the GraphQL list into the list shape the screens know: ownerLevel and ownerId come from the unit that was asked for; thenRebuildable true or false becomes thenAndNow { thenRebuildable }, and null leaves thenAndNow out; creationBlockedByCap, communityCap, id, name, templateKey and createdOn pass unchanged. Two committed sample answers tie both sides: the list of one unit (one report with thenRebuildable true, one false, one null) and one not-allowed answer. The backend oracle asserts that the real serialized answers are these files byte for byte, apart from the file&#x27;s one final newline. The frontend tests feed the same files to askGraphQl and ReportsApi. Biome leaves the samples as they are.
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Without the right the answer is not allowed, whether or not the unit exists. With the right a missing unit is not found, and never the unit with the same number on another level.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>Level and number are 32-bit whole numbers with no further range in the schema. Level 1 is the leaf level, every number above 1 is an upper level, 0 and below names no level.
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>Approved text for a unit&#x27;s list: You don&#x27;t have access to these reports. It stands in the place and style of today&#x27;s could-not-load message, and only for the code not-allowed. Nothing else a user sees changes, and the text for one report is not part of this slice.
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>No name in the schema contains Team or Portfolio, and the old ownerKind is not carried over.
+</code></pre>
+
+<h4>K5</h4>
+
+<pre><code>The REST endpoints keep working unchanged. The OpenAPI document does not change.
+</code></pre>
+
+<h4>K6</h4>
+
+<pre><code>GraphQL works with API keys and may still change. No usage-data event.
+</code></pre>
+
+<h4>K7</h4>
+
+<pre><code>Behaviour-free work goes first in commits of its own: the right mapping, then the file move. The move commit holds renames, import lines, and the path strings in tests and tool settings that name a moved file.
+</code></pre>
+
+<h4>K8</h4>
+
+<pre><code>Program size and cold start are compared before and after; the time a cold start takes is measured, no limit is set.
+</code></pre>
+
+<h4>K9</h4>
+
+<pre><code>Packages: HotChocolate, HotChocolate.CostAnalysis and HotChocolate.Transport.Formatters 16.8.3, all MIT. HotChocolate.AspNetCore and HotChocolate.AspNetCore.Pipeline are not used, directly or through another package, because they bring ChilliCream.Nitro.App under a licence of its own. A target in the csproj stops the build when a ChilliCream package is among the files to ship. The generated attribution list covers the MIT packages, so NOTICE stays unchanged.
+</code></pre>
+
+<h4>K10</h4>
+
+<pre><code>Oracles drive the schema in process with the real access rules and no web host. Each request gets a service scope of its own, because the executor refuses a second request in the same scope. One wire contract test starts a host, on WireContractTest, and holds only what needs one; every refused body and the operation name are tested on GraphQlRequestBody, and the cost limit and the general error in process.
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>GraphQL schema</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>New contract, written from the code.
+</code></pre>
+
+<p>GraphQL schema</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unitReportsQuery.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>The first query generated and checked against the schema.
+</code></pre>
+
+<p>Report list of a unit over REST</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitReportsController.cs</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Keeps answering as today for clients and scripts.
+</code></pre>
+
+<p>Report list of a unit in the frontend</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Turns the GraphQL list into the list shape the hooks read; ReportsApi.test.ts pins it.
+</code></pre>
+
+<p>Report list of a unit in the frontend</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/ReportsChips.tsx</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Reads the same query and shape; only the import changes.
+</code></pre>
+
+<p>Report list of a unit in the frontend</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OwnerDeleteDialog.tsx</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Counts the same list; only the import changes.
+</code></pre>
+
+<p>Right on a level</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/RbacGuardAttribute.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks RightOnLevel instead of its own copy; every REST answer stays.
+</code></pre>
+
+<p>GraphQL over HTTP</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlEndpoint.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>New contract: one JSON object by POST, with the recorded status codes.
+</code></pre>
+
+<p>GraphQL over HTTP</p>
+
+<p>Lighthouse.Frontend/src/services/Api/askGraphQl.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Sends that object and reads the error code from an answer with status 200.
+</code></pre>
+
+<p>Answer to the unit reports query</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReports.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>The backend oracle asserts the committed sample answers byte for byte.
+</code></pre>
+
+<p>Answer to the unit reports query</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Its test reads the same sample answers.
+</code></pre>
+
+<p>Blocked-mode refusal</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/BlockedModeRefusal.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>The one owner of the status and the text.
+</code></pre>
+
+<p>Blocked-mode refusal</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/BlockedModeFilter.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the shared refusal; the REST answer stays the same byte for byte.
+</code></pre>
+
+<p>Blocked-mode refusal</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/GraphQlBlockedMode.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the shared refusal.
+</code></pre>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<pre><code>The GraphQL schema: unit(level, number) and the reports field on Unit, run in process or over POST /api/graphql
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IRbacAdministrationService
+</code></pre>
+
+<pre><code>IUnitReader
+</code></pre>
+
+<pre><code>IReportQueries
+</code></pre>
+
+<pre><code>IAuthModeResolver
+</code></pre>
+
+<pre><code>A module&#x27;s GraphQL adapter depends on its own Application, on the Contracts of other contexts and on the shared kernel. Application and Domain never name Hot Chocolate. The host set-up maps the address and names modules only.
+</code></pre>
+
+<h4>Failures</h4>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<pre><code>The answer to a query for a unit&#x27;s reports
+</code></pre>
+
+<p>data for unit, or null with one error code</p>
+
+<pre><code>Two units whose lists hold the same values; why a right is missing; whether a refused unit exists
+</code></pre>
+
+<pre><code>The answer of the address to one HTTP request
+</code></pre>
+
+<p>status and body</p>
+
+<pre><code>Which internal step refused, or what exception was thrown
+</code></pre>
+
+<pre><code>The schema text built from the code
+</code></pre>
+
+<p>text</p>
+
+<pre><code>Whether a field&#x27;s check runs, only that it is declared
+</code></pre>
+
+<pre><code>What the Reports tab shows
+</code></pre>
+
+<p>loading look, list, empty text, could-not-load text with Retry, or no-access text without Retry</p>
+
+<pre><code>A slow answer from one that never comes
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>answer to a unit query</p>
+
+<pre><code>For a refused unit (not-allowed): the whole serialized answer is equal as text, every message, path, location and extension included; only the unit number the caller sent may differ. For every other pair: data and error codes are equal; message wording, timing and trace ids do not count.
+</code></pre>
+
+<p>schema text</p>
+
+<pre><code>Byte for byte, with LF line ends and one final newline.
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>RightOnLevel.For</p>
+
+<p>(LevelId level, RbacGuardRequirement leafUnitRight) -&gt; RbacGuardRequirement or none</p>
+
+<p>unit</p>
+
+<p>(level: Int!, number: Int!) -&gt; Unit or null with code not-allowed or not-found</p>
+
+<p>Unit.reports</p>
+
+<p>UnitId -&gt; UnitReports { reports creationBlockedByCap communityCap }</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<pre><code>A denied read is told not found, as REST does.
+</code></pre>
+
+<pre><code>The answer then cannot tell a missing right from a missing unit, and the screen cannot say which it is.
+</code></pre>
+
+<pre><code>A caller without the right on a stored unit of level 2 reads not found and believes the unit was deleted.
+</code></pre>
+
+<pre><code>A guard on the entry field unit alone protects every field below it.
+</code></pre>
+
+<pre><code>The access rule belongs to each field a module adds, not to the path that leads there.
+</code></pre>
+
+<pre><code>A later entry field returns a Unit without the guard; its reports field would answer for a unit the caller may not read.
+</code></pre>
+
+<h3>Claims</h3>
+
+<p>None.</p>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>A unit of any level from 1 up, read with the right: its list, also when empty
+</code></pre>
+
+<p>None.</p>
+
+<p>Admitted</p>
+
+<pre><code>No access rules in force: everybody reads every stored unit
+</code></pre>
+
+<p>None.</p>
+
+<p>Excluded</p>
+
+<pre><code>A Unit with a level or number other than the one asked for
+</code></pre>
+
+<p>None.</p>
+
+<p>Excluded</p>
+
+<pre><code>A field on Query, Mutation or Unit without a declared check: the fast tests name it
+</code></pre>
+
+<p>None.</p>
+
+<p>Excluded</p>
+
+<pre><code>An answer with exception text, stack or type name
+</code></pre>
+
+<p>None.</p>
+
+<p>Unknown</p>
+
+<pre><code>Whether the program starts and answers on Windows, macOS, Standalone and PostgreSQL; the packaging and verify workflows show it
+</code></pre>
+
+<p>Maintainer, through CI</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<pre><code>A reader without the right never gets data of a unit nor learns that it exists
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>unit and Unit.reports carry UnitRead -&gt; the check in Access runs before the resolver -&gt; RightOnLevel -&gt; IRbacAdministrationService -&gt; not-allowed, with the same whole answer for a stored and a missing unit. A field without a declaration is named by the access rule over the schema that Program.AddGraphQlSchema builds; UnitRead without a unit key stops the build.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>A stored unit with reports gives its list
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>UnitId from the arguments -&gt; IUnitReader.Exists -&gt; IReportQueries.List -&gt; UnitReports.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>The list, and its refusal, reach the Reports tab
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>unit query at /api/graphql -&gt; askGraphQl -&gt; ReportsApi.getReports -&gt; useOwnerReports -&gt; ReportsTab. The no-access text is reached when the right goes away while the page is open, because the unit page itself refuses first. ReportsTab.access.test loads a list, refuses the next read with not-allowed, and sees the no-access text, the list gone and no Retry; a blocked-mode 403 shows the could-not-load text with Retry.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>A query ends
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>Indeterminate</p>
+
+<pre><code>Not applicable: one bounded request and answer with no waiting on another party&#x27;s progress.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: the right stays while the page is open
+</code></pre>
+
+<pre><code>No data after the right is gone on the next read: the refusal replaces the list that was shown before
+</code></pre>
+
+<pre><code>The list shown before the refusal stays dimmed until the answer comes
+</code></pre>
+
+<pre><code>The old list shown after a refusal, although the query cache still holds it
+</code></pre>
+
+<pre><code>One read may race with the change of the right
+</code></pre>
+
+<p>Reports module</p>
+
+<h4>Y2</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: resolvers do not throw
+</code></pre>
+
+<pre><code>The general error, and the exception in the log
+</code></pre>
+
+<pre><code>The list shows its could-not-load text with Retry
+</code></pre>
+
+<pre><code>Exception text in the answer
+</code></pre>
+
+<pre><code>Operators need the log to see the cause
+</code></pre>
+
+<p>Host set-up</p>
+
+<h4>Y3</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: one query is cheap
+</code></pre>
+
+<pre><code>Other requests keep being served
+</code></pre>
+
+<pre><code>A query that reads the lists of 50 units or more is refused before it runs
+</code></pre>
+
+<pre><code>Limits or weights taken away to let a query pass
+</code></pre>
+
+<pre><code>A request may still read the lists of up to 47 units
+</code></pre>
+
+<p>Host set-up</p>
+
+<h4>Y4</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: browser and server have the same version
+</code></pre>
+
+<pre><code>Data stays correct
+</code></pre>
+
+<pre><code>An old tab shows its could-not-load look until reloaded
+</code></pre>
+
+<pre><code>A wrong value shown because a field changed its meaning
+</code></pre>
+
+<pre><code>Known and accepted until the schema is stable
+</code></pre>
+
+<p>Reports module</p>
+
+<h4>Y5</h4>
+
+<p>Bypass</p>
+
+<pre><code>An answer to an MVC request passes filters that this address does not
+</code></pre>
+
+<pre><code>Blocked mode and safe errors hold here through their own checks
+</code></pre>
+
+<pre><code>Different body shape from REST
+</code></pre>
+
+<pre><code>A protection of the REST address missing here
+</code></pre>
+
+<pre><code>A filter added to MVC later must be asked for here as well
+</code></pre>
+
+<p>Host set-up</p>
+
+<h4>Y6</h4>
+
+<p>Bypass</p>
+
+<pre><code>Only the committed schema file changes, so the backend tests are not selected
+</code></pre>
+
+<pre><code>The frontend run still checks its queries against the file
+</code></pre>
+
+<pre><code>None once the file is in the backend selection rule
+</code></pre>
+
+<pre><code>A schema file that differs from the code on main
+</code></pre>
+
+<pre><code>None
+</code></pre>
+
+<p>CI selection rule</p>
+
+<h4>Y7</h4>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>The generation of the frontend types
+</code></pre>
+
+<pre><code>Every build and test command generates first
+</code></pre>
+
+<pre><code>The command stops and names the query and the field
+</code></pre>
+
+<pre><code>A build with stale types
+</code></pre>
+
+<pre><code>An IDE run outside the scripts needs one generation by hand
+</code></pre>
+
+<p>Frontend build</p>
+
+<h3>Architectural tests</h3>
+
+<h4>T1</h4>
+
+<pre><code>A row of the existing law that every entry declares its access: every field on Query, Mutation and Unit of the schema that Program.AddGraphQlSchema builds declares its check; a field without one, or a marker without a real reason, is named. Made-up schema parts show that each is named, and that UnitRead on a field without a unit key stops the schema build
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~EveryActionDeclaresItsAccessArchitectureTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>T2</h4>
+
+<pre><code>A context reaches another context only through its Contracts, so no module names another module&#x27;s schema types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ContextContractsArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>T3</h4>
+
+<pre><code>The Reports module never sees who is asking
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ReportsModuleArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h3>Contract tests</h3>
+
+<h4>T4</h4>
+
+<pre><code>The committed schema equals the schema that Program.AddGraphQlSchema builds, and no name in it contains Team or Portfolio
+</code></pre>
+
+<p>GraphQL schema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<pre><code>The schema text built from the code, with LF line ends
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~CommittedGraphQlSchemaTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>T5</h4>
+
+<pre><code>The frontend&#x27;s queries fit the committed schema; one that asks for an unknown field stops the build and is named
+</code></pre>
+
+<p>GraphQL schema</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unitReportsQuery.ts</p>
+
+<pre><code>The build ends with the query and the field named
+</code></pre>
+
+<p>Lighthouse.Frontend/codegen.ts</p>
+
+<pre><code>pnpm --dir Lighthouse.Frontend build-docker
+</code></pre>
+
+<h4>T6</h4>
+
+<pre><code>The address keeps the protections of the REST address
+</code></pre>
+
+<p>GraphQL over HTTP</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlEndpoint.cs</p>
+
+<p>Lighthouse.Frontend/src/services/Api/askGraphQl.ts</p>
+
+<pre><code>Not signed in 401; blocked mode 403 with the REST text; a valid API key is answered; GET 405; text/plain 415; one refused body arrives with its status and error shape
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/GraphQlAddressWireContractTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~GraphQlAddressWireContractTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>T7</h4>
+
+<pre><code>The frontend reads the answer the backend really gives, and maps it to the list shape of the screens
+</code></pre>
+
+<p>Answer to the unit reports query</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/unit-reports-answer.json</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts</p>
+
+<pre><code>From the sample list: owner level and number filled, thenAndNow for true and false and left out for null. From the sample refusal: ApiError 403 with problemCode not-allowed. The backend oracle asserts the same two files
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.test.ts</p>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApi.test.ts
+</code></pre>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/RightOnLevel.cs</p>
+
+<p>Create</p>
+
+<pre><code>Which right counts on which level
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/UnitAccessCheck.cs</p>
+
+<p>Create</p>
+
+<pre><code>Enforces the declared check on a field
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/GraphQlBlockedMode.cs</p>
+
+<p>Create</p>
+
+<pre><code>Refuses this address in blocked mode
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/GraphQl/UnitQuery.cs</p>
+
+<p>Create</p>
+
+<pre><code>The entry field unit, with its cost weight
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/GraphQl/UnitType.cs</p>
+
+<p>Create</p>
+
+<pre><code>The type Unit with its key
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportsField.cs</p>
+
+<p>Create</p>
+
+<pre><code>Adds reports to Unit, with its cost weight
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReports.cs</p>
+
+<p>Create</p>
+
+<pre><code>The list with its cap facts as a GraphQL type
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportSummaryType.cs</p>
+
+<p>Create</p>
+
+<pre><code>One listed report as a GraphQL type, without ownerKind
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlApi.cs</p>
+
+<p>Create</p>
+
+<pre><code>Schema options: cost analyser with its limit, no introspection, no exception details
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Host/UnexpectedGraphQlErrors.cs</p>
+
+<p>Create</p>
+
+<pre><code>Turns an unexpected exception into a general error and logs it
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/RbacGuardAttribute.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Asks RightOnLevel
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Offers its schema part, the access check, as a method of its own
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Offers its schema part as a method of its own
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Offers its schema part as a method of its own
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Extend</p>
+
+<pre><code>AddGraphQlSchema, the one method that joins all schema parts; maps the address
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj</p>
+
+<p>Extend</p>
+
+<pre><code>The three Hot Chocolate core packages and the build check that refuses a ChilliCream package
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/packages.lock.json</p>
+
+<p>Extend</p>
+
+<pre><code>Written by restore
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/packages.lock.json</p>
+
+<p>Extend</p>
+
+<pre><code>Written by restore
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/packages.lock.json</p>
+
+<p>Extend</p>
+
+<pre><code>Written by restore, only if it changes
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/packages.lock.json</p>
+
+<p>Extend</p>
+
+<pre><code>Written by restore, only if it changes
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Lists the new Access types: BlockedModeRefusal under Domain, RightOnLevel, UnitRefusalCodes and the two attributes under Contracts, the check and the blocked-mode filter under the new GraphQL list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Lists the GraphQL layer and its types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Lists the new host types
+</code></pre>
+
+<p>Scripts/test-selection/path-classifier.sh</p>
+
+<p>Extend</p>
+
+<pre><code>A changed schema file or sample answer selects the backend tests
+</code></pre>
+
+<p>Scripts/test-selection/test-path-classifier.sh</p>
+
+<p>Extend</p>
+
+<pre><code>Cases for the schema file and a sample answer
+</code></pre>
+
+<p>.gitattributes</p>
+
+<p>Extend</p>
+
+<pre><code>schema.graphql is checked out with LF; the sample answers already are, as JSON files
+</code></pre>
+
+<p>.gitignore</p>
+
+<p>Extend</p>
+
+<pre><code>Ignores the generated types
+</code></pre>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Create</p>
+
+<pre><code>Written from the code
+</code></pre>
+
+<p>Lighthouse.Frontend/codegen.ts</p>
+
+<p>Create</p>
+
+<pre><code>Generates the types from schema.graphql and the queries
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/askGraphQl.ts</p>
+
+<p>Create</p>
+
+<pre><code>Sends one named operation and maps errors to ApiError
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/index.ts</p>
+
+<p>Create</p>
+
+<pre><code>The one public entry of the module
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts</p>
+
+<p>Create</p>
+
+<pre><code>Narrow port and its adapter
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unitReportsQuery.ts</p>
+
+<p>Create</p>
+
+<pre><code>The query of the list, typed by generation
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/useOwnerReports.ts</p>
+
+<p>Create</p>
+
+<pre><code>Moved; does not retry a final refusal
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Moved; shows the no-access text for the code not-allowed, in place of the list
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/reportReadFailures.ts</p>
+
+<p>Create</p>
+
+<pre><code>Moved; the code not-allowed joins the final refusals
+</code></pre>
+
+<p>Lighthouse.Frontend/package.json</p>
+
+<p>Extend</p>
+
+<pre><code>Generation first in the six commands; the generator as a development dependency
+</code></pre>
+
+<p>Lighthouse.Frontend/pnpm-lock.yaml</p>
+
+<p>Extend</p>
+
+<pre><code>Written by install
+</code></pre>
+
+<p>Lighthouse.Frontend/biome.json</p>
+
+<p>Extend</p>
+
+<pre><code>Moved path; generated types and sample answers left out
+</code></pre>
+
+<p>Lighthouse.Frontend/.fallowrc.json</p>
+
+<p>Extend</p>
+
+<pre><code>The zone modules with its import rules; services may import it
+</code></pre>
+
+<p>Lighthouse.Frontend/src/layerBoundaries.enforcement.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The two report entries become one, to the module&#x27;s public entry; the counts follow
+</code></pre>
+
+<p>Lighthouse.Frontend/src/levelNumberPlaces.enforcement.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Moved path
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Hands out reportsApi, imported from ReportsApi.ts itself
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Loses getReports; import paths
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/UsageData/usageDataReporter.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Import path
+</code></pre>
+
+<p>Lighthouse.Frontend/src/App.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Import paths, each from its file, so the reports page still loads on demand
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/ReportsChips.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Import path
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Import path
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OwnerDeleteDialog.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Import path
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Import path
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Import path
+</code></pre>
+
+<p>Lighthouse.Frontend/src/tests/ReportsTestKit.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Import paths; stands in for ReportsApi
+</code></pre>
+
+<p>Lighthouse.Frontend/src/tests/BulkReportsTestKit.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Import paths
+</code></pre>
+
+<p>Lighthouse.Frontend/src/tests/ReportPrintTestKit.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Import paths
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitReadAttribute.cs</p>
+
+<p>Create</p>
+
+<pre><code>Declares that a field needs the read right on its unit
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/ChecksAccessItselfAttribute.cs</p>
+
+<p>Create</p>
+
+<pre><code>Declares, with a reason, that a field checks access itself
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlEndpoint.cs</p>
+
+<p>Create</p>
+
+<pre><code>Maps the POST address, runs the request and writes the answer
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlRequestBody.cs</p>
+
+<p>Create</p>
+
+<pre><code>Reads the body up to 100 KB, turns it into a request or a refusal with its status, and names the operation safely for the log
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Lists the two attributes among the types other contexts reach that are not published shapes; the code constants are compiled in and leave no edge
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitRefusalCodes.cs</p>
+
+<p>Create</p>
+
+<pre><code>The codes not-allowed and not-found, once
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/BlockedModeRefusal.cs</p>
+
+<p>Create</p>
+
+<pre><code>Status and text of the blocked-mode refusal, once
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/BlockedModeFilter.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Reads BlockedModeRefusal; its answer stays byte for byte
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembershipArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The new GraphQL list joins AccessLists
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Adds the GraphQL adapter layer of Access
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingUnitTestPlacementTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Adds the test folder of the GraphQL adapter layer
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Adds the GraphQL adapter layer of Organisation set-up
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Adds the GraphQL adapter layer of Reports
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembershipArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>A GraphQL adapter type may reach only the kernel without being asked to move to the Domain
+</code></pre>
+
+<p>Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Gets the reportsApi member
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.reportsAndDeliveries.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Stands in for reportsApi; import paths
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.states.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Stands in for reportsApi
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Stands in for reportsApi
+</code></pre>
+
+<p>Lighthouse.Frontend/src/hooks/unitListsOwnChanges.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Stands in for reportsApi
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Stands in for reportsApi; import paths
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Loses the getReports cases, which ReportsApi.test.ts takes over; import paths
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetail.reportsTab.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Mocked paths
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetail.reportsTab.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Mocked paths
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Mocked paths
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitDetail.anyLevel.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Mocked path
+</code></pre>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md</p>
+
+<p>Extend</p>
+
+<pre><code>Map and rows: Organisation set-up depends on Access for declarations and refusal codes in Contracts; the exception for Organisation set-up goes
+</code></pre>
+
+<p>ARCHITECTURE.md</p>
+
+<p>Extend</p>
+
+<pre><code>Section 4 draws that edge and says declarations only; adds the frontend zone modules
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~Acceptance.GraphQl|FullyQualifiedName~EveryActionDeclaresItsAccessArchitectureTest|FullyQualifiedName~RightOnLevelTest|FullyQualifiedName~GraphQlRequestBodyTest|FullyQualifiedName~BlockedModeFilterTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~GraphQlAddressWireContractTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+pnpm --dir Lighthouse.Frontend test src/modules/reports src/services/Api/askGraphQl.test.ts
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~Tests.Architecture)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+bash Scripts/test-selection/test-path-classifier.sh
+dotnet build Lighthouse.Backend/Lighthouse.sln
+pnpm --dir Lighthouse.Frontend build-docker
+pnpm --dir Lighthouse.Frontend build
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/GraphQlAtThePortTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/GraphQlAddressWireContractTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Contracts/RightOnLevelTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/GraphQlRequestBodyTest.cs</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.access.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/services/Api/askGraphQl.test.ts</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.test.ts</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/unit-reports-answer.json</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/not-allowed-answer.json</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Run the query unit(level, number) { level number reports { creationBlockedByCap communityCap reports { id name templateKey createdOn thenRebuildable } } } on the built schema as a reader of one unit, for units stored on levels 1, 2 and 3 with reports of their own, for a unit the caller may not read, and for numbers no unit has
+</code></pre>
+
+<pre><code>A readable unit gives exactly the reports stored for it, with the names, days and cap facts the scenario stored. Without the right: null and not-allowed, and the whole serialized answer is the same text for a stored and a missing unit, only the number the caller sent may differ. With the right: null and not-found for a missing number and for a number that exists only on another level. The list answer and one refusal equal the two committed sample answers byte for byte.
+</code></pre>
+
+<pre><code>A guard that always allows, one that checks existence first, one that ignores the level, one that words the refusal of a stored unit differently, or a list read by number alone makes a scenario fail.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P9</p>
+
+<p>P10</p>
+
+<p>P11</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Commit 1: RequirementAt goes from RbacGuardAttribute to RightOnLevel in Modules/Access/Contracts, and the blocked-mode status and text go from BlockedModeFilter to BlockedModeRefusal in Modules/Access/Domain; the two REST filters ask them. Follow-up: the GraphQL check and the GraphQL blocked-mode filter use the same owners. Commit 2: the report files move into src/modules/reports by the recorded mapping, with index.ts as the public entry; renames, imports and path strings only. Follow-up: getReports changes behind ReportsApi in one place. Per file: RightOnLevel.cs: not-applicable, new file. UnitAccessCheck.cs: not-applicable, new file. GraphQlBlockedMode.cs: not-applicable, new file. UnitQuery.cs: not-applicable, new file. UnitType.cs: not-applicable, new file. UnitReportsField.cs: not-applicable, new file. UnitReports.cs: not-applicable, new file. ReportSummaryType.cs: not-applicable, new file. GraphQlApi.cs: not-applicable, new file. UnexpectedGraphQlErrors.cs: not-applicable, new file. RbacGuardAttribute.cs: split-now, commit 1: RequirementAt goes to RightOnLevel.cs. AccessModule.cs: not-applicable, one type and nothing to split. OrganisationSetupModule.cs: not-applicable, one type and nothing to split. ReportsModule.cs: not-applicable, one type and nothing to split. Program.cs: not-applicable, one type; the new method has no older code to take over. Lighthouse.Backend.csproj: not-applicable, a build file. Lighthouse.Backend/packages.lock.json: generated by the package restore. Lighthouse.Backend.Tests/packages.lock.json: generated by the package restore. Lighthouse.Migrations.Postgres/packages.lock.json: generated by the package restore. Lighthouse.Migrations.Sqlite/packages.lock.json: generated by the package restore. AccessAndLicensingMembership.cs: not-applicable, one type; a list grows. ReportsMembership.cs: not-applicable, holds the map and the small records of its rows; only rows are added, and a split belongs to the architecture tests as a whole. PlatformLaneMembership.cs: not-applicable, same reason as ReportsMembership.cs. path-classifier.sh: not-applicable, one rule changes. test-path-classifier.sh: not-applicable, a case is added. .gitattributes: not-applicable, a settings file. .gitignore: not-applicable, a settings file. schema.graphql: generated from the code. codegen.ts: not-applicable, new file. askGraphQl.ts: not-applicable, new file. index.ts: not-applicable, new file. ReportsApi.ts: not-applicable, new file. unitReportsQuery.ts: not-applicable, new file. useOwnerReports.ts: moved in commit 2, one hook. ReportsTab.tsx: moved in commit 2, one component. reportReadFailures.ts: moved in commit 2, one rule. package.json: not-applicable, a settings file. pnpm-lock.yaml: generated by pnpm install. biome.json: not-applicable, a settings file. .fallowrc.json: not-applicable, a settings file. layerBoundaries.enforcement.test.ts: not-applicable, a list entry changes. levelNumberPlaces.enforcement.test.ts: not-applicable, a path string changes. ApiServiceContext.ts: not-applicable, the interface and the one object that fills it; a member is added. ReportService.ts: not-applicable, holds its interface, its class and answer schemas; it goes away with the last report operation. usageDataReporter.ts: not-applicable, only import lines change. App.tsx: not-applicable, only import lines change. ReportsChips.tsx: not-applicable, only import lines change. OverviewDashboard.tsx: not-applicable, only import lines change. OwnerDeleteDialog.tsx: not-applicable, only import lines change. LeafUnitDetail.tsx: not-applicable, only import lines change. UpperUnitOnItsLevel.tsx: not-applicable, only import lines change. ReportsTestKit.tsx: not-applicable, one test kit; a stand-in for reportsApi is added. BulkReportsTestKit.tsx: not-applicable, a test kit with the types of its scene; only imports change. ReportPrintTestKit.tsx: not-applicable, a test kit with the types of its scene; only imports change. UnitReadAttribute.cs: not-applicable, new file. ChecksAccessItselfAttribute.cs: not-applicable, new file. GraphQlEndpoint.cs: not-applicable, new file. GraphQlRequestBody.cs: not-applicable, new file. ContextContractsMembership.cs: not-applicable, same reason as ReportsMembership.cs. UnitRefusalCodes.cs: not-applicable, new file. BlockedModeRefusal.cs: not-applicable, new file. BlockedModeFilter.cs: split-now, commit 1: status and text go to BlockedModeRefusal.cs. AccessAndLicensingMembershipArchUnitTest.cs: not-applicable, one rule class with its made-up fixture types; one list is joined. AccessModuleBoundariesArchUnitTest.cs: not-applicable, one rule class with its made-up fixture types; one row is added. AccessAndLicensingUnitTestPlacementTest.cs: not-applicable, one rule class with its made-up fixture types; one row is added. OrganisationSetupModuleBoundariesArchUnitTest.cs: not-applicable, one type and nothing to split. ReportsModuleBoundariesArchUnitTest.cs: not-applicable, one rule class with its made-up fixture types; one row is added. ReportsMembershipArchUnitTest.cs: not-applicable, one type and nothing to split. MockApiServiceProvider.ts: not-applicable, a member is added. DataOverviewTable.reportsAndDeliveries.test.tsx: not-applicable, a test file; stand-in or path only. DataOverviewTable.states.test.tsx: not-applicable, a test file; stand-in or path only. DataOverviewTable.test.tsx: not-applicable, a test file; stand-in or path only. unitListsOwnChanges.test.tsx: not-applicable, a test file; stand-in or path only. OverviewDashboard.test.tsx: not-applicable, a test file; stand-in or path only. ReportService.test.ts: not-applicable, a test file; stand-in or path only. PortfolioDetail.reportsTab.test.tsx: not-applicable, a test file; stand-in or path only. TeamDetail.reportsTab.test.tsx: not-applicable, a test file; stand-in or path only. UnitAddress.test.tsx: not-applicable, a test file; stand-in or path only. UnitDetail.anyLevel.test.tsx: not-applicable, a test file; stand-in or path only. EveryActionDeclaresItsAccessArchitectureTest.cs: not-applicable, one rule class; rows and made-up fields are added. Every other file under the three moved report folders: moved in commit 2, kept whole as it is, because a split inside a move hides the move. adr-270-bounded-contexts-context-map-and-module-layout.md: not-applicable, a document. ARCHITECTURE.md: not-applicable, a document. UnitReportsOverGraphQlTest.cs: not-applicable, new file.
+</code></pre>
+
+<pre><code>Every REST status per right and level, and every screen, word and address of the reports pages; the blocked-mode answer of REST byte for byte
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Adapters/Http/RbacGuardAttributeTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~RbacGuardAttributeTest|FullyQualifiedName~BlockedModeFilterTest|FullyQualifiedName~UnitReportRoutesGuardTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~Tests.Architecture)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+pnpm --dir Lighthouse.Frontend test
+pnpm --dir Lighthouse.Frontend build
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>RightOnLevel</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/RightOnLevel.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Holds the mapping that is private in RbacGuardAttribute today; no published owner exists.
+</code></pre>
+
+<p>UnitAccessCheck</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/UnitAccessCheck.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The REST guard is an MVC filter and does not run for GraphQL.
+</code></pre>
+
+<p>GraphQlBlockedMode</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/GraphQlBlockedMode.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>BlockedModeFilter is an MVC filter and does not run for GraphQL.
+</code></pre>
+
+<p>UnitQuery</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/GraphQl/UnitQuery.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No schema exists in the product.
+</code></pre>
+
+<p>UnitType</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/GraphQl/UnitType.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No schema exists in the product.
+</code></pre>
+
+<p>UnitReportsField</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportsField.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The controllers translate for REST only.
+</code></pre>
+
+<p>UnitReports</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReports.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Schema types are the module&#x27;s own types.
+</code></pre>
+
+<p>ReportSummaryType</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportSummaryType.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>ReportSummary carries the deprecated owner kind, so it is not exposed.
+</code></pre>
+
+<p>GraphQlApi</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlApi.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Nothing sets up a GraphQL server today.
+</code></pre>
+
+<p>UnexpectedGraphQlErrors</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Host/UnexpectedGraphQlErrors.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The REST exception filters are MVC filters.
+</code></pre>
+
+<p>RequirementAt</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/RbacGuardAttribute.cs:60</p>
+
+<p>Extend</p>
+
+<pre><code>Its mapping moves out; its answers stay.
+</code></pre>
+
+<p>AddAccess</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>The context&#x27;s start-up registers its own types.
+</code></pre>
+
+<p>AddOrganisationSetup</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:17</p>
+
+<p>Extend</p>
+
+<pre><code>The context&#x27;s start-up registers its own types.
+</code></pre>
+
+<p>AddReports</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>The context&#x27;s start-up registers its own types.
+</code></pre>
+
+<p>MapControllers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:217</p>
+
+<p>Extend</p>
+
+<pre><code>The one composition root.
+</code></pre>
+
+<p>PackageReference</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj:33</p>
+
+<p>Extend</p>
+
+<pre><code>The one package list of the backend.
+</code></pre>
+
+<p>dependencies</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/packages.lock.json:3</p>
+
+<p>Extend</p>
+
+<pre><code>Docker restores in locked mode.
+</code></pre>
+
+<p>dependencies</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/packages.lock.json:3</p>
+
+<p>Extend</p>
+
+<pre><code>Holds the same dependency closure.
+</code></pre>
+
+<p>dependencies</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/packages.lock.json:3</p>
+
+<p>Extend</p>
+
+<pre><code>Holds the same dependency closure.
+</code></pre>
+
+<p>dependencies</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/packages.lock.json:3</p>
+
+<p>Extend</p>
+
+<pre><code>Holds the same dependency closure.
+</code></pre>
+
+<p>AccessContracts</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:56</p>
+
+<p>Extend</p>
+
+<pre><code>The compiled Access types must equal this list.
+</code></pre>
+
+<p>ReportsLayer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>The compiled Reports types must equal this map.
+</code></pre>
+
+<p>PlatformMove</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneMembership.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>The compiled platform types must equal this map.
+</code></pre>
+
+<p>BACKEND_REGEX</p>
+
+<p>Scripts/test-selection/path-classifier.sh:9</p>
+
+<p>Extend</p>
+
+<pre><code>The one selection rule for the backend tests.
+</code></pre>
+
+<p>assert</p>
+
+<p>Scripts/test-selection/test-path-classifier.sh:15</p>
+
+<p>Extend</p>
+
+<pre><code>The rule&#x27;s own test.
+</code></pre>
+
+<p>openapi</p>
+
+<p>.gitattributes:60</p>
+
+<p>Extend</p>
+
+<pre><code>Same treatment as the committed OpenAPI file.
+</code></pre>
+
+<p>Lighthouse.Frontend/coverage</p>
+
+<p>.gitignore:410</p>
+
+<p>Extend</p>
+
+<pre><code>The one ignore list for the frontend&#x27;s output.
+</code></pre>
+
+<p>schema</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>CreateNew</p>
+
+<pre><code>No committed schema exists.
+</code></pre>
+
+<p>codegen</p>
+
+<p>Lighthouse.Frontend/codegen.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>No type generation exists.
+</code></pre>
+
+<p>askGraphQl</p>
+
+<p>Lighthouse.Frontend/src/services/Api/askGraphQl.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>BaseApiService serves REST addresses with hand-written schemas.
+</code></pre>
+
+<p>index</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/index.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>src/modules does not exist yet.
+</code></pre>
+
+<p>ReportsApi</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>IReportService is the REST service; its method names are kept.
+</code></pre>
+
+<p>unitReportsQuery</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unitReportsQuery.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>No query exists.
+</code></pre>
+
+<p>useOwnerReports</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/useOwnerReports.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Moved from src/pages/Common/Reports/useOwnerReports.ts with its query key.
+</code></pre>
+
+<p>ReportsTab</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>Moved from src/pages/Common/Reports/ReportsTab.tsx.
+</code></pre>
+
+<p>reportReadFailures</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/reportReadFailures.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Moved from src/pages/Common/Reports/reportReadFailures.ts.
+</code></pre>
+
+<p>build-docker</p>
+
+<p>Lighthouse.Frontend/package.json:14</p>
+
+<p>Extend</p>
+
+<pre><code>The one place the commands are defined.
+</code></pre>
+
+<p>lockfileVersion</p>
+
+<p>Lighthouse.Frontend/pnpm-lock.yaml:2</p>
+
+<p>Extend</p>
+
+<pre><code>The frontend&#x27;s lock file.
+</code></pre>
+
+<p>printPageState</p>
+
+<p>Lighthouse.Frontend/biome.json:231</p>
+
+<p>Extend</p>
+
+<pre><code>Names a moved file.
+</code></pre>
+
+<p>zones</p>
+
+<p>Lighthouse.Frontend/.fallowrc.json:4</p>
+
+<p>Extend</p>
+
+<pre><code>The one layer rule of the frontend.
+</code></pre>
+
+<p>ALLOWED_LEAKS</p>
+
+<p>Lighthouse.Frontend/src/layerBoundaries.enforcement.test.ts:19</p>
+
+<p>Extend</p>
+
+<pre><code>Names two moved files; the list does not grow.
+</code></pre>
+
+<p>reportPrintRoutes</p>
+
+<p>Lighthouse.Frontend/src/levelNumberPlaces.enforcement.test.ts:13</p>
+
+<p>Extend</p>
+
+<pre><code>Names a moved file.
+</code></pre>
+
+<p>reportService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts:122</p>
+
+<p>Extend</p>
+
+<pre><code>The one place services are handed to the screens.
+</code></pre>
+
+<p>getReports</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.ts:34</p>
+
+<p>Extend</p>
+
+<pre><code>Stays the adapter for the operations that have not moved.
+</code></pre>
+
+<p>ReportTemplateKey</p>
+
+<p>Lighthouse.Frontend/src/services/UsageData/usageDataReporter.ts:3</p>
+
+<p>Extend</p>
+
+<pre><code>Imports a moved type.
+</code></pre>
+
+<p>reportPrintRoutes</p>
+
+<p>Lighthouse.Frontend/src/App.tsx:33</p>
+
+<p>Extend</p>
+
+<pre><code>Mounts moved pages.
+</code></pre>
+
+<p>useOwnerReports</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/ReportsChips.tsx:12</p>
+
+<p>Extend</p>
+
+<pre><code>Reads the same list.
+</code></pre>
+
+<p>IReportOwner</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx:36</p>
+
+<p>Extend</p>
+
+<pre><code>Imports a moved type.
+</code></pre>
+
+<p>useOwnerReports</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OwnerDeleteDialog.tsx:5</p>
+
+<p>Extend</p>
+
+<pre><code>Reads the same list.
+</code></pre>
+
+<p>ReportsTab</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx:46</p>
+
+<p>Extend</p>
+
+<pre><code>Mounts moved components.
+</code></pre>
+
+<p>ReportsTab</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx:49</p>
+
+<p>Extend</p>
+
+<pre><code>Mounts moved components.
+</code></pre>
+
+<p>LIGHTSPEED</p>
+
+<p>Lighthouse.Frontend/src/tests/ReportsTestKit.tsx:45</p>
+
+<p>Extend</p>
+
+<pre><code>The one test kit of the reports pages.
+</code></pre>
+
+<p>import</p>
+
+<p>Lighthouse.Frontend/src/tests/BulkReportsTestKit.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Imports moved files.
+</code></pre>
+
+<p>import</p>
+
+<p>Lighthouse.Frontend/src/tests/ReportPrintTestKit.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Imports moved files.
+</code></pre>
+
+<p>List</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportQueries.cs:9</p>
+
+<p>Reuse</p>
+
+<pre><code>Already answers the list and the cap for a unit on any level.
+</code></pre>
+
+<p>Exists</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:23</p>
+
+<p>Reuse</p>
+
+<pre><code>Answers per level and number.
+</code></pre>
+
+<p>CanSatisfyRequirementAsync</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IRbacAdministrationService.cs:44</p>
+
+<p>Reuse</p>
+
+<pre><code>The one access decision.
+</code></pre>
+
+<p>ServicePortHarness</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ServicePortHarness.cs:28</p>
+
+<p>Reuse</p>
+
+<pre><code>Runs the services with a real database and no host.
+</code></pre>
+
+<p>WireContractTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/WireContractTest.cs:17</p>
+
+<p>Reuse</p>
+
+<pre><code>The one base a wire contract starts a host on.
+</code></pre>
+
+<p>OpenApiDocumentWriter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiDocumentWriter.cs:13</p>
+
+<p>Reuse</p>
+
+<pre><code>Model for the committed schema file; not shared, because it writes OpenAPI.
+</code></pre>
+
+<p>WidgetBody</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/WidgetShell.tsx:216</p>
+
+<p>Reuse</p>
+
+<pre><code>Shows a failure text, and leaves Retry out when none is given.
+</code></pre>
+
+<p>UnitReadAttribute</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitReadAttribute.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>RbacGuardAttribute is an MVC filter; a schema field needs a plain declaration that other contexts may name.
+</code></pre>
+
+<p>ChecksAccessItselfAttribute</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/ChecksAccessItselfAttribute.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The REST markers live in an adapter, which other contexts may not name.
+</code></pre>
+
+<p>GraphQlEndpoint</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlEndpoint.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The package&#x27;s own endpoint brings the Nitro package.
+</code></pre>
+
+<p>GraphQlRequestBody</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlRequestBody.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Nothing reads a GraphQL request body without the AspNetCore package.
+</code></pre>
+
+<p>ReachedButNotPublished</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:153</p>
+
+<p>Extend</p>
+
+<pre><code>The compiled types other contexts reach must equal this map.
+</code></pre>
+
+<p>UnitRefusalCodes</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitRefusalCodes.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No published owner of refusal codes exists.
+</code></pre>
+
+<p>BlockedModeRefusal</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/BlockedModeRefusal.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The text is a literal inside BlockedModeFilter today.
+</code></pre>
+
+<p>ObjectResult</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/BlockedModeFilter.cs:41</p>
+
+<p>Extend</p>
+
+<pre><code>Its literal moves out; its answer stays.
+</code></pre>
+
+<p>AccessLists</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembershipArchUnitTest.cs:73</p>
+
+<p>Extend</p>
+
+<pre><code>Joins the Access lists that must equal the compiled types.
+</code></pre>
+
+<p>TypesByLayer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs:91</p>
+
+<p>Extend</p>
+
+<pre><code>The one layer rule of Access.
+</code></pre>
+
+<p>ReadFolderOfEachSubject</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingUnitTestPlacementTest.cs:72</p>
+
+<p>Extend</p>
+
+<pre><code>The one placement rule for the unit tests of Access.
+</code></pre>
+
+<p>TypesByLayer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs:33</p>
+
+<p>Extend</p>
+
+<pre><code>The one layer rule of Organisation set-up.
+</code></pre>
+
+<p>TypesByLayer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs:94</p>
+
+<p>Extend</p>
+
+<pre><code>The one layer rule of Reports.
+</code></pre>
+
+<p>belongInTheDomain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembershipArchUnitTest.cs:549</p>
+
+<p>Extend</p>
+
+<pre><code>Judges the layer of every Reports type.
+</code></pre>
+
+<p>reportService</p>
+
+<p>Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts:141</p>
+
+<p>Extend</p>
+
+<pre><code>Builds a full set of services for tests.
+</code></pre>
+
+<p>getReports</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.reportsAndDeliveries.test.tsx:123</p>
+
+<p>Extend</p>
+
+<pre><code>Stands in for the list read.
+</code></pre>
+
+<p>getReports</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.states.test.tsx:34</p>
+
+<p>Extend</p>
+
+<pre><code>Stands in for the list read.
+</code></pre>
+
+<p>getReports</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.test.tsx:124</p>
+
+<p>Extend</p>
+
+<pre><code>Stands in for the list read.
+</code></pre>
+
+<p>getReports</p>
+
+<p>Lighthouse.Frontend/src/hooks/unitListsOwnChanges.test.tsx:138</p>
+
+<p>Extend</p>
+
+<pre><code>Stands in for the list read.
+</code></pre>
+
+<p>getReports</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.test.tsx:1039</p>
+
+<p>Extend</p>
+
+<pre><code>Stands in for the list read.
+</code></pre>
+
+<p>getReports</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.test.ts:151</p>
+
+<p>Extend</p>
+
+<pre><code>Tests the REST service.
+</code></pre>
+
+<p>ReportsTab</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetail.reportsTab.test.tsx:29</p>
+
+<p>Extend</p>
+
+<pre><code>Mocks two moved files by path.
+</code></pre>
+
+<p>ReportsTab</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetail.reportsTab.test.tsx:60</p>
+
+<p>Extend</p>
+
+<pre><code>Mocks two moved files by path.
+</code></pre>
+
+<p>ReportsTab</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx:117</p>
+
+<p>Extend</p>
+
+<pre><code>Mocks two moved files by path.
+</code></pre>
+
+<p>ReportsTab</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitDetail.anyLevel.test.tsx:46</p>
+
+<p>Extend</p>
+
+<pre><code>Mocks a moved file by path.
+</code></pre>
+
+<p>Access</p>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:210</p>
+
+<p>Extend</p>
+
+<pre><code>The one context map.
+</code></pre>
+
+<p>RBAC</p>
+
+<p>ARCHITECTURE.md:122</p>
+
+<p>Extend</p>
+
+<pre><code>The one drawing of the module edges.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>published interface</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/RightOnLevel.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Which right counts on which level
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/UnitAccessCheck.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Enforces the declared check on a field
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/GraphQlBlockedMode.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Refuses this address in blocked mode
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/GraphQl/UnitQuery.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The entry field unit, with its cost weight
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/GraphQl/UnitType.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The type Unit with its key
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportsField.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Adds reports to Unit, with its cost weight
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReports.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The list with its cap facts as a GraphQL type
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportSummaryType.cs</p>
+
+<p>Changed</p>
+
+<pre><code>One listed report as a GraphQL type, without ownerKind
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlApi.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Schema options: cost analyser with its limit, no introspection, no exception details
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Host/UnexpectedGraphQlErrors.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Turns an unexpected exception into a general error and logs it
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/RbacGuardAttribute.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Asks RightOnLevel
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Offers its schema part, the access check, as a method of its own
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Offers its schema part as a method of its own
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Offers its schema part as a method of its own
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Changed</p>
+
+<pre><code>AddGraphQlSchema, the one method that joins all schema parts; maps the address
+</code></pre>
+
+<p>build file</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj</p>
+
+<p>Changed</p>
+
+<pre><code>The three Hot Chocolate core packages and the build check that refuses a ChilliCream package
+</code></pre>
+
+<p>lock file</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/packages.lock.json</p>
+
+<p>Changed</p>
+
+<pre><code>Written by restore
+</code></pre>
+
+<p>lock file</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/packages.lock.json</p>
+
+<p>Changed</p>
+
+<pre><code>Written by restore
+</code></pre>
+
+<p>lock file</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/packages.lock.json</p>
+
+<p>Changed</p>
+
+<pre><code>Written by restore, only if it changes
+</code></pre>
+
+<p>lock file</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/packages.lock.json</p>
+
+<p>Changed</p>
+
+<pre><code>Written by restore, only if it changes
+</code></pre>
+
+<p>architecture law</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Lists the new Access types: BlockedModeRefusal under Domain, RightOnLevel, UnitRefusalCodes and the two attributes under Contracts, the check and the blocked-mode filter under the new GraphQL list
+</code></pre>
+
+<p>architecture law</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Lists the GraphQL layer and its types
+</code></pre>
+
+<p>architecture law</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneMembership.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Lists the new host types
+</code></pre>
+
+<p>CI selection</p>
+
+<p>Scripts/test-selection/path-classifier.sh</p>
+
+<p>Changed</p>
+
+<pre><code>A changed schema file or sample answer selects the backend tests
+</code></pre>
+
+<p>CI selection</p>
+
+<p>Scripts/test-selection/test-path-classifier.sh</p>
+
+<p>Changed</p>
+
+<pre><code>Cases for the schema file and a sample answer
+</code></pre>
+
+<p>implementation</p>
+
+<p>.gitattributes</p>
+
+<p>Changed</p>
+
+<pre><code>schema.graphql is checked out with LF; the sample answers already are, as JSON files
+</code></pre>
+
+<p>implementation</p>
+
+<p>.gitignore</p>
+
+<p>Changed</p>
+
+<pre><code>Ignores the generated types
+</code></pre>
+
+<p>published interface</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Changed</p>
+
+<pre><code>Written from the code
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/codegen.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Generates the types from schema.graphql and the queries
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/services/Api/askGraphQl.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Sends one named operation and maps errors to ApiError
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/index.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The one public entry of the module
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Narrow port and its adapter
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unitReportsQuery.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The query of the list, typed by generation
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/useOwnerReports.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Moved; does not retry a final refusal
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Moved; shows the no-access text for the code not-allowed, in place of the list
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/reportReadFailures.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Moved; the code not-allowed joins the final refusals
+</code></pre>
+
+<p>build file</p>
+
+<p>Lighthouse.Frontend/package.json</p>
+
+<p>Changed</p>
+
+<pre><code>Generation first in the six commands; the generator as a development dependency
+</code></pre>
+
+<p>lock file</p>
+
+<p>Lighthouse.Frontend/pnpm-lock.yaml</p>
+
+<p>Changed</p>
+
+<pre><code>Written by install
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/biome.json</p>
+
+<p>Changed</p>
+
+<pre><code>Moved path; generated types and sample answers left out
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/.fallowrc.json</p>
+
+<p>Changed</p>
+
+<pre><code>The zone modules with its import rules; services may import it
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/layerBoundaries.enforcement.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The two report entries become one, to the module&#x27;s public entry; the counts follow
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/levelNumberPlaces.enforcement.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Moved path
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Hands out reportsApi, imported from ReportsApi.ts itself
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Loses getReports; import paths
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/services/UsageData/usageDataReporter.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Import path
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/App.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Import paths, each from its file, so the reports page still loads on demand
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/ReportsChips.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Import path
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Import path
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OwnerDeleteDialog.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Import path
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Import path
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Import path
+</code></pre>
+
+<p>test support</p>
+
+<p>Lighthouse.Frontend/src/tests/ReportsTestKit.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Import paths; stands in for ReportsApi
+</code></pre>
+
+<p>test support</p>
+
+<p>Lighthouse.Frontend/src/tests/BulkReportsTestKit.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Import paths
+</code></pre>
+
+<p>test support</p>
+
+<p>Lighthouse.Frontend/src/tests/ReportPrintTestKit.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Import paths
+</code></pre>
+
+<p>REST interface</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitReportsController.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Keeps its answers.
+</code></pre>
+
+<p>published interface</p>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>No REST address or DTO changes.
+</code></pre>
+
+<p>build file</p>
+
+<p>Dockerfile</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Copies Lighthouse.Frontend and runs build-docker, which now generates first.
+</code></pre>
+
+<p>end-to-end test</p>
+
+<p>Lighthouse.EndToEndTests/tests/specs/units/UnitOnAnyLevel.spec.ts</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Waits for the address of one report, which stays REST in this slice.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitReadAttribute.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Declares that a field needs the read right on its unit
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/ChecksAccessItselfAttribute.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Declares, with a reason, that a field checks access itself
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlEndpoint.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Maps the POST address, runs the request and writes the answer
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlRequestBody.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Reads the body up to 100 KB, turns it into a request or a refusal with its status, and names the operation safely for the log
+</code></pre>
+
+<p>architecture law</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Lists the two attributes among the types other contexts reach that are not published shapes; the code constants are compiled in and leave no edge
+</code></pre>
+
+<p>published interface</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitRefusalCodes.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The codes not-allowed and not-found, once
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/BlockedModeRefusal.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Status and text of the blocked-mode refusal, once
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/BlockedModeFilter.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Reads BlockedModeRefusal; its answer stays byte for byte
+</code></pre>
+
+<p>architecture law</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembershipArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The new GraphQL list joins AccessLists
+</code></pre>
+
+<p>architecture law</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Adds the GraphQL adapter layer of Access
+</code></pre>
+
+<p>architecture law</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingUnitTestPlacementTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Adds the test folder of the GraphQL adapter layer
+</code></pre>
+
+<p>architecture law</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Adds the GraphQL adapter layer of Organisation set-up
+</code></pre>
+
+<p>architecture law</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Adds the GraphQL adapter layer of Reports
+</code></pre>
+
+<p>architecture law</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembershipArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>A GraphQL adapter type may reach only the kernel without being asked to move to the Domain
+</code></pre>
+
+<p>test support</p>
+
+<p>Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Gets the reportsApi member
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.reportsAndDeliveries.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Stands in for reportsApi; import paths
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.states.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Stands in for reportsApi
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Stands in for reportsApi
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/hooks/unitListsOwnChanges.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Stands in for reportsApi
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Stands in for reportsApi; import paths
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Loses the getReports cases, which ReportsApi.test.ts takes over; import paths
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetail.reportsTab.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Mocked paths
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetail.reportsTab.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Mocked paths
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Mocked paths
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitDetail.anyLevel.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Mocked path
+</code></pre>
+
+<p>mutation settings of a finished Story</p>
+
+<p>Lighthouse.Frontend/stryker.6564.frontend.json</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Names old paths; kept as the record of a finished run and read by no command.
+</code></pre>
+
+<p>mutation settings of a finished Story</p>
+
+<p>Lighthouse.Frontend/stryker.6648.frontend.json</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Names old paths; kept as the record of a finished run and read by no command.
+</code></pre>
+
+<p>mutation settings of a finished Story</p>
+
+<p>Lighthouse.Frontend/vitest.mutation.6564.config.ts</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Names old paths; kept as the record of a finished run and read by no command.
+</code></pre>
+
+<p>mutation settings of a finished Story</p>
+
+<p>Lighthouse.Frontend/vitest.mutation.6648.config.ts</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Names old paths; kept as the record of a finished run and read by no command.
+</code></pre>
+
+<p>architecture document</p>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md</p>
+
+<p>Changed</p>
+
+<pre><code>The map and two rows name the new edge.
+</code></pre>
+
+<p>architecture document</p>
+
+<p>ARCHITECTURE.md</p>
+
+<p>Changed</p>
+
+<pre><code>Section 4 draws the new edge and names the frontend zone modules.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>The GraphQL schema: unit(level, number) and the reports field on Unit, run in process or over POST /api/graphql
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IRbacAdministrationService
+</code></pre>
+
+<pre><code>IUnitReader
+</code></pre>
+
+<pre><code>IReportQueries
+</code></pre>
+
+<pre><code>IAuthModeResolver
+</code></pre>
+
+<pre><code>A module&#x27;s GraphQL adapter depends on its own Application, on the Contracts of other contexts and on the shared kernel. The platform maps the address and names no context&#x27;s adapter; Program.cs joins them.
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B1</p>
+
+<pre><code>The caller may not read the unit, stored or not
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>unit is null with code not-allowed, and the whole answer is the same for a stored and a missing unit; the tab says You don&#x27;t have access to these reports. and offers no Retry
+</code></pre>
+
+<p>####### B2</p>
+
+<pre><code>The caller may read, and no unit has this number on this level, or the level is 0 or below
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>unit is null with code not-found
+</code></pre>
+
+<p>####### B3</p>
+
+<pre><code>Nobody is signed in while sign-in is on
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>HTTP 401
+</code></pre>
+
+<p>####### B4</p>
+
+<pre><code>The instance is in blocked mode
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>HTTP 403 with the text of the REST address; the tab shows its could-not-load text with Retry, not the no-access text
+</code></pre>
+
+<p>####### B5</p>
+
+<pre><code>A resolver throws, the server is unreachable or answers with a server error
+</code></pre>
+
+<p>Retry</p>
+
+<pre><code>The tab shows Reports couldn&#x27;t be loaded. Reload to try again. with Retry; the answer holds no internals
+</code></pre>
+
+<p>####### B6</p>
+
+<pre><code>The unit is deleted between the existence check and the list read
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>unit is null with code not-found
+</code></pre>
+
+<p>####### B7</p>
+
+<pre><code>Another method than POST
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>HTTP 405
+</code></pre>
+
+<p>####### B8</p>
+
+<pre><code>An upload, a form, or any content type other than application/json
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>HTTP 415
+</code></pre>
+
+<p>####### B9</p>
+
+<pre><code>A body above 100 KB
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>HTTP 413
+</code></pre>
+
+<p>####### B10</p>
+
+<pre><code>A batch (a JSON array), unreadable JSON, no query text, or a property of the wrong kind
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>HTTP 400 with a GraphQL error; no resolver runs and no exception text is shown
+</code></pre>
+
+<p>####### B11</p>
+
+<pre><code>A query above the cost limit (100 aliases of the real unit reports query), or one that asks for introspection
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>HTTP 200 with an error and no data; no resolver runs. The query for one unit costs far below the limit and is answered
+</code></pre>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L1</h6>
+
+<pre><code>Without the read right on a level, the whole serialized answer for a stored unit and for a number no unit has is the same text; only the number the caller sent may differ.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/UnitAccessCheck.cs</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>level 1, stored and not stored
+</code></pre>
+
+<pre><code>level 2, stored and not stored
+</code></pre>
+
+<pre><code>level 3, stored and not stored
+</code></pre>
+
+<pre><code>The answer depends only on the class of the level and on the right, so one case per class covers it.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L2</h6>
+
+<pre><code>With the read right, a number that exists only on another level is not-found.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/GraphQl/UnitQuery.cs</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>number stored on level 1, asked on level 2
+</code></pre>
+
+<pre><code>number stored on level 2, asked on levels 1 and 3
+</code></pre>
+
+<pre><code>level 0 and level -1
+</code></pre>
+
+<pre><code>Existence is asked per level and number; each case is one way to name the wrong level.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L3</h6>
+
+<pre><code>RightOnLevel gives the same right for every requirement and level as the REST guard gave before the move.
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Domain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/RightOnLevel.cs</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>every RbacGuardRequirement on level 1
+</code></pre>
+
+<pre><code>every RbacGuardRequirement on level 2
+</code></pre>
+
+<pre><code>every RbacGuardRequirement on level 3
+</code></pre>
+
+<pre><code>every RbacGuardRequirement on level 0
+</code></pre>
+
+<pre><code>The requirement is a closed enum and levels fall into three classes.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L4</h6>
+
+<pre><code>A body is taken only when it is at most 100 KB and one JSON object with query text, and every other body is refused before the schema runs.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlRequestBody.cs</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>query alone; with operationName and variables; with both null; with a property we do not know
+</code></pre>
+
+<pre><code>unreadable JSON, an empty body, an array, a plain value
+</code></pre>
+
+<pre><code>no query, a blank query, a query that is not text
+</code></pre>
+
+<pre><code>an operationName that is not text, variables that are not an object
+</code></pre>
+
+<pre><code>exactly 100 KB and one byte more, read from a stream without a stated length; reading stops at the limit
+</code></pre>
+
+<pre><code>A body differs only in its shape and size class, so one case per class covers it.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L5</h6>
+
+<pre><code>The name given to the log is the operationName when the whole text is a GraphQL name of at most 100 characters, and unnamed in every other case.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlRequestBody.cs</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>a plain name, a name that starts with an underscore, a name of exactly 100 characters: kept
+</code></pre>
+
+<pre><code>101 characters: unnamed
+</code></pre>
+
+<pre><code>a newline inside, a trailing newline, a trailing carriage return and newline: unnamed
+</code></pre>
+
+<pre><code>a space, a leading digit, a letter outside ASCII, an empty text, no name: unnamed
+</code></pre>
+
+<pre><code>A name is safe or not by its characters, its end and its length; one case per class covers it.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h2>ADRs</h2>
+
+<p>None.</p>
+
+</body></html>

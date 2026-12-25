@@ -6,7 +6,7 @@ import { Box, IconButton, Tooltip } from "@mui/material";
 import type { GridRowId } from "@mui/x-data-grid";
 import { useGridApiContext } from "@mui/x-data-grid";
 import type React from "react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { formatLocalDate } from "../../../utils/date/localDate";
 import { PREMIUM_UPGRADE_TOOLTIP } from "../../../utils/premiumUpgradeTooltip";
 import GridSearchBox from "./GridSearchBox";
@@ -52,12 +52,21 @@ const dataRowHtml = (row: string[]): string => {
 						`;
 };
 
+const COPIED_STAYS_FOR_MS = 2000;
+
 const useDataGridExport = (
 	apiRef: ReturnType<typeof useGridApiContext>,
 	canUsePremiumFeatures: boolean,
 	exportTable?: (orderedRowIds: GridRowId[]) => DataGridExportTable,
 ) => {
-	const [copyStatus, setCopyStatus] = useState<"idle" | "copied">("idle");
+	const [lastCopy, setLastCopy] = useState<Date | null>(null);
+
+	useEffect(() => {
+		if (lastCopy === null) return;
+
+		const timer = setTimeout(() => setLastCopy(null), COPIED_STAYS_FOR_MS);
+		return () => clearTimeout(timer);
+	}, [lastCopy]);
 
 	const getGridData = useCallback(() => {
 		// Every row of the list, in its current sort order: neither the open page nor a column
@@ -120,8 +129,7 @@ const useDataGridExport = (
 				}),
 			]);
 
-			setCopyStatus("copied");
-			setTimeout(() => setCopyStatus("idle"), 2000);
+			setLastCopy(new Date());
 		} catch (error) {
 			console.error("Failed to copy to clipboard:", error);
 		}
@@ -167,7 +175,7 @@ const useDataGridExport = (
 	);
 
 	return {
-		copyStatus,
+		isCopied: lastCopy !== null,
 		handleCopyToClipboard,
 		handleExportToCSV,
 	};
@@ -186,14 +194,14 @@ const DataGridToolbar: React.FC<DataGridToolbarProps> = ({
 }) => {
 	const apiRef = useGridApiContext();
 
-	const { copyStatus, handleCopyToClipboard, handleExportToCSV } =
+	const { isCopied, handleCopyToClipboard, handleExportToCSV } =
 		useDataGridExport(apiRef, canUsePremiumFeatures, exportTable);
 
 	const getCopyTooltipText = () => {
 		if (!canUsePremiumFeatures) {
 			return PREMIUM_UPGRADE_TOOLTIP;
 		}
-		return copyStatus === "copied" ? "Copied!" : "Copy to Clipboard";
+		return isCopied ? "Copied!" : "Copy to Clipboard";
 	};
 
 	const copyTooltip = getCopyTooltipText();

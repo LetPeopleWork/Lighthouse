@@ -1,0 +1,1311 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Acceptance brief: epic-6959-graphql-foundation-and-reports</h1>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A reader asks for the reports of three units that share one number on levels 1, 2 and 3.
+</code></pre>
+
+<pre><code>Each unit answers exactly its own stored reports, with names, days and cap facts.
+</code></pre>
+
+<pre><code>A reader sees the right list for a unit on any level.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>A_reader_of_units_on_three_levels_sees_the_own_reports_of_each</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Someone who may read a unit of the same number on another level asks for a stored unit and for a number no unit has, on levels 1, 2 and 3.
+</code></pre>
+
+<pre><code>No unit and the reason not allowed; both whole answers are the same text apart from the number sent.
+</code></pre>
+
+<pre><code>A right on one unit opens no other unit, and nobody learns from a refusal whether a unit exists.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>Someone_who_may_not_read_a_unit_is_told_the_same_whether_or_not_it_exists</p>
+
+<pre><code>The two answers take a different time.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A reader asks for a number that only another level has, and for levels 0 and -1.
+</code></pre>
+
+<pre><code>No unit and the reason not found.
+</code></pre>
+
+<pre><code>A reader is told that there is no such unit on this level.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>A_number_that_names_no_unit_on_the_level_asked_is_not_found</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>With access rules off and nobody signed in, a stored and a missing unit are asked for.
+</code></pre>
+
+<pre><code>The stored unit is answered with its cap facts; the missing one is not found.
+</code></pre>
+
+<pre><code>An instance without access rules works as it does today.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>With_access_rules_off_and_nobody_signed_in_every_stored_unit_is_read_and_a_missing_one_is_not_found</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The list and one refusal are asked for with the data of the two committed sample answers.
+</code></pre>
+
+<pre><code>Both answers equal the samples byte for byte.
+</code></pre>
+
+<pre><code>The screens are tested with answers the server really gives.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>The_list_and_the_refusal_are_the_sample_answers_the_frontend_is_tested_with</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Another field of the schema leads to a unit without checking the right itself; the caller may read only the unit of that number on another level.
+</code></pre>
+
+<pre><code>The reports field refuses there too, and answers whoever has the right.
+</code></pre>
+
+<pre><code>A later way to a unit cannot open its reports by accident.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>The_reports_of_a_unit_stay_closed_when_another_way_leads_to_the_unit</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A unit is deleted after it was found and before its list is read.
+</code></pre>
+
+<pre><code>No unit and the reason not found, not an empty list.
+</code></pre>
+
+<pre><code>A deleted unit never looks like a unit without reports.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>A_unit_deleted_while_its_list_is_read_is_not_found</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Reading the list fails unexpectedly.
+</code></pre>
+
+<pre><code>An error with no internal text; the cause stands in the log.
+</code></pre>
+
+<pre><code>The reader sees no internals and the operator finds the cause.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>An_unexpected_failure_shows_no_internals_and_leaves_its_cause_in_the_log</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>One request asks for the lists of forty units, another for fifty.
+</code></pre>
+
+<pre><code>Forty are answered; fifty are refused before any list is read.
+</code></pre>
+
+<pre><code>One request cannot overload the server.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>The_lists_of_forty_units_are_answered_in_one_request_and_of_fifty_are_refused_before_anything_is_read</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>A caller asks the schema to describe itself.
+</code></pre>
+
+<pre><code>An error and no description.
+</code></pre>
+
+<pre><code>A running instance does not hand out its schema.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>The_schema_does_not_describe_itself_to_a_caller</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>The schema the code builds is compared with the committed schema file.
+</code></pre>
+
+<pre><code>They are equal; a difference is shown with the way to renew the file.
+</code></pre>
+
+<pre><code>A schema change nobody committed stops the fast tests.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs</p>
+
+<p>The_committed_schema_is_the_schema_the_code_builds</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>All names of the built schema are read.
+</code></pre>
+
+<pre><code>It offers a unit with its reports, and no name says team or portfolio.
+</code></pre>
+
+<pre><code>One question works for units on every level.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs</p>
+
+<p>The_schema_names_units_on_levels_and_never_the_two_kinds_of_unit_from_before</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>Every field that reads or writes in the production schema is scanned.
+</code></pre>
+
+<pre><code>Each declares its access check, and the fields of a unit are among them.
+</code></pre>
+
+<pre><code>A field nobody protected cannot ship.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs</p>
+
+<p>EveryFieldOfTheProductionSchemaDeclaresItsAccess</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>Made-up fields with no declaration, an empty or too short reason, or both declarations are scanned.
+</code></pre>
+
+<pre><code>Each one is named with what is wrong.
+</code></pre>
+
+<pre><code>The developer is told which field to protect.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs</p>
+
+<p>ASchemaFieldWithoutARealDeclarationIsReported</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>Made-up fields claim a unit read but take no unit, only a level or only a number.
+</code></pre>
+
+<pre><code>The schema is not built and the field is named.
+</code></pre>
+
+<pre><code>A check that cannot know its unit cannot ship.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs</p>
+
+<p>AUnitReadThatCannotTellWhichUnitStopsTheSchemaBuild</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Every kind of access requirement is translated for levels 0, 1, 2 and 3.
+</code></pre>
+
+<pre><code>Each gives the right that the REST addresses use.
+</code></pre>
+
+<pre><code>The same people may read a unit as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Contracts/RightOnLevelTest.cs</p>
+
+<p>RightOnLevelTest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>The address is asked with a valid key, with no key and with a wrong key.
+</code></pre>
+
+<pre><code>The key of a reader gets the list; the others get 401.
+</code></pre>
+
+<pre><code>Scripts with a key keep working and strangers stay out.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/GraphQlAddressWireContractTest.cs</p>
+
+<p>A_key_reads_what_its_owner_may_read_and_a_caller_with_no_key_or_a_wrong_one_is_not_signed_in</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Sign-in is on and no premium license covers it.
+</code></pre>
+
+<pre><code>403 with the same text as another address of the server.
+</code></pre>
+
+<pre><code>Blocked mode closes the new address too.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/GraphQlAddressWireContractTest.cs</p>
+
+<p>In_blocked_mode_the_address_refuses_as_the_other_addresses_do</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>The address gets a GET, a plain text body, a list of requests and a body one byte too large.
+</code></pre>
+
+<pre><code>405, 415, 400 and 413, the refused bodies with an error in GraphQL shape.
+</code></pre>
+
+<pre><code>Only a proper request reaches the data.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/GraphQlAddressWireContractTest.cs</p>
+
+<p>Only_a_JSON_body_that_is_posted_reaches_the_schema</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Bodies with a query alone, with a name and variables, with both null, and with an unknown property are read.
+</code></pre>
+
+<pre><code>Query, name and variables are taken as sent.
+</code></pre>
+
+<pre><code>Every usual client is understood.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/GraphQlRequestBodyTest.cs</p>
+
+<p>A_body_with_query_text_is_a_request</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Broken JSON, an empty body, a list, a plain value, properties of the wrong kind, half a character in the query, the operation name or the name of a property, and text that is not sent as UTF-8 are read.
+</code></pre>
+
+<pre><code>Each is refused with 400.
+</code></pre>
+
+<pre><code>A caller learns that the request is wrong, not that the server failed.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/GraphQlRequestBodyTest.cs</p>
+
+<p>Any_other_body_is_a_bad_request; A_body_in_another_encoding_than_UTF_8_is_a_bad_request</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>A body of exactly 102400 bytes, one byte more, and an endless one are read without a stated length.
+</code></pre>
+
+<pre><code>The first is taken, the second is refused with 413, and reading stops at the limit.
+</code></pre>
+
+<pre><code>Nobody fills the memory of the server.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/GraphQlRequestBodyTest.cs</p>
+
+<p>A_body_of_exactly_the_limit_is_taken_and_one_byte_more_is_too_large; Reading_stops_once_the_body_is_above_the_limit</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Operation names that are plain, start with an underscore or have 100 characters, and nine texts that are no such name.
+</code></pre>
+
+<pre><code>The three names are kept; the nine become unnamed.
+</code></pre>
+
+<pre><code>Nobody can forge a log entry.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/GraphQlRequestBodyTest.cs</p>
+
+<p>An_operation_name_stands_in_the_log_as_sent; Any_other_operation_name_is_unnamed_in_the_log</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The frontend posts a question to the server and, in the desktop app, before and after the server has started.
+</code></pre>
+
+<pre><code>It waits for the start, then always uses the one address, sends the query, its name and the variables, and hands on the data.
+</code></pre>
+
+<pre><code>Reports load on a server and in the desktop app.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/services/Api/askGraphQl.test.ts</p>
+
+<p>reaches the one address of the server with every question, early or late; waits until the server has started, then reaches it where it listens, early or late; posts the query, its name for the server&#x27;s log and its variables, and hands on the data</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>The answer is a named refusal, a blocked-mode refusal, an unexpected error with status 200, or a web page.
+</code></pre>
+
+<pre><code>Only the two named refusals carry their reason; every other failure is one the screens already know.
+</code></pre>
+
+<pre><code>Each failure gets the look it has today.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/services/Api/askGraphQl.test.ts</p>
+
+<p>fails with the reason %s when the answer names it; does not take blocked mode for a unit that may not be read; fails for no named reason on an unexpected error %s, though the status is 200; says that the page is outdated when it is answered with a web page</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The frontend reads the two committed sample answers.
+</code></pre>
+
+<pre><code>The list as the screens know it, with level and number filled and nothing made up for an unknown value; the refusal with its reason.
+</code></pre>
+
+<pre><code>The list shows the same facts as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.test.ts</p>
+
+<p>reads the server&#x27;s list as the screens know it, with the unit each report is on; fails with the reason not-allowed on the server&#x27;s refusal</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A shown list is read again after the right was taken away.
+</code></pre>
+
+<pre><code>You don&#x27;t have access to these reports. in place of the list, no Retry, and no second question.
+</code></pre>
+
+<pre><code>The reader learns at once why the list is gone.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.access.test.tsx</p>
+
+<p>replaces the list by the no-access text once access is gone, and does not ask again</p>
+
+<pre><code>The text stands in another style or place than the message about a missing report.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Blocked mode refuses the list with status 403.
+</code></pre>
+
+<pre><code>The could-not-load text with Retry, not the no-access text.
+</code></pre>
+
+<pre><code>Blocked mode looks as it does today.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.access.test.tsx</p>
+
+<p>says that the reports could not be loaded, with Retry, when blocked mode refuses with the same status</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>A query of the frontend asks for a field the committed schema does not have.
+</code></pre>
+
+<pre><code>The frontend build stops and names the query and the field.
+</code></pre>
+
+<pre><code>A wrong question never reaches a user.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/codegen.ts</p>
+
+<p>The step of the frontend build that generates the types of the queries</p>
+
+<pre><code>Nothing has observed this yet: the craft creates this step, and must show once that a query with an unknown field stops the build and is named.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>The compiled modules are read for uses of another module outside its published types.
+</code></pre>
+
+<pre><code>Every such use is on the known list, so a new one is named.
+</code></pre>
+
+<pre><code>No module can quietly depend on the inside of another.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs</p>
+
+<p>EveryEdgeFromOneContextIntoAnotherOutsideItsContracts_IsListed_AndEveryListedEdgeIsStillMade</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The compiled reports module is read for any use of the signed-in caller.
+</code></pre>
+
+<pre><code>There is none.
+</code></pre>
+
+<pre><code>Who may read is decided in one place for every unit.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleArchUnitTest.cs</p>
+
+<p>The_Reports_module_never_sees_who_is_asking</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>The address runs a named request and one whose name holds a line break and more text.
+</code></pre>
+
+<pre><code>The log names the first; for the second it says unnamed and repeats nothing of the text.
+</code></pre>
+
+<pre><code>An operator finds a failing screen in the log, and nobody can forge an entry.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/GraphQlAddressWireContractTest.cs</p>
+
+<p>The_log_names_the_operation_but_never_repeats_a_text_that_is_no_name</p>
+
+<pre><code>The name is logged at a level that a normal installation does not show.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h2>Expectations</h2>
+
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A person who may read a unit opens its Reports tab, on the lowest level and on a higher level, and sees exactly that unit&#x27;s reports with the same names, types and created dates the REST address gives for that unit; a unit with no reports shows the empty message as before. A caller of the GraphQL address with the same right gets the same list.
+</code></pre>
+
+<pre><code>Tests with prepared data do not see a running Lighthouse with several levels and real sign-in: a report of another unit in the list, a level beyond the first ones working differently, or the tab and the GraphQL address disagreeing with the REST address.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A signed-in API caller without the right to read a unit who asks the GraphQL address for its reports gets &#x27;not allowed&#x27; and no report data, and gets the same answer for a unit number that does not exist, so the answer does not reveal whether the unit exists.
+</code></pre>
+
+<pre><code>Tests of the refusal do not compare the two full responses as a caller sees them: a difference in message, code, path or extra data can still reveal that the unit exists.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>When a person&#x27;s right to read a unit is removed while its page is open, the next load of the report list shows &#x27;You don&#x27;t have access to these reports.&#x27; and no longer shows the reports loaded before. Opening the unit page without the right still stops with the page&#x27;s existing message, as today.
+</code></pre>
+
+<pre><code>Tests of the list alone do not see a real right being removed during an open session: old rows that stay on screen, a generic failure message instead of this text, or a changed message on the unit page.
+</code></pre>
+
+<p>None.</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>A caller who may read gets &#x27;not found&#x27; for a unit number that does not exist on the named level, also when a unit with that number exists on another level, and receives none of that other unit&#x27;s reports.
+</code></pre>
+
+<pre><code>Tests with chosen numbers may not see the collision in a running Lighthouse where numbers overlap between levels, or that each level combination behaves the same.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P9</p>
+
+<pre><code>While the report list is slow to arrive, the Reports tab shows the same waiting look as before this change; when the request fails, it shows the same failure look as before, not an empty list, the no-access text or old rows.
+</code></pre>
+
+<pre><code>Component tests with a replaced data source do not see the real browser with a slow or failing GraphQL request, for example an error returned inside a successful response that looks like an empty list, or extra delay from retries.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P10</p>
+
+<pre><code>With sign-in switched on, a caller who is not signed in, or who sends a wrong API key, is refused by the GraphQL address as by the REST address and receives no report data.
+</code></pre>
+
+<pre><code>Tests with a replaced sign-in do not see the running server&#x27;s real sign-in setup, including other ways to reach the address such as a GET request or a browser tool served at the same address.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P10</p>
+
+<pre><code>A caller with a valid API key gets the report list from the GraphQL address, and a key with limited access gets the same permit or refusal for each unit as it gets from the REST address.
+</code></pre>
+
+<pre><code>Tests with a simulated key do not see a real key created in the product, in particular a limited key whose owner has wider rights.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P10</p>
+
+<pre><code>In blocked mode (sign-in on, no valid Premium licence) the GraphQL address refuses a request for a unit&#x27;s reports, as the REST address does, and returns no report data.
+</code></pre>
+
+<pre><code>Tests that set the mode artificially do not see a running Lighthouse that is really without a licence.
+</code></pre>
+
+<p>None.</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P10</p>
+
+<pre><code>When the server fails unexpectedly while it answers a request for reports, for example because its own database cannot be read, the GraphQL response reports a general error and shows no stack trace, exception text, database wording or file path; a malformed query shows no such internals either.
+</code></pre>
+
+<pre><code>Tests that inject one chosen fault do not see what a real failure in a released, running server puts into the response.
+</code></pre>
+
+<p>None.</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E10</h4>
+
+<h5>Promises</h5>
+
+<p>P11</p>
+
+<pre><code>In a disposable copy of the delivered candidate, when a field that the report list asks for is removed or renamed in the published GraphQL schema, the frontend build or the fast tests fail and the message names that field.
+</code></pre>
+
+<pre><code>A passing build on the matching schema does not show that a mismatch is caught at all, or that the message names the field.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
+<p>None.</p>
+
+<h2>Charter</h2>
+
+<p>None.</p>
+
+<h2>Examination</h2>
+
+<h3>E1</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>graphql-reports-show list (real throwaway server, real browser): for units on levels 1, 2, 3, incl. level 2 no. 1 and level 3 no. 2 sharing numbers with level 1 units, REST, GraphQL and the Reports tab show the same reports, names, types, created dates (level 1 no. 1: ids 1-4, 2026-12-13/12-02/11-22/11-10; level 3 no. 2: ids 19-22 incl. one &#x27;Not supported in this version&#x27; in the tab). Level 2 no. 4: REST [], GraphQL [], tab &#x27;No reports yet.&#x27;; reader Sam: &#x27;No reports yet. A Portfolio Admin can create one.&#x27;
+</code></pre>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>graphql-reports-show refusals: Sam without the right, stored unit vs number 987654 on levels 1, 2, 3: both &#x27;You are not allowed to read this unit.&#x27; code not-allowed, data unit null; &#x27;difference in status: none; in body: none, the same text; in headers: none&#x27;. Alex: every number on every level where none is stored gives &#x27;No such unit.&#x27; code not-found, also when the number exists on another level (number 3 on levels 1 and 3, number 2 on level 2), with no reports of the other unit; stored ones give only their own reports.
+</code></pre>
+
+<h3>E3</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>graphql-reports-show right-removed (real right removed, tab open), levels 1, 2, 3: next load ends in state error with text &#x27;You don&#x27;t have access to these reports.&#x27; and no rows (after 0.1 s; levels 1 and 2 show old rows dimmed under a spinner only while loading). Opening the page again: no list; &#x27;This team is unavailable or you no longer have access. Contact a System Admin if you need access restored.&#x27; (portfolio wording on levels 2, 3).
+</code></pre>
+
+<h3>E4</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>graphql-reports-show refusals: Sam without the right, stored unit vs number 987654 on levels 1, 2, 3: both &#x27;You are not allowed to read this unit.&#x27; code not-allowed, data unit null; &#x27;difference in status: none; in body: none, the same text; in headers: none&#x27;. Alex: every number on every level where none is stored gives &#x27;No such unit.&#x27; code not-found, also when the number exists on another level (number 3 on levels 1 and 3, number 2 on level 2), with no reports of the other unit; stored ones give only their own reports.
+</code></pre>
+
+<h3>E5</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>graphql-reports-show slow-and-failing: pages before this change (REST) and pages now (GraphQL) look the same for a 5 s delay (spinner; dimmed 0.4 rows on return), a 500 and a broken connection (3 requests, &#x27;Reports couldn&#x27;t be loaded. Reload to try again. Retry&#x27;, no rows). Now, 200 with an error and no data, and 200 with an error beside an empty list, also show that failure text, not an empty list or no-access text.
+</code></pre>
+
+<h3>E6</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>graphql-reports-show sign-in: no key, empty key, made-up key, unknown key in right form, real key with last char changed, made-up cookie, made-up bearer: GraphQL 401 empty body, same as REST. GET/HEAD/OPTIONS/PUT /api/graphql, /ui, /schema, ?sdl and a browser address bar unsigned: 401, no data. With a valid key: GET 405, text/plain 415, introspection refused. POST /graphql (no /api): unsigned 302, valid key 500 empty body.
+</code></pre>
+
+<h3>E7</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>graphql-reports-show keys: Alex full key, two limited keys of Alex (owner may read all), Sam full key and limited key: for every unit on levels 1-3 and number 987654, GraphQL permits exactly where REST returns 200 with the same report ids and refuses (not-allowed or not-found) where REST returns 404. Alex&#x27;s key limited to level 1 no. 1 is refused level 2 no. 1. Deleted key: REST 401, GraphQL 401.
+</code></pre>
+
+<h3>E8</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>graphql-reports-show no-licence: licence removed, server restarted, mode &#x27;Blocked&#x27;. GraphQL with valid key: 403 &#x27;Access denied: Premium license required for authentication feature.&#x27; (text/plain); no key 401. REST unit reports with valid key: 404 problem+json; REST teams and reports: 403 same text. No report data.
+</code></pre>
+
+<h3>E9</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>graphql-reports-show server-failure: Reports table removed under a running server: GraphQL 200, errors &#x27;Unexpected Execution Error&#x27; path unit.reports, data unit null, while the server log held SqliteException &#x27;no such table: Reports&#x27;. Database file overwritten: GraphQL 500 empty body. Malformed queries and bodies: parser/validation messages or 400/413 text; no stack trace, exception text, database wording or file path in any response. A wrong operationName still ran the query and returned data.
+</code></pre>
+
+<h3>E10</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe graphql-schema-break-show (disposable copy, pnpm build). Unchanged schema: exit 0. Field &#x27;name&#x27; of a report removed: exit 1, &#x27;Cannot query field &quot;name&quot; on type &quot;ReportSummary&quot;&#x27;. &#x27;createdOn&#x27; renamed to &#x27;createdDay&#x27;: exit 1, &#x27;Cannot query field &quot;createdOn&quot; on type &quot;ReportSummary&quot;. Did you mean &quot;createdDay&quot;?&#x27;. &#x27;communityCap&#x27; removed: exit 1, &#x27;Cannot query field &quot;communityCap&quot; on type &quot;UnitReports&quot;&#x27;. &#x27;reports&#x27; of a unit renamed &#x27;reportList&#x27;: exit 1, &#x27;Cannot query field &quot;reports&quot; on type &quot;Unit&quot;&#x27;. Each names unitReportsQuery.ts and line.
+</code></pre>
+
+</body></html>

@@ -26,7 +26,7 @@ vi.mock("./PortfolioMetricsView", () => ({
 	default: () => <div data-testid="portfolio-metrics-view" />,
 }));
 
-vi.mock("../../Common/Reports/ReportsTab", () => ({
+vi.mock("../../../modules/reports/unit/ReportsTab", () => ({
 	default: ({
 		owner,
 		ownerName,
@@ -40,7 +40,7 @@ vi.mock("../../Common/Reports/ReportsTab", () => ({
 	),
 }));
 
-vi.mock("../../Common/Reports/ReportView", () => ({
+vi.mock("../../../modules/reports/unit/ReportView", () => ({
 	default: ({
 		owner,
 		reportId,

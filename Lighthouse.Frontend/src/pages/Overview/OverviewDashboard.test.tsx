@@ -13,9 +13,9 @@ import {
 	LEVEL_ABOVE_THE_LEAF_UNITS,
 	TEAM_LEVEL,
 } from "../../models/Mapping/UnitLevel";
-import type { IReportList } from "../../models/Reports/Report";
 import { TERMINOLOGY_KEYS } from "../../models/TerminologyKeys";
 import { WorkTrackingSystemConnection } from "../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { IReportList } from "../../modules/reports";
 import { ApiError } from "../../services/Api/ApiError";
 import {
 	ApiServiceContext,
@@ -1068,7 +1068,7 @@ describe("OverviewDashboard", () => {
 			});
 			const { queryClient, apiContext } = renderWithProviders(
 				<OverviewDashboard />,
-				{ rbacService, reportService },
+				{ rbacService, reportsApi: reportService },
 				{ staleTime },
 			);
 			await waitFor(() => {

@@ -408,6 +408,8 @@ FodyWeavers.xsd
 # component directory drops them there, where a path-pinned rule never sees them.
 **/sonar-report.xml
 Lighthouse.Frontend/coverage/*
+# Written from schema.graphql by every frontend build and test command
+Lighthouse.Frontend/src/generated/
 **/test-results.json
 test-timings-backend.csv
 test-timings-frontend.csv

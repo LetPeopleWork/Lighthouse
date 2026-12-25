@@ -1,6 +1,5 @@
 import { useCallback } from "react";
 import { useUsageDataConsentIfKnown } from "../../hooks/useUsageDataConsent";
-import type { ReportTemplateKey } from "../../models/Reports/Report";
 import type {
 	UsageDataLevelPlace,
 	UsageDataOptionalFeature,
@@ -11,6 +10,7 @@ import type {
 	UsageDataWorkTrackingSystem,
 } from "../../models/UsageData/UsageData";
 import type { WorkTrackingSystemType } from "../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { ReportTemplateKey } from "../../modules/reports/models/Report";
 import type { UsageDataEventName } from "../Api/UsageDataEventName";
 import { notice } from "./usageDataBuffer";
 

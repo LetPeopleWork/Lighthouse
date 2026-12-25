@@ -58,3 +58,5 @@
 /.gitattributes text eol=lf
 # --- Committed OpenAPI document: compared byte for byte, so LF only
 Lighthouse.Backend/openapi/*.json text eol=lf
+# --- Committed GraphQL schema: compared byte for byte, so LF only
+Lighthouse.Frontend/schema.graphql text eol=lf

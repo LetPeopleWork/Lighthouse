@@ -265,6 +265,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static string FolderOf(ReportsLayer layer) => layer switch
         {
             ReportsLayer.ApplicationMetrics => "Application/Metrics",
+            ReportsLayer.AdaptersGraphQl => "Adapters/GraphQl",
             ReportsLayer.AdaptersPersistence => "Adapters/Persistence",
             _ => layer.ToString(),
         };

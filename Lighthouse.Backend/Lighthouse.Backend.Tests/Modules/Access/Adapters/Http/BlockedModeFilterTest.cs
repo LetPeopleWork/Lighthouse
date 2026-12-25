@@ -128,7 +128,10 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Adapters.Http
 
         [TestCase("/api/latest/version/installUpdate")]
         [TestCase("/api/latest/version/new")]
-        public async Task OnActionExecutionAsync_Blocked_DeniesVersionEndpointsOtherThanCurrent(string path)
+        [TestCase("/api/latest/teams")]
+        [TestCase("/api/latest/portfolios/1")]
+        [TestCase("/api/latest/appsettings/FeatureRefresh")]
+        public async Task OnActionExecutionAsync_Blocked_RefusesEveryOtherEndpointAndSaysWhy(string path)
         {
             authModeResolverMock.Setup(r => r.Resolve()).Returns(new RuntimeAuthStatus { Mode = AuthMode.Blocked });
             var context = CreateContext(path);
@@ -140,57 +143,12 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Adapters.Http
             });
 
             Assert.That(context.Result, Is.InstanceOf<ObjectResult>());
-        }
-
-        [Test]
-        public async Task OnActionExecutionAsync_Blocked_DeniesTeamEndpoints()
-        {
-            authModeResolverMock.Setup(r => r.Resolve()).Returns(new RuntimeAuthStatus { Mode = AuthMode.Blocked });
-            var context = CreateContext("/api/latest/teams");
-
-            await subject.OnActionExecutionAsync(context, () =>
-            {
-                Assert.Fail("Next should not be called for blocked non-allowlisted endpoints.");
-                return Task.FromResult(new ActionExecutedContext(context, [], null!));
-            });
-
-            Assert.That(context.Result, Is.InstanceOf<ObjectResult>());
             var result = (ObjectResult)context.Result!;
-            Assert.That(result.StatusCode, Is.EqualTo(403));
-        }
-
-        [Test]
-        public async Task OnActionExecutionAsync_Blocked_DeniesPortfolioEndpoints()
-        {
-            authModeResolverMock.Setup(r => r.Resolve()).Returns(new RuntimeAuthStatus { Mode = AuthMode.Blocked });
-            var context = CreateContext("/api/latest/portfolios/1");
-
-            await subject.OnActionExecutionAsync(context, () =>
+            using (Assert.EnterMultipleScope())
             {
-                Assert.Fail("Next should not be called for blocked non-allowlisted endpoints.");
-                return Task.FromResult(new ActionExecutedContext(context, [], null!));
-            });
-
-            Assert.That(context.Result, Is.InstanceOf<ObjectResult>());
-            var result = (ObjectResult)context.Result!;
-            Assert.That(result.StatusCode, Is.EqualTo(403));
-        }
-
-        [Test]
-        public async Task OnActionExecutionAsync_Blocked_DeniesSettingsEndpoints()
-        {
-            authModeResolverMock.Setup(r => r.Resolve()).Returns(new RuntimeAuthStatus { Mode = AuthMode.Blocked });
-            var context = CreateContext("/api/latest/appsettings/FeatureRefresh");
-
-            await subject.OnActionExecutionAsync(context, () =>
-            {
-                Assert.Fail("Next should not be called for blocked non-allowlisted endpoints.");
-                return Task.FromResult(new ActionExecutedContext(context, [], null!));
-            });
-
-            Assert.That(context.Result, Is.InstanceOf<ObjectResult>());
-            var result = (ObjectResult)context.Result!;
-            Assert.That(result.StatusCode, Is.EqualTo(403));
+                Assert.That(result.StatusCode, Is.EqualTo(403));
+                Assert.That(result.Value, Is.EqualTo("Access denied: Premium license required for authentication feature."));
+            }
         }
 
         [Test]

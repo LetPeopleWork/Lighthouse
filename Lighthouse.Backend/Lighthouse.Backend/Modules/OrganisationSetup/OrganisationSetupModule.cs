@@ -1,3 +1,5 @@
+using HotChocolate.Execution.Configuration;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
@@ -48,6 +50,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
 
             return serviceCollection;
         }
+
+        public static IRequestExecutorBuilder AddOrganisationSetupToSchema(this IRequestExecutorBuilder schema)
+            => schema.AddTypeExtension<UnitQuery>().AddType<UnitType>();
 
         // Seeders run in the order they are registered, so the composition root calls each of these at its turn.
         public static IServiceCollection AddAppSettingSeeding(this IServiceCollection services)

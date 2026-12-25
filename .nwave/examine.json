@@ -131,6 +131,16 @@
       "name": "https-show",
       "path": "Scripts/examine/bin/https-show",
       "timeout": 1800
+    },
+    {
+      "name": "graphql-reports-show",
+      "path": "Scripts/examine/bin/graphql-reports-show",
+      "timeout": 600
+    },
+    {
+      "name": "graphql-schema-break-show",
+      "path": "Scripts/examine/bin/graphql-schema-break-show",
+      "timeout": 600
     }
   ],
   "build": "Scripts/examine/build-examine-commands"

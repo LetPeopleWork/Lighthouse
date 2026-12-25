@@ -30,7 +30,7 @@ const renderTable = (
 	filterText = "",
 ) => {
 	const services = createMockApiServiceContext({
-		reportService: aReportService({
+		reportsApi: aReportService({
 			getReports: vi.fn().mockResolvedValue(aReportList([])),
 		}),
 	});

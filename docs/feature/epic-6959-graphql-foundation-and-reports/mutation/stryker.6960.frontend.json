@@ -1,0 +1,47 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.mutation.ts"
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "concurrency": 4,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "incremental": true,
+  "disableTypeChecks": false,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "incrementalFile": "reports/mutation/stryker-incremental-6960.json",
+  "mutate": [
+    "src/services/Api/askGraphQl.ts",
+    "src/modules/reports/ReportsApi.ts",
+    "src/modules/reports/unit/reportReadFailures.ts",
+    "src/modules/reports/unit/useOwnerReports.ts",
+    "src/modules/reports/unit/ReportsTab.tsx:54-60",
+    "src/modules/reports/unit/ReportsTab.tsx:120-126",
+    "src/components/Common/DataGrid/DataGridToolbar.tsx:55-70"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-6960-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-6960"
+}

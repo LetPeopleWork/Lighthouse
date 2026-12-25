@@ -190,10 +190,56 @@ list, **"You don't have access to these reports."**, in the place and style of t
 - **#6963 Flow metrics:** adds its fields to `Unit`. That is where rule 3 pays off most, and where the few real differences need
   a decision of their own.
 
+## Wave: DELIVER / Maintainer decisions (2026-12-24)
+
+| # | Decision |
+|---|---|
+| M1 | Rigor: S1 `thorough` (makers `opus`, reviewers `sonnet`), S2 to S5 `standard` (makers `sonnet`, reviewers `haiku`) |
+| M2 | The two texts are approved as written: "You don't have access to this report." and, for a unit's list, "You don't have access to these reports." Place and style as under Looks |
+| M3 | DELIVER starts with an independent architecture review of the design, before the first oracle |
+| M4 | This DELIVER covers Story #6960 (S1) only. S2 to S5 (Story #6970) come later, as an nwdes feature of their own |
+| M5 | S1 wraps up with refactor and review, mutation testing runs once at the end, and S1 is pushed to main once its gates are green |
+| M6 | After the second architecture review: fix its one new finding (the blocked-mode refusal belongs in the Domain of Access) and go on without a third round. The architecture tests check the placement, and the final review sees the whole candidate |
+
+## Wave: DELIVER / Corrections to the design (2026-12-24, taken in AFK mode, before the oracle)
+
+| # | Correction | Why |
+|---|---|---|
+| C1 | Changes D2: the access attributes of the schema are plain attributes in `Modules/Access/Contracts`. The check that enforces them stays in `Modules/Access/Adapters/GraphQl` | Other modules put them on their fields, and a module may reach another one only through its Contracts |
+| C2 | Changes D10: the product does not use `HotChocolate.AspNetCore`. A small POST-only endpoint of our own in `Platform/Host` runs Hot Chocolate's core | That package brings `ChilliCream.Nitro.App`: 17.9 MB under the ChilliCream License 1.0, whose terms would have to be passed on to every customer. The standard endpoint does not start without it (probed). The core packages do not need it (probed: a query, an unknown field, GET refused) |
+| C3 | D4 moves to the slices that need it (S4 and S5) | Nothing in S1 uses it |
+| C4 | The unit page stays as it is. It reads the unit first and stops with its own message when that is refused, so the new list text shows only when the right goes away while the page is open | Nothing else changes for the user (G5) |
+
+C1 to C4 are confirmed by the maintainer (2026-12-24).
+
+After the architecture review of the same day: the DISCUSS line "no new edge" no longer holds. Organisation set-up now depends on
+Access, for the guard attributes in its Contracts only, because `unit` is a guarded field of Organisation set-up. This follows from C1.
+S1 updates the context map in ADR-270 and `ARCHITECTURE.md` section 4.
+
+## Wave: DELIVER / Changes outside the slice (2026-12-24, taken in AFK mode)
+
+| Change | Why it is here | Who decided |
+|---|---|---|
+| `b10de35de`: "Copied!" on a table stays for two seconds after the last copy instead of the first, and its timer ends with the toolbar | The old timer kept running after a test had ended and failed the full `pnpm test`, which must be green before the push | Confirmed by the maintainer (2026-12-24) |
+| `pnpm test:fast` leaves the component tests out again | `--exclude` had stopped working when the tests were split into two projects; found while building S1 | Asked for by the maintainer (2026-12-24) |
+
+The REST address of the list is not marked deprecated in S1. The plan does that in S5 (#6970), once all of Reports has moved (G9).
+
+## Where S1 (#6960) stands (2026-12-25)
+
+Built, reviewed, examined, mutation-tested and rebased onto `main`. The closing record, with what is knowingly open, is
+`docs/evolution/epic-6959-graphql-foundation-and-reports/evolution.md`. Next is #6970 (S2 to S5), as an nwdes feature of its own.
+
+## For the slices and modules that follow (maintainer, 2026-12-25)
+
+- **Start of #6970:** `creationBlockedByCap` and `communityCap` leave the list and get a field of their own on `Unit`, because they
+  answer "may I create another report?" and not "which reports are there?". The names are open, for example
+  `reportCreation { blockedByLimit freeLimit }`. Agreed by the maintainer.
+- **The first module with a right that belongs to no unit** (system admin settings, creating a unit): its design adds an access
+  declaration for it beside `[UnitRead]`, and ADR-301 describes it. The rules exist in `IRbacAdministrationService`.
+
 ## Open for DELIVER
 
 | Point | Owner |
 |---|---|
-| Rigor profile per slice, proposed at the start: S1 `thorough` (access and shared contract), S2 to S5 `standard` | maintainer |
-| The two "no access" texts under Looks | maintainer, before S1 |
-| How long a cold start takes with the schema; measured in S1 | S1 |
+| How long a cold start takes with the schema | Measured in S1: no difference that can be told from chance |

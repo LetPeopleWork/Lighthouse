@@ -546,7 +546,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             {
             }
 
-            var belongInTheDomain = qualifying.Where(file => file.Types.Any(type => type.Layer != ReportsLayer.Domain)).Select(file => file.Name).Order(StringComparer.Ordinal).ToList();
+            // What the schema shows belongs to the adapter that shows it, even when it depends on nothing but the kernel.
+            var belongInTheDomain = qualifying.Where(file => file.Types.Any(type => type.Layer is not (ReportsLayer.Domain or ReportsLayer.AdaptersGraphQl))).Select(file => file.Name).Order(StringComparer.Ordinal).ToList();
             var problems = new List<string>();
 
             if (mismatched.Count > 0)

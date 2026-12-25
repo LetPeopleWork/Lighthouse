@@ -1,0 +1,42 @@
+{
+  "allowed-slow-classes": [
+    "GraphQlAddressWireContractTest"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/Access/Adapters/GraphQl/GraphQlBlockedMode.cs",
+      "**/Modules/Access/Adapters/GraphQl/UnitAccessCheck.cs",
+      "**/Modules/Access/Adapters/Http/BlockedModeFilter.cs",
+      "**/Modules/Access/Adapters/Http/RbacGuardAttribute.cs",
+      "**/Modules/Access/Contracts/RightOnLevel.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/UnitQuery.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/UnitType.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportSummaryType.cs",
+      "**/Modules/Reports/Adapters/GraphQl/UnitReportsField.cs",
+      "**/Platform/Host/GraphQlApi.cs",
+      "**/Platform/Host/GraphQlEndpoint.cs",
+      "**/Platform/Host/GraphQlRequestBody.cs",
+      "**/Platform/Host/UnexpectedGraphQlErrors.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.UnitReportsOverGraphQlTest|FullyQualifiedName~.CallersMistakeOverGraphQlTest|FullyQualifiedName~.CommittedGraphQlSchemaTest|FullyQualifiedName~.GraphQlRequestBodyTest|FullyQualifiedName~.GraphQlAddressWireContractTest|FullyQualifiedName~.BlockedModeFilterTest|FullyQualifiedName~.RbacGuardAttributeTest|FullyQualifiedName~.RbacGuardAtALevelTest|FullyQualifiedName~.RightOnLevelTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

@@ -1,16 +1,24 @@
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using System.Reflection;
 using System.Text.RegularExpressions;
+using HotChocolate;
+using HotChocolate.Types;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
+using Lighthouse.Backend.Modules.Access.Contracts;
+using Lighthouse.Backend.Tests.Acceptance.GraphQl;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Lighthouse.Backend.Tests.Architecture
 {
     [TestFixture]
     public partial class EveryActionDeclaresItsAccessArchitectureTest
     {
+        private static readonly string[] FieldsThatMustBeThere = ["Query.unit", "Unit.level", "Unit.number", "Unit.reports"];
+
         private const string AGoodReason = "Returns only what the caller may read.";
 
         [Test]
@@ -154,6 +162,49 @@ namespace Lighthouse.Backend.Tests.Architecture
             }
         }
 
+        [TestCase(typeof(FieldThatSaysNothing), "Query.saysNothing: declares no access")]
+        [TestCase(typeof(FieldWithABlankReason), "Query.blankReason: the reason")]
+        [TestCase(typeof(FieldWithATooShortReason), "Query.shortReason: the reason")]
+        [TestCase(typeof(FieldThatSaysBoth), "Query.saysBoth: UnitRead and ChecksAccessItself cannot both apply")]
+        [TestCase(typeof(FieldOnAUnitThatSaysNothing), "Unit.saysNothing: declares no access")]
+        [TestCase(typeof(FieldOfAWriteThatSaysNothing), "Mutation.saysNothing: declares no access")]
+        public async Task ASchemaFieldWithoutARealDeclarationIsReported(Type part, string expected)
+        {
+            var schema = await TheSchemaLighthouseBuilds.With(builder => builder
+                .AddMutationType<AMutationThatDeclaresItsField>()
+                .AddTypeExtension(part));
+
+            var reported = AccessRule.Violations(schema);
+
+            Assert.That(reported, Has.Count.EqualTo(1), string.Join(Environment.NewLine, reported));
+            Assert.That(reported[0], Does.StartWith(expected));
+        }
+
+        [TestCase(typeof(UnitReadWithNoUnitKey), "readsWithoutAKey")]
+        [TestCase(typeof(UnitReadWithOnlyALevel), "readsWithOnlyALevel")]
+        [TestCase(typeof(UnitReadWithOnlyANumber), "readsWithOnlyANumber")]
+        public async Task AUnitReadThatCannotTellWhichUnitStopsTheSchemaBuild(Type part, string field)
+        {
+            var stopped = await Assert.CatchAsync(() => TheSchemaLighthouseBuilds.With(builder => builder.AddTypeExtension(part)), $"the schema was built with {field}, whose read right nobody can check");
+
+            Assert.That(stopped?.Message, Does.Contain(field));
+        }
+
+        [Test]
+        public async Task EveryFieldOfTheProductionSchemaDeclaresItsAccess()
+        {
+            var schema = await TheSchemaLighthouseBuilds.With();
+
+            var fields = AccessRule.FieldsOf(schema).Select(entry => $"{entry.Type}.{entry.Field.Name}").ToList();
+            var reported = AccessRule.Violations(schema);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(fields, Is.SupersetOf(FieldsThatMustBeThere), "the scan found too few fields");
+                Assert.That(reported, Is.Empty, string.Join(Environment.NewLine, reported));
+            }
+        }
+
         private static void AssertReportedOnce<TController>(string action)
         {
             var reported = AccessRule.Violations([typeof(TController)]);
@@ -166,6 +217,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             private const int MinimumReasonLength = 25;
 
+            private static readonly string[] SchemaTypesHeldToTheRule = ["Query", "Mutation", "Unit"];
+
             private static readonly Type[] FrameworkTypes = [typeof(object), typeof(ControllerBase), typeof(Controller)];
 
             [GeneratedRegex(@"\{\*{0,2}([A-Za-z_][A-Za-z0-9_]*)")]
@@ -176,6 +229,44 @@ namespace Lighthouse.Backend.Tests.Architecture
                 return controllers
                     .SelectMany(controller => ActionsOf(controller).SelectMany(action => Problems(controller, action)))
                     .ToList();
+            }
+
+            public static List<string> Violations(ISchemaDefinition schema)
+            {
+                return FieldsOf(schema)
+                    .SelectMany(entry => Problems(entry.Field).Select(problem => $"{entry.Type}.{entry.Field.Name}: {problem}"))
+                    .ToList();
+            }
+
+            /// <summary>The fields a caller enters by, and the fields every module may add to a unit.</summary>
+            public static IEnumerable<(string Type, ObjectField Field)> FieldsOf(ISchemaDefinition schema)
+            {
+                return schema.Types
+                    .OfType<ObjectType>()
+                    .Where(type => SchemaTypesHeldToTheRule.Contains(type.Name))
+                    .SelectMany(type => type.Fields.Where(field => !field.IsIntrospectionField).Select(field => (type.Name, field)));
+            }
+
+            private static IEnumerable<string> Problems(ObjectField field)
+            {
+                var member = field.ResolverMember ?? field.Member;
+                var reads = member?.GetCustomAttribute<UnitReadAttribute>();
+                var checksItself = member?.GetCustomAttribute<ChecksAccessItselfAttribute>();
+
+                if (reads is null && checksItself is null)
+                {
+                    yield return "declares no access; add UnitRead, or ChecksAccessItself with the reason, to the member that answers it";
+                }
+
+                if (reads is not null && checksItself is not null)
+                {
+                    yield return "UnitRead and ChecksAccessItself cannot both apply";
+                }
+
+                if (checksItself is not null && checksItself.Reason.Trim().Length < MinimumReasonLength)
+                {
+                    yield return $"the reason on ChecksAccessItself is blank or shorter than {MinimumReasonLength} characters";
+                }
             }
 
             public static IEnumerable<MethodInfo> ActionsOf(Type controller)
@@ -265,6 +356,74 @@ namespace Lighthouse.Backend.Tests.Architecture
                     .SelectMany(template => RouteParameter().Matches(template).Select(match => match.Groups[1].Value))
                     .ToHashSet(StringComparer.OrdinalIgnoreCase);
             }
+        }
+
+        [ObjectType("Mutation")]
+        private sealed class AMutationThatDeclaresItsField
+        {
+            [ChecksAccessItself(AGoodReason)]
+            public string Declared() => string.Empty;
+        }
+
+        [ExtendObjectType("Query")]
+        private sealed class FieldThatSaysNothing
+        {
+            public string GetSaysNothing() => string.Empty;
+        }
+
+        [ExtendObjectType("Query")]
+        private sealed class FieldWithABlankReason
+        {
+            [ChecksAccessItself("                              ")]
+            public string GetBlankReason() => string.Empty;
+        }
+
+        [ExtendObjectType("Query")]
+        private sealed class FieldWithATooShortReason
+        {
+            [ChecksAccessItself("checked later")]
+            public string GetShortReason() => string.Empty;
+        }
+
+        [ExtendObjectType("Query")]
+        private sealed class FieldThatSaysBoth
+        {
+            [UnitRead]
+            [ChecksAccessItself(AGoodReason)]
+            public string GetSaysBoth(int level, int number) => $"{level}-{number}";
+        }
+
+        [ExtendObjectType("Unit")]
+        private sealed class FieldOnAUnitThatSaysNothing
+        {
+            public string GetSaysNothing([Parent] UnitId unit) => unit.ToString();
+        }
+
+        [ExtendObjectType("Mutation")]
+        private sealed class FieldOfAWriteThatSaysNothing
+        {
+            public string SaysNothing() => string.Empty;
+        }
+
+        [ExtendObjectType("Query")]
+        private sealed class UnitReadWithNoUnitKey
+        {
+            [UnitRead]
+            public string GetReadsWithoutAKey() => string.Empty;
+        }
+
+        [ExtendObjectType("Query")]
+        private sealed class UnitReadWithOnlyALevel
+        {
+            [UnitRead]
+            public string GetReadsWithOnlyALevel(int level) => $"{level}";
+        }
+
+        [ExtendObjectType("Query")]
+        private sealed class UnitReadWithOnlyANumber
+        {
+            [UnitRead]
+            public string GetReadsWithOnlyANumber(int number) => $"{number}";
         }
 
         private class Undeclared : ControllerBase
