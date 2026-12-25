@@ -688,44 +688,11 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             DateTime currentStart, DateTime currentEnd,
             DateTime previousStart, DateTime previousEnd)
         {
-            var percentileDtos = currentPercentiles
-                .Select(p => new PercentileValueDto(p.Percentile, p.Value))
-                .ToArray();
+            var comparison = ComparePercentiles(
+                "Cycle Time Percentiles", currentPercentiles, previousPercentiles,
+                currentStart, currentEnd, previousStart, previousEnd);
 
-            // An empty CURRENT period has no trend to report, whatever the previous period held.
-            // The median below falls back to 0 when the list is empty, and 0 compares as "faster"
-            // than any real previous median - an absent period would render as an improvement.
-            if (currentPercentiles.Count == 0)
-            {
-                var emptyComparison = new InfoWidgetComparisonDto(
-                    "none", "Cycle Time Percentiles", null, null, null, null, null, null);
-                return new CycleTimePercentilesInfoDto(percentileDtos, emptyComparison);
-            }
-
-            var detailRows = currentPercentiles
-                .Select(cp =>
-                {
-                    var pp = previousPercentiles.FirstOrDefault(p => p.Percentile == cp.Percentile);
-                    return new TrendDetailRowDto(
-                        $"{cp.Percentile}th",
-                        cp.Value.ToString(),
-                        pp?.Value.ToString() ?? "–");
-                })
-                .ToArray();
-
-            var currentMedian = currentPercentiles.FirstOrDefault(p => p.Percentile == 50)?.Value ?? 0;
-            var previousMedian = previousPercentiles.FirstOrDefault(p => p.Percentile == 50)?.Value ?? 0;
-            // Nothing closed before means there is no median to have risen from.
-            var direction = previousPercentiles.Count == 0 ? "none" : DetermineIntCountDirection(currentMedian, previousMedian);
-
-            var currentLabel = $"{currentStart:yyyy-MM-dd} – {currentEnd:yyyy-MM-dd}";
-            var previousLabel = $"{previousStart:yyyy-MM-dd} – {previousEnd:yyyy-MM-dd}";
-
-            var comparison = new InfoWidgetComparisonDto(
-                direction, "Cycle Time Percentiles", currentLabel, null,
-                previousLabel, null, null, detailRows);
-
-            return new CycleTimePercentilesInfoDto(percentileDtos, comparison);
+            return new CycleTimePercentilesInfoDto(ToPercentileDtos(currentPercentiles), comparison);
         }
 
         private static string? ComputePercentageDelta(int current, int previous)
@@ -739,22 +706,30 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         protected static FeatureSizePercentilesInfoDto BuildFeatureSizePercentilesInfoDto(
             List<PercentileValue> currentPercentiles,
             List<PercentileValue> previousPercentiles,
-            DateTime currentStart,
-            DateTime currentEnd,
-            DateTime previousStart,
-            DateTime previousEnd)
+            DateTime currentStart, DateTime currentEnd,
+            DateTime previousStart, DateTime previousEnd)
         {
-            var percentileDtos = currentPercentiles
-                .Select(p => new PercentileValueDto(p.Percentile, p.Value))
-                .ToArray();
+            var comparison = ComparePercentiles(
+                "Feature Size Percentiles", currentPercentiles, previousPercentiles,
+                currentStart, currentEnd, previousStart, previousEnd);
 
-            if (currentPercentiles.Count == 0 && previousPercentiles.Count == 0)
+            return new FeatureSizePercentilesInfoDto(ToPercentileDtos(currentPercentiles), comparison);
+        }
+
+        private static PercentileValueDto[] ToPercentileDtos(List<PercentileValue> percentiles)
+            => percentiles.Select(p => new PercentileValueDto(p.Percentile, p.Value)).ToArray();
+
+        private static InfoWidgetComparisonDto ComparePercentiles(
+            string metricLabel,
+            List<PercentileValue> currentPercentiles,
+            List<PercentileValue> previousPercentiles,
+            DateTime currentStart, DateTime currentEnd,
+            DateTime previousStart, DateTime previousEnd)
+        {
+            // An empty current period has no trend to report: its median would read as 0 and pass for an improvement.
+            if (currentPercentiles.Count == 0)
             {
-                var emptyComparison = new InfoWidgetComparisonDto(
-                    "none",
-                    "Feature Size Percentiles",
-                    null, null, null, null, null, null);
-                return new FeatureSizePercentilesInfoDto(percentileDtos, emptyComparison);
+                return new InfoWidgetComparisonDto("none", metricLabel, null, null, null, null, null, null);
             }
 
             var detailRows = currentPercentiles
@@ -768,25 +743,16 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 })
                 .ToArray();
 
-            // Direction based on median (50th) percentile comparison
             var currentMedian = currentPercentiles.FirstOrDefault(p => p.Percentile == 50)?.Value ?? 0;
             var previousMedian = previousPercentiles.FirstOrDefault(p => p.Percentile == 50)?.Value ?? 0;
-            var direction = DetermineIntCountDirection(currentMedian, previousMedian);
+            // Nothing before means there is no median to have risen from.
+            var direction = previousPercentiles.Count == 0 ? "none" : DetermineIntCountDirection(currentMedian, previousMedian);
 
             var currentLabel = $"{currentStart:yyyy-MM-dd} – {currentEnd:yyyy-MM-dd}";
             var previousLabel = $"{previousStart:yyyy-MM-dd} – {previousEnd:yyyy-MM-dd}";
 
-            var comparison = new InfoWidgetComparisonDto(
-                direction,
-                "Feature Size Percentiles",
-                currentLabel,
-                null,
-                previousLabel,
-                null,
-                null,
-                detailRows);
-
-            return new FeatureSizePercentilesInfoDto(percentileDtos, comparison);
+            return new InfoWidgetComparisonDto(
+                direction, metricLabel, currentLabel, null, previousLabel, null, null, detailRows);
         }
 
         protected EstimationVsCycleTimeResponse BuildEstimationVsCycleTimeResponse(

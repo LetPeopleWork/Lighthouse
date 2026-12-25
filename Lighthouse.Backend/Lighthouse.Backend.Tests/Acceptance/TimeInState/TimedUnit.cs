@@ -175,6 +175,54 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
                 (service, team) => service.GetCycleTimePercentilesInfoForTeam(team, from ?? Start, to ?? End, definitionId),
                 (service, portfolio) => service.GetCycleTimePercentilesInfoForPortfolio(portfolio, from ?? Start, to ?? End, definitionId));
 
+        public FeatureSizePercentilesInfoDto SizePercentilesInfo()
+            => Ask(
+                (service, team) => service.GetFeatureSizePercentilesInfoForTeam(team, Start, End),
+                (service, portfolio) => service.GetFeatureSizePercentilesInfoForPortfolio(portfolio, Start, End));
+
+        public void ClosedFeatureOfSize(string reference, DateTime closedAt, int size)
+        {
+            using var scope = harness.NewScope();
+            var services = scope.ServiceProvider;
+            var feature = new Feature
+            {
+                ReferenceId = reference,
+                Name = $"Item {reference}",
+                Type = "Epic",
+                Url = $"https://example.test/{reference}",
+                Order = reference,
+                State = Done,
+                StateCategory = StateCategories.Done,
+                StartedDate = closedAt.AddDays(-5),
+                ClosedDate = closedAt,
+            };
+            var teams = services.GetRequiredService<IRepository<Team>>();
+            var holder = level == UnitLevel.Leaf ? teams.GetById(unitId)! : AnotherLeafUnit(teams);
+            feature.FeatureWork.Add(new FeatureWork(holder, 0, size, feature));
+            if (level == UnitLevel.Upper)
+            {
+                feature.UpperUnits.Add(services.GetRequiredService<IRepository<Portfolio>>().GetById(unitId)!);
+            }
+
+            var features = services.GetRequiredService<IFeatureRepository>();
+            features.Add(feature);
+            features.Save().GetAwaiter().GetResult();
+            StoredItemHolders.GiveEachClaimedItemItsHolderNow(services.GetRequiredService<LighthouseAppContext>());
+        }
+
+        private static Team AnotherLeafUnit(IRepository<Team> teams)
+        {
+            var team = new Team
+            {
+                Name = $"Holder {Guid.NewGuid():N}",
+                StoredOn = new WorkTrackingSystemConnection { Name = $"Connection {Guid.NewGuid():N}", WorkTrackingSystem = WorkTrackingSystems.Jira },
+                DataRetrievalValue = "project = HOLDER",
+            };
+            teams.Add(team);
+            teams.Save().GetAwaiter().GetResult();
+            return team;
+        }
+
         private static Dictionary<int, int> DaysByDefinition(IReadOnlyList<NamedCycleTimeValue> values)
             => values.ToDictionary(value => value.DefinitionId, value => value.Days);
 

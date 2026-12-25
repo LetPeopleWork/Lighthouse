@@ -87,7 +87,7 @@ Flow Overview widgets display trend indicators comparing the current date range 
 
 Blocked Overview compares the current blocked count against the blocked-count snapshot on the day before the selected range starts. Because blocked-count history is recorded going forward, a freshly-recording instance may have no snapshot on that boundary day yet; the trend then treats the baseline as **zero**, so a day-one instance reads "+N since we started recording" rather than a dash that looks like breakage. The comparison always names the boundary day it stands for, so an assumed baseline is never dressed up as a measured one. The neutral `—` is reserved for the one case where nothing can honestly be compared: the history holds no record at or before the selected end date at all, meaning recording began after the range you are looking at.
 
-For percentile widgets (Cycle Time Percentiles and Feature Size Percentiles), the trend tooltip shows a per-percentile breakdown in `previous → **current**` format with the current-period values emphasized. Cycle Time Percentiles shows no trend indicator when no Work Item was closed in the previous period, or none in the selected date range.
+For percentile widgets (Cycle Time Percentiles and Feature Size Percentiles), the trend tooltip shows a per-percentile breakdown in `previous → **current**` format with the current-period values emphasized. Cycle Time Percentiles, Work Item Age Percentiles and Feature Size Percentiles show no trend indicator when the previous period or the selected date range has no Work Item or Feature to take percentiles from.
 
 ## Date-Aware Snapshots
 
