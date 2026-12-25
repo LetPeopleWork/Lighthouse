@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_TEXT_MIN_WIDTH, fitColumn } from "./columnFit";
 import type { DataGridColumn } from "./types";
@@ -35,8 +35,8 @@ describe("A number, date or action column is never cut", () => {
 			.map((above) => ({ tag: "atOrAbove", above }) as const),
 	);
 
-	it("keeps width and minWidth at or above the declared width, whatever width is stored, including one below it", () => {
-		fc.assert(
+	it("keeps width and minWidth at or above the declared width, whatever width is stored, including one below it", async () => {
+		await fc.assert(
 			fc.property(
 				fc.integer({ min: 40, max: 400 }),
 				storedCase,
@@ -99,8 +99,8 @@ describe("A text column shrinks to its minimum unless the person set its width",
 		flex: fc.option(fc.integer({ min: 1, max: 3 }), { nil: undefined }),
 	});
 
-	it("shares the leftover width as flex with its declared or default minimum when no width is stored", () => {
-		fc.assert(
+	it("shares the leftover width as flex with its declared or default minimum when no width is stored", async () => {
+		await fc.assert(
 			fc.property(textColumn, ({ minWidth, flex }) => {
 				const fitted = fitColumn(
 					aColumn({ flex, fit: { kind: "text", minWidth } }),
@@ -118,8 +118,8 @@ describe("A text column shrinks to its minimum unless the person set its width",
 		);
 	});
 
-	it("uses a stored width as set, with flex off and the minimum kept", () => {
-		fc.assert(
+	it("uses a stored width as set, with flex off and the minimum kept", async () => {
+		await fc.assert(
 			fc.property(
 				textColumn,
 				fc.integer({ min: 40, max: 800 }),

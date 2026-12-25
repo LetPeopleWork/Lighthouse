@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { IReportTemplates } from "../../../../../models/Reports/Report";
 import { theEngagementStartReport } from "../../../../../tests/ReportsTestKit";
@@ -276,8 +276,8 @@ const expectedRelation = (thenEnd: number, nowStart: number, today: number) => {
 describe("the window law: the overlap line shows exactly when Then and Now share a day (L8)", () => {
 	const today = dayNumberOf(midNovember.today);
 
-	it("relates every Then of 14 to 400 days, ending up to 800 days back or at its default end, to Now by the days they share", () => {
-		fc.assert(
+	it("relates every Then of 14 to 400 days, ending up to 800 days back or at its default end, to Now by the days they share", async () => {
+		await fc.assert(
 			fc.property(
 				fc.integer({ min: 14, max: 400 }),
 				fc.option(fc.integer({ min: 0, max: 800 }), { nil: null }),

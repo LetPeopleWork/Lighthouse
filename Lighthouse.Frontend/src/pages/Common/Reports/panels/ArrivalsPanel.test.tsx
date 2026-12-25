@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
 import type {
 	IReport,
@@ -210,14 +210,14 @@ const expectedSentenceKind = (rounded: number): GapSentenceKind => {
 };
 
 describe("the gap sentence follows the number the reader sees", () => {
-	it("reads balanced exactly when the gap rounds to zero at two decimals, and its magnitude is the shown number", () => {
+	it("reads balanced exactly when the gap rounds to zero at two decimals, and its magnitude is the shown number", async () => {
 		const aGap = fc.oneof(
 			fc.double({ min: -50, max: 50, noNaN: true }),
 			fc.double({ min: -0.012, max: 0.012, noNaN: true }),
 			fc.integer({ min: -2000, max: 2000 }).map((steps) => steps / 200),
 		);
 
-		fc.assert(
+		await fc.assert(
 			fc.property(aGap, (gap) => {
 				const rounded = roundForDisplay(gap, 2);
 				const sentence = gapSentenceOf(rounded);
@@ -238,7 +238,7 @@ describe("the gap sentence follows the number the reader sees", () => {
 		}
 	});
 
-	it("keeps the change as the difference of the shown gaps, better exactly when it fell", () => {
+	it("keeps the change as the difference of the shown gaps, better exactly when it fell", async () => {
 		const wholeThousandths = fc
 			.integer({ min: -5000, max: 5000 })
 			.filter((value) => Math.abs(value) % 10 !== 5);
@@ -258,7 +258,7 @@ describe("the gap sentence follows the number the reader sees", () => {
 				},
 			)[0].change;
 
-		fc.assert(
+		await fc.assert(
 			fc.property(wholeThousandths, wholeThousandths, (then, now) => {
 				const change = changeOf(then / 1000, now / 1000);
 				const delta = (hundredthsShown(now) - hundredthsShown(then)) / 100;

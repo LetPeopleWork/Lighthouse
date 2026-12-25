@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { axisTop, findOutliers } from "./outliers";
 import { outlierRuleSentence, outlierWording } from "./outlierWording";
@@ -42,8 +42,8 @@ const ascending = (values: readonly number[]): number[] =>
 	[...values].sort((a, b) => a - b);
 
 describe("the outliers are the plotted Work Items the verdict names", () => {
-	it("splits the plotted items into the outliers the verdict names, longest first, and every other item in its order (L3)", () => {
-		fc.assert(
+	it("splits the plotted items into the outliers the verdict names, longest first, and every other item in its order (L3)", async () => {
+		await fc.assert(
 			fc.property(aPlotAndItsVerdict, ({ items, verdictIds }) => {
 				const named = new Set(verdictIds);
 				const expectedOutliers = items
@@ -80,8 +80,8 @@ describe("the outliers are the plotted Work Items the verdict names", () => {
 		);
 	});
 
-	it("never cuts the axis below a drawn item and, with outliers set apart, stops it at the limit unless a drawn item is longer (L3)", () => {
-		fc.assert(
+	it("never cuts the axis below a drawn item and, with outliers set apart, stops it at the limit unless a drawn item is longer (L3)", async () => {
+		await fc.assert(
 			fc.property(aPlotAndItsVerdict, ({ items, verdictIds, limit }) => {
 				const { outliers, typical } = findOutliers(
 					items,
