@@ -17,7 +17,7 @@ import {
 	useLocation,
 	useNavigationType,
 } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import CreateConnectionWizard from "../../../components/Common/Connection/CreateConnectionWizard";
 import OAuthPremiumNotice from "../../../components/Common/Connection/OAuthPremiumNotice";
 import LicenseStatusIcon from "../../../components/Common/LicenseStatus/LicenseStatusIcon";
@@ -228,6 +228,11 @@ afterEach(() => {
 // ---------------------------------------------------------------------------------------------
 // The License tab
 // ---------------------------------------------------------------------------------------------
+
+// The settings page loads on first use; reading its module once keeps that one-time cost out of the first test.
+beforeAll(async () => {
+	await import("../SettingsAreaPage");
+}, 30000);
 
 describe("the License tab in System", () => {
 	it("shows a System Admin the license status with import and clear, in one License section", async () => {

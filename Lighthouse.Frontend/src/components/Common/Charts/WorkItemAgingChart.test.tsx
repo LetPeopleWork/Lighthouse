@@ -817,6 +817,7 @@ describe("WorkItemAgingChart component", () => {
 				...mockInProgressItems[0],
 				isBlocked: false,
 				currentStateEnteredAt: new Date("2026-05-25T08:00:00Z"),
+				currentStateEnteredDay: "2026-05-25",
 				isStale: true,
 				staleReasons: [{ kind: "TimeInState", days: 6, stateName: "Review" }],
 			};
@@ -832,6 +833,7 @@ describe("WorkItemAgingChart component", () => {
 				...mockInProgressItems[0],
 				isBlocked: false,
 				currentStateEnteredAt: new Date("2026-04-01T08:00:00Z"),
+				currentStateEnteredDay: "2026-04-01",
 				isStale: false,
 				staleReasons: [],
 			};
@@ -849,6 +851,7 @@ describe("WorkItemAgingChart component", () => {
 				...mockInProgressItems[0],
 				isBlocked: false,
 				currentStateEnteredAt: new Date("2026-04-01T08:00:00Z"),
+				currentStateEnteredDay: "2026-04-01",
 			};
 
 			expect(normalColour).toBeDefined();
@@ -864,6 +867,7 @@ describe("WorkItemAgingChart component", () => {
 				...mockInProgressItems[0],
 				isBlocked: false,
 				currentStateEnteredAt: new Date("2026-05-20T08:00:00Z"),
+				currentStateEnteredDay: "2026-05-20",
 				isStale: false,
 				staleReasons: [],
 			};

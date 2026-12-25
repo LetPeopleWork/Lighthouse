@@ -29,7 +29,7 @@ import type { SleRiskColumnDescriptor } from "../../../utils/charts/sleRisk";
 import { getStateColor } from "../../../utils/theme/colors";
 import DataGridBase from "../DataGrid/DataGridBase";
 import type { DataGridColumn } from "../DataGrid/types";
-import { daysInState } from "../TimeInStateBadge/TimeInStateBadge";
+import { daysInStateOf } from "../TimeInStateBadge/TimeInStateBadge";
 import HiddenItemsLine, { type HiddenItemsWord } from "./HiddenItemsLine";
 import { contextGridLayout, isFeatureRow } from "./workItemColumns";
 import type {
@@ -148,11 +148,12 @@ const WorkItemsDialog: React.FC<WorkItemsDialogProps> = ({
 			isFeatureRow(item) && item.owningTeam && item.owningTeam.trim() !== "",
 	);
 
-	const daysInStateOf = (workItem: IWorkItem): number =>
-		daysInState(workItem.currentStateEnteredAt ?? null, timeInStateColumn?.now);
-
 	const sortedItems = timeInStateColumn
-		? [...items].sort((a, b) => daysInStateOf(b) - daysInStateOf(a))
+		? [...items].sort(
+				(a, b) =>
+					daysInStateOf(b, timeInStateColumn.now) -
+					daysInStateOf(a, timeInStateColumn.now),
+			)
 		: items;
 
 	const parentReferences = useMemo(

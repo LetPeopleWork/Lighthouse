@@ -137,6 +137,9 @@ export const FeatureSchema = z.object({
 	lastUpdated: z.coerce.date(),
 	startedDate: z.coerce.date().nullable(),
 	closedDate: z.coerce.date().nullable(),
+	startedDay: z.string().nullish(),
+	closedDay: z.string().nullish(),
+	currentStateEnteredDay: z.string().nullish(),
 	currentStateEnteredAt: z.coerce.date().nullable().optional(),
 	cycleTime: z.number(),
 	workItemAge: z.number(),
@@ -267,6 +270,9 @@ export class Feature implements IFeature {
 
 	startedDate: Date = new Date();
 	closedDate: Date = new Date();
+	startedDay: string | null = null;
+	closedDay: string | null = null;
+	currentStateEnteredDay: string | null = null;
 	currentStateEnteredAt: Date | null = null;
 
 	cycleTime!: number;
@@ -340,6 +346,9 @@ export class Feature implements IFeature {
 		// coercing to epoch.
 		feature.startedDate = data.startedDate as Date;
 		feature.closedDate = data.closedDate as Date;
+		feature.startedDay = data.startedDay ?? null;
+		feature.closedDay = data.closedDay ?? null;
+		feature.currentStateEnteredDay = data.currentStateEnteredDay ?? null;
 		feature.currentStateEnteredAt = data.currentStateEnteredAt ?? null;
 		feature.cycleTime = data.cycleTime;
 		feature.workItemAge = data.workItemAge;

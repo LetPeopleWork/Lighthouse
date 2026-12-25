@@ -7,16 +7,16 @@ describe("TimeInStateBadge", () => {
 	const now = new Date("2026-05-25T12:00:00Z");
 
 	test.each([
-		["2026-05-25T00:00:00Z", "1d in In Progress"],
-		["2026-05-24T00:00:00Z", "2d in In Progress"],
-		["2026-05-23T23:00:00Z", "3d in In Progress"],
-		["2026-05-15T12:00:00Z", "11d in In Progress"],
+		["2026-05-25", "1d in In Progress"],
+		["2026-05-24", "2d in In Progress"],
+		["2026-05-23", "3d in In Progress"],
+		["2026-05-15", "11d in In Progress"],
 	])(
 		"renders days in current state for entered date %s",
 		(enteredAt, expectedText) => {
 			render(
 				<TimeInStateBadge
-					currentStateEnteredAt={new Date(enteredAt)}
+					currentStateEnteredDay={enteredAt}
 					currentStateName="In Progress"
 					now={now}
 				/>,
@@ -29,7 +29,7 @@ describe("TimeInStateBadge", () => {
 	test("counts an item that entered its state today as 1d, not 0d", () => {
 		render(
 			<TimeInStateBadge
-				currentStateEnteredAt={new Date("2026-05-25T08:30:00Z")}
+				currentStateEnteredDay="2026-05-25"
 				currentStateName="In Progress"
 				now={now}
 			/>,
@@ -42,7 +42,7 @@ describe("TimeInStateBadge", () => {
 	test("renders an em dash placeholder when there is no entered date", () => {
 		render(
 			<TimeInStateBadge
-				currentStateEnteredAt={null}
+				currentStateEnteredDay={null}
 				currentStateName="In Progress"
 				now={now}
 			/>,
@@ -55,7 +55,7 @@ describe("TimeInStateBadge", () => {
 	test("renders an em dash and no stale treatment when there is no entered date even when Lighthouse marks it stale", () => {
 		render(
 			<TimeInStateBadge
-				currentStateEnteredAt={null}
+				currentStateEnteredDay={null}
 				currentStateName="In Progress"
 				isStale={true}
 				staleReasons={[{ kind: "BlockedDuration", days: 4 }]}
@@ -72,12 +72,12 @@ describe("TimeInStateBadge", () => {
 // of these pass one.
 describe("TimeInStateBadge shows the staleness Lighthouse decided", () => {
 	const now = new Date("2026-05-25T12:00:00Z");
-	const threeDaysInReview = new Date("2026-05-23T08:00:00Z");
+	const threeDaysInReview = "2026-05-23";
 
 	test("is red when Lighthouse marks the Work Item stale, even with no threshold given", () => {
 		render(
 			<TimeInStateBadge
-				currentStateEnteredAt={threeDaysInReview}
+				currentStateEnteredDay={threeDaysInReview}
 				currentStateName="Review"
 				isStale={true}
 				staleReasons={[{ kind: "TimeInState", days: 3, stateName: "Review" }]}
@@ -93,7 +93,7 @@ describe("TimeInStateBadge shows the staleness Lighthouse decided", () => {
 	test("is not red when Lighthouse says the Work Item is not stale, however long it has sat", () => {
 		render(
 			<TimeInStateBadge
-				currentStateEnteredAt={new Date("2026-04-25T08:00:00Z")}
+				currentStateEnteredDay="2026-04-25"
 				currentStateName="Review"
 				isStale={false}
 				staleReasons={[]}
@@ -108,7 +108,7 @@ describe("TimeInStateBadge shows the staleness Lighthouse decided", () => {
 	test("is not red when Lighthouse does not say, as an older Lighthouse does not", () => {
 		render(
 			<TimeInStateBadge
-				currentStateEnteredAt={new Date("2026-04-25T08:00:00Z")}
+				currentStateEnteredDay="2026-04-25"
 				currentStateName="Review"
 				now={now}
 			/>,
@@ -121,7 +121,7 @@ describe("TimeInStateBadge shows the staleness Lighthouse decided", () => {
 	test("a Blocked Work Item not yet stale stays un-red even though Lighthouse names its time in state", () => {
 		render(
 			<TimeInStateBadge
-				currentStateEnteredAt={new Date("2026-05-14T08:00:00Z")}
+				currentStateEnteredDay="2026-05-14"
 				currentStateName="Review"
 				isStale={false}
 				staleReasons={[
@@ -163,7 +163,7 @@ describe("TimeInStateBadge shows the staleness Lighthouse decided", () => {
 		(_reason, staleReasons, expectedTooltip) => {
 			render(
 				<TimeInStateBadge
-					currentStateEnteredAt={threeDaysInReview}
+					currentStateEnteredDay={threeDaysInReview}
 					currentStateName="Review"
 					isStale={true}
 					staleReasons={staleReasons}
@@ -181,7 +181,7 @@ describe("TimeInStateBadge shows the staleness Lighthouse decided", () => {
 	test("a reason that names no state reads as the state the Work Item is in", () => {
 		render(
 			<TimeInStateBadge
-				currentStateEnteredAt={threeDaysInReview}
+				currentStateEnteredDay={threeDaysInReview}
 				currentStateName="Review"
 				isStale={true}
 				staleReasons={[{ kind: "TimeInState", days: 12 }]}
@@ -198,7 +198,7 @@ describe("TimeInStateBadge shows the staleness Lighthouse decided", () => {
 	test("a reason of a kind this Lighthouse does not know is left out of the tooltip", () => {
 		render(
 			<TimeInStateBadge
-				currentStateEnteredAt={threeDaysInReview}
+				currentStateEnteredDay={threeDaysInReview}
 				currentStateName="Review"
 				isStale={true}
 				staleReasons={[
@@ -230,7 +230,7 @@ describe("TimeInStateBadge counts to the reader's own calendar day", () => {
 
 		render(
 			<TimeInStateBadge
-				currentStateEnteredAt={new Date("2026-05-15T12:00:00Z")}
+				currentStateEnteredDay="2026-05-15"
 				currentStateName="Review"
 				isStale={true}
 				staleReasons={[
@@ -251,7 +251,7 @@ describe("TimeInStateBadge counts to the reader's own calendar day", () => {
 	});
 
 	test("daysInState counts to the local day of the instant it is given", () => {
-		expect(daysInState(new Date("2026-05-15T12:00:00Z"), rangeEnd)).toBe(11);
+		expect(daysInState("2026-05-15", rangeEnd)).toBe(11);
 	});
 
 	test("daysInState counts no days for a Work Item whose state entry is unknown", () => {

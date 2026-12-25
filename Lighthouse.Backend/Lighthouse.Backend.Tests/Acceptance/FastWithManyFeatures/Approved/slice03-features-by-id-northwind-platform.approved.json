@@ -238,6 +238,9 @@
     "startedDate": "2026-10-14T09:00:00Z",
     "closedDate": null,
     "currentStateEnteredAt": null,
+    "startedDay": "2026-10-14",
+    "closedDay": null,
+    "currentStateEnteredDay": null,
     "approximate": false,
     "estimate": null
   },
@@ -397,6 +400,9 @@
     "startedDate": "2026-10-14T09:00:00Z",
     "closedDate": null,
     "currentStateEnteredAt": null,
+    "startedDay": "2026-10-14",
+    "closedDay": null,
+    "currentStateEnteredDay": null,
     "approximate": false,
     "estimate": null
   },
@@ -490,6 +496,9 @@
     "startedDate": "2026-09-24T09:00:00Z",
     "closedDate": "2026-10-22T09:00:00Z",
     "currentStateEnteredAt": null,
+    "startedDay": "2026-09-24",
+    "closedDay": "2026-10-22",
+    "currentStateEnteredDay": null,
     "approximate": false,
     "estimate": null
   }

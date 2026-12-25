@@ -47,14 +47,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
         public const string Test = "Test";
         public const string Done = "Done";
 
-        private readonly ServicePortHarness harness = new(Register);
+        private readonly ServicePortHarness harness;
+        private readonly TimeZoneInfo zone;
         private readonly Dictionary<string, int> idsByReference = [];
         private readonly UnitLevel level;
         private readonly int unitId;
 
-        public TimedUnit(UnitLevel level, Action<Unit>? configure = null)
+        public TimedUnit(UnitLevel level, Action<Unit>? configure = null, TimeZoneInfo? zone = null)
         {
             this.level = level;
+            this.zone = zone ?? TimeZoneInfo.Utc;
+            harness = new ServicePortHarness(services => Register(services, this.zone));
             unitId = AddUnit(configure);
         }
 
@@ -139,6 +142,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
                 (service, team) => service.GetAgeInStatePercentilesForTeam(team, Start, End),
                 (service, portfolio) => service.GetAgeInStatePercentilesForPortfolio(portfolio, Start, End))];
 
+        /// <summary>The state an item in progress on <paramref name="day"/> is shown in when that day is asked about.</summary>
+        public string StateOn(DateTime day, string reference)
+            => Ask(
+                (service, team) => service.GetWipSnapshotForTeam(team, day).Single(item => item.ReferenceId == reference).State,
+                (service, portfolio) => service.GetFeatureStatesAsOf(
+                    portfolio, [.. service.GetInProgressFeaturesForPortfolio(portfolio, day)], day)[IdOf(reference)].State);
+
         public IReadOnlyDictionary<string, IReadOnlyDictionary<int, int>> CycleTimeData(int? definitionId = null)
             => Ask<IReadOnlyDictionary<string, IReadOnlyDictionary<int, int>>>(
                 (service, team) => service.GetCycleTimeDataForTeam(team, Start, End, definitionId)
@@ -149,9 +159,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
         public IReadOnlyDictionary<string, int> DefaultCycleTimes()
             => Ask<IReadOnlyDictionary<string, int>>(
                 (service, team) => service.GetCycleTimeDataForTeam(team, Start, End)
-                    .ToDictionary(entry => entry.WorkItem.ReferenceId, entry => entry.WorkItem.CycleTime(TimeZoneInfo.Utc)),
+                    .ToDictionary(entry => entry.WorkItem.ReferenceId, entry => entry.WorkItem.CycleTime(zone)),
                 (service, portfolio) => service.GetNamedCycleTimeDataForPortfolio(portfolio, Start, End)
-                    .ToDictionary(entry => entry.Feature.ReferenceId, entry => entry.Feature.CycleTime(TimeZoneInfo.Utc)));
+                    .ToDictionary(entry => entry.Feature.ReferenceId, entry => entry.Feature.CycleTime(zone)));
 
         public Throughput Throughput()
             => Ask(
@@ -171,6 +181,54 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
             => Ask(
                 (service, team) => service.GetCycleTimePercentilesInfoForTeam(team, from ?? Start, to ?? End, definitionId),
                 (service, portfolio) => service.GetCycleTimePercentilesInfoForPortfolio(portfolio, from ?? Start, to ?? End, definitionId));
+
+        public FeatureSizePercentilesInfoDto SizePercentilesInfo()
+            => Ask(
+                (service, team) => service.GetFeatureSizePercentilesInfoForTeam(team, Start, End),
+                (service, portfolio) => service.GetFeatureSizePercentilesInfoForPortfolio(portfolio, Start, End));
+
+        public void ClosedFeatureOfSize(string reference, DateTime closedAt, int size)
+        {
+            using var scope = harness.NewScope();
+            var services = scope.ServiceProvider;
+            var feature = new Feature
+            {
+                ReferenceId = reference,
+                Name = $"Item {reference}",
+                Type = "Epic",
+                Url = $"https://example.test/{reference}",
+                Order = reference,
+                State = Done,
+                StateCategory = StateCategories.Done,
+                StartedDate = closedAt.AddDays(-5),
+                ClosedDate = closedAt,
+            };
+            var teams = services.GetRequiredService<IRepository<Team>>();
+            var holder = level == UnitLevel.Leaf ? teams.GetById(unitId)! : AnotherLeafUnit(teams);
+            feature.FeatureWork.Add(new FeatureWork(holder, 0, size, feature));
+            if (level == UnitLevel.Upper)
+            {
+                feature.UpperUnits.Add(services.GetRequiredService<IRepository<Portfolio>>().GetById(unitId)!);
+            }
+
+            var features = services.GetRequiredService<IFeatureRepository>();
+            features.Add(feature);
+            features.Save().GetAwaiter().GetResult();
+            StoredItemHolders.GiveEachClaimedItemItsHolderNow(services.GetRequiredService<LighthouseAppContext>());
+        }
+
+        private static Team AnotherLeafUnit(IRepository<Team> teams)
+        {
+            var team = new Team
+            {
+                Name = $"Holder {Guid.NewGuid():N}",
+                StoredOn = new WorkTrackingSystemConnection { Name = $"Connection {Guid.NewGuid():N}", WorkTrackingSystem = WorkTrackingSystems.Jira },
+                DataRetrievalValue = "project = HOLDER",
+            };
+            teams.Add(team);
+            teams.Save().GetAwaiter().GetResult();
+            return team;
+        }
 
         private static Dictionary<int, int> DaysByDefinition(IReadOnlyList<NamedCycleTimeValue> values)
             => values.ToDictionary(value => value.DefinitionId, value => value.Days);
@@ -253,9 +311,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
             idsByReference[reference] = item.Id;
         }
 
-        private static void Register(IServiceCollection services)
+        private static void Register(IServiceCollection services, TimeZoneInfo zone)
         {
-            services.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(new DateTimeOffset(2026, 12, 5, 12, 0, 0, TimeSpan.Zero)));
+            services.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(new DateTimeOffset(2026, 12, 5, 12, 0, 0, TimeSpan.Zero), zone));
             services.AddSingleton(TimeProvider.System);
             services.AddScoped(_ => NoPremiumLicence());
             services.AddScoped(_ => RefreshSettingsOfTeamsAndPortfolios());

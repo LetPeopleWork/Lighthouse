@@ -249,7 +249,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
                 .Select(percentile => new PercentileValue(percentile, PercentileCalculator.CalculatePercentile(cycleTimes, percentile)))
                 .ToList();
 
-            return AgeInStateCalculator.ComputeAgeInStatePercentiles(completedItemsInWindow, doingStatesInWorkflowOrder, requestedPercentiles, cycleTimePercentiles);
+            return AgeInStateCalculator.ComputeAgeInStatePercentiles(completedItemsInWindow, doingStatesInWorkflowOrder, requestedPercentiles, cycleTimePercentiles, TimeZoneInfo.Utc);
         }
     }
 }

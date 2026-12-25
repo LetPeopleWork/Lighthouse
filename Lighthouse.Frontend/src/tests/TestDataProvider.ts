@@ -2,6 +2,7 @@ import type { IApiKeyInfo } from "../models/ApiKey/ApiKey";
 import type { IPortfolioSettings } from "../models/Portfolio/PortfolioSettings";
 import type { ITeamSettings } from "../models/Team/TeamSettings";
 import type { IWorkItem } from "../models/WorkItem";
+import { formatLocalDate } from "../utils/date/localDate";
 
 export function generateWorkItemMapForRunChart(rawDataInput: number[]) {
 	const workItemsPerUnitOfTime: { [key: number]: IWorkItem[] } = {};
@@ -148,6 +149,8 @@ export function generateWorkItem(id: number): IWorkItem {
 		workItemAge: Math.floor(Math.random() * (19 - 3 + 1)) + 3,
 		startedDate,
 		closedDate,
+		startedDay: formatLocalDate(startedDate),
+		closedDay: formatLocalDate(closedDate),
 		cycleTime: daysAfterStart + 1,
 		parentWorkItemReference: "",
 		isBlocked: Math.random() < 0.5,

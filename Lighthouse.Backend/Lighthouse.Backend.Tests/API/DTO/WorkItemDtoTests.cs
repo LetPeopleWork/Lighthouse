@@ -1,6 +1,9 @@
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Staleness;
+using Lighthouse.Backend.Models.Metrics;
+using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Tests.TestHelpers;
 using NUnit.Framework;
 
 namespace Lighthouse.Backend.Tests.API.DTO
@@ -9,6 +12,53 @@ namespace Lighthouse.Backend.Tests.API.DTO
     [Category("epic-5074-blocked-items")]
     public class WorkItemDtoTests
     {
+        // The instance is 14 hours ahead, so 11:00 UTC is already the next day there and 09:00 UTC is not.
+        private static readonly FakeLighthouseClock ClockFarAhead =
+            new(new DateTimeOffset(2026, 6, 20, 0, 0, 0, TimeSpan.Zero), TestZones.FarAheadOfUtc);
+
+        [Test]
+        public void The_days_of_an_item_are_those_of_the_instance()
+        {
+            var workItem = AnItem(StateCategories.Done, new DateTime(2026, 6, 9, 11, 0, 0, DateTimeKind.Utc));
+            workItem.ClosedDate = new DateTime(2026, 6, 12, 9, 0, 0, DateTimeKind.Utc);
+            workItem.CurrentStateEnteredAt = new DateTime(2026, 6, 12, 11, 0, 0, DateTimeKind.Utc);
+
+            var dto = new WorkItemDto(workItem, ClockFarAhead, isBlocked: false);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(dto.StartedDay, Is.EqualTo(new DateOnly(2026, 6, 10)));
+                Assert.That(dto.ClosedDay, Is.EqualTo(new DateOnly(2026, 6, 12)));
+                Assert.That(dto.CurrentStateEnteredDay, Is.EqualTo(new DateOnly(2026, 6, 13)));
+            }
+        }
+
+        [Test]
+        public void The_days_follow_the_state_and_entry_shown_for_a_past_day()
+        {
+            var workItem = AnItem(StateCategories.Done, new DateTime(2026, 6, 9, 11, 0, 0, DateTimeKind.Utc));
+            var entered = new DateTime(2026, 6, 10, 11, 0, 0, DateTimeKind.Utc);
+
+            var doing = new WorkItemDto(workItem, ClockFarAhead, false, [], null, new DateTime(2026, 6, 12, 0, 0, 0, DateTimeKind.Utc), new StateAsOf("In Progress", StateCategories.Doing, entered));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(doing.StartedDay, Is.EqualTo(new DateOnly(2026, 6, 10)));
+                Assert.That(doing.WorkItemAge, Is.EqualTo(3));
+                Assert.That(doing.CurrentStateEnteredDay, Is.EqualTo(new DateOnly(2026, 6, 11)));
+                Assert.That(doing.ClosedDay, Is.Null);
+            }
+        }
+
+        private static WorkItem AnItem(StateCategories category, DateTime startedAt) => new()
+        {
+            Name = "Night Item",
+            ReferenceId = "PHX-9",
+            State = "Done",
+            StateCategory = category,
+            StartedDate = startedAt,
+        };
+
         [Test]
         public void Approximate_IsFalse_ByDefault()
         {

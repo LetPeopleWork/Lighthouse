@@ -448,7 +448,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         }
 
         // The Status guard and the collapsed-band gate below are INDEPENDENT, and this pins that they
-        // stay so. Every not-ready path in production zeroes the triple — BaseMetricsService stamps
+        // stay so. Every not-ready path in production zeroes the triple — ProcessBehaviourCharts stamps
         // Average = UNPL = LNPL = 0 alongside BaselineInvalid — so on reachable data the band gate
         // would catch a not-ready chart even if the Status guard stopped returning. That overlap is
         // what makes the Status check look redundant, and it is why a mutation removing its `return`

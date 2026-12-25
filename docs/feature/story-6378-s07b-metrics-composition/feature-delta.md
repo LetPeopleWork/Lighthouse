@@ -361,8 +361,69 @@ and its checks stand in `StateTimeRulesStandInTheDomainArchUnitTest`, which nobo
 **L9 is fixed (2026-12-24).** Every level answers no Cycle Time percentiles when nothing was closed in the dates, for the default and a
 named Cycle Time. An independent review found no other reader that needs four values. Left open:
 
-- For the maintainer: with an EMPTY PREVIOUS period and a current one that has items, the comparison says "up", on every level, as it
-  did before. Whether that should be "none" is not decided.
+- **Maintainer decision, 2026-12-24: no trend.** With an EMPTY PREVIOUS period and a current one that has items, the Cycle Time
+  comparison says "up" today, on every level. It must say "none", for the default and a named Cycle Time. Fixed in `f65224f92`. Counts are not part of it: zero items in the previous period is a real number to compare with.
 - For the docs at the end: `docs/metrics/flow-overview.md`, Cycle Time Percentiles, does not say that the widget shows "No data
   available" when nothing was closed.
 - For the difference list of the final examination: this answer differs from the state before the Story on purpose.
+
+**Maintainer decision, 2026-12-24: days count in the instance's time zone everywhere.** The default Cycle Time counts its days in the
+instance's zone; a named Cycle Time (`NamedCycleTimeCalculator.InclusiveDays`) and the age in state
+(`AgeInStateCalculator.CumulativeAgeAtExit`) count them on UTC dates, so an item that changes state around midnight can be one day off.
+Both are to be fixed, in a commit of their own, failing test first. Some numbers shift by one day on purpose; the final examination's
+difference list names it.
+
+## Resume here (2026-12-24, evening)
+
+Pushed and green in CI: A1, A2, L9 (`46875a2b0`). Committed locally, not pushed: A3's oracle (`0f7ee0eb0`, red on purpose, so nothing
+can be pushed before A3 is built) and the "no trend" fix (`f65224f92`; its E2E check still has to run with A3's gates).
+
+Next, in this order:
+
+1. The time zone fix above (named Cycle Time and age in state), failing test first.
+2. Approval of A3's oracle, then craft, review, slow-test moves, mutation, answers comparison, gates, push.
+3. A4, A5, the whole-candidate review of part A, the examination; then part B.
+
+**Maintainer decision, 2026-12-25: Work Item Age and Feature Size percentiles show no trend either** when a period has nothing to
+compare. They follow the rule of the Cycle Time percentiles: no trend when one of the two periods is empty. Fixed in
+`4382f7120`.
+
+**Days in the instance's zone: fixed** for named Cycle Time and age in state. Found on the way, not changed, other places that still
+count or place whole days on UTC dates:
+
+- `Lighthouse.Frontend/src/utils/date/age.ts`: the age on a past day in the items dialog; can differ by one from the server's age.
+- `Lighthouse.Frontend/src/components/Common/WorkItemsDialog/workItemColumns.tsx` (`utcDayOf`, `underWayOn`): whether an item was
+  under way on a day.
+- `StateHistory.ResolveStateAsOf`: which state an item had on a day; a change near midnight can fall on the neighbouring day.
+- `DemoBlockedHistoryBackfillHandler`: demo data only.
+
+**Maintainer decision, 2026-12-25: fix the first three of these right after A3**, so that all numbers agree: the items dialog (age and
+under way on a past day), the state an item had on a past day. The server does not send its time zone to the browser yet, and
+`totalAgeOfStartedItems.ts` uses the same age rule. The demo data stays as it is.
+
+Also seen: the Predictability Score scores a period without any throughput as 0 % and compares with it, so it can claim a trend.
+
+### Approval of A3's oracle, round 1 (2026-12-25)
+
+RED seen (17 of 17, each because a class does not exist yet), five expected values recomputed and right. Refused for the record only:
+
+| Finding | Ruling |
+|---|---|
+| Six test methods have no acceptance row, two rows name the wrong test | Right; the rows are added and corrected in the record. The test does not change. |
+| The verification commands name `OldMetricsContractsAreNotSpreadArchUnitTest`, which does not exist, and leave out the module layout rule | The first is written in A5, as decided for A1 and A2. The layout rule runs with the Architecture tests the crafter and the host run for every slice; the command list stays. |
+| The obligations are cited (L2/F185, L2/F186) but not listed in the packet | They stand in the design record as the two cases of law L2. No second list. |
+| A previous count of 0 gives "up" | Decided: counts keep their zero, it is a real number (maintainer, 2026-12-24). |
+
+### Review of A3 (2026-12-25)
+
+No defect in behaviour: the moved bodies and cache keys are unchanged, no test is lost, and the answers of `a5e4f56d5` and `8b7f244d5` are
+identical (366 responses, 3 tables). The record says rejected on three points of form; the host closes them here, without a second round:
+
+| Finding | Ruling |
+|---|---|
+| A verification command selects no test (`OldMetricsContractsAreNotSpreadArchUnitTest`) | Known; that test is written in A5. |
+| `TeamMetricsService` keeps its name although A3 touches it (M8) | It goes away with M1 in part B. Renaming a class that is about to be deleted only adds changes. New code uses unit and level. |
+| `InfoMetric` and `InSizeChartWindow` are still on the base class | Both go in A4 with the base class; the window goes to `ItemSizes`. The list in the rule test names them. |
+| The craft record does not name the level and reason of each refactoring | The commit messages say what each commit does; the record stays. |
+
+Seen while building: the age per day of the charts gives 1 for an item without a start date, `WorkItemBase.AgeOnDay` gives 0. Not changed.

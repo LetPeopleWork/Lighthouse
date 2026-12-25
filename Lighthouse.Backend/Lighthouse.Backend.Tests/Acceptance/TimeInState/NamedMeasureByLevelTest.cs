@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Tests.TestHelpers;
 using static Lighthouse.Backend.Tests.Acceptance.TimeInState.TimedUnit;
 
 namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
@@ -36,7 +37,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
         private TimedUnit unit = null!;
 
         [SetUp]
-        public void GiveTheScenarioAUnit() => unit = new TimedUnit(level, settings =>
+        public void GiveTheScenarioAUnit() => unit = new TimedUnit(level, WithTheMeasures);
+
+        private static void WithTheMeasures(Unit settings)
         {
             settings.ToDoStates = [Backlog];
             settings.DoingStates = [Implementation, Review];
@@ -47,7 +50,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
                 new CycleTimeDefinition { Id = ReviewToDone, Name = "Review to Done", StartState = Review, EndState = Done },
                 new CycleTimeDefinition { Id = Phantom, Name = "Phantom to Done", StartState = "Phantom", EndState = Done },
             ];
-        });
+        }
 
         [TearDown]
         public void RemoveTheDatabase() => unit.Dispose();
@@ -76,6 +79,23 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
                 Assert.That(data["BOTH"][BacklogToDone], Is.EqualTo(30));
                 Assert.That(data["BOTH"].Keys, Does.Not.Contain(Phantom));
                 Assert.That(data["NEVER-DONE"].Keys, Does.Not.Contain(ImplementationToDone));
+            }
+        }
+
+        // The instance is 14 hours ahead, so 09:00 UTC is still that day there and 11:00 UTC is already the next one.
+        [TestCase(9, 11, 11)]
+        [TestCase(11, 9, 9)]
+        public void Days_are_those_of_the_instance_for_a_named_measure_as_for_the_default_one(int startHour, int closeHour, int days)
+        {
+            unit.Dispose();
+            unit = new TimedUnit(level, WithTheMeasures, TestZones.FarAheadOfUtc);
+            var started = Day(10).AddHours(startHour);
+            unit.ItemStartingIn(Backlog, "NIGHT", started, new Move(Implementation, started), new Move(Done, Day(19).AddHours(closeHour)));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(unit.CycleTimeData()["NIGHT"][ImplementationToDone], Is.EqualTo(days));
+                Assert.That(unit.DefaultCycleTimes()["NIGHT"], Is.EqualTo(days), "by the default measure");
             }
         }
 
@@ -150,16 +170,19 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
         }
 
         [Test]
-        public void With_nothing_in_the_period_before_the_previous_value_is_shown_as_absent()
+        public void With_nothing_in_the_period_before_the_previous_value_is_shown_as_absent_and_no_trend_is_claimed()
         {
             GivenAClosedItem("BOTH", startedOn: 40);
 
             var widget = unit.PercentilesInfo(ImplementationToDone);
+            var byDefault = unit.PercentilesInfo();
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(widget.Comparison.DetailRows!.Select(row => row.PreviousValue), Is.All.EqualTo("\u2013"));
-                Assert.That(unit.PercentilesInfo().Comparison.DetailRows!.Select(row => row.PreviousValue), Is.All.EqualTo("\u2013"));
+                Assert.That(byDefault.Comparison.DetailRows!.Select(row => row.PreviousValue), Is.All.EqualTo("\u2013"), "by the default measure");
+                Assert.That(widget.Comparison.Direction, Is.EqualTo("none"));
+                Assert.That(byDefault.Comparison.Direction, Is.EqualTo("none"), "by the default measure");
             }
         }
 

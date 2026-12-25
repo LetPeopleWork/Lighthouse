@@ -28,6 +28,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         : BaseMetricsService(caches, forecaster, clock),
             ITeamMetricsService
     {
+        private readonly DailyCounts dailyCounts = new(clock);
+        private readonly ProcessBehaviourCharts processBehaviourCharts = new(clock);
+        private readonly CycleTimeSamples cycleTimeSamples = new(clock);
+        private readonly EstimationCharts estimationCharts = new(clock);
         private const string FeatureWipMetricIdentifier = "FeatureWIP";
         private static readonly IReadOnlyList<int> DefaultPacePercentiles = [50, 70, 85, 95];
         private readonly ICycleTimeOutlierDefinition cycleTimeOutlierDefinition = outlierDefinition ?? ICycleTimeOutlierDefinition.Default;
@@ -110,7 +114,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return Caches.Of(team).GetOrCalculate(team, $"Throughput_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
                 var closedItemsOfTeam = workItemRepository.DoneItemsOfTeam(team.Id);
-                return GenerateThroughput(startDate, endDate, closedItemsOfTeam);
+                return dailyCounts.GenerateThroughput(startDate, endDate, closedItemsOfTeam);
             }, logger);
         }
 
@@ -147,53 +151,53 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         public ProcessBehaviourChart GetThroughputProcessBehaviourChart(Team team, DateTime startDate, DateTime endDate, DateOnly? asOf = null)
         {
-            return Caches.Of(team).GetOrCalculate(team, $"ThroughputProcessBehaviour_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{AsOfCacheKeyPart(asOf)}", () =>
+            return Caches.Of(team).GetOrCalculate(team, $"ThroughputProcessBehaviour_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.AsOfSuffix(asOf ?? Clock.Today)}", () =>
             {
-                return BuildThroughputProcessBehaviourChart(team, startDate, endDate,
+                return processBehaviourCharts.BuildThroughputProcessBehaviourChart(team, startDate, endDate,
                     (s, e) => GetThroughputForTeam(team, s, e), asOf);
             }, logger);
         }
 
         public ProcessBehaviourChart GetThroughputProcessBehaviourChart(Team team, DateTime startDate, DateTime endDate, ThroughputFilterMode mode, DateOnly? asOf = null)
         {
-            return Caches.Of(team).GetOrCalculate(team, $"ThroughputProcessBehaviour_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}_{mode}{AsOfCacheKeyPart(asOf)}", () =>
+            return Caches.Of(team).GetOrCalculate(team, $"ThroughputProcessBehaviour_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}_{mode}{MetricsCacheKey.AsOfSuffix(asOf ?? Clock.Today)}", () =>
             {
-                return BuildThroughputProcessBehaviourChart(team, startDate, endDate,
+                return processBehaviourCharts.BuildThroughputProcessBehaviourChart(team, startDate, endDate,
                     (s, e) => throughputFilter.Filter(GetThroughputForTeam(team, s, e), team, mode).Throughput, asOf);
             }, logger);
         }
 
         public ProcessBehaviourChart GetWipProcessBehaviourChart(Team team, DateTime startDate, DateTime endDate, DateOnly? asOf = null)
         {
-            return Caches.Of(team).GetOrCalculate(team, $"WipProcessBehaviour_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{AsOfCacheKeyPart(asOf)}", () =>
+            return Caches.Of(team).GetOrCalculate(team, $"WipProcessBehaviour_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.AsOfSuffix(asOf ?? Clock.Today)}", () =>
             {
-                return BuildDailyRunChartProcessBehaviourChart(team, startDate, endDate,
+                return processBehaviourCharts.BuildDailyRunChartProcessBehaviourChart(team, startDate, endDate,
                     (s, e) => GetWorkInProgressOverTimeForTeam(team, s, e), asOf);
             }, logger);
         }
 
         public ProcessBehaviourChart GetTotalWorkItemAgeProcessBehaviourChart(Team team, DateTime startDate, DateTime endDate, DateOnly? asOf = null)
         {
-            return Caches.Of(team).GetOrCalculate(team, $"TotalWorkItemAgeProcessBehaviour_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{AsOfCacheKeyPart(asOf)}", () =>
+            return Caches.Of(team).GetOrCalculate(team, $"TotalWorkItemAgeProcessBehaviour_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.AsOfSuffix(asOf ?? Clock.Today)}", () =>
             {
-                return BuildTotalWorkItemAgeProcessBehaviourChart(team, startDate, endDate,
+                return processBehaviourCharts.BuildTotalWorkItemAgeProcessBehaviourChart(team, startDate, endDate,
                     (s, e) => GetTotalWorkItemAgeOverTimeForTeam(team, s, e), asOf);
             }, logger);
         }
 
         public ProcessBehaviourChart GetCycleTimeProcessBehaviourChart(Team team, DateTime startDate, DateTime endDate, DateOnly? asOf = null)
         {
-            return Caches.Of(team).GetOrCalculate(team, $"CycleTimeProcessBehaviour_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{AsOfCacheKeyPart(asOf)}", () =>
+            return Caches.Of(team).GetOrCalculate(team, $"CycleTimeProcessBehaviour_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.AsOfSuffix(asOf ?? Clock.Today)}", () =>
             {
-                return BuildCycleTimeProcessBehaviourChart(team, startDate, endDate,
+                return processBehaviourCharts.BuildCycleTimeProcessBehaviourChart(team, startDate, endDate,
                     (s, e) => GetClosedItemsForTeam(team, s, e), asOf);
             }, logger);
         }
 
         public OutlierVerdict GetCycleTimeOutliers(Team team, DateTime startDate, DateTime endDate, int? definitionId)
         {
-            return Caches.Of(team).GetOrCalculate(team, $"CycleTimeOutliers_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{CycleTimeMeasureCacheKeyPart(definitionId)}{AsOfCacheKeyPart(null)}", () =>
-                BuildCycleTimeOutliers(team, startDate, endDate, definitionId, cycleTimeOutlierDefinition, CycleTimeItemsOf(team)), logger);
+            return Caches.Of(team).GetOrCalculate(team, $"CycleTimeOutliers_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.CycleTimeMeasureSuffix(definitionId)}{MetricsCacheKey.AsOfSuffix(Clock.Today)}", () =>
+                cycleTimeSamples.BuildCycleTimeOutliers(team, startDate, endDate, definitionId, cycleTimeOutlierDefinition, CycleTimeItemsOf(team)), logger);
         }
 
         private CycleTimeItemSource<WorkItem> CycleTimeItemsOf(Team team) => new(
@@ -208,15 +212,15 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return Caches.Of(team).GetOrCalculate(team, $"StartedItems_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
                 var startedItems = workItemRepository.DoingOrDoneItemsOfTeam(team.Id);
-                return new RunChartData(GenerateStartedRunChart(startDate, endDate, startedItems));
+                return new RunChartData(dailyCounts.GenerateStartedRunChart(startDate, endDate, startedItems));
             }, logger);
         }
 
         public ProcessBehaviourChart GetArrivalsProcessBehaviourChart(Team team, DateTime startDate, DateTime endDate, DateOnly? asOf = null)
         {
-            return Caches.Of(team).GetOrCalculate(team, $"ArrivalsProcessBehaviour_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{AsOfCacheKeyPart(asOf)}", () =>
+            return Caches.Of(team).GetOrCalculate(team, $"ArrivalsProcessBehaviour_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.AsOfSuffix(asOf ?? Clock.Today)}", () =>
              {
-                 return BuildDailyRunChartProcessBehaviourChart(team, startDate, endDate,
+                 return processBehaviourCharts.BuildDailyRunChartProcessBehaviourChart(team, startDate, endDate,
                      (s, e) => GetStartedItemsForTeam(team, s, e), asOf);
              }, logger);
         }
@@ -230,7 +234,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                              var includedWorkItems = workItemTypes.Select(itemTypes => itemTypes.ToLowerInvariant()).ToList();
 
                              var allItemsForTeam = workItemRepository.ItemsOfTeam(team.Id);
-                             var creationRunChart = GenerateCreationRunChart(startDate, endDate, allItemsForTeam.Where(item => includedWorkItems.Contains(item.Type.ToLowerInvariant())));
+                             var creationRunChart = dailyCounts.GenerateCreationRunChart(startDate, endDate, allItemsForTeam.Where(item => includedWorkItems.Contains(item.Type.ToLowerInvariant())));
 
                              var throughput = new RunChartData(creationRunChart);
 
@@ -245,7 +249,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return Caches.Of(team).GetOrCalculate(team, $"WipOverTime_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
                 var itemsFromTeam = workItemRepository.DoingOrDoneItemsOfTeam(team.Id);
-                return new RunChartData(GenerateWorkInProgressByDay(startDate, endDate, itemsFromTeam));
+                return new RunChartData(dailyCounts.GenerateWorkInProgressByDay(startDate, endDate, itemsFromTeam));
             }, logger);
         }
 
@@ -258,7 +262,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             logger.LogDebug("Getting Total Work Item Age for over Time for Team {TeamName} between {StartDate} and {EndDate}", team.Name, startDate.Date, endDate.Date);
 
             var itemsFromTeam = workItemRepository.DoingOrDoneItemsOfTeam(team.Id);
-            var wiaOverTime = GenerateTotalWorkItemAgeByDay(startDate, endDate, itemsFromTeam);
+            var wiaOverTime = dailyCounts.GenerateTotalWorkItemAgeByDay(startDate, endDate, itemsFromTeam);
 
             logger.LogDebug("Finished updating Total Work Item Age Over Time for Team {TeamName}", team.Name);
 
@@ -301,7 +305,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 var closedItemsInDateRange = GetWorkItemsClosedInDateRange(team, startDate, endDate);
                 var cycleTimes = closedItemsInDateRange.Select(i => i.CycleTime(Clock.Zone)).Where(ct => ct > 0).ToList();
 
-                return PercentilesOrNone(cycleTimes);
+                return StandardPercentiles.PercentilesOrNone(cycleTimes);
             }, logger);
         }
 
@@ -318,7 +322,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 // An age of zero means the item had not started on that day, so it is left out.
                 var ages = GetWipSnapshotForTeam(team, endDate).Select(i => i.AgeOnDay(Clock.Zone, DateOnly.FromDateTime(endDate))).Where(age => age > 0).ToList();
 
-                return BuildPercentiles(ages);
+                return StandardPercentiles.BuildPercentiles(ages);
             }, logger);
         }
 
@@ -387,8 +391,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             if (definitionId.HasValue)
             {
-                return Caches.Of(team).GetOrCalculate(team, $"CycleTimeData_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{CycleTimeMeasureCacheKeyPart(definitionId)}", () =>
-                    NamedCycleTimePopulation(team, definitionId.Value, startDate, endDate, CycleTimeItemsOf(team))
+                return Caches.Of(team).GetOrCalculate(team, $"CycleTimeData_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.CycleTimeMeasureSuffix(definitionId)}", () =>
+                    cycleTimeSamples.NamedCycleTimePopulation(team, definitionId.Value, startDate, endDate, CycleTimeItemsOf(team))
                         .Select(entry => new CycleTimeWorkItem(entry.Item, [entry.Value]))
                         .ToList(), logger);
             }
@@ -403,7 +407,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             logger.LogDebug("Getting Named Cycle Time Percentiles for Team {TeamName} definition {DefinitionId} between {StartDate} and {EndDate}", team.Name, definitionId, startDate.Date, endDate.Date);
 
             return Caches.Of(team).GetOrCalculate(team, $"NamedCycleTimePercentiles_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}_Def_{definitionId}", () =>
-                PercentilesOrNone(NamedCycleTimesBetween(team, definitionId, CycleTimeItemsOf(team))(startDate, endDate)), logger);
+                StandardPercentiles.PercentilesOrNone(cycleTimeSamples.NamedCycleTimesBetween(team, definitionId, CycleTimeItemsOf(team))(startDate, endDate)), logger);
         }
 
         private List<CycleTimeWorkItem> ComputeCycleTimeData(Team team, DateTime startDate, DateTime endDate)
@@ -415,7 +419,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             var itemsWithTransitions = AssociateSyncedTransitions(closedItems);
 
             return itemsWithTransitions
-                .Select(item => new CycleTimeWorkItem(item, NamedCycleTimeCalculator.NamedValuesForItem(item, displayStatesInOrder, resolvedDefinitions)))
+                .Select(item => new CycleTimeWorkItem(item, NamedCycleTimeCalculator.NamedValuesForItem(item, displayStatesInOrder, resolvedDefinitions, Clock.Zone)))
                 .ToList();
         }
 
@@ -429,7 +433,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 var completedItemsWithTransitions = AssociateSyncedTransitions(completedItems);
                 var cycleTimePercentiles = GetCycleTimePercentilesForTeam(team, startDate, endDate).ToList();
 
-                return AgeInStateCalculator.ComputeAgeInStatePercentiles(completedItemsWithTransitions, team.DisplayStatesFor(StateCategories.Doing), DefaultPacePercentiles, cycleTimePercentiles).ToList();
+                return AgeInStateCalculator.ComputeAgeInStatePercentiles(completedItemsWithTransitions, team.DisplayStatesFor(StateCategories.Doing), DefaultPacePercentiles, cycleTimePercentiles, Clock.Zone).ToList();
             }, logger);
         }
 
@@ -563,7 +567,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return Caches.Of(team).GetOrCalculate(team, $"EstimationVsCycleTime_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
                 var closedItems = GetWorkItemsClosedInDateRange(team, startDate, endDate);
-                return BuildEstimationVsCycleTimeResponse(teamOnItsConnection, closedItems);
+                return estimationCharts.BuildEstimationVsCycleTimeResponse(teamOnItsConnection, closedItems);
             }, logger);
         }
 
@@ -576,7 +580,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
                 var items = workItemRepository.DoingOrDoneItemsOfTeam(team.Id);
 
-                var (values, _) = GenerateTotalWorkItemAgeByDay(endDate, endDate, items);
+                var (values, _) = dailyCounts.GenerateTotalWorkItemAgeByDay(endDate, endDate, items);
                 return new InfoMetric(values[0]);
             }
             , logger);
@@ -604,11 +608,11 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             var doneFeatures = featureRepository.FeaturesWithRealWorkForTeam(team.Id, onlyIn: StateCategories.Done);
 
-            var sizes = ClosedInDateRange(doneFeatures, startDate, endDate)
+            var sizes = dailyCounts.ClosedInDateRange(doneFeatures, startDate, endDate)
                 .Select(f => f.SizeFor(team.Id))
                 .ToList();
 
-            return sizes.Count == 0 ? [] : BuildPercentiles(sizes);
+            return sizes.Count == 0 ? [] : StandardPercentiles.BuildPercentiles(sizes);
         }
 
         public FeatureSizePercentilesInfoDto GetFeatureSizePercentilesInfoForTeam(Team team, DateTime startDate, DateTime endDate)
@@ -621,7 +625,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             var previousStart = startDate.AddDays(-periodDays);
             var previousPercentiles = GetSizePercentilesForTeam(team, previousStart, previousEnd).ToList();
 
-            return BuildFeatureSizePercentilesInfoDto(currentPercentiles, previousPercentiles, currentStart: startDate, currentEnd: endDate, previousStart: previousStart, previousEnd: previousEnd);
+            return PeriodComparison.BuildFeatureSizePercentilesInfoDto(currentPercentiles, previousPercentiles, currentStart: startDate, currentEnd: endDate, previousStart: previousStart, previousEnd: previousEnd);
         }
 
         public IEnumerable<WorkItem> GetWipSnapshotForTeam(Team team, DateTime endDate)
@@ -632,7 +636,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             {
                 var items = workItemRepository.DoingOrDoneItemsOfTeam(team.Id);
 
-                var snapshot = GenerateWorkInProgressByDay(endDate, endDate, items)[0].OfType<WorkItem>().ToList();
+                var snapshot = dailyCounts.GenerateWorkInProgressByDay(endDate, endDate, items)[0].OfType<WorkItem>().ToList();
 
                 return ProjectStateAsOf(team, snapshot, endDate);
             }
@@ -661,7 +665,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             foreach (var item in itemsWithTransitions)
             {
-                if (StateHistory.ResolveStateAsOf(item.SyncedTransitions, asOf) is not { } stateOnDay)
+                if (StateHistory.ResolveStateAsOf(item.SyncedTransitions, asOf, Clock.Zone) is not { } stateOnDay)
                 {
                     continue;
                 }
@@ -697,7 +701,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 var previousStart = startDate.AddDays(-periodDays);
                 var previousThroughput = GetThroughputForTeam(team, previousStart, previousEnd);
 
-                return BuildThroughputInfoDto(currentThroughput.Total, previousThroughput.Total, periodDays, startDate, endDate, previousStart, previousEnd);
+                return PeriodComparison.BuildThroughputInfoDto(currentThroughput.Total, previousThroughput.Total, periodDays, startDate, endDate, previousStart, previousEnd);
             }, logger);
         }
 
@@ -713,7 +717,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                              var previousStart = startDate.AddDays(-periodDays);
                              var previousArrivals = GetStartedItemsForTeam(team, previousStart, previousEnd);
 
-                             return BuildArrivalsInfoDto(currentArrivals.Total, previousArrivals.Total, periodDays, startDate, endDate, previousStart, previousEnd);
+                             return PeriodComparison.BuildArrivalsInfoDto(currentArrivals.Total, previousArrivals.Total, periodDays, startDate, endDate, previousStart, previousEnd);
                          }, logger);
         }
 
@@ -725,7 +729,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             {
                 var currentCount = GetWipSnapshotForTeam(team, endDate).Count();
                 var previousCount = GetWipSnapshotForTeam(team, startDate).Count();
-                return BuildWipOverviewInfoDto(currentCount, previousCount, endDate, startDate);
+                return PeriodComparison.BuildWipOverviewInfoDto(currentCount, previousCount, endDate, startDate);
             }, logger);
         }
 
@@ -737,7 +741,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             {
                 var currentCount = GetInProgressFeatureReferences(team, endDate).Count;
                 var previousCount = GetInProgressFeatureReferences(team, startDate).Count;
-                return BuildFeaturesWorkedOnInfoDto(currentCount, previousCount, endDate, startDate);
+                return PeriodComparison.BuildFeaturesWorkedOnInfoDto(currentCount, previousCount, endDate, startDate);
             }, logger);
         }
 
@@ -749,7 +753,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             {
                 var currentAge = GetTotalWorkItemAge(team, endDate);
                 var previousAge = GetTotalWorkItemAge(team, startDate);
-                return BuildTotalWorkItemAgeInfoDto(currentAge, previousAge, endDate, startDate);
+                return PeriodComparison.BuildTotalWorkItemAgeInfoDto(currentAge, previousAge, endDate, startDate);
             }, logger);
         }
 
@@ -764,7 +768,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 var previousEnd = startDate.AddDays(-1);
                 var previousStart = startDate.AddDays(-periodDays);
                 var previousScore = GetMultiItemForecastPredictabilityScoreForTeam(team, previousStart, previousEnd);
-                return BuildPredictabilityScoreInfoDto(currentScore.PredictabilityScore, previousScore.PredictabilityScore, startDate, endDate, previousStart, previousEnd);
+                return PeriodComparison.BuildPredictabilityScoreInfoDto(currentScore.PredictabilityScore, previousScore.PredictabilityScore, startDate, endDate, previousStart, previousEnd);
             }, logger);
         }
 
@@ -786,7 +790,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 var percentilesBetween = PercentilesForInfo(team, isNamed, definitionId);
                 var currentPercentiles = percentilesBetween(startDate, endDate).ToList();
                 var previousPercentiles = percentilesBetween(previousStart, previousEnd).ToList();
-                return BuildCycleTimePercentilesInfoDto(currentPercentiles, previousPercentiles, startDate, endDate, previousStart, previousEnd);
+                return PeriodComparison.BuildCycleTimePercentilesInfoDto(currentPercentiles, previousPercentiles, startDate, endDate, previousStart, previousEnd);
             }, logger);
         }
 
@@ -797,9 +801,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 return (startDate, endDate) => GetCycleTimePercentilesForTeam(team, startDate, endDate);
             }
 
-            var namedCycleTimesBetween = NamedCycleTimesBetween(team, definitionId!.Value, CycleTimeItemsOf(team));
+            var namedCycleTimesBetween = cycleTimeSamples.NamedCycleTimesBetween(team, definitionId!.Value, CycleTimeItemsOf(team));
 
-            return (startDate, endDate) => PercentilesOrNone(namedCycleTimesBetween(startDate, endDate));
+            return (startDate, endDate) => StandardPercentiles.PercentilesOrNone(namedCycleTimesBetween(startDate, endDate));
         }
 
         public void InvalidateTeamMetrics(Team team)
@@ -820,7 +824,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             var closedItemsOfTeam = workItemRepository.DoneItemsOfTeam(team.Id);
 
-            return ClosedInDateRange(closedItemsOfTeam, startDate, endDate);
+            return dailyCounts.ClosedInDateRange(closedItemsOfTeam, startDate, endDate);
         }
     }
 }

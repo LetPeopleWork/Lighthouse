@@ -60,6 +60,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "AgeInStateCalculator",
             "CumulativeStateTimeCalculator",
             "NamedCycleTimeCalculator",
+            "PeriodComparison",
+            "StandardPercentiles",
         ];
 
         private static readonly string[] PureCalculationFiles =
@@ -74,6 +76,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "AgeInStateCalculator.cs",
             "CumulativeStateTimeCalculator.cs",
             "NamedCycleTimeCalculator.cs",
+            "PeriodComparison.cs",
+            "StandardPercentiles.cs",
         ];
 
         // Every type the contract files declare, the records and companion interfaces that travel with them included.
@@ -136,6 +140,13 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] Implementations =
         [
             "BaseMetricsService",
+            "NamedCycleTimeItem`1",
+            "CycleTimeItemSource`1",
+            "ResolvedBaseline",
+            "DailyCounts",
+            "ProcessBehaviourCharts",
+            "CycleTimeSamples",
+            "EstimationCharts",
             "TeamMetricsService",
             "UpperUnitMetricsService",
             "MetricsCache",
@@ -261,7 +272,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void TheFlowMetricsImplementationFiles_SitInTheModuleApplicationFolder_AndNowhereElse()
         {
-            ThenEachFileSitsOnlyIn(ModuleApplicationFolder, [.. Implementations.Select(name => $"{name}.cs")]);
+            ThenEachFileSitsOnlyIn(ModuleApplicationFolder, [.. Implementations.Select(name => $"{name.Split('`')[0]}.cs")]);
         }
 
         [Test]

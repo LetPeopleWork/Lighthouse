@@ -56,8 +56,14 @@ namespace Lighthouse.Backend.API.DTO
             IsBlocked = isBlocked;
             CurrentStateEnteredAt = stateAsOf?.EnteredAt ?? workItem.CurrentStateEnteredAt;
             BlockedSince = blockedSince;
+            StartedDay = DayOf(StartedDate, clock);
+            ClosedDay = DayOf(ClosedDate, clock);
+            CurrentStateEnteredDay = DayOf(CurrentStateEnteredAt, clock);
             Approximate = false;
         }
+
+        private static DateOnly? DayOf(DateTime? instant, ILighthouseClock clock)
+            => instant.HasValue ? InstanceCalendar.DayOf(instant.Value, clock.Zone) : null;
 
         public string Name { get; }
 
@@ -90,6 +96,16 @@ namespace Lighthouse.Backend.API.DTO
         public DateTime? ClosedDate { get; }
 
         public DateTime? CurrentStateEnteredAt { get; }
+
+        /// <summary>
+        /// The three days are the dates above as calendar days of the instance, so a browser can count days
+        /// without knowing the time zone of the instance.
+        /// </summary>
+        public DateOnly? StartedDay { get; }
+
+        public DateOnly? ClosedDay { get; }
+
+        public DateOnly? CurrentStateEnteredDay { get; }
 
         public bool Approximate { get; }
 

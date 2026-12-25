@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
                 Transition("Planned", "In Progress", FixtureStart.AddDays(3)),
                 Transition("In Progress", "Done", FixtureStart.AddDays(46)));
 
-            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Planned", "Done");
+            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Planned", "Done", TimeZoneInfo.Utc);
 
             Assert.That(result, Is.EqualTo(47));
         }
@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
                 Transition("Planned", "In Progress", FixtureStart.AddDays(20)),
                 Transition("In Progress", "Done", FixtureStart.AddDays(29)));
 
-            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Planned", "Done");
+            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Planned", "Done", TimeZoneInfo.Utc);
 
             Assert.That(result, Is.EqualTo(30));
         }
@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
                 Transition("Planned", "In Progress", FixtureStart.AddDays(4)),
                 Transition("In Progress", "Review", FixtureStart.AddDays(9)));
 
-            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Planned", "Done");
+            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Planned", "Done", TimeZoneInfo.Utc);
 
             Assert.That(result, Is.Null);
         }
@@ -59,7 +59,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
                 Transition("Planned", "In Progress", FixtureStart.AddDays(3)),
                 Transition("In Progress", "Review", FixtureStart.AddDays(8)));
 
-            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, startState, endState);
+            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, startState, endState, TimeZoneInfo.Utc);
 
             Assert.That(result, Is.Null);
         }
@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
                 Transition("Planned", "In Progress", FixtureStart.AddDays(2)),
                 Transition("In Progress", "Done", FixtureStart.AddDays(14)));
 
-            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Done", "Review");
+            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Done", "Review", TimeZoneInfo.Utc);
 
             Assert.That(result, Is.Null,
                 "A definition whose end boundary sorts before its start boundary has no window — it must not yield a spurious near-zero duration, matching ScopedCumulativeStateOrder's guard.");
@@ -84,7 +84,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
                 Transition("Planned", "In Progress", FixtureStart.AddDays(2)),
                 Transition("In Progress", "Done", FixtureStart.AddDays(14)));
 
-            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Done", "Done");
+            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Done", "Done", TimeZoneInfo.Utc);
 
             Assert.That(result, Is.Null,
                 "A zero-width window (end boundary at the same position as start) has no duration and must return null, not a one-day artifact.");
@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
             var item = ItemWithTransitions(FixtureStart,
                 Transition("Planned", "In Progress", FixtureStart.AddDays(3)));
 
-            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Review", "Done");
+            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Review", "Done", TimeZoneInfo.Utc);
 
             Assert.That(result, Is.Null,
                 "An item whose journey never reaches the start boundary (or later) has no window start, so the named duration is null.");
@@ -131,7 +131,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
                 Transition("Planned", "In Progress", FixtureStart.AddDays(3)),
                 Transition("In Progress", "Done", FixtureStart.AddDays(13)));
 
-            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Planned", "Done");
+            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Planned", "Done", TimeZoneInfo.Utc);
 
             Assert.That(result, Is.EqualTo(14),
                 "A window anchored at a To Do state measures from when the item entered that state at creation (day 0), " +
@@ -147,7 +147,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
                 Transition("Done", "In Progress", FixtureStart.AddDays(15)),
                 Transition("In Progress", "Done", FixtureStart.AddDays(20)));
 
-            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "In Progress", "Done");
+            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "In Progress", "Done", TimeZoneInfo.Utc);
 
             Assert.That(result, Is.EqualTo(21),
                 "A reopened item ends on the LAST forward crossing into Done (day 20), not the first (day 10) — " +
@@ -185,7 +185,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
                 Transition("In Progress", "Done", FixtureStart.AddDays(14)),
                 Transition("Done", "Done", FixtureStart.AddDays(40)));
 
-            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Planned", "Done");
+            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Planned", "Done", TimeZoneInfo.Utc);
 
             Assert.That(result, Is.EqualTo(15));
         }
@@ -198,7 +198,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
                 Transition("In Progress", "Done", FixtureStart.AddDays(13)));
             item.StartedDate = null;
 
-            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Planned", "Done");
+            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Planned", "Done", TimeZoneInfo.Utc);
 
             Assert.That(result, Is.EqualTo(14));
         }
@@ -211,7 +211,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
                 Transition("In Progress", "Done", FixtureStart.AddDays(13)));
             item.StartedDate = null;
 
-            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Planned", "Done");
+            var result = NamedCycleTimeCalculator.NamedCycleTimeDays(item, AllStatesInOrder, "Planned", "Done", TimeZoneInfo.Utc);
 
             Assert.That(result, Is.Null);
         }

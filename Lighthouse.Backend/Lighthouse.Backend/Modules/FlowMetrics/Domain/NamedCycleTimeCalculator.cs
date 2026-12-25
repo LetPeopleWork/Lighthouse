@@ -42,16 +42,17 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
         public static List<NamedCycleTimeValue> NamedValuesForItem(
             WorkItem item,
             IReadOnlyList<string> statesInOrder,
-            IReadOnlyList<(int Id, string StartState, string EndState)> definitions)
+            IReadOnlyList<(int Id, string StartState, string EndState)> definitions,
+            TimeZoneInfo zone)
         {
             return definitions
                 .Select(definition => (definition.Id, window: NamedCycleTimeWindow(item, statesInOrder, definition.StartState, definition.EndState)))
                 .Where(entry => entry.window.HasValue)
-                .Select(entry => new NamedCycleTimeValue(entry.Id, InclusiveDays(entry.window!.Value), entry.window.Value.End))
+                .Select(entry => new NamedCycleTimeValue(entry.Id, InclusiveDays(entry.window!.Value, zone), entry.window.Value.End))
                 .ToList();
         }
 
-        public static int? NamedCycleTimeDays(WorkItem item, IReadOnlyList<string> statesInOrder, string startState, string endState)
+        public static int? NamedCycleTimeDays(WorkItem item, IReadOnlyList<string> statesInOrder, string startState, string endState, TimeZoneInfo zone)
         {
             var window = NamedCycleTimeWindow(item, statesInOrder, startState, endState);
             if (window == null)
@@ -59,11 +60,11 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
                 return null;
             }
 
-            return InclusiveDays(window.Value);
+            return InclusiveDays(window.Value, zone);
         }
 
-        private static int InclusiveDays((DateTime Start, DateTime End) window)
-            => (int)(window.End.Date - window.Start.Date).TotalDays + 1;
+        private static int InclusiveDays((DateTime Start, DateTime End) window, TimeZoneInfo zone)
+            => InstanceCalendar.DaysBothEndsCounted(InstanceCalendar.DayOf(window.Start, zone), InstanceCalendar.DayOf(window.End, zone));
 
         public static (DateTime Start, DateTime End)? NamedCycleTimeWindow(WorkItem item, IReadOnlyList<string> statesInOrder, string startState, string endState)
         {

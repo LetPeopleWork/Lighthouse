@@ -402,6 +402,462 @@ A hand-written walk reads the instant from a feature's own change before it is c
 
 None.
 
+### S3
+
+##### Covers
+
+P3
+
+```text
+Ask for items finished, created and started per day, with moments one minute either side of the instance's midnight and on the first and last day asked for
+```
+
+```text
+Each item stands on the instance's day; items outside the days asked for are left out
+```
+
+```text
+Daily counts match the instance's calendar
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+
+CountsAndChartsWithoutAMetricsServiceTest\.Items\_are\_counted\_on\_the\_day\_of\_the\_instance\_from\_the\_first\_to\_the\_last\_day\_asked\_for
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+Ask for work in progress and total age per day for items starting and closing around midnight
+```
+
+```text
+An item is in progress from its local start day to the day before its local closing day
+```
+
+```text
+Work in progress and age are unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+
+CountsAndChartsWithoutAMetricsServiceTest\.Work\_in\_progress\_and\_age\_per\_day\_start\_and\_end\_at\_midnight\_of\_the\_instance
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Compare hand-written current and previous totals, work in progress, Features being worked on, total age and predictability score, none of them zero before
+```
+
+```text
+Totals, daily averages, direction, percentage or point change and date labels are the hand-written ones
+```
+
+```text
+Count comparisons are unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+
+CountsAndChartsWithoutAMetricsServiceTest\.A\_count\_is\_compared\_with\_the\_previous\_period
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Compare Cycle Time percentiles with an empty previous period and with an empty current period, and size percentiles with both periods empty
+```
+
+```text
+No direction is given in each case; the current Cycle Time percentiles are still answered
+```
+
+```text
+No trend is shown when there is nothing to compare with
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+
+CountsAndChartsWithoutAMetricsServiceTest\.Percentiles\_report\_no\_trend\_when\_a\_period\_is\_empty
+
+```text
+size percentiles with an empty previous period and items now show any direction
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Ask for the standard percentiles of twenty different values
+```
+
+```text
+50th, 70th, 85th and 95th are 10, 14, 17 and 19
+```
+
+```text
+Percentiles are unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+
+CountsAndChartsWithoutAMetricsServiceTest\.The\_percentiles\_are\_the\_50th\_70th\_85th\_and\_95th
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Ask for the three process behaviour charts of daily values against a valid baseline
+```
+
+```text
+Hand-written average, limits, points, special causes and items
+```
+
+```text
+Charts of daily values are unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+
+CountsAndChartsWithoutAMetricsServiceTest\.A\_process\_behaviour\_chart\_of\_daily\_values\_is\_judged\_against\_the\_baseline
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Ask for each of the four process behaviour charts with a baseline that is too short
+```
+
+```text
+A chart with its reason and no points
+```
+
+```text
+A bad baseline is reported, never ignored
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+
+CountsAndChartsWithoutAMetricsServiceTest\.A\_baseline\_that\_is\_not\_valid\_gives\_a\_chart\_with\_its\_reason\_and\_no\_points
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Ask for Cycle Time outliers with an item closed just after the instance's midnight, with a valid and with a too short baseline
+```
+
+```text
+Only the item above the limit is an outlier, with the hand-written limit; without a valid baseline there are no limits
+```
+
+```text
+Outliers are unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+
+CountsAndChartsWithoutAMetricsServiceTest\.The\_outlier\_is\_the\_item\_above\_the\_limit\_of\_the\_baseline
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Ask for both estimation charts with three valid estimates and one invalid
+```
+
+```text
+Each estimate stands on its own item; the chart against Cycle Time gives each point its Cycle Time, the unit and the count of the invalid estimate
+```
+
+```text
+Estimation charts are unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+
+CountsAndChartsWithoutAMetricsServiceTest\.The\_estimation\_charts\_place\_each\_estimate\_on\_its\_own\_item
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Ask for the items closed in the dates, with items closed just after midnight on the first day, just before midnight on the last day, and just outside them
+```
+
+```text
+The items whose closing day on the instance lies in the dates, and no other
+```
+
+```text
+What was closed in the chosen dates follows the instance's calendar
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+
+CountsAndChartsWithoutAMetricsServiceTest\.Items\_closed\_in\_the\_dates\_are\_told\_by\_the\_day\_of\_the\_instance
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+Compare throughput, arrivals and work in progress with a previous total of zero
+```
+
+```text
+Direction is up, or flat when both totals are zero, and no percentage change is given
+```
+
+```text
+A comparison with nothing before shows no percentage
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+
+CountsAndChartsWithoutAMetricsServiceTest\.A\_count\_of\_zero\_in\_the\_previous\_period\_gives\_no\_percentage\_change
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Compare Cycle Time and size percentiles of two periods that both have values
+```
+
+```text
+Direction follows the median and the 50th and 85th of both periods are listed
+```
+
+```text
+Percentile trends are unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+
+CountsAndChartsWithoutAMetricsServiceTest\.Cycle\_Time\_and\_size\_percentiles\_are\_compared\_by\_their\_median
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Ask for the Cycle Time process behaviour chart with items closed out of order, one started before and closed after the instance's midnight, and one not closed
+```
+
+```text
+Closed items only, in closing order, with days counted on the instance's calendar against the hand-written limits
+```
+
+```text
+The Cycle Time chart is unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+
+CountsAndChartsWithoutAMetricsServiceTest\.The\_Cycle\_Time\_process\_behaviour\_chart\_counts\_days\_of\_the\_instance\_in\_closing\_order
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Ask for a chart just after the instance's midnight with baselines ending the next day and the day after, and as of an earlier day than the baseline's end
+```
+
+```text
+A baseline ending by the instance's next day is accepted; a later one, or one not yet ended on the day asked about, is reported as in the future
+```
+
+```text
+A baseline is judged by the instance's day or the day asked about
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+
+CountsAndChartsWithoutAMetricsServiceTest\.A\_baseline\_is\_judged\_as\_of\_the\_day\_of\_the\_instance\_or\_the\_day\_asked\_about
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Ask for the named sample and its days between dates, with items reaching the end state either side of the instance's midnight, and for an unknown definition
+```
+
+```text
+The items that reached the end state on a day in the dates, with their hand-written days; an unknown definition gives nothing
+```
+
+```text
+Named Cycle Time samples are unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+
+CountsAndChartsWithoutAMetricsServiceTest\.A\_named\_sample\_holds\_the\_items\_that\_reached\_the\_end\_state\_on\_a\_day\_in\_the\_dates
+
+```text
+named Cycle Time days are counted differently for moments where the UTC day and the instance day differ
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

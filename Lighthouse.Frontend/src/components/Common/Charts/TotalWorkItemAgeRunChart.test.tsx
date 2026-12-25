@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { RunChartData } from "../../../models/Metrics/RunChartData";
 import type { IWorkItem } from "../../../models/WorkItem";
+import { formatLocalDate } from "../../../utils/date/localDate";
 import TotalWorkItemAgeRunChart from "./TotalWorkItemAgeRunChart";
 
 // Mock WorkItemsDialog
@@ -77,6 +78,7 @@ describe("TotalWorkItemAgeRunChart", () => {
 			referenceId: `REF-${id}`,
 			url: null,
 			startedDate,
+			startedDay: formatLocalDate(startedDate),
 			closedDate: closedDate || new Date(),
 			cycleTime: 0,
 			workItemAge: daysOld,
@@ -405,18 +407,22 @@ describe("TotalWorkItemAgeRunChart", () => {
 		const startedTwoDaysBefore = {
 			...createMockWorkItem(1, 0),
 			startedDate: new Date("2025-01-08T00:00:00.000Z"),
+			startedDay: "2025-01-08",
 		};
 		const startedOnChartStart = {
 			...createMockWorkItem(2, 0),
 			startedDate: new Date("2025-01-10T00:00:00.000Z"),
+			startedDay: "2025-01-10",
 		};
 		const withoutStart = {
 			...createMockWorkItem(3, 0),
 			startedDate: null,
+			startedDay: null,
 		} as unknown as IWorkItem;
 		const withoutStartAtAll = {
 			...createMockWorkItem(4, 0),
 			startedDate: undefined,
+			startedDay: undefined,
 		} as unknown as IWorkItem;
 
 		const mockData = new RunChartData(

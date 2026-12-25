@@ -15263,7 +15263,9 @@
           "blockingPortfolios",
           "canMove",
           "closedDate",
+          "closedDay",
           "currentStateEnteredAt",
+          "currentStateEnteredDay",
           "cycleTime",
           "dependsOn",
           "estimate",
@@ -15288,6 +15290,7 @@
           "size",
           "startForecast",
           "startedDate",
+          "startedDay",
           "state",
           "stateCategory",
           "teamForecasts",
@@ -15327,9 +15330,21 @@
             "nullable": true,
             "readOnly": true
           },
+          "closedDay": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true
+          },
           "currentStateEnteredAt": {
             "type": "string",
             "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "currentStateEnteredDay": {
+            "type": "string",
+            "format": "date",
             "nullable": true,
             "readOnly": true
           },
@@ -15473,6 +15488,12 @@
           "startedDate": {
             "type": "string",
             "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "startedDay": {
+            "type": "string",
+            "format": "date",
             "nullable": true,
             "readOnly": true
           },
@@ -15700,7 +15721,9 @@
           "blockingPortfolios",
           "canMove",
           "closedDate",
+          "closedDay",
           "currentStateEnteredAt",
+          "currentStateEnteredDay",
           "cycleTime",
           "dependsOn",
           "estimate",
@@ -15725,6 +15748,7 @@
           "size",
           "startForecast",
           "startedDate",
+          "startedDay",
           "state",
           "stateCategory",
           "teamsWithoutForecast",
@@ -15763,9 +15787,21 @@
             "nullable": true,
             "readOnly": true
           },
+          "closedDay": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true
+          },
           "currentStateEnteredAt": {
             "type": "string",
             "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "currentStateEnteredDay": {
+            "type": "string",
+            "format": "date",
             "nullable": true,
             "readOnly": true
           },
@@ -15910,6 +15946,12 @@
           "startedDate": {
             "type": "string",
             "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "startedDay": {
+            "type": "string",
+            "format": "date",
             "nullable": true,
             "readOnly": true
           },
@@ -17492,7 +17534,9 @@
           "approximate",
           "blockedSince",
           "closedDate",
+          "closedDay",
           "currentStateEnteredAt",
+          "currentStateEnteredDay",
           "cycleTime",
           "estimate",
           "id",
@@ -17504,6 +17548,7 @@
           "referenceId",
           "size",
           "startedDate",
+          "startedDay",
           "state",
           "stateCategory",
           "tags",
@@ -17537,9 +17582,21 @@
             "nullable": true,
             "readOnly": true
           },
+          "closedDay": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true
+          },
           "currentStateEnteredAt": {
             "type": "string",
             "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "currentStateEnteredDay": {
+            "type": "string",
+            "format": "date",
             "nullable": true,
             "readOnly": true
           },
@@ -17608,6 +17665,12 @@
           "startedDate": {
             "type": "string",
             "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "startedDay": {
+            "type": "string",
+            "format": "date",
             "nullable": true,
             "readOnly": true
           },
@@ -20203,7 +20266,9 @@
           "approximate",
           "blockedSince",
           "closedDate",
+          "closedDay",
           "currentStateEnteredAt",
+          "currentStateEnteredDay",
           "cycleTime",
           "estimate",
           "id",
@@ -20213,6 +20278,7 @@
           "parentWorkItemReference",
           "referenceId",
           "startedDate",
+          "startedDay",
           "state",
           "stateCategory",
           "tags",
@@ -20246,9 +20312,21 @@
             "nullable": true,
             "readOnly": true
           },
+          "closedDay": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true
+          },
           "currentStateEnteredAt": {
             "type": "string",
             "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "currentStateEnteredDay": {
+            "type": "string",
+            "format": "date",
             "nullable": true,
             "readOnly": true
           },
@@ -20308,6 +20386,12 @@
           "startedDate": {
             "type": "string",
             "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "startedDay": {
+            "type": "string",
+            "format": "date",
             "nullable": true,
             "readOnly": true
           },
@@ -22700,7 +22784,9 @@
           "approximate",
           "blockedSince",
           "closedDate",
+          "closedDay",
           "currentStateEnteredAt",
+          "currentStateEnteredDay",
           "cycleTime",
           "estimate",
           "id",
@@ -22710,6 +22796,7 @@
           "parentWorkItemReference",
           "referenceId",
           "startedDate",
+          "startedDay",
           "state",
           "stateCategory",
           "type",
@@ -22734,9 +22821,21 @@
             "nullable": true,
             "readOnly": true
           },
+          "closedDay": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true
+          },
           "currentStateEnteredAt": {
             "type": "string",
             "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "currentStateEnteredDay": {
+            "type": "string",
+            "format": "date",
             "nullable": true,
             "readOnly": true
           },
@@ -22796,6 +22895,12 @@
           "startedDate": {
             "type": "string",
             "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "startedDay": {
+            "type": "string",
+            "format": "date",
             "nullable": true,
             "readOnly": true
           },

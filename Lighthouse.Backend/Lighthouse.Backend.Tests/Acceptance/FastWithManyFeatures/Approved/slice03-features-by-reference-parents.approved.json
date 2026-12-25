@@ -155,6 +155,9 @@
     "startedDate": "2026-10-14T09:00:00Z",
     "closedDate": null,
     "currentStateEnteredAt": null,
+    "startedDay": "2026-10-14",
+    "closedDay": null,
+    "currentStateEnteredDay": null,
     "approximate": false,
     "estimate": null
   }

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestHelpers;
 using static Lighthouse.Backend.Tests.Acceptance.TimeInState.TimedUnit;
 
 namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
@@ -41,6 +42,24 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
                 Assert.That(answer[1].Percentiles.Select(percentile => percentile.Value), Is.EqualTo(AgesLeavingReview));
                 Assert.That(answer[2].Percentiles.Select(percentile => percentile.Value), Is.EqualTo(CycleTimes));
                 Assert.That(unit.CycleTimePercentiles(), Is.EqualTo(CycleTimes));
+            }
+        }
+
+        // The instance is 14 hours ahead, so 09:00 UTC is still that day there and 11:00 UTC is already the next one.
+        [TestCase(9, 11, 11)]
+        [TestCase(11, 9, 9)]
+        public void The_age_at_leaving_a_state_counts_the_days_of_the_instance(int startHour, int exitHour, int days)
+        {
+            unit.Dispose();
+            unit = new TimedUnit(level, zone: TestZones.FarAheadOfUtc);
+            unit.Item("NIGHT", Day(10).AddHours(startHour), new Move(Done, Day(19).AddHours(exitHour)));
+
+            var leavingInProgress = unit.AgeInState()[0];
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(leavingInProgress.State, Is.EqualTo(InProgress));
+                Assert.That(leavingInProgress.Percentiles.Select(percentile => percentile.Value), Is.EqualTo(Enumerable.Repeat(days, 4)));
             }
         }
 

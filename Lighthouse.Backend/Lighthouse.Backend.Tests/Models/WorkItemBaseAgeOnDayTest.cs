@@ -11,7 +11,7 @@ namespace Lighthouse.Backend.Tests.Models
     /// callers establish the population via WasItemProgressOnDay before projecting. The two must not
     /// be refactored into one another.
     ///
-    /// The arithmetic is pinned against the shipped reference in BaseMetricsService.GenerateTotalWorkItemAgeByDay:
+    /// The arithmetic is pinned against the shipped reference in DailyCounts.GenerateTotalWorkItemAgeByDay:
     ///     age = (day - (StartedDate ?? CreatedDate)) + 1
     /// </summary>
     [TestFixture]

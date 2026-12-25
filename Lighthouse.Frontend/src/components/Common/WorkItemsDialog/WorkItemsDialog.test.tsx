@@ -772,6 +772,7 @@ describe("WorkItemsDialog Component", () => {
 				referenceId: "TIS-1",
 				url: null,
 				currentStateEnteredAt: new Date("2026-05-23T00:00:00Z"),
+				currentStateEnteredDay: "2026-05-23",
 			},
 			{
 				...mockWorkItems[1],
@@ -781,6 +782,7 @@ describe("WorkItemsDialog Component", () => {
 				referenceId: "TIS-2",
 				url: null,
 				currentStateEnteredAt: new Date("2026-05-10T00:00:00Z"),
+				currentStateEnteredDay: "2026-05-10",
 			},
 			{
 				...mockWorkItems[2],
@@ -790,6 +792,7 @@ describe("WorkItemsDialog Component", () => {
 				referenceId: "TIS-3",
 				url: null,
 				currentStateEnteredAt: new Date("2026-05-18T00:00:00Z"),
+				currentStateEnteredDay: "2026-05-18",
 			},
 		];
 
@@ -844,6 +847,7 @@ describe("WorkItemsDialog Component", () => {
 			const markedStale: IWorkItem = {
 				...timeInStateItems[2],
 				currentStateEnteredAt: new Date("2026-05-14T08:00:00Z"),
+				currentStateEnteredDay: "2026-05-14",
 				isStale: true,
 				staleReasons: [{ kind: "TimeInState", days: 12, stateName: "Review" }],
 			};
@@ -869,6 +873,7 @@ describe("WorkItemsDialog Component", () => {
 			const notStale: IWorkItem = {
 				...timeInStateItems[2],
 				currentStateEnteredAt: new Date("2026-04-25T08:00:00Z"),
+				currentStateEnteredDay: "2026-04-25",
 				isStale: false,
 				staleReasons: [],
 			};

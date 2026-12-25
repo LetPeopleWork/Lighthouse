@@ -10,7 +10,7 @@ import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialogContexts";
 import BaseRunChart from "./BaseRunChart";
 import BlackoutOverlay from "./BlackoutOverlay";
-import { totalAgeOfStartedItems } from "./totalAgeOfStartedItems";
+import { dayOfRun, totalAgeOfStartedItems } from "./totalAgeOfStartedItems";
 
 interface TotalWorkItemAgeRunChartProps {
 	wipOverTimeData: RunChartData;
@@ -42,10 +42,7 @@ const TotalWorkItemAgeRunChart: React.FC<TotalWorkItemAgeRunChartProps> = ({
 		for (let dayIndex = 0; dayIndex < wipOverTimeData.history; dayIndex++) {
 			const items = wipOverTimeData.workItemsPerUnitOfTime[dayIndex] || [];
 
-			// Create historical date using UTC to avoid timezone issues
-			// The startDate comes from the backend as UTC
-			const historicalDate = new Date(startDate);
-			historicalDate.setUTCDate(historicalDate.getUTCDate() + dayIndex);
+			const historicalDate = dayOfRun(startDate, dayIndex);
 
 			const { totalAge, itemCount } = totalAgeOfStartedItems(
 				items,
@@ -71,9 +68,7 @@ const TotalWorkItemAgeRunChart: React.FC<TotalWorkItemAgeRunChartProps> = ({
 	const handleLineClick = (dataIndex: number) => {
 		const items = wipOverTimeData.workItemsPerUnitOfTime[dataIndex] || [];
 		if (items.length > 0) {
-			// Use UTC methods to match calculation logic
-			const day = new Date(startDate);
-			day.setUTCDate(day.getUTCDate() + dataIndex);
+			const day = dayOfRun(startDate, dataIndex);
 			setSelectedDate(day);
 			const formattedDate = day.toLocaleDateString();
 			setDialogTitle(
