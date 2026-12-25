@@ -74,3 +74,45 @@ round, gave 91.89 % (11 survivors, 7 uncovered); the trend of the Predictability
 
 **The slow tests of A3** (27 rows, 2 classes) moved to the service port; two wire tests stay, one per route. The host compared every old
 check with the new ones and found none missing.
+
+## A4: items, throughput and the refresh reaction
+
+Run 2026-12-25 on the frozen code of A4, config `stryker.6378-a4.backend.json`, fast test classes only. `PeriodComparison.cs` and
+`PeriodScore.cs` are in it again because of `f29fc2770` (no Predictability Score trend for a period with nothing closed).
+
+| File | Counted | Killed | Survived | No coverage | Compile error |
+|---|---|---|---|---|---|
+| `ItemSizes.cs` | 13 | 12 | 1 | 0 | 0 |
+| `LeafUnitItems.cs` | 3 | 2 | 1 | 0 | 7 |
+| `LeafUnitRefreshedMetricsUpdateHandler.cs` | 5 | 5 | 0 | 0 | 0 |
+| `UnitItems.cs` | 1 | 0 | 0 | 1 | 2 |
+| `UnitThroughput.cs` | 13 | 9 | 4 | 0 | 2 |
+| `UpperUnitItems.cs` | 4 | 4 | 0 | 0 | 2 |
+| `PeriodComparison.cs` | 83 | 81 | 2 | 0 | 0 |
+| **All** | **122** | **113 (92.62 %)** | **8** | **1** | **13** |
+
+**The uncovered one** is the text that refuses a unit of an unknown kind (`UnitItems` line 34). `UnitItemsOfAnUnknownLevelTest` covers it
+now; Stryker did not run again for this one line.
+
+**Accepted, all eight, because no answer changes:**
+
+- `ItemSizes` line 60, the shortcut for no parents: asking for the children of nobody gives nothing too.
+- `LeafUnitItems` line 45, `item.Team ?? leafUnit` to `leafUnit`: the items asked for are the items of that unit.
+- `UnitThroughput` line 22, twice: a debug log line.
+- `UnitThroughput` lines 30 and 48, the shortcut for `SkipFilter`: the filter leaves every item in when it is told to skip.
+- `PeriodComparison` line 122, `>` to `>=`: equal values are already "flat" one line before.
+- `PeriodComparison` line 197, `FirstOrDefault` to `First`: every percentile list that is not empty holds the 50th.
+
+**Compile errors: Stryker never tried these places, so the host broke them by hand** and ran the fast classes:
+
+| Broken by hand | Tests that fail |
+|---|---|
+| `LeafUnitItems`: the category of a past day stays today's | `GetWipSnapshotForTeam_ItemMovedOnSinceEndDate_ReportsStateItHadOnEndDate` |
+| `LeafUnitItems`: the moment of the state entry stays today's | `GetWipSnapshotForTeam_SeveralTransitionsBeforeEndDate_ReportsTheLastOne` |
+| `UnitThroughput`: a leaf unit's blackout days are not left out | two tests of `UnitItemsTest`, the `GetBlackoutAwareThroughputForTeam_*` and `GetCurrentThroughputForTeam_*` tests |
+| `UpperUnitItems`: the state changes are lost | `Every_item_carries_what_the_metrics_read_and_its_own_state_changes(Upper)` and five tests of the upper unit service |
+
+20 of 302 failed. The other compile errors are the opposite direction of the same conditions, or cannot be compiled at all.
+
+**The slow test class of A4** (`ForecastFilterThroughputChartIntegrationTest`, 12 rows, 28 checks) moved to the service port and to the
+classes that decide; none of its checks starts a host now. The host compared every old check with the new ones and found none missing.
