@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type {
 	IReportMetric,
@@ -223,7 +223,7 @@ describe("the CHANGE summary of a Throughput read", () => {
 	});
 
 	// With equal windows the per day line is the Total over the same number of days, so the two never disagree on direction.
-	it("never judges Throughput mixed, because its Total and per day change never point in opposite directions", () => {
+	it("never judges Throughput mixed, because its Total and per day change never point in opposite directions", async () => {
 		const placedOver = (days: number, then: number, now: number) =>
 			summariseChange([
 				{
@@ -246,7 +246,7 @@ describe("the CHANGE summary of a Throughput read", () => {
 				reportPanelRegistry.throughput,
 			).map(({ key }) => key);
 
-		fc.assert(
+		await fc.assert(
 			fc.property(
 				fc.integer({ min: 14, max: 400 }),
 				fc.integer({ min: 0, max: 3000 }),

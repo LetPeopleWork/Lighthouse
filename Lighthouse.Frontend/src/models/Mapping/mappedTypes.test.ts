@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { keepMappedTypes, partitionBoardTypes } from "./mappedTypes";
 
@@ -66,8 +66,8 @@ const sorted = (names: readonly string[]) =>
 	[...names].sort((a, b) => a.localeCompare(b));
 
 describe("Load from board ticks the types the level lists and names the others", () => {
-	it("L7: ticks exactly the board types the level lists, in the level's spelling even when the board spells one in another case, and names every other board type once", () => {
-		fc.assert(
+	it("L7: ticks exactly the board types the level lists, in the level's spelling even when the board spells one in another case, and names every other board type once", async () => {
+		await fc.assert(
 			fc.property(aBoardAndALevel, ({ boardTypes, levelTypes }) => {
 				const expected = theExpectedPartition(boardTypes, levelTypes);
 
@@ -121,8 +121,8 @@ const aLevelListingNoneOfTheTickedTypes = {
 };
 
 describe("Changing a unit's connection keeps the ticked types the new connection maps to its level", () => {
-	it("L8: keeps exactly the ticked types the level lists, in the level's spelling even when it spells one in another case, and drops every other ticked type once, in its own spelling", () => {
-		fc.assert(
+	it("L8: keeps exactly the ticked types the level lists, in the level's spelling even when it spells one in another case, and drops every other ticked type once, in its own spelling", async () => {
+		await fc.assert(
 			fc.property(aTickedListAndALevel, ({ tickedTypes, levelTypes }) => {
 				const expected = theExpectedChange(tickedTypes, levelTypes);
 
