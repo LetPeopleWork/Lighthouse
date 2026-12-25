@@ -5,7 +5,7 @@ using Lighthouse.Backend.Platform.DomainEvents;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 {
-    public class TeamDataRefreshedTeamMetricsUpdateHandler(
+    public class LeafUnitRefreshedMetricsUpdateHandler(
         IUnitReader unitReader,
         ITeamMetricsService teamMetricsService)
         : IDomainEventHandler<TeamDataRefreshed>

@@ -11441,7 +11441,7 @@ directly). No schema change.
 
 Work Items no longer commands Flow metrics. Before, `TeamDataService` saved the items, called
 `ITeamMetricsService.UpdateTeamMetrics` and then published `TeamDataRefreshed`. Now it saves the items and publishes
-the event; a Flow metrics handler, `TeamDataRefreshedTeamMetricsUpdateHandler` in
+the event; a Flow metrics handler, `LeafUnitRefreshedMetricsUpdateHandler` in
 `Modules/FlowMetrics/Application/Policies`, loads the Team and calls the same `UpdateTeamMetrics`. It is registered
 first among the `TeamDataRefreshed` handlers, so the forecast trigger and the snapshot recorders still read fresh
 metrics; `DomainEventHandlerOrderPinTest` fails on a swapped registration.

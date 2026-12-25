@@ -8,7 +8,7 @@ using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 {
-    public class TeamDataRefreshedTeamMetricsUpdateHandlerTest
+    public class LeafUnitRefreshedMetricsUpdateHandlerTest
     {
         private Mock<IUnitReader> unitReaderMock;
         private Mock<ITeamMetricsService> teamMetricsServiceMock;
@@ -43,9 +43,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             teamMetricsServiceMock.Verify(x => x.UpdateTeamMetrics(It.IsAny<Team>()), Times.Never);
         }
 
-        private TeamDataRefreshedTeamMetricsUpdateHandler CreateSubject()
+        private LeafUnitRefreshedMetricsUpdateHandler CreateSubject()
         {
-            return new TeamDataRefreshedTeamMetricsUpdateHandler(unitReaderMock.Object, teamMetricsServiceMock.Object);
+            return new LeafUnitRefreshedMetricsUpdateHandler(unitReaderMock.Object, teamMetricsServiceMock.Object);
         }
     }
 }

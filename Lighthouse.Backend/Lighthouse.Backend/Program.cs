@@ -1447,7 +1447,7 @@ namespace Lighthouse.Backend
             // owner's items change - which is why it also stands as a handler for the two refresh
             // events. Holding nothing a correct answer depends on, it can be lost at any time.
             serviceCollection.AddSingleton<ReconstructionMemo>();
-            serviceCollection.AddScoped<IDomainEventHandler<TeamDataRefreshed>, TeamDataRefreshedTeamMetricsUpdateHandler>();
+            serviceCollection.AddScoped<IDomainEventHandler<TeamDataRefreshed>, LeafUnitRefreshedMetricsUpdateHandler>();
             serviceCollection.AddScoped<IDomainEventHandler<TeamDataRefreshed>>(services => services.GetRequiredService<ReconstructionMemo>());
             serviceCollection.AddScoped<IDomainEventHandler<UnitItemsRefreshed>>(services => services.GetRequiredService<ReconstructionMemo>());
 
