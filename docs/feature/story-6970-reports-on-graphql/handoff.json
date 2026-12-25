@@ -2,7 +2,8 @@
 "counters": {
 "C": 3,
 "D": 15,
-"F": 361,
+"E": 11,
+"F": 383,
 "K": 14,
 "L": 6,
 "P": 8,
@@ -2822,6 +2823,120 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"isolated": "no",
+"lacuna": "F363",
+"promises": [
+"P1"
+],
+"text": "F362"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"isolated": "no",
+"lacuna": "F365",
+"promises": [
+"P1"
+],
+"text": "F364"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"isolated": "no",
+"lacuna": "F367",
+"promises": [
+"P2"
+],
+"text": "F366"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"isolated": "no",
+"lacuna": "F369",
+"promises": [
+"P2"
+],
+"text": "F368"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"isolated": "no",
+"lacuna": "F371",
+"promises": [
+"P3"
+],
+"text": "F370"
+},
+{
+"blocking": "yes",
+"id": "E6",
+"isolated": "no",
+"lacuna": "F373",
+"promises": [
+"P4"
+],
+"text": "F372"
+},
+{
+"blocking": "yes",
+"id": "E7",
+"isolated": "no",
+"lacuna": "F375",
+"promises": [
+"P5"
+],
+"text": "F374"
+},
+{
+"blocking": "yes",
+"id": "E8",
+"isolated": "no",
+"lacuna": "F377",
+"promises": [
+"P6"
+],
+"text": "F376"
+},
+{
+"blocking": "yes",
+"id": "E9",
+"isolated": "yes",
+"lacuna": "F379",
+"promises": [
+"P6"
+],
+"text": "F378"
+},
+{
+"blocking": "yes",
+"id": "E10",
+"isolated": "yes",
+"lacuna": "F381",
+"promises": [
+"P7"
+],
+"text": "F380"
+},
+{
+"blocking": "yes",
+"id": "E11",
+"isolated": "no",
+"lacuna": "F383",
+"promises": [
+"P8"
+],
+"text": "F382"
+}
+]
+},
 "facts": {
 "F1": "Move everything else a user does with reports to GraphQL (Story 6970): opening and exporting a report, creating, editing and deleting it, its notes, and the page of all reports. Screens, words, refusals and the PDF stay as today, except that someone who may not read a unit is told so. Afterwards the frontend has no REST code for reports left, and the REST addresses for reports are marked deprecated and keep working.",
 "F10": "The REST addresses for reports keep answering as before and are marked deprecated in the API description",
@@ -3115,8 +3230,30 @@
 "F36": "Formal methods: no model. No model for read-mapping claims: no state, order or concurrency is added. No model for the edit conflict: the existing concurrency-token compare-and-save is reused, only its report changes. No model for bulk runs: the existing sequential loop is reused. No liveness claim: one synchronous request, bounded to 50 items, waits on no other process. Finite xUnit-style NUnit and Vitest cases cover each class.",
 "F360": "S4",
 "F361": "That text has no Retry and the read is not asked again; REST addresses keep answering unchanged and are deprecated only in S4; access is checked before existence, and with the right missing a number never answers for a unit on another level.",
+"F362": "A reader who may read a unit sees the same report numbers as before, on each level, on screen and in the PDF.",
+"F363": "Does not show whether the numbers match for every report kind and level, or only for the sampled report; the PDF is not compared to the screen for each one.",
+"F364": "A reader who may not read a unit is refused on each report of it, and the page says: You don't have access to this report. Whether or not the unit or the report exists, the refusal looks the same.",
+"F365": "Does not show whether a refusal for a missing report differs from one for an existing report in status, timing or wording.",
+"F366": "Creating, editing or deleting a report is refused for a reader without write access on the unit.",
+"F367": "Does not show whether a refused write leaves the report unchanged, nor a reader with write access on a different unit.",
+"F368": "Each refusal of today keeps its reason and words: the limit of the free version, a window starting before the kept history (with the earliest possible day), unusable input, and an unknown template.",
+"F369": "Does not show each of the four refusals reached through the public paths, nor the exact earliest day at the boundary of kept history.",
 "F37": "Every backend and frontend oracle compiles and runs against today's code: it speaks GraphQL documents, variables and existing types only, so RED is an assertion failure, never a build failure.",
+"F370": "An edit on an outdated report is refused as changed by someone else, and none of the other person's change is lost.",
+"F371": "Does not show the refusal text for a second stale edit, nor that the reader's own unsaved input survives the refusal.",
+"F372": "Notes of a report are read, written, changed and deleted under today's rules, with today's refusals.",
+"F373": "Does not show a reader with read access but no write access being refused on note writes, nor the note refusal words compared to before.",
+"F374": "The page of all reports lists, and offers creation for, only units and reports the reader may read, on every level.",
+"F375": "Does not show a reader with write access on a unit they cannot read, nor the list on every level in one sample session.",
+"F376": "Creating or removing many reports at once answers for each unit or report on its own; one refusal does not hide the others.",
+"F377": "Does not show a mixed batch where a refusal sits between two successes, nor the per-item answer order.",
+"F378": "Creating many reports at once needs Premium, and one run holds no more than today's maximum.",
+"F379": "Does not show the boundary of the maximum (one more is refused, the maximum is accepted) nor the Premium check on a free instance.",
 "F38": "Sample answers tie both sides as in the first list: the backend oracle of a slice compares the real answer with a committed file under src/modules/reports/samples, and the new frontend test of that slice feeds the same file to ReportsApi. One new sample file per shape; never edit an earlier slice's approved oracle or sample.",
+"F380": "A failed or slow request for a report, its notes or the page of all reports looks as it does today, and a request that cannot change by asking again is not offered again.",
+"F381": "Does not show a slow answer that arrives after the reader has moved on, nor the loading and failure looks on a throttled connection.",
+"F382": "The REST addresses for reports keep answering as before, and the API description marks them deprecated.",
+"F383": "Does not show the deprecated marker in the published description for each address, nor the answer shape for each address.",
 "F39": "ReportsApi is the narrow port, with the method names of ReportService. Each slice moves its methods and removes them from IReportService and ReportService.ts; no switch back to REST. Screens use generated types behind ReportsApi.",
 "F4": "Creating, editing and deleting a report need write access on the unit. Each refusal of today keeps its reason and its words: the limit of the free version, a window that starts before the kept history (with the earliest possible day), unusable input, and a template this version does not know",
 "F40": "No usage-data event, no log line per request; only an unexpected failure is logged with the operation name. No DEVOPS constraint: no new deployable, secret, setting or migration.",
