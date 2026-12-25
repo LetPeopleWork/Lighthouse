@@ -402,3 +402,14 @@ under way on a past day), the state an item had on a past day. The server does n
 `totalAgeOfStartedItems.ts` uses the same age rule. The demo data stays as it is.
 
 Also seen: the Predictability Score scores a period without any throughput as 0 % and compares with it, so it can claim a trend.
+
+### Approval of A3's oracle, round 1 (2026-12-25)
+
+RED seen (17 of 17, each because a class does not exist yet), five expected values recomputed and right. Refused for the record only:
+
+| Finding | Ruling |
+|---|---|
+| Six test methods have no acceptance row, two rows name the wrong test | Right; the rows are added and corrected in the record. The test does not change. |
+| The verification commands name `OldMetricsContractsAreNotSpreadArchUnitTest`, which does not exist, and leave out the module layout rule | The first is written in A5, as decided for A1 and A2. The layout rule runs with the Architecture tests the crafter and the host run for every slice; the command list stays. |
+| The obligations are cited (L2/F185, L2/F186) but not listed in the packet | They stand in the design record as the two cases of law L2. No second list. |
+| A previous count of 0 gives "up" | Decided: counts keep their zero, it is a real number (maintainer, 2026-12-24). |
