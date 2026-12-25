@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private const string FixHint =
             "Every Work Items type is either moved or kept on purpose: put it on Moves if it goes to Modules/WorkItems, or on Stays with the context that keeps it. A listed type the code no longer holds was renamed or deleted: put its new name on the list, or take it off.";
 
-        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(BaseMetricsService).Assembly));
+        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(UnitMetricsCaches).Assembly));
 
         private static readonly Lazy<ModuleDefinition> TestModule = new(() => IlDependencies.ReadModule(typeof(WorkItemsMembershipArchUnitTest).Assembly));
 

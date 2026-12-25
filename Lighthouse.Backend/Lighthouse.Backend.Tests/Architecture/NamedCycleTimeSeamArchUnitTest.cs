@@ -19,9 +19,9 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly ArchitectureModel Architecture = LighthouseArchitecture.Production;
 
-        private static readonly Assembly ProductionAssembly = typeof(BaseMetricsService).Assembly;
+        private static readonly Assembly ProductionAssembly = typeof(UnitMetricsCaches).Assembly;
 
-        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(BaseMetricsService).Assembly));
+        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(UnitMetricsCaches).Assembly));
 
         private static readonly Lazy<ModuleDefinition> TestModule = new(() => IlDependencies.ReadModule(typeof(NamedCycleTimeSeamArchUnitTest).Assembly));
 

@@ -14,7 +14,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     [Category("slice-02")]
     public class ModelsDoNotDependOnTheUpdateQueueArchUnitTest
     {
-        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(BaseMetricsService).Assembly));
+        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(UnitMetricsCaches).Assembly));
 
         [OneTimeTearDown]
         public void DisposeModule()

@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private const string MapFixHint =
             "Every type in the platform lane's namespaces is on PlatformLaneMembership on purpose: put a type that moves on MovingTypes with its area and the namespace it has today, and a type that stays on TypesThatStay with the part of the code that owns it. A listed type the code no longer holds was renamed or deleted: put its new name on the map, or take it off. A type that moves is looked for in its old namespace and in Lighthouse.Backend.Platform.<Area>, nowhere else.";
 
-        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(BaseMetricsService).Assembly));
+        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(UnitMetricsCaches).Assembly));
 
         private static readonly Lazy<ModuleDefinition> TestModule = new(() => IlDependencies.ReadModule(typeof(PlatformLaneMembershipArchUnitTest).Assembly));
 

@@ -54,7 +54,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private const string MapFixHint =
             "Every type in the Reports namespaces is on ReportsMembership.MovingTypes on purpose, with the layer it goes to, its file and the namespace it has today. Put an unlisted type on the map with its file; a listed type the code no longer holds was renamed or deleted, so put its new name on the map or take it off. A listed type is looked for by its full name in its old namespace and in Lighthouse.Backend.Modules.Reports.<Layer>, nowhere else, and must be there exactly once.";
 
-        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(BaseMetricsService).Assembly));
+        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(UnitMetricsCaches).Assembly));
 
         private static readonly Lazy<List<string>> ReportsTypesInTheCode = new(() => WhenTheReportsTypesAreCollectedFrom(ProductionModule.Value));
 

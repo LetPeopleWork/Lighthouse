@@ -7,7 +7,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     internal static class LighthouseArchitecture
     {
         public static ArchitectureModel Production { get; } = new ArchLoader()
-            .LoadAssemblies(typeof(BaseMetricsService).Assembly)
+            .LoadAssemblies(typeof(UnitMetricsCaches).Assembly)
             .Build();
     }
 }

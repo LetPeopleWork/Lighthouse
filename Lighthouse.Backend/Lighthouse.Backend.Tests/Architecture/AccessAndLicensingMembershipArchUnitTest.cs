@@ -59,7 +59,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private const string LicensingFixHint =
             "Every Licensing type is on a list on purpose: put it on AccessAndLicensingMembership.LicensingDomain, LicensingApplication, LicensingAdaptersHttp or LicensingAdaptersPersistence for the layer it goes to in Modules/Licensing. A listed type the code no longer holds was renamed or deleted: put its new name on the list, or take it off. A name the code holds twice is listed with its namespace, so one type cannot hide behind the other.";
 
-        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(BaseMetricsService).Assembly));
+        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(UnitMetricsCaches).Assembly));
 
         private static readonly Lazy<ModuleDefinition> TestModule = new(() => IlDependencies.ReadModule(typeof(AccessAndLicensingMembershipArchUnitTest).Assembly));
 

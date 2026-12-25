@@ -12,7 +12,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.API.DTO.Archived.ArchivedDeliveryIdentity",
         ];
 
-        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(BaseMetricsService).Assembly));
+        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(UnitMetricsCaches).Assembly));
 
         [OneTimeTearDown]
         public void DisposeModule()

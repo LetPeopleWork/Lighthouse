@@ -31,7 +31,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] TypesThatUseTheProcessWideCache = [typeof(MetricsCache).FullName!];
 
-        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(BaseMetricsService).Assembly));
+        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(UnitMetricsCaches).Assembly));
 
         [Test]
         public void TheMetricsBaseClass_HoldsOnlyTheMembersStillOnTheList()
