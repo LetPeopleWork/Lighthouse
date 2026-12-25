@@ -142,6 +142,8 @@ const workItem = (id: number, state: string, category: string): IWorkItem => ({
 	referenceId: `ITEM-${id}`,
 	url: `https://example.com/work/${id}`,
 	startedDate: new Date("2026-01-01"),
+	startedDay: "2026-01-01",
+	closedDay: null,
 	closedDate: new Date("2026-01-10"),
 	cycleTime: 9,
 	workItemAge: 9,

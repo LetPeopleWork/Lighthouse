@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { IWorkItem } from "../../../models/WorkItem";
+import { formatLocalDate } from "../../../utils/date/localDate";
 import { totalAgeOfStartedItems } from "./totalAgeOfStartedItems";
 
-const day = new Date("2025-01-10T00:00:00Z");
+const day = new Date("2025-01-10T12:00:00Z");
 
 const workItem = (
 	id: number,
@@ -17,6 +18,7 @@ const workItem = (
 		referenceId: `REF-${id}`,
 		url: null,
 		startedDate,
+		startedDay: startedDate ? formatLocalDate(startedDate) : null,
 		closedDate: new Date("2025-02-01T00:00:00Z"),
 		cycleTime: 0,
 		workItemAge: 0,

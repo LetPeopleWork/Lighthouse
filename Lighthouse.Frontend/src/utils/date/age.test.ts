@@ -1,29 +1,33 @@
-import getAgeInDaysFromStart from "./age";
+import type { IWorkItem } from "../../models/WorkItem";
+import { calculateHistoricalAge, daysBothEndsCounted } from "./age";
 
-describe("getAgeInDaysFromStart", () => {
-	it("returns 1 day for an item started on the same date (UTC)", () => {
-		const start = new Date("2025-11-16T00:00:00.000Z");
-		const reference = new Date("2025-11-16T12:00:00.000Z");
+// Started shortly before midnight UTC on the 9th, which an instance ahead of UTC already calls the 10th.
+const startedAtNight = {
+	startedDate: new Date("2026-06-09T23:00:00Z"),
+	startedDay: "2026-06-10",
+} as IWorkItem;
 
-		const age = getAgeInDaysFromStart(start, reference);
-		expect(age).toBe(1);
+describe("calculateHistoricalAge", () => {
+	it("gives the age the server gives, counted from the instance's day the item started on", () => {
+		expect(
+			calculateHistoricalAge(startedAtNight, new Date(2026, 5, 12, 12)),
+		).toBe(3);
 	});
 
-	it("returns diffDays for items started earlier (including +1)", () => {
-		const start = new Date("2025-11-13T00:00:00.000Z");
-		const reference = new Date("2025-11-16T00:00:00.000Z");
-
-		// 3 days between start and reference, age should be 4 (including +1)
-		const age = getAgeInDaysFromStart(start, reference);
-		expect(age).toBe(4);
+	it("is at least one day, for a day before the item started", () => {
+		expect(
+			calculateHistoricalAge(startedAtNight, new Date(2026, 5, 1, 12)),
+		).toBe(1);
 	});
+});
 
-	it("handles timezone offsets and calculates using UTC date-only values", () => {
-		// Start at 2025-11-12 in UTC, reference date at 2025-11-13
-		const start = new Date("2025-11-12T00:00:00.000Z");
-		const reference = new Date("2025-11-13T00:00:00.000Z");
-
-		const age = getAgeInDaysFromStart(start.toISOString(), reference);
-		expect(age).toBe(2);
+describe("daysBothEndsCounted", () => {
+	it.each([
+		["2026-06-10", "2026-06-10", 1],
+		["2026-06-10", "2026-06-11", 2],
+		["2026-03-01", "2026-04-01", 32],
+		["2025-12-31", "2026-01-01", 2],
+	])("counts %s to %s as %i", (first, last, days) => {
+		expect(daysBothEndsCounted(first, last)).toBe(days);
 	});
 });

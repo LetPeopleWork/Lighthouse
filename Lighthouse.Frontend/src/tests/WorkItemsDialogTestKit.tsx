@@ -8,6 +8,7 @@ import type { IFeature } from "../models/Feature";
 import type { IWorkItem, IWorkItemEstimate } from "../models/WorkItem";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { IFeatureService } from "../services/Api/FeatureService";
+import { formatLocalDate } from "../utils/date/localDate";
 import { inSequence } from "./inSequence";
 import {
 	createMockApiServiceContext,
@@ -48,7 +49,7 @@ export function aWorkItem(
 	overrides: Partial<IWorkItem> & { referenceId: string },
 ): IWorkItem {
 	nextRowId += 1;
-	return {
+	const item: IWorkItem = {
 		id: nextRowId,
 		name: `Work on ${overrides.referenceId}`,
 		state: "Done",
@@ -61,9 +62,22 @@ export function aWorkItem(
 		workItemAge: 0,
 		parentWorkItemReference: "",
 		isBlocked: false,
+		startedDay: null,
+		closedDay: null,
 		...overrides,
 	};
+	// The server sends each date's day with it, so a row that names a date gets the matching day.
+	return {
+		...item,
+		startedDay: overrides.startedDay ?? dayOf(item.startedDate),
+		closedDay: overrides.closedDay ?? dayOf(item.closedDate),
+		currentStateEnteredDay:
+			overrides.currentStateEnteredDay ?? dayOf(item.currentStateEnteredAt),
+	};
 }
+
+const dayOf = (date: Date | null | undefined): string | null =>
+	date && date.getTime() > 0 ? formatLocalDate(date) : null;
 
 export function aFeature(
 	overrides: Partial<IFeature> & { referenceId: string },

@@ -61,10 +61,10 @@ namespace Lighthouse.Backend.Tests.API.Swagger
             string[] expected =
             [
                 "approximate", "blockedSince", "blockingPortfolios", "canMove", "closedDate", "currentStateEnteredAt",
-                "cycleTime", "dependsOn", "estimate", "forecasts", "hasNoChildWorkItemsYet", "id", "isBlocked",
+                "closedDay", "currentStateEnteredDay", "cycleTime", "dependsOn", "estimate", "forecasts", "hasNoChildWorkItemsYet", "id", "isBlocked",
                 "isUsingDefaultFeatureSize", "lastUpdated", "moveBlockReason", "name", "namedCycleTimes", "owningTeam",
                 "parentWorkItemReference", "position", "projects", "referenceId", "remainingWork", "size", "startForecast",
-                "startedDate", "state", "stateCategory", "teamForecasts", "teamsWithoutForecast", "totalWork", "type", "url",
+                "startedDate", "startedDay", "state", "stateCategory", "teamForecasts", "teamsWithoutForecast", "totalWork", "type", "url",
                 "workItemAge", "outlookReasons", "progressDone", "progressTotal", "unitsBelow"
             ];
 

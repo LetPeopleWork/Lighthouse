@@ -1,10 +1,15 @@
 import { Box, Tooltip } from "@mui/material";
 import type React from "react";
-import type { IStaleReason, StaleReasonKind } from "../../../models/WorkItem";
-import getAgeInDaysFromStart from "../../../utils/date/age";
+import type {
+	IStaleReason,
+	IWorkItem,
+	StaleReasonKind,
+} from "../../../models/WorkItem";
+import { daysBothEndsCounted } from "../../../utils/date/age";
+import { formatLocalDate } from "../../../utils/date/localDate";
 
 type TimeInStateBadgeProps = {
-	currentStateEnteredAt: Date | null;
+	currentStateEnteredDay: string | null;
 	currentStateName: string;
 	now?: Date;
 	isStale?: boolean;
@@ -12,20 +17,15 @@ type TimeInStateBadgeProps = {
 };
 
 export const daysInState = (
-	currentStateEnteredAt: Date | null,
+	currentStateEnteredDay: string | null,
 	now: Date = new Date(),
-): number => {
-	if (currentStateEnteredAt === null) {
-		return 0;
-	}
+): number =>
+	currentStateEnteredDay === null
+		? 0
+		: daysBothEndsCounted(currentStateEnteredDay, formatLocalDate(now));
 
-	// Count to the reader's calendar day, the one Lighthouse is asked about: a range end arrives as
-	// its local midnight, which east of Greenwich is still the day before in UTC.
-	const readersDay = new Date(
-		Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12),
-	);
-	return getAgeInDaysFromStart(currentStateEnteredAt, readersDay);
-};
+export const daysInStateOf = (item: IWorkItem, now?: Date): number =>
+	daysInState(item.currentStateEnteredDay ?? null, now);
 
 const knownReasonKinds: ReadonlySet<StaleReasonKind> = new Set([
 	"TimeInState",
@@ -39,17 +39,17 @@ const describeReason = (reason: IStaleReason, stateName: string): string =>
 		: `${reason.days}d in ${reason.stateName ?? stateName}`;
 
 const TimeInStateBadge: React.FC<TimeInStateBadgeProps> = ({
-	currentStateEnteredAt,
+	currentStateEnteredDay,
 	currentStateName,
 	now = new Date(),
 	isStale = false,
 	staleReasons = [],
 }) => {
-	if (currentStateEnteredAt === null) {
+	if (currentStateEnteredDay === null) {
 		return <span>—</span>;
 	}
 
-	const days = daysInState(currentStateEnteredAt, now);
+	const days = daysInState(currentStateEnteredDay, now);
 	const label = `${days}d in ${currentStateName}`;
 
 	if (isStale) {

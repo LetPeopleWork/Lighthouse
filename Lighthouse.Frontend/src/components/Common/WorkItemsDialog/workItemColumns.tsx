@@ -38,7 +38,7 @@ import type { ColumnVisibilityModel, DataGridColumn } from "../DataGrid/types";
 import { createForecastsColumn } from "../FeatureListDataGrid/columns";
 import ParentWorkItemCell from "../ParentWorkItemCell/ParentWorkItemCell";
 import TimeInStateBadge, {
-	daysInState,
+	daysInStateOf,
 } from "../TimeInStateBadge/TimeInStateBadge";
 import type {
 	DaysContributedColumnDescriptor,
@@ -192,25 +192,12 @@ const numberColumn = (
 
 const isFinished = (row: IWorkItem): boolean => row.stateCategory === "Done";
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
-
-// Days are counted in UTC, the same way the age itself is, so an item started on the day counts.
-const utcDayOf = (value: ServerDate): number | null => {
-	if (value === null || value === undefined) return null;
-	const time = new Date(value).getTime();
-	// biome-ignore lint/plugin/no-day-count-from-milliseconds: a UTC day is always 24 hours, so this division names the UTC day exactly
-	return time > 0 ? Math.floor(time / MS_PER_DAY) : null;
-};
-
 // Matches how the server counts work in progress: started on or before the day, and not closed
-// on or before it.
-const underWayOn = (row: IWorkItem, day: number): boolean => {
-	const started = utcDayOf(row.startedDate);
-	const closed = utcDayOf(row.closedDate);
-	return (
-		started !== null && started <= day && (closed === null || closed > day)
-	);
-};
+// on or before it. Days are yyyy-MM-dd, so they compare as text.
+const underWayOn = (row: IWorkItem, day: string): boolean =>
+	row.startedDay != null &&
+	row.startedDay <= day &&
+	(row.closedDay == null || row.closedDay > day);
 
 // Only an item under way has an age: the server reports 0 for one not started yet, which would
 // read as brand new. On a past day an item finished since may still have been under way.
@@ -221,14 +208,8 @@ const ageOf = (
 	if (ageOn === undefined) {
 		return row.stateCategory === "Doing" ? row.workItemAge : null;
 	}
-	// The day is the reader's calendar day: a range end arrives as its local midnight, which east
-	// of Greenwich is still the day before in UTC.
-	const onDay = new Date(
-		Date.UTC(ageOn.getFullYear(), ageOn.getMonth(), ageOn.getDate(), 12),
-	);
-	// biome-ignore lint/plugin/no-day-count-from-milliseconds: a UTC day is always 24 hours, so this division names the UTC day exactly
-	return underWayOn(row, Math.floor(onDay.getTime() / MS_PER_DAY))
-		? calculateHistoricalAge(row, onDay)
+	return underWayOn(row, formatLocalDate(ageOn))
+		? calculateHistoricalAge(row, ageOn)
 		: null;
 };
 
@@ -540,11 +521,10 @@ function timeInStateGridColumn(
 		headerName: "Time in State",
 		width: 200,
 		sortable: true,
-		valueGetter: (_, row) =>
-			daysInState(row.currentStateEnteredAt ?? null, definition.now),
+		valueGetter: (_, row) => daysInStateOf(row, definition.now),
 		renderCell: ({ row }) => (
 			<TimeInStateBadge
-				currentStateEnteredAt={row.currentStateEnteredAt ?? null}
+				currentStateEnteredDay={row.currentStateEnteredDay ?? null}
 				currentStateName={row.state}
 				isStale={row.isStale}
 				staleReasons={row.staleReasons}
