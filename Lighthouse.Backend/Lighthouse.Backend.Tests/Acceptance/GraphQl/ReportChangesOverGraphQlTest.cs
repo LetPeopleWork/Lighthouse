@@ -60,6 +60,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
                 {
                     Assert.That(afterEditing?.Name, Is.EqualTo("Revised"), $"WHAT: editing on level {level} was answered {edited}. WHY: the change must be stored. HOW: edit through the report commands.");
                     Assert.That(JsonNode.Parse(edited)?["data"]?["editReport"]?["report"]?["name"]?.GetValue<string>(), Is.EqualTo("Revised"), $"WHAT: the answer to the edit was {edited}. WHY: the screen shows the report it is answered with. HOW: answer the report as saved.");
+                    Assert.That(JsonNode.Parse(edited)?["data"]?["editReport"]?["report"]?["concurrencyToken"]?.GetValue<string>(), Is.EqualTo(afterEditing?.ConcurrencyToken.ToString()).And.Not.EqualTo(afterCreating.ConcurrencyToken.ToString()), $"WHAT: the answer to the edit was {edited}. WHY: with the token from before the edit, the reader's next edit would be refused as outdated. HOW: answer the token the save gave the report.");
                 }
 
                 var deleted = await WhenDeleting(Ines, level, number, id);

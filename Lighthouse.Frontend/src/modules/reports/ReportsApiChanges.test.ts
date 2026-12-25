@@ -189,6 +189,9 @@ describe("Changing a report", () => {
 			server.mockRejectedValue(new AxiosError("Network Error"));
 			const lost = await asking(call);
 
+			// A change that is sent again on its own could happen twice.
+			expect(server).toHaveBeenCalledTimes(2);
+
 			expect(notAllowedFailure).toMatchObject({
 				name: "ApiError",
 				code: 403,
