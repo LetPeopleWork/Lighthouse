@@ -25,3 +25,35 @@ holds what is decided during DELIVER of #6970.
 | R6 | `creationBlockedByCap` and `communityCap` leave the list for a field of their own on `Unit` (agreed before the start): `reportCreation { blockedByLimit freeLimit }`. The names were proposed by the host and not objected to |
 
 Still binding from the Epic: G3, G5, G8, G9, D3 to D9, and the corrections C1 to C3.
+
+## Wave: DELIVER / Slow component tests, times of the CI run of 2026-12-25 (51749463450)
+
+Replaces the local times in the Epic's list. All report test files together: 1,113 tests, 166 s.
+
+| Slice | Test file | Tests | Time |
+|---|---|---|---|
+| S1 | `ReportView.exportPdf.failures` | 19 | 9.2 s |
+| S1 | `ReportView.exportPdf` | 23 | 7.3 s |
+| S1 | `ReportsTab.exportPdf` | 16 | 6.8 s |
+| S1 | `ReportView` | 91 | 6.5 s |
+| S2 | `ReportsTab` | 47 | 9.9 s |
+| S2 | `ReportsTab.createWizard` | 55 | 8.9 s |
+| S2 | `ReportView.editWizard` | 17 | 6.6 s |
+| S4 | `ReportsPage.combinedPdf` | 13 | 12.5 s |
+| S4 | `BulkReportWizard` | 41 | 10.1 s |
+| S4 | `ReportsPage.usageData` | 10 | 7.2 s |
+| S4 | `ReportsPage.removal` (new on the list) | 6 | 6.8 s |
+
+## Wave: DELIVER / Choices of the design (2026-12-25, taken in AFK mode)
+
+| # | Choice | Why |
+|---|---|---|
+| X1 | A write without the right is an error `not-allowed`, as a read is, not a refusal in the payload | One way to say "no access" for reads and changes |
+| X2 | Inputs that the app never sends (no units, no token) are an error `invalid-request` with today's text | They are mistakes of a caller, not refusals a screen shows |
+| X3 | Who is asking reaches Reports through a small object that Access fills, never as the signed-in user | A rule of the module forbids Reports to see the user |
+| X4 | `ReportRefusalReason` is complete from the first slice on | An enum that grows per slice would change the contract four times |
+| X5 | `createdAt`, `lastEditedAt` and `daysSinceThenEnded` are not in the schema | No screen shows them; a field can be added when one does |
+| X6 | Opening "Edit" from the list without the right shows the approved access text | It is the same failed read of a report |
+
+GraphQL answers are not compressed, REST reads were: the server compresses GET only. For reports this is a few kilobytes. It matters for
+the Flow metrics (#6963), whose answers are large.

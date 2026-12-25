@@ -156,13 +156,4639 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Paradigm</h2>
 
-<p>None.</p>
+<p>object_oriented</p>
 
 <h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>One schema, one operation per level. Reports adds types of its own in Modules/Reports/Adapters/GraphQl (one type per file); no domain type, Models record or REST DTO is exposed. Unit keys are level and number; no schema name holds Team, Portfolio or ownerKind.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>Errors list versus payload: the errors list carries only unexpected failures, unit not allowed (not-allowed), unit not found (not-found) and a request the UI never sends (code invalid-request, message as the REST 400 text). Every expected refusal is data: refusal { reason: ReportRefusalReason! earliestStart: LocalDate }. A missing report under a readable unit is refusal NOT_FOUND.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>ReportRefusalReason is declared whole in S1: one member per ReportRefusalCodes constant (24, AlreadyGone included) plus NotFound, ChangedMeanwhile, NeedsPremium, TooMany. One Reports adapter owner maps code to member; S1 oracle compares the schema&#x27;s members with the constants by reflection. Later-version values (templateKey, metric key, number name, absentReason) stay String.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>Frontend maps a reason to the ApiError the screens already read, in one Record over the generated union (an unmapped member fails tsc): NOT_FOUND 404; TEMPLATE_NOT_SUPPORTED 422; CHANGED_MEANWHILE 409 concurrency-conflict; REPORT_CAP_REACHED, NOTE_AUTHOR_UNKNOWN, NOTE_NOT_YOURS, NOT_ADMIN, NEEDS_PREMIUM 403; all others 400; problemCode is the kebab code, earliestStart passes. Existing copy functions stay unchanged.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>Cost: every field that reads the database carries @cost(10) (Query.reports, Query.reportCreationOptions, Unit.report, Unit.reportCreation, Unit.reportTemplates, Report.notes); pure fields cost nothing extra. Oracles send the documents the frontend sends, so a cost over 1000 fails them.
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>Cache: query keys do not change. A change&#x27;s answer updates the cache as today: create returns report.id then invalidates lists; edit returns the whole report for setQueryData then invalidates report, unit list and all; delete removes and invalidates; note changes patch the notes array.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>REST report addresses have no rate limit and no compression exception to carry over. BreachSafeResponseCompressionProvider compresses only GET and HEAD, so GraphQL answers are not compressed: same content and screens, larger bytes on the wire. Blocked mode already refuses every GraphQL request; the POST endpoint takes JSON only, so mutations add no form-post path.
+</code></pre>
+
+<h4>D8</h4>
+
+<pre><code>Reads are guarded by [UnitRead], changes of one unit by [UnitWrite], both enforced before any lookup of unit or report. Fields naming several units or none carry [ChecksAccessItself(why)].
+</code></pre>
+
+<h4>D9</h4>
+
+<pre><code>Formal methods: no model. No model for read-mapping claims: no state, order or concurrency is added. No model for the edit conflict: the existing concurrency-token compare-and-save is reused, only its report changes. No model for bulk runs: the existing sequential loop is reused. No liveness claim: one synchronous request, bounded to 50 items, waits on no other process. Finite xUnit-style NUnit and Vitest cases cover each class.
+</code></pre>
+
+<h4>D10</h4>
+
+<pre><code>Every backend and frontend oracle compiles and runs against today&#x27;s code: it speaks GraphQL documents, variables and existing types only, so RED is an assertion failure, never a build failure.
+</code></pre>
+
+<h4>D11</h4>
+
+<pre><code>Sample answers tie both sides as in the first list: the backend oracle of a slice compares the real answer with a committed file under src/modules/reports/samples, and the new frontend test of that slice feeds the same file to ReportsApi. One new sample file per shape; never edit an earlier slice&#x27;s approved oracle or sample.
+</code></pre>
+
+<h4>D12</h4>
+
+<pre><code>ReportsApi is the narrow port, with the method names of ReportService. Each slice moves its methods and removes them from IReportService and ReportService.ts; no switch back to REST. Screens use generated types behind ReportsApi.
+</code></pre>
+
+<h4>D13</h4>
+
+<pre><code>No usage-data event, no log line per request; only an unexpected failure is logged with the operation name. No DEVOPS constraint: no new deployable, secret, setting or migration.
+</code></pre>
+
+<h4>D14</h4>
+
+<pre><code>code-fact: not used (memory). typesafe: unavailable (Jev unauthorized).
+</code></pre>
+
+<h4>D15</h4>
+
+<pre><code>ReportService.test.ts cases of a method are removed by the acceptance designer in the slice that moves the method (the file is deleted in S4). Test kits under src/tests change with production in S4 and are not oracle files.
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K4</h4>
+
+<pre><code>Nothing else a user sees changes: screens, words, refusals, PDF.
+</code></pre>
+
+<h4>K5</h4>
+
+<pre><code>Access is checked before existence. With the right missing, a number never answers for a unit on another level.
+</code></pre>
+
+<h4>K6</h4>
+
+<pre><code>Name length at most Report.LongestName (200) after trim; note text at most 2000; a bulk run at most ReportBulkRun.MostPerRun (50): creation counts distinct units, removal counts the ids sent; minimum window 14 days; free limit CommunityCap 1; request body 100 KB; request cost 1000; level and number are Int, level 0 and below names no level.
+</code></pre>
+
+<h4>K7</h4>
+
+<pre><code>No collection is sized from a request value; list ceilings are checked before the run.
+</code></pre>
+
+<h4>K8</h4>
+
+<pre><code>Modules use no other module&#x27;s schema types and reach another module only through its Contracts or an already listed Application edge. Reports never depends on ClaimsPrincipal, HttpContext or IRbacAdministrationService.
+</code></pre>
+
+<h4>K9</h4>
+
+<pre><code>No HotChocolate.AspNetCore. schema.graphql is written by the backend test with LIGHTHOUSE_WRITE_GRAPHQL_SCHEMA=1.
+</code></pre>
+
+<h4>K10</h4>
+
+<pre><code>No new name carries Team or Portfolio. Filters end with the five live-connector exclusions; heavy runs take the flock.
+</code></pre>
+
+<h4>K11</h4>
+
+<pre><code>The text for a missing right on a report stays &#x27;You don&#x27;t have access to this report.&#x27; and names nobody to ask (maintainer, 2026-12-25)
+</code></pre>
+
+<h4>K12</h4>
+
+<pre><code>A moved screen has no switch back to REST. The REST addresses are deprecated and frozen, and keep working until Story 6969 (maintainer, 2026-12-23)
+</code></pre>
+
+<h4>K13</h4>
+
+<pre><code>The API knows a unit on a level and names no Team and no Portfolio. An operation exists once for every level (maintainer, 2026-12-23)
+</code></pre>
+
+<h4>K14</h4>
+
+<pre><code>That text has no Retry and the read is not asked again; REST addresses keep answering unchanged and are deprecated only in S4; access is checked before existence, and with the right missing a number never answers for a unit on another level.
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>GraphQL schema</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Grows per slice; CommittedGraphQlSchemaTest holds it to the server.
+</code></pre>
+
+<p>GraphQL schema</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Its documents are type-checked against the schema by codegen at build.
+</code></pre>
+
+<p>REST report addresses</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitReportsController.cs</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Answers as before; only the description marks it deprecated in S4.
+</code></pre>
+
+<p>REST report addresses</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitReportNotesController.cs</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Answers as before; deprecated in S4.
+</code></pre>
+
+<p>REST report addresses</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportsController.cs</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Answers as before; shares the moved readable-owner rule; deprecated in S4.
+</code></pre>
+
+<p>REST report addresses</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamReportsController.cs</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Already deprecated; unchanged.
+</code></pre>
+
+<p>REST report addresses</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioReportsController.cs</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Already deprecated; unchanged.
+</code></pre>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<pre><code>What a signed-in caller gets from one GraphQL document: data, refusal reason and earliestStart, or error code
+</code></pre>
+
+<p>JSON answer</p>
+
+<pre><code>Which resolver or repository call produced it
+</code></pre>
+
+<pre><code>What ReportsApi returns or throws for that answer
+</code></pre>
+
+<p>screen model or ApiError(code, problemCode, earliestStart)</p>
+
+<pre><code>Whether REST or GraphQL carried it, which is the intent
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>report content</p>
+
+<pre><code>Two reads are equal when name, windows, shown metric keys, each metric number (value, sampleSize, absentReason) and concurrency token agree; order of metric and number entries and transport do not count.
+</code></pre>
+
+<p>refusal</p>
+
+<pre><code>Equal when code, kebab spelling and earliestStart agree; message text of the errors list does not count.
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>UnitKey</p>
+
+<p>UnitKey(int level, int number) in Access/Contracts, input type UnitKey</p>
+
+<p>ReportPayload</p>
+
+<p>Of(ReportOutcome&lt;ReportRead&gt;) : exactly one of report or refusal is set</p>
+
+<p>ReportRefusal</p>
+
+<p>Of(string code, DateOnly? earliestStart) : total over ReportRefusalCodes</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<pre><code>A Reports resolver can take ClaimsPrincipal and build the reading and writing rights itself
+</code></pre>
+
+<pre><code>Reports may never see who is asking
+</code></pre>
+
+<pre><code>ReportsModuleArchUnitTest.The_Reports_module_never_sees_who_is_asking fails for any such resolver parameter
+</code></pre>
+
+<h3>Claims</h3>
+
+<h4>C1</h4>
+
+<pre><code>No report field resolves for a caller without the right on its unit
+</code></pre>
+
+<pre><code>A stranger reads or changes a report
+</code></pre>
+
+<p>Access.Adapters.GraphQl.UnitAccessCheck</p>
+
+<pre><code>Unit parent, level and number arguments, or a unit: UnitKey argument
+</code></pre>
+
+<p>attribute on the field</p>
+
+<p>HotChocolate field pipeline</p>
+
+<pre><code>not-allowed for existing and missing units alike
+</code></pre>
+
+<pre><code>A field declaring neither attribute, caught by the access rule test
+</code></pre>
+
+<h4>C2</h4>
+
+<pre><code>A payload never carries both a report and a refusal, and never neither
+</code></pre>
+
+<pre><code>The screen treats a refusal as success
+</code></pre>
+
+<p>Reports.Adapters.GraphQl payload types</p>
+
+<pre><code>ReportOutcome&lt;T&gt;
+</code></pre>
+
+<p>private constructor with Of(outcome)</p>
+
+<p>ReportsApi</p>
+
+<pre><code>one of the two fields non-null in every oracle answer
+</code></pre>
+
+<pre><code>The schema types both as nullable; only the server constructor holds it
+</code></pre>
+
+<h4>C3</h4>
+
+<pre><code>Every refusal reason has a screen mapping
+</code></pre>
+
+<pre><code>A refusal shows the wrong words
+</code></pre>
+
+<p>ReportsApi reason table</p>
+
+<pre><code>generated union ReportRefusalReason
+</code></pre>
+
+<p>Record&lt;ReportRefusalReason, ...&gt;</p>
+
+<p>copy functions</p>
+
+<pre><code>tsc fails on a missing member
+</code></pre>
+
+<pre><code>A later server with a new member: falls to the generic could-not copy
+</code></pre>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>Readable unit, report of a later version: refusal TEMPLATE_NOT_SUPPORTED, listed without thenRebuildable
+</code></pre>
+
+<p>None.</p>
+
+<p>Excluded</p>
+
+<pre><code>Payload with both report and refusal
+</code></pre>
+
+<p>Reports.Adapters.GraphQl</p>
+
+<p>Unknown</p>
+
+<pre><code>Whether middleware and resolver of one field share the service scope that holds the request caller in Hot Chocolate 16.8.3; S3 note oracle (canModify, own and foreign note) settles it
+</code></pre>
+
+<p>S3 crafter</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption the answer arrives: slow or failed request
+</code></pre>
+
+<pre><code>Failure looks as today
+</code></pre>
+
+<pre><code>Loading and could-not-load looks, usual retries
+</code></pre>
+
+<pre><code>Previous answer shown as current; asking again after a final refusal
+</code></pre>
+
+<pre><code>Retry button on non-final failures
+</code></pre>
+
+<p>frontend</p>
+
+<h4>Y2</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption the server knows every value the client knows, and the reverse: mixed versions after an update
+</code></pre>
+
+<pre><code>Page still renders what it can
+</code></pre>
+
+<pre><code>Unknown metric key or reason shown generically
+</code></pre>
+
+<pre><code>Whole report lost for one unknown value
+</code></pre>
+
+<pre><code>String-typed open values
+</code></pre>
+
+<p>Reports adapter and ReportsApi</p>
+
+<h4>Y3</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption one editor: report or note changed between read and save
+</code></pre>
+
+<pre><code>Stored data not overwritten
+</code></pre>
+
+<pre><code>CHANGED_MEANWHILE and reload
+</code></pre>
+
+<pre><code>Silent overwrite; DbUpdateConcurrencyException surfacing as general error
+</code></pre>
+
+<pre><code>Existing concurrency token
+</code></pre>
+
+<p>Reports adapter</p>
+
+<h4>Y4</h4>
+
+<p>Bypass</p>
+
+<pre><code>A later schema field on a type other than Query, Mutation or Unit (such as Report.notes) is not forced to declare access
+</code></pre>
+
+<pre><code>Every report field sits under a checked parent
+</code></pre>
+
+<pre><code>Report child fields rely on the parent check
+</code></pre>
+
+<pre><code>A Report reachable without a checked parent
+</code></pre>
+
+<pre><code>Review of each new Report field; #6707
+</code></pre>
+
+<p>architect of #6707</p>
+
+<h4>Y5</h4>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>One POST address carries all report traffic
+</code></pre>
+
+<pre><code>REST stays for scripts, not for screens
+</code></pre>
+
+<pre><code>Screens show could-not-load when it fails
+</code></pre>
+
+<pre><code>Partial writes reported as success
+</code></pre>
+
+<pre><code>No switch back, by decision
+</code></pre>
+
+<p>maintainer</p>
+
+<h3>Architectural tests</h3>
+
+<h4>T1</h4>
+
+<pre><code>Every field on Query, Mutation and Unit declares who may use it
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~EveryActionDeclaresItsAccessArchitectureTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>T2</h4>
+
+<pre><code>Reports keeps its boundaries, never sees who is asking, and writes reports only through the single commands
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ReportsModuleArchUnitTest|FullyQualifiedName~ReportsModuleBoundariesArchUnitTest|FullyQualifiedName~AccessModuleBoundariesArchUnitTest|FullyQualifiedName~ContextContracts)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h3>Contract tests</h3>
 
 <p>None.</p>
 
 <h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportCreation.cs</p>
+
+<p>Create</p>
+
+<pre><code>BlockedByLimit and FreeLimit, one record.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportQueries.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Creation(owner).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportQueries.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the free-limit rule already; computes it for the new field.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportField.cs</p>
+
+<p>Create</p>
+
+<pre><code>Unit.report, [UnitRead], cost 10.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportCreationField.cs</p>
+
+<p>Create</p>
+
+<pre><code>Unit.reportCreation, [UnitRead], cost 10.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportPayload.cs</p>
+
+<p>Create</p>
+
+<pre><code>Value or refusal.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusal.cs</p>
+
+<p>Create</p>
+
+<pre><code>Reason and earliestStart from a code.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs</p>
+
+<p>Create</p>
+
+<pre><code>Closed enum and its code mapping.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportDetails.cs</p>
+
+<p>Create</p>
+
+<pre><code>Schema type Report.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ThenAndNowDetails.cs</p>
+
+<p>Create</p>
+
+<pre><code>Schema type of the two windows and metrics.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportWindowDetails.cs</p>
+
+<p>Create</p>
+
+<pre><code>Window type.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportMetricDetails.cs</p>
+
+<p>Create</p>
+
+<pre><code>key, atThen, atNow.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportNumber.cs</p>
+
+<p>Create</p>
+
+<pre><code>number, value, sampleSize, absentReason.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReports.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Drops the two limit fields.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportsField.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Returns reports only.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers the new schema types.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Membership rows for new types.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Rows for adapter types carrying access attributes.
+</code></pre>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Extend</p>
+
+<pre><code>Regenerated.
+</code></pre>
+
+<p>Lighthouse.Frontend/codegen.ts</p>
+
+<p>Extend</p>
+
+<pre><code>UUID scalar.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unitReportsQuery.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Selects reportCreation.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportQuery.ts</p>
+
+<p>Create</p>
+
+<pre><code>Report document, no notes.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts</p>
+
+<p>Extend</p>
+
+<pre><code>getReport and reason table.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/useReportRead.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Reads through ReportsApi.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportView.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Reads through ReportsApi.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/useReportEditing.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Reads through ReportsApi; access text.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printReadPort.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Pick from ReportsApi.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/reportPrintRoutes.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Builds the port from reportsApi.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportRefusalCopy.ts</p>
+
+<p>Extend</p>
+
+<pre><code>finalFailureOf says access is missing.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/Report.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Drops the REST report schema.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Removes getReport.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ReportReadOverGraphQlTest|FullyQualifiedName~UnitReportsOverGraphQlTest|FullyQualifiedName~CommittedGraphQlSchemaTest|FullyQualifiedName~EveryActionDeclaresItsAccessArchitectureTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiReport.test.ts src/modules/reports/ReportsApi.test.ts
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApiReport.test.ts</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.test.ts</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/GraphQlAtThePortTest.cs</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/unit-reports-answer.json</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/report-answer.json</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Alex and Ines ask the in-process schema for unit(level, number) { report(id) } and reportCreation on a leaf and an upper level; ReportsApi is fed the committed answers
+</code></pre>
+
+<pre><code>Readable: same content as the service port and the sample; Ines without the right: not-allowed for existing and missing alike; ReportsApi yields IReport or the ApiError that shows the FIXED text
+</code></pre>
+
+<pre><code>A field that skips the access check, drops a number, or keeps the Retry message for not-allowed
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P7</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Order: first commit moves creationBlockedByCap and communityCap off UnitReports to Unit.reportCreation { blockedByLimit freeLimit } (behaviour-free for users, but a contract change, so it is S1 work with its oracle, not prefactoring); then the report read. The acceptance designer updates UnitReportsOverGraphQlTest, GraphQlAtThePortTest.ReportsOfOneUnit, the list sample and ReportsApi.test.ts for the move before approval.
+</code></pre>
+
+<pre><code>One unitReportsQuery selects reports and reportCreation; ReportsApi.getReports keeps the IReportList shape, so ReportsTab, ReportsChips and OwnerDeleteDialog are unchanged and make no second request. The limit is computed by IReportQueries.Creation(owner) through the read port only.
+</code></pre>
+
+<pre><code>Unit.report(id: Int!): ReportPayload!. Report { id name templateKey createdOn concurrencyToken: UUID! shownMetricKeys thenAndNow { thenWindow nowWindow thenRebuildable metrics { key atThen { number value sampleSize absentReason } atNow { ... } } } }. atThen and atNow are lists, one entry per member name (number); a metric or number never captured is absent. createdAt-style instants, daysSinceThenEnded and ownerLevel/ownerId are not exposed; ReportsApi fills level and id from the asked unit.
+</code></pre>
+
+<pre><code>By address and print page: unit not allowed gives ApiError 403 not-allowed, finalFailureOf returns the FIXED text (no Retry; reportReadFailures already stops retries); missing unit (errors not-found) and missing report (NOT_FOUND) give 404 &#x27;This report no longer exists.&#x27;; TEMPLATE_NOT_SUPPORTED gives 422, the newer-version text. useReportEditing shows the FIXED text for not-allowed and otherwise behaves as today. The print read port is Pick&lt;ReportsApi, getReport&gt;; the report document selects no notes.
+</code></pre>
+
+<pre><code>codegen.ts maps scalar UUID to string; strictScalars otherwise stops generation.
+</code></pre>
+
+<pre><code>S1 adds protected GivenInesMayChange(unit) (unit admin, leaf or upper) to GraphQlAtThePortTest, so S2 to S4 need no edit of this frozen support.
+</code></pre>
+
+<pre><code>Slow component tests of the report read and PDF (ReportView.test.tsx, ReportView.exportPdf.test.tsx, ReportView.exportPdf.failures.test.tsx, ReportsTab.exportPdf.test.tsx): move each rule that lives in a function into a .test.ts, keep one or two component tests per screen. Owner: acceptance designer; new files only for oracle content.
+</code></pre>
+
+<pre><code>The forty/fifty units cost test keeps asking lists only (unit 10 plus reports 10); the frontend&#x27;s one-unit document with reportCreation costs 10 more, far under 1000. Its alias document drops the two moved fields.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>Report schema types</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportSummaryType.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No domain or REST type may be exposed.
+</code></pre>
+
+<p>ReportQueries</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportQueries.cs:11</p>
+
+<p>Reuse</p>
+
+<pre><code>Get already owns not-found, unsupported and the content.
+</code></pre>
+
+<p>ApiError</p>
+
+<p>Lighthouse.Frontend/src/services/Api/askGraphQl.ts:2</p>
+
+<p>Reuse</p>
+
+<pre><code>askGraphQl already turns not-allowed into 403 with problemCode.
+</code></pre>
+
+<p>ReportCreation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportCreation.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: BlockedByLimit and FreeLimit, one record.
+</code></pre>
+
+<p>IReportQueries</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportQueries.cs:5</p>
+
+<p>Extend</p>
+
+<pre><code>Creation(owner).
+</code></pre>
+
+<p>ReportQueries</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportQueries.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the free-limit rule already; computes it for the new field.
+</code></pre>
+
+<p>UnitReportField</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportField.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Unit.report, [UnitRead], cost 10.
+</code></pre>
+
+<p>UnitReportCreationField</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportCreationField.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Unit.reportCreation, [UnitRead], cost 10.
+</code></pre>
+
+<p>ReportPayload</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportPayload.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Value or refusal.
+</code></pre>
+
+<p>ReportRefusal</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusal.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Reason and earliestStart from a code.
+</code></pre>
+
+<p>ReportRefusalReason</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Closed enum and its code mapping.
+</code></pre>
+
+<p>ReportDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportDetails.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Schema type Report.
+</code></pre>
+
+<p>ThenAndNowDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ThenAndNowDetails.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Schema type of the two windows and metrics.
+</code></pre>
+
+<p>ReportWindowDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportWindowDetails.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Window type.
+</code></pre>
+
+<p>ReportMetricDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportMetricDetails.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: key, atThen, atNow.
+</code></pre>
+
+<p>ReportNumber</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportNumber.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: number, value, sampleSize, absentReason.
+</code></pre>
+
+<p>UnitReports</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReports.cs:6</p>
+
+<p>Extend</p>
+
+<pre><code>Drops the two limit fields.
+</code></pre>
+
+<p>UnitReportsField</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportsField.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Returns reports only.
+</code></pre>
+
+<p>ReportsModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Registers the new schema types.
+</code></pre>
+
+<p>ReportsModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs:40</p>
+
+<p>Extend</p>
+
+<pre><code>Membership rows for new types.
+</code></pre>
+
+<p>AccessModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs:36</p>
+
+<p>Extend</p>
+
+<pre><code>Rows for adapter types carrying access attributes.
+</code></pre>
+
+<p>schema</p>
+
+<p>Lighthouse.Frontend/schema.graphql:1</p>
+
+<p>Extend</p>
+
+<pre><code>Regenerated.
+</code></pre>
+
+<p>codegen</p>
+
+<p>Lighthouse.Frontend/codegen.ts:1</p>
+
+<p>Extend</p>
+
+<pre><code>UUID scalar.
+</code></pre>
+
+<p>unitReportsQuery</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unitReportsQuery.ts:3</p>
+
+<p>Extend</p>
+
+<pre><code>Selects reportCreation.
+</code></pre>
+
+<p>reportQuery</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportQuery.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Report document, no notes.
+</code></pre>
+
+<p>ReportsApi</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts:29</p>
+
+<p>Extend</p>
+
+<pre><code>getReport and reason table.
+</code></pre>
+
+<p>useReportRead</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/useReportRead.ts:14</p>
+
+<p>Extend</p>
+
+<pre><code>Reads through ReportsApi.
+</code></pre>
+
+<p>ReportView</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportView.tsx:35</p>
+
+<p>Extend</p>
+
+<pre><code>Reads through ReportsApi.
+</code></pre>
+
+<p>useReportEditing</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/useReportEditing.tsx:36</p>
+
+<p>Extend</p>
+
+<pre><code>Reads through ReportsApi; access text.
+</code></pre>
+
+<p>PrintReadPort</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printReadPort.ts:6</p>
+
+<p>Extend</p>
+
+<pre><code>Pick from ReportsApi.
+</code></pre>
+
+<p>reportPrintRoutes</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/reportPrintRoutes.tsx:141</p>
+
+<p>Extend</p>
+
+<pre><code>Builds the port from reportsApi.
+</code></pre>
+
+<p>ReportRefusalCode</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportRefusalCopy.ts:15</p>
+
+<p>Extend</p>
+
+<pre><code>finalFailureOf says access is missing.
+</code></pre>
+
+<p>ReportOwnerRole</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/Report.ts:4</p>
+
+<p>Extend</p>
+
+<pre><code>Drops the REST report schema.
+</code></pre>
+
+<p>ReportService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.ts:75</p>
+
+<p>Extend</p>
+
+<pre><code>Removes getReport.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/ReportsChips.tsx</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same list shape.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OwnerDeleteDialog.tsx</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same list shape.
+</code></pre>
+
+<p>test-kit</p>
+
+<p>Lighthouse.Frontend/src/tests/ReportsTestKit.tsx</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Gives one mock as service and port; method names equal.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportCreation.cs</p>
+
+<p>Changed</p>
+
+<pre><code>BlockedByLimit and FreeLimit, one record.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportQueries.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Creation(owner).
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportQueries.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Owns the free-limit rule already; computes it for the new field.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportField.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Unit.report, [UnitRead], cost 10.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportCreationField.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Unit.reportCreation, [UnitRead], cost 10.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportPayload.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Value or refusal.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusal.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Reason and earliestStart from a code.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Closed enum and its code mapping.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportDetails.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Schema type Report.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ThenAndNowDetails.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Schema type of the two windows and metrics.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportWindowDetails.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Window type.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportMetricDetails.cs</p>
+
+<p>Changed</p>
+
+<pre><code>key, atThen, atNow.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportNumber.cs</p>
+
+<p>Changed</p>
+
+<pre><code>number, value, sampleSize, absentReason.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReports.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Drops the two limit fields.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportsField.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Returns reports only.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Registers the new schema types.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Membership rows for new types.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Rows for adapter types carrying access attributes.
+</code></pre>
+
+<p>published contract</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Changed</p>
+
+<pre><code>Regenerated.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/codegen.ts</p>
+
+<p>Changed</p>
+
+<pre><code>UUID scalar.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unitReportsQuery.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Selects reportCreation.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportQuery.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Report document, no notes.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts</p>
+
+<p>Changed</p>
+
+<pre><code>getReport and reason table.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/useReportRead.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Reads through ReportsApi.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportView.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Reads through ReportsApi.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/useReportEditing.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Reads through ReportsApi; access text.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printReadPort.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Pick from ReportsApi.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/reportPrintRoutes.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Builds the port from reportsApi.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportRefusalCopy.ts</p>
+
+<p>Changed</p>
+
+<pre><code>finalFailureOf says access is missing.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/Report.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Drops the REST report schema.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Removes getReport.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>Unit reports answer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReports.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Limit fields leave; samples updated.
+</code></pre>
+
+<p>Unit reports answer</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Maps reportCreation back into the list shape.
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>No unchanged-behaviour move: the limit move changes the contract and its tests. Touched files hold one type each, except models/Report.ts, which holds the screen types consumed by about forty tests; splitting it now serves no change of this slice.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L3</h6>
+
+<pre><code>Every existing report read over GraphQL holds the same content as the service port answers for it
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Adapter</p>
+
+<p>Reports.Adapters.GraphQl</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>Then and Now report on a leaf unit
+</code></pre>
+
+<pre><code>same on an upper level
+</code></pre>
+
+<pre><code>never-captured metric absent from the list
+</code></pre>
+
+<pre><code>number with absentReason and no value
+</code></pre>
+
+<pre><code>unknown later metric key passed on
+</code></pre>
+
+<pre><code>unsupported template
+</code></pre>
+
+<pre><code>missing report
+</code></pre>
+
+<pre><code>unreadable and missing unit
+</code></pre>
+
+<pre><code>The mapping is a closed record shape; report rules are proved at the service port
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L4</h6>
+
+<pre><code>reportCreation equals what the REST list reported: blockedByLimit and freeLimit
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>ReportQueries</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>free licence with no report
+</code></pre>
+
+<pre><code>free licence with one report
+</code></pre>
+
+<pre><code>premium with one report
+</code></pre>
+
+<pre><code>Finite inputs
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>S1
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Access attribute before lookup and payload constructed only from ReportOutcome; oracle cases of the slice falsify it.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>S1
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Each value is built from today service-port outcomes that already answer REST.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>S1
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>POST /api/graphql to schema field to application port, then ReportsApi to the named hook and screen.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>S1
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: one synchronous bounded request, no waiting on another process or retry of its own.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<h6>T3</h6>
+
+<pre><code>The report answer the server writes is the one ReportsApi reads
+</code></pre>
+
+<p>Report answer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportDetails.cs</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts</p>
+
+<pre><code>Committed sample compared by the backend, fed to ReportsApi
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApiReport.test.ts</p>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiReport.test.ts
+</code></pre>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitKey.cs</p>
+
+<p>Create</p>
+
+<pre><code>The unit a change names.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitWriteAttribute.cs</p>
+
+<p>Create</p>
+
+<pre><code>Write right declaration.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/UnitAccessCheck.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Required right and UnitKey argument.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers input UnitKey.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlApi.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Mutation type.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportTemplatesField.cs</p>
+
+<p>Create</p>
+
+<pre><code>Unit.reportTemplates.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplatesDetails.cs</p>
+
+<p>Create</p>
+
+<pre><code>Templates type.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportChangeFields.cs</p>
+
+<p>Create</p>
+
+<pre><code>The three mutations.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/NewReportInput.cs</p>
+
+<p>Create</p>
+
+<pre><code>Input NewReport.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportEditInput.cs</p>
+
+<p>Create</p>
+
+<pre><code>Input ReportEdit.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/DeleteReportPayload.cs</p>
+
+<p>Create</p>
+
+<pre><code>refusal only.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers them.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>UnitWrite counts as a declaration.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New Access contracts.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New Access contracts and adapters.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New rows.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New rows.
+</code></pre>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Extend</p>
+
+<pre><code>Regenerated.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportChangeDocuments.ts</p>
+
+<p>Create</p>
+
+<pre><code>Template query and three mutations.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts</p>
+
+<p>Extend</p>
+
+<pre><code>getTemplates, createReport, editReport, deleteReport.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/ReportWizard.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/useReportDeletion.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/Report.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Drops the templates schema.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Removes four methods.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportChangesOverGraphQlTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ReportChangesOverGraphQlTest|FullyQualifiedName~CommittedGraphQlSchemaTest|FullyQualifiedName~EveryActionDeclaresItsAccessArchitectureTest|FullyQualifiedName~AFieldWithTheReadRightNamesItsUnitTest|FullyQualifiedName~CallersMistakeOverGraphQlTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiChanges.test.ts
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApiChanges.test.ts</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/report-changes-answers.json</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Alex and Ines send createReport, editReport, deleteReport and reportTemplates on a leaf and an upper level; ReportsApi is fed the committed answers
+</code></pre>
+
+<pre><code>Writers change and reread the report; each refusal gives the reason, earliestStart and unchanged storage; readers without write right get not-allowed
+</code></pre>
+
+<pre><code>A mutation that writes before the right is checked, loses earliestStart, or overwrites on an outdated token
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<p>P7</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>In UnitAccessCheck, pass the required right and the way to find the unit as values of one check, read right only
+</code></pre>
+
+<pre><code>Every read answer and schema refusal stays identical
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/AFieldWithTheReadRightNamesItsUnitTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~AFieldWithTheReadRightNamesItsUnitTest|FullyQualifiedName~UnitReportsOverGraphQlTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Unit.reportTemplates: ReportTemplates! { today earliestStart minimumLengthDays templates { templateKey metrics { key } } } [UnitRead], errors list only. Mutations createReport(unit: UnitKey!, report: NewReport!): ReportPayload!, editReport(unit, id, edit: ReportEdit!): ReportPayload!, deleteReport(unit, id): DeleteReportPayload! { refusal }.
+</code></pre>
+
+<pre><code>UnitKey { level number } is a record in Access/Contracts, registered as input type UnitKey by AddAccessToSchema. UnitWriteAttribute joins Access/Contracts; UnitAccessCheck asks RightOnLevel.For(level, TeamWrite) before the resolver, and finds the unit from a UnitKey argument. The access rule test accepts UnitWrite. AddMutationType lands in GraphQlApi with the first mutation.
+</code></pre>
+
+<pre><code>Refusals: create: name-missing, name-too-long, template-not-supported, report-cap-reached, window codes (then-before-cutoff and now-before-cutoff with earliestStart from Templates(owner)), metric codes. edit: NOT_FOUND, TEMPLATE_NOT_SUPPORTED, name, window and metric codes, CHANGED_MEANWHILE. delete: NOT_FOUND, CHANGED_MEANWHILE. Each mutation resolver catches DbUpdateConcurrencyException and answers CHANGED_MEANWHILE, as REST&#x27;s 409.
+</code></pre>
+
+<pre><code>Without the write right: errors not-allowed (403 in ReportsApi), so the wizard and delete dialog keep today&#x27;s generic words. With the right, a missing unit: errors not-found. NewReport without thenAndNow for then-and-now: errors invalid-request. concurrencyToken is non-null in ReportEdit.
+</code></pre>
+
+<pre><code>ReportsApi.createReport returns the id, editReport the whole report with the S1 report document; ReportWizard and useReportDeletion keep their cache updates and 404/409 handling.
+</code></pre>
+
+<pre><code>Slow component tests to move down: the two wizards first (ReportsTab.createWizard.test.tsx, ReportView.editWizard.test.tsx share cases), then ReportsTab.test.tsx; rules into reportWizardRules.test.ts or a sibling, one or two component tests stay.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>ReportCommands</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportCommands.cs:10</p>
+
+<p>Reuse</p>
+
+<pre><code>Single owner of create, edit, delete and their refusals.
+</code></pre>
+
+<p>RightOnLevel</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/RightOnLevel.cs:11</p>
+
+<p>Reuse</p>
+
+<pre><code>Already maps TeamWrite on upper levels.
+</code></pre>
+
+<p>saveFailureCopyFor</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportWizardRules.ts:31</p>
+
+<p>Reuse</p>
+
+<pre><code>With refusalCopyFor reads ApiError code, problemCode and earliestStart.
+</code></pre>
+
+<p>UnitKey</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitKey.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: The unit a change names.
+</code></pre>
+
+<p>UnitWriteAttribute</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitWriteAttribute.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Write right declaration.
+</code></pre>
+
+<p>UnitAccessCheck</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/UnitAccessCheck.cs:17</p>
+
+<p>Extend</p>
+
+<pre><code>Required right and UnitKey argument.
+</code></pre>
+
+<p>AccessModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Registers input UnitKey.
+</code></pre>
+
+<p>GraphQlApi</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlApi.cs:6</p>
+
+<p>Extend</p>
+
+<pre><code>Mutation type.
+</code></pre>
+
+<p>UnitReportTemplatesField</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportTemplatesField.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Unit.reportTemplates.
+</code></pre>
+
+<p>ReportTemplatesDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplatesDetails.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Templates type.
+</code></pre>
+
+<p>ReportChangeFields</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportChangeFields.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: The three mutations.
+</code></pre>
+
+<p>NewReportInput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/NewReportInput.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Input NewReport.
+</code></pre>
+
+<p>ReportEditInput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportEditInput.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Input ReportEdit.
+</code></pre>
+
+<p>DeleteReportPayload</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/DeleteReportPayload.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: refusal only.
+</code></pre>
+
+<p>ReportsModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Registers them.
+</code></pre>
+
+<p>EveryActionDeclaresItsAccessArchitectureTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs:18</p>
+
+<p>Extend</p>
+
+<pre><code>UnitWrite counts as a declaration.
+</code></pre>
+
+<p>ContextContractsMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:21</p>
+
+<p>Extend</p>
+
+<pre><code>New Access contracts.
+</code></pre>
+
+<p>AccessAndLicensingMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>New Access contracts and adapters.
+</code></pre>
+
+<p>AccessModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs:36</p>
+
+<p>Extend</p>
+
+<pre><code>New rows.
+</code></pre>
+
+<p>ReportsModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs:40</p>
+
+<p>Extend</p>
+
+<pre><code>New rows.
+</code></pre>
+
+<p>schema</p>
+
+<p>Lighthouse.Frontend/schema.graphql:1</p>
+
+<p>Extend</p>
+
+<pre><code>Regenerated.
+</code></pre>
+
+<p>reportChangeDocuments</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportChangeDocuments.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Template query and three mutations.
+</code></pre>
+
+<p>ReportsApi</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts:29</p>
+
+<p>Extend</p>
+
+<pre><code>getTemplates, createReport, editReport, deleteReport.
+</code></pre>
+
+<p>ReportWizard</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/ReportWizard.tsx:52</p>
+
+<p>Extend</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>useReportDeletion</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/useReportDeletion.tsx:48</p>
+
+<p>Extend</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>ReportOwnerRole</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/Report.ts:4</p>
+
+<p>Extend</p>
+
+<pre><code>Drops the templates schema.
+</code></pre>
+
+<p>ReportService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.ts:75</p>
+
+<p>Extend</p>
+
+<pre><code>Removes four methods.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>test-support</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CallersMistakeOverGraphQlTest.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Caller-mistake answers stay.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitKey.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The unit a change names.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitWriteAttribute.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Write right declaration.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/UnitAccessCheck.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Required right and UnitKey argument.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Registers input UnitKey.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/Host/GraphQlApi.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Mutation type.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportTemplatesField.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Unit.reportTemplates.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplatesDetails.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Templates type.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportChangeFields.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The three mutations.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/NewReportInput.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Input NewReport.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportEditInput.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Input ReportEdit.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/DeleteReportPayload.cs</p>
+
+<p>Changed</p>
+
+<pre><code>refusal only.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Registers them.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>UnitWrite counts as a declaration.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs</p>
+
+<p>Changed</p>
+
+<pre><code>New Access contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs</p>
+
+<p>Changed</p>
+
+<pre><code>New Access contracts and adapters.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>New rows.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>New rows.
+</code></pre>
+
+<p>published contract</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Changed</p>
+
+<pre><code>Regenerated.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportChangeDocuments.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Template query and three mutations.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts</p>
+
+<p>Changed</p>
+
+<pre><code>getTemplates, createReport, editReport, deleteReport.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/ReportWizard.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/useReportDeletion.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/Report.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Drops the templates schema.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Removes four methods.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L1</h6>
+
+<pre><code>A refused change leaves the stored report unchanged and answers the reason REST answers as code
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>Reports.Adapters.GraphQl</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>name missing
+</code></pre>
+
+<pre><code>name too long
+</code></pre>
+
+<pre><code>template not supported
+</code></pre>
+
+<pre><code>cap reached
+</code></pre>
+
+<pre><code>window before kept history with earliestStart
+</code></pre>
+
+<pre><code>outdated concurrency token
+</code></pre>
+
+<pre><code>delete of a missing report
+</code></pre>
+
+<pre><code>viewer on a leaf and an upper level
+</code></pre>
+
+<pre><code>missing unit with the right
+</code></pre>
+
+<pre><code>One case per class of refusal; per-rule cases stay at the service port
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>S2
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Access attribute before lookup and payload constructed only from ReportOutcome; oracle cases of the slice falsify it.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>S2
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Each value is built from today service-port outcomes that already answer REST.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>S2
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>POST /api/graphql to schema field to application port, then ReportsApi to the named hook and screen.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>S2
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: one synchronous bounded request, no waiting on another process or retry of its own.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportCallerRights.cs</p>
+
+<p>Create</p>
+
+<pre><code>Port: who is writing a note.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportNoteCallers.cs</p>
+
+<p>Create</p>
+
+<pre><code>Auth mode and profile to caller.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportCallerRights.cs</p>
+
+<p>Create</p>
+
+<pre><code>Only implementation.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportNotesControllerBase.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Delegates the rule.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/RequestCaller.cs</p>
+
+<p>Create</p>
+
+<pre><code>Scoped principal holder.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/UnitAccessCheck.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Fills the holder.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers it.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers the port in AddGraphQlSchema; forces the full backend integration suite.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportNotesField.cs</p>
+
+<p>Create</p>
+
+<pre><code>Report.notes.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportNoteDetails.cs</p>
+
+<p>Create</p>
+
+<pre><code>Note type.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportNoteChangeFields.cs</p>
+
+<p>Create</p>
+
+<pre><code>Three mutations.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportNotePayload.cs</p>
+
+<p>Create</p>
+
+<pre><code>Note or refusal.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportDetails.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Keeps its unit, unexposed, for notes.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers them.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New rows.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New rows.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>RequestCaller.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>RequestCaller.
+</code></pre>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Extend</p>
+
+<pre><code>Regenerated.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportNoteDocuments.ts</p>
+
+<p>Create</p>
+
+<pre><code>Query and three mutations.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts</p>
+
+<p>Extend</p>
+
+<pre><code>getNotes, addNote, updateNote, deleteNote.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/useReportNotes.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportNotes.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/ReportNote.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Drops schema and instants.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Removes four methods.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportNotesOverGraphQlTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ReportNotesOverGraphQlTest|FullyQualifiedName~CommittedGraphQlSchemaTest|FullyQualifiedName~ReportNotesControllerCallerTest|FullyQualifiedName~ReportsModuleArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiNotes.test.ts
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApiNotes.test.ts</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/report-notes-answers.json</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Author, another writer, a viewer and nobody read and change notes over the in-process schema; ReportsApi is fed the committed answers
+</code></pre>
+
+<pre><code>Notes newest first with canModify per caller; refusals as REST; unchanged storage on refusal
+</code></pre>
+
+<pre><code>canModify true for a foreign note, an anonymous note with access rules on, or a viewer writing
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<p>P7</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Move the caller rule of ReportNotesControllerBase.CallerOf into a Reports application type that the controller method delegates to
+</code></pre>
+
+<pre><code>REST note answers and CallerOf results
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ReportNotesControllerCallerTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ReportNotesControllerCallerTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Report.notes: [ReportNote!]! { id text createdOn lastEditedOn authorDisplayName canModify }, newest first; instants are not exposed (no screen reads them; IReportNote drops them). Mutations addReportNote(unit, reportId, text), editReportNote(unit, reportId, noteId, text), deleteReportNote(unit, reportId, noteId): ReportNotePayload! { note refusal }, all [UnitWrite].
+</code></pre>
+
+<pre><code>Caller: port IReportCallerRights in Reports.Application, implemented once in the API namespace (ReportCallerRights) and registered inside Program.AddGraphQlSchema so the in-process harness gets it. It reads the principal from a scoped Access.Contracts RequestCaller that UnitAccessCheck fills from context.GetUser(), the same identity it checks. Report.notes carries [ChecksAccessItself(&quot;The report it sits on was reached through a checked unit.&quot;)] so its own field fills the holder. Reports never sees the principal.
+</code></pre>
+
+<pre><code>CallerOf&#x27;s rule (auth mode and profile to ReportNoteCaller) moves to the Reports application; ReportNotesControllerBase.CallerOf stays as a delegate, so its test is unchanged. The note&#x27;s day comes from ILighthouseClock.ToInstanceDay as in ReportNoteDto.
+</code></pre>
+
+<pre><code>Refusals: add: NOT_FOUND, note-author-unknown, note-text-missing, note-text-too-long. edit: those plus note-not-yours and CHANGED_MEANWHILE. delete: NOT_FOUND, note-author-unknown, note-not-yours, CHANGED_MEANWHILE. Reading notes of a missing report: errors not-found is not used; getNotes selects report { notes } with the payload refusal and throws 404.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>RequestCaller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitReadAttribute.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No Contracts type hands a caller to an API implementation; Reports may not take the principal.
+</code></pre>
+
+<p>ReportNoteCommands</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportNoteCommands.cs:6</p>
+
+<p>Reuse</p>
+
+<pre><code>With the note queries, owns every note rule.
+</code></pre>
+
+<p>IReportCallerRights</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportCallerRights.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Port: who is writing a note.
+</code></pre>
+
+<p>ReportNoteCallers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportNoteCallers.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Auth mode and profile to caller.
+</code></pre>
+
+<p>ReportCallerRights</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportCallerRights.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Only implementation.
+</code></pre>
+
+<p>ReportNotesControllerBase</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportNotesControllerBase.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Delegates the rule.
+</code></pre>
+
+<p>RequestCaller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/RequestCaller.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Scoped principal holder.
+</code></pre>
+
+<p>UnitAccessCheck</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/UnitAccessCheck.cs:17</p>
+
+<p>Extend</p>
+
+<pre><code>Fills the holder.
+</code></pre>
+
+<p>AccessModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Registers it.
+</code></pre>
+
+<p>Program</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:83</p>
+
+<p>Extend</p>
+
+<pre><code>Registers the port in AddGraphQlSchema; forces the full backend integration suite.
+</code></pre>
+
+<p>ReportNotesField</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportNotesField.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Report.notes.
+</code></pre>
+
+<p>ReportNoteDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportNoteDetails.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Note type.
+</code></pre>
+
+<p>ReportNoteChangeFields</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportNoteChangeFields.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Three mutations.
+</code></pre>
+
+<p>ReportNotePayload</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportNotePayload.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Note or refusal.
+</code></pre>
+
+<p>ReportDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportDetails.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Keeps its unit, unexposed, for notes.
+</code></pre>
+
+<p>ReportsModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Registers them.
+</code></pre>
+
+<p>ReportsModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs:40</p>
+
+<p>Extend</p>
+
+<pre><code>New rows.
+</code></pre>
+
+<p>AccessModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs:36</p>
+
+<p>Extend</p>
+
+<pre><code>New rows.
+</code></pre>
+
+<p>ContextContractsMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:21</p>
+
+<p>Extend</p>
+
+<pre><code>RequestCaller.
+</code></pre>
+
+<p>AccessAndLicensingMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>RequestCaller.
+</code></pre>
+
+<p>schema</p>
+
+<p>Lighthouse.Frontend/schema.graphql:1</p>
+
+<p>Extend</p>
+
+<pre><code>Regenerated.
+</code></pre>
+
+<p>reportNoteDocuments</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportNoteDocuments.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Query and three mutations.
+</code></pre>
+
+<p>ReportsApi</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts:29</p>
+
+<p>Extend</p>
+
+<pre><code>getNotes, addNote, updateNote, deleteNote.
+</code></pre>
+
+<p>useReportNotes</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/useReportNotes.ts:16</p>
+
+<p>Extend</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>ReportNotes</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportNotes.tsx:25</p>
+
+<p>Extend</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>IReportNote</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/ReportNote.ts:4</p>
+
+<p>Extend</p>
+
+<pre><code>Drops schema and instants.
+</code></pre>
+
+<p>ReportService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.ts:75</p>
+
+<p>Extend</p>
+
+<pre><code>Removes four methods.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>print-guard</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/reportPrint.enforcement.test.ts</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Print document selects no notes.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportCallerRights.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Port: who is writing a note.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportNoteCallers.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Auth mode and profile to caller.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportCallerRights.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Only implementation.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportNotesControllerBase.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Delegates the rule.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/RequestCaller.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Scoped principal holder.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/UnitAccessCheck.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Fills the holder.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Registers it.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Registers the port in AddGraphQlSchema; forces the full backend integration suite.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportNotesField.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Report.notes.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportNoteDetails.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Note type.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportNoteChangeFields.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Three mutations.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportNotePayload.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Note or refusal.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportDetails.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Keeps its unit, unexposed, for notes.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Registers them.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>New rows.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>New rows.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs</p>
+
+<p>Changed</p>
+
+<pre><code>RequestCaller.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs</p>
+
+<p>Changed</p>
+
+<pre><code>RequestCaller.
+</code></pre>
+
+<p>published contract</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Changed</p>
+
+<pre><code>Regenerated.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportNoteDocuments.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Query and three mutations.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts</p>
+
+<p>Changed</p>
+
+<pre><code>getNotes, addNote, updateNote, deleteNote.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/useReportNotes.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportNotes.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/ReportNote.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Drops schema and instants.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Removes four methods.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L2</h6>
+
+<pre><code>A note is changed only by whom today rules allow, and canModify says the same
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>Reports.Adapters.GraphQl</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>author edits own note
+</code></pre>
+
+<pre><code>other user sees canModify false and is refused note-not-yours
+</code></pre>
+
+<pre><code>access rules off: anonymous may change
+</code></pre>
+
+<pre><code>text missing and too long
+</code></pre>
+
+<pre><code>viewer may read but not write
+</code></pre>
+
+<pre><code>missing report
+</code></pre>
+
+<pre><code>Closed set of caller kinds
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>S3
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Access attribute before lookup and payload constructed only from ReportOutcome; oracle cases of the slice falsify it.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>S3
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Each value is built from today service-port outcomes that already answer REST.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>S3
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>POST /api/graphql to schema field to application port, then ReportsApi to the named hook and screen.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>S3
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: one synchronous bounded request, no waiting on another process or retry of its own.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S4</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportOwnerReadAccess.cs</p>
+
+<p>Create</p>
+
+<pre><code>Reading rights port.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReadableReportOwners.cs</p>
+
+<p>Create</p>
+
+<pre><code>Readable owners rule.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportCallerRights.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Reading and writing access.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportCallerRights.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Implements them.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportOwnerReadAccess.cs</p>
+
+<p>Create</p>
+
+<pre><code>RBAC call.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Uses the moved rule; deprecated.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportsAcrossUnitsFields.cs</p>
+
+<p>Create</p>
+
+<pre><code>Two queries.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportCreationOptionsDetails.cs</p>
+
+<p>Create</p>
+
+<pre><code>Options type.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/BulkReportChangeFields.cs</p>
+
+<p>Create</p>
+
+<pre><code>Two mutations.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/BulkCreationPayload.cs</p>
+
+<p>Create</p>
+
+<pre><code>Outcomes or refusal.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/BulkRemovalPayload.cs</p>
+
+<p>Create</p>
+
+<pre><code>Outcomes or refusal.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportSummaryType.cs</p>
+
+<p>Extend</p>
+
+<pre><code>level, number, unitName.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers them.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ReplacedByGraphQlAttribute.cs</p>
+
+<p>Create</p>
+
+<pre><code>Marker.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ReplacedRoutesAreDeprecatedFilter.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Honours it.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitReportsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Marked.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitReportNotesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Marked.
+</code></pre>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<p>Extend</p>
+
+<pre><code>Regenerated.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New rows.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New rows.
+</code></pre>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Extend</p>
+
+<pre><code>Regenerated.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportsAcrossUnitsDocuments.ts</p>
+
+<p>Create</p>
+
+<pre><code>Two queries, two mutations.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Four methods.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useAllReports.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useReportCreationOptions.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useBulkReportCreation.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useBulkReportRemoval.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/ReportsAcrossOwners.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Drops zod schemas.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/Report.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Drops remaining schemas.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Drops reportService.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/tests/ReportsTestKit.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Mock as port.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/tests/BulkReportsTestKit.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Mock as port.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/tests/ReportPrintTestKit.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Mock as port.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Drops the service mock.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ReportsAcrossUnitsOverGraphQlTest|FullyQualifiedName~CommittedGraphQlSchemaTest|FullyQualifiedName~OpenApi|FullyQualifiedName~ReportsControllerTest|FullyQualifiedName~ReportsModuleArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiAcrossUnits.test.ts src/modules/reports/all/reportsPage.enforcement.test.ts
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApiAcrossUnits.test.ts</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/reports-across-units-answers.json</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/reportsPage.enforcement.test.ts</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Alex, a viewer and nobody ask reports and reportCreationOptions and run createReports and deleteReports; ReportsApi is fed the committed answers; the committed API description is read
+</code></pre>
+
+<pre><code>Only readable units and reports; one outcome per unit or report; whole-run refusals change nothing; every REST report path deprecated
+</code></pre>
+
+<pre><code>An unreadable unit named, a 51st item accepted, premium skipped, or one report path not deprecated
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<p>P7</p>
+
+<p>P8</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Extract the readable-owner filter of ReportsController into a Reports application type behind a reading-rights port implemented in the API
+</code></pre>
+
+<pre><code>REST list and creation-options answers; controller constructor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ReportsControllerTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ReportsControllerTest|FullyQualifiedName~ReportsModuleArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Query.reports: [ReportSummary!]! and Query.reportCreationOptions: { today minimumLengthDays templates { templateKey metricKeys { leaf upper } } units { level number name earliestStart } }, [ChecksAccessItself]. ReportSummary gains level, number and nullable unitName (null on a unit&#x27;s own list).
+</code></pre>
+
+<pre><code>createReports(units: [UnitKey!]!, report: NewReport!): { outcomes { level number unitName reportId refusal } refusal } and deleteReports(ids: [Int!]!): { outcomes { reportId removed reason } refusal }. reason uses ReportRefusalReason; ALREADY_GONE is removed with a reason. Order of checks for creation: premium (ILicenseService from Licensing.Contracts, in the resolver, NEEDS_PREMIUM), then input shape, then count of distinct units (TOO_MANY). Removal counts ids before distinct. Empty list or unknown level: errors invalid-request. Write access per unit stays ReportOwnerWriteAccess, obtained through IReportCallerRights.
+</code></pre>
+
+<pre><code>ReadableOwners moves to the Reports application (ReadableReportOwners) behind IReportOwnerReadAccess; its implementation stays in the API namespace and ReportsController uses both with its constructor unchanged.
+</code></pre>
+
+<pre><code>Deprecation: ReplacedByGraphQlAttribute beside ReplacedByUnitRouteAttribute, honoured by the same filter, on the actions of UnitReportsController, UnitReportNotesController and ReportsController (team and portfolio routes are deprecated already). Obsolete is not used: warnings are errors. openapi/v1.json is regenerated. The oracle asserts every path containing /reports in the committed document is deprecated.
+</code></pre>
+
+<pre><code>ReportService.ts and ReportService.test.ts and reportService in ApiServiceContext are deleted; the zod schemas of reports go; types and MOST_PER_BULK_RUN stay. Test kits give their mock as reportsApi only. reportsPage.enforcement.test.ts excludes ReportsApi.ts instead of ReportService.ts (acceptance designer).
+</code></pre>
+
+<pre><code>E2E: UnitOnAnyLevel.spec.ts uses the REST address only for cleanup, which keeps working; no E2E change for addresses.
+</code></pre>
+
+<pre><code>Slow component tests to move down: BulkReportWizard.test.tsx, ReportsPage.combinedPdf.test.tsx, ReportsPage.usageData.test.tsx.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>ReportBulkRemover</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportBulkRemover.cs:6</p>
+
+<p>Reuse</p>
+
+<pre><code>With ReportBulkCommands, owns per-item outcomes and ordering.
+</code></pre>
+
+<p>ReportOwnerWriteAccess</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportOwnerWriteAccess.cs:14</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing write port implementation.
+</code></pre>
+
+<p>IReportOwnerReadAccess</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportOwnerReadAccess.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Reading rights port.
+</code></pre>
+
+<p>ReadableReportOwners</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReadableReportOwners.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Readable owners rule.
+</code></pre>
+
+<p>IReportCallerRights</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportCallerRights.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Reading and writing access.
+</code></pre>
+
+<p>ReportCallerRights</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportCallerRights.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Implements them.
+</code></pre>
+
+<p>ReportOwnerReadAccess</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportOwnerReadAccess.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: RBAC call.
+</code></pre>
+
+<p>ReportsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportsController.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>Uses the moved rule; deprecated.
+</code></pre>
+
+<p>ReportsAcrossUnitsFields</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportsAcrossUnitsFields.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Two queries.
+</code></pre>
+
+<p>ReportCreationOptionsDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportCreationOptionsDetails.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Options type.
+</code></pre>
+
+<p>BulkReportChangeFields</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/BulkReportChangeFields.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Two mutations.
+</code></pre>
+
+<p>BulkCreationPayload</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/BulkCreationPayload.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Outcomes or refusal.
+</code></pre>
+
+<p>BulkRemovalPayload</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/BulkRemovalPayload.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Outcomes or refusal.
+</code></pre>
+
+<p>ReportSummaryType</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportSummaryType.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>level, number, unitName.
+</code></pre>
+
+<p>ReportsModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Registers them.
+</code></pre>
+
+<p>ReplacedByGraphQlAttribute</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ReplacedByGraphQlAttribute.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Marker.
+</code></pre>
+
+<p>ReplacedRoutesAreDeprecatedFilter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ReplacedRoutesAreDeprecatedFilter.cs:6</p>
+
+<p>Extend</p>
+
+<pre><code>Honours it.
+</code></pre>
+
+<p>UnitReportsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitReportsController.cs:19</p>
+
+<p>Extend</p>
+
+<pre><code>Marked.
+</code></pre>
+
+<p>UnitReportNotesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitReportNotesController.cs:22</p>
+
+<p>Extend</p>
+
+<pre><code>Marked.
+</code></pre>
+
+<p>v1</p>
+
+<p>Lighthouse.Backend/openapi/v1.json:156</p>
+
+<p>Extend</p>
+
+<pre><code>Regenerated.
+</code></pre>
+
+<p>ReportsModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs:40</p>
+
+<p>Extend</p>
+
+<pre><code>New rows.
+</code></pre>
+
+<p>AccessModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs:36</p>
+
+<p>Extend</p>
+
+<pre><code>New rows.
+</code></pre>
+
+<p>schema</p>
+
+<p>Lighthouse.Frontend/schema.graphql:1</p>
+
+<p>Extend</p>
+
+<pre><code>Regenerated.
+</code></pre>
+
+<p>reportsAcrossUnitsDocuments</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportsAcrossUnitsDocuments.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing file owns this: Two queries, two mutations.
+</code></pre>
+
+<p>ReportsApi</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts:29</p>
+
+<p>Extend</p>
+
+<pre><code>Four methods.
+</code></pre>
+
+<p>useAllReports</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useAllReports.ts:6</p>
+
+<p>Extend</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>useReportCreationOptions</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useReportCreationOptions.ts:9</p>
+
+<p>Extend</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>useBulkReportCreation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useBulkReportCreation.ts:16</p>
+
+<p>Extend</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>useBulkReportRemoval</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useBulkReportRemoval.ts:18</p>
+
+<p>Extend</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>INewReport</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/ReportsAcrossOwners.ts:3</p>
+
+<p>Extend</p>
+
+<pre><code>Drops zod schemas.
+</code></pre>
+
+<p>ReportOwnerRole</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/Report.ts:4</p>
+
+<p>Extend</p>
+
+<pre><code>Drops remaining schemas.
+</code></pre>
+
+<p>ApiServiceContext</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts:171</p>
+
+<p>Extend</p>
+
+<pre><code>Drops reportService.
+</code></pre>
+
+<p>RenderResult</p>
+
+<p>Lighthouse.Frontend/src/tests/ReportsTestKit.tsx:4</p>
+
+<p>Extend</p>
+
+<pre><code>Mock as port.
+</code></pre>
+
+<p>RenderResult</p>
+
+<p>Lighthouse.Frontend/src/tests/BulkReportsTestKit.tsx:3</p>
+
+<p>Extend</p>
+
+<pre><code>Mock as port.
+</code></pre>
+
+<p>RenderResult</p>
+
+<p>Lighthouse.Frontend/src/tests/ReportPrintTestKit.tsx:6</p>
+
+<p>Extend</p>
+
+<pre><code>Mock as port.
+</code></pre>
+
+<p>Mocked</p>
+
+<p>Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts:1</p>
+
+<p>Extend</p>
+
+<pre><code>Drops the service mock.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>deleted-file</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted with its test once no method remains.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportOwnerReadAccess.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Reading rights port.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReadableReportOwners.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Readable owners rule.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportCallerRights.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Reading and writing access.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportCallerRights.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Implements them.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportOwnerReadAccess.cs</p>
+
+<p>Changed</p>
+
+<pre><code>RBAC call.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportsController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Uses the moved rule; deprecated.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportsAcrossUnitsFields.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Two queries.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportCreationOptionsDetails.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Options type.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/BulkReportChangeFields.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Two mutations.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/BulkCreationPayload.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Outcomes or refusal.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/BulkRemovalPayload.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Outcomes or refusal.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportSummaryType.cs</p>
+
+<p>Changed</p>
+
+<pre><code>level, number, unitName.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Registers them.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ReplacedByGraphQlAttribute.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Marker.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ReplacedRoutesAreDeprecatedFilter.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Honours it.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitReportsController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Marked.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitReportNotesController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Marked.
+</code></pre>
+
+<p>published contract</p>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<p>Changed</p>
+
+<pre><code>Regenerated.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>New rows.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>New rows.
+</code></pre>
+
+<p>published contract</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Changed</p>
+
+<pre><code>Regenerated.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportsAcrossUnitsDocuments.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Two queries, two mutations.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Four methods.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useAllReports.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useReportCreationOptions.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useBulkReportCreation.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useBulkReportRemoval.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Uses ReportsApi.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/ReportsAcrossOwners.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Drops zod schemas.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/Report.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Drops remaining schemas.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Drops reportService.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/tests/ReportsTestKit.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Mock as port.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/tests/BulkReportsTestKit.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Mock as port.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/tests/ReportPrintTestKit.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Mock as port.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Drops the service mock.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L5</h6>
+
+<pre><code>The page of all reports names and offers only units and reports the caller may read, on every level
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>ReadableReportOwners</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>admin sees leaf and upper units
+</code></pre>
+
+<pre><code>viewer of one unit sees only it
+</code></pre>
+
+<pre><code>nobody readable yields empty lists
+</code></pre>
+
+<pre><code>Finite role matrix
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L6</h6>
+
+<pre><code>A bulk run answers one outcome per distinct unit or report, and a whole-run refusal changes nothing
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>Reports.Adapters.GraphQl</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>no premium: NEEDS_PREMIUM before any other check
+</code></pre>
+
+<pre><code>51 distinct units: TOO_MANY
+</code></pre>
+
+<pre><code>51 ids: TOO_MANY
+</code></pre>
+
+<pre><code>empty list: invalid-request
+</code></pre>
+
+<pre><code>mixed writable and not writable units
+</code></pre>
+
+<pre><code>already gone report
+</code></pre>
+
+<pre><code>Ceilings and outcome kinds are finite
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>S4
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Access attribute before lookup and payload constructed only from ReportOutcome; oracle cases of the slice falsify it.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>S4
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Each value is built from today service-port outcomes that already answer REST.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>S4
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>POST /api/graphql to schema field to application port, then ReportsApi to the named hook and screen.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>S4
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: one synchronous bounded request, no waiting on another process or retry of its own.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
 
 <p>None.</p>
 
