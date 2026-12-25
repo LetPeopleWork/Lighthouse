@@ -29,8 +29,8 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.GraphQl
 
             foreach (var field in type.Fields.Where(AsksForTheReadRight))
             {
-                var unitOf = HowToFindTheUnit(type, field);
-                field.MiddlewareConfigurations.Insert(0, new FieldMiddlewareConfiguration(next => context => ReadIfAllowed(context, unitOf(context), next)));
+                var check = new UnitCheck(RbacGuardRequirement.TeamRead, "You are not allowed to read this unit.", HowToFindTheUnit(type, field));
+                field.MiddlewareConfigurations.Insert(0, new FieldMiddlewareConfiguration(next => context => RunIfAllowed(context, check, next)));
             }
         }
 
@@ -56,9 +56,10 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.GraphQl
 
         private static bool Takes(ObjectFieldConfiguration field, string argument) => field.Arguments.Any(taken => taken.Name == argument);
 
-        private static async ValueTask ReadIfAllowed(IMiddlewareContext context, UnitId unit, FieldDelegate next)
+        private static async ValueTask RunIfAllowed(IMiddlewareContext context, UnitCheck check, FieldDelegate next)
         {
-            if (RightOnLevel.For(unit.Level, RbacGuardRequirement.TeamRead) is not { } right)
+            var unit = check.UnitOf(context);
+            if (RightOnLevel.For(unit.Level, check.LeafUnitRight) is not { } right)
             {
                 Refuse(context, "No such unit.", UnitRefusalCodes.NotFound);
                 return;
@@ -68,7 +69,7 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.GraphQl
             var access = context.Services.GetRequiredService<IRbacAdministrationService>();
             if (!await access.CanSatisfyRequirementAsync(caller, right, unit.Number, context.RequestAborted))
             {
-                Refuse(context, "You are not allowed to read this unit.", UnitRefusalCodes.NotAllowed);
+                Refuse(context, check.Refusal, UnitRefusalCodes.NotAllowed);
                 return;
             }
 
@@ -77,5 +78,7 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.GraphQl
 
         private static void Refuse(IMiddlewareContext context, string message, string code)
             => context.ReportError(ErrorBuilder.New().SetMessage(message).SetCode(code).SetPath(context.Path).Build());
+
+        private sealed record UnitCheck(RbacGuardRequirement LeafUnitRight, string Refusal, Func<IMiddlewareContext, UnitId> UnitOf);
     }
 }
