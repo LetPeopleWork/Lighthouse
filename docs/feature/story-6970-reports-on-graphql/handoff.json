@@ -1,0 +1,174 @@
+{
+"counters": {
+"F": 27,
+"P": 8,
+"S": 4
+},
+"facts": {
+"F1": "Move everything else a user does with reports to GraphQL (Story 6970): opening and exporting a report, creating, editing and deleting it, its notes, and the page of all reports. Screens, words, refusals and the PDF stay as today, except that someone who may not read a unit is told so. Afterwards the frontend has no REST code for reports left, and the REST addresses for reports are marked deprecated and keep working.",
+"F10": "The REST addresses for reports keep answering as before and are marked deprecated in the API description",
+"F11": "Everything a user does with reports in the app: on a unit's Reports tab, on a report, in the PDF and on the page of all reports",
+"F12": "What the free version still lets the reader create gets a place of its own beside the list of reports",
+"F13": "Report parts and their settings (Epic 6707) and charts in reports (Epic 6299)",
+"F14": "Any other module on GraphQL",
+"F15": "Removing REST or the OpenAPI check (Story 6969)",
+"F16": "A documented public GraphQL API",
+"F17": "Opening a report of a unit on any level, and exporting it as PDF, runs over GraphQL and looks as today, or says that access is missing",
+"F18": "A report is read the same way on every level",
+"F19": "Creating, editing and deleting a report runs over GraphQL, and every refusal keeps its reason and its words",
+"F2": "Reports run on GraphQL alone, for units on every level, so the next report features (Epic 6707) are built once and never on REST",
+"F20": "Everything that changes a report goes one way, with refusals the screen cannot forget to handle",
+"F21": "Reading and writing the notes of a report runs over GraphQL under today's rules",
+"F22": "Notes come with the report they belong to",
+"F23": "The page of all reports lists, creates for several units and removes several over GraphQL, and the REST addresses for reports are marked deprecated",
+"F24": "No screen reads reports over REST any more, so new report features need only GraphQL",
+"F25": "The text for a missing right on a report stays 'You don't have access to this report.' and names nobody to ask (maintainer, 2026-12-25)",
+"F26": "A moved screen has no switch back to REST. The REST addresses are deprecated and frozen, and keep working until Story 6969 (maintainer, 2026-12-23)",
+"F27": "The API knows a unit on a level and names no Team and no Portfolio. An operation exists once for every level (maintainer, 2026-12-23)",
+"F3": "Someone who may read a unit opens each of its reports, on any level, and sees the same numbers as before, on screen and in the PDF. Someone who may not is refused, whether or not the unit or the report exists, and the page says: 'You don't have access to this report.'",
+"F4": "Creating, editing and deleting a report need write access on the unit. Each refusal of today keeps its reason and its words: the limit of the free version, a window that starts before the kept history (with the earliest possible day), unusable input, and a template this version does not know",
+"F5": "An edit made on an outdated report is refused as changed by someone else, and nothing of the other person's change is lost",
+"F6": "The notes of a report are read, written, changed and deleted under today's rules and with today's refusals",
+"F7": "The page of all reports lists, and offers for creation, only units and reports the reader may read, on every level",
+"F8": "Creating or removing many reports at once answers for each unit or report on its own, so one refusal does not hide the others. Creating many needs Premium, and one run holds no more than today's maximum",
+"F9": "A failed or slow request for a report, its notes or the page of all reports looks as it does today, and what cannot change by asking again is not asked again"
+},
+"product": {
+"decisions": [
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F25"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F26"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F27"
+}
+],
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F8"
+},
+{
+"id": "P7",
+"kind": "Outcome",
+"text": "F9"
+},
+{
+"id": "P8",
+"kind": "Outcome",
+"text": "F10"
+}
+],
+"scope_in": [
+"F11",
+"F12"
+],
+"scope_out": [
+"F13",
+"F14",
+"F15",
+"F16"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F17",
+"promises": [
+"P1",
+"P7"
+],
+"work": {
+"size": "M",
+"value": "F18"
+}
+},
+{
+"id": "S2",
+"observation": "F19",
+"promises": [
+"P2",
+"P3",
+"P7"
+],
+"work": {
+"size": "M",
+"value": "F20"
+}
+},
+{
+"id": "S3",
+"observation": "F21",
+"promises": [
+"P4",
+"P7"
+],
+"work": {
+"size": "S",
+"value": "F22"
+}
+},
+{
+"id": "S4",
+"observation": "F23",
+"promises": [
+"P5",
+"P6",
+"P7",
+"P8"
+],
+"work": {
+"size": "M",
+"value": "F24"
+}
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6970-reports-on-graphql",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "L",
+"value": "F2"
+}
+}
