@@ -467,3 +467,15 @@ closes them here, without a second round:
 
 Two small differences without an effect on any answer: a filtered throughput read from the cache no longer fills the unfiltered entry
 as well, and an item without a loaded leaf unit takes the one it was asked for instead of failing.
+
+### Resume here (2026-12-25, afternoon)
+
+A4 is built, reviewed, mutated (92.62 %) and rebased onto `59ec87de6` or later; **nothing of it is pushed**, nor are the two fixes (run chart
+days, no Predictability Score trend without throughput). Gates on the rebased code: backend 20,124 green, frontend build green, E2E 11 of 11 green.
+The second full `pnpm test` is green too (11,323, 0 over budget). The first one failed only in the start-up step of
+`UnitCreate.upperLevel.test.tsx` under load; alone the file passed 3 of 3. **All gates are green; only the push is left.** It waited because
+the machine was shut down and nobody could have watched CI.
+
+1. `git fetch`; if main moved, rebase (no overlap: a build is enough; overlap: full gates).
+2. Push, watch CI, then A5: first take the dropped rule (T2) out of the nwdes record.
+3. Helper scripts and briefs are saved in `.nwave/scratch-6378/` (gitignored); they name the old scratchpad path.
