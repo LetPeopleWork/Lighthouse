@@ -3,7 +3,6 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import type { IReportService } from "../../../services/Api/ReportService";
 import { actAndSettle } from "../../../tests/actAndSettle";
 import { deferred } from "../../../tests/HeldMetricsService";
 import { inSequence } from "../../../tests/inSequence";
@@ -25,6 +24,7 @@ import {
 	LIGHTSPEED_NAME,
 	NO_METRIC,
 	next,
+	type ReportServices,
 	renderWithReports,
 	THEN_TOO_LONG,
 	THEN_TOO_SHORT,
@@ -139,7 +139,7 @@ const theNextButton = async () =>
 	within(await theWizard()).getByRole("button", { name: "Next" });
 
 /** The one report the wizard asked the server to create. */
-const theCreatedReport = (reportService: IReportService): INewReport =>
+const theCreatedReport = (reportService: ReportServices): INewReport =>
 	vi.mocked(reportService.createReport).mock.calls[0][1];
 
 const theCreateButton = async () =>

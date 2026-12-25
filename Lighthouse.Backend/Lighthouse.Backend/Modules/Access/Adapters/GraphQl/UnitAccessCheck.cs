@@ -11,7 +11,8 @@ using Lighthouse.Backend.Modules.Access.Contracts;
 namespace Lighthouse.Backend.Modules.Access.Adapters.GraphQl
 {
     /// <summary>
-    /// Puts the check of the read right in front of every schema field that asks for it with <see cref="UnitReadAttribute"/>.
+    /// Puts the check of a right in front of every schema field that asks for one with <see cref="UnitReadAttribute"/> or
+    /// <see cref="UnitWriteAttribute"/>.
     /// The right is checked before anything looks for the unit, so a caller without it cannot find out which units exist.
     /// </summary>
     public class UnitAccessCheck : TypeInterceptor
@@ -20,6 +21,8 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.GraphQl
 
         private const string NumberArgument = "number";
 
+        private const string UnitArgument = "unit";
+
         public override void OnBeforeCompleteType(ITypeCompletionContext completionContext, TypeSystemConfiguration configuration)
         {
             if (configuration is not ObjectTypeConfiguration type)
@@ -27,15 +30,29 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.GraphQl
                 return;
             }
 
-            foreach (var field in type.Fields.Where(AsksForTheReadRight))
+            foreach (var field in type.Fields)
             {
-                var check = new UnitCheck(RbacGuardRequirement.TeamRead, "You are not allowed to read this unit.", HowToFindTheUnit(type, field));
-                field.MiddlewareConfigurations.Insert(0, new FieldMiddlewareConfiguration(next => context => RunIfAllowed(context, check, next)));
+                if (CheckAskedFor(type, field) is { } check)
+                {
+                    field.MiddlewareConfigurations.Insert(0, new FieldMiddlewareConfiguration(next => context => RunIfAllowed(context, check, next)));
+                }
             }
         }
 
-        private static bool AsksForTheReadRight(ObjectFieldConfiguration field)
-            => (field.ResolverMember ?? field.Member)?.GetCustomAttribute<UnitReadAttribute>() is not null;
+        // A field that asks for both is held to the stronger one.
+        private static UnitCheck? CheckAskedFor(ObjectTypeConfiguration type, ObjectFieldConfiguration field)
+        {
+            var member = field.ResolverMember ?? field.Member;
+
+            if (member?.GetCustomAttribute<UnitWriteAttribute>() is not null)
+            {
+                return new UnitCheck(RbacGuardRequirement.TeamWrite, "You are not allowed to change this unit.", HowToFindTheUnit(type, field));
+            }
+
+            return member?.GetCustomAttribute<UnitReadAttribute>() is null
+                ? null
+                : new UnitCheck(RbacGuardRequirement.TeamRead, "You are not allowed to read this unit.", HowToFindTheUnit(type, field));
+        }
 
         private static Func<IMiddlewareContext, UnitId> HowToFindTheUnit(ObjectTypeConfiguration type, ObjectFieldConfiguration field)
         {
@@ -44,13 +61,18 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.GraphQl
                 return context => context.Parent<UnitId>();
             }
 
+            if (field.Arguments.Any(argument => argument.Name == UnitArgument && argument.Parameter?.ParameterType == typeof(UnitKey)))
+            {
+                return context => context.ArgumentValue<UnitKey>(UnitArgument).ToUnitId();
+            }
+
             if (Takes(field, LevelArgument) && Takes(field, NumberArgument))
             {
                 return context => new UnitId(LevelId.FromNumber(context.ArgumentValue<int>(LevelArgument)), context.ArgumentValue<int>(NumberArgument));
             }
 
             throw new SchemaException(SchemaErrorBuilder.New()
-                .SetMessage($"The field {type.Name}.{field.Name} asks for the read right on a unit, but nothing says which unit. Put it on the type Unit, or give it the arguments {LevelArgument} and {NumberArgument}.")
+                .SetMessage($"The field {type.Name}.{field.Name} asks for a right on a unit, but nothing says which unit. Put it on the type Unit, or give it the argument {UnitArgument} or the arguments {LevelArgument} and {NumberArgument}.")
                 .Build());
         }
 

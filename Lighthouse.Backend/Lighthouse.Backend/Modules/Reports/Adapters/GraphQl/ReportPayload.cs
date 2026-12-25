@@ -15,9 +15,11 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
 
         public ReportRefusal? Refusal { get; }
 
-        public static ReportPayload Of(ReportOutcome<ReportRead> outcome)
+        public static ReportPayload Refused(ReportRefusal refusal) => new(null, refusal);
+
+        public static ReportPayload Of(ReportOutcome<ReportRead> outcome, DateOnly? earliestStart = null)
             => outcome.Value is { } read
                 ? new(ReportDetails.Of(read), null)
-                : new(null, ReportRefusal.Of(outcome.Code, null));
+                : new(null, ReportRefusal.Of(outcome.Code, earliestStart));
     }
 }

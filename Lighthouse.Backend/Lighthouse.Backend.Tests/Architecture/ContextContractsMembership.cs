@@ -116,6 +116,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         public static IReadOnlyList<(MovingType Type, ContractAdmission Admission)> PublishedInPlace { get; } =
         [
             InPlace("IUnitReader", "OrganisationSetup", ContractAdmission.Seed),
+            InPlace("UnitKey", "Access", ContractAdmission.Seed),
             InPlace("LevelPosition", "OrganisationSetup", ContractAdmission.Seed),
             InPlace("LevelReach", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("IConnectionCheck", "TrackerIntegration", ContractAdmission.Seed),
@@ -155,6 +156,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             string.Join('.', TheModulesRoot, "Access.Application.CurrentUserProfileService"),
             string.Join('.', TheModulesRoot, "Access.Contracts.ChecksAccessItselfAttribute"),
             string.Join('.', TheModulesRoot, "Access.Contracts.UnitReadAttribute"),
+            string.Join('.', TheModulesRoot, "Access.Contracts.UnitWriteAttribute"),
             string.Join('.', TheModulesRoot, "FlowMetrics.Domain.PercentileCalculator"),
             string.Join('.', TheModulesRoot, "Forecasting.Contracts.ItemOutlook"),
             string.Join('.', TheModulesRoot, "Forecasting.Contracts.OutlookDates"),

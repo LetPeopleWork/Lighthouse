@@ -40,6 +40,12 @@ namespace Lighthouse.Backend.Modules.Reports
                 .AddTypeExtension<UnitReportsField>()
                 .AddTypeExtension<UnitReportField>()
                 .AddTypeExtension<UnitReportCreationField>()
+                .AddTypeExtension<UnitReportTemplatesField>()
+                .AddTypeExtension<ReportChangeFields>()
+                .AddInputObjectType<NewReportInput>(input => input.Name("NewReport"))
+                .AddInputObjectType<NewThenAndNowInput>(input => input.Name("NewThenAndNow"))
+                .AddInputObjectType<ReportEditInput>(input => input.Name("ReportEdit"))
+                .AddInputObjectType<ReportEditThenAndNowInput>(input => input.Name("ReportEditThenAndNow"))
                 .AddType<ReportSummaryType>()
                 .AddType<ReportCreationType>();
     }

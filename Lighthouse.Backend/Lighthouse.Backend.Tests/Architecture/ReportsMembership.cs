@@ -82,6 +82,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         public static IReadOnlyList<ReportsType> MovingTypes { get; } =
         [
+            .. File(ImplementationNamespace, ReportsLayer.Domain, "NewReportDraft.cs", "NewReportDraft"),
             .. File(ImplementationNamespace, ReportsLayer.Domain, "ReportCapPolicy.cs", "ReportCapPolicy"),
             .. File(ImplementationNamespace, ReportsLayer.Domain, "ReportCreation.cs", "ReportCreation"),
             .. File(ImplementationNamespace, ReportsLayer.Domain, "ReportSeriesReading.cs", "ReportSeriesReading"),
@@ -109,6 +110,16 @@ namespace Lighthouse.Backend.Tests.Architecture
             .. File(MetricsNamespace, ReportsLayer.ApplicationMetrics, "WipReportMetric.cs", "WipReportMetric"),
             .. File(MetricsNamespace, ReportsLayer.ApplicationMetrics, "WorkItemAgeReportMetric.cs", "WorkItemAgeReportMetric"),
             .. File("Lighthouse.Backend.Services.Implementation.Repositories", ReportsLayer.AdaptersPersistence, "ReportRepository.cs", "ReportRepository"),
+            .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "DeleteReportPayload.cs", "DeleteReportPayload"),
+            .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "NewReportInput.cs", "NewReportInput"),
+            .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "NewThenAndNowInput.cs", "NewThenAndNowInput"),
+            .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "ReportChangeFields.cs", "ReportChangeFields"),
+            .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "ReportEditInput.cs", "ReportEditInput"),
+            .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "ReportEditThenAndNowInput.cs", "ReportEditThenAndNowInput"),
+            .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "ReportTemplateDetails.cs", "ReportTemplateDetails"),
+            .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "ReportTemplateMetricDetails.cs", "ReportTemplateMetricDetails"),
+            .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "ReportTemplatesDetails.cs", "ReportTemplatesDetails"),
+            .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "UnitReportTemplatesField.cs", "UnitReportTemplatesField"),
             .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "ReportSummaryType.cs", "ReportSummaryType"),
             .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "UnitReports.cs", "UnitReports"),
             .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "UnitReportsField.cs", "UnitReportsField"),

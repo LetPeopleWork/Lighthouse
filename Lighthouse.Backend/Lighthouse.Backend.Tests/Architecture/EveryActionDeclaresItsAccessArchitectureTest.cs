@@ -167,12 +167,11 @@ namespace Lighthouse.Backend.Tests.Architecture
         [TestCase(typeof(FieldWithATooShortReason), "Query.shortReason: the reason")]
         [TestCase(typeof(FieldThatSaysBoth), "Query.saysBoth: UnitRead and ChecksAccessItself cannot both apply")]
         [TestCase(typeof(FieldOnAUnitThatSaysNothing), "Unit.saysNothing: declares no access")]
+        [TestCase(typeof(ChangeThatSaysBoth), "Mutation.saysBoth: UnitWrite and ChecksAccessItself cannot both apply")]
         [TestCase(typeof(FieldOfAWriteThatSaysNothing), "Mutation.saysNothing: declares no access")]
         public async Task ASchemaFieldWithoutARealDeclarationIsReported(Type part, string expected)
         {
-            var schema = await TheSchemaLighthouseBuilds.With(builder => builder
-                .AddMutationType<AMutationThatDeclaresItsField>()
-                .AddTypeExtension(part));
+            var schema = await TheSchemaLighthouseBuilds.With(builder => builder.AddTypeExtension(part));
 
             var reported = AccessRule.Violations(schema);
 
@@ -251,16 +250,22 @@ namespace Lighthouse.Backend.Tests.Architecture
             {
                 var member = field.ResolverMember ?? field.Member;
                 var reads = member?.GetCustomAttribute<UnitReadAttribute>();
+                var writes = member?.GetCustomAttribute<UnitWriteAttribute>();
                 var checksItself = member?.GetCustomAttribute<ChecksAccessItselfAttribute>();
 
-                if (reads is null && checksItself is null)
+                if (reads is null && writes is null && checksItself is null)
                 {
-                    yield return "declares no access; add UnitRead, or ChecksAccessItself with the reason, to the member that answers it";
+                    yield return "declares no access; add UnitRead, UnitWrite, or ChecksAccessItself with the reason, to the member that answers it";
                 }
 
                 if (reads is not null && checksItself is not null)
                 {
                     yield return "UnitRead and ChecksAccessItself cannot both apply";
+                }
+
+                if (writes is not null && checksItself is not null)
+                {
+                    yield return "UnitWrite and ChecksAccessItself cannot both apply";
                 }
 
                 if (checksItself is not null && checksItself.Reason.Trim().Length < MinimumReasonLength)
@@ -358,13 +363,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             }
         }
 
-        [ObjectType("Mutation")]
-        private sealed class AMutationThatDeclaresItsField
-        {
-            [ChecksAccessItself(AGoodReason)]
-            public string Declared() => string.Empty;
-        }
-
         [ExtendObjectType("Query")]
         private sealed class FieldThatSaysNothing
         {
@@ -391,6 +389,14 @@ namespace Lighthouse.Backend.Tests.Architecture
             [UnitRead]
             [ChecksAccessItself(AGoodReason)]
             public string GetSaysBoth(int level, int number) => $"{level}-{number}";
+        }
+
+        [ExtendObjectType("Mutation")]
+        private sealed class ChangeThatSaysBoth
+        {
+            [UnitWrite]
+            [ChecksAccessItself(AGoodReason)]
+            public string GetSaysBoth(UnitKey unit) => $"{unit}";
         }
 
         [ExtendObjectType("Unit")]

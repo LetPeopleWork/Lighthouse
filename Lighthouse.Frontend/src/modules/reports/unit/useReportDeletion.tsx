@@ -49,7 +49,7 @@ export const useReportDeletion = (
 	owner: IReportOwner | undefined,
 	onDeleted: () => void = () => undefined,
 ): ReportDeletion => {
-	const { reportService } = useContext(ApiServiceContext);
+	const { reportsApi } = useContext(ApiServiceContext);
 	const queryClient = useQueryClient();
 	const reportUsage = useUsageDataReporter();
 	const [toDelete, setToDelete] = useState<{
@@ -78,7 +78,7 @@ export const useReportDeletion = (
 		reportId: number,
 	): Promise<DeleteOutcome> => {
 		try {
-			await reportService.deleteReport(from, reportId);
+			await reportsApi.deleteReport(from, reportId);
 			return "deleted";
 		} catch (error_) {
 			return isNotFound(error_) ? "already-gone" : "failed";

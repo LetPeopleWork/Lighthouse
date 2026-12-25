@@ -1,11 +1,12 @@
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application;
+using Lighthouse.Backend.Modules.Reports.Domain;
 
 namespace Lighthouse.Backend.API.DTO.Reports
 {
     public class NewReportRequest
     {
-        public const string ThenAndNowIncomplete = "A report needs the day Then ends and how many days it spans.";
+        public const string ThenAndNowIncomplete = NewReportDraft.ThenAndNowIncomplete;
 
         public string? TemplateKey { get; set; }
 
@@ -22,12 +23,7 @@ namespace Lighthouse.Backend.API.DTO.Reports
                 ? new NewThenAndNow(thenEndDate, thenLengthDays, ThenAndNow.NowLengthDays)
                 : null;
 
-            if (thenAndNow is null && TemplateKey == ThenAndNowTemplate.TemplateKey)
-            {
-                return null;
-            }
-
-            return new NewReport(TemplateKey ?? string.Empty, Name ?? string.Empty, ShownMetricKeys ?? [], thenAndNow);
+            return NewReportDraft.Of(TemplateKey, Name, ShownMetricKeys, thenAndNow);
         }
     }
 

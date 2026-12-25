@@ -29,7 +29,9 @@ namespace Lighthouse.Backend.Modules.Access
         }
 
         public static IRequestExecutorBuilder AddAccessToSchema(this IRequestExecutorBuilder schema)
-            => schema.TryAddTypeInterceptor<UnitAccessCheck>();
+            => schema
+                .TryAddTypeInterceptor<UnitAccessCheck>()
+                .AddInputObjectType<UnitKey>(unit => unit.Name(nameof(UnitKey)));
 
         public static RouteHandlerBuilder RefuseInBlockedMode(this RouteHandlerBuilder address)
             => address.AddEndpointFilter<GraphQlBlockedMode>();

@@ -1,9 +1,23 @@
 schema {
   query: Query
+  mutation: Mutation
 }
 
 type Query {
   unit(level: Int!, number: Int!): Unit @cost(weight: "10")
+}
+
+type Mutation {
+  createReport(unit: UnitKey!, report: NewReport!): ReportPayload!
+    @cost(weight: "10")
+  editReport(unit: UnitKey!, id: Int!, edit: ReportEdit!): ReportPayload!
+    @cost(weight: "10")
+  deleteReport(unit: UnitKey!, id: Int!): DeleteReportPayload!
+    @cost(weight: "10")
+}
+
+type DeleteReportPayload {
+  refusal: ReportRefusal
 }
 
 type Report {
@@ -52,6 +66,22 @@ type ReportSummary {
   thenRebuildable: Boolean
 }
 
+type ReportTemplate {
+  templateKey: String!
+  metrics: [ReportTemplateMetric!]!
+}
+
+type ReportTemplateMetric {
+  key: String!
+}
+
+type ReportTemplates {
+  today: LocalDate!
+  earliestStart: LocalDate
+  minimumLengthDays: Int!
+  templates: [ReportTemplate!]!
+}
+
 type ReportWindow {
   start: LocalDate!
   end: LocalDate!
@@ -71,10 +101,40 @@ type Unit {
   reports: UnitReports! @cost(weight: "10")
   report(id: Int!): ReportPayload! @cost(weight: "10")
   reportCreation: ReportCreation! @cost(weight: "10")
+  reportTemplates: ReportTemplates! @cost(weight: "10")
 }
 
 type UnitReports {
   reports: [ReportSummary!]!
+}
+
+input NewReport {
+  templateKey: String!
+  name: String!
+  shownMetricKeys: [String!]!
+  thenAndNow: NewThenAndNow
+}
+
+input NewThenAndNow {
+  thenEndDate: LocalDate!
+  thenLengthDays: Int!
+  nowLengthDays: Int
+}
+
+input ReportEdit {
+  name: String!
+  shownMetricKeys: [String!]!
+  concurrencyToken: UUID!
+  thenAndNow: ReportEditThenAndNow
+}
+
+input ReportEditThenAndNow {
+  nowLengthDays: Int
+}
+
+input UnitKey {
+  level: Int!
+  number: Int!
 }
 
 enum ReportRefusalReason {

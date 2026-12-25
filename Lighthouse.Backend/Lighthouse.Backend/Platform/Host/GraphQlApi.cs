@@ -8,6 +8,7 @@ namespace Lighthouse.Backend.Platform.Host
         public static IRequestExecutorBuilder AddGraphQlApi(this IServiceCollection services)
             => services.AddGraphQL()
                 .AddQueryType(query => query.Name("Query"))
+                .AddMutationType(mutation => mutation.Name("Mutation"))
                 // Without this call the limits on what one request may cost are ignored.
                 .AddCostAnalyzer()
                 .ModifyCostOptions(options => options.EnforceCostLimits = true)

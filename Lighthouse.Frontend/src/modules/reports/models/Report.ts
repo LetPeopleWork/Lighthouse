@@ -144,18 +144,6 @@ export const ownerLevel = z.number();
 /** A later version may show a metric this one has no name for; it is passed on so the view can say it cannot show it. */
 const metricKey = z.custom<ReportMetricKey>((key) => typeof key === "string");
 
-export const ReportTemplatesSchema: z.ZodType<IReportTemplates> = z.object({
-	today: day,
-	earliestStart: day.nullable(),
-	minimumLengthDays: z.number(),
-	templates: z.array(
-		z.object({
-			templateKey: z.literal("then-and-now"),
-			metrics: z.array(z.object({ key: metricKey })),
-		}),
-	),
-});
-
 export const ReportListItemSchema = z.object({
 	id: z.number(),
 	name: z.string(),

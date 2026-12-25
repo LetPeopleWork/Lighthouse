@@ -1,13 +1,5 @@
 import { unitAddress } from "../../models/Units/unitAddress";
-import {
-	type INewReport,
-	type IReport,
-	type IReportEdit,
-	type IReportOwner,
-	type IReportTemplates,
-	ReportSchema,
-	ReportTemplatesSchema,
-} from "../../modules/reports/models/Report";
+import type { IReportOwner } from "../../modules/reports/models/Report";
 import {
 	type IReportNote,
 	ReportNoteSchema,
@@ -26,17 +18,8 @@ import {
 } from "../../modules/reports/models/ReportsAcrossOwners";
 import { BaseApiService } from "./BaseApiService";
 
-/** The reports of one unit; reading them and their list goes through ReportsApi. Refusals arrive as an ApiError carrying the reason's code. */
+/** The reports of one unit; reading and changing one goes through ReportsApi. Refusals arrive as an ApiError carrying the reason's code. */
 export interface IReportService {
-	getTemplates(owner: IReportOwner): Promise<IReportTemplates>;
-	/** Answers the new report's id. */
-	createReport(owner: IReportOwner, report: INewReport): Promise<number>;
-	editReport(
-		owner: IReportOwner,
-		reportId: number,
-		edit: IReportEdit,
-	): Promise<IReport>;
-	deleteReport(owner: IReportOwner, reportId: number): Promise<void>;
 	/** Every report the caller can read, on every Team and Portfolio. */
 	getAllReports(): Promise<IReportsAcrossOwners>;
 	getCreationOptions(): Promise<IReportCreationOptions>;
@@ -72,48 +55,6 @@ const reportsOf = (owner: IReportOwner): string =>
 	unitAddress(owner.level, owner.id, "reports");
 
 export class ReportService extends BaseApiService implements IReportService {
-	public getTemplates(owner: IReportOwner): Promise<IReportTemplates> {
-		return this.withErrorHandling(async () => {
-			const response = await this.apiService.get<unknown>(
-				`${reportsOf(owner)}/templates`,
-			);
-			return BaseApiService.parse(ReportTemplatesSchema, response.data);
-		});
-	}
-
-	public createReport(
-		owner: IReportOwner,
-		report: INewReport,
-	): Promise<number> {
-		return this.withErrorHandling(async () => {
-			const response = await this.apiService.post<unknown>(
-				reportsOf(owner),
-				report,
-			);
-			return BaseApiService.parse(ReportSchema, response.data).id;
-		});
-	}
-
-	public editReport(
-		owner: IReportOwner,
-		reportId: number,
-		edit: IReportEdit,
-	): Promise<IReport> {
-		return this.withErrorHandling(async () => {
-			const response = await this.apiService.put<unknown>(
-				`${reportsOf(owner)}/${reportId}`,
-				edit,
-			);
-			return BaseApiService.parse(ReportSchema, response.data);
-		});
-	}
-
-	public deleteReport(owner: IReportOwner, reportId: number): Promise<void> {
-		return this.withErrorHandling(async () => {
-			await this.apiService.delete(`${reportsOf(owner)}/${reportId}`);
-		});
-	}
-
 	public getAllReports(): Promise<IReportsAcrossOwners> {
 		return this.withErrorHandling(async () => {
 			const response = await this.apiService.get<unknown>("/reports");

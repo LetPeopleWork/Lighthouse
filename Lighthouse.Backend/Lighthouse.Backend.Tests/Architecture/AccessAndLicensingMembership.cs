@@ -61,8 +61,10 @@ namespace Lighthouse.Backend.Tests.Architecture
             "IAuthModeResolver",
             "IRbacAdministrationService",
             "RightOnLevel",
+            "UnitKey",
             "UnitReadAttribute",
             "UnitRefusalCodes",
+            "UnitWriteAttribute",
         ];
 
         public static IReadOnlyList<string> AccessAdaptersGraphQl { get; } =

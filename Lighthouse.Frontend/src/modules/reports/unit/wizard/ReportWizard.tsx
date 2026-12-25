@@ -55,7 +55,7 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 	onClose,
 	editing,
 }) => {
-	const { reportService } = useContext(ApiServiceContext);
+	const { reportsApi } = useContext(ApiServiceContext);
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
 	const reportUsage = useUsageDataReporter();
@@ -73,7 +73,7 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 	// Today and the bounds are the server's; an answer kept from an earlier opening may name yesterday.
 	const { data, isFetching, isError, refetch } = useQuery({
 		queryKey: ["reportTemplates", owner.level, owner.id],
-		queryFn: () => reportService.getTemplates(owner),
+		queryFn: () => reportsApi.getTemplates(owner),
 		staleTime: 0,
 		refetchOnMount: "always",
 		refetchOnWindowFocus: false,
@@ -105,7 +105,7 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 		startSubmitting();
 		let reportId: number;
 		try {
-			reportId = await reportService.createReport(
+			reportId = await reportsApi.createReport(
 				owner,
 				type.toNewReport(draft, bounds),
 			);
@@ -134,7 +134,7 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 		startSubmitting();
 		let saved: IReport;
 		try {
-			saved = await reportService.editReport(owner, report.id, {
+			saved = await reportsApi.editReport(owner, report.id, {
 				...type.toChange(draft, bounds),
 				concurrencyToken: report.concurrencyToken,
 			});

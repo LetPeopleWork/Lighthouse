@@ -113,8 +113,10 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.UnitQuery",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.UnitType",
+            "Lighthouse.Backend.Modules.Reports.Adapters.GraphQl.ReportChangeFields",
             "Lighthouse.Backend.Modules.Reports.Adapters.GraphQl.UnitReportCreationField",
             "Lighthouse.Backend.Modules.Reports.Adapters.GraphQl.UnitReportField",
+            "Lighthouse.Backend.Modules.Reports.Adapters.GraphQl.UnitReportTemplatesField",
             "Lighthouse.Backend.Modules.Reports.Adapters.GraphQl.UnitReportsField",
             "Lighthouse.Backend.Modules.WorkItems.Application.Dependencies.FeatureDependencyRendering",
             "Lighthouse.Backend.Services.Implementation.FeatureListActiveWork",

@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-	ReportListItemSchema,
-	ReportSchema,
-	ReportTemplatesSchema,
-} from "./Report";
+import { ReportListItemSchema, ReportSchema } from "./Report";
 
 const aListedReportWithOwnerLevel = (ownerLevel: unknown) => ({
 	id: 42,
@@ -132,17 +128,6 @@ describe("the report schemas", () => {
 			min: daily(6),
 			max: daily(12),
 		});
-	});
-
-	it("refuses report types whose metric is named by anything but a key", () => {
-		expect(
-			ReportTemplatesSchema.safeParse({
-				today: "2026-10-02",
-				earliestStart: null,
-				minimumLengthDays: 14,
-				templates: [{ templateKey: "then-and-now", metrics: [{ key: 5 }] }],
-			}).success,
-		).toBe(false);
 	});
 });
 
