@@ -1,0 +1,40 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/Reports/Adapters/GraphQl/ReportCreationType.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportDetails.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportMetricDetails.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportNumber.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportPayload.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportRefusal.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportWindowDetails.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ThenAndNowDetails.cs",
+      "**/Modules/Reports/Adapters/GraphQl/UnitReportCreationField.cs",
+      "**/Modules/Reports/Adapters/GraphQl/UnitReportField.cs",
+      "**/Modules/Reports/Adapters/GraphQl/UnitReportsField.cs",
+      "**/Modules/Reports/Application/ReportQueries.cs",
+      "**/Platform/Host/UnexpectedGraphQlErrors.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.ReportReadOverGraphQlTest|FullyQualifiedName~.UnitReportsOverGraphQlTest|FullyQualifiedName~.CallersMistakeOverGraphQlTest|FullyQualifiedName~.CommittedGraphQlSchemaTest|FullyQualifiedName~.ReportQueriesTest|FullyQualifiedName~.ReportLoggingTest|FullyQualifiedName~.ReportsControllerTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
