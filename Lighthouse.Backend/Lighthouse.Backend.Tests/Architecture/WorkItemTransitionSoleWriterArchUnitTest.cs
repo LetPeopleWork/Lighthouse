@@ -31,14 +31,14 @@ namespace Lighthouse.Backend.Tests.Architecture
         // Every type of the production assembly, whichever namespace or context it sits in.
         private const string AnyNamespace = ".*";
 
-        // The repository adapter implements the port, the Flow metrics service only reads the transitions to
-        // compute the time Work Items spend in each state, and the composition root registers the adapter. None
+        // The repository adapter implements the port, the item reader of Flow metrics only reads the transitions to
+        // hand them to the metrics, and the composition root registers the adapter. None
         // of them writes a transition.
         private static readonly string[] SanctionedNonWriters =
         [
             typeof(IWorkItemStateTransitionRepository).FullName!,
             typeof(WorkItemStateTransitionRepository).FullName!,
-            typeof(TeamMetricsService).FullName!,
+            typeof(LeafUnitItems).FullName!,
             typeof(Program).FullName!,
         ];
 

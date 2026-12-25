@@ -15,13 +15,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     public class TeamMetricsService(
         ILogger<TeamMetricsService> logger,
         IWorkItemRepository workItemRepository,
+        LeafUnitItems leafUnitItems,
         IFeatureRepository featureRepository,
         UnitMetricsCaches caches,
         IHowManyForecaster forecaster,
         IBlackoutPeriodService blackoutPeriodService,
         IThroughputFilter throughputFilter,
         ITeamForecastWindow teamForecastWindow,
-        IWorkItemStateTransitionRepository workItemStateTransitionRepository,
         ILighthouseClock clock,
         ICycleTimeOutlierDefinition? outlierDefinition = null)
 #pragma warning restore S107
@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             var currentWipCount = GetWipSnapshotForTeam(team, Clock.TodayAsUtcMidnight).Count();
 
-            var backlogCount = workItemRepository.CountToDoOrDoingItemsOfTeam(team.Id);
+            var backlogCount = leafUnitItems.CountOfToDoOrInProgress(team);
 
             var candidates = features
                 .Select(f => new FeatureCandidateDto
@@ -113,7 +113,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             return Caches.Of(team).GetOrCalculate(team, $"Throughput_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var closedItemsOfTeam = workItemRepository.DoneItemsOfTeam(team.Id);
+                var closedItemsOfTeam = leafUnitItems.Done(team);
                 return dailyCounts.GenerateThroughput(startDate, endDate, closedItemsOfTeam);
             }, logger);
         }
@@ -201,9 +201,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         }
 
         private CycleTimeItemSource<WorkItem> CycleTimeItemsOf(Team team) => new(
-            (startDate, endDate) => GetWorkItemsClosedInDateRange(team, startDate, endDate).ToList(),
-            () => workItemRepository.DoingOrDoneItemsOfTeam(team.Id),
-            AssociateSyncedTransitions);
+            (startDate, endDate) => leafUnitItems.ClosedBetween(team, startDate, endDate).ToList(),
+            () => leafUnitItems.InProgressOrDone(team),
+            items => leafUnitItems.WithStateChanges(team, items));
 
         public RunChartData GetStartedItemsForTeam(Team team, DateTime startDate, DateTime endDate)
         {
@@ -211,7 +211,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             return Caches.Of(team).GetOrCalculate(team, $"StartedItems_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var startedItems = workItemRepository.DoingOrDoneItemsOfTeam(team.Id);
+                var startedItems = leafUnitItems.InProgressOrDone(team);
                 return new RunChartData(dailyCounts.GenerateStartedRunChart(startDate, endDate, startedItems));
             }, logger);
         }
@@ -233,7 +233,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                          {
                              var includedWorkItems = workItemTypes.Select(itemTypes => itemTypes.ToLowerInvariant()).ToList();
 
-                             var allItemsForTeam = workItemRepository.ItemsOfTeam(team.Id);
+                             var allItemsForTeam = leafUnitItems.All(team);
                              var creationRunChart = dailyCounts.GenerateCreationRunChart(startDate, endDate, allItemsForTeam.Where(item => includedWorkItems.Contains(item.Type.ToLowerInvariant())));
 
                              var throughput = new RunChartData(creationRunChart);
@@ -248,7 +248,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             return Caches.Of(team).GetOrCalculate(team, $"WipOverTime_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var itemsFromTeam = workItemRepository.DoingOrDoneItemsOfTeam(team.Id);
+                var itemsFromTeam = leafUnitItems.InProgressOrDone(team);
                 return new RunChartData(dailyCounts.GenerateWorkInProgressByDay(startDate, endDate, itemsFromTeam));
             }, logger);
         }
@@ -261,7 +261,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Total Work Item Age for over Time for Team {TeamName} between {StartDate} and {EndDate}", team.Name, startDate.Date, endDate.Date);
 
-            var itemsFromTeam = workItemRepository.DoingOrDoneItemsOfTeam(team.Id);
+            var itemsFromTeam = leafUnitItems.InProgressOrDone(team);
             var wiaOverTime = dailyCounts.GenerateTotalWorkItemAgeByDay(startDate, endDate, itemsFromTeam);
 
             logger.LogDebug("Finished updating Total Work Item Age Over Time for Team {TeamName}", team.Name);
@@ -291,7 +291,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Cycle Time Data for Team {TeamName} between {StartDate} and {EndDate}", team.Name, startDate.Date, endDate.Date);
 
-            var closedItemsInDateRange = GetWorkItemsClosedInDateRange(team, startDate, endDate);
+            var closedItemsInDateRange = leafUnitItems.ClosedBetween(team, startDate, endDate);
 
             return closedItemsInDateRange.ToList();
         }
@@ -302,7 +302,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             return Caches.Of(team).GetOrCalculate(team, $"CycleTimePercentiles_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var closedItemsInDateRange = GetWorkItemsClosedInDateRange(team, startDate, endDate);
+                var closedItemsInDateRange = leafUnitItems.ClosedBetween(team, startDate, endDate);
                 var cycleTimes = closedItemsInDateRange.Select(i => i.CycleTime(Clock.Zone)).Where(ct => ct > 0).ToList();
 
                 return StandardPercentiles.PercentilesOrNone(cycleTimes);
@@ -336,7 +336,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             // Stryker disable once all: admitting a zero would change no answer - an item of age 1 or more is never
             // compared against one, and an age below that has no answer at all - so the guard is unkillable here and
             // still belongs, because dropping it would make this selection differ from the percentiles'.
-            return GetWorkItemsClosedInDateRange(team, startDate, endDate)
+            return leafUnitItems.ClosedBetween(team, startDate, endDate)
                 .Select(i => i.CycleTime(Clock.Zone))
                 .Where(ct => ct > 0)
                 .ToList();
@@ -415,8 +415,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             var displayStatesInOrder = NamedCycleTimeCalculator.DisplayStatesInOrder(team);
             var resolvedDefinitions = NamedCycleTimeCalculator.ResolveValidNamedDefinitions(team, displayStatesInOrder);
 
-            var closedItems = GetWorkItemsClosedInDateRange(team, startDate, endDate).ToList();
-            var itemsWithTransitions = AssociateSyncedTransitions(closedItems);
+            var closedItems = leafUnitItems.ClosedBetween(team, startDate, endDate).ToList();
+            var itemsWithTransitions = leafUnitItems.WithStateChanges(team, closedItems);
 
             return itemsWithTransitions
                 .Select(item => new CycleTimeWorkItem(item, NamedCycleTimeCalculator.NamedValuesForItem(item, displayStatesInOrder, resolvedDefinitions, Clock.Zone)))
@@ -429,8 +429,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             return Caches.Of(team).GetOrCalculate(team, $"AgeInStatePercentiles_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var completedItems = GetWorkItemsClosedInDateRange(team, startDate, endDate).ToList();
-                var completedItemsWithTransitions = AssociateSyncedTransitions(completedItems);
+                var completedItems = leafUnitItems.ClosedBetween(team, startDate, endDate).ToList();
+                var completedItemsWithTransitions = leafUnitItems.WithStateChanges(team, completedItems);
                 var cycleTimePercentiles = GetCycleTimePercentilesForTeam(team, startDate, endDate).ToList();
 
                 return AgeInStateCalculator.ComputeAgeInStatePercentiles(completedItemsWithTransitions, team.DisplayStatesFor(StateCategories.Doing), DefaultPacePercentiles, cycleTimePercentiles, Clock.Zone).ToList();
@@ -497,31 +497,12 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         private List<WorkItem> ResolveCumulativeStateTimeCandidates(Team team, DateTime startDate, DateTime endDate)
         {
-            var teamItems = workItemRepository.ItemsOfTeam(team.Id);
-            var itemsWithTransitions = AssociateSyncedTransitionsPreservingCurrentState(team, teamItems);
+            var teamItems = leafUnitItems.All(team);
+            var itemsWithTransitions = leafUnitItems.WithStateChangesAndStateEntry(team, teamItems);
 
             return itemsWithTransitions
                 .Where(item => item.StateCategory != StateCategories.ToDo)
                 .Where(item => CumulativeStateTimeCalculator.IntersectsWindow(item, startDate, endDate) || CumulativeStateTimeCalculator.IsInFlightAtWindowEnd(item, endDate))
-                .ToList();
-        }
-
-        private List<WorkItem> AssociateSyncedTransitionsPreservingCurrentState(Team team, IReadOnlyCollection<WorkItem> items)
-        {
-            var itemIds = items.Select(item => item.Id).ToHashSet();
-            var transitionsByItem = StateHistory.GroupTransitionsByItem(workItemStateTransitionRepository
-                .TransitionsOfWorkItems(itemIds)
-                .Select(transition => (transition.WorkItemId, transition)));
-
-            // Team can be unpopulated on items that were not loaded through the navigation property;
-            // the owning team is known by the caller either way, so fall back to it.
-            return items
-                .Select(item => new WorkItem(item, item.Team ?? team)
-                {
-                    Id = item.Id,
-                    CurrentStateEnteredAt = item.CurrentStateEnteredAt,
-                    SyncedTransitions = transitionsByItem.TryGetValue(item.Id, out var transitions) ? transitions : [],
-                })
                 .ToList();
         }
 
@@ -543,22 +524,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return NamedCycleTimeCalculator.ScopedCumulativeStateOrder(displayStatesInOrder, startState, endState);
         }
 
-        private List<WorkItem> AssociateSyncedTransitions(IReadOnlyCollection<WorkItem> items)
-        {
-            var itemIds = items.Select(item => item.Id).ToHashSet();
-            var transitionsByItem = StateHistory.GroupTransitionsByItem(workItemStateTransitionRepository
-                .TransitionsOfWorkItems(itemIds)
-                .Select(transition => (transition.WorkItemId, transition)));
-
-            return items
-                .Select(item => new WorkItem(item, item.Team)
-                {
-                    Id = item.Id,
-                    SyncedTransitions = transitionsByItem.TryGetValue(item.Id, out var transitions) ? transitions : [],
-                })
-                .ToList();
-        }
-
         public EstimationVsCycleTimeResponse GetEstimationVsCycleTimeData(TeamOnItsConnection teamOnItsConnection, DateTime startDate, DateTime endDate)
         {
             var team = teamOnItsConnection.Team;
@@ -566,7 +531,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             return Caches.Of(team).GetOrCalculate(team, $"EstimationVsCycleTime_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var closedItems = GetWorkItemsClosedInDateRange(team, startDate, endDate);
+                var closedItems = leafUnitItems.ClosedBetween(team, startDate, endDate);
                 return estimationCharts.BuildEstimationVsCycleTimeResponse(teamOnItsConnection, closedItems);
             }, logger);
         }
@@ -578,7 +543,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             var totalWorkItemAge = Caches.Of(team).GetOrCalculate(team, $"TotalWorkItemAge_{endDate:yyyy-MM-dd}", () =>
             {
 
-                var items = workItemRepository.DoingOrDoneItemsOfTeam(team.Id);
+                var items = leafUnitItems.InProgressOrDone(team);
 
                 var (values, _) = dailyCounts.GenerateTotalWorkItemAgeByDay(endDate, endDate, items);
                 return new InfoMetric(values[0]);
@@ -634,48 +599,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             return Caches.Of(team).GetOrCalculate(team, $"WipSnapshot_{endDate:yyyy-MM-dd}", () =>
             {
-                var items = workItemRepository.DoingOrDoneItemsOfTeam(team.Id);
+                var items = leafUnitItems.InProgressOrDone(team);
 
                 var snapshot = dailyCounts.GenerateWorkInProgressByDay(endDate, endDate, items)[0].OfType<WorkItem>().ToList();
 
-                return ProjectStateAsOf(team, snapshot, endDate);
+                return leafUnitItems.InTheirStateOn(endDate, team, snapshot);
             }
             , logger);
-        }
-
-        /// <summary>
-        /// Rewrites each item's State / StateCategory / CurrentStateEnteredAt to what they were on
-        /// <paramref name="asOf"/>, resolved from the synced state-transition history.
-        /// </summary>
-        /// <remarks>
-        /// GenerateWorkInProgressByDay already picks the items that were in progress on that day, and
-        /// their age is measured on that day too, but their State is whatever it is today. For any past
-        /// range the selected items have usually moved on to a Done state since, so the aging chart —
-        /// which buckets by state and drops anything outside the team's DoingStates — would put them in
-        /// no column at all and report "no work items in progress" while WIP-over-time showed them.
-        ///
-        /// Items with no transition at or before <paramref name="asOf"/> (synced before state history
-        /// was captured, or a connector that supplies none) keep their current values — the exact
-        /// behaviour that predates this projection, so the fallback cannot regress anything.
-        /// </remarks>
-        private List<WorkItem> ProjectStateAsOf(Team team, IReadOnlyCollection<WorkItem> items, DateTime asOf)
-        {
-            var itemsWithTransitions = AssociateSyncedTransitionsPreservingCurrentState(team, items);
-            var lists = team.CategoryLists();
-
-            foreach (var item in itemsWithTransitions)
-            {
-                if (StateHistory.ResolveStateAsOf(item.SyncedTransitions, asOf, Clock.Zone) is not { } stateOnDay)
-                {
-                    continue;
-                }
-
-                item.State = stateOnDay.State;
-                item.StateCategory = lists.CategoryOfDisplayName(stateOnDay.State);
-                item.CurrentStateEnteredAt = stateOnDay.EnteredAt;
-            }
-
-            return itemsWithTransitions;
         }
 
         public IEnumerable<WorkItem> GetBlockedEligibleItemsForTeam(Team team)
@@ -686,7 +616,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             // Blocked items are those in an open state category (To Do OR Doing) — an item can be
             // stuck in To Do precisely because it is blocked, so it must be eligible. Done/Unknown
             // are excluded. The blocked-rule match itself is applied by the caller via IBlockedItemService.
-            return workItemRepository.ToDoOrDoingItemsOfTeam(team.Id);
+            return leafUnitItems.ToDoOrInProgress(team);
         }
 
         public ThroughputInfoDto GetThroughputInfoForTeam(Team team, DateTime startDate, DateTime endDate)
@@ -823,13 +753,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             team.RefreshUpdateTime(Clock.Now.UtcDateTime);
 
             await workItemRepository.Save();
-        }
-
-        private IEnumerable<WorkItem> GetWorkItemsClosedInDateRange(Team team, DateTime startDate, DateTime endDate)
-        {
-            var closedItemsOfTeam = workItemRepository.DoneItemsOfTeam(team.Id);
-
-            return dailyCounts.ClosedInDateRange(closedItemsOfTeam, startDate, endDate);
         }
     }
 }

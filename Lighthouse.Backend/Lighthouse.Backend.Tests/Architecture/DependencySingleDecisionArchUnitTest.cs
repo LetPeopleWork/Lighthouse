@@ -190,7 +190,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             typeof(CsvWorkTrackingConnector).FullName!,
 
             // Copies the value into a record it rebuilds, which decides nothing.
-            typeof(UpperUnitMetricsService).FullName!,
+            typeof(UpperUnitItems).FullName!,
 
             // Carries a stored value over when a record is copied or updated.
             typeof(WorkItemBase).FullName!,

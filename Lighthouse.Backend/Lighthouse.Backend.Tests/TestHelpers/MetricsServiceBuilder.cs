@@ -41,25 +41,23 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             => new(
                 Mock.Of<ILogger<TeamMetricsService>>(),
                 WorkItems,
+                ItemsOfLeafUnits(),
                 Features,
                 CachesOfTheirOwn(),
                 Forecaster,
                 BlackoutPeriods,
                 ThroughputFilter,
                 new ForecastWindowFromTheTeam(),
-                WorkItemTransitions,
                 Clock);
 
         public UpperUnitMetricsService ForUpperUnits()
             => new(
                 Mock.Of<ILogger<UpperUnitMetricsService>>(),
-                Features,
+                ItemsOfUpperUnits(),
                 CachesOfTheirOwn(),
                 Forecaster,
                 BlackoutPeriods,
-                FeatureTransitions,
-                Clock,
-                ItemSizesWithoutLevels.Read());
+                Clock);
 
         /// <summary>The forecaster of the product, asking the given forecast service.</summary>
         public static IHowManyForecaster TheForecasterAsking(IForecastService forecasts)
@@ -77,6 +75,10 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
             return blackoutPeriods.Object;
         }
+
+        private LeafUnitItems ItemsOfLeafUnits() => new(WorkItems, WorkItemTransitions, Clock);
+
+        private UpperUnitItems ItemsOfUpperUnits() => new(Features, FeatureTransitions, Clock, ItemSizesWithoutLevels.Read());
 
         private static UnitMetricsCaches CachesOfTheirOwn()
         {

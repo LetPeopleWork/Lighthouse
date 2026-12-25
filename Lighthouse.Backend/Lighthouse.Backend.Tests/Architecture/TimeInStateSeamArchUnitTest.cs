@@ -37,14 +37,14 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "update the architectural decision record first and amend this test.");
         }
 
-        // The two transition writers derive the moment from the stored state moves; the Flow metrics services set it
+        // The two transition writers derive the moment from the stored state moves; the item readers of Flow metrics set it
         // only on the copies they build to answer a read, never on a stored Work Item or Feature.
         private static readonly string[] TypesSettingTheMomentTheCurrentStateWasEntered =
         [
             typeof(WorkItemTransitionWriter).FullName!,
             typeof(FeatureTransitionWriter).FullName!,
-            typeof(TeamMetricsService).FullName!,
-            typeof(UpperUnitMetricsService).FullName!,
+            typeof(LeafUnitItems).FullName!,
+            typeof(UpperUnitItems).FullName!,
         ];
 
         [Test]
