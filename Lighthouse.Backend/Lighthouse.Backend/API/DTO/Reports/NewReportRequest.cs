@@ -6,7 +6,7 @@ namespace Lighthouse.Backend.API.DTO.Reports
 {
     public class NewReportRequest
     {
-        public const string ThenAndNowIncomplete = NewReportDraft.ThenAndNowIncomplete;
+        public const string ThenAndNowIncomplete = NewReportFactory.ThenAndNowIncomplete;
 
         public string? TemplateKey { get; set; }
 
@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.API.DTO.Reports
                 ? new NewThenAndNow(thenEndDate, thenLengthDays, ThenAndNow.NowLengthDays)
                 : null;
 
-            return NewReportDraft.Of(TemplateKey, Name, ShownMetricKeys, thenAndNow);
+            return NewReportFactory.Of(TemplateKey, Name, ShownMetricKeys, thenAndNow);
         }
     }
 

@@ -20,7 +20,7 @@ import { BaseApiService } from "./BaseApiService";
 
 /** The reports of one unit; reading and changing one goes through ReportsApi. Refusals arrive as an ApiError carrying the reason's code. */
 export interface IReportService {
-	/** Every report the caller can read, on every Team and Portfolio. */
+	/** Every report the caller can read, on every unit. */
 	getAllReports(): Promise<IReportsAcrossOwners>;
 	getCreationOptions(): Promise<IReportCreationOptions>;
 	/** Answers one outcome per owner, in the order they were sent. */

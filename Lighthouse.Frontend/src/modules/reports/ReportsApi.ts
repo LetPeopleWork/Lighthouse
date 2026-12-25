@@ -16,7 +16,7 @@ import {
 	reportTemplatesQuery,
 } from "./reportChangeDocuments";
 import { reportQuery } from "./reportQuery";
-import { failureOf } from "./reportRefusalFailure";
+import { failureOf, type Refusal } from "./reportRefusalFailure";
 import { unitReportsQuery } from "./unitReportsQuery";
 
 export interface IReportsApi {
@@ -44,10 +44,20 @@ const unexpectedAnswer = () =>
 		"Received an unexpected response from the server.",
 	);
 
+/** The report a payload carries; throws the refusal it carries instead. */
+const reportIn = <TReport>(payload: {
+	report: TReport | null;
+	refusal: Refusal | null;
+}): TReport => {
+	if (payload.refusal !== null) throw failureOf(payload.refusal);
+	if (payload.report === null) throw unexpectedAnswer();
+	return payload.report;
+};
+
 export class ReportsApi implements IReportsApi {
 	async getReports(owner: IReportOwner): Promise<IReportList> {
 		const { unit } = await askGraphQl(unitReportsQuery, unitKeyOf(owner));
-		if (unit === null) throw new ApiError(404, "No such unit.");
+		if (unit === null) throw noSuchUnit();
 		const { blockedByLimit, freeLimit } = unit.reportCreation;
 
 		return {
@@ -63,10 +73,7 @@ export class ReportsApi implements IReportsApi {
 			id: reportId,
 		});
 		if (unit === null) throw noSuchUnit();
-		const { report, refusal } = unit.report;
-		if (refusal !== null) throw failureOf(refusal);
-		if (report === null) throw unexpectedAnswer();
-		return reportOf(report, owner);
+		return reportOf(reportIn(unit.report), owner);
 	}
 
 	async getTemplates(owner: IReportOwner): Promise<IReportTemplates> {
@@ -81,9 +88,7 @@ export class ReportsApi implements IReportsApi {
 			unit: unitKeyOf(owner),
 			report,
 		});
-		if (createReport.refusal !== null) throw failureOf(createReport.refusal);
-		if (createReport.report === null) throw unexpectedAnswer();
-		return createReport.report.id;
+		return reportIn(createReport).id;
 	}
 
 	async editReport(
@@ -96,9 +101,7 @@ export class ReportsApi implements IReportsApi {
 			id: reportId,
 			edit,
 		});
-		if (editReport.refusal !== null) throw failureOf(editReport.refusal);
-		if (editReport.report === null) throw unexpectedAnswer();
-		return reportOf(editReport.report, owner);
+		return reportOf(reportIn(editReport), owner);
 	}
 
 	async deleteReport(owner: IReportOwner, reportId: number): Promise<void> {

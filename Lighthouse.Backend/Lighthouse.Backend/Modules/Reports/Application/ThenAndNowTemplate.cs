@@ -14,7 +14,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
     /// </summary>
     public class ThenAndNowTemplate(ReportMetricCatalog catalog, ILighthouseClock clock, ILogger<ThenAndNowTemplate> logger) : IReportTemplate
     {
-        public const string TemplateKey = NewReportDraft.ThenAndNowTemplateKey;
+        public const string TemplateKey = NewReportFactory.ThenAndNowTemplateKey;
 
         public string Key => TemplateKey;
 

@@ -19,12 +19,12 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         {
             var owner = OwnerOf(unit, owners);
             var thenAndNow = report.ThenAndNow is { } windows ? new NewThenAndNow(windows.ThenEndDate, windows.ThenLengthDays, windows.NowLengthDays) : null;
-            if (NewReportDraft.Of(report.TemplateKey, report.Name, report.ShownMetricKeys, thenAndNow) is not { } draft)
+            if (NewReportFactory.Of(report.TemplateKey, report.Name, report.ShownMetricKeys, thenAndNow) is not { } newReport)
             {
-                throw new GraphQLException(ErrorBuilder.New().SetMessage(NewReportDraft.ThenAndNowIncomplete).SetCode(InvalidRequest).Build());
+                throw new GraphQLException(ErrorBuilder.New().SetMessage(NewReportFactory.ThenAndNowIncomplete).SetCode(InvalidRequest).Build());
             }
 
-            return Answer(await commands.Create(owner, draft), owner, queries);
+            return Answer(await commands.Create(owner, newReport), owner, queries);
         }
 
         [UnitWrite]
@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
 
             return await UnlessChangedMeanwhile(
                 async () => Answer(await commands.Edit(owner, id, change), owner, queries),
-                ReportPayload.Refused(new ReportRefusal(ReportRefusalReason.ChangedMeanwhile, null)));
+                ReportPayload.Refused(ReportRefusal.ChangedMeanwhile));
         }
 
         [UnitWrite]
@@ -44,8 +44,8 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
             var owner = OwnerOf(unit, owners);
 
             return await UnlessChangedMeanwhile(
-                async () => new DeleteReportPayload(await commands.Delete(owner, id) == ReportOutcomeStatus.Done ? null : ReportRefusal.Of(null, null)),
-                new DeleteReportPayload(new ReportRefusal(ReportRefusalReason.ChangedMeanwhile, null)));
+                async () => new DeleteReportPayload(await commands.Delete(owner, id) == ReportOutcomeStatus.Done ? null : ReportRefusal.NotFound),
+                new DeleteReportPayload(ReportRefusal.ChangedMeanwhile));
         }
 
         // Asked before the change, so that a missing unit is not mistaken for a missing report.

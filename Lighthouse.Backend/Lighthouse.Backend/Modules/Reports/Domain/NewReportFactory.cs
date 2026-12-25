@@ -2,7 +2,7 @@ using Lighthouse.Backend.Models.Reports;
 
 namespace Lighthouse.Backend.Modules.Reports.Domain
 {
-    public static class NewReportDraft
+    public static class NewReportFactory
     {
         /// <summary>The one type of report that is created from two windows of time.</summary>
         public const string ThenAndNowTemplateKey = "then-and-now";

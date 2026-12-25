@@ -42,7 +42,7 @@ const REFUSAL_OF_REASON: Record<
 	TOO_MANY: badRequest("too-many"),
 };
 
-type Refusal = NonNullable<
+export type Refusal = NonNullable<
 	NonNullable<ReportQuery["unit"]>["report"]["refusal"]
 >;
 

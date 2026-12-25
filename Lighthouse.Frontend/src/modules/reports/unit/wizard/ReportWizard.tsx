@@ -41,7 +41,7 @@ const EDITING = { title: "Edit report", action: "Save" };
 
 interface ReportWizardProps {
 	owner: IReportOwner;
-	/** The Team's or Portfolio's name, which a refusal of the window names. */
+	/** The unit's name, which a refusal of the window names. */
 	ownerName?: string;
 	onClose: () => void;
 	/** The report as it was read, when the wizard changes it instead of creating one. */

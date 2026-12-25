@@ -2,8 +2,12 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
 {
     public sealed record ReportRefusal(ReportRefusalReason Reason, DateOnly? EarliestStart)
     {
+        public static ReportRefusal NotFound { get; } = new(ReportRefusalReason.NotFound, null);
+
+        public static ReportRefusal ChangedMeanwhile { get; } = new(ReportRefusalReason.ChangedMeanwhile, null);
+
         /// <summary>An answer without a code is the one for something that is not there.</summary>
         public static ReportRefusal Of(string? code, DateOnly? earliestStart)
-            => new(code is null ? ReportRefusalReason.NotFound : ReportRefusalReasons.Of(code), earliestStart);
+            => code is null ? NotFound : new(ReportRefusalReasons.Of(code), earliestStart);
     }
 }

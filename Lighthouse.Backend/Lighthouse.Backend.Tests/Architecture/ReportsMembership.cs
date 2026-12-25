@@ -82,7 +82,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         public static IReadOnlyList<ReportsType> MovingTypes { get; } =
         [
-            .. File(ImplementationNamespace, ReportsLayer.Domain, "NewReportDraft.cs", "NewReportDraft"),
+            .. File(ImplementationNamespace, ReportsLayer.Domain, "NewReportFactory.cs", "NewReportFactory"),
             .. File(ImplementationNamespace, ReportsLayer.Domain, "ReportCapPolicy.cs", "ReportCapPolicy"),
             .. File(ImplementationNamespace, ReportsLayer.Domain, "ReportCreation.cs", "ReportCreation"),
             .. File(ImplementationNamespace, ReportsLayer.Domain, "ReportSeriesReading.cs", "ReportSeriesReading"),
