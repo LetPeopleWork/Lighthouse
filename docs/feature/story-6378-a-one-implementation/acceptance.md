@@ -858,6 +858,296 @@ named Cycle Time days are counted differently for moments where the UTC day and 
 
 None.
 
+### S4
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Store a leaf unit 3 and an upper unit 3 whose items carry the same numbers, and a unit next to each with a done item; ask the items of each unit 3
+```
+
+```text
+One answer is exactly the done items of the unit, one exactly those in progress or done, one exactly all of them; none holds an item of another unit
+```
+
+```text
+The metrics of a unit are made of its own items, also when a unit on the other level has the same number
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitItemsTest\.cs
+
+UnitItemsTest\.A\_unit\_is\_answered\_its\_own\_items\_done\_in\_progress\_or\_done\_and\_all
+
+```text
+An answer for another selection of items is missing or wrong as long as the three asked for are right; the test finds the answers by what they hold, not by the name of the method.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask the items of a leaf unit 3 and of an upper unit 3 whose items have the same numbers but different state changes
+```
+
+```text
+Every item has its name, type, parent, state, created, started and closed date, link and its own state changes; the answer with all items also has the moment each item entered its state
+```
+
+```text
+Time in state, age and Cycle Time are read from the item they belong to
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitItemsTest\.cs
+
+UnitItemsTest\.Every\_item\_carries\_what\_the\_metrics\_read\_and\_its\_own\_state\_changes
+
+```text
+An answer other than the one with all items lacks the moment the state was entered, or a copy of a Feature lacks its estimate; both are so today.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask the throughput of a leaf unit and of an upper unit for three days with a blackout day in the middle and items closed around midnight of the instance
+```
+
+```text
+One answer has all three days, one leaves the blackout day out; each item stands on its closing day on the instance and an item closed outside the days is not counted
+```
+
+```text
+Throughput and the forecasts made from it are unchanged on every level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitItemsTest\.cs
+
+UnitItemsTest\.The\_throughput\_of\_a\_unit\_is\_counted\_per\_day\_of\_the\_instance\_with\_and\_without\_blackout\_days
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask the throughput of a leaf unit three times: with the filter skipped, as the unit has it set, and applied
+```
+
+```text
+Skipped leaves every item in; the setting of the unit and the applied filter each leave out their own items; a day that loses all its items stays a day without throughput
+```
+
+```text
+The throughput filter of a leaf unit works as before, and one way of asking never answers with the numbers of another
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitItemsTest\.cs
+
+UnitItemsTest\.The\_filter\_setting\_of\_a\_leaf\_unit\_is\_respected\_applied\_or\_skipped\_as\_asked
+
+```text
+The hint that the filter left items out is lost, because only the throughput itself is asked for.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask the throughput of an upper unit 3 while the leaf unit 3 has a filter that would leave out every item of the upper unit
+```
+
+```text
+The throughput has every item, with and without the blackout day, and the filter is never asked
+```
+
+```text
+An upper unit has no throughput filter, and the one of a leaf unit with the same number does not change its numbers
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitItemsTest\.cs
+
+UnitItemsTest\.The\_throughput\_of\_an\_upper\_unit\_is\_never\_filtered
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Remember metrics for a leaf unit 3 and an upper unit 3, then let the reaction handle the refresh of the leaf unit
+```
+
+```text
+The unit is saved once; at that moment its remembered metrics are gone and its update time is the moment of the refresh in UTC. That time is stored, and the upper unit keeps its remembered metrics
+```
+
+```text
+After a refresh the unit shows new numbers and when it was updated
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitItemsTest\.cs
+
+UnitItemsTest\.After\_a\_refresh\_the\_metrics\_are\_dropped\_and\_the\_update\_time\_is\_set\_before\_the\_unit\_is\_saved
+
+```text
+The update time is set before the metrics are dropped. Both happen before the save, and nobody can see which came first.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+Let the save after a refresh of a leaf unit fail once, then refresh again
+```
+
+```text
+The refresh ends without an error, the save is not tried again, the later reactions run, the old metrics are gone, the stored update time is the one of before; the next refresh stores the new one
+```
+
+```text
+A failing metrics step does not break a refresh, and the next one catches up
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitItemsTest\.cs
+
+UnitItemsTest\.When\_saving\_after\_a\_refresh\_fails\_the\_refresh\_goes\_on\_with\_dropped\_metrics\_and\_the\_next\_one\_stores\_the\_update\_time
+
+```text
+A later reaction to the same refresh saves something. It shares the unit of work with this one, so its save also stores the update time that failed to be stored here. This is so today; the later reaction in this test saves nothing.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+Delete a leaf unit 3 and then let the reaction handle its refresh, while an upper unit 3 has remembered metrics
+```
+
+```text
+Nothing is saved, no error is raised, and the upper unit keeps its remembered metrics
+```
+
+```text
+Deleting a unit while it is refreshed does no harm
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitItemsTest\.cs
+
+UnitItemsTest\.A\_refresh\_of\_a\_leaf\_unit\_that\_was\_deleted\_saves\_nothing\_and\_drops\_no\_other\_unit\_s\_metrics
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Look at every metrics class of the Flow metrics application
+```
+
+```text
+None is abstract and none extends another class; today three do
+```
+
+```text
+A maintainer can change one metric without touching a class every metric shares
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitItemsTest\.cs
+
+UnitItemsTest\.No\_metrics\_class\_is\_built\_on\_a\_base\_class
+
+```text
+A shared base class comes back under a name without the word metrics and no metrics class extends it. The other composition rules are checked by the architecture test that the build of this slice extends.
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
