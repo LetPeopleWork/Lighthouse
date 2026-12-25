@@ -56,6 +56,7 @@ export const SettingsMenu: React.FC = () => {
 					color: theme.palette.text.primary,
 					textTransform: "none",
 					fontSize: "inherit",
+					lineHeight: "inherit",
 					fontWeight: isActive ? "bold" : "normal",
 					borderRadius: 0,
 					padding: "4px 8px",
