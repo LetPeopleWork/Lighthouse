@@ -1282,6 +1282,26 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             }
         }
 
+        [Test]
+        public void GetEstimationVsCycleTimeData_ClosedItemWithAnEstimate_ShowsTheEstimateAgainstItsCycleTime()
+        {
+            const int fieldId = 42;
+            portfolio.OwningEstimationField(fieldId);
+            portfolio.OwningNonNumericEstimation(false);
+
+            var startDate = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
+            var endDate = TestToday.FrozenNow.UtcDateTime.Date;
+            features[0].AdditionalFieldValues[fieldId] = "5";
+            features[0].StartedDate = startDate;
+            features[0].ClosedDate = startDate.AddDays(3);
+
+            var result = subject.GetEstimationVsCycleTimeData(portfolio.OnAConnectionWithoutDefaults(), startDate, endDate);
+
+            Assert.That(
+                result.DataPoints.Select(point => (point.WorkItemIds.Single(), point.EstimationNumericValue, point.CycleTime)),
+                Is.EqualTo(new[] { (features[0].Id, 5.0, 4) }));
+        }
+
         #region GetFeatureSizeEstimationData
 
         [Test]
