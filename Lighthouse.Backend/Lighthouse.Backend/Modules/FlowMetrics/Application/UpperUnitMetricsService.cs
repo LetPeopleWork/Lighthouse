@@ -105,17 +105,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                  var closedInTheWindow = GetFeaturesClosedInDateRange(portfolio, startDate, endDate).ToList();
                  var sizes = SizesOf([.. closedInTheBaseline, .. closedInTheWindow]);
 
-                 var baselineItems = closedInTheBaseline
-                     .Where(f => sizes[f] > 0)
-                     .OrderBy(f => f.ClosedDate)
-                     .ThenBy(f => f.Id)
-                     .ToList();
+                 var baselineItems = ProcessBehaviourCharts.InClosingOrder(closedInTheBaseline.Where(f => sizes[f] > 0)).ToList();
 
-                 var displayItems = closedInTheWindow
-                     .Where(f => sizes[f] > 0)
-                     .OrderBy(f => f.ClosedDate)
-                     .ThenBy(f => f.Id)
-                     .ToList();
+                 var displayItems = ProcessBehaviourCharts.InClosingOrder(closedInTheWindow.Where(f => sizes[f] > 0)).ToList();
 
                  var baselineValues = baselineItems.Select(f => sizes[f]).ToArray();
                  var displayValues = displayItems.Select(f => sizes[f]).ToArray();
@@ -145,16 +137,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                      dataPoints[i] = new ProcessBehaviourChartDataPoint(xValue, sizes[feature], xmrResult.SpecialCauseClassifications[i], [feature.Id]);
                  }
 
-                 return new ProcessBehaviourChart
-                 {
-                     Status = BaselineStatus.Ready,
-                     XAxisKind = XAxisKind.DateTime,
-                     Average = xmrResult.Average,
-                     UpperNaturalProcessLimit = xmrResult.UpperNaturalProcessLimit,
-                     LowerNaturalProcessLimit = xmrResult.LowerNaturalProcessLimit,
-                     BaselineConfigured = baseline.Configured,
-                     DataPoints = dataPoints,
-                 };
+                 return ProcessBehaviourCharts.ReadyChart(baseline, XAxisKind.DateTime, xmrResult, dataPoints);
              }, logger);
         }
 

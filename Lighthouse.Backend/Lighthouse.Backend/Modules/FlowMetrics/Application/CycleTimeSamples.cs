@@ -129,10 +129,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                     .ToList();
             }
 
-            return (startDate, endDate) => ProcessBehaviourCharts.InClosingOrder(source.ClosedBetween(startDate, endDate))
-                .Select(item => (item.Id, Days: item.CycleTime(clock.Zone)))
-                .Where(entry => entry.Days > 0)
-                .Select(entry => new CycleTimeObservation(entry.Id, entry.Days))
+            return (startDate, endDate) => ProcessBehaviourCharts.MeasurableInClosingOrder(source.ClosedBetween(startDate, endDate), clock.Zone)
+                .Select(item => new CycleTimeObservation(item.Id, item.CycleTime(clock.Zone)))
                 .ToList();
         }
     }

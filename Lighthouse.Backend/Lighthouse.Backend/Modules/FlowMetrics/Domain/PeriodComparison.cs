@@ -17,24 +17,11 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
             DateTime previousStart,
             DateTime previousEnd)
         {
-            var direction = DetermineIntCountDirection(currentTotal, previousTotal);
-            var dailyAverage = Math.Round((double)currentTotal / periodDays, 1);
+            var comparison = CompareCounts(
+                "Total Throughput", currentTotal, previousTotal,
+                RangeLabel(currentStart, currentEnd), RangeLabel(previousStart, previousEnd));
 
-            var currentLabel = $"{currentStart:yyyy-MM-dd} – {currentEnd:yyyy-MM-dd}";
-            var previousLabel = $"{previousStart:yyyy-MM-dd} – {previousEnd:yyyy-MM-dd}";
-            var percentageDelta = ComputePercentageDelta(currentTotal, previousTotal);
-
-            var comparison = new InfoWidgetComparisonDto(
-                direction,
-                "Total Throughput",
-                currentLabel,
-                currentTotal.ToString(),
-                previousLabel,
-                previousTotal.ToString(),
-                percentageDelta,
-                null);
-
-            return new ThroughputInfoDto(currentTotal, dailyAverage, comparison);
+            return new ThroughputInfoDto(currentTotal, DailyAverage(currentTotal, periodDays), comparison);
         }
 
         public static ArrivalsInfoDto BuildArrivalsInfoDto(
@@ -46,25 +33,22 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
             DateTime previousStart,
             DateTime previousEnd)
         {
-            var direction = DetermineIntCountDirection(currentTotal, previousTotal);
-            var dailyAverage = Math.Round((double)currentTotal / periodDays, 1);
+            var comparison = CompareCounts(
+                "Total Arrivals", currentTotal, previousTotal,
+                RangeLabel(currentStart, currentEnd), RangeLabel(previousStart, previousEnd));
 
-            var currentLabel = $"{currentStart:yyyy-MM-dd} – {currentEnd:yyyy-MM-dd}";
-            var previousLabel = $"{previousStart:yyyy-MM-dd} – {previousEnd:yyyy-MM-dd}";
-            var percentageDelta = ComputePercentageDelta(currentTotal, previousTotal);
-
-            var comparison = new InfoWidgetComparisonDto(
-                direction,
-                "Total Arrivals",
-                currentLabel,
-                currentTotal.ToString(),
-                previousLabel,
-                previousTotal.ToString(),
-                percentageDelta,
-                null);
-
-            return new ArrivalsInfoDto(currentTotal, dailyAverage, comparison);
+            return new ArrivalsInfoDto(currentTotal, DailyAverage(currentTotal, periodDays), comparison);
         }
+
+        private static InfoWidgetComparisonDto CompareCounts(
+            string metricLabel, int current, int previous, string currentLabel, string previousLabel)
+            => new(
+                DetermineIntCountDirection(current, previous), metricLabel, currentLabel, current.ToString(),
+                previousLabel, previous.ToString(), ComputePercentageDelta(current, previous), null);
+
+        private static string RangeLabel(DateTime start, DateTime end) => $"{start:yyyy-MM-dd} – {end:yyyy-MM-dd}";
+
+        private static double DailyAverage(int total, int periodDays) => Math.Round((double)total / periodDays, 1);
 
         private static string DetermineIntCountDirection(int current, int previous)
         {
@@ -80,33 +64,24 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
         public static WipOverviewInfoDto BuildWipOverviewInfoDto(
             int currentCount, int previousCount, DateTime asOfDate, DateTime previousDate)
         {
-            var direction = DetermineIntCountDirection(currentCount, previousCount);
-            var percentageDelta = ComputePercentageDelta(currentCount, previousCount);
-            var comparison = new InfoWidgetComparisonDto(
-                direction, "WIP", $"{asOfDate:yyyy-MM-dd}", currentCount.ToString(),
-                $"{previousDate:yyyy-MM-dd}", previousCount.ToString(), percentageDelta, null);
+            var comparison = CompareCounts(
+                "WIP", currentCount, previousCount, $"{asOfDate:yyyy-MM-dd}", $"{previousDate:yyyy-MM-dd}");
             return new WipOverviewInfoDto(currentCount, comparison);
         }
 
         public static FeaturesWorkedOnInfoDto BuildFeaturesWorkedOnInfoDto(
             int currentCount, int previousCount, DateTime asOfDate, DateTime previousDate)
         {
-            var direction = DetermineIntCountDirection(currentCount, previousCount);
-            var percentageDelta = ComputePercentageDelta(currentCount, previousCount);
-            var comparison = new InfoWidgetComparisonDto(
-                direction, "Features Being Worked On", $"{asOfDate:yyyy-MM-dd}", currentCount.ToString(),
-                $"{previousDate:yyyy-MM-dd}", previousCount.ToString(), percentageDelta, null);
+            var comparison = CompareCounts(
+                "Features Being Worked On", currentCount, previousCount, $"{asOfDate:yyyy-MM-dd}", $"{previousDate:yyyy-MM-dd}");
             return new FeaturesWorkedOnInfoDto(currentCount, comparison);
         }
 
         public static TotalWorkItemAgeInfoDto BuildTotalWorkItemAgeInfoDto(
             int currentAge, int previousAge, DateTime asOfDate, DateTime previousDate)
         {
-            var direction = DetermineIntCountDirection(currentAge, previousAge);
-            var percentageDelta = ComputePercentageDelta(currentAge, previousAge);
-            var comparison = new InfoWidgetComparisonDto(
-                direction, "Total Work Item Age", $"{asOfDate:yyyy-MM-dd}", currentAge.ToString(),
-                $"{previousDate:yyyy-MM-dd}", previousAge.ToString(), percentageDelta, null);
+            var comparison = CompareCounts(
+                "Total Work Item Age", currentAge, previousAge, $"{asOfDate:yyyy-MM-dd}", $"{previousDate:yyyy-MM-dd}");
             return new TotalWorkItemAgeInfoDto(currentAge, comparison);
         }
 
@@ -122,8 +97,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
             else if (currentPct > previousPct) direction = "up";
             else direction = "down";
 
-            var currentLabel = $"{currentStart:yyyy-MM-dd} – {currentEnd:yyyy-MM-dd}";
-            var previousLabel = $"{previousStart:yyyy-MM-dd} – {previousEnd:yyyy-MM-dd}";
+            var currentLabel = RangeLabel(currentStart, currentEnd);
+            var previousLabel = RangeLabel(previousStart, previousEnd);
             var percentageDelta = $"{(currentPct - previousPct):+#;-#;0}pp";
 
             var comparison = new InfoWidgetComparisonDto(
@@ -198,8 +173,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
             // Nothing before means there is no median to have risen from.
             var direction = previousPercentiles.Count == 0 ? "none" : DetermineIntCountDirection(currentMedian, previousMedian);
 
-            var currentLabel = $"{currentStart:yyyy-MM-dd} – {currentEnd:yyyy-MM-dd}";
-            var previousLabel = $"{previousStart:yyyy-MM-dd} – {previousEnd:yyyy-MM-dd}";
+            var currentLabel = RangeLabel(currentStart, currentEnd);
+            var previousLabel = RangeLabel(previousStart, previousEnd);
 
             return new InfoWidgetComparisonDto(
                 direction, metricLabel, currentLabel, null, previousLabel, null, null, detailRows);

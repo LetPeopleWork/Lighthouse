@@ -85,16 +85,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             var dataPoints = BuildDataPoints(displayDays, displayStart, xmrResult);
 
-            return new ProcessBehaviourChart
-            {
-                Status = BaselineStatus.Ready,
-                XAxisKind = XAxisKind.Date,
-                Average = xmrResult.Average,
-                UpperNaturalProcessLimit = xmrResult.UpperNaturalProcessLimit,
-                LowerNaturalProcessLimit = xmrResult.LowerNaturalProcessLimit,
-                BaselineConfigured = baseline.Configured,
-                DataPoints = dataPoints,
-            };
+            return ReadyChart(baseline, XAxisKind.Date, xmrResult, dataPoints);
         }
 
         public ProcessBehaviourChart BuildTotalWorkItemAgeProcessBehaviourChart(
@@ -128,16 +119,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                     displayResult.WorkItemIdsPerDay[i]);
             }
 
-            return new ProcessBehaviourChart
-            {
-                Status = BaselineStatus.Ready,
-                XAxisKind = XAxisKind.Date,
-                Average = xmrResult.Average,
-                UpperNaturalProcessLimit = xmrResult.UpperNaturalProcessLimit,
-                LowerNaturalProcessLimit = xmrResult.LowerNaturalProcessLimit,
-                BaselineConfigured = baseline.Configured,
-                DataPoints = dataPoints,
-            };
+            return ReadyChart(baseline, XAxisKind.Date, xmrResult, dataPoints);
         }
 
         public ProcessBehaviourChart BuildCycleTimeProcessBehaviourChart(
@@ -153,13 +135,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 return InvalidBaselineChart(baseline, XAxisKind.DateTime);
             }
 
-            var baselineItems = InClosingOrder(getClosedItems(baseline.Start!.Value, baseline.End!.Value)
-                .Where(i => i.CycleTime(clock.Zone) > 0))
-                .ToList();
+            var baselineItems = MeasurableInClosingOrder(getClosedItems(baseline.Start!.Value, baseline.End!.Value), clock.Zone).ToList();
 
-            var displayItems = InClosingOrder(getClosedItems(displayStart, displayEnd)
-                .Where(i => i.CycleTime(clock.Zone) > 0))
-                .ToList();
+            var displayItems = MeasurableInClosingOrder(getClosedItems(displayStart, displayEnd), clock.Zone).ToList();
 
             var baselineValues = baselineItems.Select(i => i.CycleTime(clock.Zone)).ToArray();
             var displayValues = displayItems.Select(i => i.CycleTime(clock.Zone)).ToArray();
@@ -179,17 +157,26 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                     [item.Id]);
             }
 
-            return new ProcessBehaviourChart
-            {
-                Status = BaselineStatus.Ready,
-                XAxisKind = XAxisKind.DateTime,
-                Average = xmrResult.Average,
-                UpperNaturalProcessLimit = xmrResult.UpperNaturalProcessLimit,
-                LowerNaturalProcessLimit = xmrResult.LowerNaturalProcessLimit,
-                BaselineConfigured = baseline.Configured,
-                DataPoints = dataPoints,
-            };
+            return ReadyChart(baseline, XAxisKind.DateTime, xmrResult, dataPoints);
         }
+
+        internal static ProcessBehaviourChart ReadyChart(
+            ResolvedBaseline baseline,
+            XAxisKind xAxisKind,
+            XmRResult xmrResult,
+            ProcessBehaviourChartDataPoint[] dataPoints) => new()
+        {
+            Status = BaselineStatus.Ready,
+            XAxisKind = xAxisKind,
+            Average = xmrResult.Average,
+            UpperNaturalProcessLimit = xmrResult.UpperNaturalProcessLimit,
+            LowerNaturalProcessLimit = xmrResult.LowerNaturalProcessLimit,
+            BaselineConfigured = baseline.Configured,
+            DataPoints = dataPoints,
+        };
+
+        internal static IOrderedEnumerable<TItem> MeasurableInClosingOrder<TItem>(IEnumerable<TItem> items, TimeZoneInfo zone) where TItem : WorkItemBase
+            => InClosingOrder(items.Where(item => item.CycleTime(zone) > 0));
 
         internal static IOrderedEnumerable<TItem> InClosingOrder<TItem>(IEnumerable<TItem> items) where TItem : WorkItemBase
             => items.OrderBy(item => item.ClosedDate).ThenBy(item => item.Id);
