@@ -1,17 +1,14 @@
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using System.Text.Unicode;
 
 namespace Lighthouse.Backend.Platform.Host
 {
     /// <summary>What a caller sent to the GraphQL address: a request, or the status its body is refused with.</summary>
-    public sealed partial record GraphQlRequestBody(string? Query, string? OperationName, JsonElement? Variables, int? RefusedWith, string NameForTheLog)
+    public sealed record GraphQlRequestBody(string? Query, string? OperationName, JsonElement? Variables, int? RefusedWith)
     {
         internal const int MostKilobytes = 100;
 
         private const int MostBytes = MostKilobytes * 1024;
-
-        private const string Unnamed = "unnamed";
 
         /// <summary>Stops reading at the limit, whatever length the caller states or sends.</summary>
         public static async Task<GraphQlRequestBody> ReadAsync(Stream body, CancellationToken cancellationToken)
@@ -66,18 +63,12 @@ namespace Lighthouse.Backend.Platform.Host
 
             var text = query.Value.GetString();
             var name = operationName?.GetString();
-            return string.IsNullOrWhiteSpace(text) ? null : new GraphQlRequestBody(text, name, variables?.Clone(), null, SafeToLog(name));
+            return string.IsNullOrWhiteSpace(text) ? null : new GraphQlRequestBody(text, name, variables?.Clone(), null);
         }
-
-        // A caller could forge log entries with a line break in the name, so only a real GraphQL name is kept.
-        private static string SafeToLog(string? name) => name is not null && AName().IsMatch(name) ? name : Unnamed;
 
         private static JsonElement? Given(JsonElement request, string property)
             => request.TryGetProperty(property, out var value) && value.ValueKind != JsonValueKind.Null ? value : null;
 
-        private static GraphQlRequestBody Refused(int status) => new(null, null, null, status, Unnamed);
-
-        [GeneratedRegex(@"\A[_A-Za-z][_0-9A-Za-z]{0,99}\z")]
-        private static partial Regex AName();
+        private static GraphQlRequestBody Refused(int status) => new(null, null, null, status);
     }
 }

@@ -13,10 +13,6 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Logging;
-using Serilog;
-using Serilog.Events;
-using Serilog.Extensions.Logging;
 
 namespace Lighthouse.Backend.Tests.Contracts.Reports
 {
@@ -35,8 +31,6 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
         private const int MostBytesTaken = 100 * 1024;
 
         private readonly ALicence licence = new();
-
-        private readonly CapturedLogMessages log = new();
 
         private int unitOfTheReader;
 
@@ -59,10 +53,6 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
                 {
                     services.RemoveAll<ILicenseService>();
                     services.AddSingleton(licence.Service);
-
-                    // Lighthouse logs through Serilog, which passes over an added logger provider.
-                    services.RemoveAll<ILoggerFactory>();
-                    services.AddSingleton<ILoggerFactory>(_ => new SerilogLoggerFactory(new LoggerConfiguration().MinimumLevel.Verbose().WriteTo.Sink(log).CreateLogger(), dispose: true));
                 });
             });
 
@@ -70,7 +60,6 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
         public async Task GiveTheReaderOneOfTwoUnitsAndAnApiKey()
         {
             licence.IsPremium = true;
-            log.Clear();
             using var scope = NewScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             var admin = new UserProfile { Subject = Admin, SubjectClaimType = "sub", DisplayName = "Alex Chen" };
@@ -140,20 +129,6 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
                 Assert.That((tooLarge.Status, tooLarge.MediaType), Is.EqualTo((HttpStatusCode.RequestEntityTooLarge, "application/json")), $"WHAT: a body one byte above the limit was answered {tooLarge}. WHY: the caller must learn that the request is too large, not that it is badly written. HOW: answer with the status the reading of the body gives.");
                 Assert.That(MessagesIn(tooLarge.Body), Has.Count.EqualTo(1).And.All.Not.Empty, $"WHAT: the too large body was answered with {tooLarge.Body}. WHY: GraphQL clients look for a list of errors with messages. HOW: write every refusal in that shape.");
                 Assert.That(severalAtOnce.Body, Does.Not.Contain("Exception").And.Not.Contain("System."), "WHAT: the refusal shows internals. WHY: they help an attacker and nobody else. HOW: write a text of our own, never the text of an exception.");
-            }
-        }
-
-        [Test]
-        public async Task The_log_names_the_operation_but_never_repeats_a_text_that_is_no_name()
-        {
-            await Ask(keyOfTheReader, TheReportsOf(unitOfTheReader));
-            await Ask(keyOfTheReader, JsonSerializer.Serialize(new { query = "{ __typename }", operationName = "Checkout\nForged entry" }));
-            var logged = log.AtOrAbove(LogEventLevel.Verbose);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(logged, Has.Some.Contains("UnitReports"), "WHAT: no log entry names the operation. WHY: every screen asks the same address, so the name is how an operator finds the slow or failing one. HOW: log the name of each request.");
-                Assert.That(logged, Has.Some.Contains("unnamed").And.None.Contains("Forged entry"), "WHAT: the log repeats a text the caller made up. WHY: with a line break in it a caller could forge log entries. HOW: log the cleaned name, never the one that was sent.");
             }
         }
 

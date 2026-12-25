@@ -14,8 +14,8 @@ namespace Lighthouse.Backend.Platform.Host
                 // The default shows exception details to the caller while a debugger is attached.
                 .ModifyRequestOptions(options => options.IncludeExceptionDetails = false)
                 .DisableIntrospection()
-                // The error filter is built by the schema's own container, which holds only what is handed to it.
+                // The listener is built by the schema's own container, which holds only what is handed to it.
                 .AddApplicationService<ILoggerFactory>()
-                .AddErrorFilter<UnexpectedGraphQlErrors>();
+                .AddDiagnosticEventListener<UnexpectedGraphQlErrors>();
     }
 }

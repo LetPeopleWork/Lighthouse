@@ -169,6 +169,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
                 Assert.That(WhatItSays(answer), Does.StartWith("unit null, refused with").And.Not.Contain("not-allowed").And.Not.Contain("not-found"), $"WHAT: a failure was answered {answer}. WHY: the screen must show that the list could not be loaded, not that access is missing. HOW: answer unit null with one general error.");
                 Assert.That(answer, Does.Not.Contain("SQLite").And.Not.Contain("InvalidOperation").And.Not.Contain("stackTrace"), $"WHAT: the answer shows internals: {answer}. WHY: paths and stack traces help an attacker and nobody else. HOW: leave exception details out in every environment.");
                 Assert.That(ErrorsLogged, Has.Some.Contains(Internals), "WHAT: the cause is in no log entry. WHY: the answer hides it, so the log is the only place an operator finds it. HOW: log the exception as an error where the general error is made.");
+                Assert.That(ErrorsLogged, Has.Exactly(1).StartsWith("GraphQL operation UnitReports failed unexpectedly at unit.reports "), $"WHAT: the log says {string.Join(" | ", ErrorsLogged)}. WHY: every screen asks the same address, so the name of the operation tells an operator which screen failed. HOW: name the operation and the field in the one entry of the failure.");
             }
         }
 

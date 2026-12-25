@@ -18,7 +18,7 @@ namespace Lighthouse.Backend.Platform.Host
         public static RouteHandlerBuilder MapGraphQlApi(this IEndpointRouteBuilder endpoints)
             => endpoints.MapPost(Address, (Delegate)Answer).ExcludeFromDescription();
 
-        private static async Task Answer(HttpContext http, IRequestExecutorProvider schema, ILoggerFactory loggers)
+        private static async Task Answer(HttpContext http, IRequestExecutorProvider schema)
         {
             if (!http.Request.HasJsonContentType())
             {
@@ -32,8 +32,6 @@ namespace Lighthouse.Backend.Platform.Host
                 await Refuse(http, body.RefusedWith ?? StatusCodes.Status400BadRequest);
                 return;
             }
-
-            loggers.CreateLogger(typeof(GraphQlEndpoint)).LogInformation("GraphQL operation {Operation}", body.NameForTheLog);
 
             var executor = await schema.GetExecutorAsync(cancellationToken: http.RequestAborted);
             await using var result = await executor.ExecuteAsync(RequestFrom(http, query, body), http.RequestAborted);
