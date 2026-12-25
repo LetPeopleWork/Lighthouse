@@ -151,7 +151,7 @@ describe("Changing a report", () => {
 			problemCode: "then-before-cutoff",
 			earliestStart: "2025-10-02",
 		});
-		expect(refusalCopyFor(failure, WORDS)).toContain("2 October 2025");
+		expect(refusalCopyFor(failure, WORDS)).toContain("2 Oct 2025");
 	});
 
 	it("says that someone else changed the report when an edit is outdated", async () => {
