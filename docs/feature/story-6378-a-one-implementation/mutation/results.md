@@ -49,3 +49,28 @@ Run 2026-12-24 at `674bfdbff`, config `stryker.6378-a2.backend.json`, 5 min 28 s
 **What the slice's slow tests lost on the way.** An independent comparison of the 122 old test methods with their replacements found
 checks that had gone missing, among them the exact mean per state (the first mutation run found the same). They are back; the
 comparison read about 40 old methods in full and the rest by their assertions only.
+
+## A3: counts, comparisons and charts
+
+Run 2026-12-25 on the frozen code of A3, config `stryker.6378-a3.backend.json`, fast test classes only. The first run, before the kill
+round, gave 91.89 % (11 survivors, 7 uncovered); the trend of the Predictability Score had no fast test at all.
+
+| File | Counted | Killed | Survived | No coverage | Compile error |
+|---|---|---|---|---|---|
+| `CycleTimeSamples.cs` | 19 | 19 | 0 | 0 | 0 |
+| `DailyCounts.cs` | 62 | 61 | 0 | 1 | 3 |
+| `EstimationCharts.cs` | 31 | 29 | 2 | 0 | 0 |
+| `ProcessBehaviourCharts.cs` | 32 | 32 | 0 | 0 | 0 |
+| `PeriodComparison.cs` | 75 | 73 | 2 | 0 | 0 |
+| `StandardPercentiles.cs` | 3 | 3 | 0 | 0 | 0 |
+| **All** | **222** | **217 (97.75 %)** | **4** | **1** | **3** |
+
+**Accepted, all five, because nothing outside can see the change:**
+
+- `DailyCounts` line 133, a block no test reaches: only items with a start or created date count as in progress.
+- `EstimationCharts` lines 33 and 111, the early return for no items: the code after it builds the same answer.
+- `PeriodComparison` line 97, `>` to `>=`: equal values are already "flat" one line before.
+- `PeriodComparison` line 171, `FirstOrDefault` to `First`: every percentile list that is not empty holds the 50th.
+
+**The slow tests of A3** (27 rows, 2 classes) moved to the service port; two wire tests stay, one per route. The host compared every old
+check with the new ones and found none missing.
