@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
         }
 
         [Test]
-        public async Task The_report_is_the_sample_answer_the_frontend_is_tested_with()
+        public async Task A_reader_gets_a_number_without_a_value_with_its_reason_and_no_metric_that_was_never_captured()
         {
             await GivenAccessRulesAreOn();
             var unit = await GivenAUnit(3, 12, new ReportToStore(4, "Engagement start")

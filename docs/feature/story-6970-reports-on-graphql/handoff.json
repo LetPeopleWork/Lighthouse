@@ -29,7 +29,7 @@
 "L3/F287",
 "T3"
 ],
-"test": "The_report_is_the_sample_answer_the_frontend_is_tested_with",
+"test": "A_reader_gets_a_number_without_a_value_with_its_reason_and_no_metric_that_was_never_captured",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs"
 },
 "expected": "F388",
@@ -196,11 +196,11 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "The_reports_of_a_unit_stay_closed_when_another_way_leads_to_the_unit",
+"test": "What_may_be_created_stays_closed_when_another_way_leads_to_the_unit",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs"
 },
-"expected": "F420",
-"stimulus": "F419",
+"expected": "F458",
+"stimulus": "F457",
 "user_result": "F421"
 },
 {
@@ -284,19 +284,93 @@
 "expected": "F438",
 "stimulus": "F437",
 "user_result": "F439"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_unit_deleted_while_what_may_be_created_is_read_is_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs"
+},
+"expected": "F460",
+"stimulus": "F459",
+"user_result": "F461"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "keeps Retry and asks again when $when",
+"test_path": "Lighthouse.Frontend/src/modules/reports/ReportsApiReport.test.ts"
+},
+"expected": "F463",
+"stimulus": "F462",
+"user_result": "F464"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T19"
+],
+"test": "AReportsListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F466",
+"stimulus": "F465",
+"user_result": "F467"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T20"
+],
+"test": "TheReportsTypesInTheCompiledCode_AreExactlyTheTypesTheMapListsToMove_EachFoundOnce",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembershipArchUnitTest.cs"
+},
+"expected": "F469",
+"stimulus": "F468",
+"user_result": "F467"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T21"
+],
+"test": "AnAccessListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F471",
+"stimulus": "F470",
+"user_result": "F467"
 }
 ]
 },
 "counters": {
 "C": 3,
-"D": 15,
+"D": 16,
 "E": 11,
-"F": 439,
+"F": 471,
 "K": 14,
 "L": 6,
 "P": 8,
 "S": 4,
-"T": 3,
+"T": 21,
 "Y": 5
 },
 "design": {
@@ -520,8 +594,8 @@
 "text": "F41"
 },
 {
-"id": "D15",
-"text": "F42"
+"id": "D16",
+"text": "F440"
 }
 ],
 "equality": [
@@ -651,6 +725,26 @@
 "reason": "F281"
 }
 ],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~ReportsModuleBoundariesArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T19",
+"obligation": "F443",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~ReportsMembershipArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T20",
+"obligation": "F444",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembershipArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~AccessModuleBoundariesArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T21",
+"obligation": "F456",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+}
+],
 "closure": [
 {
 "axis": "Safety",
@@ -701,7 +795,8 @@
 "F259",
 "F260",
 "F261",
-"F262"
+"F262",
+"F455"
 ],
 "impact": [
 {
@@ -907,6 +1002,18 @@
 "kind": "implementation",
 "locator": "Lighthouse.Frontend/src/services/Api/ReportService.ts",
 "reason": "F251"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs",
+"reason": "F441"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/services/Api/ReportService.test.ts",
+"reason": "F454"
 }
 ],
 "laws": [
@@ -1158,6 +1265,18 @@
 "locator": "Lighthouse.Frontend/src/services/Api/ReportService.ts:75",
 "reason": "F251",
 "symbol": "ReportService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs:67",
+"reason": "F441",
+"symbol": "ReportsMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/ReportService.test.ts:13",
+"reason": "F454",
+"symbol": "ReportService"
 }
 ]
 },
@@ -1324,6 +1443,16 @@
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/services/Api/ReportService.ts",
 "reason": "F251"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs",
+"reason": "F441"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/ReportService.test.ts",
+"reason": "F454"
 }
 ],
 "verification": [
@@ -1352,6 +1481,44 @@
 "stimulus": "F135"
 },
 "records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~ReportsModuleBoundariesArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T4",
+"obligation": "F443",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~ReportsMembershipArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T5",
+"obligation": "F444",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembershipArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~AccessModuleBoundariesArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T6",
+"obligation": "F445",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~EveryActionDeclaresItsAccessArchitectureTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T7",
+"obligation": "F446",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~ContextContractsMembershipArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T8",
+"obligation": "F447",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembershipArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~AccessAndLicensingMembershipArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T9",
+"obligation": "F448",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembershipArchUnitTest.cs"
+}
+],
 "closure": [
 {
 "axis": "Safety",
@@ -1540,6 +1707,18 @@
 "kind": "implementation",
 "locator": "Lighthouse.Frontend/src/services/Api/ReportService.ts",
 "reason": "F134"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs",
+"reason": "F441"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/services/Api/ReportService.test.ts",
+"reason": "F442"
 }
 ],
 "laws": [
@@ -1728,6 +1907,18 @@
 "locator": "Lighthouse.Frontend/src/services/Api/ReportService.ts:75",
 "reason": "F134",
 "symbol": "ReportService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs:67",
+"reason": "F441",
+"symbol": "ReportsMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/ReportService.test.ts:13",
+"reason": "F442",
+"symbol": "ReportService"
 }
 ]
 },
@@ -1855,6 +2046,16 @@
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/services/Api/ReportService.ts",
 "reason": "F134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs",
+"reason": "F441"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/ReportService.test.ts",
+"reason": "F442"
 }
 ],
 "verification": [
@@ -1882,6 +2083,38 @@
 "stimulus": "F192"
 },
 "records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~ReportsModuleBoundariesArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T10",
+"obligation": "F443",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~ReportsMembershipArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T11",
+"obligation": "F444",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembershipArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~AccessModuleBoundariesArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T12",
+"obligation": "F450",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~ContextContractsMembershipArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T13",
+"obligation": "F447",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembershipArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~AccessAndLicensingMembershipArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T14",
+"obligation": "F448",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembershipArchUnitTest.cs"
+}
+],
 "closure": [
 {
 "axis": "Safety",
@@ -2074,6 +2307,18 @@
 "kind": "implementation",
 "locator": "Lighthouse.Frontend/src/services/Api/ReportService.ts",
 "reason": "F134"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs",
+"reason": "F441"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/services/Api/ReportService.test.ts",
+"reason": "F449"
 }
 ],
 "laws": [
@@ -2259,6 +2504,18 @@
 "locator": "Lighthouse.Frontend/src/services/Api/ReportService.ts:75",
 "reason": "F134",
 "symbol": "ReportService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs:67",
+"reason": "F441",
+"symbol": "ReportsMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/ReportService.test.ts:13",
+"reason": "F449",
+"symbol": "ReportService"
 }
 ]
 },
@@ -2391,6 +2648,16 @@
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/services/Api/ReportService.ts",
 "reason": "F134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs",
+"reason": "F441"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/ReportService.test.ts",
+"reason": "F449"
 }
 ],
 "verification": [
@@ -2420,6 +2687,32 @@
 "stimulus": "F321"
 },
 "records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~ReportsModuleBoundariesArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T15",
+"obligation": "F443",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~ReportsMembershipArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T16",
+"obligation": "F444",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembershipArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~AccessModuleBoundariesArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T17",
+"obligation": "F452",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+},
+{
+"command": "pnpm --dir Lighthouse.Frontend test src/modules/reports/all/reportsPage.enforcement.test.ts",
+"id": "T18",
+"obligation": "F453",
+"oracle": "Lighthouse.Frontend/src/modules/reports/all/reportsPage.enforcement.test.ts"
+}
+],
 "closure": [
 {
 "axis": "Safety",
@@ -2669,6 +2962,18 @@
 "kind": "test",
 "locator": "Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts",
 "reason": "F320"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs",
+"reason": "F441"
+},
+{
+"decision": "Changed",
+"kind": "deleted-file",
+"locator": "Lighthouse.Frontend/src/services/Api/ReportService.test.ts",
+"reason": "F451"
 }
 ],
 "laws": [
@@ -2924,6 +3229,12 @@
 "locator": "Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts:1",
 "reason": "F320",
 "symbol": "Mocked"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs:67",
+"reason": "F441",
+"symbol": "ReportsMembership"
 }
 ]
 },
@@ -3102,6 +3413,11 @@
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts",
 "reason": "F320"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs",
+"reason": "F441"
 }
 ],
 "verification": [
@@ -3581,9 +3897,6 @@
 "F416": "A free instance with its one report asks for the unit's list and limit",
 "F417": "The list, and blocked by the limit of one",
 "F418": "The reader sees why no further report can be made",
-"F419": "The list and the limit are asked through another field that leads to a unit",
-"F42": "ReportService.test.ts cases of a method are removed by the acceptance designer in the slice that moves the method (the file is deleted in S4). Test kits under src/tests change with production in S4 and are not oracle files.",
-"F420": "Both refuse someone without the right",
 "F421": "Nothing of the unit's reports is told",
 "F422": "The list with its limit is asked for",
 "F423": "The answer is the committed sample",
@@ -3603,8 +3916,40 @@
 "F437": "Edit is pressed in the list without the right to read",
 "F438": "You don't have access to this report.",
 "F439": "The reader is told that access is missing",
+"F440": "ReportService.test.ts loses the cases of a method in the slice that moves it, as a declared changed test target and never an oracle or support file (deleted in S4). Test kits under src/tests change with production in S4 and are not oracle files.",
+"F441": "Lists every Reports type with its file and layer; the new types of this slice need rows.",
+"F442": "Drops the cases of getTemplates, createReport, editReport and deleteReport. A changed test, neither oracle nor support.",
+"F443": "Each new Reports type sits in its layer list; Reports Domain and Application are reached only as listed and Application gains no edge into data, API, adapters or the RBAC service",
+"F444": "Every new Reports type has its row in ReportsMembership with file and layer",
+"F445": "UnitKey and UnitWriteAttribute stay in Access Contracts, their enforcement in Adapters.GraphQl, and each new outside type reaching Access is listed",
+"F446": "UnitWrite counts as an access declaration; a Mutation or Unit field with none is still reported",
+"F447": "Every new Access contract has its row in ContextContractsMembership",
+"F448": "Every new Access type has its row in AccessAndLicensingMembership",
+"F449": "Drops the cases of getNotes, addNote, updateNote and deleteNote. A changed test, neither oracle nor support.",
+"F450": "RequestCaller stays in Access Contracts, filled only by Adapters.GraphQl, and each new outside type reaching Access is listed",
+"F451": "Deleted with ReportService.ts.",
+"F452": "Each new schema type that declares its access is in the list of outside types reaching Access",
+"F453": "Only the bulk creation and removal hooks start a bulk run; the call now goes to ReportsApi.ts",
+"F454": "Drops the cases of getReport, which leaves ReportService. A changed test, neither oracle nor support.",
+"F455": "IReportQueries.Creation(owner) returns a ReportOutcome<ReportCreation> like List. For a unit deleted while the request runs, Unit.reportCreation answers code not-found in the errors list, exactly as Unit.reports does.",
+"F456": "Only listed outside types reach Access Application or Contracts: the new fields that carry UnitRead are added to the list",
+"F457": "What may be created is asked through another field that leads to a unit",
+"F458": "Refused for someone without the right",
+"F459": "What may be created is asked for a unit that is gone by the time it is read",
 "F46": "Nothing else a user sees changes: screens, words, refusals, PDF.",
+"F460": "Unit null, refused as not found, as the list answers",
+"F461": "No report is offered for a unit that is not there",
+"F462": "Reading a report fails without a refusal: an unexpected failure or a lost connection",
+"F463": "No final words, so Retry stays and the read is asked again",
+"F464": "A failed request looks as before",
+"F465": "The compiled code of the reports module is read after the new types are added",
+"F466": "Each type sits in its listed layer and no new dependency crosses a boundary",
+"F467": "Reports keeps behaving as one bounded part of the app",
+"F468": "The reports types in the compiled code are compared with the map",
+"F469": "Every type has its entry with file and layer",
 "F47": "Access is checked before existence. With the right missing, a number never answers for a unit on another level.",
+"F470": "The compiled code that uses access declarations is read",
+"F471": "Only listed outside types reach the access module",
 "F48": "Name length at most Report.LongestName (200) after trim; note text at most 2000; a bulk run at most ReportBulkRun.MostPerRun (50): creation counts distinct units, removal counts the ids sent; minimum window 14 days; free limit CommunityCap 1; request body 100 KB; request cost 1000; level and number are Int, level 0 and below names no level.",
 "F49": "No collection is sized from a request value; list ceilings are checked before the run.",
 "F5": "An edit made on an outdated report is refused as changed by someone else, and nothing of the other person's change is lost",

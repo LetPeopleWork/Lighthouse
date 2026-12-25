@@ -56,7 +56,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportReadOverGraphQlTest\.cs
 
-The\_report\_is\_the\_sample\_answer\_the\_frontend\_is\_tested\_with
+A\_reader\_gets\_a\_number\_without\_a\_value\_with\_its\_reason\_and\_no\_metric\_that\_was\_never\_captured
 
 None.
 
@@ -362,11 +362,11 @@ None.
 P1
 
 ```text
-The list and the limit are asked through another field that leads to a unit
+What may be created is asked through another field that leads to a unit
 ```
 
 ```text
-Both refuse someone without the right
+Refused for someone without the right
 ```
 
 ```text
@@ -379,7 +379,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/UnitReportsOverGraphQlTest\.cs
 
-The\_reports\_of\_a\_unit\_stay\_closed\_when\_another\_way\_leads\_to\_the\_unit
+What\_may\_be\_created\_stays\_closed\_when\_another\_way\_leads\_to\_the\_unit
 
 None.
 
@@ -567,6 +567,153 @@ None.
 ###### Obligations
 
 None.
+
+##### Covers
+
+P1
+
+```text
+What may be created is asked for a unit that is gone by the time it is read
+```
+
+```text
+Unit null, refused as not found, as the list answers
+```
+
+```text
+No report is offered for a unit that is not there
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/UnitReportsOverGraphQlTest\.cs
+
+A\_unit\_deleted\_while\_what\_may\_be\_created\_is\_read\_is\_not\_found
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Reading a report fails without a refusal: an unexpected failure or a lost connection
+```
+
+```text
+No final words, so Retry stays and the read is asked again
+```
+
+```text
+A failed request looks as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/ReportsApiReport\.test\.ts
+
+keeps Retry and asks again when \$when
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The compiled code of the reports module is read after the new types are added
+```
+
+```text
+Each type sits in its listed layer and no new dependency crosses a boundary
+```
+
+```text
+Reports keeps behaving as one bounded part of the app
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReportsModuleBoundariesArchUnitTest\.cs
+
+AReportsListedRule\_MatchesWhatTheCompiledCodeReaches\_InBothDirections
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The reports types in the compiled code are compared with the map
+```
+
+```text
+Every type has its entry with file and layer
+```
+
+```text
+Reports keeps behaving as one bounded part of the app
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReportsMembershipArchUnitTest\.cs
+
+TheReportsTypesInTheCompiledCode\_AreExactlyTheTypesTheMapListsToMove\_EachFoundOnce
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The compiled code that uses access declarations is read
+```
+
+```text
+Only listed outside types reach the access module
+```
+
+```text
+Reports keeps behaving as one bounded part of the app
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessModuleBoundariesArchUnitTest\.cs
+
+AnAccessListedRule\_MatchesWhatTheCompiledCodeReaches\_InBothDirections
+
+None.
+
+###### Obligations
+
 
 ## Expectations
 

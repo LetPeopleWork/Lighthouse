@@ -93,7 +93,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
             GivenAccessRulesAreOffAndNoPremiumLicence();
             await GivenAUnit(1, 7, new ReportToStore(1, "The one free report"));
 
-            var stored = await WhenTheReportsAreAsked(Nobody, 1, 7);
+            var stored = await WhenAsked(Nobody, ReportsOfOneUnit, TheFirstUnit);
             var missing = await WhenTheReportsAreAsked(Nobody, 1, ANumberNoUnitHas);
 
             using (Assert.EnterMultipleScope())
@@ -113,8 +113,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
                 new ReportToStore(5, "Before the reorganisation") { CreatedOn = new DateOnly(2026, 9, 15), ThenStartsOn = new DateOnly(2024, 1, 1) },
                 new ReportToStore(9, "Made by a later version") { CreatedOn = new DateOnly(2026, 9, 30), Template = "signal" });
 
-            var list = await WhenTheReportsAreAsked(Alex, 3, 12);
-            var refusal = await WhenTheReportsAreAsked(Ines, 3, 12);
+            var asked = new Dictionary<string, object?> { ["level"] = 3, ["number"] = 12 };
+
+            var list = await WhenAsked(Alex, ReportsOfOneUnit, asked);
+            var refusal = await WhenAsked(Ines, ReportsOfOneUnit, asked);
 
             using (Assert.EnterMultipleScope())
             {
@@ -130,18 +132,39 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
             await GivenAUnit(2, 7, new ReportToStore(1, "Not for Ines"));
             await GivenInesMayRead(await GivenAUnit(1, 7));
             const string query = "{ unitByAnotherWay { reports { reports { name } } } }";
-            const string whatMayBeCreated = "{ unitByAnotherWay { reportCreation { blockedByLimit } } }";
 
             var reader = await WhenAsked(Alex, query);
             var stranger = await WhenAsked(Ines, query);
-            var strangerAskingTheLimit = await WhenAsked(Ines, whatMayBeCreated);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(reader, Does.Contain("Not for Ines").And.Not.Contain("errors"), $"WHAT: Alex, who may read every unit, was answered {reader}. WHY: a unit's reports are read through whichever field leads to the unit. HOW: let the reports field take level and number from the unit it sits on.");
                 Assert.That(stranger, Does.Contain("not-allowed").And.Not.Contain("Not for Ines"), $"WHAT: Ines reached the reports of a unit she may not read: {stranger}. WHY: a later field that hands out units must not open their reports. HOW: check the read right on the reports field itself, on the level of the unit it sits on.");
-                Assert.That(strangerAskingTheLimit, Does.Contain("not-allowed").And.Not.Contain("\"blockedByLimit\":"), $"WHAT: Ines read what may still be created for a unit she may not read: {strangerAskingTheLimit}. WHY: it tells how many reports the unit has. HOW: check the read right on that field itself.");
             }
+        }
+
+        [Test]
+        public async Task What_may_be_created_stays_closed_when_another_way_leads_to_the_unit()
+        {
+            await GivenAccessRulesAreOn(moreSchema: schema => schema.AddTypeExtension<AnotherWayToAUnit>());
+            await GivenAUnit(2, 7, new ReportToStore(1, "Not for Ines"));
+            await GivenInesMayRead(await GivenAUnit(1, 7));
+
+            var stranger = await WhenAsked(Ines, "{ unitByAnotherWay { reportCreation { blockedByLimit } } }");
+
+            Assert.That(stranger, Does.Contain("not-allowed").And.Not.Contain("\"blockedByLimit\":"), $"WHAT: Ines read what may still be created for a unit she may not read: {stranger}. WHY: it tells how many reports the unit has. HOW: check the read right on that field itself.");
+        }
+
+        [Test]
+        public async Task A_unit_deleted_while_what_may_be_created_is_read_is_not_found()
+        {
+            // A look-up that finds nothing is a unit that went away after the request had found it.
+            await GivenAccessRulesAreOn(services => services.AddSingleton(Mock.Of<IReportOwnerLookup>()));
+            await GivenAUnit(1, 7);
+
+            var answer = await WhenAsked(Alex, "query Limit($level: Int!, $number: Int!) { unit(level: $level, number: $number) { reportCreation { blockedByLimit freeLimit } } }", TheFirstUnit);
+
+            Assert.That(WhatItSays(answer), Is.EqualTo(NotFound), $"WHAT: what may be created for a unit that is gone by now was answered {answer}. WHY: an answer would offer to create a report for a unit that is not there; the list answers not found too. HOW: turn the not-found of that question into unit null with the code not-found.");
         }
 
         [Test]

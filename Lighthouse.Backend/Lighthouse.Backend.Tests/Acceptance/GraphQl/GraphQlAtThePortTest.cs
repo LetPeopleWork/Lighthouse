@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
         protected const string ReportsOfOneUnit =
             "query UnitReports($level: Int!, $number: Int!) { unit(level: $level, number: $number) { level number reports { reports { id name templateKey createdOn thenRebuildable } } reportCreation { blockedByLimit freeLimit } } }";
 
-        /// <summary>The list alone, for a scenario that stands in the list and nothing else of the reports.</summary>
+        /// <summary>The list alone, for every scenario that is not about what may still be created.</summary>
         protected const string ReportsListedOfOneUnit =
             "query UnitReports($level: Int!, $number: Int!) { unit(level: $level, number: $number) { level number reports { reports { id name templateKey createdOn thenRebuildable } } } }";
 
@@ -180,7 +180,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
         }
 
         protected Task<string> WhenTheReportsAreAsked(ClaimsPrincipal who, int level, int number)
-            => WhenAsked(who, ReportsOfOneUnit, new Dictionary<string, object?> { ["level"] = level, ["number"] = number });
+            => WhenAsked(who, ReportsListedOfOneUnit, new Dictionary<string, object?> { ["level"] = level, ["number"] = number });
 
         protected Task<string> WhenTheReportIsAsked(ClaimsPrincipal who, int level, int number, int id)
             => WhenAsked(who, OneReportOfOneUnit, new Dictionary<string, object?> { ["level"] = level, ["number"] = number, ["id"] = id });

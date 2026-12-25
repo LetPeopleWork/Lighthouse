@@ -204,7 +204,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs</p>
 
-<p>The_report_is_the_sample_answer_the_frontend_is_tested_with</p>
+<p>A_reader_gets_a_number_without_a_value_with_its_reason_and_no_metric_that_was_never_captured</p>
 
 <p>None.</p>
 
@@ -479,10 +479,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>The list and the limit are asked through another field that leads to a unit
+<pre><code>What may be created is asked through another field that leads to a unit
 </code></pre>
 
-<pre><code>Both refuse someone without the right
+<pre><code>Refused for someone without the right
 </code></pre>
 
 <pre><code>Nothing of the unit&#x27;s reports is told
@@ -494,7 +494,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
 
-<p>The_reports_of_a_unit_stay_closed_when_another_way_leads_to_the_unit</p>
+<p>What_may_be_created_stays_closed_when_another_way_leads_to_the_unit</p>
 
 <p>None.</p>
 
@@ -664,6 +664,138 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>What may be created is asked for a unit that is gone by the time it is read
+</code></pre>
+
+<pre><code>Unit null, refused as not found, as the list answers
+</code></pre>
+
+<pre><code>No report is offered for a unit that is not there
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>A_unit_deleted_while_what_may_be_created_is_read_is_not_found</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Reading a report fails without a refusal: an unexpected failure or a lost connection
+</code></pre>
+
+<pre><code>No final words, so Retry stays and the read is asked again
+</code></pre>
+
+<pre><code>A failed request looks as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApiReport.test.ts</p>
+
+<p>keeps Retry and asks again when $when</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The compiled code of the reports module is read after the new types are added
+</code></pre>
+
+<pre><code>Each type sits in its listed layer and no new dependency crosses a boundary
+</code></pre>
+
+<pre><code>Reports keeps behaving as one bounded part of the app
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>AReportsListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The reports types in the compiled code are compared with the map
+</code></pre>
+
+<pre><code>Every type has its entry with file and layer
+</code></pre>
+
+<pre><code>Reports keeps behaving as one bounded part of the app
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembershipArchUnitTest.cs</p>
+
+<p>TheReportsTypesInTheCompiledCode_AreExactlyTheTypesTheMapListsToMove_EachFoundOnce</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The compiled code that uses access declarations is read
+</code></pre>
+
+<pre><code>Only listed outside types reach the access module
+</code></pre>
+
+<pre><code>Reports keeps behaving as one bounded part of the app
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>AnAccessListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

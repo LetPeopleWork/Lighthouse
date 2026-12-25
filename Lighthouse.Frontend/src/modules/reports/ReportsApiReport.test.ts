@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
-import type { InternalAxiosRequestConfig } from "axios";
+import { AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { createElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../../services/Api/ApiError";
@@ -226,6 +226,30 @@ describe("Reading one report", () => {
 			).toBeUndefined();
 		},
 	);
+
+	it.each([
+		{
+			when: "the server fails unexpectedly",
+			theRequestFails: () =>
+				theServerAnswers({
+					errors: [{ message: "Unexpected Execution Error", path: ["unit"] }],
+					data: { unit: null },
+				}),
+		},
+		{
+			when: "the connection is lost",
+			theRequestFails: () =>
+				server.mockRejectedValue(new AxiosError("Network Error")),
+		},
+	])("keeps Retry and asks again when $when", async ({ theRequestFails }) => {
+		theRequestFails();
+
+		const failure = await reading();
+
+		expect(failure).toMatchObject({ name: "ApiError" });
+		expect(finalFailureOf(failure)).toBeUndefined();
+		expect(retriesUnlessFinal(1)(0, failure as Error)).toBe(true);
+	});
 
 	it("says that access is missing when Edit is asked for on a report of a unit the reader may not read", async () => {
 		const refused = vi

@@ -232,9 +232,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>code-fact: not used (memory). typesafe: unavailable (Jev unauthorized).
 </code></pre>
 
-<h4>D15</h4>
+<h4>D16</h4>
 
-<pre><code>ReportService.test.ts cases of a method are removed by the acceptance designer in the slice that moves the method (the file is deleted in S4). Test kits under src/tests change with production in S4 and are not oracle files.
+<pre><code>ReportService.test.ts loses the cases of a method in the slice that moves it, as a declared changed test target and never an oracle or support file (deleted in S4). Test kits under src/tests change with production in S4 and are not oracle files.
 </code></pre>
 
 <h3>Constraints</h3>
@@ -906,6 +906,20 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Removes getReport.
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Lists every Reports type with its file and layer; the new types of this slice need rows.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Drops the cases of getReport, which leaves ReportService. A changed test, neither oracle nor support.
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs</p>
 
 <h4>Verification</h4>
@@ -979,6 +993,9 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiReport.test.ts
 </code></pre>
 
 <pre><code>The forty/fifty units cost test keeps asking lists only (unit 10 plus reports 10); the frontend&#x27;s one-unit document with reportCreation costs 10 more, far under 1000. Its alias document drops the two moved fields.
+</code></pre>
+
+<pre><code>IReportQueries.Creation(owner) returns a ReportOutcome&lt;ReportCreation&gt; like List. For a unit deleted while the request runs, Unit.reportCreation answers code not-found in the errors list, exactly as Unit.reports does.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -1293,6 +1310,24 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiReport.test.ts
 <pre><code>Removes getReport.
 </code></pre>
 
+<p>ReportsMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs:67</p>
+
+<p>Extend</p>
+
+<pre><code>Lists every Reports type with its file and layer; the new types of this slice need rows.
+</code></pre>
+
+<p>ReportService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.test.ts:13</p>
+
+<p>Extend</p>
+
+<pre><code>Drops the cases of getReport, which leaves ReportService. A changed test, neither oracle nor support.
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>consumer</p>
@@ -1601,6 +1636,24 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiReport.test.ts
 <pre><code>Removes getReport.
 </code></pre>
 
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Lists every Reports type with its file and layer; the new types of this slice need rows.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Drops the cases of getReport, which leaves ReportService. A changed test, neither oracle nor support.
+</code></pre>
+
 <h5>Agreement</h5>
 
 <p>Unit reports answer</p>
@@ -1819,7 +1872,35 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiReport.test.ts
 
 <h5>Architectural tests</h5>
 
-<p>None.</p>
+<h6>T19</h6>
+
+<pre><code>Each new Reports type sits in its layer list; Reports Domain and Application are reached only as listed and Application gains no edge into data, API, adapters or the RBAC service
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ReportsModuleBoundariesArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h6>T20</h6>
+
+<pre><code>Every new Reports type has its row in ReportsMembership with file and layer
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembershipArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ReportsMembershipArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h6>T21</h6>
+
+<pre><code>Only listed outside types reach Access Application or Contracts: the new fields that carry UnitRead are added to the list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~AccessModuleBoundariesArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
 
 <h5>Contract tests</h5>
 
@@ -2012,6 +2093,20 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiReport.test.ts
 <p>Extend</p>
 
 <pre><code>Removes four methods.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Lists every Reports type with its file and layer; the new types of this slice need rows.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Drops the cases of getTemplates, createReport, editReport and deleteReport. A changed test, neither oracle nor support.
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportChangesOverGraphQlTest.cs</p>
@@ -2337,6 +2432,24 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiChanges.test.t
 <pre><code>Removes four methods.
 </code></pre>
 
+<p>ReportsMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs:67</p>
+
+<p>Extend</p>
+
+<pre><code>Lists every Reports type with its file and layer; the new types of this slice need rows.
+</code></pre>
+
+<p>ReportService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.test.ts:13</p>
+
+<p>Extend</p>
+
+<pre><code>Drops the cases of getTemplates, createReport, editReport and deleteReport. A changed test, neither oracle nor support.
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>test-support</p>
@@ -2564,6 +2677,24 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiChanges.test.t
 <pre><code>Removes four methods.
 </code></pre>
 
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Lists every Reports type with its file and layer; the new types of this slice need rows.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Drops the cases of getTemplates, createReport, editReport and deleteReport. A changed test, neither oracle nor support.
+</code></pre>
+
 <h5>Agreement</h5>
 
 <p>None.</p>
@@ -2729,7 +2860,65 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiChanges.test.t
 
 <h5>Architectural tests</h5>
 
-<p>None.</p>
+<h6>T4</h6>
+
+<pre><code>Each new Reports type sits in its layer list; Reports Domain and Application are reached only as listed and Application gains no edge into data, API, adapters or the RBAC service
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ReportsModuleBoundariesArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h6>T5</h6>
+
+<pre><code>Every new Reports type has its row in ReportsMembership with file and layer
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembershipArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ReportsMembershipArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h6>T6</h6>
+
+<pre><code>UnitKey and UnitWriteAttribute stay in Access Contracts, their enforcement in Adapters.GraphQl, and each new outside type reaching Access is listed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~AccessModuleBoundariesArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h6>T7</h6>
+
+<pre><code>UnitWrite counts as an access declaration; a Mutation or Unit field with none is still reported
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~EveryActionDeclaresItsAccessArchitectureTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h6>T8</h6>
+
+<pre><code>Every new Access contract has its row in ContextContractsMembership
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembershipArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ContextContractsMembershipArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h6>T9</h6>
+
+<pre><code>Every new Access type has its row in AccessAndLicensingMembership
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembershipArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~AccessAndLicensingMembershipArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
 
 <h5>Contract tests</h5>
 
@@ -2912,6 +3101,20 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiChanges.test.t
 <p>Extend</p>
 
 <pre><code>Removes four methods.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Lists every Reports type with its file and layer; the new types of this slice need rows.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Drops the cases of getNotes, addNote, updateNote and deleteNote. A changed test, neither oracle nor support.
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportNotesOverGraphQlTest.cs</p>
@@ -3229,6 +3432,24 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiNotes.test.ts
 <pre><code>Removes four methods.
 </code></pre>
 
+<p>ReportsMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs:67</p>
+
+<p>Extend</p>
+
+<pre><code>Lists every Reports type with its file and layer; the new types of this slice need rows.
+</code></pre>
+
+<p>ReportService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.test.ts:13</p>
+
+<p>Extend</p>
+
+<pre><code>Drops the cases of getNotes, addNote, updateNote and deleteNote. A changed test, neither oracle nor support.
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>print-guard</p>
@@ -3465,6 +3686,24 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiNotes.test.ts
 <pre><code>Removes four methods.
 </code></pre>
 
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Lists every Reports type with its file and layer; the new types of this slice need rows.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Drops the cases of getNotes, addNote, updateNote and deleteNote. A changed test, neither oracle nor support.
+</code></pre>
+
 <h5>Agreement</h5>
 
 <p>None.</p>
@@ -3621,7 +3860,55 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiNotes.test.ts
 
 <h5>Architectural tests</h5>
 
-<p>None.</p>
+<h6>T10</h6>
+
+<pre><code>Each new Reports type sits in its layer list; Reports Domain and Application are reached only as listed and Application gains no edge into data, API, adapters or the RBAC service
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ReportsModuleBoundariesArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h6>T11</h6>
+
+<pre><code>Every new Reports type has its row in ReportsMembership with file and layer
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembershipArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ReportsMembershipArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h6>T12</h6>
+
+<pre><code>RequestCaller stays in Access Contracts, filled only by Adapters.GraphQl, and each new outside type reaching Access is listed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~AccessModuleBoundariesArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h6>T13</h6>
+
+<pre><code>Every new Access contract has its row in ContextContractsMembership
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembershipArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ContextContractsMembershipArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h6>T14</h6>
+
+<pre><code>Every new Access type has its row in AccessAndLicensingMembership
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembershipArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~AccessAndLicensingMembershipArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
 
 <h5>Contract tests</h5>
 
@@ -3867,6 +4154,13 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiNotes.test.ts
 <p>Extend</p>
 
 <pre><code>Drops the service mock.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Lists every Reports type with its file and layer; the new types of this slice need rows.
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs</p>
@@ -4280,6 +4574,15 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiAcrossUnits.te
 <pre><code>Drops the service mock.
 </code></pre>
 
+<p>ReportsMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs:67</p>
+
+<p>Extend</p>
+
+<pre><code>Lists every Reports type with its file and layer; the new types of this slice need rows.
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>deleted-file</p>
@@ -4597,6 +4900,24 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiAcrossUnits.te
 <pre><code>Drops the service mock.
 </code></pre>
 
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Lists every Reports type with its file and layer; the new types of this slice need rows.
+</code></pre>
+
+<p>deleted-file</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ReportService.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted with ReportService.ts.
+</code></pre>
+
 <h5>Agreement</h5>
 
 <p>None.</p>
@@ -4786,7 +5107,45 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/ReportsApiAcrossUnits.te
 
 <h5>Architectural tests</h5>
 
-<p>None.</p>
+<h6>T15</h6>
+
+<pre><code>Each new Reports type sits in its layer list; Reports Domain and Application are reached only as listed and Application gains no edge into data, API, adapters or the RBAC service
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ReportsModuleBoundariesArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h6>T16</h6>
+
+<pre><code>Every new Reports type has its row in ReportsMembership with file and layer
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembershipArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ReportsMembershipArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h6>T17</h6>
+
+<pre><code>Each new schema type that declares its access is in the list of outside types reaching Access
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~AccessModuleBoundariesArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h6>T18</h6>
+
+<pre><code>Only the bulk creation and removal hooks start a bulk run; the call now goes to ReportsApi.ts
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/reportsPage.enforcement.test.ts</p>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/modules/reports/all/reportsPage.enforcement.test.ts
+</code></pre>
 
 <h5>Contract tests</h5>
 
