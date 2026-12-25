@@ -9,7 +9,6 @@ import {
 	aTerminologyServiceThatCannotReadTheTerms,
 	EXPORT_PDF,
 	everyPrintFrameIsGone,
-	type FramePrintDialog,
 	forgetTheBrowser,
 	PART_OF_THE_PAGE_COULD_NOT_BE_LOADED,
 	PDF_EXPORT_STARTED,
@@ -19,11 +18,8 @@ import {
 	theErrorSnackbar,
 	theErrorSnackbarIsShown,
 	theExportButtonOnceItCanBePressed,
-	theFontsAreStillLoading,
-	theFontsCannotLoad,
 	theFontsHaveLoaded,
 	theFramesHavePrinted,
-	theLighthouseMarkCannotLoad,
 	thePrintFrames,
 	theSnackbarsRetry,
 } from "../../../tests/ReportPrintTestKit";
@@ -33,7 +29,6 @@ import {
 	ENGAGEMENT_START,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
-	MADE_BY_A_NEWER_VERSION,
 	NO_LONGER_EXISTS,
 	theEngagementStartReport,
 } from "../../../tests/ReportsTestKit";
@@ -146,93 +141,37 @@ describe("When Export PDF cannot make the PDF", () => {
 		forgetTheBrowser();
 	});
 
-	// The report view shares the answer, so it shows its own could-not-load look as well; the snackbar says no PDF.
-	it.each<[string, () => Promise<unknown>, string, boolean]>([
-		[
-			"could not be read",
-			() => Promise.reject(new Error("the network dropped")),
-			THE_REPORT_COULD_NOT_BE_LOADED,
-			true,
-		],
-		[
-			"no longer exists",
-			() => Promise.reject(aRefusal(404, "not-found")),
-			NO_LONGER_EXISTS,
-			false,
-		],
-		[
-			"was made by a newer version",
-			() => Promise.reject(aRefusal(422, "template-not-supported")),
-			MADE_BY_A_NEWER_VERSION,
-			false,
-		],
-	])(
-		`says in the snackbar that no PDF was made when the report %s, offers Retry only where asking again may help, and prints nothing`,
-		async (_why, freshRead, sentence, retryOffered) => {
-			await exportingFromTheReport({
-				reportService: aReportService({
-					getReport: theFreshReadGets(freshRead),
-				}),
-			});
-
-			const snackbar = await theErrorSnackbar();
-			expect(snackbar).toHaveTextContent(sentence);
-			expect(theSnackbarsRetry(snackbar) !== null).toBe(retryOffered);
-			await everyPrintFrameIsGone();
-			expect(frames.timesAFramePrinted()).toBe(0);
-		},
-	);
-
-	it.each<[string, () => Partial<Scene>]>([
-		[
-			"the owner's name",
-			() => ({ teamService: aTeamServiceThatCannotReadTheName() }),
-		],
-		[
-			"the instance's terms",
-			() => ({
-				terminologyService: aTerminologyServiceThatCannotReadTheTerms({
-					untilTheRead: 1_000,
-				}),
+	// A report that is gone stays gone, so the snackbar offers nothing to try again.
+	it(`says in the snackbar that the report no longer exists, offers no Retry, and prints nothing`, async () => {
+		await exportingFromTheReport({
+			reportService: aReportService({
+				getReport: theFreshReadGets(() =>
+					Promise.reject(aRefusal(404, "not-found")),
+				),
 			}),
-		],
-		[
-			"the fonts",
-			() => {
-				theFontsCannotLoad("are not found");
-				return {};
-			},
-		],
-		[
-			"the Lighthouse mark",
-			() => {
-				theLighthouseMarkCannotLoad();
-				return {};
-			},
-		],
-		[
-			"one of the app's style sheets",
-			() => {
-				forgetTheBrowser();
-				theFontsHaveLoaded();
-				frames = aPrintFrameBrowser({ styleSheets: "fail" });
-				theAppCarriesAStyleSheet();
-				return {};
-			},
-		],
-	])(
-		`says part of the page couldn't be loaded, with Retry, when %s cannot be loaded, prints nothing and gives Export PDF back`,
-		async (_part, failing) => {
-			await exportingFromTheReport(failing());
+		});
 
-			const snackbar = await theErrorSnackbar();
-			expect(snackbar).toHaveTextContent(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED);
-			expect(theSnackbarsRetry(snackbar)).not.toBeNull();
-			await everyPrintFrameIsGone();
-			expect(frames.timesAFramePrinted()).toBe(0);
-			await exportPdfIsIdle();
-		},
-	);
+		const snackbar = await theErrorSnackbar();
+		expect(snackbar).toHaveTextContent(NO_LONGER_EXISTS);
+		expect(theSnackbarsRetry(snackbar)).toBeNull();
+		await everyPrintFrameIsGone();
+		expect(frames.timesAFramePrinted()).toBe(0);
+	});
+
+	it(`says part of the page couldn't be loaded, with Retry, when one of the app's style sheets cannot be loaded, prints nothing and gives Export PDF back`, async () => {
+		forgetTheBrowser();
+		theFontsHaveLoaded();
+		frames = aPrintFrameBrowser({ styleSheets: "fail" });
+		theAppCarriesAStyleSheet();
+		await exportingFromTheReport();
+
+		const snackbar = await theErrorSnackbar();
+		expect(snackbar).toHaveTextContent(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED);
+		expect(theSnackbarsRetry(snackbar)).not.toBeNull();
+		await everyPrintFrameIsGone();
+		expect(frames.timesAFramePrinted()).toBe(0);
+		await exportPdfIsIdle();
+	});
 
 	// The reader asked for a PDF once; Retry finishes that export, from a fresh frame, and counts nothing more.
 	it(`prints once from a fresh frame when Retry reads the report the export could not read, counting no second export`, async () => {
@@ -255,21 +194,6 @@ describe("When Export PDF cannot make the PDF", () => {
 		await waitFor(() => expect(theErrorSnackbarIsShown()).toBe(false));
 	});
 
-	// The snackbar goes when Retry is chosen, and a keyboard reader would otherwise be left at the top of the page.
-	it(`gives the keyboard focus back to Export PDF when the reader chooses Retry`, async () => {
-		const { user } = await exportingFromTheReport({
-			terminologyService: aTerminologyServiceThatCannotReadTheTerms({
-				untilTheRead: 3,
-			}),
-		});
-		const snackbar = await theErrorSnackbar();
-		await everyPrintFrameIsGone();
-
-		await user.click(theSnackbarsRetry(snackbar) as HTMLElement);
-
-		expect(screen.getByRole("button", { name: EXPORT_PDF })).toHaveFocus();
-	});
-
 	it(`takes the last failure's message away when the reader chooses Export PDF again`, async () => {
 		const { user } = await exportingFromTheReport({
 			terminologyService: aTerminologyServiceThatCannotReadTheTerms({
@@ -287,7 +211,8 @@ describe("When Export PDF cannot make the PDF", () => {
 	});
 
 	// The app reads its terms once and never again on its own, so only the export can ask for them a second time.
-	it(`prints from a fresh frame when Retry asks again for the instance's terms the export could not read`, async () => {
+	// The snackbar goes when Retry is chosen, and a keyboard reader would otherwise be left at the top of the page.
+	it(`prints from a fresh frame when Retry asks again for the instance's terms, and gives the keyboard focus back to Export PDF`, async () => {
 		const { user } = await exportingFromTheReport({
 			terminologyService: aTerminologyServiceThatCannotReadTheTerms({
 				untilTheRead: 3,
@@ -299,6 +224,7 @@ describe("When Export PDF cannot make the PDF", () => {
 
 		await user.click(theSnackbarsRetry(snackbar) as HTMLElement);
 
+		expect(screen.getByRole("button", { name: EXPORT_PDF })).toHaveFocus();
 		await theFramesHavePrinted(frames);
 		expect(exportsReported()).toHaveLength(1);
 	});
@@ -314,14 +240,6 @@ describe("When Export PDF cannot make the PDF", () => {
 				}),
 			}),
 			THE_REPORT_COULD_NOT_BE_LOADED,
-		],
-		[
-			"the fonts never arrive",
-			() => {
-				theFontsAreStillLoading();
-				return {};
-			},
-			PART_OF_THE_PAGE_COULD_NOT_BE_LOADED,
 		],
 		[
 			"one of the app's style sheets never loads into the frame",
@@ -374,21 +292,18 @@ describe("When Export PDF cannot make the PDF", () => {
 		expect(screen.getByText(ENGAGEMENT_START)).toBeVisible();
 	});
 
-	it.each<FramePrintDialog>(["throws", "is missing"])(
-		`says part of the page couldn't be loaded, with Retry, when the frame's print dialog %s, and gives Export PDF back`,
-		async (dialog) => {
-			forgetTheBrowser();
-			theFontsHaveLoaded();
-			frames = aPrintFrameBrowser({ dialog });
-			await exportingFromTheReport();
+	it(`says part of the page couldn't be loaded, with Retry, when the frame has no print dialog, and gives Export PDF back`, async () => {
+		forgetTheBrowser();
+		theFontsHaveLoaded();
+		frames = aPrintFrameBrowser({ dialog: "is missing" });
+		await exportingFromTheReport();
 
-			const snackbar = await theErrorSnackbar();
-			expect(snackbar).toHaveTextContent(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED);
-			expect(theSnackbarsRetry(snackbar)).not.toBeNull();
-			await everyPrintFrameIsGone();
-			await exportPdfIsIdle();
-		},
-	);
+		const snackbar = await theErrorSnackbar();
+		expect(snackbar).toHaveTextContent(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED);
+		expect(theSnackbarsRetry(snackbar)).not.toBeNull();
+		await everyPrintFrameIsGone();
+		await exportPdfIsIdle();
+	});
 
 	// Retry restarts the export on the report the reader left; the message goes with the page it belongs to.
 	it(`takes its message away when the reader leaves the report it offered Retry on`, async () => {

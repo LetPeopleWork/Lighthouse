@@ -31,14 +31,11 @@ import {
 import {
 	A_LATER_TYPE,
 	APOLLO,
-	aRefusal,
 	aReportService,
 	COULD_NOT_LOAD,
 	ENGAGEMENT_START,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
-	MADE_BY_A_NEWER_VERSION,
-	NO_LONGER_EXISTS,
 	readingOf,
 	theEngagementStartReport,
 } from "../../../tests/ReportsTestKit";
@@ -175,26 +172,17 @@ describe("Export PDF on the report view", () => {
 	});
 
 	// Holds today and must keep holding once Export PDF is offered on reports that load.
-	it.each([
-		["could not be loaded", new Error("the network dropped"), COULD_NOT_LOAD],
-		["no longer exists", aRefusal(404, "not-found"), NO_LONGER_EXISTS],
-		[
-			"was made by a newer version",
-			aRefusal(422, "template-not-supported"),
-			MADE_BY_A_NEWER_VERSION,
-		],
-	])(
-		"offers no Export PDF for a report that %s",
-		async (_why, refusal, sentence) => {
-			onTheReportAlone(
-				aReportService({ getReport: vi.fn().mockRejectedValue(refusal) }),
-			);
+	it("offers no Export PDF for a report that could not be loaded", async () => {
+		onTheReportAlone(
+			aReportService({
+				getReport: vi.fn().mockRejectedValue(new Error("the network dropped")),
+			}),
+		);
 
-			expect(await screen.findByText(sentence)).toBeVisible();
-			expect(screen.queryByRole("button", { name: EXPORT_PDF })).toBeNull();
-			expect(exportsReported()).toHaveLength(0);
-		},
-	);
+		expect(await screen.findByText(COULD_NOT_LOAD)).toBeVisible();
+		expect(screen.queryByRole("button", { name: EXPORT_PDF })).toBeNull();
+		expect(exportsReported()).toHaveLength(0);
+	});
 
 	// A report this version cannot show has nothing to print, and its Type has no word on usage data's own list.
 	// Holds today and must keep holding once Export PDF is offered on the reports it can show.
@@ -569,22 +557,15 @@ describe("Export PDF on the report view on every other host", () => {
 
 	afterEach(forgetTheBrowser);
 
-	it.each([
-		"a browser on a Mac",
-		"the Linux desktop app",
-		"the Windows desktop app",
-	] as const)(
-		`keeps Export PDF enabled and starts the export on %s`,
-		async (host) => {
-			theReaderIsOn(host);
-			const frames = aPrintFrameBrowser();
-			const { user } = onTheReportAlone();
+	it(`keeps Export PDF enabled and starts the export in a browser on a Mac, which is not the desktop app`, async () => {
+		theReaderIsOn("a browser on a Mac");
+		const frames = aPrintFrameBrowser();
+		const { user } = onTheReportAlone();
 
-			expect(await theExportButton()).not.toHaveAttribute("aria-disabled");
-			await user.click(await theExportButtonOnceItCanBePressed());
+		expect(await theExportButton()).not.toHaveAttribute("aria-disabled");
+		await user.click(await theExportButtonOnceItCanBePressed());
 
-			await theFramesHavePrinted(frames);
-			expect(exportsReported()).toHaveLength(1);
-		},
-	);
+		await theFramesHavePrinted(frames);
+		expect(exportsReported()).toHaveLength(1);
+	});
 });

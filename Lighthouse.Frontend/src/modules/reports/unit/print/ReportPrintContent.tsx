@@ -8,7 +8,7 @@ import type { WidgetStatus } from "../../../../pages/Common/MetricsView/widgetSt
 import type { IReport, IReportOwner } from "../../models/Report";
 import { roleOfOwner } from "../reportOwner";
 import { useReportRead } from "../useReportRead";
-import { finalFailureOf } from "../wizard/reportRefusalCopy";
+import { failureLookOf } from "./printFailureLook";
 import {
 	isAFreshAnswer,
 	type PrintLoadState,
@@ -20,12 +20,7 @@ import ReportPrintDocument, {
 	ownerLineOf,
 	printTitleOf,
 } from "./ReportPrintDocument";
-import {
-	PART_OF_THE_PAGE_COULD_NOT_BE_LOADED,
-	type PrintEffectPort,
-	type PrintFailureLook,
-	THE_REPORT_COULD_NOT_BE_LOADED,
-} from "./usePrintOnce";
+import type { PrintEffectPort, PrintFailureLook } from "./usePrintOnce";
 
 const PREPARING = "Preparing the PDF…";
 
@@ -164,42 +159,6 @@ const widgetStatusOf = (state: PrintPageState): WidgetStatus => {
 /** Reads again what could not be read; a failed read shows on the page through the query, not the returned promise. */
 const askAgainFor = (query: { readonly refetch: () => Promise<unknown> }) => {
 	query.refetch().catch(() => undefined);
-};
-
-interface FailureLook {
-	readonly message?: string;
-	readonly retry?: () => void;
-}
-
-interface AsksAgain {
-	readonly forTheReport: () => void;
-	readonly forTheFailedPart: () => void;
-}
-
-/** What a failed page says, and whether Retry is offered: never for a report that asking again will not change. */
-const failureLookOf = (
-	state: PrintPageState,
-	reportError: unknown,
-	askAgain: AsksAgain,
-): FailureLook => {
-	switch (state) {
-		case "failedRetryable":
-			return {
-				message: THE_REPORT_COULD_NOT_BE_LOADED,
-				retry: askAgain.forTheReport,
-			};
-		case "failedPart":
-			return {
-				message: PART_OF_THE_PAGE_COULD_NOT_BE_LOADED,
-				retry: askAgain.forTheFailedPart,
-			};
-		case "failedFinal":
-			return {
-				message: finalFailureOf(reportError) ?? THE_REPORT_COULD_NOT_BE_LOADED,
-			};
-		default:
-			return {};
-	}
 };
 
 /**

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../../services/Api/ApiError";
 import {
+	finalFailureOf,
 	notCreatedLineFor,
 	notRemovedLineFor,
 	type RefusalWords,
@@ -137,5 +138,20 @@ describe("notRemovedLineFor", () => {
 		expect(notRemovedLineFor(code, { ownerName: "Gravity" })).toBe(
 			"Not removed: This report couldn't be deleted. Try again.",
 		);
+	});
+});
+
+describe("finalFailureOf", () => {
+	const refused = (status: number, problemCode: string) =>
+		new ApiError(status, "Refused", undefined, undefined, problemCode);
+
+	it.each([
+		["a 422 for another reason", refused(422, "then-too-short")],
+		[
+			"another status naming the newer Type",
+			refused(400, "template-not-supported"),
+		],
+	])("leaves %s to be asked again", (_, error) => {
+		expect(finalFailureOf(error)).toBeUndefined();
 	});
 });

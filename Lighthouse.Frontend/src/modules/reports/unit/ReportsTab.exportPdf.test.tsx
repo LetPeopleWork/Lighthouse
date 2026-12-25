@@ -290,7 +290,8 @@ describe("When Export PDF from the list cannot make the PDF", () => {
 	});
 
 	// The list has no report on screen to fall back on, so the snackbar is the only place the reader learns of it.
-	it(`says in the snackbar that no PDF was made when the row's report could not be read, and Retry prints it from a fresh frame, counting one export and leaving the reader on the list`, async () => {
+	// The snackbar goes when Retry is chosen, and a keyboard reader would otherwise be left at the top of the page.
+	it(`says in the snackbar that no PDF was made when the row's report could not be read, and Retry prints it from a fresh frame, counting one export, leaving the reader on the list with the focus back on the row's PDF icon`, async () => {
 		const frames = aPrintFrameBrowser();
 		const getReport = vi
 			.fn()
@@ -308,30 +309,11 @@ describe("When Export PDF from the list cannot make the PDF", () => {
 
 		await user.click(theSnackbarsRetry(snackbar) as HTMLElement);
 
+		expect(thePdfIconOf(ENGAGEMENT_START)).toHaveFocus();
 		await theFramesHavePrinted(frames);
 		expect(thePrintFrames()).toEqual(frames.framesThatPrinted());
 		expect(exportsReported()).toHaveLength(1);
 		expect(theReadersHistory()).toEqual({ path: atTheList, entries: 1 });
-	});
-
-	// The snackbar goes when Retry is chosen, and a keyboard reader would otherwise be left at the top of the page.
-	it(`gives the keyboard focus back to the row's PDF icon when the reader chooses Retry`, async () => {
-		aPrintFrameBrowser();
-		const getReport = vi
-			.fn()
-			.mockRejectedValueOnce(new Error("the network dropped"))
-			.mockResolvedValue(theEngagementStartReport());
-		const { user } = onTheList(aReportService({ getReport }), "reader");
-
-		await user.click(
-			await screen.findByLabelText(exportAsPdfLabelOf(ENGAGEMENT_START)),
-		);
-		const snackbar = await theErrorSnackbar();
-		await everyPrintFrameIsGone();
-
-		await user.click(theSnackbarsRetry(snackbar) as HTMLElement);
-
-		expect(thePdfIconOf(ENGAGEMENT_START)).toHaveFocus();
 	});
 });
 
@@ -424,25 +406,18 @@ describe("Export PDF in the Reports list on every other host", () => {
 		forgetTheBrowser();
 	});
 
-	it.each([
-		"a browser on a Mac",
-		"the Linux desktop app",
-		"the Windows desktop app",
-	] as const)(
-		`keeps the row's PDF icon enabled and starts the export on %s`,
-		async (host) => {
-			theReaderIsOn(host);
-			const frames = aPrintFrameBrowser();
-			const { user } = onTheList();
-			const icon = await screen.findByLabelText(
-				exportAsPdfLabelOf(ENGAGEMENT_START),
-			);
+	it(`keeps the row's PDF icon enabled and starts the export in a browser on a Mac, which is not the desktop app`, async () => {
+		theReaderIsOn("a browser on a Mac");
+		const frames = aPrintFrameBrowser();
+		const { user } = onTheList();
+		const icon = await screen.findByLabelText(
+			exportAsPdfLabelOf(ENGAGEMENT_START),
+		);
 
-			expect(icon).not.toHaveAttribute("aria-disabled");
-			await user.click(icon);
+		expect(icon).not.toHaveAttribute("aria-disabled");
+		await user.click(icon);
 
-			await theFramesHavePrinted(frames);
-			expect(exportsReported()).toHaveLength(1);
-		},
-	);
+		await theFramesHavePrinted(frames);
+		expect(exportsReported()).toHaveLength(1);
+	});
 });

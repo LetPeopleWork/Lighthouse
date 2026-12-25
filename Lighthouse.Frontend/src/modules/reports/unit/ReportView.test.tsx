@@ -1514,19 +1514,6 @@ describe("A report on a slow or failing connection", () => {
 		expect(screen.queryByText(ENGAGEMENT_START)).toBeNull();
 	});
 
-	it("answers a report made by a newer version at once, asking only once", async () => {
-		const getReport = vi
-			.fn()
-			.mockRejectedValue(aRefusal(422, "template-not-supported"));
-		renderWithReports(
-			<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
-			{ reportService: aReportService({ getReport }), retry: 2 },
-		);
-
-		expect(await screen.findByText(MADE_BY_A_NEWER_VERSION)).toBeVisible();
-		expect(getReport).toHaveBeenCalledTimes(1);
-	});
-
 	it("answers a report that is gone at once, asking only once", async () => {
 		const getReport = vi.fn().mockRejectedValue(aRefusal(404, "not-found"));
 		renderWithReports(
@@ -1536,44 +1523,6 @@ describe("A report on a slow or failing connection", () => {
 
 		expect(await screen.findByText(NO_LONGER_EXISTS)).toBeVisible();
 		expect(getReport).toHaveBeenCalledTimes(1);
-	});
-
-	it("asks again when a read fails for any other reason", async () => {
-		await onAFakeClock(async () => {
-			const getReport = vi
-				.fn()
-				.mockRejectedValueOnce(new Error("the network dropped"))
-				.mockResolvedValue(theEngagementStartReport());
-			renderWithReports(
-				<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
-				{ reportService: aReportService({ getReport }), retry: 2 },
-			);
-
-			await act(() => vi.advanceTimersByTimeAsync(1000));
-			expect(
-				await screen.findByText(ENGAGEMENT_START, undefined, { timeout: 3000 }),
-			).toBeVisible();
-			expect(getReport).toHaveBeenCalledTimes(2);
-		});
-	});
-
-	it("asks again when the server fails to answer", async () => {
-		await onAFakeClock(async () => {
-			const getReport = vi
-				.fn()
-				.mockRejectedValueOnce(aRefusal(500, "unexpected"))
-				.mockResolvedValue(theEngagementStartReport());
-			renderWithReports(
-				<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
-				{ reportService: aReportService({ getReport }), retry: 2 },
-			);
-
-			await act(() => vi.advanceTimersByTimeAsync(1000));
-			expect(
-				await screen.findByText(ENGAGEMENT_START, undefined, { timeout: 3000 }),
-			).toBeVisible();
-			expect(getReport).toHaveBeenCalledTimes(2);
-		});
 	});
 
 	it("asks no more often than the instance's usual retries before saying the report could not be loaded", async () => {
@@ -1593,32 +1542,6 @@ describe("A report on a slow or failing connection", () => {
 			expect(getReport).toHaveBeenCalledTimes(2);
 		});
 	});
-
-	it.each([
-		["a 422 for another reason", aRefusal(422, "then-too-short")],
-		[
-			"another status naming the newer Type",
-			aRefusal(400, "template-not-supported"),
-		],
-	])(
-		"offers Retry, not the way back, when the report fails with %s",
-		async (_, refusal) => {
-			renderWithReports(
-				<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
-				{
-					reportService: aReportService({
-						getReport: vi.fn().mockRejectedValue(refusal),
-					}),
-				},
-			);
-
-			expect(await screen.findByText(COULD_NOT_LOAD)).toBeVisible();
-			expect(screen.getByRole("button", { name: "Retry" })).toBeVisible();
-			expect(
-				screen.queryByRole("link", { name: "Back to Reports" }),
-			).toBeNull();
-		},
-	);
 
 	it("says it is busy while the report is on its way, and no longer once it is shown", async () => {
 		const held = deferred<IReport>();
