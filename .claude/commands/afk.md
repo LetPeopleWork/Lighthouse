@@ -93,7 +93,8 @@ are reviewed is complete.
    **At the end of every slice** (its GREEN commit is in), before the next slice starts:
    1. **Refactor** the slice's code (L1–L6, `nw-refactor`), scoped to what the slice touched. This includes
       moving down the host-starting tests whose subject the slice changed (`HostUsersStillToMove`; cost per class
-      from the last green CI run's `test-timings-backend` artifact). Say so in every crafter brief: the general
+      from the last green CI run's `test-timings-backend` artifact), and on the frontend the rules the slice touched in
+      the component test files on the feature's list, with their tests. Say so in every crafter brief: the general
       CLAUDE.md rule alone was not applied. Do it without being asked. End it
       with the static checks (`pnpm build` for the frontend and E2E projects, `dotnet build` for the
       backend) and fix what they report before the review.
