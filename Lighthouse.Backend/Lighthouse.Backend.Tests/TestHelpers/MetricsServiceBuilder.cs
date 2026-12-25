@@ -38,26 +38,33 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         public ILighthouseClock Clock { get; init; } = TestToday.Clock;
 
         public TeamMetricsService ForLeafUnits()
-            => new(
+        {
+            var caches = CachesOfTheirOwn();
+
+            return new TeamMetricsService(
                 Mock.Of<ILogger<TeamMetricsService>>(),
                 WorkItems,
                 ItemsOfLeafUnits(),
                 Features,
-                CachesOfTheirOwn(),
+                caches,
+                ThroughputRememberedIn(caches),
                 Forecaster,
-                BlackoutPeriods,
-                ThroughputFilter,
                 new ForecastWindowFromTheTeam(),
                 Clock);
+        }
 
         public UpperUnitMetricsService ForUpperUnits()
-            => new(
+        {
+            var caches = CachesOfTheirOwn();
+
+            return new UpperUnitMetricsService(
                 Mock.Of<ILogger<UpperUnitMetricsService>>(),
                 ItemsOfUpperUnits(),
-                CachesOfTheirOwn(),
+                caches,
+                ThroughputRememberedIn(caches),
                 Forecaster,
-                BlackoutPeriods,
                 Clock);
+        }
 
         /// <summary>The forecaster of the product, asking the given forecast service.</summary>
         public static IHowManyForecaster TheForecasterAsking(IForecastService forecasts)
@@ -75,6 +82,9 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
             return blackoutPeriods.Object;
         }
+
+        private UnitThroughput ThroughputRememberedIn(UnitMetricsCaches caches)
+            => new(new UnitItems(ItemsOfLeafUnits(), ItemsOfUpperUnits()), caches, BlackoutPeriods, ThroughputFilter, Clock, Mock.Of<ILogger<UnitThroughput>>());
 
         private LeafUnitItems ItemsOfLeafUnits() => new(WorkItems, WorkItemTransitions, Clock);
 

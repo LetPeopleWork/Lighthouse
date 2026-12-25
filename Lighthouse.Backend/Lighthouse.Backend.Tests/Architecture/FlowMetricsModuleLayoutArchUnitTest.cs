@@ -150,6 +150,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "LeafUnitItems",
             "UpperUnitItems",
             "UnitItems",
+            "UnitThroughput",
             "TeamMetricsService",
             "UpperUnitMetricsService",
             "MetricsCache",

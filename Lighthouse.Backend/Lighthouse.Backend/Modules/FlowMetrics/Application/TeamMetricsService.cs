@@ -18,9 +18,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         LeafUnitItems leafUnitItems,
         IFeatureRepository featureRepository,
         UnitMetricsCaches caches,
+        IUnitThroughput unitThroughput,
         IHowManyForecaster forecaster,
-        IBlackoutPeriodService blackoutPeriodService,
-        IThroughputFilter throughputFilter,
         ITeamForecastWindow teamForecastWindow,
         ILighthouseClock clock,
         ICycleTimeOutlierDefinition? outlierDefinition = null)
@@ -108,46 +107,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         }
 
         public Throughput GetThroughputForTeam(Team team, DateTime startDate, DateTime endDate)
-        {
-            logger.LogDebug("Getting Throughput for Team {TeamName} between {StartDate} and {EndDate}", team.Name, startDate.Date, endDate.Date);
-
-            return Caches.Of(team).GetOrCalculate(team, $"Throughput_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
-            {
-                var closedItemsOfTeam = leafUnitItems.Done(team);
-                return dailyCounts.GenerateThroughput(startDate, endDate, closedItemsOfTeam);
-            }, logger);
-        }
+            => unitThroughput.Of(team, startDate, endDate);
 
         public Throughput GetThroughputForTeam(Team team, DateTime startDate, DateTime endDate, ThroughputFilterMode mode)
-        {
-            var unfiltered = GetThroughputForTeam(team, startDate, endDate);
-
-            if (mode == ThroughputFilterMode.SkipFilter)
-            {
-                return unfiltered;
-            }
-
-            return Caches.Of(team).GetOrCalculate(team, $"Throughput_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}_{mode}", () =>
-                throughputFilter.Filter(unfiltered, team, mode).Throughput, logger);
-        }
+            => unitThroughput.Of(team, startDate, endDate, mode);
 
         public Throughput GetBlackoutAwareThroughputForTeam(Team team, DateTime startDate, DateTime endDate, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting)
-        {
-            var unfiltered = Caches.Of(team).GetOrCalculate(team, $"BlackoutAwareThroughput_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
-            {
-                var throughput = GetThroughputForTeam(team, startDate, endDate);
-                var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(startDate, endDate);
-                return throughput.WithoutDays(blackoutPeriods.GetBlackoutDayIndices(startDate, endDate));
-            }, logger);
-
-            if (mode == ThroughputFilterMode.SkipFilter)
-            {
-                return unfiltered;
-            }
-
-            return Caches.Of(team).GetOrCalculate(team, $"BlackoutAwareThroughput_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}_{mode}", () =>
-                throughputFilter.Filter(unfiltered, team, mode).Throughput, logger);
-        }
+            => unitThroughput.WithoutBlackoutDays(team, startDate, endDate, mode);
 
         public ProcessBehaviourChart GetThroughputProcessBehaviourChart(Team team, DateTime startDate, DateTime endDate, DateOnly? asOf = null)
         {
@@ -163,7 +129,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return Caches.Of(team).GetOrCalculate(team, $"ThroughputProcessBehaviour_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}_{mode}{MetricsCacheKey.AsOfSuffix(asOf ?? Clock.Today)}", () =>
             {
                 return processBehaviourCharts.BuildThroughputProcessBehaviourChart(team, startDate, endDate,
-                    (s, e) => throughputFilter.Filter(GetThroughputForTeam(team, s, e), team, mode).Throughput, asOf);
+                    (s, e) => unitThroughput.FilteredNow(team, s, e, mode), asOf);
             }, logger);
         }
 

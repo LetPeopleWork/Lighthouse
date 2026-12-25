@@ -14,8 +14,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         ILogger<UpperUnitMetricsService> logger,
         UpperUnitItems upperUnitItems,
         UnitMetricsCaches caches,
+        IUnitThroughput unitThroughput,
         IHowManyForecaster forecaster,
-        IBlackoutPeriodService blackoutPeriodService,
         ILighthouseClock clock,
         ICycleTimeOutlierDefinition? outlierDefinition = null)
         : BaseMetricsService(caches, forecaster, clock),
@@ -29,16 +29,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         private readonly ICycleTimeOutlierDefinition cycleTimeOutlierDefinition = outlierDefinition ?? ICycleTimeOutlierDefinition.Default;
 
         public Throughput GetThroughputForPortfolio(Portfolio portfolio, DateTime startDate, DateTime endDate)
-        {
-            logger.LogDebug("Getting Throughput for Portfolio {PortfolioName} between {StartDate} and {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
-
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"Throughput_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
-            {
-                var portfolioFeatures = upperUnitItems.Done(portfolio);
-
-                return dailyCounts.GenerateThroughput(startDate, endDate, portfolioFeatures);
-            }, logger);
-        }
+            => unitThroughput.Of(portfolio, startDate, endDate);
 
         public ProcessBehaviourChart GetThroughputProcessBehaviourChart(Portfolio portfolio, DateTime startDate, DateTime endDate, DateOnly? asOf = null)
         {
@@ -199,14 +190,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             return Caches.Of(portfolio).GetOrCalculate(portfolio, $"ForecastPredictabilityScore_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                return GetMultiItemForecastPredictabilityScore(ScoredThroughput(portfolio, startDate, endDate));
+                return GetMultiItemForecastPredictabilityScore(unitThroughput.WithoutBlackoutDays(portfolio, startDate, endDate));
             }, logger);
-        }
-
-        private Throughput ScoredThroughput(Portfolio upperUnit, DateTime startDate, DateTime endDate)
-        {
-            var blackoutDays = blackoutPeriodService.GetEffectiveBlackoutDays(startDate, endDate).GetBlackoutDayIndices(startDate, endDate);
-            return GetThroughputForPortfolio(upperUnit, startDate, endDate).WithoutDays(blackoutDays);
         }
 
         public IEnumerable<Feature> GetInProgressFeaturesForPortfolio(Portfolio portfolio, DateTime asOfDate)
@@ -555,7 +540,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         private PeriodScore PredictabilityOfPeriod(Portfolio upperUnit, DateTime startDate, DateTime endDate)
             => new(
                 GetMultiItemForecastPredictabilityScoreForPortfolio(upperUnit, startDate, endDate).PredictabilityScore,
-                ScoredThroughput(upperUnit, startDate, endDate).Total > 0);
+                unitThroughput.WithoutBlackoutDays(upperUnit, startDate, endDate).Total > 0);
 
         public CycleTimePercentilesInfoDto GetCycleTimePercentilesInfoForPortfolio(Portfolio portfolio, DateTime startDate, DateTime endDate, int? definitionId = null)
         {

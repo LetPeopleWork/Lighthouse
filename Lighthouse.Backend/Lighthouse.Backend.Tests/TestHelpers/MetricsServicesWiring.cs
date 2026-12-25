@@ -35,6 +35,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.TryAddScoped<LeafUnitItems>();
             services.TryAddScoped<UpperUnitItems>();
             services.TryAddScoped<UnitItems>();
+            services.TryAddScoped<IUnitThroughput, UnitThroughput>();
             services.TryAddScoped<ITeamMetricsService, TeamMetricsService>();
             services.TryAddScoped<IUpperUnitMetricsService, UpperUnitMetricsService>();
 
