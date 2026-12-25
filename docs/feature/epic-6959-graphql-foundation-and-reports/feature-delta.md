@@ -230,6 +230,14 @@ The REST address of the list is not marked deprecated in S1. The plan does that 
 Built, reviewed, examined, mutation-tested and rebased onto `main`. The closing record, with what is knowingly open, is
 `docs/evolution/epic-6959-graphql-foundation-and-reports/evolution.md`. Next is #6970 (S2 to S5), as an nwdes feature of its own.
 
+## For the slices and modules that follow (maintainer, 2026-12-25)
+
+- **Start of #6970:** `creationBlockedByCap` and `communityCap` leave the list and get a field of their own on `Unit`, because they
+  answer "may I create another report?" and not "which reports are there?". The names are open, for example
+  `reportCreation { blockedByLimit freeLimit }`. Agreed by the maintainer.
+- **The first module with a right that belongs to no unit** (system admin settings, creating a unit): its design adds an access
+  declaration for it beside `[UnitRead]`, and ADR-301 describes it. The rules exist in `IRbacAdministrationService`.
+
 ## Open for DELIVER
 
 | Point | Owner |
