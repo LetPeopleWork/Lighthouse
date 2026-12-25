@@ -665,7 +665,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             foreach (var item in itemsWithTransitions)
             {
-                if (StateHistory.ResolveStateAsOf(item.SyncedTransitions, asOf) is not { } stateOnDay)
+                if (StateHistory.ResolveStateAsOf(item.SyncedTransitions, asOf, Clock.Zone) is not { } stateOnDay)
                 {
                     continue;
                 }

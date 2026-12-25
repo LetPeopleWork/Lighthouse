@@ -237,7 +237,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 .Select(transition => (transition.FeatureId, ToWorkItemStateTransition(transition))));
 
             return transitionsByFeature
-                .Select(entry => (FeatureId: entry.Key, StateOnDay: StateHistory.ResolveStateAsOf(entry.Value, asOfDate)))
+                .Select(entry => (FeatureId: entry.Key, StateOnDay: StateHistory.ResolveStateAsOf(entry.Value, asOfDate, Clock.Zone)))
                 .Where(entry => entry.StateOnDay != null)
                 .ToDictionary(
                     entry => entry.FeatureId,

@@ -142,6 +142,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
                 (service, team) => service.GetAgeInStatePercentilesForTeam(team, Start, End),
                 (service, portfolio) => service.GetAgeInStatePercentilesForPortfolio(portfolio, Start, End))];
 
+        /// <summary>The state an item in progress on <paramref name="day"/> is shown in when that day is asked about.</summary>
+        public string StateOn(DateTime day, string reference)
+            => Ask(
+                (service, team) => service.GetWipSnapshotForTeam(team, day).Single(item => item.ReferenceId == reference).State,
+                (service, portfolio) => service.GetFeatureStatesAsOf(
+                    portfolio, [.. service.GetInProgressFeaturesForPortfolio(portfolio, day)], day)[IdOf(reference)].State);
+
         public IReadOnlyDictionary<string, IReadOnlyDictionary<int, int>> CycleTimeData(int? definitionId = null)
             => Ask<IReadOnlyDictionary<string, IReadOnlyDictionary<int, int>>>(
                 (service, team) => service.GetCycleTimeDataForTeam(team, Start, End, definitionId)
