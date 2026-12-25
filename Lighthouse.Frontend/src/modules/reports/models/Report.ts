@@ -98,7 +98,7 @@ export interface IReportWindow {
 export interface IThenAndNow {
 	thenWindow: IReportWindow;
 	nowWindow: IReportWindow;
-	/** Not yet sent by the server; becomes required once it is. */
+	/** No screen shows it, so not every way of reading a report sends it. */
 	daysSinceThenEnded?: number;
 	thenRebuildable: boolean;
 	/** A metric the report never captured is missing here. */
@@ -171,14 +171,14 @@ const KNOWN_ABSENT_REASONS: readonly ReportAbsentReason[] = [
 ];
 
 /** A report frozen by a later version may give a reason this one does not know; refusing it would lose the whole report. */
-const absentReason = z
-	.string()
-	.nullable()
-	.transform((reason): ReportAbsentReason | null =>
-		reason === null
-			? null
-			: (KNOWN_ABSENT_REASONS.find((known) => known === reason) ?? "unknown"),
-	);
+export const absentReasonOf = (
+	reason: string | null,
+): ReportAbsentReason | null =>
+	reason === null
+		? null
+		: (KNOWN_ABSENT_REASONS.find((known) => known === reason) ?? "unknown");
+
+const absentReason = z.string().nullable().transform(absentReasonOf);
 
 const ReportValueSchema: z.ZodType<IReportValue> = z.object({
 	value: z.number().nullable(),

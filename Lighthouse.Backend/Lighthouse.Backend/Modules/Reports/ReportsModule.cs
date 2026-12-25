@@ -36,6 +36,11 @@ namespace Lighthouse.Backend.Modules.Reports
         }
 
         public static IRequestExecutorBuilder AddReportsToSchema(this IRequestExecutorBuilder schema)
-            => schema.AddTypeExtension<UnitReportsField>().AddType<ReportSummaryType>();
+            => schema
+                .AddTypeExtension<UnitReportsField>()
+                .AddTypeExtension<UnitReportField>()
+                .AddTypeExtension<UnitReportCreationField>()
+                .AddType<ReportSummaryType>()
+                .AddType<ReportCreationType>();
     }
 }

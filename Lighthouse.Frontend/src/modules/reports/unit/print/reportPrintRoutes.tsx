@@ -50,18 +50,18 @@ export interface PrintPagePorts {
  * hand over every service method.
  */
 export const usePrintPagePorts = (): PrintPagePorts => {
-	const { reportService, teamService, portfolioService } =
+	const { reportsApi, teamService, portfolioService } =
 		useContext(ApiServiceContext);
 	const { getTerm, isLoading, error, refetchTerminology } = useTerminology();
 	const wordsOf = useLevelWords();
 
 	const reads: PrintReadPort = useMemo(
 		() => ({
-			getReport: (owner, reportId) => reportService.getReport(owner, reportId),
+			getReport: (owner, reportId) => reportsApi.getReport(owner, reportId),
 			getTeam: (id) => teamService.getTeam(id),
 			getPortfolio: (id) => portfolioService.getPortfolio(id),
 		}),
-		[reportService, teamService, portfolioService],
+		[reportsApi, teamService, portfolioService],
 	);
 	const terms = useMemo(
 		() => ({

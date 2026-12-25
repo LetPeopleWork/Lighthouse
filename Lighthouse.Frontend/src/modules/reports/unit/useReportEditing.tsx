@@ -10,9 +10,11 @@ import {
 	reportQueryKeyOf,
 	reportsQueryKeyOf,
 } from "./reportOwner";
+import { isAReadNotAllowed } from "./reportReadFailures";
 import ReportWizard from "./wizard/ReportWizard";
 import {
 	COULD_NOT_LOAD_REPORT,
+	NO_ACCESS_TO_REPORT,
 	NO_LONGER_EXISTS,
 } from "./wizard/reportRefusalCopy";
 
@@ -36,7 +38,7 @@ const isNotFound = (error: unknown): boolean =>
 export const useReportEditing = (
 	owner: IReportOwner | undefined,
 ): ReportEditing => {
-	const { reportService } = useContext(ApiServiceContext);
+	const { reportsApi } = useContext(ApiServiceContext);
 	const queryClient = useQueryClient();
 	const [readingId, setReadingId] = useState<number | undefined>();
 	const [editing, setEditing] = useState<{
@@ -50,10 +52,14 @@ export const useReportEditing = (
 		try {
 			const report = await queryClient.query({
 				queryKey,
-				queryFn: () => reportService.getReport(reportOwner, reportId),
+				queryFn: () => reportsApi.getReport(reportOwner, reportId),
 			});
 			setEditing({ report, owner: reportOwner });
 		} catch (error) {
+			if (isAReadNotAllowed(error)) {
+				setFailure(NO_ACCESS_TO_REPORT);
+				return;
+			}
 			if (!isNotFound(error)) {
 				setFailure(COULD_NOT_LOAD_REPORT);
 				return;

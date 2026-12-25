@@ -36,7 +36,7 @@ const ReportView: React.FC<Readonly<ReportViewProps>> = ({
 	owner,
 	reportId,
 }) => {
-	const { reportService } = useContext(ApiServiceContext);
+	const { reportsApi } = useContext(ApiServiceContext);
 	const {
 		data: report,
 		isFetching,
@@ -44,7 +44,7 @@ const ReportView: React.FC<Readonly<ReportViewProps>> = ({
 		error,
 		refetch,
 	} = useReportRead(owner, reportId, () =>
-		reportService.getReport(owner, reportId),
+		reportsApi.getReport(owner, reportId),
 	);
 
 	useReportOpenedReporter(isError ? undefined : report);

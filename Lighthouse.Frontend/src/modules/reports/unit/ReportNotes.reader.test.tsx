@@ -105,6 +105,7 @@ const openTheReportBeforeTheRolesArrive = (owner: IReportOwner) => {
 				<ApiServiceContext.Provider
 					value={createMockApiServiceContext({
 						reportService: aReportHoldingNotes([NEWER, OLDER]),
+						reportsApi: aReportHoldingNotes([NEWER, OLDER]),
 						rbacService,
 					})}
 				>

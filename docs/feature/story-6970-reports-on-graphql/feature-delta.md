@@ -22,6 +22,7 @@ holds what is decided during DELIVER of #6970.
 | R3 | Work happens in the main checkout, without a lane. `origin/main` was merged into it first |
 | R4 | A missing right on a report says "You don't have access to this report." and names nobody to ask. The list text stays as shipped |
 | R5 | GraphQL writes no log line per request. The Error entry of an unexpected failure names the operation (`aa5493b24`). Replaces the last sentence of D10 of the Epic |
+| R7 | Before each slice push, `origin/main` is merged into the local `main`, without asking again. The full gates run on the merged code; a conflict that is not trivial is a stop |
 | R6 | `creationBlockedByCap` and `communityCap` leave the list for a field of their own on `Unit` (agreed before the start): `reportCreation { blockedByLimit freeLimit }`. The names were proposed by the host and not objected to |
 
 Still binding from the Epic: G3, G5, G8, G9, D3 to D9, and the corrections C1 to C3.
@@ -54,6 +55,7 @@ Replaces the local times in the Epic's list. All report test files together: 1,1
 | X4 | `ReportRefusalReason` is complete from the first slice on | An enum that grows per slice would change the contract four times |
 | X5 | `createdAt`, `lastEditedAt` and `daysSinceThenEnded` are not in the schema | No screen shows them; a field can be added when one does |
 | X6 | Opening "Edit" from the list without the right shows the approved access text | It is the same failed read of a report |
+| X7 | New types of the application live in `Modules/Reports/Domain`, not in `Models/Reports` as the design says (`ReportCreation` in S1) | The shared `Models` folder may only shrink; an architecture test refuses a new type there |
 
 GraphQL answers are not compressed, REST reads were: the server compresses GET only. For reports this is a few kilobytes. It matters for
 the Flow metrics (#6963), whose answers are large.

@@ -41,12 +41,15 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
             var reports = reader.ListForOwner(owner);
             var summaries = reports.Select(report => Summarise(report, owner, calendar)).ToList();
-            var premium = licenseService.CanUsePremiumFeatures();
-            var creationBlocked = templates.TrueForAll(template =>
-                !ReportCapPolicy.MayCreate(premium, reports.Count(report => report.TemplateKey == template.Key)));
+            var creation = CreationGiven(key => reports.Count(report => report.TemplateKey == key));
 
-            return ReportOutcome<ReportList>.Done(new ReportList(summaries, creationBlocked, ReportCapPolicy.CommunityCap));
+            return ReportOutcome<ReportList>.Done(new ReportList(summaries, creation.BlockedByLimit, creation.FreeLimit));
         }
+
+        public ReportOutcome<ReportCreation> Creation(ReportOwner owner)
+            => owners.Find(owner) is null
+                ? ReportOutcome<ReportCreation>.NotFound()
+                : ReportOutcome<ReportCreation>.Done(CreationGiven(key => reader.CountOfTemplate(owner, key)));
 
         public ReportOutcome<ReportsAcrossOwners> ListAcross(IReadOnlyCollection<ReportOwner> readable)
         {
@@ -110,6 +113,14 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             var outcome = Read(report, calendar);
             LogIfSlow(report, owner, timeProvider.GetElapsedTime(started).TotalMilliseconds);
             return outcome;
+        }
+
+        private ReportCreation CreationGiven(Func<string, int> countOfTemplate)
+        {
+            var premium = licenseService.CanUsePremiumFeatures();
+            var blocked = templates.TrueForAll(template => !ReportCapPolicy.MayCreate(premium, countOfTemplate(template.Key)));
+
+            return new ReportCreation(blocked, ReportCapPolicy.CommunityCap);
         }
 
         private ReportOutcome<ReportRead> Read(Report report, ReportCalendar calendar)

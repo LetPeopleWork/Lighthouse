@@ -18,10 +18,13 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
             // The unit was there when the request began, and may have been deleted since.
             if (reports.List(new ReportOwner(unit)).Value is not { } list)
             {
-                throw new GraphQLException(ErrorBuilder.New().SetMessage("No such unit.").SetCode(UnitRefusalCodes.NotFound).Build());
+                throw NoSuchUnit();
             }
 
-            return new UnitReports(list.CreationBlockedByCap, list.CommunityCap, list.Reports);
+            return new UnitReports(list.Reports);
         }
+
+        internal static GraphQLException NoSuchUnit()
+            => new(ErrorBuilder.New().SetMessage("No such unit.").SetCode(UnitRefusalCodes.NotFound).Build());
     }
 }

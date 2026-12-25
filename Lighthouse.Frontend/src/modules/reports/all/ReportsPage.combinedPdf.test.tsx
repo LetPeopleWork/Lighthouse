@@ -8,7 +8,6 @@ import {
 	type Mock,
 	vi,
 } from "vitest";
-import type { IReportService } from "../../../services/Api/ReportService";
 import {
 	aReportOn,
 	CANCEL,
@@ -50,6 +49,7 @@ import {
 } from "../../../tests/ReportsTestKit";
 import type { IReportOwner } from "../models/Report";
 import type { IReportAcrossOwners } from "../models/ReportsAcrossOwners";
+import type { IReportsApi } from "../ReportsApi";
 
 /**
  * One PDF of several reports, from the Reports page: the reader picks rows, presses Export PDF, and one print
@@ -72,7 +72,7 @@ const everyListedReport = [
 /** Each report read by its id, under its listed name; the ids in `failing` cannot be read. */
 const eachReportReads = (
 	failing: readonly number[] = [],
-): Mock<IReportService["getReport"]> =>
+): Mock<IReportsApi["getReport"]> =>
 	vi.fn((_owner: IReportOwner, reportId: number) =>
 		failing.includes(reportId)
 			? Promise.reject(new Error("the network dropped"))
@@ -125,7 +125,7 @@ const theRowsPdfIcon = (reportName: string, owner: typeof ZENITH) =>
 	});
 
 const listingAndReading = (
-	getReport: IReportService["getReport"],
+	getReport: IReportsApi["getReport"],
 	...reports: IReportAcrossOwners[]
 ) =>
 	aReportService({

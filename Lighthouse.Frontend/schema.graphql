@@ -6,6 +6,44 @@ type Query {
   unit(level: Int!, number: Int!): Unit @cost(weight: "10")
 }
 
+type Report {
+  id: Int!
+  name: String!
+  templateKey: String!
+  createdOn: LocalDate!
+  concurrencyToken: UUID!
+  shownMetricKeys: [String!]!
+  thenAndNow: ThenAndNow
+}
+
+type ReportCreation {
+  blockedByLimit: Boolean!
+  freeLimit: Int!
+}
+
+type ReportMetric {
+  key: String!
+  atThen: [ReportNumber!]!
+  atNow: [ReportNumber!]!
+}
+
+type ReportNumber {
+  number: String!
+  value: Float
+  sampleSize: Int
+  absentReason: String
+}
+
+type ReportPayload {
+  report: Report
+  refusal: ReportRefusal
+}
+
+type ReportRefusal {
+  reason: ReportRefusalReason!
+  earliestStart: LocalDate
+}
+
 type ReportSummary {
   id: Int!
   name: String!
@@ -14,21 +52,69 @@ type ReportSummary {
   thenRebuildable: Boolean
 }
 
+type ReportWindow {
+  start: LocalDate!
+  end: LocalDate!
+  lengthDays: Int!
+}
+
+type ThenAndNow {
+  thenWindow: ReportWindow!
+  nowWindow: ReportWindow!
+  thenRebuildable: Boolean!
+  metrics: [ReportMetric!]!
+}
+
 type Unit {
   level: Int!
   number: Int!
   reports: UnitReports! @cost(weight: "10")
+  report(id: Int!): ReportPayload! @cost(weight: "10")
+  reportCreation: ReportCreation! @cost(weight: "10")
 }
 
 type UnitReports {
-  creationBlockedByCap: Boolean!
-  communityCap: Int!
   reports: [ReportSummary!]!
+}
+
+enum ReportRefusalReason {
+  NAME_MISSING
+  NAME_TOO_LONG
+  TEMPLATE_NOT_SUPPORTED
+  THEN_TOO_SHORT
+  THEN_TOO_LONG
+  THEN_ENDS_IN_THE_FUTURE
+  THEN_BEFORE_CUTOFF
+  NOW_TOO_SHORT
+  NOW_TOO_LONG
+  NOW_BEFORE_CUTOFF
+  NOW_LENGTH_DIFFERS_FROM_THEN
+  NO_METRIC_SHOWN
+  UNKNOWN_METRIC
+  DUPLICATE_METRIC
+  METRIC_NOT_CAPTURED
+  REPORT_CAP_REACHED
+  NOT_ADMIN
+  OWNER_NOT_FOUND
+  NOT_SAVED
+  NOTE_TEXT_MISSING
+  NOTE_TEXT_TOO_LONG
+  NOTE_AUTHOR_UNKNOWN
+  NOTE_NOT_YOURS
+  ALREADY_GONE
+  NOT_FOUND
+  CHANGED_MEANWHILE
+  NEEDS_PREMIUM
+  TOO_MANY
 }
 
 "The `LocalDate` scalar type represents a date without time or time zone information."
 scalar LocalDate
   @specifiedBy(url: "https://scalars.graphql.org/chillicream/local-date.html")
+
+"The `UUID` scalar type represents a Universally Unique Identifier (UUID) as defined by RFC 9562."
+scalar UUID
+  @specifiedBy(url: "https://scalars.graphql.org/chillicream/uuid.html")
 
 "The purpose of the `cost` directive is to define a `weight` for GraphQL types, fields, and arguments. Static analysis can use these weights when calculating the overall cost of a query or response."
 directive @cost(

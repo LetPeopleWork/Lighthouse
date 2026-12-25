@@ -5,6 +5,7 @@ import { ApiError } from "../../../../services/Api/ApiError";
 import { useTerminology } from "../../../../services/TerminologyContext";
 import { parseLocalDate } from "../../../../utils/date/localDate";
 import type { IReportOwner } from "../../models/Report";
+import { isAReadNotAllowed } from "../reportReadFailures";
 import { LONG_DAY } from "./longDay";
 import type {
 	ReportWindowBounds,
@@ -62,6 +63,7 @@ export const useRefusalWords = (
 const COULD_NOT_CREATE = "The report couldn't be created. Try again.";
 export const COULD_NOT_SAVE = "The report couldn't be saved. Try again.";
 export const NO_LONGER_EXISTS = "This report no longer exists.";
+export const NO_ACCESS_TO_REPORT = "You don't have access to this report.";
 export const COULD_NOT_LOAD_REPORT =
 	"This report couldn't be loaded. Reload to try again.";
 const MADE_BY_A_NEWER_VERSION =
@@ -74,6 +76,7 @@ const isMadeByANewerVersion = (error: unknown): boolean =>
 
 /** What to say about a report read that asking again will not change; nothing for one that might. */
 export const finalFailureOf = (error: unknown): string | undefined => {
+	if (isAReadNotAllowed(error)) return NO_ACCESS_TO_REPORT;
 	if (isMadeByANewerVersion(error)) return MADE_BY_A_NEWER_VERSION;
 	if (error instanceof ApiError && error.code === 404) return NO_LONGER_EXISTS;
 	return undefined;

@@ -30,7 +30,6 @@ import type {
 	IReportsAcrossOwners,
 } from "../modules/reports/models/ReportsAcrossOwners";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
-import type { IReportService } from "../services/Api/ReportService";
 import type { IUsageDataService } from "../services/Api/UsageDataService";
 import { TerminologyProvider } from "../services/TerminologyContext";
 import {
@@ -45,7 +44,11 @@ import {
 	aTerminologyServiceAnswering,
 	theTermsAnswer,
 } from "./ReportPrintTestKit";
-import { aReportService, defaultTerms } from "./ReportsTestKit";
+import {
+	aReportService,
+	defaultTerms,
+	type ReportServices,
+} from "./ReportsTestKit";
 
 /**
  * Every report in one place, created and removed in bulk, from the reader's side: the Reports page with its
@@ -428,7 +431,7 @@ export type StructureLevels =
 export interface ReportsPageScene {
 	/** The levels of the structure; by default the two levels every installation starts with, in the instance's words. */
 	readonly levels?: StructureLevels;
-	readonly reportService?: IReportService;
+	readonly reportService?: ReportServices;
 	readonly permissions?: Permissions;
 	readonly licence?: Licence;
 	readonly usageDataService?: IUsageDataService;
@@ -462,7 +465,7 @@ export const renderTheReportsPage = (
 	scene: ReportsPageScene = {},
 ): RenderResult & {
 	user: ReturnType<typeof userEvent.setup>;
-	reportService: IReportService;
+	reportService: ReportServices;
 	queryClient: QueryClient;
 } => {
 	const reportService = scene.reportService ?? aReportService();
@@ -493,6 +496,7 @@ export const renderTheReportsPage = (
 			scene.levels ?? theTwoStartingLevelsIn(scene.terms ?? defaultTerms),
 		),
 		reportService,
+		reportsApi: reportService,
 		rbacService,
 		licensingService,
 		teamService: {

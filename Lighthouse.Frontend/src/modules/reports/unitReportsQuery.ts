@@ -4,8 +4,6 @@ export const unitReportsQuery = graphql(`
 	query UnitReports($level: Int!, $number: Int!) {
 		unit(level: $level, number: $number) {
 			reports {
-				creationBlockedByCap
-				communityCap
 				reports {
 					id
 					name
@@ -13,6 +11,10 @@ export const unitReportsQuery = graphql(`
 					createdOn
 					thenRebuildable
 				}
+			}
+			reportCreation {
+				blockedByLimit
+				freeLimit
 			}
 		}
 	}

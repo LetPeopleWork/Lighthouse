@@ -16,7 +16,7 @@ const config: CodegenConfig = {
 				useTypeImports: true,
 				// A scalar the schema gains later stops the generation until it is given a type here.
 				strictScalars: true,
-				scalars: { LocalDate: "string" },
+				scalars: { LocalDate: "string", UUID: "string" },
 			},
 		},
 	},
