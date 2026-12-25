@@ -171,6 +171,23 @@ export const windowsRelationOf = (
 		: { kind: "apart" };
 };
 
+const SAME_DAYS =
+	"Now and Then are the same days today. Now moves forward from tomorrow; the comparison becomes meaningful as days pass.";
+
+/** What the Then step says about days both windows share; null while they share none or cannot be told. */
+export const windowsRelationLineOf = (
+	draft: ThenAndNowDraft,
+	templates: IReportTemplates,
+): string | null => {
+	const relation = windowsRelationOf(draft, templates);
+	if (relation === null || relation.kind === "apart") return null;
+	if (relation.kind === "sameDays") return SAME_DAYS;
+	const until = parseLocalDate(relation.until);
+	return until === null
+		? null
+		: `Now overlaps Then until ${format(until, LONG_DAY)}`;
+};
+
 const daysFromTo = (startDay: Date, endDay: Date): string => {
 	const startFormat =
 		startDay.getFullYear() === endDay.getFullYear() ? "d MMM" : LONG_DAY;

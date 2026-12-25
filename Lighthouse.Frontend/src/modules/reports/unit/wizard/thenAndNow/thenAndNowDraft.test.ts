@@ -18,6 +18,7 @@ import {
 	thenRefusalOf,
 	windowDaysOf,
 	windowsOf,
+	windowsRelationLineOf,
 	windowsRelationOf,
 } from "./thenAndNowDraft";
 
@@ -56,11 +57,41 @@ describe("thenRefusalOf", () => {
 			expect(thenRefusalOf(draftWith({ thenLength }), templates)).toBeNull();
 		},
 	);
+});
 
-	it("refuses a whole number of days shorter than the server allows", () => {
-		expect(thenRefusalOf(draftWith({ thenLength: "0" }), templates)).toBe(
+describe("the shortest Then", () => {
+	it.each(["0", "-30"])("refuses a Then of %s days as too short", (days) => {
+		expect(thenRefusalOf(draftWith({ thenLength: days }), templates)).toBe(
 			"then-too-short",
 		);
+	});
+
+	it("is the one the server answers, not one of the wizard's own", () => {
+		const longer = { ...templates, minimumLengthDays: 21 };
+
+		expect(thenRefusalOf(draftWith({ thenLength: "20" }), longer)).toBe(
+			"then-too-short",
+		);
+		expect(thenRefusalOf(draftWith({ thenLength: "21" }), longer)).toBeNull();
+	});
+});
+
+describe("windowsRelationLineOf", () => {
+	it.each([
+		["ending before Now starts", "2026-10-16", null],
+		["ending inside Now", "2026-10-31", "Now overlaps Then until 31 Oct 2026"],
+		[
+			"ending today",
+			"2026-11-15",
+			"Now and Then are the same days today. Now moves forward from tomorrow; the comparison becomes meaningful as days pass.",
+		],
+	])("words a 30-day Then %s", (_, thenEnd, expected) => {
+		expect(
+			windowsRelationLineOf(
+				draftWith({ thenEnd, thenLength: "30" }),
+				midNovember,
+			),
+		).toBe(expected);
 	});
 });
 

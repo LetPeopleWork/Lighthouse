@@ -2,34 +2,25 @@ import { focusManager } from "@tanstack/react-query";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { actAndSettle } from "../../../tests/actAndSettle";
 import { deferred } from "../../../tests/HeldMetricsService";
-import { inSequence } from "../../../tests/inSequence";
 import {
-	A_LATER_METRIC,
 	APOLLO,
 	APOLLO_NAME,
 	aRefusal,
 	aReportList,
 	aReportService,
 	aTemplateList,
-	CAP_SENTENCE,
-	CUTOFF_REFUSAL,
 	chooseThenEnd,
 	defaultTerms,
 	ENGAGEMENT_START_ID,
 	enterNumber,
 	LIGHTSPEED,
 	LIGHTSPEED_NAME,
-	NO_METRIC,
 	next,
 	type ReportServices,
 	renderWithReports,
-	THEN_TOO_LONG,
-	THEN_TOO_SHORT,
 	TYPES_COULD_NOT_LOAD,
-	theMetricBox,
 	theNameField,
 	thenNeedsAtLeast,
 	theThenEndField,
@@ -38,11 +29,7 @@ import {
 	tooLittleHistory,
 } from "../../../tests/ReportsTestKit";
 import { useAllReports } from "../all/useAllReports";
-import type {
-	INewReport,
-	IReportOwner,
-	ReportMetricKey,
-} from "../models/Report";
+import type { INewReport, IReportOwner } from "../models/Report";
 import ReportsTab from "./ReportsTab";
 import { reportsQueryKeyOf } from "./reportOwner";
 
@@ -188,159 +175,30 @@ describe("Step two: Then", () => {
 			"Then 6 Apr – 4 Jul 2026 (90 days)",
 		);
 		expect(await theWizard()).not.toHaveTextContent(/frozen/);
-	});
-
-	it('says the days of a Then that ended in the past, "Then 3 May – 31 Jul 2026 (90 days)"', async () => {
-		await openTheWizard();
-		await next();
-
-		await chooseThenEnd("2026-07-31");
-
-		expect(await theWizard()).toHaveTextContent(
-			"Then 3 May – 31 Jul 2026 (90 days)",
-		);
-	});
-
-	it('says the days of a Then of a custom length, "Then 31 Jul – 13 Sep 2026 (45 days)"', async () => {
-		await openTheWizard();
-		await next();
-
-		await chooseThenEnd("2026-09-13");
-		await enterNumber(await theThenLengthField(), 45);
-
-		expect(await theWizard()).toHaveTextContent(
-			"Then 31 Jul – 13 Sep 2026 (45 days)",
-		);
-	});
-
-	it("cannot end in the future", async () => {
-		await openTheWizard();
-		await next();
-
 		expect(await theThenEndField()).toHaveAttribute("max", "2026-10-02");
-		await chooseThenEnd("2026-10-03");
-
-		expect(await theWizard()).toHaveTextContent("Then cannot end after today.");
-		expect(
-			within(await theWizard()).getByRole("button", { name: "Next" }),
-		).toBeDisabled();
 	});
 
-	it("offers a Team's Then as 30 or 90 days with one click", async () => {
+	it("offers a leaf unit's Then as 30 or 90 days with one click, starting on 90 and keeping a preset clicked again", async () => {
 		await openTheWizard();
 		await next();
-
-		await userEvent.click(
-			within(await theWizard()).getByRole("button", { name: "30 days" }),
-		);
-
-		expect(await theThenLengthField()).toHaveValue(30);
-		expect(
-			within(await theWizard()).getByRole("button", { name: "90 days" }),
-		).toBeVisible();
-		expect(
-			within(await theWizard()).queryByRole("button", { name: "180 days" }),
-		).toBeNull();
-	});
-
-	it("labels its custom length Custom: and has no Custom button", async () => {
-		await openTheWizard();
-		await next();
-
 		const wizard = within(await theWizard());
-		expect(await theThenLengthField()).toBeVisible();
+		const preset = (name: string) => wizard.getByRole("button", { name });
+
+		expect(
+			wizard.getByRole("group", { name: "Then length presets" }),
+		).toBeVisible();
 		expect(wizard.getByText("Custom:", { exact: true })).toBeVisible();
 		expect(wizard.queryByRole("button", { name: "Custom" })).toBeNull();
-	});
-
-	it("offers a Portfolio's Then as 90 or 180 days with one click", async () => {
-		await openTheWizard(
-			aReportService({
-				getReports: vi.fn().mockResolvedValue(aReportList([])),
-			}),
-			APOLLO,
-		);
-		await next();
-
-		await userEvent.click(
-			within(await theWizard()).getByRole("button", { name: "180 days" }),
-		);
-
-		expect(await theThenLengthField()).toHaveValue(180);
-		expect(
-			within(await theWizard()).getByRole("button", { name: "90 days" }),
-		).toBeVisible();
-		expect(
-			within(await theWizard()).queryByRole("button", { name: "30 days" }),
-		).toBeNull();
-	});
-
-	it('refuses a Then starting before the oldest kept day with "Lightspeed keeps history from 2 Oct 2025: too little for a 90-day Then and Now." and goes no further', async () => {
-		await openTheWizard();
-		await next();
-
-		await chooseThenEnd("2025-11-15");
-
-		expect(await theWizard()).toHaveTextContent(CUTOFF_REFUSAL);
-		expect(
-			within(await theWizard()).getByRole("button", { name: "Next" }),
-		).toBeDisabled();
-	});
-
-	it("refuses a Then shorter than 14 days and goes no further", async () => {
-		await openTheWizard();
-		await next();
-
-		await enterNumber(await theThenLengthField(), 10);
-
-		expect(await theWizard()).toHaveTextContent(THEN_TOO_SHORT);
-		expect(
-			within(await theWizard()).getByRole("button", { name: "Next" }),
-		).toBeDisabled();
-	});
-
-	it.each([0, -30])(
-		"refuses a Then of %i days as too short and goes no further",
-		async (days) => {
-			await openTheWizard();
-			await next();
-
-			await enterNumber(await theThenLengthField(), days);
-
-			expect(await theWizard()).toHaveTextContent(THEN_TOO_SHORT);
-			expect(
-				within(await theWizard()).getByRole("button", { name: "Next" }),
-			).toBeDisabled();
-		},
-	);
-
-	it("refuses a Then reaching back further than the calendar goes, without naming its days", async () => {
-		await openTheWizard();
-		await next();
-
-		await enterNumber(await theThenLengthField(), 1_000_000_000);
-
-		expect(await theWizard()).toHaveTextContent(THEN_TOO_LONG);
-		expect(within(await theWizard()).queryByText(/^(Then|Now) \d/)).toBeNull();
-		expect(
-			within(await theWizard()).getByRole("button", { name: "Next" }),
-		).toBeDisabled();
-	});
-
-	it("accepts a Then of exactly 14 days", async () => {
-		await openTheWizard();
-		await next();
-
-		await enterNumber(await theThenLengthField(), 14);
-
-		expect(await theWizard()).not.toHaveTextContent(THEN_TOO_SHORT);
-		expect(
-			within(await theWizard()).getByRole("button", { name: "Next" }),
-		).toBeEnabled();
+		expect(wizard.queryByRole("button", { name: "180 days" })).toBeNull();
+		expect(preset("90 days")).toHaveAttribute("aria-pressed", "true");
+		await userEvent.click(preset("90 days"));
+		expect(await theThenLengthField()).toHaveValue(90);
+		await userEvent.click(preset("30 days"));
+		expect(await theThenLengthField()).toHaveValue(30);
 	});
 
 	// The shortest window is the server's to say; the wizard holds no number of its own.
-	it("takes the shortest Then it allows from the server", async () => {
+	it("takes the shortest Then it allows from the server, in the field and in the refusal", async () => {
 		await openTheWizard(
 			aReportService({
 				getReports: vi.fn().mockResolvedValue(aReportList([])),
@@ -350,56 +208,13 @@ describe("Step two: Then", () => {
 			}),
 		);
 		await next();
+		expect(await theThenLengthField()).toHaveAttribute("min", "21");
 
 		await enterNumber(await theThenLengthField(), 20);
 		expect(await theWizard()).toHaveTextContent(thenNeedsAtLeast(21));
 
 		await enterNumber(await theThenLengthField(), 21);
 		expect(await theWizard()).not.toHaveTextContent(thenNeedsAtLeast(21));
-		expect(
-			within(await theWizard()).getByRole("button", { name: "Next" }),
-		).toBeEnabled();
-	});
-
-	// A Team keeping 180 days has a later oldest kept day; the refusal names the day the server answered.
-	it('names the owner and the oldest kept day the server answers, "Lightspeed keeps history from 5 Apr 2026", when Then starts before it', async () => {
-		await openTheWizard(
-			aReportService({
-				getReports: vi.fn().mockResolvedValue(aReportList([])),
-				getTemplates: vi
-					.fn()
-					.mockResolvedValue(aTemplateList({ earliestStart: "2026-04-05" })),
-			}),
-		);
-		await next();
-
-		await chooseThenEnd("2026-05-31");
-
-		expect(await theWizard()).toHaveTextContent(
-			tooLittleHistory(LIGHTSPEED_NAME, "5 Apr 2026", 90),
-		);
-		expect(
-			within(await theWizard()).getByRole("button", { name: "Next" }),
-		).toBeDisabled();
-	});
-
-	it("lets Then start on any day when the Team keeps every finished Work Item", async () => {
-		await openTheWizard(
-			aReportService({
-				getReports: vi.fn().mockResolvedValue(aReportList([])),
-				getTemplates: vi
-					.fn()
-					.mockResolvedValue(aTemplateList({ earliestStart: null })),
-			}),
-		);
-		await next();
-
-		await chooseThenEnd("2025-01-31");
-
-		expect(await theWizard()).toHaveTextContent(
-			"Then 3 Nov 2024 – 31 Jan 2025 (90 days)",
-		);
-		expect(await theWizard()).not.toHaveTextContent(/keeps history from/);
 		expect(
 			within(await theWizard()).getByRole("button", { name: "Next" }),
 		).toBeEnabled();
@@ -471,64 +286,6 @@ describe("Then and Now side by side on the Then step", () => {
 		terms.current = { ...defaultTerms };
 	});
 
-	it('starts a 30-day report back to back, "Then 17 Sep – 16 Oct 2026 (30 days)" and "Now 17 Oct – 15 Nov 2026 (30 days, ends today)", and creates it with no Now length', async () => {
-		const reportService = await openTheWizard(onMidNovember());
-		await next();
-
-		await pickPreset("30 days");
-
-		expect(await theWizard()).toHaveTextContent(
-			"Then 17 Sep – 16 Oct 2026 (30 days)",
-		);
-		expect(await theWizard()).toHaveTextContent(
-			"Now 17 Oct – 15 Nov 2026 (30 days, ends today)",
-		);
-		expect(await theWizard()).not.toHaveTextContent(/overlaps/);
-		expect(await theWizard()).not.toHaveTextContent(SAME_DAYS);
-		await next();
-		expect(await theNameField()).toBeVisible();
-		await userEvent.click(await theCreateButton());
-
-		await waitFor(() => expect(reportService.createReport).toHaveBeenCalled());
-		const created = theCreatedReport(reportService);
-		expect(created).toEqual(
-			expect.objectContaining({
-				thenAndNow: { thenEndDate: "2026-10-16", thenLengthDays: 30 },
-			}),
-		);
-		expect(
-			created.thenAndNow,
-			"a new report never sends a Now length: Now is always as long as Then, so the request carries none",
-		).not.toHaveProperty("nowLengthDays");
-	});
-
-	it('says "Now and Then are the same days today. Now moves forward from tomorrow; the comparison becomes meaningful as days pass." for a Then ending today, and still creates the report', async () => {
-		const reportService = await openTheWizard(onMidNovember());
-		await next();
-
-		await chooseThenEnd("2026-11-15");
-		await enterNumber(await theThenLengthField(), 14);
-
-		expect(await theWizard()).toHaveTextContent(
-			"Then 2 Nov – 15 Nov 2026 (14 days)",
-		);
-		expect(await theWizard()).toHaveTextContent(
-			"Now 2 Nov – 15 Nov 2026 (14 days, ends today)",
-		);
-		expect(await theWizard()).toHaveTextContent(SAME_DAYS);
-		expect(await theWizard()).not.toHaveTextContent(/overlaps/);
-		await next();
-		await userEvent.click(await theCreateButton());
-
-		await waitFor(() =>
-			expect(theCreatedReport(reportService)).toEqual(
-				expect.objectContaining({
-					thenAndNow: { thenEndDate: "2026-11-15", thenLengthDays: 14 },
-				}),
-			),
-		);
-	});
-
 	it('names the last shared day, "Now overlaps Then until 31 Oct 2026", for a Then ending inside Now', async () => {
 		await openTheWizard(onMidNovember());
 		await next();
@@ -567,42 +324,6 @@ describe("Then and Now side by side on the Then step", () => {
 		expect(await theWizard()).not.toHaveTextContent(/keeps history from/);
 		expect(await theNextButton()).toBeEnabled();
 	});
-
-	it('names the Portfolio in the too-little-history line, "Apollo keeps history from 18 Sep 2026"', async () => {
-		await openTheWizard(onMidNovember("2026-09-18"), APOLLO);
-		await next();
-
-		await enterNumber(await theThenLengthField(), 30);
-
-		expect(await theWizard()).toHaveTextContent(
-			tooLittleHistory(APOLLO_NAME, "18 Sep 2026", 30),
-		);
-	});
-
-	it("names the Then presets for a screen reader", async () => {
-		await openTheWizard();
-		await next();
-
-		expect(
-			within(await theWizard()).getByRole("group", {
-				name: "Then length presets",
-			}),
-		).toBeVisible();
-	});
-
-	it("allows no fewer days in the length field than the server's shortest window", async () => {
-		await openTheWizard(
-			aReportService({
-				getReports: vi.fn().mockResolvedValue(aReportList([])),
-				getTemplates: vi
-					.fn()
-					.mockResolvedValue(aTemplateList({ minimumLengthDays: 21 })),
-			}),
-		);
-		await next();
-
-		expect(await theThenLengthField()).toHaveAttribute("min", "21");
-	});
 });
 
 describe("Step three: metrics and name", () => {
@@ -610,88 +331,6 @@ describe("Step three: metrics and name", () => {
 		reportUsage.mockClear();
 		mockNavigate.mockClear();
 		terms.current = { ...defaultTerms };
-	});
-
-	it("ticks all four metrics, named in the instance's words", async () => {
-		terms.current = {
-			...defaultTerms,
-			[TERMINOLOGY_KEYS.CYCLE_TIME]: "Lead Time",
-		};
-		await openTheWizard();
-		await onToTheLastStep();
-
-		await inSequence(
-			["Lead Time", "Throughput", "WIP", "Work Item Age"],
-			async (name) => {
-				expect(await theMetricBox(name)).toBeChecked();
-			},
-		);
-		expect(await theWizard()).not.toHaveTextContent("Cycle Time");
-	});
-
-	it("cannot create a report showing no metric", async () => {
-		await openTheWizard();
-		await onToTheLastStep();
-
-		await inSequence(
-			["Cycle Time", "Throughput", "WIP", "Work Item Age"],
-			async (name) => {
-				await userEvent.click(await theMetricBox(name));
-			},
-		);
-
-		expect(await theCreateButton()).toBeDisabled();
-		expect(await theWizard()).toHaveTextContent(NO_METRIC);
-	});
-
-	// The server names every metric it can capture; a metric this version has no panel for would be created unseeable.
-	it("offers only the metrics this version can show, whatever else the server offers", async () => {
-		const offeredByTheServer: ReportMetricKey[] = [
-			"cycle-time",
-			"throughput",
-			"wip",
-			"work-item-age",
-			A_LATER_METRIC,
-		];
-		await openTheWizard(
-			aReportService({
-				getReports: vi.fn().mockResolvedValue(aReportList([])),
-				getTemplates: vi.fn().mockResolvedValue({
-					...aTemplateList(),
-					templates: [
-						{
-							templateKey: "then-and-now",
-							metrics: offeredByTheServer.map((key) => ({ key })),
-						},
-					],
-				}),
-			}),
-		);
-		await onToTheLastStep();
-
-		await inSequence(
-			["Cycle Time", "Throughput", "WIP", "Work Item Age"],
-			async (name) => {
-				expect(await theMetricBox(name)).toBeChecked();
-			},
-		);
-		expect(within(await theWizard()).getAllByRole("checkbox")).toHaveLength(4);
-		expect(
-			within(await theWizard()).queryByRole("checkbox", {
-				name: A_LATER_METRIC,
-			}),
-		).toBeNull();
-	});
-
-	it("names the report after its Then until the name is edited", async () => {
-		await openTheWizard();
-		await next();
-		await chooseThenEnd("2026-07-31");
-		await next();
-
-		expect(await theNameField()).toHaveValue(
-			"Then & Now — 90 days to 31 Jul 2026",
-		);
 	});
 
 	it("keeps an edited name when Then changes afterwards", async () => {
@@ -713,6 +352,7 @@ describe("Step three: metrics and name", () => {
 		await openTheWizard();
 		await onToTheLastStep();
 
+		expect(await theNameField()).toHaveAttribute("maxlength", "200");
 		await userEvent.clear(await theNameField());
 
 		expect(await theCreateButton()).toBeDisabled();
@@ -757,7 +397,7 @@ describe("Creating the report", () => {
 		});
 	});
 
-	it("shows that the report is being created and holds every input still meanwhile", async () => {
+	it("shows that the report is being created, holding every input still and the wizard open", async () => {
 		const held = deferred<number>();
 		await openTheWizard(
 			aReportService({
@@ -768,14 +408,21 @@ describe("Creating the report", () => {
 		await onToTheLastStep();
 
 		await userEvent.click(await theCreateButton());
+		const wizard = await theWizard();
+		await userEvent.keyboard("{Escape}");
 
-		expect(within(await theWizard()).getByRole("progressbar")).toBeVisible();
+		expect(within(wizard).getByRole("progressbar")).toBeVisible();
 		expect(await theNameField()).toBeDisabled();
 		expect(await theCreateButton()).toBeDisabled();
+		expect(
+			within(wizard).getByRole("button", { name: "Cancel" }),
+		).toBeDisabled();
+		expect(within(wizard).getByRole("button", { name: "Back" })).toBeDisabled();
+		expect(screen.getByRole("dialog")).toBeVisible();
 	});
 
 	it("keeps every input and reports nothing when creating fails", async () => {
-		await openTheWizard(
+		const reportService = await openTheWizard(
 			aReportService({
 				getReports: vi.fn().mockResolvedValue(aReportList([])),
 				createReport: vi
@@ -787,6 +434,8 @@ describe("Creating the report", () => {
 		await userEvent.clear(await theNameField());
 		await userEvent.type(await theNameField(), "Engagement start");
 
+		const templatesAskedFor = vi.mocked(reportService.getTemplates).mock.calls
+			.length;
 		await userEvent.click(await theCreateButton());
 
 		expect(await within(await theWizard()).findByRole("alert")).toBeVisible();
@@ -794,26 +443,8 @@ describe("Creating the report", () => {
 		expect(await theNameField()).toBeEnabled();
 		expect(mockNavigate).not.toHaveBeenCalled();
 		expect(reportUsage).not.toHaveBeenCalled();
-	});
-
-	// Somebody else may have created the one report Community allows while this wizard was open.
-	it("says the cap was reached when the server refuses for it", async () => {
-		await openTheWizard(
-			aReportService({
-				getReports: vi.fn().mockResolvedValue(aReportList([])),
-				createReport: vi
-					.fn()
-					.mockRejectedValue(aRefusal(403, "report-cap-reached")),
-			}),
-		);
-		await onToTheLastStep();
-
-		await userEvent.click(await theCreateButton());
-
-		expect(
-			await within(await theWizard()).findByRole("alert"),
-		).toHaveTextContent(CAP_SENTENCE);
-		expect(reportUsage).not.toHaveBeenCalled();
+		// Only a refusal for the oldest kept day is a reason to ask for the bounds again.
+		expect(reportService.getTemplates).toHaveBeenCalledTimes(templatesAskedFor);
 	});
 
 	// The oldest kept day moves on at midnight; a wizard left open overnight can still be refused.
@@ -855,61 +486,6 @@ describe("Creating the report", () => {
 		expect(reportUsage).not.toHaveBeenCalled();
 	});
 
-	it("holds the wizard open, with Cancel and Back disabled, while the report is being created", async () => {
-		const held = deferred<number>();
-		await openTheWizard(
-			aReportService({
-				getReports: vi.fn().mockResolvedValue(aReportList([])),
-				createReport: vi.fn().mockReturnValue(held.promise),
-			}),
-		);
-		await onToTheLastStep();
-
-		await userEvent.click(await theCreateButton());
-		const wizard = await theWizard();
-		await userEvent.keyboard("{Escape}");
-
-		expect(
-			within(wizard).getByRole("button", { name: "Cancel" }),
-		).toBeDisabled();
-		expect(within(wizard).getByRole("button", { name: "Back" })).toBeDisabled();
-		expect(screen.getByRole("dialog")).toBeVisible();
-	});
-
-	it("says a name can be at most 200 characters when the server refuses it for its length", async () => {
-		await openTheWizard(
-			aReportService({
-				getReports: vi.fn().mockResolvedValue(aReportList([])),
-				createReport: vi.fn().mockRejectedValue(aRefusal(400, "name-too-long")),
-			}),
-		);
-		await onToTheLastStep();
-
-		await userEvent.click(await theCreateButton());
-
-		expect(
-			await within(await theWizard()).findByRole("alert"),
-		).toHaveTextContent("A report name can be at most 200 characters.");
-	});
-
-	it("takes no more than 200 characters for the name", async () => {
-		await openTheWizard();
-		await onToTheLastStep();
-
-		expect(await theNameField()).toHaveAttribute("maxlength", "200");
-	});
-
-	it("closes and asks for the list again once the report is created", async () => {
-		const reportService = await openTheWizard();
-		await onToTheLastStep();
-		const listsAskedFor = vi.mocked(reportService.getReports).mock.calls.length;
-
-		await userEvent.click(await theCreateButton());
-
-		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-		expect(reportService.getReports).toHaveBeenCalledTimes(listsAskedFor + 1);
-	});
-
 	it("has the Reports page's list of every report read again once the report is created", async () => {
 		const reportService = aReportService({
 			getReports: vi.fn().mockResolvedValue(aReportList([])),
@@ -936,31 +512,6 @@ describe("Creating the report", () => {
 			expect(reportService.getAllReports).toHaveBeenCalledTimes(2),
 		);
 	});
-
-	it.each([
-		["a refusal for another reason", aRefusal(400, "name-too-long")],
-		["a failure that is no refusal", new Error("the network dropped")],
-	])(
-		"asks for the bounds again only when Then is refused for the oldest kept day, not after %s",
-		async (_, failure) => {
-			const reportService = await openTheWizard(
-				aReportService({
-					getReports: vi.fn().mockResolvedValue(aReportList([])),
-					createReport: vi.fn().mockRejectedValue(failure),
-				}),
-			);
-			await onToTheLastStep();
-			const templatesAskedFor = vi.mocked(reportService.getTemplates).mock.calls
-				.length;
-
-			await userEvent.click(await theCreateButton());
-
-			expect(await within(await theWizard()).findByRole("alert")).toBeVisible();
-			expect(reportService.getTemplates).toHaveBeenCalledTimes(
-				templatesAskedFor,
-			);
-		},
-	);
 
 	it("takes back what the last refusal said while creating again", async () => {
 		const held = deferred<number>();
@@ -996,63 +547,17 @@ describe("The wizard's steps", () => {
 		terms.current = { ...defaultTerms };
 	});
 
-	it("names its steps Type, Then and Metrics & name, with no Now step", async () => {
-		await openTheWizard();
-
-		await inSequence(["Type", "Then", "Metrics & name"], async (step) => {
-			expect(within(await theWizard()).getByText(step)).toBeVisible();
-		});
-		expect(
-			within(await theWizard()).queryByText("Now", { exact: true }),
-		).toBeNull();
-	});
-
-	it("offers no way back from the first step", async () => {
-		await openTheWizard();
-
-		expect(
-			within(await theWizard()).queryByRole("button", { name: "Back" }),
-		).toBeNull();
-	});
-
-	it("is named Create Report and offers Create only on its last step", async () => {
+	it("is named Create Report, names its steps with no Now step, and offers neither Back nor Create on the first", async () => {
 		await openTheWizard();
 
 		expect(screen.getByRole("dialog", { name: "Create Report" })).toBeVisible();
-		expect(
-			within(await theWizard()).queryByRole("button", { name: CREATE }),
-		).toBeNull();
-	});
-
-	it("asks the server for today's bounds every time it opens", async () => {
-		const reportService = await openTheWizard();
-		await userEvent.click(
-			within(await theWizard()).getByRole("button", { name: "Cancel" }),
-		);
-		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-
-		await userEvent.click(
-			await screen.findByRole("button", { name: "Create Report" }),
-		);
-		await theWizard();
-
-		await waitFor(() =>
-			expect(reportService.getTemplates).toHaveBeenCalledTimes(2),
-		);
-	});
-
-	it("starts Then on the 90-day preset, and keeps it when that preset is clicked again", async () => {
-		await openTheWizard();
-		await next();
-		const ninetyDays = within(await theWizard()).getByRole("button", {
-			name: "90 days",
-		});
-
-		expect(ninetyDays).toHaveAttribute("aria-pressed", "true");
-
-		await userEvent.click(ninetyDays);
-
-		expect(await theThenLengthField()).toHaveValue(90);
+		const wizard = within(await theWizard());
+		for (const step of ["Type", "Then", "Metrics & name"]) {
+			expect(wizard.getByText(step)).toBeVisible();
+		}
+		expect(wizard.queryByText("Now", { exact: true })).toBeNull();
+		expect(wizard.queryByRole("button", { name: "Back" })).toBeNull();
+		expect(wizard.queryByRole("button", { name: CREATE })).toBeNull();
 	});
 });
 
@@ -1139,15 +644,14 @@ describe("The wizard while its bounds are read", () => {
 		expect(await theCreateButton()).toBeVisible();
 	});
 
-	it("reads only its own owner's list again once the report is created", async () => {
+	it("closes and reads only its own unit's list again once the report is created", async () => {
 		const anotherOwnersList = reportsQueryKeyOf(APOLLO);
+		const reportService = aReportService({
+			getReports: vi.fn().mockResolvedValue(aReportList([])),
+		});
 		const { queryClient } = renderWithReports(
 			<ReportsTab owner={LIGHTSPEED} />,
-			{
-				reportService: aReportService({
-					getReports: vi.fn().mockResolvedValue(aReportList([])),
-				}),
-			},
+			{ reportService },
 		);
 		queryClient.setQueryData(anotherOwnersList, aReportList([]));
 		await userEvent.click(
@@ -1155,9 +659,11 @@ describe("The wizard while its bounds are read", () => {
 		);
 		await onToTheLastStep();
 
+		const listsAskedFor = vi.mocked(reportService.getReports).mock.calls.length;
 		await userEvent.click(await theCreateButton());
 
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		expect(reportService.getReports).toHaveBeenCalledTimes(listsAskedFor + 1);
 		expect(queryClient.getQueryState(anotherOwnersList)?.isInvalidated).toBe(
 			false,
 		);

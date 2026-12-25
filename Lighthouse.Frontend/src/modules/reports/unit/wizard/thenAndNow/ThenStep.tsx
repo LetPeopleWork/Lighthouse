@@ -1,9 +1,6 @@
 import { Stack, TextField, Typography } from "@mui/material";
-import { format } from "date-fns";
 import type React from "react";
-import { parseLocalDate } from "../../../../../utils/date/localDate";
 import { FROZEN_NOTE } from "../frozenNote";
-import { LONG_DAY } from "../longDay";
 import { useRefusalWords, windowRefusalCopyFor } from "../reportRefusalCopy";
 import type { ReportTypeStepProps } from "../reportTypes";
 import {
@@ -12,27 +9,14 @@ import {
 	type ThenAndNowDraft,
 	thenEndOf,
 	thenRefusalOf,
-	type WindowsRelation,
 	windowDaysOf,
 	windowsOf,
-	windowsRelationOf,
+	windowsRelationLineOf,
 } from "./thenAndNowDraft";
 import WindowLengthControl from "./WindowLengthControl";
 
-const SAME_DAYS =
-	"Now and Then are the same days today. Now moves forward from tomorrow; the comparison becomes meaningful as days pass.";
-
 const daysOf = (window: ReportWindow): string | null =>
 	windowDaysOf(window.start, window.end);
-
-const relationLineOf = (relation: WindowsRelation | null): string | null => {
-	if (relation === null || relation.kind === "apart") return null;
-	if (relation.kind === "sameDays") return SAME_DAYS;
-	const until = parseLocalDate(relation.until);
-	return until === null
-		? null
-		: `Now overlaps Then until ${format(until, LONG_DAY)}`;
-};
 
 const ThenStep: React.FC<Readonly<ReportTypeStepProps<ThenAndNowDraft>>> = ({
 	owner,
@@ -47,7 +31,7 @@ const ThenStep: React.FC<Readonly<ReportTypeStepProps<ThenAndNowDraft>>> = ({
 }) => {
 	const end = thenEndOf(draft, templates);
 	const windows = windowsOf(draft, templates);
-	const relationLine = relationLineOf(windowsRelationOf(draft, templates));
+	const relationLine = windowsRelationLineOf(draft, templates);
 	const refusalWordsFor = useRefusalWords(owner, ownerName);
 	const refusal = frozen ? null : thenRefusalOf(draft, templates);
 	const locked = disabled || frozen;
