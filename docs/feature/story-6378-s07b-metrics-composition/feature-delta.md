@@ -413,3 +413,17 @@ RED seen (17 of 17, each because a class does not exist yet), five expected valu
 | The verification commands name `OldMetricsContractsAreNotSpreadArchUnitTest`, which does not exist, and leave out the module layout rule | The first is written in A5, as decided for A1 and A2. The layout rule runs with the Architecture tests the crafter and the host run for every slice; the command list stays. |
 | The obligations are cited (L2/F185, L2/F186) but not listed in the packet | They stand in the design record as the two cases of law L2. No second list. |
 | A previous count of 0 gives "up" | Decided: counts keep their zero, it is a real number (maintainer, 2026-12-24). |
+
+### Review of A3 (2026-12-25)
+
+No defect in behaviour: the moved bodies and cache keys are unchanged, no test is lost, and the answers of `a5e4f56d5` and `8b7f244d5` are
+identical (366 responses, 3 tables). The record says rejected on three points of form; the host closes them here, without a second round:
+
+| Finding | Ruling |
+|---|---|
+| A verification command selects no test (`OldMetricsContractsAreNotSpreadArchUnitTest`) | Known; that test is written in A5. |
+| `TeamMetricsService` keeps its name although A3 touches it (M8) | It goes away with M1 in part B. Renaming a class that is about to be deleted only adds changes. New code uses unit and level. |
+| `InfoMetric` and `InSizeChartWindow` are still on the base class | Both go in A4 with the base class; the window goes to `ItemSizes`. The list in the rule test names them. |
+| The craft record does not name the level and reason of each refactoring | The commit messages say what each commit does; the record stays. |
+
+Seen while building: the age per day of the charts gives 1 for an item without a start date, `WorkItemBase.AgeOnDay` gives 0. Not changed.
