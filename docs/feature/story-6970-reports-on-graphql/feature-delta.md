@@ -29,6 +29,8 @@ holds what is decided during DELIVER of #6970.
 | R10 | S3 is pushed after a shorter set (2026-12-26): both builds, the backend tests of reports, GraphQL and the architecture, the frontend tests of reports and of the API services, and the browser tests of reports. CI runs the rest. The full gates run once at the end of the Story |
 | R11 | The oracle of S4 was rejected in three review rounds. It goes to a fourth, focused one: the plan names the existing page tests for the loading and failure look, and only that change is judged (2026-12-26) |
 | R12 | S4 is pushed after the shorter gate set too, its backend groups run one by one and timed. The full gates run once at the end of the Story. A fix gets a focused review by the same reviewer; the review of the whole Story stays full (2026-12-26) |
+| R13 | S4 gets no push of its own. Everything not pushed yet goes out in one push once the whole Story was examined (2026-12-26). Replaces R12's push of S4; the full gates run before that push |
+| R14 | A note added while the list of notes is still loading can stay hidden until the next read. It was so before this Story, the note is saved, and it is left as it is: no fix and no Bug (2026-12-26) |
 
 Still binding from the Epic: G3, G5, G8, G9, D3 to D9, and the corrections C1 to C3.
 

@@ -6,8 +6,8 @@ Runs in AFK mode. Marker: `.nwave/afk.json`.
 |---|---|
 | S1 open a report, creation limit | on `origin/main`, CI green (run 51780232625) |
 | S2 create, edit, delete, templates | on `origin/main`, CI green (run 51920254369) |
-| S3 notes | built, refactored, reviewed, mutation run done. Next: merge `origin/main`, the shorter set of R10, push |
-| S4 the page of all reports, REST deprecated | not started; the text for the oracle is `.nwave/6970-s4-ad.full.md` |
+| S3 notes | on `origin/main`, CI green |
+| S4 the page of all reports, REST deprecated | built and refactored; its two reviews and its mutation run are under way. No push of its own (R13) |
 
 After S4: refactoring, review and EXAMINE of the whole Story, mutation of what changed since, the full gates, push, hold.
 
