@@ -549,3 +549,39 @@ slice, no review windows). The run holds again after the final gates of part B.
 - Reusable briefs and scripts lie in `.nwave/scratch-6378/a5/` (not in git): the common brief for every agent, the review briefs, the brief for moving
   slow tests, the gate runner, the CI warnings check and the mutation score of changed lines. Paths in them that start with
   `/tmp/claude-1000/s/` belong to the old session and need replacing.
+
+## Part B: start and design (2026-12-26)
+
+The commits of part A's wrap-up were rebased onto `origin/main` without a conflict; both builds are green. The nwdes feature is
+`story-6378-b-one-contract`. Its answers are compared with `d5b62805f`.
+
+**Classes the slices add** (constructor parameters in brackets; none needs a suppression)
+
+| Class | What it answers | Interface lives in |
+|---|---|---|
+| `UnitSizeMetrics` (6) | Item sizes for any unit; the size process behaviour chart and size against estimate take an upper unit | `Application` |
+| `SleRisk` (5) | SLE risk of a leaf unit | `Contracts` from B3 |
+| `WorkOnFeatures` (5) | Features a leaf unit works on or has left to do, forecast input candidates | `Application` |
+| `LeafUnitCreatedItems` (4) | Created items per day | `Contracts` from B3 |
+| `LeafUnitThroughputMetrics` (5) | Throughput chart and predictability score with a filter mode | `Application` |
+| `LeafUnitItems`, `UpperUnitItems` (5 each) | The lists of the items themselves, the remembered ones included | `Contracts` from B3 |
+
+**Choices the accepted design left open** (engineering, open to revision)
+
+- An interface goes to `Contracts` only when another context asks it, because the rule on published types compares both ways and does not
+  count the API. `IUnitMetrics` and `IUnitThroughput` move there in B3 as well.
+- B1 already takes the two filter-mode overloads off `ITeamMetricsService`; its only caller, `ThroughputViewQuery`, moves with them.
+  Otherwise the forwarder needs 8 constructor parameters.
+- `LeafUnitBlockedHistory` and `UpperUnitBlockedHistory` stay apart: they read two stores, and merging them would change answers.
+
+**Trap for B3:** the old `GetBlackoutAwareThroughputForTeam` without a mode respects the unit's filter setting. The new
+`IUnitThroughput.WithoutBlackoutDays` without a mode does not filter, and the call compiles. Each such caller passes
+`ThroughputFilterMode.RespectTeamSetting`.
+
+**Differences between the levels found now, for the maintainer.** Both are older than this Story, no reason is written down, and part B
+does not change them:
+
+| # | Question | Leaf unit | Upper unit |
+|---|---|---|---|
+| L12 | Which items were blocked on a past day? | Every item that was blocked then, also when it is closed by now | Only Features that are still open today |
+| L13 | Since when is a listed item blocked? | Past day: not given. Today: the day it entered its state | Past day: the day it entered its state. In the list of items in progress: the start of its open blocked spell |

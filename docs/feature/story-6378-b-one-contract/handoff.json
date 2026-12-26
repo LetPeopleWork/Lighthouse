@@ -1,31 +1,4810 @@
 {
 "counters": {
-"F": 21,
+"C": 2,
+"D": 8,
+"F": 238,
+"K": 18,
+"L": 5,
 "P": 4,
-"S": 4
+"S": 4,
+"T": 4,
+"Y": 8
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"boundaries": {
+"dependency_direction": "F45",
+"driven_ports": [
+"F42",
+"F43",
+"F44"
+],
+"driving_port": "F41"
+},
+"claims": [
+{
+"admitted_input": "F82",
+"bypass": "F84",
+"constructor": "The signatures of UnitSizeMetrics, SleRisk, WorkOnFeatures, LeafUnitCreatedItems, LeafUnitThroughputMetrics and the two item readers",
+"consumer": "Controllers, Forecasting, Refinement, Reports, Work Items, the Feature list",
+"harm": "F81",
+"id": "C1",
+"owner": "Flow metrics",
+"proposition": "F80",
+"public_observation": "F83"
+},
+{
+"admitted_input": "F87",
+"bypass": "F89",
+"constructor": "FlowMetricsModule",
+"consumer": "Every caller of the old contracts",
+"harm": "F86",
+"id": "C2",
+"owner": "Flow metrics",
+"proposition": "F85",
+"public_observation": "F88"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F95",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F94"
+},
+{
+"axis": "Inhabitation",
+"basis": "F96",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F94"
+},
+{
+"axis": "PublicReachability",
+"basis": "F97",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F94"
+},
+{
+"axis": "Liveness",
+"basis": "F98",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F94"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F30"
+},
+{
+"id": "K2",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F31"
+},
+{
+"id": "K3",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F32"
+},
+{
+"id": "K4",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F33"
+},
+{
+"id": "K5",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F34"
+},
+{
+"id": "K6",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F35"
+},
+{
+"id": "K7",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F36"
+},
+{
+"id": "K8",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F37"
+},
+{
+"id": "K9",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F38"
+},
+{
+"id": "K10",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F39"
+},
+{
+"id": "K11",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F40"
+},
+{
+"id": "K12",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F11"
+},
+{
+"id": "K13",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F12"
+},
+{
+"id": "K14",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F13"
+},
+{
+"id": "K15",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F14"
+},
+{
+"id": "K16",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F15"
+},
+{
+"id": "K17",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F16"
+},
+{
+"id": "K18",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F17"
+}
+],
+"constructors": [
+{
+"name": "UnitSizeMetrics",
+"signature": "UnitSizeMetrics(ILogger<UnitSizeMetrics>, UpperUnitItems, ItemSizes, IFeatureRepository, UnitMetricsCaches, ILighthouseClock) : IUnitSizeMetrics with ForSizeChart(Unit,DateTime,DateTime), Percentiles(Unit,DateTime,DateTime), PercentilesComparison(Unit,DateTime,DateTime), ProcessBehaviour(Portfolio,DateTime,DateTime,DateOnly?), AgainstEstimate(PortfolioOnItsConnection,DateTime,DateTime)"
+},
+{
+"name": "SleRisk",
+"signature": "SleRisk(ILogger<SleRisk>, LeafUnitItems, ITeamForecastWindow, UnitMetricsCaches, ILighthouseClock) : ISleRisk with Of(Team)"
+},
+{
+"name": "WorkOnFeatures",
+"signature": "WorkOnFeatures(ILogger<WorkOnFeatures>, LeafUnitItems, IFeatureRepository, UnitMetricsCaches, ILighthouseClock) : IWorkOnFeatures with InProgressReferences(Team,DateTime), InProgress(Team,DateTime), Comparison(Team,DateTime,DateTime), WithOpenWork(Team), ForecastInputCandidates(Team,IReadOnlyCollection<Feature>)"
+},
+{
+"name": "LeafUnitCreatedItems",
+"signature": "LeafUnitCreatedItems(ILogger<LeafUnitCreatedItems>, LeafUnitItems, UnitMetricsCaches, ILighthouseClock) : ILeafUnitCreatedItems with Of(Team,IEnumerable<string>,DateTime,DateTime)"
+},
+{
+"name": "LeafUnitThroughputMetrics",
+"signature": "LeafUnitThroughputMetrics(ILogger<LeafUnitThroughputMetrics>, IUnitThroughput, IHowManyForecaster, UnitMetricsCaches, ILighthouseClock) : ILeafUnitThroughputMetrics with ProcessBehaviour(Team,DateTime,DateTime,ThroughputFilterMode,DateOnly?), PredictabilityScore(Team,DateTime,DateTime,ThroughputFilterMode)"
+},
+{
+"name": "LeafUnitItems",
+"signature": "LeafUnitItems(IWorkItemRepository, IWorkItemStateTransitionRepository, ILighthouseClock, UnitMetricsCaches, ILogger<LeafUnitItems>) : ILeafUnitItems with InProgressOn(Team,DateTime), ClosedBetween(Team,DateTime,DateTime), ToDoOrInProgress(Team), CycleTimeData(Team,DateTime,DateTime,int?)"
+},
+{
+"name": "UpperUnitItems",
+"signature": "UpperUnitItems(IFeatureRepository, IFeatureStateTransitionRepository, ILighthouseClock, UnitMetricsCaches, ILogger<UpperUnitItems>) : IUpperUnitItems with InProgressOn(Portfolio,DateTime), ClosedBetween(Portfolio,DateTime,DateTime), ToDoOrInProgress(Portfolio), StatesOn(DateTime,Portfolio,IReadOnlyCollection<Feature>), CycleTimeData(Portfolio,DateTime,DateTime,int?)"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F22"
+},
+{
+"id": "D2",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F23"
+},
+{
+"id": "D3",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F24"
+},
+{
+"id": "D4",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F25"
+},
+{
+"id": "D5",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F26"
+},
+{
+"id": "D6",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F27"
+},
+{
+"id": "D7",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F28"
+},
+{
+"id": "D8",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F29"
+}
+],
+"equality": [
+{
+"definition": "F52",
+"under": "O1"
+},
+{
+"definition": "F53",
+"under": "O2"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Refinement",
+"layer": "Application",
+"owner": "Flow metrics Application",
+"statement": "F54",
+"treatment": {
+"cases": [
+"F55",
+"F56",
+"F57"
+],
+"kind": "Finite",
+"reason": "F58"
+}
+},
+{
+"id": "L2",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "UnitSizeMetrics",
+"statement": "F59",
+"treatment": {
+"cases": [
+"F60",
+"F61"
+],
+"kind": "Finite",
+"reason": "F58"
+}
+},
+{
+"id": "L3",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "IUnitThroughput callers",
+"statement": "F62",
+"treatment": {
+"cases": [
+"F63",
+"F64"
+],
+"kind": "Finite",
+"reason": "F58"
+}
+},
+{
+"id": "L4",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "PercentileFamilies, WithinSleFamilies, ProcessBehaviorSnapshotWriter",
+"statement": "F65",
+"treatment": {
+"cases": [
+"F66",
+"F67",
+"F68"
+],
+"kind": "Finite",
+"reason": "F58"
+}
+},
+{
+"id": "L5",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "MetricsServicesAreComposedArchUnitTest",
+"statement": "F69",
+"treatment": {
+"cases": [
+"F70"
+],
+"kind": "Finite",
+"reason": "F58"
+}
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F47",
+"description": "F46",
+"result_type": "Json"
+},
+{
+"cannot_distinguish": "F49",
+"description": "F48",
+"result_type": "Answer"
+},
+{
+"cannot_distinguish": "F51",
+"description": "F50",
+"result_type": "TypeSet"
+}
+],
+"refuted": [
+{
+"cause": "F72",
+"counterexample": "F73",
+"statement": "F71"
+},
+{
+"cause": "F75",
+"counterexample": "F76",
+"statement": "F74"
+},
+{
+"cause": "F78",
+"counterexample": "F79",
+"statement": "F77"
+}
+],
+"risks": [
+{
+"allowed": "F101",
+"forbidden": "F102",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "Crafter of S3",
+"preserved": "F100",
+"residue": "F103",
+"source": "F99"
+},
+{
+"allowed": "F106",
+"forbidden": "F107",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "Crafter and reviewer of S2 and S3",
+"preserved": "F105",
+"residue": "F108",
+"source": "F104"
+},
+{
+"allowed": "F111",
+"forbidden": "F112",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "Maintainer",
+"preserved": "F110",
+"residue": "F113",
+"source": "F109"
+},
+{
+"allowed": "F116",
+"forbidden": "F117",
+"id": "Y4",
+"kind": "Stressor",
+"owner": "Host",
+"preserved": "F115",
+"residue": "F118",
+"source": "F114"
+},
+{
+"allowed": "F121",
+"forbidden": "F122",
+"id": "Y5",
+"kind": "Stressor",
+"owner": "Host",
+"preserved": "F120",
+"residue": "F123",
+"source": "F119"
+},
+{
+"allowed": "F126",
+"forbidden": "F127",
+"id": "Y6",
+"kind": "SinglePointOfFailure",
+"owner": "Flow metrics",
+"preserved": "F125",
+"residue": "F128",
+"source": "F124"
+},
+{
+"allowed": "F131",
+"forbidden": "F132",
+"id": "Y7",
+"kind": "Bypass",
+"owner": "Crafter",
+"preserved": "F130",
+"residue": "F133",
+"source": "F129"
+},
+{
+"allowed": "F136",
+"forbidden": "F137",
+"id": "Y8",
+"kind": "Stressor",
+"owner": "Flow metrics",
+"preserved": "F135",
+"residue": "F138",
+"source": "F134"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"state": "F90"
+},
+{
+"kind": "Excluded",
+"state": "F91"
+},
+{
+"kind": "Unknown",
+"owner": "Host; the Story waits while it does",
+"state": "F92"
+},
+{
+"kind": "Unknown",
+"owner": "Maintainer",
+"state": "F93"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs",
+"public_oracle": {
+"expected": "F140",
+"falsifier": "F141",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F139"
+},
+"records": {
+"agreement": [
+{
+"contract": "ITeamMetricsService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs",
+"party": "Producer",
+"reason": "F167"
+},
+{
+"contract": "ITeamMetricsService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ThroughputViewQuery.cs",
+"party": "Consumer",
+"reason": "F168"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter '(FullyQualifiedName~MetricsServicesAreComposedArchUnitTest|FullyQualifiedName~FlowMetricsModuleLayoutArchUnitTest|FullyQualifiedName~FlowMetricsUnitTestPlacementTest|FullyQualifiedName~WorkItemRefreshShapeArchUnitTest|FullyQualifiedName~LicenseGateSingleSourceArchUnitTest|FullyQualifiedName~NamedCycleTimeSeamArchUnitTest|FullyQualifiedName~TimeInStateSeamArchUnitTest|FullyQualifiedName~ForecastFilterSeamArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"id": "T1",
+"obligation": "F171",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsServicesAreComposedArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IUnitSizeMetrics.cs",
+"reason": "F142"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UnitSizeMetrics.cs",
+"reason": "F143"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ISleRisk.cs",
+"reason": "F144"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/SleRisk.cs",
+"reason": "F145"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWorkOnFeatures.cs",
+"reason": "F146"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WorkOnFeatures.cs",
+"reason": "F147"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ILeafUnitCreatedItems.cs",
+"reason": "F144"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitCreatedItems.cs",
+"reason": "F148"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ILeafUnitThroughputMetrics.cs",
+"reason": "F149"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitThroughputMetrics.cs",
+"reason": "F150"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ILeafUnitItems.cs",
+"reason": "F144"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IUpperUnitItems.cs",
+"reason": "F144"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitItems.cs:11",
+"reason": "F151"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitItems.cs:12",
+"reason": "F152"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ThroughputViewQuery.cs:8",
+"reason": "F153"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:10",
+"reason": "F154"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:13",
+"reason": "F155"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs:10",
+"reason": "F155"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs:7",
+"reason": "F155"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsServicesAreComposedArchUnitTest.cs:15",
+"reason": "F156"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:23",
+"reason": "F157"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsUnitTestPlacementTest.cs:15",
+"reason": "F158"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs:17",
+"reason": "F159"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicenseGateSingleSourceArchUnitTest.cs:11",
+"reason": "F160"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServiceBuilder.cs:22",
+"reason": "F161"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServicesWiring.cs:29",
+"reason": "F162"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsPerDayComeFromTheOneImplementationTest.cs:15",
+"reason": "F163"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitItemsOfAnUnknownLevelTest.cs:7",
+"reason": "F163"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs:16",
+"reason": "F164"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:24",
+"reason": "F165"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs:17",
+"reason": "F155"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:3",
+"reason": "F166"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F169"
+},
+{
+"analysis": "contract_tests",
+"reason": "F170"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IUnitSizeMetrics.cs",
+"reason": "F142",
+"symbol": "IUnitSizeMetrics"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UnitSizeMetrics.cs",
+"reason": "F143",
+"symbol": "UnitSizeMetrics"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ISleRisk.cs",
+"reason": "F144",
+"symbol": "ISleRisk"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/SleRisk.cs",
+"reason": "F145",
+"symbol": "SleRisk"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWorkOnFeatures.cs",
+"reason": "F146",
+"symbol": "IWorkOnFeatures"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WorkOnFeatures.cs",
+"reason": "F147",
+"symbol": "WorkOnFeatures"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ILeafUnitCreatedItems.cs",
+"reason": "F144",
+"symbol": "ILeafUnitCreatedItems"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitCreatedItems.cs",
+"reason": "F148",
+"symbol": "LeafUnitCreatedItems"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ILeafUnitThroughputMetrics.cs",
+"reason": "F149",
+"symbol": "ILeafUnitThroughputMetrics"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitThroughputMetrics.cs",
+"reason": "F150",
+"symbol": "LeafUnitThroughputMetrics"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ILeafUnitItems.cs",
+"reason": "F144",
+"symbol": "ILeafUnitItems"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IUpperUnitItems.cs",
+"reason": "F144",
+"symbol": "IUpperUnitItems"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitItems.cs:11",
+"reason": "F151",
+"symbol": "LeafUnitItems"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitItems.cs:12",
+"reason": "F152",
+"symbol": "UpperUnitItems"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ThroughputViewQuery.cs:8",
+"reason": "F153",
+"symbol": "ThroughputViewQuery"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:10",
+"reason": "F154",
+"symbol": "FlowMetricsModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:13",
+"reason": "F155",
+"symbol": "TeamMetricsService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs:10",
+"reason": "F155",
+"symbol": "UpperUnitMetricsService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs:7",
+"reason": "F155",
+"symbol": "ITeamMetricsService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsServicesAreComposedArchUnitTest.cs:15",
+"reason": "F156",
+"symbol": "MetricsServicesAreComposedArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:23",
+"reason": "F157",
+"symbol": "FlowMetricsModuleLayoutArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsUnitTestPlacementTest.cs:15",
+"reason": "F158",
+"symbol": "FlowMetricsUnitTestPlacementTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs:17",
+"reason": "F159",
+"symbol": "WorkItemRefreshShapeArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicenseGateSingleSourceArchUnitTest.cs:11",
+"reason": "F160",
+"symbol": "LicenseGateSingleSourceArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServiceBuilder.cs:22",
+"reason": "F161",
+"symbol": "MetricsServiceBuilder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServicesWiring.cs:29",
+"reason": "F162",
+"symbol": "MetricsServicesWiring"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsPerDayComeFromTheOneImplementationTest.cs:15",
+"reason": "F163",
+"symbol": "CountsPerDayComeFromTheOneImplementationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitItemsOfAnUnknownLevelTest.cs:7",
+"reason": "F163",
+"symbol": "UnitItemsOfAnUnknownLevelTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs:16",
+"reason": "F164",
+"symbol": "ThroughputViewQueryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:24",
+"reason": "F165",
+"symbol": "TeamMetricsControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs:17",
+"reason": "F155",
+"symbol": "TeamMetricsServiceTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:3",
+"reason": "F166",
+"symbol": "TestHostUseGuardTest"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/SleRiskTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkOnFeaturesTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitCreatedItemsTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitThroughputMetricsTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitItemsTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitItemsTest.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IUnitSizeMetrics.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UnitSizeMetrics.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ISleRisk.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/SleRisk.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWorkOnFeatures.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WorkOnFeatures.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ILeafUnitCreatedItems.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitCreatedItems.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ILeafUnitThroughputMetrics.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitThroughputMetrics.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ILeafUnitItems.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IUpperUnitItems.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitItems.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitItems.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ThroughputViewQuery.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsServicesAreComposedArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsUnitTestPlacementTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicenseGateSingleSourceArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServiceBuilder.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServicesWiring.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsPerDayComeFromTheOneImplementationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitItemsOfAnUnknownLevelTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter '(FullyQualifiedName~UnitSizeMetricsTest|FullyQualifiedName~SleRiskTest|FullyQualifiedName~WorkOnFeaturesTest|FullyQualifiedName~LeafUnitCreatedItemsTest|FullyQualifiedName~LeafUnitThroughputMetricsTest|FullyQualifiedName~LeafUnitItemsTest|FullyQualifiedName~UpperUnitItemsTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter '(FullyQualifiedName~ThroughputViewQueryTest|FullyQualifiedName~TeamMetricsControllerTest|FullyQualifiedName~TeamMetricsServiceTests|FullyQualifiedName~TeamMetricsServiceSnapshotTests|FullyQualifiedName~UpperUnitMetricsServiceTests|FullyQualifiedName~LevelDifferencesStayAsTheyAreTest|FullyQualifiedName~UnitItemsTest|FullyQualifiedName~UnitMetricsTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriterTest.cs",
+"move": "F175",
+"preserved": "F176",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter '(FullyQualifiedName~ProcessBehaviorSnapshotWriterTest|FullyQualifiedName~FlowMetricsModuleLayoutArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'"
+]
+},
+"public_oracle": {
+"expected": "F173",
+"falsifier": "F174",
+"promises": [
+"P1",
+"P4"
+],
+"stimulus": "F172"
+},
+"records": {
+"agreement": [
+{
+"contract": "IUnitMetrics, the item readers and the size metrics",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PercentileFamilies.cs",
+"party": "Consumer",
+"reason": "F197"
+},
+{
+"contract": "IUnitMetrics, the item readers and the size metrics",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleFamilies.cs",
+"party": "Consumer",
+"reason": "F197"
+},
+{
+"contract": "IUnitMetrics, the item readers and the size metrics",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleInfoQuery.cs",
+"party": "Consumer",
+"reason": "F197"
+},
+{
+"contract": "IUnitMetrics, the item readers and the size metrics",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs",
+"party": "Consumer",
+"reason": "F197"
+},
+{
+"contract": "IUnitMetrics, the item readers and the size metrics",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitBlockedHistory.cs",
+"party": "Consumer",
+"reason": "F197"
+},
+{
+"contract": "IUnitMetrics, the item readers and the size metrics",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitBlockedHistory.cs",
+"party": "Consumer",
+"reason": "F197"
+},
+{
+"contract": "IUnitMetrics, the item readers and the size metrics",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriter.cs",
+"party": "Consumer",
+"reason": "F197"
+},
+{
+"contract": "IUnitMetrics and the item readers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandler.cs",
+"party": "Consumer",
+"reason": "F197"
+},
+{
+"contract": "IUnitMetrics and the item readers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitItemsRefreshedMetricsInvalidationHandler.cs",
+"party": "Consumer",
+"reason": "F197"
+},
+{
+"contract": "IUnitMetrics and the item readers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs",
+"party": "Consumer",
+"reason": "F197"
+},
+{
+"contract": "IUnitMetrics and the item readers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs",
+"party": "Consumer",
+"reason": "F197"
+},
+{
+"contract": "IUnitMetrics and the item readers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs",
+"party": "Consumer",
+"reason": "F197"
+},
+{
+"contract": "IUnitMetrics and the item readers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs",
+"party": "Consumer",
+"reason": "F197"
+},
+{
+"contract": "IUnitMetrics and the item readers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs",
+"party": "Consumer",
+"reason": "F197"
+},
+{
+"contract": "IUnitMetrics and the item readers",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs",
+"party": "Producer",
+"reason": "F198"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter '(FullyQualifiedName~FlowMetricsModuleLayoutArchUnitTest|FullyQualifiedName~MetricsServicesAreComposedArchUnitTest|FullyQualifiedName~WorkItemRefreshShapeArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"id": "T2",
+"obligation": "F199",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorFamilyReader.cs",
+"reason": "F177"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotWriter.cs:31",
+"reason": "F178"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriter.cs:9",
+"reason": "F179"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PercentileFamilies.cs:16",
+"reason": "F180"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleFamilies.cs:13",
+"reason": "F181"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleInfoQuery.cs:6",
+"reason": "F182"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleInfoQuery.cs:10",
+"reason": "F183"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:22",
+"reason": "F184"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitBlockedHistory.cs:10",
+"reason": "F185"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitBlockedHistory.cs:10",
+"reason": "F186"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandler.cs:7",
+"reason": "F187"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitItemsRefreshedMetricsInvalidationHandler.cs:13",
+"reason": "F188"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:13",
+"reason": "F189"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs:25",
+"reason": "F189"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs:12",
+"reason": "F190"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs:12",
+"reason": "F190"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs:12",
+"reason": "F191"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:29",
+"reason": "F192"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:28",
+"reason": "F192"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:23",
+"reason": "F193"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandlerTest.cs:10",
+"reason": "F194"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandlerTests.cs:23",
+"reason": "F194"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandlerTests.cs:23",
+"reason": "F194"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandlerTests.cs:24",
+"reason": "F194"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandlerTests.cs:25",
+"reason": "F194"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/UnitItemsRefreshedMetricsInvalidationHandlerTest.cs:11",
+"reason": "F194"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandlerTest.cs:17",
+"reason": "F194"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryQueryTest.cs:23",
+"reason": "F195"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryReadingEdgesTest.cs:17",
+"reason": "F195"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeFillTargetTest.cs:20",
+"reason": "F195"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriterTest.cs:22",
+"reason": "F195"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WithinSleAnswersCarryTheMinimumTest.cs:13",
+"reason": "F195"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs:69",
+"reason": "F196"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest.cs:40",
+"reason": "F196"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:62",
+"reason": "F196"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs:46",
+"reason": "F196"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:24",
+"reason": "F196"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:25",
+"reason": "F196"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:3",
+"reason": "F166"
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F170"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorFamilyReader.cs",
+"reason": "F177",
+"symbol": "ProcessBehaviorFamilyReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotWriter.cs:31",
+"reason": "F178",
+"symbol": "IProcessBehaviorSnapshotWriter"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriter.cs:9",
+"reason": "F179",
+"symbol": "ProcessBehaviorSnapshotWriter"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PercentileFamilies.cs:16",
+"reason": "F180",
+"symbol": "PercentileFamilies"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleFamilies.cs:13",
+"reason": "F181",
+"symbol": "WithinSleFamilies"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleInfoQuery.cs:6",
+"reason": "F182",
+"symbol": "IWithinSleInfoQuery"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleInfoQuery.cs:10",
+"reason": "F183",
+"symbol": "WithinSleInfoQuery"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:22",
+"reason": "F184",
+"symbol": "OverTimeFillTarget"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitBlockedHistory.cs:10",
+"reason": "F185",
+"symbol": "LeafUnitBlockedHistory"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitBlockedHistory.cs:10",
+"reason": "F186",
+"symbol": "UpperUnitBlockedHistory"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandler.cs:7",
+"reason": "F187",
+"symbol": "BlackoutConfigurationChangedMetricsInvalidationHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitItemsRefreshedMetricsInvalidationHandler.cs:13",
+"reason": "F188",
+"symbol": "UnitItemsRefreshedMetricsInvalidationHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:13",
+"reason": "F189",
+"symbol": "BlockedCountSnapshotRecordingHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs:25",
+"reason": "F189",
+"symbol": "DemoBlockedHistoryBackfillHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs:12",
+"reason": "F190",
+"symbol": "PercentilesOverTimeRecordingHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs:12",
+"reason": "F190",
+"symbol": "ProcessBehaviorRecordingHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs:12",
+"reason": "F191",
+"symbol": "WithinSleRecordingHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:29",
+"reason": "F192",
+"symbol": "TeamMetricsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:28",
+"reason": "F192",
+"symbol": "PortfolioMetricsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:23",
+"reason": "F193",
+"symbol": "FlowMetricsModuleLayoutArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandlerTest.cs:10",
+"reason": "F194",
+"symbol": "BlackoutConfigurationChangedMetricsInvalidationHandlerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandlerTests.cs:23",
+"reason": "F194",
+"symbol": "BlockedCountSnapshotRecordingHandlerTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandlerTests.cs:23",
+"reason": "F194",
+"symbol": "DemoBlockedHistoryBackfillHandlerTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandlerTests.cs:24",
+"reason": "F194",
+"symbol": "PercentilesOverTimeRecordingHandlerTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandlerTests.cs:25",
+"reason": "F194",
+"symbol": "ProcessBehaviorRecordingHandlerTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/UnitItemsRefreshedMetricsInvalidationHandlerTest.cs:11",
+"reason": "F194",
+"symbol": "UnitItemsRefreshedMetricsInvalidationHandlerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandlerTest.cs:17",
+"reason": "F194",
+"symbol": "WithinSleRecordingHandlerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryQueryTest.cs:23",
+"reason": "F195",
+"symbol": "BlockedHistoryQueryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryReadingEdgesTest.cs:17",
+"reason": "F195",
+"symbol": "BlockedHistoryReadingEdgesTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeFillTargetTest.cs:20",
+"reason": "F195",
+"symbol": "OverTimeFillTargetTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriterTest.cs:22",
+"reason": "F195",
+"symbol": "ProcessBehaviorSnapshotWriterTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WithinSleAnswersCarryTheMinimumTest.cs:13",
+"reason": "F195",
+"symbol": "WithinSleAnswersCarryTheMinimumTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs:69",
+"reason": "F196",
+"symbol": "AUnitKnowsItsConnectionByIdTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest.cs:40",
+"reason": "F196",
+"symbol": "InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:62",
+"reason": "F196",
+"symbol": "TeamMetricsFollowTheTeamRefreshTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs:46",
+"reason": "F196",
+"symbol": "SnapshotRecordedDayInstanceZoneTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:24",
+"reason": "F196",
+"symbol": "TeamMetricsControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:25",
+"reason": "F196",
+"symbol": "PortfolioMetricsControllerTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:3",
+"reason": "F166",
+"symbol": "TestHostUseGuardTest"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorFamilyReader.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotWriter.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriter.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PercentileFamilies.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleFamilies.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleInfoQuery.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleInfoQuery.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitBlockedHistory.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitBlockedHistory.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandler.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitItemsRefreshedMetricsInvalidationHandler.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandlerTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandlerTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandlerTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandlerTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandlerTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/UnitItemsRefreshedMetricsInvalidationHandlerTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandlerTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryQueryTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryReadingEdgesTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeFillTargetTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriterTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WithinSleAnswersCarryTheMinimumTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter '(FullyQualifiedName~PercentileFamiliesTest|FullyQualifiedName~OverTimeFillTargetTest|FullyQualifiedName~ProcessBehaviorSnapshotWriterTest|FullyQualifiedName~WithinSleAnswersCarryTheMinimumTest|FullyQualifiedName~BlockedHistoryQueryTest|FullyQualifiedName~BlockedHistoryReadingEdgesTest|FullyQualifiedName~TeamMetricsFollowTheTeamRefreshTest|FullyQualifiedName~SnapshotRecordedDayInstanceZoneTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter '(FullyQualifiedName~BlackoutConfigurationChangedMetricsInvalidationHandlerTest|FullyQualifiedName~BlockedCountSnapshotRecordingHandlerTests|FullyQualifiedName~DemoBlockedHistoryBackfillHandlerTests|FullyQualifiedName~PercentilesOverTimeRecordingHandlerTests|FullyQualifiedName~ProcessBehaviorRecordingHandlerTests|FullyQualifiedName~UnitItemsRefreshedMetricsInvalidationHandlerTest|FullyQualifiedName~WithinSleRecordingHandlerTest|FullyQualifiedName~LeafUnitRefreshedMetricsUpdateHandlerTest|FullyQualifiedName~DomainEventHandlerOrderPinTest|FullyQualifiedName~AUnitKnowsItsConnectionByIdTest|FullyQualifiedName~InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest|FullyQualifiedName~TeamMetricsControllerTest|FullyQualifiedName~PortfolioMetricsControllerTests)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SleYardstickResolverTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs",
+"move": "F203",
+"preserved": "F204",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter '(FullyQualifiedName~ContextContractsMembershipArchUnitTest|FullyQualifiedName~FlowMetricsModuleLayoutArchUnitTest|FullyQualifiedName~UnitMetricsTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'"
+]
+},
+"public_oracle": {
+"expected": "F201",
+"falsifier": "F202",
+"promises": [
+"P1",
+"P2"
+],
+"stimulus": "F200"
+},
+"records": {
+"agreement": [
+{
+"contract": "The contracts that replace ITeamMetricsService and IUpperUnitMetricsService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs",
+"party": "Consumer",
+"reason": "F209"
+},
+{
+"contract": "The contracts that replace ITeamMetricsService and IUpperUnitMetricsService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
+"party": "Consumer",
+"reason": "F210"
+},
+{
+"contract": "The contracts that replace ITeamMetricsService and IUpperUnitMetricsService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs",
+"party": "Consumer",
+"reason": "F211"
+},
+{
+"contract": "The contracts that replace ITeamMetricsService and IUpperUnitMetricsService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs",
+"party": "Consumer",
+"reason": "F212"
+},
+{
+"contract": "The contracts that replace ITeamMetricsService and IUpperUnitMetricsService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs",
+"party": "Consumer",
+"reason": "F213"
+},
+{
+"contract": "The contracts that replace ITeamMetricsService and IUpperUnitMetricsService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastThroughput.cs",
+"party": "Consumer",
+"reason": "F214"
+},
+{
+"contract": "The contracts that replace ITeamMetricsService and IUpperUnitMetricsService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastRealityCheckService.cs",
+"party": "Consumer",
+"reason": "F215"
+},
+{
+"contract": "The contracts that replace ITeamMetricsService and IUpperUnitMetricsService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs",
+"party": "Consumer",
+"reason": "F216"
+},
+{
+"contract": "The contracts that replace ITeamMetricsService and IUpperUnitMetricsService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/SleYardstickResolver.cs",
+"party": "Consumer",
+"reason": "F217"
+},
+{
+"contract": "The contracts that replace ITeamMetricsService and IUpperUnitMetricsService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/DefaultFeatureSize.cs",
+"party": "Consumer",
+"reason": "F218"
+},
+{
+"contract": "The contracts that replace ITeamMetricsService and IUpperUnitMetricsService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs",
+"party": "Consumer",
+"reason": "F219"
+},
+{
+"contract": "The contracts that replace ITeamMetricsService and IUpperUnitMetricsService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/LeafUnitReportMetricSeries.cs",
+"party": "Consumer",
+"reason": "F220"
+},
+{
+"contract": "The contracts that replace ITeamMetricsService and IUpperUnitMetricsService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/UpperUnitReportMetricSeries.cs",
+"party": "Consumer",
+"reason": "F221"
+},
+{
+"contract": "The contracts that replace ITeamMetricsService and IUpperUnitMetricsService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs",
+"party": "Producer",
+"reason": "F224"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter '(FullyQualifiedName~ContextContractsMembershipArchUnitTest|FullyQualifiedName~FlowMetricsAndForecastingPublishTheirContractsArchUnitTest|FullyQualifiedName~FlowMetricsModuleLayoutArchUnitTest|FullyQualifiedName~FlowMetricsInboundApplicationArchUnitTest|FullyQualifiedName~WorkItemsDoesNotCommandFlowMetricsArchUnitTest|FullyQualifiedName~RemainingWorkRefreshSplitArchUnitTest|FullyQualifiedName~ReportsModuleArchUnitTest|FullyQualifiedName~ReportsModuleBoundariesArchUnitTest|FullyQualifiedName~ThroughputIsAValueOfItsOwnArchUnitTest|FullyQualifiedName~ForecastFilterSeamArchUnitTest|FullyQualifiedName~DependencySingleDecisionArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"id": "T3",
+"obligation": "F225",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembershipArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUnitMetrics.cs",
+"reason": "F205"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUnitThroughput.cs",
+"reason": "F205"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ISleRisk.cs",
+"reason": "F205"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ILeafUnitItems.cs",
+"reason": "F205"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUpperUnitItems.cs",
+"reason": "F205"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ILeafUnitCreatedItems.cs",
+"reason": "F205"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UnitMetrics.cs:14",
+"reason": "F206"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UnitThroughput.cs:9",
+"reason": "F207"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:10",
+"reason": "F208"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs:24",
+"reason": "F209"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:29",
+"reason": "F210"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:28",
+"reason": "F211"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:26",
+"reason": "F212"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:17",
+"reason": "F213"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastThroughput.cs:11",
+"reason": "F214"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastRealityCheckService.cs:13",
+"reason": "F215"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs:17",
+"reason": "F216"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/SleYardstickResolver.cs:10",
+"reason": "F217"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/DefaultFeatureSize.cs:10",
+"reason": "F218"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs:23",
+"reason": "F219"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/LeafUnitReportMetricSeries.cs:12",
+"reason": "F220"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/UpperUnitReportMetricSeries.cs:12",
+"reason": "F221"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:21",
+"reason": "F222"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsStringsTheMoveRenames.cs:8",
+"reason": "F222"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsPatternRoles.cs:9",
+"reason": "F222"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs:15",
+"reason": "F222"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:23",
+"reason": "F222"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsDoesNotCommandFlowMetricsArchUnitTest.cs:16",
+"reason": "F222"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RemainingWorkRefreshSplitArchUnitTest.cs:18",
+"reason": "F222"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleArchUnitTest.cs:35",
+"reason": "F222"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs:40",
+"reason": "F222"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs:46",
+"reason": "F222"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastFilterSeamArchUnitTest.cs:12",
+"reason": "F222"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DependencySingleDecisionArchUnitTest.cs:41",
+"reason": "F222"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerTest.cs:21",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:24",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:25",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/UnitMetricsRouteHandOnTest.cs:20",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/ForecastWallClockProbe.cs:33",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/SharedClockBaselineFixture.cs:34",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckQueryCountTest.cs:43",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckWallClockProbe.cs:51",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterTeamForecastIntegrationTest.cs:21",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterBacktestIntegrationTest.cs:23",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastedStartDates/StartForecastWallClockProbe.cs:37",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/ForecastWhileItUpdatesAcceptanceTest.cs:38",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/SkipUnchangedForecasts/SkipUnchangedForecastsAcceptanceTest.cs:47",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs:29",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs:44",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:83",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CsvItemsOnEveryLevelTest.cs:72",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs:57",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ActiveWorkOnAnyLevelTest.cs:55",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ItemsWithoutParentTest.cs:45",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs:46",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs:45",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FastWithManyFeatures/FeaturesListReadsTest.cs:52",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs:34",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputFingerprintAcrossProvidersTests.cs:34",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs:34",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/DrawStreamFactoryTest.cs:21",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastDrawCoordinatesTest.cs:31",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastFilterFeatureForecastIntegrationTest.cs:23",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRealityCheckServiceTest.cs:19",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundReadsTheTeamsOnceTest.cs:21",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs:56",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceCrossTeamDependencyTest.cs:31",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceDependencyTest.cs:30",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceSchedulerTest.cs:22",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs:30",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs:21",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastThroughputTest.cs:17",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/MultiTeamJointForecastTest.cs:22",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/OnePortfolioForecast.cs:25",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/BlackoutForecastShiftWriteBackTest.cs:22",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs:19",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ForecastRunThatCannotEndTest.cs:31",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementViewQueryTest.cs:25",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SizingLogCommandsTest.cs:15",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/LeafUnitReportMetricSeriesTest.cs:14",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/UpperUnitReportMetricSeriesTest.cs:14",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportMetricSeriesByOwnerTest.cs:13",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizeTest.cs:16",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/PortfoliosFedByTeamTest.cs:20",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RemainingWorkRefreshTest.cs:28",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RemainingWorkRefreshOffTheSecondPlaceTest.cs:19",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:32",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemRefreshTestBuilder.cs:31",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/FeatureListServiceTest.cs:22",
+"reason": "F223"
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F170"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUnitMetrics.cs",
+"reason": "F205",
+"symbol": "IUnitMetrics"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUnitThroughput.cs",
+"reason": "F205",
+"symbol": "IUnitThroughput"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ISleRisk.cs",
+"reason": "F205",
+"symbol": "ISleRisk"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ILeafUnitItems.cs",
+"reason": "F205",
+"symbol": "ILeafUnitItems"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUpperUnitItems.cs",
+"reason": "F205",
+"symbol": "IUpperUnitItems"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ILeafUnitCreatedItems.cs",
+"reason": "F205",
+"symbol": "ILeafUnitCreatedItems"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UnitMetrics.cs:14",
+"reason": "F206",
+"symbol": "UnitMetrics"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UnitThroughput.cs:9",
+"reason": "F207",
+"symbol": "UnitThroughput"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:10",
+"reason": "F208",
+"symbol": "FlowMetricsModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs:24",
+"reason": "F209",
+"symbol": "ForecastController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:29",
+"reason": "F210",
+"symbol": "TeamMetricsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:28",
+"reason": "F211",
+"symbol": "PortfolioMetricsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:26",
+"reason": "F212",
+"symbol": "TeamFeatureSizeMetricsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:17",
+"reason": "F213",
+"symbol": "ForecastService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastThroughput.cs:11",
+"reason": "F214",
+"symbol": "ForecastThroughput"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastRealityCheckService.cs:13",
+"reason": "F215",
+"symbol": "ForecastRealityCheckService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs:17",
+"reason": "F216",
+"symbol": "WriteBackTriggerService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/SleYardstickResolver.cs:10",
+"reason": "F217",
+"symbol": "SleYardstickResolver"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/DefaultFeatureSize.cs:10",
+"reason": "F218",
+"symbol": "DefaultFeatureSize"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs:23",
+"reason": "F219",
+"symbol": "FeatureListActiveWork"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/LeafUnitReportMetricSeries.cs:12",
+"reason": "F220",
+"symbol": "LeafUnitReportMetricSeries"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/UpperUnitReportMetricSeries.cs:12",
+"reason": "F221",
+"symbol": "UpperUnitReportMetricSeries"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:21",
+"reason": "F222",
+"symbol": "ContextContractsMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsStringsTheMoveRenames.cs:8",
+"reason": "F222",
+"symbol": "ContextContractsStringsTheMoveRenames"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsPatternRoles.cs:9",
+"reason": "F222",
+"symbol": "ContextContractsPatternRoles"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs:15",
+"reason": "F222",
+"symbol": "FlowMetricsAndForecastingPublishTheirContractsArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:23",
+"reason": "F222",
+"symbol": "FlowMetricsModuleLayoutArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsDoesNotCommandFlowMetricsArchUnitTest.cs:16",
+"reason": "F222",
+"symbol": "WorkItemsDoesNotCommandFlowMetricsArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RemainingWorkRefreshSplitArchUnitTest.cs:18",
+"reason": "F222",
+"symbol": "RemainingWorkRefreshSplitArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleArchUnitTest.cs:35",
+"reason": "F222",
+"symbol": "ReportsModuleArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs:40",
+"reason": "F222",
+"symbol": "ReportsModuleBoundariesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs:46",
+"reason": "F222",
+"symbol": "ThroughputIsAValueOfItsOwnArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastFilterSeamArchUnitTest.cs:12",
+"reason": "F222",
+"symbol": "ForecastFilterSeamArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DependencySingleDecisionArchUnitTest.cs:41",
+"reason": "F222",
+"symbol": "DependencySingleDecisionArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerTest.cs:21",
+"reason": "F223",
+"symbol": "ForecastControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:24",
+"reason": "F223",
+"symbol": "TeamMetricsControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:25",
+"reason": "F223",
+"symbol": "PortfolioMetricsControllerTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/UnitMetricsRouteHandOnTest.cs:20",
+"reason": "F223",
+"symbol": "UnitMetricsRouteHandOnTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/ForecastWallClockProbe.cs:33",
+"reason": "F223",
+"symbol": "ForecastWallClockProbe"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/SharedClockBaselineFixture.cs:34",
+"reason": "F223",
+"symbol": "SharedClockBaselineFixture"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckQueryCountTest.cs:43",
+"reason": "F223",
+"symbol": "RealityCheckQueryCountTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckWallClockProbe.cs:51",
+"reason": "F223",
+"symbol": "RealityCheckWallClockProbe"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterTeamForecastIntegrationTest.cs:21",
+"reason": "F223",
+"symbol": "ForecastFilterTeamForecastIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterBacktestIntegrationTest.cs:23",
+"reason": "F223",
+"symbol": "ForecastFilterBacktestIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastedStartDates/StartForecastWallClockProbe.cs:37",
+"reason": "F223",
+"symbol": "StartForecastWallClockProbe"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/ForecastWhileItUpdatesAcceptanceTest.cs:38",
+"reason": "F223",
+"symbol": "ForecastWhileItUpdatesAcceptanceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/SkipUnchangedForecasts/SkipUnchangedForecastsAcceptanceTest.cs:47",
+"reason": "F223",
+"symbol": "SkipUnchangedForecastsAcceptanceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs:29",
+"reason": "F223",
+"symbol": "RecurringBlackoutRulesWriteBackIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs:44",
+"reason": "F223",
+"symbol": "ReportsAtThePortTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:83",
+"reason": "F223",
+"symbol": "UnitNumbersRecorder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CsvItemsOnEveryLevelTest.cs:72",
+"reason": "F223",
+"symbol": "CsvItemsOnEveryLevelTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs:57",
+"reason": "F223",
+"symbol": "UpperItemsReadTheirUnitsBelowTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ActiveWorkOnAnyLevelTest.cs:55",
+"reason": "F223",
+"symbol": "ActiveWorkOnAnyLevelTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ItemsWithoutParentTest.cs:45",
+"reason": "F223",
+"symbol": "ItemsWithoutParentTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs:46",
+"reason": "F223",
+"symbol": "UpperItemDatesAndProgressTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs:45",
+"reason": "F223",
+"symbol": "UpperItemTeamsAndSizeTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FastWithManyFeatures/FeaturesListReadsTest.cs:52",
+"reason": "F223",
+"symbol": "FeaturesListReadsTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs:34",
+"reason": "F223",
+"symbol": "UpperUnitsWriteNothingTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputFingerprintAcrossProvidersTests.cs:34",
+"reason": "F223",
+"symbol": "ForecastInputFingerprintAcrossProvidersTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs:34",
+"reason": "F223",
+"symbol": "ForecastOnTheLaneIdentityOnPostgresTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/DrawStreamFactoryTest.cs:21",
+"reason": "F223",
+"symbol": "DrawStreamFactoryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastDrawCoordinatesTest.cs:31",
+"reason": "F223",
+"symbol": "ForecastDrawCoordinatesTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastFilterFeatureForecastIntegrationTest.cs:23",
+"reason": "F223",
+"symbol": "ForecastFilterFeatureForecastIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRealityCheckServiceTest.cs:19",
+"reason": "F223",
+"symbol": "ForecastRealityCheckServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundReadsTheTeamsOnceTest.cs:21",
+"reason": "F223",
+"symbol": "ForecastRoundReadsTheTeamsOnceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs:56",
+"reason": "F223",
+"symbol": "ForecastRoundWritesThroughTheStoreRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceCrossTeamDependencyTest.cs:31",
+"reason": "F223",
+"symbol": "ForecastServiceCrossTeamDependencyTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceDependencyTest.cs:30",
+"reason": "F223",
+"symbol": "ForecastServiceDependencyTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceSchedulerTest.cs:22",
+"reason": "F223",
+"symbol": "ForecastServiceSchedulerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs:30",
+"reason": "F223",
+"symbol": "ForecastServiceStartDayTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs:21",
+"reason": "F223",
+"symbol": "ForecastServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastThroughputTest.cs:17",
+"reason": "F223",
+"symbol": "ForecastThroughputTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/MultiTeamJointForecastTest.cs:22",
+"reason": "F223",
+"symbol": "MultiTeamJointForecastTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/OnePortfolioForecast.cs:25",
+"reason": "F223",
+"symbol": "OnePortfolioForecast"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/BlackoutForecastShiftWriteBackTest.cs:22",
+"reason": "F223",
+"symbol": "BlackoutForecastShiftWriteBackTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs:19",
+"reason": "F223",
+"symbol": "WriteBackTriggerServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ForecastRunThatCannotEndTest.cs:31",
+"reason": "F223",
+"symbol": "ForecastRunThatCannotEndTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementViewQueryTest.cs:25",
+"reason": "F223",
+"symbol": "RefinementViewQueryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SizingLogCommandsTest.cs:15",
+"reason": "F223",
+"symbol": "SizingLogCommandsTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/LeafUnitReportMetricSeriesTest.cs:14",
+"reason": "F223",
+"symbol": "LeafUnitReportMetricSeriesTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/UpperUnitReportMetricSeriesTest.cs:14",
+"reason": "F223",
+"symbol": "UpperUnitReportMetricSeriesTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportMetricSeriesByOwnerTest.cs:13",
+"reason": "F223",
+"symbol": "ReportMetricSeriesByOwnerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizeTest.cs:16",
+"reason": "F223",
+"symbol": "DefaultFeatureSizeTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/PortfoliosFedByTeamTest.cs:20",
+"reason": "F223",
+"symbol": "PortfoliosFedByTeamTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RemainingWorkRefreshTest.cs:28",
+"reason": "F223",
+"symbol": "RemainingWorkRefreshTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RemainingWorkRefreshOffTheSecondPlaceTest.cs:19",
+"reason": "F223",
+"symbol": "RemainingWorkRefreshOffTheSecondPlaceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:32",
+"reason": "F223",
+"symbol": "DefaultFeatureSizingTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemRefreshTestBuilder.cs:31",
+"reason": "F223",
+"symbol": "WorkItemRefreshTestBuilder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/FeatureListServiceTest.cs:22",
+"reason": "F223",
+"symbol": "FeatureListServiceTest"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUnitMetrics.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUnitThroughput.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ISleRisk.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ILeafUnitItems.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUpperUnitItems.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ILeafUnitCreatedItems.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UnitMetrics.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UnitThroughput.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastThroughput.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastRealityCheckService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/SleYardstickResolver.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/DefaultFeatureSize.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/LeafUnitReportMetricSeries.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/UpperUnitReportMetricSeries.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsStringsTheMoveRenames.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsPatternRoles.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsDoesNotCommandFlowMetricsArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RemainingWorkRefreshSplitArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastFilterSeamArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DependencySingleDecisionArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/UnitMetricsRouteHandOnTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/ForecastWallClockProbe.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/SharedClockBaselineFixture.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckQueryCountTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckWallClockProbe.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterTeamForecastIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterBacktestIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastedStartDates/StartForecastWallClockProbe.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/ForecastWhileItUpdatesAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/SkipUnchangedForecasts/SkipUnchangedForecastsAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CsvItemsOnEveryLevelTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ActiveWorkOnAnyLevelTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ItemsWithoutParentTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FastWithManyFeatures/FeaturesListReadsTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputFingerprintAcrossProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/DrawStreamFactoryTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastDrawCoordinatesTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastFilterFeatureForecastIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRealityCheckServiceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundReadsTheTeamsOnceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceCrossTeamDependencyTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceDependencyTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceSchedulerTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastThroughputTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/MultiTeamJointForecastTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/OnePortfolioForecast.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/BlackoutForecastShiftWriteBackTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ForecastRunThatCannotEndTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementViewQueryTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SizingLogCommandsTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/LeafUnitReportMetricSeriesTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/UpperUnitReportMetricSeriesTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportMetricSeriesByOwnerTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizeTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/PortfoliosFedByTeamTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RemainingWorkRefreshTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RemainingWorkRefreshOffTheSecondPlaceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemRefreshTestBuilder.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/FeatureListServiceTest.cs"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter '(FullyQualifiedName~SleYardstickResolverTest|FullyQualifiedName~ForecastServiceTest|FullyQualifiedName~ForecastServiceDependencyTest|FullyQualifiedName~ForecastThroughputTest|FullyQualifiedName~ForecastRealityCheckServiceTest|FullyQualifiedName~WriteBackTriggerServiceTest|FullyQualifiedName~BlackoutForecastShiftWriteBackTest|FullyQualifiedName~DefaultFeatureSizeTest|FullyQualifiedName~DefaultFeatureSizingTest|FullyQualifiedName~RemainingWorkRefreshTest|FullyQualifiedName~RemainingWorkRefreshOffTheSecondPlaceTest|FullyQualifiedName~PortfoliosFedByTeamTest|FullyQualifiedName~FeatureListServiceTest|FullyQualifiedName~ForecastControllerTest|FullyQualifiedName~TeamMetricsControllerTest|FullyQualifiedName~PortfolioMetricsControllerTests|FullyQualifiedName~UnitMetricsRouteHandOnTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter '(FullyQualifiedName~ActiveWorkOnAnyLevelTest|FullyQualifiedName~ItemsWithoutParentTest|FullyQualifiedName~UpperItemDatesAndProgressTest|FullyQualifiedName~UpperItemTeamsAndSizeTest|FullyQualifiedName~CsvItemsOnEveryLevelTest|FullyQualifiedName~UpperItemsReadTheirUnitsBelowTest|FullyQualifiedName~UpperUnitsWriteNothingTest|FullyQualifiedName~FeaturesListReadsTest|FullyQualifiedName~LeafUnitReportMetricSeriesTest|FullyQualifiedName~UpperUnitReportMetricSeriesTest|FullyQualifiedName~ReportMetricSeriesByOwnerTest|FullyQualifiedName~ReportsAtThePortTest|FullyQualifiedName~RefinementViewQueryTest|FullyQualifiedName~SizingLogCommandsTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'"
+]
+},
+"S4": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsServicesAreComposedArchUnitTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsTest.cs",
+"move": "F229",
+"preserved": "F230",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter '(FullyQualifiedName~UnitMetricsTest|FullyQualifiedName~UnitMetricsCachesTest|FullyQualifiedName~TeamMetricsServiceTests|FullyQualifiedName~TeamMetricsServiceSnapshotTests|FullyQualifiedName~UpperUnitMetricsServiceTests)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'"
+]
+},
+"public_oracle": {
+"expected": "F227",
+"falsifier": "F228",
+"promises": [
+"P1",
+"P2"
+],
+"stimulus": "F226"
+},
+"records": {
+"agreement": [
+{
+"contract": "ITeamMetricsService and IUpperUnitMetricsService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs",
+"party": "Producer",
+"reason": "F237"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter '(FullyQualifiedName~MetricsServicesAreComposedArchUnitTest|FullyQualifiedName~FlowMetricsModuleLayoutArchUnitTest|FullyQualifiedName~FlowMetricsUnitTestPlacementTest|FullyQualifiedName~ContextContractsMembershipArchUnitTest|FullyQualifiedName~FlowMetricsAndForecastingPublishTheirContractsArchUnitTest|FullyQualifiedName~ThroughputIsAValueOfItsOwnArchUnitTest|FullyQualifiedName~WorkItemsDoesNotCommandFlowMetricsArchUnitTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~TrackerIntegrationModuleBoundariesArchUnitTest|FullyQualifiedName~LicenseGateSingleSourceArchUnitTest|FullyQualifiedName~ForecastFilterSeamArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"id": "T4",
+"obligation": "F238",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsServicesAreComposedArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:13",
+"reason": "F231"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs:10",
+"reason": "F231"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs:7",
+"reason": "F232"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUpperUnitMetricsService.cs:7",
+"reason": "F232"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:10",
+"reason": "F233"
+},
+{
+"decision": "Migrated",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Domain/PeriodComparison.cs:9",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs:17",
+"reason": "F235"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceSnapshotTests.cs:17",
+"reason": "F235"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitMetricsServiceTests.cs:17",
+"reason": "F235"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/BlockedItemsAcceptanceTest.cs:30",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs:26",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesChartOverlayIntegrationTest.cs:26",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesTestBase.cs:23",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAcceptanceTest.cs:36",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RunChartPayloadContractIntegrationTest.cs:23",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/WorkItemEstimateApiIntegrationTest.cs:21",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/BaselineReportCreation/ThenAndNowReportsAtThePortTest.cs:29",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/CycleTimeOutliers/CycleTimeOutliersAtTheEdgeOfTheirLimitsTest.cs:28",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/CycleTimeOutliers/CycleTimeOutliersFollowTheProcessBehaviourChartTest.cs:32",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/CycleTimeOutliers/CycleTimeOutliersWithoutProcessLimitsTest.cs:30",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs:69",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/ConnectorsAreHandedAUnitOnItsConnectionTest.cs:50",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest.cs:40",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/TheThroughputOfALeafUnitFollowsItsForecastFilterTest.cs:28",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/NamedCycleTime/NamedCycleTimePopulationTest.cs:38",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs:46",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs:36",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/TimeInState/TimedUnit.cs:42",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:62",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:21",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsStringsTheMoveRenames.cs:8",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventDispatcherSeamArchUnitTest.cs:7",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs:15",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:23",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsUnitTestPlacementTest.cs:15",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastFilterSeamArchUnitTest.cs:12",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicenseGateSingleSourceArchUnitTest.cs:11",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs:46",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs:31",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs:17",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsDoesNotCommandFlowMetricsArchUnitTest.cs:16",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs:36",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Background/OverTimeHistoryFillerTest.cs:25",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ClosedInRangeCharacterisationTest.cs:29",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs:16",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsPerDayComeFromTheOneImplementationTest.cs:15",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/InstanceDayItemBucketingTest.cs:18",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LevelDifferencesStayAsTheyAreTest.cs:24",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/MetricsAsOfGroupNameTest.cs:16",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/NamedCycleTimeAnswerTest.cs:20",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs:16",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkItemAgeAsOfDateTest.cs:26",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Domain/PeriodComparisonTest.cs:8",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SleYardstickResolverTest.cs:13",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs:24",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DemoDataStateEnteredSeamIntegrationTest.cs:19",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemRefreshScenarios.cs:25",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs:23",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs:46",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServiceBuilder.cs:22",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServicesWiring.cs:29",
+"reason": "F236"
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F170"
+}
+],
+"reuse": [
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:13",
+"reason": "F231",
+"symbol": "TeamMetricsService"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs:10",
+"reason": "F231",
+"symbol": "UpperUnitMetricsService"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs:7",
+"reason": "F232",
+"symbol": "ITeamMetricsService"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUpperUnitMetricsService.cs:7",
+"reason": "F232",
+"symbol": "IUpperUnitMetricsService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:10",
+"reason": "F233",
+"symbol": "FlowMetricsModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Domain/PeriodComparison.cs:9",
+"reason": "F234",
+"symbol": "PeriodComparison"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs:17",
+"reason": "F235",
+"symbol": "TeamMetricsServiceTests"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceSnapshotTests.cs:17",
+"reason": "F235",
+"symbol": "TeamMetricsServiceSnapshotTests"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitMetricsServiceTests.cs:17",
+"reason": "F235",
+"symbol": "UpperUnitMetricsServiceTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/BlockedItemsAcceptanceTest.cs:30",
+"reason": "F236",
+"symbol": "BlockedItemsAcceptanceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs:26",
+"reason": "F236",
+"symbol": "MovedRoutesLoadForecastRowsOnceScenarios"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesChartOverlayIntegrationTest.cs:26",
+"reason": "F236",
+"symbol": "RecurringBlackoutRulesChartOverlayIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesTestBase.cs:23",
+"reason": "F236",
+"symbol": "RecurringBlackoutRulesTestBase"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAcceptanceTest.cs:36",
+"reason": "F236",
+"symbol": "ReportsAcceptanceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RunChartPayloadContractIntegrationTest.cs:23",
+"reason": "F236",
+"symbol": "RunChartPayloadContractIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/WorkItemEstimateApiIntegrationTest.cs:21",
+"reason": "F236",
+"symbol": "WorkItemEstimateApiIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/BaselineReportCreation/ThenAndNowReportsAtThePortTest.cs:29",
+"reason": "F236",
+"symbol": "ThenAndNowReportsAtThePortTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/CycleTimeOutliers/CycleTimeOutliersAtTheEdgeOfTheirLimitsTest.cs:28",
+"reason": "F236",
+"symbol": "CycleTimeOutliersAtTheEdgeOfTheirLimitsTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/CycleTimeOutliers/CycleTimeOutliersFollowTheProcessBehaviourChartTest.cs:32",
+"reason": "F236",
+"symbol": "CycleTimeOutliersFollowTheProcessBehaviourChartTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/CycleTimeOutliers/CycleTimeOutliersWithoutProcessLimitsTest.cs:30",
+"reason": "F236",
+"symbol": "CycleTimeOutliersWithoutProcessLimitsTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs:69",
+"reason": "F236",
+"symbol": "AUnitKnowsItsConnectionByIdTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/ConnectorsAreHandedAUnitOnItsConnectionTest.cs:50",
+"reason": "F236",
+"symbol": "ConnectorsAreHandedAUnitOnItsConnectionTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest.cs:40",
+"reason": "F236",
+"symbol": "InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/TheThroughputOfALeafUnitFollowsItsForecastFilterTest.cs:28",
+"reason": "F236",
+"symbol": "TheThroughputOfALeafUnitFollowsItsForecastFilterTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/NamedCycleTime/NamedCycleTimePopulationTest.cs:38",
+"reason": "F236",
+"symbol": "NamedCycleTimePopulationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs:46",
+"reason": "F236",
+"symbol": "OneRefreshPerUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs:36",
+"reason": "F236",
+"symbol": "RemoveLevelAboveTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/TimeInState/TimedUnit.cs:42",
+"reason": "F236",
+"symbol": "TimedUnit"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:62",
+"reason": "F236",
+"symbol": "TeamMetricsFollowTheTeamRefreshTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:21",
+"reason": "F236",
+"symbol": "ContextContractsMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsStringsTheMoveRenames.cs:8",
+"reason": "F236",
+"symbol": "ContextContractsStringsTheMoveRenames"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventDispatcherSeamArchUnitTest.cs:7",
+"reason": "F236",
+"symbol": "DomainEventDispatcherSeamArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs:15",
+"reason": "F236",
+"symbol": "FlowMetricsAndForecastingPublishTheirContractsArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:23",
+"reason": "F236",
+"symbol": "FlowMetricsModuleLayoutArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsUnitTestPlacementTest.cs:15",
+"reason": "F236",
+"symbol": "FlowMetricsUnitTestPlacementTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastFilterSeamArchUnitTest.cs:12",
+"reason": "F236",
+"symbol": "ForecastFilterSeamArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicenseGateSingleSourceArchUnitTest.cs:11",
+"reason": "F236",
+"symbol": "LicenseGateSingleSourceArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs:46",
+"reason": "F236",
+"symbol": "ThroughputIsAValueOfItsOwnArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs:31",
+"reason": "F236",
+"symbol": "TrackerIntegrationModuleBoundariesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs:17",
+"reason": "F236",
+"symbol": "WorkItemRefreshShapeArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsDoesNotCommandFlowMetricsArchUnitTest.cs:16",
+"reason": "F236",
+"symbol": "WorkItemsDoesNotCommandFlowMetricsArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs:36",
+"reason": "F236",
+"symbol": "WorkItemsModuleBoundariesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Background/OverTimeHistoryFillerTest.cs:25",
+"reason": "F236",
+"symbol": "OverTimeHistoryFillerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ClosedInRangeCharacterisationTest.cs:29",
+"reason": "F236",
+"symbol": "ClosedInRangeCharacterisationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs:16",
+"reason": "F236",
+"symbol": "CountsAndChartsWithoutAMetricsServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsPerDayComeFromTheOneImplementationTest.cs:15",
+"reason": "F236",
+"symbol": "CountsPerDayComeFromTheOneImplementationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/InstanceDayItemBucketingTest.cs:18",
+"reason": "F236",
+"symbol": "InstanceDayItemBucketingTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LevelDifferencesStayAsTheyAreTest.cs:24",
+"reason": "F236",
+"symbol": "LevelDifferencesStayAsTheyAreTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/MetricsAsOfGroupNameTest.cs:16",
+"reason": "F236",
+"symbol": "MetricsAsOfGroupNameTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/NamedCycleTimeAnswerTest.cs:20",
+"reason": "F236",
+"symbol": "NamedCycleTimeAnswerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs:16",
+"reason": "F236",
+"symbol": "ThroughputViewQueryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkItemAgeAsOfDateTest.cs:26",
+"reason": "F236",
+"symbol": "TeamWorkItemAgeAsOfDateTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Domain/PeriodComparisonTest.cs:8",
+"reason": "F236",
+"symbol": "PeriodComparisonTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SleYardstickResolverTest.cs:13",
+"reason": "F236",
+"symbol": "SleYardstickResolverTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs:24",
+"reason": "F236",
+"symbol": "DefaultFeatureSizingOverrideStatesTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DemoDataStateEnteredSeamIntegrationTest.cs:19",
+"reason": "F236",
+"symbol": "DemoDataStateEnteredSeamIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemRefreshScenarios.cs:25",
+"reason": "F236",
+"symbol": "WorkItemRefreshScenarios"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs:23",
+"reason": "F236",
+"symbol": "ZeroDefaultFeatureSizeTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs:46",
+"reason": "F236",
+"symbol": "SnapshotRecordedDayInstanceZoneTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServiceBuilder.cs:22",
+"reason": "F236",
+"symbol": "MetricsServiceBuilder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServicesWiring.cs:29",
+"reason": "F236",
+"symbol": "MetricsServicesWiring"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsCachesTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitThroughputTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/SleRiskTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkOnFeaturesTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitCreatedItemsTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitThroughputMetricsTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitItemsTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitItemsTest.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUpperUnitMetricsService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Domain/PeriodComparison.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceSnapshotTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitMetricsServiceTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/BlockedItemsAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesChartOverlayIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesTestBase.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RunChartPayloadContractIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/WorkItemEstimateApiIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/BaselineReportCreation/ThenAndNowReportsAtThePortTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/CycleTimeOutliers/CycleTimeOutliersAtTheEdgeOfTheirLimitsTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/CycleTimeOutliers/CycleTimeOutliersFollowTheProcessBehaviourChartTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/CycleTimeOutliers/CycleTimeOutliersWithoutProcessLimitsTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/ConnectorsAreHandedAUnitOnItsConnectionTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/TheThroughputOfALeafUnitFollowsItsForecastFilterTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/NamedCycleTime/NamedCycleTimePopulationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/TimeInState/TimedUnit.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsStringsTheMoveRenames.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventDispatcherSeamArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsUnitTestPlacementTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastFilterSeamArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicenseGateSingleSourceArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsDoesNotCommandFlowMetricsArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Background/OverTimeHistoryFillerTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ClosedInRangeCharacterisationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsPerDayComeFromTheOneImplementationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/InstanceDayItemBucketingTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LevelDifferencesStayAsTheyAreTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/MetricsAsOfGroupNameTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/NamedCycleTimeAnswerTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkItemAgeAsOfDateTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Domain/PeriodComparisonTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SleYardstickResolverTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DemoDataStateEnteredSeamIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemRefreshScenarios.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServiceBuilder.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServicesWiring.cs"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter '(FullyQualifiedName~MetricsServicesAreComposedArchUnitTest|FullyQualifiedName~FlowMetricsModuleLayoutArchUnitTest|FullyQualifiedName~FlowMetricsUnitTestPlacementTest|FullyQualifiedName~ContextContractsMembershipArchUnitTest|FullyQualifiedName~FlowMetricsAndForecastingPublishTheirContractsArchUnitTest|FullyQualifiedName~ThroughputIsAValueOfItsOwnArchUnitTest|FullyQualifiedName~WorkItemsDoesNotCommandFlowMetricsArchUnitTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~TrackerIntegrationModuleBoundariesArchUnitTest|FullyQualifiedName~LicenseGateSingleSourceArchUnitTest|FullyQualifiedName~ForecastFilterSeamArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter '(FullyQualifiedName~UnitMetricsCachesTest|FullyQualifiedName~UnitMetricsTest|FullyQualifiedName~UnitThroughputTest|FullyQualifiedName~PeriodComparisonTest|FullyQualifiedName~CountsAndChartsWithoutAMetricsServiceTest|FullyQualifiedName~LevelDifferencesStayAsTheyAreTest|FullyQualifiedName~UnitSizeMetricsTest|FullyQualifiedName~SleRiskTest|FullyQualifiedName~WorkOnFeaturesTest|FullyQualifiedName~LeafUnitCreatedItemsTest|FullyQualifiedName~LeafUnitThroughputMetricsTest|FullyQualifiedName~LeafUnitItemsTest|FullyQualifiedName~UpperUnitItemsTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'"
+]
+}
+}
 },
 "facts": {
 "F1": "ADO #6378 S07b, part B: move every caller of the metrics services to the contracts that take a unit of any level, give sizes and the answers only a leaf unit has classes of their own, and delete ITeamMetricsService and IUpperUnitMetricsService. Behaviour-free.",
 "F10": "Moving routes to GraphQL, and renaming published routes, DTO fields or database names.",
+"F100": "Forecast throughput follows the filter",
+"F101": "None",
+"F102": "An unfiltered forecast",
+"F103": "Constraint and law; the filter tests at the port; answers comparison",
+"F104": "Assumption 'a green test proves the caller moved' is false: a loose mock of an old contract is no longer asked",
+"F105": "Each caller's test observes the new collaborator",
+"F106": "A test that fails until its mock moves",
+"F107": "A test that stays green while asserting a default",
+"F108": "Replace the mock in the same commit; break the line once to see red",
+"F109": "Assumption 'the two levels read blocked items alike' is false: a leaf unit reads all its items on a past day and takes blocked-since from the item, an upper unit only open Features and takes it from the spell",
 "F11": "Maintainer 2026-12-24: there is no metrics service per kind of unit; one serves any unit.",
+"F110": "Today's answers on both levels",
+"F111": "The two histories stay apart",
+"F112": "Merging them in this Story",
+"F113": "Open question for the maintainer",
+"F114": "Story #6970 changes the report series at the same time",
+"F115": "Report numbers equal the metrics tab",
+"F116": "S3 waits",
+"F117": "Leaving Reports on the old contracts",
+"F118": "Reports is the last commit of S3",
+"F119": "Assumption 'finished slices stay recordable' is false: S3 moves and S4 deletes files an earlier slice names",
 "F12": "Maintainer 2026-12-24: all levels answer alike; a difference counts as an error until a reason for it is shown.",
+"F120": "The record of what each slice did",
+"F121": "The design part of the record cannot be closed again after S3",
+"F122": "Editing the record by hand",
+"F123": "New files carry CreateNew rows, which are not resolved against the tree",
+"F124": "UnitMetricsCaches and MetricsCache hold every remembered metric of every unit",
+"F125": "Keys by level and number",
+"F126": "A cold cache after restart, computed again",
+"F127": "One unit served another's numbers",
+"F128": "Existing cache tests",
+"F129": "A service missing from a hand-written test registration or from FlowMetricsModule",
 "F13": "Maintainer 2026-12-24: Team and Portfolio are not the names any more; code and tests a slice touches are renamed to unit, leaf unit, upper unit and level, what it does not touch stays.",
+"F130": "The container builds every caller",
+"F131": "A failure when the service is built",
+"F132": "A silent fallback",
+"F133": "The port wiring helper and the host start-up tests",
+"F134": "Second walk, not used to shape the design: restart during a fill-in, two requests for one list at once, a unit with no items, a unit deleted during the fill-in",
+"F135": "Today's behaviour: recompute, last write wins in the cache, empty answers, the fill target is dropped",
+"F136": "Unchanged",
+"F137": "A new exception or a new write",
+"F138": "Walked over the design by reading; not executed",
+"F139": "Call UnitSizeMetrics for a leaf unit and an upper unit of the same number with their own Features, add an item and ask again; call SleRisk, WorkOnFeatures, LeafUnitCreatedItems, LeafUnitThroughputMetrics and the two item readers for the units they admit.",
 "F14": "Maintainer 2026-12-24: a cached metric is keyed by level and id.",
+"F140": "Each answers the written-out values the old contract gave: the leaf unit its own share read anew, the upper unit the whole size remembered until dropped, SLE risk and the lists under the same cache keys.",
+"F141": "A leaf size answer that stays after an item is added, an upper one that changes before a drop, a risk computed over another window, or a filtered score that ignores the mode.",
+"F142": "Sizes for any unit, asked by controllers, the snapshot writer and test doubles.",
+"F143": "The size rules of both services in one class; ItemSizes picks no caller any more than this one.",
+"F144": "The contract of its class; S3 moves it to Contracts.",
+"F145": "The SLE risk rule, today only in the leaf forwarder; SleRiskCalculator is reused.",
+"F146": "Asked by the controller and the Feature list.",
+"F147": "References, Features in progress and with open work, their comparison and the forecast input candidates; InProgressFeatureResolution is reused.",
+"F148": "The created-items run chart, asked by the forecast of new items.",
+"F149": "Test double for ThroughputViewQueryTest and TeamMetricsControllerTest.",
 "F15": "Maintainer 2026-12-26: the old contracts and their forwarders are deleted in this Story, whatever happens to Story 6970; if Reports still works on them when S3 gets there, the Story holds and waits.",
+"F150": "Chart and score under a filter mode; UnitThroughput and PredictabilityForecast are reused.",
+"F151": "Takes the two remembered lists of a leaf unit.",
+"F152": "Takes the two remembered lists of an upper unit; ItemSizes moves to UnitSizeMetrics.",
+"F153": "Asks IUnitThroughput, IUnitMetrics and the throughput metrics of the leaf unit.",
+"F154": "Registers the new classes.",
+"F155": "Forwards or keeps its cases until S4 deletes it.",
+"F156": "The list of callers of the calculators follows the code.",
+"F157": "Lists the new types.",
+"F158": "Lists the new test classes.",
+"F159": "TeamMetricsService leaves the S107 list.",
 "F16": "Maintainer 2026-12-24 and 2026-12-25: no Cycle Time percentiles when nothing was closed, no trend when one of the two periods is empty, days in the instance's time zone. Part A delivered these; part B keeps them.",
+"F160": "Adds LeafUnitThroughputMetrics, which respects the filter.",
+"F161": "Builds the new classes and the smaller forwarders.",
+"F162": "Registers the new classes for port tests.",
+"F163": "Builds an item reader whose constructor changes.",
+"F164": "Its doubles become the three interfaces the query asks.",
+"F165": "Its filtered-view doubles move off the old contract.",
+"F166": "The moved host classes leave the list.",
+"F167": "The registration stays; the two overloads with a filter mode leave the contract.",
+"F168": "The only caller of the removed overloads.",
+"F169": "No file S1 touches holds several types that are not variants of one sum type: the two forwarders, ITeamMetricsService.cs, LeafUnitItems.cs, UpperUnitItems.cs, ThroughputViewQuery.cs and FlowMetricsModule.cs each declare one top-level type (the warning set of the Features in progress is private and nested, and moves with its code); the test helpers and rule files each hold one; every other file is new.",
 "F17": "Maintainer 2026-12-24: rigor standard for all four slices.",
+"F170": "Every producer and consumer of the changed contracts is in one deployable and changes in the same commit; no wire or persisted shape changes, and the HTTP answers are compared by metrics-answers-compare.",
+"F171": "Only the listed classes call the state-time calculators and the forecast score; only the metrics cache touches the process-wide cache; the module layout lists every type; the S107 list shrinks by one.",
+"F172": "Ask PercentileFamilies for a leaf unit and an upper unit through IUnitMetrics and read every family over one window.",
+"F173": "Both get the Cycle Time and Work Item Age families from the same one list; the handlers, writers and fill-in that use it record the same rows as before and drop the same units.",
+"F174": "A missing or doubled family, a window passed to the age reader, or a unit of one level whose metrics are not dropped or recorded.",
+"F175": "IProcessBehaviorSnapshotWriter.cs holds two types: move ProcessBehaviorFamilyReader to its own file ProcessBehaviorFamilyReader.cs, so that FamiliesFor(Unit) changes one type. Every other production file S2 touches holds one type; nothing else moves.",
+"F176": "The record, its name and namespace",
+"F177": "Split out of IProcessBehaviorSnapshotWriter.cs.",
+"F178": "One FamiliesFor(Unit) instead of one per level.",
+"F179": "One family list from IUnitMetrics, the lookback picked by level, feature size added for an upper unit from IUnitSizeMetrics.",
 "F18": "The sizes of a unit's items, the SLE risk, the Features a leaf unit works on and the other answers only a leaf unit has are given by classes of their own, and the two old services only forward.",
+"F180": "One list: For(Unit, IUnitMetrics).",
+"F181": "One For(Unit, item readers, clock); each level keeps the list it reads, so the leaf list is still remembered.",
+"F182": "One GetFor(Unit).",
+"F183": "Takes the two item readers and the clock.",
+"F184": "Fetches IUnitMetrics, the item readers and the size metrics from its scope.",
+"F185": "Asks the leaf item reader; stays typed, its spells and past-day rule differ.",
+"F186": "Asks the upper item reader; stays typed.",
+"F187": "Drops through IUnitMetrics on every level.",
+"F188": "Drops through IUnitMetrics.",
+"F189": "Asks the item readers.",
 "F19": "The reactions, the snapshot writers, the fill-in of missing days, the blocked history and the queries of Flow metrics ask the new contracts, and what was listed once per kind of unit is listed once.",
+"F190": "One family list and one drop.",
+"F191": "One family and one drop.",
+"F192": "Asks GetFor(Unit) for Within SLE.",
+"F193": "Lists ProcessBehaviorFamilyReader.cs.",
+"F194": "Its doubles become the new contracts.",
+"F195": "Follows the caller it builds.",
+"F196": "Follows the callers it builds.",
+"F197": "Leaves the old contracts.",
+"F198": "Registered since S1.",
+"F199": "The module layout holds: one type per file and every type listed.",
 "F2": "One contract for the metrics of any unit is left, so a caller asks the same question on every level and the GraphQL move finds one contract to publish",
 "F20": "Forecasting, Refinement, Work Items, the Feature list, the controllers and, last and on its own, Reports ask the new contracts; every route and answer is unchanged.",
+"F200": "Ask SleYardstickResolver for a leaf unit without a Service Level Expectation, with a double of IUnitMetrics answering percentiles for the unit's throughput window.",
+"F201": "The yardstick is the 85th Cycle Time percentile of that window, or none when nothing finished; every other caller asks the new contract and every route answers as before.",
+"F202": "Another percentile or window, a yardstick from an old contract, or a changed captured answer.",
+"F203": "Pure move in a commit of its own: IUnitMetrics, IUnitThroughput, ISleRisk, ILeafUnitItems, IUpperUnitItems and ILeafUnitCreatedItems from Application to Contracts, so that other contexts may ask them. One type per file stays. ContextContractsMembership.cs holds its own reason enum beside the map and is only given entries; no production file S3 touches holds several types that are not variants of one sum type.",
+"F204": "Names, members and registrations; only the namespace changes",
+"F205": "Moved from Application, because another context now asks it.",
+"F206": "Implements the moved IUnitMetrics.",
+"F207": "Implements the moved IUnitThroughput.",
+"F208": "Registrations name the moved interfaces.",
+"F209": "Asks IUnitThroughput; passes the unit's filter setting for the blackout-aware read.",
 "F21": "ITeamMetricsService, IUpperUnitMetricsService and their forwarders no longer exist, and their tests stand with the classes that hold the rules.",
+"F210": "Asks IUnitMetrics, ILeafUnitItems, ISleRisk and IWorkOnFeatures.",
+"F211": "Asks IUnitMetrics, IUnitThroughput, IUnitSizeMetrics and IUpperUnitItems.",
+"F212": "Asks IUnitSizeMetrics.",
+"F213": "Asks ILeafUnitCreatedItems.",
+"F214": "Asks IUnitThroughput with RespectTeamSetting.",
+"F215": "Asks IUnitThroughput with the mode it passes today.",
+"F216": "Asks ISleRisk.",
+"F217": "Asks IUnitMetrics.CycleTimePercentiles.",
+"F218": "Asks IUpperUnitItems.ClosedBetween.",
+"F219": "Asks IWorkOnFeatures.",
+"F22": "ADR-302 (docs/product/architecture/adr-302-one-metrics-service-serves-every-unit.md) and docs/feature/story-6378-s07b-metrics-composition/feature-delta.md (maintainer decisions M1 to M11, the level differences, 'Resume here: part B') are the authority. Part B moves every caller off ITeamMetricsService and IUpperUnitMetricsService and deletes both with their forwarders.",
+"F220": "Last commit: asks IUnitMetrics, IUnitThroughput and ILeafUnitItems.",
+"F221": "Last commit: asks IUnitMetrics, IUnitThroughput and IUpperUnitItems.",
+"F222": "Its published set, listed names or messages follow the new contracts.",
+"F223": "Its doubles or wiring follow the callers.",
+"F224": "Registers each.",
+"F225": "Each context publishes exactly what another context reaches, compared both ways, and callers reach Flow metrics only through the listed edges.",
+"F226": "Read the types of the compiled production code.",
+"F227": "No ITeamMetricsService, IUpperUnitMetricsService, TeamMetricsService or UpperUnitMetricsService exists; the rules their tests held pass on the classes that hold them.",
+"F228": "Any of the four types is still found, or a rule row of the deleted tests has no counterpart.",
+"F229": "Before deleting, move each rule row of the three service tests to the test of the class that holds the rule, and let UnitMetricsCachesTest call the cache classes directly; a row that only repeats another is dropped. No production file holds several types.",
+"F23": "Classes after part B, each with one subject and its constructor: UnitSizeMetrics (the sizes of a unit's items: logger, UpperUnitItems, ItemSizes, IFeatureRepository, UnitMetricsCaches, clock = 6), SleRisk (logger, LeafUnitItems, ITeamForecastWindow, UnitMetricsCaches, clock = 5), WorkOnFeatures (what a leaf unit works on and has left to do: logger, LeafUnitItems, IFeatureRepository, UnitMetricsCaches, clock = 5), LeafUnitCreatedItems (logger, LeafUnitItems, UnitMetricsCaches, clock = 4), LeafUnitThroughputMetrics (throughput chart and score under a filter mode: logger, IUnitThroughput, IHowManyForecaster, UnitMetricsCaches, clock = 5), LeafUnitItems (IWorkItemRepository, its transition repository, clock, UnitMetricsCaches, logger = 5), UpperUnitItems (IFeatureRepository, its transition repository, clock, UnitMetricsCaches, logger = 5). ThroughputViewQuery takes IUnitThroughput, IUnitMetrics and ILeafUnitThroughputMetrics. All take concrete collaborators from Flow metrics unless a test double is needed.",
+"F230": "Each rule keeps a test that can fail",
+"F231": "Deleted: its last caller is gone.",
+"F232": "Deleted.",
+"F233": "Drops the two registrations.",
+"F234": "The signature that takes two plain scores goes.",
+"F235": "Deleted: each rule is first moved to the test of the class that holds it.",
+"F236": "Stops naming a deleted type: asks the class that holds the rule.",
+"F237": "Both contracts are withdrawn after the last consumer moved in S3.",
+"F238": "Neither old contract nor forwarder exists.",
+"F24": "The lists of the items themselves (in progress on a day, closed, blocked-eligible, Cycle Time data, an upper unit's states on a day) are methods of LeafUnitItems and UpperUnitItems behind ILeafUnitItems and IUpperUnitItems, typed per level. ClosedBetween, ToDoOrInProgress and StatesOn already exist there; only the two remembered lists (in progress on a day under WipSnapshot_<day>, Cycle Time data under CycleTimeData_...) move in, with their cache keys unchanged.",
+"F25": "Contracts gets only what another context reaches, because the membership rule compares that set both ways: IUnitMetrics, IUnitThroughput, ISleRisk, ILeafUnitItems, IUpperUnitItems and ILeafUnitCreatedItems move from Application to Contracts in S3, as a pure move in a commit of its own, when the first outside context asks them. IUnitSizeMetrics, IWorkOnFeatures and ILeafUnitThroughputMetrics stay in Application: only the API, the Feature list and Flow metrics ask them.",
+"F26": "Checker per claim. Placement, absence of types, dependency direction, who calls the calculators, what each context publishes: the existing architecture rules over the compiled code, each compared both ways. Level rules, cache lifetimes and each moved rule: native NUnit tests that call the class or the application-service port; each is a finite table. Every API answer unchanged: Scripts/examine/bin/metrics-answers-compare against d5b62805f. No new Quint, TLA+ or Agda model: part B adds no state, transition, concurrency or unbounded proof obligation; the order of the refresh reaction is untouched and stays bound by TeamMetricsFollowTheTeamRefreshTest and DomainEventHandlerOrderPinTest.",
+"F27": "Names: nothing new is named after Team or Portfolio, and members, parameters and tests a slice rewrites use unit, leaf unit, upper unit and level. Existing controller, event, repository and helper class names, published routes, DTO fields and database names stay: renaming them is not what this Story changes.",
+"F28": "Rejected: the leaf-only answers on one class (no single subject); keeping the two filter-mode overloads on ITeamMetricsService (the forwarder would need 8 constructor parameters); the lists in classes of their own beside the item readers (the accepted design puts them on the readers); merging the two blocked histories (two spell stores, and merging would change answers); one Reports series class for both levels (two item list types until the GraphQL move).",
+"F29": "Rigor (maintainer decision): standard for all four slices.",
 "F3": "Every Flow metrics answer of the API, and every answer of another module that is built from a Flow metric, is the same as on commit d5b62805f, for units on every level.",
+"F30": "Behaviour-free. Every route, DTO shape, answer, cache key, cache lifetime and domain-event reaction stays as on d5b62805f, the three decided changes of part A included (no Cycle Time percentiles when nothing was closed, no trend with an empty period, days in the instance's time zone).",
+"F31": "SonarAnalyzer S107 allows 7 constructor parameters. No new suppression. TeamMetricsService loses its suppression in S1.",
+"F32": "Overload trap: every caller of the old GetBlackoutAwareThroughputForTeam without a mode must pass ThroughputFilterMode.RespectTeamSetting to IUnitThroughput.WithoutBlackoutDays. The call without a mode applies no filter and compiles for a leaf unit.",
+"F33": "Level differences stay with their reason: the size percentiles of a leaf unit and their comparison are never remembered, those of an upper unit are; a leaf unit counts its own share of a Feature; upper-only size questions take Portfolio or PortfolioOnItsConnection, leaf-only questions take Team, and no method refuses a level. A newly found difference is pinned and put to the maintainer, never merged away or changed here.",
+"F34": "Contract first: the crafter commits each new class or signature with an empty answer before the oracle runs, so that RED is a failing assertion and not a compile error. A pure move or rename is a commit of its own, apart from edits. No architecture rule or list is loosened; no rule against new uses of the old contracts is written.",
+"F35": "Architecture lists are compared both ways and written inline; an entry moves to the type that now holds the code and the old key leaves in the same commit.",
+"F36": "Tests: new classes are named after the class that holds the rule and listed in the unit test placement rule; no web host, no container, no sleep, FakeLighthouseClock or the test clock. A mock of an old contract that a caller no longer asks is replaced, never left: a loose mock that nothing calls passes without proving anything.",
+"F37": "Slow host tests move after the GREEN commit of their slice, in commits of their own, with their line taken off HostUsersStillToMove: S1 Slice01TeamFeatureSize and Slice02TeamFeatureSizePercentiles to UnitSizeMetricsTest, Slice01SleRiskRead to SleRiskTest; S2 Slice05ReconstructCycleTimeHistory, Slice07BandPercentiles, Slice06EveryPercentileTabSpansTheSamePeriod and Slice01PercentilesOverTime to the service port, leaving one wire contract test for the percentiles-over-time route. At most one host test per route stays where the answer's shape is not pinned elsewhere.",
+"F38": "The S3 move deletes the six Application interface files; using lines follow in every file that names a moved interface.",
+"F39": "S4 also updates ARCHITECTURE.md, docs/product/architecture/brief.md, c4-diagrams.md and ADR-270 where they name the deleted types, and adds to docs/metrics/flow-overview.md that a widget says 'No data available' when nothing was closed. Prose is verified by review.",
 "F4": "A maintainer finds one contract for the metrics of a unit on any level; ITeamMetricsService and IUpperUnitMetricsService no longer exist, and nothing in the product asks for them.",
+"F40": "The host takes the S3 Reports commit last and only after reading what Story #6970 changed in the two report series classes; while #6970 still works on them, the Story holds and waits.",
+"F41": "The Flow metrics API controllers, and the contracts of Flow metrics that Forecasting, Refinement, Reports, Work Items and the Feature list call",
+"F42": "IWorkItemRepository, IFeatureRepository and their two transition repositories, read-only",
+"F43": "IHowManyForecaster, IBlackoutPeriodService, IThroughputFilter, ITeamForecastWindow, IAppSettingService, ILighthouseClock",
+"F44": "The process-wide cache, reached only through MetricsCache",
+"F45": "Callers reach Flow metrics through its interfaces; Application reaches Domain, Contracts and Models; Domain reaches Models, Contracts and the BCL; no Flow metrics type reaches Forecasting's Application.",
+"F46": "Every Flow metrics API answer, and the answers of other modules built from a Flow metric, captured from the same backup database on two revisions",
+"F47": "Cases the backup database does not hold, which class computed an answer, and whether it was remembered or read anew",
+"F48": "What a class of Flow metrics answers when a test calls it directly over chosen items, clock and unit",
+"F49": "Which route or module asked, and the wiring of the container",
 "F5": "The sizes of a unit's items, and each answer only a leaf unit has, stand in a class of their own that a test calls directly; no metric rule stands in a forwarder, and no method refuses a level.",
+"F50": "The types and dependencies found in the compiled production code",
+"F51": "Services looked up by name at run time, and what a method answers",
+"F52": "Two revisions are equal when every captured response and table is identical",
+"F53": "Two implementations are equal when each metric of each unit on each level answers the same values for the same items, dates and clock, and asks again or remembers at the same moments",
+"F54": "For every unit, metric and date range, the class that now holds a rule answers what the old contract answered on d5b62805f and remembers it under the same key for the same lifetime.",
+"F55": "a leaf unit and an upper unit of the same number",
+"F56": "each metric asked twice and for a second range of dates",
+"F57": "a named Cycle Time and the default one",
+"F58": "A finite table of levels, metrics and dates; the test-writing rules prefer written-out examples",
+"F59": "The size percentiles of an upper unit and their comparison are remembered until the unit is dropped; those of a leaf unit are read anew on every call.",
 "F6": "After a refresh or a change of the blackout days, the remembered metrics of a unit are dropped and its history over time is recorded for units on every level, as before.",
+"F60": "upper unit, items added, same answer until dropped",
+"F61": "leaf unit, items added, new answer at once",
+"F62": "A leaf unit's blackout-aware throughput asked by Forecasting follows the unit's throughput filter setting.",
+"F63": "filter set and RespectTeamSetting passed",
+"F64": "no filter set",
+"F65": "For every unit the percentile, Within SLE and process behaviour families that are recorded are the ones recorded before: a leaf unit five process behaviour families, an upper unit the same five and feature size.",
+"F66": "leaf unit",
+"F67": "upper unit",
+"F68": "a day recorded live and the same day filled in later",
+"F69": "After S4 no type named ITeamMetricsService, IUpperUnitMetricsService, TeamMetricsService or UpperUnitMetricsService exists in the production code.",
 "F7": "SLE risk on upper units and the size process behaviour chart on leaf units: missing features, not part of this Story.",
+"F70": "each of the four names",
+"F71": "The old forwarder for leaf units can keep every method of its contract and still drop its S107 suppression.",
+"F72": "Carrier: the two overloads with a filter mode need a sixth collaborator beside the seven the other methods need.",
+"F73": "IUnitMetrics, IUnitThroughput, LeafUnitItems, sizes, SLE risk, work on Features and created items are 7; LeafUnitThroughputMetrics is the 8th.",
+"F74": "The new contracts can be published in Contracts as soon as they are created.",
+"F75": "Law scope: a context publishes exactly what another context reaches.",
+"F76": "In S1 only Flow metrics and the API ask them, so the both-ways membership rule names them as listed but unreached.",
+"F77": "Moving a caller to IUnitThroughput.WithoutBlackoutDays(leafUnit, start, end) keeps its answer.",
+"F78": "Carrier: the overload without a mode applies no filter, while the old method defaulted to the unit's setting.",
+"F79": "A leaf unit whose filter leaves out Bugs: the forecast would count them.",
 "F8": "One list type for the items of both levels: Work Items and Features stay typed per level until the GraphQL move.",
-"F9": "The late lookup of the forecast service inside Forecasting stays."
+"F80": "A size question only an upper unit answers cannot be asked for a leaf unit, and a leaf-only question cannot be asked for an upper unit",
+"F81": "A route or module would get a runtime refusal or another level's numbers",
+"F82": "A loaded Team or Portfolio",
+"F83": "The calls compile only with the unit type that answers",
+"F84": "A caller holding a plain Unit picks by cast; UnitSizeMetrics and UnitItems still switch on the level and throw for an unknown subclass",
+"F85": "One contract per question is left for the metrics every unit has",
+"F86": "Two contracts drift apart and the levels answer differently",
+"F87": "Any Unit",
+"F88": "The old types do not exist and the solution builds",
+"F89": "A new per-level contract under another name; review holds this, no rule does",
+"F9": "The late lookup of the forecast service inside Forecasting stays.",
+"F90": "A leaf unit or an upper unit asking any question its type is admitted to",
+"F91": "An upper unit asked for throughput under a filter mode, SLE risk, work on Features or created items; a leaf unit asked for the size process behaviour chart or size against estimate",
+"F92": "Whether Story #6970 still changes the two report series classes when S3 reaches them",
+"F93": "Whether the blocked history of the two levels should differ on a past day and in the blocked-since date",
+"F94": "Part B",
+"F95": "The level rules are in the parameter types; the absence and placement rules are existing compiled-code rules; read in the current source, not yet built",
+"F96": "Every new class is built by the container from registered types with at most 6 constructor parameters, read from the current source",
+"F97": "Each class has a named caller: a route, a reaction, the fill-in or another module",
+"F98": "Not applicable: every call is synchronous and bounded, and no queue, retry or reaction order changes",
+"F99": "Assumption 'a moved call means the same' is false: an overload without a mode compiles"
 },
 "product": {
 "decisions": [

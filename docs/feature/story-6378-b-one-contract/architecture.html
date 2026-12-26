@@ -156,13 +156,7004 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Paradigm</h2>
 
-<p>None.</p>
+<p>object_oriented</p>
 
 <h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>ADR-302 (docs/product/architecture/adr-302-one-metrics-service-serves-every-unit.md) and docs/feature/story-6378-s07b-metrics-composition/feature-delta.md (maintainer decisions M1 to M11, the level differences, &#x27;Resume here: part B&#x27;) are the authority. Part B moves every caller off ITeamMetricsService and IUpperUnitMetricsService and deletes both with their forwarders.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D2</h4>
+
+<pre><code>Classes after part B, each with one subject and its constructor: UnitSizeMetrics (the sizes of a unit&#x27;s items: logger, UpperUnitItems, ItemSizes, IFeatureRepository, UnitMetricsCaches, clock = 6), SleRisk (logger, LeafUnitItems, ITeamForecastWindow, UnitMetricsCaches, clock = 5), WorkOnFeatures (what a leaf unit works on and has left to do: logger, LeafUnitItems, IFeatureRepository, UnitMetricsCaches, clock = 5), LeafUnitCreatedItems (logger, LeafUnitItems, UnitMetricsCaches, clock = 4), LeafUnitThroughputMetrics (throughput chart and score under a filter mode: logger, IUnitThroughput, IHowManyForecaster, UnitMetricsCaches, clock = 5), LeafUnitItems (IWorkItemRepository, its transition repository, clock, UnitMetricsCaches, logger = 5), UpperUnitItems (IFeatureRepository, its transition repository, clock, UnitMetricsCaches, logger = 5). ThroughputViewQuery takes IUnitThroughput, IUnitMetrics and ILeafUnitThroughputMetrics. All take concrete collaborators from Flow metrics unless a test double is needed.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D3</h4>
+
+<pre><code>The lists of the items themselves (in progress on a day, closed, blocked-eligible, Cycle Time data, an upper unit&#x27;s states on a day) are methods of LeafUnitItems and UpperUnitItems behind ILeafUnitItems and IUpperUnitItems, typed per level. ClosedBetween, ToDoOrInProgress and StatesOn already exist there; only the two remembered lists (in progress on a day under WipSnapshot_&lt;day&gt;, Cycle Time data under CycleTimeData_...) move in, with their cache keys unchanged.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D4</h4>
+
+<pre><code>Contracts gets only what another context reaches, because the membership rule compares that set both ways: IUnitMetrics, IUnitThroughput, ISleRisk, ILeafUnitItems, IUpperUnitItems and ILeafUnitCreatedItems move from Application to Contracts in S3, as a pure move in a commit of its own, when the first outside context asks them. IUnitSizeMetrics, IWorkOnFeatures and ILeafUnitThroughputMetrics stay in Application: only the API, the Feature list and Flow metrics ask them.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D5</h4>
+
+<pre><code>Checker per claim. Placement, absence of types, dependency direction, who calls the calculators, what each context publishes: the existing architecture rules over the compiled code, each compared both ways. Level rules, cache lifetimes and each moved rule: native NUnit tests that call the class or the application-service port; each is a finite table. Every API answer unchanged: Scripts/examine/bin/metrics-answers-compare against d5b62805f. No new Quint, TLA+ or Agda model: part B adds no state, transition, concurrency or unbounded proof obligation; the order of the refresh reaction is untouched and stays bound by TeamMetricsFollowTheTeamRefreshTest and DomainEventHandlerOrderPinTest.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D6</h4>
+
+<pre><code>Names: nothing new is named after Team or Portfolio, and members, parameters and tests a slice rewrites use unit, leaf unit, upper unit and level. Existing controller, event, repository and helper class names, published routes, DTO fields and database names stay: renaming them is not what this Story changes.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D7</h4>
+
+<pre><code>Rejected: the leaf-only answers on one class (no single subject); keeping the two filter-mode overloads on ITeamMetricsService (the forwarder would need 8 constructor parameters); the lists in classes of their own beside the item readers (the accepted design puts them on the readers); merging the two blocked histories (two spell stores, and merging would change answers); one Reports series class for both levels (two item list types until the GraphQL move).
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D8</h4>
+
+<pre><code>Rigor (maintainer decision): standard for all four slices.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Behaviour-free. Every route, DTO shape, answer, cache key, cache lifetime and domain-event reaction stays as on d5b62805f, the three decided changes of part A included (no Cycle Time percentiles when nothing was closed, no trend with an empty period, days in the instance&#x27;s time zone).
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K2</h4>
+
+<pre><code>SonarAnalyzer S107 allows 7 constructor parameters. No new suppression. TeamMetricsService loses its suppression in S1.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K3</h4>
+
+<pre><code>Overload trap: every caller of the old GetBlackoutAwareThroughputForTeam without a mode must pass ThroughputFilterMode.RespectTeamSetting to IUnitThroughput.WithoutBlackoutDays. The call without a mode applies no filter and compiles for a leaf unit.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K4</h4>
+
+<pre><code>Level differences stay with their reason: the size percentiles of a leaf unit and their comparison are never remembered, those of an upper unit are; a leaf unit counts its own share of a Feature; upper-only size questions take Portfolio or PortfolioOnItsConnection, leaf-only questions take Team, and no method refuses a level. A newly found difference is pinned and put to the maintainer, never merged away or changed here.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K5</h4>
+
+<pre><code>Contract first: the crafter commits each new class or signature with an empty answer before the oracle runs, so that RED is a failing assertion and not a compile error. A pure move or rename is a commit of its own, apart from edits. No architecture rule or list is loosened; no rule against new uses of the old contracts is written.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K6</h4>
+
+<pre><code>Architecture lists are compared both ways and written inline; an entry moves to the type that now holds the code and the old key leaves in the same commit.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K7</h4>
+
+<pre><code>Tests: new classes are named after the class that holds the rule and listed in the unit test placement rule; no web host, no container, no sleep, FakeLighthouseClock or the test clock. A mock of an old contract that a caller no longer asks is replaced, never left: a loose mock that nothing calls passes without proving anything.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K8</h4>
+
+<pre><code>Slow host tests move after the GREEN commit of their slice, in commits of their own, with their line taken off HostUsersStillToMove: S1 Slice01TeamFeatureSize and Slice02TeamFeatureSizePercentiles to UnitSizeMetricsTest, Slice01SleRiskRead to SleRiskTest; S2 Slice05ReconstructCycleTimeHistory, Slice07BandPercentiles, Slice06EveryPercentileTabSpansTheSamePeriod and Slice01PercentilesOverTime to the service port, leaving one wire contract test for the percentiles-over-time route. At most one host test per route stays where the answer&#x27;s shape is not pinned elsewhere.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K9</h4>
+
+<pre><code>The S3 move deletes the six Application interface files; using lines follow in every file that names a moved interface.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K10</h4>
+
+<pre><code>S4 also updates ARCHITECTURE.md, docs/product/architecture/brief.md, c4-diagrams.md and ADR-270 where they name the deleted types, and adds to docs/metrics/flow-overview.md that a widget says &#x27;No data available&#x27; when nothing was closed. Prose is verified by review.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K11</h4>
+
+<pre><code>The host takes the S3 Reports commit last and only after reading what Story #6970 changed in the two report series classes; while #6970 still works on them, the Story holds and waits.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K12</h4>
+
+<pre><code>Maintainer 2026-12-24: there is no metrics service per kind of unit; one serves any unit.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K13</h4>
+
+<pre><code>Maintainer 2026-12-24: all levels answer alike; a difference counts as an error until a reason for it is shown.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K14</h4>
+
+<pre><code>Maintainer 2026-12-24: Team and Portfolio are not the names any more; code and tests a slice touches are renamed to unit, leaf unit, upper unit and level, what it does not touch stays.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K15</h4>
+
+<pre><code>Maintainer 2026-12-24: a cached metric is keyed by level and id.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K16</h4>
+
+<pre><code>Maintainer 2026-12-26: the old contracts and their forwarders are deleted in this Story, whatever happens to Story 6970; if Reports still works on them when S3 gets there, the Story holds and waits.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K17</h4>
+
+<pre><code>Maintainer 2026-12-24 and 2026-12-25: no Cycle Time percentiles when nothing was closed, no trend when one of the two periods is empty, days in the instance&#x27;s time zone. Part A delivered these; part B keeps them.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K18</h4>
+
+<pre><code>Maintainer 2026-12-24: rigor standard for all four slices.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<pre><code>The Flow metrics API controllers, and the contracts of Flow metrics that Forecasting, Refinement, Reports, Work Items and the Feature list call
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IWorkItemRepository, IFeatureRepository and their two transition repositories, read-only
+</code></pre>
+
+<pre><code>IHowManyForecaster, IBlackoutPeriodService, IThroughputFilter, ITeamForecastWindow, IAppSettingService, ILighthouseClock
+</code></pre>
+
+<pre><code>The process-wide cache, reached only through MetricsCache
+</code></pre>
+
+<pre><code>Callers reach Flow metrics through its interfaces; Application reaches Domain, Contracts and Models; Domain reaches Models, Contracts and the BCL; no Flow metrics type reaches Forecasting&#x27;s Application.
+</code></pre>
+
+<h4>Failures</h4>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<pre><code>Every Flow metrics API answer, and the answers of other modules built from a Flow metric, captured from the same backup database on two revisions
+</code></pre>
+
+<p>Json</p>
+
+<pre><code>Cases the backup database does not hold, which class computed an answer, and whether it was remembered or read anew
+</code></pre>
+
+<pre><code>What a class of Flow metrics answers when a test calls it directly over chosen items, clock and unit
+</code></pre>
+
+<p>Answer</p>
+
+<pre><code>Which route or module asked, and the wiring of the container
+</code></pre>
+
+<pre><code>The types and dependencies found in the compiled production code
+</code></pre>
+
+<p>TypeSet</p>
+
+<pre><code>Services looked up by name at run time, and what a method answers
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>O1</p>
+
+<pre><code>Two revisions are equal when every captured response and table is identical
+</code></pre>
+
+<p>O2</p>
+
+<pre><code>Two implementations are equal when each metric of each unit on each level answers the same values for the same items, dates and clock, and asks again or remembers at the same moments
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>UnitSizeMetrics</p>
+
+<p>UnitSizeMetrics(ILogger&lt;UnitSizeMetrics&gt;, UpperUnitItems, ItemSizes, IFeatureRepository, UnitMetricsCaches, ILighthouseClock) : IUnitSizeMetrics with ForSizeChart(Unit,DateTime,DateTime), Percentiles(Unit,DateTime,DateTime), PercentilesComparison(Unit,DateTime,DateTime), ProcessBehaviour(Portfolio,DateTime,DateTime,DateOnly?), AgainstEstimate(PortfolioOnItsConnection,DateTime,DateTime)</p>
+
+<p>SleRisk</p>
+
+<p>SleRisk(ILogger&lt;SleRisk&gt;, LeafUnitItems, ITeamForecastWindow, UnitMetricsCaches, ILighthouseClock) : ISleRisk with Of(Team)</p>
+
+<p>WorkOnFeatures</p>
+
+<p>WorkOnFeatures(ILogger&lt;WorkOnFeatures&gt;, LeafUnitItems, IFeatureRepository, UnitMetricsCaches, ILighthouseClock) : IWorkOnFeatures with InProgressReferences(Team,DateTime), InProgress(Team,DateTime), Comparison(Team,DateTime,DateTime), WithOpenWork(Team), ForecastInputCandidates(Team,IReadOnlyCollection&lt;Feature&gt;)</p>
+
+<p>LeafUnitCreatedItems</p>
+
+<p>LeafUnitCreatedItems(ILogger&lt;LeafUnitCreatedItems&gt;, LeafUnitItems, UnitMetricsCaches, ILighthouseClock) : ILeafUnitCreatedItems with Of(Team,IEnumerable&lt;string&gt;,DateTime,DateTime)</p>
+
+<p>LeafUnitThroughputMetrics</p>
+
+<p>LeafUnitThroughputMetrics(ILogger&lt;LeafUnitThroughputMetrics&gt;, IUnitThroughput, IHowManyForecaster, UnitMetricsCaches, ILighthouseClock) : ILeafUnitThroughputMetrics with ProcessBehaviour(Team,DateTime,DateTime,ThroughputFilterMode,DateOnly?), PredictabilityScore(Team,DateTime,DateTime,ThroughputFilterMode)</p>
+
+<p>LeafUnitItems</p>
+
+<p>LeafUnitItems(IWorkItemRepository, IWorkItemStateTransitionRepository, ILighthouseClock, UnitMetricsCaches, ILogger&lt;LeafUnitItems&gt;) : ILeafUnitItems with InProgressOn(Team,DateTime), ClosedBetween(Team,DateTime,DateTime), ToDoOrInProgress(Team), CycleTimeData(Team,DateTime,DateTime,int?)</p>
+
+<p>UpperUnitItems</p>
+
+<p>UpperUnitItems(IFeatureRepository, IFeatureStateTransitionRepository, ILighthouseClock, UnitMetricsCaches, ILogger&lt;UpperUnitItems&gt;) : IUpperUnitItems with InProgressOn(Portfolio,DateTime), ClosedBetween(Portfolio,DateTime,DateTime), ToDoOrInProgress(Portfolio), StatesOn(DateTime,Portfolio,IReadOnlyCollection&lt;Feature&gt;), CycleTimeData(Portfolio,DateTime,DateTime,int?)</p>
+
+<h3>Laws</h3>
+
+<h4>L1</h4>
+
+<pre><code>For every unit, metric and date range, the class that now holds a rule answers what the old contract answered on d5b62805f and remembers it under the same key for the same lifetime.
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Application</p>
+
+<p>Flow metrics Application</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>a leaf unit and an upper unit of the same number
+</code></pre>
+
+<pre><code>each metric asked twice and for a second range of dates
+</code></pre>
+
+<pre><code>a named Cycle Time and the default one
+</code></pre>
+
+<pre><code>A finite table of levels, metrics and dates; the test-writing rules prefer written-out examples
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L2</h4>
+
+<pre><code>The size percentiles of an upper unit and their comparison are remembered until the unit is dropped; those of a leaf unit are read anew on every call.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>UnitSizeMetrics</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>upper unit, items added, same answer until dropped
+</code></pre>
+
+<pre><code>leaf unit, items added, new answer at once
+</code></pre>
+
+<pre><code>A finite table of levels, metrics and dates; the test-writing rules prefer written-out examples
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L3</h4>
+
+<pre><code>A leaf unit&#x27;s blackout-aware throughput asked by Forecasting follows the unit&#x27;s throughput filter setting.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>IUnitThroughput callers</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>filter set and RespectTeamSetting passed
+</code></pre>
+
+<pre><code>no filter set
+</code></pre>
+
+<pre><code>A finite table of levels, metrics and dates; the test-writing rules prefer written-out examples
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L4</h4>
+
+<pre><code>For every unit the percentile, Within SLE and process behaviour families that are recorded are the ones recorded before: a leaf unit five process behaviour families, an upper unit the same five and feature size.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>PercentileFamilies, WithinSleFamilies, ProcessBehaviorSnapshotWriter</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>leaf unit
+</code></pre>
+
+<pre><code>upper unit
+</code></pre>
+
+<pre><code>a day recorded live and the same day filled in later
+</code></pre>
+
+<pre><code>A finite table of levels, metrics and dates; the test-writing rules prefer written-out examples
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L5</h4>
+
+<pre><code>After S4 no type named ITeamMetricsService, IUpperUnitMetricsService, TeamMetricsService or UpperUnitMetricsService exists in the production code.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>MetricsServicesAreComposedArchUnitTest</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>each of the four names
+</code></pre>
+
+<pre><code>A finite table of levels, metrics and dates; the test-writing rules prefer written-out examples
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<pre><code>The old forwarder for leaf units can keep every method of its contract and still drop its S107 suppression.
+</code></pre>
+
+<pre><code>Carrier: the two overloads with a filter mode need a sixth collaborator beside the seven the other methods need.
+</code></pre>
+
+<pre><code>IUnitMetrics, IUnitThroughput, LeafUnitItems, sizes, SLE risk, work on Features and created items are 7; LeafUnitThroughputMetrics is the 8th.
+</code></pre>
+
+<pre><code>The new contracts can be published in Contracts as soon as they are created.
+</code></pre>
+
+<pre><code>Law scope: a context publishes exactly what another context reaches.
+</code></pre>
+
+<pre><code>In S1 only Flow metrics and the API ask them, so the both-ways membership rule names them as listed but unreached.
+</code></pre>
+
+<pre><code>Moving a caller to IUnitThroughput.WithoutBlackoutDays(leafUnit, start, end) keeps its answer.
+</code></pre>
+
+<pre><code>Carrier: the overload without a mode applies no filter, while the old method defaulted to the unit&#x27;s setting.
+</code></pre>
+
+<pre><code>A leaf unit whose filter leaves out Bugs: the forecast would count them.
+</code></pre>
+
+<h3>Claims</h3>
+
+<h4>C1</h4>
+
+<pre><code>A size question only an upper unit answers cannot be asked for a leaf unit, and a leaf-only question cannot be asked for an upper unit
+</code></pre>
+
+<pre><code>A route or module would get a runtime refusal or another level&#x27;s numbers
+</code></pre>
+
+<p>Flow metrics</p>
+
+<pre><code>A loaded Team or Portfolio
+</code></pre>
+
+<p>The signatures of UnitSizeMetrics, SleRisk, WorkOnFeatures, LeafUnitCreatedItems, LeafUnitThroughputMetrics and the two item readers</p>
+
+<p>Controllers, Forecasting, Refinement, Reports, Work Items, the Feature list</p>
+
+<pre><code>The calls compile only with the unit type that answers
+</code></pre>
+
+<pre><code>A caller holding a plain Unit picks by cast; UnitSizeMetrics and UnitItems still switch on the level and throw for an unknown subclass
+</code></pre>
+
+<h4>C2</h4>
+
+<pre><code>One contract per question is left for the metrics every unit has
+</code></pre>
+
+<pre><code>Two contracts drift apart and the levels answer differently
+</code></pre>
+
+<p>Flow metrics</p>
+
+<pre><code>Any Unit
+</code></pre>
+
+<p>FlowMetricsModule</p>
+
+<p>Every caller of the old contracts</p>
+
+<pre><code>The old types do not exist and the solution builds
+</code></pre>
+
+<pre><code>A new per-level contract under another name; review holds this, no rule does
+</code></pre>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>A leaf unit or an upper unit asking any question its type is admitted to
+</code></pre>
+
+<p>None.</p>
+
+<p>Excluded</p>
+
+<pre><code>An upper unit asked for throughput under a filter mode, SLE risk, work on Features or created items; a leaf unit asked for the size process behaviour chart or size against estimate
+</code></pre>
+
+<p>None.</p>
+
+<p>Unknown</p>
+
+<pre><code>Whether Story #6970 still changes the two report series classes when S3 reaches them
+</code></pre>
+
+<p>Host; the Story waits while it does</p>
+
+<p>Unknown</p>
+
+<pre><code>Whether the blocked history of the two levels should differ on a past day and in the blocked-since date
+</code></pre>
+
+<p>Maintainer</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<pre><code>Part B
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>The level rules are in the parameter types; the absence and placement rules are existing compiled-code rules; read in the current source, not yet built
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>Part B
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Every new class is built by the container from registered types with at most 6 constructor parameters, read from the current source
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>Part B
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Each class has a named caller: a route, a reaction, the fill-in or another module
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>Part B
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: every call is synchronous and bounded, and no queue, retry or reaction order changes
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption &#x27;a moved call means the same&#x27; is false: an overload without a mode compiles
+</code></pre>
+
+<pre><code>Forecast throughput follows the filter
+</code></pre>
+
+<pre><code>None
+</code></pre>
+
+<pre><code>An unfiltered forecast
+</code></pre>
+
+<pre><code>Constraint and law; the filter tests at the port; answers comparison
+</code></pre>
+
+<p>Crafter of S3</p>
+
+<h4>Y2</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption &#x27;a green test proves the caller moved&#x27; is false: a loose mock of an old contract is no longer asked
+</code></pre>
+
+<pre><code>Each caller&#x27;s test observes the new collaborator
+</code></pre>
+
+<pre><code>A test that fails until its mock moves
+</code></pre>
+
+<pre><code>A test that stays green while asserting a default
+</code></pre>
+
+<pre><code>Replace the mock in the same commit; break the line once to see red
+</code></pre>
+
+<p>Crafter and reviewer of S2 and S3</p>
+
+<h4>Y3</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption &#x27;the two levels read blocked items alike&#x27; is false: a leaf unit reads all its items on a past day and takes blocked-since from the item, an upper unit only open Features and takes it from the spell
+</code></pre>
+
+<pre><code>Today&#x27;s answers on both levels
+</code></pre>
+
+<pre><code>The two histories stay apart
+</code></pre>
+
+<pre><code>Merging them in this Story
+</code></pre>
+
+<pre><code>Open question for the maintainer
+</code></pre>
+
+<p>Maintainer</p>
+
+<h4>Y4</h4>
+
+<p>Stressor</p>
+
+<pre><code>Story #6970 changes the report series at the same time
+</code></pre>
+
+<pre><code>Report numbers equal the metrics tab
+</code></pre>
+
+<pre><code>S3 waits
+</code></pre>
+
+<pre><code>Leaving Reports on the old contracts
+</code></pre>
+
+<pre><code>Reports is the last commit of S3
+</code></pre>
+
+<p>Host</p>
+
+<h4>Y5</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption &#x27;finished slices stay recordable&#x27; is false: S3 moves and S4 deletes files an earlier slice names
+</code></pre>
+
+<pre><code>The record of what each slice did
+</code></pre>
+
+<pre><code>The design part of the record cannot be closed again after S3
+</code></pre>
+
+<pre><code>Editing the record by hand
+</code></pre>
+
+<pre><code>New files carry CreateNew rows, which are not resolved against the tree
+</code></pre>
+
+<p>Host</p>
+
+<h4>Y6</h4>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>UnitMetricsCaches and MetricsCache hold every remembered metric of every unit
+</code></pre>
+
+<pre><code>Keys by level and number
+</code></pre>
+
+<pre><code>A cold cache after restart, computed again
+</code></pre>
+
+<pre><code>One unit served another&#x27;s numbers
+</code></pre>
+
+<pre><code>Existing cache tests
+</code></pre>
+
+<p>Flow metrics</p>
+
+<h4>Y7</h4>
+
+<p>Bypass</p>
+
+<pre><code>A service missing from a hand-written test registration or from FlowMetricsModule
+</code></pre>
+
+<pre><code>The container builds every caller
+</code></pre>
+
+<pre><code>A failure when the service is built
+</code></pre>
+
+<pre><code>A silent fallback
+</code></pre>
+
+<pre><code>The port wiring helper and the host start-up tests
+</code></pre>
+
+<p>Crafter</p>
+
+<h4>Y8</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second walk, not used to shape the design: restart during a fill-in, two requests for one list at once, a unit with no items, a unit deleted during the fill-in
+</code></pre>
+
+<pre><code>Today&#x27;s behaviour: recompute, last write wins in the cache, empty answers, the fill target is dropped
+</code></pre>
+
+<pre><code>Unchanged
+</code></pre>
+
+<pre><code>A new exception or a new write
+</code></pre>
+
+<pre><code>Walked over the design by reading; not executed
+</code></pre>
+
+<p>Flow metrics</p>
+
+<h3>Architectural tests</h3>
+
+<p>None.</p>
+
+<h3>Contract tests</h3>
 
 <p>None.</p>
 
 <h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IUnitSizeMetrics.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UnitSizeMetrics.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ISleRisk.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/SleRisk.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWorkOnFeatures.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WorkOnFeatures.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ILeafUnitCreatedItems.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitCreatedItems.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ILeafUnitThroughputMetrics.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitThroughputMetrics.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ILeafUnitItems.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IUpperUnitItems.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitItems.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitItems.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ThroughputViewQuery.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsServicesAreComposedArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsUnitTestPlacementTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicenseGateSingleSourceArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServiceBuilder.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServicesWiring.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsPerDayComeFromTheOneImplementationTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitItemsOfAnUnknownLevelTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;(FullyQualifiedName~UnitSizeMetricsTest|FullyQualifiedName~SleRiskTest|FullyQualifiedName~WorkOnFeaturesTest|FullyQualifiedName~LeafUnitCreatedItemsTest|FullyQualifiedName~LeafUnitThroughputMetricsTest|FullyQualifiedName~LeafUnitItemsTest|FullyQualifiedName~UpperUnitItemsTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;(FullyQualifiedName~ThroughputViewQueryTest|FullyQualifiedName~TeamMetricsControllerTest|FullyQualifiedName~TeamMetricsServiceTests|FullyQualifiedName~TeamMetricsServiceSnapshotTests|FullyQualifiedName~UpperUnitMetricsServiceTests|FullyQualifiedName~LevelDifferencesStayAsTheyAreTest|FullyQualifiedName~UnitItemsTest|FullyQualifiedName~UnitMetricsTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/SleRiskTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkOnFeaturesTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitCreatedItemsTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitThroughputMetricsTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitItemsTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitItemsTest.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Call UnitSizeMetrics for a leaf unit and an upper unit of the same number with their own Features, add an item and ask again; call SleRisk, WorkOnFeatures, LeafUnitCreatedItems, LeafUnitThroughputMetrics and the two item readers for the units they admit.
+</code></pre>
+
+<pre><code>Each answers the written-out values the old contract gave: the leaf unit its own share read anew, the upper unit the whole size remembered until dropped, SLE risk and the lists under the same cache keys.
+</code></pre>
+
+<pre><code>A leaf size answer that stays after an item is added, an upper one that changes before a drop, a risk computed over another window, or a filtered score that ignores the mode.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>IUnitSizeMetrics</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IUnitSizeMetrics.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Sizes for any unit, asked by controllers, the snapshot writer and test doubles.
+</code></pre>
+
+<p>UnitSizeMetrics</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UnitSizeMetrics.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The size rules of both services in one class; ItemSizes picks no caller any more than this one.
+</code></pre>
+
+<p>ISleRisk</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ISleRisk.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The contract of its class; S3 moves it to Contracts.
+</code></pre>
+
+<p>SleRisk</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/SleRisk.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The SLE risk rule, today only in the leaf forwarder; SleRiskCalculator is reused.
+</code></pre>
+
+<p>IWorkOnFeatures</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWorkOnFeatures.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Asked by the controller and the Feature list.
+</code></pre>
+
+<p>WorkOnFeatures</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WorkOnFeatures.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>References, Features in progress and with open work, their comparison and the forecast input candidates; InProgressFeatureResolution is reused.
+</code></pre>
+
+<p>ILeafUnitCreatedItems</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ILeafUnitCreatedItems.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The contract of its class; S3 moves it to Contracts.
+</code></pre>
+
+<p>LeafUnitCreatedItems</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitCreatedItems.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The created-items run chart, asked by the forecast of new items.
+</code></pre>
+
+<p>ILeafUnitThroughputMetrics</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ILeafUnitThroughputMetrics.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Test double for ThroughputViewQueryTest and TeamMetricsControllerTest.
+</code></pre>
+
+<p>LeafUnitThroughputMetrics</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitThroughputMetrics.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Chart and score under a filter mode; UnitThroughput and PredictabilityForecast are reused.
+</code></pre>
+
+<p>ILeafUnitItems</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ILeafUnitItems.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The contract of its class; S3 moves it to Contracts.
+</code></pre>
+
+<p>IUpperUnitItems</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IUpperUnitItems.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The contract of its class; S3 moves it to Contracts.
+</code></pre>
+
+<p>LeafUnitItems</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitItems.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Takes the two remembered lists of a leaf unit.
+</code></pre>
+
+<p>UpperUnitItems</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitItems.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Takes the two remembered lists of an upper unit; ItemSizes moves to UnitSizeMetrics.
+</code></pre>
+
+<p>ThroughputViewQuery</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ThroughputViewQuery.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitThroughput, IUnitMetrics and the throughput metrics of the leaf unit.
+</code></pre>
+
+<p>FlowMetricsModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Registers the new classes.
+</code></pre>
+
+<p>TeamMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Forwards or keeps its cases until S4 deletes it.
+</code></pre>
+
+<p>UpperUnitMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Forwards or keeps its cases until S4 deletes it.
+</code></pre>
+
+<p>ITeamMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>Forwards or keeps its cases until S4 deletes it.
+</code></pre>
+
+<p>MetricsServicesAreComposedArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsServicesAreComposedArchUnitTest.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>The list of callers of the calculators follows the code.
+</code></pre>
+
+<p>FlowMetricsModuleLayoutArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:23</p>
+
+<p>Extend</p>
+
+<pre><code>Lists the new types.
+</code></pre>
+
+<p>FlowMetricsUnitTestPlacementTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsUnitTestPlacementTest.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>Lists the new test classes.
+</code></pre>
+
+<p>WorkItemRefreshShapeArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs:17</p>
+
+<p>Extend</p>
+
+<pre><code>TeamMetricsService leaves the S107 list.
+</code></pre>
+
+<p>LicenseGateSingleSourceArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicenseGateSingleSourceArchUnitTest.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Adds LeafUnitThroughputMetrics, which respects the filter.
+</code></pre>
+
+<p>MetricsServiceBuilder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServiceBuilder.cs:22</p>
+
+<p>Extend</p>
+
+<pre><code>Builds the new classes and the smaller forwarders.
+</code></pre>
+
+<p>MetricsServicesWiring</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServicesWiring.cs:29</p>
+
+<p>Extend</p>
+
+<pre><code>Registers the new classes for port tests.
+</code></pre>
+
+<p>CountsPerDayComeFromTheOneImplementationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsPerDayComeFromTheOneImplementationTest.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>Builds an item reader whose constructor changes.
+</code></pre>
+
+<p>UnitItemsOfAnUnknownLevelTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitItemsOfAnUnknownLevelTest.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>Builds an item reader whose constructor changes.
+</code></pre>
+
+<p>ThroughputViewQueryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles become the three interfaces the query asks.
+</code></pre>
+
+<p>TeamMetricsControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:24</p>
+
+<p>Extend</p>
+
+<pre><code>Its filtered-view doubles move off the old contract.
+</code></pre>
+
+<p>TeamMetricsServiceTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs:17</p>
+
+<p>Extend</p>
+
+<pre><code>Forwards or keeps its cases until S4 deletes it.
+</code></pre>
+
+<p>TestHostUseGuardTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>The moved host classes leave the list.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IUnitSizeMetrics.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Sizes for any unit, asked by controllers, the snapshot writer and test doubles.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UnitSizeMetrics.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The size rules of both services in one class; ItemSizes picks no caller any more than this one.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ISleRisk.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The contract of its class; S3 moves it to Contracts.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/SleRisk.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The SLE risk rule, today only in the leaf forwarder; SleRiskCalculator is reused.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWorkOnFeatures.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Asked by the controller and the Feature list.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WorkOnFeatures.cs</p>
+
+<p>Changed</p>
+
+<pre><code>References, Features in progress and with open work, their comparison and the forecast input candidates; InProgressFeatureResolution is reused.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ILeafUnitCreatedItems.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The contract of its class; S3 moves it to Contracts.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitCreatedItems.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The created-items run chart, asked by the forecast of new items.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ILeafUnitThroughputMetrics.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Test double for ThroughputViewQueryTest and TeamMetricsControllerTest.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitThroughputMetrics.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Chart and score under a filter mode; UnitThroughput and PredictabilityForecast are reused.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ILeafUnitItems.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The contract of its class; S3 moves it to Contracts.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IUpperUnitItems.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The contract of its class; S3 moves it to Contracts.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitItems.cs:11</p>
+
+<p>Migrated</p>
+
+<pre><code>Takes the two remembered lists of a leaf unit.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitItems.cs:12</p>
+
+<p>Migrated</p>
+
+<pre><code>Takes the two remembered lists of an upper unit; ItemSizes moves to UnitSizeMetrics.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ThroughputViewQuery.cs:8</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks IUnitThroughput, IUnitMetrics and the throughput metrics of the leaf unit.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:10</p>
+
+<p>Migrated</p>
+
+<pre><code>Registers the new classes.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:13</p>
+
+<p>Migrated</p>
+
+<pre><code>Forwards or keeps its cases until S4 deletes it.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs:10</p>
+
+<p>Migrated</p>
+
+<pre><code>Forwards or keeps its cases until S4 deletes it.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs:7</p>
+
+<p>Migrated</p>
+
+<pre><code>Forwards or keeps its cases until S4 deletes it.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsServicesAreComposedArchUnitTest.cs:15</p>
+
+<p>Migrated</p>
+
+<pre><code>The list of callers of the calculators follows the code.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:23</p>
+
+<p>Migrated</p>
+
+<pre><code>Lists the new types.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsUnitTestPlacementTest.cs:15</p>
+
+<p>Migrated</p>
+
+<pre><code>Lists the new test classes.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs:17</p>
+
+<p>Migrated</p>
+
+<pre><code>TeamMetricsService leaves the S107 list.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicenseGateSingleSourceArchUnitTest.cs:11</p>
+
+<p>Migrated</p>
+
+<pre><code>Adds LeafUnitThroughputMetrics, which respects the filter.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServiceBuilder.cs:22</p>
+
+<p>Migrated</p>
+
+<pre><code>Builds the new classes and the smaller forwarders.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServicesWiring.cs:29</p>
+
+<p>Migrated</p>
+
+<pre><code>Registers the new classes for port tests.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsPerDayComeFromTheOneImplementationTest.cs:15</p>
+
+<p>Migrated</p>
+
+<pre><code>Builds an item reader whose constructor changes.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitItemsOfAnUnknownLevelTest.cs:7</p>
+
+<p>Migrated</p>
+
+<pre><code>Builds an item reader whose constructor changes.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs:16</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles become the three interfaces the query asks.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:24</p>
+
+<p>Migrated</p>
+
+<pre><code>Its filtered-view doubles move off the old contract.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs:17</p>
+
+<p>Migrated</p>
+
+<pre><code>Forwards or keeps its cases until S4 deletes it.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:3</p>
+
+<p>Migrated</p>
+
+<pre><code>The moved host classes leave the list.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>ITeamMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>The registration stays; the two overloads with a filter mode leave the contract.
+</code></pre>
+
+<p>ITeamMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ThroughputViewQuery.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>The only caller of the removed overloads.
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>No file S1 touches holds several types that are not variants of one sum type: the two forwarders, ITeamMetricsService.cs, LeafUnitItems.cs, UpperUnitItems.cs, ThroughputViewQuery.cs and FlowMetricsModule.cs each declare one top-level type (the warning set of the Features in progress is private and nested, and moves with its code); the test helpers and rule files each hold one; every other file is new.
+</code></pre>
+
+<p>contract_tests</p>
+
+<pre><code>Every producer and consumer of the changed contracts is in one deployable and changes in the same commit; no wire or persisted shape changes, and the HTTP answers are compared by metrics-answers-compare.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T1</h6>
+
+<pre><code>Only the listed classes call the state-time calculators and the forecast score; only the metrics cache touches the process-wide cache; the module layout lists every type; the S107 list shrinks by one.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsServicesAreComposedArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;(FullyQualifiedName~MetricsServicesAreComposedArchUnitTest|FullyQualifiedName~FlowMetricsModuleLayoutArchUnitTest|FullyQualifiedName~FlowMetricsUnitTestPlacementTest|FullyQualifiedName~WorkItemRefreshShapeArchUnitTest|FullyQualifiedName~LicenseGateSingleSourceArchUnitTest|FullyQualifiedName~NamedCycleTimeSeamArchUnitTest|FullyQualifiedName~TimeInStateSeamArchUnitTest|FullyQualifiedName~ForecastFilterSeamArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorFamilyReader.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotWriter.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriter.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PercentileFamilies.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleFamilies.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleInfoQuery.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleInfoQuery.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitBlockedHistory.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitBlockedHistory.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandler.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitItemsRefreshedMetricsInvalidationHandler.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandlerTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandlerTests.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandlerTests.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandlerTests.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandlerTests.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/UnitItemsRefreshedMetricsInvalidationHandlerTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandlerTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryQueryTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryReadingEdgesTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeFillTargetTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriterTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WithinSleAnswersCarryTheMinimumTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;(FullyQualifiedName~PercentileFamiliesTest|FullyQualifiedName~OverTimeFillTargetTest|FullyQualifiedName~ProcessBehaviorSnapshotWriterTest|FullyQualifiedName~WithinSleAnswersCarryTheMinimumTest|FullyQualifiedName~BlockedHistoryQueryTest|FullyQualifiedName~BlockedHistoryReadingEdgesTest|FullyQualifiedName~TeamMetricsFollowTheTeamRefreshTest|FullyQualifiedName~SnapshotRecordedDayInstanceZoneTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;(FullyQualifiedName~BlackoutConfigurationChangedMetricsInvalidationHandlerTest|FullyQualifiedName~BlockedCountSnapshotRecordingHandlerTests|FullyQualifiedName~DemoBlockedHistoryBackfillHandlerTests|FullyQualifiedName~PercentilesOverTimeRecordingHandlerTests|FullyQualifiedName~ProcessBehaviorRecordingHandlerTests|FullyQualifiedName~UnitItemsRefreshedMetricsInvalidationHandlerTest|FullyQualifiedName~WithinSleRecordingHandlerTest|FullyQualifiedName~LeafUnitRefreshedMetricsUpdateHandlerTest|FullyQualifiedName~DomainEventHandlerOrderPinTest|FullyQualifiedName~AUnitKnowsItsConnectionByIdTest|FullyQualifiedName~InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest|FullyQualifiedName~TeamMetricsControllerTest|FullyQualifiedName~PortfolioMetricsControllerTests)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Ask PercentileFamilies for a leaf unit and an upper unit through IUnitMetrics and read every family over one window.
+</code></pre>
+
+<pre><code>Both get the Cycle Time and Work Item Age families from the same one list; the handlers, writers and fill-in that use it record the same rows as before and drop the same units.
+</code></pre>
+
+<pre><code>A missing or doubled family, a window passed to the age reader, or a unit of one level whose metrics are not dropped or recorded.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P4</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>IProcessBehaviorSnapshotWriter.cs holds two types: move ProcessBehaviorFamilyReader to its own file ProcessBehaviorFamilyReader.cs, so that FamiliesFor(Unit) changes one type. Every other production file S2 touches holds one type; nothing else moves.
+</code></pre>
+
+<pre><code>The record, its name and namespace
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriterTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;(FullyQualifiedName~ProcessBehaviorSnapshotWriterTest|FullyQualifiedName~FlowMetricsModuleLayoutArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>ProcessBehaviorFamilyReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorFamilyReader.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Split out of IProcessBehaviorSnapshotWriter.cs.
+</code></pre>
+
+<p>IProcessBehaviorSnapshotWriter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotWriter.cs:31</p>
+
+<p>Extend</p>
+
+<pre><code>One FamiliesFor(Unit) instead of one per level.
+</code></pre>
+
+<p>ProcessBehaviorSnapshotWriter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriter.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>One family list from IUnitMetrics, the lookback picked by level, feature size added for an upper unit from IUnitSizeMetrics.
+</code></pre>
+
+<p>PercentileFamilies</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PercentileFamilies.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>One list: For(Unit, IUnitMetrics).
+</code></pre>
+
+<p>WithinSleFamilies</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleFamilies.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>One For(Unit, item readers, clock); each level keeps the list it reads, so the leaf list is still remembered.
+</code></pre>
+
+<p>IWithinSleInfoQuery</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleInfoQuery.cs:6</p>
+
+<p>Extend</p>
+
+<pre><code>One GetFor(Unit).
+</code></pre>
+
+<p>WithinSleInfoQuery</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleInfoQuery.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Takes the two item readers and the clock.
+</code></pre>
+
+<p>OverTimeFillTarget</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:22</p>
+
+<p>Extend</p>
+
+<pre><code>Fetches IUnitMetrics, the item readers and the size metrics from its scope.
+</code></pre>
+
+<p>LeafUnitBlockedHistory</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitBlockedHistory.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Asks the leaf item reader; stays typed, its spells and past-day rule differ.
+</code></pre>
+
+<p>UpperUnitBlockedHistory</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitBlockedHistory.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Asks the upper item reader; stays typed.
+</code></pre>
+
+<p>BlackoutConfigurationChangedMetricsInvalidationHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandler.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>Drops through IUnitMetrics on every level.
+</code></pre>
+
+<p>UnitItemsRefreshedMetricsInvalidationHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitItemsRefreshedMetricsInvalidationHandler.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Drops through IUnitMetrics.
+</code></pre>
+
+<p>BlockedCountSnapshotRecordingHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Asks the item readers.
+</code></pre>
+
+<p>DemoBlockedHistoryBackfillHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs:25</p>
+
+<p>Extend</p>
+
+<pre><code>Asks the item readers.
+</code></pre>
+
+<p>PercentilesOverTimeRecordingHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>One family list and one drop.
+</code></pre>
+
+<p>ProcessBehaviorRecordingHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>One family list and one drop.
+</code></pre>
+
+<p>WithinSleRecordingHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>One family and one drop.
+</code></pre>
+
+<p>TeamMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:29</p>
+
+<p>Extend</p>
+
+<pre><code>Asks GetFor(Unit) for Within SLE.
+</code></pre>
+
+<p>PortfolioMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:28</p>
+
+<p>Extend</p>
+
+<pre><code>Asks GetFor(Unit) for Within SLE.
+</code></pre>
+
+<p>FlowMetricsModuleLayoutArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:23</p>
+
+<p>Extend</p>
+
+<pre><code>Lists ProcessBehaviorFamilyReader.cs.
+</code></pre>
+
+<p>BlackoutConfigurationChangedMetricsInvalidationHandlerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandlerTest.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles become the new contracts.
+</code></pre>
+
+<p>BlockedCountSnapshotRecordingHandlerTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandlerTests.cs:23</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles become the new contracts.
+</code></pre>
+
+<p>DemoBlockedHistoryBackfillHandlerTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandlerTests.cs:23</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles become the new contracts.
+</code></pre>
+
+<p>PercentilesOverTimeRecordingHandlerTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandlerTests.cs:24</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles become the new contracts.
+</code></pre>
+
+<p>ProcessBehaviorRecordingHandlerTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandlerTests.cs:25</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles become the new contracts.
+</code></pre>
+
+<p>UnitItemsRefreshedMetricsInvalidationHandlerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/UnitItemsRefreshedMetricsInvalidationHandlerTest.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles become the new contracts.
+</code></pre>
+
+<p>WithinSleRecordingHandlerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandlerTest.cs:17</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles become the new contracts.
+</code></pre>
+
+<p>BlockedHistoryQueryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryQueryTest.cs:23</p>
+
+<p>Extend</p>
+
+<pre><code>Follows the caller it builds.
+</code></pre>
+
+<p>BlockedHistoryReadingEdgesTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryReadingEdgesTest.cs:17</p>
+
+<p>Extend</p>
+
+<pre><code>Follows the caller it builds.
+</code></pre>
+
+<p>OverTimeFillTargetTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeFillTargetTest.cs:20</p>
+
+<p>Extend</p>
+
+<pre><code>Follows the caller it builds.
+</code></pre>
+
+<p>ProcessBehaviorSnapshotWriterTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriterTest.cs:22</p>
+
+<p>Extend</p>
+
+<pre><code>Follows the caller it builds.
+</code></pre>
+
+<p>WithinSleAnswersCarryTheMinimumTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WithinSleAnswersCarryTheMinimumTest.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Follows the caller it builds.
+</code></pre>
+
+<p>AUnitKnowsItsConnectionByIdTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs:69</p>
+
+<p>Extend</p>
+
+<pre><code>Follows the callers it builds.
+</code></pre>
+
+<p>InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest.cs:40</p>
+
+<p>Extend</p>
+
+<pre><code>Follows the callers it builds.
+</code></pre>
+
+<p>TeamMetricsFollowTheTeamRefreshTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:62</p>
+
+<p>Extend</p>
+
+<pre><code>Follows the callers it builds.
+</code></pre>
+
+<p>SnapshotRecordedDayInstanceZoneTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs:46</p>
+
+<p>Extend</p>
+
+<pre><code>Follows the callers it builds.
+</code></pre>
+
+<p>TeamMetricsControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:24</p>
+
+<p>Extend</p>
+
+<pre><code>Follows the callers it builds.
+</code></pre>
+
+<p>PortfolioMetricsControllerTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:25</p>
+
+<p>Extend</p>
+
+<pre><code>Follows the callers it builds.
+</code></pre>
+
+<p>TestHostUseGuardTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>The moved host classes leave the list.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorFamilyReader.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Split out of IProcessBehaviorSnapshotWriter.cs.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotWriter.cs:31</p>
+
+<p>Migrated</p>
+
+<pre><code>One FamiliesFor(Unit) instead of one per level.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriter.cs:9</p>
+
+<p>Migrated</p>
+
+<pre><code>One family list from IUnitMetrics, the lookback picked by level, feature size added for an upper unit from IUnitSizeMetrics.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PercentileFamilies.cs:16</p>
+
+<p>Migrated</p>
+
+<pre><code>One list: For(Unit, IUnitMetrics).
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleFamilies.cs:13</p>
+
+<p>Migrated</p>
+
+<pre><code>One For(Unit, item readers, clock); each level keeps the list it reads, so the leaf list is still remembered.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleInfoQuery.cs:6</p>
+
+<p>Migrated</p>
+
+<pre><code>One GetFor(Unit).
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleInfoQuery.cs:10</p>
+
+<p>Migrated</p>
+
+<pre><code>Takes the two item readers and the clock.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:22</p>
+
+<p>Migrated</p>
+
+<pre><code>Fetches IUnitMetrics, the item readers and the size metrics from its scope.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitBlockedHistory.cs:10</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks the leaf item reader; stays typed, its spells and past-day rule differ.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitBlockedHistory.cs:10</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks the upper item reader; stays typed.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandler.cs:7</p>
+
+<p>Migrated</p>
+
+<pre><code>Drops through IUnitMetrics on every level.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitItemsRefreshedMetricsInvalidationHandler.cs:13</p>
+
+<p>Migrated</p>
+
+<pre><code>Drops through IUnitMetrics.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:13</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks the item readers.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs:25</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks the item readers.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs:12</p>
+
+<p>Migrated</p>
+
+<pre><code>One family list and one drop.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs:12</p>
+
+<p>Migrated</p>
+
+<pre><code>One family list and one drop.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs:12</p>
+
+<p>Migrated</p>
+
+<pre><code>One family and one drop.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:29</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks GetFor(Unit) for Within SLE.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:28</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks GetFor(Unit) for Within SLE.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:23</p>
+
+<p>Migrated</p>
+
+<pre><code>Lists ProcessBehaviorFamilyReader.cs.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandlerTest.cs:10</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles become the new contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandlerTests.cs:23</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles become the new contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandlerTests.cs:23</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles become the new contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandlerTests.cs:24</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles become the new contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandlerTests.cs:25</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles become the new contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/UnitItemsRefreshedMetricsInvalidationHandlerTest.cs:11</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles become the new contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandlerTest.cs:17</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles become the new contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryQueryTest.cs:23</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the caller it builds.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryReadingEdgesTest.cs:17</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the caller it builds.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeFillTargetTest.cs:20</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the caller it builds.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriterTest.cs:22</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the caller it builds.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WithinSleAnswersCarryTheMinimumTest.cs:13</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the caller it builds.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs:69</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the callers it builds.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest.cs:40</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the callers it builds.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:62</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the callers it builds.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs:46</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the callers it builds.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:24</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the callers it builds.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:25</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the callers it builds.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:3</p>
+
+<p>Migrated</p>
+
+<pre><code>The moved host classes leave the list.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>IUnitMetrics, the item readers and the size metrics</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PercentileFamilies.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Leaves the old contracts.
+</code></pre>
+
+<p>IUnitMetrics, the item readers and the size metrics</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleFamilies.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Leaves the old contracts.
+</code></pre>
+
+<p>IUnitMetrics, the item readers and the size metrics</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleInfoQuery.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Leaves the old contracts.
+</code></pre>
+
+<p>IUnitMetrics, the item readers and the size metrics</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Leaves the old contracts.
+</code></pre>
+
+<p>IUnitMetrics, the item readers and the size metrics</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitBlockedHistory.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Leaves the old contracts.
+</code></pre>
+
+<p>IUnitMetrics, the item readers and the size metrics</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitBlockedHistory.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Leaves the old contracts.
+</code></pre>
+
+<p>IUnitMetrics, the item readers and the size metrics</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriter.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Leaves the old contracts.
+</code></pre>
+
+<p>IUnitMetrics and the item readers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandler.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Leaves the old contracts.
+</code></pre>
+
+<p>IUnitMetrics and the item readers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitItemsRefreshedMetricsInvalidationHandler.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Leaves the old contracts.
+</code></pre>
+
+<p>IUnitMetrics and the item readers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Leaves the old contracts.
+</code></pre>
+
+<p>IUnitMetrics and the item readers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Leaves the old contracts.
+</code></pre>
+
+<p>IUnitMetrics and the item readers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Leaves the old contracts.
+</code></pre>
+
+<p>IUnitMetrics and the item readers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Leaves the old contracts.
+</code></pre>
+
+<p>IUnitMetrics and the item readers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Leaves the old contracts.
+</code></pre>
+
+<p>IUnitMetrics and the item readers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Registered since S1.
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>contract_tests</p>
+
+<pre><code>Every producer and consumer of the changed contracts is in one deployable and changes in the same commit; no wire or persisted shape changes, and the HTTP answers are compared by metrics-answers-compare.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T2</h6>
+
+<pre><code>The module layout holds: one type per file and every type listed.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;(FullyQualifiedName~FlowMetricsModuleLayoutArchUnitTest|FullyQualifiedName~MetricsServicesAreComposedArchUnitTest|FullyQualifiedName~WorkItemRefreshShapeArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUnitMetrics.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUnitThroughput.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ISleRisk.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ILeafUnitItems.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUpperUnitItems.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ILeafUnitCreatedItems.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UnitMetrics.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UnitThroughput.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastThroughput.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastRealityCheckService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/SleYardstickResolver.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/DefaultFeatureSize.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/LeafUnitReportMetricSeries.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/UpperUnitReportMetricSeries.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsStringsTheMoveRenames.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsPatternRoles.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsDoesNotCommandFlowMetricsArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RemainingWorkRefreshSplitArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastFilterSeamArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DependencySingleDecisionArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/UnitMetricsRouteHandOnTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/ForecastWallClockProbe.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/SharedClockBaselineFixture.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckQueryCountTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckWallClockProbe.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterTeamForecastIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterBacktestIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastedStartDates/StartForecastWallClockProbe.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/ForecastWhileItUpdatesAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/SkipUnchangedForecasts/SkipUnchangedForecastsAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CsvItemsOnEveryLevelTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ActiveWorkOnAnyLevelTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ItemsWithoutParentTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FastWithManyFeatures/FeaturesListReadsTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputFingerprintAcrossProvidersTests.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/DrawStreamFactoryTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastDrawCoordinatesTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastFilterFeatureForecastIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRealityCheckServiceTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundReadsTheTeamsOnceTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceCrossTeamDependencyTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceDependencyTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceSchedulerTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastThroughputTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/MultiTeamJointForecastTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/OnePortfolioForecast.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/BlackoutForecastShiftWriteBackTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ForecastRunThatCannotEndTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementViewQueryTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SizingLogCommandsTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/LeafUnitReportMetricSeriesTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/UpperUnitReportMetricSeriesTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportMetricSeriesByOwnerTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizeTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/PortfoliosFedByTeamTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RemainingWorkRefreshTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RemainingWorkRefreshOffTheSecondPlaceTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemRefreshTestBuilder.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/FeatureListServiceTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SleYardstickResolverTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;(FullyQualifiedName~SleYardstickResolverTest|FullyQualifiedName~ForecastServiceTest|FullyQualifiedName~ForecastServiceDependencyTest|FullyQualifiedName~ForecastThroughputTest|FullyQualifiedName~ForecastRealityCheckServiceTest|FullyQualifiedName~WriteBackTriggerServiceTest|FullyQualifiedName~BlackoutForecastShiftWriteBackTest|FullyQualifiedName~DefaultFeatureSizeTest|FullyQualifiedName~DefaultFeatureSizingTest|FullyQualifiedName~RemainingWorkRefreshTest|FullyQualifiedName~RemainingWorkRefreshOffTheSecondPlaceTest|FullyQualifiedName~PortfoliosFedByTeamTest|FullyQualifiedName~FeatureListServiceTest|FullyQualifiedName~ForecastControllerTest|FullyQualifiedName~TeamMetricsControllerTest|FullyQualifiedName~PortfolioMetricsControllerTests|FullyQualifiedName~UnitMetricsRouteHandOnTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;(FullyQualifiedName~ActiveWorkOnAnyLevelTest|FullyQualifiedName~ItemsWithoutParentTest|FullyQualifiedName~UpperItemDatesAndProgressTest|FullyQualifiedName~UpperItemTeamsAndSizeTest|FullyQualifiedName~CsvItemsOnEveryLevelTest|FullyQualifiedName~UpperItemsReadTheirUnitsBelowTest|FullyQualifiedName~UpperUnitsWriteNothingTest|FullyQualifiedName~FeaturesListReadsTest|FullyQualifiedName~LeafUnitReportMetricSeriesTest|FullyQualifiedName~UpperUnitReportMetricSeriesTest|FullyQualifiedName~ReportMetricSeriesByOwnerTest|FullyQualifiedName~ReportsAtThePortTest|FullyQualifiedName~RefinementViewQueryTest|FullyQualifiedName~SizingLogCommandsTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Ask SleYardstickResolver for a leaf unit without a Service Level Expectation, with a double of IUnitMetrics answering percentiles for the unit&#x27;s throughput window.
+</code></pre>
+
+<pre><code>The yardstick is the 85th Cycle Time percentile of that window, or none when nothing finished; every other caller asks the new contract and every route answers as before.
+</code></pre>
+
+<pre><code>Another percentile or window, a yardstick from an old contract, or a changed captured answer.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Pure move in a commit of its own: IUnitMetrics, IUnitThroughput, ISleRisk, ILeafUnitItems, IUpperUnitItems and ILeafUnitCreatedItems from Application to Contracts, so that other contexts may ask them. One type per file stays. ContextContractsMembership.cs holds its own reason enum beside the map and is only given entries; no production file S3 touches holds several types that are not variants of one sum type.
+</code></pre>
+
+<pre><code>Names, members and registrations; only the namespace changes
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;(FullyQualifiedName~ContextContractsMembershipArchUnitTest|FullyQualifiedName~FlowMetricsModuleLayoutArchUnitTest|FullyQualifiedName~UnitMetricsTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>IUnitMetrics</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUnitMetrics.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Moved from Application, because another context now asks it.
+</code></pre>
+
+<p>IUnitThroughput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUnitThroughput.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Moved from Application, because another context now asks it.
+</code></pre>
+
+<p>ISleRisk</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ISleRisk.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Moved from Application, because another context now asks it.
+</code></pre>
+
+<p>ILeafUnitItems</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ILeafUnitItems.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Moved from Application, because another context now asks it.
+</code></pre>
+
+<p>IUpperUnitItems</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUpperUnitItems.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Moved from Application, because another context now asks it.
+</code></pre>
+
+<p>ILeafUnitCreatedItems</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ILeafUnitCreatedItems.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Moved from Application, because another context now asks it.
+</code></pre>
+
+<p>UnitMetrics</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UnitMetrics.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>Implements the moved IUnitMetrics.
+</code></pre>
+
+<p>UnitThroughput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UnitThroughput.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Implements the moved IUnitThroughput.
+</code></pre>
+
+<p>FlowMetricsModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Registrations name the moved interfaces.
+</code></pre>
+
+<p>ForecastController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs:24</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitThroughput; passes the unit&#x27;s filter setting for the blackout-aware read.
+</code></pre>
+
+<p>TeamMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:29</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitMetrics, ILeafUnitItems, ISleRisk and IWorkOnFeatures.
+</code></pre>
+
+<p>PortfolioMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:28</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitMetrics, IUnitThroughput, IUnitSizeMetrics and IUpperUnitItems.
+</code></pre>
+
+<p>TeamFeatureSizeMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:26</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitSizeMetrics.
+</code></pre>
+
+<p>ForecastService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:17</p>
+
+<p>Extend</p>
+
+<pre><code>Asks ILeafUnitCreatedItems.
+</code></pre>
+
+<p>ForecastThroughput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastThroughput.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitThroughput with RespectTeamSetting.
+</code></pre>
+
+<p>ForecastRealityCheckService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastRealityCheckService.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitThroughput with the mode it passes today.
+</code></pre>
+
+<p>WriteBackTriggerService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs:17</p>
+
+<p>Extend</p>
+
+<pre><code>Asks ISleRisk.
+</code></pre>
+
+<p>SleYardstickResolver</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/SleYardstickResolver.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitMetrics.CycleTimePercentiles.
+</code></pre>
+
+<p>DefaultFeatureSize</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/DefaultFeatureSize.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUpperUnitItems.ClosedBetween.
+</code></pre>
+
+<p>FeatureListActiveWork</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs:23</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IWorkOnFeatures.
+</code></pre>
+
+<p>LeafUnitReportMetricSeries</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/LeafUnitReportMetricSeries.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Last commit: asks IUnitMetrics, IUnitThroughput and ILeafUnitItems.
+</code></pre>
+
+<p>UpperUnitReportMetricSeries</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/UpperUnitReportMetricSeries.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Last commit: asks IUnitMetrics, IUnitThroughput and IUpperUnitItems.
+</code></pre>
+
+<p>ContextContractsMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:21</p>
+
+<p>Extend</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>ContextContractsStringsTheMoveRenames</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsStringsTheMoveRenames.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>ContextContractsPatternRoles</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsPatternRoles.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>FlowMetricsAndForecastingPublishTheirContractsArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>FlowMetricsModuleLayoutArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:23</p>
+
+<p>Extend</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>WorkItemsDoesNotCommandFlowMetricsArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsDoesNotCommandFlowMetricsArchUnitTest.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>RemainingWorkRefreshSplitArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RemainingWorkRefreshSplitArchUnitTest.cs:18</p>
+
+<p>Extend</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>ReportsModuleArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleArchUnitTest.cs:35</p>
+
+<p>Extend</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>ReportsModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs:40</p>
+
+<p>Extend</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>ThroughputIsAValueOfItsOwnArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs:46</p>
+
+<p>Extend</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>ForecastFilterSeamArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastFilterSeamArchUnitTest.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>DependencySingleDecisionArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DependencySingleDecisionArchUnitTest.cs:41</p>
+
+<p>Extend</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>ForecastControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerTest.cs:21</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>TeamMetricsControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:24</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>PortfolioMetricsControllerTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:25</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>UnitMetricsRouteHandOnTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/UnitMetricsRouteHandOnTest.cs:20</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ForecastWallClockProbe</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/ForecastWallClockProbe.cs:33</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>SharedClockBaselineFixture</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/SharedClockBaselineFixture.cs:34</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>RealityCheckQueryCountTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckQueryCountTest.cs:43</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>RealityCheckWallClockProbe</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckWallClockProbe.cs:51</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ForecastFilterTeamForecastIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterTeamForecastIntegrationTest.cs:21</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ForecastFilterBacktestIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterBacktestIntegrationTest.cs:23</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>StartForecastWallClockProbe</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastedStartDates/StartForecastWallClockProbe.cs:37</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ForecastWhileItUpdatesAcceptanceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/ForecastWhileItUpdatesAcceptanceTest.cs:38</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>SkipUnchangedForecastsAcceptanceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/SkipUnchangedForecasts/SkipUnchangedForecastsAcceptanceTest.cs:47</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>RecurringBlackoutRulesWriteBackIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs:29</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ReportsAtThePortTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs:44</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>UnitNumbersRecorder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:83</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>CsvItemsOnEveryLevelTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CsvItemsOnEveryLevelTest.cs:72</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>UpperItemsReadTheirUnitsBelowTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs:57</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ActiveWorkOnAnyLevelTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ActiveWorkOnAnyLevelTest.cs:55</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ItemsWithoutParentTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ItemsWithoutParentTest.cs:45</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>UpperItemDatesAndProgressTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs:46</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>UpperItemTeamsAndSizeTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs:45</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>FeaturesListReadsTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FastWithManyFeatures/FeaturesListReadsTest.cs:52</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>UpperUnitsWriteNothingTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs:34</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ForecastInputFingerprintAcrossProvidersTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputFingerprintAcrossProvidersTests.cs:34</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ForecastOnTheLaneIdentityOnPostgresTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs:34</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>DrawStreamFactoryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/DrawStreamFactoryTest.cs:21</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ForecastDrawCoordinatesTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastDrawCoordinatesTest.cs:31</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ForecastFilterFeatureForecastIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastFilterFeatureForecastIntegrationTest.cs:23</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ForecastRealityCheckServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRealityCheckServiceTest.cs:19</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ForecastRoundReadsTheTeamsOnceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundReadsTheTeamsOnceTest.cs:21</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ForecastRoundWritesThroughTheStoreRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs:56</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ForecastServiceCrossTeamDependencyTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceCrossTeamDependencyTest.cs:31</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ForecastServiceDependencyTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceDependencyTest.cs:30</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ForecastServiceSchedulerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceSchedulerTest.cs:22</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ForecastServiceStartDayTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs:30</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ForecastServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs:21</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ForecastThroughputTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastThroughputTest.cs:17</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>MultiTeamJointForecastTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/MultiTeamJointForecastTest.cs:22</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>OnePortfolioForecast</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/OnePortfolioForecast.cs:25</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>BlackoutForecastShiftWriteBackTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/BlackoutForecastShiftWriteBackTest.cs:22</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>WriteBackTriggerServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs:19</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ForecastRunThatCannotEndTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ForecastRunThatCannotEndTest.cs:31</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>RefinementViewQueryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementViewQueryTest.cs:25</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>SizingLogCommandsTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SizingLogCommandsTest.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>LeafUnitReportMetricSeriesTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/LeafUnitReportMetricSeriesTest.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>UpperUnitReportMetricSeriesTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/UpperUnitReportMetricSeriesTest.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>ReportMetricSeriesByOwnerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportMetricSeriesByOwnerTest.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>DefaultFeatureSizeTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizeTest.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>PortfoliosFedByTeamTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/PortfoliosFedByTeamTest.cs:20</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>RemainingWorkRefreshTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RemainingWorkRefreshTest.cs:28</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>RemainingWorkRefreshOffTheSecondPlaceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RemainingWorkRefreshOffTheSecondPlaceTest.cs:19</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>DefaultFeatureSizingTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:32</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>WorkItemRefreshTestBuilder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemRefreshTestBuilder.cs:31</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>FeatureListServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/FeatureListServiceTest.cs:22</p>
+
+<p>Extend</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUnitMetrics.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Moved from Application, because another context now asks it.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUnitThroughput.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Moved from Application, because another context now asks it.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ISleRisk.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Moved from Application, because another context now asks it.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ILeafUnitItems.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Moved from Application, because another context now asks it.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUpperUnitItems.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Moved from Application, because another context now asks it.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ILeafUnitCreatedItems.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Moved from Application, because another context now asks it.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UnitMetrics.cs:14</p>
+
+<p>Migrated</p>
+
+<pre><code>Implements the moved IUnitMetrics.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UnitThroughput.cs:9</p>
+
+<p>Migrated</p>
+
+<pre><code>Implements the moved IUnitThroughput.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:10</p>
+
+<p>Migrated</p>
+
+<pre><code>Registrations name the moved interfaces.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs:24</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks IUnitThroughput; passes the unit&#x27;s filter setting for the blackout-aware read.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:29</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks IUnitMetrics, ILeafUnitItems, ISleRisk and IWorkOnFeatures.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:28</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks IUnitMetrics, IUnitThroughput, IUnitSizeMetrics and IUpperUnitItems.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:26</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks IUnitSizeMetrics.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:17</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks ILeafUnitCreatedItems.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastThroughput.cs:11</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks IUnitThroughput with RespectTeamSetting.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastRealityCheckService.cs:13</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks IUnitThroughput with the mode it passes today.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs:17</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks ISleRisk.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/SleYardstickResolver.cs:10</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks IUnitMetrics.CycleTimePercentiles.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/DefaultFeatureSize.cs:10</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks IUpperUnitItems.ClosedBetween.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs:23</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks IWorkOnFeatures.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/LeafUnitReportMetricSeries.cs:12</p>
+
+<p>Migrated</p>
+
+<pre><code>Last commit: asks IUnitMetrics, IUnitThroughput and ILeafUnitItems.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/UpperUnitReportMetricSeries.cs:12</p>
+
+<p>Migrated</p>
+
+<pre><code>Last commit: asks IUnitMetrics, IUnitThroughput and IUpperUnitItems.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:21</p>
+
+<p>Migrated</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsStringsTheMoveRenames.cs:8</p>
+
+<p>Migrated</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsPatternRoles.cs:9</p>
+
+<p>Migrated</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs:15</p>
+
+<p>Migrated</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:23</p>
+
+<p>Migrated</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsDoesNotCommandFlowMetricsArchUnitTest.cs:16</p>
+
+<p>Migrated</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RemainingWorkRefreshSplitArchUnitTest.cs:18</p>
+
+<p>Migrated</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleArchUnitTest.cs:35</p>
+
+<p>Migrated</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs:40</p>
+
+<p>Migrated</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs:46</p>
+
+<p>Migrated</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastFilterSeamArchUnitTest.cs:12</p>
+
+<p>Migrated</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DependencySingleDecisionArchUnitTest.cs:41</p>
+
+<p>Migrated</p>
+
+<pre><code>Its published set, listed names or messages follow the new contracts.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerTest.cs:21</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:24</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:25</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/UnitMetricsRouteHandOnTest.cs:20</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/ForecastWallClockProbe.cs:33</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/SharedClockBaselineFixture.cs:34</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckQueryCountTest.cs:43</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckWallClockProbe.cs:51</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterTeamForecastIntegrationTest.cs:21</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterBacktestIntegrationTest.cs:23</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastedStartDates/StartForecastWallClockProbe.cs:37</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/ForecastWhileItUpdatesAcceptanceTest.cs:38</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/SkipUnchangedForecasts/SkipUnchangedForecastsAcceptanceTest.cs:47</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs:29</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs:44</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:83</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CsvItemsOnEveryLevelTest.cs:72</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpperItemsReadTheirUnitsBelowTest.cs:57</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ActiveWorkOnAnyLevelTest.cs:55</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ItemsWithoutParentTest.cs:45</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs:46</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs:45</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FastWithManyFeatures/FeaturesListReadsTest.cs:52</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/UpperUnitsWriteNothingTest.cs:34</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputFingerprintAcrossProvidersTests.cs:34</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs:34</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/DrawStreamFactoryTest.cs:21</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastDrawCoordinatesTest.cs:31</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastFilterFeatureForecastIntegrationTest.cs:23</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRealityCheckServiceTest.cs:19</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundReadsTheTeamsOnceTest.cs:21</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs:56</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceCrossTeamDependencyTest.cs:31</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceDependencyTest.cs:30</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceSchedulerTest.cs:22</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs:30</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs:21</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastThroughputTest.cs:17</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/MultiTeamJointForecastTest.cs:22</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/OnePortfolioForecast.cs:25</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/BlackoutForecastShiftWriteBackTest.cs:22</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs:19</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ForecastRunThatCannotEndTest.cs:31</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementViewQueryTest.cs:25</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SizingLogCommandsTest.cs:15</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/LeafUnitReportMetricSeriesTest.cs:14</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/UpperUnitReportMetricSeriesTest.cs:14</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportMetricSeriesByOwnerTest.cs:13</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizeTest.cs:16</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/PortfoliosFedByTeamTest.cs:20</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RemainingWorkRefreshTest.cs:28</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RemainingWorkRefreshOffTheSecondPlaceTest.cs:19</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:32</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemRefreshTestBuilder.cs:31</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/FeatureListServiceTest.cs:22</p>
+
+<p>Migrated</p>
+
+<pre><code>Its doubles or wiring follow the callers.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>The contracts that replace ITeamMetricsService and IUpperUnitMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks IUnitThroughput; passes the unit&#x27;s filter setting for the blackout-aware read.
+</code></pre>
+
+<p>The contracts that replace ITeamMetricsService and IUpperUnitMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks IUnitMetrics, ILeafUnitItems, ISleRisk and IWorkOnFeatures.
+</code></pre>
+
+<p>The contracts that replace ITeamMetricsService and IUpperUnitMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks IUnitMetrics, IUnitThroughput, IUnitSizeMetrics and IUpperUnitItems.
+</code></pre>
+
+<p>The contracts that replace ITeamMetricsService and IUpperUnitMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks IUnitSizeMetrics.
+</code></pre>
+
+<p>The contracts that replace ITeamMetricsService and IUpperUnitMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks ILeafUnitCreatedItems.
+</code></pre>
+
+<p>The contracts that replace ITeamMetricsService and IUpperUnitMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastThroughput.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks IUnitThroughput with RespectTeamSetting.
+</code></pre>
+
+<p>The contracts that replace ITeamMetricsService and IUpperUnitMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastRealityCheckService.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks IUnitThroughput with the mode it passes today.
+</code></pre>
+
+<p>The contracts that replace ITeamMetricsService and IUpperUnitMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks ISleRisk.
+</code></pre>
+
+<p>The contracts that replace ITeamMetricsService and IUpperUnitMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/SleYardstickResolver.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks IUnitMetrics.CycleTimePercentiles.
+</code></pre>
+
+<p>The contracts that replace ITeamMetricsService and IUpperUnitMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/DefaultFeatureSize.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks IUpperUnitItems.ClosedBetween.
+</code></pre>
+
+<p>The contracts that replace ITeamMetricsService and IUpperUnitMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks IWorkOnFeatures.
+</code></pre>
+
+<p>The contracts that replace ITeamMetricsService and IUpperUnitMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/LeafUnitReportMetricSeries.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Last commit: asks IUnitMetrics, IUnitThroughput and ILeafUnitItems.
+</code></pre>
+
+<p>The contracts that replace ITeamMetricsService and IUpperUnitMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/UpperUnitReportMetricSeries.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Last commit: asks IUnitMetrics, IUnitThroughput and IUpperUnitItems.
+</code></pre>
+
+<p>The contracts that replace ITeamMetricsService and IUpperUnitMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Registers each.
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>contract_tests</p>
+
+<pre><code>Every producer and consumer of the changed contracts is in one deployable and changes in the same commit; no wire or persisted shape changes, and the HTTP answers are compared by metrics-answers-compare.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T3</h6>
+
+<pre><code>Each context publishes exactly what another context reaches, compared both ways, and callers reach Flow metrics only through the listed edges.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembershipArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;(FullyQualifiedName~ContextContractsMembershipArchUnitTest|FullyQualifiedName~FlowMetricsAndForecastingPublishTheirContractsArchUnitTest|FullyQualifiedName~FlowMetricsModuleLayoutArchUnitTest|FullyQualifiedName~FlowMetricsInboundApplicationArchUnitTest|FullyQualifiedName~WorkItemsDoesNotCommandFlowMetricsArchUnitTest|FullyQualifiedName~RemainingWorkRefreshSplitArchUnitTest|FullyQualifiedName~ReportsModuleArchUnitTest|FullyQualifiedName~ReportsModuleBoundariesArchUnitTest|FullyQualifiedName~ThroughputIsAValueOfItsOwnArchUnitTest|FullyQualifiedName~ForecastFilterSeamArchUnitTest|FullyQualifiedName~DependencySingleDecisionArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S4</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUpperUnitMetricsService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Domain/PeriodComparison.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceSnapshotTests.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitMetricsServiceTests.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/BlockedItemsAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesChartOverlayIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesTestBase.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RunChartPayloadContractIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/WorkItemEstimateApiIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/BaselineReportCreation/ThenAndNowReportsAtThePortTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/CycleTimeOutliers/CycleTimeOutliersAtTheEdgeOfTheirLimitsTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/CycleTimeOutliers/CycleTimeOutliersFollowTheProcessBehaviourChartTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/CycleTimeOutliers/CycleTimeOutliersWithoutProcessLimitsTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/ConnectorsAreHandedAUnitOnItsConnectionTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/TheThroughputOfALeafUnitFollowsItsForecastFilterTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/NamedCycleTime/NamedCycleTimePopulationTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/TimeInState/TimedUnit.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsStringsTheMoveRenames.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventDispatcherSeamArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsUnitTestPlacementTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastFilterSeamArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicenseGateSingleSourceArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsDoesNotCommandFlowMetricsArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Background/OverTimeHistoryFillerTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ClosedInRangeCharacterisationTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsPerDayComeFromTheOneImplementationTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/InstanceDayItemBucketingTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LevelDifferencesStayAsTheyAreTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/MetricsAsOfGroupNameTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/NamedCycleTimeAnswerTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkItemAgeAsOfDateTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Domain/PeriodComparisonTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SleYardstickResolverTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DemoDataStateEnteredSeamIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemRefreshScenarios.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServiceBuilder.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServicesWiring.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsServicesAreComposedArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;(FullyQualifiedName~MetricsServicesAreComposedArchUnitTest|FullyQualifiedName~FlowMetricsModuleLayoutArchUnitTest|FullyQualifiedName~FlowMetricsUnitTestPlacementTest|FullyQualifiedName~ContextContractsMembershipArchUnitTest|FullyQualifiedName~FlowMetricsAndForecastingPublishTheirContractsArchUnitTest|FullyQualifiedName~ThroughputIsAValueOfItsOwnArchUnitTest|FullyQualifiedName~WorkItemsDoesNotCommandFlowMetricsArchUnitTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~TrackerIntegrationModuleBoundariesArchUnitTest|FullyQualifiedName~LicenseGateSingleSourceArchUnitTest|FullyQualifiedName~ForecastFilterSeamArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;(FullyQualifiedName~UnitMetricsCachesTest|FullyQualifiedName~UnitMetricsTest|FullyQualifiedName~UnitThroughputTest|FullyQualifiedName~PeriodComparisonTest|FullyQualifiedName~CountsAndChartsWithoutAMetricsServiceTest|FullyQualifiedName~LevelDifferencesStayAsTheyAreTest|FullyQualifiedName~UnitSizeMetricsTest|FullyQualifiedName~SleRiskTest|FullyQualifiedName~WorkOnFeaturesTest|FullyQualifiedName~LeafUnitCreatedItemsTest|FullyQualifiedName~LeafUnitThroughputMetricsTest|FullyQualifiedName~LeafUnitItemsTest|FullyQualifiedName~UpperUnitItemsTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsCachesTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitThroughputTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/SleRiskTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkOnFeaturesTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitCreatedItemsTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitThroughputMetricsTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitItemsTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitItemsTest.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Read the types of the compiled production code.
+</code></pre>
+
+<pre><code>No ITeamMetricsService, IUpperUnitMetricsService, TeamMetricsService or UpperUnitMetricsService exists; the rules their tests held pass on the classes that hold them.
+</code></pre>
+
+<pre><code>Any of the four types is still found, or a rule row of the deleted tests has no counterpart.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Before deleting, move each rule row of the three service tests to the test of the class that holds the rule, and let UnitMetricsCachesTest call the cache classes directly; a row that only repeats another is dropped. No production file holds several types.
+</code></pre>
+
+<pre><code>Each rule keeps a test that can fail
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;(FullyQualifiedName~UnitMetricsTest|FullyQualifiedName~UnitMetricsCachesTest|FullyQualifiedName~TeamMetricsServiceTests|FullyQualifiedName~TeamMetricsServiceSnapshotTests|FullyQualifiedName~UpperUnitMetricsServiceTests)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>TeamMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:13</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted: its last caller is gone.
+</code></pre>
+
+<p>UpperUnitMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs:10</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted: its last caller is gone.
+</code></pre>
+
+<p>ITeamMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs:7</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted.
+</code></pre>
+
+<p>IUpperUnitMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUpperUnitMetricsService.cs:7</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted.
+</code></pre>
+
+<p>FlowMetricsModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Drops the two registrations.
+</code></pre>
+
+<p>PeriodComparison</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Domain/PeriodComparison.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>The signature that takes two plain scores goes.
+</code></pre>
+
+<p>TeamMetricsServiceTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs:17</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted: each rule is first moved to the test of the class that holds it.
+</code></pre>
+
+<p>TeamMetricsServiceSnapshotTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceSnapshotTests.cs:17</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted: each rule is first moved to the test of the class that holds it.
+</code></pre>
+
+<p>UpperUnitMetricsServiceTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitMetricsServiceTests.cs:17</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted: each rule is first moved to the test of the class that holds it.
+</code></pre>
+
+<p>BlockedItemsAcceptanceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/BlockedItemsAcceptanceTest.cs:30</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>MovedRoutesLoadForecastRowsOnceScenarios</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs:26</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>RecurringBlackoutRulesChartOverlayIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesChartOverlayIntegrationTest.cs:26</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>RecurringBlackoutRulesTestBase</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesTestBase.cs:23</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>ReportsAcceptanceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAcceptanceTest.cs:36</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>RunChartPayloadContractIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RunChartPayloadContractIntegrationTest.cs:23</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>WorkItemEstimateApiIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/WorkItemEstimateApiIntegrationTest.cs:21</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>ThenAndNowReportsAtThePortTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/BaselineReportCreation/ThenAndNowReportsAtThePortTest.cs:29</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>CycleTimeOutliersAtTheEdgeOfTheirLimitsTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/CycleTimeOutliers/CycleTimeOutliersAtTheEdgeOfTheirLimitsTest.cs:28</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>CycleTimeOutliersFollowTheProcessBehaviourChartTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/CycleTimeOutliers/CycleTimeOutliersFollowTheProcessBehaviourChartTest.cs:32</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>CycleTimeOutliersWithoutProcessLimitsTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/CycleTimeOutliers/CycleTimeOutliersWithoutProcessLimitsTest.cs:30</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>AUnitKnowsItsConnectionByIdTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs:69</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>ConnectorsAreHandedAUnitOnItsConnectionTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/ConnectorsAreHandedAUnitOnItsConnectionTest.cs:50</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest.cs:40</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>TheThroughputOfALeafUnitFollowsItsForecastFilterTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/TheThroughputOfALeafUnitFollowsItsForecastFilterTest.cs:28</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>NamedCycleTimePopulationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/NamedCycleTime/NamedCycleTimePopulationTest.cs:38</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>OneRefreshPerUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs:46</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>RemoveLevelAboveTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs:36</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>TimedUnit</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/TimeInState/TimedUnit.cs:42</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>TeamMetricsFollowTheTeamRefreshTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:62</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>ContextContractsMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:21</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>ContextContractsStringsTheMoveRenames</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsStringsTheMoveRenames.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>DomainEventDispatcherSeamArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventDispatcherSeamArchUnitTest.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>FlowMetricsAndForecastingPublishTheirContractsArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>FlowMetricsModuleLayoutArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:23</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>FlowMetricsUnitTestPlacementTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsUnitTestPlacementTest.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>ForecastFilterSeamArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastFilterSeamArchUnitTest.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>LicenseGateSingleSourceArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicenseGateSingleSourceArchUnitTest.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>ThroughputIsAValueOfItsOwnArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs:46</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>TrackerIntegrationModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs:31</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>WorkItemRefreshShapeArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs:17</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>WorkItemsDoesNotCommandFlowMetricsArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsDoesNotCommandFlowMetricsArchUnitTest.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>WorkItemsModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs:36</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>OverTimeHistoryFillerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Background/OverTimeHistoryFillerTest.cs:25</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>ClosedInRangeCharacterisationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ClosedInRangeCharacterisationTest.cs:29</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>CountsAndChartsWithoutAMetricsServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>CountsPerDayComeFromTheOneImplementationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsPerDayComeFromTheOneImplementationTest.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>InstanceDayItemBucketingTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/InstanceDayItemBucketingTest.cs:18</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>LevelDifferencesStayAsTheyAreTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LevelDifferencesStayAsTheyAreTest.cs:24</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>MetricsAsOfGroupNameTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/MetricsAsOfGroupNameTest.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>NamedCycleTimeAnswerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/NamedCycleTimeAnswerTest.cs:20</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>ThroughputViewQueryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>TeamWorkItemAgeAsOfDateTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkItemAgeAsOfDateTest.cs:26</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>PeriodComparisonTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Domain/PeriodComparisonTest.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>SleYardstickResolverTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SleYardstickResolverTest.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>DefaultFeatureSizingOverrideStatesTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs:24</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>DemoDataStateEnteredSeamIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DemoDataStateEnteredSeamIntegrationTest.cs:19</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>WorkItemRefreshScenarios</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemRefreshScenarios.cs:25</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>ZeroDefaultFeatureSizeTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs:23</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>SnapshotRecordedDayInstanceZoneTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs:46</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>MetricsServiceBuilder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServiceBuilder.cs:22</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>MetricsServicesWiring</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServicesWiring.cs:29</p>
+
+<p>Extend</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:13</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted: its last caller is gone.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs:10</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted: its last caller is gone.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs:7</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IUpperUnitMetricsService.cs:7</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:10</p>
+
+<p>Migrated</p>
+
+<pre><code>Drops the two registrations.
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Domain/PeriodComparison.cs:9</p>
+
+<p>Migrated</p>
+
+<pre><code>The signature that takes two plain scores goes.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs:17</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted: each rule is first moved to the test of the class that holds it.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceSnapshotTests.cs:17</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted: each rule is first moved to the test of the class that holds it.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitMetricsServiceTests.cs:17</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted: each rule is first moved to the test of the class that holds it.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/BlockedItemsAcceptanceTest.cs:30</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs:26</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesChartOverlayIntegrationTest.cs:26</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesTestBase.cs:23</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAcceptanceTest.cs:36</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RunChartPayloadContractIntegrationTest.cs:23</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/WorkItemEstimateApiIntegrationTest.cs:21</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/BaselineReportCreation/ThenAndNowReportsAtThePortTest.cs:29</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/CycleTimeOutliers/CycleTimeOutliersAtTheEdgeOfTheirLimitsTest.cs:28</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/CycleTimeOutliers/CycleTimeOutliersFollowTheProcessBehaviourChartTest.cs:32</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/CycleTimeOutliers/CycleTimeOutliersWithoutProcessLimitsTest.cs:30</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs:69</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/ConnectorsAreHandedAUnitOnItsConnectionTest.cs:50</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest.cs:40</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/TheThroughputOfALeafUnitFollowsItsForecastFilterTest.cs:28</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/NamedCycleTime/NamedCycleTimePopulationTest.cs:38</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs:46</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs:36</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/TimeInState/TimedUnit.cs:42</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:62</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:21</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsStringsTheMoveRenames.cs:8</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventDispatcherSeamArchUnitTest.cs:7</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs:15</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:23</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsUnitTestPlacementTest.cs:15</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastFilterSeamArchUnitTest.cs:12</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicenseGateSingleSourceArchUnitTest.cs:11</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs:46</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs:31</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs:17</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsDoesNotCommandFlowMetricsArchUnitTest.cs:16</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs:36</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Background/OverTimeHistoryFillerTest.cs:25</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ClosedInRangeCharacterisationTest.cs:29</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs:16</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsPerDayComeFromTheOneImplementationTest.cs:15</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/InstanceDayItemBucketingTest.cs:18</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LevelDifferencesStayAsTheyAreTest.cs:24</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/MetricsAsOfGroupNameTest.cs:16</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/NamedCycleTimeAnswerTest.cs:20</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs:16</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkItemAgeAsOfDateTest.cs:26</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Domain/PeriodComparisonTest.cs:8</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SleYardstickResolverTest.cs:13</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs:24</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DemoDataStateEnteredSeamIntegrationTest.cs:19</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemRefreshScenarios.cs:25</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs:23</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs:46</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServiceBuilder.cs:22</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/MetricsServicesWiring.cs:29</p>
+
+<p>Migrated</p>
+
+<pre><code>Stops naming a deleted type: asks the class that holds the rule.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>ITeamMetricsService and IUpperUnitMetricsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Both contracts are withdrawn after the last consumer moved in S3.
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>contract_tests</p>
+
+<pre><code>Every producer and consumer of the changed contracts is in one deployable and changes in the same commit; no wire or persisted shape changes, and the HTTP answers are compared by metrics-answers-compare.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T4</h6>
+
+<pre><code>Neither old contract nor forwarder exists.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsServicesAreComposedArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;(FullyQualifiedName~MetricsServicesAreComposedArchUnitTest|FullyQualifiedName~FlowMetricsModuleLayoutArchUnitTest|FullyQualifiedName~FlowMetricsUnitTestPlacementTest|FullyQualifiedName~ContextContractsMembershipArchUnitTest|FullyQualifiedName~FlowMetricsAndForecastingPublishTheirContractsArchUnitTest|FullyQualifiedName~ThroughputIsAValueOfItsOwnArchUnitTest|FullyQualifiedName~WorkItemsDoesNotCommandFlowMetricsArchUnitTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~TrackerIntegrationModuleBoundariesArchUnitTest|FullyQualifiedName~LicenseGateSingleSourceArchUnitTest|FullyQualifiedName~ForecastFilterSeamArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+</code></pre>
+
+<h5>Contract tests</h5>
 
 <p>None.</p>
 
