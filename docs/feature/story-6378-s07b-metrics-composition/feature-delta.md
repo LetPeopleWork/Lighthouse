@@ -489,3 +489,18 @@ Traps found by reading both services side by side:
 | `UnitItems.InProgressOrDone` and `Done` also read every state change. Charts of counts and ages read none today | Same numbers, but many more rows read per chart |
 | Copies of Features carry no estimate | The estimation chart of an upper unit becomes empty |
 | The items in progress on a past day come in their state of that day for a leaf unit only | The lists stay typed per level; `UnitMetrics` only counts and ages them |
+
+**Maintainer decision, 2026-12-26: the old contracts and their forwarders are deleted in this Story, whatever happens to #6970.** If Reports
+still works on them when B3 gets there, the Story holds and waits; it is not closed with the forwarders left. This replaces the earlier
+notes that Reports may stay on the old contracts and that part B may be postponed.
+
+### Decisions during A5 (2026-12-26)
+
+- The approval of the A5 test was refused once, rightly: no test asked a metric for a second range of dates, so a cache key that forgets
+  its dates would have passed. The repaired test asks every metric for a second range; round 2 accepted it.
+- `UnitItems.StartedBy(unit, last day)` reads the items of the charts of counts and ages. It leaves out only items that had not started by
+  the last day, which no such chart counts, and reads no state changes.
+- `UnitMetrics` writes one debug line per metric instead of a text of its own for each.
+- For the examination of part A: expectation E1 still asks for four zeros and compares with `ed0d4b561`. Answers changed on purpose since
+  (L9, days in the zone of the instance, no trend with an empty period). nwdes lets a fixed expectation leave only after it was judged
+  unmet as `expectation_defect`; the examiner is told so.
