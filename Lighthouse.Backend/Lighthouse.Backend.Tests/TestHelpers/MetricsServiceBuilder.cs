@@ -2,8 +2,6 @@ using Lighthouse.Backend.Cache;
 using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
-using Lighthouse.Backend.Modules.Forecasting.Application;
-using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Services.Interfaces;
@@ -39,26 +37,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
         public UnitMetrics ForAnyUnit() => ForAnyUnitRememberedIn(CachesOfTheirOwn());
 
-        public UnitSizeMetrics ForSizes() => SizesRememberedIn(CachesOfTheirOwn());
-
-        public SleRisk ForSleRisk() => SleRiskRememberedIn(CachesOfTheirOwn());
-
-        public WorkOnFeatures ForWorkOnFeatures() => WorkOnFeaturesRememberedIn(CachesOfTheirOwn());
-
-        public LeafUnitCreatedItems ForCreatedItems() => CreatedItemsRememberedIn(CachesOfTheirOwn());
-
-        public LeafUnitThroughputMetrics ForThroughputOfLeafUnits()
-        {
-            var caches = CachesOfTheirOwn();
-
-            return new LeafUnitThroughputMetrics(
-                Mock.Of<ILogger<LeafUnitThroughputMetrics>>(),
-                ThroughputRememberedIn(caches),
-                Forecaster,
-                caches,
-                Clock);
-        }
-
         public UnitThroughput ForThroughput() => ThroughputRememberedIn(CachesOfTheirOwn());
 
         /// <summary>Every answer about a unit over one memory, for a test that asks several of them about the same items.</summary>
@@ -72,15 +50,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 ItemsOfUpperUnits(caches),
                 ThroughputRememberedIn(caches),
                 SizesRememberedIn(caches));
-        }
-
-        /// <summary>The forecaster of the product, asking the given forecast service.</summary>
-        public static IHowManyForecaster TheForecasterAsking(IForecastService forecasts)
-        {
-            var services = new Mock<IServiceProvider>();
-            services.Setup(provider => provider.GetService(typeof(IForecastService))).Returns(forecasts);
-
-            return new ForecastingAnswersToFlowMetrics(services.Object, LeafCapacityFromTheTeam.OfNoTeam);
         }
 
         public static IBlackoutPeriodService NoBlackoutPeriods()
@@ -104,26 +73,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             ItemsOfUpperUnits(caches),
             ItemSizesWithoutLevels.Read(),
             Features,
-            caches,
-            Clock);
-
-        private SleRisk SleRiskRememberedIn(UnitMetricsCaches caches) => new(
-            Mock.Of<ILogger<SleRisk>>(),
-            ItemsOfLeafUnits(caches),
-            new ForecastWindowFromTheTeam(),
-            caches,
-            Clock);
-
-        private WorkOnFeatures WorkOnFeaturesRememberedIn(UnitMetricsCaches caches) => new(
-            Mock.Of<ILogger<WorkOnFeatures>>(),
-            ItemsOfLeafUnits(caches),
-            Features,
-            caches,
-            Clock);
-
-        private LeafUnitCreatedItems CreatedItemsRememberedIn(UnitMetricsCaches caches) => new(
-            Mock.Of<ILogger<LeafUnitCreatedItems>>(),
-            ItemsOfLeafUnits(caches),
             caches,
             Clock);
 
