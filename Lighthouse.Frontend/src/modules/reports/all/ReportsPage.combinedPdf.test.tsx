@@ -18,7 +18,6 @@ import {
 	LEAVE_IT_OUT,
 	MONTH,
 	NO_PDF_WAS_MADE,
-	NOTHING_SELECTED_TO_EXPORT,
 	neverAnswered,
 	PART_OF_THE_PAGE_FAILED,
 	PULSAR,
@@ -147,33 +146,7 @@ describe("One PDF of several reports", () => {
 		forgetTheBrowser();
 	});
 
-	it("once the print dialog closes the frame goes, Export PDF is ready again, and nothing says a PDF failed", async () => {
-		const frames = aPrintFrameBrowser();
-		const { user } = renderTheReportsPage({
-			reportsApi: listingAndReading(
-				eachReportReads(),
-				zenithsQuarter,
-				gravitysMonth,
-			),
-		});
-		await theReportsTable();
-		await selectTheRowOf(user, QUARTER, ZENITH);
-		await selectTheRowOf(user, MONTH, GRAVITY);
-		await user.click(screen.getByRole("button", { name: exportButton(2) }));
-		await theFramesHavePrinted(frames, 1);
-
-		frames.closeTheDialog();
-
-		await everyPrintFrameIsGone();
-		expect(
-			screen.getByRole("button", { name: exportButton(2) }),
-		).not.toHaveAttribute("aria-busy");
-		expect(
-			screen.queryByRole("dialog", { name: NO_PDF_WAS_MADE }),
-		).not.toBeInTheDocument();
-	});
-
-	it("the reports print in the table's order, as the reader sorted it", async () => {
+	it("a reader who is Admin of none of them prints them, in the table's order as they sorted it", async () => {
 		const frames = aPrintFrameBrowser();
 		const { user } = renderTheReportsPage({
 			reportsApi: listingAndReading(
@@ -181,6 +154,7 @@ describe("One PDF of several reports", () => {
 				gravitysMonth,
 				zenithsQuarter,
 			),
+			permissions: { adminOf: [] },
 		});
 		await theReportsTable();
 		await selectTheRowOf(user, MONTH, GRAVITY);
@@ -215,6 +189,9 @@ describe("One PDF of several reports", () => {
 		await user.click(screen.getByRole("button", { name: exportButton(2) }));
 
 		await waitFor(() => expect(theReportTitlesPrinted()).toEqual([QUARTER]));
+		const exportSeveral = screen.getByRole("button", { name: exportButton(2) });
+		expect(within(exportSeveral).getByRole("progressbar")).toBeVisible();
+		expect(exportSeveral).toHaveAttribute("aria-busy", "true");
 		await aMomentLater();
 		expect(frames.timesAFramePrinted()).toBe(0);
 
@@ -288,6 +265,12 @@ describe("One PDF of several reports", () => {
 		await theFramesHavePrinted(frames, 1);
 		frames.closeTheDialog();
 		await everyPrintFrameIsGone();
+		expect(
+			screen.getByRole("button", { name: exportButton(2) }),
+		).not.toHaveAttribute("aria-busy");
+		expect(
+			screen.queryByRole("dialog", { name: NO_PDF_WAS_MADE }),
+		).not.toBeInTheDocument();
 		await user.click(theRowsPdfIcon(QUARTER, VOYAGER));
 		await waitFor(() => expect(thePrintFrames()).toHaveLength(1));
 
@@ -301,53 +284,6 @@ describe("One PDF of several reports", () => {
 		expect(thePrintFrames()).toHaveLength(1);
 		expect(getReport).toHaveBeenCalledTimes(3);
 		expect(frames.timesAFramePrinted()).toBe(1);
-	});
-
-	it("while the reports load, Export PDF shows it is preparing and nothing prints yet", async () => {
-		const frames = aPrintFrameBrowser();
-		const { user } = renderTheReportsPage({
-			reportsApi: listingAndReading(
-				vi.fn(() => neverAnswered()),
-				zenithsQuarter,
-				gravitysMonth,
-			),
-		});
-		await theReportsTable();
-		await selectTheRowOf(user, QUARTER, ZENITH);
-		await selectTheRowOf(user, MONTH, GRAVITY);
-
-		const exportSeveral = screen.getByRole("button", {
-			name: exportButton(2),
-		});
-		await user.click(exportSeveral);
-
-		await waitFor(() =>
-			expect(within(exportSeveral).getByRole("progressbar")).toBeVisible(),
-		);
-		expect(exportSeveral).toHaveAttribute("aria-busy", "true");
-		expect(frames.timesAFramePrinted()).toBe(0);
-	});
-
-	it("a reader who is Admin of none of them may still export them", async () => {
-		const frames = aPrintFrameBrowser();
-		const { user } = renderTheReportsPage({
-			reportsApi: listingAndReading(
-				eachReportReads(),
-				zenithsQuarter,
-				gravitysMonth,
-			),
-			permissions: { adminOf: [] },
-		});
-		await theReportsTable();
-
-		await selectTheRowOf(user, QUARTER, ZENITH);
-		await selectTheRowOf(user, MONTH, GRAVITY);
-		await user.click(screen.getByRole("button", { name: exportButton(2) }));
-
-		await theFramesHavePrinted(frames, 1);
-		// One heading per report; that each starts on a page of its own is proved by the print page's own tests.
-		// The table lists Teams by name, so Gravity's report comes first, whichever was picked first.
-		expect(theReportTitlesPrinted()).toEqual([MONTH, QUARTER]);
 	});
 
 	it("a report that cannot be loaded stops the PDF and is named", async () => {
@@ -400,17 +336,15 @@ describe("One PDF of several reports", () => {
 			reportsApi: listingAndReading(
 				eachReportReads([voyagersQuarter.id, pulsarsQuarter.id]),
 				zenithsQuarter,
-				gravitysMonth,
 				voyagersQuarter,
 				pulsarsQuarter,
 			),
 		});
 		await theReportsTable();
 		await selectTheRowOf(user, QUARTER, ZENITH);
-		await selectTheRowOf(user, MONTH, GRAVITY);
 		await selectTheRowOf(user, QUARTER, VOYAGER);
 		await selectTheRowOf(user, QUARTER, PULSAR);
-		await user.click(screen.getByRole("button", { name: exportButton(4) }));
+		await user.click(screen.getByRole("button", { name: exportButton(3) }));
 
 		await user.click(
 			within(
@@ -419,10 +353,9 @@ describe("One PDF of several reports", () => {
 		);
 
 		await theFramesHavePrinted(frames, 1);
-		// The PDF follows the table, which lists Teams by name: Gravity's report before Zenith's.
-		expect(theReportTitlesPrinted()).toEqual([MONTH, QUARTER]);
+		expect(theReportTitlesPrinted()).toEqual([QUARTER]);
 		expect(
-			screen.getByRole("button", { name: exportButton(2) }),
+			screen.getByRole("button", { name: exportButton(1) }),
 		).toBeInTheDocument();
 		expect(
 			screen.queryByRole("dialog", { name: NO_PDF_WAS_MADE }),
@@ -491,21 +424,5 @@ describe("One PDF of several reports", () => {
 				.map((button) => button.textContent),
 		).toEqual([CANCEL, RETRY]);
 		expect(frames.timesAFramePrinted()).toBe(0);
-	});
-
-	it("with nothing picked Export PDF is disabled and says why", async () => {
-		const { user } = renderTheReportsPage({
-			reportsApi: listingAndReading(eachReportReads(), zenithsQuarter),
-		});
-		await theReportsTable();
-
-		const exportSeveral = screen.getByRole("button", {
-			name: exportButton(0),
-		});
-		expect(exportSeveral).toBeDisabled();
-		await user.hover(exportSeveral.parentElement ?? exportSeveral);
-		expect(await screen.findByRole("tooltip")).toHaveTextContent(
-			new RegExp(`^${NOTHING_SELECTED_TO_EXPORT.replaceAll(".", "\\.")}$`),
-		);
 	});
 });

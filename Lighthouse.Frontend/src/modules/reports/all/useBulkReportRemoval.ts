@@ -4,11 +4,22 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import type { IReportListItem } from "../models/Report";
+import type { IReportRemovalOutcome } from "../models/ReportsAcrossOwners";
 import {
 	EVERY_REPORT_LIST_QUERY_KEY,
 	ownerOfReport,
 	reportQueryKeyOf,
 } from "../unit/reportOwner";
+
+/** What the usage data hears of an answered removal: one deleted report per report this run removed itself. */
+export const deletedReportEventsOf = (
+	outcomes: readonly IReportRemovalOutcome[],
+) =>
+	outcomes
+		.filter(
+			(outcome) => outcome.status === "removed" && outcome.code === undefined,
+		)
+		.map(() => ({ name: UsageDataEventName.ReportDeleted }));
 
 /**
  * Several reports removed in one request; every report list is read again afterwards, and each removed report, also
@@ -25,11 +36,11 @@ export const useBulkReportRemoval = () => {
 			return reportsApi.removeReportsInBulk(reports.map((report) => report.id));
 		},
 		onSuccess: (outcomes, reports) => {
+			for (const event of deletedReportEventsOf(outcomes)) {
+				reportUsage(event);
+			}
 			for (const outcome of outcomes) {
 				if (outcome.status !== "removed") continue;
-				if (outcome.code === undefined) {
-					reportUsage({ name: UsageDataEventName.ReportDeleted });
-				}
 				const report = reports.find((picked) => picked.id === outcome.reportId);
 				if (report !== undefined) {
 					queryClient.removeQueries({

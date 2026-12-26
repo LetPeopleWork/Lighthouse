@@ -58,12 +58,36 @@ export const NotConfirmed: React.FC<
 	</>
 );
 
-const headlineOf = (outcomes: readonly IReportCreationOutcome[]): string => {
+export const headlineOf = (
+	outcomes: readonly IReportCreationOutcome[],
+): string => {
 	const created = outcomes.filter(
 		(outcome) => outcome.status === "created",
 	).length;
 	return `${created} ${reportsWord(created)} created, ${outcomes.length - created} not created`;
 };
+
+/** A unit the answer leaves unnamed is called by the name it was picked under. */
+export const namedAsPicked = (
+	outcome: IReportCreationOutcome,
+	pickedNames: ReadonlyMap<string, string>,
+): IReportCreationOutcome => ({
+	...outcome,
+	ownerName: outcome.ownerName ?? pickedNames.get(ownerKeyOf(outcome)),
+});
+
+export const notCreatedLineOf = (
+	outcome: IReportCreationOutcome,
+	terms: Readonly<{ unit: string; workItems: string }>,
+	minimumLengthDays: number,
+): string =>
+	notCreatedLineFor(outcome.code, {
+		minimumLengthDays,
+		earliestStart: outcome.earliestStart ?? null,
+		ownerTerm: terms.unit,
+		workItemsTerm: terms.workItems,
+		ownerName: outcome.ownerName ?? `this ${terms.unit}`,
+	});
 
 /**
  * In a browser the report opens in a new tab, so the result stays to open the others from. The desktop app opens no
@@ -107,13 +131,11 @@ const NotCreatedStatus: React.FC<
 	const { getTerm } = useTerminology();
 	return (
 		<Typography color="error">
-			{notCreatedLineFor(outcome.code, {
+			{notCreatedLineOf(
+				outcome,
+				{ unit: ownerTerm, workItems: getTerm(TERMINOLOGY_KEYS.WORK_ITEMS) },
 				minimumLengthDays,
-				earliestStart: outcome.earliestStart ?? null,
-				ownerTerm,
-				workItemsTerm: getTerm(TERMINOLOGY_KEYS.WORK_ITEMS),
-				ownerName: outcome.ownerName ?? `this ${ownerTerm}`,
-			})}
+			)}
 		</Typography>
 	);
 };
@@ -174,11 +196,7 @@ const BulkResult: React.FC<Readonly<BulkResultProps>> = ({
 					{run.outcomes.map((outcome) => (
 						<OutcomeLine
 							key={ownerKeyOf(outcome)}
-							outcome={{
-								...outcome,
-								ownerName:
-									outcome.ownerName ?? pickedNames.get(ownerKeyOf(outcome)),
-							}}
+							outcome={namedAsPicked(outcome, pickedNames)}
 							minimumLengthDays={minimumLengthDays}
 						/>
 					))}

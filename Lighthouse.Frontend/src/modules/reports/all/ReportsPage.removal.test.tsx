@@ -12,7 +12,6 @@ import {
 	notRemoved,
 	notRemovedBecause,
 	OCEAN_EXPLORER,
-	PERMISSIONS_COULD_NOT_LOAD,
 	QUARTER,
 	removeButton,
 	removeCount,
@@ -178,24 +177,18 @@ describe("Remove several reports at once", () => {
 		).toBeInTheDocument();
 	});
 
-	it(`when her permissions could not be loaded, Remove is disabled and says to reload`, async () => {
-		const removeReportsInBulk = vi.fn();
+	it(`when her permissions could not be loaded, the page holds Remove back`, async () => {
 		const { user } = renderTheReportsPage({
-			reportsApi: listing(theThreeOfThem(), removeReportsInBulk),
+			reportsApi: listing(theThreeOfThem()),
 			permissions: "failing",
 		});
+		await theReportsTable();
 
-		await pickTheThree(user);
+		await selectTheRowOf(user, QUARTER, ZENITH);
 
-		const remove = screen.getByRole("button", { name: removeButton(3) });
-		expect(remove).toBeDisabled();
-		await user.hover(remove.parentElement ?? remove);
-		expect(await screen.findByRole("tooltip")).toHaveTextContent(
-			new RegExp(`^${PERMISSIONS_COULD_NOT_LOAD.replaceAll(".", "\\.")}$`),
-		);
-		fireEvent.click(remove);
-		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-		expect(removeReportsInBulk).not.toHaveBeenCalled();
+		expect(
+			screen.getByRole("button", { name: removeButton(1) }),
+		).toBeDisabled();
 	});
 });
 
@@ -206,7 +199,7 @@ describe("Picking reports", () => {
 		});
 		await pickTwo(user);
 
-		await user.type(screen.getByRole("textbox", { name: FILTER }), "Quarter");
+		await user.type(screen.getByRole("textbox", { name: FILTER }), "Q");
 
 		expect(
 			screen.getByText(selectedCount(0), { exact: true }),

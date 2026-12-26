@@ -6,8 +6,22 @@ import {
 	usageDataReportTemplateFor,
 	useUsageDataReporter,
 } from "../../../services/UsageData/usageDataReporter";
-import type { INewReportsForOwners } from "../models/ReportsAcrossOwners";
+import type {
+	INewReportsForOwners,
+	IReportCreationOutcome,
+} from "../models/ReportsAcrossOwners";
 import { EVERY_REPORT_LIST_QUERY_KEY } from "../unit/reportOwner";
+
+/** What the usage data hears of an answered run: one created report per report it made. */
+export const createdReportEventsOf = (
+	outcomes: readonly IReportCreationOutcome[],
+	templateKey: INewReportsForOwners["templateKey"],
+) => {
+	const reportTemplate = usageDataReportTemplateFor(templateKey);
+	return outcomes
+		.filter((outcome) => outcome.status === "created")
+		.map(() => ({ name: UsageDataEventName.ReportCreated, reportTemplate }));
+};
 
 /**
  * One report created for several owners in one request; every report list is read again afterwards. The usage data
@@ -23,14 +37,11 @@ export const useBulkReportCreation = () => {
 			return reportsApi.createReportsInBulk(request);
 		},
 		onSuccess: (outcomes, request) => {
-			const reportTemplate = usageDataReportTemplateFor(request.templateKey);
-			for (const outcome of outcomes) {
-				if (outcome.status === "created") {
-					reportUsage({
-						name: UsageDataEventName.ReportCreated,
-						reportTemplate,
-					});
-				}
+			for (const event of createdReportEventsOf(
+				outcomes,
+				request.templateKey,
+			)) {
+				reportUsage(event);
 			}
 		},
 		// Also after a failure: some reports may have been created before the answer was lost.

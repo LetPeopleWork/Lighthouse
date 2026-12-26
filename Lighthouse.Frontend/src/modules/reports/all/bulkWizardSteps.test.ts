@@ -9,6 +9,8 @@ import {
 	runOf,
 	STEP_LABELS,
 	typeStepAt,
+	unitsToCreateOn,
+	withToggled,
 } from "./bulkWizardSteps";
 import { OVER_THE_CEILING_ID } from "./OwnerStep";
 import type { useBulkReportCreation } from "./useBulkReportCreation";
@@ -171,5 +173,59 @@ describe("how a creation run is shown", () => {
 		expect(
 			runOf(creation({ ...idle, isSuccess: true, data: outcomes })),
 		).toEqual({ status: "success", outcomes });
+	});
+});
+
+describe("which units are offered to create on", () => {
+	const unit = (ownerLevel: number, ownerId: number, ownerName: string) => ({
+		ownerLevel,
+		ownerId,
+		ownerName,
+		earliestStart: null,
+	});
+	const zenith = unit(1, 1, "Zenith");
+	const gravity = unit(1, 2, "Gravity");
+	const ocean = unit(2, 3, "Ocean Explorer");
+	const unnamedLevel = unit(7, 4, "Nowhere");
+	const level = (id: number, ordinal: number) => ({
+		level: id,
+		ordinal,
+		unitSingular: "Unit",
+		unitPlural: "Units",
+		itemSingular: "Item",
+		itemPlural: "Items",
+	});
+	const levels = [level(1, 1), level(2, 2), level(3, 3)];
+
+	it("groups them by the structure's levels, top level first, each group by name, without empty groups", () => {
+		expect(
+			unitsToCreateOn(
+				[zenith, unnamedLevel, ocean, gravity],
+				levels,
+				() => true,
+			),
+		).toEqual([
+			{ level: 2, owners: [ocean] },
+			{ level: 1, owners: [gravity, zenith] },
+		]);
+	});
+
+	it("leaves out a unit the reader is not Admin of", () => {
+		expect(
+			unitsToCreateOn(
+				[zenith, gravity],
+				levels,
+				({ ownerId }) => ownerId === 1,
+			),
+		).toEqual([{ level: 1, owners: [zenith] }]);
+	});
+});
+
+describe("ticking a unit", () => {
+	it("picks it, and ticking it again drops it, leaving the others", () => {
+		const once = withToggled(new Set(["a"]), "b");
+
+		expect([...once]).toEqual(["a", "b"]);
+		expect([...withToggled(once, "b")]).toEqual(["a"]);
 	});
 });

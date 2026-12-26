@@ -33,6 +33,8 @@ import {
 	TYPE_STEP,
 	type,
 	typeStepAt,
+	unitsToCreateOn,
+	withToggled,
 } from "./bulkWizardSteps";
 import OwnerStep, {
 	type OwnerLimitOf,
@@ -50,31 +52,7 @@ import { useBulkReportCreation } from "./useBulkReportCreation";
 
 const TITLE_ID = "bulk-report-wizard-title";
 
-const byName = (left: IReportCreationOwner, right: IReportCreationOwner) =>
-	left.ownerName.localeCompare(right.ownerName);
-
 type IsAdmin = (ownerId: number) => boolean;
-
-/**
- * The owners the reader may create on, one group per level that holds any, the top level first, as the owner step
- * lists them. Only the structure's levels are listed: an owner on a level the structure does not name has no place
- * to be shown at.
- */
-const useOwnersToCreateOn = (
-	options: IReportCreationOptions,
-	levels: readonly ILevel[],
-	isAdminOf: (owner: IReportCreationOwner) => boolean,
-): OwnersOnLevel[] =>
-	useMemo(() => {
-		const owners = options.owners.filter(isAdminOf).sort(byName);
-		return [...levels]
-			.sort((upper, lower) => lower.ordinal - upper.ordinal)
-			.map(({ level }) => ({
-				level,
-				owners: owners.filter((owner) => owner.ownerLevel === level),
-			}))
-			.filter((group) => group.owners.length > 0);
-	}, [options.owners, levels, isAdminOf]);
 
 const NO_LEVELS: readonly ILevel[] = [];
 
@@ -182,10 +160,10 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 				: isUpperUnitAdmin(owner.ownerId),
 		[isLeafUnitAdmin, isUpperUnitAdmin],
 	);
-	const groups = useOwnersToCreateOn(
-		options,
-		levels.answer ?? NO_LEVELS,
-		isAdminOf,
+	const groups = useMemo(
+		() =>
+			unitsToCreateOn(options.owners, levels.answer ?? NO_LEVELS, isAdminOf),
+		[options.owners, levels.answer, isAdminOf],
 	);
 	const listStatus = ownersStatusWith(ownersStatus, levels);
 	const retryList = () => {
@@ -197,12 +175,8 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 	const [draft, setDraft] = useState(type.forOwners.newDraft);
 	const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
 
-	const toggle = (owner: IReportCreationOwner) => {
-		const next = new Set(picked);
-		const key = ownerKeyOf(owner);
-		if (!next.delete(key)) next.add(key);
-		setPicked(next);
-	};
+	const toggle = (owner: IReportCreationOwner) =>
+		setPicked(withToggled(picked, ownerKeyOf(owner)));
 
 	const limitOf = limitOfFor(draft, templates);
 	const allOwners = groups.flatMap(({ owners }) => owners);

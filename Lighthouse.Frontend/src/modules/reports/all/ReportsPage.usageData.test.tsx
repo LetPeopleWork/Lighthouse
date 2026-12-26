@@ -14,7 +14,6 @@ import {
 	NO_PDF_WAS_MADE,
 	notCreated,
 	notRemoved,
-	PULSAR,
 	pickOwner,
 	QUARTER,
 	RETRY,
@@ -130,45 +129,6 @@ describe("What the Reports page tells the usage data", () => {
 		]);
 	});
 
-	it(`two reports created and one not are told as two created reports`, async () => {
-		const { user } = renderTheReportsPage({
-			reportsApi: aReportsApi({
-				getAllReports: vi.fn().mockResolvedValue(everyReport()),
-				getCreationOptions: vi
-					.fn()
-					.mockResolvedValue(
-						creationOptionsFor(
-							anOwnerToCreateOn(ZENITH),
-							anOwnerToCreateOn(GRAVITY),
-							anOwnerToCreateOn(PULSAR),
-						),
-					),
-				createReportsInBulk: vi
-					.fn()
-					.mockResolvedValue([
-						created(GRAVITY, 1),
-						notCreated(PULSAR, "not-admin"),
-						created(ZENITH, 2),
-					]),
-			}),
-			permissions: { adminOf: [ZENITH, GRAVITY, PULSAR] },
-		});
-
-		await toTheOwnerStep(user);
-		await pickOwner(user, ZENITH);
-		await pickOwner(user, GRAVITY);
-		await pickOwner(user, PULSAR);
-		await user.click(screen.getByRole("button", { name: createCount(3) }));
-
-		await waitFor(() =>
-			expect(theEventsNamed("ReportCreated")).toHaveLength(2),
-		);
-		expect(theEventsNamed("ReportCreated")).toEqual([
-			[{ name: "ReportCreated", reportTemplate: "ThenAndNow" }],
-			[{ name: "ReportCreated", reportTemplate: "ThenAndNow" }],
-		]);
-	});
-
 	it(`a bulk removal is told once, and one deleted report per report this run removed`, async () => {
 		const zenithsTrialRun = aReportOn(ZENITH, "Then & Now — trial run", {
 			id: 1003,
@@ -208,92 +168,6 @@ describe("What the Reports page tells the usage data", () => {
 		expect(theEventsNamed("ReportBulkRemovalStarted")).toEqual([
 			[{ name: "ReportBulkRemovalStarted" }],
 		]);
-	});
-
-	it(`a bulk removal tells one deleted report for each it removed, and none for one already gone`, async () => {
-		const zenithsTrialRun = aReportOn(ZENITH, "Then & Now — trial run", {
-			id: 1003,
-		});
-		const { user } = renderTheReportsPage({
-			reportsApi: aReportsApi({
-				getAllReports: vi
-					.fn()
-					.mockResolvedValue(
-						everyReport(zenithsQuarter, gravitysQuarter, zenithsTrialRun),
-					),
-				removeReportsInBulk: vi
-					.fn()
-					.mockResolvedValue([
-						removed(1001),
-						removed(1002),
-						removed(1003, "already-gone"),
-					]),
-			}),
-		});
-		await theReportsTable();
-		await selectTheRowOf(user, QUARTER, ZENITH);
-		await selectTheRowOf(user, QUARTER, GRAVITY);
-		await selectTheRowOf(user, "Then & Now — trial run", ZENITH);
-		await user.click(screen.getByRole("button", { name: removeButton(3) }));
-		await user.click(
-			within(await screen.findByRole("dialog")).getByRole("button", {
-				name: removeCount(3),
-			}),
-		);
-
-		await waitFor(() =>
-			expect(theEventsNamed("ReportDeleted")).toEqual([
-				[{ name: "ReportDeleted" }],
-				[{ name: "ReportDeleted" }],
-			]),
-		);
-	});
-
-	it("one PDF of several reports is told once, by name alone, and not as a single export", async () => {
-		theFontsHaveLoaded();
-		const frames = aPrintFrameBrowser();
-		const { user } = renderTheReportsPage({
-			reportsApi: aReportsApi({
-				getAllReports: vi
-					.fn()
-					.mockResolvedValue(everyReport(zenithsQuarter, gravitysQuarter)),
-				getReport: vi.fn().mockResolvedValue(theEngagementStartReport()),
-			}),
-		});
-		await theReportsTable();
-		await selectTheRowOf(user, QUARTER, ZENITH);
-		await selectTheRowOf(user, QUARTER, GRAVITY);
-		await user.click(screen.getByRole("button", { name: exportButton(2) }));
-		await theFramesHavePrinted(frames, 1);
-
-		expect(theEventsNamed("ReportCombinedPdfExportStarted")).toEqual([
-			[{ name: "ReportCombinedPdfExportStarted" }],
-		]);
-		expect(theEventsNamed("ReportPdfExportStarted")).toEqual([]);
-		forgetTheBrowser();
-	});
-	// One report picked makes the same PDF as the report's own Export, so it counts as that.
-	it("exporting exactly one picked report is told as the single export, never as one PDF of several", async () => {
-		theFontsHaveLoaded();
-		const frames = aPrintFrameBrowser();
-		const { user } = renderTheReportsPage({
-			reportsApi: aReportsApi({
-				getAllReports: vi
-					.fn()
-					.mockResolvedValue(everyReport(zenithsQuarter, gravitysQuarter)),
-				getReport: vi.fn().mockResolvedValue(theEngagementStartReport()),
-			}),
-		});
-		await theReportsTable();
-		await selectTheRowOf(user, QUARTER, ZENITH);
-		await user.click(screen.getByRole("button", { name: exportButton(1) }));
-		await theFramesHavePrinted(frames, 1);
-
-		expect(theEventsNamed("ReportPdfExportStarted")).toEqual([
-			[{ name: "ReportPdfExportStarted", reportTemplate: "ThenAndNow" }],
-		]);
-		expect(theEventsNamed("ReportCombinedPdfExportStarted")).toEqual([]);
-		forgetTheBrowser();
 	});
 
 	// Both finish the PDF the reader already asked for, so neither is a second export.

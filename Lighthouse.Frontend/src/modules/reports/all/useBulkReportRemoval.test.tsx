@@ -7,6 +7,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
+import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import {
 	aReportOn,
 	GRAVITY,
@@ -29,7 +30,10 @@ import {
 	reportQueryKeyOf,
 	reportsQueryKeyOf,
 } from "../unit/reportOwner";
-import { useBulkReportRemoval } from "./useBulkReportRemoval";
+import {
+	deletedReportEventsOf,
+	useBulkReportRemoval,
+} from "./useBulkReportRemoval";
 
 /** Several reports removed in one request: which ones are forgotten, and that every report list is read again. */
 
@@ -158,5 +162,20 @@ describe("Removing several reports in one request", () => {
 
 		await waitFor(() => expect(readEveryReport).toHaveBeenCalledTimes(2));
 		await waitFor(() => expect(readZeniths).toHaveBeenCalledTimes(2));
+	});
+});
+
+describe("What the usage data hears of the reports a removal deleted", () => {
+	it("is one deleted report per report this run removed, none for one already gone or left in place", () => {
+		const event = { name: UsageDataEventName.ReportDeleted };
+
+		expect(
+			deletedReportEventsOf([
+				removed(801),
+				removed(802),
+				removed(803, "already-gone"),
+				notRemoved(804, "not-admin"),
+			]),
+		).toEqual([event, event]);
 	});
 });

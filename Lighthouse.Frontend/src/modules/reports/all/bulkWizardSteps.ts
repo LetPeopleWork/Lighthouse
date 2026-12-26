@@ -1,10 +1,13 @@
 import type { WizardFrameAction } from "../../../components/Common/CreateWizards/WizardStepperFrame";
+import type { ILevel } from "../../../models/Levels/Level";
 import type { IReportTemplates } from "../models/Report";
+import type { IReportCreationOwner } from "../models/ReportsAcrossOwners";
 import { type ReportTypeStep, reportTypes } from "../unit/wizard/reportTypes";
 import { type BulkRun, reportsWord } from "./BulkResult";
 import {
 	isOverTheCeiling,
 	OVER_THE_CEILING_ID,
+	type OwnersOnLevel,
 	type OwnersStatus,
 } from "./OwnerStep";
 import type { useBulkReportCreation } from "./useBulkReportCreation";
@@ -74,4 +77,36 @@ export const runOf = (
 	if (creation.isError) return { status: "error" };
 	if (creation.isSuccess) return { status: "success", outcomes: creation.data };
 	return null;
+};
+
+const byName = (left: IReportCreationOwner, right: IReportCreationOwner) =>
+	left.ownerName.localeCompare(right.ownerName);
+
+/**
+ * The units the reader may create on, one group per level that holds any, the top level first, as the last step
+ * lists them. Only the structure's levels are listed: a unit on a level the structure does not name has no place
+ * to be shown at.
+ */
+export const unitsToCreateOn = (
+	units: readonly IReportCreationOwner[],
+	levels: readonly ILevel[],
+	isAdminOf: (unit: IReportCreationOwner) => boolean,
+): OwnersOnLevel[] => {
+	const mine = units.filter(isAdminOf).sort(byName);
+	return [...levels]
+		.sort((upper, lower) => lower.ordinal - upper.ordinal)
+		.map(({ level }) => ({
+			level,
+			owners: mine.filter((unit) => unit.ownerLevel === level),
+		}))
+		.filter((group) => group.owners.length > 0);
+};
+
+export const withToggled = (
+	picked: ReadonlySet<string>,
+	key: string,
+): ReadonlySet<string> => {
+	const next = new Set(picked);
+	if (!next.delete(key)) next.add(key);
+	return next;
 };
