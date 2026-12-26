@@ -128,7 +128,7 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedThroughput = RunChartDataGenerator.GenerateThroughput([1, 88, 6]);
-            unitThroughputMock.Setup(throughput => throughput.Of(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedThroughput);
+            unitThroughputMock.Setup(throughput => throughput.Of(team, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedThroughput);
 
             var subject = CreateSubject();
 
@@ -153,7 +153,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
-            unitThroughputMock.Setup(throughput => throughput.Of(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter))
+            unitThroughputMock.Setup(throughput => throughput.Of(team, TestToday.AmbientAsUtcMidnight.AddDays(-2), TestToday.AmbientAsUtcMidnight, ThroughputFilterMode.ApplyFilter))
                 .Returns(RunChartDataGenerator.GenerateThroughput([2, 0, 5]));
 
             var response = CreateSubject().GetThroughput(team.Id, TestToday.AmbientAsUtcMidnight.AddDays(-2), TestToday.AmbientAsUtcMidnight, "filtered");
@@ -167,7 +167,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
-            leafUnitThroughputMetricsMock.Setup(metrics => metrics.ProcessBehaviour(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter, (DateOnly?)null))
+            leafUnitThroughputMetricsMock.Setup(metrics => metrics.ProcessBehaviour(team, TestToday.AmbientAsUtcMidnight.AddDays(-2), TestToday.AmbientAsUtcMidnight, ThroughputFilterMode.ApplyFilter, (DateOnly?)null))
                 .Returns(new ProcessBehaviourChart { Average = 7, DataPoints = [] });
 
             var response = CreateSubject().GetThroughputProcessBehaviourChart(team.Id, TestToday.AmbientAsUtcMidnight.AddDays(-2), TestToday.AmbientAsUtcMidnight, "filtered");
@@ -203,10 +203,10 @@ namespace Lighthouse.Backend.Tests.API
             var expectedThroughput = RunChartDataGenerator.GenerateThroughput([1, 2, 3]);
 
             var dateOnlyStart = DateTime.Parse("2026-03-28");
-            var dateOnlyEnd = DateTime.Parse("2026-03-28");
+            var dateOnlyEnd = DateTime.Parse("2026-03-29");
 
             unitThroughputMock.Setup(throughput =>
-                throughput.Of(team, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+                throughput.Of(team, dateOnlyStart, dateOnlyEnd))
                 .Returns(expectedThroughput);
 
             var subject = CreateSubject();
@@ -264,7 +264,7 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedArrivals = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 88, 6]));
-            unitMetricsMock.Setup(service => service.StartedItems(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedArrivals);
+            unitMetricsMock.Setup(service => service.StartedItems(team, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedArrivals);
 
             var subject = CreateSubject();
 
@@ -331,7 +331,7 @@ namespace Lighthouse.Backend.Tests.API
                 LowerNaturalProcessLimit = 0,
                 DataPoints = [new ProcessBehaviourChartDataPoint("2025-01-01", 3, [], [1, 2])],
             };
-            unitMetricsMock.Setup(service => service.ArrivalsProcessBehaviour(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedPbc);
+            unitMetricsMock.Setup(service => service.ArrivalsProcessBehaviour(team, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedPbc);
 
             var subject = CreateSubject();
 
@@ -543,7 +543,7 @@ namespace Lighthouse.Backend.Tests.API
                 new PercentileValue (90, 10)
             };
 
-            unitMetricsMock.Setup(service => service.CycleTimePercentiles(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedPercentiles);
+            unitMetricsMock.Setup(service => service.CycleTimePercentiles(team, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedPercentiles);
 
             var subject = CreateSubject();
 
@@ -601,8 +601,8 @@ namespace Lighthouse.Backend.Tests.API
             {
                 new(new WorkItem { Name = "Vfl", Team = team }, [new NamedCycleTimeValue(7, 5, reachedReadyForRelease)]),
             };
-            leafUnitItemsMock.Setup(service => service.CycleTimeData(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int?>())).Returns([]);
-            leafUnitItemsMock.Setup(service => service.CycleTimeData(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), 7)).Returns(namedItems);
+            leafUnitItemsMock.Setup(service => service.CycleTimeData(team, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight, It.IsAny<int?>())).Returns([]);
+            leafUnitItemsMock.Setup(service => service.CycleTimeData(team, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight, 7)).Returns(namedItems);
 
             var response = CreateSubject().GetCycleTimeDataForTeam(team.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight, 7);
 
@@ -625,8 +625,8 @@ namespace Lighthouse.Backend.Tests.API
                 new(new WorkItem { Name = "Vfl", Team = team }, []),
                 new(new WorkItem { Name = "GCZ", Team = team }, []),
             };
-            leafUnitItemsMock.Setup(service => service.CycleTimeData(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int?>())).Returns([]);
-            leafUnitItemsMock.Setup(service => service.CycleTimeData(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), null)).Returns(closedItems);
+            leafUnitItemsMock.Setup(service => service.CycleTimeData(team, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight, It.IsAny<int?>())).Returns([]);
+            leafUnitItemsMock.Setup(service => service.CycleTimeData(team, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight, null)).Returns(closedItems);
 
             var response = CreateSubject().GetCycleTimeDataForTeam(team.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight, definitionId);
 
@@ -673,7 +673,7 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedData = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 2, 3]));
-            unitMetricsMock.Setup(service => service.WorkInProgressOverTime(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedData);
+            unitMetricsMock.Setup(service => service.WorkInProgressOverTime(team, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedData);
 
             var subject = CreateSubject();
 
@@ -732,7 +732,7 @@ namespace Lighthouse.Backend.Tests.API
             var howManyForecast = new HowManyForecast();
             var expectedScore = new ForecastPredictabilityScore(howManyForecast);
             leafUnitThroughputMetricsMock
-                .Setup(metrics => metrics.PredictabilityScore(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.SkipFilter))
+                .Setup(metrics => metrics.PredictabilityScore(team, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight, ThroughputFilterMode.SkipFilter))
                 .Returns(expectedScore);
 
             var subject = CreateSubject();
@@ -834,7 +834,7 @@ namespace Lighthouse.Backend.Tests.API
                 LowerNaturalProcessLimit = 0,
                 DataPoints = [new ProcessBehaviourChartDataPoint("2025-01-01", 3, [], [1, 2])],
             };
-            unitMetricsMock.Setup(metrics => metrics.ThroughputProcessBehaviour(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedPbc);
+            unitMetricsMock.Setup(metrics => metrics.ThroughputProcessBehaviour(team, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedPbc);
 
             var subject = CreateSubject();
 
@@ -889,7 +889,7 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedPbc = new ProcessBehaviourChart { Status = BaselineStatus.Ready };
-            unitMetricsMock.Setup(service => service.WipProcessBehaviour(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedPbc);
+            unitMetricsMock.Setup(service => service.WipProcessBehaviour(team, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedPbc);
 
             var subject = CreateSubject();
 
@@ -944,7 +944,7 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedPbc = new ProcessBehaviourChart { Status = BaselineStatus.Ready };
-            unitMetricsMock.Setup(service => service.TotalWorkItemAgeProcessBehaviour(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedPbc);
+            unitMetricsMock.Setup(service => service.TotalWorkItemAgeProcessBehaviour(team, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedPbc);
 
             var subject = CreateSubject();
 
@@ -999,7 +999,7 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedPbc = new ProcessBehaviourChart { Status = BaselineStatus.Ready, XAxisKind = XAxisKind.DateTime };
-            unitMetricsMock.Setup(service => service.CycleTimeProcessBehaviour(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedPbc);
+            unitMetricsMock.Setup(service => service.CycleTimeProcessBehaviour(team, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedPbc);
 
             var subject = CreateSubject();
 
@@ -1061,7 +1061,7 @@ namespace Lighthouse.Backend.Tests.API
                 [],
                 [new EstimationVsCycleTimeDataPoint([1, 2], 3.0, "3", 5)]);
 
-            unitMetricsMock.Setup(service => service.EstimationVsCycleTime(team.OnItsConnection(), It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedResponse);
+            unitMetricsMock.Setup(service => service.EstimationVsCycleTime(team.OnItsConnection(), TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedResponse);
 
             var subject = CreateSubject();
 
@@ -1084,8 +1084,8 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
             var filtered = new ForecastPredictabilityScore(new HowManyForecast());
             var unfiltered = new ForecastPredictabilityScore(new HowManyForecast());
-            leafUnitThroughputMetricsMock.Setup(metrics => metrics.PredictabilityScore(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter)).Returns(filtered);
-            leafUnitThroughputMetricsMock.Setup(metrics => metrics.PredictabilityScore(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.SkipFilter)).Returns(unfiltered);
+            leafUnitThroughputMetricsMock.Setup(metrics => metrics.PredictabilityScore(team, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight, ThroughputFilterMode.ApplyFilter)).Returns(filtered);
+            leafUnitThroughputMetricsMock.Setup(metrics => metrics.PredictabilityScore(team, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight, ThroughputFilterMode.SkipFilter)).Returns(unfiltered);
 
             var response = CreateSubject().GetMultiItemForecastPredictabilityScore(team.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight, "filtered");
 
@@ -1099,8 +1099,8 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
             var filtered = new ForecastPredictabilityScore(new HowManyForecast());
             var unfiltered = new ForecastPredictabilityScore(new HowManyForecast());
-            leafUnitThroughputMetricsMock.Setup(metrics => metrics.PredictabilityScore(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter)).Returns(filtered);
-            leafUnitThroughputMetricsMock.Setup(metrics => metrics.PredictabilityScore(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.SkipFilter)).Returns(unfiltered);
+            leafUnitThroughputMetricsMock.Setup(metrics => metrics.PredictabilityScore(team, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight, ThroughputFilterMode.ApplyFilter)).Returns(filtered);
+            leafUnitThroughputMetricsMock.Setup(metrics => metrics.PredictabilityScore(team, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight, ThroughputFilterMode.SkipFilter)).Returns(unfiltered);
 
             var response = CreateSubject().GetMultiItemForecastPredictabilityScore(team.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight);
 
@@ -1601,26 +1601,38 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void TheRoutesOverAPeriod_AskForTheLeafUnitAndTheDatesOfTheRequest()
+        public void TheCycleTimeOutliers_AreAnsweredForTheLeafUnitAndTheDatesOfTheRequest()
         {
             var leafUnit = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(leafUnit);
             var day = TestToday.AmbientAsUtcMidnight;
-            var run = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1]));
-            unitMetricsMock.Setup(metrics => metrics.CycleTimeOutliers(leafUnit, It.IsAny<DateTime>(), It.IsAny<DateTime>(), null)).Returns(new OutlierVerdict.NoLimits());
-            unitMetricsMock.Setup(metrics => metrics.StartedItems(leafUnit, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(run);
-            unitMetricsMock.Setup(metrics => metrics.WorkInProgressOverTime(leafUnit, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(run);
-            var subject = CreateSubject();
+            unitMetricsMock.Setup(metrics => metrics.CycleTimeOutliers(leafUnit, day.AddDays(-9), day.AddDays(-8), null)).Returns(new OutlierVerdict.Limited(new UpperNaturalProcessLimit(12), [7]));
 
-            subject.GetCycleTimeOutliers(1, day.AddDays(-9), day.AddDays(-8));
-            subject.GetArrivals(1, day.AddDays(-7), day.AddDays(-6));
-            subject.GetWorkInProgressOverTime(1, day.AddDays(-5), day.AddDays(-4));
+            var answer = CreateSubject().GetCycleTimeOutliers(1, day.AddDays(-9), day.AddDays(-8));
+
+            Assert.That(((answer.Result as OkObjectResult)?.Value as CycleTimeOutliersDto)?.Status, Is.EqualTo(CycleTimeOutlierStatus.Ready));
+        }
+
+        [Test]
+        public void TheSizeRoutes_AnswerForTheLeafUnitAndTheDatesOfTheRequest()
+        {
+            var leafUnit = new Team { Id = 1 };
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(leafUnit);
+            var start = TestToday.AmbientAsUtcMidnight.AddDays(-9);
+            var end = TestToday.AmbientAsUtcMidnight.AddDays(-8);
+            PercentileValue[] percentiles = [new(50, 3)];
+            var comparison = new FeatureSizePercentilesInfoDto([], null!);
+            sizeMetricsMock.Setup(sizes => sizes.Percentiles(leafUnit, start, end)).Returns(percentiles);
+            sizeMetricsMock.Setup(sizes => sizes.PercentilesComparison(leafUnit, start, end)).Returns(comparison);
+            var subject = CreateSizeChartSubject();
+
+            var sizePercentiles = subject.GetSizePercentiles(1, start, end);
+            var sizeComparison = subject.GetFeatureSizePercentilesInfo(1, start, end);
 
             using (Assert.EnterMultipleScope())
             {
-                unitMetricsMock.Verify(metrics => metrics.CycleTimeOutliers(leafUnit, day.AddDays(-9), day.AddDays(-8), null), Times.Once);
-                unitMetricsMock.Verify(metrics => metrics.StartedItems(leafUnit, day.AddDays(-7), day.AddDays(-6)), Times.Once);
-                unitMetricsMock.Verify(metrics => metrics.WorkInProgressOverTime(leafUnit, day.AddDays(-5), day.AddDays(-4)), Times.Once);
+                Assert.That((sizePercentiles.Result as OkObjectResult)?.Value, Is.SameAs(percentiles));
+                Assert.That((sizeComparison.Result as OkObjectResult)?.Value, Is.SameAs(comparison));
             }
         }
 

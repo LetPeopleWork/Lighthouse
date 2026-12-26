@@ -213,21 +213,16 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void TheRoutesOverAPeriod_AskForTheUpperUnitAndTheDatesOfTheRequest()
+        public void TheCycleTimeOutliers_AreAnsweredForTheUpperUnitAndTheDatesOfTheRequest()
         {
             var upperUnit = new Portfolio { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReader.Setup(repo => repo.FindUpperUnit(1)).Returns(upperUnit);
             var day = TestToday.AmbientAsUtcMidnight;
-            unitMetrics.Setup(metrics => metrics.CycleTimeOutliers(upperUnit, It.IsAny<DateTime>(), It.IsAny<DateTime>(), null)).Returns(new OutlierVerdict.NoLimits());
+            unitMetrics.Setup(metrics => metrics.CycleTimeOutliers(upperUnit, day.AddDays(-9), day.AddDays(-8), null)).Returns(new OutlierVerdict.Limited(new UpperNaturalProcessLimit(12), [7]));
 
-            subject.GetCycleTimeOutliers(1, day.AddDays(-9), day.AddDays(-8));
-            subject.GetMultiItemForecastPredictabilityScore(1, day.AddDays(-7), day.AddDays(-6));
+            var answer = subject.GetCycleTimeOutliers(1, day.AddDays(-9), day.AddDays(-8));
 
-            using (Assert.EnterMultipleScope())
-            {
-                unitMetrics.Verify(metrics => metrics.CycleTimeOutliers(upperUnit, day.AddDays(-9), day.AddDays(-8), null), Times.Once);
-                unitMetrics.Verify(metrics => metrics.PredictabilityScore(upperUnit, day.AddDays(-7), day.AddDays(-6)), Times.Once);
-            }
+            Assert.That(((answer.Result as OkObjectResult)?.Value as CycleTimeOutliersDto)?.Status, Is.EqualTo(CycleTimeOutlierStatus.Ready));
         }
 
         [Test]
@@ -237,7 +232,7 @@ namespace Lighthouse.Backend.Tests.API
             unitReader.Setup(repo => repo.FindUpperUnit(1)).Returns(portfolio);
 
             var expectedStartedItems = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 88, 6]));
-            unitMetrics.Setup(service => service.StartedItems(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedStartedItems);
+            unitMetrics.Setup(service => service.StartedItems(portfolio, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedStartedItems);
 
             var response = subject.GetStartedItems(portfolio.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight);
 
@@ -290,7 +285,7 @@ namespace Lighthouse.Backend.Tests.API
             unitReader.Setup(repo => repo.FindUpperUnit(1)).Returns(portfolio);
 
             var expectedArrivals = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 88, 6]));
-            unitMetrics.Setup(service => service.StartedItems(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedArrivals);
+            unitMetrics.Setup(service => service.StartedItems(portfolio, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedArrivals);
 
             var response = subject.GetArrivals(portfolio.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight);
 
@@ -351,7 +346,7 @@ namespace Lighthouse.Backend.Tests.API
                 LowerNaturalProcessLimit = 0,
                 DataPoints = [new ProcessBehaviourChartDataPoint("2025-01-01", 3, [], [1, 2])],
             };
-            unitMetrics.Setup(service => service.ArrivalsProcessBehaviour(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedPbc);
+            unitMetrics.Setup(service => service.ArrivalsProcessBehaviour(portfolio, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedPbc);
 
             var response = subject.GetArrivalsProcessBehaviourChart(portfolio.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight);
 
@@ -631,7 +626,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var howManyForecast = new HowManyForecast();
             var expectedScore = new ForecastPredictabilityScore(howManyForecast);
-            unitMetrics.Setup(service => service.PredictabilityScore(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedScore);
+            unitMetrics.Setup(service => service.PredictabilityScore(portfolio, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedScore);
 
             var response = subject.GetMultiItemForecastPredictabilityScore(portfolio.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight);
 
@@ -789,7 +784,7 @@ namespace Lighthouse.Backend.Tests.API
                 LowerNaturalProcessLimit = 0,
                 DataPoints = [new ProcessBehaviourChartDataPoint("2025-01-01", 3, [], [1, 2])],
             };
-            unitMetrics.Setup(service => service.ThroughputProcessBehaviour(project, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedPbc);
+            unitMetrics.Setup(service => service.ThroughputProcessBehaviour(project, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedPbc);
 
             var response = subject.GetThroughputProcessBehaviourChart(project.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight);
 
@@ -835,7 +830,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetWipPbc_PortfolioExists_ReturnsPbcFromService()
         {
             var expectedPbc = new ProcessBehaviourChart { Status = BaselineStatus.Ready };
-            unitMetrics.Setup(service => service.WipProcessBehaviour(project, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedPbc);
+            unitMetrics.Setup(service => service.WipProcessBehaviour(project, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedPbc);
 
             var response = subject.GetWipProcessBehaviourChart(project.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight);
 
@@ -881,7 +876,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetTotalWorkItemAgePbc_PortfolioExists_ReturnsPbcFromService()
         {
             var expectedPbc = new ProcessBehaviourChart { Status = BaselineStatus.Ready };
-            unitMetrics.Setup(service => service.TotalWorkItemAgeProcessBehaviour(project, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedPbc);
+            unitMetrics.Setup(service => service.TotalWorkItemAgeProcessBehaviour(project, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedPbc);
 
             var response = subject.GetTotalWorkItemAgeProcessBehaviourChart(project.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight);
 
@@ -927,7 +922,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetCycleTimePbc_PortfolioExists_ReturnsPbcFromService()
         {
             var expectedPbc = new ProcessBehaviourChart { Status = BaselineStatus.Ready, XAxisKind = XAxisKind.DateTime };
-            unitMetrics.Setup(service => service.CycleTimeProcessBehaviour(project, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedPbc);
+            unitMetrics.Setup(service => service.CycleTimeProcessBehaviour(project, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedPbc);
 
             var response = subject.GetCycleTimeProcessBehaviourChart(project.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight);
 
@@ -973,7 +968,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetFeatureSizePbc_PortfolioExists_ReturnsPbcFromService()
         {
             var expectedPbc = new ProcessBehaviourChart { Status = BaselineStatus.Ready, XAxisKind = XAxisKind.DateTime };
-            sizeMetrics.Setup(service => service.ProcessBehaviour(project, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedPbc);
+            sizeMetrics.Setup(service => service.ProcessBehaviour(project, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedPbc);
 
             var response = subject.GetFeatureSizeProcessBehaviourChart(project.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight);
 
@@ -1026,7 +1021,7 @@ namespace Lighthouse.Backend.Tests.API
                 [],
                 [new EstimationVsCycleTimeDataPoint([1, 2], 3.0, "3", 5)]);
 
-            unitMetrics.Setup(service => service.EstimationVsCycleTime(project.OnItsConnection(), It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedResponse);
+            unitMetrics.Setup(service => service.EstimationVsCycleTime(project.OnItsConnection(), TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedResponse);
 
             var response = subject.GetEstimationVsCycleTimeData(project.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight);
 
@@ -1078,7 +1073,7 @@ namespace Lighthouse.Backend.Tests.API
                 [],
                 [new FeatureEstimationDataPoint(1, 5.0, "5"), new FeatureEstimationDataPoint(2, 3.0, "3")]);
 
-            sizeMetrics.Setup(service => service.AgainstEstimate(project.OnItsConnection(), It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedResponse);
+            sizeMetrics.Setup(service => service.AgainstEstimate(project.OnItsConnection(), TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight)).Returns(expectedResponse);
 
             var response = subject.GetFeatureSizeEstimationData(project.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight);
 
