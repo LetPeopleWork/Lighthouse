@@ -27,6 +27,18 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             leafUnit => leafUnits.ClosedBetween(leafUnit, startDate, endDate),
             upperUnit => upperUnits.ClosedBetween(upperUnit, startDate, endDate));
 
+        /// <summary>
+        /// The items themselves that had started by the end of a day, closed since or not, without their state changes.
+        /// </summary>
+        public IReadOnlyList<WorkItemBase> StartedBy(Unit unit, DateTime lastDay) => OnTheLevelOf<IReadOnlyList<WorkItemBase>>(unit,
+            leafUnit => [.. leafUnits.StartedBy(leafUnit, lastDay)],
+            upperUnit => [.. upperUnits.StartedBy(upperUnit, lastDay)]);
+
+        /// <summary>Copies of the items closed between two days, each with its state changes.</summary>
+        public IReadOnlyList<WorkItem> ClosedBetweenWithStateChanges(Unit unit, DateTime startDate, DateTime endDate) => OnTheLevelOf(unit,
+            leafUnit => leafUnits.WithStateChangesAndStateEntry(leafUnit, [.. leafUnits.ClosedBetween(leafUnit, startDate, endDate)]),
+            upperUnit => upperUnits.WithStateChanges([.. upperUnits.ClosedBetween(upperUnit, startDate, endDate)]));
+
         private static TAnswer OnTheLevelOf<TAnswer>(Unit unit, Func<Team, TAnswer> ofALeafUnit, Func<Portfolio, TAnswer> ofAnUpperUnit) => unit switch
         {
             Team leafUnit => ofALeafUnit(leafUnit),

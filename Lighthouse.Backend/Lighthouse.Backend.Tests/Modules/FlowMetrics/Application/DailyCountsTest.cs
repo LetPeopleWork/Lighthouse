@@ -13,6 +13,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
         private static readonly int[] AgeFromTheStart = [0, 1, 2];
 
+        private static readonly int[] StartedOnTheDayOrBefore = [1, 2, 4];
+
         private readonly DailyCounts counts = new(new FakeLighthouseClock(new DateTimeOffset(2026, 8, 1, 9, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc));
 
         [Test]
@@ -39,6 +41,21 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                     Is.EqualTo(InProgressFromTheStart));
                 Assert.That(age.Values, Is.EqualTo(AgeFromTheStart));
             }
+        }
+
+        [Test]
+        public void An_item_had_started_by_the_day_it_was_started_or_without_a_start_the_day_it_was_created()
+        {
+            WorkItem[] items =
+            [
+                new() { Id = 1, StateCategory = StateCategories.Doing, CreatedDate = Day(20), StartedDate = Day(28) },
+                new() { Id = 2, StateCategory = StateCategories.Done, CreatedDate = Day(20), StartedDate = Day(21), ClosedDate = Day(22) },
+                new() { Id = 3, StateCategory = StateCategories.Doing, CreatedDate = Day(20), StartedDate = Day(29) },
+                new() { Id = 4, StateCategory = StateCategories.Doing, CreatedDate = Day(28) },
+                new() { Id = 5, StateCategory = StateCategories.Doing },
+            ];
+
+            Assert.That(counts.StartedBy(items, Day(28)).Select(item => item.Id), Is.EqualTo(StartedOnTheDayOrBefore));
         }
 
         private static DateTime Day(int july) => new(2026, 7, july, 0, 0, 0, DateTimeKind.Utc);

@@ -30,6 +30,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         public IEnumerable<Feature> ClosedBetween(Portfolio upperUnit, DateTime startDate, DateTime endDate)
             => dailyCounts.ClosedInDateRange(Done(upperUnit), startDate, endDate);
 
+        public IEnumerable<Feature> StartedBy(Portfolio upperUnit, DateTime lastDay)
+            => dailyCounts.StartedBy(InProgressOrDone(upperUnit), lastDay);
+
         public IReadOnlyDictionary<Feature, int> SizesOf(IReadOnlyCollection<Feature> items) => sizes.OfNow(items);
 
         /// <summary>
