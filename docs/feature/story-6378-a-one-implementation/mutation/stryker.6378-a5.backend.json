@@ -1,0 +1,33 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/FlowMetrics/Application/UnitMetrics.cs",
+      "**/Modules/FlowMetrics/Application/UnitItems.cs",
+      "**/Modules/FlowMetrics/Application/LeafUnitItems.cs",
+      "**/Modules/FlowMetrics/Application/UpperUnitItems.cs",
+      "**/Modules/FlowMetrics/Application/DailyCounts.cs",
+      "**/Modules/FlowMetrics/Application/TeamMetricsService.cs",
+      "**/Modules/FlowMetrics/Application/UpperUnitMetricsService.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.CountsPerDayComeFromTheOneImplementationTest|FullyQualifiedName~.UnitMetricsTest|FullyQualifiedName~.LevelDifferencesStayAsTheyAreTest|FullyQualifiedName~.DailyCountsTest|FullyQualifiedName~.MetricsCacheKeyTest|FullyQualifiedName~.UnitMetricsCachesTest|FullyQualifiedName~.UnitItemsTest|FullyQualifiedName~.ItemSizesTest|FullyQualifiedName~.LeafUnitRefreshedMetricsUpdateHandlerTest|FullyQualifiedName~.PeriodComparisonTest|FullyQualifiedName~.InfoWidgetComparisonDtoTest|FullyQualifiedName~.CountsAndChartsWithoutAMetricsServiceTest|FullyQualifiedName~.TeamMetricsServiceTests|FullyQualifiedName~.TeamMetricsServiceSnapshotTests|FullyQualifiedName~.UpperUnitMetricsServiceTests|FullyQualifiedName~.WorkItemAgeAsOfDateTest|FullyQualifiedName~.ClosedInRangeCharacterisationTest|FullyQualifiedName~.InstanceDayItemBucketingTest|FullyQualifiedName~.NamedCycleTimeAnswerTest|FullyQualifiedName~.MetricsAsOfGroupNameTest|FullyQualifiedName~.TheThroughputOfALeafUnitFollowsItsForecastFilterTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

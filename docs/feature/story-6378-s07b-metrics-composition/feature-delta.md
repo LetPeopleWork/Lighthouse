@@ -504,3 +504,7 @@ notes that Reports may stay on the old contracts and that part B may be postpone
 - For the examination of part A: expectation E1 still asks for four zeros and compares with `ed0d4b561`. Answers changed on purpose since
   (L9, days in the zone of the instance, no trend with an empty period). nwdes lets a fixed expectation leave only after it was judged
   unmet as `expectation_defect`; the examiner is told so.
+- The slice review accepted A5 with no finding. Two of its notes to keep: the comparison of the work in progress and the age percentiles no
+  longer reuse the remembered list of a day, so opening a dashboard after a refresh may read the items of the last day up to two more times
+  (no state changes are read); and the choice of the leaf unit's filter stands in `UnitMetrics` itself until part B.
+- For B2: when the last host tests of the percentiles over time move, one wire contract test stays for that route.
