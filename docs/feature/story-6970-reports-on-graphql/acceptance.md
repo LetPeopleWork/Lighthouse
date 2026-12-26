@@ -992,6 +992,307 @@ None.
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P4
+
+```text
+An author writes, changes and removes notes, and another writer reads them and tries to change them, on units of two levels
+```
+
+```text
+Notes newest first, signed, dated with the instance's day; only the author is offered and allowed a change; a refusal leaves the note as it was
+```
+
+```text
+Each person sees the notes of a report and can change only their own
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportNotesOverGraphQlTest\.cs
+
+The\_notes\_of\_two\_reports\_asked\_at\_once\_are\_each\_judged\_for\_the\_person\_asking
+
+```text
+A delete answers the removed note besides no refusal; the design names no note for a delete, so none is pinned
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P4
+
+```text
+Somebody writes, changes and removes a note with sign-in and access rules off
+```
+
+```text
+The note carries no name and anybody may change and remove it
+```
+
+```text
+Without sign-in notes work for everybody
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportNotesOverGraphQlTest\.cs
+
+With\_sign\_in\_off\_a\_note\_carries\_no\_name\_and\_anybody\_changes\_and\_removes\_it
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A reader and a stranger try to add, change and remove notes, also on things that do not exist
+```
+
+```text
+Every attempt is not allowed with the same answer whether or not the thing exists, nothing is stored or removed, and a reader can still read
+```
+
+```text
+Somebody without the right changes nothing and learns nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportNotesOverGraphQlTest\.cs
+
+Without\_the\_right\_to\_change\_no\_note\_is\_added\_changed\_or\_removed
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A writer names a missing unit, report or note, one of another unit or level, or a blank or too long text
+```
+
+```text
+A missing unit is not found; a misplaced report or note is refused as not found; a bad text is refused with its reason; nothing changes
+```
+
+```text
+The user is told why the note was not saved and nothing else is touched
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportNotesOverGraphQlTest\.cs
+
+A\_text\_that\_is\_refused\_names\_its\_reason\_and\_keeps\_the\_stored\_notes
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P4
+
+P7
+
+```text
+The app reads, adds, changes and deletes notes and receives the server's committed answers, a refusal, not allowed, a gone report or a lost connection
+```
+
+```text
+Notes as the screens know them, the same words for refusals as today, not found for a gone report, and no request sent again on its own
+```
+
+```text
+The notes area looks and words failures as today
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportNotesOverGraphQlTest\.cs
+
+The\_answers\_about\_notes\_the\_frontend\_is\_tested\_with\_are\_the\_answers\_the\_server\_gives
+
+```text
+The hook and the notes area still call the old REST service; the component tests and the deletion of the old methods at craft are what catch that
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+The module boundaries and type lists are checked with the new types of notes present
+```
+
+```text
+Each new type is in its place and listed, and reports never see who is asking
+```
+
+```text
+No change the user can see
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReportsModuleBoundariesArchUnitTest\.cs
+
+AReportsListedRule\_MatchesWhatTheCompiledCodeReaches\_InBothDirections
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+The module boundaries and type lists are checked with the new types of notes present
+```
+
+```text
+Each new type is in its place and listed, and reports never see who is asking
+```
+
+```text
+No change the user can see
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReportsMembershipArchUnitTest\.cs
+
+TheReportsTypesInTheCompiledCode\_AreExactlyTheTypesTheMapListsToMove\_EachFoundOnce
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+The module boundaries and type lists are checked with the new types of notes present
+```
+
+```text
+Each new type is in its place and listed, and reports never see who is asking
+```
+
+```text
+No change the user can see
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessModuleBoundariesArchUnitTest\.cs
+
+AnAccessListedRule\_MatchesWhatTheCompiledCodeReaches\_InBothDirections
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+The module boundaries and type lists are checked with the new types of notes present
+```
+
+```text
+Each new type is in its place and listed, and reports never see who is asking
+```
+
+```text
+No change the user can see
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsMembershipArchUnitTest\.cs
+
+ThePublishedSetOfEveryContext\_EqualsTheClosureMeasuredFromTheCompiledCode\_BothWays
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+The module boundaries and type lists are checked with the new types of notes present
+```
+
+```text
+Each new type is in its place and listed, and reports never see who is asking
+```
+
+```text
+No change the user can see
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessAndLicensingMembershipArchUnitTest\.cs
+
+TheAccessTypesInTheCompiledCode\_AreExactlyTheTypesListed
+
+None.
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

@@ -1046,6 +1046,275 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>An author writes, changes and removes notes, and another writer reads them and tries to change them, on units of two levels
+</code></pre>
+
+<pre><code>Notes newest first, signed, dated with the instance&#x27;s day; only the author is offered and allowed a change; a refusal leaves the note as it was
+</code></pre>
+
+<pre><code>Each person sees the notes of a report and can change only their own
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportNotesOverGraphQlTest.cs</p>
+
+<p>The_notes_of_two_reports_asked_at_once_are_each_judged_for_the_person_asking</p>
+
+<pre><code>A delete answers the removed note besides no refusal; the design names no note for a delete, so none is pinned
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Somebody writes, changes and removes a note with sign-in and access rules off
+</code></pre>
+
+<pre><code>The note carries no name and anybody may change and remove it
+</code></pre>
+
+<pre><code>Without sign-in notes work for everybody
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportNotesOverGraphQlTest.cs</p>
+
+<p>With_sign_in_off_a_note_carries_no_name_and_anybody_changes_and_removes_it</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A reader and a stranger try to add, change and remove notes, also on things that do not exist
+</code></pre>
+
+<pre><code>Every attempt is not allowed with the same answer whether or not the thing exists, nothing is stored or removed, and a reader can still read
+</code></pre>
+
+<pre><code>Somebody without the right changes nothing and learns nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportNotesOverGraphQlTest.cs</p>
+
+<p>Without_the_right_to_change_no_note_is_added_changed_or_removed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A writer names a missing unit, report or note, one of another unit or level, or a blank or too long text
+</code></pre>
+
+<pre><code>A missing unit is not found; a misplaced report or note is refused as not found; a bad text is refused with its reason; nothing changes
+</code></pre>
+
+<pre><code>The user is told why the note was not saved and nothing else is touched
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportNotesOverGraphQlTest.cs</p>
+
+<p>A_text_that_is_refused_names_its_reason_and_keeps_the_stored_notes</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P7</p>
+
+<pre><code>The app reads, adds, changes and deletes notes and receives the server&#x27;s committed answers, a refusal, not allowed, a gone report or a lost connection
+</code></pre>
+
+<pre><code>Notes as the screens know them, the same words for refusals as today, not found for a gone report, and no request sent again on its own
+</code></pre>
+
+<pre><code>The notes area looks and words failures as today
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportNotesOverGraphQlTest.cs</p>
+
+<p>The_answers_about_notes_the_frontend_is_tested_with_are_the_answers_the_server_gives</p>
+
+<pre><code>The hook and the notes area still call the old REST service; the component tests and the deletion of the old methods at craft are what catch that
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The module boundaries and type lists are checked with the new types of notes present
+</code></pre>
+
+<pre><code>Each new type is in its place and listed, and reports never see who is asking
+</code></pre>
+
+<pre><code>No change the user can see
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>AReportsListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The module boundaries and type lists are checked with the new types of notes present
+</code></pre>
+
+<pre><code>Each new type is in its place and listed, and reports never see who is asking
+</code></pre>
+
+<pre><code>No change the user can see
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembershipArchUnitTest.cs</p>
+
+<p>TheReportsTypesInTheCompiledCode_AreExactlyTheTypesTheMapListsToMove_EachFoundOnce</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The module boundaries and type lists are checked with the new types of notes present
+</code></pre>
+
+<pre><code>Each new type is in its place and listed, and reports never see who is asking
+</code></pre>
+
+<pre><code>No change the user can see
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>AnAccessListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The module boundaries and type lists are checked with the new types of notes present
+</code></pre>
+
+<pre><code>Each new type is in its place and listed, and reports never see who is asking
+</code></pre>
+
+<pre><code>No change the user can see
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembershipArchUnitTest.cs</p>
+
+<p>ThePublishedSetOfEveryContext_EqualsTheClosureMeasuredFromTheCompiledCode_BothWays</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The module boundaries and type lists are checked with the new types of notes present
+</code></pre>
+
+<pre><code>Each new type is in its place and listed, and reports never see who is asking
+</code></pre>
+
+<pre><code>No change the user can see
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembershipArchUnitTest.cs</p>
+
+<p>TheAccessTypesInTheCompiledCode_AreExactlyTheTypesListed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

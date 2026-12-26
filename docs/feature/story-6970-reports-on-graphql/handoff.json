@@ -512,13 +512,177 @@
 "stimulus": "F482",
 "user_result": "F484"
 }
+],
+"S3": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F215",
+"L2/F216"
+],
+"still_passes_if": "F493",
+"test": "The_notes_of_two_reports_asked_at_once_are_each_judged_for_the_person_asking",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportNotesOverGraphQlTest.cs"
+},
+"expected": "F491",
+"stimulus": "F490",
+"user_result": "F492"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F217"
+],
+"test": "With_sign_in_off_a_note_carries_no_name_and_anybody_changes_and_removes_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportNotesOverGraphQlTest.cs"
+},
+"expected": "F495",
+"stimulus": "F494",
+"user_result": "F496"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F219"
+],
+"test": "Without_the_right_to_change_no_note_is_added_changed_or_removed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportNotesOverGraphQlTest.cs"
+},
+"expected": "F498",
+"stimulus": "F497",
+"user_result": "F499"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F218",
+"L2/F220"
+],
+"test": "A_text_that_is_refused_names_its_reason_and_keeps_the_stored_notes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportNotesOverGraphQlTest.cs"
+},
+"expected": "F501",
+"stimulus": "F500",
+"user_result": "F502"
+},
+{
+"covers": [
+"P4",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F506",
+"test": "The_answers_about_notes_the_frontend_is_tested_with_are_the_answers_the_server_gives",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportNotesOverGraphQlTest.cs"
+},
+"expected": "F504",
+"stimulus": "F503",
+"user_result": "F505"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T10"
+],
+"test": "AReportsListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F508",
+"stimulus": "F507",
+"user_result": "F509"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T11"
+],
+"test": "TheReportsTypesInTheCompiledCode_AreExactlyTheTypesTheMapListsToMove_EachFoundOnce",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembershipArchUnitTest.cs"
+},
+"expected": "F508",
+"stimulus": "F507",
+"user_result": "F509"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T12"
+],
+"test": "AnAccessListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F508",
+"stimulus": "F507",
+"user_result": "F509"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T13"
+],
+"test": "ThePublishedSetOfEveryContext_EqualsTheClosureMeasuredFromTheCompiledCode_BothWays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembershipArchUnitTest.cs"
+},
+"expected": "F508",
+"stimulus": "F507",
+"user_result": "F509"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T14"
+],
+"test": "TheAccessTypesInTheCompiledCode_AreExactlyTheTypesListed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembershipArchUnitTest.cs"
+},
+"expected": "F508",
+"stimulus": "F507",
+"user_result": "F509"
+}
 ]
 },
 "counters": {
 "C": 3,
 "D": 16,
 "E": 11,
-"F": 489,
+"F": 509,
 "K": 14,
 "L": 6,
 "P": 8,
@@ -4123,8 +4287,28 @@
 "F488": "Every new Access contract has its row",
 "F489": "Every new Access type has its row",
 "F49": "No collection is sized from a request value; list ceilings are checked before the run.",
+"F490": "An author writes, changes and removes notes, and another writer reads them and tries to change them, on units of two levels",
+"F491": "Notes newest first, signed, dated with the instance's day; only the author is offered and allowed a change; a refusal leaves the note as it was",
+"F492": "Each person sees the notes of a report and can change only their own",
+"F493": "A delete answers the removed note besides no refusal; the design names no note for a delete, so none is pinned",
+"F494": "Somebody writes, changes and removes a note with sign-in and access rules off",
+"F495": "The note carries no name and anybody may change and remove it",
+"F496": "Without sign-in notes work for everybody",
+"F497": "A reader and a stranger try to add, change and remove notes, also on things that do not exist",
+"F498": "Every attempt is not allowed with the same answer whether or not the thing exists, nothing is stored or removed, and a reader can still read",
+"F499": "Somebody without the right changes nothing and learns nothing",
 "F5": "An edit made on an outdated report is refused as changed by someone else, and nothing of the other person's change is lost",
 "F50": "Modules use no other module's schema types and reach another module only through its Contracts or an already listed Application edge. Reports never depends on ClaimsPrincipal, HttpContext or IRbacAdministrationService.",
+"F500": "A writer names a missing unit, report or note, one of another unit or level, or a blank or too long text",
+"F501": "A missing unit is not found; a misplaced report or note is refused as not found; a bad text is refused with its reason; nothing changes",
+"F502": "The user is told why the note was not saved and nothing else is touched",
+"F503": "The app reads, adds, changes and deletes notes and receives the server's committed answers, a refusal, not allowed, a gone report or a lost connection",
+"F504": "Notes as the screens know them, the same words for refusals as today, not found for a gone report, and no request sent again on its own",
+"F505": "The notes area looks and words failures as today",
+"F506": "The hook and the notes area still call the old REST service; the component tests and the deletion of the old methods at craft are what catch that",
+"F507": "The module boundaries and type lists are checked with the new types of notes present",
+"F508": "Each new type is in its place and listed, and reports never see who is asking",
+"F509": "No change the user can see",
 "F51": "No HotChocolate.AspNetCore. schema.graphql is written by the backend test with LIGHTHOUSE_WRITE_GRAPHQL_SCHEMA=1.",
 "F52": "No new name carries Team or Portfolio. Filters end with the five live-connector exclusions; heavy runs take the flock.",
 "F53": "Grows per slice; CommittedGraphQlSchemaTest holds it to the server.",

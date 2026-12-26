@@ -1,0 +1,72 @@
+{
+	"added": {
+		"data": {
+			"addReportNote": {
+				"note": {
+					"id": 1,
+					"text": "Team grew to 9",
+					"createdOn": "2026-10-02",
+					"lastEditedOn": null,
+					"authorDisplayName": "Alex Chen",
+					"canModify": true
+				},
+				"refusal": null
+			}
+		}
+	},
+	"refused": {
+		"data": {
+			"addReportNote": {
+				"note": null,
+				"refusal": { "reason": "NOTE_TEXT_MISSING", "earliestStart": null }
+			}
+		}
+	},
+	"changed": {
+		"data": {
+			"editReportNote": {
+				"note": {
+					"id": 1,
+					"text": "Team grew to 12",
+					"createdOn": "2026-10-02",
+					"lastEditedOn": "2026-10-02",
+					"authorDisplayName": "Alex Chen",
+					"canModify": true
+				},
+				"refusal": null
+			}
+		}
+	},
+	"read": {
+		"data": {
+			"unit": {
+				"report": {
+					"report": {
+						"notes": [
+							{
+								"id": 1,
+								"text": "Team grew to 12",
+								"createdOn": "2026-10-02",
+								"lastEditedOn": "2026-10-02",
+								"authorDisplayName": "Alex Chen",
+								"canModify": true
+							}
+						]
+					},
+					"refusal": null
+				}
+			}
+		}
+	},
+	"deleted": { "data": { "deleteReportNote": { "refusal": null } } },
+	"gone": {
+		"data": {
+			"unit": {
+				"report": {
+					"report": null,
+					"refusal": { "reason": "NOT_FOUND", "earliestStart": null }
+				}
+			}
+		}
+	}
+}
