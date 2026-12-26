@@ -2588,6 +2588,105 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
+<h3>E1</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>metrics-answers-compare base d5b62805f vs candidate 56dfd8089 (probe): IDENTICAL 366 responses and 3 snapshot tables; teams 1,4,5 and portfolios 1,4,5; window 2026-07-20..2026-10-17; 3 rounds settled; same database source hashes both sides.
+</code></pre>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>forecast-answers-compare base d5b62805f vs candidate 56dfd8089 (probe): VERDICT IDENTICAL, all 147 forecast answers over 10 scenarios match (backtest 17, deliveries 9, feature-list 26, features 10, item-creation-prediction 17, manual-how-many 17, manual-when-and-how-many 17, manual-when-filtered 17, reality-check 17; 0 different).
+</code></pre>
+
+<h3>E3</h3>
+
+<p>not_examined</p>
+
+<h4>Observations</h4>
+
+<pre><code>architecture-rules (probe): 3098 passed, 0 failed. No passed test name states absence of ITeamMetricsService, IUpperUnitMetricsService, TeamMetricsService or UpperUnitMetricsService, and none names a forwarder or a unit-level refusal rule.
+</code></pre>
+
+<pre><code>unobservable: absence of the two old contracts in the code base and of their callers is architectural; architecture-rules (O5) shows only the rules it checks and names neither contract as absent
+</code></pre>
+
+<h4>Waiver</h4>
+
 <p>None.</p>
+
+<h3>E4</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>backend-tests UnitSizeMetricsTest (probe): 17 of 17 passed. Named: leaf unit counts its own share, reads sizes anew each question; leaf never sees upper unit sizes with its number; upper unit sizes remembered until dropped; item-size chart and process behaviour chart cases.
+</code></pre>
+
+<pre><code>backend-tests LeafUnitCreatedItemsTest 4/4, WorkOnFeaturesTest 9/9, LeafUnitThroughputMetricsTest 10/10 (score per filter mode from same memory; blackout days left out), SleRiskTest 8/8 (risk from forecast window; next day not answered from memory; no target gives no risks): all passed.
+</code></pre>
+
+<h3>E5</h3>
+
+<p>not_examined</p>
+
+<h4>Observations</h4>
+
+<pre><code>architecture-rules (probe): 3098 passed, 0 failed. No passed test name states absence of ITeamMetricsService, IUpperUnitMetricsService, TeamMetricsService or UpperUnitMetricsService, and none names a forwarder or a unit-level refusal rule.
+</code></pre>
+
+<pre><code>unobservable: no forwarder or unit-level refusal is visible from the user&#x27;s point of view; architecture-rules (O5) shows only the rules it checks
+</code></pre>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E6</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>refresh-answers-compare base d5b62805f vs candidate 56dfd8089 (probe): VERDICT IDENTICAL, all 403 refresh answers over 10 scenarios match (blocked-count-history, in-progress, finished, work-items 211, parent-placement 2600; 0 different).
+</code></pre>
+
+<pre><code>refresh-reactions-compare base vs candidate (probe): IDENTICAL for 3 observable reactions: team refresh runs and is recorded in refresh history; changed download refreshes connection Teams; deleted Team leaves no refresh history. Four blocked-period reactions (Work Item/Feature becomes or stops being blocked) NOT OBSERVABLE on either side.
+</code></pre>
+
+<pre><code>backend-tests ReactionsFollowTheLevelOfTheirUnitTest (probe): 8 of 8 passed. Passed test A_change_of_the_blackout_days_drops_what_was_remembered_of_every_unit_and_records_nothing: after blackout change remembered metrics dropped for every unit and no history recorded. Refresh tests passed for leaf and upper: refresh drops remembered metrics of refreshed unit and units above; refresh records history of refreshed unit only.
+</code></pre>
+
+<h3>E7</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>backend-tests ReactionsFollowTheLevelOfTheirUnitTest (probe): 8 of 8 passed. Passed test A_change_of_the_blackout_days_drops_what_was_remembered_of_every_unit_and_records_nothing: after blackout change remembered metrics dropped for every unit and no history recorded. Refresh tests passed for leaf and upper: refresh drops remembered metrics of refreshed unit and units above; refresh records history of refreshed unit only.
+</code></pre>
+
+<p>expectation_defect</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E8</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>backend-tests ReactionsFollowTheLevelOfTheirUnitTest (probe): 8 of 8 passed. Passed test A_change_of_the_blackout_days_drops_what_was_remembered_of_every_unit_and_records_nothing: after blackout change remembered metrics dropped for every unit and no history recorded. Refresh tests passed for leaf and upper: refresh drops remembered metrics of refreshed unit and units above; refresh records history of refreshed unit only.
+</code></pre>
 
 </body></html>
