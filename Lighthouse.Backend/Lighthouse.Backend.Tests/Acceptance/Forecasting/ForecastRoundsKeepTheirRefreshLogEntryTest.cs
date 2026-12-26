@@ -436,6 +436,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
 
             public IEnumerable<RefreshLog> GetRefreshLogs() => [];
 
+            public IEnumerable<RefreshHistoryEntry> GetRefreshHistory() => [];
+
             public Task RemoveRefreshLogsForEntity(RefreshType type, int entityId) => Task.CompletedTask;
 
             public Task RemoveOrphanedRefreshLogs() => Task.CompletedTask;

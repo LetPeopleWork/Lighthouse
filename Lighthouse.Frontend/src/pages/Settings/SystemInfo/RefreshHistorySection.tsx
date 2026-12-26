@@ -12,10 +12,11 @@ import { BarChart } from "@mui/x-charts";
 import type React from "react";
 import { useContext, useEffect, useState } from "react";
 import RefreshHistoryChart from "../../../components/Common/Charts/RefreshHistoryChart";
+import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
+import { useLevels } from "../../../hooks/useLevels";
+import { useLevelWords } from "../../../hooks/useLevelWords";
 import type { RefreshLog } from "../../../models/SystemInfo/RefreshLog";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { useTerminology } from "../../../services/TerminologyContext";
 import { appColors } from "../../../utils/theme/colors";
 import { findingsShownFor } from "./refreshFindingSentences";
 import {
@@ -25,13 +26,7 @@ import {
 	unitAveragesFor,
 	unitFiguresFor,
 } from "./refreshHistoryFigures";
-
-interface EntityOption {
-	key: string;
-	entityId: number;
-	entityName: string;
-	type: RefreshLog["type"];
-}
+import { refreshHistoryUnits, rowsOf } from "./refreshHistoryUnits";
 
 const ALL_KEY = "__all__";
 
@@ -42,7 +37,9 @@ const RefreshHistorySection: React.FC = () => {
 	const [loadFailed, setLoadFailed] = useState(false);
 	const [selectedKey, setSelectedKey] = useState<string>(ALL_KEY);
 	const { systemInfoService } = useContext(ApiServiceContext);
-	const { getTerm } = useTerminology();
+	const levels = useLevels();
+	const levelWords = useLevelWords();
+	const itemWords = useLevelItemWords();
 
 	useEffect(() => {
 		const fetchLogs = async () => {
@@ -59,22 +56,10 @@ const RefreshHistorySection: React.FC = () => {
 			});
 	}, [systemInfoService]);
 
-	const entityOptions: EntityOption[] = [];
-	const seen = new Set<string>();
-	for (const log of logs) {
-		const key = `${log.type}:${log.entityId}`;
-		if (!seen.has(key)) {
-			seen.add(key);
-			entityOptions.push({
-				key,
-				entityId: log.entityId,
-				entityName: log.entityName,
-				type: log.type,
-			});
-		}
-	}
-	entityOptions.sort((a, b) =>
-		`${a.type}${a.entityName}`.localeCompare(`${b.type}${b.entityName}`),
+	const units = refreshHistoryUnits(
+		logs,
+		levels.answer,
+		(level) => levelWords(level).unitSingular,
 	);
 
 	const handleChange = (event: SelectChangeEvent) => {
@@ -90,16 +75,13 @@ const RefreshHistorySection: React.FC = () => {
 			);
 		}
 
-		if (selectedKey === ALL_KEY) {
+		const selected = units.find((unit) => unit.key === selectedKey);
+		if (selected === undefined) {
 			const overview = overviewFiguresFor(logs);
-			const entityStats = entityOptions.map((opt) => {
-				const unitAverages = unitAveragesFor(
-					logs.filter(
-						(l) => l.type === opt.type && l.entityId === opt.entityId,
-					),
-				);
+			const unitBars = units.map((unit) => {
+				const unitAverages = unitAveragesFor(rowsOf(logs, unit));
 				return {
-					label: `${opt.type}: ${opt.entityName}`,
+					label: unit.label,
 					avgItems: unitAverages.averageItems,
 					avgDuration: unitAverages.averageSeconds,
 				};
@@ -131,9 +113,9 @@ const RefreshHistorySection: React.FC = () => {
 							</Typography>
 						</Box>
 					</Box>
-					{entityStats.length > 0 && (
+					{unitBars.length > 0 && (
 						<BarChart
-							dataset={entityStats}
+							dataset={unitBars}
 							xAxis={[{ scaleType: "band", dataKey: "label" }]}
 							yAxis={[
 								{ id: "items", position: "left", label: "Avg Items" },
@@ -165,28 +147,19 @@ const RefreshHistorySection: React.FC = () => {
 			);
 		}
 
-		const [type, idStr] = selectedKey.split(":");
-		const entityId = Number(idStr);
-		const filtered = logs.filter(
-			(l) => l.type === type && l.entityId === entityId,
-		);
-
+		const filtered = rowsOf(logs, selected);
 		const figures = unitFiguresFor(filtered);
+		const { itemSingular, itemPlural } = itemWords(selected.level);
 
-		const recordsTerm = getTerm(
-			type === "Portfolio"
-				? TERMINOLOGY_KEYS.FEATURES
-				: TERMINOLOGY_KEYS.WORK_ITEMS,
-		);
-		// Shown only when it happened: a line reading zero on every healthy entity teaches the reader to
+		// Shown only when it happened: a line reading zero on every healthy unit teaches the reader to
 		// skip the panel.
 		const parentFigures = [
 			{
-				label: `Max ${recordsTerm} Placed From Links Naming More Than One Parent`,
+				label: `Max ${itemPlural} Placed From Links Naming More Than One Parent`,
 				value: figures.mostPlacedFromSeveralParents,
 			},
 			{
-				label: `Max ${recordsTerm} Not Placed: Links Name More Than One Parent`,
+				label: `Max ${itemPlural} Not Placed: Links Name More Than One Parent`,
 				value: figures.mostNotPlacedForSeveralParents,
 			},
 		].filter((figure) => figure.value > 0);
@@ -209,7 +182,7 @@ const RefreshHistorySection: React.FC = () => {
 
 		const { sentences: findingSentences, asOfLabel } = findingsShownFor(
 			filtered,
-			getTerm(TERMINOLOGY_KEYS.FEATURE),
+			itemSingular,
 		);
 
 		return (
@@ -244,7 +217,8 @@ const RefreshHistorySection: React.FC = () => {
 		);
 	};
 
-	if (loading) {
+	// The history's own failure does not wait for the level names.
+	if (!loadFailed && (loading || levels.isLoading)) {
 		return (
 			<Box sx={{ display: "flex", justifyContent: "center", p: 3 }}>
 				<CircularProgress />
@@ -267,9 +241,9 @@ const RefreshHistorySection: React.FC = () => {
 					onChange={handleChange}
 				>
 					<MenuItem value={ALL_KEY}>All (Aggregate)</MenuItem>
-					{entityOptions.map((opt) => (
-						<MenuItem key={opt.key} value={opt.key}>
-							{opt.type}: {opt.entityName}
+					{units.map((unit) => (
+						<MenuItem key={unit.key} value={unit.key}>
+							{unit.label}
 						</MenuItem>
 					))}
 				</Select>

@@ -92,6 +92,12 @@ Extend
 
 None.
 
+Lighthouse\.Frontend\/src\/pages\/Settings\/systemInfoPanels\.test\.tsx
+
+Extend
+
+None.
+
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Contracts\/IRefreshLogService\.cs
 
 Extend
@@ -134,7 +140,7 @@ Extend
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/RefreshLogServiceTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemsMembershipArchUnitTest\.cs
 
 Extend
 

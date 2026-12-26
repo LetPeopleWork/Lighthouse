@@ -217,6 +217,7 @@ describe("the findings a Portfolio's refresh history shows", () => {
 	): RefreshLog => ({
 		id,
 		type: "Portfolio",
+		level: 2,
 		entityId: 5,
 		entityName: "Payments Platform",
 		itemCount: 3,

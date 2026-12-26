@@ -22,16 +22,8 @@ vi.mock("@mui/x-charts", async () => {
 	};
 });
 
-const termsThisInstanceUses: Record<string, string> = {
-	feature: "Epic",
-	features: "Epics",
-	workItems: "Tickets",
-};
-
 vi.mock("../../../services/TerminologyContext", () => ({
-	useTerminology: () => ({
-		getTerm: (key: string) => termsThisInstanceUses[key] ?? key,
-	}),
+	useTerminology: () => ({ getTerm: (key: string) => key }),
 }));
 
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -53,8 +45,6 @@ const NothingMatched: RefreshFinding = {
 	seen: ["is blocked by", "relates to"],
 };
 
-const onLevel = (level: number, row: RefreshLog) => ({ ...row, level });
-
 const theLevelOfPaymentsPlatform = {
 	level: 2,
 	ordinal: 2,
@@ -65,21 +55,20 @@ const theLevelOfPaymentsPlatform = {
 };
 
 const paymentsPlatformRows = (findings: RefreshFinding[]): RefreshLog[] =>
-	[1, 2].map((id) =>
-		onLevel(2, {
-			id,
-			type: "Portfolio",
-			entityId: 5,
-			entityName: "Payments Platform",
-			itemCount: 3,
-			durationMs: 400,
-			executedAt: `2026-10-16T1${id}:00:00`,
-			success: true,
-			cancelled: false,
-			latestFullRunFindings: findings,
-			latestFullRunAt: TheLatestFullDownload,
-		}),
-	);
+	[1, 2].map((id) => ({
+		id,
+		type: "Portfolio",
+		level: 2,
+		entityId: 5,
+		entityName: "Payments Platform",
+		itemCount: 3,
+		durationMs: 400,
+		executedAt: `2026-10-16T1${id}:00:00`,
+		success: true,
+		cancelled: false,
+		latestFullRunFindings: findings,
+		latestFullRunAt: TheLatestFullDownload,
+	}));
 
 const givenRefreshHistoryHolds = async (rows: RefreshLog[]) => {
 	const systemInfo: ISystemInfoService = createMockSystemInfoService();

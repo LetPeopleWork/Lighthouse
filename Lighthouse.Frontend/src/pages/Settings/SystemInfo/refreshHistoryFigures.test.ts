@@ -11,6 +11,7 @@ import {
 const aRun = (more: Partial<RefreshLog> = {}): RefreshLog => ({
 	id: 1,
 	type: "Forecast",
+	level: 2,
 	entityId: 7,
 	entityName: "Payments Platform",
 	itemCount: 412,

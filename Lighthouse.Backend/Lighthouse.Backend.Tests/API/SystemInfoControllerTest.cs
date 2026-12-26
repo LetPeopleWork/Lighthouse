@@ -434,7 +434,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 new RefreshLog { Id = 1, Type = RefreshType.Team, EntityId = 1, EntityName = "Team A", ItemCount = 10, DurationMs = 500, ExecutedAt = DateTime.UtcNow, Success = true }
             };
-            refreshLogServiceMock.Setup(x => x.GetRefreshLogs()).Returns(logs);
+            refreshLogServiceMock.Setup(x => x.GetRefreshHistory()).Returns(logs.Select(log => new RefreshHistoryEntry(log, LevelId.Team)));
 
             var subject = CreateSubject();
 
@@ -458,13 +458,14 @@ namespace Lighthouse.Backend.Tests.API
             var newest = later.AddHours(1);
             var olderFinding = new RefreshFinding(RefreshFindingKind.NamedLinkMatchedNothing, RefreshFindingSetting.DependencyField, "Dependency", []);
             var newerFinding = new RefreshFinding(RefreshFindingKind.NamedLinkPointsBothWays, RefreshFindingSetting.DependencyField, "Dependency", []);
-            refreshLogServiceMock.Setup(x => x.GetRefreshLogs()).Returns(
+            List<RefreshLog> history =
             [
                 new RefreshLog { Id = 4, Type = RefreshType.Portfolio, EntityId = 7, ExecutedAt = newest, Findings = null },
                 new RefreshLog { Id = 3, Type = RefreshType.Portfolio, EntityId = 7, ExecutedAt = later, Findings = [newerFinding] },
                 new RefreshLog { Id = 2, Type = RefreshType.Portfolio, EntityId = 7, ExecutedAt = earlier, Findings = [olderFinding] },
                 new RefreshLog { Id = 1, Type = RefreshType.Team, EntityId = 7, ExecutedAt = newest, Findings = null },
-            ]);
+            ];
+            refreshLogServiceMock.Setup(x => x.GetRefreshHistory()).Returns(history.Select(log => new RefreshHistoryEntry(log, LevelId.Portfolio)));
 
             var rows = ((CreateSubject().GetRefreshLog().Result as OkObjectResult)?.Value as IEnumerable<RefreshLogDto>)?.ToList() ?? [];
             var portfolioRows = rows.Where(row => row.Type == RefreshType.Portfolio).ToList();

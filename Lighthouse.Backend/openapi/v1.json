@@ -19519,6 +19519,7 @@
           "executedAt",
           "id",
           "itemCount",
+          "level",
           "mode",
           "recordsFetched",
           "recordsPlacedFromLinksNamingMoreThanOneParent",
@@ -19567,6 +19568,10 @@
               "$ref": "#/components/schemas/RefreshFinding"
             },
             "nullable": true
+          },
+          "level": {
+            "type": "integer",
+            "format": "int32"
           },
           "mode": {
             "allOf": [

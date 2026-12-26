@@ -30,6 +30,8 @@ export interface RefreshLog {
 	type: "Team" | "Portfolio" | "Forecast";
 	entityId: number;
 	entityName: string;
+	// The number of the level of the unit the refresh is about; the organisation names its levels.
+	level: number;
 	itemCount: number;
 	durationMs: number;
 	executedAt: string;

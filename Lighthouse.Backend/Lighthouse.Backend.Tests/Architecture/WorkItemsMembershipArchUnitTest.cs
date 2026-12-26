@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "FeatureBlockedTransitionCaptureHandler", "FeatureBlockedTransitionCloseHandler",
             "TeamDeletedRefreshLogCleanupHandler", "ConnectionFetchShapeChangedUpdateTriggerHandler",
             "PortfolioDeletedOrphanedFeatureCleanupHandler", "LevelIntroducedUpperItemWorkCleanupHandler", "ForecastRoundFinishedRefreshLogHandler",
-            "RefreshLogService", "IRefreshLogService", "RefreshLogStore", "IRefreshLogStore",
+            "RefreshLogService", "IRefreshLogService", "RefreshHistoryEntry", "RefreshLogStore", "IRefreshLogStore",
             "OrphanedFeatureCleanupService",
             "WorkItemTransitioned", "WorkItemBlocked", "WorkItemUnblocked", "WorkItemBecameStale",
             "FeatureBlocked", "FeatureUnblocked", "TeamDataRefreshed", "UnitItemsRefreshed", "ItemLeftUpperUnit",

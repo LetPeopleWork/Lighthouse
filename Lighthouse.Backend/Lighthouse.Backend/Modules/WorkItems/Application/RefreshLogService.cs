@@ -46,6 +46,21 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             return store.GetAll().OrderByDescending(r => r.ExecutedAt);
         }
 
+        public IEnumerable<RefreshHistoryEntry> GetRefreshHistory()
+        {
+            // A leaf unit and an upper unit can share a number, so a row finds its unit by kind and number.
+            var levels = unitReader.AllUnitNamesAndCutoffs()
+                .ToDictionary(unit => (unit.Unit.IsUpper, unit.Unit.Number), unit => unit.Unit.Level);
+
+            // The stored level stops at the second one, so it only stands in for a unit that is gone.
+            return GetRefreshLogs().Select(log => new RefreshHistoryEntry(
+                log,
+                levels.TryGetValue((log.Type != RefreshType.Team, log.EntityId), out var level)
+                    ? level
+                    : LevelId.FromNumber(log.LevelId ?? StoredUnitKind.LevelNumberOf(log.Type))))
+                .ToList();
+        }
+
         public async Task RemoveRefreshLogsForEntity(RefreshType type, int entityId)
         {
             var logsToRemove = store.AllOf(type, entityId);

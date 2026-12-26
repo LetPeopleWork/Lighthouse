@@ -25,16 +25,8 @@ vi.mock("@mui/x-charts", async () => {
 	};
 });
 
-// Words no tracker seeds, so a caption can only show them by reading Terminology.
-const termsThisInstanceUses: Record<string, string> = {
-	workItems: "Tickets",
-	features: "Epics",
-};
-
 vi.mock("../../../services/TerminologyContext", () => ({
-	useTerminology: () => ({
-		getTerm: (key: string) => termsThisInstanceUses[key] ?? key,
-	}),
+	useTerminology: () => ({ getTerm: (key: string) => key }),
 }));
 
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -81,21 +73,19 @@ const aRefresh = (
 	type: RefreshLog["type"],
 	entityName: string,
 	more: Partial<RefreshLog>,
-) => {
-	const row: RefreshLog = {
-		id: nextId++,
-		type,
-		entityId: level,
-		entityName,
-		itemCount: 0,
-		durationMs: 0,
-		executedAt: "2026-03-01T10:00:00Z",
-		success: true,
-		cancelled: false,
-		...more,
-	};
-	return { ...row, level };
-};
+): RefreshLog => ({
+	id: nextId++,
+	type,
+	level,
+	entityId: level,
+	entityName,
+	itemCount: 0,
+	durationMs: 0,
+	executedAt: "2026-03-01T10:00:00Z",
+	success: true,
+	cancelled: false,
+	...more,
+});
 
 const theLastRunOfTheForecast = "2026-03-02T12:00:00Z";
 const theLastRunOfTeamAlpha = "2026-03-03T10:00:00Z";

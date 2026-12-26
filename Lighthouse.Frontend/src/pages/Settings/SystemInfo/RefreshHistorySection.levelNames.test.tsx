@@ -68,7 +68,7 @@ const aRefresh = (
 	entityName: string,
 	more: Partial<RefreshLog> = {},
 ) => {
-	const row: RefreshLog = {
+	const row: Omit<RefreshLog, "level"> = {
 		id: nextId++,
 		type,
 		entityId,
