@@ -1148,6 +1148,375 @@ A shared base class comes back under a name without the word metrics and no metr
 ###### Obligations
 
 
+### S5
+
+##### Covers
+
+P1
+
+P4
+
+```text
+Give a leaf unit 3 and an upper unit 3 items with the same dates, state changes and estimates, and ask each of them for every flow metric of 1 to 15 March
+```
+
+```text
+Both levels answer every metric with the same written numbers, which are the numbers the two metrics services gave before
+```
+
+```text
+Every flow metric keeps its numbers, whatever level the unit is on
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitMetricsTest\.cs
+
+UnitMetricsTest\.Items\_with\_the\_same\_dates\_and\_state\_changes\_give\_the\_same\_numbers\_on\_both\_levels
+
+```text
+A detail the answer is not compared on is wrong, such as which special cause a point of a chart has.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Ask a leaf unit and an upper unit for the Cycle Time percentiles of dates in which nothing was finished, and compare a period with an earlier one in which nothing was finished
+```
+
+```text
+There are no percentiles for the empty dates, and the comparison shows the current percentiles, a dash for each earlier one and no direction
+```
+
+```text
+A unit without finished work shows no made-up Cycle Time and no made-up trend
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitMetricsTest\.cs
+
+UnitMetricsTest\.Without\_a\_finished\_item\_in\_the\_dates\_there\_are\_no\_Cycle\_Time\_percentiles\_and\_no\_trend
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Keep done items for 20 days, and ask a leaf unit and an upper unit for each of the five process behaviour charts, first as of today and then as of 1 March
+```
+
+```text
+As of today the baseline is refused as too old; as of 1 March the chart is ready and has its usual numbers
+```
+
+```text
+A chart recorded for a past day is judged as it was on that day
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitMetricsTest\.cs
+
+UnitMetricsTest\.A\_process\_behaviour\_chart\_judges\_its\_baseline\_from\_the\_day\_it\_is\_asked\_about
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P4
+
+```text
+Let the leaf unit filter Bugs out of its throughput, and ask the predictability score and its comparison of both units for dates with one blackout day
+```
+
+```text
+The forecast of the leaf unit is made without the blackout day and without the Bug and scores 0.3; that of the upper unit is made without the blackout day only and scores 0.4
+```
+
+```text
+The predictability score still rests on the days and the items the unit wants counted
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitMetricsTest\.cs
+
+UnitMetricsTest\.The\_predictability\_score\_leaves\_out\_blackout\_days\_and\_on\_a\_leaf\_unit\_what\_its\_filter\_leaves\_out
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Ask a leaf unit and an upper unit for a metric, add items, ask again, drop the metrics of the unit and ask a third time; do this for every metric
+```
+
+```text
+The second answer is the first one, and the third one has the new items in it
+```
+
+```text
+A metric is quick to open again, and it is up to date after each refresh of the unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitMetricsTest\.cs
+
+UnitMetricsTest\.A\_metric\_is\_remembered\_until\_the\_metrics\_of\_its\_unit\_are\_dropped
+
+```text
+The answer is remembered for a wrong length of time; another test covers how long an answer is kept.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Ask an upper unit for its list of finished items with their Cycle Times, once by the default and once by a named Cycle Time; add items, ask again, drop its metrics and ask a third time
+```
+
+```text
+The second list is the first one, and the third one has the new items in it
+```
+
+```text
+The Cycle Time chart of an upper unit opens as quickly as that of a leaf unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitMetricsTest\.cs
+
+UnitMetricsTest\.The\_Cycle\_Time\_list\_of\_an\_upper\_unit\_is\_remembered\_until\_its\_metrics\_are\_dropped
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Ask a unit for its lists of items, then for every metric, add items, and ask for the lists and for the metrics again; do this on both levels
+```
+
+```text
+Every list and every metric answers as it did the first time
+```
+
+```text
+A list of items and a metric never take each other's remembered answer
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitMetricsTest\.cs
+
+UnitMetricsTest\.The\_lists\_of\_items\_and\_the\_metrics\_of\_a\_unit\_keep\_their\_answers\_when\_they\_are\_asked\_in\_turns
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Ask the leaf unit 3 and the upper unit 3 for their total Work Item Age, add items to both, drop the metrics of one of them and ask both again
+```
+
+```text
+The unit whose metrics were dropped has the new items in its age; the other one still has its remembered age
+```
+
+```text
+The refresh of one unit does not slow down a unit on another level that has the same number
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitMetricsTest\.cs
+
+UnitMetricsTest\.Dropping\_the\_metrics\_of\_a\_unit\_keeps\_those\_of\_the\_unit\_with\_the\_same\_number\_on\_the\_other\_level
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P4
+
+```text
+Let the leaf unit filter Bugs out of its throughput, and ask both units for their predictability score and their throughput chart without saying how to filter
+```
+
+```text
+Only the score of the leaf unit is made without the Bug; both throughput charts count all five finished items
+```
+
+```text
+The filter of a leaf unit changes its forecasts and leaves its throughput chart as it is
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/LevelDifferencesStayAsTheyAreTest\.cs
+
+LevelDifferencesStayAsTheyAreTest\.Only\_the\_predictability\_score\_of\_a\_leaf\_unit\_follows\_the\_throughput\_filter\_and\_no\_throughput\_chart\_does
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P4
+
+```text
+Finish an item of 3 Work Items in the leaf unit and 5 in another leaf unit, and ask the leaf unit and the upper unit for their size percentiles
+```
+
+```text
+The leaf unit answers 3 and the upper unit 8
+```
+
+```text
+A leaf unit sees the size of its own work, and an upper unit the size of the whole item
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/LevelDifferencesStayAsTheyAreTest\.cs
+
+LevelDifferencesStayAsTheyAreTest\.A\_leaf\_unit\_counts\_its\_own\_share\_of\_an\_item\_and\_an\_upper\_unit\_the\_whole\_item
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P4
+
+```text
+Ask both units for their size percentiles and the comparison with the period before, make the item larger and ask again; then drop the metrics of the upper unit and ask it a third time
+```
+
+```text
+The leaf unit shows the new size at once; the upper unit shows the old size until its metrics are dropped
+```
+
+```text
+A leaf unit never shows an old size after the refresh of an upper unit has changed it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/LevelDifferencesStayAsTheyAreTest\.cs
+
+LevelDifferencesStayAsTheyAreTest\.The\_item\_sizes\_of\_a\_leaf\_unit\_are\_read\_anew\_and\_those\_of\_an\_upper\_unit\_are\_remembered\_until\_dropped
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P4
+
+```text
+Ask both units for their items in progress on 4 March, and ask the upper unit for the states of those items on that day
+```
+
+```text
+The items of the leaf unit carry their state of 4 March; those of the upper unit carry their state of today, and the separate answer has their state of 4 March
+```
+
+```text
+The items of a past day can be shown in the state they were in on that day
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/LevelDifferencesStayAsTheyAreTest\.cs
+
+LevelDifferencesStayAsTheyAreTest\.On\_a\_past\_day\_an\_item\_of\_a\_leaf\_unit\_carries\_its\_state\_of\_that\_day\_and\_an\_upper\_unit\_answers\_it\_separately
+
+None.
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows
