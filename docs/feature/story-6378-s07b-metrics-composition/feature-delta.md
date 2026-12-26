@@ -373,7 +373,7 @@ instance's zone; a named Cycle Time (`NamedCycleTimeCalculator.InclusiveDays`) a
 Both are to be fixed, in a commit of their own, failing test first. Some numbers shift by one day on purpose; the final examination's
 difference list names it.
 
-## Resume here (2026-12-24, evening)
+## Resume note of 2026-12-24 (replaced by "Resume here: part B" at the end)
 
 Pushed and green in CI: A1, A2, L9 (`46875a2b0`). Committed locally, not pushed: A3's oracle (`0f7ee0eb0`, red on purpose, so nothing
 can be pushed before A3 is built) and the "no trend" fix (`f65224f92`; its E2E check still has to run with A3's gates).
@@ -508,3 +508,41 @@ notes that Reports may stay on the old contracts and that part B may be postpone
   longer reuse the remembered list of a day, so opening a dashboard after a refresh may read the items of the last day up to two more times
   (no state changes are read); and the choice of the leaf unit's filter stands in `UnitMetrics` itself until part B.
 - For B2: when the last host tests of the percentiles over time move, one wire contract test stays for that route.
+
+## Resume here: part B (written at the hold of part A, 2026-12-26)
+
+This replaces "Resume here (2026-12-24, evening)". Part A is done; part B runs in a new session, in the same worktree
+(`smooth-squishing-lemur`), under `/afk` with the options kept in `.nwave/afk.json` (refactor, review and mutation per slice, push per
+slice, no review windows). The run holds again after the final gates of part B.
+
+**Where things stand**
+- Part A (A1 to A5) is on `main` up to `d5b62805f`, CI green. The commits after it (accepted review, two examinations, the amended promise,
+  the chart tests moved to classes of their own, the comparison of predictability scores, ADR notes) are committed and **not pushed**: they go out with the
+  first push of B1 (maintainer, 2026-12-26).
+- `UnitMetrics` is the only implementation of `IUnitMetrics`. `TeamMetricsService` and `UpperUnitMetricsService` forward to it and keep only
+  what B1 takes over: feature sizes, SLE risk and the lists of worked-on Features.
+
+**First steps**
+1. Look at #6970 (Reports). It has to be done before B3 reaches Reports; if it is not, hold and wait.
+2. Open the nwdes feature `story-6378-b-one-contract` with B1 to B4 (table under "Slices"), its promises, and expectations that do **not** ask for "no
+   difference" where the three decided changes of part A show when compared with a revision before them. Compare with `d5b62805f` instead.
+3. Post the slice table, then B1: oracle, approval, craft, slice review, move the slow host tests listed for B1, mutation, gates, push.
+
+**Rigor (agreed):** B1 to B4 `standard`: `sonnet` for acceptance designer and crafter, `haiku` for reviewers and the examiner.
+
+**Kept for part B**
+- B2 leaves one wire contract test for the route of the percentiles over time.
+- B4 also removes the old two-score signature of `PeriodComparison`, makes `UnitMetricsCachesTest` call the cache classes directly, and
+  lets the name `TeamMetricsService` disappear. The final refactoring of the whole Story happens after B4.
+- Close-out: a note in `docs/metrics/flow-overview.md` that a widget says "No data available" when nothing was closed, and the project's finalize
+  checklist.
+- Tell the maintainer: after a refresh whose save failed, the update time stays in memory although it was not stored.
+
+**Good to know**
+- Name test classes after the class that holds the rule. The first examination of part A could not find two chart rules by name.
+- The design part of the record of `story-6378-a-one-implementation` can no longer be closed: older rows name files this Story deleted. So the stored test command
+  of its slice S3 names one of three classes. It does no harm.
+- The shell guard refuses the comparison commands when they are started directly; the examiner starts them through `nwdes examine probe`.
+- Reusable briefs and scripts lie in `.nwave/scratch-6378/a5/` (not in git): the common brief for every agent, the review briefs, the brief for moving
+  slow tests, the gate runner, the CI warnings check and the mutation score of changed lines. Paths in them that start with
+  `/tmp/claude-1000/s/` belong to the old session and need replacing.
