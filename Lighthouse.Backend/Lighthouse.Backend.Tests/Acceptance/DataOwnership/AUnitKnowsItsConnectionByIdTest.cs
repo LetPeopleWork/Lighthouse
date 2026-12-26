@@ -835,7 +835,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             services.AddScoped<IBlockedHistoryQuery, BlockedHistoryQuery>();
             services.AddScoped<IOverTimeHistory, OverTimeHistory>();
             services.AddScoped(provider => EveryItemIsInProgress(provider.GetRequiredService<IWorkItemRepository>()));
-            services.AddSingleton(Mock.Of<ITeamMetricsService>());
 
             services.AddSingleton(Mock.Of<IBlockedItemService>());
             services.AddSingleton(Mock.Of<IBlockedCountSnapshotRepository>());
@@ -858,8 +857,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             services.AddLeafCapacity();
             services.AddSingleton(Mock.Of<IOrphanedFeatureCleanupService>());
             services.AddSingleton(Mock.Of<IPercentilesOverTimeSeriesQuery>());
-            services.AddSingleton(Mock.Of<IUpperUnitMetricsService>());
             services.AddSingleton(Mock.Of<IUpperUnitItems>());
+            services.AddSingleton(Mock.Of<IUnitMetrics>());
+            services.AddSingleton(Mock.Of<ISleRisk>());
+            services.AddSingleton(Mock.Of<IWorkOnFeatures>());
             services.AddSingleton(Mock.Of<IProcessBehaviorSeriesQuery>());
             services.AddSingleton(Mock.Of<ITerminologyService>());
             services.AddSingleton(Mock.Of<ITrackedWorkItemCount>());

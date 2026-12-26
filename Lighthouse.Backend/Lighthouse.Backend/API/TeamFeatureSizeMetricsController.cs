@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.API.DTO;
@@ -25,7 +26,7 @@ namespace Lighthouse.Backend.API
     [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
     public class TeamFeatureSizeMetricsController(
         IUnitReader unitReader,
-        ITeamMetricsService teamMetricsService,
+        IUnitSizeMetrics sizeMetrics,
         IBlackoutPeriodService blackoutPeriodService,
         IBlockedItemService blockedItemService,
         ILighthouseClock clock,
@@ -44,7 +45,7 @@ namespace Lighthouse.Backend.API
 
             return await this.GetTeamByIdAnExecuteAction(unitReader, teamId, async team =>
             {
-                var features = teamMetricsService.GetAllFeaturesForSizeChart(team, startDate, endDate).ToList();
+                var features = sizeMetrics.ForSizeChart(team, startDate, endDate).ToList();
                 var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext.RequestAborted);
                 var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
                 var forecastWindowStart = clock.TodayAsUtcMidnight;
@@ -67,7 +68,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, team =>
-                teamMetricsService.GetSizePercentilesForTeam(team, startDate, endDate));
+                sizeMetrics.Percentiles(team, startDate, endDate));
         }
 
         [HttpGet("featureSizePercentilesInfo")]
@@ -79,7 +80,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, team =>
-                teamMetricsService.GetFeatureSizePercentilesInfoForTeam(team, startDate, endDate));
+                sizeMetrics.PercentilesComparison(team, startDate, endDate));
         }
     }
 }

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using System.Text.Json;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.API;
@@ -25,7 +26,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         private const int TeamId = 9101;
 
         private Mock<IForecastService> forecastServiceMock;
-        private Mock<ITeamMetricsService> teamMetricsServiceMock;
+        private Mock<IUnitThroughput> unitThroughputMock;
         private Mock<IForecastThroughput> forecastThroughputMock;
         private Mock<IUnitReader> unitReaderMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
@@ -37,7 +38,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         public void Setup()
         {
             forecastServiceMock = new Mock<IForecastService>();
-            teamMetricsServiceMock = new Mock<ITeamMetricsService>();
+            unitThroughputMock = new Mock<IUnitThroughput>();
             forecastThroughputMock = new Mock<IForecastThroughput>();
             unitReaderMock = new Mock<IUnitReader>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
@@ -52,12 +53,12 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 .Setup(s => s.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
                 .Returns(new HowManyForecast(new Dictionary<int, int> { { 10, 1 } }, 14, TestToday.FrozenNow.UtcDateTime));
 
-            teamMetricsServiceMock
-                .Setup(s => s.GetThroughputForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            unitThroughputMock
+                .Setup(s => s.Of(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(new Throughput([]));
 
-            teamMetricsServiceMock
-                .Setup(s => s.GetThroughputForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
+            unitThroughputMock
+                .Setup(s => s.Of(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new Throughput([]));
 
             subject = new ForecastController(
@@ -65,7 +66,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 forecastServiceMock.Object,
                 unitReaderMock.Object,
                 Mock.Of<IFeatureWorkReader>(),
-                teamMetricsServiceMock.Object,
+                unitThroughputMock.Object,
                 blackoutPeriodServiceMock.Object,
                 TestToday.Clock,
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
@@ -80,8 +81,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             RunBacktest(applyFilterOverride: false);
 
-            teamMetricsServiceMock.Verify(
-                s => s.GetBlackoutAwareThroughputForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.SkipFilter),
+            unitThroughputMock.Verify(
+                s => s.WithoutBlackoutDays(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.SkipFilter),
                 Times.Once);
         }
 
@@ -93,8 +94,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             RunBacktest(applyFilterOverride: true);
 
-            teamMetricsServiceMock.Verify(
-                s => s.GetBlackoutAwareThroughputForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter),
+            unitThroughputMock.Verify(
+                s => s.WithoutBlackoutDays(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter),
                 Times.Once);
         }
 
@@ -106,8 +107,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             RunBacktest(applyFilterOverride: null);
 
-            teamMetricsServiceMock.Verify(
-                s => s.GetBlackoutAwareThroughputForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.RespectTeamSetting),
+            unitThroughputMock.Verify(
+                s => s.WithoutBlackoutDays(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.RespectTeamSetting),
                 Times.Once);
         }
 
@@ -117,8 +118,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             StubBlackoutAwareThroughput(mode);
             StubForecastStatus(mode, filterApplied: applyFilterOverride, excludedSummary: null);
-            teamMetricsServiceMock
-                .Setup(s => s.GetThroughputForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), mode))
+            unitThroughputMock
+                .Setup(s => s.Of(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), mode))
                 .Returns(RunChartDataGenerator.GenerateThroughput([2, 0, 1]));
 
             var result = RunBacktest(applyFilterOverride);
@@ -223,8 +224,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
         private void StubBlackoutAwareThroughput(ThroughputFilterMode mode)
         {
-            teamMetricsServiceMock
-                .Setup(s => s.GetBlackoutAwareThroughputForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), mode))
+            unitThroughputMock
+                .Setup(s => s.WithoutBlackoutDays(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), mode))
                 .Returns(new Throughput([]));
         }
 

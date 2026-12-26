@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 forecastServiceMock.Object,
                 unitReaderMock.Object,
                 Mock.Of<IFeatureWorkReader>(),
-                Mock.Of<ITeamMetricsService>(),
+                Mock.Of<IUnitThroughput>(),
                 blackoutPeriodServiceMock.Object,
                 TestToday.Clock,
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),

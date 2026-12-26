@@ -185,7 +185,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
                 Mock.Of<IForecastService>(),
                 scope.ServiceProvider.GetRequiredService<IUnitReader>(),
                 Mock.Of<IFeatureWorkReader>(),
-                Mock.Of<ITeamMetricsService>(),
+                Mock.Of<IUnitThroughput>(),
                 Mock.Of<IBlackoutPeriodService>(),
                 scope.ServiceProvider.GetRequiredService<ILighthouseClock>(),
                 fingerprints.Object,
