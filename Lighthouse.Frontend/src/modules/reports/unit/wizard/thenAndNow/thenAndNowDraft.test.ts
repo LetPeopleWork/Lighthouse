@@ -5,18 +5,15 @@ import {
 	theEngagementStartReport,
 } from "../../../../../tests/ReportsTestKit";
 import { formatLocalDate } from "../../../../../utils/date/localDate";
-import type {
-	IReportSection,
-	IReportTemplates,
-	ReportMetricKey,
-} from "../../../models/Report";
+import type { IReportSection, IReportTemplates } from "../../../models/Report";
+import { withMetricTicked, withNumberTicked } from "./sectionsDraft";
 import {
 	defaultNameOf,
 	lengthOf,
+	nameOf,
 	newReportForOwnersOf,
 	newReportOf,
 	newThenAndNowDraft,
-	offeredMetricsOf,
 	reportChangeOf,
 	resolvedThenDays,
 	type ThenAndNowDraft,
@@ -27,8 +24,6 @@ import {
 	windowsOf,
 	windowsRelationLineOf,
 	windowsRelationOf,
-	withMetricTicked,
-	withNumberTicked,
 } from "./thenAndNowDraft";
 
 const templates: IReportTemplates = {
@@ -132,36 +127,13 @@ describe("defaultNameOf", () => {
 	});
 });
 
-describe("offeredMetricsOf", () => {
-	it("reads the metrics of Then & Now, not of the first Type listed", () => {
-		const withAnotherTypeFirst = {
-			...templates,
-			templates: [
-				{ templateKey: "another-type", metrics: [{ key: "throughput" }] },
-				...templates.templates,
-			],
-		} as unknown as IReportTemplates;
+describe("nameOf", () => {
+	it("is the name entered, also once Then changes", () => {
+		const named = draftWith({ name: "Engagement start" });
 
-		expect(offeredMetricsOf(withAnotherTypeFirst)).toEqual(["cycle-time"]);
-	});
-
-	it("leaves out a metric this version has no panel for", () => {
-		const later = "a-later-metric" as ReportMetricKey;
-		const offered = [
-			{ key: later, numbers: [], startingNumbers: [] },
-			anOfferedMetric("wip"),
-		];
-
-		expect(
-			offeredMetricsOf({
-				...templates,
-				templates: [{ templateKey: "then-and-now", metrics: offered }],
-			}),
-		).toEqual(["wip"]);
-	});
-
-	it("offers nothing when the server offers no Then & Now", () => {
-		expect(offeredMetricsOf({ ...templates, templates: [] })).toEqual([]);
+		expect(nameOf({ ...named, thenEnd: "2026-07-31" }, templates)).toBe(
+			"Engagement start",
+		);
 	});
 });
 
@@ -478,23 +450,5 @@ describe("the sections the server is asked for", () => {
 			"throughput: total perDay",
 			"wip: average min",
 		]);
-	});
-});
-
-describe("withMetricTicked", () => {
-	it.each<[string, ReportMetricKey, boolean, ReportMetricKey[]]>([
-		[
-			"drops an unticked one and keeps the others",
-			"wip",
-			false,
-			["throughput"],
-		],
-		["adds a ticked one", "arrivals", true, ["throughput", "wip", "arrivals"]],
-	])("%s", (_, key, ticked, expected) => {
-		const draft = draftWith({ shownMetricKeys: ["throughput", "wip"] });
-
-		expect(
-			withMetricTicked(draft, templates, key, ticked).shownMetricKeys,
-		).toEqual(expected);
 	});
 });

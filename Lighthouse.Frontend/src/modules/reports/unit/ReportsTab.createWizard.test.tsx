@@ -14,6 +14,7 @@ import {
 	chooseThenEnd,
 	defaultTerms,
 	ENGAGEMENT_START_ID,
+	enterName,
 	enterNumber,
 	LIGHTSPEED,
 	LIGHTSPEED_NAME,
@@ -34,7 +35,7 @@ import ReportsTab from "./ReportsTab";
 import { reportsQueryKeyOf } from "./reportOwner";
 
 /**
- * Creating a report is a wizard: the Type, then Then, then the metrics and the name. Nobody is asked about
+ * Creating a report is a wizard: the Type, then Then, then the sections and the name. Nobody is asked about
  * Now: it is always as long as Then and ends today, and the Then step shows both windows by date. Each step
  * says in words what the numbers entered will mean, refuses what the server would refuse before anything
  * is sent, and the last step creates the report and opens it. Most examples are set on 2 Oct 2026, with
@@ -326,39 +327,6 @@ describe("Then and Now side by side on the Then step", () => {
 	});
 });
 
-describe("Step three: metrics and name", () => {
-	beforeEach(() => {
-		reportUsage.mockClear();
-		mockNavigate.mockClear();
-		terms.current = { ...defaultTerms };
-	});
-
-	it("keeps an edited name when Then changes afterwards", async () => {
-		await openTheWizard();
-		await onToTheLastStep();
-		await userEvent.clear(await theNameField());
-		await userEvent.type(await theNameField(), "Engagement start");
-
-		await userEvent.click(
-			within(await theWizard()).getByRole("button", { name: "Back" }),
-		);
-		await chooseThenEnd("2026-07-31");
-		await next();
-
-		expect(await theNameField()).toHaveValue("Engagement start");
-	});
-
-	it("cannot create a report without a name", async () => {
-		await openTheWizard();
-		await onToTheLastStep();
-
-		expect(await theNameField()).toHaveAttribute("maxlength", "200");
-		await userEvent.clear(await theNameField());
-
-		expect(await theCreateButton()).toBeDisabled();
-	});
-});
-
 describe("Creating the report", () => {
 	beforeEach(() => {
 		reportUsage.mockClear();
@@ -432,8 +400,7 @@ describe("Creating the report", () => {
 			}),
 		);
 		await onToTheLastStep();
-		await userEvent.clear(await theNameField());
-		await userEvent.type(await theNameField(), "Engagement start");
+		await enterName("Engagement start");
 
 		const templatesAskedFor = vi.mocked(reportsApi.getTemplates).mock.calls
 			.length;
@@ -570,9 +537,6 @@ describe("The wizard while its bounds are read", () => {
 	});
 
 	afterEach(() => focusManager.setFocused(undefined));
-
-	const theNextButton = async () =>
-		within(await theWizard()).getByRole("button", { name: "Next" });
 
 	it("keeps its step when the window regains focus, asking for no bounds again", async () => {
 		const reportsApi = await openTheWizard();

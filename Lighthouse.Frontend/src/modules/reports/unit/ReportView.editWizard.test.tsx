@@ -8,6 +8,7 @@ import {
 	defaultTerms,
 	ENGAGEMENT_START,
 	ENGAGEMENT_START_ID,
+	enterName,
 	FROZEN,
 	LIGHTSPEED,
 	renderWithReports,
@@ -102,11 +103,6 @@ const TheReportsPageList = () => {
 const theSaveButton = async () =>
 	within(await theWizard()).findByRole("button", { name: "Save" });
 
-const renameTo = async (name: string) => {
-	await userEvent.clear(await theNameField());
-	await userEvent.type(await theNameField(), name);
-};
-
 describe("Editing a report", () => {
 	beforeEach(() => {
 		reportUsage.mockClear();
@@ -175,7 +171,7 @@ describe("Editing a report", () => {
 			await screen.findByRole("button", { name: "Edit report" }),
 		);
 		await userEvent.click(await theMetricBox("Work Item Age"));
-		await renameTo(SINCE_AUGUST);
+		await enterName(SINCE_AUGUST);
 
 		await userEvent.click(await theSaveButton());
 
@@ -222,8 +218,7 @@ describe("Editing a report", () => {
 				editReport: vi.fn().mockRejectedValue(aRefusal(409, "conflict")),
 			}),
 		);
-		await theNameField();
-		await renameTo(SINCE_AUGUST);
+		await enterName(SINCE_AUGUST);
 
 		await userEvent.click(await theSaveButton());
 
@@ -245,8 +240,7 @@ describe("Editing a report", () => {
 				editReport: vi.fn().mockResolvedValue(renamed()),
 			}),
 		);
-		await theNameField();
-		await renameTo(SINCE_AUGUST);
+		await enterName(SINCE_AUGUST);
 
 		await userEvent.click(await theSaveButton());
 
@@ -303,8 +297,7 @@ describe("Editing does not count as opening the report again", () => {
 	it("reports the report opened once, however often it is read again after edits", async () => {
 		await openTheEditWizard();
 		await act(() => vi.advanceTimersByTimeAsync(5_100));
-		await theNameField();
-		await renameTo(SINCE_AUGUST);
+		await enterName(SINCE_AUGUST);
 
 		await userEvent.click(await theSaveButton());
 		await screen.findByText(SINCE_AUGUST);

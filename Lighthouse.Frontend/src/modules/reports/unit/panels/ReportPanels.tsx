@@ -2,7 +2,7 @@ import type React from "react";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
 import { useTerminology } from "../../../../services/TerminologyContext";
 import type { IReport, IReportMetric } from "../../models/Report";
-import { metricNameOf } from "./reportPanelRegistry";
+import { metricNameOf, panelTitleOf } from "./reportPanelRegistry";
 import { shownSectionsOf } from "./shownSections";
 import UnsupportedMetricPanel from "./UnsupportedMetricPanel";
 
@@ -25,7 +25,7 @@ const ReportPanels: React.FC<{ readonly report: IReport }> = ({ report }) => {
 		return (
 			<Panel
 				key={key}
-				title={panel.titleOf(getTerm)}
+				title={panelTitleOf(key, getTerm)}
 				metric={report.thenAndNow.metrics[key] ?? NOTHING_CAPTURED}
 				lines={section.shown}
 				workItem={workItem}

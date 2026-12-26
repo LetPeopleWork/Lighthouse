@@ -64,6 +64,10 @@ export const useRefusalWords = (
 	});
 };
 
+/** Said by the wizard while the choice is missing, and for the server's refusal of the same. */
+export const NO_SECTION_SHOWN = "Choose at least one section";
+export const NO_NUMBER_SHOWN = "Choose at least one number";
+
 const COULD_NOT_CREATE = "The report couldn't be created. Try again.";
 export const COULD_NOT_SAVE = "The report couldn't be saved. Try again.";
 export const NO_LONGER_EXISTS = "This report no longer exists.";
@@ -116,13 +120,13 @@ const REFUSAL_COPY: Record<ReportRefusalCode, (words: RefusalWords) => string> =
 		"now-length-differs-from-then": () => "Now is always as long as Then.",
 		"name-missing": () => "Give the report a name.",
 		"name-too-long": () => "A report name can be at most 200 characters.",
-		"no-metric-shown": () => "Choose at least one section",
+		"no-metric-shown": () => NO_SECTION_SHOWN,
 		"duplicate-metric": () => "A metric is listed twice.",
 		"unknown-metric": () =>
 			"One of the chosen metrics isn't known to this version of Lighthouse.",
 		"metric-not-captured": () =>
 			"One of the chosen metrics was not captured for this report.",
-		"no-number-shown": () => "Choose at least one number",
+		"no-number-shown": () => NO_NUMBER_SHOWN,
 		"unknown-number": () =>
 			"One of the chosen numbers isn't known to this version of Lighthouse.",
 		"unknown-section": () =>

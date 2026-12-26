@@ -7,9 +7,8 @@ import {
 } from "@mui/material";
 import type React from "react";
 import { useId } from "react";
-import type { OfferedNumber } from "./thenAndNowDraft";
-
-const NO_NUMBER = "Choose at least one number";
+import { NO_NUMBER_SHOWN } from "../reportRefusalCopy";
+import { lacksANumber, type OfferedNumber } from "./sectionsDraft";
 
 interface MetricNumbersChoiceProps {
 	/** The metric the numbers belong to, which names their group. */
@@ -27,7 +26,7 @@ const MetricNumbersChoice: React.FC<Readonly<MetricNumbersChoiceProps>> = ({
 	onTick,
 }) => {
 	const missingId = useId();
-	const isMissing = !offered.some(({ ticked }) => ticked);
+	const isMissing = lacksANumber(offered);
 
 	return (
 		<Box>
@@ -54,7 +53,7 @@ const MetricNumbersChoice: React.FC<Readonly<MetricNumbersChoiceProps>> = ({
 			</FormGroup>
 			{isMissing && (
 				<FormHelperText id={missingId} error sx={{ mt: 0 }}>
-					{NO_NUMBER}
+					{NO_NUMBER_SHOWN}
 				</FormHelperText>
 			)}
 		</Box>

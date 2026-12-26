@@ -91,7 +91,7 @@ const ThroughputLines: React.FC<
 	);
 };
 
-/** The Work Items finished in each window and their average per day, compared on the average. */
+/** The Work Items finished in each window and their average per day, with the change on each. */
 const ThroughputPanel: React.FC<Readonly<ReportPanelProps>> = ({
 	title,
 	metric,

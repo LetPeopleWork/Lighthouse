@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { TERMINOLOGY_KEYS } from "../../../../../models/TerminologyKeys";
@@ -80,45 +80,39 @@ describe("the Sections step", () => {
 		);
 	});
 
-	it("says on the box itself why a metric the report never captured cannot be ticked", () => {
-		renderStep(
-			offering("cycle-time", "throughput"),
-			["throughput"],
-			["throughput"],
-		);
-
-		const neverCaptured = screen.getByRole("checkbox", { name: "Lead Time" });
-		expect(neverCaptured).toBeDisabled();
-		expect(neverCaptured).toHaveAccessibleDescription(NOT_CAPTURED);
-		expect(
-			screen.getByRole("checkbox", { name: "throughput" }),
-		).not.toHaveAccessibleDescription(NOT_CAPTURED);
-	});
-
-	it('shows "Arrivals" disabled and unticked with "Not captured for this report" on a report made before Arrivals existed', () => {
-		renderStep(
-			offering("cycle-time", "arrivals"),
-			["cycle-time"],
-			["cycle-time"],
-		);
-
-		const arrivals = screen.getByRole("checkbox", { name: "Arrivals" });
-		expect(arrivals).toBeDisabled();
-		expect(arrivals).not.toBeChecked();
-		expect(arrivals).toHaveAccessibleDescription(NOT_CAPTURED);
-	});
-
-	it("lets a metric the report shows but never captured be unticked", async () => {
+	it("says on the box itself which metrics the report never captured, and lets one it shows be unticked but not the other be ticked", async () => {
 		const onChange = renderStep(
-			offering("cycle-time", "throughput"),
+			offering("cycle-time", "throughput", "arrivals"),
 			["cycle-time", "throughput"],
 			["throughput"],
 		);
 
-		await userEvent.click(screen.getByRole("checkbox", { name: "Lead Time" }));
+		const neverCaptured = screen.getByRole("checkbox", { name: "Arrivals" });
+		expect(neverCaptured).toBeDisabled();
+		expect(neverCaptured).not.toBeChecked();
+		expect(neverCaptured).toHaveAccessibleDescription(NOT_CAPTURED);
+		expect(
+			screen.getByRole("checkbox", { name: "throughput" }),
+		).not.toHaveAccessibleDescription(NOT_CAPTURED);
+
+		const shownAllTheSame = screen.getByRole("checkbox", { name: "Lead Time" });
+		expect(shownAllTheSame).toHaveAccessibleDescription(NOT_CAPTURED);
+		await userEvent.click(shownAllTheSame);
 
 		expect(onChange).toHaveBeenCalledWith(
 			expect.objectContaining({ shownMetricKeys: ["throughput"] }),
+		);
+	});
+
+	it("takes a name of at most 200 characters", () => {
+		const onChange = renderStep(offering("cycle-time"), null);
+		const name = screen.getByRole("textbox", { name: "Name" });
+		expect(name).toHaveAttribute("maxlength", "200");
+
+		fireEvent.change(name, { target: { value: "Engagement start" } });
+
+		expect(onChange).toHaveBeenCalledWith(
+			expect.objectContaining({ name: "Engagement start" }),
 		);
 	});
 });

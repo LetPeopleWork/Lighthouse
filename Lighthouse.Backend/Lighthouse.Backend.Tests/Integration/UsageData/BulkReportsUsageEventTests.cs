@@ -58,15 +58,13 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
             "$geoip_disable",
         ];
 
-        [TestCase("AllReportsListed")]
-        [TestCase("ReportBulkCreationStarted")]
-        [TestCase("ReportBulkRemovalStarted")]
-        [TestCase("ReportCombinedPdfExportStarted")]
-        public async Task The_event_travels_with_its_name_and_nothing_else(string name)
+        // One of the four over the address: that each may carry nothing is proven on the declaration of every event.
+        [Test]
+        public async Task A_bulk_creation_travels_with_its_name_and_nothing_else()
         {
             var token = await ABrowserThatAgreedAsync();
 
-            using var handedIn = await HandInAsync(token, AnEvent(name, string.Empty));
+            using var handedIn = await HandInAsync(token, AnEvent("ReportBulkCreationStarted"));
             var answer = await handedIn.Content.ReadAsStringAsync();
             var messages = EveryMessageIn(await EverythingTheCollectorReceived());
 
@@ -78,22 +76,10 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(messages[0].GetProperty("event").GetString(), Is.EqualTo(name));
+                Assert.That(messages[0].GetProperty("event").GetString(), Is.EqualTo("ReportBulkCreationStarted"));
                 Assert.That(PropertyNames(messages[0].GetProperty("properties")), Is.EquivalentTo(EverythingThePageSaysTravels),
                     "nothing about the reports, their owners, how many there were or how a run ended may travel with the event");
             }
-        }
-
-        // Every event with every part it must not carry is proven on the declaration itself; this is the address refusing one.
-        [Test]
-        public async Task A_bulk_creation_carrying_anything_beside_its_name_is_refused()
-        {
-            var token = await ABrowserThatAgreedAsync();
-            await ThePlainEventIsAccepted(token, AnEvent("ReportBulkCreationStarted", string.Empty));
-
-            using var refused = await HandInAsync(token, AnEvent("ReportBulkCreationStarted", ",\"reportTemplate\":\"ThenAndNow\""));
-
-            await ThenItIsRefusedAndNothingIsForwarded(refused);
         }
 
         /// <summary>The name is the contract and the number is whatever is next when the slice lands, so this pins the order, never the number.</summary>
@@ -153,29 +139,8 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
 
         // --- Steps ---
 
-        private static string AnEvent(string name, string parts)
-            => $"{{\"events\":[{{\"name\":\"{name}\"{parts},\"offsetMs\":0,\"sequence\":0}}]}}";
-
-        private async Task ThePlainEventIsAccepted(string token, string body)
-        {
-            using var complete = await HandInAsync(token, body);
-            await EverythingTheCollectorReceived();
-            Outbound.Clear();
-
-            Assert.That(complete.StatusCode, Is.EqualTo(HttpStatusCode.NoContent),
-                "the bare event is accepted, so the refusal that follows is about what differs");
-        }
-
-        private async Task ThenItIsRefusedAndNothingIsForwarded(HttpResponseMessage refused)
-        {
-            var forwarded = EveryMessageIn(await EverythingTheCollectorReceived());
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
-                Assert.That(forwarded, Is.Empty);
-            }
-        }
+        private static string AnEvent(string name)
+            => $"{{\"events\":[{{\"name\":\"{name}\",\"offsetMs\":0,\"sequence\":0}}]}}";
 
         private static List<JsonElement> EveryMessageIn(string sent)
         {

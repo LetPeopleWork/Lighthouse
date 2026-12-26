@@ -13,7 +13,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
         IReadOnlyList<string> MetricKeysFor(LevelRole ownerRole);
 
-        /// <summary>Every section this type of report can show, in the order a report from before shows them.</summary>
+        /// <summary>Every section this type of report can show, in the order a report that stores no sections shows them.</summary>
         IReadOnlyList<OfferedSection> OfferedSections();
 
         ReportOutcome<string> Freeze(ReportOwner owner, NewReport request, ReportLayoutChoice layout, ReportCalendar calendar);

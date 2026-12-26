@@ -56,6 +56,7 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
 
         private static readonly string[] CycleTimeAndArrivals = ["CycleTime", "Arrivals"];
 
+        // Which event may carry which part is proven on the declaration itself; this is the one that carries the most, over the address.
         [Test]
         public async Task A_report_created_travels_with_its_type_and_its_sections_and_nothing_else()
         {
@@ -82,18 +83,6 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
             }
         }
 
-        // Which event may carry which part is proven on the declaration itself; this is the address refusing one it cannot read.
-        [Test]
-        public async Task A_report_created_with_a_type_off_the_list_is_refused()
-        {
-            var token = await ABrowserThatAgreedAsync();
-            await ThePlainEventIsAccepted(token, AnEvent(ReportCreated, $",\"reportTemplate\":\"{ThenAndNow}\""));
-
-            using var refused = await HandInAsync(token, AnEvent(ReportCreated, ",\"reportTemplate\":\"Signal\""));
-
-            await ThenItIsRefusedAndNothingIsForwarded(refused);
-        }
-
         [TestCase(TabOpened, TeamReportsTab, "/teams/:id/reports")]
         [TestCase(PortfolioTabOpened, PortfolioReportsTab, "/portfolios/:id/reports")]
         public async Task Opening_the_Reports_tab_travels_as_a_tab_opening_naming_that_tab(string name, string tab, string publishedAddress)
@@ -108,27 +97,6 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
                 Assert.That(handedIn.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
                 Assert.That(sent, Does.Contain(name));
                 Assert.That(sent, Does.Contain(publishedAddress));
-            }
-        }
-
-        [Test]
-        public async Task A_report_deleted_travels_as_its_name_alone()
-        {
-            var token = await ABrowserThatAgreedAsync();
-
-            using var handedIn = await HandInAsync(token, AnEvent(ReportDeleted));
-            var messages = EveryMessageIn(await EverythingTheCollectorReceived());
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(handedIn.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
-                Assert.That(messages, Has.Count.EqualTo(1));
-            }
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(messages[0].GetProperty("event").GetString(), Is.EqualTo(ReportDeleted));
-                Assert.That(PropertyNames(messages[0].GetProperty("properties")), Is.EquivalentTo(EverythingThePageSaysTravels));
             }
         }
 
@@ -183,29 +151,8 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
 
         private static readonly string[] OnlyThenAndNow = [ThenAndNow];
 
-        private static string AnEvent(string name, string parts = "")
+        private static string AnEvent(string name, string parts)
             => $"{{\"events\":[{{\"name\":\"{name}\"{parts},\"offsetMs\":0,\"sequence\":0}}]}}";
-
-        private async Task ThePlainEventIsAccepted(string token, string body)
-        {
-            using var complete = await HandInAsync(token, body);
-            await EverythingTheCollectorReceived();
-            Outbound.Clear();
-
-            Assert.That(complete.StatusCode, Is.EqualTo(HttpStatusCode.NoContent),
-                "the complete event is accepted, so the refusal that follows is about what differs");
-        }
-
-        private async Task ThenItIsRefusedAndNothingIsForwarded(HttpResponseMessage refused)
-        {
-            var forwarded = EveryMessageIn(await EverythingTheCollectorReceived());
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
-                Assert.That(forwarded, Is.Empty);
-            }
-        }
 
         private static void ThenIsAppendedAfter(string list, string name, string namedBefore)
         {

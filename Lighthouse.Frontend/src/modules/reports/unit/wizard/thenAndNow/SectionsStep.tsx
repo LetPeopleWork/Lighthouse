@@ -2,21 +2,20 @@ import { FormGroup, FormHelperText, Stack, TextField } from "@mui/material";
 import type React from "react";
 import { useTerminology } from "../../../../../services/TerminologyContext";
 import { metricNameOf } from "../../panels/reportPanelRegistry";
+import { NO_SECTION_SHOWN } from "../reportRefusalCopy";
 import type { ReportTypeStepProps } from "../reportTypes";
 import MetricNumbersChoice from "./MetricNumbersChoice";
 import SectionRow from "./SectionRow";
 import {
 	isCaptured,
-	nameOf,
 	offeredMetricsOf,
 	offeredNumbersOf,
 	shownMetricsOf,
-	type ThenAndNowDraft,
 	withMetricTicked,
 	withNumberTicked,
-} from "./thenAndNowDraft";
+} from "./sectionsDraft";
+import { nameOf, type ThenAndNowDraft } from "./thenAndNowDraft";
 
-const NO_SECTION = "Choose at least one section";
 const NAME_MAX_LENGTH = 200;
 
 const SectionsStep: React.FC<
@@ -59,7 +58,7 @@ const SectionsStep: React.FC<
 					);
 				})}
 				{shown.length === 0 && (
-					<FormHelperText error>{NO_SECTION}</FormHelperText>
+					<FormHelperText error>{NO_SECTION_SHOWN}</FormHelperText>
 				)}
 			</FormGroup>
 			<TextField

@@ -417,6 +417,9 @@ export const theThenLengthField = async () =>
 export const theNameField = async () =>
 	within(await theWizard()).findByRole("textbox", { name: "Name" });
 
+export const enterName = async (name: string) =>
+	fireEvent.change(await theNameField(), { target: { value: name } });
+
 export const chooseThenEnd = async (date: string) =>
 	fireEvent.change(await theThenEndField(), { target: { value: date } });
 

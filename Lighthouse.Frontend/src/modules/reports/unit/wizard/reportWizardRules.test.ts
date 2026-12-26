@@ -18,7 +18,7 @@ import {
 } from "./reportWizardRules";
 
 const type = reportTypes["then-and-now"];
-const [thenStep, metricsAndNameStep] = type.steps;
+const [thenStep, sectionsStep] = type.steps;
 
 const templates: IReportTemplates = {
 	today: "2026-10-02",
@@ -53,7 +53,7 @@ describe("whether a step lets the reader move on", () => {
 	it("holds every step until today's bounds have been read", () => {
 		expect(canMoveOn(undefined, false, draft, undefined)).toBe(false);
 		expect(canMoveOn(thenStep, true, draft, undefined)).toBe(false);
-		expect(canMoveOn(metricsAndNameStep, false, draft, undefined)).toBe(false);
+		expect(canMoveOn(sectionsStep, false, draft, undefined)).toBe(false);
 	});
 
 	it("lets the reader move on from the Type step once the bounds are read", () => {

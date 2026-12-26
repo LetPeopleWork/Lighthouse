@@ -8,6 +8,6 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
     public sealed record ReportSectionDetails(string Id, ReportMetricSettingsDetails? MetricSettings)
     {
         public static ReportSectionDetails Of(ReportSection section)
-            => new(section.Id, section.Numbers.Count > 0 ? new ReportMetricSettingsDetails(section.Numbers) : null);
+            => new(section.Id, section.HasAChoice ? new ReportMetricSettingsDetails(section.Numbers) : null);
     }
 }

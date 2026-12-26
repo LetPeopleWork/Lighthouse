@@ -2,7 +2,6 @@ import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type {
 	IReport,
 	IReportWindow,
-	ReportMetricKey,
 	ReportMetricSide,
 } from "../models/Report";
 import {
@@ -11,7 +10,7 @@ import {
 	type MetricLines,
 	summariseChange,
 } from "./panels/changeSummary";
-import { numberNameOf, panelFor } from "./panels/reportPanelRegistry";
+import { numberNameOf, panelTitleOf } from "./panels/reportPanelRegistry";
 import { shownSectionsOf } from "./panels/shownSections";
 import { lineComparisonsOf } from "./panels/thenNowComparison";
 import { windowDaysOf } from "./wizard/thenAndNow/thenAndNowDraft";
@@ -94,16 +93,13 @@ const judgedLinesOf = (
 		];
 	});
 
-const titleOf = (key: ReportMetricKey, getTerm: (key: string) => string) =>
-	panelFor(key)?.titleOf(getTerm) ?? key;
-
 /** The shown metrics grouped by which way their shown numbers moved, each group naming them as their panels are titled. */
 export const changeGroupLinesOf = (
 	report: IReport,
 	getTerm: (key: string) => string,
 ): readonly { readonly kind: ChangeKind; readonly text: string }[] =>
 	summariseChange(judgedLinesOf(report, "shown")).map(({ kind, keys }) => {
-		const names = keys.map((key) => titleOf(key, getTerm));
+		const names = keys.map((key) => panelTitleOf(key, getTerm));
 		return { kind, text: `${CHANGE_WORDS[kind]}: ${names.join(", ")}` };
 	});
 
@@ -119,7 +115,7 @@ export const hiddenWorseLineOf = (
 	if (worse.length === 0) return null;
 	const named = worse.map(({ key, lines }) => {
 		const numbers = lines.map((number) => numberNameOf(key, number));
-		return `${titleOf(key, getTerm)} (${numbers.join(", ")})`;
+		return `${panelTitleOf(key, getTerm)} (${numbers.join(", ")})`;
 	});
 	return `Not shown, but got worse: ${named.join(", ")}`;
 };

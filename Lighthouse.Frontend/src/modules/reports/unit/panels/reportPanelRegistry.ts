@@ -28,57 +28,49 @@ export interface ReportPanelProps {
 	directionOfGood: DirectionOfGood;
 }
 
+type TermOf = (key: string) => string;
+
 export interface ReportPanelDefinition {
 	component: React.FC<Readonly<ReportPanelProps>>;
-	titleOf: (getTerm: (key: string) => string) => string;
+	/** What the metric is called: the instance's word for it, or a fixed name where it has none. */
+	nameOf: (getTerm: TermOf) => string;
+	/** The panel's title, where it says more than the metric's name. */
+	titleOf?: (getTerm: TermOf) => string;
 	directionOfGood: DirectionOfGood;
 	/** Every line the panel can draw a change mark on, in its row order. */
 	changeLines: readonly ReportPanelLine[];
 }
 
-const ARRIVALS_NAME = "Arrivals";
-
-/** Each metric is named in the instance's words, or by a fixed name it has no term for. */
-const METRIC_CATALOG: readonly (
-	| { key: ReportMetricKey; nameTermKey: string }
-	| { key: ReportMetricKey; fixedName: string }
-)[] = [
-	{ key: "cycle-time", nameTermKey: TERMINOLOGY_KEYS.CYCLE_TIME },
-	{ key: "throughput", nameTermKey: TERMINOLOGY_KEYS.THROUGHPUT },
-	{ key: "wip", nameTermKey: TERMINOLOGY_KEYS.WIP },
-	{ key: "work-item-age", nameTermKey: TERMINOLOGY_KEYS.WORK_ITEM_AGE },
-	{ key: "arrivals", fixedName: ARRIVALS_NAME },
-];
-
 /** One entry per metric this version can show; a report from a later version may still name a key with none. */
 export const reportPanelRegistry = {
 	"cycle-time": {
 		component: CycleTimePanel,
-		titleOf: (getTerm) => getTerm(TERMINOLOGY_KEYS.CYCLE_TIME),
+		nameOf: (getTerm) => getTerm(TERMINOLOGY_KEYS.CYCLE_TIME),
 		directionOfGood: "lower",
 		changeLines: PERCENTILES,
 	},
 	throughput: {
 		component: ThroughputPanel,
-		titleOf: (getTerm) => getTerm(TERMINOLOGY_KEYS.THROUGHPUT),
+		nameOf: (getTerm) => getTerm(TERMINOLOGY_KEYS.THROUGHPUT),
 		directionOfGood: "higher",
 		changeLines: CHANGE_LINES,
 	},
 	wip: {
 		component: WipPanel,
-		titleOf: (getTerm) => getTerm(TERMINOLOGY_KEYS.WIP),
+		nameOf: (getTerm) => getTerm(TERMINOLOGY_KEYS.WIP),
 		directionOfGood: "lower",
 		changeLines: SPREAD_LINES,
 	},
 	"work-item-age": {
 		component: WorkItemAgePanel,
+		nameOf: (getTerm) => getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE),
 		titleOf: (getTerm) => `Total ${getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE)}`,
 		directionOfGood: "lower",
 		changeLines: SPREAD_LINES,
 	},
 	arrivals: {
 		component: ArrivalsPanel,
-		titleOf: () => ARRIVALS_NAME,
+		nameOf: () => "Arrivals",
 		directionOfGood: "lower",
 		changeLines: ARRIVALS_CHANGE_LINES,
 	},
@@ -93,15 +85,13 @@ export const panelFor = (
 		>
 	)[key];
 
-/** What a metric is called: the instance's word for it, a fixed name, or for a metric from a later version its key. */
-export const metricNameOf = (
-	key: ReportMetricKey,
-	getTerm: (key: string) => string,
-): string => {
-	const entry = METRIC_CATALOG.find((candidate) => candidate.key === key);
-	if (entry === undefined) return key;
-	return "fixedName" in entry ? entry.fixedName : getTerm(entry.nameTermKey);
-};
+/** What a metric is called; one from a later version goes by its key. */
+export const metricNameOf = (key: ReportMetricKey, getTerm: TermOf): string =>
+	panelFor(key)?.nameOf(getTerm) ?? key;
+
+/** What a metric's panel is titled, which is also how the header names it. */
+export const panelTitleOf = (key: ReportMetricKey, getTerm: TermOf): string =>
+	panelFor(key)?.titleOf?.(getTerm) ?? metricNameOf(key, getTerm);
 
 /** What a number of a metric is called on its own: its panel's label, led by a capital; nothing for one no panel draws. */
 export const numberNameOf = (

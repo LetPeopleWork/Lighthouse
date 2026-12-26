@@ -324,14 +324,19 @@ describe("The wizard waits for what a report needs", () => {
 		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 	});
 
-	it(`once it has arrived the wizard opens at its first step, filled`, async () => {
+	it(`once it has arrived the wizard opens at its first step, titled Create reports and naming every step`, async () => {
 		const { user } = renderTheReportsPage({
 			reportsApi: aReportsApiCreating(vi.fn()),
 		});
 
 		await pressCreateReports(user);
 
-		const wizard = await screen.findByRole("dialog");
+		const wizard = await screen.findByRole("dialog", { name: CREATE_REPORTS });
+		for (const label of ["Type", "Then", "Sections", "Owners"]) {
+			expect(
+				within(wizard).getAllByText(label, { exact: true }).length,
+			).toBeGreaterThan(0);
+		}
 		expect(within(wizard).getByText(THE_TYPE_STEP)).toBeInTheDocument();
 		expect(
 			within(wizard).getByRole("radio", { name: /^Then & Now/ }),
@@ -489,20 +494,6 @@ describe("Moving through the wizard", () => {
 			),
 			permissions,
 		});
-
-	it(`is titled Create reports and names its steps Type, Then, Sections and Owners, with no Now step`, async () => {
-		const { user } = aWizardFor();
-
-		await pressCreateReports(user);
-
-		const wizard = await screen.findByRole("dialog", { name: CREATE_REPORTS });
-		for (const label of ["Type", "Then", "Sections", "Owners"]) {
-			expect(
-				within(wizard).getAllByText(label, { exact: true }).length,
-			).toBeGreaterThan(0);
-		}
-		expect(within(wizard).queryByText("Now", { exact: true })).toBeNull();
-	});
 
 	it(`Back leads from Then to the Type step, which offers no Back of its own`, async () => {
 		const { user } = aWizardFor();

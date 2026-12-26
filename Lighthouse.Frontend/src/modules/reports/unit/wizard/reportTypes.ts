@@ -10,16 +10,18 @@ import type {
 } from "../../models/Report";
 import type { IReportCreationOptions } from "../../models/ReportsAcrossOwners";
 import SectionsStep from "./thenAndNow/SectionsStep";
-import ThenStep from "./thenAndNow/ThenStep";
 import {
 	everyShownMetricHasANumber,
+	shownMetricsOf,
+} from "./thenAndNow/sectionsDraft";
+import ThenStep from "./thenAndNow/ThenStep";
+import {
 	lengthOf,
 	nameOf,
 	newReportForOwnersOf,
 	newReportOf,
 	newThenAndNowDraft,
 	reportChangeOf,
-	shownMetricsOf,
 	type ThenAndNowDraft,
 	thenAndNowDraftOf,
 	thenEndOf,
