@@ -50,3 +50,20 @@ changed: 19 of 21 caught (90.5 %).
 - Six mutants on the changed lines did not compile (`unit is Team` and `unit is Portfolio` turned round, and blocks removed), so Stryker says nothing
   about them. The choice of the level is pinned by exact values in `PercentileFamiliesTest`: the families, the lookback and the items of each level.
 - The other survivors stand on lines B2 did not change.
+
+## B3: the callers outside Flow metrics ask the new contracts
+
+Run 2026-12-26 at `97b5afaf4`, config `stryker.6378-b3.backend.json`, fast test classes only, 9 min 53 s, on a copy of the committed state. Whole
+files: 83.13 %. On the lines B3 changed: 9 of 9 caught (100 %).
+
+- Few mutants fall on the changed lines, because most of them only hand a unit, two dates and a filter mode on, and Stryker does not change
+  arguments. The independent review found that gap: a start date moved by one day passed. Commit `5fa724530` closed it, and there every route of the
+  three metrics controllers was broken by hand, start and end, with a failing test each time.
+- Two mutants did not compile (`Count` to `Sum` over a condition, in the two Reports series).
+- The survivors stand on lines B3 did not change.
+
+**The slow test classes of B3:** two classes (33 test cases) moved off the web host, one wire contract test stays for the run charts.
+`MetricsEndpointIntegrationTest` stays: it reads the telemetry endpoint, which only a started host has. The host compared every old check with what
+proves it now and found none missing.
+
+**Answers:** `metrics-answers-compare e36b25396 dda0b51bf` is identical, 366 responses and 3 snapshot tables. Only tests and records changed after it.
