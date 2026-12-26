@@ -1,9 +1,8 @@
-using System.Reflection;
 using Lighthouse.Backend.Cache;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
@@ -121,88 +120,27 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         /// <summary>
-        /// Asks the metrics caches the way a metrics service does, always handing over a plain Unit. The two classes are
-        /// found by name and their methods by what they take and return, so that a missing one is a failed check
-        /// that says what is missing instead of a test project that does not compile.
+        /// Asks the metrics caches the way a metrics class does, always handing over a plain Unit, with a time that
+        /// moves only when a test moves it.
         /// </summary>
         private sealed class RememberedMetrics
         {
-            private const string Application = "Lighthouse.Backend.Modules.FlowMetrics.Application";
-
             private readonly FakeTimeProvider time = new(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero));
 
-            private readonly object cachesOfAllUnits;
-
-            private readonly MethodInfo cacheOfAUnit;
-
-            private readonly MethodInfo rememberedOrCalculated;
-
-            private readonly MethodInfo dropAllOfAUnit;
+            private readonly UnitMetricsCaches cachesOfAllUnits;
 
             public RememberedMetrics(int leafUnitRefreshMinutes, int upperUnitRefreshMinutes)
             {
-                var unitMetricsCaches = TypeNamed("UnitMetricsCaches", "gives a unit the metrics cache with the lifetime of its level");
-                var metricsCache = TypeNamed("MetricsCache", "remembers and drops the metrics of a unit for one lifetime");
-
-                var constructor = unitMetricsCaches.GetConstructor([typeof(Cache<string, object>), typeof(IAppSettingService)])
-                    ?? throw new AssertionException("UnitMetricsCaches cannot be built from the process-wide Cache<string, object> and IAppSettingService. It needs exactly these two: where metrics are remembered, and the refresh interval of each level.");
-
-                cacheOfAUnit = TheOnlyMethodOf(unitMetricsCaches, "takes a Unit and returns its MetricsCache",
-                    method => method.ReturnType == metricsCache && method.GetParameters() is [{ ParameterType: var only }] && only == typeof(Unit));
-                rememberedOrCalculated = TheOnlyMethodOf(metricsCache, "takes the unit, a metric name and a Func<TMetric> that calculates the metric, and returns the TMetric",
-                    method => method.IsGenericMethodDefinition && method.GetGenericArguments().Length == 1 && method.GetParameters().Any(IsTheCalculation));
-                dropAllOfAUnit = TheOnlyMethodOf(metricsCache, "takes the unit, returns nothing and drops all its metrics",
-                    method => method.ReturnType == typeof(void) && method.GetParameters().Any(NamesTheUnit) && !method.GetParameters().Any(parameter => parameter.ParameterType == typeof(string)));
-
-                cachesOfAllUnits = constructor.Invoke([new Cache<string, object>(time), RefreshedEvery(leafUnitRefreshMinutes, upperUnitRefreshMinutes)]);
+                cachesOfAllUnits = new UnitMetricsCaches(new Cache<string, object>(time), RefreshedEvery(leafUnitRefreshMinutes, upperUnitRefreshMinutes));
             }
 
             /// <returns>The remembered answer, or <paramref name="calculated"/> when none is remembered.</returns>
-            public string? Ask(Unit unit, string metric, string calculated)
-                => (string?)Call(rememberedOrCalculated.MakeGenericMethod(typeof(string)), unit, metric, () => calculated);
+            public string Ask(Unit unit, string metric, string calculated)
+                => cachesOfAllUnits.Of(unit).GetOrCalculate(unit, metric, () => calculated, NullLogger.Instance);
 
-            public void Drop(Unit unit) => Call(dropAllOfAUnit, unit);
+            public void Drop(Unit unit) => cachesOfAllUnits.Of(unit).Drop(unit, NullLogger.Instance);
 
             public void LetTimePass(TimeSpan duration) => time.Advance(duration);
-
-            private object? Call(MethodInfo method, Unit unit, string? metric = null, Func<string>? calculate = null)
-            {
-                var cache = cacheOfAUnit.Invoke(cachesOfAllUnits, [unit]);
-
-                return method.Invoke(cache, [.. method.GetParameters().Select(parameter => ArgumentFor(parameter, unit, metric, calculate))]);
-            }
-
-            private static object? ArgumentFor(ParameterInfo parameter, Unit unit, string? metric, Func<string>? calculate)
-            {
-                return parameter.ParameterType switch
-                {
-                    var type when type == typeof(Unit) => unit,
-                    var type when type == typeof(UnitId) => UnitId.Of(unit),
-                    var type when type == typeof(string) => metric,
-                    var type when type == typeof(Func<string>) => calculate,
-                    var type when type == typeof(ILogger) => NullLogger.Instance,
-                    var type => throw new AssertionException($"MetricsCache.{parameter.Member.Name} asks for a {type.Name}. A metric is named by its unit and its metric name alone; besides those it may take the calculation and a logger."),
-                };
-            }
-
-            private static bool IsTheCalculation(ParameterInfo parameter)
-                => parameter.ParameterType.IsGenericType && parameter.ParameterType.GetGenericTypeDefinition() == typeof(Func<>);
-
-            private static bool NamesTheUnit(ParameterInfo parameter)
-                => parameter.ParameterType == typeof(Unit) || parameter.ParameterType == typeof(UnitId);
-
-            private static Type TypeNamed(string name, string purpose)
-                => typeof(Unit).Assembly.GetType($"{Application}.{name}")
-                    ?? throw new AssertionException($"{Application}.{name} does not exist, so no unit gets a metrics cache of its own. Add the class: it {purpose}.");
-
-            private static MethodInfo TheOnlyMethodOf(Type type, string description, Func<MethodInfo, bool> matches)
-            {
-                var found = type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Where(matches).ToList();
-
-                return found.Count == 1
-                    ? found[0]
-                    : throw new AssertionException($"{type.Name} needs exactly one public method that {description}, but has {found.Count}.");
-            }
 
             private static IAppSettingService RefreshedEvery(int leafUnitMinutes, int upperUnitMinutes)
             {
