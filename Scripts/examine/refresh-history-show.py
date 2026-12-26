@@ -167,6 +167,15 @@ def main():
         return
     if not os.path.exists(f"{SERVER}/wwwroot/index.html"):
         raise SystemExit("The pages are not built. Run 'pnpm build' in Lighthouse.Frontend first.")
+    # A worktree's first build can run before the migrations exist, and later builds then keep a list of the server's
+    # parts without them, so the server cannot start. Removing such a list makes the build write it again.
+    for folder in ("bin", "obj"):
+        parts = f"{SERVER}/{folder}/Debug/net11.0/linux-x64/Lighthouse.deps.json"
+        if os.path.exists(parts):
+            with open(parts) as listed:
+                complete = "Lighthouse.Migrations.Sqlite" in listed.read()
+            if not complete:
+                os.remove(parts)
     # The server takes the built migrations from a folder, so those are built first.
     for project in ("Lighthouse.Migrations.Sqlite", "Lighthouse.Migrations.Postgres", "Lighthouse.Backend"):
         built = subprocess.run(["dotnet", "build", f"{REPO}/Lighthouse.Backend/{project}"], capture_output=True, text=True)

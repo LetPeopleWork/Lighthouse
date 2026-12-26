@@ -32,6 +32,17 @@ const open = async (prepare = async () => {}) => {
 const panelOf = (page) => page.getByTestId("refresh-history-panel");
 const listOf = (page) => panelOf(page).getByRole("combobox");
 
+// Icons are drawings as well, but only a chart has text in it.
+const chartOf = (page) => panelOf(page).locator("svg:has(text)").first();
+
+const axisNames = (page) =>
+	chartOf(page).locator(".MuiChartsAxis-label").allTextContents();
+
+const captions = async (page) =>
+	(await panelOf(page).innerText())
+		.split("\n")
+		.filter((line) => /^(Total|Avg|Min|Max) /.test(line));
+
 const look = async (page, when) => {
 	const panel = panelOf(page);
 	const shown = (await panel.count()) > 0;
@@ -59,7 +70,7 @@ const names = async () => {
 	const page = await open();
 	await printEntries(page);
 	// An axis leaves out a label that has no room, so each bar is pointed at and its own label is read.
-	const bars = panelOf(page).locator("svg").first();
+	const bars = chartOf(page);
 	await bars.waitFor();
 	const box = await bars.boundingBox();
 	const found = [];
@@ -75,6 +86,9 @@ const names = async () => {
 		}
 	}
 	say(`  the bars, from left to right: ${JSON.stringify(found)}`);
+	say(
+		`  the overview's captions: ${JSON.stringify(await captions(page))}, its axes: ${JSON.stringify(await axisNames(page))}`,
+	);
 	await page.mouse.move(5, 5);
 	for (const unit of details.oneUnitPerLevel) {
 		await listOf(page).click();
@@ -85,9 +99,8 @@ const names = async () => {
 			.first()
 			.click();
 		await panelOf(page).getByText("Total Runs").waitFor();
-		const text = (await panelOf(page).innerText()).split("\n");
 		say(
-			`  ${await listOf(page).innerText()} chosen, its figures: ${JSON.stringify(text.filter((line) => line.startsWith("Max ")))}`,
+			`  ${await listOf(page).innerText()} chosen, its captions: ${JSON.stringify(await captions(page))}, the chart's axes: ${JSON.stringify(await axisNames(page))}`,
 		);
 	}
 };
