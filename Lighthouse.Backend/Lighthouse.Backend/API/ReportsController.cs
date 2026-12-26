@@ -25,19 +25,8 @@ namespace Lighthouse.Backend.API
         public async Task<ActionResult<ReportCreationOptions>> GetCreationOptions()
             => Ok(queries.CreationOptions(await ReadableOwners()).Value);
 
-        private async Task<IReadOnlyCollection<ReportOwner>> ReadableOwners()
-        {
-            var everyOwner = owners.All();
-            var leafUnitIds = everyOwner.Where(row => !row.Owner.Unit.IsUpper).Select(row => row.Owner.Id).ToArray();
-            var upperUnitIds = everyOwner.Where(row => row.Owner.Unit.IsUpper).Select(row => row.Owner.Id).ToArray();
-
-            var readableLeafUnitIds = (await rbacAdministrationService.GetReadableTeamIdsAsync(User, leafUnitIds, HttpContext.RequestAborted)).ToHashSet();
-            var readableUpperUnitIds = (await rbacAdministrationService.GetReadableUpperUnitIdsAsync(User, upperUnitIds, HttpContext.RequestAborted)).ToHashSet();
-
-            return [.. everyOwner
-                .Select(row => row.Owner)
-                .Where(owner => owner.Unit.IsUpper ? readableUpperUnitIds.Contains(owner.Id) : readableLeafUnitIds.Contains(owner.Id))];
-        }
+        private Task<IReadOnlyCollection<ReportOwner>> ReadableOwners()
+            => new ReadableReportOwners(owners, new ReportOwnerReadAccess(rbacAdministrationService, User)).All(HttpContext.RequestAborted);
 
         [CheckedInHandler("Write access is checked for each Team or Portfolio named, and one the caller may not change is refused.")]
         [HttpPost("bulk")]

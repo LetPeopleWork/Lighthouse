@@ -109,6 +109,8 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "IReportNoteQueries",
                 "IReportNoteStore",
                 "IReportOwnerLookup",
+                "IReportOwnerReadAccess",
+                "ReadableReportOwners",
                 "IReportOwnerWriteAccess",
                 "IReportQueries",
                 "IReportReader",

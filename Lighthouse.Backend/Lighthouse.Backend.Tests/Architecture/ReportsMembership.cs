@@ -142,6 +142,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             .. PortFile("IReportBulkCommands.cs", "IReportBulkCommands"),
             .. PortFile("IReportBulkRemover.cs", "IReportBulkRemover"),
             .. PortFile("IReportCallerRights.cs", "IReportCallerRights"),
+            .. PortFile("IReportOwnerReadAccess.cs", "IReportOwnerReadAccess"),
+            .. File(ImplementationNamespace, ReportsLayer.Application, "ReadableReportOwners.cs", "ReadableReportOwners"),
             .. PortFile("IReportCommands.cs", "IReportCommands", "ReportEdit"),
             .. PortFile("IReportMetric.cs", "IReportMetric"),
             .. PortFile("IReportMetricSeries.cs", "IReportMetricSeries", "CycleTimePercentiles"),
