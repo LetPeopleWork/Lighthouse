@@ -329,8 +329,8 @@ Conventions for every Story: `@infrastructure` · `job_id: infrastructure-only` 
 - infrastructure_rationale: Team and Portfolio metrics share behaviour through a base class, so a change to the base silently changes both. Composition makes the shared parts named collaborators.
 - Elevator Pitch. **Before**: `TeamMetricsService : BaseMetricsService`. **After**: no `BaseMetricsService`. Team and Portfolio metrics compose shared calculators and queries, and `TeamMetricsService`'s S107 suppression is gone. **Decision enabled**: the frontend mirror (FE4 `BaseMetricsService` split) follows the same shape.
 - AC:
-  - [ ] `BaseMetricsService` deleted, with shared behaviour in composed collaborators.
-  - [ ] Metrics responses unchanged. Mutation score held.
+  - [x] `BaseMetricsService` deleted, with shared behaviour in composed collaborators. The two services per level are gone as well (2026-12-27).
+  - [x] Metrics responses unchanged. Mutation score held. The answers the maintainer called errors were changed on purpose in part A.
 
 #### S07c — Evaluate `WorkTrackingSystemOptionsOwner` → `WorkTrackingOptions` value object
 

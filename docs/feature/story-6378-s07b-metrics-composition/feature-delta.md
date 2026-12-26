@@ -76,19 +76,19 @@ Story would add a suppression instead of removing one. D5 answers it.
 
 ## Wave: DESIGN / [REF] Checklist (ticked through DELIVER)
 
-- [ ] Behaviour-free: routes, DTO shapes, answers, cache lifetimes and domain-event reactions unchanged. Cache keys are
+- [x] Behaviour-free: routes, DTO shapes, answers, cache lifetimes and domain-event reactions unchanged. Cache keys are
       in memory only and may change their spelling, never whose entry is whose. Existing
       tests stay green unmodified, apart from construction sites, wirings and tests that move with their code.
-- [ ] Ratchet in the same commit range that makes it pass; inline lists, compared both ways, never loosened.
-- [ ] Moves separate from edits (`refactor(metrics): move …`, then the edit).
+- [x] Ratchet in the same commit range that makes it pass; inline lists, compared both ways, never loosened.
+- [x] Moves separate from edits (`refactor(metrics): move …`, then the edit).
 - [x] Every number re-counted before designing.
-- [ ] Mutation per slice on frozen code: no survivor or uncovered mutant added in moved code, 80 % or more on new code.
-- [ ] `ARCHITECTURE.md` §6 ("`BaseMetricsService` and subclasses"), `brief.md`, `c4-diagrams.md` and ADR-270 updated in the
+- [x] Mutation per slice on frozen code: no survivor or uncovered mutant added in moved code, 80 % or more on new code.
+- [x] `ARCHITECTURE.md` §6 ("`BaseMetricsService` and subclasses"), `brief.md`, `c4-diagrams.md` and ADR-270 updated in the
       same change; ADR-021, 024, 054 and 061 point to ADR-302.
-- [ ] One context at a time: only Flow metrics changes; other modules only switch the contract they call (B3).
-- [ ] Names follow the glossary; nothing new is named after Team or Portfolio.
-- [ ] Cross-cutting answers below re-checked before close-out.
-- [ ] No release note. No performance claim, so no before/after timing.
+- [x] One context at a time: only Flow metrics changes; other modules only switch the contract they call (B3).
+- [x] Names follow the glossary; nothing new is named after Team or Portfolio.
+- [x] Cross-cutting answers below re-checked before close-out.
+- [x] No release note. No performance claim, so no before/after timing.
 
 ## Wave: DESIGN / What the base class holds today
 
