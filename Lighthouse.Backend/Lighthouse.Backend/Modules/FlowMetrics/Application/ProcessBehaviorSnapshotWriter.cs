@@ -40,6 +40,11 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         // Feature Size describes how big a portfolio's items are, and there is no team-side read
         // method to call for it. Dropping a line here is a silent capability loss, so the recorder
         // tests assert the exact family SET each scope produces.
+        public IReadOnlyList<ProcessBehaviorFamilyReader> FamiliesFor(Unit unit)
+        {
+            return [];
+        }
+
         public IReadOnlyList<ProcessBehaviorFamilyReader> FamiliesFor(Team team)
         {
             var lookbackDays = LookbackDaysFor(team);

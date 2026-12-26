@@ -15,6 +15,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     /// </summary>
     public interface IProcessBehaviorSnapshotWriter
     {
+        /// <summary>The families a unit records, each carrying the window span a day of its level covers.</summary>
+        IReadOnlyList<ProcessBehaviorFamilyReader> FamiliesFor(Unit unit);
+
         /// <summary>The families a team records, each carrying the window span a team's day covers.</summary>
         IReadOnlyList<ProcessBehaviorFamilyReader> FamiliesFor(Team team);
 

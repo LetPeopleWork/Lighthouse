@@ -15,6 +15,11 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     /// </summary>
     public static class PercentileFamilies
     {
+        public static IReadOnlyList<PercentileFamilyReader> For(Unit unit, IUnitMetrics metrics)
+        {
+            return [];
+        }
+
         public static IReadOnlyList<PercentileFamilyReader> For(Team team, ITeamMetricsService metrics)
         {
             return

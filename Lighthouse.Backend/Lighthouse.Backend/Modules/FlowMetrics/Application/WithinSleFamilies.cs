@@ -12,6 +12,11 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     /// </summary>
     public static class WithinSleFamilies
     {
+        public static WithinSleFamilyReader For(Unit unit, ILeafUnitItems leafUnitItems, IUpperUnitItems upperUnitItems, ILighthouseClock clock)
+        {
+            return new WithinSleFamilyReader((_, _) => [], () => null);
+        }
+
         public static WithinSleFamilyReader For(Team team, ITeamMetricsService metrics, ILighthouseClock clock)
         {
             return new WithinSleFamilyReader(

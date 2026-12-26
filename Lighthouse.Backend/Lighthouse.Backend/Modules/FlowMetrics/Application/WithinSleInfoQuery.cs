@@ -9,6 +9,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 {
     public sealed class WithinSleInfoQuery(ITeamMetricsService teamMetrics, IUpperUnitMetricsService portfolioMetrics, ILighthouseClock clock) : IWithinSleInfoQuery
     {
+        public WithinSleInfoDto GetFor(Unit unit, DateTime startDate, DateTime endDate)
+        {
+            var noComparison = new InfoWidgetComparisonDto("none", "Within SLE", null, null, null, null, null, []);
+
+            return new WithinSleInfoDto(WithinSleVerdict.NoSle, 0, 0, null, null, null, noComparison, 0);
+        }
+
         public WithinSleInfoDto GetForTeam(Team team, DateTime startDate, DateTime endDate)
             => Answer(WithinSleFamilies.For(team, teamMetrics, clock), startDate, endDate);
 
