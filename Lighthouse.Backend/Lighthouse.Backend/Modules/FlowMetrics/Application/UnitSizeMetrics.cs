@@ -136,7 +136,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 .Select(f => f.SizeFor(leafUnit.Id))
                 .ToList();
 
-            return PercentilesOf(sizes);
+            return StandardPercentiles.PercentilesOrNone(sizes);
         }
 
         private IEnumerable<PercentileValue> PercentilesOfAnUpperUnit(Portfolio upperUnit, DateTime startDate, DateTime endDate)
@@ -149,12 +149,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 var sizeOfEach = itemSizes.OfNow(closedFeaturesInDateRange);
                 var sizes = closedFeaturesInDateRange.Select(f => sizeOfEach[f]).Where(s => s > 0).ToList();
 
-                return PercentilesOf(sizes);
+                return StandardPercentiles.PercentilesOrNone(sizes);
             }, logger);
         }
-
-        private static IEnumerable<PercentileValue> PercentilesOf(List<int> sizes)
-            => sizes.Count == 0 ? [] : StandardPercentiles.BuildPercentiles(sizes);
 
         private FeatureSizePercentilesInfoDto ComparisonWithThePeriodBefore(Unit unit, DateTime startDate, DateTime endDate)
         {
