@@ -26,7 +26,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
     /// registers what differs from one scenario to the next itself: the settings, the licence and the repository of
     /// Features.
     /// </summary>
-    internal static class MetricsServicesWiring
+    internal static class FlowMetricsWiring
     {
         public static IServiceCollection AddMetricsServices(this IServiceCollection services)
         {

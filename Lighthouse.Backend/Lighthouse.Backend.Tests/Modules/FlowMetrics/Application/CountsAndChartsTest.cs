@@ -13,7 +13,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
     /// of the next day.
     /// </summary>
     [TestFixture]
-    public class CountsAndChartsWithoutAMetricsServiceTest
+    public class CountsAndChartsTest
     {
         private const string ReadyForRelease = "Ready for Release";
 
