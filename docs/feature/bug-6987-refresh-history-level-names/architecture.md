@@ -38,6 +38,18 @@ Create
 
 None.
 
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/refreshHistoryDataset\.ts
+
+Create
+
+None.
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/refreshHistoryDataset\.test\.ts
+
+Create
+
+None.
+
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Contracts\/RefreshHistoryEntry\.cs
 
 Create
@@ -63,12 +75,6 @@ Extend
 None.
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/SystemInfo\/RefreshHistorySection\.findings\.test\.tsx
-
-Extend
-
-None.
-
-Lighthouse\.Frontend\/src\/pages\/Settings\/SystemInfo\/RefreshHistorySection\.skippedForecasts\.test\.tsx
 
 Extend
 

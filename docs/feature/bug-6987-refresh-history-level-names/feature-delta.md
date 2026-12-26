@@ -5,7 +5,8 @@
 - D1. Entries read `<the organisation's word for the level>: <unit name>`, ordered from the lowest level up, by name
   within a level, with the forecasts last (sketch option A). The bars of the overview use the same labels and order.
 - D2. The fix stays on REST. Moving Refresh History to GraphQL is Story 6962.
-- D3. Rigor: `standard` (Sonnet writes, Haiku reviews). Pause before the push.
+- D3. Rigor: `standard` (Sonnet writes, Haiku reviews). Mutation testing runs once, at the end. Push when all gates, the review and
+  EXAMINE are green (given on entering AFK mode; replaces an earlier pause before the push).
 
 ## Root cause
 

@@ -88,6 +88,14 @@
 },
 {
 "change": "Create",
+"path": "Lighthouse.Frontend/src/components/Common/Charts/refreshHistoryDataset.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/components/Common/Charts/refreshHistoryDataset.test.ts"
+},
+{
+"change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/RefreshHistoryEntry.cs"
 },
 {
@@ -105,10 +113,6 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.findings.test.tsx"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.skippedForecasts.test.tsx"
 },
 {
 "change": "Extend",
