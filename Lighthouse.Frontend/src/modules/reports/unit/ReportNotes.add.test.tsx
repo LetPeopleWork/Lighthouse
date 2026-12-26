@@ -64,6 +64,7 @@ const aNote = (overrides: Partial<IReportNote> = {}): IReportNote => ({
 	createdOn: "2026-10-02",
 	lastEditedOn: null,
 	authorDisplayName: null,
+	canModify: false,
 	...overrides,
 });
 

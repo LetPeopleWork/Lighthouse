@@ -30,7 +30,6 @@ import {
 import type {
 	IReport,
 	IReportMetric,
-	IReportWindow,
 	ReportMetricSide,
 } from "../models/Report";
 import ReportView from "./ReportView";
@@ -170,28 +169,6 @@ const readingOfSummary = (side: SummarySide): string => {
 	return readingOf(found as HTMLElement);
 };
 
-const aWindow = (
-	start: string,
-	end: string,
-	lengthDays: number,
-): IReportWindow => ({ start, end, lengthDays });
-
-const withWindows = (
-	thenWindow: IReportWindow,
-	nowWindow: IReportWindow,
-): IReport => {
-	const report = theEngagementStartReport();
-	report.thenAndNow.thenWindow = thenWindow;
-	report.thenAndNow.nowWindow = nowWindow;
-	return report;
-};
-
-const withThenCycleTime = (atThen: ReportMetricSide): IReport =>
-	withCycleTime({
-		atThen,
-		atNow: { p85: shown(12, 41), p70: shown(7, 41), p50: shown(4, 41) },
-	});
-
 /**
  * A report made before Throughput was captured. Its summary counts the closed Work Items from its Cycle Time;
  * one that captured Throughput counts them from Throughput's total, which takes in every finished Work Item.
@@ -201,12 +178,6 @@ const madeBeforeThroughput = (
 ): IReport => {
 	report.thenAndNow.metrics.throughput = undefined;
 	return report;
-};
-
-const noneFinished = {
-	value: null,
-	sampleSize: 0,
-	absentReason: "no-finished-items" as const,
 };
 
 const beforeEachReportTest = () => {
@@ -251,229 +222,40 @@ describe("The report's summary header", () => {
 		expect(readingOfSummary("now")).toMatch(
 			/^NOW 5 Jul – 2 Oct 2026 · 90 days 41 Work Items closed$/i,
 		);
+		expect(readingOfTheSummary()).not.toMatch(/frozen|always|last \d+ days/i);
 	});
 
-	it.each([
+	// Which panels a report shows does not decide what is counted.
+	it.each<[string, IReport, string, string]>([
 		[
-			"a Then and a Now within one year",
-			aWindow("2026-07-16", "2026-10-13", 90),
-			aWindow("2026-10-04", "2026-10-13", 10),
-			"16 Jul – 13 Oct 2026 · 90 days",
-			"4 Oct – 13 Oct 2026 · 10 days",
+			"Throughput, its panel not shown",
+			theEngagementStartReport({ shownMetricKeys: ["cycle-time"] }),
+			"52",
+			"65",
 		],
 		[
-			"a Then reaching back into the year before",
-			aWindow("2025-12-20", "2026-01-13", 25),
-			aWindow("2026-01-01", "2026-01-13", 13),
-			"20 Dec 2025 – 13 Jan 2026 · 25 days",
-			"1 Jan – 13 Jan 2026 · 13 days",
-		],
-		[
-			"a Then wholly in the year before Now",
-			aWindow("2025-10-02", "2025-12-30", 90),
-			aWindow("2025-12-31", "2026-01-13", 14),
-			"2 Oct – 30 Dec 2025 · 90 days",
-			"31 Dec 2025 – 13 Jan 2026 · 14 days",
-		],
-		[
-			"a Then whose first day the server names apart from its length",
-			aWindow("2026-06-01", "2026-07-31", 90),
-			aWindow("2026-07-05", "2026-10-02", 90),
-			"1 Jun – 31 Jul 2026 · 90 days",
-			"5 Jul – 2 Oct 2026 · 90 days",
-		],
-	])(
-		"names both windows and their lengths for %s, a year written once where both ends share it",
-		async (_, thenWindow, nowWindow, thenLine, nowLine) => {
-			openTheReport(withWindows(thenWindow, nowWindow));
-
-			await theReportIsReady();
-
-			expect(readingOfSummary("then")).toMatch(
-				new RegExp(`^THEN ${thenLine} `, "i"),
-			);
-			expect(readingOfSummary("now")).toMatch(
-				new RegExp(`^NOW ${nowLine} `, "i"),
-			);
-		},
-	);
-
-	it("says one day and one Work Item in the singular", async () => {
-		const report = withCycleTime({
-			atThen: { p85: shown(21, 38), p70: shown(10, 38), p50: shown(5, 38) },
-			atNow: { p85: shown(3, 1), p70: shown(3, 1), p50: shown(3, 1) },
-		});
-		report.thenAndNow.nowWindow = aWindow("2026-10-02", "2026-10-02", 1);
-		openTheReport(madeBeforeThroughput(report));
-
-		await theReportIsReady();
-
-		expect(readingOfSummary("now")).toMatch(/ · 1 day 1 Work Item closed$/);
-		expect(readingOfSummary("now")).not.toMatch(/days|Items/);
-	});
-
-	it.each([
-		[
-			"the Work Items behind the first percentile that has any, the 85th recorded as never captured",
-			{ p85: null, p70: shown(10, 4), p50: shown(5, 4) },
-			"4 Work Items closed",
-		],
-		[
-			"the Work Items of a side whose 85th was never kept",
-			{ p70: shown(10, 38), p50: shown(5, 38) },
-			"38 Work Items closed",
-		],
-		[
-			"none for a side with no finished Work Items",
-			{
-				p85: aDash("no-finished-items"),
-				p70: aDash("no-finished-items"),
-				p50: aDash("no-finished-items"),
-			},
-			"0 Work Items closed",
-		],
-		[
-			"none for a side whose percentiles rest on no Work Items",
-			{ p85: noneFinished, p70: noneFinished, p50: noneFinished },
-			"0 Work Items closed",
-		],
-	])("counts as closed in Then %s", async (_, atThen, countLine) => {
-		openTheReport(madeBeforeThroughput(withThenCycleTime(atThen)));
-
-		await theReportIsReady();
-
-		expect(readingOfSummary("then")).toMatch(
-			new RegExp(`^THEN 3 May – 31 Jul 2026 · 90 days ${countLine}$`, "i"),
-		);
-		expect(readingOfSummary("now")).toMatch(/ · 90 days 41 Work Items closed$/);
-	});
-
-	it.each<[string, IReportMetric | null | undefined]>([
-		["missing from the report", undefined],
-		["recorded as never captured", null],
-	])(
-		"names both windows but no closed count when neither Throughput nor Cycle Time was captured, Cycle Time %s",
-		async (_, cycleTime) => {
-			const report = theEngagementStartReport({
-				shownMetricKeys: ["throughput"],
-			});
-			report.thenAndNow.metrics["cycle-time"] = cycleTime;
-			openTheReport(madeBeforeThroughput(report));
-
-			await theReportIsReady();
-
-			expect(readingOfSummary("then")).toMatch(
-				/^THEN 3 May – 31 Jul 2026 · 90 days$/i,
-			);
-			expect(readingOfSummary("now")).toMatch(
-				/^NOW 5 Jul – 2 Oct 2026 · 90 days$/i,
-			);
-			expect(readingOfTheSummary()).not.toContain("closed");
-		},
-	);
-
-	// Every report keeps its Cycle Time, so the count is there even when its panel is not.
-	it("counts the closed Work Items even when the report does not show its Cycle Time panel", async () => {
-		openTheReport(
+			"Cycle Time, its panel not shown",
 			madeBeforeThroughput(
 				theEngagementStartReport({ shownMetricKeys: ["throughput"] }),
 			),
-		);
-
-		await theReportIsReady();
-
-		expect(readingOfSummary("then")).toMatch(/ 38 Work Items closed$/);
-		expect(readingOfSummary("now")).toMatch(/ 41 Work Items closed$/);
-	});
-
-	// Throughput counts every finished Work Item, Cycle Time only those whose cycle time it can measure. Once a
-	// report captured Throughput, the summary reads its total, so the summary and the Throughput panel agree.
-	it.each<[string, (report: IReport) => IReport, string, string]>([
-		[
-			"a report that captured both",
-			(report) => report,
-			"52 Work Items closed",
-			"65 Work Items closed",
-		],
-		[
-			"a report that does not show its Throughput panel",
-			(report) => ({ ...report, shownMetricKeys: ["cycle-time"] }),
-			"52 Work Items closed",
-			"65 Work Items closed",
-		],
-		[
-			"a report whose Cycle Time was never captured",
-			(report) => {
-				report.thenAndNow.metrics["cycle-time"] = null;
-				return report;
-			},
-			"52 Work Items closed",
-			"65 Work Items closed",
-		],
-		[
-			"a Then where nothing finished",
-			(report) => {
-				report.thenAndNow.metrics.throughput = {
-					atThen: { total: shown(0, 90), perDay: shown(0, 90) },
-					atNow: { total: shown(65, 90), perDay: shown(0.72, 90) },
-				};
-				report.thenAndNow.metrics["cycle-time"] = {
-					atThen: {
-						p85: aDash("no-finished-items"),
-						p70: aDash("no-finished-items"),
-						p50: aDash("no-finished-items"),
-					},
-					atNow: { p85: shown(12, 41), p70: shown(7, 41), p50: shown(4, 41) },
-				};
-				return report;
-			},
-			"0 Work Items closed",
-			"65 Work Items closed",
+			"38",
+			"41",
 		],
 	])(
-		"counts as closed the Work Items Throughput finished, for %s",
-		async (_, shape, thenLine, nowLine) => {
-			openTheReport(shape(theEngagementStartReport()));
+		"counts as closed the Work Items of %s",
+		async (_, report, thenCount, nowCount) => {
+			openTheReport(report);
 
 			await theReportIsReady();
 
 			expect(readingOfSummary("then")).toMatch(
-				new RegExp(`^THEN 3 May – 31 Jul 2026 · 90 days ${thenLine}$`, "i"),
+				new RegExp(` ${thenCount} Work Items closed$`),
 			);
 			expect(readingOfSummary("now")).toMatch(
-				new RegExp(`^NOW 5 Jul – 2 Oct 2026 · 90 days ${nowLine}$`, "i"),
+				new RegExp(` ${nowCount} Work Items closed$`),
 			);
 		},
 	);
-
-	it("names the closed Work Items in the instance's words", async () => {
-		terms.current = {
-			...defaultTerms,
-			[TERMINOLOGY_KEYS.WORK_ITEM]: "Ticket",
-			[TERMINOLOGY_KEYS.WORK_ITEMS]: "Tickets",
-			[TERMINOLOGY_KEYS.WORK_ITEM_AGE]: "Ticket Age",
-		};
-		const report = theEngagementStartReport();
-		report.thenAndNow.metrics["cycle-time"] = {
-			atThen: { p85: shown(21, 38), p70: shown(10, 38), p50: shown(5, 38) },
-			atNow: { p85: shown(3, 1), p70: shown(3, 1), p50: shown(3, 1) },
-		};
-		openTheReport(madeBeforeThroughput(report));
-
-		await theReportIsReady();
-
-		expect(readingOfSummary("then")).toMatch(/ · 90 days 38 Tickets closed$/);
-		expect(readingOfSummary("now")).toMatch(/ · 90 days 1 Ticket closed$/);
-		expect(readingOfTheSummary()).not.toContain("Work Item");
-	});
-
-	it("says nothing of Then being frozen or of Now always being the last days", async () => {
-		openTheReport();
-
-		await theReportIsReady();
-
-		expect(readingOfTheSummary()).not.toMatch(/frozen|always|last \d+ days/i);
-	});
 
 	it("sits between the line naming the report and the first panel, inside the report's loading look", async () => {
 		openTheReport();

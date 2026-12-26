@@ -11,7 +11,10 @@ import {
 } from "../../modules/reports/models/ReportsAcrossOwners";
 import { BaseApiService } from "./BaseApiService";
 
-/** The reports of every unit; those of one unit, with their notes, go through ReportsApi. Refusals arrive as an ApiError carrying the reason's code. */
+/**
+ * What the page of all reports asks the server: list, create and remove reports across units.
+ * A refused request is thrown as an ApiError that carries the reason's code.
+ */
 export interface IReportService {
 	/** Every report the caller can read, on every unit. */
 	getAllReports(): Promise<IReportsAcrossOwners>;

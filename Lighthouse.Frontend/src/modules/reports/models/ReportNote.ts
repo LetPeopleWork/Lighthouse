@@ -3,7 +3,7 @@ export interface IReportNote {
 	id: number;
 	text: string;
 	createdOn: string;
-	lastEditedOn?: string | null;
-	authorDisplayName?: string | null;
-	canModify?: boolean;
+	lastEditedOn: string | null;
+	authorDisplayName: string | null;
+	canModify: boolean;
 }

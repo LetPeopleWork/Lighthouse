@@ -1,14 +1,11 @@
 import { Paper, Typography } from "@mui/material";
 import type React from "react";
 import { Fragment } from "react";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
 import type {
 	IReportMetric,
-	IReportWindow,
 	IThenAndNow,
 	ReportMetricKey,
-	ReportMetricSide,
 } from "../models/Report";
 import { ChangeMarkIcon, type ChangeMarkKind } from "./panels/ChangeMarkIcon";
 import {
@@ -20,9 +17,7 @@ import { inCatalogOrder, panelFor } from "./panels/reportPanelRegistry";
 import { verdictColours, visuallyHidden } from "./panels/ThenNowLineParts";
 import { ThenNowColumn, ThenNowColumns } from "./panels/ThenNowPanelFrame";
 import { DASH, lineComparisonsOf } from "./panels/thenNowComparison";
-import { windowDaysOf } from "./wizard/thenAndNow/thenAndNowDraft";
-
-const CYCLE_TIME_PERCENTILES = ["p85", "p70", "p50"] as const;
+import { closedLineOf, windowLineOf } from "./summaryLines";
 
 /** How each kind of change is marked and named. Only the mark is coloured; the word carries the meaning. */
 const CHANGE_KIND_LOOK: Record<
@@ -45,39 +40,6 @@ const CHANGE_KIND_LOOK: Record<
 		word: "Unchanged",
 		colour: verdictColours.neutral,
 	},
-};
-
-const cycleTimeSampleSizeOf = (side: ReportMetricSide): number | null => {
-	const values = CYCLE_TIME_PERCENTILES.map((key) => side[key]);
-	const size = values
-		.map((value) => value?.sampleSize)
-		.find((sampleSize) => sampleSize !== null && sampleSize !== undefined);
-	if (size !== undefined) return size;
-	return values.some((value) => value?.absentReason === "no-finished-items")
-		? 0
-		: null;
-};
-
-/**
- * How many Work Items closed in the window. Throughput counts every one that finished, so a report that captured it
- * reads its total and agrees with the Throughput panel. An older report falls back to the Work Items behind its
- * Cycle Time percentiles, which leaves out any whose Cycle Time could not be measured.
- */
-const closedCountOf = (
-	throughputSide: ReportMetricSide | undefined,
-	cycleTimeSide: ReportMetricSide | undefined,
-): number | null => {
-	const total = throughputSide?.total?.value;
-	if (total !== null && total !== undefined) return total;
-	return cycleTimeSide === undefined
-		? null
-		: cycleTimeSampleSizeOf(cycleTimeSide);
-};
-
-const windowLineOf = (reportWindow: IReportWindow): string => {
-	const length = `${reportWindow.lengthDays} ${reportWindow.lengthDays === 1 ? "day" : "days"}`;
-	const days = windowDaysOf(reportWindow.start, reportWindow.end);
-	return days === null ? length : `${days} · ${length}`;
 };
 
 /** Each shown metric that has a panel and was captured, its lines judged as its panel shows them. */
@@ -140,18 +102,6 @@ const ThenAndNowSummary: React.FC<{
 	const cycleTime: IReportMetric | null | undefined =
 		thenAndNow.metrics["cycle-time"];
 
-	const closedLineOf = (
-		throughputSide: ReportMetricSide | undefined,
-		cycleTimeSide: ReportMetricSide | undefined,
-	): string | null => {
-		const count = closedCountOf(throughputSide, cycleTimeSide);
-		if (count === null) return null;
-		const term = getTerm(
-			count === 1 ? TERMINOLOGY_KEYS.WORK_ITEM : TERMINOLOGY_KEYS.WORK_ITEMS,
-		);
-		return `${count} ${term} closed`;
-	};
-
 	return (
 		<Paper
 			variant="outlined"
@@ -166,13 +116,13 @@ const ThenAndNowSummary: React.FC<{
 				<ThenNowColumn data-summary-side="then" heading="Then" first>
 					<SummaryLine text={windowLineOf(thenAndNow.thenWindow)} />
 					<SummaryLine
-						text={closedLineOf(throughput?.atThen, cycleTime?.atThen)}
+						text={closedLineOf(throughput?.atThen, cycleTime?.atThen, getTerm)}
 					/>
 				</ThenNowColumn>
 				<ThenNowColumn data-summary-side="now" heading="Now" first={false}>
 					<SummaryLine text={windowLineOf(thenAndNow.nowWindow)} />
 					<SummaryLine
-						text={closedLineOf(throughput?.atNow, cycleTime?.atNow)}
+						text={closedLineOf(throughput?.atNow, cycleTime?.atNow, getTerm)}
 					/>
 				</ThenNowColumn>
 				<ThenNowColumn
