@@ -160,6 +160,136 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Every Flow metrics API answer for units on every level is identical to the answer at commit d5b62805f.
+</code></pre>
+
+<pre><code>Shows only the endpoints, units, levels and database the probe captured; not unprobed answers, other data sets, or timing.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Every answer of another module built from a Flow metric (forecast answers) is identical to the answer at commit d5b62805f for units on every level.
+</code></pre>
+
+<pre><code>Shows only the forecast answers the probe captured; cannot show forecast inputs or modules not probed.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>A maintainer finds one metrics contract for units on any level; the two old team and upper-unit metrics contracts are absent from the code base and nothing asks for them.
+</code></pre>
+
+<pre><code>architecture-rules shows only the rule that names the two contracts; it cannot prove global absence or that no unobserved path uses them.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>The sizes of a unit&#x27;s items and each leaf-only answer stand in a class of their own that a backend test calls directly and that passes.
+</code></pre>
+
+<pre><code>The test names and pass result show only that the selected test calls the class; they do not show every caller or the absence of other paths.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>No metric rule stands in a forwarder, and no metric method refuses a unit level.
+</code></pre>
+
+<pre><code>architecture-rules shows only the rules it checks; a forwarder or refusal outside those rules stays unseen.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>After a refresh, the remembered metrics of a unit are dropped and its history over time is recorded, for units on every level, with the same stored results as commit d5b62805f.
+</code></pre>
+
+<pre><code>Shows only the refresh answers and reactions the probe captured on the two revisions; not timing, concurrency or other refresh inputs.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>After a change of the blackout days, the remembered metrics of a unit are dropped and its history over time is recorded, for units on every level.
+</code></pre>
+
+<pre><code>A named backend test selection asserts this; a passing test shows the assertion holds, not that a user sees the same result for every blackout change.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>

@@ -2,7 +2,8 @@
 "counters": {
 "C": 2,
 "D": 8,
-"F": 238,
+"E": 7,
+"F": 252,
 "K": 18,
 "L": 5,
 "P": 4,
@@ -4566,6 +4567,80 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"isolated": "no",
+"lacuna": "F240",
+"promises": [
+"P1"
+],
+"text": "F239"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"isolated": "no",
+"lacuna": "F242",
+"promises": [
+"P1"
+],
+"text": "F241"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"isolated": "no",
+"lacuna": "F244",
+"promises": [
+"P2"
+],
+"text": "F243"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"isolated": "no",
+"lacuna": "F246",
+"promises": [
+"P3"
+],
+"text": "F245"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"isolated": "no",
+"lacuna": "F248",
+"promises": [
+"P3"
+],
+"text": "F247"
+},
+{
+"blocking": "yes",
+"id": "E6",
+"isolated": "no",
+"lacuna": "F250",
+"promises": [
+"P4"
+],
+"text": "F249"
+},
+{
+"blocking": "yes",
+"id": "E7",
+"isolated": "no",
+"lacuna": "F252",
+"promises": [
+"P4"
+],
+"text": "F251"
+}
+]
+},
 "facts": {
 "F1": "ADO #6378 S07b, part B: move every caller of the metrics services to the contracts that take a unit of any level, give sizes and the answers only a leaf unit has classes of their own, and delete ITeamMetricsService and IUpperUnitMetricsService. Behaviour-free.",
 "F10": "Moving routes to GraphQL, and renaming published routes, DTO fields or database names.",
@@ -4722,8 +4797,22 @@
 "F236": "Stops naming a deleted type: asks the class that holds the rule.",
 "F237": "Both contracts are withdrawn after the last consumer moved in S3.",
 "F238": "Neither old contract nor forwarder exists.",
+"F239": "Every Flow metrics API answer for units on every level is identical to the answer at commit d5b62805f.",
 "F24": "The lists of the items themselves (in progress on a day, closed, blocked-eligible, Cycle Time data, an upper unit's states on a day) are methods of LeafUnitItems and UpperUnitItems behind ILeafUnitItems and IUpperUnitItems, typed per level. ClosedBetween, ToDoOrInProgress and StatesOn already exist there; only the two remembered lists (in progress on a day under WipSnapshot_<day>, Cycle Time data under CycleTimeData_...) move in, with their cache keys unchanged.",
+"F240": "Shows only the endpoints, units, levels and database the probe captured; not unprobed answers, other data sets, or timing.",
+"F241": "Every answer of another module built from a Flow metric (forecast answers) is identical to the answer at commit d5b62805f for units on every level.",
+"F242": "Shows only the forecast answers the probe captured; cannot show forecast inputs or modules not probed.",
+"F243": "A maintainer finds one metrics contract for units on any level; the two old team and upper-unit metrics contracts are absent from the code base and nothing asks for them.",
+"F244": "architecture-rules shows only the rule that names the two contracts; it cannot prove global absence or that no unobserved path uses them.",
+"F245": "The sizes of a unit's items and each leaf-only answer stand in a class of their own that a backend test calls directly and that passes.",
+"F246": "The test names and pass result show only that the selected test calls the class; they do not show every caller or the absence of other paths.",
+"F247": "No metric rule stands in a forwarder, and no metric method refuses a unit level.",
+"F248": "architecture-rules shows only the rules it checks; a forwarder or refusal outside those rules stays unseen.",
+"F249": "After a refresh, the remembered metrics of a unit are dropped and its history over time is recorded, for units on every level, with the same stored results as commit d5b62805f.",
 "F25": "Contracts gets only what another context reaches, because the membership rule compares that set both ways: IUnitMetrics, IUnitThroughput, ISleRisk, ILeafUnitItems, IUpperUnitItems and ILeafUnitCreatedItems move from Application to Contracts in S3, as a pure move in a commit of its own, when the first outside context asks them. IUnitSizeMetrics, IWorkOnFeatures and ILeafUnitThroughputMetrics stay in Application: only the API, the Feature list and Flow metrics ask them.",
+"F250": "Shows only the refresh answers and reactions the probe captured on the two revisions; not timing, concurrency or other refresh inputs.",
+"F251": "After a change of the blackout days, the remembered metrics of a unit are dropped and its history over time is recorded, for units on every level.",
+"F252": "A named backend test selection asserts this; a passing test shows the assertion holds, not that a user sees the same result for every blackout change.",
 "F26": "Checker per claim. Placement, absence of types, dependency direction, who calls the calculators, what each context publishes: the existing architecture rules over the compiled code, each compared both ways. Level rules, cache lifetimes and each moved rule: native NUnit tests that call the class or the application-service port; each is a finite table. Every API answer unchanged: Scripts/examine/bin/metrics-answers-compare against d5b62805f. No new Quint, TLA+ or Agda model: part B adds no state, transition, concurrency or unbounded proof obligation; the order of the refresh reaction is untouched and stays bound by TeamMetricsFollowTheTeamRefreshTest and DomainEventHandlerOrderPinTest.",
 "F27": "Names: nothing new is named after Team or Portfolio, and members, parameters and tests a slice rewrites use unit, leaf unit, upper unit and level. Existing controller, event, repository and helper class names, published routes, DTO fields and database names stay: renaming them is not what this Story changes.",
 "F28": "Rejected: the leaf-only answers on one class (no single subject); keeping the two filter-mode overloads on ITeamMetricsService (the forwarder would need 8 constructor parameters); the lists in classes of their own beside the item readers (the accepted design puts them on the readers); merging the two blocked histories (two spell stores, and merging would change answers); one Reports series class for both levels (two item list types until the GraphQL move).",
