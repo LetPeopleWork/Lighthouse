@@ -1,0 +1,53 @@
+{
+ "stryker-config": {
+  "project": "Lighthouse.Backend.csproj",
+  "solution": "../Lighthouse.sln",
+  "test-projects": [
+   "Lighthouse.Backend.Tests.csproj"
+  ],
+  "mutate": [
+   "**/Modules/FlowMetrics/Application/LeafUnitItems.cs",
+   "**/Modules/FlowMetrics/Application/UpperUnitItems.cs",
+   "**/Modules/FlowMetrics/Application/UnitItems.cs",
+   "**/Modules/FlowMetrics/Application/UnitMetrics.cs",
+   "**/Modules/FlowMetrics/Application/UnitSizeMetrics.cs",
+   "**/Modules/FlowMetrics/Application/UnitThroughput.cs",
+   "**/Modules/FlowMetrics/Application/WorkOnFeatures.cs",
+   "**/Modules/FlowMetrics/Application/LeafUnitCreatedItems.cs",
+   "**/Modules/FlowMetrics/Application/LeafUnitThroughputMetrics.cs",
+   "**/Modules/FlowMetrics/Application/SleRisk.cs",
+   "**/Modules/FlowMetrics/Application/DailyCounts.cs",
+   "**/Modules/FlowMetrics/Application/EstimationCharts.cs",
+   "**/Modules/FlowMetrics/Application/ProcessBehaviourCharts.cs",
+   "**/Modules/FlowMetrics/Application/CycleTimeSamples.cs",
+   "**/Modules/FlowMetrics/Application/CycleTimeItemSource.cs",
+   "**/Modules/FlowMetrics/Application/PredictabilityForecast.cs",
+   "**/Modules/FlowMetrics/Application/ItemSizes.cs",
+   "**/Modules/FlowMetrics/Application/MetricsCache.cs",
+   "**/Modules/FlowMetrics/Application/ResolvedBaseline.cs",
+   "**/Modules/FlowMetrics/Domain/AgeInStateCalculator.cs",
+   "**/Modules/FlowMetrics/Domain/CumulativeStateTimeCalculator.cs",
+   "**/Modules/FlowMetrics/Domain/NamedCycleTimeCalculator.cs",
+   "**/Modules/FlowMetrics/Domain/PeriodComparison.cs",
+   "**/Modules/FlowMetrics/Domain/StateHistory.cs",
+   "**/Modules/FlowMetrics/Domain/StandardPercentiles.cs"
+  ],
+  "thresholds": {
+   "high": 80,
+   "low": 70,
+   "break": 0
+  },
+  "coverage-analysis": "perTest",
+  "test-case-filter": "(FullyQualifiedName~.AgeInStateByLevelTest|FullyQualifiedName~.AgeInStateCalculatorTest|FullyQualifiedName~.BaselineValidationServiceTest|FullyQualifiedName~.BlackoutConfigurationChangedMetricsInvalidationHandlerTest|FullyQualifiedName~.BlockedCountSeriesBuilderTests|FullyQualifiedName~.BlockedCountSnapshotRecordingHandlerTests|FullyQualifiedName~.BlockedHistoryQueryTest|FullyQualifiedName~.BlockedHistoryReadingEdgesTest|FullyQualifiedName~.ChartBlackoutDaysTest|FullyQualifiedName~.ClosedInRangeCharacterisationTest|FullyQualifiedName~.CountsAndChartsWithoutAMetricsServiceTest|FullyQualifiedName~.CumulativeStateTimeCalculatorTest|FullyQualifiedName~.CycleTimeAnswersFollowTheQuestionTest|FullyQualifiedName~.CycleTimeOutlierDefinitionTest|FullyQualifiedName~.CycleTimeOutliersAtTheEdgeOfTheirLimitsTest|FullyQualifiedName~.CycleTimeOutliersFollowTheProcessBehaviourChartTest|FullyQualifiedName~.CycleTimeOutliersWithoutProcessLimitsTest|FullyQualifiedName~.CycleTimeSamplesTest|FullyQualifiedName~.DailyCountsTest|FullyQualifiedName~.DemoBlockedHistoryBackfillHandlerTests|FullyQualifiedName~.DemoPercentilesBackfillHandlerTests|FullyQualifiedName~.EstimationChartsTest|FullyQualifiedName~.GapAskingSeriesQueryTest|FullyQualifiedName~.InstanceDayItemBucketingTest|FullyQualifiedName~.ItemSizesTest|FullyQualifiedName~.LeafUnitCreatedItemsTest|FullyQualifiedName~.LeafUnitItemsTest|FullyQualifiedName~.LeafUnitRefreshedMetricsUpdateHandlerTest|FullyQualifiedName~.LeafUnitThroughputMetricsTest|FullyQualifiedName~.LevelDifferencesStayAsTheyAreTest|FullyQualifiedName~.MeasureOverAMappingByLevelTest|FullyQualifiedName~.MetricsAsOfGroupNameTest|FullyQualifiedName~.MetricsCacheKeyTest|FullyQualifiedName~.NamedCycleTimeAnswerTest|FullyQualifiedName~.NamedCycleTimeCalculatorTest|FullyQualifiedName~.NamedCycleTimePopulationTest|FullyQualifiedName~.NamedMeasureByLevelTest|FullyQualifiedName~.OverTimeFillTargetTest|FullyQualifiedName~.OverTimeGapReconcilerTest|FullyQualifiedName~.OverTimeHistoryTest|FullyQualifiedName~.PercentileCalculatorTest|FullyQualifiedName~.PercentileFamiliesTest|FullyQualifiedName~.PercentileSnapshotWriterTest|FullyQualifiedName~.PercentilesOverTimeRecordingHandlerTests|FullyQualifiedName~.PeriodComparisonTest|FullyQualifiedName~.ProcessBehaviorRecordingHandlerTests|FullyQualifiedName~.ProcessBehaviorSnapshotWriterTest|FullyQualifiedName~.ProcessBehaviourChartsTest|FullyQualifiedName~.ReactionsFollowTheLevelOfTheirUnitTest|FullyQualifiedName~.ReconstructionMemoTest|FullyQualifiedName~.RetentionEdgeTest|FullyQualifiedName~.ServiceLevelExpectationTest|FullyQualifiedName~.SizeTrendByLevelTest|FullyQualifiedName~.SleRiskCalculatorTest|FullyQualifiedName~.SleRiskTest|FullyQualifiedName~.StateOnAPastDayByLevelTest|FullyQualifiedName~.StateTimeByLevelTest|FullyQualifiedName~.ThroughputViewQueryTest|FullyQualifiedName~.UnitDeletedSnapshotCleanupHandlerTest|FullyQualifiedName~.UnitItemsOfAnUnknownLevelTest|FullyQualifiedName~.UnitItemsRefreshedMetricsInvalidationHandlerTest|FullyQualifiedName~.UnitItemsTest|FullyQualifiedName~.UnitMetricsCachesTest|FullyQualifiedName~.UnitMetricsTest|FullyQualifiedName~.UnitSizeMetricsPeriodBeforeTest|FullyQualifiedName~.UnitSizeMetricsProcessBehaviourTest|FullyQualifiedName~.UnitSizeMetricsTest|FullyQualifiedName~.UnitThroughputTest|FullyQualifiedName~.UpperUnitItemsTest|FullyQualifiedName~.WithinSleAnswersCarryTheMinimumTest|FullyQualifiedName~.WithinSleRecordingHandlerTest|FullyQualifiedName~.WorkItemAgeAsOfDateTest|FullyQualifiedName~.WorkOnFeaturesSharedBetweenUnitsTest|FullyQualifiedName~.WorkOnFeaturesTest|FullyQualifiedName~.XmRCalculatorTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+  "reporters": [
+   "json",
+   "cleartext"
+  ],
+  "concurrency": 5,
+  "additional-timeout": 30000,
+  "verbosity": "info",
+  "ignore-methods": [
+   "*Log*"
+  ]
+ }
+}
