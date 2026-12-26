@@ -38,3 +38,15 @@ compared every old check with what proves it now and found none missing. That a 
 committed OpenAPI document.
 
 **Answers:** `metrics-answers-compare d5b62805f cac3a03e7` is identical, 366 responses and 3 snapshot tables.
+
+## B2: what a unit records over time is listed once
+
+Run 2026-12-26 at `ff6eefb3a`, config `stryker.6378-b2.backend.json`, fast test classes only, 4 min 38 s. Whole files: 91.43 %. On the lines B2
+changed: 19 of 21 caught (90.5 %).
+
+- The two that were left are the order of the blocked items in `DemoBlockedHistoryBackfillHandler`, on both levels. The new test
+  `A_refresh_of_a_demo_unit_makes_up_when_its_items_were_blocked_and_how_many_were_each_day` fails for both when the order is reversed by hand.
+  Stryker was not run again for them.
+- Six mutants on the changed lines did not compile (`unit is Team` and `unit is Portfolio` turned round, and blocks removed), so Stryker says nothing
+  about them. The choice of the level is pinned by exact values in `PercentileFamiliesTest`: the families, the lookback and the items of each level.
+- The other survivors stand on lines B2 did not change.

@@ -1,0 +1,43 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/FlowMetrics/Application/LeafUnitBlockedHistory.cs",
+      "**/Modules/FlowMetrics/Application/UpperUnitBlockedHistory.cs",
+      "**/Modules/FlowMetrics/Application/OverTimeFillTarget.cs",
+      "**/Modules/FlowMetrics/Application/PercentileFamilies.cs",
+      "**/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriter.cs",
+      "**/Modules/FlowMetrics/Application/WithinSleFamilies.cs",
+      "**/Modules/FlowMetrics/Application/WithinSleInfoQuery.cs",
+      "**/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandler.cs",
+      "**/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs",
+      "**/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs",
+      "**/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs",
+      "**/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs",
+      "**/Modules/FlowMetrics/Application/Policies/UnitItemsRefreshedMetricsInvalidationHandler.cs",
+      "**/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.PercentileFamiliesTest|FullyQualifiedName~.ReactionsFollowTheLevelOfTheirUnitTest|FullyQualifiedName~.OverTimeFillTargetTest|FullyQualifiedName~.OverTimeHistoryFillerTest|FullyQualifiedName~.BlockedHistoryQueryTest|FullyQualifiedName~.BlockedHistoryReadingEdgesTest|FullyQualifiedName~.BlackoutConfigurationChangedMetricsInvalidationHandlerTest|FullyQualifiedName~.BlockedCountSnapshotRecordingHandlerTests|FullyQualifiedName~.DemoBlockedHistoryBackfillHandlerTests|FullyQualifiedName~.PercentilesOverTimeRecordingHandlerTests|FullyQualifiedName~.ProcessBehaviorRecordingHandlerTests|FullyQualifiedName~.UnitItemsRefreshedMetricsInvalidationHandlerTest|FullyQualifiedName~.WithinSleRecordingHandlerTest|FullyQualifiedName~.ProcessBehaviorSnapshotWriterTest|FullyQualifiedName~.WithinSleAnswersCarryTheMinimumTest|FullyQualifiedName~.SnapshotRecordedDayInstanceZoneTest|FullyQualifiedName~.WithinSleInfoAtTheServicePortTest|FullyQualifiedName~.WithinSleInfoVerdictsAtTheServicePortTest|FullyQualifiedName~.WithinSleTrendFlatAtTheServicePortTest|FullyQualifiedName~.WithinSleDailyRecordAtTheServicePortTest|FullyQualifiedName~.WithinSleFillInAtTheServicePortTest|FullyQualifiedName~.TeamMetricsFollowTheTeamRefreshTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info",
+    "ignore-methods": [
+      "*Log*"
+    ]
+  }
+}
