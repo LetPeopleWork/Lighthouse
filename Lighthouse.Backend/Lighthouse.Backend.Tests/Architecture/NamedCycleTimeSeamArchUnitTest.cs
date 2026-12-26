@@ -19,9 +19,9 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly ArchitectureModel Architecture = LighthouseArchitecture.Production;
 
-        private static readonly Assembly ProductionAssembly = typeof(BaseMetricsService).Assembly;
+        private static readonly Assembly ProductionAssembly = typeof(UnitMetricsCaches).Assembly;
 
-        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(BaseMetricsService).Assembly));
+        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(UnitMetricsCaches).Assembly));
 
         private static readonly Lazy<ModuleDefinition> TestModule = new(() => IlDependencies.ReadModule(typeof(NamedCycleTimeSeamArchUnitTest).Assembly));
 
@@ -61,7 +61,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             InlineBaseline.AssertMatches(
                 readers,
-                [$"{TheModule()}.Application.UpperUnitMetricsService.ToWorkItemStateTransition"],
+                [$"{TheModule()}.Application.UpperUnitItems.ToWorkItemStateTransition"],
                 "Why it matters: whoever reads that instant can walk a Feature's state changes by hand, and a second walk can disagree with the first. " +
                 "How to fix: copy the change with ToWorkItemStateTransition and ask StateHistory for the answer.");
         }

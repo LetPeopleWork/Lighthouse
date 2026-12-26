@@ -3,7 +3,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Application.Policies;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
-using Lighthouse.Backend.Modules.FlowMetrics.Application;
+using Lighthouse.Backend.Modules.FlowMetrics.Application.Policies;
 using Lighthouse.Backend.Services.Implementation;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Forecasting.Application;
@@ -71,10 +71,10 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             var timeProvider = new FakeTimeProvider(DayBoundaryInstant);
             timeProvider.SetLocalTimeZone(InstanceZoneAheadOfUtc);
-            var subject = TeamMetricsServiceReading(new LighthouseClock(InstanceZoneAheadOfUtc, timeProvider));
-            var team = new Team();
+            var team = new Team { Id = 7 };
+            var subject = TheReactionToARefreshOf(team, new LighthouseClock(InstanceZoneAheadOfUtc, timeProvider));
 
-            await subject.UpdateTeamMetrics(team);
+            await subject.HandleAsync(new TeamDataRefreshed(team.Id), CancellationToken.None);
 
             var instant = DayBoundaryInstant.UtcDateTime;
             AssertStillAnInstant(team.UpdateTime, instant, instant, "Team.UpdateTime after a team refresh");
@@ -140,8 +140,13 @@ namespace Lighthouse.Backend.Tests.Architecture
                 + "moves with the zone. That is expected and is why it is not pinned as an instant.");
         }
 
-        private static TeamMetricsService TeamMetricsServiceReading(ILighthouseClock clock)
-            => new MetricsServiceBuilder { Clock = clock }.ForLeafUnits();
+        private static LeafUnitRefreshedMetricsUpdateHandler TheReactionToARefreshOf(Team leafUnit, ILighthouseClock clock)
+            => new(
+                Mock.Of<IUnitReader>(units => units.FindTeam(leafUnit.Id) == leafUnit),
+                Mock.Of<IUnitStore>(),
+                MetricsServiceBuilder.CachesOfTheirOwn(),
+                clock,
+                Mock.Of<ILogger<LeafUnitRefreshedMetricsUpdateHandler>>());
 
         private static void GivenAnInstanceZoneThatMovesTheCalendarDay()
         {

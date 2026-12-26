@@ -411,6 +411,148 @@
 "stimulus": "F416",
 "user_result": "F418"
 }
+],
+"S4": [
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F422",
+"test": "UnitItemsTest.A_unit_is_answered_its_own_items_done_in_progress_or_done_and_all",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitItemsTest.cs"
+},
+"expected": "F420",
+"stimulus": "F419",
+"user_result": "F421"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F426",
+"test": "UnitItemsTest.Every_item_carries_what_the_metrics_read_and_its_own_state_changes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitItemsTest.cs"
+},
+"expected": "F424",
+"stimulus": "F423",
+"user_result": "F425"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "UnitItemsTest.The_throughput_of_a_unit_is_counted_per_day_of_the_instance_with_and_without_blackout_days",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitItemsTest.cs"
+},
+"expected": "F428",
+"stimulus": "F427",
+"user_result": "F429"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F433",
+"test": "UnitItemsTest.The_filter_setting_of_a_leaf_unit_is_respected_applied_or_skipped_as_asked",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitItemsTest.cs"
+},
+"expected": "F431",
+"stimulus": "F430",
+"user_result": "F432"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "UnitItemsTest.The_throughput_of_an_upper_unit_is_never_filtered",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitItemsTest.cs"
+},
+"expected": "F435",
+"stimulus": "F434",
+"user_result": "F436"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F230"
+],
+"still_passes_if": "F440",
+"test": "UnitItemsTest.After_a_refresh_the_metrics_are_dropped_and_the_update_time_is_set_before_the_unit_is_saved",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitItemsTest.cs"
+},
+"expected": "F438",
+"stimulus": "F437",
+"user_result": "F439"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F231"
+],
+"still_passes_if": "F444",
+"test": "UnitItemsTest.When_saving_after_a_refresh_fails_the_refresh_goes_on_with_dropped_metrics_and_the_next_one_stores_the_update_time",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitItemsTest.cs"
+},
+"expected": "F442",
+"stimulus": "F441",
+"user_result": "F443"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F232"
+],
+"test": "UnitItemsTest.A_refresh_of_a_leaf_unit_that_was_deleted_saves_nothing_and_drops_no_other_unit_s_metrics",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitItemsTest.cs"
+},
+"expected": "F446",
+"stimulus": "F445",
+"user_result": "F447"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F451",
+"test": "UnitItemsTest.No_metrics_class_is_built_on_a_base_class",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitItemsTest.cs"
+},
+"expected": "F449",
+"stimulus": "F448",
+"user_result": "F450"
+}
 ]
 },
 "counters": {
@@ -418,7 +560,7 @@
 "C": 2,
 "D": 14,
 "E": 7,
-"F": 418,
+"F": 451,
 "K": 17,
 "L": 6,
 "N": 3,
@@ -4274,10 +4416,43 @@
 "F416": "Ask for the named sample and its days between dates, with items reaching the end state either side of the instance's midnight, and for an unknown definition",
 "F417": "The items that reached the end state on a day in the dates, with their hand-written days; an unknown definition gives nothing",
 "F418": "Named Cycle Time samples are unchanged",
+"F419": "Store a leaf unit 3 and an upper unit 3 whose items carry the same numbers, and a unit next to each with a done item; ask the items of each unit 3",
 "F42": "A compile failure is not a RED. An oracle that needs a type that does not exist yet looks it up by name, or the empty type is committed first, so the RED is the oracle's own assertion.",
+"F420": "One answer is exactly the done items of the unit, one exactly those in progress or done, one exactly all of them; none holds an item of another unit",
+"F421": "The metrics of a unit are made of its own items, also when a unit on the other level has the same number",
+"F422": "An answer for another selection of items is missing or wrong as long as the three asked for are right; the test finds the answers by what they hold, not by the name of the method.",
+"F423": "Ask the items of a leaf unit 3 and of an upper unit 3 whose items have the same numbers but different state changes",
+"F424": "Every item has its name, type, parent, state, created, started and closed date, link and its own state changes; the answer with all items also has the moment each item entered its state",
+"F425": "Time in state, age and Cycle Time are read from the item they belong to",
+"F426": "An answer other than the one with all items lacks the moment the state was entered, or a copy of a Feature lacks its estimate; both are so today.",
+"F427": "Ask the throughput of a leaf unit and of an upper unit for three days with a blackout day in the middle and items closed around midnight of the instance",
+"F428": "One answer has all three days, one leaves the blackout day out; each item stands on its closing day on the instance and an item closed outside the days is not counted",
+"F429": "Throughput and the forecasts made from it are unchanged on every level",
 "F43": "No code-fact on this machine; structural facts in this design are text matches from git grep and full reads.",
+"F430": "Ask the throughput of a leaf unit three times: with the filter skipped, as the unit has it set, and applied",
+"F431": "Skipped leaves every item in; the setting of the unit and the applied filter each leave out their own items; a day that loses all its items stays a day without throughput",
+"F432": "The throughput filter of a leaf unit works as before, and one way of asking never answers with the numbers of another",
+"F433": "The hint that the filter left items out is lost, because only the throughput itself is asked for.",
+"F434": "Ask the throughput of an upper unit 3 while the leaf unit 3 has a filter that would leave out every item of the upper unit",
+"F435": "The throughput has every item, with and without the blackout day, and the filter is never asked",
+"F436": "An upper unit has no throughput filter, and the one of a leaf unit with the same number does not change its numbers",
+"F437": "Remember metrics for a leaf unit 3 and an upper unit 3, then let the reaction handle the refresh of the leaf unit",
+"F438": "The unit is saved once; at that moment its remembered metrics are gone and its update time is the moment of the refresh in UTC. That time is stored, and the upper unit keeps its remembered metrics",
+"F439": "After a refresh the unit shows new numbers and when it was updated",
 "F44": "One type per new file. Every collaborator a metrics service gains is registered in FlowMetricsModule and in the one shared test wiring, never by hand in each port test.",
+"F440": "The update time is set before the metrics are dropped. Both happen before the save, and nobody can see which came first.",
+"F441": "Let the save after a refresh of a leaf unit fail once, then refresh again",
+"F442": "The refresh ends without an error, the save is not tried again, the later reactions run, the old metrics are gone, the stored update time is the one of before; the next refresh stores the new one",
+"F443": "A failing metrics step does not break a refresh, and the next one catches up",
+"F444": "A later reaction to the same refresh saves something. It shares the unit of work with this one, so its save also stores the update time that failed to be stored here. This is so today; the later reaction in this test saves nothing.",
+"F445": "Delete a leaf unit 3 and then let the reaction handle its refresh, while an upper unit 3 has remembered metrics",
+"F446": "Nothing is saved, no error is raised, and the upper unit keeps its remembered metrics",
+"F447": "Deleting a unit while it is refreshed does no harm",
+"F448": "Look at every metrics class of the Flow metrics application",
+"F449": "None is abstract and none extends another class; today three do",
 "F45": "UpdateTeamMetrics leaves the contract in S4; from S5 on the shared metrics are forwarded.",
+"F450": "A maintainer can change one metric without touching a class every metric shares",
+"F451": "A shared base class comes back under a name without the word metrics and no metrics class extends it. The other composition rules are checked by the architecture test that the build of this slice extends.",
 "F46": "The only production caller of UpdateTeamMetrics; it stores the update time itself from S4 on.",
 "F47": "Same members; from S5 on the shared metrics are forwarded.",
 "F48": "Uses members that stay; it moves to the new contract in part B.",

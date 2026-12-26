@@ -13,14 +13,14 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly ArchitectureModel Architecture = LighthouseArchitecture.Production;
 
         [Test]
-        public void TeamMetricsService_DoesNotDependOnLicenseService()
+        public void TheMetricsThatRespectTheThroughputFilter_DoNotDependOnTheLicenseService()
         {
-            Classes().That().Are(typeof(TeamMetricsService))
+            Classes().That().Are(typeof(TeamMetricsService), typeof(UnitThroughput))
                 .Should().NotDependOnAny(typeof(ILicenseService))
                 .Because(
-                    "DDD-9 architectural enforcement: the premium-gate must flow through " +
+                    "the premium gate must flow through " +
                     "IForecastFilterRuleService.GetEffectiveRuleSet, not via a direct ILicenseService " +
-                    "dependency on TeamMetricsService (constructor parameter, field, or method body). " +
+                    "dependency on TeamMetricsService or UnitThroughput (constructor parameter, field, or method body). " +
                     "If a direct dependency is genuinely needed, update the architectural decision record " +
                     "first and amend this test.")
                 .Check(Architecture);

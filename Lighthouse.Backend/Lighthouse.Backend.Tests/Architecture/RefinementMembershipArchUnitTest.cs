@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private const string MapFixHint =
             "Every type in the Refinement namespaces is on RefinementMembership.MovingTypes on purpose, with the layer it goes to and the namespace it has today. Put an unlisted type on the map; a listed type the code no longer holds was renamed or deleted, so put its new name on the map or take it off. A listed type is looked for by its full name in its old namespace and in Lighthouse.Backend.Modules.Refinement.<Layer>, nowhere else, and must be there exactly once.";
 
-        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(BaseMetricsService).Assembly));
+        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(UnitMetricsCaches).Assembly));
 
         private static readonly Lazy<List<string>> RefinementTypesInTheCode = new(() => WhenTheRefinementTypesAreCollectedFrom(ProductionModule.Value));
 

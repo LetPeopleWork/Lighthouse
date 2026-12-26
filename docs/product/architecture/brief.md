@@ -545,6 +545,9 @@ No infrastructure changes. Migration is generated via `Create-Migration.ps1` (CL
 
 ## Application Architecture — aging-pace-percentiles
 
+> **Since Story 6378 (2026-12-25)** `BaseMetricsService` no longer exists. What this section places on it stands in named classes of the
+> Flow metrics module that the metrics services are composed of; see [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md).
+
 Feature: aging-pace-percentiles (Epic 4144 MVP bundle, slice F — per-state age-at-state-exit percentile bands on the Work Item Aging chart, plus legend toggle group, plus per-dot tooltip annotation)
 Wave: DESIGN
 Date: 2026-05-24
@@ -687,6 +690,9 @@ NO infrastructure changes. NO new persistence (no new EF migration; ADR-019 conf
 ---
 
 ## Application Architecture — state-time-cumulative-view
+
+> **Since Story 6378 (2026-12-25)** `BaseMetricsService` no longer exists. What this section places on it stands in named classes of the
+> Flow metrics module that the metrics services are composed of; see [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md).
 
 Feature: state-time-cumulative-view (Epic 4144 MVP bundle, slice B3 — cumulative time-per-state horizontal-bar chart on team and portfolio detail pages, stacked completed-vs-ongoing segments per bar, tooltip with inclusion breakdown, per-item drill-down dialog on bar click)
 Wave: DESIGN
@@ -1175,6 +1181,9 @@ These are **infrastructure design responsibilities to hand to the implementation
 
 ## Domain Model — target-architecture-4618 (analysis)
 
+> **Since Story 6378 (2026-12-25)** `BaseMetricsService` no longer exists. What this section places on it stands in named classes of the
+> Flow metrics module that the metrics services are composed of; see [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md).
+
 Story: ADO #4618 "Analyze best target Architecture" (Active, **analysis-only** — "Not the implementation").
 Wave: DESIGN
 Date: 2026-05-26
@@ -1320,6 +1329,9 @@ The **#4778 "Delivery Team Update Issue"** motivation: that class of bug is the 
 ---
 
 ## Application Architecture — target-architecture-4618 (analysis)
+
+> **Since Story 6378 (2026-12-25)** `BaseMetricsService` no longer exists. What this section places on it stands in named classes of the
+> Flow metrics module that the metrics services are composed of; see [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md).
 
 Story: ADO #4618 "Analyze best target Architecture" (Active, **analysis-only** — "This is just about analyzing where we are now, and where we want to go in future. Not the implementation.")
 Wave: DESIGN
@@ -1817,6 +1829,9 @@ No new driving port (additive nullable field on `GET .../deliveries/{id}/metrics
 
 ## Application Architecture — wait-states-flow-efficiency (Story #5173)
 
+> **Since Story 6378 (2026-12-25)** `BaseMetricsService` no longer exists. What this section places on it stands in named classes of the
+> Flow metrics module that the metrics services are composed of; see [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md).
+
 Feature: wait-states-flow-efficiency (additive, brownfield extension of the shipped `state-time-cumulative-view` chart, Epic 4144, plus a new Flow Overview tile). Lets a config-admin mark idle "wait" Doing-states (raw OR a whole State Mapping in one click), then surfaces **flow efficiency = active-Doing-time / total-Doing-time** on three surfaces: an overview tile, a number on the cumulative chart (aggregate + per-item via the existing US-05 picker), and colour-highlighted wait bars on that chart.
 Wave: DESIGN · Date: 2026-06-05 · Architect: Morgan (Solution Architect), interaction mode = PROPOSE · Paradigm: OOP (C# backend), functional-leaning React frontend.
 
@@ -2119,6 +2134,9 @@ C4Component
 
 ## Application Architecture — multiple-cycle-times (Epic 5251)
 
+> **Since Story 6378 (2026-12-25)** `BaseMetricsService` no longer exists. What this section places on it stands in named classes of the
+> Flow metrics module that the metrics services are composed of; see [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md).
+
 Feature: multiple-cycle-times — Premium **named cycle times** (`{ name, startState, endState }`, ordered-boundary semantics over `WorkTrackingSystemOptionsOwner.AllStates`) defined in Team/Portfolio settings and visualised on the Cycle Time Scatterplot (selector re-plots a named series) and the cumulative-time-per-state chart (scope-to-window switch). Regular cycle time is the conceptual special case; analysis only (forecasting out of scope, D1/D10).
 Wave: DESIGN · Date: 2026-06-08 · Architect: Morgan (Solution Architect), interaction mode = PROPOSE · Paradigm: **OOP (C# backend), functional-leaning React frontend**. ADRs: **ADR-061** (computation placement), **ADR-062** (read endpoint + client gate), **ADR-063** (validity SSOT + US-04 cumulative scope), **ADR-064** (definition persistence). Cross-refs **ADR-056** (mapping-aware resolution / settings idiom), **ADR-055** (client version-gate pattern), **ADR-022** (cumulative algorithm).
 
@@ -2296,6 +2314,9 @@ No change to the stable System Context or Container diagrams (this is a read-pat
 ---
 
 ## Application Architecture — work-item-age-percentiles (Story #5257)
+
+> **Since Story 6378 (2026-12-25)** `BaseMetricsService` no longer exists. What this section places on it stands in named classes of the
+> Flow metrics module that the metrics services are composed of; see [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md).
 
 Feature: work-item-age-percentiles — Non-premium, brownfield. (1) A "Work Item Age Percentiles" overview card showing the 50/70/85/95 of the **current in-progress population's** `WorkItemAge` (snapshot of live WIP, **not** windowed). (2) A Cycle-Time↔Work-Item-Age switch on the Work Item Aging chart that **swaps** its horizontal reference lines between the two server-fetched percentile sets (mutually exclusive, CT default). Team + Portfolio.
 Wave: DESIGN → DELIVER (**SHIPPED 2026-06-09**, Story #5257) · Architect: Morgan (Solution Architect), interaction mode = PROPOSE · Paradigm: **OOP (C# backend), functional-leaning React frontend** (unchanged). ADRs: **ADR-065** (compute location — **server-side endpoint**, user-confirmed), **ADR-066** (chart line-source swap between two server-fetched arrays). Cross-refs **ADR-020** (orthogonal pace-band overlay), **ADR-062** (sibling endpoint + client version-gate pattern), **ADR-055** (client version-gate precedent), **ADR-019** (`PercentileCalculator` convention).
@@ -7282,6 +7303,9 @@ narrowed and accepted. No third policy is on the board.
 
 ## Application Architecture — story-5884-work-item-age-bands (ADO User Story #5884)
 
+> **Since Story 6378 (2026-12-25)** `BaseMetricsService` no longer exists. What this section places on it stands in named classes of the
+> Flow metrics module that the metrics services are composed of; see [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md).
+
 Feature: story-5884-work-item-age-bands — the pace band the Work Item Aging chart paints as a coloured
 zone, read as a sortable, filterable, exportable value on a row in the work item dialog.
 Wave: DESIGN. Date: 2026-09-05. Architect: Morgan (Solution Architect), interaction mode = PROPOSE.
@@ -9363,6 +9387,9 @@ all.
 
 ## Application Architecture — epic-5878-baseline (ADO Epic #5878 "Then & Now"; foundation for Epics 5882, 5935)
 
+> **Since Story 6378 (2026-12-25)** `BaseMetricsService` no longer exists. What this section places on it stands in named classes of the
+> Flow metrics module that the metrics services are composed of; see [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md).
+
 Feature: epic-5878-baseline — a **Reports** tab on Teams and Portfolios; the first template, **Then & Now**, freezes a
 past window (Then) at creation and sets a rolling, saved-length Now beside it, one panel per metric ({Cycle Time},
 {Throughput}, {WIP}, {Work Item Age}) with Then, Now, change, % change ~~and Now's points beyond Then's frozen limits~~.
@@ -9866,6 +9893,9 @@ re-pointed E2E specs), 01c self-fetching charts, 02 first-load frames.
 
 ## Application Architecture — story-6248-work-items-dialog-context-columns
 
+> **Since Story 6378 (2026-12-25)** `BaseMetricsService` no longer exists. What this section places on it stands in named classes of the
+> Flow metrics module that the metrics services are composed of; see [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md).
+
 Feature: story-6248-work-items-dialog-context-columns (ADO User Story #6248): the Work Items dialog offers a full
 column catalogue, each opening context picks its default columns and sort from one declared map, layout persists
 per context, and every work-item and Feature row carries its normalised estimate. DESIGN 2026-10-10, PROPOSE. Full
@@ -9928,6 +9958,9 @@ query, loading / failure look), the Delivery timeline, and `highlightColumn` rem
 ---
 
 ## Application Architecture — story-6251-team-feature-size
+
+> **Since Story 6378 (2026-12-25)** `BaseMetricsService` no longer exists. What this section places on it stands in named classes of the
+> Flow metrics module that the metrics services are composed of; see [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md).
 
 Feature: story-6251-team-feature-size (ADO User Story #6251). The Feature Size scatter and the Feature Size
 Percentiles widget come to the Team, counting the Team's own share of each Feature. The metrics cache stops letting a
@@ -11047,6 +11080,9 @@ scan for `/levels` on the frontend.
 
 ## Application Architecture — bug-6458-typed-category-entries (DESIGN delta)
 
+> **Since Story 6378 (2026-12-25)** `BaseMetricsService` no longer exists. What this section places on it stands in named classes of the
+> Flow metrics module that the metrics services are composed of; see [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md).
+
 Bug 6458 part (a), DESIGN, propose mode. Convention: ADR-277. Workspace:
 `docs/feature/bug-6458-typed-category-entries/`.
 
@@ -11210,7 +11246,7 @@ Workspace: `docs/feature/story-6358-s02-metrics-pilot/feature-delta.md`. **Targe
 
 - Root `Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/`, namespace `Lighthouse.Backend.Modules.FlowMetrics.<Layer>`, inside the one assembly.
 - `Domain`: `PercentileCalculator`, `XmRCalculator`, `SleRiskCalculator`, `BaselineValidationService`. Pure; depend on the kernel only.
-- `Application`: the two metrics-service ports with their records, `BaseMetricsService` and the Team and Portfolio services (S07b later), snapshot writers, series queries with the gap reconciler, history-filler ports, the snapshot-repository ports, and `Policies/` (recording, invalidation and demo backfill handlers).
+- `Application`: the two metrics-service ports with their records, the metrics services with the item readers, throughput, cache and calculators they are composed of (S07b, ADR-302), snapshot writers, series queries with the gap reconciler, history-filler ports, the snapshot-repository ports, and `Policies/` (recording, invalidation and demo backfill handlers).
 - `Adapters`: `Background/OverTimeHistoryFiller` (hosted service), `Persistence/` (the three snapshot repositories).
 - Stay outside: the Metrics controllers (S12a), the entities and `Models/Metrics` DTOs (EF snapshot names, S04b and S12c), Delivery metric types (Promises), blocked-transition capture (Work Items), Program.cs registrations (same lines, order pinned).
 
@@ -11223,6 +11259,9 @@ Domain depends on the kernel only; Application has no EF, `Data`, `Adapters` or 
 ADR-270 (layout, glossary names), ADR-268 (ratchet convention).
 
 ## Application Architecture — story-6358 s02 metrics pilot
+
+> **Since Story 6378 (2026-12-25)** `BaseMetricsService` no longer exists. What this section places on it stands in named classes of the
+> Flow metrics module that the metrics services are composed of; see [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md).
 
 Feature: S02 Metrics pilot (go/no-go gate), Epic 6510. Waves: DELIVER and finalize. Date: 2026-11-09. Paradigm: OOP,
 behaviour-free refactoring. This section records what shipped; the DESIGN-time section above stays as the plan.
@@ -11276,7 +11315,7 @@ The rule files: `ApplicationCoreRules.cs`, `ApplicationCoreRulesReachModulesArch
 `FlowMetricsInboundApplicationArchUnitTest.cs`, `FlowMetricsApplicationOutboundArchUnitTest.cs`,
 `FlowMetricsUnitTestPlacementTest.cs`, `InlineBaseline.cs`, all under `Lighthouse.Backend.Tests/Architecture/`. The old
 type-set rule's hand-written opcode scanner is deleted; R5 covers what it checked. The two name rules on the metrics
-services stay until S07b removes `BaseMetricsService`.
+services stayed until S07b, which removed `BaseMetricsService` on 2026-12-25 (ADR-302).
 
 ### ADR references
 
@@ -11358,8 +11397,8 @@ questions; it now asks them through ports it owns, in its Application, named in 
 
 `Program.cs` registers each implementing class once and forwards its interfaces to it, so the same scoped instance
 answers as before. `ForecastingAnswersToFlowMetrics` looks `IForecastService` up on first use, because constructor
-injection closes a cycle in the container (forecast service → team metrics service → this class); `BaseMetricsService`
-still resolves `IHowManyForecaster` through the service provider. Both service-locator calls go with S07b.
+injection closes a cycle in the container (forecast service → team metrics service → this class). S07b keeps this lookup
+and hands the metrics services `IHowManyForecaster` through their constructors.
 
 Rejected: a domain event (all three are synchronous queries), moving the filter or sufficiency rules into Flow metrics
 (they are Forecasting's data and rules), reversing the direction (the same dependency renamed, twice the call sites),
@@ -11441,8 +11480,9 @@ directly). No schema change.
 
 Work Items no longer commands Flow metrics. Before, `TeamDataService` saved the items, called
 `ITeamMetricsService.UpdateTeamMetrics` and then published `TeamDataRefreshed`. Now it saves the items and publishes
-the event; a Flow metrics handler, `TeamDataRefreshedTeamMetricsUpdateHandler` in
-`Modules/FlowMetrics/Application/Policies`, loads the Team and calls the same `UpdateTeamMetrics`. It is registered
+the event; a Flow metrics handler, `LeafUnitRefreshedMetricsUpdateHandler` in
+`Modules/FlowMetrics/Application/Policies`, loads the Team, drops its cached metrics, sets its update time and saves
+it through Organisation set-up's `IUnitStore` (since Story 6378; until then it called `UpdateTeamMetrics`). It is registered
 first among the `TeamDataRefreshed` handlers, so the forecast trigger and the snapshot recorders still read fresh
 metrics; `DomainEventHandlerOrderPinTest` fails on a swapped registration.
 
@@ -11456,7 +11496,7 @@ The maintainer accepted the new failure path on 2026-11-16, after a Quint model 
 `TeamMetricsFollowTheTeamRefreshTest`, pins both paths.
 
 Left: `WorkItemService` queries `IPortfolioMetricsService` and `PercentileCalculator` for the default-size guess
-(listed; Epic 6474 slice 10 or S07a), and `UpdateTeamMetrics` saves through Work Items' `IWorkItemRepository` (S07b).
+(listed; Epic 6474 slice 10 or S07a).
 
 Rejected: a port owned by Work Items for the update (still a command, only renamed); a ratchet only (leaves the
 command); turning the Portfolio refresh's calls into Promises and Forecasting into events now (ADR-276 owns that, with

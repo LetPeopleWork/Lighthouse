@@ -76,7 +76,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.FeatureMoveAuthOffIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.ForecastControllerAuthorizationTests",
             "Lighthouse.Backend.Tests.API.Integration.ForecastFilterTeamSettingsIntegrationTest",
-            "Lighthouse.Backend.Tests.API.Integration.ForecastFilterThroughputChartIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck.Slice06AnOperatorSeesEveryRealityCheckTest",
             "Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates.Slice01SampledStartTest",
             "Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates.Slice01StartForecastTest",

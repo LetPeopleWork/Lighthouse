@@ -73,6 +73,22 @@ namespace Lighthouse.Backend.Tests.API.DTO
         }
 
         [Test]
+        public void Each_item_of_each_day_is_sent_with_its_type_so_the_reader_can_filter_it()
+        {
+            var data = RunChartDataDto<RunChartWorkItemDto>.From(
+                new Throughput([[new WorkItemBase { Id = 1, Type = "Bug" }, new WorkItemBase { Id = 2, Type = "Story" }], [new WorkItemBase { Id = 3, Type = "Chore" }]]),
+                [],
+                _ => false,
+                (item, blocked) => new RunChartWorkItemDto(item, new FakeLighthouseClock(new DateTimeOffset(2026, 3, 11, 9, 0, 0, TimeSpan.Zero)), blocked));
+
+            var days = System.Text.Json.JsonSerializer.SerializeToElement(data, System.Text.Json.JsonSerializerOptions.Web).GetProperty("workItemsPerUnitOfTime");
+
+            Assert.That(
+                days.EnumerateObject().Select(day => string.Join(",", day.Value.EnumerateArray().Select(item => item.GetProperty("type").GetString()))),
+                Is.EqualTo(["Bug,Story", "Chore"]));
+        }
+
+        [Test]
         public void An_item_open_on_several_days_is_asked_about_once_and_keeps_the_day_order_of_the_throughput()
         {
             var first = new WorkItemBase { Id = 1 };

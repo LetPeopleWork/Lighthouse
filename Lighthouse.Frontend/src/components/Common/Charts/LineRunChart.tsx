@@ -6,6 +6,7 @@ import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
 import { useTerminology } from "../../../services/TerminologyContext";
+import { dayOfRun } from "../../../utils/date/dayOfRun";
 import { getWorkItemName } from "../../../utils/featureName";
 import { hexToRgba } from "../../../utils/theme/colors";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
@@ -52,9 +53,7 @@ const LineRunChart: React.FC<LineRunChartProps> = ({
 	const handleLineClick = (dataIndex: number) => {
 		const items = chartData.workItemsPerUnitOfTime[dataIndex] || [];
 		if (items.length > 0) {
-			const day = new Date(startDate);
-			// Use UTC methods to avoid timezone issues
-			day.setUTCDate(day.getUTCDate() + dataIndex);
+			const day = dayOfRun(startDate, dataIndex);
 			const formattedDate = day.toLocaleDateString();
 			setDialogTitle(`${workItemsTerm} in Progress on ${formattedDate}`);
 			setClickedDay(day);

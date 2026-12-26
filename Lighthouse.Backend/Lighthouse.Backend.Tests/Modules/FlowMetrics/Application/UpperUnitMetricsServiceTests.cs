@@ -423,6 +423,66 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             Assert.That(forecastFrom!.CountPerDay, Is.EqualTo(ClosedPerDayWithoutTheBlackout));
         }
 
+        private static readonly DateTime TrendStart = new(2019, 4, 11, 0, 0, 0, DateTimeKind.Utc);
+
+        private static readonly DateTime TrendEnd = new(2019, 4, 20, 0, 0, 0, DateTimeKind.Utc);
+
+        private static readonly DateTime InTrendPeriod = new(2019, 4, 15, 0, 0, 0, DateTimeKind.Utc);
+
+        private static readonly DateTime InPeriodBeforeIt = new(2019, 4, 5, 0, 0, 0, DateTimeKind.Utc);
+
+        private void ForecastNothing()
+            => forecastServiceMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), It.IsAny<int>())).Returns(new HowManyForecast(new Dictionary<int, int> { { 0, 10 } }, 30, TrendEnd));
+
+        [Test]
+        public void ThePredictabilityScoreHasNoTrend_WhenNothingWasClosedInThePreviousPeriod()
+        {
+            ForecastNothing();
+            CloseFeaturesOn(InTrendPeriod, 1);
+
+            var comparison = subject.GetPredictabilityScoreInfoForPortfolio(portfolio, TrendStart, TrendEnd).Comparison;
+
+            Assert.That((comparison.Direction, comparison.CurrentValue, comparison.PreviousLabel, comparison.PreviousValue, comparison.PercentageDelta),
+                Is.EqualTo(("none", "0%", "2019-04-01 – 2019-04-10", "–", (string?)null)));
+        }
+
+        [Test]
+        public void ThePredictabilityScoreHasNoTrend_WhenNothingWasClosedInTheCurrentPeriod()
+        {
+            ForecastNothing();
+            CloseFeaturesOn(InPeriodBeforeIt, 1);
+
+            var comparison = subject.GetPredictabilityScoreInfoForPortfolio(portfolio, TrendStart, TrendEnd).Comparison;
+
+            Assert.That(comparison, Is.EqualTo(new InfoWidgetComparisonDto("none", "Predictability Score", null, null, null, null, null, null)));
+        }
+
+        [Test]
+        public void ThePredictabilityScoreKeepsItsTrend_WhenBothPeriodsHaveThroughputAndScoreNothing()
+        {
+            ForecastNothing();
+            CloseFeaturesOn(InTrendPeriod, 1);
+            CloseFeaturesOn(InPeriodBeforeIt, 1);
+
+            var info = subject.GetPredictabilityScoreInfoForPortfolio(portfolio, TrendStart, TrendEnd);
+
+            Assert.That((info.Score, info.Comparison.Direction), Is.EqualTo((0d, "flat")));
+        }
+
+        [Test]
+        public void ThePredictabilityScoreHasNoTrend_WhenThePreviousPeriodClosedWorkOnBlackoutDaysOnly()
+        {
+            ForecastNothing();
+            CloseFeaturesOn(InTrendPeriod, 1);
+            CloseFeaturesOn(InPeriodBeforeIt, 1);
+            blackoutPeriodService.Setup(calendar => calendar.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+                .Returns([new BlackoutPeriod(DateOnly.FromDateTime(InPeriodBeforeIt), DateOnly.FromDateTime(InPeriodBeforeIt), string.Empty)]);
+
+            var info = subject.GetPredictabilityScoreInfoForPortfolio(portfolio, TrendStart, TrendEnd);
+
+            Assert.That(info.Comparison.Direction, Is.EqualTo("none"));
+        }
+
         [Test]
         public void GetTotalWorkItemAge_NoFeaturesInDoing_ReturnsZero()
         {
@@ -1220,6 +1280,26 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Assert.That(result.Average, Is.EqualTo(6));
                 Assert.That(result.UpperNaturalProcessLimit, Is.EqualTo(21));
             }
+        }
+
+        [Test]
+        public void GetEstimationVsCycleTimeData_ClosedItemWithAnEstimate_ShowsTheEstimateAgainstItsCycleTime()
+        {
+            const int fieldId = 42;
+            portfolio.OwningEstimationField(fieldId);
+            portfolio.OwningNonNumericEstimation(false);
+
+            var startDate = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
+            var endDate = TestToday.FrozenNow.UtcDateTime.Date;
+            features[0].AdditionalFieldValues[fieldId] = "5";
+            features[0].StartedDate = startDate;
+            features[0].ClosedDate = startDate.AddDays(3);
+
+            var result = subject.GetEstimationVsCycleTimeData(portfolio.OnAConnectionWithoutDefaults(), startDate, endDate);
+
+            Assert.That(
+                result.DataPoints.Select(point => (point.WorkItemIds.Single(), point.EstimationNumericValue, point.CycleTime)),
+                Is.EqualTo(new[] { (features[0].Id, 5.0, 4) }));
         }
 
         #region GetFeatureSizeEstimationData

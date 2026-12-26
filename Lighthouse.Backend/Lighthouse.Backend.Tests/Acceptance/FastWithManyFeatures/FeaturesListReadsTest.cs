@@ -287,8 +287,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FastWithManyFeatures
         private async Task WhenTheTeamIsRefreshed(int teamId)
         {
             using var scope = harness.NewScope();
-            var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(teamId)!;
-            await scope.ServiceProvider.GetRequiredService<ITeamMetricsService>().UpdateTeamMetrics(team);
+            await scope.ServiceProvider.UpdateTheMetricsOfTheRefreshedLeafUnit(teamId);
         }
 
         private async Task<IReadOnlyList<FeatureDto>> CountingWhatTheDatabaseHandsBack(Func<Task<IReadOnlyList<FeatureDto>>> read)

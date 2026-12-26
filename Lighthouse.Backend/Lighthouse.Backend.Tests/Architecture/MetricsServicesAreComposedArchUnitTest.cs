@@ -6,9 +6,9 @@ using Mono.Cecil.Cil;
 namespace Lighthouse.Backend.Tests.Architecture
 {
     /// <summary>
-    /// The metrics services are moving from a shared base class to parts they are handed. What the base class still
-    /// gives them is listed here by name, and the list only gets shorter. What a service needs is named in its
-    /// constructor, never fetched from the service provider, and one class alone decides how metrics are remembered.
+    /// The metrics services are handed the parts they need; the base class they once shared is gone. What a service
+    /// needs is named in its constructor, never fetched from the service provider, and one class alone decides how
+    /// metrics are remembered.
     /// </summary>
     [TestFixture]
     public class MetricsServicesAreComposedArchUnitTest
@@ -17,29 +17,22 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string FlowMetrics = @"^Lighthouse\.Backend\.Modules\.FlowMetrics(\.|$)";
 
-        private static readonly string[] MembersLeftOnTheBaseClass =
-        [
-            "Caches",
-            "Clock",
-            "GetMultiItemForecastPredictabilityScore",
-            "InSizeChartWindow",
-            "InfoMetric",
-        ];
+        private const string TheFormerBaseClass = "BaseMetricsService";
 
         // It runs long after the request that asked for it, in a scope of its own, and takes its services from there.
         private static readonly string[] TypesThatFetchTheirOwnServices = [typeof(OverTimeFillTarget).FullName!];
 
         private static readonly string[] TypesThatUseTheProcessWideCache = [typeof(MetricsCache).FullName!];
 
-        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(BaseMetricsService).Assembly));
+        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(UnitMetricsCaches).Assembly));
 
         [Test]
-        public void TheMetricsBaseClass_HoldsOnlyTheMembersStillOnTheList()
+        public void TheMetricsBaseClass_DoesNotExist()
         {
-            InlineBaseline.AssertMatches(
-                MembersADerivedServiceCanUse(ProductionModule.Value.GetType(typeof(BaseMetricsService).FullName)),
-                MembersLeftOnTheBaseClass,
-                "Put it on a class of its own that the metrics services are handed, instead of on the base class.");
+            Assert.That(
+                ProductionModule.Value.GetTypes().Where(type => type.Name == TheFormerBaseClass).Select(type => type.FullName),
+                Is.Empty,
+                "Put what the metrics services share on a class of its own that they are handed, instead of on a base class.");
         }
 
         [Test]
@@ -59,14 +52,6 @@ namespace Lighthouse.Backend.Tests.Architecture
                 TypesThatUseTheProcessWideCache,
                 "Take UnitMetricsCaches and ask it for the cache of the unit, so the metric is kept under its unit and for the lifetime of its level.");
         }
-
-        private static IEnumerable<string> MembersADerivedServiceCanUse(TypeDefinition type)
-            => type.Methods.Where(method => !method.IsPrivate && !method.IsConstructor && !method.IsGetter && !method.IsSetter).Select(method => method.Name)
-                .Concat(type.Properties.Where(property => !property.GetMethod.IsPrivate).Select(property => property.Name))
-                .Concat(type.Fields.Where(field => !field.IsPrivate).Select(field => field.Name))
-                .Concat(type.NestedTypes.Where(nested => !nested.IsNestedPrivate).Select(nested => nested.Name))
-                .GroupBy(name => name, StringComparer.Ordinal)
-                .Select(overloads => overloads.Count() == 1 ? overloads.Key : $"{overloads.Key} ({overloads.Count()} overloads)");
 
         private static IEnumerable<string> TypesUsingAMemberOf(string owner)
             => ProductionModule.Value.Types

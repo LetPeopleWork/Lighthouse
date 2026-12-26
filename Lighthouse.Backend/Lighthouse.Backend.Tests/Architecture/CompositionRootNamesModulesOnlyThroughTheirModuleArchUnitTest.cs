@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 $"{TheModulesRoot}.FlowMetrics.Application.Policies.PercentilesOverTimeRecordingHandler",
                 $"{TheModulesRoot}.FlowMetrics.Application.Policies.UnitItemsRefreshedMetricsInvalidationHandler",
                 $"{TheModulesRoot}.FlowMetrics.Application.Policies.ProcessBehaviorRecordingHandler",
-                $"{TheModulesRoot}.FlowMetrics.Application.Policies.TeamDataRefreshedTeamMetricsUpdateHandler",
+                $"{TheModulesRoot}.FlowMetrics.Application.Policies.LeafUnitRefreshedMetricsUpdateHandler",
                 $"{TheModulesRoot}.FlowMetrics.Application.Policies.UnitDeletedSnapshotCleanupHandler",
                 $"{TheModulesRoot}.FlowMetrics.Application.Policies.WithinSleRecordingHandler",
                 $"{TheModulesRoot}.FlowMetrics.Application.ReconstructionMemo",

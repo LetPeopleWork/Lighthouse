@@ -1,0 +1,104 @@
+using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Metrics;
+using Lighthouse.Backend.Modules.FlowMetrics.Domain;
+using Lighthouse.Backend.Platform.Host;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
+
+namespace Lighthouse.Backend.Modules.FlowMetrics.Application
+{
+    /// <summary>
+    /// The Features of an upper unit, their state changes and their sizes.
+    /// </summary>
+    public class UpperUnitItems(
+        IFeatureRepository features,
+        IFeatureStateTransitionRepository stateChanges,
+        ILighthouseClock clock,
+        ItemSizes sizes)
+    {
+        private readonly DailyCounts dailyCounts = new(clock);
+
+        public IReadOnlyList<Feature> Done(Portfolio upperUnit) => features.DoneFeaturesOfPortfolio(upperUnit.Id);
+
+        public IReadOnlyList<Feature> InProgressOrDone(Portfolio upperUnit) => features.DoingOrDoneFeaturesOfPortfolio(upperUnit.Id);
+
+        public IReadOnlyList<Feature> ToDoOrInProgress(Portfolio upperUnit) => features.ToDoOrDoingFeaturesOfPortfolio(upperUnit.Id);
+
+        public IReadOnlyList<Feature> ToDoInProgressOrDone(Portfolio upperUnit) => features.ToDoDoingOrDoneFeaturesOfPortfolio(upperUnit.Id);
+
+        public IReadOnlyList<Feature> All(Portfolio upperUnit) => features.EveryFeatureOfPortfolio(upperUnit.Id);
+
+        public IEnumerable<Feature> ClosedBetween(Portfolio upperUnit, DateTime startDate, DateTime endDate)
+            => dailyCounts.ClosedInDateRange(Done(upperUnit), startDate, endDate);
+
+        public IReadOnlyDictionary<Feature, int> SizesOf(IReadOnlyCollection<Feature> items) => sizes.OfNow(items);
+
+        /// <summary>
+        /// Copies of the items with their state changes. They carry no estimate, so whatever reads an estimate asks
+        /// for the items themselves.
+        /// </summary>
+        public List<WorkItem> WithStateChanges(IReadOnlyCollection<Feature> items)
+        {
+            var changesByItem = StateChangesOf(items);
+
+            return items
+                .Select(item => new WorkItem
+                {
+                    Id = item.Id,
+                    ReferenceId = item.ReferenceId,
+                    ParentReferenceId = item.ParentReferenceId,
+                    Name = item.Name,
+                    Type = item.Type,
+                    State = item.State,
+                    StateCategory = item.StateCategory,
+                    Url = item.Url,
+                    CreatedDate = item.CreatedDate,
+                    StartedDate = item.StartedDate,
+                    ClosedDate = item.ClosedDate,
+                    CurrentStateEnteredAt = item.CurrentStateEnteredAt,
+                    SyncedTransitions = changesByItem.TryGetValue(item.Id, out var changes) ? changes : [],
+                })
+                .ToList();
+        }
+
+        /// <summary>
+        /// The state each of <paramref name="items"/> held on <paramref name="asOf"/>, keyed by the item's id. An item
+        /// absent from the result has no history covering that day and keeps its current state.
+        /// </summary>
+        /// <remarks>
+        /// The projection is handed out instead of written onto the Feature: see
+        /// StateHistory.ResolveStateAsOf for why.
+        /// </remarks>
+        public IReadOnlyDictionary<int, StateAsOf> StatesOn(DateTime asOf, Portfolio upperUnit, IReadOnlyCollection<Feature> items)
+        {
+            return StateChangesOf(items)
+                .Select(entry => (ItemId: entry.Key, StateOnDay: StateHistory.ResolveStateAsOf(entry.Value, asOf, clock.Zone)))
+                .Where(entry => entry.StateOnDay != null)
+                .ToDictionary(
+                    entry => entry.ItemId,
+                    entry => new StateAsOf(
+                        entry.StateOnDay!.Value.State,
+                        upperUnit.CategoryOfDisplayName(entry.StateOnDay.Value.State),
+                        entry.StateOnDay.Value.EnteredAt));
+        }
+
+        private Dictionary<int, IReadOnlyList<WorkItemStateTransition>> StateChangesOf(IReadOnlyCollection<Feature> items)
+        {
+            var itemIds = items.Select(item => item.Id).ToHashSet();
+
+            return StateHistory.GroupTransitionsByItem(stateChanges
+                .TransitionsOfFeatures(itemIds)
+                .Select(change => (change.FeatureId, ToWorkItemStateTransition(change))));
+        }
+
+        private static WorkItemStateTransition ToWorkItemStateTransition(FeatureStateTransition transition)
+        {
+            return new WorkItemStateTransition
+            {
+                WorkItemId = transition.FeatureId,
+                FromState = transition.FromState,
+                ToState = transition.ToState,
+                TransitionedAt = transition.TransitionedAt,
+            };
+        }
+    }
+}

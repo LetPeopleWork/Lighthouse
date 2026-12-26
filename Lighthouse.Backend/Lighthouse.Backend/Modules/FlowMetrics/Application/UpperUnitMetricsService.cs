@@ -12,17 +12,16 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 {
     public class UpperUnitMetricsService(
         ILogger<UpperUnitMetricsService> logger,
-        IFeatureRepository featureRepository,
+        UpperUnitItems upperUnitItems,
         UnitMetricsCaches caches,
+        IUnitThroughput unitThroughput,
         IHowManyForecaster forecaster,
-        IBlackoutPeriodService blackoutPeriodService,
-        IFeatureStateTransitionRepository featureStateTransitionRepository,
         ILighthouseClock clock,
-        ItemSizes itemSizes,
         ICycleTimeOutlierDefinition? outlierDefinition = null)
-        : BaseMetricsService(caches, forecaster, clock),
-            IUpperUnitMetricsService
+        : IUpperUnitMetricsService
     {
+        private sealed record InfoMetric(int Value);
+
         private readonly DailyCounts dailyCounts = new(clock);
         private readonly ProcessBehaviourCharts processBehaviourCharts = new(clock);
         private readonly CycleTimeSamples cycleTimeSamples = new(clock);
@@ -31,20 +30,11 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         private readonly ICycleTimeOutlierDefinition cycleTimeOutlierDefinition = outlierDefinition ?? ICycleTimeOutlierDefinition.Default;
 
         public Throughput GetThroughputForPortfolio(Portfolio portfolio, DateTime startDate, DateTime endDate)
-        {
-            logger.LogDebug("Getting Throughput for Portfolio {PortfolioName} between {StartDate} and {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
-
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"Throughput_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
-            {
-                var portfolioFeatures = featureRepository.DoneFeaturesOfPortfolio(portfolio.Id);
-
-                return dailyCounts.GenerateThroughput(startDate, endDate, portfolioFeatures);
-            }, logger);
-        }
+            => unitThroughput.Of(portfolio, startDate, endDate);
 
         public ProcessBehaviourChart GetThroughputProcessBehaviourChart(Portfolio portfolio, DateTime startDate, DateTime endDate, DateOnly? asOf = null)
         {
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"ThroughputProcessBehaviourChart_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.AsOfSuffix(asOf ?? Clock.Today)}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"ThroughputProcessBehaviourChart_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.AsOfSuffix(asOf ?? clock.Today)}", () =>
             {
                 return processBehaviourCharts.BuildThroughputProcessBehaviourChart(portfolio, startDate, endDate,
                     (s, e) => GetThroughputForPortfolio(portfolio, s, e), asOf);
@@ -53,7 +43,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         public ProcessBehaviourChart GetWipProcessBehaviourChart(Portfolio portfolio, DateTime startDate, DateTime endDate, DateOnly? asOf = null)
         {
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"WipProcessBehaviourChart_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.AsOfSuffix(asOf ?? Clock.Today)}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"WipProcessBehaviourChart_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.AsOfSuffix(asOf ?? clock.Today)}", () =>
             {
                 return processBehaviourCharts.BuildDailyRunChartProcessBehaviourChart(portfolio, startDate, endDate,
                     (s, e) => GetFeaturesInProgressOverTimeForPortfolio(portfolio, s, e), asOf);
@@ -62,7 +52,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         public ProcessBehaviourChart GetTotalWorkItemAgeProcessBehaviourChart(Portfolio portfolio, DateTime startDate, DateTime endDate, DateOnly? asOf = null)
         {
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"TotalWorkItemAgeProcessBehaviourChart_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.AsOfSuffix(asOf ?? Clock.Today)}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"TotalWorkItemAgeProcessBehaviourChart_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.AsOfSuffix(asOf ?? clock.Today)}", () =>
              {
                  return processBehaviourCharts.BuildTotalWorkItemAgeProcessBehaviourChart(portfolio, startDate, endDate,
                      (s, e) => GetTotalWorkItemAgeOverTime(portfolio, s, e), asOf);
@@ -71,29 +61,29 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         public ProcessBehaviourChart GetCycleTimeProcessBehaviourChart(Portfolio portfolio, DateTime startDate, DateTime endDate, DateOnly? asOf = null)
         {
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"CycleTimeProcessBehaviourChart_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.AsOfSuffix(asOf ?? Clock.Today)}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"CycleTimeProcessBehaviourChart_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.AsOfSuffix(asOf ?? clock.Today)}", () =>
              {
                  return processBehaviourCharts.BuildCycleTimeProcessBehaviourChart(portfolio, startDate, endDate,
-                     (s, e) => GetFeaturesClosedInDateRange(portfolio, s, e), asOf);
+                     (s, e) => upperUnitItems.ClosedBetween(portfolio, s, e), asOf);
              }, logger);
         }
 
         public OutlierVerdict GetCycleTimeOutliers(Portfolio portfolio, DateTime startDate, DateTime endDate, int? definitionId)
         {
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"CycleTimeOutliers_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.CycleTimeMeasureSuffix(definitionId)}{MetricsCacheKey.AsOfSuffix(Clock.Today)}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"CycleTimeOutliers_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.CycleTimeMeasureSuffix(definitionId)}{MetricsCacheKey.AsOfSuffix(clock.Today)}", () =>
                 cycleTimeSamples.BuildCycleTimeOutliers(portfolio, startDate, endDate, definitionId, cycleTimeOutlierDefinition, CycleTimeItemsOf(portfolio)), logger);
         }
 
         private CycleTimeItemSource<Feature> CycleTimeItemsOf(Portfolio portfolio) => new(
-            (startDate, endDate) => GetFeaturesClosedInDateRange(portfolio, startDate, endDate).ToList(),
-            () => featureRepository.DoingOrDoneFeaturesOfPortfolio(portfolio.Id),
-            AssociateSyncedTransitions);
+            (startDate, endDate) => upperUnitItems.ClosedBetween(portfolio, startDate, endDate).ToList(),
+            () => upperUnitItems.InProgressOrDone(portfolio),
+            upperUnitItems.WithStateChanges);
 
         public ProcessBehaviourChart GetFeatureSizeProcessBehaviourChart(Portfolio portfolio, DateTime startDate, DateTime endDate, DateOnly? asOf = null)
         {
             logger.LogDebug("Getting Feature Size Process Behaviour Chart for Portfolio {PortfolioName} between {StartDate} and {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"FeatureSizeProcessBehaviourChart_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.AsOfSuffix(asOf ?? Clock.Today)}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"FeatureSizeProcessBehaviourChart_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.AsOfSuffix(asOf ?? clock.Today)}", () =>
              {
                  var baseline = processBehaviourCharts.ResolveBaseline(portfolio, startDate, endDate, asOf);
                  if (!baseline.Validation.IsValid)
@@ -101,9 +91,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                      return ProcessBehaviourCharts.InvalidBaselineChart(baseline, XAxisKind.DateTime);
                  }
 
-                 var closedInTheBaseline = GetFeaturesClosedInDateRange(portfolio, baseline.Start!.Value, baseline.End!.Value).ToList();
-                 var closedInTheWindow = GetFeaturesClosedInDateRange(portfolio, startDate, endDate).ToList();
-                 var sizes = SizesOf([.. closedInTheBaseline, .. closedInTheWindow]);
+                 var closedInTheBaseline = upperUnitItems.ClosedBetween(portfolio, baseline.Start!.Value, baseline.End!.Value).ToList();
+                 var closedInTheWindow = upperUnitItems.ClosedBetween(portfolio, startDate, endDate).ToList();
+                 var sizes = upperUnitItems.SizesOf([.. closedInTheBaseline, .. closedInTheWindow]);
 
                  var baselineItems = ProcessBehaviourCharts.InClosingOrder(closedInTheBaseline.Where(f => sizes[f] > 0)).ToList();
 
@@ -145,16 +135,16 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Features In Progress Over Time for Portfolio {PortfolioName} between {StartDate} and {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"FeaturesInProgressOverTime_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"FeaturesInProgressOverTime_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var features = featureRepository.DoingOrDoneFeaturesOfPortfolio(portfolio.Id);
+                var features = upperUnitItems.InProgressOrDone(portfolio);
 
                 return new RunChartData(dailyCounts.GenerateWorkInProgressByDay(startDate, endDate, features));
             }, logger);
         }
 
         public IReadOnlyList<int> GetDailyTotalWorkItemAgeForPortfolio(Portfolio portfolio, DateTime startDate, DateTime endDate)
-            => Caches.Of(portfolio).GetOrCalculate(portfolio, $"TotalWorkItemAgeOverTime_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}",
+            => caches.Of(portfolio).GetOrCalculate(portfolio, $"TotalWorkItemAgeOverTime_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}",
                 () => Array.AsReadOnly(GetTotalWorkItemAgeOverTime(portfolio, startDate, endDate).Values), logger);
 
         private (int[] Values, int[][] WorkItemIdsPerDay) GetTotalWorkItemAgeOverTime(Portfolio portfolio, DateTime startDate,
@@ -162,7 +152,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Total Work Item Age Over Time for Portfolio {PortfolioName} between {StartDate} and {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            var features = featureRepository.DoingOrDoneFeaturesOfPortfolio(portfolio.Id);
+            var features = upperUnitItems.InProgressOrDone(portfolio);
 
             var wiaOverTime = dailyCounts.GenerateTotalWorkItemAgeByDay(
                 startDate,
@@ -178,9 +168,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Started Items for Portfolio {PortfolioName} between {StartDate} and {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"StartedItems_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"StartedItems_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var startedItems = featureRepository.DoingOrDoneFeaturesOfPortfolio(portfolio.Id);
+                var startedItems = upperUnitItems.InProgressOrDone(portfolio);
 
                 return new RunChartData(dailyCounts.GenerateStartedRunChart(startDate, endDate, startedItems));
             }, logger);
@@ -199,11 +189,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         public ForecastPredictabilityScore GetMultiItemForecastPredictabilityScoreForPortfolio(Portfolio portfolio, DateTime startDate, DateTime endDate)
         {
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"ForecastPredictabilityScore_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"ForecastPredictabilityScore_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var blackoutDays = blackoutPeriodService.GetEffectiveBlackoutDays(startDate, endDate).GetBlackoutDayIndices(startDate, endDate);
-                var throughput = GetThroughputForPortfolio(portfolio, startDate, endDate).WithoutDays(blackoutDays);
-                return GetMultiItemForecastPredictabilityScore(throughput);
+                return PredictabilityForecast.ScoreOf(unitThroughput.WithoutBlackoutDays(portfolio, startDate, endDate), forecaster);
             }, logger);
         }
 
@@ -211,41 +199,17 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting WIP snapshot for Portfolio {PortfolioName} at {EndDate}", portfolio.Name, asOfDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"WipSnapshot_{asOfDate:yyyy-MM-dd}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"WipSnapshot_{asOfDate:yyyy-MM-dd}", () =>
             {
-                var features = featureRepository.DoingOrDoneFeaturesOfPortfolio(portfolio.Id);
+                var features = upperUnitItems.InProgressOrDone(portfolio);
 
                 return dailyCounts.GenerateWorkInProgressByDay(asOfDate, asOfDate, features)[0].OfType<Feature>();
             }
             , logger);
         }
 
-        /// <summary>
-        /// The state each of <paramref name="features"/> held on <paramref name="asOfDate"/>, keyed by
-        /// feature id. Features absent from the result have no history covering that day and keep
-        /// their current state.
-        /// </summary>
-        /// <remarks>
-        /// The projection is handed to the DTO instead of written onto the Feature: see
-        /// StateHistory.ResolveStateAsOf for why.
-        /// </remarks>
         public IReadOnlyDictionary<int, StateAsOf> GetFeatureStatesAsOf(Portfolio portfolio, IReadOnlyCollection<Feature> features, DateTime asOfDate)
-        {
-            var featureIds = features.Select(feature => feature.Id).ToHashSet();
-            var transitionsByFeature = StateHistory.GroupTransitionsByItem(featureStateTransitionRepository
-                .TransitionsOfFeatures(featureIds)
-                .Select(transition => (transition.FeatureId, ToWorkItemStateTransition(transition))));
-
-            return transitionsByFeature
-                .Select(entry => (FeatureId: entry.Key, StateOnDay: StateHistory.ResolveStateAsOf(entry.Value, asOfDate, Clock.Zone)))
-                .Where(entry => entry.StateOnDay != null)
-                .ToDictionary(
-                    entry => entry.FeatureId,
-                    entry => new StateAsOf(
-                        entry.StateOnDay!.Value.State,
-                        portfolio.CategoryOfDisplayName(entry.StateOnDay.Value.State),
-                        entry.StateOnDay.Value.EnteredAt));
-        }
+            => upperUnitItems.StatesOn(asOfDate, portfolio, features);
 
         public IEnumerable<Feature> GetBlockedEligibleFeaturesForPortfolio(Portfolio portfolio)
         {
@@ -255,17 +219,17 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             // Features in an open state category (To Do OR Doing) are eligible to read as blocked — a
             // feature can sit in To Do because it is blocked. Done/Unknown are excluded. The blocked-rule
             // match is applied by the caller via IBlockedItemService.
-            return featureRepository.ToDoOrDoingFeaturesOfPortfolio(portfolio.Id);
+            return upperUnitItems.ToDoOrInProgress(portfolio);
         }
 
         public IEnumerable<PercentileValue> GetCycleTimePercentilesForPortfolio(Portfolio portfolio, DateTime startDate, DateTime endDate)
         {
             logger.LogDebug("Getting Cycle Time Percentiles for Portfolio {PortfolioName} between {StartDate} and {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"CycleTimePercentiles_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"CycleTimePercentiles_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var closedFeaturesInDateRange = GetFeaturesClosedInDateRange(portfolio, startDate, endDate);
-                var cycleTimes = closedFeaturesInDateRange.Select(f => f.CycleTime(Clock.Zone)).Where(ct => ct > 0).ToList();
+                var closedFeaturesInDateRange = upperUnitItems.ClosedBetween(portfolio, startDate, endDate);
+                var cycleTimes = closedFeaturesInDateRange.Select(f => f.CycleTime(clock.Zone)).Where(ct => ct > 0).ToList();
 
                 return StandardPercentiles.PercentilesOrNone(cycleTimes);
             }, logger);
@@ -275,13 +239,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Work Item Age Percentiles for Portfolio {PortfolioName} at {EndDate}", portfolio.Name, endDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"WorkItemAgePercentiles_{endDate:yyyy-MM-dd}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"WorkItemAgePercentiles_{endDate:yyyy-MM-dd}", () =>
             {
                 // Age is measured on the last day of the selected range, not today: the Features are
                 // already the ones in progress on that day, and measuring them against today would
                 // zero every Feature that has closed since. An age of zero means the Feature had not
                 // started on that day, so it is left out.
-                var ages = GetInProgressFeaturesForPortfolio(portfolio, endDate).Select(f => f.AgeOnDay(Clock.Zone, DateOnly.FromDateTime(endDate))).Where(age => age > 0).ToList();
+                var ages = GetInProgressFeaturesForPortfolio(portfolio, endDate).Select(f => f.AgeOnDay(clock.Zone, DateOnly.FromDateTime(endDate))).Where(age => age > 0).ToList();
 
                 return StandardPercentiles.BuildPercentiles(ages);
             }, logger);
@@ -291,13 +255,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Age In State Percentiles for Portfolio {PortfolioName} between {StartDate} and {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"AgeInStatePercentiles_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"AgeInStatePercentiles_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var completedFeatures = GetFeaturesClosedInDateRange(portfolio, startDate, endDate).ToList();
-                var completedItemsWithTransitions = AssociateSyncedTransitions(completedFeatures);
+                var completedFeatures = upperUnitItems.ClosedBetween(portfolio, startDate, endDate).ToList();
+                var completedItemsWithTransitions = upperUnitItems.WithStateChanges(completedFeatures);
                 var cycleTimePercentiles = GetCycleTimePercentilesForPortfolio(portfolio, startDate, endDate).ToList();
 
-                return AgeInStateCalculator.ComputeAgeInStatePercentiles(completedItemsWithTransitions, portfolio.DisplayStatesFor(StateCategories.Doing), DefaultPacePercentiles, cycleTimePercentiles, Clock.Zone).ToList();
+                return AgeInStateCalculator.ComputeAgeInStatePercentiles(completedItemsWithTransitions, portfolio.DisplayStatesFor(StateCategories.Doing), DefaultPacePercentiles, cycleTimePercentiles, clock.Zone).ToList();
             }, logger);
         }
 
@@ -310,7 +274,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 : null;
             var scopeSuffix = scopedDefinition != null ? $"_Def_{definitionId}" : string.Empty;
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"CumulativeStateTime_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.SelectionCacheSuffix(itemIds)}{scopeSuffix}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"CumulativeStateTime_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.SelectionCacheSuffix(itemIds)}{scopeSuffix}", () =>
             {
                 var candidateItems = CumulativeStateTimeCalculator.NarrowToSelectedItems(ResolveCumulativeStateTimeCandidates(portfolio, startDate, endDate), itemIds);
                 var stateOrder = ResolveCumulativeStateOrder(portfolio, scopedDefinition);
@@ -347,11 +311,11 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             var displayStatesInOrder = NamedCycleTimeCalculator.DisplayStatesInOrder(portfolio);
             var resolvedDefinitions = NamedCycleTimeCalculator.ResolveValidNamedDefinitions(portfolio, displayStatesInOrder);
 
-            var closedFeatures = GetFeaturesClosedInDateRange(portfolio, startDate, endDate).ToList();
-            var itemsWithTransitions = AssociateSyncedTransitions(closedFeatures);
+            var closedFeatures = upperUnitItems.ClosedBetween(portfolio, startDate, endDate).ToList();
+            var itemsWithTransitions = upperUnitItems.WithStateChanges(closedFeatures);
             var namedByItemId = itemsWithTransitions.ToDictionary(
                 item => item.Id,
-                item => (IReadOnlyList<NamedCycleTimeValue>)NamedCycleTimeCalculator.NamedValuesForItem(item, displayStatesInOrder, resolvedDefinitions, Clock.Zone));
+                item => (IReadOnlyList<NamedCycleTimeValue>)NamedCycleTimeCalculator.NamedValuesForItem(item, displayStatesInOrder, resolvedDefinitions, clock.Zone));
 
             return closedFeatures
                 .Select(feature => new CycleTimeFeature(
@@ -364,7 +328,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Named Cycle Time Percentiles for Portfolio {PortfolioName} definition {DefinitionId} between {StartDate} and {EndDate}", portfolio.Name, definitionId, startDate.Date, endDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"NamedCycleTimePercentiles_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}_Def_{definitionId}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"NamedCycleTimePercentiles_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}_Def_{definitionId}", () =>
                 StandardPercentiles.PercentilesOrNone(cycleTimeSamples.NamedCycleTimesBetween(portfolio, definitionId, CycleTimeItemsOf(portfolio))(startDate, endDate)), logger);
         }
 
@@ -372,7 +336,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Cumulative State Time Items for Portfolio {PortfolioName} in state {State} between {StartDate} and {EndDate}", portfolio.Name, state, startDate.Date, endDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"CumulativeStateTime_Items_{state}_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.SelectionCacheSuffix(itemIds)}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"CumulativeStateTime_Items_{state}_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.SelectionCacheSuffix(itemIds)}", () =>
             {
                 var candidateItems = CumulativeStateTimeCalculator.NarrowToSelectedItems(ResolveCumulativeStateTimeCandidates(portfolio, startDate, endDate), itemIds);
                 var items = CumulativeStateTimeCalculator.ComputeCumulativeStateTimeItems(candidateItems, state, endDate)
@@ -387,7 +351,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Cumulative State Time Candidates for Portfolio {PortfolioName} between {StartDate} and {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"CumulativeStateTime_Candidates_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"CumulativeStateTime_Candidates_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
                 var candidateItems = ResolveCumulativeStateTimeCandidates(portfolio, startDate, endDate);
                 return new CumulativeStateTimeCandidatesDto(CumulativeStateTimeCalculator.ProjectCumulativeStateTimeCandidates(candidateItems));
@@ -396,39 +360,12 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         private List<WorkItem> ResolveCumulativeStateTimeCandidates(Portfolio portfolio, DateTime startDate, DateTime endDate)
         {
-            var portfolioFeatures = featureRepository.EveryFeatureOfPortfolio(portfolio.Id);
-            var itemsWithTransitions = AssociateSyncedTransitions(portfolioFeatures);
+            var portfolioFeatures = upperUnitItems.All(portfolio);
+            var itemsWithTransitions = upperUnitItems.WithStateChanges(portfolioFeatures);
 
             return itemsWithTransitions
                 .Where(item => item.StateCategory != StateCategories.ToDo)
                 .Where(item => CumulativeStateTimeCalculator.IntersectsWindow(item, startDate, endDate) || CumulativeStateTimeCalculator.IsInFlightAtWindowEnd(item, endDate))
-                .ToList();
-        }
-
-        private List<WorkItem> AssociateSyncedTransitions(IReadOnlyCollection<Feature> features)
-        {
-            var featureIds = features.Select(feature => feature.Id).ToHashSet();
-            var transitionsByFeature = StateHistory.GroupTransitionsByItem(featureStateTransitionRepository
-                .TransitionsOfFeatures(featureIds)
-                .Select(transition => (transition.FeatureId, ToWorkItemStateTransition(transition))));
-
-            return features
-                .Select(feature => new WorkItem
-                {
-                    Id = feature.Id,
-                    ReferenceId = feature.ReferenceId,
-                    ParentReferenceId = feature.ParentReferenceId,
-                    Name = feature.Name,
-                    Type = feature.Type,
-                    State = feature.State,
-                    StateCategory = feature.StateCategory,
-                    Url = feature.Url,
-                    CreatedDate = feature.CreatedDate,
-                    StartedDate = feature.StartedDate,
-                    ClosedDate = feature.ClosedDate,
-                    CurrentStateEnteredAt = feature.CurrentStateEnteredAt,
-                    SyncedTransitions = transitionsByFeature.TryGetValue(feature.Id, out var transitions) ? transitions : [],
-                })
                 .ToList();
         }
 
@@ -437,32 +374,21 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return portfolio.DisplayStatesFor(StateCategories.Doing);
         }
 
-        private static WorkItemStateTransition ToWorkItemStateTransition(FeatureStateTransition transition)
-        {
-            return new WorkItemStateTransition
-            {
-                WorkItemId = transition.FeatureId,
-                FromState = transition.FromState,
-                ToState = transition.ToState,
-                TransitionedAt = transition.TransitionedAt,
-            };
-        }
-
         public IEnumerable<Feature> GetCycleTimeDataForPortfolio(Portfolio portfolio, DateTime startDate, DateTime endDate)
         {
             logger.LogDebug("Getting Cycle Time Data for Portfolio {PortfolioName} between {StartDate} and {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            return GetFeaturesClosedInDateRange(portfolio, startDate, endDate).ToList();
+            return upperUnitItems.ClosedBetween(portfolio, startDate, endDate).ToList();
         }
 
         public IEnumerable<PercentileValue> GetSizePercentilesForPortfolio(Portfolio portfolio, DateTime startDate, DateTime endDate)
         {
             logger.LogDebug("Getting Size Percentiles for Portfolio {PortfolioName} between {StartDate} and {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"SizePercentiles_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"SizePercentiles_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var closedFeaturesInDateRange = GetFeaturesClosedInDateRange(portfolio, startDate, endDate).ToList();
-                var sizeOfEach = SizesOf(closedFeaturesInDateRange);
+                var closedFeaturesInDateRange = upperUnitItems.ClosedBetween(portfolio, startDate, endDate).ToList();
+                var sizeOfEach = upperUnitItems.SizesOf(closedFeaturesInDateRange);
                 var sizes = closedFeaturesInDateRange.Select(f => sizeOfEach[f]).Where(s => s > 0).ToList();
 
                 if (sizes.Count == 0)
@@ -480,16 +406,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             }, logger);
         }
 
-        private IReadOnlyDictionary<Feature, int> SizesOf(IReadOnlyCollection<Feature> items)
-            => itemSizes.OfNow(items);
-
         public IEnumerable<Feature> GetAllFeaturesForSizeChart(Portfolio portfolio, DateTime startDate, DateTime endDate)
         {
             logger.LogDebug("Getting All Features For Size Chart for Portfolio {PortfolioName} between {StartDate} and {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            var allFeatures = featureRepository.ToDoDoingOrDoneFeaturesOfPortfolio(portfolio.Id);
+            var allFeatures = upperUnitItems.ToDoInProgressOrDone(portfolio);
 
-            return InSizeChartWindow(allFeatures, startDate, endDate).ToList();
+            return ItemSizes.InChartWindow(dailyCounts, allFeatures, startDate, endDate).ToList();
         }
 
         public EstimationVsCycleTimeResponse GetEstimationVsCycleTimeData(PortfolioOnItsConnection portfolioOnItsConnection, DateTime startDate, DateTime endDate)
@@ -497,9 +420,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             var portfolio = portfolioOnItsConnection.Portfolio;
             logger.LogDebug("Getting Estimation vs Cycle Time Data for Portfolio {PortfolioName} between {StartDate} and {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"EstimationVsCycleTime_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"EstimationVsCycleTime_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var closedFeatures = GetFeaturesClosedInDateRange(portfolio, startDate, endDate);
+                var closedFeatures = upperUnitItems.ClosedBetween(portfolio, startDate, endDate);
                 return estimationCharts.BuildEstimationVsCycleTimeResponse(portfolioOnItsConnection, closedFeatures);
             }, logger);
         }
@@ -517,9 +440,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Total Work Item Age snapshot for Portfolio {PortfolioName} at {EndDate}", portfolio.Name, endDate.Date);
 
-            var totalWorkItemAge = Caches.Of(portfolio).GetOrCalculate(portfolio, $"TotalWorkItemAge_{endDate:yyyy-MM-dd}", () =>
+            var totalWorkItemAge = caches.Of(portfolio).GetOrCalculate(portfolio, $"TotalWorkItemAge_{endDate:yyyy-MM-dd}", () =>
              {
-                 var features = featureRepository.DoingOrDoneFeaturesOfPortfolio(portfolio.Id);
+                 var features = upperUnitItems.InProgressOrDone(portfolio);
 
                  var (values, _) = dailyCounts.GenerateTotalWorkItemAgeByDay(endDate, endDate, features);
                  return new InfoMetric(values[0]);
@@ -532,7 +455,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Throughput Info for Portfolio {PortfolioName} from {StartDate} to {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"ThroughputInfo_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"ThroughputInfo_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
              {
                  var currentThroughput = GetThroughputForPortfolio(portfolio, startDate, endDate);
                  var periodDays = (endDate.Date - startDate.Date).Days + 1;
@@ -548,7 +471,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Arrivals Info for Portfolio {PortfolioName} from {StartDate} to {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"ArrivalsInfo_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"ArrivalsInfo_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
              {
                  var currentArrivals = GetArrivalsForPortfolio(portfolio, startDate, endDate);
                  var periodDays = (endDate.Date - startDate.Date).Days + 1;
@@ -564,7 +487,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Feature Size Percentiles Info for Portfolio {PortfolioName} from {StartDate} to {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"FeatureSizePercentilesInfo_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"FeatureSizePercentilesInfo_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
                 var currentPercentiles = GetSizePercentilesForPortfolio(portfolio, startDate, endDate).ToList();
                 var periodDays = (endDate.Date - startDate.Date).Days + 1;
@@ -580,7 +503,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting WIP Overview Info for Portfolio {PortfolioName} from {StartDate} to {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"WipOverviewInfo_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"WipOverviewInfo_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
                 var currentCount = GetInProgressFeaturesForPortfolio(portfolio, endDate).Count();
                 var previousCount = GetInProgressFeaturesForPortfolio(portfolio, startDate).Count();
@@ -592,7 +515,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Total Work Item Age Info for Portfolio {PortfolioName} from {StartDate} to {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"TotalWorkItemAgeInfo_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"TotalWorkItemAgeInfo_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
                 var currentAge = GetTotalWorkItemAge(portfolio, endDate);
                 var previousAge = GetTotalWorkItemAge(portfolio, startDate);
@@ -604,16 +527,21 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Predictability Score Info for Portfolio {PortfolioName} from {StartDate} to {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"PredictabilityScoreInfo_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"PredictabilityScoreInfo_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var currentScore = GetMultiItemForecastPredictabilityScoreForPortfolio(portfolio, startDate, endDate);
+                var current = PredictabilityOfPeriod(portfolio, startDate, endDate);
                 var periodDays = (endDate.Date - startDate.Date).Days + 1;
                 var previousEnd = startDate.AddDays(-1);
                 var previousStart = startDate.AddDays(-periodDays);
-                var previousScore = GetMultiItemForecastPredictabilityScoreForPortfolio(portfolio, previousStart, previousEnd);
-                return PeriodComparison.BuildPredictabilityScoreInfoDto(currentScore.PredictabilityScore, previousScore.PredictabilityScore, startDate, endDate, previousStart, previousEnd);
+                var previous = PredictabilityOfPeriod(portfolio, previousStart, previousEnd);
+                return PeriodComparison.BuildPredictabilityScoreInfoDto(current, previous, startDate, endDate, previousStart, previousEnd);
             }, logger);
         }
+
+        private PeriodScore PredictabilityOfPeriod(Portfolio upperUnit, DateTime startDate, DateTime endDate)
+            => new(
+                GetMultiItemForecastPredictabilityScoreForPortfolio(upperUnit, startDate, endDate).PredictabilityScore,
+                unitThroughput.WithoutBlackoutDays(upperUnit, startDate, endDate).Total > 0);
 
         public CycleTimePercentilesInfoDto GetCycleTimePercentilesInfoForPortfolio(Portfolio portfolio, DateTime startDate, DateTime endDate, int? definitionId = null)
         {
@@ -625,7 +553,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 ? $"CycleTimePercentilesInfo_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}_Def_{definitionId}"
                 : $"CycleTimePercentilesInfo_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}";
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, cacheKey, () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, cacheKey, () =>
             {
                 var periodDays = (endDate.Date - startDate.Date).Days + 1;
                 var previousEnd = startDate.AddDays(-1);
@@ -653,7 +581,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Flow Efficiency Info for Portfolio {PortfolioName} between {StartDate} and {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            return Caches.Of(portfolio).GetOrCalculate(portfolio, $"FlowEfficiencyInfo_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
+            return caches.Of(portfolio).GetOrCalculate(portfolio, $"FlowEfficiencyInfo_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
                 var candidateItems = ResolveCumulativeStateTimeCandidates(portfolio, startDate, endDate);
                 var workflowStateOrder = BuildCumulativeWorkflowStateOrder(portfolio);
@@ -665,14 +593,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         public void InvalidateUnitMetrics(Portfolio portfolio)
         {
-            Caches.Of(portfolio).Drop(portfolio, logger);
-        }
-
-        private IEnumerable<Feature> GetFeaturesClosedInDateRange(Portfolio portfolio, DateTime startDate, DateTime endDate)
-        {
-            var closedFeaturesOfPortfolio = featureRepository.DoneFeaturesOfPortfolio(portfolio.Id);
-
-            return dailyCounts.ClosedInDateRange(closedFeaturesOfPortfolio, startDate, endDate);
+            caches.Of(portfolio).Drop(portfolio, logger);
         }
     }
 }

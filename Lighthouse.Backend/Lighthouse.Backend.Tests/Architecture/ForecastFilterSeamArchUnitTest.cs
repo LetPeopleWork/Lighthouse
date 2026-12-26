@@ -14,19 +14,19 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly ArchitectureModel Architecture = LighthouseArchitecture.Production;
 
         [Test]
-        public void OnlyTheMetricsServiceTheForecastThroughputAndTheRuleService_FilterThroughput()
+        public void OnlyTheUnitThroughputTheForecastThroughputAndTheRuleService_FilterThroughput()
         {
             var filterMethod = MethodMembers().That()
                 .AreDeclaredIn(typeof(IThroughputFilter), typeof(IForecastFilterRuleService))
                 .And().HaveNameStartingWith(nameof(IThroughputFilter.Filter) + "(");
 
-            Classes().That().AreNot(typeof(TeamMetricsService)).And().AreNot(typeof(ForecastFilterRuleService)).And().AreNot(typeof(ForecastThroughput))
+            Classes().That().AreNot(typeof(UnitThroughput)).And().AreNot(typeof(ForecastFilterRuleService)).And().AreNot(typeof(ForecastThroughput))
                 .Should().NotCallAny(filterMethod)
                 .Because(
                     "a Team's forecast filter is applied in one place, so every forecast and every metric that respects " +
-                    "the filter counts the same work items: only TeamMetricsService, ForecastThroughput and " +
+                    "the filter counts the same work items: only UnitThroughput, ForecastThroughput and " +
                     "ForecastFilterRuleService may call " +
-                    "Filter on IThroughputFilter or IForecastFilterRuleService. Ask ITeamMetricsService.GetThroughputForTeam " +
+                    "Filter on IThroughputFilter or IForecastFilterRuleService. Ask IUnitThroughput inside Flow metrics, ITeamMetricsService.GetThroughputForTeam " +
                     "or IForecastThroughput.StatusOf for the filtered throughput instead of filtering work items yourself.")
                 .Check(Architecture);
         }

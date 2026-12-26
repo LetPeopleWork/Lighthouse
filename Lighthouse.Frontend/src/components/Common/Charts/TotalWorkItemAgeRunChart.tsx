@@ -6,11 +6,12 @@ import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
 import { useTerminology } from "../../../services/TerminologyContext";
+import { dayOfRun } from "../../../utils/date/dayOfRun";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialogContexts";
 import BaseRunChart from "./BaseRunChart";
 import BlackoutOverlay from "./BlackoutOverlay";
-import { dayOfRun, totalAgeOfStartedItems } from "./totalAgeOfStartedItems";
+import { totalAgeOfStartedItems } from "./totalAgeOfStartedItems";
 
 interface TotalWorkItemAgeRunChartProps {
 	wipOverTimeData: RunChartData;

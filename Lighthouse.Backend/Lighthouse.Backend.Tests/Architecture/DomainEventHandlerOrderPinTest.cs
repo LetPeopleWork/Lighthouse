@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     {
         private static readonly string[] TeamDataRefreshedOrder =
         [
-            "TeamDataRefreshedTeamMetricsUpdateHandler",
+            "LeafUnitRefreshedMetricsUpdateHandler",
             "ReconstructionMemo",
             "TeamDataRefreshedForecastTriggerHandler",
             "BlockedCountSnapshotRecordingHandler",

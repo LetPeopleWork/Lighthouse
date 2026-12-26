@@ -75,7 +75,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
 
         private const string MetricsSaveFailed = "the Team's metrics save failed";
 
-        private const string TheTeamMetricsReaction = "TeamDataRefreshedTeamMetricsUpdateHandler";
+        private const string TheTeamMetricsReaction = "LeafUnitRefreshedMetricsUpdateHandler";
 
         /// <summary>The reactions to a Team refresh this change leaves as they are, in the order they run.</summary>
         private static readonly string[] TheOtherReactions =

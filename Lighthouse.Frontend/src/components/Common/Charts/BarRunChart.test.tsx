@@ -166,6 +166,32 @@ describe("BarRunChart component", () => {
 		expect(screen.getByText("No data available")).toBeInTheDocument();
 	});
 
+	it("titles the dialog with the clicked day after the clocks have gone back", () => {
+		const lastOfOctober = 30;
+		const chartData = new RunChartData(
+			{
+				...generateWorkItemMapForRunChart(Array(31).fill(0)),
+				[lastOfOctober]: generateMockWorkItems(1),
+			},
+			31,
+			1,
+		);
+
+		render(
+			<BarRunChart
+				dialogContext="closedItems"
+				ownerKind="team"
+				chartData={chartData}
+				startDate={new Date(2026, 9, 1)}
+			/>,
+		);
+		fireEvent.click(screen.getByTestId(`bar-${lastOfOctober}`));
+
+		expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
+			`Work Items on ${new Date(2026, 9, 31).toLocaleDateString()}`,
+		);
+	});
+
 	it("should open the dialog when clicking on a bar with items", () => {
 		const rawData = [5, 10, 15];
 

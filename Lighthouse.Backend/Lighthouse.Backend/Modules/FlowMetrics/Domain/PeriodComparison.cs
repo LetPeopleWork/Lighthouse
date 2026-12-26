@@ -89,22 +89,45 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
             double currentScore, double previousScore,
             DateTime currentStart, DateTime currentEnd,
             DateTime previousStart, DateTime previousEnd)
+            => BuildPredictabilityScoreInfoDto(
+                new PeriodScore(currentScore, HasThroughput: true), new PeriodScore(previousScore, HasThroughput: true),
+                currentStart, currentEnd, previousStart, previousEnd);
+
+        public static PredictabilityScoreInfoDto BuildPredictabilityScoreInfoDto(
+            PeriodScore current, PeriodScore previous,
+            DateTime currentStart, DateTime currentEnd,
+            DateTime previousStart, DateTime previousEnd)
         {
-            var currentPct = (int)Math.Round(currentScore * 100);
-            var previousPct = (int)Math.Round(previousScore * 100);
+            const string metricLabel = "Predictability Score";
+
+            // A period with nothing closed scores 0, which would pass for a fall or a rise.
+            if (!current.HasThroughput)
+            {
+                return new PredictabilityScoreInfoDto(current.Score, NoComparison(metricLabel));
+            }
+
+            var currentPct = (int)Math.Round(current.Score * 100);
+            var currentLabel = RangeLabel(currentStart, currentEnd);
+            var previousLabel = RangeLabel(previousStart, previousEnd);
+
+            if (!previous.HasThroughput)
+            {
+                return new PredictabilityScoreInfoDto(current.Score, new InfoWidgetComparisonDto(
+                    "none", metricLabel, currentLabel, $"{currentPct}%", previousLabel, "–", null, null));
+            }
+
+            var previousPct = (int)Math.Round(previous.Score * 100);
             string direction;
             if (Math.Abs(currentPct - previousPct) <= 5) direction = "flat";
             else if (currentPct > previousPct) direction = "up";
             else direction = "down";
 
-            var currentLabel = RangeLabel(currentStart, currentEnd);
-            var previousLabel = RangeLabel(previousStart, previousEnd);
             var percentageDelta = $"{(currentPct - previousPct):+#;-#;0}pp";
 
             var comparison = new InfoWidgetComparisonDto(
-                direction, "Predictability Score", currentLabel, $"{currentPct}%",
+                direction, metricLabel, currentLabel, $"{currentPct}%",
                 previousLabel, $"{previousPct}%", percentageDelta, null);
-            return new PredictabilityScoreInfoDto(currentScore, comparison);
+            return new PredictabilityScoreInfoDto(current.Score, comparison);
         }
 
         public static CycleTimePercentilesInfoDto BuildCycleTimePercentilesInfoDto(
@@ -144,6 +167,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
         private static PercentileValueDto[] ToPercentileDtos(List<PercentileValue> percentiles)
             => percentiles.Select(p => new PercentileValueDto(p.Percentile, p.Value)).ToArray();
 
+        private static InfoWidgetComparisonDto NoComparison(string metricLabel)
+            => new("none", metricLabel, null, null, null, null, null, null);
+
         private static InfoWidgetComparisonDto ComparePercentiles(
             string metricLabel,
             List<PercentileValue> currentPercentiles,
@@ -154,7 +180,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
             // An empty current period has no trend to report: its median would read as 0 and pass for an improvement.
             if (currentPercentiles.Count == 0)
             {
-                return new InfoWidgetComparisonDto("none", metricLabel, null, null, null, null, null, null);
+                return NoComparison(metricLabel);
             }
 
             var detailRows = currentPercentiles

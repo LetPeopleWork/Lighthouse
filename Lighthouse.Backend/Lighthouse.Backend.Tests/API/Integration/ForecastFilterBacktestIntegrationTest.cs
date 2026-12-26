@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
@@ -108,6 +109,34 @@ namespace Lighthouse.Backend.Tests.API.Integration
             teamMetricsServiceMock.Verify(
                 s => s.GetBlackoutAwareThroughputForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.RespectTeamSetting),
                 Times.Once);
+        }
+
+        [TestCase(true, ThroughputFilterMode.ApplyFilter)]
+        [TestCase(false, ThroughputFilterMode.SkipFilter)]
+        public void Backtest_ActualThroughput_IsCountedWithTheSameFilterChoice(bool applyFilterOverride, ThroughputFilterMode mode)
+        {
+            StubBlackoutAwareThroughput(mode);
+            StubForecastStatus(mode, filterApplied: applyFilterOverride, excludedSummary: null);
+            teamMetricsServiceMock
+                .Setup(s => s.GetThroughputForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), mode))
+                .Returns(RunChartDataGenerator.GenerateThroughput([2, 0, 1]));
+
+            var result = RunBacktest(applyFilterOverride);
+
+            Assert.That(result.ActualThroughput, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void Backtest_TheFilterChoiceAndTheActualThroughputKeepTheirPublishedNames()
+        {
+            var input = JsonSerializer.Deserialize<BacktestInputDto>("""{"startDate":"2026-05-01","endDate":"2026-05-30","historicalStartDate":"2026-04-01","historicalEndDate":"2026-04-30","applyFilterOverride":false}""", JsonSerializerOptions.Web)!;
+            var answer = JsonSerializer.SerializeToElement(new BacktestResultDto(default, default, default, default) { ActualThroughput = 3 }, JsonSerializerOptions.Web);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(input.ApplyFilterOverride, Is.False);
+                Assert.That(answer.GetProperty("actualThroughput").GetInt32(), Is.EqualTo(3));
+            }
         }
 
         [Test]

@@ -194,7 +194,7 @@ Names of the leaf-only classes may still change in their slice.
 | Lists naming the base class or a service (`CategoryListOwnershipGuardTest`, `TimeInStateSeamArchUnitTest`, `WorkItemTransitionSoleWriterArchUnitTest`, `FeatureTransitionSoleWriterArchUnitTest`, `WritesIntoAnotherContextsTable`, module layout, test placement) | Each entry moves to the type that now holds the code; the old key leaves in the same commit; no list grows |
 | Only `TeamMetricsService` applies the throughput filter (`ForecastFilterSeamArchUnitTest`) | Only `UnitThroughput` does |
 | **New, shrinking from A1** | The members left on `BaseMetricsService`, listed by name; A4 replaces the list with "the type does not exist" |
-| **New, shrinking from A5** | The files that use `ITeamMetricsService` or `IUpperUnitMetricsService`, compared both ways, so a new use fails; B4 replaces it with "neither type exists" |
+| ~~**New, shrinking from A5**~~ dropped (maintainer, 2026-12-25) | No rule against new uses of `ITeamMetricsService` or `IUpperUnitMetricsService`: B4 deletes both, and then the compiler refuses any use |
 | **New, A1** | No type in Flow metrics' `Application` takes `IServiceProvider`, except the listed `OverTimeFillTarget` |
 
 ## Wave: DESIGN / [REF] Claims and how each is checked
@@ -224,7 +224,7 @@ Two nwdes features. Every slice leaves `main` releasable, and Part A is worth sh
 | **A2** State history | The four state and named Cycle Time calculators in `Domain`, the copied window checks once, the two base-class test files moved to them | The four seam rules restated; members list shrinks |
 | **A3** Counts, comparisons, charts | `DailyCounts`, `PeriodComparison`, `ProcessBehaviourCharts`, `CycleTimeSamples`, `EstimationCharts` | Estimate rule restated; members list is empty |
 | **A4** Items per level, base class gone | `LeafUnitItems`, `UpperUnitItems`, `UnitItems`, `UnitThroughput`; the save in the reaction; `BaseMetricsService` deleted | The type does not exist; sole-writer lists re-keyed |
-| **A5** Metrics for any unit | Tests for the level differences that stay first; then `UnitMetrics`; the two services forward to them | List of files using the old contracts |
+| **A5** Metrics for any unit | Tests for the level differences that stay first; then `UnitMetrics`; the two services forward to them | None of its own (the list of files was dropped, maintainer 2026-12-25) |
 
 **Part B: one contract**
 
@@ -427,3 +427,55 @@ identical (366 responses, 3 tables). The record says rejected on three points of
 | The craft record does not name the level and reason of each refactoring | The commit messages say what each commit does; the record stays. |
 
 Seen while building: the age per day of the charts gives 1 for an item without a start date, `WorkItemBase.AgeOnDay` gives 0. Not changed.
+
+### Decisions and fixes between A3 and A4 (2026-12-25)
+
+| Decision of the maintainer | Done in |
+|---|---|
+| State on a past day, item ages and days in a state count in the time zone of the instance. The server sends the three days of an item; the browser counts between days | `354fc0494`, `155251c7c` |
+| Run charts name each day on the reader's calendar, also after the clocks go back. A lint rule refuses `setUTCDate` elsewhere | `031d490c6`, `97993acc3` |
+| No Predictability Score trend when nothing was closed in one of the two periods. A score of 0 with throughput still counts | `f29fc2770` |
+
+- The answers comparison of A4 needs a base after these commits, because they change answers on purpose.
+- `PeriodComparison` keeps the old signature that takes two plain scores only because the approved A3 test calls it. It goes in B4,
+  when that test is next opened.
+- **B3 and Story #6970:** that Story moves Reports to GraphQL at the same time. B3 takes Reports last, in a commit of its own, after
+  a look at what #6970 changed in `LeafUnitReportMetricSeries` and `UpperUnitReportMetricSeries`. While it still works on them,
+  Reports stays on the old contracts and B4 waits.
+
+### Decisions during A4 (2026-12-25)
+
+- **No rule against spreading the old contracts.** The maintainer dropped `OldMetricsContractsAreNotSpreadArchUnitTest` from A5: the old
+  contracts go in B4 anyway. A caller added until then stops B4 from compiling. **First step of A5:** take the rule (T2, its acceptance
+  row and its verification command) out of the nwdes record. If part B is postponed, look at this again.
+- Today ends after A4; A5 and part B follow the day after.
+- For the maintainer, not part of this Story: when the save after a refresh fails, the unit in memory keeps the new update time, and
+  the next reaction that saves in the same scope stores it. The unit then does not look due again. A4 leaves this as it was.
+
+### Review of A4 (2026-12-25)
+
+No defect in behaviour: moved bodies, cache keys, what is cached, the order of the refresh reactions and what they save are unchanged, and the
+answers of `9e6339ff2` and `5b81b5390` are identical (366 responses, 3 tables). The record says rejected on four points of form; the host
+closes them here, without a second round:
+
+| Finding | Ruling |
+|---|---|
+| ADR-270 still says the reaction calls `UpdateTeamMetrics` and saves through Work Items' repository | Right; corrected. |
+| `ARCHITECTURE.md` says both services take `UnitItems` | Right; corrected. They take the reader of their level until A5. |
+| The craft record does not name the level of each refactoring | The commit messages say what each commit does; the record stays. |
+| The craft record holds exit codes without output, and is older than `c2127e3f8` | `c2127e3f8` only moves tests; the reviewer and the host ran the tests themselves. |
+
+Two small differences without an effect on any answer: a filtered throughput read from the cache no longer fills the unfiltered entry
+as well, and an item without a loaded leaf unit takes the one it was asked for instead of failing.
+
+### Resume here (2026-12-25, afternoon)
+
+A4 is built, reviewed, mutated (92.62 %) and rebased onto `59ec87de6` or later; **nothing of it is pushed**, nor are the two fixes (run chart
+days, no Predictability Score trend without throughput). Gates on the rebased code: backend 20,124 green, frontend build green, E2E 11 of 11 green.
+The second full `pnpm test` is green too (11,323, 0 over budget). The first one failed only in the start-up step of
+`UnitCreate.upperLevel.test.tsx` under load; alone the file passed 3 of 3. **All gates are green; only the push is left.** It waited because
+the machine was shut down and nobody could have watched CI.
+
+1. `git fetch`; if main moved, rebase (no overlap: a build is enough; overlap: full gates).
+2. Push, watch CI, then A5: first take the dropped rule (T2) out of the nwdes record.
+3. Helper scripts and briefs are saved in `.nwave/scratch-6378/` (gitignored); they name the old scratchpad path.

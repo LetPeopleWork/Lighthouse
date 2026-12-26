@@ -38,28 +38,32 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         public ILighthouseClock Clock { get; init; } = TestToday.Clock;
 
         public TeamMetricsService ForLeafUnits()
-            => new(
+        {
+            var caches = CachesOfTheirOwn();
+
+            return new TeamMetricsService(
                 Mock.Of<ILogger<TeamMetricsService>>(),
-                WorkItems,
+                ItemsOfLeafUnits(),
                 Features,
-                CachesOfTheirOwn(),
+                caches,
+                ThroughputRememberedIn(caches),
                 Forecaster,
-                BlackoutPeriods,
-                ThroughputFilter,
                 new ForecastWindowFromTheTeam(),
-                WorkItemTransitions,
                 Clock);
+        }
 
         public UpperUnitMetricsService ForUpperUnits()
-            => new(
+        {
+            var caches = CachesOfTheirOwn();
+
+            return new UpperUnitMetricsService(
                 Mock.Of<ILogger<UpperUnitMetricsService>>(),
-                Features,
-                CachesOfTheirOwn(),
+                ItemsOfUpperUnits(),
+                caches,
+                ThroughputRememberedIn(caches),
                 Forecaster,
-                BlackoutPeriods,
-                FeatureTransitions,
-                Clock,
-                ItemSizesWithoutLevels.Read());
+                Clock);
+        }
 
         /// <summary>The forecaster of the product, asking the given forecast service.</summary>
         public static IHowManyForecaster TheForecasterAsking(IForecastService forecasts)
@@ -78,7 +82,14 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return blackoutPeriods.Object;
         }
 
-        private static UnitMetricsCaches CachesOfTheirOwn()
+        private UnitThroughput ThroughputRememberedIn(UnitMetricsCaches caches)
+            => new(new UnitItems(ItemsOfLeafUnits(), ItemsOfUpperUnits()), caches, BlackoutPeriods, ThroughputFilter, Clock, Mock.Of<ILogger<UnitThroughput>>());
+
+        private LeafUnitItems ItemsOfLeafUnits() => new(WorkItems, WorkItemTransitions, Clock);
+
+        private UpperUnitItems ItemsOfUpperUnits() => new(Features, FeatureTransitions, Clock, ItemSizesWithoutLevels.Read());
+
+        public static UnitMetricsCaches CachesOfTheirOwn()
         {
             var settings = new Mock<IAppSettingService>();
             settings.Setup(service => service.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 1 });
