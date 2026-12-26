@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Children, isValidElement, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { RefreshLog } from "../../../models/SystemInfo/RefreshLog";
 
@@ -8,6 +9,7 @@ import type { RefreshLog } from "../../../models/SystemInfo/RefreshLog";
 const chartsWereHanded = vi.hoisted(() => ({
 	durationLine: [] as Record<string, unknown>[],
 	unitBars: [] as Record<string, unknown>[],
+	itemWords: [] as unknown[],
 }));
 
 vi.mock("@mui/x-charts", async () => {
@@ -18,8 +20,19 @@ vi.mock("@mui/x-charts", async () => {
 			chartsWereHanded.unitBars = props.dataset ?? [];
 			return <div data-testid="mock-bar-chart" />;
 		},
-		ChartsContainer: (props: { dataset?: Record<string, unknown>[] }) => {
+		ChartsContainer: (props: {
+			dataset?: Record<string, unknown>[];
+			series?: { dataKey?: string; label?: string }[];
+			children?: ReactNode;
+		}) => {
 			chartsWereHanded.durationLine = props.dataset ?? [];
+			// The bars' name and the name of the axis they are read against.
+			chartsWereHanded.itemWords = [
+				props.series?.find((each) => each.dataKey === "itemCount")?.label,
+				Children.toArray(props.children)
+					.filter(isValidElement<{ axisId?: string; label?: string }>)
+					.find((child) => child.props.axisId === "items")?.props.label,
+			];
 			return <div data-testid="mock-duration-chart" />;
 		},
 	};
@@ -123,11 +136,11 @@ const theHistory = () => [
 		durationMs: 1000,
 		recordsPlacedFromLinksNamingMoreThanOneParent: 6,
 	}),
-	aRefresh(3, "Forecast", "Payments Platform", {
+	aRefresh(2, "Forecast", "Payments Platform", {
 		itemCount: 5,
 		durationMs: 6000,
 	}),
-	aRefresh(3, "Forecast", "Payments Platform", {
+	aRefresh(2, "Forecast", "Payments Platform", {
 		itemCount: 5,
 		durationMs: 900,
 		executedAt: theLastRunOfTheForecast,
@@ -229,20 +242,23 @@ describe("RefreshHistorySection", () => {
 			Cancelled: "1",
 			"Max Tickets Placed From Links Naming More Than One Parent": "41",
 			"Max Tickets Not Placed: Links Name More Than One Parent": "2",
-			"Avg Items": "8",
+			"Avg Tickets": "8",
 			"Avg Duration": "4.50 s",
 			"Min Duration": "2.00 s",
 			"Max Duration": "9.00 s",
 			"Last Run": new Date(theLastRunOfTeamAlpha).toLocaleString(),
 		});
 		expect(screen.queryByText(/^Skipped/)).not.toBeInTheDocument();
+		expect(chartsWereHanded.itemWords).toEqual(["Tickets", "Tickets"]);
 
 		await choose("Portfolio: My Portfolio");
 
 		// Its records are Features, and the figure that stayed at zero is not there at all.
 		expect(theFigures()).toMatchObject({
 			"Max Epics Placed From Links Naming More Than One Parent": "6",
+			"Avg Epics": "20",
 		});
+		expect(chartsWereHanded.itemWords).toEqual(["Epics", "Epics"]);
 		expect(theFigures()).not.toHaveProperty(
 			"Max Epics Not Placed: Links Name More Than One Parent",
 		);
@@ -252,7 +268,7 @@ describe("RefreshHistorySection", () => {
 		expect(Object.keys(theFigures())).toEqual([
 			"Total Runs",
 			"Success Rate",
-			"Avg Items",
+			"Avg Epics",
 			"Avg Duration",
 			"Min Duration",
 			"Max Duration",

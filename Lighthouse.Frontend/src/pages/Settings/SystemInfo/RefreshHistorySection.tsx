@@ -171,7 +171,7 @@ const RefreshHistorySection: React.FC = () => {
 				? [{ label: "Cancelled", value: figures.cancelled }]
 				: []),
 			...parentFigures,
-			{ label: "Avg Items", value: figures.averageItems },
+			{ label: `Avg ${itemPlural}`, value: figures.averageItems },
 			{ label: "Avg Duration", value: asSeconds(figures.averageSeconds) },
 			{ label: "Min Duration", value: asSeconds(figures.shortestSeconds) },
 			{ label: "Max Duration", value: asSeconds(figures.longestSeconds) },
@@ -187,7 +187,7 @@ const RefreshHistorySection: React.FC = () => {
 
 		return (
 			<>
-				<RefreshHistoryChart data={filtered} />
+				<RefreshHistoryChart data={filtered} itemPlural={itemPlural} />
 				<Box sx={{ display: "flex", gap: 3, flexWrap: "wrap", mt: 2 }}>
 					{stats.map(({ label, value }) => (
 						<Box key={label}>

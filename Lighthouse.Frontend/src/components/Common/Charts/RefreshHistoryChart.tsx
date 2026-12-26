@@ -14,9 +14,13 @@ import { refreshHistoryDataset } from "./refreshHistoryDataset";
 
 interface RefreshHistoryChartProps {
 	data: RefreshLog[];
+	itemPlural: string;
 }
 
-const RefreshHistoryChart: React.FC<RefreshHistoryChartProps> = ({ data }) => {
+const RefreshHistoryChart: React.FC<RefreshHistoryChartProps> = ({
+	data,
+	itemPlural,
+}) => {
 	const theme = useTheme();
 	const dataset = refreshHistoryDataset(data);
 
@@ -32,7 +36,7 @@ const RefreshHistoryChart: React.FC<RefreshHistoryChartProps> = ({ data }) => {
 				{
 					type: "bar",
 					dataKey: "itemCount",
-					label: "Items",
+					label: itemPlural,
 					yAxisId: "items",
 					color: theme.palette.primary.main,
 				},
@@ -51,7 +55,7 @@ const RefreshHistoryChart: React.FC<RefreshHistoryChartProps> = ({ data }) => {
 			<LinePlot />
 			<MarkPlot />
 			<ChartsXAxis />
-			<ChartsYAxis axisId="items" label="Items" />
+			<ChartsYAxis axisId="items" label={itemPlural} />
 			<ChartsYAxis axisId="duration" label="Duration (s)" />
 		</ChartsContainer>
 	);
