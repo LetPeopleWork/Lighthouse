@@ -340,4 +340,16 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Probe slow-and-failing, case history cannot be read: at 4 s spinners 0, text Refresh History Could not load refresh history.
 </code></pre>
 
+<h3>E4</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe refresh-history-show names (exit 0). Demo instance, 3 levels renamed, all units refreshed. Level 1 Squad (Tickets), level 2 Product (Epics), level 3 Initiative (Goals). Refresh log units: Team Voyager/Zenith (level 1), Project Apollo/Orion (level 2), Program Artemis/Odyssey (level 3, Forecast and Portfolio types). Stored rows of earlier kinds 0,1,2 are present with kinds 1,2 stored at level 2 for Program Artemis/Odyssey. Settings, System, Refresh History in browser: Entity list in order: All (Aggregate); Squad: Team Voyager; Squad: Team Zenith; Product: Project Apollo; Product: Project Orion; Initiative: Program Artemis; Initiative: Program Odyssey; Forecast: Program Artemis; Forecast: Program Odyssey; Forecast: Project Apollo; Forecast: Project Orion. Bars left to right use the same labels. Overview captions: Total Items Fetched, Avg Duration, Max Duration, Avg Items, Avg Duration (s), Avg Items, Avg Duration (s). Team Zenith chosen captions: Total Runs, Max Tickets Placed From Links Naming More Than One Parent, Avg Tickets, Avg Duration, Min Duration, Max Duration; chart axes Tickets, Duration (s). Project Apollo chosen captions use Epics (Max Epics Placed..., Avg Epics); chart axis Epics. Program Artemis chosen captions use Goals (Max Goals Placed..., Avg Goals); chart axis Goals.
+</code></pre>
+
+<pre><code>Probe refresh-history-show slow-and-failing (exit 0). Same demo instance as names probe; general terms from terminology endpoint: workItem Ticket, feature Epic, team Squad, portfolio Product. Level names slow (about 6 s): at about 2.5 s spinner count 1, text Refresh History, no unit names in text; then Entity list final: Squad: Team Voyager, Squad: Team Zenith, Product: Project Apollo, Product: Project Orion, Initiative: Program Artemis, Initiative: Program Odyssey, Forecast rows last. Level names unreadable (history readable): at 4 s spinner count 0; Entity list: Squad: Team Voyager, Squad: Team Zenith, Product: Project Apollo, Product: Project Orion, Product: Program Artemis, Product: Program Odyssey, Forecast: Program Artemis, Forecast: Program Odyssey, Forecast: Project Apollo, Forecast: Project Orion; overview axis Avg Items. Level-3 units read Product (general term for second level) in this fallback. History slow (about 6 s): at 2.5 s spinner 1; final Entity list with Initiative labels. History unreadable: at 4 s spinner 0, text Could not load refresh history.
+</code></pre>
+
 </body></html>
