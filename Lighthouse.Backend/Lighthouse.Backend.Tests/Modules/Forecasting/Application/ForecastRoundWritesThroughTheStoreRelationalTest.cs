@@ -373,7 +373,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             services.AddSingleton<IForecastUpdater, ForecastUpdater>();
             services.ConfigureDbContext<LighthouseAppContext>((_, options) => options.AddInterceptors(new ForecastSavesOnTheTimeline(timeline)));
 
-            services.AddScoped(_ => Mock.Of<ITeamMetricsService>());
+            services.AddScoped(_ => Mock.Of<IUnitThroughput>());
+            services.AddScoped(_ => Mock.Of<ILeafUnitCreatedItems>());
             services.AddScoped(_ => forecastThroughput.Object);
             services.AddScoped<IWhatTheForecastWaitsFor, NothingWaitsForAnything>();
             services.AddScoped<IForecastService, ForecastService>();

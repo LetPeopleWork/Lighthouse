@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using System.Security.Claims;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
@@ -308,8 +309,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
                 .ReturnsAsync((ClaimsPrincipal _, IReadOnlyCollection<Feature> requested, ISet<int> _, CancellationToken _) => requested.ToDictionary(feature => feature.Id, _ => FeatureMoveVerdict.Allowed));
             var decision = new DependencyDecision(new DependencyHonourPolicy(), Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures()));
             var units = services.GetRequiredService<IUnitReader>();
-            var metrics = new Mock<ITeamMetricsService>();
-            metrics.Setup(service => service.GetInProgressFeatureReferences(It.IsAny<Team>(), It.IsAny<DateTime>())).Returns([]);
+            var metrics = new Mock<IWorkOnFeatures>();
+            metrics.Setup(service => service.InProgressReferences(It.IsAny<Team>(), It.IsAny<DateTime>())).Returns([]);
 
             return ActivatorUtilities.CreateInstance<FeatureListService>(
                 services,

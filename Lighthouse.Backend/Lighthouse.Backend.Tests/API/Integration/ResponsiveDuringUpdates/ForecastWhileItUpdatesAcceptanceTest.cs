@@ -61,7 +61,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates
 
         protected FakeLighthouseClock Clock { get; } = new(Now);
 
-        private Mock<ITeamMetricsService> teamMetrics = new();
+        private Mock<IUnitThroughput> unitThroughput = new();
 
         private Mock<IForecastThroughput> forecastThroughput = new();
 
@@ -81,8 +81,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates
             services.RemoveAll<ForecastSimulationLimits>();
             services.AddSingleton(new ForecastSimulationLimits(TheRunsAForecastMakes, TheDaysARunMayCover) { CoresSeen = TheCoresTheInstanceIsGiven });
 
-            services.RemoveAll<ITeamMetricsService>();
-            services.AddScoped(_ => teamMetrics.Object);
+            services.RemoveAll<IUnitThroughput>();
+            services.AddScoped(_ => unitThroughput.Object);
 
             services.RemoveAll<IForecastThroughput>();
             services.AddScoped(_ => forecastThroughput.Object);
@@ -100,7 +100,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates
         {
             Draws.Reset();
             Clock.SetInstant(Now);
-            teamMetrics = new Mock<ITeamMetricsService> { DefaultValue = DefaultValue.Mock };
+            unitThroughput = new Mock<IUnitThroughput> { DefaultValue = DefaultValue.Mock };
             forecastThroughput = new Mock<IForecastThroughput>().AnswersTheWindowedThroughputLikeTheWindowFreeOne();
         }
 

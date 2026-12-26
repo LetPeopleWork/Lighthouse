@@ -50,7 +50,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         ];
 
         private Mock<IUnitReader> unitReaderMock;
-        private Mock<ITeamMetricsService> teamMetricsServiceMock;
+        private Mock<IUnitMetrics> unitMetricsMock;
         private List<WorkItem> workItems;
         private Mock<ISizingLogRepository> sizingLogMock;
         private RefinementViewQuery subject;
@@ -62,9 +62,9 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         {
             refinementSettings = new();
             unitReaderMock = new Mock<IUnitReader>();
-            teamMetricsServiceMock = new Mock<ITeamMetricsService>();
-            teamMetricsServiceMock
-                .Setup(service => service.GetCycleTimePercentilesForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            unitMetricsMock = new Mock<IUnitMetrics>();
+            unitMetricsMock
+                .Setup(service => service.CycleTimePercentiles(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns([new PercentileValue(85, 12)]);
 
             workItems = [];
@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             subject = new RefinementViewQuery(
                 unitReaderMock.Object,
                 new RefinementList(workItemRepositoryMock.Object, refinementSettings),
-                new SleYardstickResolver(teamMetricsServiceMock.Object, LeafCapacityFromTheTeam.OfNoTeam, clockMock.Object),
+                new SleYardstickResolver(unitMetricsMock.Object, LeafCapacityFromTheTeam.OfNoTeam, clockMock.Object),
                 sizingLogMock.Object,
                 new VoterIdentityResolver(Mock.Of<IAuthModeResolver>(resolver => resolver.Resolve() == new RuntimeAuthStatus { Mode = AuthMode.Disabled }), Mock.Of<IHttpContextAccessor>()),
                 new StageRuleMatcher(
@@ -111,8 +111,8 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             var view = subject.ForTeam(unitReaderMock.Object.FindTeam(TeamId)!, new WorkTrackingSystemConnection(), null);
 
             Assert.That(view?.Yardstick, Is.EqualTo(Yardstick.None));
-            teamMetricsServiceMock.Verify(
-                service => service.GetCycleTimePercentilesForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()),
+            unitMetricsMock.Verify(
+                service => service.CycleTimePercentiles(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()),
                 Times.Never);
         }
 

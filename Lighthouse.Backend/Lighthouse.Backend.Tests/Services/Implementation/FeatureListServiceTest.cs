@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using System.Security.Claims;
 using Lighthouse.Backend.Models;
@@ -57,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
 
         private Mock<IFeatureListReader> featureListReaderMock = null!;
         private Mock<IRbacAdministrationService> rbacMock = null!;
-        private Mock<ITeamMetricsService> teamMetricsMock = null!;
+        private Mock<IWorkOnFeatures> workOnFeaturesMock = null!;
         private Team atlas = null!;
         private Team cobalt = null!;
 
@@ -72,7 +73,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
             featureListReaderMock.Setup(r => r.ParentsOf(It.IsAny<IReadOnlyCollection<string>>())).Returns([]);
             featureListReaderMock.Setup(r => r.ClaimedButHeldElsewhere(It.IsAny<int>())).Returns(new Dictionary<string, int>());
             rbacMock = new Mock<IRbacAdministrationService>();
-            teamMetricsMock = new Mock<ITeamMetricsService>();
+            workOnFeaturesMock = new Mock<IWorkOnFeatures>();
 
             rbacMock.Setup(rbac => rbac.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(OnlyPlatform);
@@ -122,7 +123,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
             checkout.AddOrUpdateWorkForTeam(atlas, 3, 5);
             checkout.AddOrUpdateWorkForTeam(cobalt, 3, 5);
             featureListReaderMock.Setup(r => r.FeaturesOfUpperUnit(Platform)).Returns([checkout]);
-            teamMetricsMock.Setup(metrics => metrics.GetInProgressFeatureReferences(It.IsAny<Team>(), It.IsAny<DateTime>()))
+            workOnFeaturesMock.Setup(metrics => metrics.InProgressReferences(It.IsAny<Team>(), It.IsAny<DateTime>()))
                 .Returns(["NW-1", null, string.Empty]);
 
             var list = await TheListOfThePlatform();
@@ -140,7 +141,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
             var checkout = AFeature(1, "NW-1", "Checkout redesign");
             checkout.AddOrUpdateWorkForTeam(atlas, 3, 5);
             featureListReaderMock.Setup(r => r.FeaturesOfUpperUnit(Platform)).Returns([checkout]);
-            teamMetricsMock.Setup(metrics => metrics.GetInProgressFeatureReferences(It.IsAny<Team>(), It.IsAny<DateTime>()))
+            workOnFeaturesMock.Setup(metrics => metrics.InProgressReferences(It.IsAny<Team>(), It.IsAny<DateTime>()))
                 .Returns(["NW-1", "NW-9"]);
 
             var list = await TheListOfThePlatform();
@@ -249,7 +250,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
             var unreferenced = AFeature(1, string.Empty, "Not yet in the tracker");
             unreferenced.AddOrUpdateWorkForTeam(atlas, 3, 5);
             featureListReaderMock.Setup(r => r.FeaturesOfUpperUnit(Platform)).Returns([unreferenced]);
-            teamMetricsMock.Setup(metrics => metrics.GetInProgressFeatureReferences(It.IsAny<Team>(), It.IsAny<DateTime>()))
+            workOnFeaturesMock.Setup(metrics => metrics.InProgressReferences(It.IsAny<Team>(), It.IsAny<DateTime>()))
                 .Returns([string.Empty]);
 
             var list = await TheListOfThePlatform();
@@ -273,12 +274,27 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
             Assert.That(list.HeldElsewhere, Is.EqualTo(OrbitNamedAndTheHiddenHolderNot));
         }
 
+        [Test]
+        public async Task TheList_AsksWhatALeafUnitHasInProgressOnTheDayOfTheInstance()
+        {
+            var lateEveningThatIsTomorrowInZurich = new FakeLighthouseClock(
+                new DateTimeOffset(2026, 3, 10, 23, 30, 0, TimeSpan.Zero), TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich"));
+            var checkout = AFeature(1, "NW-1", "Checkout redesign");
+            checkout.AddOrUpdateWorkForTeam(atlas, 3, 5);
+            featureListReaderMock.Setup(r => r.FeaturesOfUpperUnit(Platform)).Returns([checkout]);
+            workOnFeaturesMock.Setup(work => work.InProgressReferences(It.IsAny<Team>(), It.IsAny<DateTime>())).Returns([]);
+
+            await AService(instanceClock: lateEveningThatIsTomorrowInZurich).ForUpperUnitAsync(reader, Platform, CancellationToken.None);
+
+            workOnFeaturesMock.Verify(work => work.InProgressReferences(It.IsAny<Team>(), new DateTime(2026, 3, 11, 0, 0, 0, DateTimeKind.Utc)), Times.AtLeastOnce);
+        }
+
         private async Task<FeatureListRead> TheListOfThePlatform()
             => await AService().ForUpperUnitAsync(reader, Platform, CancellationToken.None);
 
-        private FeatureListService AService(IUnitReader? units = null)
+        private FeatureListService AService(IUnitReader? units = null, FakeLighthouseClock? instanceClock = null)
         {
-            var clock = new FakeLighthouseClock(Now);
+            var clock = instanceClock ?? new FakeLighthouseClock(Now);
             var positions = new Mock<IFeaturePositionMap>();
             positions.Setup(map => map.GetAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new Dictionary<int, int> { [1] = 1, [2] = 2 });
@@ -296,7 +312,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
                 positions.Object,
                 moves.Object,
                 new FeatureDependencyRendering(featureListReaderMock.Object, rbacMock.Object, decision, new ForecastsArrangedForTheFeatures()),
-                new FeatureListActiveWork(teamMetricsMock.Object, rbacMock.Object, clock, UnitsOfTheTeams.Of(new[] { atlas, cobalt })),
+                new FeatureListActiveWork(workOnFeaturesMock.Object, rbacMock.Object, clock, UnitsOfTheTeams.Of(new[] { atlas, cobalt })),
                 new FeatureListOwners(units ?? Mock.Of<IUnitReader>()));
         }
 

@@ -17,7 +17,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
     public class ForecastService(
         ILeafCapacityStore leafCapacityStore,
         ILogger<ForecastService> logger,
-        ITeamMetricsService teamMetricsService,
+        ILeafUnitCreatedItems createdItems,
         IForecastThroughput forecastThroughput,
         IFeatureRepository featureRepository,
         IItemForecastStore itemForecastStore,
@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             logger.LogDebug("Predicting Work Item Creation for team {TeamName} in the next {Days} days for Work Items {WorkItems} based on the time from {Start} to {End}",
                 team.Name, daysToForecast, string.Join(", ", workItemTypes), startDate, endDate);
 
-            var createdItemsRunChart = teamMetricsService.GetCreatedItemsForTeam(team, workItemTypes, startDate, endDate);
+            var createdItemsRunChart = createdItems.Of(team, workItemTypes, startDate, endDate);
 
             return HowMany(new ForecastSample(createdItemsRunChart.CountPerDay), daysToForecast);
         }

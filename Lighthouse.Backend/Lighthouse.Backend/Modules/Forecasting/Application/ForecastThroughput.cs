@@ -9,7 +9,7 @@ using Lighthouse.Backend.Platform.Host;
 namespace Lighthouse.Backend.Modules.Forecasting.Application
 {
     public sealed class ForecastThroughput(
-        ITeamMetricsService teamMetricsService,
+        IUnitThroughput unitThroughput,
         IForecastFilterRuleService filterRules,
         ILeafCapacityStore leafCapacityStore,
         ILighthouseClock clock)
@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         public ForecastThroughputStatus StatusOf(Team team, Func<DateOnly, ForecastWindow> windowOn, ThroughputFilterMode mode)
         {
             var window = windowOn(clock.Today);
-            var finished = teamMetricsService.GetBlackoutAwareThroughputForTeam(team, window.Days.StartDate, window.Days.EndDate, ThroughputFilterMode.SkipFilter);
+            var finished = unitThroughput.WithoutBlackoutDays(team, window.Days.StartDate, window.Days.EndDate, ThroughputFilterMode.SkipFilter);
             var (throughput, filterApplied, excludedSummary) = filterRules.Filter(finished, window.FilterRuleSetJson, mode);
 
             return new ForecastThroughputStatus(throughput, filterApplied, excludedSummary, ForecastDataSufficiencyPolicy.HasEnoughData(new ForecastSample(throughput.CountPerDay)));

@@ -157,7 +157,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     new FakeLighthouseClock(new DateTimeOffset(2026, 3, 2, 9, 0, 0, TimeSpan.Zero)),
                     new UpdateCancellationContext(),
                     new SizeGuessFromTheColumns(_ => portfolio),
-                    Mock.Of<IUpperUnitMetricsService>());
+                    Mock.Of<IUpperUnitItems>());
                 var refresh = new RemainingWorkRefresh(Log, Features.Object, items.Object, units.Object, sizing);
 
                 await refresh.UpdateRemainingWorkOfUpperUnit(
@@ -364,7 +364,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 features.Add(feature);
             }
 
-            projectMetricsServiceMock.Setup(x => x.GetCycleTimeDataForPortfolio(project, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            upperUnitItemsMock.Setup(x => x.ClosedBetween(project, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(features);
 
             var subject = CreateSubject();
@@ -394,7 +394,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
 
             var sampledWindows = new List<TimeSpan>();
-            projectMetricsServiceMock.Setup(x => x.GetCycleTimeDataForPortfolio(project, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            upperUnitItemsMock.Setup(x => x.ClosedBetween(project, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Callback<Portfolio, DateTime, DateTime>((_, startDate, endDate) => sampledWindows.Add(endDate - startDate))
                 .Returns(new List<Feature>());
 
@@ -422,7 +422,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
 
             var sampledWindows = new List<(DateTime Start, DateTime End)>();
-            projectMetricsServiceMock.Setup(x => x.GetCycleTimeDataForPortfolio(project, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            upperUnitItemsMock.Setup(x => x.ClosedBetween(project, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Callback<Portfolio, DateTime, DateTime>((_, startDate, endDate) => sampledWindows.Add((startDate, endDate)))
                 .Returns(new List<Feature>());
 
@@ -450,7 +450,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var feature2 = new Feature(team, 2) { ReferenceId = "12" };
 
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
-            projectMetricsServiceMock.Setup(x => x.GetCycleTimeDataForPortfolio(project, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            upperUnitItemsMock.Setup(x => x.ClosedBetween(project, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(new List<Feature>());
 
             var subject = CreateSubject();

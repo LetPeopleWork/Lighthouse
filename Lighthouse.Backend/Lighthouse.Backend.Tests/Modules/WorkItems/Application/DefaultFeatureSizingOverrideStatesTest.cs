@@ -97,7 +97,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             private readonly JsonObject settings = JsonNode.Parse(TheSettingsOfAnOlderClient)!.AsObject();
             private readonly List<Team> teams = [];
             private readonly List<WorkItem> workItems = [];
-            private readonly Mock<IUpperUnitMetricsService> history = new();
+            private readonly Mock<IUpperUnitItems> history = new();
             private readonly Mock<IFeatureRepository> featureRepository = new();
             private readonly Mock<IWorkTrackingConnector> connector = new();
             private readonly Portfolio portfolio = AJiraPortfolio();
@@ -176,7 +176,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     .WithConnector(connector.Object)
                     .WithFeatureRepository(featureRepository.Object)
                     .WithWorkItemRepository(workItemRepository.Object)
-                    .WithPortfolioMetricsService(history.Object)
+                    .WithUpperUnitItems(history.Object)
                     .WithTeamRepository(teamRepository.Object)
                     .WithDefaultSizeGuessStore(sizeGuesses)
                     .BuildPortfolioRefresh();

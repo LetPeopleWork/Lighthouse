@@ -54,9 +54,9 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                     new() { TeamId = TeamId, ReferenceId = AlsoInRefinement, State = "Backlog", Order = "3" },
                 });
 
-            var teamMetricsServiceMock = new Mock<ITeamMetricsService>();
-            teamMetricsServiceMock
-                .Setup(service => service.GetCycleTimePercentilesForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            var unitMetricsMock = new Mock<IUnitMetrics>();
+            unitMetricsMock
+                .Setup(service => service.CycleTimePercentiles(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns([new PercentileValue(85, 12)]);
 
             var clockMock = new Mock<ILighthouseClock>();
@@ -72,7 +72,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             subject = new SizingLogCommands(
                 unitReaderMock.Object,
                 new RefinementList(workItemRepositoryMock.Object, refinementSettings),
-                new SleYardstickResolver(teamMetricsServiceMock.Object, LeafCapacityFromTheTeam.OfNoTeam, clockMock.Object),
+                new SleYardstickResolver(unitMetricsMock.Object, LeafCapacityFromTheTeam.OfNoTeam, clockMock.Object),
                 sizingLogMock.Object,
                 clockMock.Object,
                 loggerMock.Object,

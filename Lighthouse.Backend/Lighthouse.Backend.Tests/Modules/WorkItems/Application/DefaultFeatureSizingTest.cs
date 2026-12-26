@@ -219,7 +219,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             private readonly JsonObject settings = JsonNode.Parse(TheSettingsOfAnOlderClient)!.AsObject();
             private readonly List<Team> teams = [];
             private readonly List<WorkItem> workItems = [];
-            private readonly Mock<IUpperUnitMetricsService> history = new();
+            private readonly Mock<IUpperUnitItems> history = new();
             private readonly Mock<IWorkTrackingConnector> connector = new();
             private readonly Portfolio portfolio = AJiraPortfolio();
             private readonly SizeGuessesHeldInMemory sizeGuesses = new();
@@ -245,7 +245,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
                 var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                     Mock.Of<ILogger<ForecastService>>(),
-                    Mock.Of<ITeamMetricsService>(),
+                    Mock.Of<ILeafUnitCreatedItems>(),
                     forecastThroughput.Object,
                     featureRepository.Object,
                     new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(featureRepository.Object),
@@ -331,7 +331,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             {
                 settings["usePercentileToCalculateDefaultAmountOfWorkItems"] = true;
                 history
-                    .Setup(metrics => metrics.GetCycleTimeDataForPortfolio(It.IsAny<Portfolio>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+                    .Setup(metrics => metrics.ClosedBetween(It.IsAny<Portfolio>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                     .Returns([new Feature { Id = 1 }]);
                 return this;
             }
@@ -401,7 +401,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     .WithConnector(connector.Object)
                     .WithFeatureRepository(featureRepository.Object)
                     .WithWorkItemRepository(workItemRepository.Object)
-                    .WithPortfolioMetricsService(history.Object)
+                    .WithUpperUnitItems(history.Object)
                     .WithTeamRepository(teamRepository.Object)
                     .WithDefaultSizeGuessStore(sizeGuesses)
                     .BuildPortfolioRefresh();

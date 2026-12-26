@@ -77,16 +77,16 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
             var team = GivenATeamThatFinishedWorkEveryDay(context, samplingWindowDays);
 
             reads.StartCountingFromZero();
-            TheProductionSweepRunsOnce(team, BuildMetricsService(context), ForecastsThatNeverSimulate());
+            TheProductionSweepRunsOnce(team, BuildThroughput(context), ForecastsThatNeverSimulate());
 
             Assert.That(reads.Count, Is.EqualTo(expectedReads),
                 $"a Team at {samplingWindowDays} days is checked at {expectedReads - 4} windows over four horizons, and what it " +
                 "delivered is read once per horizon - any more and the actual is being read once per check");
         }
 
-        private static void TheProductionSweepRunsOnce(Team team, TeamMetricsService metrics, IForecastService forecasts)
+        private static void TheProductionSweepRunsOnce(Team team, UnitThroughput throughput, IForecastService forecasts)
         {
-            var sweep = new ForecastRealityCheckService(forecasts, metrics, MetricsServiceBuilder.NoBlackoutPeriods(), TestToday.Clock);
+            var sweep = new ForecastRealityCheckService(forecasts, throughput, MetricsServiceBuilder.NoBlackoutPeriods(), TestToday.Clock);
 
             sweep.Run(team, UnitSettingsForms.CapacityOf(team), ThroughputFilterMode.SkipFilter);
         }
@@ -126,8 +126,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
             return team;
         }
 
-        private static TeamMetricsService BuildMetricsService(LighthouseAppContext context)
-            => new MetricsServiceBuilder { WorkItems = new WorkItemRepository(context, Mock.Of<ILogger<WorkItemRepository>>()) }.ForLeafUnits();
+        private static UnitThroughput BuildThroughput(LighthouseAppContext context)
+            => new MetricsServiceBuilder { WorkItems = new WorkItemRepository(context, Mock.Of<ILogger<WorkItemRepository>>()) }.ForThroughput();
 
         private static IForecastService ForecastsThatNeverSimulate()
         {

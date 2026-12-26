@@ -18,10 +18,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
     {
         private static readonly Team TheTeam = new() { Id = 7, Name = "Payments", ThroughputHistory = 30 };
 
-        private Mock<ITeamMetricsService> teamMetrics = null!;
+        private Mock<IUnitThroughput> unitThroughput = null!;
 
         [SetUp]
-        public void GiveTheTestItsOwnMetrics() => teamMetrics = new Mock<ITeamMetricsService>();
+        public void GiveTheTestItsOwnMetrics() => unitThroughput = new Mock<IUnitThroughput>();
 
         [TestCase(4, false)]
         [TestCase(5, true)]
@@ -48,8 +48,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         private Throughput GivenTheTeamFinished(int daysWithThroughput, ThroughputSettings window)
         {
             var finished = RunChartDataGenerator.GenerateThroughput([.. Enumerable.Repeat(1, daysWithThroughput), 0, 0]);
-            teamMetrics
-                .Setup(metrics => metrics.GetBlackoutAwareThroughputForTeam(TheTeam, window.StartDate, window.EndDate, ThroughputFilterMode.SkipFilter))
+            unitThroughput
+                .Setup(metrics => metrics.WithoutBlackoutDays(TheTeam, window.StartDate, window.EndDate, ThroughputFilterMode.SkipFilter))
                 .Returns(finished);
 
             return finished;
@@ -57,7 +57,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private ForecastThroughput Subject()
             => new(
-                teamMetrics.Object,
+                unitThroughput.Object,
                 new ForecastFilterRuleService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider(), Mock.Of<ILicenseService>(), LeafCapacityFromTheTeam.OfNoTeam),
                 LeafCapacityFromTheTeam.OfTheTeams(new Dictionary<int, Team> { [TheTeam.Id] = TheTeam }),
                 TestToday.Clock);

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using System.Security.Claims;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -21,7 +22,7 @@ namespace Lighthouse.Backend.Services.Implementation
     /// built by hand for that one level needs.
     /// </remarks>
     public class FeatureListActiveWork(
-        ITeamMetricsService teamMetricsService,
+        IWorkOnFeatures workOnFeatures,
         IRbacAdministrationService rbacAdministrationService,
         ILighthouseClock clock,
         IUnitReader unitReader,
@@ -53,7 +54,7 @@ namespace Lighthouse.Backend.Services.Implementation
         }
 
         private HashSet<string> InProgressToday(Team team)
-            => teamMetricsService.GetInProgressFeatureReferences(team, clock.TodayAsUtcMidnight)
+            => workOnFeatures.InProgressReferences(team, clock.TodayAsUtcMidnight)
                 .OfType<string>()
                 .ToHashSet(StringComparer.Ordinal);
 

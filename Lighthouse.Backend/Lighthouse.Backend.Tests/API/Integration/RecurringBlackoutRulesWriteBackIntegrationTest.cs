@@ -62,10 +62,10 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 {
                     builder.ConfigureServices(services =>
                     {
-                        services.RemoveAll<ITeamMetricsService>();
-                        services.AddScoped(_ => Mock.Of<ITeamMetricsService>());
-                        services.RemoveAll<IUpperUnitMetricsService>();
-                        services.AddScoped(_ => Mock.Of<IUpperUnitMetricsService>());
+                        services.RemoveAll<IUnitThroughput>();
+                        services.AddScoped(_ => Mock.Of<IUnitThroughput>());
+                        services.RemoveAll<IUpperUnitItems>();
+                        services.AddScoped(_ => Mock.Of<IUpperUnitItems>());
                         services.RemoveAll<ILicenseService>();
                         services.AddScoped(_ => licenseServiceMock.Object);
                     });

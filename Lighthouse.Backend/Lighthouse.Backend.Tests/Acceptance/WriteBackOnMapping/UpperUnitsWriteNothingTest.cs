@@ -197,7 +197,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
                 UnitServicesAsTheProductBuildsThem.Register(services, [], new QueueThatRunsAtOnce(), new UnitEventsSeen(), new ForecastsAskedFor());
                 services.AddScoped(_ => Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures()));
                 services.AddScoped(_ => Mock.Of<IWorkItemRepository>());
-                services.AddScoped(_ => Mock.Of<ITeamMetricsService>());
+                services.AddScoped(_ => Mock.Of<IUnitThroughput>());
+                services.AddScoped(_ => Mock.Of<ILeafUnitCreatedItems>());
+                services.AddScoped(_ => Mock.Of<ISleRisk>());
                 services.AddScoped(_ => blackouts.Object);
                 services.AddScoped<IItemForecastReader>(_ => ForecastsArrangedForTheFeatures.AnsweringFrom(() => [item]));
                 services.AddSingleton(log.Object);

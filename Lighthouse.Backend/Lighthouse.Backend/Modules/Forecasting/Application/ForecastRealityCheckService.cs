@@ -12,7 +12,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
 {
     public class ForecastRealityCheckService(
         IForecastService forecastService,
-        ITeamMetricsService teamMetricsService,
+        IUnitThroughput unitThroughput,
         IBlackoutPeriodService blackoutPeriodService,
         ILighthouseClock clock)
         : IForecastRealityCheckService
@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             var periodEnd = AsDateTime(anchorDate);
 
             // The scored period depends only on the horizon, so every sampling window shares this one read.
-            var actualCompleted = teamMetricsService.GetThroughputForTeam(team, periodStart, periodEnd, mode).Total;
+            var actualCompleted = unitThroughput.Of(team, periodStart, periodEnd, mode).Total;
 
             // Working days are counted after the day they start from, so counting from the day before the period
             // takes in its first day as well as its last.
@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
 
         private RealityCheckCellDto CheckOneWindow(Team team, ThroughputFilterMode mode, CheckedWindow window)
         {
-            var history = teamMetricsService.GetBlackoutAwareThroughputForTeam(
+            var history = unitThroughput.WithoutBlackoutDays(
                 team, AsDateTime(window.HistoryStart), AsDateTime(window.HistoryEnd), mode);
 
             if (!ForecastDataSufficiencyPolicy.HasEnoughData(new ForecastSample(history.CountPerDay)))

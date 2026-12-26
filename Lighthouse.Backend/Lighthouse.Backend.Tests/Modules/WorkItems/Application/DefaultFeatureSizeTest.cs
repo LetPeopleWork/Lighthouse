@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             {
                 Assert.That(second, Is.EqualTo(first), "The default size should not change within a pass.");
                 ocean.Metrics.Verify(
-                    metrics => metrics.GetCycleTimeDataForPortfolio(It.IsAny<Portfolio>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()),
+                    metrics => metrics.ClosedBetween(It.IsAny<Portfolio>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()),
                     Times.Once,
                     "The closed Features should be read once for the pass. Keep the default size once it is worked out.");
             }
@@ -80,9 +80,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     DefaultWorkItemPercentile = 50,
                     DefaultAmountOfWorkItemsPerFeature = TheFallbackAmount,
                 };
-                Metrics = new Mock<IUpperUnitMetricsService>();
+                Metrics = new Mock<IUpperUnitItems>();
                 Metrics
-                    .Setup(metrics => metrics.GetCycleTimeDataForPortfolio(It.IsAny<Portfolio>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+                    .Setup(metrics => metrics.ClosedBetween(It.IsAny<Portfolio>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                     .Returns(() => answers.Count > 1 ? answers.Dequeue() : answers.Peek());
                 Sizing = new DefaultFeatureSize(
                     Mock.Of<ILogger<DefaultFeatureSize>>(),
@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             public Portfolio Portfolio { get; }
 
-            public Mock<IUpperUnitMetricsService> Metrics { get; }
+            public Mock<IUpperUnitItems> Metrics { get; }
 
             public DefaultFeatureSize Sizing { get; }
 

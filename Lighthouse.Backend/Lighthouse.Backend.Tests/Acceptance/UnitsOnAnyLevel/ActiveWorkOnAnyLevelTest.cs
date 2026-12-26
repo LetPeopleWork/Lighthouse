@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using System.Collections;
 using System.Security.Claims;
 using Lighthouse.Backend.API;
@@ -405,10 +406,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         }
 
         // What each Team has in progress today, by the reference ids of the items its Work Items sit under.
-        private ITeamMetricsService TheTeamsWorkInProgress()
+        private IWorkOnFeatures TheTeamsWorkInProgress()
         {
-            var metrics = new Mock<ITeamMetricsService>();
-            metrics.Setup(service => service.GetInProgressFeatureReferences(It.IsAny<Team>(), It.IsAny<DateTime>()))
+            var metrics = new Mock<IWorkOnFeatures>();
+            metrics.Setup(service => service.InProgressReferences(It.IsAny<Team>(), It.IsAny<DateTime>()))
                 .Returns((Team team, DateTime _) => (IReadOnlyList<string?>)[.. inProgressByTeam.GetValueOrDefault(team.Name) ?? []]);
             return metrics.Object;
         }
