@@ -52,7 +52,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         public ThroughputInfoDto ThroughputComparison(Unit unit, DateTime startDate, DateTime endDate)
             => Remembered(unit, $"ThroughputInfo_{Dates(startDate, endDate)}", () =>
             {
-                var before = PeriodBefore(startDate, endDate);
+                var before = PeriodComparison.PeriodBefore(startDate, endDate);
 
                 return PeriodComparison.BuildThroughputInfoDto(
                     throughput.Of(unit, startDate, endDate).Total, throughput.Of(unit, before.Start, before.End).Total, before.Days, startDate, endDate, before.Start, before.End);
@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         public ArrivalsInfoDto ArrivalsComparison(Unit unit, DateTime startDate, DateTime endDate)
             => Remembered(unit, $"ArrivalsInfo_{Dates(startDate, endDate)}", () =>
             {
-                var before = PeriodBefore(startDate, endDate);
+                var before = PeriodComparison.PeriodBefore(startDate, endDate);
 
                 return PeriodComparison.BuildArrivalsInfoDto(
                     StartedItems(unit, startDate, endDate).Total, StartedItems(unit, before.Start, before.End).Total, before.Days, startDate, endDate, before.Start, before.End);
@@ -118,7 +118,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             return Remembered(unit, $"CycleTimePercentilesInfo_{Dates(startDate, endDate)}{MetricsCacheKey.CycleTimeMeasureSuffix(namedDefinition)}", () =>
             {
-                var before = PeriodBefore(startDate, endDate);
+                var before = PeriodComparison.PeriodBefore(startDate, endDate);
                 var percentilesBetween = namedDefinition is { } named
                     ? NamedPercentilesBetween(unit, named)
                     : (start, end) => CycleTimePercentiles(unit, start, end);
@@ -190,7 +190,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         public PredictabilityScoreInfoDto PredictabilityScoreComparison(Unit unit, DateTime startDate, DateTime endDate)
             => Remembered(unit, $"PredictabilityScoreInfo_{Dates(startDate, endDate)}", () =>
             {
-                var before = PeriodBefore(startDate, endDate);
+                var before = PeriodComparison.PeriodBefore(startDate, endDate);
 
                 return PeriodComparison.BuildPredictabilityScoreInfoDto(
                     PredictabilityBetween(unit, startDate, endDate), PredictabilityBetween(unit, before.Start, before.End), startDate, endDate, before.Start, before.End);
@@ -208,13 +208,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         private static string Dates(DateTime startDate, DateTime endDate) => $"{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}";
 
         private string AskedOn(DateOnly? asOf) => MetricsCacheKey.AsOfSuffix(asOf ?? clock.Today);
-
-        private static (DateTime Start, DateTime End, int Days) PeriodBefore(DateTime startDate, DateTime endDate)
-        {
-            var days = (endDate.Date - startDate.Date).Days + 1;
-
-            return (startDate.AddDays(-days), startDate.AddDays(-1), days);
-        }
 
         private List<WorkItemBase> InProgressOn(Unit unit, DateTime day)
             => dailyCounts.GenerateWorkInProgressByDay(day, day, items.StartedBy(unit, day))[0];
