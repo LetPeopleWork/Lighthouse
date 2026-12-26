@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Runs one of the commands declared in .nwave/examine.json, and nothing else, so the shell allowlist needs this one entry.
+# Usage: Scripts/examine/examine-feature <command> [arguments]   (without a command it lists them)
+set -euo pipefail
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+declared="$(jq -r '.commands[] | .name + "\t" + .path' "$repo/.nwave/examine.json")"
+name="${1:-}"
+if [ -z "$name" ]; then
+  cut -f1 <<<"$declared"
+  exit 0
+fi
+path="$(awk -F'\t' -v name="$name" '$1 == name { print $2 }' <<<"$declared")"
+if [ -z "$path" ]; then
+  echo "'$name' is not declared in .nwave/examine.json. Declared commands:" >&2
+  cut -f1 <<<"$declared" >&2
+  exit 2
+fi
+shift
+if [ ! -x "$repo/$path" ] || [ "$repo/Scripts/examine/build-examine-commands" -nt "$repo/$path" ]; then
+  "$repo/Scripts/examine/build-examine-commands" >&2
+fi
+exec "$repo/$path" "$@"

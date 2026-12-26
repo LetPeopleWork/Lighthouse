@@ -100,6 +100,10 @@ and EXAMINE carry the TDD discipline, so no reviewer may approve a slice whose R
   per-test timing, its PBT density), the test-writing skill wins; say so in the context.
 - **An approved oracle file that changes later refuses the close** with `OracleChanged`. Renew its approval before the
   whole-candidate review closes. Tests of a mutation kill round go into classes that are not declared oracle files.
+- **Run an examine command through `Scripts/examine/examine-feature <command> [arguments]`**, never by its own name. It
+  runs only what `.nwave/examine.json` declares and builds the commands when needed, so the maintainer allows one
+  entry once. A new command is declared there and never needs its own allowlist entry. The examiner itself keeps
+  using `nwdes examine probe`.
 - **Tell the examiner how to classify.** A waiver applies only to a row judged unmet with class `observation_gap`. A row
   with class `expectation_defect` is removed after the first EXAMINE, and a `not_examined` row makes the outcome
   indeterminate.
