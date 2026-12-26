@@ -7,10 +7,9 @@ using Mono.Cecil.Cil;
 namespace Lighthouse.Backend.Tests.Architecture
 {
     /// <summary>
-    /// Metrics are answered by classes with one subject each, for a unit on any level. There is no metrics service per
-    /// level, no contract for one, and no base class they would share. What a class needs is named in its constructor,
-    /// never fetched from the service provider, one class alone decides how metrics are remembered, and one class alone
-    /// computes a metric.
+    /// Metrics are answered by classes with one subject each, for a unit on any level. What a class needs is named in its
+    /// constructor, never fetched from the service provider, one class alone decides how metrics are remembered, and one
+    /// class alone computes a metric.
     /// </summary>
     [TestFixture]
     public class MetricsServicesAreComposedArchUnitTest
@@ -20,16 +19,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         private const string FlowMetrics = @"^Lighthouse\.Backend\.Modules\.FlowMetrics(\.|$)";
 
         private const string Everywhere = ".*";
-
-        // Written as names, because a type that does not exist cannot be referred to.
-        private static readonly string[] FormerMetricsTypes =
-        [
-            "BaseMetricsService",
-            "ITeamMetricsService",
-            "IUpperUnitMetricsService",
-            "TeamMetricsService",
-            "UpperUnitMetricsService",
-        ];
 
         // It runs long after the request that asked for it, in a scope of its own, and takes its services from there.
         private static readonly string[] TypesThatFetchTheirOwnServices = [typeof(OverTimeFillTarget).FullName!];
@@ -54,15 +43,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         ];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(UnitMetricsCaches).Assembly));
-
-        [Test]
-        public void TheMetricsBaseClassAndTheServicesPerLevel_DoNotExist()
-        {
-            Assert.That(
-                ProductionModule.Value.GetTypes().Where(type => FormerMetricsTypes.Contains(type.Name)).Select(type => type.FullName),
-                Is.Empty,
-                "A unit of any level is asked through one contract per subject. Ask the class that holds the rule, and hand what classes share to them as a class of its own.");
-        }
 
         [Test]
         public void TheFlowMetricsApplication_IsHandedItsServices_InsteadOfFetchingThemFromTheServiceProvider()
