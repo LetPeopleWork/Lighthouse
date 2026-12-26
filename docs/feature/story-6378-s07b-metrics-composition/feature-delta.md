@@ -468,14 +468,24 @@ closes them here, without a second round:
 Two small differences without an effect on any answer: a filtered throughput read from the cache no longer fills the unfiltered entry
 as well, and an item without a loaded leaf unit takes the one it was asked for instead of failing.
 
-### Resume here (2026-12-25, afternoon)
+### Start of A5 (2026-12-26)
 
-A4 is built, reviewed, mutated (92.62 %) and rebased onto `59ec87de6` or later; **nothing of it is pushed**, nor are the two fixes (run chart
-days, no Predictability Score trend without throughput). Gates on the rebased code: backend 20,124 green, frontend build green, E2E 11 of 11 green.
-The second full `pnpm test` is green too (11,323, 0 over budget). The first one failed only in the start-up step of
-`UnitCreate.upperLevel.test.tsx` under load; alone the file passed 3 of 3. **All gates are green; only the push is left.** It waited because
-the machine was shut down and nobody could have watched CI.
+A4 and the two fixes were pushed on 2026-12-25 (`cbae6e70b`); CI is green.
 
-1. `git fetch`; if main moved, rebase (no overlap: a build is enough; overlap: full gates).
-2. Push, watch CI, then A5: first take the dropped rule (T2) out of the nwdes record.
-3. Helper scripts and briefs are saved in `.nwave/scratch-6378/` (gitignored); they name the old scratchpad path.
+**The dropped rule stays in the nwdes record.** Tried on 2026-12-26: nwdes saves a corrected design only if A1 to A4 also lose the files
+they changed and later slices deleted, which would make the record false. So the record still names
+`OldMetricsContractsAreNotSpreadArchUnitTest` (T2, one row of A2, one command of A5) and `CumulativeStateTimeSeamArchUnitTest`. Neither
+exists and neither is to be written; this file decides. Every reviewer of A5 and of the whole candidate is told so.
+
+**Order of A5 (host, engineering choice):** the contract `IUnitMetrics` is declared first, with an empty `UnitMetrics` nobody uses, so the
+tests can call it by type and fail on what it answers. Then the tests, then the build.
+
+Traps found by reading both services side by side:
+
+| Trap | What would go wrong |
+|---|---|
+| The predictability score of a leaf unit follows the unit's throughput filter setting. `IUnitThroughput.WithoutBlackoutDays(Unit, ...)` does not apply it, and a variable of type `Unit` picks that overload silently | The score of every leaf unit with a filter changes |
+| The two services and `UnitMetrics` remember in the same cache. `WipSnapshot_<day>` and the Cycle Time lists hold typed lists | The same key with another type is calculated and overwritten on every read |
+| `UnitItems.InProgressOrDone` and `Done` also read every state change. Charts of counts and ages read none today | Same numbers, but many more rows read per chart |
+| Copies of Features carry no estimate | The estimation chart of an upper unit becomes empty |
+| The items in progress on a past day come in their state of that day for a leaf unit only | The lists stay typed per level; `UnitMetrics` only counts and ages them |
