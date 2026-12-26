@@ -121,7 +121,13 @@ describe("What the Reports page tells the usage data", () => {
 
 		await waitFor(() =>
 			expect(theEventsNamed("ReportCreated")).toEqual([
-				[{ name: "ReportCreated", reportTemplate: "ThenAndNow" }],
+				[
+					{
+						name: "ReportCreated",
+						reportTemplate: "ThenAndNow",
+						reportSections: ["CycleTime", "Throughput", "Wip", "WorkItemAge"],
+					},
+				],
 			]),
 		);
 		expect(theEventsNamed("ReportBulkCreationStarted")).toEqual([

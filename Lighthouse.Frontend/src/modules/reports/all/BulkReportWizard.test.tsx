@@ -490,13 +490,13 @@ describe("Moving through the wizard", () => {
 			permissions,
 		});
 
-	it(`is titled Create reports and names its steps Type, Then, Metrics & name and Owners, with no Now step`, async () => {
+	it(`is titled Create reports and names its steps Type, Then, Sections and Owners, with no Now step`, async () => {
 		const { user } = aWizardFor();
 
 		await pressCreateReports(user);
 
 		const wizard = await screen.findByRole("dialog", { name: CREATE_REPORTS });
-		for (const label of ["Type", "Then", "Metrics & name", "Owners"]) {
+		for (const label of ["Type", "Then", "Sections", "Owners"]) {
 			expect(
 				within(wizard).getAllByText(label, { exact: true }).length,
 			).toBeGreaterThan(0);

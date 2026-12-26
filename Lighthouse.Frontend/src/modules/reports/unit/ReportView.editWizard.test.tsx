@@ -113,7 +113,7 @@ describe("Editing a report", () => {
 		terms.current = { ...defaultTerms };
 	});
 
-	it("opens on Metrics & name and asks nothing about Now, with Then as it was frozen and the Type both locked", async () => {
+	it("opens on Sections and asks nothing about Now, with Then as it was frozen and the Type both locked", async () => {
 		await openTheEditWizard();
 
 		expect(await theNameField()).toBeEnabled();

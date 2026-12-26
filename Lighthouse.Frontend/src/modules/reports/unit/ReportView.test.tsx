@@ -487,7 +487,7 @@ describe("The panels of a report", () => {
 		expect(theOneMarkOf(unchanged)).toHaveAttribute("aria-hidden", "true");
 	});
 
-	it("stacks only the shown metrics, in the catalog's order whatever order they were ticked in", async () => {
+	it("stacks only the shown metrics, in the order of the report's sections whatever order they were ticked in", async () => {
 		openTheReport(
 			theEngagementStartReport({
 				shownMetricKeys: ["throughput", "cycle-time"],

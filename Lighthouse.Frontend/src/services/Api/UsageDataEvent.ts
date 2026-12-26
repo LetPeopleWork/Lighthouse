@@ -3,6 +3,7 @@ import type {
 	UsageDataLevelPlace,
 	UsageDataOptionalFeature,
 	UsageDataRefinementVerdict,
+	UsageDataReportSection,
 	UsageDataReportTemplate,
 	UsageDataRouteKey,
 	UsageDataSizingMoment,
@@ -34,6 +35,8 @@ export interface IUsageDataEvent {
 	refinementVerdict?: UsageDataRefinementVerdict;
 	/** Only when a report is created or opened: its Type, from usage data's own list. */
 	reportTemplate?: UsageDataReportTemplate;
+	/** Only when a report is created: which sections it shows, from usage data's own list. */
+	reportSections?: UsageDataReportSection[];
 	/** Only on a connection's Additional Fields being changed: whether its updates run now or later. */
 	updates?: UsageDataUpdates;
 	/** Only on the two tab openings: how many Features the page holds, as a band and never the number. */

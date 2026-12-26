@@ -12,6 +12,7 @@ import type { IReportCreationOptions } from "../../models/ReportsAcrossOwners";
 import SectionsStep from "./thenAndNow/SectionsStep";
 import ThenStep from "./thenAndNow/ThenStep";
 import {
+	everyShownMetricHasANumber,
 	lengthOf,
 	nameOf,
 	newReportForOwnersOf,
@@ -89,11 +90,12 @@ export const reportTypes: {
 					thenRefusalOf(draft, templates) === null,
 			},
 			{
-				label: "Metrics & name",
+				label: "Sections",
 				component: SectionsStep,
 				isComplete: (draft, templates) =>
 					nameOf(draft, templates).trim() !== "" &&
-					shownMetricsOf(draft, templates).length > 0,
+					shownMetricsOf(draft, templates).length > 0 &&
+					everyShownMetricHasANumber(draft, templates),
 			},
 		],
 		toNewReport: newReportOf,
@@ -118,15 +120,14 @@ export const templatesForOwnersOf = (
 	today: options.today,
 	earliestStart: null,
 	minimumLengthDays: options.minimumLengthDays,
-	templates: options.templates.map((template) => ({
-		templateKey: template.templateKey,
-		metrics: [
-			...new Set([
-				...template.metricKeysByRole.leaf,
-				...template.metricKeysByRole.upper,
-			]),
-		].map((key) => ({ key })),
-	})),
+	templates: options.templates.map(
+		({ templateKey, metricKeysByRole: { leaf, upper }, metrics }) => ({
+			templateKey,
+			metrics: metrics.filter(
+				({ key }) => leaf.includes(key) || upper.includes(key),
+			),
+		}),
+	),
 });
 
 /** The title of a Type as the server names it, or undefined for one this version does not know. */

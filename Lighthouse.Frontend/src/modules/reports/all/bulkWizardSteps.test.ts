@@ -26,7 +26,7 @@ const THEN_STEP = 1;
 
 describe("the steps of the bulk wizard, in order", () => {
 	it("lists Type, then the type's own steps, then Owners", () => {
-		expect(STEP_LABELS).toEqual(["Type", "Then", "Metrics & name", "Owners"]);
+		expect(STEP_LABELS).toEqual(["Type", "Then", "Sections", "Owners"]);
 	});
 
 	it("puts the owner step last", () => {
@@ -41,7 +41,7 @@ describe("the steps of the bulk wizard, in order", () => {
 	it("answers each step in between with the type's step of that label", () => {
 		expect([1, 2].map((at) => typeStepAt(at)?.label)).toEqual([
 			"Then",
-			"Metrics & name",
+			"Sections",
 		]);
 	});
 });

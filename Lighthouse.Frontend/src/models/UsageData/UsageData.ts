@@ -157,6 +157,23 @@ export type UsageDataReportTemplate =
 	(typeof UsageDataReportTemplate)[keyof typeof UsageDataReportTemplate];
 
 /**
+ * Which sections a report shows when it is created, said as choices from this list.
+ *
+ * Usage data's own list, not the metric keys reports are stored under. Only which sections are shown travels: never the
+ * numbers inside one, nor the order they are in.
+ */
+export const UsageDataReportSection = {
+	Wip: "Wip",
+	CycleTime: "CycleTime",
+	WorkItemAge: "WorkItemAge",
+	Throughput: "Throughput",
+	Arrivals: "Arrivals",
+} as const;
+
+export type UsageDataReportSection =
+	(typeof UsageDataReportSection)[keyof typeof UsageDataReportSection];
+
+/**
  * When the Teams and Portfolios on a connection update after its Additional Fields changed, said as
  * a choice from this list: straight away, or with the next scheduled update. Only the answer
  * travels, never the connection, its fields or how many Teams and Portfolios use it.

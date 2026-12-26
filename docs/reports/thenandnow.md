@@ -30,22 +30,37 @@ On the Reports tab, click **Create Report**. The wizard has three steps:
 
 1. **Type**: choose *Then & Now*. It is selected already.
 2. **Then**: choose Then's length and the day it ends on. A Team offers 30 or 90 days, a Portfolio 90 or 180 days, or you can type any number of days. By default Then ends the day before Now starts, so the two windows sit back to back. Below, the wizard shows both windows by date, for example "Then 17 Sep – 16 Oct 2026 (30 days)" and "Now 17 Oct – 15 Nov 2026 (30 days, ends today)". There is no separate question for Now: it is always as long as Then.
-3. **Metrics & name**: choose which metrics the report shows: Cycle Time, Throughput, WIP, Total Work Item Age and Arrivals. All are selected by default. The report's name follows the window, for example "Then & Now — 90 days to 15 Oct 2026", until you type your own.
+3. **Sections**: choose what the report shows. Each metric is a section: Cycle Time, Throughput, WIP, Total Work Item Age and Arrivals. All are selected by default. Beside each selected metric, choose [which of its numbers](#choosing-the-numbers) it shows. The report's name follows the window, for example "Then & Now — 90 days to 15 Oct 2026", until you type your own.
 
 If you move Then's end into Now, the Then step says so: "Now overlaps Then until 31 Oct 2026" names the last day both windows share, and a Then ending today reads "Now and Then are the same days today. Now moves forward from tomorrow; the comparison becomes meaningful as days pass."
 
 Then needs at least 14 days. Lighthouse keeps finished Work Items only for a limited time (365 days by default), set by the Team's or Portfolio's **Closed Items Cutoff**, so neither window can start earlier than that. When the kept history is too short, the Then step names the Team or Portfolio and the way out, for example: "Lightspeed keeps history from 18 Sep 2026: too little for a 30-day Then and Now. Pick a shorter length or a later end date."
 
+## Choosing the Numbers
+
+A new report starts with two numbers per metric:
+
+| Metric | Numbers to choose from | Selected in a new report |
+|---|---|---|
+| **Cycle Time** | 95th, 85th, 70th, 50th | 85th and 50th |
+| **Throughput** | Total, Per day | Total and Per day |
+| **WIP** | Average, Median, Min, Max | Median and Max |
+| **Work Item Age** | Average, Median, Min, Max | Median and Max |
+
+Arrivals has no choice: its panel reads as a whole. Every selected metric shows at least one number. While one has none, the wizard says "Choose at least one number" and the report cannot be created or saved.
+
+A report made before you could choose shows every number, until you change it.
+
 {: .note}
-Every metric's Then values are frozen, even for metrics you do not show. If you show a metric later, its Then values are already there.
+Every metric's Then values are frozen, even for metrics and numbers you do not show. If you show one later, its Then values are already there.
 
 # Creating Reports for Many Teams and Portfolios
 
-With Premium you can create the same Then & Now report for many Teams and Portfolios at once, with **Create reports** on the [Reports page](./reports.html#creating-reports-for-many-teams-and-portfolios). The steps **Then** and **Metrics & name** are asked once, and a last step, **Owners**, picks who gets the report.
+With Premium you can create the same Then & Now report for many Teams and Portfolios at once, with **Create reports** on the [Reports page](./reports.html#creating-reports-for-many-teams-and-portfolios). The steps **Then** and **Sections** are asked once, and a last step, **Owners**, picks who gets the report.
 
 - **The windows are the same for every owner.** You choose the day Then ends on and its length (30, 90 or 180 days, or any number of days from 14); Now is as long as Then. Each owner's Then is frozen from its own history, as for a single report.
 - **Every owner must hold both windows.** Each Team and Portfolio keeps finished Work Items for as long as its own **Closed Items Cutoff** says. An owner whose kept history starts after the first day of Then or Now cannot be picked, and the Owners step shows when its history starts. To include it, shorten the windows, or keep more history under Closed Items Cutoff in that owner's settings first.
-- **The report's name and metrics are the ones you chose.** Every owner gets a report with these settings.
+- **The report's name, metrics and numbers are the ones you chose.** Every owner gets a report with these settings.
 
 On Community, a Team or Portfolio holds one Then & Now report. An owner that already has its one report is not created, and the result says so.
 
@@ -55,7 +70,7 @@ The page starts with the report's name, then a summary, then one panel per metri
 
 ## The Summary
 
-The summary has three parts:
+The summary has three columns:
 
 - **THEN** and **NOW** each name their window, its length, and how many Work Items were closed in it, for example "2 Aug – 31 Aug 2026 · 30 days" and "19 Work Items closed".
 - **CHANGE** sums up which way each metric moved:
@@ -64,11 +79,13 @@ The summary has three parts:
   - **± Mixed**: some lines got better and some got worse. For example, the 85th percentile of Cycle Time grew while the 50th shrank: the spread widened.
   - **– Unchanged**: no line changed.
 
-Every change counts, however small. The summary only adds up what the panels show. Whether a change is meaningful is for you to judge.
+Every change counts, however small. CHANGE only adds up what the panels show. Whether a change is meaningful is for you to judge.
+
+If a number you chose not to show got worse, a warning below the three columns names it, for example "Not shown, but got worse: WIP (Average), Cycle Time (95th, 70th)". Hidden numbers that did not get worse are not mentioned, and neither is a metric you do not show at all.
 
 ## The Panels
 
-Each panel shows **THEN**, **NOW** and **CHANGE** side by side, one line per value:
+Each panel shows **THEN**, **NOW** and **CHANGE** side by side, one line per number chosen for the metric. With every number chosen, these are:
 
 | Panel | Lines | Better is |
 |---|---|---|
@@ -101,7 +118,7 @@ The PDF is laid out for A4 portrait, and it is always light, even if you use Lig
 
 # Editing a Then & Now Report
 
-In edit mode, the wizard opens on **Metrics & name**, with **Type** and **Then** locked: Then is frozen and cannot be changed, and Now follows it. You can change which metrics are shown and the name. A metric that was not captured when the report was created cannot be selected.
+In edit mode, the wizard opens on **Sections**, with **Type** and **Then** locked: Then is frozen and cannot be changed, and Now follows it. You can change which metrics and numbers are shown, and the name. A metric that was not captured when the report was created cannot be selected.
 
 A report created before Now always matched Then may have stored a different Now length. It now reads a Now as long as its Then, ending today, without a notice; its frozen Then and any PDF you exported earlier stay as they are.
 

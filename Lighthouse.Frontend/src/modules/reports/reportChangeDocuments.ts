@@ -11,6 +11,8 @@ export const reportTemplatesQuery = graphql(`
 					templateKey
 					metrics {
 						key
+						numbers
+						startingNumbers
 					}
 				}
 			}

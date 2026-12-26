@@ -1,8 +1,15 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { theEngagementStartReport } from "../../../../../tests/ReportsTestKit";
+import {
+	anOfferedMetric,
+	theEngagementStartReport,
+} from "../../../../../tests/ReportsTestKit";
 import { formatLocalDate } from "../../../../../utils/date/localDate";
-import type { IReportTemplates } from "../../../models/Report";
+import type {
+	IReportSection,
+	IReportTemplates,
+	ReportMetricKey,
+} from "../../../models/Report";
 import {
 	defaultNameOf,
 	lengthOf,
@@ -20,6 +27,8 @@ import {
 	windowsOf,
 	windowsRelationLineOf,
 	windowsRelationOf,
+	withMetricTicked,
+	withNumberTicked,
 } from "./thenAndNowDraft";
 
 const templates: IReportTemplates = {
@@ -27,7 +36,7 @@ const templates: IReportTemplates = {
 	earliestStart: null,
 	minimumLengthDays: 14,
 	templates: [
-		{ templateKey: "then-and-now", metrics: [{ key: "cycle-time" }] },
+		{ templateKey: "then-and-now", metrics: [anOfferedMetric("cycle-time")] },
 	],
 };
 
@@ -134,6 +143,21 @@ describe("offeredMetricsOf", () => {
 		} as unknown as IReportTemplates;
 
 		expect(offeredMetricsOf(withAnotherTypeFirst)).toEqual(["cycle-time"]);
+	});
+
+	it("leaves out a metric this version has no panel for", () => {
+		const later = "a-later-metric" as ReportMetricKey;
+		const offered = [
+			{ key: later, numbers: [], startingNumbers: [] },
+			anOfferedMetric("wip"),
+		];
+
+		expect(
+			offeredMetricsOf({
+				...templates,
+				templates: [{ templateKey: "then-and-now", metrics: offered }],
+			}),
+		).toEqual(["wip"]);
 	});
 
 	it("offers nothing when the server offers no Then & Now", () => {
@@ -370,5 +394,107 @@ describe("reportChangeOf", () => {
 		});
 
 		expect(reportChangeOf(draft, templates)).not.toHaveProperty("thenAndNow");
+	});
+});
+
+/** "wip: median max" for each section sent, or that none are. */
+const readingOf = (request: { sections?: IReportSection[] }) =>
+	request.sections?.map(
+		({ id, metricSettings }) =>
+			`${id}: ${metricSettings?.numbers.join(" ") ?? "as a whole"}`,
+	) ?? "not sent";
+
+describe("the sections the server is asked for", () => {
+	const offered: IReportTemplates = {
+		...templates,
+		templates: [
+			{
+				templateKey: "then-and-now",
+				metrics: [
+					anOfferedMetric("wip"),
+					anOfferedMetric("throughput"),
+					anOfferedMetric("arrivals"),
+				],
+			},
+		],
+	};
+	const editing = () =>
+		thenAndNowDraftOf(
+			theEngagementStartReport({
+				shownMetricKeys: ["throughput"],
+				sections: [
+					{ id: "arrivals", metricSettings: null },
+					{ id: "throughput", metricSettings: { numbers: ["total"] } },
+					{ id: "wip", metricSettings: { numbers: ["min"] } },
+				],
+			}),
+		);
+
+	it("are not sent while no number was changed, also when a metric was ticked or the report renamed", () => {
+		const renamed = { ...editing(), name: "Renamed" };
+		const changes = [
+			newReportOf(newThenAndNowDraft(), offered),
+			newReportForOwnersOf(
+				withMetricTicked(newThenAndNowDraft(), offered, "wip", false),
+				offered,
+			),
+			reportChangeOf(withMetricTicked(renamed, offered, "wip", true), offered),
+		];
+
+		for (const change of changes) {
+			expect(change).not.toHaveProperty("sections");
+		}
+	});
+
+	it("are all sent for a new report once a number is unticked, the others as the server starts them", () => {
+		const draft = withNumberTicked(
+			withMetricTicked(newThenAndNowDraft(), offered, "wip", false),
+			offered,
+			"throughput",
+			"perDay",
+			false,
+		);
+		const sent = [
+			"wip: median max",
+			"throughput: total",
+			"arrivals: as a whole",
+		];
+
+		expect(readingOf(newReportOf(draft, offered))).toEqual(sent);
+		expect(readingOf(newReportForOwnersOf(draft, offered))).toEqual(sent);
+	});
+
+	it("are all sent for an edit in the report's order, hidden ones too, a ticked number in the metric's own order", () => {
+		const draft = withNumberTicked(
+			withNumberTicked(editing(), offered, "wip", "average", true),
+			offered,
+			"throughput",
+			"perDay",
+			true,
+		);
+
+		expect(readingOf(reportChangeOf(draft, offered))).toEqual([
+			"arrivals: as a whole",
+			"throughput: total perDay",
+			"wip: average min",
+		]);
+	});
+});
+
+describe("withMetricTicked", () => {
+	it.each<[string, ReportMetricKey, boolean, ReportMetricKey[]]>([
+		[
+			"drops an unticked one and keeps the others",
+			"wip",
+			false,
+			["throughput"],
+		],
+		["adds a ticked one", "arrivals", true, ["throughput", "wip", "arrivals"]],
+	])("%s", (_, key, ticked, expected) => {
+		const draft = draftWith({ shownMetricKeys: ["throughput", "wip"] });
+
+		expect(
+			withMetricTicked(draft, templates, key, ticked).shownMetricKeys,
+		).toEqual(expected);
 	});
 });

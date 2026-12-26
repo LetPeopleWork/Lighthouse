@@ -366,7 +366,7 @@ describe("Creating the report", () => {
 		terms.current = { ...defaultTerms };
 	});
 
-	it("creates the report as chosen, opens it, and reports one report created with its Type", async () => {
+	it("creates the report as chosen, opens it, and reports one report created with its Type and shown sections", async () => {
 		const reportsApi = await openTheWizard();
 		await next();
 		await chooseThenEnd("2026-07-31");
@@ -394,6 +394,7 @@ describe("Creating the report", () => {
 		expect(reportUsage).toHaveBeenCalledWith({
 			name: "ReportCreated",
 			reportTemplate: "ThenAndNow",
+			reportSections: ["CycleTime", "Throughput", "Wip", "WorkItemAge"],
 		});
 	});
 
@@ -552,7 +553,7 @@ describe("The wizard's steps", () => {
 
 		expect(screen.getByRole("dialog", { name: "Create Report" })).toBeVisible();
 		const wizard = within(await theWizard());
-		for (const step of ["Type", "Then", "Metrics & name"]) {
+		for (const step of ["Type", "Then", "Sections"]) {
 			expect(wizard.getByText(step)).toBeVisible();
 		}
 		expect(wizard.queryByText("Now", { exact: true })).toBeNull();

@@ -26,6 +26,11 @@ export const reportCreationOptionsQuery = graphql(`
 					leaf
 					upper
 				}
+				metrics {
+					key
+					numbers
+					startingNumbers
+				}
 			}
 			units {
 				level

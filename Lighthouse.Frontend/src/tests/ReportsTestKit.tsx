@@ -17,6 +17,8 @@ import type {
 	IReportList,
 	IReportListItem,
 	IReportOwner,
+	IReportSection,
+	IReportTemplateMetric,
 	IReportTemplates,
 	IReportValue,
 	ReportAbsentReason,
@@ -85,7 +87,6 @@ export const thenNeedsAtLeast = (days: number) =>
 	`Then needs at least ${days} days.`;
 export const THEN_TOO_SHORT = thenNeedsAtLeast(14);
 export const THEN_TOO_LONG = "Then can't reach back that far.";
-export const NO_METRIC = "Choose at least one metric";
 export const NOT_CAPTURED = "Not captured for this report";
 export const FROZEN = "frozen, can't be changed";
 export const STALE_SAVE =
@@ -110,6 +111,42 @@ export const A_LATER_TYPE = "signals";
 /** A metric a later version adds; this version has no panel for it. */
 export const A_LATER_METRIC = "lead-time-distribution" as ReportMetricKey;
 
+const NUMBERS_OF: Record<
+	ReportMetricKey,
+	Omit<IReportTemplateMetric, "key">
+> = {
+	"cycle-time": {
+		numbers: ["p95", "p85", "p70", "p50"],
+		startingNumbers: ["p85", "p50"],
+	},
+	throughput: {
+		numbers: ["total", "perDay"],
+		startingNumbers: ["total", "perDay"],
+	},
+	wip: {
+		numbers: ["average", "median", "min", "max"],
+		startingNumbers: ["median", "max"],
+	},
+	"work-item-age": {
+		numbers: ["average", "median", "min", "max"],
+		startingNumbers: ["median", "max"],
+	},
+	arrivals: { numbers: [], startingNumbers: [] },
+};
+
+/** A metric as the server offers it, with its numbers and those a new report starts with. */
+export const anOfferedMetric = (
+	key: ReportMetricKey,
+): IReportTemplateMetric => ({ key, ...NUMBERS_OF[key] });
+
+/** Every section showing every number, as the server answers a report made before they could be chosen. */
+export const everySection = (): IReportSection[] =>
+	(Object.keys(NUMBERS_OF) as ReportMetricKey[]).map((id) => ({
+		id,
+		metricSettings:
+			id === "arrivals" ? null : { numbers: [...NUMBERS_OF[id].numbers] },
+	}));
+
 export const aTemplateList = (
 	overrides: Partial<IReportTemplates> = {},
 ): IReportTemplates => ({
@@ -120,7 +157,7 @@ export const aTemplateList = (
 	templates: [
 		{
 			templateKey: "then-and-now",
-			metrics: ALL_FOUR_METRICS.map((key) => ({ key })),
+			metrics: ALL_FOUR_METRICS.map(anOfferedMetric),
 		},
 	],
 });
@@ -182,6 +219,7 @@ export const theEngagementStartReport = (
 	createdOn: "2026-08-01",
 	concurrencyToken: "token-1",
 	shownMetricKeys: [...ALL_FOUR_METRICS],
+	sections: everySection(),
 	thenAndNow: {
 		thenWindow: { start: "2026-05-03", end: "2026-07-31", lengthDays: 90 },
 		nowWindow: { start: "2026-07-05", end: "2026-10-02", lengthDays: 90 },

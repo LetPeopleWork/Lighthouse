@@ -38,7 +38,7 @@ export interface ReportPanelDefinition {
 
 const ARRIVALS_NAME = "Arrivals";
 
-/** Every metric in the order its panel stacks; each is named in the instance's words, or by a fixed name it has no term for. */
+/** Each metric is named in the instance's words, or by a fixed name it has no term for. */
 const METRIC_CATALOG: readonly (
 	| { key: ReportMetricKey; nameTermKey: string }
 	| { key: ReportMetricKey; fixedName: string }
@@ -103,13 +103,13 @@ export const metricNameOf = (
 	return "fixedName" in entry ? entry.fixedName : getTerm(entry.nameTermKey);
 };
 
-const catalogPositionOf = (key: ReportMetricKey): number => {
-	const position = METRIC_CATALOG.findIndex((entry) => entry.key === key);
-	return position === -1 ? METRIC_CATALOG.length : position;
+/** What a number of a metric is called on its own: its panel's label, led by a capital; nothing for one no panel draws. */
+export const numberNameOf = (
+	key: ReportMetricKey,
+	number: string,
+): string | undefined => {
+	const label = panelFor(key)?.changeLines.find(
+		(line) => line.key === number,
+	)?.label;
+	return label && `${label.charAt(0).toUpperCase()}${label.slice(1)}`;
 };
-
-/** The catalog's order whatever order the metrics were ticked in; a metric from a later version goes last. */
-export const inCatalogOrder = (
-	keys: readonly ReportMetricKey[],
-): ReportMetricKey[] =>
-	[...keys].sort((a, b) => catalogPositionOf(a) - catalogPositionOf(b));

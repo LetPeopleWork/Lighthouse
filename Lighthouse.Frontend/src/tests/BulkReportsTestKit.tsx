@@ -45,6 +45,8 @@ import {
 	theTermsAnswer,
 } from "./ReportPrintTestKit";
 import {
+	ALL_FOUR_METRICS,
+	anOfferedMetric,
 	aReportsApi,
 	defaultTerms,
 	type ReportsApiMock,
@@ -292,6 +294,7 @@ export const creationOptionsFor = (
 				leaf: ["cycle-time", "throughput", "wip", "work-item-age"],
 				upper: ["cycle-time", "throughput", "wip", "work-item-age"],
 			},
+			metrics: ALL_FOUR_METRICS.map(anOfferedMetric),
 		},
 	],
 	owners,

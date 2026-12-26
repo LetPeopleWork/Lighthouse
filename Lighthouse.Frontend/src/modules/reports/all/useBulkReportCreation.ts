@@ -3,6 +3,7 @@ import { useContext } from "react";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import {
+	usageDataReportSectionsFor,
 	usageDataReportTemplateFor,
 	useUsageDataReporter,
 } from "../../../services/UsageData/usageDataReporter";
@@ -15,12 +16,19 @@ import { EVERY_REPORT_LIST_QUERY_KEY } from "../unit/reportOwner";
 /** What the usage data hears of an answered run: one created report per report it made. */
 export const createdReportEventsOf = (
 	outcomes: readonly IReportCreationOutcome[],
-	templateKey: INewReportsForOwners["templateKey"],
+	{
+		templateKey,
+		shownMetricKeys,
+	}: Pick<INewReportsForOwners, "templateKey" | "shownMetricKeys">,
 ) => {
-	const reportTemplate = usageDataReportTemplateFor(templateKey);
+	const event = {
+		name: UsageDataEventName.ReportCreated,
+		reportTemplate: usageDataReportTemplateFor(templateKey),
+		reportSections: usageDataReportSectionsFor(shownMetricKeys),
+	};
 	return outcomes
 		.filter((outcome) => outcome.status === "created")
-		.map(() => ({ name: UsageDataEventName.ReportCreated, reportTemplate }));
+		.map(() => event);
 };
 
 /**
@@ -37,10 +45,7 @@ export const useBulkReportCreation = () => {
 			return reportsApi.createReportsInBulk(request);
 		},
 		onSuccess: (outcomes, request) => {
-			for (const event of createdReportEventsOf(
-				outcomes,
-				request.templateKey,
-			)) {
+			for (const event of createdReportEventsOf(outcomes, request)) {
 				reportUsage(event);
 			}
 		},

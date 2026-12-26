@@ -45,7 +45,7 @@ const creatingWith = (createReportsInBulk = vi.fn().mockResolvedValue([])) =>
 	});
 
 describe("Teams and units above them in one run", () => {
-	it(`a coach creates one comparison for two Teams and Ocean Explorer in one go`, async () => {
+	it(`a coach creates one comparison, its numbers chosen once, for two Teams and Ocean Explorer in one go`, async () => {
 		const createReportsInBulk = vi
 			.fn()
 			.mockResolvedValue([
@@ -58,6 +58,13 @@ describe("Teams and units above them in one run", () => {
 		});
 
 		await toTheOwnerStep(user);
+		await user.click(screen.getByRole("button", { name: "Back" }));
+		await user.click(
+			within(screen.getByRole("group", { name: "WIP" })).getByRole("checkbox", {
+				name: "Max",
+			}),
+		);
+		await user.click(screen.getByRole("button", { name: "Next" }));
 		await pickOwner(user, ZENITH);
 		await pickOwner(user, GRAVITY);
 		await pickOwner(user, OCEAN_EXPLORER);
@@ -71,6 +78,9 @@ describe("Teams and units above them in one run", () => {
 						{ ownerLevel: 1, ownerId: GRAVITY.id },
 						{ ownerLevel: 1, ownerId: ZENITH.id },
 					],
+					sections: expect.arrayContaining([
+						{ id: "wip", metricSettings: { numbers: ["median"] } },
+					]),
 				}),
 			),
 		);
@@ -214,7 +224,7 @@ describe("Choosing the window for several owners", () => {
 		await user.click(await screen.findByRole("button", { name: "Next" }));
 	};
 
-	it(`Then offers 30, 90 and 180 days or a custom length, and Next leads to Metrics & name with no "Same as Then" choice`, async () => {
+	it(`Then offers 30, 90 and 180 days or a custom length, and Next leads to Sections with no "Same as Then" choice`, async () => {
 		const { user } = renderTheReportsPage({ reportsApi: creatingWith() });
 
 		await toTheThenStep(user);

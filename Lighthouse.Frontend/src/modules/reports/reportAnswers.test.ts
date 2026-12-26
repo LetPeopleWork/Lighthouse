@@ -26,7 +26,11 @@ describe("what a new report may be made of", () => {
 			today: "2026-10-02",
 			minimumLengthDays: 14,
 			templates: [
-				{ templateKey: "signal", metricKeys: { leaf: [], upper: [] } },
+				{
+					templateKey: "signal",
+					metricKeys: { leaf: [], upper: [] },
+					metrics: [],
+				},
 			],
 			units: [],
 		};

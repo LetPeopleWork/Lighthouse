@@ -3,6 +3,7 @@ import type {
 	UsageDataLevelPlace,
 	UsageDataOptionalFeature,
 	UsageDataRefinementVerdict,
+	UsageDataReportSection,
 	UsageDataReportTemplate,
 	UsageDataRouteKey,
 	UsageDataSizingMoment,
@@ -28,6 +29,7 @@ export interface NoticedEvent {
 	sizingMoment?: UsageDataSizingMoment;
 	refinementVerdict?: UsageDataRefinementVerdict;
 	reportTemplate?: UsageDataReportTemplate;
+	reportSections?: UsageDataReportSection[];
 	updates?: UsageDataUpdates;
 	featuresHeld?: UsageDataFeaturesHeld;
 	levelPlace?: UsageDataLevelPlace;

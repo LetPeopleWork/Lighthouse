@@ -4,13 +4,17 @@ import type {
 	UsageDataLevelPlace,
 	UsageDataOptionalFeature,
 	UsageDataRefinementVerdict,
+	UsageDataReportSection,
 	UsageDataReportTemplate,
 	UsageDataSizingMoment,
 	UsageDataUpdates,
 	UsageDataWorkTrackingSystem,
 } from "../../models/UsageData/UsageData";
 import type { WorkTrackingSystemType } from "../../models/WorkTracking/WorkTrackingSystemConnection";
-import type { ReportTemplateKey } from "../../modules/reports/models/Report";
+import type {
+	ReportMetricKey,
+	ReportTemplateKey,
+} from "../../modules/reports/models/Report";
 import type { UsageDataEventName } from "../Api/UsageDataEventName";
 import { notice } from "./usageDataBuffer";
 
@@ -29,6 +33,7 @@ export interface UsageDataCapabilityUse {
 	sizingMoment?: UsageDataSizingMoment;
 	refinementVerdict?: UsageDataRefinementVerdict;
 	reportTemplate?: UsageDataReportTemplate;
+	reportSections?: UsageDataReportSection[];
 	updates?: UsageDataUpdates;
 	levelPlace?: UsageDataLevelPlace;
 }
@@ -79,6 +84,21 @@ export const usageDataReportTemplateOf = (
 	Object.entries(reportTemplateWeDisclose).find(
 		([key]) => key === templateKey,
 	)?.[1];
+
+/** The same for the metrics a report shows, so that a new metric fails to compile here until somebody decides. */
+const reportSectionWeDisclose: Record<ReportMetricKey, UsageDataReportSection> =
+	{
+		wip: "Wip",
+		"cycle-time": "CycleTime",
+		"work-item-age": "WorkItemAge",
+		throughput: "Throughput",
+		arrivals: "Arrivals",
+	};
+
+export const usageDataReportSectionsFor = (
+	shownMetrics: readonly ReportMetricKey[],
+): UsageDataReportSection[] =>
+	shownMetrics.map((key) => reportSectionWeDisclose[key]);
 
 /**
  * How a screen says that somebody used something, rather than that somebody looked at something.

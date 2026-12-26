@@ -1,6 +1,7 @@
 import type {
 	INewReport,
 	IReportListItem,
+	IReportTemplateMetric,
 	ReportMetricKey,
 	ReportOwnerRole,
 	ReportTemplateKey,
@@ -30,6 +31,7 @@ export interface IReportCreationOptions {
 	templates: {
 		templateKey: ReportTemplateKey;
 		metricKeysByRole: Record<ReportOwnerRole, ReportMetricKey[]>;
+		metrics: IReportTemplateMetric[];
 	}[];
 	owners: IReportCreationOwner[];
 }

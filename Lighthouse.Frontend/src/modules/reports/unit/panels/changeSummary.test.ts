@@ -7,7 +7,8 @@ import type {
 } from "../../models/Report";
 import {
 	type ChangeGroup,
-	type ShownMetricLines,
+	linesThatGotWorse,
+	type MetricLines,
 	summariseChange,
 } from "./changeSummary";
 import { reportPanelRegistry } from "./reportPanelRegistry";
@@ -38,7 +39,7 @@ type Line = ChangeVerdict | "dash";
 const metric = (
 	key: ReportMetricKey,
 	...lines: readonly Line[]
-): ShownMetricLines => ({
+): MetricLines => ({
 	key,
 	lines: lines.map(
 		(line, index): LineComparison => ({
@@ -46,6 +47,33 @@ const metric = (
 			change: line === "dash" ? null : CHANGES[line],
 		}),
 	),
+});
+
+describe("linesThatGotWorse", () => {
+	it.each<
+		[string, readonly MetricLines[], ReturnType<typeof linesThatGotWorse>]
+	>([
+		[
+			"names only the lines that got worse",
+			[metric("cycle-time", "better", "worse", "neutral", "worse")],
+			[{ key: "cycle-time", lines: ["p85", "p50"] }],
+		],
+		[
+			"leaves out a metric with none, unchanged and incomparable ones included",
+			[metric("wip", "better", "neutral", "dash"), metric("throughput")],
+			[],
+		],
+		[
+			"keeps the metrics in the order given",
+			[metric("wip", "worse"), metric("cycle-time", "worse")],
+			[
+				{ key: "wip", lines: ["p95"] },
+				{ key: "cycle-time", lines: ["p95"] },
+			],
+		],
+	])("%s", (_, metrics, worse) => {
+		expect(linesThatGotWorse(metrics)).toEqual(worse);
+	});
 });
 
 describe("summariseChange", () => {
@@ -155,7 +183,7 @@ describe("summariseChange", () => {
 		]);
 	});
 
-	it.each<[string, readonly ShownMetricLines[]]>([
+	it.each<[string, readonly MetricLines[]]>([
 		["no metric is shown", []],
 		[
 			"no shown metric has a line that can be compared",

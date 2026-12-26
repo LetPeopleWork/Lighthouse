@@ -42,7 +42,17 @@ describe("refusalCopyFor", () => {
 		["now-length-differs-from-then", "Now is always as long as Then."],
 		["name-missing", "Give the report a name."],
 		["name-too-long", "A report name can be at most 200 characters."],
-		["no-metric-shown", "Choose at least one metric"],
+		["no-metric-shown", "Choose at least one section"],
+		["no-number-shown", "Choose at least one number"],
+		[
+			"unknown-number",
+			"One of the chosen numbers isn't known to this version of Lighthouse.",
+		],
+		[
+			"unknown-section",
+			"One of the sections isn't known to this version of Lighthouse.",
+		],
+		["duplicate-section", "A section is listed twice."],
 		["duplicate-metric", "A metric is listed twice."],
 		[
 			"unknown-metric",

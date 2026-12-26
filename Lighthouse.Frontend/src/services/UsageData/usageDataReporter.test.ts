@@ -11,6 +11,7 @@ import type { IUsageDataService } from "../Api/UsageDataService";
 import { takeWhatWasNoticed } from "./usageDataBuffer";
 import { useUsageDataEventDetector } from "./usageDataEvents";
 import {
+	usageDataReportSectionsFor,
 	usageDataReportTemplateOf,
 	usageDataWorkTrackingSystemFor,
 	useUsageDataReporter,
@@ -116,6 +117,20 @@ describe("usageDataReportTemplateOf", () => {
 		["a-type-from-a-later-version", undefined],
 	])("discloses a report of Type %j as %j", (templateKey, expected) => {
 		expect(usageDataReportTemplateOf(templateKey)).toBe(expected);
+	});
+});
+
+describe("usageDataReportSectionsFor", () => {
+	it("discloses each shown metric under usage data's own word for it", () => {
+		expect(
+			usageDataReportSectionsFor([
+				"cycle-time",
+				"throughput",
+				"wip",
+				"work-item-age",
+				"arrivals",
+			]),
+		).toEqual(["CycleTime", "Throughput", "Wip", "WorkItemAge", "Arrivals"]);
 	});
 });
 

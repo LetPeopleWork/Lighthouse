@@ -1,19 +1,20 @@
-import { Paper, Typography } from "@mui/material";
+import WarningAmberIcon from "@mui/icons-material/WarningAmber";
+import { Divider, Paper, Typography } from "@mui/material";
 import type React from "react";
 import { Fragment } from "react";
 import { useTerminology } from "../../../services/TerminologyContext";
-import type {
-	IReport,
-	IReportMetric,
-	IThenAndNow,
-	ReportMetricKey,
-} from "../models/Report";
+import type { IReport, IReportMetric } from "../models/Report";
 import { ChangeMarkIcon, type ChangeMarkKind } from "./panels/ChangeMarkIcon";
 import type { ChangeKind } from "./panels/changeSummary";
 import { verdictColours, visuallyHidden } from "./panels/ThenNowLineParts";
 import { ThenNowColumn, ThenNowColumns } from "./panels/ThenNowPanelFrame";
 import { DASH } from "./panels/thenNowComparison";
-import { changeGroupLinesOf, closedLineOf, windowLineOf } from "./summaryLines";
+import {
+	changeGroupLinesOf,
+	closedLineOf,
+	hiddenWorseLineOf,
+	windowLineOf,
+} from "./summaryLines";
 
 /** How each kind of change is marked. Only the mark is coloured; the word beside it carries the meaning. */
 const CHANGE_KIND_LOOK: Record<
@@ -35,12 +36,9 @@ const SummaryLine: React.FC<{ readonly text: string | null }> = ({ text }) =>
 	);
 
 /** The groups of the metrics that changed, each led by its mark; a dash when none compares. */
-const SummaryChange: React.FC<{
-	readonly thenAndNow: IThenAndNow;
-	readonly shownMetricKeys: readonly ReportMetricKey[];
-}> = ({ thenAndNow, shownMetricKeys }) => {
+const SummaryChange: React.FC<{ readonly report: IReport }> = ({ report }) => {
 	const { getTerm } = useTerminology();
-	const groups = changeGroupLinesOf(thenAndNow, shownMetricKeys, getTerm);
+	const groups = changeGroupLinesOf(report, getTerm);
 	if (groups.length === 0) return <SummaryLine text={DASH} />;
 	return groups.map(({ kind, text }) => {
 		const { mark, colour } = CHANGE_KIND_LOOK[kind];
@@ -54,15 +52,38 @@ const SummaryChange: React.FC<{
 	});
 };
 
+/** Names the numbers that got worse and are not shown; nothing at all when there are none. */
+const HiddenWorseWarning: React.FC<{ readonly report: IReport }> = ({
+	report,
+}) => {
+	const { getTerm } = useTerminology();
+	const line = hiddenWorseLineOf(report, getTerm);
+	if (line === null) return null;
+	return (
+		<>
+			<Divider sx={{ my: 1.5 }} />
+			<Typography component="div">
+				<WarningAmberIcon
+					aria-hidden
+					fontSize="inherit"
+					sx={{ color: "warning.main", verticalAlign: "-0.125em" }}
+				/>{" "}
+				{line}
+			</Typography>
+		</>
+	);
+};
+
 /**
  * Each side's window, its length and how many Work Items closed in it, so two windows of different lengths are not
- * misread, and which of the shown metrics changed, so a reader knows before the first panel.
+ * misread, and which of the shown metrics changed, so a reader knows before the first panel. Below them,
+ * the numbers left out that got worse.
  */
 const ThenAndNowSummary: React.FC<{ readonly report: IReport }> = ({
 	report,
 }) => {
 	const { getTerm } = useTerminology();
-	const { thenAndNow, shownMetricKeys } = report;
+	const { thenAndNow } = report;
 	const throughput: IReportMetric | null | undefined =
 		thenAndNow.metrics.throughput;
 	const cycleTime: IReportMetric | null | undefined =
@@ -96,12 +117,10 @@ const ThenAndNowSummary: React.FC<{ readonly report: IReport }> = ({
 					heading="Change"
 					first={false}
 				>
-					<SummaryChange
-						thenAndNow={thenAndNow}
-						shownMetricKeys={shownMetricKeys}
-					/>
+					<SummaryChange report={report} />
 				</ThenNowColumn>
 			</ThenNowColumns>
+			<HiddenWorseWarning report={report} />
 		</Paper>
 	);
 };

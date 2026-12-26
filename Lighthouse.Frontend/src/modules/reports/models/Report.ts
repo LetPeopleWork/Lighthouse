@@ -13,9 +13,24 @@ export type ReportTemplateKey = "then-and-now";
 export type ReportMetricKey =
 	"cycle-time" | "throughput" | "wip" | "work-item-age" | "arrivals";
 
+/** What the server offers for a metric: the numbers its section can show and those a new report starts with. */
+export interface IReportTemplateMetric {
+	key: ReportMetricKey;
+	/** Empty for a metric that is shown as a whole. */
+	numbers: string[];
+	startingNumbers: string[];
+}
+
+/** One block of a report: which it is, and the numbers it shows. Its place in the list is its place in the report. */
+export interface IReportSection {
+	id: string;
+	/** Null for a section that offers no choice of numbers. */
+	metricSettings: { numbers: string[] } | null;
+}
+
 export interface IReportTemplate {
 	templateKey: ReportTemplateKey;
-	metrics: { key: ReportMetricKey }[];
+	metrics: IReportTemplateMetric[];
 }
 
 /**
@@ -110,6 +125,8 @@ export interface IReport {
 	createdOn: string;
 	concurrencyToken: string;
 	shownMetricKeys: ReportMetricKey[];
+	/** Every section, hidden ones too, in the report's order. */
+	sections: IReportSection[];
 	thenAndNow: IThenAndNow;
 }
 
@@ -117,6 +134,8 @@ export interface INewReport {
 	templateKey: ReportTemplateKey;
 	name: string;
 	shownMetricKeys: ReportMetricKey[];
+	/** Left out while nobody changed them; the server then starts with its own. */
+	sections?: IReportSection[];
 	thenAndNow: {
 		thenEndDate: string;
 		thenLengthDays: number;
@@ -127,6 +146,8 @@ export interface INewReport {
 export interface IReportEdit {
 	name: string;
 	shownMetricKeys: ReportMetricKey[];
+	/** Left out while nobody changed them; the server then keeps those it has. */
+	sections?: IReportSection[];
 	concurrencyToken: string;
 }
 

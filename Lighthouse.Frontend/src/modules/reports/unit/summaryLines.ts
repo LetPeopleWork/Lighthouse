@@ -1,16 +1,18 @@
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type {
+	IReport,
 	IReportWindow,
-	IThenAndNow,
 	ReportMetricKey,
 	ReportMetricSide,
 } from "../models/Report";
 import {
 	type ChangeKind,
-	type ShownMetricLines,
+	linesThatGotWorse,
+	type MetricLines,
 	summariseChange,
 } from "./panels/changeSummary";
-import { inCatalogOrder, panelFor } from "./panels/reportPanelRegistry";
+import { numberNameOf, panelFor } from "./panels/reportPanelRegistry";
+import { shownSectionsOf } from "./panels/shownSections";
 import { lineComparisonsOf } from "./panels/thenNowComparison";
 import { windowDaysOf } from "./wizard/thenAndNow/thenAndNowDraft";
 
@@ -71,28 +73,53 @@ const CHANGE_WORDS: Record<ChangeKind, string> = {
 	unchanged: "Unchanged",
 };
 
-/** Each shown metric that has a panel and was captured, its lines judged as its panel shows them. */
-const shownMetricLinesOf = (
-	thenAndNow: IThenAndNow,
-	shownMetricKeys: readonly ReportMetricKey[],
-): ShownMetricLines[] =>
-	inCatalogOrder(shownMetricKeys).flatMap((key) => {
-		const panel = panelFor(key);
-		const metric = thenAndNow.metrics[key];
-		if (panel === undefined || metric === null || metric === undefined)
+/** The shown or the hidden lines of each shown metric that has a panel and was captured, judged as its panel shows them. */
+const judgedLinesOf = (
+	report: IReport,
+	which: "shown" | "hidden",
+): readonly MetricLines[] =>
+	shownSectionsOf(report).flatMap((section) => {
+		const metric = report.thenAndNow.metrics[section.key];
+		if (section.panel === null || metric === null || metric === undefined)
 			return [];
-		return [{ key, lines: lineComparisonsOf(metric, panel) }];
+		const { directionOfGood } = section.panel;
+		return [
+			{
+				key: section.key,
+				lines: lineComparisonsOf(metric, {
+					changeLines: section[which],
+					directionOfGood,
+				}),
+			},
+		];
 	});
 
-/** The shown metrics grouped by which way they moved, each group in words that name them as their panels are titled. */
+const titleOf = (key: ReportMetricKey, getTerm: (key: string) => string) =>
+	panelFor(key)?.titleOf(getTerm) ?? key;
+
+/** The shown metrics grouped by which way their shown numbers moved, each group naming them as their panels are titled. */
 export const changeGroupLinesOf = (
-	thenAndNow: IThenAndNow,
-	shownMetricKeys: readonly ReportMetricKey[],
+	report: IReport,
 	getTerm: (key: string) => string,
 ): readonly { readonly kind: ChangeKind; readonly text: string }[] =>
-	summariseChange(shownMetricLinesOf(thenAndNow, shownMetricKeys)).map(
-		({ kind, keys }) => {
-			const names = keys.map((key) => panelFor(key)?.titleOf(getTerm) ?? key);
-			return { kind, text: `${CHANGE_WORDS[kind]}: ${names.join(", ")}` };
-		},
-	);
+	summariseChange(judgedLinesOf(report, "shown")).map(({ kind, keys }) => {
+		const names = keys.map((key) => titleOf(key, getTerm));
+		return { kind, text: `${CHANGE_WORDS[kind]}: ${names.join(", ")}` };
+	});
+
+/**
+ * "Not shown, but got worse: WIP (Average)": the numbers left out of a shown metric that got worse, so a choice of
+ * numbers cannot hide bad news. Null when there is nothing to warn about.
+ */
+export const hiddenWorseLineOf = (
+	report: IReport,
+	getTerm: (key: string) => string,
+): string | null => {
+	const worse = linesThatGotWorse(judgedLinesOf(report, "hidden"));
+	if (worse.length === 0) return null;
+	const named = worse.map(({ key, lines }) => {
+		const numbers = lines.map((number) => numberNameOf(key, number));
+		return `${titleOf(key, getTerm)} (${numbers.join(", ")})`;
+	});
+	return `Not shown, but got worse: ${named.join(", ")}`;
+};

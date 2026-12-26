@@ -4,10 +4,11 @@ import { created, notCreated, ZENITH } from "../../../tests/BulkReportsTestKit";
 import { createdReportEventsOf } from "./useBulkReportCreation";
 
 describe("what the usage data hears of the reports a bulk creation made", () => {
-	it("is one created report, with its Type, per report made and none for a refused one", () => {
+	it("is one created report, with its Type and shown sections, per report made and none for a refused one", () => {
 		const event = {
 			name: UsageDataEventName.ReportCreated,
 			reportTemplate: "ThenAndNow",
+			reportSections: ["Wip", "Arrivals"],
 		};
 
 		expect(
@@ -17,7 +18,10 @@ describe("what the usage data hears of the reports a bulk creation made", () => 
 					notCreated(ZENITH, "not-admin"),
 					created(ZENITH, 2),
 				],
-				"then-and-now",
+				{
+					templateKey: "then-and-now",
+					shownMetricKeys: ["wip", "arrivals"],
+				},
 			),
 		).toEqual([event, event]);
 	});

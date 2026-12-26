@@ -12,6 +12,7 @@ import {
 	type IReport,
 	type IReportListItem,
 	type IReportOwner,
+	type IReportTemplateMetric,
 	type IThenAndNow,
 	type ReportMetricKey,
 	type ReportMetricSide,
@@ -69,7 +70,7 @@ export const creationOptionsOf = ({
 	...bounds
 }: ReportCreationOptionsQuery["reportCreationOptions"]): IReportCreationOptions => ({
 	...bounds,
-	templates: templates.map(({ templateKey, metricKeys }) => {
+	templates: templates.map(({ templateKey, metricKeys, metrics }) => {
 		// The wizard has steps for this type only; a later one cannot be offered.
 		if (templateKey !== "then-and-now") {
 			throw unexpectedAnswer();
@@ -80,6 +81,7 @@ export const creationOptionsOf = ({
 				ReportOwnerRole,
 				ReportMetricKey[]
 			>,
+			metrics: metrics as IReportTemplateMetric[],
 		};
 	}),
 	owners: units.map(({ level, number, name, earliestStart }) => ({

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { anOfferedMetric } from "../../../../tests/ReportsTestKit";
 import type { IReportTemplates } from "../../models/Report";
 import { reportTypes, reportTypeTitleOf } from "./reportTypes";
 import {
@@ -11,13 +12,18 @@ const templates: IReportTemplates = {
 	earliestStart: null,
 	minimumLengthDays: 14,
 	templates: [
-		{ templateKey: "then-and-now", metrics: [{ key: "cycle-time" }] },
+		{
+			templateKey: "then-and-now",
+			metrics: [anOfferedMetric("cycle-time"), anOfferedMetric("arrivals")],
+		},
 	],
 };
 
 const thenAndNow = reportTypes["then-and-now"];
 
-const [thenStep, metricsAndNameStep] = thenAndNow.steps;
+const [thenStep, sectionsStep] = thenAndNow.steps;
+
+const NO_NUMBER = { id: "cycle-time", metricSettings: { numbers: [] } };
 
 const draftWith = (changes: Partial<ThenAndNowDraft>): ThenAndNowDraft => ({
 	...newThenAndNowDraft(),
@@ -25,10 +31,10 @@ const draftWith = (changes: Partial<ThenAndNowDraft>): ThenAndNowDraft => ({
 });
 
 describe("the Then & Now report type", () => {
-	it("adds the Then and Metrics & name steps, in that order, and asks nothing about Now", () => {
+	it("adds the Then and Sections steps, in that order, and asks nothing about Now", () => {
 		expect(thenAndNow.steps.map((step) => step.label)).toEqual([
 			"Then",
-			"Metrics & name",
+			"Sections",
 		]);
 	});
 
@@ -45,11 +51,17 @@ describe("the Then & Now report type", () => {
 	});
 
 	it.each([
-		["a name and a metric", {}, true],
+		["a name and sections", {}, true],
 		["a name of blanks", { name: "   " }, false],
-		["no metric", { shownMetricKeys: [] }, false],
-	])("completes Metrics & name with %s: %j", (_, changes, expected) => {
-		expect(metricsAndNameStep.isComplete(draftWith(changes), templates)).toBe(
+		["no section", { shownMetricKeys: [] }, false],
+		["a shown metric without a number", { sections: [NO_NUMBER] }, false],
+		[
+			"a metric without a number that is not shown",
+			{ sections: [NO_NUMBER], shownMetricKeys: ["arrivals" as const] },
+			true,
+		],
+	])("completes Sections with %s: %j", (_, changes, expected) => {
+		expect(sectionsStep.isComplete(draftWith(changes), templates)).toBe(
 			expected,
 		);
 	});

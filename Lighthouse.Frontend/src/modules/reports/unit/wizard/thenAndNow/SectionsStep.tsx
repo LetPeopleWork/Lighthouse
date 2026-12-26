@@ -1,78 +1,65 @@
-import {
-	Checkbox,
-	FormControlLabel,
-	FormGroup,
-	FormHelperText,
-	Stack,
-	TextField,
-} from "@mui/material";
+import { FormGroup, FormHelperText, Stack, TextField } from "@mui/material";
 import type React from "react";
-import { Fragment, useId } from "react";
 import { useTerminology } from "../../../../../services/TerminologyContext";
-import type { ReportMetricKey } from "../../../models/Report";
 import { metricNameOf } from "../../panels/reportPanelRegistry";
 import type { ReportTypeStepProps } from "../reportTypes";
+import MetricNumbersChoice from "./MetricNumbersChoice";
+import SectionRow from "./SectionRow";
 import {
 	isCaptured,
 	nameOf,
 	offeredMetricsOf,
+	offeredNumbersOf,
 	shownMetricsOf,
 	type ThenAndNowDraft,
+	withMetricTicked,
+	withNumberTicked,
 } from "./thenAndNowDraft";
 
-const NO_METRIC = "Choose at least one metric";
-const NOT_CAPTURED = "Not captured for this report";
+const NO_SECTION = "Choose at least one section";
 const NAME_MAX_LENGTH = 200;
 
 const SectionsStep: React.FC<
 	Readonly<ReportTypeStepProps<ThenAndNowDraft>>
 > = ({ templates, draft, onChange, disabled }) => {
 	const { getTerm } = useTerminology();
-	const idPrefix = useId();
 	const shown = shownMetricsOf(draft, templates);
-
-	const toggle = (key: ReportMetricKey, ticked: boolean) =>
-		onChange({
-			...draft,
-			shownMetricKeys: ticked
-				? [...shown, key]
-				: shown.filter((shownKey) => shownKey !== key),
-		});
 
 	return (
 		<Stack spacing={2}>
 			<FormGroup>
 				{offeredMetricsOf(templates).map((key) => {
-					const captured = isCaptured(draft, key);
+					const name = metricNameOf(key, getTerm);
 					const isShown = shown.includes(key);
-					const whyId = `${idPrefix}-${key}-not-captured`;
+					const offered = offeredNumbersOf(draft, templates, key);
 					return (
-						<Fragment key={key}>
-							<FormControlLabel
-								label={metricNameOf(key, getTerm)}
-								control={
-									<Checkbox
-										checked={isShown}
-										disabled={disabled || !(captured || isShown)}
-										onChange={(event) => toggle(key, event.target.checked)}
-										slotProps={{
-											input: {
-												"aria-describedby": captured ? undefined : whyId,
-											},
-										}}
-									/>
-								}
-							/>
-							{!captured && (
-								<FormHelperText id={whyId} sx={{ mt: 0, ml: 4 }}>
-									{NOT_CAPTURED}
-								</FormHelperText>
+						<SectionRow
+							key={key}
+							name={name}
+							ticked={isShown}
+							captured={isCaptured(draft, key)}
+							disabled={disabled}
+							onTick={(ticked) =>
+								onChange(withMetricTicked(draft, templates, key, ticked))
+							}
+						>
+							{isShown && offered.length > 0 && (
+								<MetricNumbersChoice
+									name={name}
+									offered={offered}
+									disabled={disabled}
+									onTick={(number, ticked) =>
+										onChange(
+											withNumberTicked(draft, templates, key, number, ticked),
+										)
+									}
+								/>
 							)}
-						</Fragment>
+						</SectionRow>
 					);
 				})}
 				{shown.length === 0 && (
-					<FormHelperText error>{NO_METRIC}</FormHelperText>
+					<FormHelperText error>{NO_SECTION}</FormHelperText>
 				)}
 			</FormGroup>
 			<TextField

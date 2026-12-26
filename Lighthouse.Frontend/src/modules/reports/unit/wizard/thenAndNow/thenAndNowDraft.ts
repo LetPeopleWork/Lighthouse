@@ -6,11 +6,13 @@ import {
 import type {
 	INewReport,
 	IReport,
+	IReportSection,
+	IReportTemplateMetric,
 	IReportTemplates,
 	ReportChange,
 	ReportMetricKey,
 } from "../../../models/Report";
-import { panelFor } from "../../panels/reportPanelRegistry";
+import { numberNameOf, panelFor } from "../../panels/reportPanelRegistry";
 import { LONG_DAY } from "../longDay";
 import {
 	type EnteredReportWindow,
@@ -26,6 +28,10 @@ export interface ThenAndNowDraft {
 	thenLength: string;
 	name: string | null;
 	shownMetricKeys: ReportMetricKey[] | null;
+	/** Every section, once the user changed what one shows; null until then, and then not sent. */
+	sections: IReportSection[] | null;
+	/** The sections of a report being edited as it was read; a new report starts with the server's own. */
+	readSections?: IReportSection[];
 	/** The metrics a report being edited captured when it was created; a new report captures every one offered. */
 	capturedMetricKeys?: ReportMetricKey[];
 }
@@ -35,6 +41,7 @@ export const newThenAndNowDraft = (): ThenAndNowDraft => ({
 	thenLength: String(DEFAULT_LENGTH_DAYS),
 	name: null,
 	shownMetricKeys: null,
+	sections: null,
 });
 
 /** The report as it was read, with every field entered, so nothing follows a default that the server's today would move. */
@@ -43,6 +50,8 @@ export const thenAndNowDraftOf = (report: IReport): ThenAndNowDraft => ({
 	thenLength: String(report.thenAndNow.thenWindow.lengthDays),
 	name: report.name,
 	shownMetricKeys: [...report.shownMetricKeys],
+	sections: null,
+	readSections: report.sections,
 	capturedMetricKeys: (
 		Object.keys(report.thenAndNow.metrics) as ReportMetricKey[]
 	).filter((key) => (report.thenAndNow.metrics[key] ?? null) !== null),
@@ -232,15 +241,18 @@ export const nameOf = (
 	templates: IReportTemplates,
 ): string => draft.name ?? defaultNameOf(draft, templates);
 
+const templateMetricsOf = (
+	templates: IReportTemplates,
+): readonly IReportTemplateMetric[] =>
+	templates.templates.find(
+		(template) => template.templateKey === "then-and-now",
+	)?.metrics ?? [];
+
 /** The metrics the server offers for Then & Now that this version has a panel to show. */
 export const offeredMetricsOf = (
 	templates: IReportTemplates,
 ): ReportMetricKey[] =>
-	(
-		templates.templates.find(
-			(template) => template.templateKey === "then-and-now",
-		)?.metrics ?? []
-	)
+	templateMetricsOf(templates)
 		.map((metric) => metric.key)
 		.filter((key) => panelFor(key) !== undefined);
 
@@ -248,6 +260,109 @@ export const shownMetricsOf = (
 	draft: ThenAndNowDraft,
 	templates: IReportTemplates,
 ): ReportMetricKey[] => draft.shownMetricKeys ?? offeredMetricsOf(templates);
+
+export const withMetricTicked = (
+	draft: ThenAndNowDraft,
+	templates: IReportTemplates,
+	key: ReportMetricKey,
+	ticked: boolean,
+): ThenAndNowDraft => {
+	const shown = shownMetricsOf(draft, templates);
+	return {
+		...draft,
+		shownMetricKeys: ticked
+			? [...shown, key]
+			: shown.filter((shownKey) => shownKey !== key),
+	};
+};
+
+/** The sections as they stand: changed by the user, read with the report, or those the server starts a new one with. */
+const sectionsOf = (
+	draft: ThenAndNowDraft,
+	templates: IReportTemplates,
+): readonly IReportSection[] =>
+	draft.sections ??
+	draft.readSections ??
+	templateMetricsOf(templates).map(({ key, numbers, startingNumbers }) => ({
+		id: key,
+		metricSettings:
+			numbers.length === 0 ? null : { numbers: [...startingNumbers] },
+	}));
+
+/** A number a metric's section can show, as the step offers it. */
+export interface OfferedNumber {
+	readonly number: string;
+	readonly label: string;
+	readonly ticked: boolean;
+}
+
+const offeredWordsOf = (
+	templates: IReportTemplates,
+	key: ReportMetricKey,
+): readonly string[] =>
+	templateMetricsOf(templates).find((metric) => metric.key === key)?.numbers ??
+	[];
+
+const chosenWordsOf = (
+	draft: ThenAndNowDraft,
+	templates: IReportTemplates,
+	key: ReportMetricKey,
+): readonly string[] =>
+	sectionsOf(draft, templates).find(({ id }) => id === key)?.metricSettings
+		?.numbers ?? [];
+
+/** The numbers the server offers for the metric that this version has a word for; none for one shown as a whole. */
+export const offeredNumbersOf = (
+	draft: ThenAndNowDraft,
+	templates: IReportTemplates,
+	key: ReportMetricKey,
+): readonly OfferedNumber[] => {
+	const chosen = chosenWordsOf(draft, templates, key);
+	return offeredWordsOf(templates, key).flatMap((number) => {
+		const label = numberNameOf(key, number);
+		return label === undefined
+			? []
+			: [{ number, label, ticked: chosen.includes(number) }];
+	});
+};
+
+/** The draft with one number of a metric ticked or not; from then on every section is sent, in the report's order. */
+export const withNumberTicked = (
+	draft: ThenAndNowDraft,
+	templates: IReportTemplates,
+	key: ReportMetricKey,
+	number: string,
+	ticked: boolean,
+): ThenAndNowDraft => {
+	const chosen = chosenWordsOf(draft, templates, key);
+	const numbers = offeredWordsOf(templates, key).filter((offered) =>
+		offered === number ? ticked : chosen.includes(offered),
+	);
+	return {
+		...draft,
+		sections: sectionsOf(draft, templates).map((section) =>
+			section.id === key
+				? { ...section, metricSettings: { numbers } }
+				: section,
+		),
+	};
+};
+
+/** Whether every shown metric that offers numbers shows at least one of them. */
+export const everyShownMetricHasANumber = (
+	draft: ThenAndNowDraft,
+	templates: IReportTemplates,
+): boolean =>
+	shownMetricsOf(draft, templates).every((key) => {
+		const offered = offeredNumbersOf(draft, templates, key);
+		return offered.length === 0 || offered.some(({ ticked }) => ticked);
+	});
+
+/** Nothing for sections nobody changed, so the server keeps its own. */
+const changedSectionsOf = ({
+	sections,
+}: ThenAndNowDraft): { sections?: IReportSection[] } =>
+	sections === null ? {} : { sections };
 
 /** The report as the server is asked to create it; only called once every step is complete. */
 export const newReportOf = (
@@ -257,6 +372,7 @@ export const newReportOf = (
 	templateKey: "then-and-now",
 	name: nameOf(draft, templates),
 	shownMetricKeys: shownMetricsOf(draft, templates),
+	...changedSectionsOf(draft),
 	thenAndNow: {
 		thenEndDate: thenEndOf(draft, templates),
 		thenLengthDays: lengthOf(draft.thenLength) ?? 0,
@@ -267,7 +383,7 @@ export const newReportOf = (
 export const newReportForOwnersOf = newReportOf;
 
 /**
- * What saving an edit changes: the name and the shown metrics. Then stays as it was frozen and Now is always as long
+ * What saving an edit changes: the name, the shown metrics and the sections. Then stays as it was frozen and Now is always as long
  * as Then, so neither is sent. Only called once every step is complete.
  */
 export const reportChangeOf = (
@@ -276,4 +392,5 @@ export const reportChangeOf = (
 ): ReportChange => ({
 	name: nameOf(draft, templates),
 	shownMetricKeys: shownMetricsOf(draft, templates),
+	...changedSectionsOf(draft),
 });

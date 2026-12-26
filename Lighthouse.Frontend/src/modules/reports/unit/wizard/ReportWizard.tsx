@@ -7,6 +7,7 @@ import WizardStepperFrame from "../../../../components/Common/CreateWizards/Wiza
 import { queryStatusOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import {
+	usageDataReportSectionsFor,
 	usageDataReportTemplateFor,
 	useUsageDataReporter,
 } from "../../../../services/UsageData/usageDataReporter";
@@ -103,12 +104,10 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 
 	const create = async (bounds: IReportTemplates) => {
 		startSubmitting();
+		const request = type.toNewReport(draft, bounds);
 		let reportId: number;
 		try {
-			reportId = await reportsApi.createReport(
-				owner,
-				type.toNewReport(draft, bounds),
-			);
+			reportId = await reportsApi.createReport(owner, request);
 		} catch (error) {
 			refuse(refusalCopyFor(error, refusalWordsFor(bounds)));
 			// The oldest kept day has moved on since the wizard opened; ask again so Then's own check agrees.
@@ -121,6 +120,7 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 		reportUsage({
 			name: "ReportCreated",
 			reportTemplate: usageDataReportTemplateFor(chosen),
+			reportSections: usageDataReportSectionsFor(request.shownMetricKeys),
 		});
 		await Promise.all([
 			queryClient.invalidateQueries({ queryKey: reportsQueryKeyOf(owner) }),

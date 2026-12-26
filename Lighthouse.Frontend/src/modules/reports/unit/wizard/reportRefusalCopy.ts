@@ -22,6 +22,10 @@ export type ReportRefusalCode =
 	| "duplicate-metric"
 	| "unknown-metric"
 	| "metric-not-captured"
+	| "no-number-shown"
+	| "unknown-number"
+	| "unknown-section"
+	| "duplicate-section"
 	| "template-not-supported"
 	| "report-cap-reached"
 	| "owner-not-found"
@@ -112,12 +116,18 @@ const REFUSAL_COPY: Record<ReportRefusalCode, (words: RefusalWords) => string> =
 		"now-length-differs-from-then": () => "Now is always as long as Then.",
 		"name-missing": () => "Give the report a name.",
 		"name-too-long": () => "A report name can be at most 200 characters.",
-		"no-metric-shown": () => "Choose at least one metric",
+		"no-metric-shown": () => "Choose at least one section",
 		"duplicate-metric": () => "A metric is listed twice.",
 		"unknown-metric": () =>
 			"One of the chosen metrics isn't known to this version of Lighthouse.",
 		"metric-not-captured": () =>
 			"One of the chosen metrics was not captured for this report.",
+		"no-number-shown": () => "Choose at least one number",
+		"unknown-number": () =>
+			"One of the chosen numbers isn't known to this version of Lighthouse.",
+		"unknown-section": () =>
+			"One of the sections isn't known to this version of Lighthouse.",
+		"duplicate-section": () => "A section is listed twice.",
 		"template-not-supported": () =>
 			"This Type of report can't be created by this version of Lighthouse.",
 		"report-cap-reached": (words) => capSentenceFor(words.ownerTerm),

@@ -42,7 +42,7 @@ describe("where the wizard opens", () => {
 		expect(firstStepOf(false)).toBe(0);
 	});
 
-	it("opens an edit on Metrics & name, because Type and Then are locked", () => {
+	it("opens an edit on Sections, because Type and Then are locked", () => {
 		expect(firstStepOf(true)).toBe(2);
 	});
 });

@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { everySection } from "../../../tests/ReportsTestKit";
 import type {
+	IReport,
 	IReportMetric,
+	IReportSection,
 	IThenAndNow,
 	ReportMetricKey,
 	ReportMetricSide,
 } from "../models/Report";
-import { changeGroupLinesOf, closedLineOf, windowLineOf } from "./summaryLines";
+import {
+	changeGroupLinesOf,
+	closedLineOf,
+	hiddenWorseLineOf,
+	windowLineOf,
+} from "./summaryLines";
 
 const words: Record<string, string> = {
 	[TERMINOLOGY_KEYS.WORK_ITEM]: "Ticket",
@@ -34,6 +42,31 @@ const percentiles = (size: number): ReportMetricSide => ({
 	p70: shown(10, size),
 	p50: shown(5, size),
 });
+
+const aReportWith = (
+	metrics: IThenAndNow["metrics"],
+	shownMetricKeys: ReportMetricKey[],
+	sections: IReportSection[],
+): IReport => {
+	const aWindow = { start: "2026-06-01", end: "2026-07-31", lengthDays: 90 };
+	return {
+		id: 4,
+		name: "Engagement start",
+		templateKey: "then-and-now",
+		ownerLevel: 1,
+		ownerId: 7,
+		createdOn: "2026-08-01",
+		concurrencyToken: "token-1",
+		shownMetricKeys,
+		sections,
+		thenAndNow: {
+			thenWindow: aWindow,
+			nowWindow: aWindow,
+			thenRebuildable: true,
+			metrics,
+		},
+	};
+};
 
 describe("The line naming a window of the report's summary", () => {
 	it.each([
@@ -130,19 +163,11 @@ describe("The CHANGE groups of the report's summary", () => {
 	const groupsOf = (
 		metrics: IThenAndNow["metrics"],
 		shownKeys: ReportMetricKey[],
-	) => {
-		const aWindow = { start: "2026-06-01", end: "2026-07-31", lengthDays: 90 };
-		return changeGroupLinesOf(
-			{
-				thenWindow: aWindow,
-				nowWindow: aWindow,
-				thenRebuildable: true,
-				metrics,
-			},
-			shownKeys,
+	) =>
+		changeGroupLinesOf(
+			aReportWith(metrics, shownKeys, everySection()),
 			getTerm,
 		);
-	};
 
 	it("names the metrics in the instance's words, as their panels are titled and in their order", () => {
 		const metrics = {
@@ -186,5 +211,56 @@ describe("The CHANGE groups of the report's summary", () => {
 		expect(groupsOf(metrics, shownKeys)).toEqual([
 			{ kind: "improved", text: "Improved: Lead Time" },
 		]);
+	});
+});
+
+describe("The warning about hidden numbers that got worse", () => {
+	const aged: IReportMetric = {
+		atThen: { average: shown(610, 90), median: shown(600, 90) },
+		atNow: { average: shown(880, 90), median: shown(870, 90) },
+	};
+	const slower: IReportMetric = {
+		atThen: { total: shown(9, 90), perDay: shown(0.1, 90) },
+		atNow: { total: shown(5, 90), perDay: shown(0.06, 90) },
+	};
+	const section = (id: string, ...numbers: string[]): IReportSection => ({
+		id,
+		metricSettings: { numbers },
+	});
+
+	it("names each metric as its panel is titled, its numbers with a capital, in the order of the sections", () => {
+		const report = aReportWith(
+			{ throughput: slower, "work-item-age": aged },
+			["throughput", "work-item-age"],
+			[section("work-item-age", "max"), section("throughput", "total")],
+		);
+
+		expect(hiddenWorseLineOf(report, getTerm)).toBe(
+			"Not shown, but got worse: Total Ticket Age (Average, Median), Delivery Rate (Per day)",
+		);
+	});
+
+	it.each<[string, ReportMetricKey[], IReportSection[]]>([
+		[
+			"every number that got worse is shown",
+			["work-item-age"],
+			[section("work-item-age", "average", "median")],
+		],
+		[
+			"the metric is switched off as a whole",
+			["throughput"],
+			[
+				section("throughput", "total", "perDay"),
+				section("work-item-age", "max"),
+			],
+		],
+	])("is not there when %s", (_, shownKeys, sections) => {
+		const report = aReportWith(
+			{ throughput: slower, "work-item-age": aged },
+			shownKeys,
+			sections,
+		);
+
+		expect(hiddenWorseLineOf(report, getTerm)).toBeNull();
 	});
 });

@@ -9,6 +9,12 @@ graphql(`
 		createdOn
 		concurrencyToken
 		shownMetricKeys
+		sections {
+			id
+			metricSettings {
+				numbers
+			}
+		}
 		thenAndNow {
 			thenWindow {
 				start
