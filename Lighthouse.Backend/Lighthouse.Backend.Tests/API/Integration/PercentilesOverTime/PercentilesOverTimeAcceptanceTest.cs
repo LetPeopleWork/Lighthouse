@@ -1,9 +1,7 @@
 using System.Net;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
-using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -13,7 +11,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moq;
 using NUnit.Framework;
-using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime
 {
@@ -33,8 +30,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime
         protected HttpClient Client = null!;
         protected Mock<ILicenseService> LicenseServiceMock = null!;
         protected DateTime SyncDay;
-
-        protected ILighthouseClock InstanceClock => Factory.Services.GetRequiredService<ILighthouseClock>();
 
         // The memo keeps notes per owner id for as long as the host lives, and every scenario's fresh
         // database numbers its owners from one again, so each scenario hands back the owners it seeded.
@@ -202,68 +197,12 @@ namespace Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime
             });
         }
 
-        /// <summary>
-        /// Metric-family-agnostic seeding: the snapshot table holds every family, so a slice that adds
-        /// one (Work Item Age, epic-5427 slice-02) seeds through here rather than growing the CT helper
-        /// another argument.
-        /// </summary>
-        protected void SeedPercentilesSnapshot(PercentilesOverTimeSnapshot snapshot)
+        private void SeedPercentilesSnapshot(PercentilesOverTimeSnapshot snapshot)
         {
             using var scope = Factory.Services.CreateScope();
             var repo = scope.ServiceProvider.GetRequiredService<IPercentilesOverTimeSnapshotRepository>();
             repo.Add(snapshot);
             repo.Save().GetAwaiter().GetResult();
-        }
-
-        /// <summary>
-        /// Family-agnostic process-behaviour seeding: the snapshot table holds every family
-        /// (<see cref="ProcessBehaviorMetricType"/>), so a slice that adds one (the five remaining
-        /// families, epic-5427 slice-04) seeds through here rather than growing a per-family helper.
-        /// </summary>
-        protected void SeedProcessBehaviorSnapshot(ProcessBehaviorSnapshot snapshot)
-        {
-            using var scope = Factory.Services.CreateScope();
-            var repository = scope.ServiceProvider.GetRequiredService<IProcessBehaviorSnapshotRepository>();
-            repository.Add(snapshot);
-            repository.Save().GetAwaiter().GetResult();
-        }
-
-        /// <summary>
-        /// Seeds one item that is still in progress today, aged <paramref name="ageInDays"/> days
-        /// (inclusive of its start day — the definition <see cref="Lighthouse.Backend.Models.WorkItemBase.AgeOnDay"/> uses).
-        /// </summary>
-        protected void SeedInProgressWorkItem(int teamId, string referenceId, int ageInDays)
-        {
-            using var scope = Factory.Services.CreateScope();
-            var workItemRepository = scope.ServiceProvider.GetRequiredService<IWorkItemRepository>();
-
-            // Anchored in UTC: every persisted DateTime goes through UtcDateTimeConverter, which converts a
-            // Local-kind value with ToUniversalTime() — a local midnight would land on the previous UTC day
-            // and inflate the age by one, exactly as real synced (UTC) work-item dates never would.
-            var startedDate = InstanceClock.TodayAsUtcMidnight.AddDays(-(ageInDays - 1));
-            workItemRepository.Add(new WorkItem
-            {
-                TeamId = teamId,
-                ReferenceId = referenceId,
-                Name = $"Item {referenceId}",
-                Type = "Story",
-                State = "In Progress",
-                StateCategory = StateCategories.Doing,
-                CreatedDate = startedDate,
-                StartedDate = startedDate,
-                ClosedDate = null,
-                Order = referenceId,
-            });
-            workItemRepository.Save().GetAwaiter().GetResult();
-        }
-
-        // --- Write-side driving-port interaction (the recording pipeline runs off the refresh event) ---
-
-        protected async Task TheTeamMetricsRefreshCompletes(int teamId)
-        {
-            using var scope = Factory.Services.CreateScope();
-            var dispatcher = scope.ServiceProvider.GetRequiredService<IDomainEventDispatcher>();
-            await dispatcher.PublishAsync(new TeamDataRefreshed(teamId));
         }
 
         // --- Read-side driving-port interactions ---
@@ -281,49 +220,5 @@ namespace Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime
             var response = await Client.GetAsync($"/api/latest/portfolios/{portfolioId}/metrics/percentiles-over-time?horizon={horizon}");
             return (response.StatusCode, await response.Content.ReadAsStringAsync());
         }
-
-        protected async Task<(HttpStatusCode Status, string Body)> GetTeamPercentilesOverTime(int teamId, MetricType metricType, int? horizon)
-        {
-            Client.AsTeamAdmin(teamId);
-            var response = await Client.GetAsync($"/api/latest/teams/{teamId}/metrics/percentiles-over-time{BuildQuery(metricType, horizon)}");
-            return (response.StatusCode, await response.Content.ReadAsStringAsync());
-        }
-
-        protected async Task<(HttpStatusCode Status, string Body)> GetPortfolioPercentilesOverTime(int portfolioId, MetricType metricType, int? horizon)
-        {
-            Client.AsPortfolioAdmin(portfolioId);
-            var response = await Client.GetAsync($"/api/latest/portfolios/{portfolioId}/metrics/percentiles-over-time{BuildQuery(metricType, horizon)}");
-            return (response.StatusCode, await response.Content.ReadAsStringAsync());
-        }
-
-        private static string BuildQuery(MetricType metricType, int? horizon)
-        {
-            var query = $"?metricType={metricType}";
-            return horizon.HasValue ? $"{query}&horizon={horizon.Value}" : query;
-        }
-
-        /// <summary>
-        /// The process-behaviour series read port. The family travels as a RAW string so a slice can
-        /// exercise a genuinely-unknown family name (the 400 guard) as well as every declared one.
-        /// </summary>
-        protected async Task<(HttpStatusCode Status, string Body)> GetTeamProcessBehaviorOverTime(int teamId, string? type)
-        {
-            Client.AsTeamAdmin(teamId);
-            var response = await Client.GetAsync($"/api/latest/teams/{teamId}/metrics/process-behavior-over-time{BuildTypeQuery(type)}");
-            return (response.StatusCode, await response.Content.ReadAsStringAsync());
-        }
-
-        protected async Task<(HttpStatusCode Status, string Body)> GetPortfolioProcessBehaviorOverTime(int portfolioId, string? type)
-        {
-            Client.AsPortfolioAdmin(portfolioId);
-            var response = await Client.GetAsync($"/api/latest/portfolios/{portfolioId}/metrics/process-behavior-over-time{BuildTypeQuery(type)}");
-            return (response.StatusCode, await response.Content.ReadAsStringAsync());
-        }
-
-        /// <summary>
-        /// An omitted family must be genuinely absent from the query string — sending an empty value
-        /// would exercise the model binder, not the endpoint's documented default.
-        /// </summary>
-        private static string BuildTypeQuery(string? type) => type is null ? string.Empty : $"?type={type}";
     }
 }

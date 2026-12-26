@@ -575,13 +575,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-2);
 
-            var percentiles = subject.GetWorkItemAgePercentilesForTeam(testTeam, TestToday.AmbientAsUtcMidnight).ToList();
+            var percentiles = subject.GetWorkItemAgePercentilesForTeam(testTeam, TestToday.AmbientAsUtcMidnight);
 
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(percentiles, Has.Count.EqualTo(4));
-                Assert.That(percentiles.Select(p => p.Value), Is.All.Zero);
-            }
+            Assert.That(string.Join(", ", percentiles.Select(p => $"{p.Percentile}% {p.Value}")), Is.EqualTo("50% 0, 70% 0, 85% 0, 95% 0"));
         }
 
         [Test]

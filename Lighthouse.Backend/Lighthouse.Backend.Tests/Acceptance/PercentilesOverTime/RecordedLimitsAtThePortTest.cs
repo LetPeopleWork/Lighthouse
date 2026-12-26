@@ -112,14 +112,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.PercentilesOverTime
         {
             var unit = await GivenAUnit(level);
             await GivenLimitsOfEveryFamily(unit, extraSpread: 0);
-            await GivenCycleTimePercentiles(unit, (SecondDay, 5, 7, 9, 12), (FirstDay, 4, 5, 7, 10));
+            await GivenPercentiles(unit, MetricType.CycleTime, 30, (SecondDay, 5, 7, 9, 12), (FirstDay, 4, 5, 7, 10));
 
-            using var scope = harness.NewScope();
-            var answer = scope.ServiceProvider.GetRequiredService<IOverTimeHistory>().Percentiles(unit, MetricType.CycleTime, 30, null, null);
-            var read = answer.Match(
-                refused => [],
-                () => [],
-                recorded => recorded.Select(day => (day.RecordedAt, day.MetricType, day.P50, day.P70, day.P85, day.P95)).ToList());
+            var read = WhatIsReadOfThePercentiles(unit, MetricType.CycleTime, 30);
 
             (DateOnly, MetricType, int, int, int, int)[] expected =
             [
@@ -127,6 +122,32 @@ namespace Lighthouse.Backend.Tests.Acceptance.PercentilesOverTime
                 (SecondDay, MetricType.CycleTime, 5, 7, 9, 12),
             ];
             Assert.That(read, Is.EqualTo(expected).AsCollection);
+        }
+
+        [TestCase(Level.Leaf)]
+        [TestCase(Level.Upper)]
+        public async Task A_unit_reads_its_one_series_of_recorded_Work_Item_Ages_whatever_horizon_it_asks_for(Level level)
+        {
+            const int horizonAnAgeIsRecordedUnder = 0;
+            var unit = await GivenAUnit(level);
+            await GivenPercentiles(unit, MetricType.CycleTime, 30, (FirstDay, 4, 5, 7, 10));
+            await GivenPercentiles(unit, MetricType.WorkItemAge, horizonAnAgeIsRecordedUnder, (SecondDay, 12, 16, 21, 28), (FirstDay, 10, 14, 18, 24));
+
+            var withoutAHorizon = WhatIsReadOfThePercentiles(unit, MetricType.WorkItemAge, null);
+            var withTheHorizonOfACycleTime = WhatIsReadOfThePercentiles(unit, MetricType.WorkItemAge, 30);
+            var cycleTimes = WhatIsReadOfThePercentiles(unit, MetricType.CycleTime, 30);
+
+            (DateOnly, MetricType, int, int, int, int)[] ages =
+            [
+                (FirstDay, MetricType.WorkItemAge, 10, 14, 18, 24),
+                (SecondDay, MetricType.WorkItemAge, 12, 16, 21, 28),
+            ];
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(withoutAHorizon, Is.EqualTo(ages).AsCollection);
+                Assert.That(withTheHorizonOfACycleTime, Is.EqualTo(ages).AsCollection, "An age has no horizon, so the one asked for changes nothing.");
+                Assert.That(string.Join(", ", cycleTimes.Select(day => day.P50)), Is.EqualTo("4"), "The ages recorded beside them are no Cycle Times.");
+            }
         }
 
         private static void Register(IServiceCollection services)
@@ -153,6 +174,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.PercentilesOverTime
                 refused => throw new AssertionException($"The read was refused: {refused}"),
                 () => throw new AssertionException("The unit was not found."),
                 recorded => recorded.Select(day => (day.RecordedAt, day.Unpl, day.Average, day.Lnpl)).ToList());
+        }
+
+        private List<(DateOnly Day, MetricType Family, int P50, int P70, int P85, int P95)> WhatIsReadOfThePercentiles(UnitId unit, MetricType family, int? horizon)
+        {
+            using var scope = harness.NewScope();
+            var answer = scope.ServiceProvider.GetRequiredService<IOverTimeHistory>().Percentiles(unit, family, horizon, null, null);
+
+            return answer.Match(
+                refused => throw new AssertionException($"The read was refused: {refused}"),
+                () => throw new AssertionException("The unit was not found."),
+                recorded => recorded.Select(day => (day.RecordedAt, day.MetricType, day.P50, day.P70, day.P85, day.P95)).ToList());
         }
 
         private async Task<UnitId> GivenAUnit(Level level)
@@ -207,7 +239,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.PercentilesOverTime
             await repository.Save();
         }
 
-        private async Task GivenCycleTimePercentiles(UnitId unit, params (DateOnly Day, int P50, int P70, int P85, int P95)[] days)
+        private async Task GivenPercentiles(UnitId unit, MetricType family, int horizon, params (DateOnly Day, int P50, int P70, int P85, int P95)[] days)
         {
             using var scope = harness.NewScope();
             var repository = scope.ServiceProvider.GetRequiredService<PercentilesOverTimeSnapshotRepository>();
@@ -219,8 +251,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.PercentilesOverTime
                     OwnerId = unit.Number,
                     OwnerType = unit.IsTeam ? OwnerType.Team : OwnerType.Portfolio,
                     RecordedAt = day.Day,
-                    MetricType = MetricType.CycleTime,
-                    Horizon = 30,
+                    MetricType = family,
+                    Horizon = horizon,
                     P50 = day.P50,
                     P70 = day.P70,
                     P85 = day.P85,
