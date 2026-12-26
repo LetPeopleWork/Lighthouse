@@ -30,9 +30,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly Type[] CalculatorsOfOneMetricsClass =
             [typeof(AgeInStateCalculator), typeof(CumulativeStateTimeCalculator), typeof(NamedCycleTimeCalculator), typeof(PredictabilityForecast)];
 
-        // Next to UnitMetrics: the samples choose the items of a named Cycle Time for it; the services per level still
-        // answer the lists of items with their named Cycle Times, and the throughput metrics of a leaf unit the score with a
-        // chosen filter.
+        // Next to UnitMetrics: the samples choose the items of a named Cycle Time for it; the items of each level are listed
+        // with their named Cycle Times, and the throughput metrics of a leaf unit give the score with a chosen filter.
         private static readonly string[] CallersOfTheCalculators =
         [
             Calls<UnitMetrics>(typeof(AgeInStateCalculator)),
@@ -40,9 +39,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             Calls<UnitMetrics>(typeof(NamedCycleTimeCalculator)),
             Calls<UnitMetrics>(typeof(PredictabilityForecast)),
             Calls<CycleTimeSamples>(typeof(NamedCycleTimeCalculator)),
-            Calls<TeamMetricsService>(typeof(NamedCycleTimeCalculator)),
+            Calls<LeafUnitItems>(typeof(NamedCycleTimeCalculator)),
             Calls<LeafUnitThroughputMetrics>(typeof(PredictabilityForecast)),
-            Calls<UpperUnitMetricsService>(typeof(NamedCycleTimeCalculator)),
+            Calls<UpperUnitItems>(typeof(NamedCycleTimeCalculator)),
         ];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(UnitMetricsCaches).Assembly));
