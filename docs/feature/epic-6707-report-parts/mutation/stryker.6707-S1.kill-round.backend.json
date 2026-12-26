@@ -1,0 +1,29 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/Reports/Application/ReportCommands.cs",
+      "**/Platform/UsageData/UsageDataEventShapes.cs",
+      "**/Modules/Reports/Domain/ReportSections.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.ReportSectionsTest|FullyQualifiedName~.ThenAndNowTemplateTest|FullyQualifiedName~.ThenAndNowTemplateEditTest|FullyQualifiedName~.ReportCommandsTest|FullyQualifiedName~.ReportLoggingTest|FullyQualifiedName~.ReportChangesOverGraphQlTest|FullyQualifiedName~.UsageDataEventShapesTests|FullyQualifiedName~.UsageDataPublishedMessageTests|FullyQualifiedName~.UsageDataControllerTests)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

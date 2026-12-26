@@ -124,7 +124,7 @@ namespace Lighthouse.Backend.Tests.Platform.UsageData
 
         [TestCase(TestName = "A created report with an empty list of sections")]
         [TestCase(UsageDataReportSection.Wip, UsageDataReportSection.Arrivals, UsageDataReportSection.Wip, TestName = "A created report naming a section twice")]
-        [TestCase((UsageDataReportSection)5, TestName = "A created report naming a section off the list")]
+        [TestCase(UsageDataReportSection.Wip, (UsageDataReportSection)5, TestName = "A created report naming a section off the list beside one on it")]
         public void A_created_report_whose_sections_no_page_of_ours_could_send_does_not_fit(params UsageDataReportSection[] sections)
         {
             var created = InItsOwnShape(UsageDataEventName.ReportCreated, null) with { ReportSections = sections };

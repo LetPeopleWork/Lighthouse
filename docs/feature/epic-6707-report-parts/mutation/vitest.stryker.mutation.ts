@@ -42,6 +42,7 @@ export default defineConfig({
 			"src/modules/reports/unit/ReportNotes.change.test.tsx",
 			"src/modules/reports/unit/ReportNotes.reader.test.tsx",
 			"src/modules/reports/unit/summaryLines.test.ts",
+			"src/modules/reports/unit/ThenAndNowSummary.test.tsx",
 			"src/modules/reports/unit/useReportNotes.test.ts",
 			"src/modules/reports/unit/panels/ThroughputPanel.test.tsx",
 			"src/modules/reports/unit/panels/DailySpreadPanel.test.tsx",

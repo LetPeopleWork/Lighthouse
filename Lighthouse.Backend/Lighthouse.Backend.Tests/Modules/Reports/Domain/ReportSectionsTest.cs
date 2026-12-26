@@ -6,8 +6,9 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Domain
 {
     /// <summary>
     /// What holds for any sections a report may store, a later version's included: reading names every known section once,
-    /// and an edit loses nothing this version does not know. Checked over a fixed list of made-up rows and edits, each
-    /// named by its number when it fails.
+    /// and an edit keeps the sections, numbers and settings this version does not know. Settings or numbers in a shape it
+    /// cannot read at all are kept only until somebody changes the numbers of that section, which then take their place.
+    /// Checked over a fixed list of made-up rows and edits, each named by its number when it fails.
     /// </summary>
     [TestFixture]
     public class ReportSectionsTest
@@ -26,7 +27,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Domain
 
         private static readonly string[] UnknownNumbers = ["\"p99\"", "\"trend\"", "7", "null", """{"percentile":80}"""];
 
-        private static readonly string[] ShapesOfSettings = ["\"p85\"", "[]", "null", "true"];
+        private static readonly string[] ShapesOfSettings = ["\"p85\"", "[]", "null", "true", """{"numbers":"p85"}""", """{"numbers":{"p85":true},"showTrend":true}"""];
 
         private static readonly string[] EntriesOfNoKnownSection =
         [
@@ -77,6 +78,32 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Domain
                         var settings = TheEntryOf(after, before.ReadAs!)?["settings"];
                         Assert.That(settings?["showTrend"]?.GetValue<bool>(), Is.EqualTo(before.ShowsTrend ? true : null), $"the unknown setting of {before.ReadAs!.Id}, in {made}");
                         Assert.That(TextsOf((settings?["numbers"] as JsonArray ?? []).Where(number => !IsANumberOf(before.ReadAs, number))), Is.EqualTo(before.NumbersNotKnown), $"the unknown numbers of {before.ReadAs.Id}, in {made}");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void Settings_in_a_shape_this_version_cannot_read_stay_until_the_numbers_of_their_section_are_changed()
+        {
+            using (Assert.EnterMultipleScope())
+            {
+                foreach (var made in EveryCase())
+                {
+                    var after = Edited(made, made.Asked);
+
+                    foreach (var before in made.Entries.Where(entry => entry.ReadAs is not null && !entry.HasReadableSettings))
+                    {
+                        var section = before.ReadAs!;
+                        var entry = TheEntryOf(after, section);
+                        if (made.Asked.Sections?.FirstOrDefault(asked => asked.Id == section.Id)?.Numbers is not { } numbers || numbers.Count == section.Numbers.Count)
+                        {
+                            Assert.That(TextOf(entry), Is.EqualTo(before.Json), $"{section.Id}, whose numbers nobody changed, in {made}");
+                            continue;
+                        }
+
+                        Assert.That(TextsOf(entry?["settings"]?["numbers"] as JsonArray ?? [null]), Is.EqualTo(section.Numbers.Where(numbers.Contains).Select(number => $"\"{number}\"")), $"the numbers chosen for {section.Id}, in {made}");
+                        Assert.That(entry?["settings"]?["showTrend"]?.GetValue<bool>(), Is.EqualTo(before.ShowsTrend ? true : null), $"the setting beside the numbers of {section.Id}, in {made}");
                     }
                 }
             }
@@ -199,6 +226,12 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Domain
             yield return new MadeCase("an unknown section between two known ones", betweenTwoKnownOnes, new ReportLayoutChoice([new AskedSection("cycle-time", null), new AskedSection("wip", null)]));
             yield return new MadeCase("an unknown number beside a changed one", betweenTwoKnownOnes, new ReportLayoutChoice([new AskedSection("cycle-time", ["p50"])]));
 
+            foreach (var entry in ShapesOfSettings.Select(settings => AnEntryWithSettings(CycleTime, settings)))
+            {
+                yield return new MadeCase("settings in a later shape beside a changed section", [entry, AnEntryOf(Wip, "\"median\"")], new ReportLayoutChoice([new AskedSection("cycle-time", null), new AskedSection("wip", ["max"])]));
+                yield return new MadeCase("settings in a later shape whose numbers are changed", [entry], new ReportLayoutChoice([new AskedSection("cycle-time", ["p50"])]));
+            }
+
             for (var seed = 1; seed <= GeneratedCases; seed++)
             {
                 var random = new Random(seed);
@@ -229,13 +262,15 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Domain
         {
             if (random.Next(4) == 0)
             {
-                var settings = ShapesOfSettings[random.Next(ShapesOfSettings.Length)];
-                return new MadeEntry($$"""{"id":"{{section.Id}}","kind":"metric","settings":{{settings}}}""", section, HasReadableSettings: false, ShowsTrend: false, []);
+                return AnEntryWithSettings(section, ShapesOfSettings[random.Next(ShapesOfSettings.Length)]);
             }
 
             var numbers = Some(random, [.. section.Numbers.Select(number => $"\"{number}\""), .. UnknownNumbers], most: 4);
             return AnEntryOf(section, random.Next(2) == 0, numbers);
         }
+
+        private static MadeEntry AnEntryWithSettings(OfferedSection section, string settings)
+            => new($$"""{"id":"{{section.Id}}","kind":"metric","settings":{{settings}}}""", section, HasReadableSettings: false, ShowsTrend: settings.Contains("showTrend"), []);
 
         private static MadeEntry AnEntryOf(OfferedSection section, params string[] numbers) => AnEntryOf(section, showsTrend: false, numbers);
 

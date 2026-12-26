@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { anOfferedMetric } from "../../../../../tests/ReportsTestKit";
+import {
+	A_LATER_METRIC,
+	anOfferedMetric,
+} from "../../../../../tests/ReportsTestKit";
 import type { IReportTemplates, ReportMetricKey } from "../../../models/Report";
 import {
 	offeredMetricsOf,
+	offeredNumbersOf,
 	type SectionsDraft,
 	withMetricTicked,
 } from "./sectionsDraft";
@@ -46,6 +50,50 @@ describe("offeredMetricsOf", () => {
 
 	it("offers nothing when the server offers no Then & Now", () => {
 		expect(offeredMetricsOf({ ...templates, templates: [] })).toEqual([]);
+	});
+});
+
+describe("offeredNumbersOf", () => {
+	const untouched: SectionsDraft = { shownMetricKeys: null, sections: null };
+	const offering = (
+		key: ReportMetricKey,
+		...numbers: string[]
+	): IReportTemplates => ({
+		...templates,
+		templates: [
+			{
+				templateKey: "then-and-now",
+				metrics: [{ key, numbers, startingNumbers: ["p50"] }],
+			},
+		],
+	});
+
+	it("leaves out a number this version has no word for", () => {
+		expect(
+			offeredNumbersOf(
+				untouched,
+				offering("cycle-time", "p99", "p85", "p50"),
+				"cycle-time",
+			),
+		).toEqual([
+			{ number: "p85", label: "85th", ticked: false },
+			{ number: "p50", label: "50th", ticked: true },
+		]);
+	});
+
+	it.each<[string, IReportTemplates, ReportMetricKey]>([
+		[
+			"a metric this version has no panel for",
+			offering(A_LATER_METRIC, "p50"),
+			A_LATER_METRIC,
+		],
+		[
+			"a metric the server does not offer",
+			offering("cycle-time", "p50"),
+			"wip",
+		],
+	])("offers no number for %s", (_, offered, key) => {
+		expect(offeredNumbersOf(untouched, offered, key)).toEqual([]);
 	});
 });
 

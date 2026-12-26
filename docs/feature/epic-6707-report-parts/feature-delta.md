@@ -456,3 +456,5 @@ comes after this Epic. Anything in reports that would get in its way is fixed he
 | S1 | Can PostHog count the words of a list one by one? | Yes, with an SQL breakdown (`arrayJoin`). A plain breakdown by property would treat the whole list as one text |
 | S1 | `openapi/v1.json` grows after all, by the sections on the usage-data event, which is a REST request | Reports keep their REST answers and requests unchanged |
 | S1 | Three refusals have a text that was in no sketch (unknown number, unknown section, a section named twice) | The screen never causes them. The maintainer sees the texts at the end of the run |
+| S1 | Older than this Epic: no test notices a wrong "was it sent" answer in `usageDataReporter.ts`, so opened reports could be miscounted | Left open, for the maintainer to schedule |
+| S1 | Older than this Epic: `resolvedThenDays` in `thenAndNowDraft.ts` is used by its own tests only, and the fallback sentences of `reportRefusalCopy.ts` have no test | Goes into the refactoring after S3, which covers the whole feature |

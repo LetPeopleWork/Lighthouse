@@ -71,6 +71,19 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             }
         }
 
+        [Test]
+        public async Task A_name_as_long_as_a_name_may_be_is_kept_without_the_blanks_around_it()
+        {
+            var longest = new string('x', Report.LongestName);
+            var report = Report.For(Lightspeed, TemplateKey, StoredName, new DateTime(2026, 10, 2, 7, 0, 0, DateTimeKind.Utc));
+            writer.Setup(w => w.FindForEdit(Lightspeed, 17)).Returns(report);
+            template.Setup(t => t.Edit(report, It.IsAny<ReportEdit>(), It.IsAny<ReportCalendar>())).Returns(ReportOutcome<EditedReport>.Done(new EditedReport(StoredPayload, ["cycle-time"])));
+
+            var outcome = await Subject().Edit(Lightspeed, 17, new ReportEdit($" {longest} ", ["cycle-time"], report.ConcurrencyToken, 30));
+
+            Assert.That((outcome.Code, report.Name), Is.EqualTo(((string?)null, longest)));
+        }
+
         private ReportCommands Subject()
         {
             var owners = new Mock<IReportOwnerLookup>();

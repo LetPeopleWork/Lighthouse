@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { anOfferedMetric } from "../../../../tests/ReportsTestKit";
 import type { IReportTemplates } from "../../models/Report";
-import { reportTypes, reportTypeTitleOf } from "./reportTypes";
+import {
+	reportTypes,
+	reportTypeTitleOf,
+	templatesForOwnersOf,
+} from "./reportTypes";
 import {
 	newThenAndNowDraft,
 	type ThenAndNowDraft,
@@ -64,6 +68,31 @@ describe("the Then & Now report type", () => {
 		expect(sectionsStep.isComplete(draftWith(changes), templates)).toBe(
 			expected,
 		);
+	});
+});
+
+describe("templatesForOwnersOf", () => {
+	it("offers the metrics any kind of unit offers, in the server's order, and none that no unit does", () => {
+		const cycleTime = anOfferedMetric("cycle-time");
+		const throughput = anOfferedMetric("throughput");
+		const wip = anOfferedMetric("wip");
+
+		const forOwners = templatesForOwnersOf({
+			today: "2026-10-02",
+			minimumLengthDays: 14,
+			templates: [
+				{
+					templateKey: "then-and-now",
+					metricKeysByRole: { leaf: ["wip"], upper: ["cycle-time"] },
+					metrics: [cycleTime, throughput, wip],
+				},
+			],
+			owners: [],
+		});
+
+		expect(forOwners.templates).toEqual([
+			{ templateKey: "then-and-now", metrics: [cycleTime, wip] },
+		]);
 	});
 });
 
