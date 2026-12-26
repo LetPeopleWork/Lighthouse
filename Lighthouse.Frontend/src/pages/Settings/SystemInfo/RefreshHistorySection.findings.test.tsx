@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -21,16 +22,8 @@ vi.mock("@mui/x-charts", async () => {
 	};
 });
 
-const termsThisInstanceUses: Record<string, string> = {
-	feature: "Epic",
-	features: "Epics",
-	workItems: "Tickets",
-};
-
 vi.mock("../../../services/TerminologyContext", () => ({
-	useTerminology: () => ({
-		getTerm: (key: string) => termsThisInstanceUses[key] ?? key,
-	}),
+	useTerminology: () => ({ getTerm: (key: string) => key }),
 }));
 
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -52,33 +45,20 @@ const NothingMatched: RefreshFinding = {
 	seen: ["is blocked by", "relates to"],
 };
 
-const PointsBothWays: RefreshFinding = {
-	kind: "NamedLinkPointsBothWays",
-	setting: "DependencyField",
-	named: "Blocks",
-	seen: ["blocks", "is blocked by"],
+const theLevelOfPaymentsPlatform = {
+	level: 2,
+	ordinal: 2,
+	unitSingular: "Portfolio",
+	unitPlural: "Portfolios",
+	itemSingular: "Epic",
+	itemPlural: "Epics",
 };
 
-const ARelationTypeAsParentSource: RefreshFinding = {
-	kind: "RelationTypeCannotBeReadHere",
-	setting: "ParentOverrideField",
-	named: "Contoso.DependsOn-Forward",
-	seen: [],
-};
-
-const ARelationTypeAsFeatureOwner: RefreshFinding = {
-	kind: "RelationTypeCannotBeReadHere",
-	setting: "FeatureOwnerField",
-	named: "Contoso.DependsOn-Forward",
-	seen: [],
-};
-
-const paymentsPlatformRows = (
-	findings: RefreshFinding[] | undefined,
-): RefreshLog[] =>
+const paymentsPlatformRows = (findings: RefreshFinding[]): RefreshLog[] =>
 	[1, 2].map((id) => ({
 		id,
 		type: "Portfolio",
+		level: 2,
 		entityId: 5,
 		entityName: "Payments Platform",
 		itemCount: 3,
@@ -86,12 +66,8 @@ const paymentsPlatformRows = (
 		executedAt: `2026-10-16T1${id}:00:00`,
 		success: true,
 		cancelled: false,
-		...(findings === undefined
-			? {}
-			: {
-					latestFullRunFindings: findings,
-					latestFullRunAt: TheLatestFullDownload,
-				}),
+		latestFullRunFindings: findings,
+		latestFullRunAt: TheLatestFullDownload,
 	}));
 
 const givenRefreshHistoryHolds = async (rows: RefreshLog[]) => {
@@ -100,11 +76,18 @@ const givenRefreshHistoryHolds = async (rows: RefreshLog[]) => {
 	systemInfo.getRefreshLogs = vi.fn().mockResolvedValue(rows);
 
 	render(
-		<ApiServiceContext.Provider
-			value={createMockApiServiceContext({ systemInfoService: systemInfo })}
-		>
-			<RefreshHistorySection />
-		</ApiServiceContext.Provider>,
+		<QueryClientProvider client={new QueryClient()}>
+			<ApiServiceContext.Provider
+				value={createMockApiServiceContext({
+					systemInfoService: systemInfo,
+					levelService: {
+						getLevels: vi.fn().mockResolvedValue([theLevelOfPaymentsPlatform]),
+					},
+				})}
+			>
+				<RefreshHistorySection />
+			</ApiServiceContext.Provider>
+		</QueryClientProvider>,
 	);
 
 	await waitFor(() =>
@@ -131,40 +114,6 @@ describe("Refresh History says what a Portfolio's settings named that its latest
 		expect(screen.getByText(TheAsOfLabel)).toBeInTheDocument();
 	});
 
-	it("a link type named by its name rather than one end asks which end is meant", async () => {
-		await givenRefreshHistoryHolds(paymentsPlatformRows([PointsBothWays]));
-
-		expect(
-			screen.getByText(
-				'The Dependency Field names "Blocks", which points both ways. Name one end: "blocks" or "is blocked by".',
-			),
-		).toBeInTheDocument();
-	});
-
-	it("a relation type named among the Parent sources says only the Dependency Field reads one", async () => {
-		await givenRefreshHistoryHolds(
-			paymentsPlatformRows([ARelationTypeAsParentSource]),
-		);
-
-		expect(
-			screen.getByText(
-				"One of the Parent sources points at an Azure DevOps relation type, which only the Dependency Field reads.",
-			),
-		).toBeInTheDocument();
-	});
-
-	it("a relation type named as the owner field is named the way this instance names its Features", async () => {
-		await givenRefreshHistoryHolds(
-			paymentsPlatformRows([ARelationTypeAsFeatureOwner]),
-		);
-
-		expect(
-			screen.getByText(
-				"The Epic Owner Field points at an Azure DevOps relation type, which only the Dependency Field reads.",
-			),
-		).toBeInTheDocument();
-	});
-
 	it("a full download that found nothing to say shows no finding and no label", async () => {
 		await givenRefreshHistoryHolds(paymentsPlatformRows([]));
 
@@ -174,14 +123,5 @@ describe("Refresh History says what a Portfolio's settings named that its latest
 		expect(
 			screen.queryByText(/^The Dependency Field names/),
 		).not.toBeInTheDocument();
-	});
-
-	it("rows from a backend that sends no findings still show their history", async () => {
-		await givenRefreshHistoryHolds(paymentsPlatformRows(undefined));
-
-		expect(
-			screen.queryByText(/^as of the full download/),
-		).not.toBeInTheDocument();
-		expect(screen.getByText("Total Runs")).toBeInTheDocument();
 	});
 });

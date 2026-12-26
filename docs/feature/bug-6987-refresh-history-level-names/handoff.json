@@ -1,0 +1,319 @@
+{
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F19",
+"test": "words the figures and sentences of a unit with its level's word for an item",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.levelNames.test.tsx"
+},
+"expected": "F17",
+"stimulus": "F16",
+"user_result": "F18"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F23",
+"test": "lists the units from the lowest level up, by name within a level, with the forecasts last, and labels the bars alike",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.levelNames.test.tsx"
+},
+"expected": "F21",
+"stimulus": "F20",
+"user_result": "F22"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F27",
+"test": "keeps the spinner while the level names are on their way, although the history is there",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.levelNames.test.tsx"
+},
+"expected": "F25",
+"stimulus": "F24",
+"user_result": "F26"
+}
+]
+},
+"counters": {
+"E": 4,
+"F": 55,
+"P": 3,
+"S": 1
+},
+"design": {
+"paradigm": "object_oriented",
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.levelNames.test.tsx",
+"public_oracle": {
+"expected": "F8",
+"falsifier": "F9",
+"promises": [
+"P1",
+"P2",
+"P3"
+],
+"stimulus": "F7"
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshHistorySaysTheLevelTest.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/refreshHistoryUnits.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/refreshHistoryUnits.test.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/refreshHistoryFigures.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/refreshHistoryFigures.test.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/components/Common/Charts/refreshHistoryDataset.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/components/Common/Charts/refreshHistoryDataset.test.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/RefreshHistoryEntry.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/SystemInfo/RefreshLog.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.test.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.findings.test.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/refreshFindingSentences.test.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Charts/RefreshHistoryChart.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/systemInfoPanels.test.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IRefreshLogService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshLogService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/RefreshLogDto.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/SystemInfoController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/openapi/v1.json"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/RefreshLogDtoTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/SystemInfoControllerTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/ForecastRoundsKeepTheirRefreshLogEntryTest.cs"
+},
+{
+"change": "Extend",
+"path": "docs/settings/refreshhistory.md"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/pages/Settings/SystemInfo/RefreshHistorySection",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RefreshHistorySaysTheLevelTest\""
+]
+}
+}
+},
+"examination": {
+"E2": {
+"observations": [
+"F37",
+"F41"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F41",
+"F40",
+"F42",
+"F43"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F54",
+"F55"
+],
+"verdict": "met"
+}
+},
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E2",
+"isolated": "no",
+"lacuna": "F13",
+"promises": [
+"P2"
+],
+"text": "F12"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"isolated": "no",
+"lacuna": "F15",
+"promises": [
+"P3"
+],
+"text": "F14"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"isolated": "no",
+"lacuna": "F53",
+"promises": [
+"P1"
+],
+"text": "F52"
+}
+]
+},
+"facts": {
+"F1": "Refresh History still uses fixed names Teams and Portfolio and we should make this more generic. (Bug 6987: Refresh History uses hardcoded Level Names)",
+"F12": "On Refresh History entries appear from the lowest level upward, sorted by name within each level, with the forecast entries after all history entries.",
+"F13": "Sees one page's order only; does not establish order when several levels, duplicate names or no forecasts are present at once.",
+"F14": "On Refresh History the loading spinner stays while history or level names are still pending; when only the level names fail, the page shows the Terminology words instead of level names and the spinner clears.",
+"F15": "Sees the final state only under the conditions the capture makes; a slow or partly failed connection that is not reproduced cannot show whether the spinner clears too early or too late.",
+"F16": "A System Admin opens Refresh History of an organisation with renamed levels, one above the second, whose units on every level were refreshed, also before this change",
+"F17": "Every unit reads its own level's word and its name, and the figures and sentences of one unit use its level's word for an item",
+"F18": "Each unit is named the way the organisation names its level",
+"F19": "The page words units rightly but the history answers a wrong level for a stored refresh; the port-level test Every_row_says_the_level_of_its_unit_on_any_level guards that",
+"F2": "An administrator reads Refresh History in the organisation's own names for its levels",
+"F20": "A System Admin opens the Entity list and the overview of a history with units on three levels and a forecast",
+"F21": "Entries and bars run from the lowest level up, by name within a level, with the forecasts last",
+"F22": "The list and the bars read in the order of the organisation's levels",
+"F23": "Two or more forecasts come in any order among themselves",
+"F24": "A System Admin opens Refresh History while the level names are still on their way, and when they cannot be read",
+"F25": "The spinner stays until history and level names are answered; when only the level names fail, the Terminology words stand in",
+"F26": "No fixed or guessed names are shown while loading, and the history stays readable when level names fail",
+"F27": "With the level names unreadable, the upper units come in any order among themselves; the Terminology fallback itself is pinned by the test that uses the Terminology words when only the level names cannot be read",
+"F34": "Every unit in Refresh History is named by its own level's word, also on levels above the second and for refreshes recorded before this change, as long as the level names can be read",
+"F35": "The maintainer, asked on 2026-12-26 after the first user check",
+"F36": "Keep the fallback: it only happens while that one request fails, reloading fixes it, and it is the shared fallback other pages with level names use too",
+"F37": "Probe names (refresh-history-show names), demo instance renamed to 3 levels: level1 Squad (items Tickets), level2 Product (items Epics), level3 Initiative (items Goals); every unit refreshed. Units: Team Voyager, Team Zenith (level1); Project Apollo, Project Orion (level2); Program Artemis, Program Odyssey (level3). Real browser, Settings System Refresh History, Entity list top to bottom: All (Aggregate); Squad: Team Voyager; Squad: Team Zenith; Product: Project Apollo; Product: Project Orion; Initiative: Program Artemis; Initiative: Program Odyssey; Forecast: Program Artemis; Forecast: Program Odyssey; Forecast: Project Apollo; Forecast: Project Orion. Bars left to right show the same 10 labels in the same order. Exit 0.",
+"F4": "Entries run from the lowest level up, by name within a level, with the forecasts last",
+"F40": "Probe slow-and-failing, case level names cannot be read: general terms from the public terminology endpoint as printed: Work Item = Ticket, Feature = Epic, Team = Squad, Portfolio = Product. At 4 s spinners 0, text Refresh History Entity All (Aggregate) Entity Total Items Fetched 953 Avg Duration 0.33 s Max Duration 1.39 s Avg Items Avg Duration (s) Squad: Team Voyager Squad: Team Zenith Product: Project Apollo Product: Project Orion Product: Program Artemis Forecast: Program Artemis Forecast: Project Apollo Forecast: Project Orion 0 100 200 300 400 Avg Items 0.0 0.5 1.0 1.5 Avg Duration (s). Full Entity list: All (Aggregate); Squad: Team Voyager; Squad: Team Zenith; Product: Project Apollo; Product: Project Orion; Product: Program Artemis; Product: Program Odyssey; Forecast: Program Artemis; Forecast: Program Odyssey; Forecast: Project Apollo; Forecast: Project Orion. The two level-3 units (Program Artemis, Program Odyssey) read Product, the level-2 general word, not Initiative. Order is by true level then name, forecasts after history.",
+"F41": "Probe slow-and-failing, case level names slow: names arrive about 6 s. At about 2.5 s spinners 1, text Refresh History. After arrival the Entity list is the same as O1: All (Aggregate); Squad: Team Voyager; Squad: Team Zenith; Product: Project Apollo; Product: Project Orion; Initiative: Program Artemis; Initiative: Program Odyssey; Forecast: Program Artemis; Forecast: Program Odyssey; Forecast: Project Apollo; Forecast: Project Orion. Spinner state between 2.5 s and arrival not sampled; spinner clearing at the moment of arrival not sampled.",
+"F42": "Probe slow-and-failing, case history slow: history arrives about 6 s. At about 2.5 s spinners 1, text Refresh History. After arrival the Entity list shows the level words (Squad, Product, Initiative, Forecast) in the same order as O1. Spinner clearing at arrival not sampled.",
+"F43": "Probe slow-and-failing, case history cannot be read: at 4 s spinners 0, text Refresh History Could not load refresh history.",
+"F5": "The spinner stays until the history and the level names are both answered; when only the level names cannot be read, the Terminology words stand in",
+"F52": "On Refresh History every unit is named by its own level's word, including units on levels above the second and units from refreshes recorded before this change, whenever the level names can be read.",
+"F53": "Sees only the names displayed on the page; cannot tell whether a name was recomputed or came from a stale record, does not show the level structure behind the word, and does not show whether the level names were actually readable at capture time.",
+"F54": "Probe refresh-history-show names (exit 0). Demo instance, 3 levels renamed, all units refreshed. Level 1 Squad (Tickets), level 2 Product (Epics), level 3 Initiative (Goals). Refresh log units: Team Voyager/Zenith (level 1), Project Apollo/Orion (level 2), Program Artemis/Odyssey (level 3, Forecast and Portfolio types). Stored rows of earlier kinds 0,1,2 are present with kinds 1,2 stored at level 2 for Program Artemis/Odyssey. Settings, System, Refresh History in browser: Entity list in order: All (Aggregate); Squad: Team Voyager; Squad: Team Zenith; Product: Project Apollo; Product: Project Orion; Initiative: Program Artemis; Initiative: Program Odyssey; Forecast: Program Artemis; Forecast: Program Odyssey; Forecast: Project Apollo; Forecast: Project Orion. Bars left to right use the same labels. Overview captions: Total Items Fetched, Avg Duration, Max Duration, Avg Items, Avg Duration (s), Avg Items, Avg Duration (s). Team Zenith chosen captions: Total Runs, Max Tickets Placed From Links Naming More Than One Parent, Avg Tickets, Avg Duration, Min Duration, Max Duration; chart axes Tickets, Duration (s). Project Apollo chosen captions use Epics (Max Epics Placed..., Avg Epics); chart axis Epics. Program Artemis chosen captions use Goals (Max Goals Placed..., Avg Goals); chart axis Goals.",
+"F55": "Probe refresh-history-show slow-and-failing (exit 0). Same demo instance as names probe; general terms from terminology endpoint: workItem Ticket, feature Epic, team Squad, portfolio Product. Level names slow (about 6 s): at about 2.5 s spinner count 1, text Refresh History, no unit names in text; then Entity list final: Squad: Team Voyager, Squad: Team Zenith, Product: Project Apollo, Product: Project Orion, Initiative: Program Artemis, Initiative: Program Odyssey, Forecast rows last. Level names unreadable (history readable): at 4 s spinner count 0; Entity list: Squad: Team Voyager, Squad: Team Zenith, Product: Project Apollo, Product: Project Orion, Product: Program Artemis, Product: Program Odyssey, Forecast: Program Artemis, Forecast: Program Odyssey, Forecast: Project Apollo, Forecast: Project Orion; overview axis Avg Items. Level-3 units read Product (general term for second level) in this fallback. History slow (about 6 s): at 2.5 s spinner 1; final Entity list with Initiative labels. History unreadable: at 4 s spinner 0, text Could not load refresh history.",
+"F6": "Refresh History names every unit by the word its organisation gave the unit's level, on any level",
+"F7": "An organisation with renamed levels, one of them above the second level, refreshes units on every level and a System Admin opens Refresh History",
+"F8": "The Entity list and the bars of the overview read '<level word>: <unit name>', from the lowest level up with the forecasts last, and the figures and sentences of one unit use its level's word for an item",
+"F9": "An entry reads Team or Portfolio although the level is named otherwise, a unit above the second level carries the second level's word, or fixed names show while the level names are on their way"
+},
+"product": {
+"promises": [
+{
+"amendment": {
+"authority": "F35",
+"reason": "F36"
+},
+"id": "P1",
+"kind": "Outcome",
+"text": "F34"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+}
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F6",
+"promises": [
+"P1",
+"P2",
+"P3"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "bug-6987-refresh-history-level-names",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "S",
+"value": "F2"
+}
+}

@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SystemInfo } from "../../models/SystemInfo/SystemInfo";
@@ -60,14 +61,16 @@ const mockSystemInfo: SystemInfo = {
 };
 
 const MockProvider = ({ children }: { children: React.ReactNode }) => (
-	<ApiServiceContext.Provider
-		value={createMockApiServiceContext({
-			systemInfoService: mockSystemInfoService,
-			logService: mockLogService,
-		})}
-	>
-		{children}
-	</ApiServiceContext.Provider>
+	<QueryClientProvider client={new QueryClient()}>
+		<ApiServiceContext.Provider
+			value={createMockApiServiceContext({
+				systemInfoService: mockSystemInfoService,
+				logService: mockLogService,
+			})}
+		>
+			{children}
+		</ApiServiceContext.Provider>
+	</QueryClientProvider>
 );
 
 describe("the System Info, Logs and Refresh History tabs", () => {

@@ -89,6 +89,36 @@ describe("the sentence a refresh finding reads as", () => {
 		);
 	});
 
+	it("a named link nothing carries lists every link that was seen", () => {
+		expect(
+			sentenceFor(matchedNothing(["is blocked by", "relates to"]), "Epic"),
+		).toBe(
+			'The Dependency Field names "depends on", and no Epic carries that link. Links seen: is blocked by, relates to.',
+		);
+	});
+
+	it.each<[RefreshFindingSetting, string]>([
+		["ParentOverrideField", "One of the Parent sources"],
+		["FeatureOwnerField", "The Epic Owner Field"],
+	])(
+		"a relation type named in the %s says only the Dependency Field reads one",
+		(setting, subject) => {
+			expect(
+				sentenceFor(
+					{
+						kind: "RelationTypeCannotBeReadHere",
+						setting,
+						named: "Contoso.DependsOn-Forward",
+						seen: [],
+					},
+					"Epic",
+				),
+			).toBe(
+				`${subject} points at an Azure DevOps relation type, which only the Dependency Field reads.`,
+			);
+		},
+	);
+
 	it("a relation type with no direction is advised a type with two ends", () => {
 		expect(
 			sentenceFor({
@@ -187,6 +217,7 @@ describe("the findings a Portfolio's refresh history shows", () => {
 	): RefreshLog => ({
 		id,
 		type: "Portfolio",
+		level: 2,
 		entityId: 5,
 		entityName: "Payments Platform",
 		itemCount: 3,
@@ -213,6 +244,13 @@ describe("the findings a Portfolio's refresh history shows", () => {
 				'The Dependency Field names "depends on", and no Epic carries that link.',
 			],
 			asOfLabel: "as of the full download on 16 Oct, 09:12",
+		});
+	});
+
+	it("are none, with no label, when no row carries any", () => {
+		expect(findingsShownFor([aRow(1, undefined)], "Epic")).toEqual({
+			sentences: [],
+			asOfLabel: null,
 		});
 	});
 

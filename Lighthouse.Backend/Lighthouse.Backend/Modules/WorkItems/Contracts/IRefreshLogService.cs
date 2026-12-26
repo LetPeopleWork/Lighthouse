@@ -8,6 +8,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Contracts
 
         IEnumerable<RefreshLog> GetRefreshLogs();
 
+        /// <summary>The refreshes, newest first, each with the level of its unit.</summary>
+        IEnumerable<RefreshHistoryEntry> GetRefreshHistory();
+
         Task RemoveRefreshLogsForEntity(RefreshType type, int entityId);
 
         Task RemoveOrphanedRefreshLogs();

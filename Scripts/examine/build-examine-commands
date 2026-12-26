@@ -2232,6 +2232,26 @@ python3 -B "$repo/Scripts/examine/report-work-show.py" "$repo" "\${1:-}" 2>&1
 EOF
 chmod +x "$out/report-work-show"
 
+cat > "$out/refresh-history-show" <<EOF
+#!/usr/bin/env bash
+# Shows Refresh History of a real Lighthouse whose three levels were renamed, and prints what a person sees there. It
+# starts its own server with its own database and removes both at the end.
+# Usage: refresh-history-show <topic>   (each topic takes a few minutes)
+#   names             the levels, what is stored, the answer of the address behind the page, and the page in a real
+#                     browser: the Entity list, the bars, and one unit per level
+#   slow-and-failing  the page while the level names, then the history, are held back; and when either cannot be read
+set -euo pipefail
+if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+export PATH="$node_bin:\$PATH"
+python3 "$repo/Scripts/examine/refresh-history-show.py" "$repo" "\${1:-}" 2>&1
+EOF
+chmod +x "$out/refresh-history-show"
+
 cat > "$out/graphql-schema-break-show" <<EOF
 #!/usr/bin/env bash
 # Removes or renames, in throwaway copies of the frontend, one field of the published GraphQL schema that the list of

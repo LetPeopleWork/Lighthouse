@@ -10,24 +10,19 @@ import {
 import type React from "react";
 import type { RefreshLog } from "../../../models/SystemInfo/RefreshLog";
 import { appColors } from "../../../utils/theme/colors";
+import { refreshHistoryDataset } from "./refreshHistoryDataset";
 
 interface RefreshHistoryChartProps {
 	data: RefreshLog[];
+	itemPlural: string;
 }
 
-const RefreshHistoryChart: React.FC<RefreshHistoryChartProps> = ({ data }) => {
+const RefreshHistoryChart: React.FC<RefreshHistoryChartProps> = ({
+	data,
+	itemPlural,
+}) => {
 	const theme = useTheme();
-	const sorted = [...data].sort(
-		(a, b) =>
-			new Date(a.executedAt).getTime() - new Date(b.executedAt).getTime(),
-	);
-
-	const dataset = sorted.map((entry) => ({
-		label: new Date(entry.executedAt).toLocaleString(),
-		itemCount: entry.itemCount,
-		// A skipped forecast took no time to compute, so its point would drag the line to zero; a gap says nothing ran.
-		durationS: entry.skipped ? null : entry.durationMs / 1000,
-	}));
+	const dataset = refreshHistoryDataset(data);
 
 	return (
 		<ChartsContainer
@@ -41,7 +36,7 @@ const RefreshHistoryChart: React.FC<RefreshHistoryChartProps> = ({ data }) => {
 				{
 					type: "bar",
 					dataKey: "itemCount",
-					label: "Items",
+					label: itemPlural,
 					yAxisId: "items",
 					color: theme.palette.primary.main,
 				},
@@ -60,7 +55,7 @@ const RefreshHistoryChart: React.FC<RefreshHistoryChartProps> = ({ data }) => {
 			<LinePlot />
 			<MarkPlot />
 			<ChartsXAxis />
-			<ChartsYAxis axisId="items" label="Items" />
+			<ChartsYAxis axisId="items" label={itemPlural} />
 			<ChartsYAxis axisId="duration" label="Duration (s)" />
 		</ChartsContainer>
 	);

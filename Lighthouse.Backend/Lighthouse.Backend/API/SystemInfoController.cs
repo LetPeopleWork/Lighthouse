@@ -64,7 +64,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType<IEnumerable<RefreshLogDto>>(StatusCodes.Status200OK)]
         public ActionResult<IEnumerable<RefreshLogDto>> GetRefreshLog()
         {
-            return Ok(RefreshLogDto.ListFor(refreshLogService.GetRefreshLogs()));
+            return Ok(RefreshLogDto.ListFor(refreshLogService.GetRefreshHistory()));
         }
     }
 }

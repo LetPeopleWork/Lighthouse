@@ -100,6 +100,10 @@ and EXAMINE carry the TDD discipline, so no reviewer may approve a slice whose R
   per-test timing, its PBT density), the test-writing skill wins; say so in the context.
 - **An approved oracle file that changes later refuses the close** with `OracleChanged`. Renew its approval before the
   whole-candidate review closes. Tests of a mutation kill round go into classes that are not declared oracle files.
+- **Run an examine command through `Scripts/examine/examine-feature <command> [arguments]`**, never by its own name. It
+  runs only what `.nwave/examine.json` declares and builds the commands when needed, so the maintainer allows one
+  entry once. A new command is declared there and never needs its own allowlist entry. The examiner itself keeps
+  using `nwdes examine probe`.
 - **Tell the examiner how to classify.** A waiver applies only to a row judged unmet with class `observation_gap`. A row
   with class `expectation_defect` is removed after the first EXAMINE, and a `not_examined` row makes the outcome
   indeterminate.
@@ -204,6 +208,9 @@ Two standing principles worth keeping visible here because they're easy to skip 
   than it found it. On the backend, the rows it touches move down to the service port or to unit level, so a line
   comes off `HostUsersStillToMove`. On the frontend, a test moves down a layer the frontend half allows. The skill
   carries the how.
+  **Container tests too:** when a change touches a store or its "same on both databases" test, drop the rows whose
+  answer cannot differ between SQLite and Postgres (find by id, exists, read all) once a cheaper test proves them. Keep
+  what can differ: sorting, text comparison, dates, limits, concurrency and migrations. A new store gets only those rows.
 - **A feature starts by looking at the expensive tests in its area.** "Tests you touch" only fires when a test file
   is edited; a feature that changes a subject without editing its slow tests would never look at them. So at DESIGN
   (at the start of DELIVER at the latest), list the slow tests whose subject the feature will change and plan their
@@ -317,6 +324,9 @@ A change is **not done** until every gate below passes locally. CI enforces them
 - `pnpm test:fast` runs only the logic tests (`.test.ts`), and `pnpm test:fast --changed` only those an edit
   affects. It cannot see a component's `.test.tsx`, so after a component edit run `pnpm test --changed` instead.
   Neither is a gate: they are for a quick answer while working, and `pnpm test` stays what "done" means.
+- Run tests through the package scripts, for a few files too (`pnpm test src/pages/Settings`), never `pnpm vitest` directly.
+  `src/generated` (the GraphQL types) is gitignored and the scripts generate it first. In a fresh worktree, after
+  `pnpm install`, a bare `vitest` fails whole test files on the missing import, which looks like a broken baseline and is not.
 - `pnpm build` — must complete with zero errors and zero warnings (runs `tsc -b` then `vite build`).
 - Biome — zero errors and zero warnings on `./src`. `pnpm build`'s `prebuild` runs `pnpm biome check --write ./src`, so a clean `pnpm build` implies a clean Biome check (and may have rewritten files — check `git status` afterwards).
 

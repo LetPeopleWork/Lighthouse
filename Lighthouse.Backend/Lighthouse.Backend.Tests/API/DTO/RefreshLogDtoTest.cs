@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 
 namespace Lighthouse.Backend.Tests.API.DTO
 {
@@ -35,7 +36,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var fullRun = ARun(1, SyncMode.Full, TheFirstRunAt, [AFinding()]);
             var cheapRun = ARun(2, SyncMode.Delta, TheFirstRunAt.AddHours(1), null);
 
-            var shown = RefreshLogDto.ListFor([fullRun, cheapRun]).Single(row => row.Id == 2);
+            var shown = RefreshLogDto.ListFor(OnTheSecondLevel(fullRun, cheapRun)).Single(row => row.Id == 2);
 
             using (Assert.EnterMultipleScope())
             {
@@ -52,7 +53,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var newerFullRun = ARun(2, SyncMode.Full, TheFirstRunAt.AddHours(1), []);
             var cheapRun = ARun(3, SyncMode.Delta, TheFirstRunAt.AddHours(2), null);
 
-            var shown = RefreshLogDto.ListFor([olderFullRun, newerFullRun, cheapRun]).Single(row => row.Id == 3);
+            var shown = RefreshLogDto.ListFor(OnTheSecondLevel(olderFullRun, newerFullRun, cheapRun)).Single(row => row.Id == 3);
 
             using (Assert.EnterMultipleScope())
             {
@@ -68,7 +69,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var otherPortfolioRun = new RefreshLog { Id = 2, Type = RefreshType.Portfolio, EntityId = 8, Mode = SyncMode.Delta, ExecutedAt = TheFirstRunAt };
             var teamRun = new RefreshLog { Id = 3, Type = RefreshType.Team, EntityId = 7, Mode = SyncMode.Delta, ExecutedAt = TheFirstRunAt };
 
-            var rows = RefreshLogDto.ListFor([portfolioRun, otherPortfolioRun, teamRun]);
+            var rows = RefreshLogDto.ListFor(OnTheSecondLevel(portfolioRun, otherPortfolioRun, teamRun));
 
             using (Assert.EnterMultipleScope())
             {
@@ -89,6 +90,9 @@ namespace Lighthouse.Backend.Tests.API.DTO
             }
         }
 
+        private static IEnumerable<RefreshHistoryEntry> OnTheSecondLevel(params RefreshLog[] rows)
+            => rows.Select(row => new RefreshHistoryEntry(row, LevelId.Portfolio));
+
         private static readonly DateTime TheFirstRunAt = new(2026, 9, 1, 9, 0, 0, DateTimeKind.Utc);
 
         private static RefreshLog ARun(int id, SyncMode mode, DateTime executedAt, List<RefreshFinding>? findings)
@@ -101,7 +105,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
 
         private static JsonObject SerialisedRowFor(RefreshLog log)
         {
-            var dto = RefreshLogDto.ListFor([log]).Single();
+            var dto = RefreshLogDto.ListFor(OnTheSecondLevel(log)).Single();
 
             return JsonNode.Parse(JsonSerializer.Serialize(dto, AsTheWireSendsIt))!.AsObject();
         }

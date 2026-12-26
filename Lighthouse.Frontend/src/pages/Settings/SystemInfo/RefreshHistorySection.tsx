@@ -12,54 +12,23 @@ import { BarChart } from "@mui/x-charts";
 import type React from "react";
 import { useContext, useEffect, useState } from "react";
 import RefreshHistoryChart from "../../../components/Common/Charts/RefreshHistoryChart";
+import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
+import { useLevels } from "../../../hooks/useLevels";
+import { useLevelWords } from "../../../hooks/useLevelWords";
 import type { RefreshLog } from "../../../models/SystemInfo/RefreshLog";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { useTerminology } from "../../../services/TerminologyContext";
 import { appColors } from "../../../utils/theme/colors";
 import { findingsShownFor } from "./refreshFindingSentences";
-
-interface EntityOption {
-	key: string;
-	entityId: number;
-	entityName: string;
-	type: RefreshLog["type"];
-}
+import {
+	asSeconds,
+	lastRunText,
+	overviewFiguresFor,
+	unitAveragesFor,
+	unitFiguresFor,
+} from "./refreshHistoryFigures";
+import { refreshHistoryUnits, rowsOf } from "./refreshHistoryUnits";
 
 const ALL_KEY = "__all__";
-
-const mostInOneRefresh = (
-	refreshes: RefreshLog[],
-	countOf: (refresh: RefreshLog) => number | null | undefined,
-) => Math.max(0, ...refreshes.map((refresh) => countOf(refresh) ?? 0));
-
-// A skipped forecast only confirmed that nothing had changed, so its duration says nothing about how long
-// computing one takes and is left out of every duration figure.
-const computedOnly = (refreshes: RefreshLog[]) =>
-	refreshes.filter((refresh) => !refresh.skipped);
-
-const averageSeconds = (refreshes: RefreshLog[]) =>
-	refreshes.length > 0
-		? Math.round(
-				(refreshes.reduce((sum, refresh) => sum + refresh.durationMs, 0) /
-					refreshes.length /
-					1000) *
-					100,
-			) / 100
-		: null;
-
-const longestSeconds = (refreshes: RefreshLog[]) =>
-	refreshes.length > 0
-		? Math.max(...refreshes.map((refresh) => refresh.durationMs)) / 1000
-		: null;
-
-const shortestSeconds = (refreshes: RefreshLog[]) =>
-	refreshes.length > 0
-		? Math.min(...refreshes.map((refresh) => refresh.durationMs)) / 1000
-		: null;
-
-const asSeconds = (seconds: number | null) =>
-	seconds === null ? "—" : `${seconds.toFixed(2)} s`;
 
 const RefreshHistorySection: React.FC = () => {
 	const theme = useTheme();
@@ -68,7 +37,9 @@ const RefreshHistorySection: React.FC = () => {
 	const [loadFailed, setLoadFailed] = useState(false);
 	const [selectedKey, setSelectedKey] = useState<string>(ALL_KEY);
 	const { systemInfoService } = useContext(ApiServiceContext);
-	const { getTerm } = useTerminology();
+	const levels = useLevels();
+	const levelWords = useLevelWords();
+	const itemWords = useLevelItemWords();
 
 	useEffect(() => {
 		const fetchLogs = async () => {
@@ -85,22 +56,10 @@ const RefreshHistorySection: React.FC = () => {
 			});
 	}, [systemInfoService]);
 
-	const entityOptions: EntityOption[] = [];
-	const seen = new Set<string>();
-	for (const log of logs) {
-		const key = `${log.type}:${log.entityId}`;
-		if (!seen.has(key)) {
-			seen.add(key);
-			entityOptions.push({
-				key,
-				entityId: log.entityId,
-				entityName: log.entityName,
-				type: log.type,
-			});
-		}
-	}
-	entityOptions.sort((a, b) =>
-		`${a.type}${a.entityName}`.localeCompare(`${b.type}${b.entityName}`),
+	const units = refreshHistoryUnits(
+		logs,
+		levels.answer,
+		(level) => levelWords(level).unitSingular,
 	);
 
 	const handleChange = (event: SelectChangeEvent) => {
@@ -116,25 +75,15 @@ const RefreshHistorySection: React.FC = () => {
 			);
 		}
 
-		if (selectedKey === ALL_KEY) {
-			const totalItems = logs.reduce((sum, l) => sum + l.itemCount, 0);
-			const computedLogs = computedOnly(logs);
-			const avgDuration = averageSeconds(computedLogs);
-			const maxDuration = longestSeconds(computedLogs);
-
-			const entityStats = entityOptions.map((opt) => {
-				const eLogs = logs.filter(
-					(l) => l.type === opt.type && l.entityId === opt.entityId,
-				);
+		const selected = units.find((unit) => unit.key === selectedKey);
+		if (selected === undefined) {
+			const overview = overviewFiguresFor(logs);
+			const unitBars = units.map((unit) => {
+				const unitAverages = unitAveragesFor(rowsOf(logs, unit));
 				return {
-					label: `${opt.type}: ${opt.entityName}`,
-					avgItems:
-						eLogs.length > 0
-							? Math.round(
-									eLogs.reduce((s, l) => s + l.itemCount, 0) / eLogs.length,
-								)
-							: 0,
-					avgDuration: averageSeconds(computedOnly(eLogs)),
+					label: unit.label,
+					avgItems: unitAverages.averageItems,
+					avgDuration: unitAverages.averageSeconds,
 				};
 			});
 
@@ -145,24 +94,28 @@ const RefreshHistorySection: React.FC = () => {
 							<Typography variant="caption" color="text.secondary">
 								Total Items Fetched
 							</Typography>
-							<Typography variant="h6">{totalItems}</Typography>
+							<Typography variant="h6">{overview.totalItems}</Typography>
 						</Box>
 						<Box>
 							<Typography variant="caption" color="text.secondary">
 								Avg Duration
 							</Typography>
-							<Typography variant="h6">{asSeconds(avgDuration)}</Typography>
+							<Typography variant="h6">
+								{asSeconds(overview.averageSeconds)}
+							</Typography>
 						</Box>
 						<Box>
 							<Typography variant="caption" color="text.secondary">
 								Max Duration
 							</Typography>
-							<Typography variant="h6">{asSeconds(maxDuration)}</Typography>
+							<Typography variant="h6">
+								{asSeconds(overview.longestSeconds)}
+							</Typography>
 						</Box>
 					</Box>
-					{entityStats.length > 0 && (
+					{unitBars.length > 0 && (
 						<BarChart
-							dataset={entityStats}
+							dataset={unitBars}
 							xAxis={[{ scaleType: "band", dataKey: "label" }]}
 							yAxis={[
 								{ id: "items", position: "left", label: "Avg Items" },
@@ -194,98 +147,47 @@ const RefreshHistorySection: React.FC = () => {
 			);
 		}
 
-		const [type, idStr] = selectedKey.split(":");
-		const entityId = Number(idStr);
-		const filtered = logs.filter(
-			(l) => l.type === type && l.entityId === entityId,
-		);
+		const filtered = rowsOf(logs, selected);
+		const figures = unitFiguresFor(filtered);
+		const { itemSingular, itemPlural } = itemWords(selected.level);
 
-		const runs = filtered.length;
-		const cancelledCount = filtered.filter((l) => l.cancelled).length;
-
-		// A refresh somebody stopped says nothing about whether refreshing works, so it is not counted
-		// against the rate. Reported as a failure it sends whoever stopped it looking for a broken
-		// connection - and it is shown on its own line so the runs are still all accounted for.
-		const runsThatWereLeftToFinish = runs - cancelledCount;
-		const successCount = filtered.filter((l) => l.success).length;
-		const successRate =
-			runsThatWereLeftToFinish > 0
-				? Math.round((successCount / runsThatWereLeftToFinish) * 100)
-				: 0;
-		const avgItems =
-			runs > 0
-				? Math.round(filtered.reduce((s, l) => s + l.itemCount, 0) / runs)
-				: 0;
-		const computedRuns = computedOnly(filtered);
-		const skippedCount = runs - computedRuns.length;
-		const lastRun =
-			runs > 0
-				? [...filtered].sort(
-						(a, b) =>
-							new Date(b.executedAt).getTime() -
-							new Date(a.executedAt).getTime(),
-					)[0]
-				: null;
-		const lastRunSkippedMarker = lastRun?.skipped
-			? " · skipped (nothing changed)"
-			: "";
-		const lastRunAt = lastRun
-			? new Date(lastRun.executedAt).toLocaleString() + lastRunSkippedMarker
-			: null;
-
-		// The worst single refresh in the window, not a total across it. Every refresh re-reads the same
-		// untidy records, so adding the counts up renders one messy ticket as fifty. Averaging is worse
-		// still: a cheap refresh only counts what it downloaded, so one refresh finding five among forty
-		// that downloaded nothing averages to nearly zero and the panel hides a real problem.
-		// Shown only when it happened: a line reading zero on every healthy entity teaches the reader to
+		// Shown only when it happened: a line reading zero on every healthy unit teaches the reader to
 		// skip the panel.
-		const recordsTerm = getTerm(
-			type === "Portfolio"
-				? TERMINOLOGY_KEYS.FEATURES
-				: TERMINOLOGY_KEYS.WORK_ITEMS,
-		);
 		const parentFigures = [
 			{
-				label: `Max ${recordsTerm} Placed From Links Naming More Than One Parent`,
-				value: mostInOneRefresh(
-					filtered,
-					(l) => l.recordsPlacedFromLinksNamingMoreThanOneParent,
-				),
+				label: `Max ${itemPlural} Placed From Links Naming More Than One Parent`,
+				value: figures.mostPlacedFromSeveralParents,
 			},
 			{
-				label: `Max ${recordsTerm} Not Placed: Links Name More Than One Parent`,
-				value: mostInOneRefresh(
-					filtered,
-					(l) => l.recordsWhoseLinksNamedMoreThanOneParent,
-				),
+				label: `Max ${itemPlural} Not Placed: Links Name More Than One Parent`,
+				value: figures.mostNotPlacedForSeveralParents,
 			},
 		].filter((figure) => figure.value > 0);
 
 		const stats: { label: string; value: string | number }[] = [
-			{ label: "Total Runs", value: runs },
-			{ label: "Success Rate", value: `${successRate}%` },
-			...(cancelledCount > 0
-				? [{ label: "Cancelled", value: cancelledCount }]
+			{ label: "Total Runs", value: figures.runs },
+			{ label: "Success Rate", value: `${figures.successRate}%` },
+			...(figures.cancelled > 0
+				? [{ label: "Cancelled", value: figures.cancelled }]
 				: []),
 			...parentFigures,
-			{ label: "Avg Items", value: avgItems },
-			{ label: "Avg Duration", value: asSeconds(averageSeconds(computedRuns)) },
-			{
-				label: "Min Duration",
-				value: asSeconds(shortestSeconds(computedRuns)),
-			},
-			{ label: "Max Duration", value: asSeconds(longestSeconds(computedRuns)) },
-			...(lastRunAt ? [{ label: "Last Run", value: lastRunAt }] : []),
+			{ label: `Avg ${itemPlural}`, value: figures.averageItems },
+			{ label: "Avg Duration", value: asSeconds(figures.averageSeconds) },
+			{ label: "Min Duration", value: asSeconds(figures.shortestSeconds) },
+			{ label: "Max Duration", value: asSeconds(figures.longestSeconds) },
+			...(figures.lastRun
+				? [{ label: "Last Run", value: lastRunText(figures.lastRun) }]
+				: []),
 		];
 
 		const { sentences: findingSentences, asOfLabel } = findingsShownFor(
 			filtered,
-			getTerm(TERMINOLOGY_KEYS.FEATURE),
+			itemSingular,
 		);
 
 		return (
 			<>
-				<RefreshHistoryChart data={filtered} />
+				<RefreshHistoryChart data={filtered} itemPlural={itemPlural} />
 				<Box sx={{ display: "flex", gap: 3, flexWrap: "wrap", mt: 2 }}>
 					{stats.map(({ label, value }) => (
 						<Box key={label}>
@@ -296,9 +198,9 @@ const RefreshHistorySection: React.FC = () => {
 						</Box>
 					))}
 				</Box>
-				{skippedCount > 0 && (
+				{figures.skipped > 0 && (
 					<Typography variant="body2" sx={{ mt: 2 }}>
-						{`Skipped (nothing changed): ${skippedCount} of the last ${runs} runs`}
+						{`Skipped (nothing changed): ${figures.skipped} of the last ${figures.runs} runs`}
 					</Typography>
 				)}
 				{findingSentences.map((sentence) => (
@@ -315,7 +217,8 @@ const RefreshHistorySection: React.FC = () => {
 		);
 	};
 
-	if (loading) {
+	// The history's own failure does not wait for the level names.
+	if (!loadFailed && (loading || levels.isLoading)) {
 		return (
 			<Box sx={{ display: "flex", justifyContent: "center", p: 3 }}>
 				<CircularProgress />
@@ -338,9 +241,9 @@ const RefreshHistorySection: React.FC = () => {
 					onChange={handleChange}
 				>
 					<MenuItem value={ALL_KEY}>All (Aggregate)</MenuItem>
-					{entityOptions.map((opt) => (
-						<MenuItem key={opt.key} value={opt.key}>
-							{opt.type}: {opt.entityName}
+					{units.map((unit) => (
+						<MenuItem key={unit.key} value={unit.key}>
+							{unit.label}
 						</MenuItem>
 					))}
 				</Select>

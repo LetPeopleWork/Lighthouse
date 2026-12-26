@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 
 namespace Lighthouse.Backend.API.DTO
 {
@@ -18,6 +19,9 @@ namespace Lighthouse.Backend.API.DTO
         public int EntityId { get; init; }
 
         public string EntityName { get; init; } = string.Empty;
+
+        /// <summary>The number of the level of the unit the refresh is about.</summary>
+        public int Level { get; init; }
 
         public int ItemCount { get; init; }
 
@@ -47,37 +51,44 @@ namespace Lighthouse.Backend.API.DTO
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public DateTime? LatestFullRunAt { get; init; }
 
-        public static List<RefreshLogDto> ListFor(IEnumerable<RefreshLog> rows)
+        public static List<RefreshLogDto> ListFor(IEnumerable<RefreshHistoryEntry> entries)
         {
-            var history = rows.ToList();
+            var history = entries.ToList();
 
             var latestWithFindings = history
+                .Select(entry => entry.Log)
                 .Where(row => row.Findings != null)
                 .GroupBy(row => (row.Type, row.EntityId))
                 .ToDictionary(entity => entity.Key, entity => entity.MaxBy(row => (row.ExecutedAt, row.Id))!);
 
-            return [.. history.Select(row => From(row, latestWithFindings.GetValueOrDefault((row.Type, row.EntityId))))];
+            return [.. history.Select(entry => From(entry, latestWithFindings.GetValueOrDefault((entry.Log.Type, entry.Log.EntityId))))];
         }
 
-        private static RefreshLogDto From(RefreshLog row, RefreshLog? latestWithFindings) => new()
+        private static RefreshLogDto From(RefreshHistoryEntry entry, RefreshLog? latestWithFindings)
         {
-            Id = row.Id,
-            Type = row.Type,
-            EntityId = row.EntityId,
-            EntityName = row.EntityName,
-            ItemCount = row.ItemCount,
-            Mode = row.Mode,
-            RecordsScanned = row.RecordsScanned,
-            RecordsFetched = row.RecordsFetched,
-            DurationMs = row.DurationMs,
-            ExecutedAt = row.ExecutedAt,
-            Success = row.Success,
-            Cancelled = row.Cancelled,
-            Skipped = row.Skipped,
-            RecordsWhoseLinksNamedMoreThanOneParent = row.RecordsWhoseLinksNamedMoreThanOneParent,
-            RecordsPlacedFromLinksNamingMoreThanOneParent = row.RecordsPlacedFromLinksNamingMoreThanOneParent,
-            LatestFullRunFindings = latestWithFindings?.Findings,
-            LatestFullRunAt = latestWithFindings?.ExecutedAt,
-        };
+            var row = entry.Log;
+
+            return new()
+            {
+                Id = row.Id,
+                Type = row.Type,
+                EntityId = row.EntityId,
+                EntityName = row.EntityName,
+                ItemCount = row.ItemCount,
+                Mode = row.Mode,
+                RecordsScanned = row.RecordsScanned,
+                RecordsFetched = row.RecordsFetched,
+                DurationMs = row.DurationMs,
+                ExecutedAt = row.ExecutedAt,
+                Success = row.Success,
+                Cancelled = row.Cancelled,
+                Skipped = row.Skipped,
+                RecordsWhoseLinksNamedMoreThanOneParent = row.RecordsWhoseLinksNamedMoreThanOneParent,
+                RecordsPlacedFromLinksNamingMoreThanOneParent = row.RecordsPlacedFromLinksNamingMoreThanOneParent,
+                LatestFullRunFindings = latestWithFindings?.Findings,
+                LatestFullRunAt = latestWithFindings?.ExecutedAt,
+                Level = entry.Level.ToNumber(),
+            };
+        }
     }
 }

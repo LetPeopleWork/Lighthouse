@@ -406,11 +406,10 @@ FodyWeavers.xsd
 /Lighthouse.Backend/Lighthouse.Backend/wwwroot/assets/*
 # Written wherever vitest is invoked from, not only the frontend root - a run started inside a
 # component directory drops them there, where a path-pinned rule never sees them.
-**/sonar-report.xml
+**/test-results.json
 Lighthouse.Frontend/coverage/*
 # Written from schema.graphql by every frontend build and test command
 Lighthouse.Frontend/src/generated/
-**/test-results.json
 test-timings-backend.csv
 test-timings-frontend.csv
 /Lighthouse.Backend/Lighthouse.Backend/wwwroot/index.html

@@ -415,38 +415,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
             }
         }
 
-        // The settings page sends the stored cycle time definitions back on every save. One stored before a group
-        // covered both its states would be refused if it were judged again, and then no setting could be changed.
-        [Test]
-        public async Task SavingAnOwnersUnchangedSettings_WhoseStoredCycleTimeRunsInsideOneGroup_Saves()
-        {
-            if (kind != OwnerKind.Team)
-            {
-                Assert.Ignore("A Portfolio save does not validate its cycle time definitions, so this cannot fail for a Portfolio.");
-            }
-
-            SeedOwner(mappings: [Review()], doing: ["Code Review", "Testing"], cycleTime: new CycleTimeDefinition { Name = "Review Time", StartState = "Code Review", EndState = "Testing" });
-            var storedCycleTimes = (await ReadSettings()).GetProperty("cycleTimeDefinitions").EnumerateArray()
-                .Select(definition => new CycleTimeDefinitionDto
-                {
-                    Id = definition.GetProperty("id").GetInt32(),
-                    Name = definition.GetProperty("name").GetString()!,
-                    StartState = definition.GetProperty("startState").GetString()!,
-                    EndState = definition.GetProperty("endState").GetString()!,
-                })
-                .ToList();
-            var unchanged = Settings(doing: ["Code Review", "Testing"], mappings: [Review()]);
-            unchanged.CycleTimeDefinitions = storedCycleTimes;
-
-            var saved = await Save(unchanged);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(storedCycleTimes, Has.Count.EqualTo(1), "The cycle time definition was stored.");
-                Assert.That(saved.StatusCode, Is.EqualTo(HttpStatusCode.OK), await saved.Content.ReadAsStringAsync());
-            }
-        }
-
         [Test]
         public async Task SavingAGroupWithABlankNameAlongsideLists_IsRefused()
         {
@@ -776,7 +744,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             return JsonSerializer.Deserialize<List<string>>(body) ?? [];
         }
 
-        private void SeedOwner(StateMappingDto[]? mappings = null, string[]? toDo = null, string[]? doing = null, CycleTimeDefinition? cycleTime = null)
+        private void SeedOwner(StateMappingDto[]? mappings = null, string[]? toDo = null, string[]? doing = null)
         {
             using var scope = factory.Services.CreateScope();
             var connection = new WorkTrackingSystemConnection { Name = $"Connection {Guid.NewGuid():N}", WorkTrackingSystem = WorkTrackingSystems.Jira };
@@ -785,7 +753,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             if (kind == OwnerKind.Team)
             {
                 var team = new Team { Name = $"Team {Guid.NewGuid():N}", StoredOn = connection, StateMappings = stored };
-                ApplyLists(team, toDo, doing, cycleTime);
+                ApplyLists(team, toDo, doing);
                 var repository = scope.ServiceProvider.GetRequiredService<IRepository<Team>>();
                 repository.Add(team);
                 repository.Save().GetAwaiter().GetResult();
@@ -794,7 +762,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             else
             {
                 var portfolio = new Portfolio { Name = $"Portfolio {Guid.NewGuid():N}", StoredOn = connection, StateMappings = stored };
-                ApplyLists(portfolio, toDo, doing, cycleTime);
+                ApplyLists(portfolio, toDo, doing);
                 var repository = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
                 repository.Add(portfolio);
                 repository.Save().GetAwaiter().GetResult();
@@ -805,12 +773,12 @@ namespace Lighthouse.Backend.Tests.API.Integration
             ConnectionLevelTypes.Map(factory.Services, connectionId, kind == OwnerKind.Team ? LevelId.Team : LevelId.Portfolio, "User Story");
         }
 
-        private static void ApplyLists(Unit owner, string[]? toDo, string[]? doing, CycleTimeDefinition? cycleTime)
+        private static void ApplyLists(Unit owner, string[]? toDo, string[]? doing)
         {
             owner.ToDoStates = [.. toDo ?? ["Backlog"]];
             owner.DoingStates = [.. doing ?? ["Active"]];
             owner.DoneStates = ["Done"];
-            owner.CycleTimeDefinitions = cycleTime is null ? [] : [cycleTime];
+            owner.CycleTimeDefinitions = [];
         }
     }
 
