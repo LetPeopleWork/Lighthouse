@@ -576,9 +576,9 @@ Charts of daily values are unchanged
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ProcessBehaviourChartsTest\.cs
 
-CountsAndChartsWithoutAMetricsServiceTest\.A\_process\_behaviour\_chart\_of\_daily\_values\_is\_judged\_against\_the\_baseline
+ProcessBehaviourChartsTest\.A\_process\_behaviour\_chart\_of\_daily\_values\_is\_judged\_against\_the\_baseline
 
 None.
 
@@ -606,9 +606,9 @@ A bad baseline is reported, never ignored
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ProcessBehaviourChartsTest\.cs
 
-CountsAndChartsWithoutAMetricsServiceTest\.A\_baseline\_that\_is\_not\_valid\_gives\_a\_chart\_with\_its\_reason\_and\_no\_points
+ProcessBehaviourChartsTest\.A\_baseline\_that\_is\_not\_valid\_gives\_a\_chart\_with\_its\_reason\_and\_no\_points
 
 None.
 
@@ -666,9 +666,9 @@ Estimation charts are unchanged
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/EstimationChartsTest\.cs
 
-CountsAndChartsWithoutAMetricsServiceTest\.The\_estimation\_charts\_place\_each\_estimate\_on\_its\_own\_item
+EstimationChartsTest\.The\_estimation\_charts\_place\_each\_estimate\_on\_its\_own\_item
 
 None.
 
@@ -786,9 +786,9 @@ The Cycle Time chart is unchanged
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ProcessBehaviourChartsTest\.cs
 
-CountsAndChartsWithoutAMetricsServiceTest\.The\_Cycle\_Time\_process\_behaviour\_chart\_counts\_days\_of\_the\_instance\_in\_closing\_order
+ProcessBehaviourChartsTest\.The\_Cycle\_Time\_process\_behaviour\_chart\_counts\_days\_of\_the\_instance\_in\_closing\_order
 
 None.
 
@@ -816,9 +816,9 @@ A baseline is judged by the instance's day or the day asked about
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ProcessBehaviourChartsTest\.cs
 
-CountsAndChartsWithoutAMetricsServiceTest\.A\_baseline\_is\_judged\_as\_of\_the\_day\_of\_the\_instance\_or\_the\_day\_asked\_about
+ProcessBehaviourChartsTest\.A\_baseline\_is\_judged\_as\_of\_the\_day\_of\_the\_instance\_or\_the\_day\_asked\_about
 
 None.
 

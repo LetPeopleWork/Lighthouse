@@ -5,23 +5,19 @@ using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Platform.Host;
-using Lighthouse.Backend.Tests.TestDoubles;
+using static Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.ChartTestData;
 
 namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 {
     /// <summary>
-    /// The counts per day, the comparisons with the previous period, the process behaviour charts, the Cycle Time
-    /// samples and the estimation charts, each asked without a metrics service. The instance is in Zurich, where
-    /// 22:00 UTC on a July day is already midnight of the next day.
+    /// The counts per day, the comparisons with the previous period, the percentiles and the Cycle Time samples, each
+    /// asked without a metrics service. The instance is in Zurich, where 22:00 UTC on a July day is already midnight
+    /// of the next day.
     /// </summary>
     [TestFixture]
     public class CountsAndChartsWithoutAMetricsServiceTest
     {
         private const string ReadyForRelease = "Ready for Release";
-
-        private static readonly TimeZoneInfo Zurich = TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich");
-
-        private static readonly FakeLighthouseClock FirstOfAugust = new(new DateTimeOffset(2026, 8, 1, 9, 0, 0, TimeSpan.Zero), Zurich);
 
         private static readonly int[][] FinishedPerDay = [[1, 3], [2], [4]];
 
@@ -31,22 +27,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
         private static readonly int[] AgePerDay = [1, 1, 2];
 
-        private static readonly int[] TwoFourTwoFour = [2, 4, 2, 4];
-
         private static readonly (int Percentile, int Value)[] PercentilesOfOneToTwenty = [(50, 10), (70, 14), (85, 17), (95, 19)];
-
-        private static readonly string[] ShownChartPoints =
-        [
-            "2026-07-20|1||101",
-            "2026-07-21|9|LargeChange|201,202,203,204,205,206,207,208,209",
-            "2026-07-22|0||",
-        ];
-
-        private static readonly string[] CycleTimeChartPoints =
-        [
-            "2026-07-20T09:00:00Z|20|LargeChange|32",
-            "2026-07-27T22:01:00Z|2||31",
-        ];
 
         [TestCase("GenerateThroughput")]
         [TestCase("GenerateCreationRunChart")]
@@ -176,97 +157,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         [Test]
-        public void A_process_behaviour_chart_of_daily_values_is_judged_against_the_baseline()
-        {
-            var unit = UnitWithBaseline(Day(1), Day(15));
-            var baselineDays = Enumerable.Range(0, 15).Select(day => ItemsNumbered(1000 + (day * 10), day % 2 == 0 ? 2 : 4)).ToList();
-            List<List<WorkItemBase>> shownDays = [ItemsNumbered(101, 1), ItemsNumbered(201, 9), []];
-            Func<DateTime, DateTime, Throughput> throughput = (start, _) => new Throughput([.. start == Day(1) ? baselineDays : shownDays]);
-            Func<DateTime, DateTime, RunChartData> runChart = (start, _) => new RunChartData((start == Day(1) ? baselineDays : shownDays).Index().ToDictionary(day => day.Index, day => day.Item));
-            Func<DateTime, DateTime, (int[] Values, int[][] WorkItemIdsPerDay)> ages = (start, _) =>
-            {
-                var days = start == Day(1) ? baselineDays : shownDays;
-                return ([.. days.Select(day => day.Count)], [.. days.Select(day => day.Select(item => item.Id).ToArray())]);
-            };
-
-            var charts = new[] { throughput, runChart, (Delegate)ages }
-                .Select(values => Ask<ProcessBehaviourChart>("ProcessBehaviourCharts", null, FirstOfAugust, unit, Day(20), Day(22), values));
-
-            using (Assert.EnterMultipleScope())
-            {
-                foreach (var chart in charts)
-                {
-                    Assert.That((chart.Status, chart.XAxisKind, chart.BaselineConfigured), Is.EqualTo((BaselineStatus.Ready, XAxisKind.Date, true)));
-                    Assert.That((chart.Average, chart.UpperNaturalProcessLimit, chart.LowerNaturalProcessLimit), Is.EqualTo((3, 8, 0)));
-                    Assert.That(Points(chart), Is.EqualTo(ShownChartPoints));
-                }
-            }
-        }
-
-        [Test]
-        public void The_Cycle_Time_process_behaviour_chart_counts_days_of_the_instance_in_closing_order()
-        {
-            var shown = new List<WorkItemBase>
-            {
-                Item(31, started: Utc(27, 21, 59), closed: Utc(27, 22, 1)),
-                Item(32, started: Utc(1, 9, 0), closed: Utc(20, 9, 0)),
-                new WorkItem { Id = 33, StateCategory = StateCategories.Doing, StartedDate = Utc(1, 9, 0) },
-            };
-            Func<DateTime, DateTime, IEnumerable<WorkItemBase>> closed = (start, _) => start == Day(1) ? BaselineItems() : shown;
-
-            var chart = Ask<ProcessBehaviourChart>("ProcessBehaviourCharts", null, FirstOfAugust, UnitWithBaseline(Day(1), Day(15)), Day(16), Day(31), closed);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That((chart.Status, chart.XAxisKind), Is.EqualTo((BaselineStatus.Ready, XAxisKind.DateTime)));
-                Assert.That((chart.Average, chart.UpperNaturalProcessLimit), Is.EqualTo((3, 8)));
-                Assert.That(Points(chart), Is.EqualTo(CycleTimeChartPoints), "Item 31 was started before midnight and closed after it, which is two days.");
-            }
-        }
-
-        [Test]
-        public void A_baseline_that_is_not_valid_gives_a_chart_with_its_reason_and_no_points()
-        {
-            var unit = UnitWithBaseline(Day(1), Day(11));
-            var days = new List<List<WorkItemBase>> { ItemsNumbered(1, 2) };
-            Func<DateTime, DateTime, Throughput> throughput = (_, _) => new Throughput([.. days]);
-            Func<DateTime, DateTime, RunChartData> runChart = (_, _) => new RunChartData(new Dictionary<int, List<WorkItemBase>> { [0] = days[0] });
-            Func<DateTime, DateTime, (int[] Values, int[][] WorkItemIdsPerDay)> ages = (_, _) => ([2], [[1, 2]]);
-            Func<DateTime, DateTime, IEnumerable<WorkItemBase>> closed = (_, _) => BaselineItems();
-            (Delegate Values, XAxisKind Axis)[] asked = [(throughput, XAxisKind.Date), (runChart, XAxisKind.Date), (ages, XAxisKind.Date), (closed, XAxisKind.DateTime)];
-
-            using (Assert.EnterMultipleScope())
-            {
-                foreach (var (values, axis) in asked)
-                {
-                    var chart = Ask<ProcessBehaviourChart>("ProcessBehaviourCharts", null, FirstOfAugust, unit, Day(20), Day(22), values);
-
-                    Assert.That((chart.Status, chart.StatusReason, chart.XAxisKind), Is.EqualTo((BaselineStatus.BaselineInvalid, "Baseline must be at least 14 days. Current: 10 days.", axis)));
-                    Assert.That(chart.BaselineConfigured, Is.True);
-                    Assert.That(chart.DataPoints, Is.Empty, "A baseline that is not valid must not be ignored.");
-                }
-            }
-        }
-
-        [Test]
-        public void A_baseline_is_judged_as_of_the_day_of_the_instance_or_the_day_asked_about()
-        {
-            var justAfterMidnightInZurich = new FakeLighthouseClock(new DateTimeOffset(2026, 7, 27, 22, 30, 0, TimeSpan.Zero), Zurich);
-            Func<DateTime, DateTime, Throughput> throughput = (_, _) => new Throughput([ItemsNumbered(1, 2)]);
-
-            var endingTomorrow = Ask<ProcessBehaviourChart>("ProcessBehaviourCharts", null, justAfterMidnightInZurich, UnitWithBaseline(Day(10), Day(29)), Day(28), Day(28), throughput);
-            var endingLater = Ask<ProcessBehaviourChart>("ProcessBehaviourCharts", null, justAfterMidnightInZurich, UnitWithBaseline(Day(10), Day(30)), Day(28), Day(28), throughput);
-            var askedAboutAnEarlierDay = Ask<ProcessBehaviourChart>("ProcessBehaviourCharts", null, FirstOfAugust, UnitWithBaseline(Day(1), Day(15)), Day(28), Day(28), throughput, new DateOnly(2026, 7, 10));
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(endingTomorrow.Status, Is.EqualTo(BaselineStatus.Ready), "It is 28 July on the instance, so a baseline may end on 29 July.");
-                Assert.That(endingLater.StatusReason, Is.EqualTo("Baseline end date must not be in the future."));
-                Assert.That(askedAboutAnEarlierDay.StatusReason, Is.EqualTo("Baseline end date must not be in the future."), "On 10 July the baseline had not ended yet.");
-            }
-        }
-
-        [Test]
         public void The_outlier_is_the_item_above_the_limit_of_the_baseline()
         {
             List<WorkItem> shown =
@@ -323,41 +213,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             }
         }
 
-        [Test]
-        public void The_estimation_charts_place_each_estimate_on_its_own_item()
-        {
-            var unit = new Team { Id = 1, Name = "Leaf unit", WorkTrackingSystemConnectionId = 7 };
-            unit.OwnEstimation(new EstimationBundle(5, "points", false, []));
-            var paired = new TeamOnItsConnection(unit, new WorkTrackingSystemConnection { Id = 7 });
-            List<WorkItemBase> items =
-            [
-                Estimated("3", Item(1, started: Utc(27, 21, 59), closed: Utc(27, 22, 1))),
-                Estimated("3", Item(2, started: Utc(20, 9, 0), closed: Utc(21, 9, 0))),
-                Estimated("8", Item(3, started: Utc(1, 9, 0), closed: Utc(5, 9, 0))),
-                Estimated("large", Item(4, started: Utc(1, 9, 0), closed: Utc(5, 9, 0))),
-            ];
-
-            var againstCycleTime = Ask<EstimationVsCycleTimeResponse>("EstimationCharts", null, FirstOfAugust, paired, items);
-            var sizes = Ask<FeatureSizeEstimationResponse>("EstimationCharts", null, FirstOfAugust, paired, items);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(againstCycleTime.DataPoints.Select(point => $"{string.Join(',', point.WorkItemIds)}|{point.EstimationNumericValue}|{point.EstimationDisplayValue}|{point.CycleTime}"),
-                    Is.EquivalentTo(new List<string> { "1,2|3|3|2", "3|8|8|5" }));
-                Assert.That(againstCycleTime.Diagnostics, Is.EqualTo(new EstimationVsCycleTimeDiagnostics(4, 3, 0, 1)));
-                Assert.That((againstCycleTime.Status, againstCycleTime.EstimationUnit), Is.EqualTo((EstimationVsCycleTimeStatus.Ready, "points")));
-                Assert.That(sizes.FeatureEstimations.Select(point => (point.FeatureId, point.EstimationNumericValue, point.EstimationDisplayValue)),
-                    Is.EqualTo(new List<(int, double, string)> { (1, 3, "3"), (2, 3, "3"), (3, 8, "8") }));
-            }
-        }
-
-        private static DateTime Day(int july) => new(2026, 7, july, 0, 0, 0, DateTimeKind.Utc);
-
-        private static DateTime Utc(int july, int hour, int minute) => new(2026, 7, july, hour, minute, 0, DateTimeKind.Utc);
-
-        private static WorkItem Item(int id, DateTime started, DateTime closed)
-            => new() { Id = id, StateCategory = StateCategories.Done, CreatedDate = started, StartedDate = started, ClosedDate = closed };
-
         private static List<WorkItem> ItemsAroundMidnight(string count)
         {
             (int Id, DateTime At)[] moments =
@@ -376,21 +231,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             })];
         }
 
-        private static List<WorkItemBase> ItemsNumbered(int first, int count)
-            => [.. Enumerable.Range(first, count).Select(id => new WorkItem { Id = id })];
-
-        private static List<WorkItem> BaselineItems()
-            => [.. TwoFourTwoFour.Select((days, index) => Item(index + 1, started: Utc((5 * index) + 6 - days, 9, 0), closed: Utc((5 * index) + 5, 9, 0)))];
-
-        private static Team UnitWithBaseline(DateTime start, DateTime end) => new()
-        {
-            Id = 1,
-            Name = "Leaf unit",
-            DoneItemsCutoffDays = 0,
-            ProcessBehaviourChartBaselineStartDate = start,
-            ProcessBehaviourChartBaselineEndDate = end,
-        };
-
         private static WorkItem Reached(int id, DateTime analysis, DateTime ready) => new()
         {
             Id = id,
@@ -404,17 +244,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             ],
         };
 
-        private static WorkItem Estimated(string estimate, WorkItem item)
-        {
-            item.AdditionalFieldValues[5] = estimate;
-            return item;
-        }
-
         private static List<PercentileValue> Percentiles(int median, int eightyFifth)
             => [new PercentileValue(50, median), new PercentileValue(85, eightyFifth)];
-
-        private static IEnumerable<string> Points(ProcessBehaviourChart chart)
-            => chart.DataPoints.Select(point => $"{point.XValue}|{point.YValue}|{string.Join(',', point.SpecialCauses)}|{string.Join(',', point.WorkItemIds)}");
 
         // The classes are found by name and their methods by what they take and return, so that a missing one is a
         // failed check that says what is missing instead of a test project that does not compile. A method name is

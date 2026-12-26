@@ -282,8 +282,8 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "CountsAndChartsWithoutAMetricsServiceTest.A_process_behaviour_chart_of_daily_values_is_judged_against_the_baseline",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
+"test": "ProcessBehaviourChartsTest.A_process_behaviour_chart_of_daily_values_is_judged_against_the_baseline",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviourChartsTest.cs"
 },
 "expected": "F394",
 "stimulus": "F393",
@@ -295,8 +295,8 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "CountsAndChartsWithoutAMetricsServiceTest.A_baseline_that_is_not_valid_gives_a_chart_with_its_reason_and_no_points",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
+"test": "ProcessBehaviourChartsTest.A_baseline_that_is_not_valid_gives_a_chart_with_its_reason_and_no_points",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviourChartsTest.cs"
 },
 "expected": "F378",
 "stimulus": "F396",
@@ -321,8 +321,8 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "CountsAndChartsWithoutAMetricsServiceTest.The_estimation_charts_place_each_estimate_on_its_own_item",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
+"test": "EstimationChartsTest.The_estimation_charts_place_each_estimate_on_its_own_item",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/EstimationChartsTest.cs"
 },
 "expected": "F400",
 "stimulus": "F384",
@@ -377,8 +377,8 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "CountsAndChartsWithoutAMetricsServiceTest.The_Cycle_Time_process_behaviour_chart_counts_days_of_the_instance_in_closing_order",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
+"test": "ProcessBehaviourChartsTest.The_Cycle_Time_process_behaviour_chart_counts_days_of_the_instance_in_closing_order",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviourChartsTest.cs"
 },
 "expected": "F411",
 "stimulus": "F410",
@@ -390,8 +390,8 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "CountsAndChartsWithoutAMetricsServiceTest.A_baseline_is_judged_as_of_the_day_of_the_instance_or_the_day_asked_about",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
+"test": "ProcessBehaviourChartsTest.A_baseline_is_judged_as_of_the_day_of_the_instance_or_the_day_asked_about",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviourChartsTest.cs"
 },
 "expected": "F414",
 "stimulus": "F413",
