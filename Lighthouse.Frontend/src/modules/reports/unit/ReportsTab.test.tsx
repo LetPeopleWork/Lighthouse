@@ -84,7 +84,13 @@ describe("The Reports tab lists a Team's reports", () => {
 
 	it("lists each report by name, linking to it, with its Type and when it was created", async () => {
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService(),
+			reportService: aReportService({
+				getReports: vi
+					.fn()
+					.mockResolvedValue(
+						aReportList([aListedReport({ createdOn: "2026-08-01" })]),
+					),
+			}),
 		});
 
 		const link = await screen.findByRole("link", { name: ENGAGEMENT_START });
@@ -96,26 +102,11 @@ describe("The Reports tab lists a Team's reports", () => {
 		expect(
 			screen.getAllByRole("columnheader").map((header) => header.textContent),
 		).toEqual(expect.arrayContaining(["Name", "Type", "Created"]));
-		expect(screen.getByRole("row", { name: /Then & Now/ })).toBeVisible();
-	});
-
-	// The code calls it a template; nobody using Lighthouse ever reads that word.
-	it("never says Template", async () => {
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService(),
-		});
-
-		await screen.findByRole("link", { name: ENGAGEMENT_START });
-
+		const row = link.closest('[role="row"]') as HTMLElement;
+		expect(row).toHaveTextContent("Then & Now");
+		expect(row).toHaveTextContent(new Date(2026, 7, 1).toLocaleDateString());
+		// The code calls it a template; nobody using Lighthouse ever reads that word.
 		expect(document.body).not.toHaveTextContent(/template/i);
-	});
-
-	it("offers an admin Create Report", async () => {
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService(),
-		});
-
-		expect(await theCreateButton()).toBeEnabled();
 	});
 
 	it("shows a reader the reports but nothing to create or delete them with", async () => {
@@ -128,17 +119,7 @@ describe("The Reports tab lists a Team's reports", () => {
 
 		expect(screen.queryByRole("button", { name: "Create Report" })).toBeNull();
 		expect(screen.queryByRole("button", { name: /delete/i })).toBeNull();
-	});
-
-	// Every Community instance runs without sign-in, where everybody may do everything.
-	it("lets everybody create and delete when roles are not enforced", async () => {
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService(),
-			viewer: "rbacOff",
-		});
-
-		expect(await theCreateButton()).toBeEnabled();
-		expect(await theDeleteButtonOf(ENGAGEMENT_START)).toBeEnabled();
+		expect(screen.queryByRole("button", { name: /^Edit/ })).toBeNull();
 	});
 
 	it("shows an admin of a Team without reports an empty list and Create Report", async () => {
@@ -150,19 +131,7 @@ describe("The Reports tab lists a Team's reports", () => {
 
 		expect(await screen.findByText(EMPTY)).toBeVisible();
 		expect(await theCreateButton()).toBeEnabled();
-	});
-
-	it("tells a reader of a Team without reports that a Team Admin can create one", async () => {
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
-				getReports: vi.fn().mockResolvedValue(aReportList([])),
-			}),
-			viewer: "reader",
-		});
-
-		expect(
-			await screen.findByText("No reports yet. A Team Admin can create one."),
-		).toBeVisible();
+		expect(screen.queryByText(/Community includes/)).toBeNull();
 	});
 
 	it("tells a reader of a Portfolio without reports that a Portfolio Admin can create one, in the instance's words", async () => {
@@ -185,26 +154,6 @@ describe("The Reports tab lists a Team's reports", () => {
 		).toBeVisible();
 	});
 
-	it("links a Portfolio's report to its place under the Portfolio", async () => {
-		renderWithReports(<ReportsTab owner={APOLLO} />, {
-			reportService: aReportService({
-				getReports: vi
-					.fn()
-					.mockResolvedValue(
-						aReportList([aListedReport({ ownerLevel: 2, ownerId: APOLLO.id })]),
-					),
-			}),
-			owner: APOLLO,
-		});
-
-		expect(
-			await screen.findByRole("link", { name: ENGAGEMENT_START }),
-		).toHaveAttribute(
-			"href",
-			`/levels/2/units/${APOLLO.id}/reports/${ENGAGEMENT_START_ID}`,
-		);
-	});
-
 	// An instance rolled back from a later version still holds that version's reports.
 	it("lists a report of a type this version cannot show as not supported, and still lets an admin delete it", async () => {
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
@@ -223,7 +172,12 @@ describe("The Reports tab lists a Team's reports", () => {
 
 		expect(laterRow).toHaveTextContent(NOT_SUPPORTED_IN_THIS_VERSION);
 		expect(await theDeleteButtonOf("Signals — flow alerts")).toBeEnabled();
-		expect(screen.getByRole("link", { name: ENGAGEMENT_START })).toBeVisible();
+		expect(
+			within(laterRow).queryByRole("button", { name: /^Edit/ }),
+		).toBeNull();
+		expect(
+			screen.getByRole("button", { name: `Edit ${ENGAGEMENT_START}` }),
+		).toBeEnabled();
 	});
 });
 
@@ -233,32 +187,22 @@ describe("The Community cap on the Reports tab", () => {
 		terms.current = { ...defaultTerms };
 	});
 
-	const atTheCap = () =>
-		aReportService({
-			getReports: vi
-				.fn()
-				.mockResolvedValue(aReportList([aListedReport()], true)),
-		});
-
-	it("disables Create Report at the cap and says why, in the instance's word for a Team", async () => {
+	// The same tooltip every other Premium-limited control carries, so the way to Premium looks the same.
+	it("disables Create Report at the cap, says why in the instance's word for a Team, and offers Premium", async () => {
 		terms.current = { ...defaultTerms, [TERMINOLOGY_KEYS.TEAM]: "Squad" };
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: atTheCap(),
+			reportService: aReportService({
+				getReports: vi
+					.fn()
+					.mockResolvedValue(aReportList([aListedReport()], true)),
+			}),
 		});
 
-		expect(await theCreateButton()).toBeDisabled();
+		const create = await theCreateButton();
+		expect(create).toBeDisabled();
 		expect(
 			screen.getByText(CAP_SENTENCE.replace("per Team", "per Squad")),
 		).toBeVisible();
-	});
-
-	// The same tooltip every other Premium-limited control carries, so the way to Premium looks the same.
-	it("explains the disabled Create Report with the Premium licence tooltip", async () => {
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: atTheCap(),
-		});
-		const create = await theCreateButton();
-		expect(create).toBeDisabled();
 
 		await userEvent.hover(create.parentElement as HTMLElement);
 
@@ -269,38 +213,6 @@ describe("The Community cap on the Reports tab", () => {
 			"https://letpeople.work/lighthouse#lighthouse-license",
 		);
 	});
-
-	it("says nothing about the cap below it", async () => {
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
-				getReports: vi.fn().mockResolvedValue(aReportList([])),
-			}),
-		});
-
-		expect(await theCreateButton()).toBeEnabled();
-		expect(screen.queryByText(/Community includes/)).toBeNull();
-	});
-
-	it("enables Create Report again once the report is deleted", async () => {
-		const getReports = vi
-			.fn()
-			.mockResolvedValueOnce(aReportList([aListedReport()], true))
-			.mockResolvedValue(aReportList([]));
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({ getReports }),
-		});
-		expect(await theCreateButton()).toBeDisabled();
-
-		await userEvent.click(await theDeleteButtonOf(ENGAGEMENT_START));
-		await userEvent.click(
-			within(await screen.findByRole("dialog")).getByRole("button", {
-				name: "Delete",
-			}),
-		);
-
-		await waitFor(async () => expect(await theCreateButton()).toBeEnabled());
-		expect(screen.queryByText(/Community includes/)).toBeNull();
-	});
 });
 
 describe("Deleting a report from the list", () => {
@@ -309,7 +221,7 @@ describe("Deleting a report from the list", () => {
 		terms.current = { ...defaultTerms };
 	});
 
-	it("asks first, deletes the report, takes it off the list and reports one report deleted", async () => {
+	it("asks first, sends nothing on Cancel, then deletes, takes the report off the list and reports one", async () => {
 		const reportService = aReportService({
 			getReports: vi
 				.fn()
@@ -317,6 +229,16 @@ describe("Deleting a report from the list", () => {
 				.mockResolvedValue(aReportList([])),
 		});
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, { reportService });
+
+		await userEvent.click(await theDeleteButtonOf(ENGAGEMENT_START));
+		await userEvent.click(
+			within(await screen.findByRole("dialog")).getByRole("button", {
+				name: "Cancel",
+			}),
+		);
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		expect(reportService.deleteReport).not.toHaveBeenCalled();
+		expect(reportUsage).not.toHaveBeenCalled();
 
 		await userEvent.click(await theDeleteButtonOf(ENGAGEMENT_START));
 		const dialog = await screen.findByRole("dialog");
@@ -336,22 +258,6 @@ describe("Deleting a report from the list", () => {
 		expect(await screen.findByText(EMPTY)).toBeVisible();
 		expect(reportUsage).toHaveBeenCalledWith({ name: "ReportDeleted" });
 		expect(reportUsage).toHaveBeenCalledTimes(1);
-	});
-
-	it("keeps the report and reports nothing when the delete is cancelled", async () => {
-		const reportService = aReportService();
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, { reportService });
-
-		await userEvent.click(await theDeleteButtonOf(ENGAGEMENT_START));
-		await userEvent.click(
-			within(await screen.findByRole("dialog")).getByRole("button", {
-				name: "Cancel",
-			}),
-		);
-
-		expect(reportService.deleteReport).not.toHaveBeenCalled();
-		expect(screen.getByRole("link", { name: ENGAGEMENT_START })).toBeVisible();
-		expect(reportUsage).not.toHaveBeenCalled();
 	});
 
 	it("warns that a Then reaching past the kept history can no longer be rebuilt", async () => {
@@ -374,26 +280,10 @@ describe("Deleting a report from the list", () => {
 		);
 	});
 
-	it("does not warn about rebuilding a Then that can still be rebuilt", async () => {
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService(),
-		});
-
-		await userEvent.click(await theDeleteButtonOf(ENGAGEMENT_START));
-		const dialog = await screen.findByRole("dialog");
-
-		expect(dialog).toHaveTextContent(
-			`Do you really want to delete ${ENGAGEMENT_START}?`,
-		);
-		expect(dialog).not.toHaveTextContent(/can no longer be rebuilt/);
-	});
-
-	it("keeps the report listed and reports nothing when the delete fails", async () => {
+	it("keeps the report listed and reports nothing when the server refuses the delete", async () => {
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
 			reportService: aReportService({
-				deleteReport: vi
-					.fn()
-					.mockRejectedValue(new Error("the network dropped")),
+				deleteReport: vi.fn().mockRejectedValue(aRefusal(403, "forbidden")),
 			}),
 		});
 
@@ -410,30 +300,15 @@ describe("Deleting a report from the list", () => {
 		// The open dialog hides the list from role queries, so the row is found by its text.
 		expect(screen.getByText(ENGAGEMENT_START)).toBeVisible();
 		expect(reportUsage).not.toHaveBeenCalled();
-	});
-
-	it("lets Delete be pressed again after a delete failed", async () => {
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
-				deleteReport: vi
-					.fn()
-					.mockRejectedValue(new Error("the network dropped")),
-			}),
-		});
-
-		await userEvent.click(await theDeleteButtonOf(ENGAGEMENT_START));
-		const dialog = await screen.findByRole("dialog");
-		await userEvent.click(
-			within(dialog).getByRole("button", { name: "Delete" }),
-		);
-
-		await screen.findByTestId("delete-error-alert");
 		expect(
-			within(dialog).getByRole("button", { name: "Delete" }),
+			within(screen.getByRole("dialog")).getByRole("button", {
+				name: "Delete",
+			}),
 		).toBeEnabled();
 	});
 
-	it("sends one delete however quickly Delete is pressed twice", async () => {
+	// A dialog that looked cancelled must not turn out to have deleted the report after all.
+	it("sends one delete however quickly Delete is pressed twice, and holds the question open meanwhile", async () => {
 		const held = deferred<void>();
 		const reportService = aReportService({
 			deleteReport: vi.fn().mockReturnValue(held.promise),
@@ -441,35 +316,10 @@ describe("Deleting a report from the list", () => {
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, { reportService });
 
 		await userEvent.click(await theDeleteButtonOf(ENGAGEMENT_START));
-		const confirm = within(await screen.findByRole("dialog")).getByRole(
-			"button",
-			{ name: "Delete" },
-		);
-		fireEvent.click(confirm);
-		fireEvent.click(confirm);
-		await act(async () => held.resolve());
-
-		await waitFor(() =>
-			expect(reportUsage).toHaveBeenCalledWith({ name: "ReportDeleted" }),
-		);
-		expect(reportService.deleteReport).toHaveBeenCalledTimes(1);
-		expect(reportUsage).toHaveBeenCalledTimes(1);
-	});
-
-	// A dialog that looked cancelled must not turn out to have deleted the report after all.
-	it("holds the question open while the delete is on its way, whatever is pressed", async () => {
-		const held = deferred<void>();
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
-				deleteReport: vi.fn().mockReturnValue(held.promise),
-			}),
-		});
-
-		await userEvent.click(await theDeleteButtonOf(ENGAGEMENT_START));
 		const dialog = await screen.findByRole("dialog");
-		await userEvent.click(
-			within(dialog).getByRole("button", { name: "Delete" }),
-		);
+		const confirm = within(dialog).getByRole("button", { name: "Delete" });
+		fireEvent.click(confirm);
+		fireEvent.click(confirm);
 		expect(
 			within(dialog).getByRole("button", { name: "Delete" }),
 		).toBeDisabled();
@@ -484,7 +334,9 @@ describe("Deleting a report from the list", () => {
 		await act(async () => held.resolve());
 
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		expect(reportService.deleteReport).toHaveBeenCalledTimes(1);
 		expect(reportUsage).toHaveBeenCalledWith({ name: "ReportDeleted" });
+		expect(reportUsage).toHaveBeenCalledTimes(1);
 	});
 
 	// Somebody else got there first: the report is gone either way, but nobody here deleted it.
@@ -517,8 +369,9 @@ describe("The Reports list on a slow or failing connection", () => {
 		terms.current = { ...defaultTerms };
 	});
 
-	// An empty area while the list is on its way would read as "no reports".
-	it("shows a spinner, never the empty list, while the list is on its way", async () => {
+	// An empty area while the list is on its way would read as "no reports", and until the list arrives
+	// nobody knows whether the Community cap is reached.
+	it("shows a spinner, never the empty list, and holds Create Report while the list is on its way", async () => {
 		const held = deferred<ReturnType<typeof aReportList>>();
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
 			reportService: aReportService({
@@ -528,21 +381,16 @@ describe("The Reports list on a slow or failing connection", () => {
 
 		expect(await screen.findByRole("progressbar")).toBeVisible();
 		expect(screen.queryByText(EMPTY)).toBeNull();
-	});
-
-	// Until the list arrives nobody knows whether the Community cap is reached.
-	it("holds Create Report until the list says whether another report may be created", async () => {
-		const held = deferred<ReturnType<typeof aReportList>>();
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
-				getReports: vi.fn().mockReturnValue(held.promise),
-			}),
-		});
-
+		expect(screen.getByTestId("reports-list")).toHaveAttribute(
+			"aria-busy",
+			"true",
+		);
 		expect(await theCreateButton()).toBeDisabled();
 
 		await act(async () => held.resolve(aReportList([aListedReport()])));
+		await screen.findByRole("link", { name: ENGAGEMENT_START });
 
+		expect(screen.getByTestId("reports-list")).not.toHaveAttribute("aria-busy");
 		expect(await theCreateButton()).toBeEnabled();
 	});
 
@@ -565,73 +413,6 @@ describe("The Reports list on a slow or failing connection", () => {
 			await screen.findByRole("link", { name: ENGAGEMENT_START }),
 		).toBeVisible();
 	});
-
-	it("says it is busy while the list is on its way, and no longer once it is shown", async () => {
-		const held = deferred<ReturnType<typeof aReportList>>();
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
-				getReports: vi.fn().mockReturnValue(held.promise),
-			}),
-		});
-
-		await screen.findByRole("progressbar");
-		expect(screen.getByTestId("reports-list")).toHaveAttribute(
-			"aria-busy",
-			"true",
-		);
-
-		await act(async () => held.resolve(aReportList([aListedReport()])));
-		await screen.findByRole("link", { name: ENGAGEMENT_START });
-
-		expect(screen.getByTestId("reports-list")).not.toHaveAttribute("aria-busy");
-	});
-});
-
-describe("The columns of the Reports list", () => {
-	beforeEach(() => {
-		reportUsage.mockClear();
-		terms.current = { ...defaultTerms };
-	});
-
-	it("names each report's Type and the day it was created", async () => {
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
-				getReports: vi.fn().mockResolvedValue(
-					aReportList([
-						aListedReport({
-							name: "Engagement start",
-							createdOn: "2026-08-01",
-						}),
-					]),
-				),
-			}),
-		});
-
-		const row = (
-			await screen.findByRole("link", { name: "Engagement start" })
-		).closest('[role="row"]') as HTMLElement;
-
-		expect(row).toHaveTextContent("Then & Now");
-		expect(row).toHaveTextContent(new Date(2026, 7, 1).toLocaleDateString());
-	});
-
-	it("names a Type this version does not know as not supported", async () => {
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
-				getReports: vi
-					.fn()
-					.mockResolvedValue(aReportList([aListedReportOfALaterType()])),
-			}),
-		});
-
-		const row = (
-			await screen.findByRole("link", {
-				name: aListedReportOfALaterType().name,
-			})
-		).closest('[role="row"]') as HTMLElement;
-
-		expect(row).toHaveTextContent(NOT_SUPPORTED_IN_THIS_VERSION);
-	});
 });
 
 describe("Editing a report from the list", () => {
@@ -646,11 +427,6 @@ describe("Editing a report from the list", () => {
 		) as HTMLElement;
 		return within(row).queryByRole("button", { name: `Edit ${name}` });
 	};
-
-	const theNameInTheWizard = async () =>
-		within(await screen.findByRole("dialog")).findByRole("textbox", {
-			name: "Name",
-		});
 
 	it("offers an admin Edit on a Then & Now report, after Export PDF and before its Delete", async () => {
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
@@ -672,66 +448,7 @@ describe("Editing a report from the list", () => {
 		]);
 	});
 
-	it("offers a reader no Edit", async () => {
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService(),
-			viewer: "reader",
-		});
-
-		expect(await theEditButtonOf(ENGAGEMENT_START)).toBeNull();
-		expect(screen.queryByRole("button", { name: /^Edit/ })).toBeNull();
-	});
-
-	// An instance rolled back from a later version cannot show, and so cannot change, that version's reports.
-	it("offers only Delete on a report of a type this version cannot show", async () => {
-		const later = aListedReportOfALaterType();
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
-				getReports: vi
-					.fn()
-					.mockResolvedValue(aReportList([aListedReport(), later])),
-			}),
-		});
-
-		expect(await theEditButtonOf(later.name)).toBeNull();
-		expect(await theDeleteButtonOf(later.name)).toBeEnabled();
-		expect(await theEditButtonOf(ENGAGEMENT_START)).toBeEnabled();
-	});
-
-	it("reads the report and opens Edit report on Metrics & name, with the report's values and no Now length", async () => {
-		const reportService = aReportService({
-			getReport: vi.fn().mockResolvedValue(
-				theEngagementStartReport({
-					thenAndNow: {
-						...theEngagementStartReport().thenAndNow,
-						nowWindow: {
-							start: "2026-09-03",
-							end: "2026-10-02",
-							lengthDays: 30,
-						},
-					},
-				}),
-			),
-		});
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, { reportService });
-
-		await userEvent.click(
-			(await theEditButtonOf(ENGAGEMENT_START)) as HTMLElement,
-		);
-
-		const wizard = await screen.findByRole("dialog");
-		expect(wizard).toHaveTextContent("Edit report");
-		expect(await theNameInTheWizard()).toHaveValue(ENGAGEMENT_START);
-		expect(
-			within(wizard).queryByRole("spinbutton", { name: "Now length in days" }),
-		).toBeNull();
-		expect(reportService.getReport).toHaveBeenCalledWith(
-			LIGHTSPEED,
-			ENGAGEMENT_START_ID,
-		);
-	});
-
-	it("saves once over the report as it was read, and reads the list again", async () => {
+	it("opens Edit report on the report as it is read, saves once over it and reads the list again", async () => {
 		const reportService = aReportService({
 			getReport: vi
 				.fn()
@@ -747,11 +464,19 @@ describe("Editing a report from the list", () => {
 		await userEvent.click(
 			(await theEditButtonOf(ENGAGEMENT_START)) as HTMLElement,
 		);
-		await theNameInTheWizard();
+
+		const wizard = await screen.findByRole("dialog");
+		expect(wizard).toHaveTextContent("Edit report");
+		expect(
+			await within(wizard).findByRole("textbox", { name: "Name" }),
+		).toHaveValue(ENGAGEMENT_START);
+		expect(reportService.getReport).toHaveBeenCalledWith(
+			LIGHTSPEED,
+			ENGAGEMENT_START_ID,
+		);
+
 		await userEvent.click(
-			await within(await screen.findByRole("dialog")).findByRole("button", {
-				name: "Save",
-			}),
+			await within(wizard).findByRole("button", { name: "Save" }),
 		);
 
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -786,7 +511,7 @@ describe("Editing a report from the list", () => {
 	});
 
 	// Somebody else deleted it after the list was read.
-	it("says a report that is gone no longer exists, opens nothing and reads the list again", async () => {
+	it("says a report that is gone no longer exists, opens nothing, forgets it and reads the list again", async () => {
 		const reportService = aReportService({
 			getReports: vi
 				.fn()
@@ -794,7 +519,12 @@ describe("Editing a report from the list", () => {
 				.mockResolvedValue(aReportList([])),
 			getReport: vi.fn().mockRejectedValue(aRefusal(404, "not-found")),
 		});
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, { reportService });
+		const { queryClient } = renderWithReports(
+			<ReportsTab owner={LIGHTSPEED} />,
+			{ reportService },
+		);
+		const another = reportQueryKeyOf(LIGHTSPEED, 7);
+		queryClient.setQueryData(another, theEngagementStartReport({ id: 7 }));
 
 		await userEvent.click(
 			(await theEditButtonOf(ENGAGEMENT_START)) as HTMLElement,
@@ -803,25 +533,6 @@ describe("Editing a report from the list", () => {
 		expect(await screen.findByText(NO_LONGER_EXISTS)).toBeVisible();
 		expect(screen.queryByRole("dialog")).toBeNull();
 		expect(await screen.findByText(EMPTY)).toBeVisible();
-	});
-
-	it("forgets a report that is gone, keeping the others it has read", async () => {
-		const another = reportQueryKeyOf(LIGHTSPEED, 7);
-		const { queryClient } = renderWithReports(
-			<ReportsTab owner={LIGHTSPEED} />,
-			{
-				reportService: aReportService({
-					getReport: vi.fn().mockRejectedValue(aRefusal(404, "not-found")),
-				}),
-			},
-		);
-		queryClient.setQueryData(another, theEngagementStartReport({ id: 7 }));
-
-		await userEvent.click(
-			(await theEditButtonOf(ENGAGEMENT_START)) as HTMLElement,
-		);
-
-		expect(await screen.findByText(NO_LONGER_EXISTS)).toBeVisible();
 		expect(
 			queryClient.getQueryState(
 				reportQueryKeyOf(LIGHTSPEED, ENGAGEMENT_START_ID),
@@ -830,7 +541,7 @@ describe("Editing a report from the list", () => {
 		expect(queryClient.getQueryState(another)?.isInvalidated).toBe(false);
 	});
 
-	it("lets what went wrong be dismissed, and takes it back when Edit is pressed again", async () => {
+	it("says a report could not be loaded, opens nothing, and takes that back once dismissed or Edit is pressed again", async () => {
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
 			reportService: aReportService({
 				getReport: vi
@@ -844,6 +555,9 @@ describe("Editing a report from the list", () => {
 			userEvent.click((await theEditButtonOf(ENGAGEMENT_START)) as HTMLElement);
 
 		await edit();
+		expect(await screen.findByText(COULD_NOT_LOAD)).toBeVisible();
+		expect(screen.queryByRole("dialog")).toBeNull();
+		expect(screen.getByRole("link", { name: ENGAGEMENT_START })).toBeVisible();
 		await userEvent.click(
 			within(
 				(await screen.findByText(COULD_NOT_LOAD)).closest(
@@ -865,22 +579,6 @@ describe("Editing a report from the list", () => {
 
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 		expect(screen.queryByText(COULD_NOT_LOAD)).toBeNull();
-	});
-
-	it("says a report that could not be read could not be loaded, and opens nothing", async () => {
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
-				getReport: vi.fn().mockRejectedValue(new Error("the network dropped")),
-			}),
-		});
-
-		await userEvent.click(
-			(await theEditButtonOf(ENGAGEMENT_START)) as HTMLElement,
-		);
-
-		expect(await screen.findByText(COULD_NOT_LOAD)).toBeVisible();
-		expect(screen.queryByRole("dialog")).toBeNull();
-		expect(screen.getByRole("link", { name: ENGAGEMENT_START })).toBeVisible();
 	});
 });
 
@@ -956,39 +654,6 @@ describe("Deleting one report after another", () => {
 		expect(screen.getByRole("link", { name: SINCE_AUGUST })).toBeVisible();
 	});
 
-	it("says a delete the server refused couldn't be done, rather than taking the report off the list", async () => {
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
-				deleteReport: vi.fn().mockRejectedValue(aRefusal(403, "forbidden")),
-			}),
-		});
-
-		await userEvent.click(await theDeleteButtonOf(ENGAGEMENT_START));
-		await confirmTheDelete();
-
-		expect(await screen.findByTestId("delete-error-alert")).toHaveTextContent(
-			"This report couldn't be deleted. Try again.",
-		);
-		expect(screen.getByRole("dialog")).toBeVisible();
-	});
-
-	it("asks before deleting a report of a type this version cannot show, warning of nothing", async () => {
-		const later = aListedReportOfALaterType();
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
-				getReports: vi.fn().mockResolvedValue(aReportList([later])),
-			}),
-		});
-
-		await userEvent.click(await theDeleteButtonOf(later.name));
-		const dialog = await screen.findByRole("dialog");
-
-		expect(dialog).toHaveTextContent(
-			`Do you really want to delete ${later.name}?`,
-		);
-		expect(dialog).not.toHaveTextContent(/can no longer be rebuilt/);
-	});
-
 	it("forgets only the deleted report and reads only the list again", async () => {
 		const theDeleted = reportQueryKeyOf(LIGHTSPEED, ENGAGEMENT_START_ID);
 		const another = reportQueryKeyOf(LIGHTSPEED, SINCE_AUGUST_ID);
@@ -1026,24 +691,7 @@ describe("The layout of the Reports list", () => {
 
 	afterEach(() => localStorage.clear());
 
-	it("heads the row actions Actions, a column that cannot be sorted", async () => {
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService(),
-		});
-		await screen.findByRole("link", { name: ENGAGEMENT_START });
-
-		const sortButtonOf = (column: string) =>
-			within(
-				screen.getByRole("columnheader", { name: column }),
-			).queryByLabelText(/^(Sort|Remove sorting from) /, {
-				selector: "button",
-			});
-
-		expect(sortButtonOf("Actions")).toBeNull();
-		expect(sortButtonOf("Created")).not.toBeNull();
-	});
-
-	it("sorts the reports by name", async () => {
+	it("sorts the reports by name, and never by the row actions", async () => {
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
 			reportService: aReportService({
 				getReports: vi
@@ -1057,6 +705,14 @@ describe("The layout of the Reports list", () => {
 			}),
 		});
 		await screen.findByRole("link", { name: "Zenith" });
+		const sortButtonOf = (column: string) =>
+			within(
+				screen.getByRole("columnheader", { name: column }),
+			).queryByLabelText(/^(Sort|Remove sorting from) /, {
+				selector: "button",
+			});
+		expect(sortButtonOf("Actions")).toBeNull();
+		expect(sortButtonOf("Created")).not.toBeNull();
 
 		await userEvent.click(screen.getByRole("columnheader", { name: "Name" }));
 

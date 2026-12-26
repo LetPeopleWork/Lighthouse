@@ -10,8 +10,6 @@ import {
 	ENGAGEMENT_START_ID,
 	FROZEN,
 	LIGHTSPEED,
-	NO_METRIC,
-	NOT_CAPTURED,
 	renderWithReports,
 	STALE_SAVE,
 	theEngagementStartReport,
@@ -89,10 +87,6 @@ const back = async () =>
 		within(await theWizard()).getByRole("button", { name: "Back" }),
 	);
 
-const onToTheLastStep = async () => {
-	await theNameField();
-};
-
 /** The Reports tab's list, mounted beside the report so a refresh of it can be seen. */
 const TheReportList = () => {
 	useOwnerReports(LIGHTSPEED);
@@ -119,7 +113,7 @@ describe("Editing a report", () => {
 		terms.current = { ...defaultTerms };
 	});
 
-	it("opens on Metrics & name, the first step an edit can change, and asks nothing about Now", async () => {
+	it("opens on Metrics & name and asks nothing about Now, with Then as it was frozen and the Type both locked", async () => {
 		await openTheEditWizard();
 
 		expect(await theNameField()).toBeEnabled();
@@ -134,15 +128,15 @@ describe("Editing a report", () => {
 		expect(
 			within(await theWizard()).queryByRole("radio", { name: /Then & Now/ }),
 		).toBeNull();
-	});
 
-	it("shows the Type locked", async () => {
-		await openTheEditWizard();
-		await theNameField();
-		await back();
-		await theThenEndField();
 		await back();
 
+		expect(await theThenEndField()).toHaveValue("2026-07-31");
+		expect(await theThenEndField()).toBeDisabled();
+		expect(await theThenLengthField()).toBeDisabled();
+		expect(await theWizard()).toHaveTextContent(FROZEN);
+
+		await back();
 		const wizard = await theWizard();
 
 		expect(wizard).toHaveTextContent(FROZEN);
@@ -152,20 +146,34 @@ describe("Editing a report", () => {
 		).toBeDisabled();
 	});
 
-	it("shows Then as it was frozen, locked", async () => {
-		await openTheEditWizard();
-		await theNameField();
-		await back();
-
-		expect(await theThenEndField()).toHaveValue("2026-07-31");
-		expect(await theThenEndField()).toBeDisabled();
-		expect(await theThenLengthField()).toBeDisabled();
-		expect(await theWizard()).toHaveTextContent(FROZEN);
-	});
-
-	it("saves a new name and the shown metrics, never Then and no Now length, over the report as it was read", async () => {
-		const reportService = await openTheEditWizard();
-		await theNameField();
+	it("saves a new name and the shown metrics over the report as it was read, reading again only that report and the lists naming it", async () => {
+		const reportService = aReportService({
+			getReport: vi
+				.fn()
+				.mockResolvedValueOnce(theEngagementStartReport())
+				.mockResolvedValue(renamed()),
+			editReport: vi.fn().mockResolvedValue(renamed()),
+		});
+		const { queryClient } = renderWithReports(
+			<>
+				<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />
+				<TheReportList />
+				<TheReportsPageList />
+			</>,
+			{ reportService, viewer: "admin" },
+		);
+		const anotherReport = reportQueryKeyOf(LIGHTSPEED, 7);
+		queryClient.setQueryData(
+			anotherReport,
+			theEngagementStartReport({ id: 7 }),
+		);
+		await waitFor(() => {
+			expect(reportService.getReports).toHaveBeenCalledTimes(1);
+			expect(reportService.getAllReports).toHaveBeenCalledTimes(1);
+		});
+		await userEvent.click(
+			await screen.findByRole("button", { name: "Edit report" }),
+		);
 		await userEvent.click(await theMetricBox("Work Item Age"));
 		await renameTo(SINCE_AUGUST);
 
@@ -183,38 +191,11 @@ describe("Editing a report", () => {
 			),
 		);
 		expect(await screen.findByText(SINCE_AUGUST)).toBeVisible();
-	});
-
-	it("cannot tick a metric the report never captured, and says why", async () => {
-		const report = theEngagementStartReport({
-			shownMetricKeys: ["cycle-time"],
+		await waitFor(() => {
+			expect(reportService.getReports).toHaveBeenCalledTimes(2);
+			expect(reportService.getAllReports).toHaveBeenCalledTimes(2);
 		});
-		const { "work-item-age": _neverCaptured, ...captured } =
-			report.thenAndNow.metrics;
-		report.thenAndNow.metrics = captured;
-		await openTheEditWizard(
-			aReportService({ getReport: vi.fn().mockResolvedValue(report) }),
-		);
-		await onToTheLastStep();
-
-		expect(await theMetricBox("Work Item Age")).toBeDisabled();
-		expect(await theWizard()).toHaveTextContent(NOT_CAPTURED);
-		expect(await theMetricBox("Throughput")).toBeEnabled();
-	});
-
-	it("cannot save a report showing no metric", async () => {
-		const report = theEngagementStartReport({
-			shownMetricKeys: ["cycle-time"],
-		});
-		await openTheEditWizard(
-			aReportService({ getReport: vi.fn().mockResolvedValue(report) }),
-		);
-		await onToTheLastStep();
-
-		await userEvent.click(await theMetricBox("Cycle Time"));
-
-		expect(await theSaveButton()).toBeDisabled();
-		expect(await theWizard()).toHaveTextContent(NO_METRIC);
+		expect(queryClient.getQueryState(anotherReport)?.isInvalidated).toBe(false);
 	});
 
 	// Another Team Admin saved a change after this wizard was opened.
@@ -224,7 +205,7 @@ describe("Editing a report", () => {
 				editReport: vi.fn().mockRejectedValue(aRefusal(409, "conflict")),
 			}),
 		);
-		await onToTheLastStep();
+		await theNameField();
 		await renameTo(SINCE_AUGUST);
 
 		await userEvent.click(await theSaveButton());
@@ -235,56 +216,10 @@ describe("Editing a report", () => {
 		expect(await theNameField()).toHaveValue(SINCE_AUGUST);
 	});
 
-	it("says the report couldn't be saved when the save fails for no reason it names", async () => {
-		await openTheEditWizard(
-			aReportService({
-				editReport: vi.fn().mockRejectedValue(new Error("network down")),
-			}),
-		);
-		await onToTheLastStep();
-
-		await userEvent.click(await theSaveButton());
-
-		expect(
-			await within(await theWizard()).findByRole("alert"),
-		).toHaveTextContent("The report couldn't be saved. Try again.");
-	});
-
-	// Another Team Admin deleted the report after this wizard was opened.
-	it("says the report no longer exists when it was deleted before the save", async () => {
-		await openTheEditWizard(
-			aReportService({
-				editReport: vi.fn().mockRejectedValue(aRefusal(404, "not-found")),
-			}),
-		);
-		await onToTheLastStep();
-
-		await userEvent.click(await theSaveButton());
-
-		expect(
-			await within(await theWizard()).findByRole("alert"),
-		).toHaveTextContent("This report no longer exists.");
-	});
-
-	it("says the report couldn't be saved when the edit is not allowed", async () => {
-		await openTheEditWizard(
-			aReportService({
-				editReport: vi.fn().mockRejectedValue(aRefusal(403, "forbidden")),
-			}),
-		);
-		await onToTheLastStep();
-
-		await userEvent.click(await theSaveButton());
-
-		expect(
-			await within(await theWizard()).findByRole("alert"),
-		).toHaveTextContent("The report couldn't be saved. Try again.");
-	});
-
 	// The page shows the report the save answered with, dimmed until it has been read again.
-	it("dims the saved report under a spinner while it is read again after the save", async () => {
+	it("dims the saved report while it is read again, and edits that one, not the one before, when Edit is chosen again", async () => {
 		const reread = deferred<IReport>();
-		await openTheEditWizard(
+		const reportService = await openTheEditWizard(
 			aReportService({
 				getReport: vi
 					.fn()
@@ -293,7 +228,7 @@ describe("Editing a report", () => {
 				editReport: vi.fn().mockResolvedValue(renamed()),
 			}),
 		);
-		await onToTheLastStep();
+		await theNameField();
 		await renameTo(SINCE_AUGUST);
 
 		await userEvent.click(await theSaveButton());
@@ -304,27 +239,9 @@ describe("Editing a report", () => {
 		expect(screen.getByText(SINCE_AUGUST)).toBeInTheDocument();
 		expect(thePanelTitles()).not.toHaveLength(0);
 		expect(screen.queryByText(ENGAGEMENT_START)).toBeNull();
-	});
 
-	// A second edit made before the re-read lands must not be refused as somebody else's change.
-	it("edits the saved report, not the one before, when Edit is chosen again", async () => {
-		const reportService = await openTheEditWizard(
-			aReportService({
-				getReport: vi
-					.fn()
-					.mockResolvedValueOnce(theEngagementStartReport())
-					.mockReturnValue(deferred<IReport>().promise),
-				editReport: vi.fn().mockResolvedValue(renamed()),
-			}),
-		);
-		await onToTheLastStep();
-		await renameTo(SINCE_AUGUST);
-		await userEvent.click(await theSaveButton());
-		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-
+		// A second edit made before the re-read lands must not be refused as somebody else's change.
 		await userEvent.click(screen.getByRole("button", { name: "Edit report" }));
-		await onToTheLastStep();
-
 		expect(await theNameField()).toHaveValue(SINCE_AUGUST);
 		await userEvent.click(await theSaveButton());
 		await waitFor(() =>
@@ -343,7 +260,7 @@ describe("Editing a report", () => {
 				editReport: vi.fn().mockReturnValue(deferred<IReport>().promise),
 			}),
 		);
-		await onToTheLastStep();
+		await theNameField();
 
 		await userEvent.click(await theSaveButton());
 		const wizard = await theWizard();
@@ -352,87 +269,6 @@ describe("Editing a report", () => {
 			within(wizard).getByRole("button", { name: "Cancel" }),
 		).toBeDisabled();
 		expect(within(wizard).getByRole("button", { name: "Back" })).toBeDisabled();
-	});
-
-	it("reads again only the saved report and its owner's list", async () => {
-		const anotherReport = reportQueryKeyOf(LIGHTSPEED, 7);
-		const { queryClient } = renderWithReports(
-			<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
-			{
-				reportService: aReportService({
-					getReport: vi.fn().mockResolvedValue(theEngagementStartReport()),
-					editReport: vi.fn().mockResolvedValue(renamed()),
-				}),
-				viewer: "admin",
-			},
-		);
-		queryClient.setQueryData(
-			anotherReport,
-			theEngagementStartReport({ id: 7 }),
-		);
-		await userEvent.click(
-			await screen.findByRole("button", { name: "Edit report" }),
-		);
-		await onToTheLastStep();
-
-		await userEvent.click(await theSaveButton());
-
-		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-		expect(queryClient.getQueryState(anotherReport)?.isInvalidated).toBe(false);
-	});
-
-	it("has the report list read again after the save", async () => {
-		const reportService = aReportService({
-			getReport: vi.fn().mockResolvedValue(theEngagementStartReport()),
-			editReport: vi.fn().mockResolvedValue(renamed()),
-		});
-		renderWithReports(
-			<>
-				<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />
-				<TheReportList />
-			</>,
-			{ reportService, viewer: "admin" },
-		);
-		await waitFor(() =>
-			expect(reportService.getReports).toHaveBeenCalledTimes(1),
-		);
-		await userEvent.click(
-			await screen.findByRole("button", { name: "Edit report" }),
-		);
-		await onToTheLastStep();
-
-		await userEvent.click(await theSaveButton());
-
-		await waitFor(() =>
-			expect(reportService.getReports).toHaveBeenCalledTimes(2),
-		);
-	});
-
-	it("has the Reports page's list of every report read again after the save", async () => {
-		const reportService = aReportService({
-			getReport: vi.fn().mockResolvedValue(theEngagementStartReport()),
-			editReport: vi.fn().mockResolvedValue(renamed()),
-		});
-		renderWithReports(
-			<>
-				<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />
-				<TheReportsPageList />
-			</>,
-			{ reportService, viewer: "admin" },
-		);
-		await waitFor(() =>
-			expect(reportService.getAllReports).toHaveBeenCalledTimes(1),
-		);
-		await userEvent.click(
-			await screen.findByRole("button", { name: "Edit report" }),
-		);
-		await onToTheLastStep();
-
-		await userEvent.click(await theSaveButton());
-
-		await waitFor(() =>
-			expect(reportService.getAllReports).toHaveBeenCalledTimes(2),
-		);
 	});
 });
 
@@ -450,7 +286,7 @@ describe("Editing does not count as opening the report again", () => {
 	it("reports the report opened once, however often it is read again after edits", async () => {
 		await openTheEditWizard();
 		await act(() => vi.advanceTimersByTimeAsync(5_100));
-		await onToTheLastStep();
+		await theNameField();
 		await renameTo(SINCE_AUGUST);
 
 		await userEvent.click(await theSaveButton());

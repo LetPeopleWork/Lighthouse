@@ -12,7 +12,7 @@ import {
 	reportQueryKeyOf,
 	reportsQueryKeyOf,
 } from "./reportOwner";
-import { CANNOT_BE_REBUILT } from "./thenRebuildCopy";
+import { rebuildWarningOf } from "./thenRebuildCopy";
 import { COULD_NOT_DELETE } from "./wizard/reportRefusalCopy";
 
 /** What deleting needs to know of a report, whether it comes from the list or from its own page. */
@@ -29,10 +29,6 @@ export interface ReportDeletion {
 }
 
 type DeleteOutcome = "deleted" | "already-gone" | "failed";
-
-/** A Then whose days have fallen out of the kept history is gone for good once its report is. */
-const rebuildWarningOf = (report: DeletableReport): string | undefined =>
-	report.thenAndNow?.thenRebuildable === false ? CANNOT_BE_REBUILT : undefined;
 
 const isNotFound = (error: unknown): boolean =>
 	error instanceof ApiError && error.code === 404;
