@@ -7,9 +7,9 @@ Runs in AFK mode. Marker: `.nwave/afk.json`.
 | S1 open a report, creation limit | on `origin/main`, CI green (run 51780232625) |
 | S2 create, edit, delete, templates | on `origin/main`, CI green (run 51920254369) |
 | S3 notes | on `origin/main`, CI green |
-| S4 the page of all reports, REST deprecated | built and refactored; its two reviews and its mutation run are under way. No push of its own (R13) |
+| S4 the page of all reports, REST deprecated | built, reviewed, mutation run done. No push of its own (R13) |
 
-After S4: refactoring, review and EXAMINE of the whole Story, mutation of what changed since, the full gates, push, hold.
+`origin/main` is merged and the last refactoring is done. Left: the review of the whole Story, EXAMINE (`Scripts/examine/examine-feature report-work-show <topic>`), the full gates, the browser tests, the push, hold.
 
 ## To remember
 
