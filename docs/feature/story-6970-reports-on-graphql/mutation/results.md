@@ -73,3 +73,54 @@ The fix c98ec417c came after the run. `SeveralReportChangesInOneRequestTest` was
 | `ReportWizard` 75, 78 | The choices are read again on every opening and are not used while they are read |
 | `ReportWizard` 85 | Equivalent: there is no step before the first |
 | `thenAndNowDraft` 183, 186 | Equivalent: windows that lie apart name no day, and no day gives no line |
+
+## S3, the notes of a report (2026-12-26)
+
+| Stack | Score |
+|---|---|
+| Backend (Stryker.NET) | 81.61 % (71 of 87), run on 9f60343d7 with `ReportCallerRightsTest` |
+| Frontend (StrykerJS) | 87.21 % (259 of 297), run on 9f60343d7 |
+
+Configs: `stryker.6970-S3.backend.json`, `stryker.6970-S3.frontend.json`, `vitest.stryker.mutation.ts`.
+Stryker could not compile 51 mutants of the backend; they count for nothing.
+`ReportNotesControllerBase` was left out: only tests with a web host reach it, and `ReportNotesWireContractTest` pins its answers.
+
+**The run showed a mistake.** Four tests of the access check failed before any mutant was in place, and Stryker leaves such tests out
+without a word. The refactoring had made the clock a parameter of the notes field, which the schema built without an app took for an
+argument. The clock is read from the request again; the 100 tests of the GraphQL folder and of the declared rights pass.
+
+### Test this led to, backend
+
+| Test | What nothing noticed before |
+|---|---|
+| `ReportCallerRightsTest`, sign-in off | Somebody was looked up although sign-in is off, which creates a profile when there is none |
+
+### Survivors that stay, backend
+
+| Where | Why |
+|---|---|
+| `UnitAccessCheck` 72 to 87 | Proven by the four tests that did not run, and by `EveryActionDeclaresItsAccessArchitectureTest`. One of them was broken by hand afterwards, and both noticed |
+| `UnitAccessCheck` 39 to 43 | Every field that checks for itself sits below a checked unit today, where it is already known who asks. The fields across all units of S4 need this step, and their tests have to prove it |
+| `UnitAccessCheck` 53 | Equivalent for our fields: both names lead to the same member |
+| `RequestCaller` 13, `ReportNotesField` 30 | Wording for a developer, and of a report removed while the request runs |
+
+### Tests this led to, frontend
+
+Written after the run, so the score is from before them. Each was seen to fail with its rule broken by hand.
+
+| Test | What nothing noticed before |
+|---|---|
+| `ThroughputPanel.test.tsx`, why a side reads as dashes | The explanation below the Throughput panel could be missing, or give no reason |
+| `summaryLines.test.ts`, no percentile captured, no total to show, a day that cannot be read | "0 closed" for a count that was never captured, and a line without its fallback |
+| `useReportNotes.test.ts` | One cache entry for the notes of every report |
+
+### Survivors that stay, frontend
+
+| Where | Why |
+|---|---|
+| `ReportsApi` 71, 90, 118, 160 | An answer without a unit or a note and without a reason, which the server never gives; no screen shows the text |
+| `ReportNotes` 42, 63 | Save is disabled while a save runs, and a note is added to a list that was read |
+| `ReportNotes` 81, 104 | From before this Story: the count and the dimmed list while the notes are read again |
+| `ThenAndNowSummary` 84, 90, `summaryLines` 39, 95, `useReportNotes` 21 | A guard for a member that is there in every case we can build |
+| `ThenAndNowSummary` 30, 50, 74, 87, 96, `ThroughputPanel` 74, `ReportNotes` 126 | Look only: spacing, weight, borders |
+| `summaryLines` 25, "some" against "every" | Equivalent: a side with nothing finished has that reason on every percentile |

@@ -26,6 +26,7 @@ holds what is decided during DELIVER of #6970.
 | R7 | Before each slice push, `origin/main` is merged into the local `main`, without asking again. The full gates run on the merged code; a conflict that is not trivial is a stop |
 | R6 | `creationBlockedByCap` and `communityCap` leave the list for a field of their own on `Unit` (agreed before the start): `reportCreation { blockedByLimit freeLimit }`. The names were proposed by the host and not objected to |
 | R9 | Edit and Delete show on a note right after it was added or changed (2026-12-26). An exception to "nothing changes for the user"; see X9 |
+| R10 | S3 is pushed after a shorter set (2026-12-26): both builds, the backend tests of reports, GraphQL and the architecture, the frontend tests of reports and of the API services, and the browser tests of reports. CI runs the rest. The full gates run once at the end of the Story |
 
 Still binding from the Epic: G3, G5, G8, G9, D3 to D9, and the corrections C1 to C3.
 
@@ -42,7 +43,7 @@ Replaces the local times in the Epic's list. All report test files together: 1,1
 | S2 | `ReportsTab` | 47 | 9.9 s |
 | S2 | `ReportsTab.createWizard` | 55 | 8.9 s |
 | S2 | `ReportView.editWizard` | 17 | 6.6 s |
-| S3 | `ReportView`, the rest: summary and panel rules (only its retry tests moved in S1) | not counted | not measured |
+| S3 | `ReportView`, the rest: summary and panel rules | 91 before S1, 35 after S3 | not measured in CI yet |
 | S4 | `ReportsPage.combinedPdf` | 13 | 12.5 s |
 | S4 | `BulkReportWizard` | 41 | 10.1 s |
 | S4 | `ReportsPage.usageData` | 10 | 7.2 s |

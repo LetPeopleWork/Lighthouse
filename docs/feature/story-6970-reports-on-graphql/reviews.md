@@ -45,3 +45,28 @@ The reviewer (haiku) found no blocker, one major and four minor points. The host
 | The delete row of "keeps the general words" checks a sentence the delete dialog never shows | True for that one line. The row stays: it is approved, and it also proves the error's code and that a delete is not sent twice. `ReportsTab.test.tsx` proves the dialog's own sentence |
 | Three refusals of a save are no longer shown on a screen | The functions prove the sentences; the stale save proves on screen that the wizard shows what they return. The mutation run of `ReportWizard.tsx` showed one other loss, Save without a metric; that test is back |
 | Names in tests | The one test named after a Team is renamed. `reportService` in the test kit goes with the last REST slice |
+
+## S3, the notes of a report (2026-12-26, backend half, commits a9adec0c0 to e3f754b98)
+
+The reviewer (haiku) found no blocker, no major and three minor points. The host checked every point against the code:
+
+| Point | Result |
+|---|---|
+| No test notices when two fields of one request each read the profile | Confirmed. `ReportCallerRightsTest` proves the one read, and was seen to fail without it. It also proves that a request nobody was named for fails and never counts as anonymous |
+| No test notices when "who asks" is judged before "is the note there" | Refuted. `ReportNoteChangeScenarios`, "a note that is gone is found missing before anything else is judged", asks with somebody nobody can name |
+| REST and GraphQL each resolve who writes; the day of a note is mapped twice | Known. Both ask `ReportNoteCallers.Of`, which holds the rule; the rest is the shape of each adapter, and the REST side goes with the REST addresses |
+
+Not verified by the reviewer: fields that run in parallel on a real database.
+
+### S3, frontend half (commits f0eaf4a2e, 3df9bb5f7, 9f60343d7)
+
+The reviewer (haiku) found no blocker, no major and four minor points. The host checked every point against the code:
+
+| Point | Result |
+|---|---|
+| A list of notes read just before a save and answered just after it hides the new note until the next read | True, and it was so over REST. The note is saved; only the list is behind. Left for the maintainer as a bug of its own: only cancelling the read would leave a list with one note when somebody saves during the first load |
+| A note deleted elsewhere reads "couldn't be deleted" on Delete, and stays listed | As before. This Story changes no words |
+| No test shows a value of few Work Items and their count in one render | Refuted. The two are drawn by separate parts. `thenNowComparison.test.ts` proves the value, and `ReportView.test.tsx` proves that the summary shows the count |
+| The answer's shape is no longer checked with zod | Known. The server's schema and the types generated from it take that place, as in S1 and S2 |
+
+The host compared the whole table of moved tests with the code, the rows the reviewer did not open included.

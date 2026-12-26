@@ -1,0 +1,37 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/Reports/Adapters/GraphQl/ReportChangeFields.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportNoteChangeFields.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportNoteDetails.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportNotePayload.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportNotesField.cs",
+      "**/Modules/Reports/Adapters/GraphQl/UnitReportsField.cs",
+      "**/Modules/Reports/Application/ReportNoteCommands.cs",
+      "**/Modules/Reports/Domain/ReportNoteCallers.cs",
+      "**/API/ReportCallerRights.cs",
+      "**/Modules/Access/Adapters/GraphQl/UnitAccessCheck.cs",
+      "**/Modules/Access/Contracts/RequestCaller.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.ReportNotesOverGraphQlTest|FullyQualifiedName~.ReportCallerRightsTest|FullyQualifiedName~.ReportNotesControllerCallerTest|FullyQualifiedName~.ReportNoteChangeScenarios|FullyQualifiedName~.ReportNoteScenarios|FullyQualifiedName~.ReportChangesOverGraphQlTest|FullyQualifiedName~.SeveralReportChangesInOneRequestTest|FullyQualifiedName~.UnitReportsOverGraphQlTest|FullyQualifiedName~.ReportReadOverGraphQlTest|FullyQualifiedName~.AFieldWithTheReadRightNamesItsUnitTest|FullyQualifiedName~.AFieldWithTheWriteRightNamesItsUnitTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
