@@ -29,7 +29,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             Store.Add(note);
             await Store.Save();
 
-            return ReportOutcome<ReportNoteRead>.Done(ReportNoteRead.Of(note));
+            return ReportOutcome<ReportNoteRead>.Done(ReportNoteRead.Of(note, caller));
         }
 
         public async Task<ReportOutcome<ReportNoteRead>> Edit(ReportOwner owner, int reportId, int noteId, ReportNoteCaller caller, string? text, DateTime now)
@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
                 return ReportOutcome<ReportNoteRead>.Refused(revised.Code ?? ReportRefusalCodes.NoteTextMissing);
             }
 
-            return await Saved(note);
+            return await Saved(note, caller);
         }
 
         public async Task<ReportOutcome<ReportNoteRead>> Delete(ReportOwner owner, int reportId, int noteId, ReportNoteCaller caller)
@@ -59,7 +59,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
             Store.Remove(note);
 
-            return await Saved(note);
+            return await Saved(note, caller);
         }
 
         // Found first, then who asks, then whether the note is theirs to change.
@@ -86,9 +86,9 @@ namespace Lighthouse.Backend.Modules.Reports.Application
                 ? ReportOutcome<ReportNoteRead>.NotFound()
                 : ReportOutcome<ReportNoteRead>.Refused(judged.Code ?? ReportRefusalCodes.NoteNotYours);
 
-        private async Task<ReportOutcome<ReportNoteRead>> Saved(ReportNote note)
+        private async Task<ReportOutcome<ReportNoteRead>> Saved(ReportNote note, ReportNoteCaller caller)
             => await Store.TrySave()
-                ? ReportOutcome<ReportNoteRead>.Done(ReportNoteRead.Of(note))
+                ? ReportOutcome<ReportNoteRead>.Done(ReportNoteRead.Of(note, caller))
                 : ReportOutcome<ReportNoteRead>.NotFound();
     }
 }

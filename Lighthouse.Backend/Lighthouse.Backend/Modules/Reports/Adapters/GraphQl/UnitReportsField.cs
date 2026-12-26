@@ -24,7 +24,16 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
             return new UnitReports(list.Reports);
         }
 
-        internal static GraphQLException NoSuchUnit()
-            => new(ErrorBuilder.New().SetMessage("No such unit.").SetCode(UnitRefusalCodes.NotFound).Build());
+        // Asked before a change, so that a missing unit is not mistaken for a missing report.
+        internal static ReportOwner OwnerOf(UnitKey unit, IReportOwnerLookup owners)
+        {
+            var owner = new ReportOwner(unit.ToUnitId());
+            return owners.Find(owner) is null ? throw NoSuchUnit() : owner;
+        }
+
+        internal static GraphQLException Missing(string message)
+            => new(ErrorBuilder.New().SetMessage(message).SetCode(UnitRefusalCodes.NotFound).Build());
+
+        internal static GraphQLException NoSuchUnit() => Missing("No such unit.");
     }
 }

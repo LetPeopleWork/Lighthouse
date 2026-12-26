@@ -135,7 +135,10 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
             var writer = WriterOf(report);
 
             using var added = await writer.PostAsJsonAsync(NotesRoute(report), new { text = "Team grew to 9" });
-            var addedId = JsonElement.Parse(await added.Content.ReadAsStringAsync()).GetProperty("id").GetInt32();
+            var addedNote = JsonElement.Parse(await added.Content.ReadAsStringAsync());
+            var addedId = addedNote.GetProperty("id").GetInt32();
+            using var changed = await writer.PutAsJsonAsync($"{NotesRoute(report)}/{addedId}", new { text = "Team grew to 10" });
+            var changedNote = JsonElement.Parse(await changed.Content.ReadAsStringAsync());
             using var empty = await writer.PostAsJsonAsync(NotesRoute(report), new { text = "" });
             var problem = JsonElement.Parse(await empty.Content.ReadAsStringAsync());
             var missingReport = report with { ReportId = report.ReportId + 1000 };
@@ -147,6 +150,8 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
             {
                 Assert.That(added.StatusCode, Is.EqualTo(HttpStatusCode.Created), $"WHAT: a writer adding a note was answered {(int)added.StatusCode}. WHY: a new note is created. HOW: answer 201.");
                 Assert.That(added.Headers.Location?.ToString(), Is.EqualTo(NotesRoute(report)), "WHAT: the answer to a new note names no place. WHY: a created resource says where it lives. HOW: answer the notes route as the location.");
+                Assert.That(addedNote.GetProperty("canModify").GetBoolean(), Is.False, "WHAT: the answer to a new note offers its writer changes. WHY: this address has always answered false after a save, and clients may rely on it. HOW: answer canModify false after a save.");
+                Assert.That(changedNote.GetProperty("canModify").GetBoolean(), Is.False, "WHAT: the answer to a changed note offers its writer changes. WHY: this address has always answered false after a save, and clients may rely on it. HOW: answer canModify false after a save.");
                 Assert.That(empty.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest), $"WHAT: an empty note was answered {(int)empty.StatusCode}. WHY: what is written is wrong, not who writes it. HOW: answer 400 for a text refusal.");
                 Assert.That(problem.GetProperty("code").GetString(), Is.EqualTo(ReportRefusalCodes.NoteTextMissing), $"WHAT: the refusal was {problem}. WHY: the client matches on the code to say why. HOW: answer the problem with a code property.");
                 Assert.That(problem.GetProperty("status").GetInt32(), Is.EqualTo(400), "WHAT: the problem does not carry its status. WHY: a problem says its own status. HOW: set the status on the problem.");

@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.API
             var added = await Commands.Add(owner, reportId, caller, request.Text, Clock.Now.UtcDateTime);
             if (added is { Status: ReportOutcomeStatus.Done, Value: ReportNoteRead note })
             {
-                return Created($"{Request.Path}", ReportNoteDto.From(note, Clock));
+                return Created($"{Request.Path}", SavedNote(note));
             }
 
             return Refusal(added);
@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.API
             var changed = await Commands.Edit(owner, reportId, noteId, caller, request.Text, Clock.Now.UtcDateTime);
             if (changed is { Status: ReportOutcomeStatus.Done, Value: ReportNoteRead note })
             {
-                return Ok(ReportNoteDto.From(note, Clock));
+                return Ok(SavedNote(note));
             }
 
             return Refusal(changed);
@@ -75,6 +75,9 @@ namespace Lighthouse.Backend.API
 
             return Refusal(deleted);
         }
+
+        // A save has never told a REST client that its writer may change the note; only reading the notes does.
+        private ReportNoteDto SavedNote(ReportNoteRead note) => ReportNoteDto.From(note with { CanModify = false }, Clock);
 
         private async Task<ReportNoteCaller> CallerOfRequest()
         {

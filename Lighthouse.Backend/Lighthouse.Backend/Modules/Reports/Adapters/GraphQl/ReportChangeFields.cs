@@ -17,7 +17,7 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         [UnitWrite]
         public async Task<ReportPayload> CreateReport(UnitKey unit, NewReportInput report, IReportOwnerLookup owners, IReportCommands commands, IReportQueries queries)
         {
-            var owner = OwnerOf(unit, owners);
+            var owner = UnitReportsField.OwnerOf(unit, owners);
             var thenAndNow = report.ThenAndNow is { } windows ? new NewThenAndNow(windows.ThenEndDate, windows.ThenLengthDays, windows.NowLengthDays) : null;
             if (NewReportFactory.Of(report.TemplateKey, report.Name, report.ShownMetricKeys, thenAndNow) is not { } newReport)
             {
@@ -30,7 +30,7 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         [UnitWrite]
         public async Task<ReportPayload> EditReport(UnitKey unit, int id, ReportEditInput edit, IReportOwnerLookup owners, IReportCommands commands, IReportQueries queries)
         {
-            var owner = OwnerOf(unit, owners);
+            var owner = UnitReportsField.OwnerOf(unit, owners);
             var change = new ReportEdit(edit.Name, edit.ShownMetricKeys, edit.ConcurrencyToken, edit.ThenAndNow?.NowLengthDays);
 
             return await UnlessChangedMeanwhile(
@@ -41,18 +41,11 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         [UnitWrite]
         public async Task<DeleteReportPayload> DeleteReport(UnitKey unit, int id, IReportOwnerLookup owners, IReportCommands commands)
         {
-            var owner = OwnerOf(unit, owners);
+            var owner = UnitReportsField.OwnerOf(unit, owners);
 
             return await UnlessChangedMeanwhile(
                 async () => new DeleteReportPayload(await commands.Delete(owner, id) == ReportOutcomeStatus.Done ? null : ReportRefusal.NotFound),
                 new DeleteReportPayload(ReportRefusal.ChangedMeanwhile));
-        }
-
-        // Asked before the change, so that a missing unit is not mistaken for a missing report.
-        internal static ReportOwner OwnerOf(UnitKey unit, IReportOwnerLookup owners)
-        {
-            var owner = new ReportOwner(unit.ToUnitId());
-            return owners.Find(owner) is null ? throw UnitReportsField.NoSuchUnit() : owner;
         }
 
         private static ReportPayload Answer(ReportOutcome<ReportRead> outcome, ReportOwner owner, IReportQueries queries)
