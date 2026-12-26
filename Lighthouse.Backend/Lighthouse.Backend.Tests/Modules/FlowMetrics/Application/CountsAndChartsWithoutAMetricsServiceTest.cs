@@ -1,10 +1,8 @@
-using System.Collections;
-using System.Reflection;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
-using Lighthouse.Backend.Platform.Host;
+using Lighthouse.Backend.Modules.FlowMetrics.Domain;
 using static Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.ChartTestData;
 
 namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
@@ -29,6 +27,10 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
         private static readonly (int Percentile, int Value)[] PercentilesOfOneToTwenty = [(50, 10), (70, 14), (85, 17), (95, 19)];
 
+        private readonly DailyCounts counts = new(FirstOfAugust);
+
+        private readonly CycleTimeSamples samples = new(FirstOfAugust);
+
         [TestCase("GenerateThroughput")]
         [TestCase("GenerateCreationRunChart")]
         [TestCase("GenerateStartedRunChart")]
@@ -37,8 +39,10 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var items = ItemsAroundMidnight(count);
 
             var perDay = count == "GenerateThroughput"
-                ? Ask<Throughput>("DailyCounts", count, FirstOfAugust, Day(27), Day(29), items).ItemsPerDay.Select(day => day.Select(item => item.Id))
-                : Ask<Dictionary<int, List<WorkItemBase>>>("DailyCounts", count, FirstOfAugust, Day(27), Day(29), items)
+                ? counts.GenerateThroughput(Day(27), Day(29), items).ItemsPerDay.Select(day => day.Select(item => item.Id))
+                : (count == "GenerateCreationRunChart"
+                        ? counts.GenerateCreationRunChart(Day(27), Day(29), items)
+                        : counts.GenerateStartedRunChart(Day(27), Day(29), items))
                     .OrderBy(day => day.Key).Select(day => day.Value.Select(item => item.Id));
 
             Assert.That(perDay.Select(day => day.Order().ToArray()).ToArray(), Is.EqualTo(FinishedPerDay),
@@ -48,7 +52,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [Test]
         public void Items_closed_in_the_dates_are_told_by_the_day_of_the_instance()
         {
-            var closed = Ask<IEnumerable<WorkItem>>("DailyCounts", "ClosedInDateRange", FirstOfAugust, ItemsAroundMidnight("GenerateThroughput"), Day(27), Day(29));
+            var closed = counts.ClosedInDateRange(ItemsAroundMidnight("GenerateThroughput"), Day(27), Day(29));
 
             Assert.That(closed.Select(item => item.Id).Order(), Is.EqualTo(FinishedInTheDates),
                 "Item 3 was closed just after midnight on the first day and item 4 just before midnight on the last one.");
@@ -63,8 +67,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Item(2, started: Utc(27, 22, 1), closed: Utc(29, 22, 1)),
             ];
 
-            var inProgress = Ask<Dictionary<int, List<WorkItemBase>>>("DailyCounts", "GenerateWorkInProgressByDay", FirstOfAugust, Day(27), Day(29), items);
-            var age = Ask<(int[] Values, int[][] WorkItemIdsPerDay)>("DailyCounts", null, FirstOfAugust, Day(27), Day(29), items);
+            var inProgress = counts.GenerateWorkInProgressByDay(Day(27), Day(29), items);
+            var age = counts.GenerateTotalWorkItemAgeByDay(Day(27), Day(29), items);
 
             using (Assert.EnterMultipleScope())
             {
@@ -78,12 +82,12 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [Test]
         public void A_count_is_compared_with_the_previous_period()
         {
-            var throughput = Ask<ThroughputInfoDto>("PeriodComparison", null, null, 6, 3, 3, Day(27), Day(29), Day(24), Day(26));
-            var arrivals = Ask<ArrivalsInfoDto>("PeriodComparison", null, null, 3, 4, 3, Day(27), Day(29), Day(24), Day(26));
-            var inProgress = Ask<WipOverviewInfoDto>("PeriodComparison", null, null, 5, 5, Day(29), Day(26));
-            var workedOn = Ask<FeaturesWorkedOnInfoDto>("PeriodComparison", null, null, 2, 4, Day(29), Day(26));
-            var age = Ask<TotalWorkItemAgeInfoDto>("PeriodComparison", null, null, 30, 20, Day(29), Day(26));
-            var predictability = Ask<PredictabilityScoreInfoDto>("PeriodComparison", null, null, 0.83, 0.8, Day(27), Day(29), Day(24), Day(26));
+            var throughput = PeriodComparison.BuildThroughputInfoDto(6, 3, 3, Day(27), Day(29), Day(24), Day(26));
+            var arrivals = PeriodComparison.BuildArrivalsInfoDto(3, 4, 3, Day(27), Day(29), Day(24), Day(26));
+            var inProgress = PeriodComparison.BuildWipOverviewInfoDto(5, 5, Day(29), Day(26));
+            var workedOn = PeriodComparison.BuildFeaturesWorkedOnInfoDto(2, 4, Day(29), Day(26));
+            var age = PeriodComparison.BuildTotalWorkItemAgeInfoDto(30, 20, Day(29), Day(26));
+            var predictability = PeriodComparison.BuildPredictabilityScoreInfoDto(0.83, 0.8, Day(27), Day(29), Day(24), Day(26));
 
             const string Current = "2026-07-27 – 2026-07-29";
             const string Previous = "2026-07-24 – 2026-07-26";
@@ -103,9 +107,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [Test]
         public void A_count_of_zero_in_the_previous_period_gives_no_percentage_change()
         {
-            var throughput = Ask<ThroughputInfoDto>("PeriodComparison", null, null, 6, 0, 3, Day(27), Day(29), Day(24), Day(26)).Comparison;
-            var arrivals = Ask<ArrivalsInfoDto>("PeriodComparison", null, null, 0, 0, 3, Day(27), Day(29), Day(24), Day(26)).Comparison;
-            var inProgress = Ask<WipOverviewInfoDto>("PeriodComparison", null, null, 5, 0, Day(29), Day(26)).Comparison;
+            var throughput = PeriodComparison.BuildThroughputInfoDto(6, 0, 3, Day(27), Day(29), Day(24), Day(26)).Comparison;
+            var arrivals = PeriodComparison.BuildArrivalsInfoDto(0, 0, 3, Day(27), Day(29), Day(24), Day(26)).Comparison;
+            var inProgress = PeriodComparison.BuildWipOverviewInfoDto(5, 0, Day(29), Day(26)).Comparison;
 
             using (Assert.EnterMultipleScope())
             {
@@ -118,8 +122,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [Test]
         public void Cycle_Time_and_size_percentiles_are_compared_by_their_median()
         {
-            var cycleTimes = Ask<CycleTimePercentilesInfoDto>("PeriodComparison", null, null, Percentiles(4, 9), Percentiles(7, 8), Day(27), Day(29), Day(24), Day(26));
-            var sizes = Ask<FeatureSizePercentilesInfoDto>("PeriodComparison", null, null, Percentiles(8, 9), Percentiles(5, 13), Day(27), Day(29), Day(24), Day(26));
+            var cycleTimes = PeriodComparison.BuildCycleTimePercentilesInfoDto(Percentiles(4, 9), Percentiles(7, 8), Day(27), Day(29), Day(24), Day(26));
+            var sizes = PeriodComparison.BuildFeatureSizePercentilesInfoDto(Percentiles(8, 9), Percentiles(5, 13), Day(27), Day(29), Day(24), Day(26));
 
             using (Assert.EnterMultipleScope())
             {
@@ -133,9 +137,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [Test]
         public void Percentiles_report_no_trend_when_a_period_is_empty()
         {
-            var nothingBefore = Ask<CycleTimePercentilesInfoDto>("PeriodComparison", null, null, Percentiles(4, 9), new List<PercentileValue>(), Day(27), Day(29), Day(24), Day(26));
-            var nothingNow = Ask<CycleTimePercentilesInfoDto>("PeriodComparison", null, null, new List<PercentileValue>(), Percentiles(7, 8), Day(27), Day(29), Day(24), Day(26));
-            var noSizes = Ask<FeatureSizePercentilesInfoDto>("PeriodComparison", null, null, new List<PercentileValue>(), new List<PercentileValue>(), Day(27), Day(29), Day(24), Day(26));
+            var nothingBefore = PeriodComparison.BuildCycleTimePercentilesInfoDto(Percentiles(4, 9), new List<PercentileValue>(), Day(27), Day(29), Day(24), Day(26));
+            var nothingNow = PeriodComparison.BuildCycleTimePercentilesInfoDto(new List<PercentileValue>(), Percentiles(7, 8), Day(27), Day(29), Day(24), Day(26));
+            var noSizes = PeriodComparison.BuildFeatureSizePercentilesInfoDto(new List<PercentileValue>(), new List<PercentileValue>(), Day(27), Day(29), Day(24), Day(26));
 
             using (Assert.EnterMultipleScope())
             {
@@ -151,7 +155,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             List<int> oneToTwentyShuffled = [13, 2, 20, 7, 1, 18, 10, 4, 15, 9, 6, 19, 3, 12, 17, 5, 14, 8, 16, 11];
 
-            var answers = Answers<IEnumerable<PercentileValue>>("StandardPercentiles", null, null, oneToTwentyShuffled);
+            IEnumerable<PercentileValue>[] answers =
+            [
+                StandardPercentiles.BuildPercentiles(oneToTwentyShuffled),
+                StandardPercentiles.PercentilesOrNone(oneToTwentyShuffled),
+            ];
 
             Assert.That(answers.Select(answer => answer.Select(entry => (entry.Percentile, entry.Value)).ToArray()), Is.All.EqualTo(PercentilesOfOneToTwenty));
         }
@@ -166,8 +174,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             ];
             var source = Source((start, _) => start == Day(1) ? BaselineItems() : shown, []);
 
-            var verdict = Ask<OutlierVerdict>("CycleTimeSamples", null, FirstOfAugust, UnitWithBaseline(Day(1), Day(15)), Day(16), Day(22), ICycleTimeOutlierDefinition.Default, source);
-            var withoutAValidBaseline = Ask<OutlierVerdict>("CycleTimeSamples", null, FirstOfAugust, UnitWithBaseline(Day(1), Day(11)), Day(16), Day(22), ICycleTimeOutlierDefinition.Default, source);
+            var verdict = samples.BuildCycleTimeOutliers(UnitWithBaseline(Day(1), Day(15)), Day(16), Day(22), null, ICycleTimeOutlierDefinition.Default, source);
+            var withoutAValidBaseline = samples.BuildCycleTimeOutliers(UnitWithBaseline(Day(1), Day(11)), Day(16), Day(22), null, ICycleTimeOutlierDefinition.Default, source);
 
             Assert.That(verdict, Is.InstanceOf<OutlierVerdict.Limited>());
             var limited = (OutlierVerdict.Limited)verdict;
@@ -199,17 +207,17 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             ];
             var source = Source((_, _) => [], candidates);
 
-            var sample = Ask<IEnumerable>("CycleTimeSamples", null, FirstOfAugust, unit, 7, Day(28), Day(31), source);
-            var daysBetween = Ask<Func<DateTime, DateTime, List<int>>>("CycleTimeSamples", null, FirstOfAugust, unit, 7, source);
-            var unknown = Ask<IEnumerable>("CycleTimeSamples", null, FirstOfAugust, unit, 99, Day(28), Day(31), source);
+            var sample = samples.NamedCycleTimePopulation(unit, 7, Day(28), Day(31), source);
+            var daysBetween = samples.NamedCycleTimesBetween(unit, 7, source);
+            var unknown = samples.NamedCycleTimePopulation(unit, 99, Day(28), Day(31), source);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(sample.Cast<object>().Select(entry => (Read<WorkItem>(entry, "Item").Id, Read<NamedCycleTimeValue>(entry, "Value").Days)),
+                Assert.That(sample.Select(entry => (entry.Item.Id, entry.Value.Days)),
                     Is.EqualTo(new List<(int, int)> { (3, 8), (1, 2) }), "Item 2 reached Ready for Release on 27 July on the instance, item 3 on 28 July.");
                 Assert.That(daysBetween(Day(28), Day(31)), Is.EqualTo(new List<int> { 8, 2 }));
                 Assert.That(daysBetween(Day(27), Day(27)), Is.EqualTo(new List<int> { 2 }));
-                Assert.That(unknown.Cast<object>(), Is.Empty);
+                Assert.That(unknown, Is.Empty);
             }
         }
 
@@ -247,91 +255,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private static List<PercentileValue> Percentiles(int median, int eightyFifth)
             => [new PercentileValue(50, median), new PercentileValue(85, eightyFifth)];
 
-        // The classes are found by name and their methods by what they take and return, so that a missing one is a
-        // failed check that says what is missing instead of a test project that does not compile. A method name is
-        // given only where two methods take and return the same.
-        private const string ApplicationNamespace = "Lighthouse.Backend.Modules.FlowMetrics.Application";
-
-        private const string DomainNamespace = "Lighthouse.Backend.Modules.FlowMetrics.Domain";
-
-        private static TAnswer Ask<TAnswer>(string className, string? method, ILighthouseClock? clock, params object[] arguments)
-        {
-            var answers = Answers<TAnswer>(className, method, clock, arguments);
-
-            return answers.Count == 1
-                ? answers[0]
-                : throw new AssertionException($"{className} has {answers.Count} public methods that take what was handed over and return a {typeof(TAnswer).Name}; which one answers is not clear.");
-        }
-
-        private static List<TAnswer> Answers<TAnswer>(string className, string? method, ILighthouseClock? clock, params object[] arguments)
-        {
-            var type = TypeNamed(className);
-            var answers = new List<TAnswer>();
-            foreach (var declared in type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
-            {
-                if (method is not null && declared.Name != method)
-                {
-                    continue;
-                }
-
-                var candidate = declared.IsGenericMethodDefinition ? declared.MakeGenericMethod(typeof(WorkItem)) : declared;
-                if (typeof(TAnswer).IsAssignableFrom(candidate.ReturnType) && Bind(candidate.GetParameters(), arguments) is { } bound)
-                {
-                    answers.Add((TAnswer)candidate.Invoke(candidate.IsStatic ? null : Built(type, clock), bound)!);
-                }
-            }
-
-            return answers.Count > 0
-                ? answers
-                : throw new AssertionException($"{className} has no public method{(method is null ? string.Empty : $" {method}")} that takes {string.Join(", ", arguments.Select(argument => argument.GetType().Name))} and returns a {typeof(TAnswer).Name}. Move that rule there from the base class of the metrics services.");
-        }
-
-        private static object?[]? Bind(ParameterInfo[] parameters, object[] arguments)
-        {
-            var unused = arguments.ToList();
-            var bound = new object?[parameters.Length];
-            for (var index = 0; index < parameters.Length; index++)
-            {
-                var wanted = parameters[index].ParameterType;
-                var match = unused.FindIndex(wanted.IsInstanceOfType);
-                if (match >= 0)
-                {
-                    bound[index] = unused[match];
-                    unused.RemoveAt(match);
-                }
-                else if (Nullable.GetUnderlyingType(wanted) is null)
-                {
-                    return null;
-                }
-            }
-
-            return unused.Count == 0 ? bound : null;
-        }
-
-        private static object Built(Type type, ILighthouseClock? clock)
-        {
-            if (clock is not null && type.GetConstructor([typeof(ILighthouseClock)]) is { } withClock)
-            {
-                return withClock.Invoke([clock]);
-            }
-
-            return type.GetConstructor(Type.EmptyTypes)?.Invoke([])
-                ?? throw new AssertionException($"{type.Name} cannot be built from the instance's clock alone, or from nothing.");
-        }
-
-        private static Type TypeNamed(string name)
-            => typeof(Unit).Assembly.GetType($"{ApplicationNamespace}.{name}")
-                ?? typeof(Unit).Assembly.GetType($"{DomainNamespace}.{name}")
-                ?? throw new AssertionException($"{name} does not exist. Add the class in Flow metrics, so that its answer can be asked for without a metrics service.");
-
-        private static object Source(Func<DateTime, DateTime, IReadOnlyCollection<WorkItem>> closedBetween, IReadOnlyCollection<WorkItem> candidates)
-        {
-            Func<IReadOnlyCollection<WorkItem>> everyCandidate = () => candidates;
-            Func<IReadOnlyCollection<WorkItem>, IReadOnlyList<WorkItem>> withTransitions = items => [.. items];
-
-            return Activator.CreateInstance(TypeNamed("CycleTimeItemSource`1").MakeGenericType(typeof(WorkItem)), closedBetween, everyCandidate, withTransitions)!;
-        }
-
-        private static T Read<T>(object entry, string property) => (T)entry.GetType().GetProperty(property)!.GetValue(entry)!;
+        private static CycleTimeItemSource<WorkItem> Source(Func<DateTime, DateTime, IReadOnlyCollection<WorkItem>> closedBetween, IReadOnlyCollection<WorkItem> candidates)
+            => new(closedBetween, () => candidates, items => [.. items]);
     }
 }
