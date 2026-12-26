@@ -138,7 +138,6 @@ export const createMockApiServiceContext = (
 		refinementService:
 			null as unknown as IApiServiceContext["refinementService"],
 		sizingLogService: null as unknown as IApiServiceContext["sizingLogService"],
-		reportService: null as unknown as IApiServiceContext["reportService"],
 		reportsApi: null as unknown as IApiServiceContext["reportsApi"],
 		...overrides,
 		// A test that answers only the levels read still gets an upgrade notes read with no notes, so the notes box

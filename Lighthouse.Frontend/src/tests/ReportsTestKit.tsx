@@ -26,7 +26,6 @@ import type { IReportsApi } from "../modules/reports/ReportsApi";
 import { roleOfOwner } from "../modules/reports/unit/reportOwner";
 import { ApiError } from "../services/Api/ApiError";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
-import type { IReportService } from "../services/Api/ReportService";
 import {
 	createMockApiServiceContext,
 	createMockRbacService,
@@ -246,12 +245,12 @@ export const theEngagementStartReport = (
 });
 
 /** The two services reports are read and changed through, stood in for by one object. */
-export type ReportServices = IReportService & IReportsApi;
+export type ReportsApiMock = IReportsApi;
 
 /** Answers every read with the engagement-start report of Team Lightspeed. */
-export const aReportService = (
-	overrides: Partial<ReportServices> = {},
-): ReportServices => ({
+export const aReportsApi = (
+	overrides: Partial<ReportsApiMock> = {},
+): ReportsApiMock => ({
 	getTemplates: vi.fn().mockResolvedValue(aTemplateList()),
 	getReports: vi.fn().mockResolvedValue(aReportList([aListedReport()])),
 	getReport: vi.fn().mockResolvedValue(theEngagementStartReport()),
@@ -306,12 +305,12 @@ export const summaryFor = (viewer: Viewer, owner: IReportOwner) => ({
 export const renderWithReports = (
 	ui: React.ReactElement,
 	{
-		reportService,
+		reportsApi,
 		viewer = "admin",
 		owner = LIGHTSPEED,
 		retry = false,
 	}: {
-		reportService: ReportServices;
+		reportsApi: ReportsApiMock;
 		viewer?: Viewer;
 		owner?: IReportOwner;
 		retry?: number | false;
@@ -334,8 +333,7 @@ export const renderWithReports = (
 			<MemoryRouter>
 				<ApiServiceContext.Provider
 					value={createMockApiServiceContext({
-						reportService,
-						reportsApi: reportService,
+						reportsApi,
 						rbacService,
 						levelService: levelsFollowingTheTerms(),
 					})}

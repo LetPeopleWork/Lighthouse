@@ -1,12 +1,9 @@
-import { z } from "zod";
-import {
-	type INewReport,
-	type IReportListItem,
-	ownerLevel,
-	ReportListItemSchema,
-	type ReportMetricKey,
-	type ReportOwnerRole,
-	type ReportTemplateKey,
+import type {
+	INewReport,
+	IReportListItem,
+	ReportMetricKey,
+	ReportOwnerRole,
+	ReportTemplateKey,
 } from "./Report";
 
 /** A report on the Reports page, which lists the reports of every unit on every level in one place. */
@@ -17,11 +14,6 @@ export interface IReportAcrossOwners extends IReportListItem {
 export interface IReportsAcrossOwners {
 	reports: IReportAcrossOwners[];
 }
-
-export const ReportsAcrossOwnersSchema: z.ZodType<IReportsAcrossOwners> =
-	z.object({
-		reports: z.array(ReportListItemSchema.extend({ ownerName: z.string() })),
-	});
 
 /** An owner the caller is Admin of and so may create a report on; `earliestStart` is null when it keeps every finished item. */
 export interface IReportCreationOwner {
@@ -64,75 +56,3 @@ export interface IReportRemovalOutcome {
 	status: "removed" | "notRemoved";
 	code?: string;
 }
-
-const optionalOnTheWire = <T extends z.ZodType>(schema: T) =>
-	schema.nullish().transform((value) => value ?? undefined);
-
-/** The server keys the metrics by the owner kind's capitalised name, Team or Portfolio; a kind it leaves out offers none. */
-const metricKeysByRoleOnTheWire = z
-	.record(
-		z.string(),
-		z.array(z.custom<ReportMetricKey>((key) => typeof key === "string")),
-	)
-	.transform((byKind) => {
-		const lowerCased = new Map(
-			Object.entries(byKind).map(([kind, keys]) => [kind.toLowerCase(), keys]),
-		);
-		return {
-			leaf: lowerCased.get("team") ?? [],
-			upper: lowerCased.get("portfolio") ?? [],
-		};
-	});
-
-export const ReportCreationOptionsSchema: z.ZodType<IReportCreationOptions> =
-	z.object({
-		today: z.string(),
-		minimumLengthDays: z.number(),
-		templates: z.array(
-			z
-				.object({
-					templateKey: z.literal("then-and-now"),
-					metricKeysByOwnerKind: metricKeysByRoleOnTheWire,
-				})
-				.transform(({ templateKey, metricKeysByOwnerKind }) => ({
-					templateKey,
-					metricKeysByRole: metricKeysByOwnerKind,
-				})),
-		),
-		owners: z.array(
-			z.object({
-				ownerLevel,
-				ownerId: z.number(),
-				ownerName: z.string(),
-				earliestStart: z.string().nullable(),
-			}),
-		),
-	});
-
-export const ReportRemovalOutcomesSchema: z.ZodType<{
-	outcomes: IReportRemovalOutcome[];
-}> = z.object({
-	outcomes: z.array(
-		z.object({
-			reportId: z.number(),
-			status: z.enum(["removed", "notRemoved"]),
-			code: optionalOnTheWire(z.string()),
-		}),
-	),
-});
-
-export const ReportCreationOutcomesSchema: z.ZodType<{
-	outcomes: IReportCreationOutcome[];
-}> = z.object({
-	outcomes: z.array(
-		z.object({
-			ownerLevel,
-			ownerId: z.number(),
-			ownerName: optionalOnTheWire(z.string()),
-			status: z.enum(["created", "notCreated"]),
-			reportId: optionalOnTheWire(z.number()),
-			code: optionalOnTheWire(z.string()),
-			earliestStart: z.string().nullish(),
-		}),
-	),
-});

@@ -24,7 +24,7 @@ import {
 	createMockUpdateSubscriptionService,
 	createMockWorkTrackingSystemService,
 } from "../tests/MockApiServiceProvider";
-import { aReportList, aReportService } from "../tests/ReportsTestKit";
+import { aReportList, aReportsApi } from "../tests/ReportsTestKit";
 import {
 	usePortfoliosQuery,
 	useTeamsLoader,
@@ -134,7 +134,7 @@ class OwnChangeScenario {
 		rbacService: createMockRbacService(),
 		terminologyService: createMockTerminologyService(),
 		workTrackingSystemService: this.workTrackingSystemService,
-		reportsApi: aReportService({
+		reportsApi: aReportsApi({
 			getReports: vi.fn().mockResolvedValue(aReportList([])),
 		}),
 		updateSubscriptionService: this.updateSubscriptionService,

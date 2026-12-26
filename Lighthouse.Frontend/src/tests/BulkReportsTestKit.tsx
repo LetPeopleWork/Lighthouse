@@ -45,9 +45,9 @@ import {
 	theTermsAnswer,
 } from "./ReportPrintTestKit";
 import {
-	aReportService,
+	aReportsApi,
 	defaultTerms,
-	type ReportServices,
+	type ReportsApiMock,
 } from "./ReportsTestKit";
 
 /**
@@ -431,7 +431,7 @@ export type StructureLevels =
 export interface ReportsPageScene {
 	/** The levels of the structure; by default the two levels every installation starts with, in the instance's words. */
 	readonly levels?: StructureLevels;
-	readonly reportService?: ReportServices;
+	readonly reportsApi?: ReportsApiMock;
 	readonly permissions?: Permissions;
 	readonly licence?: Licence;
 	readonly usageDataService?: IUsageDataService;
@@ -465,10 +465,10 @@ export const renderTheReportsPage = (
 	scene: ReportsPageScene = {},
 ): RenderResult & {
 	user: ReturnType<typeof userEvent.setup>;
-	reportService: ReportServices;
+	reportsApi: ReportsApiMock;
 	queryClient: QueryClient;
 } => {
-	const reportService = scene.reportService ?? aReportService();
+	const reportsApi = scene.reportsApi ?? aReportsApi();
 	const permissions = scene.permissions ?? {
 		adminOf: [
 			ZENITH,
@@ -495,8 +495,7 @@ export const renderTheReportsPage = (
 		levelService: levelServiceAnswering(
 			scene.levels ?? theTwoStartingLevelsIn(scene.terms ?? defaultTerms),
 		),
-		reportService,
-		reportsApi: reportService,
+		reportsApi,
 		rbacService,
 		licensingService,
 		teamService: {
@@ -558,7 +557,7 @@ export const renderTheReportsPage = (
 		</QueryClientProvider>,
 	);
 
-	return { ...rendered, user: userEvent.setup(), reportService, queryClient };
+	return { ...rendered, user: userEvent.setup(), reportsApi, queryClient };
 };
 
 // --- Reading the page ---

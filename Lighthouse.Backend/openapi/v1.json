@@ -5520,7 +5520,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       },
       "post": {
         "tags": [
@@ -5588,7 +5589,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/levels/{levelId}/units/{unitId}/reports/templates": {
@@ -5627,7 +5629,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/levels/{levelId}/units/{unitId}/reports/{reportId}": {
@@ -5675,7 +5678,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       },
       "put": {
         "tags": [
@@ -5752,7 +5756,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       },
       "delete": {
         "tags": [
@@ -5791,7 +5796,8 @@
           "200": {
             "description": "OK"
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/levels/{levelId}/units/{unitId}/reports/{reportId}/notes": {
@@ -5842,7 +5848,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       },
       "post": {
         "tags": [
@@ -5919,7 +5926,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/levels/{levelId}/units/{unitId}/reports/{reportId}/notes/{noteId}": {
@@ -6007,7 +6015,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       },
       "delete": {
         "tags": [
@@ -6055,7 +6064,8 @@
           "200": {
             "description": "OK"
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/levels/{levelId}/units/{unitId}/settings": {
@@ -9277,7 +9287,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/reports/bulk": {
@@ -9327,7 +9338,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/reports/bulk-removal": {
@@ -9377,7 +9389,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/reports/creation-options": {
@@ -9396,7 +9409,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}": {

@@ -1,6 +1,5 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { IReportService } from "../../../services/Api/ReportService";
 import {
 	anOwnerToCreateOn,
 	createCount,
@@ -21,7 +20,8 @@ import {
 	toTheOwnerStep,
 	ZENITH,
 } from "../../../tests/BulkReportsTestKit";
-import { aReportService } from "../../../tests/ReportsTestKit";
+import { aReportsApi } from "../../../tests/ReportsTestKit";
+import type { IReportsApi } from "../ReportsApi";
 
 /**
  * The step of the wizard that asks who gets the report. It lists only the Teams and Portfolios the reader is
@@ -30,13 +30,13 @@ import { aReportService } from "../../../tests/ReportsTestKit";
  */
 
 const answeringOwners = (
-	getCreationOptions: IReportService["getCreationOptions"],
-) => aReportService({ getCreationOptions });
+	getCreationOptions: IReportsApi["getCreationOptions"],
+) => aReportsApi({ getCreationOptions });
 
 describe("Who gets this report", () => {
 	it(`a coach whose Admin right went meanwhile is told why there is nothing to pick, instead of an empty list`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: answeringOwners(
+			reportsApi: answeringOwners(
 				vi
 					.fn()
 					.mockResolvedValue(
@@ -63,7 +63,7 @@ describe("Who gets this report", () => {
 
 	it(`a coach who only reads Pulsar is offered Gravity and Zenith, alphabetically, and told only Admin owners are listed`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: answeringOwners(
+			reportsApi: answeringOwners(
 				vi
 					.fn()
 					.mockResolvedValue(
@@ -100,7 +100,7 @@ describe("Who gets this report", () => {
 
 	it(`Select all picks every Team in its group and the button counts them`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: answeringOwners(
+			reportsApi: answeringOwners(
 				vi
 					.fn()
 					.mockResolvedValue(
@@ -125,7 +125,7 @@ describe("Who gets this report", () => {
 
 	it(`with nobody picked yet nothing can be created`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: answeringOwners(
+			reportsApi: answeringOwners(
 				vi
 					.fn()
 					.mockResolvedValue(creationOptionsFor(anOwnerToCreateOn(ZENITH))),
@@ -141,7 +141,7 @@ describe("Who gets this report", () => {
 
 	it(`when permissions cannot be loaded the owner step shows its could-not-load look, never a permissive list`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: answeringOwners(
+			reportsApi: answeringOwners(
 				vi
 					.fn()
 					.mockResolvedValue(creationOptionsFor(anOwnerToCreateOn(ZENITH))),
@@ -168,7 +168,7 @@ describe("Who gets this report", () => {
 
 	it(`when permissions cannot be loaded and no Team is on offer either, it still does not claim she is Admin of none`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: answeringOwners(
+			reportsApi: answeringOwners(
 				vi.fn().mockResolvedValue(creationOptionsFor()),
 			),
 			permissions: "failing",
@@ -199,7 +199,7 @@ describe("Who gets this report", () => {
 				),
 		};
 		const { user } = renderTheReportsPage({
-			reportService: answeringOwners(
+			reportsApi: answeringOwners(
 				vi
 					.fn()
 					.mockResolvedValue(

@@ -34,7 +34,7 @@ import {
 	toTheOwnerStep,
 	ZENITH,
 } from "../../../tests/BulkReportsTestKit";
-import { aReportService } from "../../../tests/ReportsTestKit";
+import { aReportsApi } from "../../../tests/ReportsTestKit";
 
 /**
  * Who gets the reports in Create reports, on a structure of three levels whose units carry their own words: one group
@@ -56,7 +56,7 @@ const offeringUnits = (
 	owners: readonly Owner[],
 	createReportsInBulk = vi.fn().mockResolvedValue([]),
 ) =>
-	aReportService({
+	aReportsApi({
 		getAllReports: vi.fn().mockResolvedValue(everyReport()),
 		getCreationOptions: vi
 			.fn()
@@ -73,10 +73,7 @@ const anAdminOfUnitsOnEveryLevel = (
 	} = {},
 ) =>
 	renderTheReportsPage({
-		reportService: offeringUnits(
-			UNITS_ON_EVERY_LEVEL,
-			scene.createReportsInBulk,
-		),
+		reportsApi: offeringUnits(UNITS_ON_EVERY_LEVEL, scene.createReportsInBulk),
 		permissions: { adminOf: UNITS_ON_EVERY_LEVEL },
 		levels: scene.levels ?? THREE_LEVELS,
 	});
@@ -143,7 +140,7 @@ describe("Who gets the reports, one group per level", () => {
 	it(`a level on which the Admin holds no unit has no group`, async () => {
 		const adminOf = [ANDROMEDA, ZENITH];
 		const { user } = renderTheReportsPage({
-			reportService: offeringUnits([...adminOf, OCEAN_EXPLORER]),
+			reportsApi: offeringUnits([...adminOf, OCEAN_EXPLORER]),
 			permissions: { adminOf },
 			levels: THREE_LEVELS,
 		});
@@ -200,7 +197,7 @@ describe("Who gets the reports, one group per level", () => {
 describe("Owners in the report lists carry no icon", () => {
 	it(`the Reports page names each owner by its level's word, with no icon beside it`, async () => {
 		renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi
 					.fn()
 					.mockResolvedValue(

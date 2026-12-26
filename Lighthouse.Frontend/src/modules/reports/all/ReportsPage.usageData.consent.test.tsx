@@ -16,7 +16,7 @@ import {
 	ZENITH,
 } from "../../../tests/BulkReportsTestKit";
 import { createMockUsageDataService } from "../../../tests/MockApiServiceProvider";
-import { aReportService } from "../../../tests/ReportsTestKit";
+import { aReportsApi } from "../../../tests/ReportsTestKit";
 
 /**
  * The Reports page is counted only where this browser agreed to send usage data. Here the page's own reporter and
@@ -45,7 +45,7 @@ const showingThePageWith = async (
 	answerFirst: "sending" | "not-sending",
 ) => {
 	renderTheReportsPage({
-		reportService: aReportService({
+		reportsApi: aReportsApi({
 			getAllReports: vi
 				.fn()
 				.mockResolvedValue(everyReport(aReportOn(ZENITH, QUARTER))),

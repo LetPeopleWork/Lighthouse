@@ -25,8 +25,8 @@ import {
 	aListedReport,
 	aListedReportOfALaterType,
 	aReportList,
-	aReportService,
-	type ReportServices,
+	aReportsApi,
+	type ReportsApiMock,
 } from "../../../tests/ReportsTestKit";
 import { openManageColumns } from "../../../tests/WorkItemsDialogTestKit";
 import { fireAndForget } from "../../../utils/fireAndForget";
@@ -119,8 +119,8 @@ const activeDeliveries = (...deliveries: Delivery[]) => ({
 	archived: [],
 });
 
-const reportsAnswering = (list: IReportList): ReportServices =>
-	aReportService({ getReports: vi.fn().mockResolvedValue(list) });
+const reportsAnswering = (list: IReportList): ReportsApiMock =>
+	aReportsApi({ getReports: vi.fn().mockResolvedValue(list) });
 
 const noReports = () => reportsAnswering(aReportList([]));
 
@@ -148,11 +148,11 @@ const renderTheTable = (
 	api: "teams" | "portfolios",
 	data: IFeatureOwner[],
 	{
-		reportService = noReports(),
+		reportsApi = noReports(),
 		deliveryService = createMockDeliveryService(),
 		queryClient = aQueryClient(),
 	}: {
-		reportService?: ReportServices;
+		reportsApi?: ReportsApiMock;
 		deliveryService?: IDeliveryService;
 		queryClient?: QueryClient;
 	} = {},
@@ -162,7 +162,7 @@ const renderTheTable = (
 			<MemoryRouter initialEntries={["/"]}>
 				<ApiServiceContext.Provider
 					value={createMockApiServiceContext({
-						reportsApi: reportService,
+						reportsApi: reportsApi,
 						deliveryService,
 					})}
 				>
@@ -185,7 +185,7 @@ const renderTheTable = (
 			</MemoryRouter>
 		</QueryClientProvider>,
 	);
-	return { queryClient, reportService, deliveryService, unmount };
+	return { queryClient, reportsApi, deliveryService, unmount };
 };
 
 const theRowOf = (ownerName: string): HTMLElement => {
@@ -313,7 +313,7 @@ describe("Reports on the Overview", () => {
 
 	it("shows a Team's report as a chip with its name that opens the report", async () => {
 		renderTheTable("teams", [TEAM_LIGHTSPEED], {
-			reportService: reportsAnswering(
+			reportsApi: reportsAnswering(
 				aReportList(reportsNamed(LIGHTSPEED, "Engagement start")),
 			),
 		});
@@ -330,7 +330,7 @@ describe("Reports on the Overview", () => {
 
 	it("shows a Portfolio's report as a chip that opens the report under that Portfolio", async () => {
 		renderTheTable("portfolios", [PORTFOLIO_APOLLO], {
-			reportService: reportsAnswering(
+			reportsApi: reportsAnswering(
 				aReportList(reportsNamed(APOLLO, "Quarter review")),
 			),
 		});
@@ -347,7 +347,7 @@ describe("Reports on the Overview", () => {
 
 	it("shows the first two reports by name, A to Z, whatever order they arrive in", async () => {
 		renderTheTable("teams", [TEAM_LIGHTSPEED], {
-			reportService: reportsAnswering(
+			reportsApi: reportsAnswering(
 				aReportList(
 					reportsNamed(LIGHTSPEED, "Zeta sprint", "alpha kickoff", "Mid-year"),
 				),
@@ -370,7 +370,7 @@ describe("Reports on the Overview", () => {
 			(_, index) => `Report ${String.fromCodePoint(65 + index)}`,
 		);
 		renderTheTable("teams", [TEAM_LIGHTSPEED], {
-			reportService: reportsAnswering(
+			reportsApi: reportsAnswering(
 				aReportList(reportsNamed(LIGHTSPEED, ...names)),
 			),
 		});
@@ -383,7 +383,7 @@ describe("Reports on the Overview", () => {
 
 	it("opens the Team's Reports tab from +N more", async () => {
 		renderTheTable("teams", [TEAM_LIGHTSPEED], {
-			reportService: reportsAnswering(
+			reportsApi: reportsAnswering(
 				aReportList(reportsNamed(LIGHTSPEED, "One", "Two", "Three")),
 			),
 		});
@@ -398,7 +398,7 @@ describe("Reports on the Overview", () => {
 
 	it("opens the Portfolio's Reports tab from +N more", async () => {
 		renderTheTable("portfolios", [PORTFOLIO_APOLLO], {
-			reportService: reportsAnswering(
+			reportsApi: reportsAnswering(
 				aReportList(reportsNamed(APOLLO, "One", "Two", "Three", "Four")),
 			),
 		});
@@ -423,9 +423,7 @@ describe("Reports on the Overview", () => {
 	// Its own page explains it cannot be shown; the Overview still lists it so it can be reached and deleted.
 	it("still shows a chip for a report of a type this version cannot show", async () => {
 		renderTheTable("teams", [TEAM_LIGHTSPEED], {
-			reportService: reportsAnswering(
-				aReportList([aListedReportOfALaterType()]),
-			),
+			reportsApi: reportsAnswering(aReportList([aListedReportOfALaterType()])),
 		});
 
 		const cell = await whenReady("Lightspeed", "reports");
@@ -435,7 +433,7 @@ describe("Reports on the Overview", () => {
 
 	it("shows a small spinner, not No Reports, while the reports are on their way", async () => {
 		renderTheTable("teams", [TEAM_LIGHTSPEED], {
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReports: vi.fn().mockReturnValue(deferred<IReportList>().promise),
 			}),
 		});
@@ -456,7 +454,7 @@ describe("Reports on the Overview", () => {
 	it("keeps the chips on screen, dimmed under a spinner, while the reports are read again", async () => {
 		const reread = deferred<IReportList>();
 		const { queryClient } = renderTheTable("teams", [TEAM_LIGHTSPEED], {
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReports: vi
 					.fn()
 					.mockResolvedValueOnce(
@@ -489,7 +487,7 @@ describe("Reports on the Overview", () => {
 
 	it("shows a report created elsewhere once the owner's reports are read again", async () => {
 		const { queryClient } = renderTheTable("teams", [TEAM_LIGHTSPEED], {
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReports: vi
 					.fn()
 					.mockResolvedValueOnce(aReportList([]))
@@ -522,11 +520,11 @@ describe("Reports on the Overview", () => {
 			.mockResolvedValue(
 				aReportList(reportsNamed(LIGHTSPEED, "Engagement start")),
 			);
-		const reportService = aReportService({ getReports });
+		const reportsApi = aReportsApi({ getReports });
 		const { queryClient, unmount } = renderTheTable(
 			"teams",
 			[TEAM_LIGHTSPEED],
-			{ reportService, queryClient: aQueryClient(THE_APPS_STALE_TIME) },
+			{ reportsApi, queryClient: aQueryClient(THE_APPS_STALE_TIME) },
 		);
 		await whenReady("Lightspeed", "reports");
 		unmount();
@@ -534,7 +532,7 @@ describe("Reports on the Overview", () => {
 		getReports.mockResolvedValue(
 			aReportList(reportsNamed(LIGHTSPEED, "Engagement close")),
 		);
-		renderTheTable("teams", [TEAM_LIGHTSPEED], { reportService, queryClient });
+		renderTheTable("teams", [TEAM_LIGHTSPEED], { reportsApi, queryClient });
 
 		await waitFor(() =>
 			expect(linkNamesIn(theCellOf("Lightspeed", "reports"))).toEqual([
@@ -548,7 +546,7 @@ describe("Reports on the Overview", () => {
 
 	it("says Couldn't load Reports when they could not be read, never No Reports", async () => {
 		renderTheTable("teams", [TEAM_LIGHTSPEED], {
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReports: vi.fn().mockRejectedValue(new Error("unreachable")),
 			}),
 		});
@@ -567,7 +565,7 @@ describe("Reports on the Overview", () => {
 
 	it("keeps one owner's failure to its own row", async () => {
 		renderTheTable("teams", [TEAM_LIGHTSPEED, TEAM_ROCKET], {
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReports: vi.fn((owner: IReportOwner) =>
 					owner.id === LIGHTSPEED.id
 						? Promise.reject(new Error("unreachable"))
@@ -591,7 +589,7 @@ describe("Reports on the Overview", () => {
 	it("never lets a late answer for one Team land in another Team's row", async () => {
 		const lightspeedAnswer = deferred<IReportList>();
 		renderTheTable("teams", [TEAM_LIGHTSPEED, TEAM_ROCKET], {
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReports: vi.fn((owner: IReportOwner) =>
 					owner.id === LIGHTSPEED.id
 						? lightspeedAnswer.promise

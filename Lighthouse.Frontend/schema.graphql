@@ -5,9 +5,14 @@ schema {
 
 type Query {
   unit(level: Int!, number: Int!): Unit @cost(weight: "10")
+  reports: [ReportSummary!]! @cost(weight: "10")
+  reportCreationOptions: ReportCreationOptions! @cost(weight: "10")
 }
 
 type Mutation {
+  createReports(units: [UnitKey!]!, report: NewReport!): BulkCreationPayload!
+    @cost(weight: "10")
+  deleteReports(ids: [Int!]!): BulkRemovalPayload! @cost(weight: "10")
   createReport(unit: UnitKey!, report: NewReport!): ReportPayload!
     @cost(weight: "10")
   editReport(unit: UnitKey!, id: Int!, edit: ReportEdit!): ReportPayload!
@@ -20,6 +25,16 @@ type Mutation {
     @cost(weight: "10")
   deleteReportNote(unit: UnitKey!, reportId: Int!, noteId: Int!): ReportNotePayload!
     @cost(weight: "10")
+}
+
+type BulkCreationPayload {
+  outcomes: [ReportCreationOutcome!]!
+  refusal: ReportRefusal
+}
+
+type BulkRemovalPayload {
+  outcomes: [ReportRemovalOutcome!]!
+  refusal: ReportRefusal
 }
 
 type DeleteReportPayload {
@@ -42,10 +57,42 @@ type ReportCreation {
   freeLimit: Int!
 }
 
+type ReportCreationOptions {
+  today: LocalDate!
+  minimumLengthDays: Int!
+  templates: [ReportCreationTemplate!]!
+  units: [ReportCreationUnit!]!
+}
+
+type ReportCreationOutcome {
+  level: Int!
+  number: Int!
+  unitName: String
+  reportId: Int
+  refusal: ReportRefusal
+}
+
+type ReportCreationTemplate {
+  templateKey: String!
+  metricKeys: ReportMetricKeys!
+}
+
+type ReportCreationUnit {
+  level: Int!
+  number: Int!
+  name: String!
+  earliestStart: LocalDate
+}
+
 type ReportMetric {
   key: String!
   atThen: [ReportNumber!]!
   atNow: [ReportNumber!]!
+}
+
+type ReportMetricKeys {
+  leaf: [String!]!
+  upper: [String!]!
 }
 
 type ReportNote {
@@ -79,11 +126,20 @@ type ReportRefusal {
   earliestStart: LocalDate
 }
 
+type ReportRemovalOutcome {
+  reportId: Int!
+  removed: Boolean!
+  reason: ReportRefusalReason
+}
+
 type ReportSummary {
   id: Int!
   name: String!
   templateKey: String!
   createdOn: LocalDate!
+  level: Int!
+  number: Int!
+  unitName: String
   thenRebuildable: Boolean
 }
 

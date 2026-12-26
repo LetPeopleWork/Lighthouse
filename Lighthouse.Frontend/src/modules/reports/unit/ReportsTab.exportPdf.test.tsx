@@ -30,7 +30,7 @@ import {
 	aListedReport,
 	aListedReportOfALaterType,
 	aReportList,
-	aReportService,
+	aReportsApi,
 	ENGAGEMENT_START,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
@@ -63,16 +63,16 @@ vi.mock(
 const atTheList = reportsPathFor(LIGHTSPEED);
 
 const aListOf = (...reports: ReturnType<typeof aListedReport>[]) =>
-	aReportService({
+	aReportsApi({
 		getReports: vi.fn().mockResolvedValue(aReportList(reports)),
 	});
 
 const onTheList = (
-	reportService = aReportService(),
+	reportsApi = aReportsApi(),
 	viewer: "admin" | "reader" = "admin",
 ) =>
 	renderTheExportScene({
-		reportService,
+		reportsApi,
 		viewer,
 		startAt: atTheList,
 		withPrintPages: false,
@@ -134,7 +134,7 @@ describe("Export PDF in the Reports list", () => {
 	});
 
 	it(`gives a reader an Actions column holding only the PDF icon`, async () => {
-		onTheList(aReportService(), "reader");
+		onTheList(aReportsApi(), "reader");
 
 		expect(await theActionsOf(ENGAGEMENT_START)).toEqual([
 			exportAsPdfLabelOf(ENGAGEMENT_START),
@@ -172,7 +172,7 @@ describe("Export PDF in the Reports list", () => {
 	it(`prints the row's report from a hidden frame, counting one export with its Type, and leaves the reader on the list with nothing added to their history`, async () => {
 		const theAppsDialog = aPrintDialog();
 		const frames = aPrintFrameBrowser();
-		const { user } = onTheList(aReportService(), "reader");
+		const { user } = onTheList(aReportsApi(), "reader");
 
 		await user.click(
 			await screen.findByLabelText(exportAsPdfLabelOf(ENGAGEMENT_START)),
@@ -256,7 +256,7 @@ describe("The list's print frame goes when it is no longer wanted", () => {
 	it(`removes the frame and prints nothing when the reader leaves the list while the PDF is prepared`, async () => {
 		const frames = aPrintFrameBrowser();
 		const fonts = theFontsAreStillLoading();
-		const { user } = onTheList(aReportService(), "reader");
+		const { user } = onTheList(aReportsApi(), "reader");
 
 		await user.click(
 			await screen.findByLabelText(exportAsPdfLabelOf(ENGAGEMENT_START)),
@@ -297,7 +297,7 @@ describe("When Export PDF from the list cannot make the PDF", () => {
 			.fn()
 			.mockRejectedValueOnce(new Error("the network dropped"))
 			.mockResolvedValue(theEngagementStartReport());
-		const { user } = onTheList(aReportService({ getReport }), "reader");
+		const { user } = onTheList(aReportsApi({ getReport }), "reader");
 
 		await user.click(
 			await screen.findByLabelText(exportAsPdfLabelOf(ENGAGEMENT_START)),

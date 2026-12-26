@@ -56,11 +56,11 @@ import {
 } from "./MockApiServiceProvider";
 import {
 	APOLLO,
-	aReportService,
+	aReportsApi,
 	defaultTerms,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
-	type ReportServices,
+	type ReportsApiMock,
 	readingOf,
 	summaryFor,
 	type Viewer,
@@ -262,7 +262,7 @@ const OwnersReport: React.FC = () => {
 };
 
 export interface ExportScene {
-	readonly reportService: ReportServices;
+	readonly reportsApi: ReportsApiMock;
 	/** Where the reader starts: a report, a Reports list or a print page, by address. */
 	readonly startAt: string;
 	/** What the first history entry carries, as a reload of a page the reader had reached keeps it. */
@@ -314,8 +314,7 @@ export const renderTheExportScene = (
 	const queryClient = scene.queryClient ?? aQueryClient();
 	const services = createMockApiServiceContext({
 		levelService: levelsFollowingTheTerms(),
-		reportService: scene.reportService,
-		reportsApi: scene.reportService,
+		reportsApi: scene.reportsApi,
 		rbacService,
 		teamService:
 			scene.teamService ?? aTeamServiceAnswering(Promise.resolve(lightspeed())),
@@ -399,7 +398,7 @@ export const openingThePrintPageDirectly = (
 	scene: Partial<ExportScene> = {},
 ): ReturnType<typeof renderTheExportScene> =>
 	renderTheExportScene({
-		reportService: aReportService(),
+		reportsApi: aReportsApi(),
 		startAt: printPathFor(LIGHTSPEED, ENGAGEMENT_START_ID),
 		...scene,
 	});

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO.Reports;
@@ -16,11 +17,13 @@ namespace Lighthouse.Backend.API
     public class ReportsController(IReportQueries queries, IReportOwnerLookup owners, IReportBulkCommands bulkCommands, IReportBulkRemover bulkRemover, IRbacAdministrationService rbacAdministrationService) : ControllerBase
     {
         [CheckedInHandler("Lists only the reports of Teams and Portfolios the caller may read.")]
+        [ReplacedByGraphQl]
         [HttpGet]
         public async Task<ActionResult<ReportsAcrossOwners>> GetReports()
             => Ok(queries.ListAcross(await ReadableOwners()).Value);
 
         [CheckedInHandler("Offers only the Teams and Portfolios the caller may read.")]
+        [ReplacedByGraphQl]
         [HttpGet("creation-options")]
         public async Task<ActionResult<ReportCreationOptions>> GetCreationOptions()
             => Ok(queries.CreationOptions(await ReadableOwners()).Value);
@@ -29,6 +32,7 @@ namespace Lighthouse.Backend.API
             => new ReadableReportOwners(owners, new ReportOwnerReadAccess(rbacAdministrationService, User)).All(HttpContext.RequestAborted);
 
         [CheckedInHandler("Write access is checked for each Team or Portfolio named, and one the caller may not change is refused.")]
+        [ReplacedByGraphQl]
         [HttpPost("bulk")]
         [LicenseGuard(RequirePremium = true)]
         public async Task<ActionResult<ReportBulkCreation>> CreateForEach([FromBody] NewReportsForOwnersRequest request)
@@ -40,7 +44,7 @@ namespace Lighthouse.Backend.API
 
             if (OwnersOf(request) is not { Count: > 0 } asked)
             {
-                return ValidationProblem("A run names at least one owner, and every owner needs a known kind and its id.");
+                return ValidationProblem(IReportBulkCommands.UnitsNamedWrongly);
             }
 
             if (asked.Count > ReportBulkRun.MostPerRun)
@@ -53,12 +57,13 @@ namespace Lighthouse.Backend.API
         }
 
         [CheckedInHandler("Write access is checked for the Team or Portfolio that owns each report named, and a report the caller may not change is refused.")]
+        [ReplacedByGraphQl]
         [HttpPost("bulk-removal")]
         public async Task<ActionResult<ReportBulkRemoval>> RemoveEach([FromBody] ReportRemovalRequest request)
         {
             if (request.ReportIds is not { Count: > 0 } asked)
             {
-                return ValidationProblem("A removal names at least one report.");
+                return ValidationProblem(IReportBulkRemover.NoReportNamed);
             }
 
             if (asked.Count > ReportBulkRun.MostPerRun)

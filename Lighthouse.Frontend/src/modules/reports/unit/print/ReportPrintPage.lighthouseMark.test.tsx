@@ -25,7 +25,7 @@ import {
 	theSnackbarsRetry,
 } from "../../../../tests/ReportPrintTestKit";
 import {
-	aReportService,
+	aReportsApi,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
 } from "../../../../tests/ReportsTestKit";
@@ -106,7 +106,7 @@ describe("The Lighthouse mark is in the PDF", () => {
 		const frames = aPrintFrameBrowser();
 		const mark = theLighthouseMarkCannotLoad();
 		const { user } = renderTheExportScene({
-			reportService: aReportService(),
+			reportsApi: aReportsApi(),
 			startAt: reportPathFor(LIGHTSPEED, ENGAGEMENT_START_ID),
 		});
 		await user.click(await theExportButtonOnceItCanBePressed());

@@ -9,7 +9,21 @@ import type {
 	IReportTemplates,
 } from "./models/Report";
 import type { IReportNote } from "./models/ReportNote";
-import { listItemOf, reportOf } from "./reportAnswers";
+import type {
+	INewReportsForOwners,
+	IReportCreationOptions,
+	IReportCreationOutcome,
+	IReportRemovalOutcome,
+	IReportsAcrossOwners,
+} from "./models/ReportsAcrossOwners";
+import {
+	creationOptionsOf,
+	creationOutcomeOf,
+	listItemAcrossOf,
+	listItemOf,
+	removalOutcomeOf,
+	reportOf,
+} from "./reportAnswers";
 import {
 	createReportMutation,
 	deleteReportMutation,
@@ -24,6 +38,12 @@ import {
 } from "./reportNoteDocuments";
 import { reportQuery } from "./reportQuery";
 import { failureOf, type Refusal } from "./reportRefusalFailure";
+import {
+	allReportsQuery,
+	createReportsMutation,
+	deleteReportsMutation,
+	reportCreationOptionsQuery,
+} from "./reportsAcrossUnitsDocuments";
 import { unitReportsQuery } from "./unitReportsQuery";
 
 export interface IReportsApi {
@@ -58,6 +78,15 @@ export interface IReportsApi {
 		reportId: number,
 		noteId: number,
 	): Promise<void>;
+	/** Every report the caller can read, on every unit. */
+	getAllReports(): Promise<IReportsAcrossOwners>;
+	getCreationOptions(): Promise<IReportCreationOptions>;
+	/** Answers one outcome per unit, in the order they were sent. */
+	createReportsInBulk(
+		request: INewReportsForOwners,
+	): Promise<IReportCreationOutcome[]>;
+	/** Answers one outcome per report, in the order they were sent. */
+	removeReportsInBulk(reportIds: number[]): Promise<IReportRemovalOutcome[]>;
 }
 
 const unitKeyOf = ({ level, id }: IReportOwner) => ({ level, number: id });
@@ -202,5 +231,43 @@ export class ReportsApi implements IReportsApi {
 		if (deleteReportNote.refusal !== null) {
 			throw failureOf(deleteReportNote.refusal);
 		}
+	}
+
+	async getAllReports(): Promise<IReportsAcrossOwners> {
+		const { reports } = await askGraphQl(allReportsQuery, {});
+		return { reports: reports.map(listItemAcrossOf) };
+	}
+
+	async getCreationOptions(): Promise<IReportCreationOptions> {
+		const { reportCreationOptions } = await askGraphQl(
+			reportCreationOptionsQuery,
+			{},
+		);
+		return creationOptionsOf(reportCreationOptions);
+	}
+
+	async createReportsInBulk({
+		owners,
+		...report
+	}: INewReportsForOwners): Promise<IReportCreationOutcome[]> {
+		const { createReports } = await askGraphQl(createReportsMutation, {
+			units: owners.map(({ ownerLevel, ownerId }) => ({
+				level: ownerLevel,
+				number: ownerId,
+			})),
+			report,
+		});
+		if (createReports.refusal !== null) throw failureOf(createReports.refusal);
+		return createReports.outcomes.map(creationOutcomeOf);
+	}
+
+	async removeReportsInBulk(
+		reportIds: number[],
+	): Promise<IReportRemovalOutcome[]> {
+		const { deleteReports } = await askGraphQl(deleteReportsMutation, {
+			ids: reportIds,
+		});
+		if (deleteReports.refusal !== null) throw failureOf(deleteReports.refusal);
+		return deleteReports.outcomes.map(removalOutcomeOf);
 	}
 }

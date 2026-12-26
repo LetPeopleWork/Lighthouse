@@ -10,7 +10,6 @@ import {
 	LEVEL_ABOVE_THE_LEAF_UNITS,
 	TEAM_LEVEL,
 } from "../../../models/Mapping/UnitLevel";
-import type { IReportService } from "../../../services/Api/ReportService";
 import {
 	anOwnerToCreateOn,
 	aReportOn,
@@ -56,8 +55,9 @@ import {
 	whereTheReaderIs,
 	ZENITH,
 } from "../../../tests/BulkReportsTestKit";
-import { aReportService } from "../../../tests/ReportsTestKit";
+import { aReportsApi } from "../../../tests/ReportsTestKit";
 import type { IReportCreationOutcome } from "../models/ReportsAcrossOwners";
+import type { IReportsApi } from "../ReportsApi";
 
 /**
  * Create reports, on the Reports page: one report, with one name, one set of metrics and one window, created for
@@ -75,13 +75,13 @@ const forZenithGravityAndPulsar = creationOptionsFor(
 	anOwnerToCreateOn(PULSAR),
 );
 
-const aReportServiceCreating = (
-	createReportsInBulk: IReportService["createReportsInBulk"],
-	getAllReports: IReportService["getAllReports"] = vi
+const aReportsApiCreating = (
+	createReportsInBulk: IReportsApi["createReportsInBulk"],
+	getAllReports: IReportsApi["getAllReports"] = vi
 		.fn()
 		.mockResolvedValue(everyReport()),
 ) =>
-	aReportService({
+	aReportsApi({
 		getAllReports,
 		getCreationOptions: vi.fn().mockResolvedValue(forZenithGravityAndPulsar),
 		createReportsInBulk,
@@ -102,7 +102,7 @@ const sixtyTeams: Owner[] = Array.from({ length: 60 }, (_, index) => ({
 }));
 
 const offering = (...owners: Owner[]) =>
-	aReportService({
+	aReportsApi({
 		getAllReports: vi.fn().mockResolvedValue(everyReport()),
 		getCreationOptions: vi
 			.fn()
@@ -123,7 +123,7 @@ describe("Create reports for several Teams", () => {
 			.fn()
 			.mockResolvedValue([created(ZENITH, 501), created(GRAVITY, 502)]);
 		const { user } = renderTheReportsPage({
-			reportService: aReportServiceCreating(createReportsInBulk, getAllReports),
+			reportsApi: aReportsApiCreating(createReportsInBulk, getAllReports),
 			permissions: { adminOf: [ZENITH, GRAVITY, PULSAR] },
 		});
 
@@ -147,7 +147,7 @@ describe("Create reports for several Teams", () => {
 			.fn()
 			.mockResolvedValue([created(GRAVITY, 1), created(ZENITH, 2)]);
 		const { user } = renderTheReportsPage({
-			reportService: aReportServiceCreating(createReportsInBulk),
+			reportsApi: aReportsApiCreating(createReportsInBulk),
 		});
 
 		await toTheOwnerStep(user, { thenPreset: "90 days" });
@@ -184,7 +184,7 @@ describe("Create reports for several Teams", () => {
 				.fn()
 				.mockResolvedValue([created(ZENITH, 1)]);
 			const { user } = renderTheReportsPage({
-				reportService: aReportServiceCreating(createReportsInBulk),
+				reportsApi: aReportsApiCreating(createReportsInBulk),
 			});
 
 			await toTheOwnerStep(user, { thenPreset: preset });
@@ -203,7 +203,7 @@ describe("Create reports for several Teams", () => {
 
 	it(`while the run is under way the result says so and cannot be closed`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: aReportServiceCreating(vi.fn(() => neverAnswered())),
+			reportsApi: aReportsApiCreating(vi.fn(() => neverAnswered())),
 			permissions: { adminOf: [ZENITH, GRAVITY, PULSAR] },
 		});
 
@@ -234,7 +234,7 @@ describe("Create reports for several Teams", () => {
 				notCreated(PULSAR, "not-admin"),
 			]);
 		const { user } = renderTheReportsPage({
-			reportService: aReportServiceCreating(createReportsInBulk),
+			reportsApi: aReportsApiCreating(createReportsInBulk),
 			permissions: { adminOf: [ZENITH, GRAVITY, PULSAR] },
 		});
 
@@ -277,7 +277,7 @@ describe("Create reports for several Teams", () => {
 		desktop.__TAURI_INTERNALS__ = {};
 		try {
 			const { user } = renderTheReportsPage({
-				reportService: aReportServiceCreating(
+				reportsApi: aReportsApiCreating(
 					vi.fn().mockResolvedValue([created(ZENITH, 601)]),
 				),
 			});
@@ -308,7 +308,7 @@ describe("Create reports for several Teams", () => {
 				notCreated(PULSAR, "not-saved"),
 			]);
 		const { user } = renderTheReportsPage({
-			reportService: aReportServiceCreating(createReportsInBulk),
+			reportsApi: aReportsApiCreating(createReportsInBulk),
 			permissions: { adminOf: [ZENITH, GRAVITY, PULSAR] },
 		});
 
@@ -348,7 +348,7 @@ describe("Create reports for several Teams", () => {
 		const refused = outcome.ownerId === PULSAR.id ? PULSAR : EQUINOX;
 		const { user } = renderTheReportsPage({
 			permissions: { adminOf: [ZENITH, refused] },
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn().mockResolvedValue(everyReport()),
 				getCreationOptions: vi
 					.fn()
@@ -375,7 +375,7 @@ describe("Create reports for several Teams", () => {
 
 	it(`when no answer arrives it says it cannot confirm what was created and leads back to Reports`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: aReportServiceCreating(
+			reportsApi: aReportsApiCreating(
 				vi.fn().mockRejectedValue(new Error("the network dropped")),
 			),
 		});
@@ -402,7 +402,7 @@ describe("Create reports for several Teams", () => {
 			.mockResolvedValueOnce([created(ZENITH, 701)])
 			.mockResolvedValueOnce([created(ZENITH, 702)]);
 		const { user } = renderTheReportsPage({
-			reportService: aReportServiceCreating(createReportsInBulk),
+			reportsApi: aReportsApiCreating(createReportsInBulk),
 		});
 
 		const createForZenith = async () => {
@@ -432,7 +432,7 @@ describe("At most 50 Teams and Portfolios in one run", () => {
 		`Select all picks all 60 Teams, the button counts them, and Create says at most 50`,
 		async () => {
 			const { user } = renderTheReportsPage({
-				reportService: offering(...sixtyTeams),
+				reportsApi: offering(...sixtyTeams),
 				permissions: { adminOf: sixtyTeams },
 			});
 
@@ -476,7 +476,7 @@ describe("At most 50 Teams and Portfolios in one run", () => {
 			...manyOwners(LEVEL_ABOVE_THE_LEAF_UNITS, portfolioCount),
 		];
 		const { user } = renderTheReportsPage({
-			reportService: offering(...owners),
+			reportsApi: offering(...owners),
 			permissions: { adminOf: owners },
 		});
 
@@ -522,7 +522,7 @@ describe("At most 50 Teams and Portfolios in one run", () => {
 				...manyOwners(LEVEL_ABOVE_THE_LEAF_UNITS, 21),
 			];
 			const { user } = renderTheReportsPage({
-				reportService: offering(...owners),
+				reportsApi: offering(...owners),
 				permissions: { adminOf: owners },
 			});
 
@@ -541,7 +541,7 @@ describe("At most 50 Teams and Portfolios in one run", () => {
 describe("The wizard waits for what a report needs", () => {
 	it(`while it loads, Create reports spins and is disabled, and no wizard opens`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn().mockResolvedValue(everyReport()),
 				getCreationOptions: vi.fn(() => neverAnswered()),
 			}),
@@ -558,7 +558,7 @@ describe("The wizard waits for what a report needs", () => {
 
 	it(`once it has arrived the wizard opens at its first step, filled`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: aReportServiceCreating(vi.fn()),
+			reportsApi: aReportsApiCreating(vi.fn()),
 		});
 
 		await pressCreateReports(user);
@@ -572,7 +572,7 @@ describe("The wizard waits for what a report needs", () => {
 
 	it(`when it cannot be loaded the wizard says so, shows no step, and offers Cancel and Retry`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn().mockResolvedValue(everyReport()),
 				getCreationOptions: vi
 					.fn()
@@ -600,7 +600,7 @@ describe("The wizard waits for what a report needs", () => {
 			.mockRejectedValueOnce(new Error("the network dropped"))
 			.mockResolvedValue(forZenithGravityAndPulsar);
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn().mockResolvedValue(everyReport()),
 				getCreationOptions,
 			}),
@@ -622,7 +622,7 @@ describe("The wizard waits for what a report needs", () => {
 	it(`Cancel closes it and creates nothing`, async () => {
 		const createReportsInBulk = vi.fn();
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn().mockResolvedValue(everyReport()),
 				getCreationOptions: vi
 					.fn()
@@ -716,7 +716,7 @@ describe("When Create reports can be pressed", () => {
 describe("Moving through the wizard", () => {
 	const aWizardFor = (permissions = { adminOf: [ZENITH, GRAVITY, PULSAR] }) =>
 		renderTheReportsPage({
-			reportService: aReportServiceCreating(
+			reportsApi: aReportsApiCreating(
 				vi.fn().mockResolvedValue([created(ZENITH, 1)]),
 			),
 			permissions,
@@ -807,7 +807,7 @@ describe("Moving through the wizard", () => {
 	it(`Escape leaves the result open while the run is under way, and closes it once the run has answered`, async () => {
 		let answer: (outcomes: IReportCreationOutcome[]) => void = () => undefined;
 		const { user } = renderTheReportsPage({
-			reportService: aReportServiceCreating(
+			reportsApi: aReportsApiCreating(
 				vi.fn(
 					() =>
 						new Promise<IReportCreationOutcome[]>((resolve) => {
@@ -854,9 +854,7 @@ describe("Moving through the wizard", () => {
 			ownerName: undefined,
 		};
 		const { user } = renderTheReportsPage({
-			reportService: aReportServiceCreating(
-				vi.fn().mockResolvedValue([unnamed]),
-			),
+			reportsApi: aReportsApiCreating(vi.fn().mockResolvedValue([unnamed])),
 		});
 		await toTheOwnerStep(user);
 		await pickOwner(user, ZENITH);
@@ -879,9 +877,7 @@ describe("Moving through the wizard", () => {
 			ownerName: undefined,
 		};
 		const { user } = renderTheReportsPage({
-			reportService: aReportServiceCreating(
-				vi.fn().mockResolvedValue([unnamed]),
-			),
+			reportsApi: aReportsApiCreating(vi.fn().mockResolvedValue([unnamed])),
 		});
 		await toTheOwnerStep(user);
 		await pickOwner(user, ZENITH);

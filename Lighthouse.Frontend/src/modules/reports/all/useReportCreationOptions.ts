@@ -7,10 +7,10 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
  * Keyed by the opening, so a late answer to an earlier click never fills a newer wizard. Null while none is open.
  */
 export const useReportCreationOptions = (opening: number | null) => {
-	const { reportService } = useContext(ApiServiceContext);
+	const { reportsApi } = useContext(ApiServiceContext);
 	return useQuery({
 		queryKey: ["reportCreationOptions", opening],
-		queryFn: () => reportService.getCreationOptions(),
+		queryFn: () => reportsApi.getCreationOptions(),
 		enabled: opening !== null,
 		staleTime: 0,
 		refetchOnWindowFocus: false,

@@ -1,4 +1,11 @@
-import type { ReportQuery, UnitReportsQuery } from "../../generated/graphql";
+import type {
+	AllReportsQuery,
+	CreateReportsMutation,
+	DeleteReportsMutation,
+	ReportCreationOptionsQuery,
+	ReportQuery,
+	UnitReportsQuery,
+} from "../../generated/graphql";
 import { ApiError } from "../../services/Api/ApiError";
 import {
 	absentReasonOf,
@@ -8,7 +15,15 @@ import {
 	type IThenAndNow,
 	type ReportMetricKey,
 	type ReportMetricSide,
+	type ReportOwnerRole,
 } from "./models/Report";
+import type {
+	IReportAcrossOwners,
+	IReportCreationOptions,
+	IReportCreationOutcome,
+	IReportRemovalOutcome,
+} from "./models/ReportsAcrossOwners";
+import { failureOf } from "./reportRefusalFailure";
 
 type ListedReport = NonNullable<
 	UnitReportsQuery["unit"]
@@ -22,6 +37,85 @@ export const listItemOf = (
 	ownerLevel: owner.level,
 	ownerId: owner.id,
 	...(thenRebuildable !== null && { thenAndNow: { thenRebuildable } }),
+});
+
+type ReportOfSomeUnit = AllReportsQuery["reports"][number];
+
+export const listItemAcrossOf = ({
+	level,
+	number,
+	unitName,
+	...report
+}: ReportOfSomeUnit): IReportAcrossOwners => ({
+	...listItemOf(report, { level, id: number }),
+	// Only a list across units names them; the server leaves no name out here.
+	ownerName: unitName ?? "",
+});
+
+export const creationOptionsOf = ({
+	templates,
+	units,
+	...bounds
+}: ReportCreationOptionsQuery["reportCreationOptions"]): IReportCreationOptions => ({
+	...bounds,
+	templates: templates.map(({ templateKey, metricKeys }) => {
+		// The wizard has steps for this type only; a later one cannot be offered.
+		if (templateKey !== "then-and-now") {
+			throw new ApiError(
+				"INVALID_RESPONSE",
+				"Received an unexpected response from the server.",
+			);
+		}
+		return {
+			templateKey,
+			metricKeysByRole: metricKeys as Record<
+				ReportOwnerRole,
+				ReportMetricKey[]
+			>,
+		};
+	}),
+	owners: units.map(({ level, number, name, earliestStart }) => ({
+		ownerLevel: level,
+		ownerId: number,
+		ownerName: name,
+		earliestStart,
+	})),
+});
+
+type AnsweredCreation =
+	CreateReportsMutation["createReports"]["outcomes"][number];
+
+export const creationOutcomeOf = ({
+	level,
+	number,
+	unitName,
+	reportId,
+	refusal,
+}: AnsweredCreation): IReportCreationOutcome => ({
+	ownerLevel: level,
+	ownerId: number,
+	...(unitName !== null && { ownerName: unitName }),
+	status: refusal === null ? "created" : "notCreated",
+	...(reportId !== null && { reportId }),
+	...(refusal !== null && {
+		code: failureOf(refusal).problemCode,
+		earliestStart: refusal.earliestStart,
+	}),
+});
+
+type AnsweredRemoval =
+	DeleteReportsMutation["deleteReports"]["outcomes"][number];
+
+export const removalOutcomeOf = ({
+	reportId,
+	removed,
+	reason,
+}: AnsweredRemoval): IReportRemovalOutcome => ({
+	reportId,
+	status: removed ? "removed" : "notRemoved",
+	...(reason !== null && {
+		code: failureOf({ reason, earliestStart: null }).problemCode,
+	}),
 });
 
 type AnsweredReport = NonNullable<

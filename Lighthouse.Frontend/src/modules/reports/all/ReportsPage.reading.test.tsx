@@ -19,7 +19,7 @@ import {
 	ZENITH,
 } from "../../../tests/BulkReportsTestKit";
 import { deferred } from "../../../tests/HeldMetricsService";
-import { A_LATER_TYPE, aReportService } from "../../../tests/ReportsTestKit";
+import { A_LATER_TYPE, aReportsApi } from "../../../tests/ReportsTestKit";
 
 /**
  * How the Reports page reads: busy while its list is on its way, the old list dimmed rather than dropped while it
@@ -37,7 +37,7 @@ describe("While the Reports page reads its list", () => {
 	it(`says it is busy while the list is on its way, and no longer once it is shown`, async () => {
 		const answer = deferred<ReturnType<typeof everyReport>>();
 		renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn(() => answer.promise),
 			}),
 		});
@@ -58,7 +58,7 @@ describe("While the Reports page reads its list", () => {
 			.mockResolvedValueOnce(everyReport(zenithsQuarter))
 			.mockReturnValue(readAgain.promise);
 		renderTheReportsPage({
-			reportService: aReportService({ getAllReports }),
+			reportsApi: aReportsApi({ getAllReports }),
 		});
 		await theReportsTable();
 
@@ -79,7 +79,7 @@ describe("While the Reports page reads its list", () => {
 describe("A row's PDF icon on the Reports page", () => {
 	it(`starts the export of that row's report and holds every other row's PDF icon back while it is prepared`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi
 					.fn()
 					.mockResolvedValue(everyReport(zenithsQuarter, gravitysMonth)),
@@ -105,7 +105,7 @@ describe("A row's PDF icon on the Reports page", () => {
 describe("The Owner column of the Reports page", () => {
 	it(`has an Owner header, and sorts the rows by owner name when it is chosen`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi
 					.fn()
 					.mockResolvedValue(
@@ -137,7 +137,7 @@ describe("The Owner column of the Reports page", () => {
 
 	it(`filters whatever the case and the spaces around what was typed`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi
 					.fn()
 					.mockResolvedValue(everyReport(zenithsQuarter, gravitysMonth)),
@@ -152,7 +152,7 @@ describe("The Owner column of the Reports page", () => {
 
 	it(`filters by the Type of a report, which a report of a Type this version cannot show does not have`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn().mockResolvedValue(
 					everyReport(
 						zenithsQuarter,
@@ -175,7 +175,7 @@ describe("The Owner column of the Reports page", () => {
 describe("The order the Reports page lists its reports in", () => {
 	it(`lists Portfolios first and then Teams, each alphabetically by name, whatever order the server sent`, async () => {
 		renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi
 					.fn()
 					.mockResolvedValue(

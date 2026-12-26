@@ -35,7 +35,7 @@ import {
 	theFramesHavePrinted,
 } from "../../../tests/ReportPrintTestKit";
 import {
-	aReportService,
+	aReportsApi,
 	theEngagementStartReport,
 } from "../../../tests/ReportsTestKit";
 
@@ -70,7 +70,7 @@ describe("What the Reports page tells the usage data", () => {
 
 	it(`showing the page is told once, by name alone`, async () => {
 		renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn().mockResolvedValue(everyReport(zenithsQuarter)),
 			}),
 		});
@@ -83,7 +83,7 @@ describe("What the Reports page tells the usage data", () => {
 
 	it(`a page whose reports could not be loaded tells nothing`, async () => {
 		renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi
 					.fn()
 					.mockRejectedValue(new Error("the network dropped")),
@@ -96,7 +96,7 @@ describe("What the Reports page tells the usage data", () => {
 
 	it(`a bulk creation is told once, and one created report per report actually created`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn().mockResolvedValue(everyReport()),
 				getCreationOptions: vi
 					.fn()
@@ -132,7 +132,7 @@ describe("What the Reports page tells the usage data", () => {
 
 	it(`two reports created and one not are told as two created reports`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn().mockResolvedValue(everyReport()),
 				getCreationOptions: vi
 					.fn()
@@ -174,7 +174,7 @@ describe("What the Reports page tells the usage data", () => {
 			id: 1003,
 		});
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi
 					.fn()
 					.mockResolvedValue(
@@ -215,7 +215,7 @@ describe("What the Reports page tells the usage data", () => {
 			id: 1003,
 		});
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi
 					.fn()
 					.mockResolvedValue(
@@ -253,7 +253,7 @@ describe("What the Reports page tells the usage data", () => {
 		theFontsHaveLoaded();
 		const frames = aPrintFrameBrowser();
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi
 					.fn()
 					.mockResolvedValue(everyReport(zenithsQuarter, gravitysQuarter)),
@@ -277,7 +277,7 @@ describe("What the Reports page tells the usage data", () => {
 		theFontsHaveLoaded();
 		const frames = aPrintFrameBrowser();
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi
 					.fn()
 					.mockResolvedValue(everyReport(zenithsQuarter, gravitysQuarter)),
@@ -301,7 +301,7 @@ describe("What the Reports page tells the usage data", () => {
 		theFontsHaveLoaded();
 		const frames = aPrintFrameBrowser();
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi
 					.fn()
 					.mockResolvedValue(everyReport(zenithsQuarter, gravitysQuarter)),
@@ -343,7 +343,7 @@ describe("What the Reports page tells the usage data", () => {
 
 	it("deleting one report from its row is told as one deleted report, as on the owner's tab", async () => {
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi
 					.fn()
 					.mockResolvedValueOnce(everyReport(zenithsQuarter))

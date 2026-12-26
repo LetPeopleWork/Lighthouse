@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { deferred } from "../../../tests/HeldMetricsService";
 import {
 	aRefusal,
-	aReportService,
+	aReportsApi,
 	defaultTerms,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
@@ -79,7 +79,7 @@ const OLDER = aNote({ id: 1, text: "Training took place" });
 /** The notes the server holds, newest first, which writing a note changes the way the real server does. */
 const aServerHolding = (held: IReportNote[]) => {
 	const notes = [...held];
-	return aReportService({
+	return aReportsApi({
 		getNotes: vi.fn(() => Promise.resolve([...notes])),
 		addNote: vi.fn((_owner, _report, text: string) => {
 			const saved = aNote({
@@ -95,14 +95,14 @@ const aServerHolding = (held: IReportNote[]) => {
 };
 
 const openTheNotes = (
-	reportService = aServerHolding([NEWER, OLDER]),
+	reportsApi = aServerHolding([NEWER, OLDER]),
 	mayWrite = true,
 ) => {
 	renderWithReports(
 		<ReportNotes owner={LIGHTSPEED} reportId={A_REPORT} mayWrite={mayWrite} />,
-		{ reportService },
+		{ reportsApi },
 	);
-	return reportService;
+	return reportsApi;
 };
 
 const theNotes = () => screen.queryAllByTestId("report-note");
@@ -176,7 +176,7 @@ describe("The notes of a report", () => {
 	});
 
 	it("saves what the writer typed as typed, shows the new note first and empties the field", async () => {
-		const reportService = openTheNotes();
+		const reportsApi = openTheNotes();
 		await openTheNotesArea();
 		await waitFor(() => expect(theNotes()).toHaveLength(2));
 
@@ -185,7 +185,7 @@ describe("The notes of a report", () => {
 
 		await waitFor(() => expect(theNotes()).toHaveLength(3));
 		expect(theHeading()).toHaveTextContent(/^Notes \(3\)$/);
-		expect(reportService.addNote).toHaveBeenCalledWith(
+		expect(reportsApi.addNote).toHaveBeenCalledWith(
 			LIGHTSPEED,
 			A_REPORT,
 			"  Team grew to 12  ",
@@ -205,9 +205,9 @@ describe("The notes of a report", () => {
 	])(
 		"does not save a note with %s in it and tells the writer it needs some text",
 		async (_what, typed) => {
-			const reportService = openTheNotes();
+			const reportsApi = openTheNotes();
 			await openTheNotesArea();
-			vi.mocked(reportService.addNote).mockRejectedValue(
+			vi.mocked(reportsApi.addNote).mockRejectedValue(
 				aRefusal(400, "note-text-missing"),
 			);
 			await waitFor(() => expect(theNotes()).toHaveLength(2));
@@ -222,10 +222,10 @@ describe("The notes of a report", () => {
 	);
 
 	it("does not offer Add note while a note is on its way, marks the field when the note is refused, and clears the mark once a note is saved", async () => {
-		const reportService = openTheNotes();
+		const reportsApi = openTheNotes();
 		await openTheNotesArea();
 		const refused = deferred<IReportNote>();
-		vi.mocked(reportService.addNote)
+		vi.mocked(reportsApi.addNote)
 			.mockReturnValueOnce(refused.promise)
 			.mockResolvedValueOnce(aNote({ id: 9, text: "Team grew to 12" }));
 		await waitFor(() => expect(theNotes()).toHaveLength(2));
@@ -248,9 +248,9 @@ describe("The notes of a report", () => {
 	});
 
 	it("does not save a note over 2000 characters and tells the writer the limit", async () => {
-		const reportService = openTheNotes();
+		const reportsApi = openTheNotes();
 		await openTheNotesArea();
-		vi.mocked(reportService.addNote).mockRejectedValue(
+		vi.mocked(reportsApi.addNote).mockRejectedValue(
 			aRefusal(400, "note-text-too-long"),
 		);
 		await waitFor(() => expect(theNotes()).toHaveLength(2));
@@ -273,11 +273,11 @@ describe("The notes area while its notes are on the way or cannot be read", () =
 
 	it("says it is loading the notes under a spinner, and shows no 'No notes yet.' that could pass for an empty report", async () => {
 		const answer = deferred<IReportNote[]>();
-		const reportService = aReportService({
+		const reportsApi = aReportsApi({
 			getNotes: vi.fn().mockReturnValue(answer.promise),
 		});
 
-		openTheNotes(reportService);
+		openTheNotes(reportsApi);
 
 		const area = await openTheNotesArea();
 		expect(within(area).getByText(LOADING_NOTES)).toBeInTheDocument();
@@ -300,7 +300,7 @@ describe("The notes area while its notes are on the way or cannot be read", () =
 			.mockReturnValue(again.promise);
 		const { queryClient } = renderWithReports(
 			<ReportNotes owner={LIGHTSPEED} reportId={A_REPORT} mayWrite />,
-			{ reportService: aReportService({ getNotes }) },
+			{ reportsApi: aReportsApi({ getNotes }) },
 		);
 		await waitFor(() =>
 			expect(theHeading()).toHaveTextContent(/^Notes \(2\)$/),
@@ -322,7 +322,7 @@ describe("The notes area while its notes are on the way or cannot be read", () =
 			.mockRejectedValueOnce(aRefusal(500, "failed"))
 			.mockResolvedValue([NEWER]);
 
-		openTheNotes(aReportService({ getNotes }));
+		openTheNotes(aReportsApi({ getNotes }));
 
 		const area = await openTheNotesArea();
 		expect(await within(area).findByText(COULD_NOT_LOAD_NOTES)).toBeVisible();
@@ -346,11 +346,11 @@ describe("The notes in the live report", () => {
 	});
 
 	it("shows an editor of the report its notes above the numbers, and keeps the numbers in view when the notes cannot be loaded", async () => {
-		const reportService = aReportService({
+		const reportsApi = aReportsApi({
 			getNotes: vi.fn().mockRejectedValue(aRefusal(500, "failed")),
 		});
 		renderWithReports(<ReportView owner={LIGHTSPEED} reportId={A_REPORT} />, {
-			reportService,
+			reportsApi,
 			viewer: "admin",
 		});
 
@@ -366,11 +366,11 @@ describe("The notes in the live report", () => {
 	});
 
 	it("shows an editor of the report a written note above the first panel of the numbers", async () => {
-		const reportService = aReportService({
+		const reportsApi = aReportsApi({
 			getNotes: vi.fn().mockResolvedValue([NEWER]),
 		});
 		renderWithReports(<ReportView owner={LIGHTSPEED} reportId={A_REPORT} />, {
-			reportService,
+			reportsApi,
 			viewer: "admin",
 		});
 

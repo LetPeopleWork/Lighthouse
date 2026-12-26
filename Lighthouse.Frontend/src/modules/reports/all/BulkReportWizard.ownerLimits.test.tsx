@@ -21,7 +21,7 @@ import {
 	toTheOwnerStep,
 	ZENITH,
 } from "../../../tests/BulkReportsTestKit";
-import { aReportService } from "../../../tests/ReportsTestKit";
+import { aReportsApi } from "../../../tests/ReportsTestKit";
 
 /**
  * An owner that no longer keeps the finished work a window reaches back to cannot hold that report. The owner
@@ -38,7 +38,7 @@ const equinoxKeepsSince30Jul = creationOptionsFor(
 );
 
 const theOwnersOffered = () =>
-	aReportService({
+	aReportsApi({
 		getAllReports: vi.fn().mockResolvedValue(everyReport()),
 		getCreationOptions: vi.fn().mockResolvedValue(equinoxKeepsSince30Jul),
 	});
@@ -47,7 +47,7 @@ const theOwnersOffered = () =>
 const renderAsAdminOfEquinox = (
 	scene: Pick<
 		NonNullable<Parameters<typeof renderTheReportsPage>[0]>,
-		"reportService"
+		"reportsApi"
 	>,
 ) =>
 	renderTheReportsPage({
@@ -76,7 +76,7 @@ const backUntil = async (
 describe("Owners that cannot hold the window", () => {
 	it("Equinox is listed but cannot be picked, and says why and where to change it", async () => {
 		const { user } = renderAsAdminOfEquinox({
-			reportService: theOwnersOffered(),
+			reportsApi: theOwnersOffered(),
 		});
 
 		await toTheOwnerStepWithThenEnding29Jul(user);
@@ -106,7 +106,7 @@ describe("Owners that cannot hold the window", () => {
 		desktop.__TAURI_INTERNALS__ = {};
 		try {
 			const { user } = renderAsAdminOfEquinox({
-				reportService: theOwnersOffered(),
+				reportsApi: theOwnersOffered(),
 			});
 
 			await toTheOwnerStepWithThenEnding29Jul(user);
@@ -126,7 +126,7 @@ describe("Owners that cannot hold the window", () => {
 
 	it("Select all picks every Team that can hold the window and leaves Equinox out", async () => {
 		const { user } = renderAsAdminOfEquinox({
-			reportService: theOwnersOffered(),
+			reportsApi: theOwnersOffered(),
 		});
 
 		await toTheOwnerStepWithThenEnding29Jul(user);
@@ -145,7 +145,7 @@ describe("Owners that cannot hold the window", () => {
 
 	it("a shorter window that stays inside Equinox's kept history makes it pickable", async () => {
 		const { user } = renderAsAdminOfEquinox({
-			reportService: theOwnersOffered(),
+			reportsApi: theOwnersOffered(),
 		});
 
 		await toTheOwnerStepWithThenEnding29Jul(user, "30 days");
@@ -156,7 +156,7 @@ describe("Owners that cannot hold the window", () => {
 
 	it("a Then starting on the very day the kept history starts can be held", async () => {
 		const { user } = renderAsAdminOfEquinox({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn().mockResolvedValue(everyReport()),
 				getCreationOptions: vi
 					.fn()
@@ -174,7 +174,7 @@ describe("Owners that cannot hold the window", () => {
 	it("a pick made under a short window is dropped when going back makes the window too long for that owner", async () => {
 		const createReportsInBulk = vi.fn().mockResolvedValue([]);
 		const { user } = renderAsAdminOfEquinox({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn().mockResolvedValue(everyReport()),
 				getCreationOptions: vi.fn().mockResolvedValue(equinoxKeepsSince30Jul),
 				createReportsInBulk,
@@ -213,7 +213,7 @@ describe("Owners that cannot hold the window", () => {
 
 	it("when every owner picked cannot hold the window nothing can be created", async () => {
 		const { user } = renderAsAdminOfEquinox({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn().mockResolvedValue(everyReport()),
 				getCreationOptions: vi
 					.fn()
@@ -231,7 +231,7 @@ describe("Owners that cannot hold the window", () => {
 
 	it("a Then starting one day before the kept history starts cannot be held", async () => {
 		const { user } = renderAsAdminOfEquinox({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn().mockResolvedValue(everyReport()),
 				getCreationOptions: vi
 					.fn()
@@ -253,7 +253,7 @@ describe("Owners that cannot hold the window", () => {
 
 	it("a Portfolio that cannot hold the window is greyed, says why, and Select all leaves it out", async () => {
 		const { user } = renderAsAdminOfEquinox({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn().mockResolvedValue(everyReport()),
 				getCreationOptions: vi
 					.fn()
@@ -298,7 +298,7 @@ describe("Owners that cannot hold the window", () => {
 
 	it("a dropped pick stays dropped when the window shortens again", async () => {
 		const { user } = renderAsAdminOfEquinox({
-			reportService: theOwnersOffered(),
+			reportsApi: theOwnersOffered(),
 		});
 		await toTheOwnerStepWithThenEnding29Jul(user, "30 days");
 		await pickOwner(user, EQUINOX);
@@ -326,7 +326,7 @@ describe("Owners that cannot hold the window", () => {
 
 	it("an owner Select all left out stays unpicked when the window shortens again", async () => {
 		const { user } = renderAsAdminOfEquinox({
-			reportService: theOwnersOffered(),
+			reportsApi: theOwnersOffered(),
 		});
 		await toTheOwnerStepWithThenEnding29Jul(user);
 		await user.click(
@@ -352,7 +352,7 @@ describe("Owners that cannot hold the window", () => {
 
 	it("the reason is the description of the greyed checkbox, followed by the settings link, and a pickable owner has none", async () => {
 		const { user } = renderAsAdminOfEquinox({
-			reportService: theOwnersOffered(),
+			reportsApi: theOwnersOffered(),
 		});
 
 		await toTheOwnerStepWithThenEnding29Jul(user);

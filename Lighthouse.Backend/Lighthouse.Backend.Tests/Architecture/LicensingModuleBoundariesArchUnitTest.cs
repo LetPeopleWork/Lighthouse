@@ -110,6 +110,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.TeamUpdater",
             "Lighthouse.Backend.Platform.UsageData.UsageDataConsentPruningService",
             "Lighthouse.Backend.Modules.Reports.Application.ReportCommands",
+            "Lighthouse.Backend.Modules.Reports.Adapters.GraphQl.BulkReportChangeFields",
             "Lighthouse.Backend.Modules.Reports.Application.ReportQueries",
             "Lighthouse.Backend.Platform.UsageData.UsageDataConsentService",
             "Lighthouse.Backend.Platform.UsageData.UsageDataInstanceProperties",

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.API.DTO.Reports;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
@@ -27,20 +28,24 @@ namespace Lighthouse.Backend.API
         ILighthouseClock clock,
         IReportOwnerLookup owners) : ReportNotesControllerBase(queries, commands, profiles, authModes, clock)
     {
+        [ReplacedByGraphQl]
         [HttpGet]
         public async Task<ActionResult<IReadOnlyList<ReportNoteDto>>> GetNotes(int levelId, int unitId, int reportId)
             => OwnerOn(levelId, unitId) is { } owner ? await NotesOf(owner, reportId) : NotFound();
 
+        [ReplacedByGraphQl]
         [HttpPost]
         [RbacGuard(RbacGuardRequirement.TeamWrite, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]
         public async Task<ActionResult<ReportNoteDto>> AddReportNote(int levelId, int unitId, int reportId, [FromBody] ReportNoteRequest request)
             => OwnerOn(levelId, unitId) is { } owner ? await AddNote(owner, reportId, request) : NotFound();
 
+        [ReplacedByGraphQl]
         [HttpPut("{noteId:int}")]
         [RbacGuard(RbacGuardRequirement.TeamWrite, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]
         public async Task<ActionResult<ReportNoteDto>> ChangeReportNote(int levelId, int unitId, int reportId, int noteId, [FromBody] ReportNoteRequest request)
             => OwnerOn(levelId, unitId) is { } owner ? await EditNote(owner, reportId, noteId, request) : NotFound();
 
+        [ReplacedByGraphQl]
         [HttpDelete("{noteId:int}")]
         [RbacGuard(RbacGuardRequirement.TeamWrite, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]
         public async Task<IActionResult> DeleteReportNote(int levelId, int unitId, int reportId, int noteId)

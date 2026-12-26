@@ -44,7 +44,7 @@ import {
 	thePrintFrames,
 } from "../../../tests/ReportPrintTestKit";
 import {
-	aReportService,
+	aReportsApi,
 	theEngagementStartReport,
 } from "../../../tests/ReportsTestKit";
 import type { IReportOwner } from "../models/Report";
@@ -128,7 +128,7 @@ const listingAndReading = (
 	getReport: IReportsApi["getReport"],
 	...reports: IReportAcrossOwners[]
 ) =>
-	aReportService({
+	aReportsApi({
 		getAllReports: vi.fn().mockResolvedValue(everyReport(...reports)),
 		getReport,
 	});
@@ -150,7 +150,7 @@ describe("One PDF of several reports", () => {
 	it("once the print dialog closes the frame goes, Export PDF is ready again, and nothing says a PDF failed", async () => {
 		const frames = aPrintFrameBrowser();
 		const { user } = renderTheReportsPage({
-			reportService: listingAndReading(
+			reportsApi: listingAndReading(
 				eachReportReads(),
 				zenithsQuarter,
 				gravitysMonth,
@@ -176,7 +176,7 @@ describe("One PDF of several reports", () => {
 	it("the reports print in the table's order, as the reader sorted it", async () => {
 		const frames = aPrintFrameBrowser();
 		const { user } = renderTheReportsPage({
-			reportService: listingAndReading(
+			reportsApi: listingAndReading(
 				eachReportReads(),
 				gravitysMonth,
 				zenithsQuarter,
@@ -203,7 +203,7 @@ describe("One PDF of several reports", () => {
 		const frames = aPrintFrameBrowser();
 		const gravity = readsWithOneGated(gravitysMonth.id);
 		const { user } = renderTheReportsPage({
-			reportService: listingAndReading(
+			reportsApi: listingAndReading(
 				gravity.getReport,
 				zenithsQuarter,
 				gravitysMonth,
@@ -230,7 +230,7 @@ describe("One PDF of several reports", () => {
 		const frames = aPrintFrameBrowser();
 		const reads = readsHeldBack();
 		const { user } = renderTheReportsPage({
-			reportService: listingAndReading(
+			reportsApi: listingAndReading(
 				reads.getReport,
 				zenithsQuarter,
 				gravitysMonth,
@@ -262,7 +262,7 @@ describe("One PDF of several reports", () => {
 		const gravity = readsWithOneGated(gravitysMonth.id, [voyagersQuarter.id]);
 		const { getReport } = gravity;
 		const { user } = renderTheReportsPage({
-			reportService: listingAndReading(
+			reportsApi: listingAndReading(
 				getReport,
 				zenithsQuarter,
 				gravitysMonth,
@@ -306,7 +306,7 @@ describe("One PDF of several reports", () => {
 	it("while the reports load, Export PDF shows it is preparing and nothing prints yet", async () => {
 		const frames = aPrintFrameBrowser();
 		const { user } = renderTheReportsPage({
-			reportService: listingAndReading(
+			reportsApi: listingAndReading(
 				vi.fn(() => neverAnswered()),
 				zenithsQuarter,
 				gravitysMonth,
@@ -331,7 +331,7 @@ describe("One PDF of several reports", () => {
 	it("a reader who is Admin of none of them may still export them", async () => {
 		const frames = aPrintFrameBrowser();
 		const { user } = renderTheReportsPage({
-			reportService: listingAndReading(
+			reportsApi: listingAndReading(
 				eachReportReads(),
 				zenithsQuarter,
 				gravitysMonth,
@@ -353,7 +353,7 @@ describe("One PDF of several reports", () => {
 	it("a report that cannot be loaded stops the PDF and is named", async () => {
 		const frames = aPrintFrameBrowser();
 		const { user } = renderTheReportsPage({
-			reportService: listingAndReading(
+			reportsApi: listingAndReading(
 				eachReportReads([voyagersQuarter.id]),
 				zenithsQuarter,
 				voyagersQuarter,
@@ -397,7 +397,7 @@ describe("One PDF of several reports", () => {
 	it("Leave it out unpicks every report that failed", async () => {
 		const frames = aPrintFrameBrowser();
 		const { user } = renderTheReportsPage({
-			reportService: listingAndReading(
+			reportsApi: listingAndReading(
 				eachReportReads([voyagersQuarter.id, pulsarsQuarter.id]),
 				zenithsQuarter,
 				gravitysMonth,
@@ -432,7 +432,7 @@ describe("One PDF of several reports", () => {
 	it("Leave it out is not offered when leaving the failed reports out would leave nothing to print", async () => {
 		const frames = aPrintFrameBrowser();
 		const { user } = renderTheReportsPage({
-			reportService: listingAndReading(
+			reportsApi: listingAndReading(
 				eachReportReads([zenithsQuarter.id, voyagersQuarter.id]),
 				zenithsQuarter,
 				voyagersQuarter,
@@ -459,11 +459,7 @@ describe("One PDF of several reports", () => {
 		const getReport = eachReportReads();
 		getReport.mockRejectedValueOnce(new Error("the network dropped"));
 		const { user } = renderTheReportsPage({
-			reportService: listingAndReading(
-				getReport,
-				gravitysMonth,
-				zenithsQuarter,
-			),
+			reportsApi: listingAndReading(getReport, gravitysMonth, zenithsQuarter),
 		});
 		await theReportsTable();
 		await selectTheRowOf(user, MONTH, GRAVITY);
@@ -484,7 +480,7 @@ describe("One PDF of several reports", () => {
 		theFontsCannotLoad("fail outright");
 		const frames = aPrintFrameBrowser();
 		const { user } = renderTheReportsPage({
-			reportService: listingAndReading(
+			reportsApi: listingAndReading(
 				eachReportReads(),
 				zenithsQuarter,
 				gravitysMonth,
@@ -524,7 +520,7 @@ describe("One PDF of several reports", () => {
 
 	it("with nothing picked Export PDF is disabled and says why", async () => {
 		const { user } = renderTheReportsPage({
-			reportService: listingAndReading(eachReportReads(), zenithsQuarter),
+			reportsApi: listingAndReading(eachReportReads(), zenithsQuarter),
 		});
 		await theReportsTable();
 

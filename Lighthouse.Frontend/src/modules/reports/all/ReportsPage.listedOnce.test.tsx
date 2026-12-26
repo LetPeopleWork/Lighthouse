@@ -11,7 +11,7 @@ import {
 	ZENITH,
 } from "../../../tests/BulkReportsTestKit";
 import { deferred } from "../../../tests/HeldMetricsService";
-import { aReportService } from "../../../tests/ReportsTestKit";
+import { aReportsApi } from "../../../tests/ReportsTestKit";
 
 /**
  * One showing of the Reports page is one listing for the usage data: reading the list again while the page stays,
@@ -61,7 +61,7 @@ describe("Listings the Reports page tells the usage data", () => {
 		const getAllReports = vi
 			.fn()
 			.mockResolvedValue(everyReport(aReportOn(ZENITH, QUARTER)));
-		renderTheReportsPage({ reportService: aReportService({ getAllReports }) });
+		renderTheReportsPage({ reportsApi: aReportsApi({ getAllReports }) });
 		await theReportsTable();
 
 		await readTheListAgain(getAllReports);
@@ -75,7 +75,7 @@ describe("Listings the Reports page tells the usage data", () => {
 		const getAllReports = vi
 			.fn()
 			.mockResolvedValue(everyReport(aReportOn(ZENITH, QUARTER)));
-		renderTheReportsPage({ reportService: aReportService({ getAllReports }) });
+		renderTheReportsPage({ reportsApi: aReportsApi({ getAllReports }) });
 		await theReportsTable();
 		expect(listings()).toHaveLength(1);
 

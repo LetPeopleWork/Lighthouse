@@ -37,7 +37,7 @@ import {
 import {
 	aListedReport,
 	aReportList,
-	aReportService,
+	aReportsApi,
 } from "../../tests/ReportsTestKit";
 import OverviewDashboard from "./OverviewDashboard";
 
@@ -1035,7 +1035,7 @@ describe("OverviewDashboard", () => {
 	// A Team or Portfolio takes its reports with it, so the confirmation says how many go too.
 	describe("deleting a Team or Portfolio that has reports", () => {
 		const withReports = (count: number) =>
-			aReportService({
+			aReportsApi({
 				getReports: vi
 					.fn()
 					.mockResolvedValue(
@@ -1050,7 +1050,7 @@ describe("OverviewDashboard", () => {
 		const askToDeleteTheFirstRowOf = async (
 			section: "portfolios" | "teams",
 			reports: number,
-			reportService = withReports(reports),
+			reportsApi = withReports(reports),
 			{
 				staleTime,
 				beforeAsking,
@@ -1068,7 +1068,7 @@ describe("OverviewDashboard", () => {
 			});
 			const { queryClient, apiContext } = renderWithProviders(
 				<OverviewDashboard />,
-				{ rbacService, reportsApi: reportService },
+				{ rbacService, reportsApi: reportsApi },
 				{ staleTime },
 			);
 			await waitFor(() => {
@@ -1083,7 +1083,7 @@ describe("OverviewDashboard", () => {
 			);
 			return {
 				dialog: await screen.findByRole("dialog"),
-				reportService,
+				reportsApi,
 				queryClient,
 				apiContext,
 			};
@@ -1097,7 +1097,7 @@ describe("OverviewDashboard", () => {
 		] as const)(
 			"names the reports that go with one of the %s (%s) holding %i when it is deleted",
 			async (section, name, reports, clause) => {
-				const { dialog, reportService } = await askToDeleteTheFirstRowOf(
+				const { dialog, reportsApi } = await askToDeleteTheFirstRowOf(
 					section,
 					reports,
 				);
@@ -1107,7 +1107,7 @@ describe("OverviewDashboard", () => {
 						`Do you really want to delete ${name} ${clause}?`,
 					),
 				);
-				expect(reportService.getReports).toHaveBeenCalledWith({
+				expect(reportsApi.getReports).toHaveBeenCalledWith({
 					level:
 						section === "portfolios" ? LEVEL_ABOVE_THE_LEAF_UNITS : TEAM_LEVEL,
 					id: 1,
@@ -1116,13 +1116,10 @@ describe("OverviewDashboard", () => {
 		);
 
 		it("says nothing about reports when there are none", async () => {
-			const { dialog, reportService } = await askToDeleteTheFirstRowOf(
-				"teams",
-				0,
-			);
+			const { dialog, reportsApi } = await askToDeleteTheFirstRowOf("teams", 0);
 
 			await waitFor(() =>
-				expect(reportService.getReports).toHaveBeenCalledWith({
+				expect(reportsApi.getReports).toHaveBeenCalledWith({
 					level: TEAM_LEVEL,
 					id: 1,
 				}),
@@ -1218,7 +1215,7 @@ describe("OverviewDashboard", () => {
 			const { dialog } = await askToDeleteTheFirstRowOf(
 				"teams",
 				0,
-				aReportService({
+				aReportsApi({
 					getReports: vi.fn().mockReturnValue(new Promise(() => {})),
 				}),
 			);
@@ -1244,7 +1241,7 @@ describe("OverviewDashboard", () => {
 			const { dialog } = await askToDeleteTheFirstRowOf(
 				"teams",
 				1,
-				aReportService({ getReports }),
+				aReportsApi({ getReports }),
 				{
 					staleTime: THE_APPS_STALE_TIME,
 					beforeAsking: async (queryClient) => {
@@ -1283,7 +1280,7 @@ describe("OverviewDashboard", () => {
 			const { dialog } = await askToDeleteTheFirstRowOf(
 				"teams",
 				0,
-				aReportService({
+				aReportsApi({
 					getReports: vi
 						.fn()
 						.mockRejectedValue(new Error("the network dropped")),

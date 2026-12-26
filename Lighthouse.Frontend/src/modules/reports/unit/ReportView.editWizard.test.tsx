@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { deferred } from "../../../tests/HeldMetricsService";
 import {
 	aRefusal,
-	aReportService,
+	aReportsApi,
 	defaultTerms,
 	ENGAGEMENT_START,
 	ENGAGEMENT_START_ID,
@@ -63,7 +63,7 @@ const renamed = (): IReport =>
 	theEngagementStartReport({ name: SINCE_AUGUST, concurrencyToken: "token-2" });
 
 const openTheEditWizard = async (
-	reportService = aReportService({
+	reportsApi = aReportsApi({
 		getReport: vi
 			.fn()
 			.mockResolvedValueOnce(theEngagementStartReport())
@@ -73,13 +73,13 @@ const openTheEditWizard = async (
 ) => {
 	renderWithReports(
 		<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
-		{ reportService, viewer: "admin" },
+		{ reportsApi, viewer: "admin" },
 	);
 	await userEvent.click(
 		await screen.findByRole("button", { name: "Edit report" }),
 	);
 	await theWizard();
-	return reportService;
+	return reportsApi;
 };
 
 const back = async () =>
@@ -147,7 +147,7 @@ describe("Editing a report", () => {
 	});
 
 	it("saves a new name and the shown metrics over the report as it was read, reading again only that report and the lists naming it", async () => {
-		const reportService = aReportService({
+		const reportsApi = aReportsApi({
 			getReport: vi
 				.fn()
 				.mockResolvedValueOnce(theEngagementStartReport())
@@ -160,7 +160,7 @@ describe("Editing a report", () => {
 				<TheReportList />
 				<TheReportsPageList />
 			</>,
-			{ reportService, viewer: "admin" },
+			{ reportsApi, viewer: "admin" },
 		);
 		const anotherReport = reportQueryKeyOf(LIGHTSPEED, 7);
 		queryClient.setQueryData(
@@ -168,8 +168,8 @@ describe("Editing a report", () => {
 			theEngagementStartReport({ id: 7 }),
 		);
 		await waitFor(() => {
-			expect(reportService.getReports).toHaveBeenCalledTimes(1);
-			expect(reportService.getAllReports).toHaveBeenCalledTimes(1);
+			expect(reportsApi.getReports).toHaveBeenCalledTimes(1);
+			expect(reportsApi.getAllReports).toHaveBeenCalledTimes(1);
 		});
 		await userEvent.click(
 			await screen.findByRole("button", { name: "Edit report" }),
@@ -180,7 +180,7 @@ describe("Editing a report", () => {
 		await userEvent.click(await theSaveButton());
 
 		await waitFor(() =>
-			expect(reportService.editReport).toHaveBeenCalledWith(
+			expect(reportsApi.editReport).toHaveBeenCalledWith(
 				LIGHTSPEED,
 				ENGAGEMENT_START_ID,
 				{
@@ -192,8 +192,8 @@ describe("Editing a report", () => {
 		);
 		expect(await screen.findByText(SINCE_AUGUST)).toBeVisible();
 		await waitFor(() => {
-			expect(reportService.getReports).toHaveBeenCalledTimes(2);
-			expect(reportService.getAllReports).toHaveBeenCalledTimes(2);
+			expect(reportsApi.getReports).toHaveBeenCalledTimes(2);
+			expect(reportsApi.getAllReports).toHaveBeenCalledTimes(2);
 		});
 		expect(queryClient.getQueryState(anotherReport)?.isInvalidated).toBe(false);
 	});
@@ -201,7 +201,7 @@ describe("Editing a report", () => {
 	// The steps before this one are locked and always complete; this one is not.
 	it("cannot save a report showing no metric", async () => {
 		await openTheEditWizard(
-			aReportService({
+			aReportsApi({
 				getReport: vi
 					.fn()
 					.mockResolvedValue(
@@ -218,7 +218,7 @@ describe("Editing a report", () => {
 	// Another Team Admin saved a change after this wizard was opened.
 	it("says the report was changed by someone else when the save comes too late, keeping the edit", async () => {
 		await openTheEditWizard(
-			aReportService({
+			aReportsApi({
 				editReport: vi.fn().mockRejectedValue(aRefusal(409, "conflict")),
 			}),
 		);
@@ -236,8 +236,8 @@ describe("Editing a report", () => {
 	// The page shows the report the save answered with, dimmed until it has been read again.
 	it("dims the saved report while it is read again, and edits that one, not the one before, when Edit is chosen again", async () => {
 		const reread = deferred<IReport>();
-		const reportService = await openTheEditWizard(
-			aReportService({
+		const reportsApi = await openTheEditWizard(
+			aReportsApi({
 				getReport: vi
 					.fn()
 					.mockResolvedValueOnce(theEngagementStartReport())
@@ -262,7 +262,7 @@ describe("Editing a report", () => {
 		expect(await theNameField()).toHaveValue(SINCE_AUGUST);
 		await userEvent.click(await theSaveButton());
 		await waitFor(() =>
-			expect(reportService.editReport).toHaveBeenLastCalledWith(
+			expect(reportsApi.editReport).toHaveBeenLastCalledWith(
 				LIGHTSPEED,
 				ENGAGEMENT_START_ID,
 				expect.objectContaining({ concurrencyToken: "token-2" }),
@@ -272,7 +272,7 @@ describe("Editing a report", () => {
 
 	it("holds the wizard open, with Cancel and Back disabled, while the save is on its way", async () => {
 		await openTheEditWizard(
-			aReportService({
+			aReportsApi({
 				getReport: vi.fn().mockResolvedValue(theEngagementStartReport()),
 				editReport: vi.fn().mockReturnValue(deferred<IReport>().promise),
 			}),

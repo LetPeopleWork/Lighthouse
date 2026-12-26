@@ -19,7 +19,7 @@ import {
 	ZENITH,
 } from "../../../tests/BulkReportsTestKit";
 import { deferred } from "../../../tests/HeldMetricsService";
-import { aReportService } from "../../../tests/ReportsTestKit";
+import { aReportsApi } from "../../../tests/ReportsTestKit";
 import type { IReportCreationOptions } from "../models/ReportsAcrossOwners";
 
 /**
@@ -78,7 +78,7 @@ describe("Once open, the wizard stays until it is closed", () => {
 	it("the network dropping and coming back keeps the wizard and the Team picked, and asks nothing again", async () => {
 		const getCreationOptions = answeringOnceThenNever();
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn().mockResolvedValue(everyReport()),
 				getCreationOptions,
 			}),
@@ -98,7 +98,7 @@ describe("Once open, the wizard stays until it is closed", () => {
 	it("what a report needs being read again while it is open keeps the wizard and the Team picked", async () => {
 		const getCreationOptions = answeringOnceThenNever();
 		const { user, queryClient } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn().mockResolvedValue(everyReport()),
 				getCreationOptions,
 			}),
@@ -126,7 +126,7 @@ describe("Every press of Create reports is its own opening", () => {
 			.mockReturnValueOnce(earlier.promise)
 			.mockReturnValueOnce(later.promise);
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn().mockResolvedValue(everyReport()),
 				getCreationOptions,
 			}),

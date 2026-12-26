@@ -21,7 +21,7 @@ import {
 	ZENITH,
 } from "../../../tests/BulkReportsTestKit";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
-import { aReportService } from "../../../tests/ReportsTestKit";
+import { aReportsApi } from "../../../tests/ReportsTestKit";
 import type { IReportAcrossOwners } from "../models/ReportsAcrossOwners";
 import type { RowPicks } from "./useRowPicks";
 import { useSelectionRemoval } from "./useSelectionActions";
@@ -96,7 +96,7 @@ const renderTheToolbar = (
 		defaultOptions: { queries: { retry: false } },
 	});
 	const services = createMockApiServiceContext({
-		reportService: aReportService(),
+		reportsApi: aReportsApi(),
 	});
 	render(
 		<QueryClientProvider client={queryClient}>

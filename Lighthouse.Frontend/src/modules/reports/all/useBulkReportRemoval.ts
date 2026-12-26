@@ -16,15 +16,13 @@ import {
  * one that was already gone was removed by somebody else.
  */
 export const useBulkReportRemoval = () => {
-	const { reportService } = useContext(ApiServiceContext);
+	const { reportsApi } = useContext(ApiServiceContext);
 	const queryClient = useQueryClient();
 	const reportUsage = useUsageDataReporter();
 	return useMutation({
 		mutationFn: (reports: readonly IReportListItem[]) => {
 			reportUsage({ name: UsageDataEventName.ReportBulkRemovalStarted });
-			return reportService.removeReportsInBulk(
-				reports.map((report) => report.id),
-			);
+			return reportsApi.removeReportsInBulk(reports.map((report) => report.id));
 		},
 		onSuccess: (outcomes, reports) => {
 			for (const outcome of outcomes) {

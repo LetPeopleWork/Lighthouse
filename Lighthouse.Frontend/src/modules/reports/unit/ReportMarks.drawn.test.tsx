@@ -14,7 +14,7 @@ import {
 } from "../../../tests/ReportPrintTestKit";
 import {
 	aDash,
-	aReportService,
+	aReportsApi,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
 	readingOf,
@@ -65,12 +65,12 @@ const showingTheReport = async (
 	where: Where,
 	report = theEngagementStartReport(),
 ) => {
-	const reportService = aReportService({
+	const reportsApi = aReportsApi({
 		getReport: async () => report,
 	});
 	if (where === "on the report") {
 		renderTheExportScene({
-			reportService,
+			reportsApi,
 			startAt: reportPathFor(LIGHTSPEED, ENGAGEMENT_START_ID),
 			withPrintPages: false,
 		});
@@ -81,7 +81,7 @@ const showingTheReport = async (
 		return;
 	}
 	renderTheExportScene({
-		reportService,
+		reportsApi,
 		startAt: printPathFor(LIGHTSPEED, ENGAGEMENT_START_ID),
 	});
 	await thePrintPageIsReady();
@@ -239,7 +239,7 @@ describe("Punctuation stays text", () => {
 		throughput.atNow.perDay = aDash("no-finished-items");
 		expect(throughput.atNow.perDay?.value).toBeNull();
 		renderTheExportScene({
-			reportService: aReportService({ getReport: async () => report }),
+			reportsApi: aReportsApi({ getReport: async () => report }),
 			startAt: reportPathFor(LIGHTSPEED, ENGAGEMENT_START_ID),
 			withPrintPages: false,
 		});

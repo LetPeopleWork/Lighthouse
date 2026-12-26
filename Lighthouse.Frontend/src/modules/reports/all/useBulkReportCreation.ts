@@ -14,13 +14,13 @@ import { EVERY_REPORT_LIST_QUERY_KEY } from "../unit/reportOwner";
  * hears of every sent run, also one that creates nothing, and of each report it made; a lost answer tells of none.
  */
 export const useBulkReportCreation = () => {
-	const { reportService } = useContext(ApiServiceContext);
+	const { reportsApi } = useContext(ApiServiceContext);
 	const queryClient = useQueryClient();
 	const reportUsage = useUsageDataReporter();
 	return useMutation({
 		mutationFn: (request: INewReportsForOwners) => {
 			reportUsage({ name: UsageDataEventName.ReportBulkCreationStarted });
-			return reportService.createReportsInBulk(request);
+			return reportsApi.createReportsInBulk(request);
 		},
 		onSuccess: (outcomes, request) => {
 			const reportTemplate = usageDataReportTemplateFor(request.templateKey);

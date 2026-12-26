@@ -31,7 +31,7 @@ import {
 import {
 	A_LATER_TYPE,
 	APOLLO,
-	aReportService,
+	aReportsApi,
 	COULD_NOT_LOAD,
 	ENGAGEMENT_START,
 	ENGAGEMENT_START_ID,
@@ -77,7 +77,7 @@ type Scene = Parameters<typeof renderTheExportScene>[0];
 
 const onTheReport = (scene: Partial<Scene> = {}) =>
 	renderTheExportScene({
-		reportService: aReportService(),
+		reportsApi: aReportsApi(),
 		viewer: "admin",
 		startAt: atTheReport,
 		...scene,
@@ -85,9 +85,9 @@ const onTheReport = (scene: Partial<Scene> = {}) =>
 
 /** The reader on the report, with no print pages in the scene. */
 const onTheReportAlone = (
-	reportService = aReportService(),
+	reportsApi = aReportsApi(),
 	viewer: "admin" | "reader" = "admin",
-) => onTheReport({ reportService, viewer, withPrintPages: false });
+) => onTheReport({ reportsApi, viewer, withPrintPages: false });
 
 const theExportButton = () => screen.findByRole("button", { name: EXPORT_PDF });
 
@@ -153,7 +153,7 @@ describe("Export PDF on the report view", () => {
 
 	// Exporting is reading what is already on screen, so anyone who can read the report may do it.
 	it(`offers a reader who may not change the report Export PDF alone`, async () => {
-		onTheReportAlone(aReportService(), "reader");
+		onTheReportAlone(aReportsApi(), "reader");
 
 		expect(await theHeaderActions()).toEqual([EXPORT_PDF]);
 		expect(await theExportButton()).toBeEnabled();
@@ -163,7 +163,7 @@ describe("Export PDF on the report view", () => {
 	it(`shows Export PDF but lets nobody press it while the report is on its way`, async () => {
 		const held = deferred<never>();
 		onTheReportAlone(
-			aReportService({ getReport: vi.fn().mockReturnValue(held.promise) }),
+			aReportsApi({ getReport: vi.fn().mockReturnValue(held.promise) }),
 		);
 
 		expect(await theExportButton()).toBeDisabled();
@@ -174,7 +174,7 @@ describe("Export PDF on the report view", () => {
 	// Holds today and must keep holding once Export PDF is offered on reports that load.
 	it("offers no Export PDF for a report that could not be loaded", async () => {
 		onTheReportAlone(
-			aReportService({
+			aReportsApi({
 				getReport: vi.fn().mockRejectedValue(new Error("the network dropped")),
 			}),
 		);
@@ -188,7 +188,7 @@ describe("Export PDF on the report view", () => {
 	// Holds today and must keep holding once Export PDF is offered on the reports it can show.
 	it("offers no Export PDF for a report of a Type this version cannot show, and reports nothing", async () => {
 		onTheReportAlone(
-			aReportService({
+			aReportsApi({
 				getReport: vi
 					.fn()
 					.mockResolvedValue(
@@ -283,7 +283,7 @@ describe("Export PDF prints the report without leaving it", () => {
 			const { user } = onTheReport({
 				startAt: reportPathFor(APOLLO, ENGAGEMENT_START_ID),
 				readersTheme: "dark",
-				reportService: aReportService({
+				reportsApi: aReportsApi({
 					getReport: vi.fn().mockResolvedValue(
 						theEngagementStartReport({
 							ownerLevel: 2,
@@ -377,7 +377,7 @@ describe("Export PDF prints the report without leaving it", () => {
 			.mockResolvedValueOnce(theEngagementStartReport())
 			.mockResolvedValue(theEngagementStartReport({ name: renamed }));
 		const { user } = onTheReport({
-			reportService: aReportService({ getReport }),
+			reportsApi: aReportsApi({ getReport }),
 		});
 
 		await user.click(await theExportButtonOnceItCanBePressed());

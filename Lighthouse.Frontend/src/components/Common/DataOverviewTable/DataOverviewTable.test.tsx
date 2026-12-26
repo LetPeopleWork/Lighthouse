@@ -14,7 +14,7 @@ import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
-import { aReportList, aReportService } from "../../../tests/ReportsTestKit";
+import { aReportList, aReportsApi } from "../../../tests/ReportsTestKit";
 import DataOverviewTable from "./DataOverviewTable";
 import RowActionsCell from "./RowActionsCell";
 import RowActionsMenu from "./RowActionsMenu";
@@ -120,7 +120,7 @@ const renderWithRouter = (ui: React.ReactNode) => {
 		defaultOptions: { queries: { retry: false } },
 	});
 	const services = createMockApiServiceContext({
-		reportsApi: aReportService({
+		reportsApi: aReportsApi({
 			getReports: vi.fn().mockResolvedValue(aReportList([])),
 		}),
 	});

@@ -7,7 +7,7 @@ namespace Lighthouse.Backend.API.Swagger
     {
         public void Apply(OpenApiOperation operation, OperationFilterContext context)
         {
-            if (context.MethodInfo is { } action && Attribute.IsDefined(action, typeof(ReplacedByUnitRouteAttribute)))
+            if (context.MethodInfo is { } action && (Attribute.IsDefined(action, typeof(ReplacedByUnitRouteAttribute)) || Attribute.IsDefined(action, typeof(ReplacedByGraphQlAttribute))))
             {
                 operation.Deprecated = true;
             }

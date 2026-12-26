@@ -29,7 +29,7 @@ import {
 import {
 	A_LATER_TYPE,
 	aRefusal,
-	aReportService,
+	aReportsApi,
 	CANNOT_BE_REBUILT,
 	defaultTerms,
 	NO_LONGER_EXISTS,
@@ -49,8 +49,8 @@ const gravitysQuarter = aReportOn(GRAVITY, QUARTER);
 const oceanExplorersMonth = aReportOn(OCEAN_EXPLORER, MONTH);
 const pulsarsQuarter = aReportOn(PULSAR, QUARTER);
 
-const aReportServiceListing = (...reports: ReturnType<typeof aReportOn>[]) =>
-	aReportService({
+const aReportsApiListing = (...reports: ReturnType<typeof aReportOn>[]) =>
+	aReportsApi({
 		getAllReports: vi.fn().mockResolvedValue(everyReport(...reports)),
 	});
 
@@ -59,7 +59,7 @@ const theFilter = () => screen.getByRole("textbox", { name: FILTER });
 describe("Every report in one place", () => {
 	it("a coach finds the reports of two Teams and a Portfolio on one page and opens one", async () => {
 		const { user } = renderTheReportsPage({
-			reportService: aReportServiceListing(
+			reportsApi: aReportsApiListing(
 				zenithsQuarter,
 				gravitysQuarter,
 				oceanExplorersMonth,
@@ -87,7 +87,7 @@ describe("Every report in one place", () => {
 
 	it(`the owner cell shows the name alone, is announced with its kind, and opens that Team or Portfolio`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: aReportServiceListing(zenithsQuarter, oceanExplorersMonth),
+			reportsApi: aReportsApiListing(zenithsQuarter, oceanExplorersMonth),
 		});
 		await theReportsTable();
 
@@ -108,7 +108,7 @@ describe("Every report in one place", () => {
 
 	it(`the owner's kind is announced in the instance's own word`, async () => {
 		renderTheReportsPage({
-			reportService: aReportServiceListing(zenithsQuarter),
+			reportsApi: aReportsApiListing(zenithsQuarter),
 			terms: { ...defaultTerms, [TERMINOLOGY_KEYS.TEAM]: "Squad" },
 		});
 		await theReportsTable();
@@ -120,7 +120,7 @@ describe("Every report in one place", () => {
 
 	it(`the empty page and the disabled Create reports speak of the instance's own words for Team and Portfolio`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: aReportServiceListing(),
+			reportsApi: aReportsApiListing(),
 			permissions: { adminOf: [] },
 			terms: {
 				...defaultTerms,
@@ -145,7 +145,7 @@ describe("Every report in one place", () => {
 
 	it(`two reports of the same name on different owners are both listed and told apart by owner`, async () => {
 		renderTheReportsPage({
-			reportService: aReportServiceListing(zenithsQuarter, gravitysQuarter),
+			reportsApi: aReportsApiListing(zenithsQuarter, gravitysQuarter),
 		});
 		await theReportsTable();
 
@@ -154,14 +154,14 @@ describe("Every report in one place", () => {
 	});
 
 	it(`with no report anywhere it says where reports are created`, async () => {
-		renderTheReportsPage({ reportService: aReportServiceListing() });
+		renderTheReportsPage({ reportsApi: aReportsApiListing() });
 
 		expect(await screen.findByText(EMPTY, { exact: true })).toBeInTheDocument();
 	});
 
 	it(`while the reports are on their way it shows a loading look and no table`, async () => {
 		renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn(() => neverAnswered()),
 			}),
 		});
@@ -181,7 +181,7 @@ describe("Every report in one place", () => {
 			.mockRejectedValueOnce(new Error("the network dropped"))
 			.mockResolvedValue(everyReport(zenithsQuarter));
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({ getAllReports }),
+			reportsApi: aReportsApi({ getAllReports }),
 		});
 
 		expect(
@@ -197,7 +197,7 @@ describe("Every report in one place", () => {
 
 	it(`a report of a type this version cannot show is listed and says so`, async () => {
 		renderTheReportsPage({
-			reportService: aReportServiceListing(
+			reportsApi: aReportsApiListing(
 				aReportOn(PULSAR, "Signals", {
 					templateKey: A_LATER_TYPE,
 					thenAndNow: undefined,
@@ -213,7 +213,7 @@ describe("Every report in one place", () => {
 
 	it(`a report whose Then can no longer be rebuilt is marked on its row`, async () => {
 		renderTheReportsPage({
-			reportService: aReportServiceListing(
+			reportsApi: aReportsApiListing(
 				aReportOn(GRAVITY, QUARTER, {
 					thenAndNow: { thenRebuildable: false },
 				}),
@@ -232,7 +232,7 @@ describe("Every report in one place", () => {
 
 	it(`the filter narrows the rows by owner name`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: aReportServiceListing(
+			reportsApi: aReportsApiListing(
 				zenithsQuarter,
 				gravitysQuarter,
 				oceanExplorersMonth,
@@ -247,7 +247,7 @@ describe("Every report in one place", () => {
 
 	it(`the filter still matches an owner's kind, though the cell shows only its name`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: aReportServiceListing(zenithsQuarter, oceanExplorersMonth),
+			reportsApi: aReportsApiListing(zenithsQuarter, oceanExplorersMonth),
 		});
 		await theReportsTable();
 
@@ -260,7 +260,7 @@ describe("Every report in one place", () => {
 describe("The icons on each row", () => {
 	it(`Edit and Delete show only on rows the reader is Admin of; PDF shows on every row`, async () => {
 		renderTheReportsPage({
-			reportService: aReportServiceListing(zenithsQuarter, pulsarsQuarter),
+			reportsApi: aReportsApiListing(zenithsQuarter, pulsarsQuarter),
 			permissions: { adminOf: [ZENITH] },
 		});
 		await theReportsTable();
@@ -282,7 +282,7 @@ describe("The icons on each row", () => {
 
 	it(`while permissions are on their way no row offers Edit or Delete, and every row offers PDF`, async () => {
 		renderTheReportsPage({
-			reportService: aReportServiceListing(zenithsQuarter),
+			reportsApi: aReportsApiListing(zenithsQuarter),
 			permissions: "loading",
 		});
 		await theReportsTable();
@@ -302,7 +302,7 @@ describe("The icons on each row", () => {
 			.mockResolvedValue(everyReport(gravitysQuarter));
 		const deleteReport = vi.fn().mockResolvedValue(undefined);
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({ getAllReports, deleteReport }),
+			reportsApi: aReportsApi({ getAllReports, deleteReport }),
 		});
 		await theReportsTable();
 
@@ -342,7 +342,7 @@ describe("Editing from a row", () => {
 			.mockResolvedValueOnce(everyReport(zenithsQuarter))
 			.mockResolvedValue(everyReport({ ...zenithsQuarter, name: renamed }));
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports,
 				getReport: vi.fn().mockResolvedValue(read),
 				editReport: vi.fn().mockResolvedValue({ ...read, name: renamed }),
@@ -370,7 +370,7 @@ describe("Editing from a row", () => {
 			.mockResolvedValueOnce(everyReport(zenithsQuarter, gravitysQuarter))
 			.mockResolvedValue(everyReport(gravitysQuarter));
 		const { user } = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports,
 				getReport: vi.fn().mockRejectedValue(aRefusal(404, "not-found")),
 			}),

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.API.DTO.Reports;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
@@ -18,28 +19,34 @@ namespace Lighthouse.Backend.API
     [RbacGuard(RbacGuardRequirement.TeamRead, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]
     public class UnitReportsController(IReportQueries queries, IReportCommands commands, IReportOwnerLookup owners) : ReportsControllerBase(queries, commands)
     {
+        [ReplacedByGraphQl]
         [HttpGet("templates")]
         public ActionResult<ReportTemplatesRead> GetTemplates(int levelId, int unitId)
             => OwnerOn(levelId, unitId) is { } owner ? TemplatesOf(owner) : NotFound();
 
+        [ReplacedByGraphQl]
         [HttpGet]
         public ActionResult<ReportList> GetReports(int levelId, int unitId)
             => OwnerOn(levelId, unitId) is { } owner ? ReportsOf(owner) : NotFound();
 
+        [ReplacedByGraphQl]
         [HttpGet("{reportId:int}")]
         public ActionResult<ReportRead> GetReport(int levelId, int unitId, int reportId)
             => OwnerOn(levelId, unitId) is { } owner ? ReportOf(owner, reportId) : NotFound();
 
+        [ReplacedByGraphQl]
         [HttpPost]
         [RbacGuard(RbacGuardRequirement.TeamWrite, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]
         public async Task<ActionResult<ReportRead>> CreateReport(int levelId, int unitId, [FromBody] NewReportRequest request)
             => OwnerOn(levelId, unitId) is { } owner ? await Create(owner, request) : NotFound();
 
+        [ReplacedByGraphQl]
         [HttpPut("{reportId:int}")]
         [RbacGuard(RbacGuardRequirement.TeamWrite, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]
         public async Task<ActionResult<ReportRead>> EditReport(int levelId, int unitId, int reportId, [FromBody] ReportEditRequest request)
             => OwnerOn(levelId, unitId) is { } owner ? await Edit(owner, reportId, request) : NotFound();
 
+        [ReplacedByGraphQl]
         [HttpDelete("{reportId:int}")]
         [RbacGuard(RbacGuardRequirement.TeamWrite, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]
         public async Task<IActionResult> DeleteReport(int levelId, int unitId, int reportId)

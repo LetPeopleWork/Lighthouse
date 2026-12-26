@@ -21,10 +21,7 @@ import {
 	toTheOwnerStep,
 	ZENITH,
 } from "../../../tests/BulkReportsTestKit";
-import {
-	aReportService,
-	thenNeedsAtLeast,
-} from "../../../tests/ReportsTestKit";
+import { aReportsApi, thenNeedsAtLeast } from "../../../tests/ReportsTestKit";
 
 /**
  * Units above the Teams join the selection: one run may create the same comparison for Teams and those units. The
@@ -41,7 +38,7 @@ const teamsAndUpperUnits = creationOptionsFor(
 );
 
 const creatingWith = (createReportsInBulk = vi.fn().mockResolvedValue([])) =>
-	aReportService({
+	aReportsApi({
 		getAllReports: vi.fn().mockResolvedValue(everyReport()),
 		getCreationOptions: vi.fn().mockResolvedValue(teamsAndUpperUnits),
 		createReportsInBulk,
@@ -57,7 +54,7 @@ describe("Teams and units above them in one run", () => {
 				created(OCEAN_EXPLORER, 3),
 			]);
 		const { user } = renderTheReportsPage({
-			reportService: creatingWith(createReportsInBulk),
+			reportsApi: creatingWith(createReportsInBulk),
 		});
 
 		await toTheOwnerStep(user);
@@ -80,7 +77,7 @@ describe("Teams and units above them in one run", () => {
 	});
 
 	it(`Portfolios are listed above Teams, alphabetically, with their own Select all`, async () => {
-		const { user } = renderTheReportsPage({ reportService: creatingWith() });
+		const { user } = renderTheReportsPage({ reportsApi: creatingWith() });
 
 		await toTheOwnerStep(user);
 
@@ -109,7 +106,7 @@ describe("Teams and units above them in one run", () => {
 	it(`only Portfolios may be picked, with no Team at all`, async () => {
 		const createReportsInBulk = vi.fn().mockResolvedValue([]);
 		const { user } = renderTheReportsPage({
-			reportService: creatingWith(createReportsInBulk),
+			reportsApi: creatingWith(createReportsInBulk),
 		});
 
 		await toTheOwnerStep(user);
@@ -130,7 +127,7 @@ describe("Teams and units above them in one run", () => {
 	});
 
 	it(`the Teams group lists only Teams and the Portfolios group only Portfolios`, async () => {
-		const { user } = renderTheReportsPage({ reportService: creatingWith() });
+		const { user } = renderTheReportsPage({ reportsApi: creatingWith() });
 
 		await toTheOwnerStep(user);
 
@@ -148,7 +145,7 @@ describe("Teams and units above them in one run", () => {
 
 	it(`a group with nothing to pick is not shown at all`, async () => {
 		const onlyTeams = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn().mockResolvedValue(everyReport()),
 				getCreationOptions: vi
 					.fn()
@@ -161,7 +158,7 @@ describe("Teams and units above them in one run", () => {
 		onlyTeams.unmount();
 
 		const onlyPortfolios = renderTheReportsPage({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getAllReports: vi.fn().mockResolvedValue(everyReport()),
 				getCreationOptions: vi
 					.fn()
@@ -178,7 +175,7 @@ describe("Teams and units above them in one run", () => {
 	it(`a Portfolio the reader is not Admin of is not listed and Select all leaves it out`, async () => {
 		const createReportsInBulk = vi.fn().mockResolvedValue([]);
 		const { user } = renderTheReportsPage({
-			reportService: creatingWith(createReportsInBulk),
+			reportsApi: creatingWith(createReportsInBulk),
 			permissions: {
 				adminOf: [ZENITH, GRAVITY, OCEAN_EXPLORER, NEUROLINK_CITY],
 			},
@@ -218,7 +215,7 @@ describe("Choosing the window for several owners", () => {
 	};
 
 	it(`Then offers 30, 90 and 180 days or a custom length, and Next leads to Metrics & name with no "Same as Then" choice`, async () => {
-		const { user } = renderTheReportsPage({ reportService: creatingWith() });
+		const { user } = renderTheReportsPage({ reportsApi: creatingWith() });
 
 		await toTheThenStep(user);
 
@@ -245,7 +242,7 @@ describe("Choosing the window for several owners", () => {
 		);
 
 	it(`Custom is pressed exactly while the length is not a preset, and pressing it empties the field`, async () => {
-		const { user } = renderTheReportsPage({ reportService: creatingWith() });
+		const { user } = renderTheReportsPage({ reportsApi: creatingWith() });
 
 		await toTheThenStep(user);
 		await user.click(await screen.findByRole("button", { name: "30 days" }));
@@ -263,7 +260,7 @@ describe("Choosing the window for several owners", () => {
 	});
 
 	it(`a custom Then shorter than 14 days is refused before any owner is asked`, async () => {
-		const { user } = renderTheReportsPage({ reportService: creatingWith() });
+		const { user } = renderTheReportsPage({ reportsApi: creatingWith() });
 
 		await toTheThenStep(user);
 		await user.click(await screen.findByRole("button", { name: "Custom" }));
@@ -276,7 +273,7 @@ describe("Choosing the window for several owners", () => {
 	});
 
 	it(`a custom Then of exactly 14 days is accepted`, async () => {
-		const { user } = renderTheReportsPage({ reportService: creatingWith() });
+		const { user } = renderTheReportsPage({ reportsApi: creatingWith() });
 
 		await toTheThenStep(user);
 		await user.click(await screen.findByRole("button", { name: "Custom" }));
@@ -300,7 +297,7 @@ describe("Choosing the window for several owners", () => {
 	it(`a 30-day Then travels with no Now length`, async () => {
 		const createReportsInBulk = vi.fn().mockResolvedValue([]);
 		const { user } = renderTheReportsPage({
-			reportService: creatingWith(createReportsInBulk),
+			reportsApi: creatingWith(createReportsInBulk),
 		});
 
 		await toTheThenStep(user);

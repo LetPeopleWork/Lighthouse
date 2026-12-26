@@ -1,6 +1,5 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { IReportService } from "../../../services/Api/ReportService";
 import {
 	aReportOn,
 	CANCEL,
@@ -27,7 +26,8 @@ import {
 	theReportsTable,
 	ZENITH,
 } from "../../../tests/BulkReportsTestKit";
-import { aReportService } from "../../../tests/ReportsTestKit";
+import { aReportsApi } from "../../../tests/ReportsTestKit";
+import type { IReportsApi } from "../ReportsApi";
 
 /**
  * Remove several reports at once, from the Reports page. Each rule of the confirmation, the removal hooks and the
@@ -39,9 +39,9 @@ const gravitysQuarter = aReportOn(GRAVITY, QUARTER, { id: 802 });
 const oceanExplorersMonth = aReportOn(OCEAN_EXPLORER, MONTH, { id: 803 });
 
 const listing = (
-	getAllReports: IReportService["getAllReports"],
-	removeReportsInBulk: IReportService["removeReportsInBulk"] = vi.fn(),
-) => aReportService({ getAllReports, removeReportsInBulk });
+	getAllReports: IReportsApi["getAllReports"],
+	removeReportsInBulk: IReportsApi["removeReportsInBulk"] = vi.fn(),
+) => aReportsApi({ getAllReports, removeReportsInBulk });
 
 const theThreeOfThem = () =>
 	vi
@@ -80,7 +80,7 @@ describe("Remove several reports at once", () => {
 			.fn()
 			.mockResolvedValue([removed(801), removed(802), removed(803)]);
 		const { user } = renderTheReportsPage({
-			reportService: listing(getAllReports, removeReportsInBulk),
+			reportsApi: listing(getAllReports, removeReportsInBulk),
 		});
 
 		await pickTheThree(user);
@@ -110,7 +110,7 @@ describe("Remove several reports at once", () => {
 	it(`Escape at the confirmation closes it, removes nothing and keeps what was picked`, async () => {
 		const removeReportsInBulk = vi.fn();
 		const { user } = renderTheReportsPage({
-			reportService: listing(theThreeOfThem(), removeReportsInBulk),
+			reportsApi: listing(theThreeOfThem(), removeReportsInBulk),
 		});
 
 		await pickTheThree(user);
@@ -146,7 +146,7 @@ describe("Remove several reports at once", () => {
 			)
 			.mockResolvedValue(everyReport(gravitysQuarter));
 		const { user } = renderTheReportsPage({
-			reportService: listing(
+			reportsApi: listing(
 				getAllReports,
 				vi
 					.fn()
@@ -181,7 +181,7 @@ describe("Remove several reports at once", () => {
 	it(`when her permissions could not be loaded, Remove is disabled and says to reload`, async () => {
 		const removeReportsInBulk = vi.fn();
 		const { user } = renderTheReportsPage({
-			reportService: listing(theThreeOfThem(), removeReportsInBulk),
+			reportsApi: listing(theThreeOfThem(), removeReportsInBulk),
 			permissions: "failing",
 		});
 
@@ -202,7 +202,7 @@ describe("Remove several reports at once", () => {
 describe("Picking reports", () => {
 	it(`changing the filter clears what was picked`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: listing(theThreeOfThem()),
+			reportsApi: listing(theThreeOfThem()),
 		});
 		await pickTwo(user);
 
@@ -218,7 +218,7 @@ describe("Picking reports", () => {
 
 	it(`sorting keeps what was picked`, async () => {
 		const { user } = renderTheReportsPage({
-			reportService: listing(theThreeOfThem()),
+			reportsApi: listing(theThreeOfThem()),
 		});
 		await pickTwo(user);
 

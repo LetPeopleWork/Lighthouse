@@ -25,7 +25,7 @@ import {
 } from "../../../tests/ReportPrintTestKit";
 import {
 	aRefusal,
-	aReportService,
+	aReportsApi,
 	ENGAGEMENT_START,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
@@ -94,7 +94,7 @@ type Scene = Parameters<typeof renderTheExportScene>[0];
 
 const exportingFromTheReport = async (scene: Partial<Scene> = {}) => {
 	const rendered = renderTheExportScene({
-		reportService: aReportService(),
+		reportsApi: aReportsApi(),
 		startAt: atTheReport,
 		...scene,
 	});
@@ -144,7 +144,7 @@ describe("When Export PDF cannot make the PDF", () => {
 	// A report that is gone stays gone, so the snackbar offers nothing to try again.
 	it(`says in the snackbar that the report no longer exists, offers no Retry, and prints nothing`, async () => {
 		await exportingFromTheReport({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReport: theFreshReadGets(() =>
 					Promise.reject(aRefusal(404, "not-found")),
 				),
@@ -176,7 +176,7 @@ describe("When Export PDF cannot make the PDF", () => {
 	// The reader asked for a PDF once; Retry finishes that export, from a fresh frame, and counts nothing more.
 	it(`prints once from a fresh frame when Retry reads the report the export could not read, counting no second export`, async () => {
 		const { user } = await exportingFromTheReport({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReport: theFreshReadGets(
 					() => Promise.reject(new Error("the network dropped")),
 					() => Promise.resolve(theEngagementStartReport()),
@@ -235,7 +235,7 @@ describe("When Export PDF cannot make the PDF", () => {
 		[
 			"the report never arrives",
 			() => ({
-				reportService: aReportService({
+				reportsApi: aReportsApi({
 					getReport: theFreshReadGets(() => deferred<never>().promise),
 				}),
 			}),

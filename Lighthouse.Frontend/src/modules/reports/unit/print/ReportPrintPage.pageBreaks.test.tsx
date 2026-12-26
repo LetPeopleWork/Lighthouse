@@ -13,7 +13,7 @@ import {
 	whatPrintAsksOf,
 } from "../../../../tests/ReportPrintTestKit";
 import {
-	aReportService,
+	aReportsApi,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
 } from "../../../../tests/ReportsTestKit";
@@ -32,7 +32,7 @@ const NO_HEIGHT_OF_ITS_OWN = ["auto", "0", "0px", "none", "initial", "unset"];
 
 const thePrintedReport = async () => {
 	renderTheExportScene({
-		reportService: aReportService(),
+		reportsApi: aReportsApi(),
 		startAt: printPathFor(LIGHTSPEED, ENGAGEMENT_START_ID),
 	});
 	await thePrintPageIsReady();

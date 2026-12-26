@@ -145,6 +145,16 @@ namespace Lighthouse.Backend.Tests.Architecture
             ],
             [ReportsGraphQlNamespace] =
             [
+                "BulkCreationOutcomeDetails",
+                "BulkCreationPayload",
+                "BulkRemovalOutcomeDetails",
+                "BulkRemovalPayload",
+                "BulkReportChangeFields",
+                "ReportCreationOptionsDetails",
+                "ReportCreationTemplateDetails",
+                "ReportCreationUnitDetails",
+                "ReportMetricKeysDetails",
+                "ReportsAcrossUnitsFields",
                 "DeleteReportPayload",
                 "NewReportInput",
                 "NewThenAndNowInput",

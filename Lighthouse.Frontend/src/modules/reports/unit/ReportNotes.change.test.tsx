@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { deferred } from "../../../tests/HeldMetricsService";
 import {
 	aRefusal,
-	aReportService,
+	aReportsApi,
 	defaultTerms,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
@@ -57,7 +57,7 @@ const SOMEBODY_ELSES = aNote({
 /** The notes the server holds, which changing and deleting a note alter the way the real server does. */
 const aServerHolding = (held: IReportNote[]) => {
 	let notes = [...held];
-	return aReportService({
+	return aReportsApi({
 		getNotes: vi.fn(() => Promise.resolve([...notes])),
 		updateNote: vi.fn((_owner, _report, id: number, text: string) => {
 			const changed = {
@@ -76,14 +76,14 @@ const aServerHolding = (held: IReportNote[]) => {
 };
 
 const openTheNotes = (
-	reportService = aServerHolding([MINE, SOMEBODY_ELSES]),
+	reportsApi = aServerHolding([MINE, SOMEBODY_ELSES]),
 	mayWrite = true,
 ) => {
 	renderWithReports(
 		<ReportNotes owner={LIGHTSPEED} reportId={A_REPORT} mayWrite={mayWrite} />,
-		{ reportService },
+		{ reportsApi },
 	);
-	return reportService;
+	return reportsApi;
 };
 
 const theNotes = () => screen.queryAllByTestId("report-note");
@@ -150,7 +150,7 @@ describe("Changing and deleting the notes of a report", () => {
 	});
 
 	it("saves the new text, shows the note marked as edited with the day and keeps it in its place", async () => {
-		const reportService = openTheNotes();
+		const reportsApi = openTheNotes();
 		await openTheNotesArea();
 		await waitFor(() => expect(theNotes()).toHaveLength(2));
 
@@ -162,7 +162,7 @@ describe("Changing and deleting the notes of a report", () => {
 		await waitFor(() =>
 			expect(theNotes()[0]).toHaveTextContent("Team grew to 12"),
 		);
-		expect(reportService.updateNote).toHaveBeenCalledWith(
+		expect(reportsApi.updateNote).toHaveBeenCalledWith(
 			LIGHTSPEED,
 			A_REPORT,
 			2,
@@ -177,7 +177,7 @@ describe("Changing and deleting the notes of a report", () => {
 	});
 
 	it("leaves the note as it was when the user cancels an edit", async () => {
-		const reportService = openTheNotes();
+		const reportsApi = openTheNotes();
 		await openTheNotesArea();
 		await waitFor(() => expect(theNotes()).toHaveLength(2));
 
@@ -187,15 +187,15 @@ describe("Changing and deleting the notes of a report", () => {
 			within(theNotes()[0]).getByRole("button", { name: /^Cancel$/ }),
 		);
 
-		expect(reportService.updateNote).not.toHaveBeenCalled();
+		expect(reportsApi.updateNote).not.toHaveBeenCalled();
 		expect(theNotes()[0]).toHaveTextContent("Team grew to 9");
 		expect(within(theNotes()[0]).queryByRole("textbox")).toBeNull();
 	});
 
 	it("says why a note with no text is not saved, keeps the field with what was typed and keeps the note as it was", async () => {
-		const reportService = openTheNotes();
+		const reportsApi = openTheNotes();
 		await openTheNotesArea();
-		vi.mocked(reportService.updateNote).mockRejectedValue(
+		vi.mocked(reportsApi.updateNote).mockRejectedValue(
 			aRefusal(400, "note-text-missing"),
 		);
 		await waitFor(() => expect(theNotes()).toHaveLength(2));
@@ -215,7 +215,7 @@ describe("Changing and deleting the notes of a report", () => {
 	});
 
 	it("deletes the note the user chose and lists the others", async () => {
-		const reportService = openTheNotes();
+		const reportsApi = openTheNotes();
 		await openTheNotesArea();
 		await waitFor(() => expect(theNotes()).toHaveLength(2));
 
@@ -225,25 +225,21 @@ describe("Changing and deleting the notes of a report", () => {
 		expect(screen.getByTestId("report-notes-toggle")).toHaveTextContent(
 			/^Notes \(1\)$/,
 		);
-		expect(reportService.deleteNote).toHaveBeenCalledWith(
-			LIGHTSPEED,
-			A_REPORT,
-			2,
-		);
+		expect(reportsApi.deleteNote).toHaveBeenCalledWith(LIGHTSPEED, A_REPORT, 2);
 		expect(theNotes()[0]).toHaveTextContent("Training took place");
 	});
 
 	it("keeps a note that could not be deleted in the list with its controls", async () => {
-		const reportService = openTheNotes();
+		const reportsApi = openTheNotes();
 		await openTheNotesArea();
-		vi.mocked(reportService.deleteNote).mockRejectedValue(
+		vi.mocked(reportsApi.deleteNote).mockRejectedValue(
 			aRefusal(403, "note-not-yours"),
 		);
 		await waitFor(() => expect(theNotes()).toHaveLength(2));
 
 		await deleteTheNoteShowing("Team grew to 9");
 
-		await waitFor(() => expect(reportService.deleteNote).toHaveBeenCalled());
+		await waitFor(() => expect(reportsApi.deleteNote).toHaveBeenCalled());
 		expect(await screen.findByRole("alert")).toHaveTextContent(
 			COULD_NOT_DELETE,
 		);
@@ -252,9 +248,9 @@ describe("Changing and deleting the notes of a report", () => {
 	});
 
 	it("leaves no reason behind when the user cancels a refused edit, so the next edit opens clean", async () => {
-		const reportService = openTheNotes();
+		const reportsApi = openTheNotes();
 		await openTheNotesArea();
-		vi.mocked(reportService.updateNote).mockRejectedValue(
+		vi.mocked(reportsApi.updateNote).mockRejectedValue(
 			aRefusal(400, "note-text-missing"),
 		);
 		await waitFor(() => expect(theNotes()).toHaveLength(2));
@@ -273,10 +269,10 @@ describe("Changing and deleting the notes of a report", () => {
 	});
 
 	it("does not offer Save while a change is on its way, and offers it again once the change is refused", async () => {
-		const reportService = openTheNotes();
+		const reportsApi = openTheNotes();
 		await openTheNotesArea();
 		const answer = deferred<IReportNote>();
-		vi.mocked(reportService.updateNote).mockReturnValue(answer.promise);
+		vi.mocked(reportsApi.updateNote).mockReturnValue(answer.promise);
 		await waitFor(() => expect(theNotes()).toHaveLength(2));
 		const field = await startEditing("Team grew to 9");
 		await replaceTheTextWith(field, "Team grew to 12");
@@ -293,9 +289,9 @@ describe("Changing and deleting the notes of a report", () => {
 	});
 
 	it("drops the reason a delete failed once a later change of the same note is saved", async () => {
-		const reportService = openTheNotes();
+		const reportsApi = openTheNotes();
 		await openTheNotesArea();
-		vi.mocked(reportService.deleteNote).mockRejectedValueOnce(
+		vi.mocked(reportsApi.deleteNote).mockRejectedValueOnce(
 			aRefusal(500, "failed"),
 		);
 		await waitFor(() => expect(theNotes()).toHaveLength(2));

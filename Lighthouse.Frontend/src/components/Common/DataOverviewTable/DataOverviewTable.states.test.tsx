@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
-import { aReportList, aReportService } from "../../../tests/ReportsTestKit";
+import { aReportList, aReportsApi } from "../../../tests/ReportsTestKit";
 import DataOverviewTable from "./DataOverviewTable";
 
 vi.mock("../../../services/TerminologyContext", () => ({
@@ -30,7 +30,7 @@ const renderTable = (
 	filterText = "",
 ) => {
 	const services = createMockApiServiceContext({
-		reportsApi: aReportService({
+		reportsApi: aReportsApi({
 			getReports: vi.fn().mockResolvedValue(aReportList([])),
 		}),
 	});

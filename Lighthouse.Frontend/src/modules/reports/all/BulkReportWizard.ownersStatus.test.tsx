@@ -18,7 +18,7 @@ import {
 	aTerminologyServiceAnswering,
 	theTermsAnswer,
 } from "../../../tests/ReportPrintTestKit";
-import { aReportService, defaultTerms } from "../../../tests/ReportsTestKit";
+import { aReportsApi, defaultTerms } from "../../../tests/ReportsTestKit";
 import BulkReportWizard from "./BulkReportWizard";
 import type { OwnersStatus } from "./OwnerStep";
 
@@ -44,7 +44,7 @@ const withProviders = (ui: React.ReactNode, queryClient: QueryClient) => (
 	<QueryClientProvider client={queryClient}>
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				reportService: aReportService(),
+				reportsApi: aReportsApi(),
 				terminologyService: aTerminologyServiceAnswering(
 					Promise.resolve(theTermsAnswer(defaultTerms)),
 				),

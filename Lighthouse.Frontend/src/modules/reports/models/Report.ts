@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 /** A leaf unit sits on the Teams level; an upper unit on any level above it. */
 export type ReportOwnerRole = "leaf" | "upper";
 
@@ -137,23 +135,6 @@ export interface IReportEdit {
 /** An edit as the wizard makes it; the token comes from the report as it was read. */
 export type ReportChange = Omit<IReportEdit, "concurrencyToken">;
 
-const day = z.string();
-/** The level of a report's owner; with the owner's number it names the unit on any level. */
-export const ownerLevel = z.number();
-
-/** A later version may show a metric this one has no name for; it is passed on so the view can say it cannot show it. */
-const metricKey = z.custom<ReportMetricKey>((key) => typeof key === "string");
-
-export const ReportListItemSchema = z.object({
-	id: z.number(),
-	name: z.string(),
-	templateKey: z.string(),
-	ownerLevel,
-	ownerId: z.number(),
-	createdOn: day,
-	thenAndNow: z.object({ thenRebuildable: z.boolean() }).optional(),
-});
-
 const KNOWN_ABSENT_REASONS: readonly ReportAbsentReason[] = [
 	"no-finished-items",
 ];
@@ -165,48 +146,3 @@ export const absentReasonOf = (
 	reason === null
 		? null
 		: (KNOWN_ABSENT_REASONS.find((known) => known === reason) ?? "unknown");
-
-const absentReason = z.string().nullable().transform(absentReasonOf);
-
-const ReportValueSchema: z.ZodType<IReportValue> = z.object({
-	value: z.number().nullable(),
-	sampleSize: z.number().nullable(),
-	absentReason,
-});
-
-const ReportMetricSideSchema = z.record(
-	z.string(),
-	ReportValueSchema.nullable(),
-);
-
-const ReportWindowSchema: z.ZodType<IReportWindow> = z.object({
-	start: day,
-	end: day,
-	lengthDays: z.number(),
-});
-
-export const ReportSchema: z.ZodType<IReport> = z.object({
-	id: z.number(),
-	name: z.string(),
-	templateKey: z.string(),
-	ownerLevel,
-	ownerId: z.number(),
-	createdOn: day,
-	concurrencyToken: z.string(),
-	shownMetricKeys: z.array(metricKey),
-	thenAndNow: z.object({
-		thenWindow: ReportWindowSchema,
-		nowWindow: ReportWindowSchema,
-		daysSinceThenEnded: z.number().optional(),
-		thenRebuildable: z.boolean(),
-		metrics: z.record(
-			z.string(),
-			z
-				.object({
-					atThen: ReportMetricSideSchema,
-					atNow: ReportMetricSideSchema,
-				})
-				.nullable(),
-		),
-	}),
-});

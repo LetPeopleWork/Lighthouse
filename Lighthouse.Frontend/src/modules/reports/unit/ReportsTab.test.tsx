@@ -17,7 +17,7 @@ import {
 	aListedReportOfALaterType,
 	aRefusal,
 	aReportList,
-	aReportService,
+	aReportsApi,
 	CANNOT_BE_REBUILT,
 	CAP_SENTENCE,
 	COULD_NOT_LOAD,
@@ -84,7 +84,7 @@ describe("The Reports tab lists a Team's reports", () => {
 
 	it("lists each report by name, linking to it, with its Type and when it was created", async () => {
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReports: vi
 					.fn()
 					.mockResolvedValue(
@@ -111,7 +111,7 @@ describe("The Reports tab lists a Team's reports", () => {
 
 	it("shows a reader the reports but nothing to create or delete them with", async () => {
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService(),
+			reportsApi: aReportsApi(),
 			viewer: "reader",
 		});
 
@@ -124,7 +124,7 @@ describe("The Reports tab lists a Team's reports", () => {
 
 	it("shows an admin of a Team without reports an empty list and Create Report", async () => {
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReports: vi.fn().mockResolvedValue(aReportList([])),
 			}),
 		});
@@ -140,7 +140,7 @@ describe("The Reports tab lists a Team's reports", () => {
 			[TERMINOLOGY_KEYS.PORTFOLIO]: "Programme",
 		};
 		renderWithReports(<ReportsTab owner={APOLLO} />, {
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReports: vi.fn().mockResolvedValue(aReportList([])),
 			}),
 			viewer: "reader",
@@ -157,7 +157,7 @@ describe("The Reports tab lists a Team's reports", () => {
 	// An instance rolled back from a later version still holds that version's reports.
 	it("lists a report of a type this version cannot show as not supported, and still lets an admin delete it", async () => {
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReports: vi
 					.fn()
 					.mockResolvedValue(
@@ -191,7 +191,7 @@ describe("The Community cap on the Reports tab", () => {
 	it("disables Create Report at the cap, says why in the instance's word for the level, and offers Premium", async () => {
 		terms.current = { ...defaultTerms, [TERMINOLOGY_KEYS.TEAM]: "Squad" };
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReports: vi
 					.fn()
 					.mockResolvedValue(aReportList([aListedReport()], true)),
@@ -222,13 +222,13 @@ describe("Deleting a report from the list", () => {
 	});
 
 	it("asks first, sends nothing on Cancel, then deletes, takes the report off the list and reports one", async () => {
-		const reportService = aReportService({
+		const reportsApi = aReportsApi({
 			getReports: vi
 				.fn()
 				.mockResolvedValueOnce(aReportList([aListedReport()]))
 				.mockResolvedValue(aReportList([])),
 		});
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, { reportService });
+		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, { reportsApi });
 
 		await userEvent.click(await theDeleteButtonOf(ENGAGEMENT_START));
 		await userEvent.click(
@@ -237,7 +237,7 @@ describe("Deleting a report from the list", () => {
 			}),
 		);
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-		expect(reportService.deleteReport).not.toHaveBeenCalled();
+		expect(reportsApi.deleteReport).not.toHaveBeenCalled();
 		expect(reportUsage).not.toHaveBeenCalled();
 
 		await userEvent.click(await theDeleteButtonOf(ENGAGEMENT_START));
@@ -250,7 +250,7 @@ describe("Deleting a report from the list", () => {
 		);
 
 		await waitFor(() =>
-			expect(reportService.deleteReport).toHaveBeenCalledWith(
+			expect(reportsApi.deleteReport).toHaveBeenCalledWith(
 				LIGHTSPEED,
 				ENGAGEMENT_START_ID,
 			),
@@ -262,7 +262,7 @@ describe("Deleting a report from the list", () => {
 
 	it("warns that a Then reaching past the kept history can no longer be rebuilt", async () => {
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReports: vi
 					.fn()
 					.mockResolvedValue(
@@ -282,7 +282,7 @@ describe("Deleting a report from the list", () => {
 
 	it("keeps the report listed and reports nothing when the server refuses the delete", async () => {
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				deleteReport: vi.fn().mockRejectedValue(aRefusal(403, "forbidden")),
 			}),
 		});
@@ -310,10 +310,10 @@ describe("Deleting a report from the list", () => {
 	// A dialog that looked cancelled must not turn out to have deleted the report after all.
 	it("sends one delete however quickly Delete is pressed twice, and holds the question open meanwhile", async () => {
 		const held = deferred<void>();
-		const reportService = aReportService({
+		const reportsApi = aReportsApi({
 			deleteReport: vi.fn().mockReturnValue(held.promise),
 		});
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, { reportService });
+		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, { reportsApi });
 
 		await userEvent.click(await theDeleteButtonOf(ENGAGEMENT_START));
 		const dialog = await screen.findByRole("dialog");
@@ -334,21 +334,21 @@ describe("Deleting a report from the list", () => {
 		await act(async () => held.resolve());
 
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-		expect(reportService.deleteReport).toHaveBeenCalledTimes(1);
+		expect(reportsApi.deleteReport).toHaveBeenCalledTimes(1);
 		expect(reportUsage).toHaveBeenCalledWith({ name: "ReportDeleted" });
 		expect(reportUsage).toHaveBeenCalledTimes(1);
 	});
 
 	// Somebody else got there first: the report is gone either way, but nobody here deleted it.
 	it("takes a report somebody else already deleted off the list and reports nothing", async () => {
-		const reportService = aReportService({
+		const reportsApi = aReportsApi({
 			getReports: vi
 				.fn()
 				.mockResolvedValueOnce(aReportList([aListedReport()]))
 				.mockResolvedValue(aReportList([])),
 			deleteReport: vi.fn().mockRejectedValue(aRefusal(404, "not-found")),
 		});
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, { reportService });
+		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, { reportsApi });
 
 		await userEvent.click(await theDeleteButtonOf(ENGAGEMENT_START));
 		await userEvent.click(
@@ -374,7 +374,7 @@ describe("The Reports list on a slow or failing connection", () => {
 	it("shows a spinner, never the empty list, and holds Create Report while the list is on its way", async () => {
 		const held = deferred<ReturnType<typeof aReportList>>();
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReports: vi.fn().mockReturnValue(held.promise),
 			}),
 		});
@@ -400,7 +400,7 @@ describe("The Reports list on a slow or failing connection", () => {
 			.mockRejectedValueOnce(new Error("the network dropped"))
 			.mockResolvedValue(aReportList([aListedReport()]));
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({ getReports }),
+			reportsApi: aReportsApi({ getReports }),
 		});
 
 		const retry = await screen.findByRole("button", { name: "Retry" });
@@ -430,7 +430,7 @@ describe("Editing a report from the list", () => {
 
 	it("offers an admin Edit on a Then & Now report, after Export PDF and before its Delete", async () => {
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService(),
+			reportsApi: aReportsApi(),
 		});
 
 		const edit = await theEditButtonOf(ENGAGEMENT_START);
@@ -449,17 +449,15 @@ describe("Editing a report from the list", () => {
 	});
 
 	it("opens Edit report on the report as it is read, saves once over it and reads the list again", async () => {
-		const reportService = aReportService({
+		const reportsApi = aReportsApi({
 			getReport: vi
 				.fn()
 				.mockResolvedValue(
 					theEngagementStartReport({ concurrencyToken: "token-7" }),
 				),
 		});
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, { reportService });
-		await waitFor(() =>
-			expect(reportService.getReports).toHaveBeenCalledTimes(1),
-		);
+		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, { reportsApi });
+		await waitFor(() => expect(reportsApi.getReports).toHaveBeenCalledTimes(1));
 
 		await userEvent.click(
 			(await theEditButtonOf(ENGAGEMENT_START)) as HTMLElement,
@@ -470,7 +468,7 @@ describe("Editing a report from the list", () => {
 		expect(
 			await within(wizard).findByRole("textbox", { name: "Name" }),
 		).toHaveValue(ENGAGEMENT_START);
-		expect(reportService.getReport).toHaveBeenCalledWith(
+		expect(reportsApi.getReport).toHaveBeenCalledWith(
 			LIGHTSPEED,
 			ENGAGEMENT_START_ID,
 		);
@@ -480,23 +478,21 @@ describe("Editing a report from the list", () => {
 		);
 
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-		expect(reportService.editReport).toHaveBeenCalledTimes(1);
-		expect(reportService.editReport).toHaveBeenCalledWith(
+		expect(reportsApi.editReport).toHaveBeenCalledTimes(1);
+		expect(reportsApi.editReport).toHaveBeenCalledWith(
 			LIGHTSPEED,
 			ENGAGEMENT_START_ID,
 			expect.objectContaining({ concurrencyToken: "token-7" }),
 		);
-		await waitFor(() =>
-			expect(reportService.getReports).toHaveBeenCalledTimes(2),
-		);
+		await waitFor(() => expect(reportsApi.getReports).toHaveBeenCalledTimes(2));
 	});
 
 	it("reads the report once however quickly Edit is pressed twice, and shows it is on its way", async () => {
 		const held = deferred<ReturnType<typeof theEngagementStartReport>>();
-		const reportService = aReportService({
+		const reportsApi = aReportsApi({
 			getReport: vi.fn().mockReturnValue(held.promise),
 		});
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, { reportService });
+		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, { reportsApi });
 
 		const edit = (await theEditButtonOf(ENGAGEMENT_START)) as HTMLElement;
 		fireEvent.click(edit);
@@ -507,12 +503,12 @@ describe("Editing a report from the list", () => {
 		await act(async () => held.resolve(theEngagementStartReport()));
 
 		expect(await screen.findByRole("dialog")).toHaveTextContent("Edit report");
-		expect(reportService.getReport).toHaveBeenCalledTimes(1);
+		expect(reportsApi.getReport).toHaveBeenCalledTimes(1);
 	});
 
 	// Somebody else deleted it after the list was read.
 	it("says a report that is gone no longer exists, opens nothing, forgets it and reads the list again", async () => {
-		const reportService = aReportService({
+		const reportsApi = aReportsApi({
 			getReports: vi
 				.fn()
 				.mockResolvedValueOnce(aReportList([aListedReport()]))
@@ -521,7 +517,7 @@ describe("Editing a report from the list", () => {
 		});
 		const { queryClient } = renderWithReports(
 			<ReportsTab owner={LIGHTSPEED} />,
-			{ reportService },
+			{ reportsApi },
 		);
 		const another = reportQueryKeyOf(LIGHTSPEED, 7);
 		queryClient.setQueryData(another, theEngagementStartReport({ id: 7 }));
@@ -543,7 +539,7 @@ describe("Editing a report from the list", () => {
 
 	it("says a report could not be loaded, opens nothing, and takes that back once dismissed or Edit is pressed again", async () => {
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReport: vi
 					.fn()
 					.mockRejectedValueOnce(new Error("the network dropped"))
@@ -601,13 +597,13 @@ describe("Deleting one report after another", () => {
 	});
 
 	it("lets a second report be deleted once the first is gone", async () => {
-		const reportService = aReportService({
+		const reportsApi = aReportsApi({
 			getReports: vi
 				.fn()
 				.mockResolvedValueOnce(aReportList([aListedReport(), aSecondReport()]))
 				.mockResolvedValue(aReportList([aSecondReport()])),
 		});
-		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, { reportService });
+		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, { reportsApi });
 
 		await userEvent.click(await theDeleteButtonOf(ENGAGEMENT_START));
 		await confirmTheDelete();
@@ -623,7 +619,7 @@ describe("Deleting one report after another", () => {
 		expect(confirm).toBeEnabled();
 		await userEvent.click(confirm);
 		await waitFor(() =>
-			expect(reportService.deleteReport).toHaveBeenLastCalledWith(
+			expect(reportsApi.deleteReport).toHaveBeenLastCalledWith(
 				LIGHTSPEED,
 				SINCE_AUGUST_ID,
 			),
@@ -633,7 +629,7 @@ describe("Deleting one report after another", () => {
 	it("keeps the other reports on screen, dimmed, while the list is read again after a delete", async () => {
 		const reread = deferred<ReturnType<typeof aReportList>>();
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReports: vi
 					.fn()
 					.mockResolvedValueOnce(
@@ -660,7 +656,7 @@ describe("Deleting one report after another", () => {
 		const anotherOwnersList = reportsQueryKeyOf(APOLLO);
 		const { queryClient } = renderWithReports(
 			<ReportsTab owner={LIGHTSPEED} />,
-			{ reportService: aReportService() },
+			{ reportsApi: aReportsApi() },
 		);
 		queryClient.setQueryData(theDeleted, theEngagementStartReport());
 		queryClient.setQueryData(
@@ -693,7 +689,7 @@ describe("The layout of the Reports list", () => {
 
 	it("sorts the reports by name, and never by the row actions", async () => {
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReports: vi
 					.fn()
 					.mockResolvedValue(
@@ -734,7 +730,7 @@ describe("The layout of the Reports list", () => {
 			}),
 		);
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
-			reportService: aReportService(),
+			reportsApi: aReportsApi(),
 		});
 		await screen.findByRole("link", { name: ENGAGEMENT_START });
 

@@ -17,7 +17,7 @@ import {
 	whatPrintAsksOf,
 } from "../../../../tests/ReportPrintTestKit";
 import {
-	aReportService,
+	aReportsApi,
 	theEngagementStartReport,
 } from "../../../../tests/ReportsTestKit";
 import { renderWithQueryClient } from "../../../../tests/renderWithQueryClient";
@@ -47,7 +47,7 @@ const openThePrintPageOf = (address: string) => {
 		),
 	);
 	const services = createMockApiServiceContext({
-		reportsApi: aReportService({ getReport }),
+		reportsApi: aReportsApi({ getReport }),
 		teamService: aTeamServiceAnswering(Promise.resolve(lightspeed())),
 		portfolioService: aPortfolioServiceAnswering(Promise.resolve(apollo())),
 		terminologyService: aTerminologyServiceAnswering(

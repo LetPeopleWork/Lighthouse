@@ -17,7 +17,7 @@ import {
 } from "../../../../tests/ReportPrintTestKit";
 import {
 	APOLLO,
-	aReportService,
+	aReportsApi,
 	ENGAGEMENT_START,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
@@ -37,7 +37,7 @@ import type { IReportOwner } from "../../models/Report";
 const thePrintedReportOf = async (owner: IReportOwner) => {
 	renderTheExportScene({
 		startAt: printPathFor(owner, ENGAGEMENT_START_ID),
-		reportService: aReportService({
+		reportsApi: aReportsApi({
 			getReport: vi.fn().mockResolvedValue(
 				theEngagementStartReport({
 					ownerLevel: owner.level,

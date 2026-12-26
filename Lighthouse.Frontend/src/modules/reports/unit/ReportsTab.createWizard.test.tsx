@@ -9,7 +9,7 @@ import {
 	APOLLO_NAME,
 	aRefusal,
 	aReportList,
-	aReportService,
+	aReportsApi,
 	aTemplateList,
 	chooseThenEnd,
 	defaultTerms,
@@ -18,7 +18,7 @@ import {
 	LIGHTSPEED,
 	LIGHTSPEED_NAME,
 	next,
-	type ReportServices,
+	type ReportsApiMock,
 	renderWithReports,
 	TYPES_COULD_NOT_LOAD,
 	theNameField,
@@ -79,7 +79,7 @@ const CARD_LINE = "Set today's flow against a window that stays as it was.";
 const CREATE = "Create";
 
 const openTheWizard = async (
-	reportService = aReportService({
+	reportsApi = aReportsApi({
 		getReports: vi.fn().mockResolvedValue(aReportList([])),
 	}),
 	owner: IReportOwner = LIGHTSPEED,
@@ -89,13 +89,13 @@ const openTheWizard = async (
 			owner={owner}
 			ownerName={owner === APOLLO ? APOLLO_NAME : LIGHTSPEED_NAME}
 		/>,
-		{ reportService, owner },
+		{ reportsApi, owner },
 	);
 	await userEvent.click(
 		await screen.findByRole("button", { name: "Create Report" }),
 	);
 	await theWizard();
-	return reportService;
+	return reportsApi;
 };
 
 const onToTheLastStep = async () => {
@@ -105,7 +105,7 @@ const onToTheLastStep = async () => {
 
 /** An instance whose day is 15 Nov 2026, keeping finished Work Items from the given day. */
 const onMidNovember = (keptFrom = "2025-11-15") =>
-	aReportService({
+	aReportsApi({
 		getReports: vi.fn().mockResolvedValue(aReportList([])),
 		getTemplates: vi
 			.fn()
@@ -126,8 +126,8 @@ const theNextButton = async () =>
 	within(await theWizard()).getByRole("button", { name: "Next" });
 
 /** The one report the wizard asked the server to create. */
-const theCreatedReport = (reportService: ReportServices): INewReport =>
-	vi.mocked(reportService.createReport).mock.calls[0][1];
+const theCreatedReport = (reportsApi: ReportsApiMock): INewReport =>
+	vi.mocked(reportsApi.createReport).mock.calls[0][1];
 
 const theCreateButton = async () =>
 	within(await theWizard()).findByRole("button", { name: CREATE });
@@ -200,7 +200,7 @@ describe("Step two: Then", () => {
 	// The shortest window is the server's to say; the wizard holds no number of its own.
 	it("takes the shortest Then it allows from the server, in the field and in the refusal", async () => {
 		await openTheWizard(
-			aReportService({
+			aReportsApi({
 				getReports: vi.fn().mockResolvedValue(aReportList([])),
 				getTemplates: vi
 					.fn()
@@ -232,7 +232,7 @@ describe("The wizard on a slow or failing connection", () => {
 	it("draws no dates and goes no further while the report types are on their way", async () => {
 		const held = deferred<ReturnType<typeof aTemplateList>>();
 		await openTheWizard(
-			aReportService({
+			aReportsApi({
 				getReports: vi.fn().mockResolvedValue(aReportList([])),
 				getTemplates: vi.fn().mockReturnValue(held.promise),
 			}),
@@ -251,7 +251,7 @@ describe("The wizard on a slow or failing connection", () => {
 
 	it("says the report types could not be loaded and offers Retry, going no further", async () => {
 		await openTheWizard(
-			aReportService({
+			aReportsApi({
 				getReports: vi.fn().mockResolvedValue(aReportList([])),
 				getTemplates: vi
 					.fn()
@@ -367,7 +367,7 @@ describe("Creating the report", () => {
 	});
 
 	it("creates the report as chosen, opens it, and reports one report created with its Type", async () => {
-		const reportService = await openTheWizard();
+		const reportsApi = await openTheWizard();
 		await next();
 		await chooseThenEnd("2026-07-31");
 		await next();
@@ -379,7 +379,7 @@ describe("Creating the report", () => {
 				`/levels/1/units/${LIGHTSPEED.id}/reports/${ENGAGEMENT_START_ID}`,
 			),
 		);
-		expect(reportService.createReport).toHaveBeenCalledWith(LIGHTSPEED, {
+		expect(reportsApi.createReport).toHaveBeenCalledWith(LIGHTSPEED, {
 			templateKey: "then-and-now",
 			name: "Then & Now — 90 days to 31 Jul 2026",
 			shownMetricKeys: ["cycle-time", "throughput", "wip", "work-item-age"],
@@ -388,7 +388,7 @@ describe("Creating the report", () => {
 				thenLengthDays: 90,
 			},
 		});
-		expect(theCreatedReport(reportService).thenAndNow).not.toHaveProperty(
+		expect(theCreatedReport(reportsApi).thenAndNow).not.toHaveProperty(
 			"nowLengthDays",
 		);
 		expect(reportUsage).toHaveBeenCalledWith({
@@ -400,7 +400,7 @@ describe("Creating the report", () => {
 	it("shows that the report is being created, holding every input still and the wizard open", async () => {
 		const held = deferred<number>();
 		await openTheWizard(
-			aReportService({
+			aReportsApi({
 				getReports: vi.fn().mockResolvedValue(aReportList([])),
 				createReport: vi.fn().mockReturnValue(held.promise),
 			}),
@@ -422,8 +422,8 @@ describe("Creating the report", () => {
 	});
 
 	it("keeps every input and reports nothing when creating fails", async () => {
-		const reportService = await openTheWizard(
-			aReportService({
+		const reportsApi = await openTheWizard(
+			aReportsApi({
 				getReports: vi.fn().mockResolvedValue(aReportList([])),
 				createReport: vi
 					.fn()
@@ -434,7 +434,7 @@ describe("Creating the report", () => {
 		await userEvent.clear(await theNameField());
 		await userEvent.type(await theNameField(), "Engagement start");
 
-		const templatesAskedFor = vi.mocked(reportService.getTemplates).mock.calls
+		const templatesAskedFor = vi.mocked(reportsApi.getTemplates).mock.calls
 			.length;
 		await userEvent.click(await theCreateButton());
 
@@ -444,13 +444,13 @@ describe("Creating the report", () => {
 		expect(mockNavigate).not.toHaveBeenCalled();
 		expect(reportUsage).not.toHaveBeenCalled();
 		// Only a refusal for the oldest kept day is a reason to ask for the bounds again.
-		expect(reportService.getTemplates).toHaveBeenCalledTimes(templatesAskedFor);
+		expect(reportsApi.getTemplates).toHaveBeenCalledTimes(templatesAskedFor);
 	});
 
 	// The oldest kept day moves on at midnight; a wizard left open overnight can still be refused.
 	it('names the owner and the oldest kept day the server refuses Then with, "Lightspeed keeps history from 3 Oct 2025", not the one the wizard was opened with', async () => {
-		const reportService = await openTheWizard(
-			aReportService({
+		const reportsApi = await openTheWizard(
+			aReportsApi({
 				getReports: vi.fn().mockResolvedValue(aReportList([])),
 				createReport: vi
 					.fn()
@@ -458,7 +458,7 @@ describe("Creating the report", () => {
 			}),
 		);
 		await onToTheLastStep();
-		const templatesAskedFor = vi.mocked(reportService.getTemplates).mock.calls
+		const templatesAskedFor = vi.mocked(reportsApi.getTemplates).mock.calls
 			.length;
 
 		await userEvent.click(await theCreateButton());
@@ -467,14 +467,14 @@ describe("Creating the report", () => {
 			await within(await theWizard()).findByRole("alert"),
 		).toHaveTextContent(tooLittleHistory(LIGHTSPEED_NAME, "3 Oct 2025", 90));
 		await waitFor(() =>
-			expect(reportService.getTemplates).toHaveBeenCalledTimes(
+			expect(reportsApi.getTemplates).toHaveBeenCalledTimes(
 				templatesAskedFor + 1,
 			),
 		);
 	});
 
 	it("creates nothing and reports nothing when the wizard is closed", async () => {
-		const reportService = await openTheWizard();
+		const reportsApi = await openTheWizard();
 		await onToTheLastStep();
 
 		await userEvent.click(
@@ -482,12 +482,12 @@ describe("Creating the report", () => {
 		);
 
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-		expect(reportService.createReport).not.toHaveBeenCalled();
+		expect(reportsApi.createReport).not.toHaveBeenCalled();
 		expect(reportUsage).not.toHaveBeenCalled();
 	});
 
 	it("has the Reports page's list of every report read again once the report is created", async () => {
-		const reportService = aReportService({
+		const reportsApi = aReportsApi({
 			getReports: vi.fn().mockResolvedValue(aReportList([])),
 		});
 		renderWithReports(
@@ -495,10 +495,10 @@ describe("Creating the report", () => {
 				<ReportsTab owner={LIGHTSPEED} />
 				<TheReportsPageList />
 			</>,
-			{ reportService, owner: LIGHTSPEED },
+			{ reportsApi, owner: LIGHTSPEED },
 		);
 		await waitFor(() =>
-			expect(reportService.getAllReports).toHaveBeenCalledTimes(1),
+			expect(reportsApi.getAllReports).toHaveBeenCalledTimes(1),
 		);
 		await userEvent.click(
 			await screen.findByRole("button", { name: "Create Report" }),
@@ -509,14 +509,14 @@ describe("Creating the report", () => {
 		await userEvent.click(await theCreateButton());
 
 		await waitFor(() =>
-			expect(reportService.getAllReports).toHaveBeenCalledTimes(2),
+			expect(reportsApi.getAllReports).toHaveBeenCalledTimes(2),
 		);
 	});
 
 	it("takes back what the last refusal said while creating again", async () => {
 		const held = deferred<number>();
 		await openTheWizard(
-			aReportService({
+			aReportsApi({
 				getReports: vi.fn().mockResolvedValue(aReportList([])),
 				createReport: vi
 					.fn()
@@ -574,7 +574,7 @@ describe("The wizard while its bounds are read", () => {
 		within(await theWizard()).getByRole("button", { name: "Next" });
 
 	it("keeps its step when the window regains focus, asking for no bounds again", async () => {
-		const reportService = await openTheWizard();
+		const reportsApi = await openTheWizard();
 		await next();
 		await theThenLengthField();
 
@@ -583,14 +583,14 @@ describe("The wizard while its bounds are read", () => {
 			focusManager.setFocused(true);
 		});
 
-		expect(reportService.getTemplates).toHaveBeenCalledTimes(1);
+		expect(reportsApi.getTemplates).toHaveBeenCalledTimes(1);
 		expect(await theThenLengthField()).toBeVisible();
 	});
 
 	it("holds Next on reopening until today's bounds have been read again", async () => {
 		const reread = deferred<ReturnType<typeof aTemplateList>>();
 		await openTheWizard(
-			aReportService({
+			aReportsApi({
 				getReports: vi.fn().mockResolvedValue(aReportList([])),
 				getTemplates: vi
 					.fn()
@@ -614,8 +614,8 @@ describe("The wizard while its bounds are read", () => {
 
 	it("offers no Create while the bounds are read again after a refusal for the oldest kept day", async () => {
 		const reread = deferred<ReturnType<typeof aTemplateList>>();
-		const reportService = await openTheWizard(
-			aReportService({
+		const reportsApi = await openTheWizard(
+			aReportsApi({
 				getReports: vi.fn().mockResolvedValue(aReportList([])),
 				getTemplates: vi
 					.fn()
@@ -630,7 +630,7 @@ describe("The wizard while its bounds are read", () => {
 
 		await userEvent.click(await theCreateButton());
 		await waitFor(() =>
-			expect(reportService.getTemplates).toHaveBeenCalledTimes(2),
+			expect(reportsApi.getTemplates).toHaveBeenCalledTimes(2),
 		);
 
 		expect(
@@ -646,12 +646,12 @@ describe("The wizard while its bounds are read", () => {
 
 	it("closes and reads only its own unit's list again once the report is created", async () => {
 		const anotherOwnersList = reportsQueryKeyOf(APOLLO);
-		const reportService = aReportService({
+		const reportsApi = aReportsApi({
 			getReports: vi.fn().mockResolvedValue(aReportList([])),
 		});
 		const { queryClient } = renderWithReports(
 			<ReportsTab owner={LIGHTSPEED} />,
-			{ reportService },
+			{ reportsApi },
 		);
 		queryClient.setQueryData(anotherOwnersList, aReportList([]));
 		await userEvent.click(
@@ -659,11 +659,11 @@ describe("The wizard while its bounds are read", () => {
 		);
 		await onToTheLastStep();
 
-		const listsAskedFor = vi.mocked(reportService.getReports).mock.calls.length;
+		const listsAskedFor = vi.mocked(reportsApi.getReports).mock.calls.length;
 		await userEvent.click(await theCreateButton());
 
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-		expect(reportService.getReports).toHaveBeenCalledTimes(listsAskedFor + 1);
+		expect(reportsApi.getReports).toHaveBeenCalledTimes(listsAskedFor + 1);
 		expect(queryClient.getQueryState(anotherOwnersList)?.isInvalidated).toBe(
 			false,
 		);

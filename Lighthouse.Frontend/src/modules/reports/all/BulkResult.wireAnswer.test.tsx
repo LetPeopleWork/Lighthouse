@@ -9,12 +9,12 @@ import {
 	createMockApiServiceContext,
 	levelsFollowingTheTerms,
 } from "../../../tests/MockApiServiceProvider";
-import { ReportCreationOutcomesSchema } from "../models/ReportsAcrossOwners";
+import type { IReportCreationOutcome } from "../models/ReportsAcrossOwners";
 import BulkResult from "./BulkResult";
 
 // The answer is the server's own: a backend acceptance test fails when this copy stops matching what it sends.
 const theOutcomesOnTheWire =
-	ReportCreationOutcomesSchema.parse(answer).outcomes;
+	answer.outcomes as unknown as IReportCreationOutcome[];
 
 /** The owner's word comes from its level's words, which are read; this structure names none, so the instance's terms stand in. */
 const WithTheLevelWords: React.FC<{ readonly children: React.ReactNode }> = ({

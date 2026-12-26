@@ -18,11 +18,7 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         public async Task<ReportPayload> CreateReport(UnitKey unit, NewReportInput report, IReportOwnerLookup owners, IReportCommands commands, IReportQueries queries)
         {
             var owner = UnitReportsField.OwnerOf(unit, owners);
-            var thenAndNow = report.ThenAndNow is { } windows ? new NewThenAndNow(windows.ThenEndDate, windows.ThenLengthDays, windows.NowLengthDays) : null;
-            if (NewReportFactory.Of(report.TemplateKey, report.Name, report.ShownMetricKeys, thenAndNow) is not { } newReport)
-            {
-                throw new GraphQLException(ErrorBuilder.New().SetMessage(NewReportFactory.ThenAndNowIncomplete).SetCode(InvalidRequest).Build());
-            }
+            var newReport = NewReportOf(report);
 
             return Answer(await commands.Create(owner, newReport), owner, queries);
         }
@@ -47,6 +43,16 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
                 async () => new DeleteReportPayload(await commands.Delete(owner, id) == ReportOutcomeStatus.Done ? null : ReportRefusal.NotFound),
                 new DeleteReportPayload(ReportRefusal.ChangedMeanwhile));
         }
+
+        internal static NewReport NewReportOf(NewReportInput report)
+        {
+            var thenAndNow = report.ThenAndNow is { } windows ? new NewThenAndNow(windows.ThenEndDate, windows.ThenLengthDays, windows.NowLengthDays) : null;
+            return NewReportFactory.Of(report.TemplateKey, report.Name, report.ShownMetricKeys, thenAndNow)
+                ?? throw InvalidRequestSaying(NewReportFactory.ThenAndNowIncomplete);
+        }
+
+        internal static GraphQLException InvalidRequestSaying(string message)
+            => new(ErrorBuilder.New().SetMessage(message).SetCode(InvalidRequest).Build());
 
         private static ReportPayload Answer(ReportOutcome<ReportRead> outcome, ReportOwner owner, IReportQueries queries)
         {

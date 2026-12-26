@@ -20,7 +20,7 @@ import {
 	thisBrowsersUsageDataAnswer,
 } from "../../../tests/ReportPrintTestKit";
 import {
-	aReportService,
+	aReportsApi,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
 } from "../../../tests/ReportsTestKit";
@@ -52,7 +52,7 @@ const exportingWith = async (
 	answerFirst: "sending" | "not-sending",
 ) => {
 	const { user } = renderTheExportScene({
-		reportService: aReportService(),
+		reportsApi: aReportsApi(),
 		startAt: reportPathFor(LIGHTSPEED, ENGAGEMENT_START_ID),
 		withPrintPages: false,
 		usageDataService,

@@ -8,7 +8,7 @@ import {
 	A_LATER_METRIC,
 	aDash,
 	aRefusal,
-	aReportService,
+	aReportsApi,
 	CANNOT_BE_REBUILT,
 	COULD_NOT_LOAD,
 	defaultTerms,
@@ -85,14 +85,14 @@ const openTheReport = (
 	report: IReport = theEngagementStartReport(),
 	viewer: "admin" | "reader" = "reader",
 ) => {
-	const reportService = aReportService({
+	const reportsApi = aReportsApi({
 		getReport: vi.fn().mockResolvedValue(report),
 	});
 	renderWithReports(
 		<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
-		{ reportService, viewer },
+		{ reportsApi, viewer },
 	);
-	return reportService;
+	return reportsApi;
 };
 
 const theReportIsReady = async () =>
@@ -262,7 +262,7 @@ describe("The report's summary header", () => {
 		renderWithReports(
 			<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
 			{
-				reportService: aReportService({
+				reportsApi: aReportsApi({
 					getReport: vi.fn().mockReturnValue(held.promise),
 				}),
 			},
@@ -294,7 +294,7 @@ describe("The report's summary header", () => {
 		renderWithReports(
 			<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
 			{
-				reportService: aReportService({
+				reportsApi: aReportsApi({
 					getReport: vi.fn().mockRejectedValue(failure),
 				}),
 			},
@@ -441,7 +441,7 @@ describe("The summary's CHANGE side", () => {
 			.mockResolvedValue(theEngagementStartReport());
 		renderWithReports(
 			<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
-			{ reportService: aReportService({ getReport }) },
+			{ reportsApi: aReportsApi({ getReport }) },
 		);
 
 		expect(await screen.findByText(COULD_NOT_LOAD)).toBeVisible();
@@ -577,7 +577,7 @@ describe("A report on a slow or failing connection", () => {
 		renderWithReports(
 			<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
 			{
-				reportService: aReportService({
+				reportsApi: aReportsApi({
 					getReport: vi.fn().mockReturnValue(held.promise),
 				}),
 			},
@@ -597,7 +597,7 @@ describe("A report on a slow or failing connection", () => {
 			.mockResolvedValue(theEngagementStartReport());
 		renderWithReports(
 			<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
-			{ reportService: aReportService({ getReport }) },
+			{ reportsApi: aReportsApi({ getReport }) },
 		);
 
 		expect(await screen.findByText(COULD_NOT_LOAD)).toBeVisible();
@@ -613,7 +613,7 @@ describe("A report on a slow or failing connection", () => {
 		renderWithReports(
 			<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
 			{
-				reportService: aReportService({
+				reportsApi: aReportsApi({
 					getReport: vi.fn().mockRejectedValue(aRefusal(404, "not-found")),
 				}),
 			},
@@ -631,7 +631,7 @@ describe("A report on a slow or failing connection", () => {
 		renderWithReports(
 			<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
 			{
-				reportService: aReportService({
+				reportsApi: aReportsApi({
 					getReport: vi
 						.fn()
 						.mockRejectedValue(aRefusal(422, "template-not-supported")),
@@ -660,7 +660,7 @@ describe("A report on a slow or failing connection", () => {
 			);
 		const { rerenderWith } = renderWithReports(
 			<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
-			{ reportService: aReportService({ getReport }) },
+			{ reportsApi: aReportsApi({ getReport }) },
 		);
 
 		rerenderWith(<ReportView owner={LIGHTSPEED} reportId={43} />);
@@ -675,7 +675,7 @@ describe("A report on a slow or failing connection", () => {
 		const getReport = vi.fn().mockRejectedValue(aRefusal(404, "not-found"));
 		renderWithReports(
 			<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
-			{ reportService: aReportService({ getReport }), retry: 2 },
+			{ reportsApi: aReportsApi({ getReport }), retry: 2 },
 		);
 
 		expect(await screen.findByText(NO_LONGER_EXISTS)).toBeVisible();
@@ -689,7 +689,7 @@ describe("A report on a slow or failing connection", () => {
 				.mockRejectedValue(new Error("the network dropped"));
 			renderWithReports(
 				<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
-				{ reportService: aReportService({ getReport }), retry: 1 },
+				{ reportsApi: aReportsApi({ getReport }), retry: 1 },
 			);
 
 			await act(() => vi.advanceTimersByTimeAsync(1000));
@@ -705,7 +705,7 @@ describe("A report on a slow or failing connection", () => {
 		renderWithReports(
 			<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
 			{
-				reportService: aReportService({
+				reportsApi: aReportsApi({
 					getReport: vi.fn().mockReturnValue(held.promise),
 				}),
 			},
@@ -751,7 +751,7 @@ describe("Who may change a report from its page", () => {
 		renderWithReports(
 			<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
 			{
-				reportService: aReportService({
+				reportsApi: aReportsApi({
 					getReport: vi.fn().mockRejectedValue(aRefusal(404, "not-found")),
 				}),
 				viewer: "admin",
@@ -782,7 +782,7 @@ describe("Who may change a report from its page", () => {
 	});
 
 	it("deletes the report after asking, warns when its Then cannot be rebuilt, and goes back to the list", async () => {
-		const reportService = openTheReport(
+		const reportsApi = openTheReport(
 			theEngagementStartReport({
 				thenAndNow: {
 					...theEngagementStartReport().thenAndNow,
@@ -805,7 +805,7 @@ describe("Who may change a report from its page", () => {
 				`/levels/1/units/${LIGHTSPEED.id}/reports`,
 			),
 		);
-		expect(reportService.deleteReport).toHaveBeenCalledWith(
+		expect(reportsApi.deleteReport).toHaveBeenCalledWith(
 			LIGHTSPEED,
 			ENGAGEMENT_START_ID,
 		);
@@ -815,7 +815,7 @@ describe("Who may change a report from its page", () => {
 
 	// Going Back after a delete must not bring the deleted report up as if it were still there.
 	it("never shows a deleted report again when it is opened once more", async () => {
-		const reportService = aReportService({
+		const reportsApi = aReportsApi({
 			getReport: vi
 				.fn()
 				.mockResolvedValueOnce(theEngagementStartReport())
@@ -823,7 +823,7 @@ describe("Who may change a report from its page", () => {
 		});
 		const { rerenderWith } = renderWithReports(
 			<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
-			{ reportService, viewer: "admin" },
+			{ reportsApi, viewer: "admin" },
 		);
 		await theReportIsReady();
 		await userEvent.click(screen.getByRole("button", { name: "Delete" }));
@@ -848,7 +848,7 @@ describe("Who may change a report from its page", () => {
 		renderWithReports(
 			<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
 			{
-				reportService: aReportService({
+				reportsApi: aReportsApi({
 					deleteReport: vi.fn().mockRejectedValue(aRefusal(404, "not-found")),
 				}),
 				viewer: "admin",
@@ -903,7 +903,7 @@ describe("What opening a report reports", () => {
 	it("reports nothing for a report left within five seconds", async () => {
 		const { unmount } = renderWithReports(
 			<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
-			{ reportService: aReportService() },
+			{ reportsApi: aReportsApi() },
 		);
 		await theReportIsReady();
 
@@ -918,7 +918,7 @@ describe("What opening a report reports", () => {
 		renderWithReports(
 			<ReportView owner={LIGHTSPEED} reportId={ENGAGEMENT_START_ID} />,
 			{
-				reportService: aReportService({
+				reportsApi: aReportsApi({
 					getReport: vi
 						.fn()
 						.mockRejectedValue(new Error("the network dropped")),

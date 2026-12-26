@@ -11,7 +11,7 @@ import {
 	thePrintPageIsReady,
 } from "../../../../tests/ReportPrintTestKit";
 import {
-	aReportService,
+	aReportsApi,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
 	NOT_CAPTURED,
@@ -70,17 +70,17 @@ afterEach(() => {
 });
 
 const openingTheReport = async (where: Where, report: IReport) => {
-	const reportService = aReportService({ getReport: async () => report });
+	const reportsApi = aReportsApi({ getReport: async () => report });
 	if (where === "on the report") {
 		renderTheExportScene({
-			reportService,
+			reportsApi,
 			startAt: reportPathFor(LIGHTSPEED, ENGAGEMENT_START_ID),
 			withPrintPages: false,
 		});
 	} else {
 		theFontsHaveLoaded();
 		renderTheExportScene({
-			reportService,
+			reportsApi,
 			startAt: printPathFor(LIGHTSPEED, ENGAGEMENT_START_ID),
 		});
 		await thePrintPageIsReady();

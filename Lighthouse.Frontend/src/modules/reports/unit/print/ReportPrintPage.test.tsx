@@ -42,7 +42,7 @@ import {
 import {
 	APOLLO,
 	aRefusal,
-	aReportService,
+	aReportsApi,
 	defaultTerms,
 	ENGAGEMENT_START,
 	ENGAGEMENT_START_ID,
@@ -104,7 +104,7 @@ const withHeld = (held: Held): Partial<Scene> => {
 	switch (held) {
 		case "the report":
 			return {
-				reportService: aReportService({
+				reportsApi: aReportsApi({
 					getReport: vi.fn().mockReturnValue(never),
 				}),
 			};
@@ -282,7 +282,7 @@ describe("A report the print page cannot read", () => {
 	it("says no PDF was made, offers Retry, and never gets ready or prints, when the report could not be loaded", async () => {
 		const dialog = aPrintDialog();
 		openingThePrintPageDirectly({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReport: vi.fn().mockRejectedValue(new Error("the network dropped")),
 			}),
 		});
@@ -304,7 +304,7 @@ describe("A report the print page cannot read", () => {
 			.mockRejectedValueOnce(new Error("the network dropped"))
 			.mockResolvedValue(theEngagementStartReport());
 		const { user } = openingThePrintPageDirectly({
-			reportService: aReportService({ getReport }),
+			reportsApi: aReportsApi({ getReport }),
 		});
 		await user.click(await screen.findByRole("button", { name: "Retry" }));
 
@@ -328,7 +328,7 @@ describe("A report the print page cannot read", () => {
 		async (_why, refusal, sentence) => {
 			const dialog = aPrintDialog();
 			const { user } = openingThePrintPageDirectly({
-				reportService: aReportService({
+				reportsApi: aReportsApi({
 					getReport: vi.fn().mockRejectedValue(refusal),
 				}),
 			});
@@ -407,7 +407,7 @@ describe("A report the print page cannot read", () => {
 			.mockRejectedValueOnce(new Error("the network dropped"))
 			.mockReturnValueOnce(theRetriedRead.promise);
 		const { user } = openingThePrintPageDirectly({
-			reportService: aReportService({ getReport }),
+			reportsApi: aReportsApi({ getReport }),
 		});
 		await user.click(await screen.findByRole("button", { name: "Retry" }));
 
@@ -439,7 +439,7 @@ describe("A report the print page cannot read", () => {
 			async () =>
 				openingThePrintPageDirectly({
 					startAt: printPathFor(APOLLO, ENGAGEMENT_START_ID),
-					reportService: aReportService({
+					reportsApi: aReportsApi({
 						getReport: vi.fn().mockResolvedValue(
 							theEngagementStartReport({
 								ownerLevel: 2,
@@ -471,7 +471,7 @@ describe("A report the print page cannot read", () => {
 	it(`says the report couldn't be loaded, offers no Retry and leads back to Reports, when the report is refused for a reason with no sentence of its own`, async () => {
 		const dialog = aPrintDialog();
 		openingThePrintPageDirectly({
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReport: vi.fn().mockRejectedValue(aRefusal(422, "then-too-short")),
 			}),
 		});
@@ -542,7 +542,7 @@ describe("What the print page prints", () => {
 	it("names a Portfolio as the owner of a Portfolio's report", async () => {
 		openingThePrintPageDirectly({
 			startAt: printPathFor(APOLLO, ENGAGEMENT_START_ID),
-			reportService: aReportService({
+			reportsApi: aReportsApi({
 				getReport: vi.fn().mockResolvedValue(
 					theEngagementStartReport({
 						ownerLevel: 2,
@@ -623,7 +623,7 @@ describe("The print page prints the report as it is now", () => {
 
 		openingThePrintPageDirectly({
 			queryClient,
-			reportService: aReportService({ getReport }),
+			reportsApi: aReportsApi({ getReport }),
 			teamService,
 		});
 		expect(renderReadiness()).not.toBe("true");
@@ -649,7 +649,7 @@ describe("The print page prints the report as it is now", () => {
 	it("prints the same summary and panels the reader sees on the report", async () => {
 		aPrintDialog();
 		const onScreen = renderTheExportScene({
-			reportService: aReportService(),
+			reportsApi: aReportsApi(),
 			startAt: atTheReport,
 			withPrintPages: false,
 		});

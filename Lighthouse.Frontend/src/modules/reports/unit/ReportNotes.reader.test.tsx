@@ -20,7 +20,7 @@ import {
 import {
 	APOLLO,
 	aRefusal,
-	aReportService,
+	aReportsApi,
 	defaultTerms,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
@@ -74,19 +74,19 @@ const NEWER = aNote({
 const OLDER = aNote({ id: 1, text: "Training took place" });
 
 const aReportHoldingNotes = (notes: IReportNote[]) =>
-	aReportService({ getNotes: vi.fn().mockResolvedValue(notes) });
+	aReportsApi({ getNotes: vi.fn().mockResolvedValue(notes) });
 
 const openTheReportAs = (
 	viewer: Viewer,
 	owner: IReportOwner,
-	reportService = aReportHoldingNotes([NEWER, OLDER]),
+	reportsApi = aReportHoldingNotes([NEWER, OLDER]),
 ) => {
 	renderWithReports(<ReportView owner={owner} reportId={A_REPORT} />, {
-		reportService,
+		reportsApi,
 		viewer,
 		owner,
 	});
-	return reportService;
+	return reportsApi;
 };
 
 /** The report opened by a reader whose roles have not arrived yet; they arrive when the test says. */
@@ -102,7 +102,6 @@ const openTheReportBeforeTheRolesArrive = (owner: IReportOwner) => {
 			<MemoryRouter>
 				<ApiServiceContext.Provider
 					value={createMockApiServiceContext({
-						reportService: aReportHoldingNotes([NEWER, OLDER]),
 						reportsApi: aReportHoldingNotes([NEWER, OLDER]),
 						rbacService,
 					})}
@@ -176,7 +175,7 @@ describe("The notes of a report for someone who may only read it", () => {
 			.fn()
 			.mockRejectedValueOnce(aRefusal(500, "failed"))
 			.mockResolvedValue([NEWER]);
-		openTheReportAs("reader", LIGHTSPEED, aReportService({ getNotes }));
+		openTheReportAs("reader", LIGHTSPEED, aReportsApi({ getNotes }));
 
 		const area = await openTheNotesArea();
 		expect(await within(area).findByText(COULD_NOT_LOAD_NOTES)).toBeVisible();
@@ -219,13 +218,13 @@ describe("A printed report", () => {
 	afterEach(forgetTheBrowser);
 
 	it("carries none of the notes the report has, and never asks for them", async () => {
-		const reportService = aReportHoldingNotes([NEWER, OLDER]);
+		const reportsApi = aReportHoldingNotes([NEWER, OLDER]);
 
-		openingThePrintPageDirectly({ reportService });
+		openingThePrintPageDirectly({ reportsApi });
 		await thePrintPageIsReady();
 
 		expect(thePrintPage()).not.toHaveTextContent("Team grew to 9");
 		expect(thePrintPage()).not.toHaveTextContent("Training took place");
-		expect(reportService.getNotes).not.toHaveBeenCalled();
+		expect(reportsApi.getNotes).not.toHaveBeenCalled();
 	});
 });

@@ -18,7 +18,7 @@ import {
 	ZENITH,
 } from "../../../tests/BulkReportsTestKit";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
-import { aReportService } from "../../../tests/ReportsTestKit";
+import { aReportsApi } from "../../../tests/ReportsTestKit";
 import type {
 	IReportAcrossOwners,
 	IReportRemovalOutcome,
@@ -48,7 +48,7 @@ const sceneAnswering = (
 		defaultOptions: { queries: { retry: false } },
 	});
 	const services = createMockApiServiceContext({
-		reportService: aReportService({ removeReportsInBulk }),
+		reportsApi: aReportsApi({ removeReportsInBulk }),
 	});
 	const wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 		<QueryClientProvider client={queryClient}>
