@@ -123,54 +123,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         [Test]
-        public void ATeam_ReportsExactlyThroughputWorkItemAgeWipCycleTimeAndArrivals()
-        {
-            var families = subject.FamiliesFor(new Team { ThroughputHistory = 30 });
-
-            Assert.That(
-                families.Select(family => family.MetricType),
-                Is.EquivalentTo(new[]
-                {
-                    ProcessBehaviorMetricType.Throughput,
-                    ProcessBehaviorMetricType.WorkItemAge,
-                    ProcessBehaviorMetricType.Wip,
-                    ProcessBehaviorMetricType.CycleTime,
-                    ProcessBehaviorMetricType.Arrivals,
-                }));
-        }
-
-        [Test]
-        public void APortfolio_ReportsExactlyThroughputWorkItemAgeWipCycleTimeArrivalsAndFeatureSize()
-        {
-            var families = subject.FamiliesFor(new Portfolio());
-
-            Assert.That(
-                families.Select(family => family.MetricType),
-                Is.EquivalentTo(new[]
-                {
-                    ProcessBehaviorMetricType.Throughput,
-                    ProcessBehaviorMetricType.WorkItemAge,
-                    ProcessBehaviorMetricType.Wip,
-                    ProcessBehaviorMetricType.CycleTime,
-                    ProcessBehaviorMetricType.Arrivals,
-                    ProcessBehaviorMetricType.FeatureSize,
-                }));
-        }
-
-        [Test]
-        public void HowBigDeliveriesAreGetting_IsAFamilyOfAPortfolioAndNeverOfATeam()
-        {
-            var ofATeam = subject.FamiliesFor(new Team { ThroughputHistory = 30 }).Select(family => family.MetricType);
-            var ofAPortfolio = subject.FamiliesFor(new Portfolio()).Select(family => family.MetricType);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(ofATeam, Does.Not.Contain(ProcessBehaviorMetricType.FeatureSize));
-                Assert.That(ofAPortfolio, Does.Contain(ProcessBehaviorMetricType.FeatureSize));
-            }
-        }
-
-        [Test]
         public async Task ADayWhoseLimitsAreNotReady_GetsNoRow_EvenWhenTheChartCarriesABand()
         {
             var notReady = new ProcessBehaviourChart
@@ -244,19 +196,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             await repository.Save();
 
             Assert.That(StoredRows(), Has.Count.EqualTo(1));
-        }
-
-        [Test]
-        public void ATeamsRollingWindowIsReadOverItsSpanLessTheDayItEndsOn_AndAFixedWindowOverThirtyDays()
-        {
-            var rolling = subject.FamiliesFor(new Team { ThroughputHistory = 30, UseFixedDatesForThroughput = false });
-            var fixedDates = subject.FamiliesFor(new Team { ThroughputHistory = 30, UseFixedDatesForThroughput = true });
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(rolling.Select(family => family.LookbackDays), Is.All.EqualTo(29));
-                Assert.That(fixedDates.Select(family => family.LookbackDays), Is.All.EqualTo(30));
-            }
         }
 
         /// <summary>
@@ -353,8 +292,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
         private static ProcessBehaviorSnapshotWriter WriterOver(IProcessBehaviorSnapshotRepository snapshots, FakeLighthouseClock clock)
             => new(
-                Mock.Of<ITeamMetricsService>(),
-                Mock.Of<IUpperUnitMetricsService>(),
+                Mock.Of<IUnitMetrics>(),
+                Mock.Of<IUnitSizeMetrics>(),
                 snapshots,
                 new ForecastWindowFromTheTeam(),
                 clock);

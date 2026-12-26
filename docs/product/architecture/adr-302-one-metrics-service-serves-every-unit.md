@@ -58,6 +58,6 @@ Architecture rules check decisions 1 and 3 to 5, a unit test decision 6.
 - Each rule can be tested directly, and the GraphQL fields for the charts can use a calculator without the whole service.
 - The per-level differences are named in one place each instead of being found by comparing two files.
 - Lists of the items themselves stay typed per level, as Work Items or Features, until the GraphQL move gives them common types.
-- While callers move, the two old contracts exist as forwarders. A list of their users may only shrink.
+- While callers move, the two old contracts exist as forwarders. They are deleted in the same Story, once the last caller has moved.
 - No metrics class needs a suppression for too many constructor parameters.
 - A service that lacks the forecaster in its wiring fails when it is built instead of on the first question.

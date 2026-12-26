@@ -576,9 +576,9 @@ Charts of daily values are unchanged
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ProcessBehaviourChartsTest\.cs
 
-CountsAndChartsWithoutAMetricsServiceTest\.A\_process\_behaviour\_chart\_of\_daily\_values\_is\_judged\_against\_the\_baseline
+ProcessBehaviourChartsTest\.A\_process\_behaviour\_chart\_of\_daily\_values\_is\_judged\_against\_the\_baseline
 
 None.
 
@@ -606,9 +606,9 @@ A bad baseline is reported, never ignored
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ProcessBehaviourChartsTest\.cs
 
-CountsAndChartsWithoutAMetricsServiceTest\.A\_baseline\_that\_is\_not\_valid\_gives\_a\_chart\_with\_its\_reason\_and\_no\_points
+ProcessBehaviourChartsTest\.A\_baseline\_that\_is\_not\_valid\_gives\_a\_chart\_with\_its\_reason\_and\_no\_points
 
 None.
 
@@ -666,9 +666,9 @@ Estimation charts are unchanged
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/EstimationChartsTest\.cs
 
-CountsAndChartsWithoutAMetricsServiceTest\.The\_estimation\_charts\_place\_each\_estimate\_on\_its\_own\_item
+EstimationChartsTest\.The\_estimation\_charts\_place\_each\_estimate\_on\_its\_own\_item
 
 None.
 
@@ -786,9 +786,9 @@ The Cycle Time chart is unchanged
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ProcessBehaviourChartsTest\.cs
 
-CountsAndChartsWithoutAMetricsServiceTest\.The\_Cycle\_Time\_process\_behaviour\_chart\_counts\_days\_of\_the\_instance\_in\_closing\_order
+ProcessBehaviourChartsTest\.The\_Cycle\_Time\_process\_behaviour\_chart\_counts\_days\_of\_the\_instance\_in\_closing\_order
 
 None.
 
@@ -816,9 +816,9 @@ A baseline is judged by the instance's day or the day asked about
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/CountsAndChartsWithoutAMetricsServiceTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ProcessBehaviourChartsTest\.cs
 
-CountsAndChartsWithoutAMetricsServiceTest\.A\_baseline\_is\_judged\_as\_of\_the\_day\_of\_the\_instance\_or\_the\_day\_asked\_about
+ProcessBehaviourChartsTest\.A\_baseline\_is\_judged\_as\_of\_the\_day\_of\_the\_instance\_or\_the\_day\_asked\_about
 
 None.
 
@@ -1552,26 +1552,6 @@ The numbers for the other dates are wrong in the same way for a unit that was ne
 
 ### Rows
 
-#### E1
-
-##### Promises
-
-P1
-
-```text
-For the same database, every Flow metrics answer of the API, for every unit on every level, is identical on the base ed0d4b561 and on the candidate (metrics-answers-compare reports no difference, and shows which answers and units it compared). This includes the accepted answers when nothing is closed in the chosen dates: four zeros for Cycle Time percentiles on a leaf unit, an empty list on an upper unit.
-```
-
-```text
-Equality covers only the compared database, requests and chosen dates. A unit kind, metric, date range or data shape that is not in them can change unseen, and a wrong answer that the base already gave stays equal.
-```
-
-yes
-
-None.
-
-None.
-
 #### E2
 
 ##### Promises
@@ -1652,26 +1632,6 @@ None.
 
 None.
 
-#### E6
-
-##### Promises
-
-P5
-
-```text
-After a refresh of a leaf unit, its metrics are recomputed and its update time is stored: for the same input, what the refresh stores and what reacts to it match the base ed0d4b561 (refresh-answers-compare and refresh-reactions-compare report no difference apart from the times of the run itself).
-```
-
-```text
-A comparison covers only the refreshed units and inputs it uses. A stale value that equals the recomputed one looks the same, and an exact update time cannot be compared between two runs.
-```
-
-yes
-
-None.
-
-None.
-
 #### E7
 
 ##### Promises
@@ -1692,6 +1652,46 @@ None.
 
 None.
 
+#### E8
+
+##### Promises
+
+P1
+
+```text
+For the same database, every Flow metrics answer of the API, for every unit on every level, is the same on the base ed0d4b561 and on the candidate, apart from three changes that were made on purpose. metrics-answers-compare shows which answers and units it compared, and every difference it prints is one of these: (1) when nothing was closed in the dates, a leaf unit answers no Cycle Time percentiles, as an upper unit already did, where the base answered four zeros; (2) when one of the two compared periods is empty, the comparison with the previous period reports no trend and names no periods; (3) items carry three added fields, startedDay, closedDay and currentStateEnteredDay, the days counted in the instance's time zone.
+```
+
+```text
+The comparison covers only the compared database, requests and chosen dates. A unit kind, metric, date range or data shape that is not in them can change unseen, and a wrong answer that the base already gave stays equal.
+```
+
+yes
+
+None.
+
+None.
+
+#### E9
+
+##### Promises
+
+P5
+
+```text
+After a refresh of a leaf unit, its metrics are recomputed and its update time is stored: for the same input, what the refresh stores and what reacts to it match the base ed0d4b561. refresh-reactions-compare reports no difference. The only differences refresh-answers-compare prints are the three added fields startedDay, closedDay and currentStateEnteredDay on items (the days counted in the instance's time zone, added on purpose), apart from the times of the run itself.
+```
+
+```text
+A comparison covers only the refreshed units and inputs it uses. A stale value that equals the recomputed one looks the same, and an exact update time cannot be compared between two runs. Reactions the comparison calls not observable stay unseen.
+```
+
+yes
+
+None.
+
+None.
+
 ### Waivers
 
 None.
@@ -1702,4 +1702,84 @@ None.
 
 ## Examination
 
-None.
+### E2
+
+met
+
+#### Observations
+
+```text
+backend-tests UnitMetrics passed: Units_on_two_levels_with_the_same_number_each_get_their_own_answer in both ask orders; Dropping_the_metrics_of_a_unit_keeps_those_of_the_unit_with_the_same_number_on_the_other_level both ways. UnitItems passed: A_unit_is_answered_its_own_items for Leaf (L-) and Upper (U-). The metrics comparison database holds team and portfolio pairs 1, 4, 5 whose answers differ from each other (team-1 vs portfolio-1 throughput).
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+probe architecture-rules on d9a03d2ef: fragment Metrics 262/262 passed; fragment BaseClass 3/3 passed including 'TheMetricsBaseClass_DoesNotExist'.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+probe backend-tests by class-name fragment, all passed, none matched zero tests: DailyCounts 3, PeriodComparison 8, ProcessBehaviourCharts 4, CycleTimeSamples 4, EstimationCharts 1, StateHistory 11, AgeInState 24, CumulativeStateTime 34, FlowEfficiency 8, NamedCycleTime 44, CycleTimePercentiles 12, Predictability 37, UnitMetrics 385. Printed test names of DailyCounts, PeriodComparison, ProcessBehaviourCharts, CycleTimeSamples and EstimationCharts speak of items, periods, baselines and estimates, not of a metrics service.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+backend-tests UnitMetrics passed: Items_with_the_same_dates_and_state_changes_give_the_same_numbers_on_both_levels for 33 metrics on Leaf and Upper (66 cases). Level differences seen in tests: leaf unit filter setting applied to throughput and predictability, upper never filtered; cache lifetime by level. The design list of differences is not public. In the comparison both levels now answer empty percentiles when nothing is closed.
+```
+
+```text
+Same metrics comparison, non-Day differences: teams 4 and 5 (leaf units, nothing closed) base cycleTimePercentiles answered 50/70/85/95 = 0, candidate answers an empty list; cycleTimePercentilesInfo base had four zero percentiles, detailRows, direction flat and period labels, candidate has percentiles [], detailRows null, direction none, labels null. predictabilityScoreInfo of teams 4 5 and portfolios 4 5: currentLabel and previousLabel base dated, candidate null.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+backend-tests Refresh: 725 passed, including A_failed_metrics_save_leaves_the_refresh_succeeded_the_Team_due_again_and_every_other_reaction_run, TeamDataRefreshed_MetricsReadThrows_DoesNotRethrow..., TeamRefresh_WhenTheWriterFails_...LetsTheRefreshFinish, RefreshUpdateTime_RefreshesLastUpdateTime.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+probe metrics-answers-compare ed0d4b561 vs d9a03d2ef: manifest names teams 1,4,5, portfolios 1,4,5, window 2026-07-20..2026-10-17, 366 requests per side, same database digests; 36 answers differ, 330 identical. All printed hunks applied to the base capture and compared field by field: (a) added startedDay, closedDay, currentStateEnteredDay on items (feature-list of all 6 units and other item lists); (b) cycleTimePercentiles and cycleTimePercentilesInfo of team-4 and team-5: four zero percentiles become an empty list; (c) cycleTimePercentilesInfo of team-4, team-5: comparison direction none, period labels and detailRows null; (d) predictabilityScoreInfo of team-4, team-5, portfolio-4, portfolio-5: direction flat to none, currentLabel, previousLabel, currentValue, previousValue, percentageDelta null where base said 0% vs 0%, score 0 unchanged. No other kind of difference. All multiitemforecastpredictabilityscore answers (plain and filtered) identical; predictabilityScoreInfo of team-1 and portfolio-1 identical. The printed output names differing answers and the units compared; identical answers are listed only as request files in the named capture folder.
+```
+
+### E9
+
+met
+
+#### Observations
+
+```text
+probe refresh-answers-compare ed0d4b561 vs d9a03d2ef: 403 answers per side over 10 scenarios, lastUpdated, creationTime, concurrencyToken masked; 220 differ. Captured folders of both sides compared field by field: the only differences are added startedDay, closedDay, currentStateEnteredDay on items and features; parent-placement 2600 compared, 0 different. lastUpdated is present in both sides' item and feature answers with a value that differs per run.
+```
+
+```text
+probe refresh-reactions-compare ed0d4b561 vs d9a03d2ef: VERDICT IDENTICAL for all 3 observable reactions (team refresh recorded in refresh history, 22 Work Items in progress, 5 blocked, both sides; changed download refreshes the connection's teams; deleted team leaves the history). Blocked-period open/close reactions are reported NOT OBSERVABLE on both sides.
+```
+
+```text
+probe backend-tests: UpdateTime 5/5 passed including RefreshUpdateTime_RefreshesLastUpdateTime; TeamDataRefreshed 58/58 passed including that a failing metrics read or save is not rethrown.
+```

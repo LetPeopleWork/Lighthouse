@@ -54,7 +54,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
         private Portfolio? portfolio;
 
 
-        private Mock<ITeamMetricsService> teamMetricsMock = null!;
+        private Mock<IUnitMetrics> unitMetricsMock = null!;
 
         private Mock<IWorkItemRepository> workItemRepositoryMock = null!;
 
@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
 
             unitReaderMock = new Mock<IUnitReader>();
             deliveryRepositoryMock = new Mock<IFeatureRepository>();
-            teamMetricsMock = new Mock<ITeamMetricsService>();
+            unitMetricsMock = new Mock<IUnitMetrics>();
             workItemRepositoryMock = new Mock<IWorkItemRepository>();
             percentileWriterMock = new Mock<IPercentileSnapshotWriter>();
             limitWriterMock = new Mock<IProcessBehaviorSnapshotWriter>();
@@ -88,14 +88,14 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
             deliveryRepositoryMock
                 .Setup(repository => repository.EarliestClosedDateOfPortfolio(It.IsAny<int>()))
                 .Returns((int portfolioId) => storedDeliveries.Where(delivery => delivery.ClosedDate != null && delivery.UpperUnits.Any(owner => owner.Id == portfolioId)).Min(delivery => delivery.ClosedDate));
-            limitWriterMock.Setup(writer => writer.FamiliesFor(It.IsAny<Team>())).Returns([]);
-            limitWriterMock.Setup(writer => writer.FamiliesFor(It.IsAny<Portfolio>())).Returns([]);
+            limitWriterMock.Setup(writer => writer.FamiliesFor(It.IsAny<Unit>())).Returns([]);
 
             services = new ServiceCollection()
                 .AddSingleton(unitReaderMock.Object)
-                .AddSingleton(teamMetricsMock.Object)
+                .AddSingleton(unitMetricsMock.Object)
                 .AddSingleton(deliveryRepositoryMock.Object)
-                .AddSingleton(Mock.Of<IUpperUnitMetricsService>())
+                .AddSingleton(Mock.Of<ILeafUnitItems>())
+                .AddSingleton(Mock.Of<IUpperUnitItems>())
                 .AddSingleton(workItemRepositoryMock.Object)
                 .AddSingleton(percentileWriterMock.Object)
                 .AddSingleton(limitWriterMock.Object)
@@ -147,7 +147,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
             subject.AskFor(RequestFor(TeamId, Today.AddDays(-70), Today.AddDays(-1)));
             await subject.DrainAsync(CancellationToken.None);
 
-            teamMetricsMock.Verify(metrics => metrics.InvalidateTeamMetrics(team), Times.Never);
+            unitMetricsMock.Verify(metrics => metrics.DropRemembered(team), Times.Never);
         }
 
         [Test]
@@ -159,7 +159,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
             subject.AskFor(RequestFor(TeamId, Today.AddDays(-1)));
             await subject.DrainAsync(CancellationToken.None);
 
-            teamMetricsMock.Verify(metrics => metrics.InvalidateTeamMetrics(team), Times.Once);
+            unitMetricsMock.Verify(metrics => metrics.DropRemembered(team), Times.Once);
         }
 
         /// <summary>

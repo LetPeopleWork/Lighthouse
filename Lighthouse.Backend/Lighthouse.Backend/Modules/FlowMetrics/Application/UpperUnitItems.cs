@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Domain;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -7,15 +8,85 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 {
     /// <summary>
-    /// The Features of an upper unit, their state changes and their sizes.
+    /// The Features of an upper unit and their state changes.
     /// </summary>
-    public class UpperUnitItems(
-        IFeatureRepository features,
-        IFeatureStateTransitionRepository stateChanges,
-        ILighthouseClock clock,
-        ItemSizes sizes)
+    public class UpperUnitItems : IUpperUnitItems
     {
-        private readonly DailyCounts dailyCounts = new(clock);
+        private readonly IFeatureRepository features;
+        private readonly IFeatureStateTransitionRepository stateChanges;
+        private readonly ILighthouseClock clock;
+        private readonly UnitMetricsCaches caches;
+        private readonly ILogger<UpperUnitItems> logger;
+        private readonly DailyCounts dailyCounts;
+        private readonly CycleTimeSamples cycleTimeSamples;
+
+        public UpperUnitItems(
+            IFeatureRepository features,
+            IFeatureStateTransitionRepository stateChanges,
+            ILighthouseClock clock,
+            UnitMetricsCaches caches,
+            ILogger<UpperUnitItems> logger)
+        {
+            this.features = features;
+            this.stateChanges = stateChanges;
+            this.clock = clock;
+            this.caches = caches;
+            this.logger = logger;
+            dailyCounts = new(clock);
+            cycleTimeSamples = new(clock);
+        }
+
+        public IEnumerable<Feature> InProgressOn(Portfolio upperUnit, DateTime day)
+        {
+            logger.LogDebug("Getting WIP snapshot for Unit {UnitName} at {EndDate}", upperUnit.Name, day.Date);
+
+            return caches.Of(upperUnit).GetOrCalculate(upperUnit, $"WipSnapshot_{day:yyyy-MM-dd}", () =>
+            {
+                var items = InProgressOrDone(upperUnit);
+
+                return dailyCounts.GenerateWorkInProgressByDay(day, day, items)[0].OfType<Feature>();
+            }
+            , logger);
+        }
+
+        public IReadOnlyList<CycleTimeFeature> CycleTimeData(Portfolio upperUnit, DateTime startDate, DateTime endDate, int? definitionId = null)
+        {
+            logger.LogDebug("Getting Named Cycle Time Data for Unit {UnitName} between {StartDate} and {EndDate}", upperUnit.Name, startDate.Date, endDate.Date);
+
+            if (definitionId.HasValue)
+            {
+                return caches.Of(upperUnit).GetOrCalculate(upperUnit, $"CycleTimeData_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.CycleTimeMeasureSuffix(definitionId)}", () =>
+                    cycleTimeSamples.NamedCycleTimePopulation(upperUnit, definitionId.Value, startDate, endDate, CycleTimeItemsOf(upperUnit))
+                        .Select(entry => new CycleTimeFeature(entry.Item, [entry.Value]))
+                        .ToList(), logger);
+            }
+
+            return caches.Of(upperUnit).GetOrCalculate(upperUnit, $"CycleTimeData_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
+                ComputeCycleTimeData(upperUnit, startDate, endDate), logger);
+        }
+
+        private CycleTimeItemSource<Feature> CycleTimeItemsOf(Portfolio upperUnit) => new(
+            (startDate, endDate) => ClosedBetween(upperUnit, startDate, endDate).ToList(),
+            () => InProgressOrDone(upperUnit),
+            WithStateChanges);
+
+        private List<CycleTimeFeature> ComputeCycleTimeData(Portfolio upperUnit, DateTime startDate, DateTime endDate)
+        {
+            var displayStatesInOrder = NamedCycleTimeCalculator.DisplayStatesInOrder(upperUnit);
+            var resolvedDefinitions = NamedCycleTimeCalculator.ResolveValidNamedDefinitions(upperUnit, displayStatesInOrder);
+
+            var closedFeatures = ClosedBetween(upperUnit, startDate, endDate).ToList();
+            var itemsWithTransitions = WithStateChanges(closedFeatures);
+            var namedByItemId = itemsWithTransitions.ToDictionary(
+                item => item.Id,
+                item => (IReadOnlyList<NamedCycleTimeValue>)NamedCycleTimeCalculator.NamedValuesForItem(item, displayStatesInOrder, resolvedDefinitions, clock.Zone));
+
+            return closedFeatures
+                .Select(feature => new CycleTimeFeature(
+                    feature,
+                    namedByItemId.TryGetValue(feature.Id, out var named) ? named : []))
+                .ToList();
+        }
 
         public IReadOnlyList<Feature> Done(Portfolio upperUnit) => features.DoneFeaturesOfPortfolio(upperUnit.Id);
 
@@ -32,8 +103,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         public IEnumerable<Feature> StartedBy(Portfolio upperUnit, DateTime lastDay)
             => dailyCounts.StartedBy(InProgressOrDone(upperUnit), lastDay);
-
-        public IReadOnlyDictionary<Feature, int> SizesOf(IReadOnlyCollection<Feature> items) => sizes.OfNow(items);
 
         /// <summary>
         /// Copies of the items with their state changes. They carry no estimate, so whatever reads an estimate asks

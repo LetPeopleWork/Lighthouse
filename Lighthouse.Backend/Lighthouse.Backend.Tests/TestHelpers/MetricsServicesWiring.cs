@@ -34,10 +34,17 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.TryAddScoped<UnitMetricsCaches>();
             services.TryAddScoped<ItemSizes>();
             services.TryAddScoped<LeafUnitItems>();
+            services.TryAddScoped<ILeafUnitItems>(provider => provider.GetRequiredService<LeafUnitItems>());
             services.TryAddScoped<UpperUnitItems>();
+            services.TryAddScoped<IUpperUnitItems>(provider => provider.GetRequiredService<UpperUnitItems>());
             services.TryAddScoped<UnitItems>();
             services.TryAddScoped<IUnitThroughput, UnitThroughput>();
             services.TryAddScoped<IUnitMetrics, UnitMetrics>();
+            services.TryAddScoped<IUnitSizeMetrics, UnitSizeMetrics>();
+            services.TryAddScoped<ISleRisk, SleRisk>();
+            services.TryAddScoped<IWorkOnFeatures, WorkOnFeatures>();
+            services.TryAddScoped<ILeafUnitCreatedItems, LeafUnitCreatedItems>();
+            services.TryAddScoped<ILeafUnitThroughputMetrics, LeafUnitThroughputMetrics>();
             services.TryAddScoped<ITeamMetricsService, TeamMetricsService>();
             services.TryAddScoped<IUpperUnitMetricsService, UpperUnitMetricsService>();
 

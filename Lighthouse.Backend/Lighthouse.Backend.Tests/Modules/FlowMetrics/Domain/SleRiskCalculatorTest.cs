@@ -3,9 +3,8 @@ using Lighthouse.Backend.Modules.FlowMetrics.Domain;
 namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
 {
     /// <summary>
-    /// The arithmetic on its own. The acceptance scenarios in API/Integration/SleRisk/ pin what a
-    /// caller of the endpoint sees; these pin the boundaries the formula rests on, which are cheaper
-    /// to state here than to seed a database for.
+    /// The arithmetic on its own: the boundaries the formula rests on, which are cheaper to state here
+    /// than to seed a database for.
     /// </summary>
     public class SleRiskCalculatorTest
     {

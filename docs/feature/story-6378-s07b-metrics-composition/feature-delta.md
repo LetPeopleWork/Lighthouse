@@ -373,7 +373,7 @@ instance's zone; a named Cycle Time (`NamedCycleTimeCalculator.InclusiveDays`) a
 Both are to be fixed, in a commit of their own, failing test first. Some numbers shift by one day on purpose; the final examination's
 difference list names it.
 
-## Resume here (2026-12-24, evening)
+## Resume note of 2026-12-24 (replaced by "Resume here: part B" at the end)
 
 Pushed and green in CI: A1, A2, L9 (`46875a2b0`). Committed locally, not pushed: A3's oracle (`0f7ee0eb0`, red on purpose, so nothing
 can be pushed before A3 is built) and the "no trend" fix (`f65224f92`; its E2E check still has to run with A3's gates).
@@ -508,3 +508,86 @@ notes that Reports may stay on the old contracts and that part B may be postpone
   longer reuse the remembered list of a day, so opening a dashboard after a refresh may read the items of the last day up to two more times
   (no state changes are read); and the choice of the leaf unit's filter stands in `UnitMetrics` itself until part B.
 - For B2: when the last host tests of the percentiles over time move, one wire contract test stays for that route.
+
+## Resume here: part B (written at the hold of part A, 2026-12-26)
+
+This replaces "Resume here (2026-12-24, evening)". Part A is done; part B runs in a new session, in the same worktree
+(`smooth-squishing-lemur`), under `/afk` with the options kept in `.nwave/afk.json` (refactor, review and mutation per slice, push per
+slice, no review windows). The run holds again after the final gates of part B.
+
+**Where things stand**
+- Part A (A1 to A5) is on `main` up to `d5b62805f`, CI green. The commits after it (accepted review, two examinations, the amended promise,
+  the chart tests moved to classes of their own, the comparison of predictability scores, ADR notes) are committed and **not pushed**: they go out with the
+  first push of B1 (maintainer, 2026-12-26).
+- `UnitMetrics` is the only implementation of `IUnitMetrics`. `TeamMetricsService` and `UpperUnitMetricsService` forward to it and keep only
+  what B1 takes over: feature sizes, SLE risk and the lists of worked-on Features.
+
+- The second examination accepted part A on `d9a03d2ef`. Compared with the revision before the Story, only the three decided changes show; no
+  predictability score changed.
+
+**First steps**
+1. Look at #6970 (Reports). It has to be done before B3 reaches Reports; if it is not, hold and wait.
+2. Open the nwdes feature `story-6378-b-one-contract` with B1 to B4 (table under "Slices"), its promises, and expectations that do **not** ask for "no
+   difference" where the three decided changes of part A show when compared with a revision before them. Compare with `d5b62805f` instead.
+3. Post the slice table, then B1: oracle, approval, craft, slice review, move the slow host tests listed for B1, mutation, gates, push.
+
+**Rigor (agreed):** B1 to B4 `standard`: `sonnet` for acceptance designer and crafter, `haiku` for reviewers and the examiner.
+
+**Kept for part B**
+- B2 leaves one wire contract test for the route of the percentiles over time.
+- B4 also removes the old two-score signature of `PeriodComparison`, makes `UnitMetricsCachesTest` call the cache classes directly, and
+  lets the name `TeamMetricsService` disappear. The final refactoring of the whole Story happens after B4.
+- Close-out: a note in `docs/metrics/flow-overview.md` that a widget says "No data available" when nothing was closed, and the project's finalize
+  checklist.
+- Tell the maintainer: after a refresh whose save failed, the update time stays in memory although it was not stored.
+
+**Good to know**
+- Name test classes after the class that holds the rule. The first examination of part A could not find two chart rules by name.
+- The design part of the record of `story-6378-a-one-implementation` can no longer be closed: older rows name files this Story deleted. So the stored test command
+  of its slice S3 names one of three classes. It does no harm.
+- The shell guard refuses the comparison commands when they are started directly; the examiner starts them through `nwdes examine probe`.
+- Reusable briefs and scripts lie in `.nwave/scratch-6378/a5/` (not in git): the common brief for every agent, the review briefs, the brief for moving
+  slow tests, the gate runner, the CI warnings check and the mutation score of changed lines. Paths in them that start with
+  `/tmp/claude-1000/s/` belong to the old session and need replacing.
+
+## Part B: start and design (2026-12-26)
+
+The commits of part A's wrap-up were rebased onto `origin/main` without a conflict; both builds are green. The nwdes feature is
+`story-6378-b-one-contract`. Its answers are compared with `d5b62805f`.
+
+**Classes the slices add** (constructor parameters in brackets; none needs a suppression)
+
+| Class | What it answers | Interface lives in |
+|---|---|---|
+| `UnitSizeMetrics` (6) | Item sizes for any unit; the size process behaviour chart and size against estimate take an upper unit | `Application` |
+| `SleRisk` (5) | SLE risk of a leaf unit | `Contracts` from B3 |
+| `WorkOnFeatures` (5) | Features a leaf unit works on or has left to do, forecast input candidates | `Application` |
+| `LeafUnitCreatedItems` (4) | Created items per day | `Contracts` from B3 |
+| `LeafUnitThroughputMetrics` (5) | Throughput chart and predictability score with a filter mode | `Application` |
+| `LeafUnitItems`, `UpperUnitItems` (5 each) | The lists of the items themselves, the remembered ones included | `Contracts` from B3 |
+
+**Choices the accepted design left open** (engineering, open to revision)
+
+- An interface goes to `Contracts` only when another context asks it, because the rule on published types compares both ways and does not
+  count the API. `IUnitMetrics` and `IUnitThroughput` move there in B3 as well.
+- B1 already takes the two filter-mode overloads off `ITeamMetricsService`; its only caller, `ThroughputViewQuery`, moves with them.
+  Otherwise the forwarder needs 8 constructor parameters.
+- `LeafUnitBlockedHistory` and `UpperUnitBlockedHistory` stay apart: they read two stores, and merging them would change answers.
+
+**Trap for B3:** the old `GetBlackoutAwareThroughputForTeam` without a mode respects the unit's filter setting. The new
+`IUnitThroughput.WithoutBlackoutDays` without a mode does not filter, and the call compiles. Each such caller passes
+`ThroughputFilterMode.RespectTeamSetting`.
+
+**Differences between the levels found now, for the maintainer.** Both are older than this Story, no reason is written down, and part B
+does not change them:
+
+| # | Question | Leaf unit | Upper unit |
+|---|---|---|---|
+| L12 | Which items were blocked on a past day? | Every item that was blocked then, also when it is closed by now | Only Features that are still open today |
+| L13 | Since when is a listed item blocked? | Past day: not given. Today: the day it entered its state | Past day: the day it entered its state. In the list of items in progress: the start of its open blocked spell |
+| L14 | Are the closed items behind "within SLE" remembered between two questions? | Yes, until the next refresh | No, they are read again each time. The answer is the same as long as nothing is written in between |
+
+**Maintainer decision, 2026-12-26: promise P4 is narrowed.** The host had written that a change of the blackout days also records the history
+over time. It only drops the remembered metrics; a refresh records the history. The code stays as it is. nwdes does not let the fixed
+expectation E7, which repeats the mistake, change before it was judged, so E8 states it correctly. The examiner is told to class E7 as
+`expectation_defect`; it then leaves the set.

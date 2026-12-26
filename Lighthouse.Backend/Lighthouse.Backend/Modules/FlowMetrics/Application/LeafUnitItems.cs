@@ -1,4 +1,6 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Metrics;
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Domain;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -8,12 +10,80 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     /// <summary>
     /// The Work Items of a leaf unit and their state changes.
     /// </summary>
-    public class LeafUnitItems(
-        IWorkItemRepository workItems,
-        IWorkItemStateTransitionRepository stateChanges,
-        ILighthouseClock clock)
+    public class LeafUnitItems : ILeafUnitItems
     {
-        private readonly DailyCounts dailyCounts = new(clock);
+        private readonly IWorkItemRepository workItems;
+        private readonly IWorkItemStateTransitionRepository stateChanges;
+        private readonly ILighthouseClock clock;
+        private readonly UnitMetricsCaches caches;
+        private readonly ILogger<LeafUnitItems> logger;
+        private readonly DailyCounts dailyCounts;
+        private readonly CycleTimeSamples cycleTimeSamples;
+
+        public LeafUnitItems(
+            IWorkItemRepository workItems,
+            IWorkItemStateTransitionRepository stateChanges,
+            ILighthouseClock clock,
+            UnitMetricsCaches caches,
+            ILogger<LeafUnitItems> logger)
+        {
+            this.workItems = workItems;
+            this.stateChanges = stateChanges;
+            this.clock = clock;
+            this.caches = caches;
+            this.logger = logger;
+            dailyCounts = new(clock);
+            cycleTimeSamples = new(clock);
+        }
+
+        public IEnumerable<WorkItem> InProgressOn(Team leafUnit, DateTime day)
+        {
+            logger.LogDebug("Getting WIP snapshot for Unit {UnitName} at {EndDate}", leafUnit.Name, day.Date);
+
+            return caches.Of(leafUnit).GetOrCalculate(leafUnit, $"WipSnapshot_{day:yyyy-MM-dd}", () =>
+            {
+                var items = InProgressOrDone(leafUnit);
+
+                var snapshot = dailyCounts.GenerateWorkInProgressByDay(day, day, items)[0].OfType<WorkItem>().ToList();
+
+                return InTheirStateOn(day, leafUnit, snapshot);
+            }
+            , logger);
+        }
+
+        public IReadOnlyList<CycleTimeWorkItem> CycleTimeData(Team leafUnit, DateTime startDate, DateTime endDate, int? definitionId = null)
+        {
+            logger.LogDebug("Getting Cycle Time Data for Unit {UnitName} between {StartDate} and {EndDate}", leafUnit.Name, startDate.Date, endDate.Date);
+
+            if (definitionId.HasValue)
+            {
+                return caches.Of(leafUnit).GetOrCalculate(leafUnit, $"CycleTimeData_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}{MetricsCacheKey.CycleTimeMeasureSuffix(definitionId)}", () =>
+                    cycleTimeSamples.NamedCycleTimePopulation(leafUnit, definitionId.Value, startDate, endDate, CycleTimeItemsOf(leafUnit))
+                        .Select(entry => new CycleTimeWorkItem(entry.Item, [entry.Value]))
+                        .ToList(), logger);
+            }
+
+            return caches.Of(leafUnit).GetOrCalculate(leafUnit, $"CycleTimeData_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
+                ComputeCycleTimeData(leafUnit, startDate, endDate), logger);
+        }
+
+        private CycleTimeItemSource<WorkItem> CycleTimeItemsOf(Team leafUnit) => new(
+            (startDate, endDate) => ClosedBetween(leafUnit, startDate, endDate).ToList(),
+            () => InProgressOrDone(leafUnit),
+            items => WithStateChanges(leafUnit, items));
+
+        private List<CycleTimeWorkItem> ComputeCycleTimeData(Team leafUnit, DateTime startDate, DateTime endDate)
+        {
+            var displayStatesInOrder = NamedCycleTimeCalculator.DisplayStatesInOrder(leafUnit);
+            var resolvedDefinitions = NamedCycleTimeCalculator.ResolveValidNamedDefinitions(leafUnit, displayStatesInOrder);
+
+            var closedItems = ClosedBetween(leafUnit, startDate, endDate).ToList();
+            var itemsWithTransitions = WithStateChanges(leafUnit, closedItems);
+
+            return itemsWithTransitions
+                .Select(item => new CycleTimeWorkItem(item, NamedCycleTimeCalculator.NamedValuesForItem(item, displayStatesInOrder, resolvedDefinitions, clock.Zone)))
+                .ToList();
+        }
 
         public IReadOnlyList<WorkItem> Done(Team leafUnit) => workItems.DoneItemsOfTeam(leafUnit.Id);
 

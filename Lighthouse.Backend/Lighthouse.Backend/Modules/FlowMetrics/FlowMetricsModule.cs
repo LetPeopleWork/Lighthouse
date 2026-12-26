@@ -30,10 +30,17 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
             serviceCollection.AddScoped<UnitMetricsCaches>();
             serviceCollection.AddScoped<ItemSizes>();
             serviceCollection.AddScoped<LeafUnitItems>();
+            serviceCollection.AddScoped<ILeafUnitItems>(provider => provider.GetRequiredService<LeafUnitItems>());
             serviceCollection.AddScoped<UpperUnitItems>();
+            serviceCollection.AddScoped<IUpperUnitItems>(provider => provider.GetRequiredService<UpperUnitItems>());
             serviceCollection.AddScoped<UnitItems>();
             serviceCollection.AddScoped<IUnitThroughput, UnitThroughput>();
             serviceCollection.AddScoped<IUnitMetrics, UnitMetrics>();
+            serviceCollection.AddScoped<IUnitSizeMetrics, UnitSizeMetrics>();
+            serviceCollection.AddScoped<ISleRisk, SleRisk>();
+            serviceCollection.AddScoped<IWorkOnFeatures, WorkOnFeatures>();
+            serviceCollection.AddScoped<ILeafUnitCreatedItems, LeafUnitCreatedItems>();
+            serviceCollection.AddScoped<ILeafUnitThroughputMetrics, LeafUnitThroughputMetrics>();
             serviceCollection.AddScoped<ITeamMetricsService, TeamMetricsService>();
             serviceCollection.AddScoped<IUpperUnitMetricsService, UpperUnitMetricsService>();
             serviceCollection.AddScoped<IWithinSleInfoQuery, WithinSleInfoQuery>();

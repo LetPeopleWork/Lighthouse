@@ -1,19 +1,15 @@
 using System.Globalization;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
-using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Domain;
 using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 {
-    public sealed class WithinSleInfoQuery(ITeamMetricsService teamMetrics, IUpperUnitMetricsService portfolioMetrics, ILighthouseClock clock) : IWithinSleInfoQuery
+    public sealed class WithinSleInfoQuery(ILeafUnitItems leafUnitItems, IUpperUnitItems upperUnitItems, ILighthouseClock clock) : IWithinSleInfoQuery
     {
-        public WithinSleInfoDto GetForTeam(Team team, DateTime startDate, DateTime endDate)
-            => Answer(WithinSleFamilies.For(team, teamMetrics, clock), startDate, endDate);
-
-        public WithinSleInfoDto GetForPortfolio(Portfolio portfolio, DateTime startDate, DateTime endDate)
-            => Answer(WithinSleFamilies.For(portfolio, portfolioMetrics, clock), startDate, endDate);
+        public WithinSleInfoDto GetFor(Unit unit, DateTime startDate, DateTime endDate)
+            => Answer(WithinSleFamilies.For(unit, leafUnitItems, upperUnitItems, clock), startDate, endDate);
 
         private static (DateTime Start, DateTime End) PrecedingPeriod(DateTime startDate, DateTime endDate)
         {

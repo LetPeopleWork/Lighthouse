@@ -25,12 +25,18 @@ None.
 Outcome
 
 ```text
-Every Flow metrics answer of the API is the same before and after this change, for units on every level.
+Every Flow metrics answer of the API is the same before and after this change, for units on every level, except for three changes the maintainer decided: no Cycle Time percentiles on any level when nothing was closed in the dates; no trend when one of the two compared periods is empty; days are counted in the instance's time zone, for which items also carry the day they started, closed and entered their state.
 ```
 
 #### Amendment
 
-None.
+```text
+Maintainer, 2026-12-26, on the host's question how Part A should close: Amend, examine again
+```
+
+```text
+The three changes were decided on 2026-12-24 and 2026-12-25, after the promise was written; the first examination found the promise outdated
+```
 
 ### P2
 

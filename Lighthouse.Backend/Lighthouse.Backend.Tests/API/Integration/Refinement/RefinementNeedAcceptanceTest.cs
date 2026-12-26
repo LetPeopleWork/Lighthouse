@@ -385,30 +385,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
                 $"The admin's Refinement cadence was not saved, so nothing that follows can build on it. {await save.Content.ReadAsStringAsync()}");
         }
 
-        /// <summary>The band section with the percentiles given; one left null is left out of the save.</summary>
-        protected static JsonObject ABand(int? lowPercentile, int? highPercentile)
-        {
-            var band = new JsonObject();
-            if (lowPercentile is not null)
-            {
-                band["lowPercentile"] = lowPercentile;
-            }
-
-            if (highPercentile is not null)
-            {
-                band["highPercentile"] = highPercentile;
-            }
-
-            return band;
-        }
-
-        protected async Task TheAdminHasSetTheBand(TeamUnderTest team, int lowPercentile, int highPercentile)
-        {
-            using var save = await SaveTheRefinementSectionWith(team, "band", ABand(lowPercentile, highPercentile));
-            Assert.That(save.StatusCode, Is.EqualTo(HttpStatusCode.OK),
-                $"The admin's band was not saved, so nothing that follows can build on it. {await save.Content.ReadAsStringAsync()}");
-        }
-
         /// <summary>
         /// The settings form saved by a Team admin with the Team's current refinement states and one more
         /// member of the refinement section - or none, when <paramref name="member"/> is null.
@@ -545,15 +521,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             return new CadenceReading(weekdays, NumberOf(cadence, "intervalWeeks"), TextOf(cadence, "anchorWeek"));
         }
 
-        protected static BandReading BandIn(JsonElement settings)
-        {
-            var refinement = RefinementSectionOf(settings);
-            Assert.That(refinement.TryGetProperty("band", out var band) && band.ValueKind == JsonValueKind.Object, Is.True,
-                $"The Team's settings carry no band. Body: {settings}");
-
-            return new BandReading(NumberOf(band, "lowPercentile"), NumberOf(band, "highPercentile"));
-        }
-
         /// <summary>Each stage rule as the settings read gives it back, or null when that stage has no rule.</summary>
         protected static StageRulesReading StageRulesIn(JsonElement settings)
         {
@@ -615,8 +582,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
         protected sealed record CycleReading(string? Start, string? End);
 
         protected sealed record CadenceReading(string? Weekdays, int? IntervalWeeks, string? AnchorWeek);
-
-        protected sealed record BandReading(int? LowPercentile, int? HighPercentile);
 
         protected sealed record StageRulesReading(StageRuleReading? Ready, StageRuleReading? BeingRefined);
 

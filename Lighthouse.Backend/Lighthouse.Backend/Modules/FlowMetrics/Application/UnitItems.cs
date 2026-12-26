@@ -39,7 +39,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             leafUnit => leafUnits.WithStateChangesAndStateEntry(leafUnit, [.. leafUnits.ClosedBetween(leafUnit, startDate, endDate)]),
             upperUnit => upperUnits.WithStateChanges([.. upperUnits.ClosedBetween(upperUnit, startDate, endDate)]));
 
-        private static TAnswer OnTheLevelOf<TAnswer>(Unit unit, Func<Team, TAnswer> ofALeafUnit, Func<Portfolio, TAnswer> ofAnUpperUnit) => unit switch
+        /// <summary>The one place that picks what to do by the level of a unit, and that refuses a unit of no level.</summary>
+        internal static TAnswer OnTheLevelOf<TAnswer>(Unit unit, Func<Team, TAnswer> ofALeafUnit, Func<Portfolio, TAnswer> ofAnUpperUnit) => unit switch
         {
             Team leafUnit => ofALeafUnit(leafUnit),
             Portfolio upperUnit => ofAnUpperUnit(upperUnit),

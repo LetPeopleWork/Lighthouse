@@ -10,7 +10,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     public class LeafUnitBlockedHistory(
         IWorkItemBlockedTransitionRepository spells,
         IBlockedItemService blockedRule,
-        ITeamMetricsService metrics,
+        ILeafUnitItems leafUnitItems,
         IWorkItemRepository workItems,
         ILighthouseClock clock)
     {
@@ -22,8 +22,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             {
                 return
                 [
-                    .. metrics
-                        .GetBlockedEligibleItemsForTeam(leafUnit)
+                    .. leafUnitItems
+                        .ToDoOrInProgress(leafUnit)
                         .Where(item => blockedRule.IsBlocked(item, leafUnit))
                         .Select(item => new BlockedItemReading(item, true, item.CurrentStateEnteredAt)),
                 ];
@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         public IReadOnlyList<BlockedItemReading> InProgressAsOf(Team leafUnit, DateTime asOfDate)
         {
-            var inProgress = metrics.GetWipSnapshotForTeam(leafUnit, asOfDate).ToList();
+            var inProgress = leafUnitItems.InProgressOn(leafUnit, asOfDate).ToList();
             var asOfDay = DateOnly.FromDateTime(asOfDate);
             var isPast = IsPast(asOfDay);
 

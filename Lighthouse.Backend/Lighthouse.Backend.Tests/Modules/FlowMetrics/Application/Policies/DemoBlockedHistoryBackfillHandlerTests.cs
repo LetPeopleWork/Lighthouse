@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.Data;
+﻿using Lighthouse.Backend.Modules.FlowMetrics.Application;
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence;
@@ -32,8 +33,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         private Mock<ICryptoService> cryptoServiceMock = null!;
         private Mock<ILogger<LighthouseAppContext>> appContextLoggerMock = null!;
 
-        private Mock<ITeamMetricsService> teamMetricsServiceMock = null!;
-        private Mock<IUpperUnitMetricsService> upperUnitMetricsServiceMock = null!;
+        private Mock<ILeafUnitItems> leafUnitItemsMock = null!;
+        private Mock<IUpperUnitItems> upperUnitItemsMock = null!;
         private Mock<IUnitReader> unitReaderMock = null!;
         private Mock<IConnectionReader> connectionReaderMock = null!;
         private Mock<IBlockedItemService> blockedItemServiceMock = null!;
@@ -48,8 +49,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             cryptoServiceMock = new Mock<ICryptoService>();
             appContextLoggerMock = new Mock<ILogger<LighthouseAppContext>>();
 
-            teamMetricsServiceMock = new Mock<ITeamMetricsService>();
-            upperUnitMetricsServiceMock = new Mock<IUpperUnitMetricsService>();
+            leafUnitItemsMock = new Mock<ILeafUnitItems>();
+            upperUnitItemsMock = new Mock<IUpperUnitItems>();
             unitReaderMock = new Mock<IUnitReader>();
             connectionReaderMock = new Mock<IConnectionReader>();
             blockedItemServiceMock = new Mock<IBlockedItemService>();
@@ -71,8 +72,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var featureTransitionRepo = new FeatureBlockedTransitionRepository(context, Mock.Of<ILogger<FeatureBlockedTransitionRepository>>());
 
             return new DemoBlockedHistoryBackfillHandler(
-                teamMetricsServiceMock.Object,
-                upperUnitMetricsServiceMock.Object,
+                leafUnitItemsMock.Object,
+                upperUnitItemsMock.Object,
                 unitReaderMock.Object,
                 connectionReaderMock.Object,
                 blockedItemServiceMock.Object,
@@ -107,7 +108,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         {
             var team = new Team { Id = teamId, Name = $"Team {teamId}", WorkTrackingSystemConnectionId = connectionId };
             unitReaderMock.Setup(x => x.FindTeam(teamId)).Returns(team);
-            teamMetricsServiceMock.Setup(x => x.GetBlockedEligibleItemsForTeam(team)).Returns(blockedItems);
+            leafUnitItemsMock.Setup(x => x.ToDoOrInProgress(team)).Returns(blockedItems);
             return team;
         }
 
@@ -163,6 +164,50 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
                 Assert.That(snapshots[0].BlockedCount, Is.LessThan(snapshots[^1].BlockedCount), "blocked count rises across the window");
                 Assert.That(snapshots[^1].BlockedCount, Is.EqualTo(3), "all three are blocked by today");
                 Assert.That(snapshots[^1].RecordedAt, Is.EqualTo(new DateOnly(2026, 3, 10)));
+            }
+        }
+
+        // Three blocked items spread over the 14 days before 10 March in the order of their numbers, the longest
+        // blocked first; the last one is moved to the day it was started.
+        [Test]
+        public async Task A_refresh_of_a_demo_unit_makes_up_when_its_items_were_blocked_and_how_many_were_each_day([Values] UnitLevel level)
+        {
+            const int unitNumber = 7;
+            ArrangeConnection(1886, isDemo: true);
+            blockedItemServiceMock.Setup(x => x.IsBlocked(It.IsAny<WorkItem>(), It.IsAny<Team>())).Returns((WorkItem item, Team _) => item.Id != 104);
+            blockedItemServiceMock.Setup(x => x.IsBlocked(It.IsAny<Feature>(), It.IsAny<Portfolio>())).Returns((Feature item, Portfolio _) => item.Id != 104);
+            (int Id, DateTime Started)[] items =
+                [(103, FixedToday.AddDays(-2)), (101, FixedToday.AddDays(-40)), (104, FixedToday.AddDays(-40)), (102, FixedToday.AddDays(-40))];
+
+            using var context = CreateContext();
+            var subject = CreateSubject(context);
+
+            if (level == UnitLevel.Leaf)
+            {
+                ArrangeTeam(unitNumber, 1886, [.. items.Select(item => CreateBlockedItem(item.Id, item.Started))]);
+                await subject.HandleAsync(new TeamDataRefreshed(unitNumber), CancellationToken.None);
+            }
+            else
+            {
+                var upperUnit = new Portfolio { Id = unitNumber, Name = "Upper unit 7", WorkTrackingSystemConnectionId = 1886 };
+                unitReaderMock.Setup(x => x.FindUpperUnit(unitNumber)).Returns(upperUnit);
+                upperUnitItemsMock.Setup(x => x.ToDoOrInProgress(upperUnit)).Returns([.. items.Select(item => new Feature { Id = item.Id, StartedDate = item.Started })]);
+                await subject.HandleAsync(new UnitItemsRefreshed(unitNumber), CancellationToken.None);
+            }
+
+            var ofLeafUnits = context.WorkItemBlockedTransitions.AsEnumerable().Select(spell => $"{spell.WorkItemId} {spell.EnteredAt:MM-dd}");
+            var ofUpperUnits = context.FeatureBlockedTransitions.AsEnumerable().Select(spell => $"{spell.FeatureId} {spell.EnteredAt:MM-dd}");
+            var counts = context.BlockedCountSnapshots.AsEnumerable().OrderBy(day => day.RecordedAt).ToList();
+            string[] expected = ["101 02-24", "102 03-01", "103 03-08"];
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(ofLeafUnits, Is.EqualTo(level == UnitLevel.Leaf ? expected : []));
+                Assert.That(ofUpperUnits, Is.EqualTo(level == UnitLevel.Leaf ? [] : expected));
+                Assert.That(string.Concat(counts.Select(day => day.BlockedCount)), Is.EqualTo("111112222222333"));
+                Assert.That(counts.Select(day => (day.OwnerId, day.OwnerType)).Distinct(),
+                    Is.EqualTo(new[] { (unitNumber, level == UnitLevel.Leaf ? OwnerType.Team : OwnerType.Portfolio) }));
+                Assert.That(counts[^1].RecordedAt, Is.EqualTo(new DateOnly(2026, 3, 10)));
             }
         }
 

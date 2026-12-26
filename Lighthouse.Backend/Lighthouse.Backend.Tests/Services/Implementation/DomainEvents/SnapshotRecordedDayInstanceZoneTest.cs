@@ -73,8 +73,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
         private Mock<ICryptoService> cryptoServiceMock = null!;
         private Mock<ILogger<LighthouseAppContext>> appContextLoggerMock = null!;
 
-        private Mock<ITeamMetricsService> teamMetricsServiceMock = null!;
-        private Mock<IUpperUnitMetricsService> upperUnitMetricsServiceMock = null!;
+        private Mock<IUnitMetrics> unitMetricsMock = null!;
+        private Mock<ILeafUnitItems> leafUnitItemsMock = null!;
         private Mock<IUnitReader> unitReaderMock = null!;
         private Mock<IBlockedItemService> blockedItemServiceMock = null!;
 
@@ -98,8 +98,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
             context.Database.EnsureDeleted();
             context.Database.EnsureCreated();
 
-            teamMetricsServiceMock = new Mock<ITeamMetricsService>();
-            upperUnitMetricsServiceMock = new Mock<IUpperUnitMetricsService>();
+            unitMetricsMock = new Mock<IUnitMetrics>();
+            leafUnitItemsMock = new Mock<ILeafUnitItems>();
             unitReaderMock = new Mock<IUnitReader>();
             blockedItemServiceMock = new Mock<IBlockedItemService>();
 
@@ -272,8 +272,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
                 .Select(index => new WorkItem { ReferenceId = $"ITEM-{index}" })
                 .ToList();
 
-            teamMetricsServiceMock
-                .Setup(service => service.GetBlockedEligibleItemsForTeam(team))
+            leafUnitItemsMock
+                .Setup(items => items.ToDoOrInProgress(team))
                 .Returns(items);
             blockedItemServiceMock
                 .Setup(service => service.IsBlocked(It.IsAny<WorkItem>(), It.IsAny<Team>()))
@@ -281,8 +281,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
 
             using var context = CreateContext();
             var handler = new BlockedCountSnapshotRecordingHandler(
-                teamMetricsServiceMock.Object,
-                upperUnitMetricsServiceMock.Object,
+                leafUnitItemsMock.Object,
+                Mock.Of<IUpperUnitItems>(),
                 unitReaderMock.Object,
                 blockedItemServiceMock.Object,
                 new BlockedCountSnapshotRepository(context, Mock.Of<ILogger<BlockedCountSnapshotRepository>>()),
@@ -302,18 +302,17 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
                 new PercentileValue(95, p95),
             ];
 
-            teamMetricsServiceMock
-                .Setup(service => service.GetCycleTimePercentilesForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            unitMetricsMock
+                .Setup(service => service.CycleTimePercentiles(team, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(percentiles);
-            teamMetricsServiceMock
-                .Setup(service => service.GetWorkItemAgePercentilesForTeam(team, It.IsAny<DateTime>()))
+            unitMetricsMock
+                .Setup(service => service.WorkItemAgePercentiles(team, It.IsAny<DateTime>()))
                 .Returns(percentiles);
 
             using var context = CreateContext();
             var snapshotRepository = new PercentilesOverTimeSnapshotRepository(context, Mock.Of<ILogger<PercentilesOverTimeSnapshotRepository>>());
             var handler = new PercentilesOverTimeRecordingHandler(
-                teamMetricsServiceMock.Object,
-                upperUnitMetricsServiceMock.Object,
+                unitMetricsMock.Object,
                 unitReaderMock.Object,
                 snapshotRepository,
                 new PercentileSnapshotWriter(snapshotRepository, clock),
@@ -333,19 +332,18 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
                 LowerNaturalProcessLimit = lnpl,
             };
 
-            teamMetricsServiceMock
-                .Setup(service => service.GetThroughputProcessBehaviourChart(team, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            unitMetricsMock
+                .Setup(service => service.ThroughputProcessBehaviour(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), null))
                 .Returns(chart);
 
             using var context = CreateContext();
             var snapshotRepository = new ProcessBehaviorSnapshotRepository(context, Mock.Of<ILogger<ProcessBehaviorSnapshotRepository>>());
             var handler = new ProcessBehaviorRecordingHandler(
-                teamMetricsServiceMock.Object,
-                upperUnitMetricsServiceMock.Object,
+                unitMetricsMock.Object,
                 unitReaderMock.Object,
                 snapshotRepository,
                 new ProcessBehaviorSnapshotWriter(
-                    teamMetricsServiceMock.Object, upperUnitMetricsServiceMock.Object, snapshotRepository, new ForecastWindowFromTheTeam(), clock),
+                    unitMetricsMock.Object, Mock.Of<IUnitSizeMetrics>(), snapshotRepository, new ForecastWindowFromTheTeam(), clock),
                 Mock.Of<ILogger<ProcessBehaviorRecordingHandler>>());
 
             await handler.HandleAsync(new TeamDataRefreshed(TeamId), CancellationToken.None);

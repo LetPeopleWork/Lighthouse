@@ -536,27 +536,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime
                 .Select(s => new RecordedLimitDay(s.RecordedAt, s.Unpl, s.Average, s.Lnpl))];
         }
 
-        protected int TotalPercentileDaysHeld()
-        {
-            using var scope = Factory.Services.CreateScope();
-            return scope.ServiceProvider.GetRequiredService<IRepository<PercentilesOverTimeSnapshot>>().GetAll().Count();
-        }
-
         // --- Reading a series response ---
-
-        protected static IReadOnlyList<DateOnly> DatesIn(SeriesResponse response)
-        {
-            Assert.That(response.Body.TrimStart(), Does.StartWith("["),
-                $"An over-time series read must answer with a dated series, gap or no gap. " +
-                $"Status: {response.Status}. Body starts: {Excerpt(response.Body)}");
-
-            using var document = JsonDocument.Parse(response.Body);
-            return [.. document.RootElement
-                .EnumerateArray()
-                .Select(element => DateOnly.Parse(element.GetProperty("recordedAt").GetString()!))];
-        }
-
-        protected static string Excerpt(string body) => body[..Math.Min(80, body.Length)];
 
         protected readonly record struct RecordedPercentileDay(DateOnly RecordedAt, int P50, int P70, int P85, int P95);
 

@@ -2,7 +2,6 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
-using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
@@ -18,23 +17,20 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
         // "Percentiles". The ProcessBehavior family ships its own recorder.
         private const string MetricFamily = "Percentiles";
 
-        private readonly ITeamMetricsService teamMetricsService;
-        private readonly IUpperUnitMetricsService upperUnitMetricsService;
+        private readonly IUnitMetrics unitMetrics;
         private readonly IUnitReader unitReader;
         private readonly IPercentilesOverTimeSnapshotRepository snapshotRepository;
         private readonly IPercentileSnapshotWriter snapshotWriter;
         private readonly ILogger<PercentilesOverTimeRecordingHandler> logger;
 
         public PercentilesOverTimeRecordingHandler(
-            ITeamMetricsService teamMetricsService,
-            IUpperUnitMetricsService upperUnitMetricsService,
+            IUnitMetrics unitMetrics,
             IUnitReader unitReader,
             IPercentilesOverTimeSnapshotRepository snapshotRepository,
             IPercentileSnapshotWriter snapshotWriter,
             ILogger<PercentilesOverTimeRecordingHandler> logger)
         {
-            this.teamMetricsService = teamMetricsService;
-            this.upperUnitMetricsService = upperUnitMetricsService;
+            this.unitMetrics = unitMetrics;
             this.unitReader = unitReader;
             this.snapshotRepository = snapshotRepository;
             this.snapshotWriter = snapshotWriter;
@@ -43,16 +39,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         public async Task HandleAsync(TeamDataRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var team = unitReader.FindTeam(domainEvent.TeamId);
-            if (team == null)
+            var leafUnit = unitReader.FindTeam(domainEvent.TeamId);
+            if (leafUnit == null)
             {
                 return;
             }
 
-            await RecordAsync(
-                UnitId.Of(team),
-                PercentileFamilies.For(team, teamMetricsService),
-                () => teamMetricsService.InvalidateTeamMetrics(team));
+            await RecordAsync(leafUnit);
         }
 
         public async Task HandleAsync(UnitItemsRefreshed domainEvent, CancellationToken cancellationToken)
@@ -63,17 +56,14 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 return;
             }
 
-            await RecordAsync(
-                UnitId.Of(upperUnit),
-                PercentileFamilies.For(upperUnit, upperUnitMetricsService),
-                () => upperUnitMetricsService.InvalidateUnitMetrics(upperUnit));
+            await RecordAsync(upperUnit);
         }
 
-        private async Task RecordAsync(
-            UnitId owner,
-            IReadOnlyList<PercentileFamilyReader> families,
-            Action invalidateReadCache)
+        private async Task RecordAsync(Unit unit)
         {
+            var owner = UnitId.Of(unit);
+            var families = PercentileFamilies.For(unit, unitMetrics);
+
             try
             {
                 // Every family shares this one pass — a recorder per family would multiply the refresh
@@ -97,7 +87,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 // behind would serve the UI a stale snapshot instead of a value computed on the settled data.
                 // Invalidate what we warmed so the UI recomputes lazily — restoring the post-refresh
                 // "cache empty, compute on first read" behaviour that predates this handler.
-                invalidateReadCache();
+                unitMetrics.DropRemembered(unit);
             }
         }
 

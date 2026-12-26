@@ -18,8 +18,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
     {
         private readonly InvalidOperationException writerFailure = new("the record could not be written");
 
-        private Mock<ITeamMetricsService> teamMetrics = null!;
-        private Mock<IUpperUnitMetricsService> portfolioMetrics = null!;
+        private Mock<IUnitMetrics> unitMetrics = null!;
         private Mock<IUnitReader> units = null!;
         private Mock<IWithinSleSnapshotWriter> writer = null!;
         private Mock<ILogger<WithinSleRecordingHandler>> logger = null!;
@@ -27,8 +26,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         [SetUp]
         public void SetUp()
         {
-            teamMetrics = new Mock<ITeamMetricsService>();
-            portfolioMetrics = new Mock<IUpperUnitMetricsService>();
+            unitMetrics = new Mock<IUnitMetrics>();
             units = new Mock<IUnitReader>();
             writer = new Mock<IWithinSleSnapshotWriter>();
             logger = new Mock<ILogger<WithinSleRecordingHandler>>();
@@ -49,7 +47,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using (Assert.EnterMultipleScope())
             {
                 ThenTheFailureWasLoggedAsAnError(OwnerType.Team, 7);
-                teamMetrics.Verify(metrics => metrics.InvalidateTeamMetrics(team), Times.Once);
+                unitMetrics.Verify(metrics => metrics.DropRemembered(team), Times.Once);
             }
         }
 
@@ -64,15 +62,16 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             using (Assert.EnterMultipleScope())
             {
                 ThenTheFailureWasLoggedAsAnError(OwnerType.Portfolio, 9);
-                portfolioMetrics.Verify(metrics => metrics.InvalidateUnitMetrics(portfolio), Times.Once);
+                unitMetrics.Verify(metrics => metrics.DropRemembered(portfolio), Times.Once);
             }
         }
 
         private WithinSleRecordingHandler CreateSubject()
         {
             return new WithinSleRecordingHandler(
-                teamMetrics.Object,
-                portfolioMetrics.Object,
+                unitMetrics.Object,
+                Mock.Of<ILeafUnitItems>(),
+                Mock.Of<IUpperUnitItems>(),
                 units.Object,
                 writer.Object,
                 new FakeLighthouseClock(new DateTimeOffset(2026, 11, 27, 12, 0, 0, TimeSpan.Zero)),

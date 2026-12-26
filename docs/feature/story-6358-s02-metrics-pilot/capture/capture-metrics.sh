@@ -369,39 +369,6 @@ capture_one() {
         jq -nS --arg path "$path" --argjson status "$code" --rawfile b "$body" '{status: $status, request: $path, bodyText: $b}' > "$file"
     fi
     rm -f "$body"
-    normalise_monte_carlo "$name" "$file" "$dir.raw-monte-carlo/$name.json"
-}
-
-# The predictability score is a Monte Carlo "how many" forecast over the window's throughput,
-# drawn from an unseeded random source (DrawStreamFactory / Random.Shared), so its trial
-# histogram, percentiles, score and the score's comparison sentence differ from run to run
-# while the code is unchanged. Inside one run the metrics cache holds a result for a while,
-# which is why rounds can agree. Those values are replaced by a marker; everything else in the
-# response (status, shape, labels, the number of trials) is still compared. The raw bodies are
-# kept in raw-monte-carlo/, which compare.sh does not compare.
-normalise_monte_carlo() {
-    local name=$1 file=$2 raw=$3 marker='<monte-carlo: not comparable between runs>'
-    case "$name" in
-        */multiitemforecastpredictabilityscore|*/multiitemforecastpredictabilityscore__*)
-            mkdir -p "$(dirname "$raw")" && cp "$file" "$raw"
-            jq -S --arg m "$marker" '
-                if .status == 200 then
-                    .body.forecastResults = {trials: ([.body.forecastResults[]] | add)}
-                    | .body.percentiles |= map(.value = $m)
-                    | .body.predictabilityScore = $m
-                else . end' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
-            ;;
-        */predictabilityScoreInfo)
-            mkdir -p "$(dirname "$raw")" && cp "$file" "$raw"
-            jq -S --arg m "$marker" '
-                if .status == 200 then
-                    .body.score = $m
-                    | if .body.comparison != null then
-                          .body.comparison |= (.currentValue = $m | .previousValue = $m | .percentageDelta = $m | .direction = $m)
-                      else . end
-                else . end' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
-            ;;
-    esac
 }
 
 run_round() {
@@ -440,7 +407,6 @@ log "settled after $settled rounds"
 # ---------------------------------------------------------------------------------------------
 mkdir -p "$OUT_DIR/db"
 cp -r "$ROUNDS_DIR/$settled" "$OUT_DIR/requests"
-cp -r "$ROUNDS_DIR/$settled.raw-monte-carlo" "$OUT_DIR/raw-monte-carlo"
 
 # The snapshot rows the run ended with, without the surrogate Id (its values follow write order).
 dump_table() {

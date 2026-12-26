@@ -664,6 +664,8 @@ namespace Lighthouse.Backend.Tests.API
                 new Feature { Id = 2, Name = "Feature 2", ReferenceId = "F2", StateCategory = StateCategories.Doing, StartedDate = TestToday.AmbientAsUtcMidnight.AddDays(-3) },
                 new Feature { Id = 3, Name = "Feature 3", ReferenceId = "F3", StateCategory = StateCategories.ToDo }
             };
+            features[0].FeatureWork.Add(new FeatureWork { TeamId = 1, TotalWorkItems = 3 });
+            features[0].FeatureWork.Add(new FeatureWork { TeamId = 2, TotalWorkItems = 4 });
 
             projectMetricsService.Setup(x => x.GetAllFeaturesForSizeChart(project, startDate, endDate))
                 .Returns(features);
@@ -676,6 +678,7 @@ namespace Lighthouse.Backend.Tests.API
                 var okResult = result.Result as OkObjectResult;
                 var featureDtos = okResult?.Value as IEnumerable<FeatureDto>;
                 Assert.That(featureDtos?.Count(), Is.EqualTo(3));
+                Assert.That(featureDtos?.Select(item => item.Size), Is.EqualTo([7, 0, 0]), "An upper unit sizes an item by the work of every leaf unit.");
             }
         }
 

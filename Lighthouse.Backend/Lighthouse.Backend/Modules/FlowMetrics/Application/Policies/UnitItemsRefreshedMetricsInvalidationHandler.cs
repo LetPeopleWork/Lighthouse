@@ -1,6 +1,5 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
-using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 
@@ -13,7 +12,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
     public class UnitItemsRefreshedMetricsInvalidationHandler(
         IUnitReader unitReader,
         IFeatureListReader items,
-        IUpperUnitMetricsService upperUnitMetricsService) : IDomainEventHandler<UnitItemsRefreshed>
+        IUnitMetrics unitMetrics) : IDomainEventHandler<UnitItemsRefreshed>
     {
         public Task HandleAsync(UnitItemsRefreshed domainEvent, CancellationToken cancellationToken)
         {
@@ -35,7 +34,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 return;
             }
 
-            upperUnitMetricsService.InvalidateUnitMetrics(upperUnit);
+            unitMetrics.DropRemembered(upperUnit);
             foreach (var unitAbove in UnitsHoldingTheParentsOfTheItemsOf(unitId))
             {
                 stale.Enqueue(unitAbove);

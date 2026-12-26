@@ -102,6 +102,13 @@ namespace Lighthouse.Backend.Tests.Architecture
             "IWithinSleOverTimeSeriesQuery",
             "IWithinSleSnapshotRepository",
             "IUnitMetrics",
+            "IUnitSizeMetrics",
+            "ISleRisk",
+            "IWorkOnFeatures",
+            "ILeafUnitCreatedItems",
+            "ILeafUnitThroughputMetrics",
+            "ILeafUnitItems",
+            "IUpperUnitItems",
         ];
 
         // What the other contexts may name, published in the module's Contracts.
@@ -123,6 +130,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "IPercentileSnapshotWriter.cs",
             "IProcessBehaviorSnapshotWriter.cs",
+            "ProcessBehaviorFamilyReader.cs",
             "IPercentilesOverTimeSeriesQuery.cs",
             "IProcessBehaviorSeriesQuery.cs",
             "IOverTimeGapReconciler.cs",
@@ -136,6 +144,13 @@ namespace Lighthouse.Backend.Tests.Architecture
             "IWithinSleOverTimeSeriesQuery.cs",
             "IWithinSleSnapshotRepository.cs",
             "IUnitMetrics.cs",
+            "IUnitSizeMetrics.cs",
+            "ISleRisk.cs",
+            "IWorkOnFeatures.cs",
+            "ILeafUnitCreatedItems.cs",
+            "ILeafUnitThroughputMetrics.cs",
+            "ILeafUnitItems.cs",
+            "IUpperUnitItems.cs",
         ];
 
         // Each implementation file declares exactly one type, named like the file.
@@ -153,6 +168,11 @@ namespace Lighthouse.Backend.Tests.Architecture
             "UnitItems",
             "UnitThroughput",
             "UnitMetrics",
+            "UnitSizeMetrics",
+            "SleRisk",
+            "WorkOnFeatures",
+            "LeafUnitCreatedItems",
+            "LeafUnitThroughputMetrics",
             "PredictabilityForecast",
             "TeamMetricsService",
             "UpperUnitMetricsService",

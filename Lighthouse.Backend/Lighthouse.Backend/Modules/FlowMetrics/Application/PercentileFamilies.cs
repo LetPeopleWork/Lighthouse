@@ -15,21 +15,12 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     /// </summary>
     public static class PercentileFamilies
     {
-        public static IReadOnlyList<PercentileFamilyReader> For(Team team, ITeamMetricsService metrics)
+        public static IReadOnlyList<PercentileFamilyReader> For(Unit unit, IUnitMetrics metrics)
         {
             return
             [
-                new(MetricType.CycleTime, (windowStart, windowEnd) => metrics.GetCycleTimePercentilesForTeam(team, windowStart, windowEnd)),
-                new(MetricType.WorkItemAge, (_, windowEnd) => metrics.GetWorkItemAgePercentilesForTeam(team, windowEnd)),
-            ];
-        }
-
-        public static IReadOnlyList<PercentileFamilyReader> For(Portfolio portfolio, IUpperUnitMetricsService metrics)
-        {
-            return
-            [
-                new(MetricType.CycleTime, (windowStart, windowEnd) => metrics.GetCycleTimePercentilesForPortfolio(portfolio, windowStart, windowEnd)),
-                new(MetricType.WorkItemAge, (_, windowEnd) => metrics.GetWorkItemAgePercentilesForPortfolio(portfolio, windowEnd)),
+                new(MetricType.CycleTime, (windowStart, windowEnd) => metrics.CycleTimePercentiles(unit, windowStart, windowEnd)),
+                new(MetricType.WorkItemAge, (_, windowEnd) => metrics.WorkItemAgePercentiles(unit, windowEnd)),
             ];
         }
     }

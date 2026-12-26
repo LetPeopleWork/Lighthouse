@@ -29,12 +29,13 @@ never be committed):
   "position": "<wave or step>", "hold_after": "mutation",
   "slice_wrapup": "refactor-review" | "refactor-review-mutation",
   "push": "never" | "per-slice",
+  "priority": [{ "story": "<id>", "checkout": "<absolute path>" }],
   "blocked_on": null, "log": [] }
 ```
 
 ## Session options — ask on entry, before the first dispatch
 
-The maintainer is still at the keyboard when AFK mode starts, so settle these two questions then, in
+The maintainer is still at the keyboard when AFK mode starts, so settle these questions then, in
 one `AskUserQuestion` call, and write the answers into the marker. When resuming a run whose marker
 already holds them, do not ask again.
 
@@ -55,8 +56,30 @@ already holds them, do not ask again.
    - *Yes, push each slice and watch CI on the side* (`push: "per-slice"`): after the slice wrap-up
      (see "Push the slice" below), push and keep working on the next slice while CI runs.
 
-If the maintainer answers neither (for example, they launched `/afk` and walked away), default to
-`refactor-review` and `never`, and log that the defaults were taken.
+3. **Which parallel sessions go before this one?** Only when `ListAgents` shows another session working in this
+   repository; otherwise write `priority: []` and do not ask.
+   - Options: *None, first come first served* (recommended), and one per session found, named by its Story
+     (`multiSelect`).
+   - For each one chosen, add its Story and the checkout it works in to `priority`: the main checkout or its worktree
+     (`git worktree list`). Ask when you cannot tell which checkout is whose.
+   - Its heavy runs then go first in the queue of the machine. See "Letting another session go first".
+
+If the maintainer does not answer (for example, they launched `/afk` and walked away), default to
+`refactor-review`, `never` and no priority, and log that the defaults were taken.
+
+### Letting another session go first
+
+`bash .claude/scripts/heavy-run.sh <command>` takes the machine-wide lock and steps back while a checkout listed in
+`priority` runs or queues a heavy run. In AFK mode **every** heavy run of this session and of its agents starts with it,
+also with an empty list, because the maintainer can change the list at any time; a waiting run picks up the change.
+
+- When the maintainer says mid-run that another Story goes first (or no longer does), change `priority`, log it, and tell
+  the agents that are running. Never stop a run that is already going for it.
+- When a Story on the list is done, or its session is gone, take it off the list.
+- It covers only the queue for heavy runs. If this feature needs the other Story's result, that is a dependency: write
+  it down in `feature-delta.md` with the slice that waits for it.
+- It sees only runs that take the lock. A long wait is waiting, not a hang; name it in the status update ("waiting for
+  Story 6970's mutation run").
 
 Update `position` at every wave or step boundary and append one line to `log` per meaningful event
 (wave done, gate result, decision taken, commit). Read the marker at the start of **every** turn while
@@ -266,6 +289,7 @@ answer arrives, record it and resume from `position` — still in AFK mode.
   `test-writing` skill. When a run teaches something about the step, the lesson goes into that command or
   skill file in the same session and is committed with the run's other docs, not into memory.
 
+- **Heavy runs go through `bash .claude/scripts/heavy-run.sh`**, the agents' included; every dispatch carries that line.
 - **Follow the rigor profile on every dispatch** (the table in CLAUDE.md). Pass `model` explicitly: the
   profile's crafter model for crafters and designers, its reviewer model for every reviewer and the
   examiner, gates included. AFK

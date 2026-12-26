@@ -282,8 +282,8 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "CountsAndChartsWithoutAMetricsServiceTest.A_process_behaviour_chart_of_daily_values_is_judged_against_the_baseline",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
+"test": "ProcessBehaviourChartsTest.A_process_behaviour_chart_of_daily_values_is_judged_against_the_baseline",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviourChartsTest.cs"
 },
 "expected": "F394",
 "stimulus": "F393",
@@ -295,8 +295,8 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "CountsAndChartsWithoutAMetricsServiceTest.A_baseline_that_is_not_valid_gives_a_chart_with_its_reason_and_no_points",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
+"test": "ProcessBehaviourChartsTest.A_baseline_that_is_not_valid_gives_a_chart_with_its_reason_and_no_points",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviourChartsTest.cs"
 },
 "expected": "F378",
 "stimulus": "F396",
@@ -321,8 +321,8 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "CountsAndChartsWithoutAMetricsServiceTest.The_estimation_charts_place_each_estimate_on_its_own_item",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
+"test": "EstimationChartsTest.The_estimation_charts_place_each_estimate_on_its_own_item",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/EstimationChartsTest.cs"
 },
 "expected": "F400",
 "stimulus": "F384",
@@ -377,8 +377,8 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "CountsAndChartsWithoutAMetricsServiceTest.The_Cycle_Time_process_behaviour_chart_counts_days_of_the_instance_in_closing_order",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
+"test": "ProcessBehaviourChartsTest.The_Cycle_Time_process_behaviour_chart_counts_days_of_the_instance_in_closing_order",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviourChartsTest.cs"
 },
 "expected": "F411",
 "stimulus": "F410",
@@ -390,8 +390,8 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "CountsAndChartsWithoutAMetricsServiceTest.A_baseline_is_judged_as_of_the_day_of_the_instance_or_the_day_asked_about",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/CountsAndChartsWithoutAMetricsServiceTest.cs"
+"test": "ProcessBehaviourChartsTest.A_baseline_is_judged_as_of_the_day_of_the_instance_or_the_day_asked_about",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviourChartsTest.cs"
 },
 "expected": "F414",
 "stimulus": "F413",
@@ -769,8 +769,8 @@
 "B": 1,
 "C": 2,
 "D": 14,
-"E": 7,
-"F": 499,
+"E": 9,
+"F": 531,
 "K": 17,
 "L": 6,
 "N": 3,
@@ -4229,17 +4229,55 @@
 }
 }
 },
+"examination": {
+"E2": {
+"observations": [
+"F503"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F526"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F527"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F507",
+"F501"
+],
+"verdict": "met"
+},
+"E7": {
+"observations": [
+"F510"
+],
+"verdict": "met"
+},
+"E8": {
+"observations": [
+"F528"
+],
+"verdict": "met"
+},
+"E9": {
+"observations": [
+"F529",
+"F530",
+"F531"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
-{
-"blocking": "yes",
-"id": "E1",
-"lacuna": "F297",
-"promises": [
-"P1"
-],
-"text": "F296"
-},
 {
 "blocking": "yes",
 "id": "E2",
@@ -4278,21 +4316,30 @@
 },
 {
 "blocking": "yes",
-"id": "E6",
-"lacuna": "F307",
-"promises": [
-"P5"
-],
-"text": "F306"
-},
-{
-"blocking": "yes",
 "id": "E7",
 "lacuna": "F309",
 "promises": [
 "P5"
 ],
 "text": "F308"
+},
+{
+"blocking": "yes",
+"id": "E8",
+"lacuna": "F523",
+"promises": [
+"P1"
+],
+"text": "F522"
+},
+{
+"blocking": "yes",
+"id": "E9",
+"lacuna": "F525",
+"promises": [
+"P5"
+],
+"text": "F524"
 }
 ]
 },
@@ -4509,11 +4556,8 @@
 "F293": "Preparatory commit: LevelDifferencesStayAsTheyAreTest pins differences L1, L2, L5, L6b and L9 on both levels through the two old contracts, green before any code moves. Per file: every production file touched holds one type; nothing to split.",
 "F294": "differences L1, L2, L5 and L6b, which have a reason",
 "F295": "difference L9, which waits for the maintainer",
-"F296": "For the same database, every Flow metrics answer of the API, for every unit on every level, is identical on the base ed0d4b561 and on the candidate (metrics-answers-compare reports no difference, and shows which answers and units it compared). This includes the accepted answers when nothing is closed in the chosen dates: four zeros for Cycle Time percentiles on a leaf unit, an empty list on an upper unit.",
-"F297": "Equality covers only the compared database, requests and chosen dates. A unit kind, metric, date range or data shape that is not in them can change unseen, and a wrong answer that the base already gave stays equal.",
 "F298": "When a leaf unit and an upper unit have the same number and different work, each gets only its own numbers for every Flow metric, whichever of the two is asked first, also while earlier answers are still cached (seen in the output of a named test selection, or in a comparison whose database holds such a pair).",
 "F299": "Base-against-candidate equality cannot show this if the database has no pair with the same number, or if the base already mixed them. A test selection covers only the metrics and request orders it names.",
-"F3": "Every Flow metrics answer of the API is the same before and after this change, for units on every level.",
 "F30": "Names: nothing new is named after Team or Portfolio. Code and tests a slice touches are renamed to unit, leaf unit, upper unit and level; published routes, DTO fields, database names, the event TeamDataRefreshed and untouched code stay (maintainer decision M8).",
 "F300": "The structure rules of the code base pass on the candidate and include a rule that refuses a base class for metrics services, so a maintainer meets no such base class.",
 "F301": "A passing rule shows only what that rule checks. A shared base under another name or shape can escape it, and global absence is for candidate review.",
@@ -4521,8 +4565,6 @@
 "F303": "A test run shows that the selected rules are testable alone, not that every rule is covered or that no second copy of a rule exists elsewhere; finding each rule exactly once is for candidate review.",
 "F304": "For the same work, a leaf unit and an upper unit get the same answer for each metric; every difference that remains is one the design lists with a reason, and no other difference between levels is observed (named test selection and metrics-answers-compare).",
 "F305": "Matching answers do not prove that one implementation computes them: two copies can agree on the tested data. A difference that shows only for data outside the tests and the compared database stays unseen; the single implementation is for candidate review.",
-"F306": "After a refresh of a leaf unit, its metrics are recomputed and its update time is stored: for the same input, what the refresh stores and what reacts to it match the base ed0d4b561 (refresh-answers-compare and refresh-reactions-compare report no difference apart from the times of the run itself).",
-"F307": "A comparison covers only the refreshed units and inputs it uses. A stale value that equals the recomputed one looks the same, and an exact update time cannot be compared between two runs.",
 "F308": "When a metrics step fails during the refresh of a leaf unit, the refresh is still reported as successful, as on the base (named test selection that makes a metrics step fail).",
 "F309": "A test selection shows only the failing step it provokes. A failure of another metrics step, or what is stored after a half-finished recomputation, can go unobserved.",
 "F31": "Rigor (maintainer decision M10): S1, S4 and S5 thorough; S2 and S3 standard.",
@@ -4711,9 +4753,26 @@
 "F499": "The Cycle Time chart of an upper unit opens as quickly as that of a leaf unit",
 "F5": "A maintainer finds each metric rule once, in a class named after what it does, and can test it without a metrics service; no base class for metrics services exists.",
 "F50": "ITeamMetricsService and IUpperUnitMetricsService, reached by the Flow metrics API controllers; both unchanged except that UpdateTeamMetrics leaves in S4",
+"F501": "Same metrics comparison, non-Day differences: teams 4 and 5 (leaf units, nothing closed) base cycleTimePercentiles answered 50/70/85/95 = 0, candidate answers an empty list; cycleTimePercentilesInfo base had four zero percentiles, detailRows, direction flat and period labels, candidate has percentiles [], detailRows null, direction none, labels null. predictabilityScoreInfo of teams 4 5 and portfolios 4 5: currentLabel and previousLabel base dated, candidate null.",
+"F503": "backend-tests UnitMetrics passed: Units_on_two_levels_with_the_same_number_each_get_their_own_answer in both ask orders; Dropping_the_metrics_of_a_unit_keeps_those_of_the_unit_with_the_same_number_on_the_other_level both ways. UnitItems passed: A_unit_is_answered_its_own_items for Leaf (L-) and Upper (U-). The metrics comparison database holds team and portfolio pairs 1, 4, 5 whose answers differ from each other (team-1 vs portfolio-1 throughput).",
+"F507": "backend-tests UnitMetrics passed: Items_with_the_same_dates_and_state_changes_give_the_same_numbers_on_both_levels for 33 metrics on Leaf and Upper (66 cases). Level differences seen in tests: leaf unit filter setting applied to throughput and predictability, upper never filtered; cache lifetime by level. The design list of differences is not public. In the comparison both levels now answer empty percentiles when nothing is closed.",
 "F51": "IWorkItemRepository and IFeatureRepository with their two transition repositories, read-only",
+"F510": "backend-tests Refresh: 725 passed, including A_failed_metrics_save_leaves_the_refresh_succeeded_the_Team_due_again_and_every_other_reaction_run, TeamDataRefreshed_MetricsReadThrows_DoesNotRethrow..., TeamRefresh_WhenTheWriterFails_...LetsTheRefreshFinish, RefreshUpdateTime_RefreshesLastUpdateTime.",
+"F519": "Every Flow metrics answer of the API is the same before and after this change, for units on every level, except for three changes the maintainer decided: no Cycle Time percentiles on any level when nothing was closed in the dates; no trend when one of the two compared periods is empty; days are counted in the instance's time zone, for which items also carry the day they started, closed and entered their state.\n",
 "F52": "IUnitStore.SaveChanges, used by the refresh reaction from S4 on",
+"F520": "Maintainer, 2026-12-26, on the host's question how Part A should close: Amend, examine again",
+"F521": "The three changes were decided on 2026-12-24 and 2026-12-25, after the promise was written; the first examination found the promise outdated",
+"F522": "For the same database, every Flow metrics answer of the API, for every unit on every level, is the same on the base ed0d4b561 and on the candidate, apart from three changes that were made on purpose. metrics-answers-compare shows which answers and units it compared, and every difference it prints is one of these: (1) when nothing was closed in the dates, a leaf unit answers no Cycle Time percentiles, as an upper unit already did, where the base answered four zeros; (2) when one of the two compared periods is empty, the comparison with the previous period reports no trend and names no periods; (3) items carry three added fields, startedDay, closedDay and currentStateEnteredDay, the days counted in the instance's time zone.\n",
+"F523": "The comparison covers only the compared database, requests and chosen dates. A unit kind, metric, date range or data shape that is not in them can change unseen, and a wrong answer that the base already gave stays equal.\n",
+"F524": "After a refresh of a leaf unit, its metrics are recomputed and its update time is stored: for the same input, what the refresh stores and what reacts to it match the base ed0d4b561. refresh-reactions-compare reports no difference. The only differences refresh-answers-compare prints are the three added fields startedDay, closedDay and currentStateEnteredDay on items (the days counted in the instance's time zone, added on purpose), apart from the times of the run itself.\n",
+"F525": "A comparison covers only the refreshed units and inputs it uses. A stale value that equals the recomputed one looks the same, and an exact update time cannot be compared between two runs. Reactions the comparison calls not observable stay unseen.\n",
+"F526": "probe architecture-rules on d9a03d2ef: fragment Metrics 262/262 passed; fragment BaseClass 3/3 passed including 'TheMetricsBaseClass_DoesNotExist'.",
+"F527": "probe backend-tests by class-name fragment, all passed, none matched zero tests: DailyCounts 3, PeriodComparison 8, ProcessBehaviourCharts 4, CycleTimeSamples 4, EstimationCharts 1, StateHistory 11, AgeInState 24, CumulativeStateTime 34, FlowEfficiency 8, NamedCycleTime 44, CycleTimePercentiles 12, Predictability 37, UnitMetrics 385. Printed test names of DailyCounts, PeriodComparison, ProcessBehaviourCharts, CycleTimeSamples and EstimationCharts speak of items, periods, baselines and estimates, not of a metrics service.",
+"F528": "probe metrics-answers-compare ed0d4b561 vs d9a03d2ef: manifest names teams 1,4,5, portfolios 1,4,5, window 2026-07-20..2026-10-17, 366 requests per side, same database digests; 36 answers differ, 330 identical. All printed hunks applied to the base capture and compared field by field: (a) added startedDay, closedDay, currentStateEnteredDay on items (feature-list of all 6 units and other item lists); (b) cycleTimePercentiles and cycleTimePercentilesInfo of team-4 and team-5: four zero percentiles become an empty list; (c) cycleTimePercentilesInfo of team-4, team-5: comparison direction none, period labels and detailRows null; (d) predictabilityScoreInfo of team-4, team-5, portfolio-4, portfolio-5: direction flat to none, currentLabel, previousLabel, currentValue, previousValue, percentageDelta null where base said 0% vs 0%, score 0 unchanged. No other kind of difference. All multiitemforecastpredictabilityscore answers (plain and filtered) identical; predictabilityScoreInfo of team-1 and portfolio-1 identical. The printed output names differing answers and the units compared; identical answers are listed only as request files in the named capture folder.",
+"F529": "probe refresh-answers-compare ed0d4b561 vs d9a03d2ef: 403 answers per side over 10 scenarios, lastUpdated, creationTime, concurrencyToken masked; 220 differ. Captured folders of both sides compared field by field: the only differences are added startedDay, closedDay, currentStateEnteredDay on items and features; parent-placement 2600 compared, 0 different. lastUpdated is present in both sides' item and feature answers with a value that differs per run.",
 "F53": "IHowManyForecaster, IBlackoutPeriodService, IThroughputFilter, ITeamForecastWindow, IAppSettingService, ILighthouseClock",
+"F530": "probe refresh-reactions-compare ed0d4b561 vs d9a03d2ef: VERDICT IDENTICAL for all 3 observable reactions (team refresh recorded in refresh history, 22 Work Items in progress, 5 blocked, both sides; changed download refreshes the connection's teams; deleted team leaves the history). Blocked-period open/close reactions are reported NOT OBSERVABLE on both sides.",
+"F531": "probe backend-tests: UpdateTime 5/5 passed including RefreshUpdateTime_RefreshesLastUpdateTime; TeamDataRefreshed 58/58 passed including that a failing metrics read or save is not rethrown.",
 "F54": "the process-wide Cache of string and object, reached only through MetricsCache",
 "F55": "Application reaches Domain, Contracts and Models; Domain reaches Models, Contracts and the BCL only; no Flow metrics type reaches Forecasting's Application.",
 "F56": "The save of the update time fails in the refresh reaction",
@@ -4799,9 +4858,13 @@
 ],
 "promises": [
 {
+"amendment": {
+"authority": "F520",
+"reason": "F521"
+},
 "id": "P1",
 "kind": "Outcome",
-"text": "F3"
+"text": "F519"
 },
 {
 "id": "P2",

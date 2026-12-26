@@ -1,6 +1,5 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Platform.Host;
 
@@ -35,36 +34,23 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             return request.OwnerType switch
             {
-                OwnerType.Team => ForTeam(services, request.OwnerId),
+                OwnerType.Team => ForLeafUnit(services, request.OwnerId),
                 OwnerType.Portfolio => ForUpperUnit(services, request.OwnerId),
                 _ => null,
             };
         }
 
-        private static OverTimeFillTarget? ForTeam(IServiceProvider services, int teamId)
+        private static OverTimeFillTarget? ForLeafUnit(IServiceProvider services, int leafUnitId)
         {
-            var team = services.GetRequiredService<IUnitReader>().FindTeam(teamId);
-            if (team is null)
+            var leafUnit = services.GetRequiredService<IUnitReader>().FindTeam(leafUnitId);
+            if (leafUnit is null)
             {
                 return null;
             }
 
-            var metrics = services.GetRequiredService<ITeamMetricsService>();
             var workItems = services.GetRequiredService<IWorkItemRepository>();
-            var clock = services.GetRequiredService<ILighthouseClock>();
-            var lastObservedOn = clock.ToInstanceDay(team.UpdateTime);
-            var retention = RetentionEdge.For(lastObservedOn, team);
 
-            return new OverTimeFillTarget(
-                UnitId.Of(team),
-                lastObservedOn,
-                [.. Application.PercentileFamilies.For(team, metrics).Select(retention.Guard)],
-                [.. services.GetRequiredService<IProcessBehaviorSnapshotWriter>().FamiliesFor(team).Select(retention.Guard)],
-                retention.Guard(WithinSleFamilies.For(team, metrics, clock)),
-                () => metrics.InvalidateTeamMetrics(team),
-                () => retention.NoEarlierThanTheEdge(EarliestFinishedDay(
-                    clock,
-                    workItems.EarliestClosedDateOfTeam(teamId))));
+            return For(services, leafUnit, () => workItems.EarliestClosedDateOfTeam(leafUnitId));
         }
 
         private static OverTimeFillTarget? ForUpperUnit(IServiceProvider services, int upperUnitId)
@@ -75,22 +61,28 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 return null;
             }
 
-            var metrics = services.GetRequiredService<IUpperUnitMetricsService>();
             var deliveries = services.GetRequiredService<IFeatureRepository>();
+
+            return For(services, upperUnit, () => deliveries.EarliestClosedDateOfPortfolio(upperUnitId));
+        }
+
+        private static OverTimeFillTarget For(IServiceProvider services, Unit unit, Func<DateTime?> earliestClosed)
+        {
+            var metrics = services.GetRequiredService<IUnitMetrics>();
             var clock = services.GetRequiredService<ILighthouseClock>();
-            var lastObservedOn = clock.ToInstanceDay(upperUnit.UpdateTime);
-            var retention = RetentionEdge.For(lastObservedOn, upperUnit);
+            var lastObservedOn = clock.ToInstanceDay(unit.UpdateTime);
+            var retention = RetentionEdge.For(lastObservedOn, unit);
+            var withinSle = WithinSleFamilies.For(
+                unit, services.GetRequiredService<ILeafUnitItems>(), services.GetRequiredService<IUpperUnitItems>(), clock);
 
             return new OverTimeFillTarget(
-                UnitId.Of(upperUnit),
+                UnitId.Of(unit),
                 lastObservedOn,
-                [.. Application.PercentileFamilies.For(upperUnit, metrics).Select(retention.Guard)],
-                [.. services.GetRequiredService<IProcessBehaviorSnapshotWriter>().FamiliesFor(upperUnit).Select(retention.Guard)],
-                retention.Guard(WithinSleFamilies.For(upperUnit, metrics, clock)),
-                () => metrics.InvalidateUnitMetrics(upperUnit),
-                () => retention.NoEarlierThanTheEdge(EarliestFinishedDay(
-                    clock,
-                    deliveries.EarliestClosedDateOfPortfolio(upperUnitId))));
+                [.. Application.PercentileFamilies.For(unit, metrics).Select(retention.Guard)],
+                [.. services.GetRequiredService<IProcessBehaviorSnapshotWriter>().FamiliesFor(unit).Select(retention.Guard)],
+                retention.Guard(withinSle),
+                () => metrics.DropRemembered(unit),
+                () => retention.NoEarlierThanTheEdge(EarliestFinishedDay(clock, earliestClosed())));
         }
 
         /// <summary>

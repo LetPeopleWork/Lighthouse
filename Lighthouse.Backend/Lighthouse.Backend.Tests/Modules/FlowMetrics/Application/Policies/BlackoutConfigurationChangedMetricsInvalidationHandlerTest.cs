@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Application.Policies;
@@ -10,15 +11,13 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
     public class BlackoutConfigurationChangedMetricsInvalidationHandlerTest
     {
         private Mock<IUnitReader> unitReaderMock;
-        private Mock<ITeamMetricsService> teamMetricsServiceMock;
-        private Mock<IUpperUnitMetricsService> upperUnitMetricsServiceMock;
+        private Mock<IUnitMetrics> unitMetricsMock;
 
         [SetUp]
         public void SetUp()
         {
             unitReaderMock = new Mock<IUnitReader>();
-            teamMetricsServiceMock = new Mock<ITeamMetricsService>();
-            upperUnitMetricsServiceMock = new Mock<IUpperUnitMetricsService>();
+            unitMetricsMock = new Mock<IUnitMetrics>();
 
             unitReaderMock.Setup(x => x.AllTeams()).Returns([]);
             unitReaderMock.Setup(x => x.AllPortfolios()).Returns([]);
@@ -36,8 +35,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             using (Assert.EnterMultipleScope())
             {
-                teamMetricsServiceMock.Verify(x => x.InvalidateTeamMetrics(teamA), Times.Once);
-                teamMetricsServiceMock.Verify(x => x.InvalidateTeamMetrics(teamB), Times.Once);
+                unitMetricsMock.Verify(x => x.DropRemembered(teamA), Times.Once);
+                unitMetricsMock.Verify(x => x.DropRemembered(teamB), Times.Once);
             }
         }
 
@@ -53,8 +52,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             using (Assert.EnterMultipleScope())
             {
-                upperUnitMetricsServiceMock.Verify(x => x.InvalidateUnitMetrics(portfolioA), Times.Once);
-                upperUnitMetricsServiceMock.Verify(x => x.InvalidateUnitMetrics(portfolioB), Times.Once);
+                unitMetricsMock.Verify(x => x.DropRemembered(portfolioA), Times.Once);
+                unitMetricsMock.Verify(x => x.DropRemembered(portfolioB), Times.Once);
             }
         }
 
@@ -66,8 +65,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             using (Assert.EnterMultipleScope())
             {
-                teamMetricsServiceMock.Verify(x => x.InvalidateTeamMetrics(It.IsAny<Team>()), Times.Never);
-                upperUnitMetricsServiceMock.Verify(x => x.InvalidateUnitMetrics(It.IsAny<Portfolio>()), Times.Never);
+                unitMetricsMock.Verify(x => x.DropRemembered(It.IsAny<Team>()), Times.Never);
+                unitMetricsMock.Verify(x => x.DropRemembered(It.IsAny<Portfolio>()), Times.Never);
             }
         }
 
@@ -75,8 +74,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         {
             return new BlackoutConfigurationChangedMetricsInvalidationHandler(
                 unitReaderMock.Object,
-                teamMetricsServiceMock.Object,
-                upperUnitMetricsServiceMock.Object);
+                unitMetricsMock.Object);
         }
     }
 }

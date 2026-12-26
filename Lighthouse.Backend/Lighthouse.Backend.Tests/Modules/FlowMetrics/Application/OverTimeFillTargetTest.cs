@@ -2,7 +2,6 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
-using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Microsoft.Extensions.DependencyInjection;
@@ -132,10 +131,10 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         public void ATeamsPercentileFamilies_ReadNothingForAWindowReachingPastWhatItKeeps_AndReadAWindowStartingOnTheEdge()
         {
             var owner = new Team { Id = OwnerId, UpdateTime = SeenInTheEvening, DoneItemsCutoffDays = ThirtyDays };
-            var metrics = new Mock<ITeamMetricsService>();
-            metrics.Setup(service => service.GetCycleTimePercentilesForTeam(owner, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            var metrics = new Mock<IUnitMetrics>();
+            metrics.Setup(service => service.CycleTimePercentiles(owner, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns([new PercentileValue(50, 4)]);
-            using var services = ServicesKnowing(team: owner, teamMetrics: metrics.Object);
+            using var services = ServicesKnowing(team: owner, unitMetrics: metrics.Object);
 
             var family = OverTimeFillTarget.For(services, new OverTimeFillRequest(OwnerId, OwnerType.Team, []))!
                 .PercentileFamilies.Single(reader => reader.MetricType == MetricType.CycleTime);
@@ -153,10 +152,10 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         public void APortfoliosPercentileFamilies_ReadNothingForAWindowReachingPastWhatItKeeps_AndReadAWindowStartingOnTheEdge()
         {
             var owner = new Portfolio { Id = OwnerId, UpdateTime = SeenInTheEvening, DoneItemsCutoffDays = ThirtyDays };
-            var metrics = new Mock<IUpperUnitMetricsService>();
-            metrics.Setup(service => service.GetCycleTimePercentilesForPortfolio(owner, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            var metrics = new Mock<IUnitMetrics>();
+            metrics.Setup(service => service.CycleTimePercentiles(owner, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns([new PercentileValue(50, 4)]);
-            using var services = ServicesKnowing(portfolio: owner, portfolioMetrics: metrics.Object);
+            using var services = ServicesKnowing(portfolio: owner, unitMetrics: metrics.Object);
 
             var family = OverTimeFillTarget.For(services, new OverTimeFillRequest(OwnerId, OwnerType.Portfolio, []))!
                 .PercentileFamilies.Single(reader => reader.MetricType == MetricType.CycleTime);
@@ -247,7 +246,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
         private static ServiceProvider ServicesKnowing(
             Team? team = null, Portfolio? portfolio = null, List<WorkItem>? workItems = null, List<Feature>? deliveries = null,
-            ITeamMetricsService? teamMetrics = null, IUpperUnitMetricsService? portfolioMetrics = null,
+            IUnitMetrics? unitMetrics = null,
             IReadOnlyList<ProcessBehaviorFamilyReader>? limitFamilies = null)
         {
             var storedItems = new Mock<IWorkItemRepository>();
@@ -265,15 +264,15 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             units.Setup(reader => reader.FindUpperUnit(OwnerId)).Returns(portfolio);
 
             var limitWriter = new Mock<IProcessBehaviorSnapshotWriter>();
-            limitWriter.Setup(writer => writer.FamiliesFor(It.IsAny<Team>())).Returns(limitFamilies ?? []);
-            limitWriter.Setup(writer => writer.FamiliesFor(It.IsAny<Portfolio>())).Returns(limitFamilies ?? []);
+            limitWriter.Setup(writer => writer.FamiliesFor(It.IsAny<Unit>())).Returns(limitFamilies ?? []);
 
             var anHourLaterInLosAngeles = new DateTimeOffset(SeenInTheEvening.AddHours(1));
 
             return new ServiceCollection()
                 .AddSingleton(units.Object)
-                .AddSingleton(teamMetrics ?? Mock.Of<ITeamMetricsService>())
-                .AddSingleton(portfolioMetrics ?? Mock.Of<IUpperUnitMetricsService>())
+                .AddSingleton(unitMetrics ?? Mock.Of<IUnitMetrics>())
+                .AddSingleton(Mock.Of<ILeafUnitItems>())
+                .AddSingleton(Mock.Of<IUpperUnitItems>())
                 .AddSingleton(storedItems.Object)
                 .AddSingleton(storedDeliveries.Object)
                 .AddSingleton(limitWriter.Object)

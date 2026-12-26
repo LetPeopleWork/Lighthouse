@@ -334,9 +334,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             private readonly Mock<IBlockedItemService> blockedRule = new();
 
-            private readonly Mock<ITeamMetricsService> leafMetrics = new();
+            private readonly Mock<ILeafUnitItems> leafUnitItems = new();
 
-            private readonly Mock<IUpperUnitMetricsService> upperMetrics = new();
+            private readonly Mock<IUpperUnitItems> upperUnitItems = new();
 
             private readonly Mock<IWorkItemRepository> workItems = new();
 
@@ -356,8 +356,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 blockedRule.Setup(rule => rule.IsBlocked(It.IsAny<WorkItem>(), It.IsAny<Team>())).Returns((WorkItem item, Team _) => blockedNow.Contains(item.Id));
                 blockedRule.Setup(rule => rule.IsBlocked(It.IsAny<Feature>(), It.IsAny<Portfolio>())).Returns((Feature item, Portfolio _) => blockedNow.Contains(item.Id));
                 workItems.Setup(repository => repository.ItemsOfTeam(1)).Returns(() => items.OfType<WorkItem>().ToList());
-                leafMetrics.Setup(metrics => metrics.GetBlockedEligibleItemsForTeam(It.Is<Team>(team => team.Id == 1))).Returns(() => items.OfType<WorkItem>().Where(item => offeredAsBlockedEligible.Contains(item.Id)).ToList());
-                upperMetrics.Setup(metrics => metrics.GetBlockedEligibleFeaturesForPortfolio(It.Is<Portfolio>(portfolio => portfolio.Id == 1))).Returns(() => items.OfType<Feature>().Where(item => offeredAsBlockedEligible.Contains(item.Id)).ToList());
+                leafUnitItems.Setup(reader => reader.ToDoOrInProgress(It.Is<Team>(team => team.Id == 1))).Returns(() => items.OfType<WorkItem>().Where(item => offeredAsBlockedEligible.Contains(item.Id)).ToList());
+                upperUnitItems.Setup(reader => reader.ToDoOrInProgress(It.Is<Portfolio>(portfolio => portfolio.Id == 1))).Returns(() => items.OfType<Feature>().Where(item => offeredAsBlockedEligible.Contains(item.Id)).ToList());
             }
 
             public Unit Unit { get; }
@@ -432,8 +432,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             {
                 var listed = ids.Select(id => items.Single(item => item.Id == id)).ToList();
 
-                leafMetrics.Setup(metrics => metrics.GetWipSnapshotForTeam(It.Is<Team>(team => team.Id == 1), asOf)).Returns(() => listed.OfType<WorkItem>().ToList());
-                upperMetrics.Setup(metrics => metrics.GetInProgressFeaturesForPortfolio(It.Is<Portfolio>(portfolio => portfolio.Id == 1), asOf)).Returns(() => listed.OfType<Feature>().ToList());
+                leafUnitItems.Setup(reader => reader.InProgressOn(It.Is<Team>(team => team.Id == 1), asOf)).Returns(() => listed.OfType<WorkItem>().ToList());
+                upperUnitItems.Setup(reader => reader.InProgressOn(It.Is<Portfolio>(portfolio => portfolio.Id == 1), asOf)).Returns(() => listed.OfType<Feature>().ToList());
             }
 
             public Reading RebuiltReading(int itemId) => new(itemId, true, kind == Kind.Leaf ? null : StateEnteredAt(itemId));
@@ -538,8 +538,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 services.AddSingleton<IFeatureBlockedTransitionRepository>(featureSpells);
                 services.AddSingleton<IBlockedCountSnapshotRepository>(capturedCounts);
                 services.AddSingleton(blockedRule.Object);
-                services.AddSingleton(leafMetrics.Object);
-                services.AddSingleton(upperMetrics.Object);
+                services.AddSingleton(leafUnitItems.Object);
+                services.AddSingleton(upperUnitItems.Object);
                 services.AddSingleton(workItems.Object);
                 services.AddSingleton(leafStrategy);
                 services.AddSingleton(upperStrategy);

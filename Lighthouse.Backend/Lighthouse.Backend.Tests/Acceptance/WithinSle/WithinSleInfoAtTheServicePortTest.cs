@@ -227,8 +227,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.WithinSle
                 var widget = scope.ServiceProvider.GetRequiredService<IWithinSleInfoQuery>();
 
                 return kind == OwnerKind.Team
-                    ? widget.GetForTeam(scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(ownerId)!, FirstOfNovember, LastOfNovember)
-                    : widget.GetForPortfolio(scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetById(ownerId)!, FirstOfNovember, LastOfNovember);
+                    ? widget.GetFor(scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(ownerId)!, FirstOfNovember, LastOfNovember)
+                    : widget.GetFor(scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetById(ownerId)!, FirstOfNovember, LastOfNovember);
             }
 
             public static void ThenTheWidgetMeasures(WithinSleInfoDto widget, int closed, int within, double sharePercent, int slePercentile, int sleDays)
