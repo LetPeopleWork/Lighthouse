@@ -88,3 +88,17 @@ jobs:
         run: |
           dotnet list Lighthouse.sln package --vulnerable --include-transitive 2>&1 | tee audit.txt
           ! grep -q "has the following vulnerable packages" audit.txt
+
+  test-time-budget:
+    name: Test-time budget script
+    if: inputs.backend == 'true' || inputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Both verify jobs end with this check; its own tests run here, so they do not wait for them.
+      - name: Test the budget check
+        run: |
+          python3 --version
+          python3 -m unittest discover -s Scripts/test-timings/tests

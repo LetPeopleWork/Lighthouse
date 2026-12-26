@@ -338,7 +338,7 @@ test('a .github that cannot be read fails the check instead of passing it', asyn
 // step receives the seed through the environment and reads it as a variable, whatever value a
 // caller passes.
 const testStepOf = (action) => {
-	const start = action.indexOf('- name: Test Frontend and Sonar report');
+	const start = action.indexOf('- name: Test Frontend');
 	assert.notEqual(start, -1, 'the test step is missing from the build-frontend action');
 	const rest = action.slice(start + 1);
 	const next = rest.search(/\n {4}- name: /);

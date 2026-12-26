@@ -51,16 +51,6 @@ jobs:
       with:
         fetch-depth: '0'
 
-    - name: Remove Frontend sonar-project.properties
-      run: |
-        rm ./Lighthouse.Frontend/sonar-project.properties
-
-    - name: Set up JDK 17
-      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-      with:
-        java-version: 17
-        distribution: 'zulu'
-
     - name: Write private key to file
       run: echo "${{ secrets.LIGHTHOUSE_LICENSE_PRIVATE_KEY }}" > private_key.pem
 
@@ -76,22 +66,6 @@ jobs:
         restore-keys: |
           ${{ runner.os }}-nuget-
 
-    - name: Install SonarCloud scanner
-      run: |
-        dotnet tool install --global dotnet-sonarscanner
-
-    - name: Begin SonarCloud analysis
-      run: |
-        dotnet sonarscanner begin \
-          /k:"LetPeopleWork_Lighthouse" \
-          /o:"letpeoplework" \
-          /d:sonar.token="${{ secrets.SONAR_TOKEN }}" \
-          /d:sonar.host.url="https://sonarcloud.io" \
-          /d:sonar.sources="Lighthouse.Backend" \
-          /d:sonar.language="cs" \
-          /d:sonar.cs.vstest.reportsPaths="**/TestResults/*.trx" \
-          /d:sonar.exclusions="**/Lighthouse.Migrations.Sqlite/**,**/Lighthouse.Migrations.Postgres/**,**/Lighthouse.Frontend/**,**/Lighthouse.EndToEndTests/**,Lighthouse.Frontend/**,Lighthouse.EndToEndTests/**,Scripts/**,tools/**,**/.github/**,**/.vscode/**,**/docs/**,chart/**,.githooks/**,.claude/**,.nwave/**"
-    
     - name: Build Backend (composite)
       uses: ./.github/actions/build-backend
       with:
@@ -181,22 +155,6 @@ jobs:
         name: test-timings-backend
         path: test-timings-backend.csv
         if-no-files-found: warn
-
-    - name: End SonarCloud analysis
-      run: |
-        dotnet sonarscanner end /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
-
-    - name: Upload Sonar report metadata
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      with:
-        name: sonar-report-backend
-        path: .sonarqube/out/.sonar/report-task.txt
-
-    # The budget check's own tests run apart from the budget step, so the switch below never reaches them.
-    - name: Test the budget check
-      run: |
-        python3 --version
-        python3 -m unittest discover -s Scripts/test-timings/tests
 
     # A test class over its time budget fails the build. The limits were measured on plain runs.
     # The step is skipped when the tests failed, so a failed run gets no budget verdict.

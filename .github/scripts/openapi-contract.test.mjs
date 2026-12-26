@@ -422,6 +422,17 @@ describe('The contract check and the dependency audits run in a workflow beside 
 		const without = waitingForSonar.filter(([, job]) => !job.needs.includes(checksName)).map(([name]) => name);
 		assert.deepEqual(without, [], `WHAT: jobs that wait for Sonar but not for the checks: ${without.join(', ')}. WHY: a refused contract would still be packaged and released. HOW: add the checks job to their needs.`);
 	});
+
+	test('leave every packaging job that waits for the Sonar gates waiting for the tests too', () => {
+		const jobs = jobsOf(workflowLines('ci.yml'));
+		const verifyJobs = ['frontend', 'backend'];
+		const without = [...jobs]
+			.filter(([, job]) => job.needs.includes('sonar-gates'))
+			.filter(([, job]) => !verifyJobs.every((name) => job.needs.includes(name)))
+			.map(([name]) => name);
+
+		assert.deepEqual(without, [], `WHAT: jobs that wait for Sonar but not for the frontend and backend tests: ${without.join(', ')}. WHY: Sonar runs beside the tests, so it can be green while they fail. HOW: add frontend and backend to their needs.`);
+	});
 });
 
 // Swashbuckle closes almost every answer object (additionalProperties: false), so oasdiff would

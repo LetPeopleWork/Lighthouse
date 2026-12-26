@@ -3,7 +3,7 @@ description: "Composite action to build and test the frontend with fixed tool ve
 
 inputs:
   run-tests:
-    description: "Run tests and Sonar analysis (true/false)"
+    description: "Run tests (true/false)"
     required: false
     default: 'true'
   sbom-version:
@@ -68,7 +68,7 @@ runs:
       run: pnpm run build
       working-directory: ./Lighthouse.Frontend
 
-    - name: Test Frontend and Sonar report
+    - name: Test Frontend
       if: ${{ inputs.run-tests == 'true' }}
       shell: bash
       run: |
@@ -83,20 +83,3 @@ runs:
       env:
         CI: true
         SHUFFLE_SEED: ${{ inputs.shuffle-seed }}
-
-    - name: Setup Sonar cache
-      if: ${{ inputs.run-tests == 'true' }}
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ~/.sonar/cache
-        key: ${{ runner.os }}-sonar
-        restore-keys: |
-          ${{ runner.os }}-sonar
-
-    - name: Frontend SonarCloud
-      if: ${{ inputs.run-tests == 'true' }}
-      uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0
-      env:
-        SONAR_TOKEN: ${{ env.SONAR_TOKEN }}
-      with:
-        projectBaseDir: ./Lighthouse.Frontend

@@ -2,21 +2,12 @@
 
 This directory contains minimal composite actions used across Lighthouse CI workflows:
 
-- `build-frontend` - builds frontend with the Node version from `.nvmrc` and the pnpm version from `packageManager`, with optional SonarCloud.
-- `build-backend` - builds backend using .NET 11 and JDK 17; can publish self-contained outputs for common targets.
+- `build-frontend` - builds frontend with the Node version from `.nvmrc` and the pnpm version from `packageManager`, and runs its tests when `run-tests` is set.
+- `build-backend` - builds backend using .NET 11; can publish self-contained outputs for common targets.
 - `package-app` - builds frontend & backend and uploads artifacts used for releases.
 
 Notes:
-- `build-frontend` requires a Sonar token if `run-tests` is enabled. Pass it from workflows using the step-level env, e.g.:
-
-```yaml
-- name: Build Frontend (composite)
-  uses: ./.github/actions/build-frontend
-  with:
-    run-tests: 'true'
-  env:
-    SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-```
+- SonarCloud is not part of the build actions. `ci_sonar_gates.yml` analyses the changed stacks in one job beside the tests.
 
 Design principles:
 - Minimal inputs: versions and paths are embedded in the composite actions to keep callers simple.

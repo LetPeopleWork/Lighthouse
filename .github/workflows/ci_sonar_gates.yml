@@ -3,46 +3,118 @@ name: Verify SonarCloud Quality Gates
 on:
   workflow_call:
     inputs:
-      frontend-ran:
-        type: boolean
+      backend:
         required: true
-      backend-ran:
-        type: boolean
+        type: string
+      frontend:
         required: true
+        type: string
 
+# Analyses the changed stacks beside the tests, waits for each quality gate and fails with it.
 jobs:
   sonar-gates:
-    if: inputs.frontend-ran || inputs.backend-ran
+    if: inputs.frontend == 'true' || inputs.backend == 'true'
     runs-on: ubuntu-latest
     steps:
-      - name: Download Frontend Sonar report
-        if: inputs.frontend-ran
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          name: sonar-report-frontend
-          path: ./Lighthouse.Frontend/.scannerwork/
+          fetch-depth: '0'
 
-      - name: Wait for Frontend Quality Gate
-        if: inputs.frontend-ran
-        uses: sonarsource/sonarqube-quality-gate-action@7a5fffe8e523c40e0c740b6bc2712ab503e52efa # v1.2.1
-        timeout-minutes: 5
+      - name: Setup pnpm
+        if: inputs.frontend == 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          scanMetadataReportFile: ./Lighthouse.Frontend/.scannerwork/report-task.txt
+          package_json_file: Lighthouse.Frontend/package.json
+          run_install: false
+
+      - name: Use Node.js
+        if: inputs.frontend == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+          cache-dependency-path: './Lighthouse.Frontend/pnpm-lock.yaml'
+
+      # The rules that read types need the packages and the types generated from the GraphQL schema.
+      - name: Install dependencies and generate types
+        if: inputs.frontend == 'true'
+        working-directory: ./Lighthouse.Frontend
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm generate
+
+      - name: Setup Sonar cache
+        if: inputs.frontend == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: |
+            ${{ runner.os }}-sonar
+
+      # A failed gate lets the backend analysis run first, so one run shows both answers. The last step fails the job.
+      - name: Analyse Frontend and wait for its quality gate
+        id: frontend
+        if: inputs.frontend == 'true'
+        continue-on-error: true
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-
-      - name: Download Backend Sonar report
-        if: inputs.backend-ran
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: sonar-report-backend
-          path: .sonarqube/out/.sonar/
+          projectBaseDir: ./Lighthouse.Frontend
+          args: -Dsonar.qualitygate.wait=true
 
-      - name: Wait for Backend Quality Gate
-        if: inputs.backend-ran
-        uses: sonarsource/sonarqube-quality-gate-action@7a5fffe8e523c40e0c740b6bc2712ab503e52efa # v1.2.1
-        timeout-minutes: 5
+      # The scanner for .NET refuses to run while it finds a sonar-project.properties file.
+      - name: Remove Frontend sonar-project.properties
+        if: inputs.backend == 'true'
+        run: rm ./Lighthouse.Frontend/sonar-project.properties
+
+      - name: Set up JDK 17
+        if: inputs.backend == 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          scanMetadataReportFile: .sonarqube/out/.sonar/report-task.txt
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          java-version: 17
+          distribution: 'zulu'
+
+      - name: Cache NuGet packages
+        if: inputs.backend == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Lighthouse.Backend/**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Install SonarCloud scanner
+        if: inputs.backend == 'true'
+        run: dotnet tool install --global dotnet-sonarscanner
+
+      - name: Begin SonarCloud analysis
+        if: inputs.backend == 'true'
+        run: |
+          dotnet sonarscanner begin \
+            /k:"LetPeopleWork_Lighthouse" \
+            /o:"letpeoplework" \
+            /d:sonar.token="${{ secrets.SONAR_TOKEN }}" \
+            /d:sonar.host.url="https://sonarcloud.io" \
+            /d:sonar.qualitygate.wait=true \
+            /d:sonar.sources="Lighthouse.Backend" \
+            /d:sonar.language="cs" \
+            /d:sonar.exclusions="**/Lighthouse.Migrations.Sqlite/**,**/Lighthouse.Migrations.Postgres/**,**/Lighthouse.Frontend/**,**/Lighthouse.EndToEndTests/**,Lighthouse.Frontend/**,Lighthouse.EndToEndTests/**,Scripts/**,tools/**,**/.github/**,**/.vscode/**,**/docs/**,chart/**,.githooks/**,.claude/**,.nwave/**"
+
+      - name: Build Backend (composite)
+        if: inputs.backend == 'true'
+        uses: ./.github/actions/build-backend
+        with:
+          publish: 'false'
+
+      - name: Analyse Backend and wait for its quality gate
+        if: inputs.backend == 'true'
+        run: dotnet sonarscanner end /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+
+      - name: Fail when the Frontend analysis or its quality gate failed
+        if: always() && steps.frontend.outcome == 'failure'
+        run: |
+          echo "::error::The Frontend SonarCloud analysis or its quality gate failed. See the step 'Analyse Frontend and wait for its quality gate'."
+          exit 1

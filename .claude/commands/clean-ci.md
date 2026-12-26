@@ -135,7 +135,7 @@ For each failed job:
 
 ## Step 5 — SonarCloud quality gate failed
 
-The `sonar-gates` job (`ci_sonar_gates.yml`) is the gate. Diagnose it with the **SonarQube CLI** (`sonar`, authed via the `SONARQUBE_CLI_*` env vars) — no MCP server needed, and the CLI costs far fewer tokens. All commands are `Bash`. Swap `<key>` for `LetPeopleWork_Lighthouse` (backend) or `LetPeopleWork_Lighthouse_Frontend` (frontend), and `<branch>` for `main` (or the run's ref).
+The `sonar-gates` job (`ci_sonar_gates.yml`) is the gate. It runs beside the tests, analyses the frontend and then the backend (each only when it changed), waits for each quality gate, and names the stack in the step that failed. Diagnose it with the **SonarQube CLI** (`sonar`, authed via the `SONARQUBE_CLI_*` env vars) — no MCP server needed, and the CLI costs far fewer tokens. All commands are `Bash`. Swap `<key>` for `LetPeopleWork_Lighthouse` (backend) or `LetPeopleWork_Lighthouse_Frontend` (frontend), and `<branch>` for `main` (or the run's ref).
 
 1. Check both projects' gate status:
    ```bash
