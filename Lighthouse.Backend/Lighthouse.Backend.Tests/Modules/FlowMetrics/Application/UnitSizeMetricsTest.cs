@@ -311,7 +311,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
         private readonly ServiceProvider services;
 
-        public UnitWorld(ItemSizes? sizes = null)
+        public UnitWorld(ItemSizes? sizes = null, IHowManyForecaster? forecaster = null)
         {
             LeafUnit = WithTheSameSettings(new Team { Id = SharedNumber, Name = "Leaf unit 3" });
             UpperUnit = WithTheSameSettings(new Portfolio { Id = SharedNumber, Name = "Upper unit 3" });
@@ -327,7 +327,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 .AddSingleton(MetricsServiceBuilder.CachesOfTheirOwn())
                 .AddSingleton<ILighthouseClock>(Clock)
                 .AddSingleton<IThroughputFilter>(Filter)
-                .AddSingleton<IHowManyForecaster>(new TenFinishedItemsScoreOne())
+                .AddSingleton(forecaster ?? new TenFinishedItemsScoreOne())
                 .AddSingleton<ITeamForecastWindow, ForecastWindowFromTheTeam>()
                 .AddMetricsServices()
                 .BuildServiceProvider();
@@ -342,6 +342,10 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         public FakeLighthouseClock Clock { get; } = new(new DateTimeOffset(2026, 3, 20, 10, 0, 0, TimeSpan.Zero), TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich"));
 
         public LeafUnitFilter Filter { get; } = new();
+
+        public List<BlackoutPeriod> BlackoutDays { get; } = [new(new DateOnly(2026, 3, 6), new DateOnly(2026, 3, 6), "Company day")];
+
+        public Mock<IFeatureRepository> FeatureStore { get; } = new();
 
         public int Warnings => warnings.Count;
 
@@ -484,7 +488,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
         private IFeatureRepository Features()
         {
-            var repository = new Mock<IFeatureRepository>();
+            var repository = FeatureStore;
             repository.AnswersPortfolioReadsFrom(() => features);
             repository.Setup(r => r.GetAll()).Returns(() => features);
             repository
@@ -506,11 +510,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             return repository.Object;
         }
 
-        private static IBlackoutPeriodService TheCalendar()
+        private IBlackoutPeriodService TheCalendar()
         {
             var calendar = new Mock<IBlackoutPeriodService>();
             calendar.Setup(service => service.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
-                .Returns([new BlackoutPeriod(new DateOnly(2026, 3, 6), new DateOnly(2026, 3, 6), "Company day")]);
+                .Returns(() => [.. BlackoutDays]);
             return calendar.Object;
         }
 

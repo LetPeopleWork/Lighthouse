@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
                 workItemRepositoryMock.Object,
                 blackoutPeriodServiceMock.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(FixedInstant),
-                Mock.Of<ITeamMetricsService>(),
+                Mock.Of<ISleRisk>(),
                 forecastsTheReaderIsShown,
                 Mock.Of<ILogger<WriteBackTriggerService>>());
         }
@@ -158,7 +158,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
                 workItemRepositoryMock.Object,
                 realBlackouts,
                 new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(FixedInstant),
-                Mock.Of<ITeamMetricsService>(),
+                Mock.Of<ISleRisk>(),
                 forecastsTheReaderIsShown,
                 Mock.Of<ILogger<WriteBackTriggerService>>());
             var portfolio = PortfolioWithForecastedFeature(WorkingDaysToCompletion);

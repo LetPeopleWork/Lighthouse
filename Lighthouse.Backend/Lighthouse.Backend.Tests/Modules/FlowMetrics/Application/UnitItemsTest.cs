@@ -5,6 +5,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
+using Lighthouse.Backend.Modules.FlowMetrics.Application.Policies;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
@@ -46,8 +47,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private const string RememberedMetric = "Throughput_2026-07-27_2026-07-29";
 
         private const string Recalculated = "calculated again";
-
-        private const string TheReactionToARefresh = "LeafUnitRefreshedMetricsUpdateHandler";
 
         private const string RefreshedBefore = "2026-07-31 08:00";
 
@@ -348,7 +347,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private List<IReadOnlyList<WorkItemBase>> WhenTheItemsAreAskedFor(Level level)
         {
             using var scope = harness.NewScope();
-            var type = TypeNamed("UnitItems", "answers the items of a unit on any level, each with its state changes");
+            var type = typeof(UnitItems);
             var unit = UnitOn(level, scope.ServiceProvider);
             var questions = PublicMethodsOf(type)
                 .Where(method => typeof(IEnumerable<WorkItemBase>).IsAssignableFrom(method.ReturnType) && method.GetParameters() is [{ ParameterType: var only }] && only == typeof(Unit))
@@ -364,7 +363,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private List<string> WhenTheThroughputIsAskedFor(Level level, ThroughputFilterMode? mode)
         {
             using var scope = harness.NewScope();
-            var type = TypeNamed("IUnitThroughput", "answers the throughput of a unit on any level");
+            var type = typeof(IUnitThroughput);
             var unit = UnitOn(level, scope.ServiceProvider);
             var unitThroughput = Registered(scope.ServiceProvider, type);
 
@@ -497,12 +496,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 : context.Portfolios.Single(unit => unit.Id == SharedNumber);
         }
 
-        // The classes are found by name and their methods by what they take and return, so that a missing one is a
-        // failed check that says what is missing instead of a test project that does not compile.
-        private static Type TypeNamed(string name, string purpose, string folder = "")
-            => typeof(UnitMetricsCaches).Assembly.GetType($"{typeof(UnitMetricsCaches).Namespace}{folder}.{name}")
-                ?? throw new AssertionException($"{name} does not exist. Add it to {typeof(UnitMetricsCaches).Namespace}{folder}: it {purpose}.");
-
+        // The methods are found by what they take and return, so that every answer of this shape is asked and compared.
         private static object Registered(IServiceProvider services, Type type)
             => services.GetService(type)
                 ?? throw new AssertionException($"{type.Name} is not registered. Register it with the other parts of the metrics services, in the module and in the shared wiring of the tests.");
@@ -546,8 +540,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         private static IDomainEventHandler<TeamDataRefreshed> TheReaction(IServiceProvider services)
-            => ActivatorUtilities.CreateInstance(services, TypeNamed(TheReactionToARefresh, "drops the metrics of a refreshed leaf unit, sets its update time and saves it", ".Policies")) as IDomainEventHandler<TeamDataRefreshed>
-                ?? throw new AssertionException($"{TheReactionToARefresh} does not react to the refresh of a leaf unit.");
+            => ActivatorUtilities.CreateInstance<LeafUnitRefreshedMetricsUpdateHandler>(services);
 
         private void Register(IServiceCollection services)
         {

@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         private const int ShortestCredibleDurationMilliseconds = 25;
 
         private Mock<IFeatureRepository> featureRepositoryMock;
-        private Mock<ITeamMetricsService> teamMetricsServiceMock;
+        private Mock<ILeafUnitCreatedItems> createdItemsMock;
         private Mock<IForecastThroughput> forecastThroughputMock;
         private Mock<ILogger<ForecastService>> loggerMock;
         private Mock<IPortfolioRepository> portfolioRepositoryMock;
@@ -55,7 +55,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         public void Setup()
         {
             featureRepositoryMock = new Mock<IFeatureRepository>();
-            teamMetricsServiceMock = new Mock<ITeamMetricsService>();
+            createdItemsMock = new Mock<ILeafUnitCreatedItems>();
             forecastThroughputMock = new Mock<IForecastThroughput>();
             loggerMock = new Mock<ILogger<ForecastService>>();
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
@@ -177,7 +177,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var itemCreationRunChart = new RunChartData(RunChartDataGenerator.GenerateRunChartData([2, 0, 0, 5, 1, 3, 2, 4, 0, 0, 1, 1, 2, 4, 0, 0, 0, 1, 0, 1, 2, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0]));
             var team = CreateTeam(1, [1]);
 
-            teamMetricsServiceMock.Setup(x => x.GetCreatedItemsForTeam(team, workItemTypes, startDate, endDate)).Returns(itemCreationRunChart);
+            createdItemsMock.Setup(x => x.Of(team, workItemTypes, startDate, endDate)).Returns(itemCreationRunChart);
 
             var subject = CreateSubjectWithRealThroughput();
             var itemCreationForecast = subject.PredictWorkItemCreation(team, workItemTypes, startDate, endDate, daysToForecast);
@@ -949,12 +949,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private ForecastService CreateSubjectWithPersistentThroughput(TimeProvider timeProvider)
         {
-            return new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated), loggerMock.Object, teamMetricsServiceMock.Object, forecastThroughputMock.Object, featureRepositoryMock.Object, new ForecastsKeptOnTheFeatures(featureRepositoryMock.Object), fingerprintStoreMock.Object, new NothingWaitsForAnything(), new ForecastSimulation(new DrawsTheSameNumberEveryTime(), ForecastSimulationLimits.Default), timeProvider, UnitsOfTheTeams.Of(teamsCreated.Values));
+            return new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated), loggerMock.Object, createdItemsMock.Object, forecastThroughputMock.Object, featureRepositoryMock.Object, new ForecastsKeptOnTheFeatures(featureRepositoryMock.Object), fingerprintStoreMock.Object, new NothingWaitsForAnything(), new ForecastSimulation(new DrawsTheSameNumberEveryTime(), ForecastSimulationLimits.Default), timeProvider, UnitsOfTheTeams.Of(teamsCreated.Values));
         }
 
         private ForecastService CreateSubjectWithRealThroughput()
         {
-            return new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated), Mock.Of<ILogger<ForecastService>>(), teamMetricsServiceMock.Object, forecastThroughputMock.Object, featureRepositoryMock.Object, new ForecastsKeptOnTheFeatures(featureRepositoryMock.Object), fingerprintStoreMock.Object, new NothingWaitsForAnything(), new ForecastSimulation(new DrawsAfreshEveryTime(), ForecastSimulationLimits.Default), TimeProvider.System, UnitsOfTheTeams.Of(teamsCreated.Values));
+            return new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated), Mock.Of<ILogger<ForecastService>>(), createdItemsMock.Object, forecastThroughputMock.Object, featureRepositoryMock.Object, new ForecastsKeptOnTheFeatures(featureRepositoryMock.Object), fingerprintStoreMock.Object, new NothingWaitsForAnything(), new ForecastSimulation(new DrawsAfreshEveryTime(), ForecastSimulationLimits.Default), TimeProvider.System, UnitsOfTheTeams.Of(teamsCreated.Values));
         }
 
         /// <summary>
@@ -964,7 +964,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         {
             return new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated),
                 Mock.Of<ILogger<ForecastService>>(),
-                teamMetricsServiceMock.Object,
+                createdItemsMock.Object,
                 forecastThroughputMock.Object,
                 featureRepositoryMock.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(featureRepositoryMock.Object),

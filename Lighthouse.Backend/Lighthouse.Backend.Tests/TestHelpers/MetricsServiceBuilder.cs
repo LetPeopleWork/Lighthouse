@@ -59,6 +59,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 Clock);
         }
 
+        public UnitThroughput ForThroughput() => ThroughputRememberedIn(CachesOfTheirOwn());
+
         public TeamMetricsService ForLeafUnits()
         {
             var caches = CachesOfTheirOwn();

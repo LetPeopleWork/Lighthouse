@@ -1,7 +1,6 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 
-namespace Lighthouse.Backend.Modules.FlowMetrics.Application
+namespace Lighthouse.Backend.Modules.FlowMetrics.Contracts
 {
     /// <summary>The lists of the Work Items themselves that other classes ask of a leaf unit.</summary>
     public interface ILeafUnitItems

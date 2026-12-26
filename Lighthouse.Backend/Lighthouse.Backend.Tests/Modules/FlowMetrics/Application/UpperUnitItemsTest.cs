@@ -1,3 +1,4 @@
+using System.Globalization;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
@@ -107,6 +108,33 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Assert.That(Plain(), Is.EqualTo("2 [7=7 8=8], 4 [7=2 8=7], 6 [7=3 8=3]"));
                 Assert.That(Named(), Is.EqualTo("2 [7=7], 4 [7=2], 6 [7=3]"));
             }
+        }
+
+        [TestCase(UnitLevel.Leaf)]
+        [TestCase(UnitLevel.Upper)]
+        public void The_items_still_to_be_finished_are_those_to_do_or_in_progress(UnitLevel level)
+        {
+            world.AddWorkItem(11, At(3, 1));
+            world.AddWorkItem(12, At(3, 1), [("Build", At(3, 2))]);
+            world.AddWorkItem(13, At(3, 1), [("Build", At(3, 2)), ("Closed", At(3, 3))]);
+            world.AddUpperFeatureThatWent(6, At(3, 1));
+
+            var open = level == UnitLevel.Leaf
+                ? world.Get<ILeafUnitItems>().ToDoOrInProgress(world.LeafUnit).Select(item => item.Id)
+                : Items.ToDoOrInProgress(world.UpperUnit).Select(item => item.Id);
+
+            Assert.That(string.Join(", ", open.Order()), Is.EqualTo(level == UnitLevel.Leaf ? "11, 12" : "1, 3, 6"));
+        }
+
+        [Test]
+        public void The_state_of_a_day_is_the_last_one_entered_by_then_and_an_item_without_one_is_left_out()
+        {
+            Feature[] items = [new() { Id = 1 }, new() { Id = 2 }, new() { Id = 3 }, world.AddUpperFeatureThatWent(6, At(3, 1))];
+
+            var states = Items.StatesOn(At(3, 11), world.UpperUnit, items);
+
+            Assert.That(string.Join(", ", states.OrderBy(state => state.Key).Select(state => string.Create(CultureInfo.InvariantCulture, $"{state.Key} {state.Value.State} {state.Value.StateCategory} {state.Value.EnteredAt:MM-dd HH:mm}"))),
+                Is.EqualTo("1 Build Doing 03-08 09:00, 2 Closed Done 03-10 09:00"), "3 moved after the day and 6 never moved.");
         }
 
         private static DateTime At(int month, int day, int hour = 9, int minute = 0) => UnitWorld.At(month, day, hour, minute);

@@ -1,0 +1,325 @@
+# Feature Delta: story-6963-flow-metrics-on-graphql
+
+**ADO**: Story #6963 *Flow metrics move to GraphQL*, under Epic #6959. Needs #6378 (one metrics service for every unit). Epic #6299
+*Custom Metric Reports* waits for it.
+
+**Read first**: ADR-301 (rules for every module), ADR-302 (one metrics service), and
+`docs/feature/epic-6959-graphql-foundation-and-reports/feature-delta.md` (G1 to G10).
+
+## Wave: DISCUSS / Request (verbatim)
+
+Maintainer, 2026-12-26:
+
+> lets do 6378 waves first (everything pre-deliver), adn then do this epic waves (up until pre-deliver). aight?
+
+Read by the host as #6963: #6378 is already in DELIVER, and #6963 is the Story between it and Epic #6299.
+
+Story #6963:
+
+> Dashboards and reports: each chart declares the fields it needs, so that a report can reuse it. The module's frontend code lives in
+> its own folder and uses the generated types; its hand-written API models and REST service go away. Its queries and mutations, with
+> its own schema types and real enums, live in the backend module. Its non-HTTP logic leaves the controllers and DTOs first. Its REST
+> endpoints are marked deprecated.
+
+## Wave: DISCUSS / What the code shows (2026-12-26)
+
+Read on `origin/main` (`b64c6af2e`) and on the branch of #6378 (`dcbbd0701`), whose second half is still being built.
+
+- **79 REST reads, no change operations**: 37 for a Team, 39 for a Portfolio, 3 for a Team's Feature sizes. 33 exist for both levels.
+- **One hook loads the whole Metrics tab** (`hooks/useMetricsData.ts`, 785 lines), and one function draws every widget
+  (`widgetNodes.tsx`, 571 lines). A chart cannot be used outside the tab today. Each request already has its own loading and failure state.
+- **The answers are used outside the tab too**: the forecast view and the backtest of a Team read them
+  (`TeamForecastView.tsx`, `BacktestForecaster.tsx`).
+- **Logic in the controllers**: whether an item is blocked, staleness, estimates, the day an age is counted to, blackout days, and
+  which units a reader may open. It must leave them first.
+- **GraphQL answers are not compressed**; REST reads are. Reports did not mind (a few kilobytes). Lists of items are larger.
+- **Real differences between levels**: SLE risk, Features worked on and forecast inputs exist for the leaf unit only; the process
+  behaviour chart of sizes and size against estimate exist above it only (ADR-302, L7 and L8).
+
+## Wave: DISCUSS / Decisions
+
+| # | Decision | Status |
+|---|---|---|
+| F1 | Nothing changes for the user: same charts, numbers, words, loading and failure looks | Confirmed (G5 of the Epic) |
+| F2 | A metric exists once, for a unit on any level. Where a level does not have it, the answer says so; the screen hides it as today | Confirmed in principle (G3, G4); the form is for DESIGN |
+| F3 | Metrics that are missing on a level (F2) are not added here | Proposed; ADR-302 already calls them missing features outside #6378 |
+| F4 | One slow or failed chart never holds up another | Confirmed (F1: it is so today) |
+| F5 | GraphQL answers get compressed, or DESIGN shows with measurements that it is not needed | Proposed |
+| F6 | The move goes chart group by chart group. In between, the tab reads some charts over REST and some over GraphQL. Every slice can be released | Confirmed (G1) |
+| F7 | A chart that moved has no switch back to REST. Its REST addresses stay, deprecated and frozen, until #6969 | Confirmed (G8, G9) |
+| F8 | **Charts stand alone.** Each chart brings its own query, loading look and failure look, and works anywhere given a unit and a range, so #6299 can place it in a report | Confirmed (maintainer, 2026-12-26) |
+| F9 | One Story, two nwdes features (parts A and B below), as for #6378. #6299 waits for the whole Story | Confirmed (maintainer, 2026-12-26) |
+
+## Wave: DISCUSS / Promises
+
+| # | Promise |
+|---|---|
+| P1 | Every chart and tile of the Metrics tab shows the same numbers as before, on every level |
+| P2 | Someone who may not read a unit gets "not allowed" and no numbers, whether or not the unit exists |
+| P3 | Someone who may read gets "not found" for a unit number that does not exist on the named level |
+| P4 | A range whose start is after its end is refused, as today |
+| P5 | Time in one state without naming the state is refused, as today |
+| P6 | A chart whose data cannot be loaded says so, and the others still show |
+| P7 | An answer for an earlier range or unit never appears under the current one |
+| P8 | A list that leaves out items the reader may not open still says how many were left out |
+| P9 | The forecast view and the backtest of a Team work as before |
+| P10 | The REST addresses answer as before, and are marked deprecated |
+
+**Exploration judgment:** skipped for all promises. No behaviour is new; refusals, late answers and hidden items exist and are tested today.
+
+## Wave: DISCUSS / Slices (the cut is confirmed, F9; the content per slice is for DESIGN)
+
+Too large for one nwdes feature (at most five slices), so two:
+
+| Slice | What the user sees over GraphQL, on any level | Size |
+|---|---|---|
+| **A1** (skeleton) | Throughput: the chart and its tile, and Arrivals, which the tile compares with. Brings the module folder, the compression answer and the pattern every later chart follows | L |
+| **A2** | WIP over time, items in progress, Total Work Item Age, predictability | M |
+| **A3** | Cycle Time and Work Item Age: scatterplot, percentiles, outliers, named Cycle Times, SLE, age per state | L |
+| **A4** | Process behaviour charts and the charts over time | M |
+| **B1** | Time per state with its drill-down, flow efficiency, blocked items and their history | M |
+| **B2** | Feature sizes and estimates | M |
+| **B3** | What only a leaf unit has: Features in progress and worked on, SLE risk, forecast inputs. Then the old service goes and all REST addresses are marked deprecated | M |
+
+## Wave: DISCUSS / Not in this Story
+
+Charts in reports (#6299); new metrics or metrics added to a level; the forecasts themselves and other modules; removing REST (#6969);
+any change of a chart's look.
+
+### DISCUSS checklist
+
+| Item | Answer |
+|---|---|
+| RBAC impact | No new permission. The unit read guard of ADR-301 on every new field. What a reader may not open inside a list stays hidden (P8) |
+| Lighthouse-Clients CLI / MCP | None. REST stays for them until #6969 |
+| Website marketing surface | N/A, because users see no change |
+| Context map (ADR-270) | Flow metrics. No new concept, term or domain event. Whether the lists need a new edge (estimates, forecasts, readable units) is for DESIGN |
+| UI surface (ADR-271) | N/A, because no screen moves |
+| Improvement backlog | #6378 comes first and is in progress. #6380 does not touch this module's answers. The Epic's own check (2026-12-23) found nothing else |
+
+## Wave: DESIGN / Decisions (accepted by the maintainer, 2026-12-26)
+
+Records: ADR-304 (a chart stands alone) and an amendment to ADR-301 (compression). Designed against the #6378 branch at `dcbbd0701`;
+names from its unfinished slices (B2 to B4) are checked again before DELIVER.
+
+| # | Decision | Why |
+|---|---|---|
+| D1 | **One entry per question about time**: `Unit.flowMetrics(from, to)` for a range and `Unit.flowMetricsOn(day)` for a single day. Every metric is a field below one of them | The access check and "start is after end" each sit in one place instead of in 60 methods |
+| D2 | A range that starts after it ends, and a drill-down without a state, are errors with the code `invalid-request`, not refusals in the answer | The app never sends them. Same choice as X2 of #6970 |
+| D3 | **A metric a level does not have is a field that answers null.** Null means "not available on this level", an empty list means "nothing in this range". The Metrics tab keeps its list of which widget a level has and asks nothing for the others | One set of fields for every level (G3, G4). Deciding by the answer would show a spinner and then take the tile away |
+| D4 | **One row type, `FlowItem`**, for the items of every level. It says whether the row is a Feature. `size`, `owningUnitName` and forecasts are filled for Features on every level and null for Work Items. On a leaf unit, `size` is that unit's own share of the Feature, as today | Today two DTOs per answer say the same thing. Leaf units show Features too, in their size chart and Features in progress |
+| D5 | **An answer over days lists each item once** and per day only the ids. The frontend rebuilds today's shape from it | WIP over time repeats an item for every day it was open; that is the largest answer |
+| D6 | The forecasts of an item are a field that **Forecasting adds to `FlowItem` by name**, loaded for all rows at once. It reads its row through `IFlowItemKey` in Flow metrics' `Contracts`, which gives the Feature's id or none. Without one the answer is null | Flow metrics may not depend on Forecasting (its list of allowed edges is empty and stays so); Forecasting may use Flow metrics' Contracts. Work Items and Features are numbered separately, so an id alone would give Work Item 42 the dates of Feature 42 |
+| D7 | Process behaviour charts and estimate against Cycle Time **bring the items behind their points** | Today a click on a point looks the item up in the answers of other charts, so such a chart cannot stand alone |
+| D8 | **What the controllers work out moves into the module first**, behaviour-free: blocked, staleness, estimate, the day an age counts to, blackout days, readable units. One `FlowItemReader` in `Application` answers the rows; REST and GraphQL both use it | It exists twice today, once per controller, and would exist three times |
+| D9 | Several metrics in one request must work. A1 pins it with a request that asks for many at once | Fields of a query may run at the same time, and one database context does not allow two reads at once. By the library's default each field gets services of its own; the test proves it for ours |
+| D10 | A GraphQL answer is compressed **only when every field asked for is marked as safe to compress**; a change never is | See "Compression" |
+| D11 | The unused REST read `started` of a Portfolio gets no GraphQL field | The frontend never calls it; `arrivals` is the same answer |
+
+### Schema (shape, not every field)
+
+```graphql
+type Unit {
+  flowMetrics(from: LocalDate!, to: LocalDate!): FlowMetrics!
+  flowMetricsOn(day: LocalDate!): FlowMetricsOnDay!
+  sleRisk: [ItemSleRisk!]                    # null: not on this level. No dates, it is about today
+  forecastInputCandidates: ForecastInputCandidates
+}
+type FlowMetrics {
+  throughput(view: ThroughputView = UNFILTERED): ItemsPerDay!
+  arrivals: ItemsPerDay!
+  workInProgress: ItemsPerDay!
+  cycleTimes(definitionId: Int): CycleTimes!       # items, percentiles, outliers
+  processBehaviour(metric: ProcessBehaviourMetric!, view: ThroughputView = UNFILTERED): ProcessBehaviour
+  featureSizes: FeatureSizes
+  ...                                              # comparisons, time per state, efficiency, over time
+}
+type ItemsPerDay { total: Int!  days: [DayOfItems!]!  items: [FlowItem!]!  blackoutDays: [Int!]! }
+type DayOfItems { itemIds: [Int!]! }
+```
+
+`ThroughputView`, `ProcessBehaviourMetric`, `StateCategory`, `BaselineStatus`, `SpecialCause` and the reasons of staleness are enums. A
+state name stays a string, because users choose it. A unit without a throughput filter answers `FILTERED` like `UNFILTERED`, as today.
+
+### A chart that stands alone (F8)
+
+```text
+report or Metrics tab ──► <Chart unit window />
+                             │  useThroughputChart(unit, window)
+                             │    ├─ reads: throughput, arrivals      (shared, one request per answer)
+                             │    └─ gives: status, body, header, trend, View Data
+                             └► a frame: WidgetShell on the tab, another one in a report (#6299)
+```
+
+- **Chart = a hook and a body.** The hook names the reads it needs and works out everything the frame shows. Body and frame fetch nothing.
+- **A read = one question to the server**, in one file with its fields, keyed by unit, range and choices. Two charts that need the same
+  answer share one request, as today. A query per chart would ask for the items in progress eight times.
+- **The unit** arrives as a small `ChartUnit`: its key, last update, words, limits, SLE, doing states, named Cycle Times. The Metrics
+  tab builds it from the unit it already has.
+- **Switching categories asks nothing again.** Answers are forgotten once nobody uses them, and today the one hook keeps those of every
+  category opened so far. So a chart also lists its reads for a given unit and range, and the dashboard keeps the reads of all visited
+  categories in use. A chart that comes back must also not ask on mounting (`refetchOnMount: false` on the reads), because an answer
+  counts as old at once. A test switches away and back and counts the requests.
+- **Outside the tab**, `useChartUnit(unit)` builds the `ChartUnit` from the unit's existing read. The blackout periods are a read like any
+  other. So a unit and a range are enough (F8). A1 delivers it, and its test renders the chart with nothing else.
+- `useMetricsData`, `widgetNodes`, `categoryMetadata`'s list of what each widget fetches, and `workItemLookup` disappear step by step.
+- **While the move runs**, a chart that has not moved keeps the old hook. A read both kinds need stays in one place: the old hook takes
+  the moved answer from the new read, so nothing is asked twice.
+
+### Compression (F5)
+
+REST compresses only `GET`, on purpose: if an answer holds a secret beside text an attacker can choose, its compressed size gives the
+secret away (BREACH). GraphQL uses `POST`, so nothing is compressed. The rule for GraphQL becomes: **uncompressed, unless every field asked for is marked as safe
+to compress.** The mark is an attribute, put there by hand as `[UnitRead]` is, on every field a module adds to a type by extension: on
+`Query`, on `Unit`, and on nested types such as `FlowItem`. The plain properties of a type follow the field that answers it. The
+GraphQL address tells the compression provider once the answer is known. So a later field with a secret or log text stays uncompressed
+without anyone thinking of it, and ADR-301 rule 12 holds. A change is never compressed. In this Story the fields of Flow metrics
+get the mark, and with them `Query.unit` and `FlowItem.forecasts`, which their queries pass through. None of them holds a secret. The Standalone app accepts requests from any site, so the mark is what protects there, not
+the JSON-only address. A1 measures the largest answers on the demo data before and after.
+
+## Wave: DESIGN / Reuse
+
+| Piece | Choice | Why |
+|---|---|---|
+| `IUnitMetrics`, `IUnitSizeMetrics`, `IUnitThroughput`, `ISleRisk`, `IWorkOnFeatures`, blocked history, over-time history | REUSE | #6378 made them one per metric for any unit |
+| `[UnitRead]`, unit lookup, schema file test, `askGraphQl`, `ServicePortHarness` | REUSE | From #6960 |
+| Row logic in the two metrics controllers and `TeamFeatureSizeMetricsController` | EXTEND (move) | D8 |
+| `useMetricsQuery` (keys, previous answer while loading, no caching) | REUSE | It already gives F4 and P7 |
+| `WidgetShell` and its loading and failure looks | REUSE | No new look |
+| Chart components in `components/Common/Charts` | REUSE (move) | They already take plain data. Charts of Deliveries stay where they are |
+| `BreachSafeResponseCompressionProvider` | EXTEND | D10 |
+| `FlowItem`, `FlowItemReader`, `ItemsPerDay`, the reads, `ChartUnit` | CREATE_NEW | Nothing answers rows for any level or lets a chart name its data |
+| `MetricsService.ts`, `TeamMetricsService`, `ProjectMetricsService`, `models/Metrics/*` | REPLACE | By the reads and generated types; gone in B3 |
+
+## Wave: DESIGN / Boundaries
+
+- **Contexts (ADR-270):** Flow metrics. New edge: Flow metrics → Access, for the guard attributes and the readable units in its
+  `Contracts` only, as Organisation set-up already has. Forecasting's schema part names `FlowItem` by text, which is no code edge. A1
+  updates ADR-270 and `ARCHITECTURE.md` section 4.
+- **Frontend:** `src/modules/flow-metrics` with `reads/`, `charts/` and `dashboard/`, and one public entry. The forecast view and the
+  backtest use that entry.
+- **UI surface (ADR-271):** unchanged, the Metrics tab of a unit.
+
+## Wave: DESIGN / Looks
+
+No new screen and no changed look, so no sketch to approve. Each chart keeps its loading look (dimmed under a spinner, or a lone spinner)
+and its could-not-load message. The page of a unit one may not read stops with its own message before any chart asks.
+
+## Wave: DESIGN / Slices
+
+Every slice starts with behaviour-free commits: move the row logic (D8) and the frontend files it needs.
+
+| Slice | Delivers | Rigor (accepted, 2026-12-26) |
+|---|---|---|
+| **A1** | Throughput chart and tile and Arrivals (the tile compares both), stand-alone, on any level. `flowMetrics`, `FlowItem`, `ItemsPerDay`, `ChartUnit`, compression, D9 | `thorough` |
+| **A2** | WIP and its age over time, the flow diagram, items in progress (WIP, stale, aging chart), predictability | `standard` |
+| **A3** | Cycle Time scatterplot, percentiles, outliers, named Cycle Times, SLE share, Work Item Age percentiles, age per state | `thorough` |
+| **A4** | Process behaviour charts with their items (D7), load balance, the three charts over time | `standard` |
+| **B1** | Time per state with drill-down and choices, flow efficiency, blocked items and history | `standard` |
+| **B2** | Feature sizes, estimates, work distribution | `standard` |
+| **B3** | Features in progress and worked on, SLE risk, forecast inputs, backtest. The old hook and services go; all 79 REST addresses are marked deprecated | `standard` |
+
+The aging chart and the WIP tile in A2 need reads of A3 (percentiles) and B3 (SLE risk). They take them from the old hook until then, so
+these two stand alone only once B3 is done.
+
+### Where every REST read goes
+
+"Range" is `flowMetrics(from, to)`, "day" is `flowMetricsOn(day)`. A comparison is the field `comparison` beside its metric.
+
+| REST read | GraphQL field | Slice |
+|---|---|---|
+| `throughput`, `throughputInfo` | range: `throughput(view)`, `throughputComparison` | A1 |
+| `arrivals`, `arrivalsInfo` | range: `arrivals`, `arrivalsComparison` | A1 |
+| `started` | none (D11) | |
+| `wipOverTime`, `wipOverviewInfo` | range: `workInProgress`, `wipComparison` | A2 |
+| `wip` | day: `itemsInProgress` (with staleness, blocked since, state on that day) | A2 |
+| `totalWorkItemAge`, `totalWorkItemAgeInfo` | day: `totalWorkItemAge`; range: `totalWorkItemAgeComparison` | A2 |
+| `multiitemforecastpredictabilityscore`, `predictabilityScoreInfo` | range: `predictability(view)`, `predictabilityComparison` | A2 |
+| `cycleTimeData`, `cycleTimePercentiles`, `cycleTimePercentilesInfo`, `cycleTime/outliers` | range: `cycleTimes(definitionId)` with `items`, `percentiles`, `comparison`, `outliers` | A3 |
+| `withinSleInfo` | range: `withinSle` | A3 |
+| `workItemAgePercentiles` | day: `workItemAgePercentiles` | A3 |
+| `ageInStatePercentiles` | range: `ageInStatePercentiles` | A3 |
+| the six `.../pbc` | range: `processBehaviour(metric, view)` with `items` | A4 |
+| `percentiles-over-time` | range: `percentilesOverTime(metric, horizon)` | A4 |
+| `process-behavior-over-time` | range: `processBehaviourOverTime(metric)` | A4 |
+| `within-sle-over-time` | range: `withinSleOverTime(horizon)` | A4 |
+| `cumulativeStateTime`, `/items`, `/candidates` | range: `timePerState(itemIds, definitionId)`, `timeInState(state, itemIds)`, `timePerStateCandidates` | B1 |
+| `flowEfficiencyInfo` | range: `flowEfficiency` | B1 |
+| `blockedCountHistory`, `blockedItemsAtDate` | range: `blockedCounts`; day: `blockedItems` | B1 |
+| `allFeaturesForSizeChart`, `sizePercentiles`, `featureSizePercentilesInfo` | range: `featureSizes` with `items`, `hiddenCount`, `percentiles`, `comparison` | B2 |
+| `featureSizeEstimation`, `estimationVsCycleTime` | range: `sizeAgainstEstimate`, `estimateAgainstCycleTime` with `items` | B2 |
+| `featuresInProgress`, `featuresWorkedOnInfo` | day: `featuresInProgress` with `items`, `hiddenCount`; range: `featuresWorkedOnComparison` | B3 |
+| `sleRisk`, `forecastInputCandidates` | on `Unit` itself, no dates | B3 |
+
+`FlowItem` holds what the screens read today: the fields of `WorkItemDto`, tags and additional fields (for the throughput filter), and for
+Features size, owning unit and forecasts. A chart's read asks only for the ones its body and its item list show.
+
+## Wave: DESIGN / Tests
+
+- Oracles drive the schema in process with the real access rules, no web host. One row per promise, on a leaf unit and on an upper unit.
+- **Same numbers (P1):** `metrics-answers-compare`, which #6378 used, compares REST before and after each slice, which covers D8. A test
+  per read compares the GraphQL answer with the REST answer on the demo data; it goes when REST goes.
+- **Guard tests:** the existing ones cover access and names. New: a real Flow metrics query is compressed, and the same query
+  with one unmarked added field is not (D10).
+- **Frontend:** a chart's rules are tested on its hook or a function (`.test.ts`); one or two component tests prove the wiring; one test
+  renders a chart outside the Metrics tab.
+- **Formal model:** not used. No new state, order or concurrency; late answers are covered by the existing keyed queries.
+- **E2E:** 21 specs, 4 page objects and 1 helper name a `/metrics/` address (counted by text, not read one by one). The slice that moves a
+  chart makes those that wait for a REST answer wait for `data-widget-status="ready"`.
+
+### Slow tests in the area (CI run 51261936979 of 2026-12-23)
+
+| Slice | Test class or file | Tests | Time | Plan |
+|---|---|---|---|---|
+| A1 | `MetricsEndpointIntegrationTest` | 4 | 13.9 s | Read first; move to the service port, keep one row as wire contract if it needs a host |
+| A2 | `Staleness.Slice01ServerMarksStaleTest` | 21 | 14.9 s | Service port, on `FlowItemReader` |
+| A2 | `Staleness.Slice01StaleSignalTest` | 6 | 6.2 s | Service port |
+| A3 | `CycleTimeDefinitionValidityIntegrationTest` | 6 | 5.7 s | Only the rows that read metrics; the rest is a setting |
+| A4 | `PercentilesOverTime.Slice03bDateRangeTest` | 22 | 12.6 s | Service port |
+| B1 | `BlockedItems`: `Slice08BlockedDrilldown`, `Slice01RuleBasedBlocked`, `Slice03HistoricPortfolioBlockedCount`, `Slice04PortfolioBlockedDrillThrough`, `Slice04BlockedStaleness`, `Slice02BlockedDuration`, `Slice03BlockedTrend` | 38 | 25.4 s | Service port |
+| stay | `Story6084TheFillRunsEverywhere`, `Slice07WhereTheLimitsActuallyMoved`, `Slice09TheFillShipsOptIn`, the two demo backfill classes, `Slice02FeatureBlockedCapture`, `Slice05PredefinedField` | 35 | 70.6 s | Their subject is the background fill, the recording or a setting, not an answer |
+| all | `BaseMetricsView.loading.test.tsx` | 137 | 13.5 s | Each slice takes its charts' rows to the chart's hook |
+| all | `BaseMetricsView.test.tsx` | 157 | 6.8 s | Same |
+| all | `useMetricsData.test.ts` | 110 | 3.0 s | Goes with the hook, row by row |
+| B1 | `BaseMetricsView.cumulativeStateTimeDialog.test.tsx` | 6 | 2.2 s | To the chart's hook |
+| B3 | `TeamMetricsView.hiddenFeatures.test.tsx` | 15 | 2.9 s | To the chart's hook |
+
+The slow `TeamForecastView.realityCheck.*` files test the reality check, which does not change here.
+
+## Wave: DESIGN / Risks
+
+1. **#6378 is not finished.** B2 to B4 may rename what this design names. Before DELIVER: a check against its merged code.
+2. **A number changes in a move nobody sees.** The two comparisons under Tests run in every slice.
+3. **Two ways at once.** Between slices the tab has moved and unmoved charts. The shared-read rule keeps requests at one per answer.
+4. **Hot Chocolate's cost limit** may refuse a wide question. A1 asks for the widest one on purpose and sets the weights.
+5. **The bridge outlives the Story** if part B stalls. B3 deletes it, and #6299 waits for the whole Story.
+
+## Wave: DEVOPS (2026-12-26)
+
+- **Platform risk:** one change, compression of GraphQL answers (D10). Same process, port, database and secrets; no migration. The
+  existing switch `ResponseCompression:Enabled` turns it off without a release.
+- **Rollback:** the previous release. REST stays, so an old browser tab keeps working during an update.
+- **What to watch:** answer size and time of the Metrics tab before and after A1, on the demo data, in the slice record.
+- **Pipeline:** no new stage. The schema file and the generated types are already part of every build.
+- **OpenAPI contract (ADR-297):** marking 79 addresses deprecated changes `openapi/v1.json`; it is no breaking change. B3 does it once.
+- **Usage data:** N/A, because users see no change. The existing events of the Metrics tab come from the browser and stay.
+
+## For Epic #6299
+
+Asked for by the design of #6299 (2026-12-26): `FlowItem` carries the tags and additional field values by definition id; every read has a
+print mode that always asks the server; a chart's hook and body take their settings (lines, outliers, what its own selector chose) from outside; the names of parents are a read of
+their own.
+
+A report places a chart by giving it a unit and a range. Its print page may
+use the reads that needs, `useChartUnit` and the blackout periods included (ADR-305), and #6299 decides which settings are stored.
+
+## Wave: DESIGN / Review (2026-12-26)
+
+An independent review took two rounds. Its findings of both are worked in above; the last two (the mark on every added field, no asking
+on mounting) were applied as the reviewer proposed and not reviewed again. One point was withdrawn by the reviewer: it said an upper unit's predictability score is asked for a single day. On the #6378 branch
+`PortfolioMetricsController` passes the start and the end, as for a leaf unit.
+
+## Before DELIVER
+
+The maintainer accepted the design, ADR-304, the compression rule and the rigor per slice on 2026-12-26. DELIVER starts when #6378 is
+merged and the maintainer says so. First a short check of the names and tests in this file against the merged code.

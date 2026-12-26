@@ -101,14 +101,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             "WithinSleFamilyReader",
             "IWithinSleOverTimeSeriesQuery",
             "IWithinSleSnapshotRepository",
-            "IUnitMetrics",
             "IUnitSizeMetrics",
-            "ISleRisk",
             "IWorkOnFeatures",
-            "ILeafUnitCreatedItems",
             "ILeafUnitThroughputMetrics",
-            "ILeafUnitItems",
-            "IUpperUnitItems",
         ];
 
         // What the other contexts may name, published in the module's Contracts.
@@ -124,6 +119,12 @@ namespace Lighthouse.Backend.Tests.Architecture
             "CycleTimeFeature",
             "OutlierVerdict",
             "UpperNaturalProcessLimit",
+            "IUnitMetrics",
+            "IUnitThroughput",
+            "ISleRisk",
+            "ILeafUnitItems",
+            "IUpperUnitItems",
+            "ILeafUnitCreatedItems",
         ];
 
         private static readonly string[] ContractFiles =
@@ -143,14 +144,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             "WithinSleFamilyReader.cs",
             "IWithinSleOverTimeSeriesQuery.cs",
             "IWithinSleSnapshotRepository.cs",
-            "IUnitMetrics.cs",
             "IUnitSizeMetrics.cs",
-            "ISleRisk.cs",
             "IWorkOnFeatures.cs",
-            "ILeafUnitCreatedItems.cs",
             "ILeafUnitThroughputMetrics.cs",
-            "ILeafUnitItems.cs",
-            "IUpperUnitItems.cs",
         ];
 
         // Each implementation file declares exactly one type, named like the file.

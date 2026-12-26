@@ -108,6 +108,19 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         [Test]
+        public void Counting_the_Features_worked_on_reads_no_Feature()
+        {
+            var references = Work.InProgressReferences(world.LeafUnit, At(3, 20));
+            var comparison = Work.Comparison(world.LeafUnit, At(3, 5), At(3, 20));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That((references.Count, comparison.Count), Is.EqualTo((4, 4)));
+                Assert.That(world.FeatureStore.Invocations, Is.Empty, "The references on the items are enough to count.");
+            }
+        }
+
+        [Test]
         public void The_comparison_sets_the_Features_on_the_last_day_next_to_those_on_the_first()
         {
             var march = Work.Comparison(world.LeafUnit, At(3, 5), At(3, 20));

@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
         IWorkItemRepository workItemRepository,
         IBlackoutPeriodService blackoutPeriodService,
         ILighthouseClock clock,
-        ITeamMetricsService teamMetricsService,
+        ISleRisk sleRisk,
         IItemForecastReader itemForecastReader,
         ILogger<WriteBackTriggerService> logger,
         IOrganisationStructureQuery? structureQuery = null)
@@ -139,8 +139,8 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
                 return [];
             }
 
-            return teamMetricsService
-                .GetSleRiskForTeam(team)
+            return sleRisk
+                .Of(team)
                 .ToDictionary(risk => risk.ReferenceId, risk => risk.Risk);
         }
 

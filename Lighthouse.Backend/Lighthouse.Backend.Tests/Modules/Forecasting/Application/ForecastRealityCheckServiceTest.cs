@@ -55,7 +55,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private Mock<IForecastService> forecastService = null!;
 
-        private Mock<ITeamMetricsService> teamMetricsService = null!;
+        private Mock<IUnitThroughput> unitThroughput = null!;
 
         private Mock<IBlackoutPeriodService> blackoutPeriodService = null!;
 
@@ -69,12 +69,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 .Setup(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
                 .Returns((Throughput _, int days) => AForecastOfTenTwelveFourteenSixteen(days));
 
-            teamMetricsService = new Mock<ITeamMetricsService>();
-            teamMetricsService
-                .Setup(service => service.GetBlackoutAwareThroughputForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
+            unitThroughput = new Mock<IUnitThroughput>();
+            unitThroughput
+                .Setup(service => service.WithoutBlackoutDays(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(RunChartDataGenerator.GenerateThroughput(SevenDaysWithWorkFinishedOnFive));
-            teamMetricsService
-                .Setup(service => service.GetThroughputForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
+            unitThroughput
+                .Setup(service => service.Of(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(RunChartDataGenerator.GenerateThroughput(AllOfTheActualOnOneDay));
 
             blackoutPeriodService = new Mock<IBlackoutPeriodService>();
@@ -113,8 +113,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             foreach (var (window, horizon) in EveryCellOf(StandardWindowDays))
             {
                 var historyEnd = AsDateTime(Today.AddDays(-horizon));
-                teamMetricsService.Verify(
-                    service => service.GetBlackoutAwareThroughputForTeam(team, historyEnd.AddDays(-(window - 1)), historyEnd, Mode),
+                unitThroughput.Verify(
+                    service => service.WithoutBlackoutDays(team, historyEnd.AddDays(-(window - 1)), historyEnd, Mode),
                     Times.Once);
             }
         }
@@ -126,14 +126,14 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             foreach (var horizon in HorizonDays)
             {
-                teamMetricsService.Verify(
-                    service => service.GetThroughputForTeam(team, AsDateTime(Today.AddDays(-(horizon - 1))), AsDateTime(Today), Mode),
+                unitThroughput.Verify(
+                    service => service.Of(team, AsDateTime(Today.AddDays(-(horizon - 1))), AsDateTime(Today), Mode),
                     Times.Once);
             }
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(teamMetricsService.Invocations.Count(invocation => invocation.Method.Name == nameof(ITeamMetricsService.GetThroughputForTeam)),
+                Assert.That(unitThroughput.Invocations.Count(invocation => invocation.Method.Name == nameof(IUnitThroughput.Of)),
                     Is.EqualTo(HorizonDays.Length));
                 Assert.That(result.Cells.Select(cell => cell.ActualCompleted), Is.All.EqualTo(ActualCompletedInEveryPeriod));
             }
@@ -157,9 +157,9 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 Assert.That(result.Cells.Select(cell => (cell.SamplingWindowDays, cell.HorizonDays)),
                     Is.EquivalentTo(EveryCellOf(expectedSampledWindowDays)));
                 Assert.That(result.Denominator.RunsAttempted, Is.EqualTo(expectedSampledWindowDays.Length * HorizonDays.Length));
-                Assert.That(teamMetricsService.Invocations.Count(invocation => invocation.Method.Name == nameof(ITeamMetricsService.GetBlackoutAwareThroughputForTeam)),
+                Assert.That(unitThroughput.Invocations.Count(invocation => invocation.Method.Name == nameof(IUnitThroughput.WithoutBlackoutDays)),
                     Is.EqualTo(expectedSampledWindowDays.Length * HorizonDays.Length));
-                Assert.That(teamMetricsService.Invocations.Count(invocation => invocation.Method.Name == nameof(ITeamMetricsService.GetThroughputForTeam)),
+                Assert.That(unitThroughput.Invocations.Count(invocation => invocation.Method.Name == nameof(IUnitThroughput.Of)),
                     Is.EqualTo(HorizonDays.Length), "the actual depends only on the horizon");
                 Assert.That(result.SoundWindow.SoundWindowDays, Is.EqualTo(expectedSampledWindowDays));
                 Assert.That(result.SoundWindow.CurrentSettingDays, Is.EqualTo(teamWindowDays));
@@ -245,8 +245,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 Assert.That(result.Cells, Is.Not.Empty);
             }
 
-            teamMetricsService.Verify(
-                service => service.GetThroughputForTeam(team, AsDateTime(instanceDay.AddDays(-6)), AsDateTime(instanceDay), Mode),
+            unitThroughput.Verify(
+                service => service.Of(team, AsDateTime(instanceDay.AddDays(-6)), AsDateTime(instanceDay), Mode),
                 Times.Once);
         }
 
@@ -270,8 +270,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         [Test]
         public void Each_level_counts_only_the_checks_it_held_in_itself()
         {
-            teamMetricsService
-                .Setup(service => service.GetThroughputForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
+            unitThroughput
+                .Setup(service => service.Of(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns((Team _, DateTime start, DateTime end, ThroughputFilterMode _) =>
                     RunChartDataGenerator.GenerateThroughput([ActualCompletedByHorizon[(end - start).Days + 1]]));
 
@@ -306,8 +306,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         [Test]
         public void A_cell_whose_history_the_shipped_bar_refuses_is_never_forecast_and_counts_for_nothing()
         {
-            teamMetricsService
-                .Setup(service => service.GetBlackoutAwareThroughputForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
+            unitThroughput
+                .Setup(service => service.WithoutBlackoutDays(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(RunChartDataGenerator.GenerateThroughput(SixDaysWithWorkFinishedOnFour));
 
             var result = Run();
@@ -345,8 +345,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         public void Each_horizon_is_one_scored_period_ending_today_in_horizon_order_whatever_the_number_of_windows(int teamWindowDays, int windowsChecked)
         {
             team.ThroughputHistory = teamWindowDays;
-            teamMetricsService
-                .Setup(service => service.GetThroughputForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
+            unitThroughput
+                .Setup(service => service.Of(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns((Team _, DateTime start, DateTime end, ThroughputFilterMode _) =>
                     RunChartDataGenerator.GenerateThroughput([ActualCompletedByHorizon[(end - start).Days + 1]]));
 
@@ -358,7 +358,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                     new RealityCheckScoredPeriodDto(horizon, Today.AddDays(-(horizon - 1)), Today, ActualCompletedByHorizon[horizon]))));
                 Assert.That(result.SampledWindowDays, Has.Count.EqualTo(windowsChecked));
                 Assert.That(result.Cells.Where(cell => cell.ActualCompleted != ActualCompletedByHorizon[cell.HorizonDays]), Is.Empty);
-                Assert.That(teamMetricsService.Invocations.Count(invocation => invocation.Method.Name == nameof(ITeamMetricsService.GetThroughputForTeam)),
+                Assert.That(unitThroughput.Invocations.Count(invocation => invocation.Method.Name == nameof(IUnitThroughput.Of)),
                     Is.EqualTo(HorizonDays.Length), "a period's actual is the one read for its horizon, not a second read");
             }
         }
@@ -366,8 +366,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         [Test]
         public void A_period_in_which_the_team_finished_nothing_says_zero()
         {
-            teamMetricsService
-                .Setup(service => service.GetThroughputForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
+            unitThroughput
+                .Setup(service => service.Of(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(RunChartDataGenerator.GenerateThroughput([0]));
 
             var result = Run();
@@ -382,8 +382,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         [Test]
         public void A_period_whose_every_check_could_not_run_still_says_what_the_team_finished()
         {
-            teamMetricsService
-                .Setup(service => service.GetBlackoutAwareThroughputForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
+            unitThroughput
+                .Setup(service => service.WithoutBlackoutDays(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(RunChartDataGenerator.GenerateThroughput(SixDaysWithWorkFinishedOnFour));
 
             var result = Run();
@@ -409,18 +409,28 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             }
         }
 
+        [TestCase(ThroughputFilterMode.RespectTeamSetting)]
+        [TestCase(ThroughputFilterMode.ApplyFilter)]
+        public void Run_ReadsTheScoredPeriodAndTheSampledHistoryWithTheModeOfTheCaller(ThroughputFilterMode asked)
+        {
+            Run(new FakeLighthouseClock(new DateTimeOffset(Today.ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero)), asked);
+
+            var reads = unitThroughput.Invocations.Select(read => (read.Method.Name, Mode: (ThroughputFilterMode)read.Arguments[3]!)).Distinct();
+            Assert.That(reads, Is.EquivalentTo(new[] { (nameof(IUnitThroughput.Of), asked), (nameof(IUnitThroughput.WithoutBlackoutDays), asked) }));
+        }
+
         private RealityCheckResultDto Run()
             => Run(new FakeLighthouseClock(new DateTimeOffset(Today.ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero)));
 
-        private RealityCheckResultDto Run(ILighthouseClock clock)
+        private RealityCheckResultDto Run(ILighthouseClock clock, ThroughputFilterMode mode = Mode)
         {
             var subject = new ForecastRealityCheckService(
                 forecastService.Object,
-                teamMetricsService.Object,
+                unitThroughput.Object,
                 blackoutPeriodService.Object,
                 clock);
 
-            return subject.Run(team, UnitSettingsForms.CapacityOf(team), Mode);
+            return subject.Run(team, UnitSettingsForms.CapacityOf(team), mode);
         }
 
         private static DateTime AsDateTime(DateOnly day) => day.ToDateTime(TimeOnly.MinValue);

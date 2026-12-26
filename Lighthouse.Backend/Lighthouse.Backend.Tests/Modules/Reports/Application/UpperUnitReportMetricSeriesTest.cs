@@ -23,8 +23,13 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
 
         private static readonly PercentileValue[] Percentiles = [new(50, 6), new(70, 11), new(85, 21), new(95, 30)];
 
+        private static readonly int[] OneThenNoneInProgress = [1, 0];
+
+        private static readonly int[] AgeOfTheTwoDays = [4, 9];
+
         private Mock<IUnitReader> units = null!;
-        private Mock<IUpperUnitMetricsService> metrics = null!;
+        private Mock<IUnitMetrics> metrics = null!;
+        private Mock<IUpperUnitItems> items = null!;
         private Portfolio portfolio = null!;
         private UpperUnitReportMetricSeries subject = null!;
 
@@ -35,11 +40,12 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             units = new Mock<IUnitReader>();
             units.Setup(repository => repository.FindUpperUnit(SharedId)).Returns(portfolio);
 
-            metrics = new Mock<IUpperUnitMetricsService>();
-            metrics.Setup(service => service.GetCycleTimePercentilesForPortfolio(portfolio, FirstDay, LastDay)).Returns(Percentiles);
-            metrics.Setup(service => service.GetCycleTimeDataForPortfolio(portfolio, FirstDay, LastDay)).Returns([]);
+            metrics = new Mock<IUnitMetrics>();
+            items = new Mock<IUpperUnitItems>();
+            metrics.Setup(service => service.CycleTimePercentiles(portfolio, FirstDay, LastDay)).Returns(Percentiles);
+            items.Setup(service => service.ClosedBetween(portfolio, FirstDay, LastDay)).Returns([]);
 
-            subject = new UpperUnitReportMetricSeries(units.Object, metrics.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
+            subject = new UpperUnitReportMetricSeries(units.Object, metrics.Object, Mock.Of<IUnitThroughput>(), items.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
         }
 
         [Test]
@@ -64,11 +70,27 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         {
             var finished = new Feature { StateCategory = StateCategories.Done, StartedDate = new DateTime(2026, 8, 3, 9, 0, 0, DateTimeKind.Utc), ClosedDate = new DateTime(2026, 8, 5, 9, 0, 0, DateTimeKind.Utc) };
             var stillOpen = new Feature { StateCategory = StateCategories.Doing, StartedDate = new DateTime(2026, 8, 3, 9, 0, 0, DateTimeKind.Utc) };
-            metrics.Setup(service => service.GetCycleTimeDataForPortfolio(portfolio, FirstDay, LastDay)).Returns([finished, stillOpen]);
+            items.Setup(service => service.ClosedBetween(portfolio, FirstDay, LastDay)).Returns([finished, stillOpen]);
 
             var percentiles = subject.CycleTimePercentiles(new ReportOwner(UnitId.ForPortfolio(SharedId)), Window);
 
             Assert.That(percentiles.FinishedItems, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void The_daily_work_in_progress_and_total_age_are_those_of_the_upper_unit_over_the_window()
+        {
+            var upperUnit = new Portfolio { Id = SharedId };
+            units.Setup(repository => repository.FindUpperUnit(SharedId)).Returns(upperUnit);
+            metrics.Setup(service => service.WorkInProgressOverTime(upperUnit, FirstDay, LastDay)).Returns(new RunChartData(new Dictionary<int, List<WorkItemBase>> { [0] = [new Feature()], [1] = [] }));
+            metrics.Setup(service => service.DailyTotalWorkItemAge(upperUnit, FirstDay, LastDay)).Returns([4, 9]);
+            var owner = new ReportOwner(UnitId.ForPortfolio(SharedId));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(subject.DailyWorkInProgress(owner, Window), Is.EqualTo(OneThenNoneInProgress));
+                Assert.That(subject.DailyTotalWorkItemAge(owner, Window), Is.EqualTo(AgeOfTheTwoDays));
+            }
         }
 
         [Test]
@@ -81,7 +103,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         [Test]
         public void A_Portfolio_with_no_finished_Features_reads_no_percentiles_and_no_finished_Features()
         {
-            metrics.Setup(service => service.GetCycleTimePercentilesForPortfolio(portfolio, FirstDay, LastDay)).Returns([]);
+            metrics.Setup(service => service.CycleTimePercentiles(portfolio, FirstDay, LastDay)).Returns([]);
 
             var percentiles = subject.CycleTimePercentiles(new ReportOwner(UnitId.ForPortfolio(SharedId)), Window);
 

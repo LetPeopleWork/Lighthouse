@@ -97,7 +97,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
 
         protected int OrionId { get; private set; }
 
-        private Mock<ITeamMetricsService> teamMetrics = new();
+        private Mock<IUnitThroughput> unitThroughput = new();
 
         private Mock<IForecastThroughput> forecastThroughput = new();
 
@@ -119,8 +119,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
             services.RemoveAll<ForecastSimulationLimits>();
             services.AddSingleton(new ForecastSimulationLimits(TheRunsAForecastMakes, TheDaysARunMayCover) { CoresSeen = 4 });
 
-            services.RemoveAll<ITeamMetricsService>();
-            services.AddScoped(_ => teamMetrics.Object);
+            services.RemoveAll<IUnitThroughput>();
+            services.AddScoped(_ => unitThroughput.Object);
 
             services.RemoveAll<IForecastThroughput>();
             services.AddScoped(_ => forecastThroughput.Object);
@@ -142,7 +142,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
             Draws.Reset();
             RaisedSignals.Clear();
             Clock.SetInstant(TenOClock);
-            teamMetrics = new Mock<ITeamMetricsService> { DefaultValue = DefaultValue.Mock };
+            unitThroughput = new Mock<IUnitThroughput> { DefaultValue = DefaultValue.Mock };
             forecastThroughput = new Mock<IForecastThroughput>().AnswersTheWindowedThroughputLikeTheWindowFreeOne();
 
             var tracker = new WhatTheTrackerHolds();

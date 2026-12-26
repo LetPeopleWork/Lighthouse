@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.Modules.WorkItems.Contracts;
+﻿using Lighthouse.Backend.Modules.FlowMetrics.Application;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
@@ -26,7 +27,7 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IFeatureWorkReader> featureWorkMock;
         private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
 
-        private Mock<ITeamMetricsService> teamMetricsServiceMock;
+        private Mock<IUnitThroughput> unitThroughputMock;
         private Mock<IForecastThroughput> forecastThroughputMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
 
@@ -39,7 +40,7 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock = new Mock<IUnitReader>();
             featureWorkMock = new Mock<IFeatureWorkReader>();
             fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
-            teamMetricsServiceMock = new Mock<ITeamMetricsService>();
+            unitThroughputMock = new Mock<IUnitThroughput>();
             forecastThroughputMock = new Mock<IForecastThroughput>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
             blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
@@ -593,6 +594,33 @@ namespace Lighthouse.Backend.Tests.API
             Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
         }
 
+        [TestCase(null, ThroughputFilterMode.RespectTeamSetting)]
+        [TestCase(true, ThroughputFilterMode.ApplyFilter)]
+        [TestCase(false, ThroughputFilterMode.SkipFilter)]
+        public void RunBacktest_ReadsTheHistoryAndTheScoredPeriodWithTheModeTheRequestLeadsTo(bool? applyFilterOverride, ThroughputFilterMode expected)
+        {
+            var leafUnit = new Team { Id = 12, Name = "Test Team" };
+            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(leafUnit);
+            var finished = RunChartDataGenerator.GenerateThroughput([2, 1, 3]);
+            unitThroughputMock.Setup(x => x.WithoutBlackoutDays(leafUnit, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>())).Returns(finished);
+            unitThroughputMock.Setup(x => x.Of(leafUnit, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>())).Returns(finished);
+            forecastThroughputMock.Setup(x => x.StatusOf(leafUnit, expected)).Returns(new ForecastThroughputStatus(finished, false, null));
+            forecastServiceMock.Setup(x => x.HowMany(finished, It.IsAny<int>())).Returns(new HowManyForecast());
+            var startDate = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-60));
+
+            CreateSubject().RunBacktest(12, new BacktestInputDto
+            {
+                StartDate = startDate,
+                EndDate = startDate.AddDays(30),
+                HistoricalStartDate = startDate.AddDays(-30),
+                HistoricalEndDate = startDate,
+                ApplyFilterOverride = applyFilterOverride,
+            });
+
+            var reads = unitThroughputMock.Invocations.Select(read => (read.Method.Name, Mode: (ThroughputFilterMode)read.Arguments[3]!));
+            Assert.That(reads, Is.EquivalentTo(new[] { (nameof(IUnitThroughput.WithoutBlackoutDays), expected), (nameof(IUnitThroughput.Of), expected) }));
+        }
+
         [Test]
         public void RunBacktest_ValidInput_ReturnsBacktestResult()
         {
@@ -606,7 +634,7 @@ namespace Lighthouse.Backend.Tests.API
             var forecastDays = endDate.DayNumber - startDate.DayNumber;
 
             var historicalThroughput = RunChartDataGenerator.GenerateThroughput([2, 1, 3]);
-            teamMetricsServiceMock.Setup(x => x.GetBlackoutAwareThroughputForTeam(
+            unitThroughputMock.Setup(x => x.WithoutBlackoutDays(
                 expectedTeam,
                 historicalStartDate.ToDateTime(TimeOnly.MinValue),
                 historicalEndDate.ToDateTime(TimeOnly.MinValue),
@@ -618,7 +646,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Returns(new ForecastThroughputStatus(historicalThroughput, false, null));
 
             var actualThroughput = RunChartDataGenerator.GenerateThroughput([2, 3, 1]);
-            teamMetricsServiceMock.Setup(x => x.GetThroughputForTeam(
+            unitThroughputMock.Setup(x => x.Of(
                 expectedTeam,
                 startDate.ToDateTime(TimeOnly.MinValue),
                 endDate.ToDateTime(TimeOnly.MinValue),
@@ -672,7 +700,7 @@ namespace Lighthouse.Backend.Tests.API
             var calendarSpan = endDate.DayNumber - startDate.DayNumber;
 
             var historicalThroughput = RunChartDataGenerator.GenerateThroughput([2, 1, 3]);
-            teamMetricsServiceMock.Setup(x => x.GetBlackoutAwareThroughputForTeam(
+            unitThroughputMock.Setup(x => x.WithoutBlackoutDays(
                 expectedTeam,
                 historicalStartDate.ToDateTime(TimeOnly.MinValue),
                 historicalEndDate.ToDateTime(TimeOnly.MinValue),
@@ -681,7 +709,7 @@ namespace Lighthouse.Backend.Tests.API
             forecastThroughputMock
                 .Setup(x => x.StatusOf(expectedTeam, ThroughputFilterMode.RespectTeamSetting))
                 .Returns(new ForecastThroughputStatus(historicalThroughput, false, null));
-            teamMetricsServiceMock.Setup(x => x.GetThroughputForTeam(
+            unitThroughputMock.Setup(x => x.Of(
                 expectedTeam,
                 It.IsAny<DateTime>(),
                 It.IsAny<DateTime>(),
@@ -750,7 +778,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private ForecastController CreateSubject()
         {
-            return new ForecastController(forecastUpdaterMock.Object, forecastServiceMock.Object, unitReaderMock.Object, featureWorkMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock, fingerprintStoreMock.Object, forecastThroughputMock.Object);
+            return new ForecastController(forecastUpdaterMock.Object, forecastServiceMock.Object, unitReaderMock.Object, featureWorkMock.Object, unitThroughputMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock, fingerprintStoreMock.Object, forecastThroughputMock.Object);
         }
     }
 }

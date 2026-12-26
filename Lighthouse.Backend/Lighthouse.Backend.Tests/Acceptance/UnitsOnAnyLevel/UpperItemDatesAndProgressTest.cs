@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using System.Security.Claims;
 using System.Text.Json;
 using Lighthouse.Backend.API;
@@ -506,10 +507,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             return list.Features.Where(row => itemIds.Contains(row.Id)).ToDictionary(row => row.ReferenceId);
         }
 
-        private static ITeamMetricsService NoOneIsAtWork()
+        private static IWorkOnFeatures NoOneIsAtWork()
         {
-            var metrics = new Mock<ITeamMetricsService>();
-            metrics.Setup(service => service.GetInProgressFeatureReferences(It.IsAny<Team>(), It.IsAny<DateTime>())).Returns([]);
+            var metrics = new Mock<IWorkOnFeatures>();
+            metrics.Setup(service => service.InProgressReferences(It.IsAny<Team>(), It.IsAny<DateTime>())).Returns([]);
             return metrics.Object;
         }
 

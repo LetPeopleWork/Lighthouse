@@ -925,7 +925,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 Mock.Of<ILogger<ForecastService>>(),
-                Mock.Of<ITeamMetricsService>(),
+                Mock.Of<ILeafUnitCreatedItems>(),
                 forecastThroughput.Object,
                 featureRepository.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(featureRepository.Object),

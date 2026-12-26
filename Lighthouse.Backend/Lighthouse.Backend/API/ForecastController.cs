@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.Modules.WorkItems.Contracts;
+﻿using Lighthouse.Backend.Modules.FlowMetrics.Application;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Models;
@@ -26,7 +27,7 @@ namespace Lighthouse.Backend.API
         IForecastService forecastService,
         IUnitReader unitReader,
         IFeatureWorkReader featureWork,
-        ITeamMetricsService teamMetricsService,
+        IUnitThroughput unitThroughput,
         IBlackoutPeriodService blackoutPeriodService,
         ILighthouseClock clock,
         IForecastInputFingerprintStore fingerprintStore,
@@ -193,7 +194,7 @@ namespace Lighthouse.Backend.API
                 var mode = ThroughputFilterOverride.ToFilterMode(input.ApplyFilterOverride);
                 var historyStart = input.HistoricalStartDate.ToDateTime(TimeOnly.MinValue);
                 var historyEnd = input.HistoricalEndDate.ToDateTime(TimeOnly.MinValue);
-                var historicalThroughput = teamMetricsService.GetBlackoutAwareThroughputForTeam(team, historyStart, historyEnd, mode);
+                var historicalThroughput = unitThroughput.WithoutBlackoutDays(team, historyStart, historyEnd, mode);
 
                 var periodStart = input.StartDate.ToDateTime(TimeOnly.MinValue);
                 var periodEnd = input.EndDate.ToDateTime(TimeOnly.MinValue);
@@ -202,7 +203,7 @@ namespace Lighthouse.Backend.API
 
                 var howManyForecast = forecastService.HowMany(historicalThroughput, forecastDays);
 
-                var actualThroughput = teamMetricsService.GetThroughputForTeam(team, periodStart, periodEnd, mode);
+                var actualThroughput = unitThroughput.Of(team, periodStart, periodEnd, mode);
 
                 var status = forecastThroughput.StatusOf(team, mode);
 

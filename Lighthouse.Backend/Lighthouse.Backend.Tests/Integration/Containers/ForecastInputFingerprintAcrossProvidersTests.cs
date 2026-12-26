@@ -149,7 +149,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             return new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 NullLogger<ForecastService>.Instance,
-                Mock.Of<ITeamMetricsService>(),
+                Mock.Of<ILeafUnitCreatedItems>(),
                 forecastThroughput.Object,
                 features,
                 new Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore(context),

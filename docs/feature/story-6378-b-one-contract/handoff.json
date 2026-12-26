@@ -1012,13 +1012,125 @@
 "stimulus": "F417",
 "user_result": "F419"
 }
+],
+"S3": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "SleYardstickResolverTest.ALeafUnitWithAWholeServiceLevelExpectationAnswersItsOwnNumbersWithoutAskingForAnyMetric",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SleYardstickResolverTest.cs"
+},
+"expected": "F421",
+"stimulus": "F420",
+"user_result": "F422"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "SleYardstickResolverTest.ALeafUnitThatFinishedNothingInItsWindowHasNoYardstick",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SleYardstickResolverTest.cs"
+},
+"expected": "F424",
+"stimulus": "F423",
+"user_result": "F425"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "SleYardstickResolverTest.PercentilesWithoutAn85thEntryLeaveNoYardstick",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SleYardstickResolverTest.cs"
+},
+"expected": "F424",
+"stimulus": "F426",
+"user_result": "F427"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "SleYardstickResolverTest.AnEmpty85thPercentileLeavesNoYardstick",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SleYardstickResolverTest.cs"
+},
+"expected": "F424",
+"stimulus": "F428",
+"user_result": "F429"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "ContextContractsMembershipArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembershipArchUnitTest.cs"
+},
+"expected": "F431",
+"stimulus": "F430",
+"user_result": "F432"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "SleYardstickResolverTest.ALeafUnitWithoutAWholeServiceLevelExpectationTakesThe85thPercentileOfItsDefaultCycleTimeOverItsRollingThroughputWindow",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SleYardstickResolverTest.cs"
+},
+"expected": "F442",
+"stimulus": "F433",
+"user_result": "F435"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "SleYardstickResolverTest.ALeafUnitWithAFixedThroughputWindowTakesThePercentileOverThoseDates",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SleYardstickResolverTest.cs"
+},
+"expected": "F437",
+"stimulus": "F436",
+"user_result": "F438"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "SleYardstickResolverTest.TheSmallestRealCycleTimeIsStillAYardstick",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SleYardstickResolverTest.cs"
+},
+"expected": "F440",
+"stimulus": "F439",
+"user_result": "F441"
+}
 ]
 },
 "counters": {
 "C": 2,
 "D": 8,
 "E": 8,
-"F": 419,
+"F": 442,
 "K": 18,
 "L": 5,
 "P": 4,
@@ -6023,8 +6135,30 @@
 "F418": "No error, nothing recorded and nothing forgotten. This holds today and must stay so.",
 "F419": "A refresh that arrives after a unit was deleted changes nothing.",
 "F42": "IWorkItemRepository, IFeatureRepository and their two transition repositories, read-only",
+"F420": "Ask for the yardstick of a leaf unit that has a whole Service Level Expectation, while every metric question is refused",
+"F421": "The days and probability of the expectation, with no metric asked. Green before and after the build",
+"F422": "A leaf unit with a target is measured against that target",
+"F423": "Ask for the yardstick of a leaf unit that finished nothing in its window",
+"F424": "No yardstick. Green before and after the build",
+"F425": "No number is made up",
+"F426": "Ask for the yardstick when the percentiles hold no 85th entry",
+"F427": "Another percentile never stands in for the 85th",
+"F428": "Ask for the yardstick when the 85th percentile is 0 or below",
+"F429": "An empty Cycle Time is not a target",
 "F43": "IHowManyForecaster, IBlackoutPeriodService, IThroughputFilter, ITeamForecastWindow, IAppSettingService, ILighthouseClock",
+"F430": "Compare what each context publishes with what another context reaches",
+"F431": "Both sets match over the compiled code after the new contracts are published and reached. Green before the build, which moves the lists",
+"F432": "A maintainer finds only the contracts that another context uses",
+"F433": "Ask for the yardstick of a leaf unit that lacks days or probability and samples the last 45 days",
+"F435": "A leaf unit without a target is measured against its own recent Cycle Time",
+"F436": "Ask for the yardstick of a leaf unit without an expectation whose throughput window is two fixed dates",
+"F437": "The 85th percentile of the default Cycle Time over exactly those dates. Red before the build",
+"F438": "A fixed window is respected",
+"F439": "Ask for the yardstick when the 85th percentile is one day",
 "F44": "The process-wide cache, reached only through MetricsCache",
+"F440": "A yardstick of one day at 85 percent. Red before the build",
+"F441": "The smallest real Cycle Time still counts",
+"F442": "The 85th percentile of the default Cycle Time over those 45 days ending on the day of the instance, which is already a day ahead of the UTC day. Red before the build",
 "F45": "Callers reach Flow metrics through its interfaces; Application reaches Domain, Contracts and Models; Domain reaches Models, Contracts and the BCL; no Flow metrics type reaches Forecasting's Application.",
 "F46": "Every Flow metrics API answer, and the answers of other modules built from a Flow metric, captured from the same backup database on two revisions",
 "F47": "Cases the backup database does not hold, which class computed an answer, and whether it was remembered or read anew",

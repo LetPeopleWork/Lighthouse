@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using Lighthouse.Backend.Models;
@@ -802,10 +803,10 @@ namespace Lighthouse.Backend.Modules.ReportFixtures.BoundariesOutbound.Compliant
 {
     internal sealed class ACompliantReportService(
         global::Lighthouse.Backend.Platform.Host.ILighthouseClock clock,
-        global::Lighthouse.Backend.Modules.FlowMetrics.Contracts.ITeamMetricsService teamMetrics,
-        global::Lighthouse.Backend.Modules.FlowMetrics.Contracts.IUpperUnitMetricsService portfolioMetrics)
+        global::Lighthouse.Backend.Modules.FlowMetrics.Contracts.IUnitMetrics unitMetrics,
+        global::Lighthouse.Backend.Modules.FlowMetrics.Contracts.IUnitThroughput unitThroughput)
     {
-        public string Describe() => $"{clock.GetHashCode()} {teamMetrics.GetHashCode()} {portfolioMetrics.GetHashCode()}";
+        public string Describe() => $"{clock.GetHashCode()} {unitMetrics.GetHashCode()} {unitThroughput.GetHashCode()}";
     }
 }
 

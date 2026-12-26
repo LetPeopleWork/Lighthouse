@@ -44,6 +44,16 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         [Test]
+        public void An_item_that_is_done_without_a_closing_date_is_in_progress_on_no_day()
+        {
+            var item = new WorkItem { Id = 1, StateCategory = StateCategories.Done, CreatedDate = Day(20), StartedDate = Day(27) };
+
+            var inProgress = counts.GenerateWorkInProgressByDay(Day(27), Day(29), [item]);
+
+            Assert.That(inProgress.Values.SelectMany(day => day), Is.Empty);
+        }
+
+        [Test]
         public void An_item_had_started_by_the_day_it_was_started_or_without_a_start_the_day_it_was_created()
         {
             WorkItem[] items =

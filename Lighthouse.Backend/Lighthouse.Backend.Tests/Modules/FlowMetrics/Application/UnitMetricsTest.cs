@@ -1,5 +1,6 @@
 using System.Globalization;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
@@ -241,6 +242,70 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             units.Metrics.DropRemembered(units.On(dropped).Unit);
 
             Assert.That((TotalAgeOn(dropped), TotalAgeOn(kept)), Is.EqualTo((112, 25)), "The new items are 87 days old together; only the unit whose metrics were dropped shows them.");
+        }
+
+        [Test]
+        public void Without_an_item_in_progress_on_the_day_every_work_item_age_percentile_is_zero([Values] UnitLevel level)
+        {
+            var percentiles = units.Metrics.WorkItemAgePercentiles(units.On(level).Unit, FirstDay.AddYears(-1));
+
+            Assert.That(Text(percentiles), Is.EqualTo("50% 0, 70% 0, 85% 0, 95% 0"));
+        }
+
+        [Test]
+        public void The_remembered_total_age_per_day_cannot_be_changed_by_whoever_reads_it([Values] UnitLevel level)
+        {
+            var perDay = (IList<int>)units.Metrics.DailyTotalWorkItemAge(units.On(level).Unit, FirstDay, LastDay);
+
+            Assert.That(() => perDay[0] = 999, Throws.TypeOf<NotSupportedException>());
+        }
+
+        [Test]
+        public void States_of_a_mapping_are_one_column_of_the_age_in_state_percentiles_at_the_place_of_the_first([Values] UnitLevel level)
+        {
+            using var world = new UnitWorld();
+            Unit unit = level == UnitLevel.Leaf ? world.LeafUnit : world.UpperUnit;
+            unit.DoingStates = ["Analysis", "Build", "Validation"];
+            unit.StateMappings = [new StateMapping { Name = "Review", States = ["Analysis", "Validation"] }];
+            (string, DateTime)[] way = [("Review", UnitWorld.At(3, 2)), ("Build", UnitWorld.At(3, 4)), ("Review", UnitWorld.At(3, 6)), ("Closed", UnitWorld.At(3, 9))];
+            world.AddWorkItem(1, UnitWorld.At(3, 1), way);
+            world.AddUpperFeatureThatWent(1, UnitWorld.At(3, 1), way);
+
+            var columns = world.Get<IUnitMetrics>().AgeInStatePercentiles(unit, UnitWorld.At(3, 1), UnitWorld.At(3, 15));
+
+            Assert.That(string.Join(", ", columns.Select(column => column.State)), Is.EqualTo("Review, Build"));
+        }
+
+        [TestCase(UnitLevel.Leaf, "10", false, false, "none, previous –", TestName = "Nothing_closed_before_gives_no_Predictability_trend_on_a_leaf_unit")]
+        [TestCase(UnitLevel.Upper, "10", false, false, "none, previous –", TestName = "Nothing_closed_before_gives_no_Predictability_trend_on_an_upper_unit")]
+        [TestCase(UnitLevel.Leaf, "3", false, false, "none, previous ", TestName = "Nothing_closed_now_gives_no_Predictability_comparison_on_a_leaf_unit")]
+        [TestCase(UnitLevel.Upper, "3", false, false, "none, previous ", TestName = "Nothing_closed_now_gives_no_Predictability_comparison_on_an_upper_unit")]
+        [TestCase(UnitLevel.Leaf, "3,10", true, false, "flat, previous 0%", TestName = "Two_scores_of_zero_with_finished_items_are_flat_on_a_leaf_unit")]
+        [TestCase(UnitLevel.Upper, "3,10", true, false, "flat, previous 0%", TestName = "Two_scores_of_zero_with_finished_items_are_flat_on_an_upper_unit")]
+        [TestCase(UnitLevel.Leaf, "6,10", false, false, "none, previous –", TestName = "Finished_items_on_blackout_days_only_count_as_none_before_on_a_leaf_unit")]
+        [TestCase(UnitLevel.Upper, "6,10", false, false, "none, previous –", TestName = "Finished_items_on_blackout_days_only_count_as_none_before_on_an_upper_unit")]
+        [TestCase(UnitLevel.Leaf, "3,10", false, true, "none, previous –", TestName = "Items_the_filter_leaves_out_count_as_none_before_on_a_leaf_unit")]
+        public void A_Predictability_trend_needs_finished_items_in_both_periods(UnitLevel level, string closedOnDaysOfMarch, bool scoresZero, bool filtered, string expected)
+        {
+            using var world = new UnitWorld(forecaster: scoresZero ? new ScoresZero() : null);
+            world.Filter.IsOn = filtered;
+            foreach (var day in closedOnDaysOfMarch.Split(',').Select(text => int.Parse(text, CultureInfo.InvariantCulture)))
+            {
+                (string, DateTime)[] way = [("Build", UnitWorld.At(3, 1)), ("Closed", UnitWorld.At(3, day))];
+                world.AddWorkItem(day, UnitWorld.At(3, 1), way, type: day < 9 ? "Bug" : "Story");
+                world.AddUpperFeatureThatWent(day, UnitWorld.At(3, 1), way);
+            }
+
+            Unit unit = level == UnitLevel.Leaf ? world.LeafUnit : world.UpperUnit;
+            var comparison = world.Get<IUnitMetrics>().PredictabilityScoreComparison(unit, UnitWorld.At(3, 9), UnitWorld.At(3, 15)).Comparison;
+
+            Assert.That($"{comparison.Direction}, previous {comparison.PreviousValue}", Is.EqualTo(expected));
+        }
+
+        private sealed class ScoresZero : IHowManyForecaster
+        {
+            public HowManyForecast HowMany(Throughput throughput, int days)
+                => new(new Dictionary<int, int> { [10] = 60, [0] = 40 }, days, DateTime.UnixEpoch);
         }
 
         private int TotalAgeOn(UnitLevel level) => units.Metrics.TotalWorkItemAge(units.On(level).Unit, LastDay);

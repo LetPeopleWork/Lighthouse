@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using System.Globalization;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;

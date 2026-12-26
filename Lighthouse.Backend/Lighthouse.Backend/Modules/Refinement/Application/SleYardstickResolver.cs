@@ -7,7 +7,7 @@ using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Modules.Refinement.Application
 {
-    public sealed class SleYardstickResolver(ITeamMetricsService teamMetricsService, ILeafCapacityStore leafCapacityStore, ILighthouseClock clock)
+    public sealed class SleYardstickResolver(IUnitMetrics unitMetrics, ILeafCapacityStore leafCapacityStore, ILighthouseClock clock)
     {
         private const int FallbackPercentile = 85;
 
@@ -25,8 +25,8 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
         private Yardstick CycleTimeFallbackFor(Team team)
         {
             var window = leafCapacityStore.ForTeam(UnitId.ForTeam(team.Id)).ThroughputWindowOn(clock.Today);
-            var fallback = teamMetricsService
-                .GetCycleTimePercentilesForTeam(team, window.StartDate, window.EndDate)
+            var fallback = unitMetrics
+                .CycleTimePercentiles(team, window.StartDate, window.EndDate)
                 .FirstOrDefault(percentile => percentile.Percentile == FallbackPercentile);
 
             // With nothing finished in the window there is no percentile to size against.

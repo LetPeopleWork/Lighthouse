@@ -1,3 +1,4 @@
+using System.Globalization;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
@@ -106,6 +107,39 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Assert.That(Named(), Is.EqualTo("2 [7=7], 4 [7=2], 6 [7=3]"));
             }
         }
+
+        [Test]
+        public void An_item_in_progress_on_a_day_says_when_it_entered_the_state_it_was_in_then()
+        {
+            var early = Items.InProgressOn(world.LeafUnit, At(3, 5));
+
+            Assert.That(EnteredAt(early), Is.EqualTo("1 03-02 09:00, 2 03-04 01:00, 4 03-05 09:00"));
+        }
+
+        [Test]
+        public void An_item_without_a_state_change_up_to_the_day_keeps_its_state_and_the_moment_it_entered_it()
+        {
+            var withoutHistory = world.AddWorkItem(7, At(3, 1));
+            var movedAfterTheDay = world.AddWorkItem(8, At(3, 1), [("Build", At(3, 7))]);
+            foreach (var item in new[] { withoutHistory, movedAfterTheDay })
+            {
+                item.State = "Build";
+                item.StateCategory = StateCategories.Doing;
+                item.StartedDate = At(3, 2);
+                item.CurrentStateEnteredAt = At(3, 7);
+            }
+
+            var early = Items.InProgressOn(world.LeafUnit, At(3, 5)).Where(item => item.Id > 6).ToList();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(Written(early), Is.EqualTo("7 Build Doing, 8 Build Doing"));
+                Assert.That(EnteredAt(early), Is.EqualTo("7 03-07 09:00, 8 03-07 09:00"));
+            }
+        }
+
+        private static string EnteredAt(IEnumerable<WorkItem> items)
+            => string.Join(", ", items.OrderBy(item => item.Id).Select(item => string.Create(CultureInfo.InvariantCulture, $"{item.Id} {item.CurrentStateEnteredAt:MM-dd HH:mm}")));
 
         private static DateTime At(int month, int day, int hour = 9, int minute = 0) => UnitWorld.At(month, day, hour, minute);
 

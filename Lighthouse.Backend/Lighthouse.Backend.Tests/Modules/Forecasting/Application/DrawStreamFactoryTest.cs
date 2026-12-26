@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var subject = new ForecastService(
                 Mock.Of<ILeafCapacityStore>(),
                 Mock.Of<ILogger<ForecastService>>(),
-                Mock.Of<ITeamMetricsService>(),
+                Mock.Of<ILeafUnitCreatedItems>(),
                 Mock.Of<IForecastThroughput>(),
                 Mock.Of<IFeatureRepository>(),
                 Mock.Of<IItemForecastStore>(),

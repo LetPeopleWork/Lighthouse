@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
         protected Mock<IForecastThroughput> ForecastThroughputMock { get; private set; } = null!;
 
-        protected Mock<IUpperUnitMetricsService> UpperUnitMetricsServiceMock { get; private set; } = null!;
+        protected Mock<IUpperUnitItems> UpperUnitItemsMock { get; private set; } = null!;
 
         protected Mock<ILicenseService> LicenseServiceMock { get; private set; } = null!;
 
@@ -58,8 +58,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
                         services.AddScoped(_ => ForecastServiceMock.Object);
                         services.RemoveAll<IForecastThroughput>();
                         services.AddScoped(_ => ForecastThroughputMock.Object);
-                        services.RemoveAll<IUpperUnitMetricsService>();
-                        services.AddScoped(_ => UpperUnitMetricsServiceMock.Object);
+                        services.RemoveAll<IUpperUnitItems>();
+                        services.AddScoped(_ => UpperUnitItemsMock.Object);
                         services.RemoveAll<ILicenseService>();
                         services.AddScoped(_ => LicenseServiceMock.Object);
                     });
@@ -81,7 +81,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 .Setup(s => s.StatusOf(It.IsAny<Team>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(new Throughput([]), false, null));
 
-            UpperUnitMetricsServiceMock = new Mock<IUpperUnitMetricsService>();
+            UpperUnitItemsMock = new Mock<IUpperUnitItems>();
 
             LicenseServiceMock = new Mock<ILicenseService>();
             LicenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(true);

@@ -58,16 +58,17 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             workItems = new List<WorkItem>();
             workItemRepositoryMock.AnswersTeamReadsFrom(workItems);
 
-            subject = new MetricsServiceBuilder
+            var metrics = new MetricsServiceBuilder
             {
                 WorkItems = workItemRepositoryMock.Object,
                 Features = featureRepositoryMock.Object,
                 BlackoutPeriods = blackoutPeriodServiceMock.Object,
                 ThroughputFilter = forecastFilterRuleService,
-            }.ForLeafUnits();
+            };
+            subject = metrics.ForLeafUnits();
 
             teams.Clear();
-            forecastThroughput = new ForecastThroughput(subject, forecastFilterRuleService, LeafCapacityFromTheTeam.OfTheTeams(teams), TestToday.Clock);
+            forecastThroughput = new ForecastThroughput(metrics.ForThroughput(), forecastFilterRuleService, LeafCapacityFromTheTeam.OfTheTeams(teams), TestToday.Clock);
         }
 
         [TearDown]

@@ -9,29 +9,29 @@ using Lighthouse.Backend.Modules.Reports.Domain;
 namespace Lighthouse.Backend.Modules.Reports.Application
 {
     /// <summary>A Team's series, read through the same service the Team's Metrics tab reads, so a report and the tab never disagree.</summary>
-    public class LeafUnitReportMetricSeries(IUnitReader units, ITeamMetricsService metrics, ILighthouseClock clock) : IReportMetricSeries
+    public class LeafUnitReportMetricSeries(IUnitReader units, IUnitMetrics metrics, IUnitThroughput throughput, ILeafUnitItems items, ILighthouseClock clock) : IReportMetricSeries
     {
         public CycleTimePercentiles CycleTimePercentiles(ReportOwner owner, ReportWindow window)
             => OverWindow(owner, window, (team, start, end) =>
             {
-                var percentiles = metrics.GetCycleTimePercentilesForTeam(team, start, end).ToDictionary(percentile => percentile.Percentile, percentile => percentile.Value);
-                var finishedItems = metrics.GetClosedItemsForTeam(team, start, end).Count(item => item.CycleTime(clock.Zone) > 0);
+                var percentiles = metrics.CycleTimePercentiles(team, start, end).ToDictionary(percentile => percentile.Percentile, percentile => percentile.Value);
+                var finishedItems = items.ClosedBetween(team, start, end).Count(item => item.CycleTime(clock.Zone) > 0);
 
                 return new CycleTimePercentiles(
                     percentiles.GetValueOrDefault(50), percentiles.GetValueOrDefault(70), percentiles.GetValueOrDefault(85), percentiles.GetValueOrDefault(95), finishedItems);
             });
 
         public IReadOnlyList<int> DailyThroughput(ReportOwner owner, ReportWindow window)
-            => OverWindow(owner, window, (team, start, end) => metrics.GetThroughputForTeam(team, start, end).CountPerDay.ToArray());
+            => OverWindow(owner, window, (team, start, end) => throughput.Of(team, start, end).CountPerDay.ToArray());
 
         public IReadOnlyList<int> DailyArrivals(ReportOwner owner, ReportWindow window)
-            => OverWindow(owner, window, (team, start, end) => metrics.GetStartedItemsForTeam(team, start, end).CountPerDay.ToArray());
+            => OverWindow(owner, window, (team, start, end) => metrics.StartedItems(team, start, end).CountPerDay.ToArray());
 
         public IReadOnlyList<int> DailyWorkInProgress(ReportOwner owner, ReportWindow window)
-            => OverWindow(owner, window, (team, start, end) => metrics.GetWorkInProgressOverTimeForTeam(team, start, end).CountPerDay.ToArray());
+            => OverWindow(owner, window, (team, start, end) => metrics.WorkInProgressOverTime(team, start, end).CountPerDay.ToArray());
 
         public IReadOnlyList<int> DailyTotalWorkItemAge(ReportOwner owner, ReportWindow window)
-            => OverWindow(owner, window, metrics.GetDailyTotalWorkItemAgeForTeam);
+            => OverWindow(owner, window, metrics.DailyTotalWorkItemAge);
 
         private T OverWindow<T>(ReportOwner owner, ReportWindow window, Func<Team, DateTime, DateTime, T> read)
         {

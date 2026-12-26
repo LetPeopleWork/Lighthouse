@@ -37,16 +37,16 @@ namespace Lighthouse.Backend.Tests.API
             var unit = new Team { Id = 1 };
             var units = new Mock<IUnitReader>();
             units.Setup(reader => reader.FindTeam(1)).Returns(unit);
-            var metrics = new Mock<ITeamMetricsService>();
-            metrics.Setup(service => service.GetCumulativeStateTimeForTeam(unit, Earlier, Later, Selected, 7)).Returns(Bars);
-            metrics.Setup(service => service.GetCumulativeStateTimeItemsForTeam(unit, "Review", Earlier, Later, Selected)).Returns(Items);
-            metrics.Setup(service => service.GetCumulativeStateTimeCandidatesForTeam(unit, Earlier, Later)).Returns(Candidates);
-            metrics.Setup(service => service.GetFlowEfficiencyInfoForTeam(unit, Earlier, Later)).Returns(Efficiency);
-            metrics.Setup(service => service.GetAgeInStatePercentilesForTeam(unit, Earlier, Later)).Returns(Ages);
-            metrics.Setup(service => service.GetWorkItemAgePercentilesForTeam(unit, Later)).Returns(AgesOnTheLastDay);
-            metrics.Setup(service => service.GetNamedCycleTimePercentilesForTeam(unit, Earlier, Later, 7)).Returns(Percentiles);
-            metrics.Setup(service => service.GetCycleTimePercentilesInfoForTeam(unit, Earlier, Later, 7)).Returns(Widget);
-            var controller = new TeamMetricsController(units.Object, metrics.Object, null!, null!, null!, null!, null!, null!, null!, NullLogger<TeamMetricsController>.Instance, null!, null!, null!);
+            var unitMetrics = new Mock<IUnitMetrics>();
+            unitMetrics.Setup(service => service.CumulativeStateTime(unit, Earlier, Later, Selected, 7)).Returns(Bars);
+            unitMetrics.Setup(service => service.CumulativeStateTimeItems(unit, "Review", Earlier, Later, Selected)).Returns(Items);
+            unitMetrics.Setup(service => service.CumulativeStateTimeCandidates(unit, Earlier, Later)).Returns(Candidates);
+            unitMetrics.Setup(service => service.FlowEfficiency(unit, Earlier, Later)).Returns(Efficiency);
+            unitMetrics.Setup(service => service.AgeInStatePercentiles(unit, Earlier, Later)).Returns(Ages);
+            unitMetrics.Setup(service => service.WorkItemAgePercentiles(unit, Later)).Returns(AgesOnTheLastDay);
+            unitMetrics.Setup(service => service.NamedCycleTimePercentiles(unit, Earlier, Later, 7)).Returns(Percentiles);
+            unitMetrics.Setup(service => service.CycleTimePercentilesComparison(unit, Earlier, Later, 7)).Returns(Widget);
+            var controller = new TeamMetricsController(units.Object, unitMetrics.Object, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, NullLogger<TeamMetricsController>.Instance, null!, null!, null!);
 
             using (Assert.EnterMultipleScope())
             {
@@ -77,16 +77,16 @@ namespace Lighthouse.Backend.Tests.API
             var unit = new Portfolio { Id = 1 };
             var units = new Mock<IUnitReader>();
             units.Setup(reader => reader.FindUpperUnit(1)).Returns(unit);
-            var metrics = new Mock<IUpperUnitMetricsService>();
-            metrics.Setup(service => service.GetCumulativeStateTimeForPortfolio(unit, Earlier, Later, Selected, 7)).Returns(Bars);
-            metrics.Setup(service => service.GetCumulativeStateTimeItemsForPortfolio(unit, "Review", Earlier, Later, Selected)).Returns(Items);
-            metrics.Setup(service => service.GetCumulativeStateTimeCandidatesForPortfolio(unit, Earlier, Later)).Returns(Candidates);
-            metrics.Setup(service => service.GetFlowEfficiencyInfoForPortfolio(unit, Earlier, Later)).Returns(Efficiency);
-            metrics.Setup(service => service.GetAgeInStatePercentilesForPortfolio(unit, Earlier, Later)).Returns(Ages);
-            metrics.Setup(service => service.GetWorkItemAgePercentilesForPortfolio(unit, Later)).Returns(AgesOnTheLastDay);
-            metrics.Setup(service => service.GetNamedCycleTimePercentilesForPortfolio(unit, Earlier, Later, 7)).Returns(Percentiles);
-            metrics.Setup(service => service.GetCycleTimePercentilesInfoForPortfolio(unit, Earlier, Later, 7)).Returns(Widget);
-            var controller = new PortfolioMetricsController(units.Object, metrics.Object, null!, null!, null!, null!, null!, null!, NullLogger<PortfolioMetricsController>.Instance, null!, null!, null!, null!);
+            var unitMetrics = new Mock<IUnitMetrics>();
+            unitMetrics.Setup(service => service.CumulativeStateTime(unit, Earlier, Later, Selected, 7)).Returns(Bars);
+            unitMetrics.Setup(service => service.CumulativeStateTimeItems(unit, "Review", Earlier, Later, Selected)).Returns(Items);
+            unitMetrics.Setup(service => service.CumulativeStateTimeCandidates(unit, Earlier, Later)).Returns(Candidates);
+            unitMetrics.Setup(service => service.FlowEfficiency(unit, Earlier, Later)).Returns(Efficiency);
+            unitMetrics.Setup(service => service.AgeInStatePercentiles(unit, Earlier, Later)).Returns(Ages);
+            unitMetrics.Setup(service => service.WorkItemAgePercentiles(unit, Later)).Returns(AgesOnTheLastDay);
+            unitMetrics.Setup(service => service.NamedCycleTimePercentiles(unit, Earlier, Later, 7)).Returns(Percentiles);
+            unitMetrics.Setup(service => service.CycleTimePercentilesComparison(unit, Earlier, Later, 7)).Returns(Widget);
+            var controller = new PortfolioMetricsController(units.Object, unitMetrics.Object, null!, null!, null!, null!, null!, null!, null!, null!, null!, NullLogger<PortfolioMetricsController>.Instance, null!, null!, null!, null!);
 
             using (Assert.EnterMultipleScope())
             {
@@ -118,8 +118,8 @@ namespace Lighthouse.Backend.Tests.API
             history.SetReturnsDefault<OverTimeAnswer<IReadOnlyList<PercentilesOverTimeSnapshot>>>(new NoSuchUnit<IReadOnlyList<PercentilesOverTimeSnapshot>>());
             history.Setup(recorded => recorded.Percentiles(UnitId.ForTeam(1), MetricType.WorkItemAge, 30, Earlier, Later)).Returns(RecordedOn(new DateOnly(2026, 5, 1)));
             history.Setup(recorded => recorded.Percentiles(UnitId.ForPortfolio(1), MetricType.WorkItemAge, 30, Earlier, Later)).Returns(RecordedOn(new DateOnly(2026, 5, 2)));
-            var leaf = new TeamMetricsController(null!, null!, null!, null!, null!, null!, history.Object, null!, null!, null!, null!, null!, null!);
-            var upper = new PortfolioMetricsController(null!, null!, null!, null!, null!, history.Object, null!, null!, null!, null!, null!, null!, null!);
+            var leaf = new TeamMetricsController(null!, null!, null!, null!, null!, null!, null!, null!, null!, history.Object, null!, null!, null!, null!, null!, null!);
+            var upper = new PortfolioMetricsController(null!, null!, null!, null!, null!, null!, null!, null!, history.Object, null!, null!, null!, null!, null!, null!, null!);
 
             using (Assert.EnterMultipleScope())
             {

@@ -1,0 +1,42 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/ForecastController.cs",
+      "**/API/PortfolioMetricsController.cs",
+      "**/API/TeamFeatureSizeMetricsController.cs",
+      "**/API/TeamMetricsController.cs",
+      "**/Modules/Forecasting/Application/ForecastRealityCheckService.cs",
+      "**/Modules/Forecasting/Application/ForecastService.cs",
+      "**/Modules/Forecasting/Application/ForecastThroughput.cs",
+      "**/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs",
+      "**/Modules/Refinement/Application/SleYardstickResolver.cs",
+      "**/Modules/Reports/Application/LeafUnitReportMetricSeries.cs",
+      "**/Modules/Reports/Application/UpperUnitReportMetricSeries.cs",
+      "**/Modules/WorkItems/Application/DefaultFeatureSize.cs",
+      "**/Services/Implementation/FeatureListActiveWork.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.ForecastControllerTest|FullyQualifiedName~.PortfolioMetricsControllerTests|FullyQualifiedName~.TeamMetricsControllerTest|FullyQualifiedName~.UnitMetricsRouteHandOnTest|FullyQualifiedName~.UnitMetricsRequestValidationTest|FullyQualifiedName~.LeafUnitSizeAndRiskRoutesTest|FullyQualifiedName~.TeamItemsTheReaderMayOpenTest|FullyQualifiedName~.ForecastRealityCheckServiceTest|FullyQualifiedName~.ForecastServiceTest|FullyQualifiedName~.ForecastThroughputTest|FullyQualifiedName~.WriteBackTriggerServiceTest|FullyQualifiedName~.SleYardstickResolverTest|FullyQualifiedName~.LeafUnitReportMetricSeriesTest|FullyQualifiedName~.UpperUnitReportMetricSeriesTest|FullyQualifiedName~.DefaultFeatureSizeTest|FullyQualifiedName~.DefaultFeatureSizingTest|FullyQualifiedName~.ZeroDefaultFeatureSizeTest|FullyQualifiedName~.RemainingWorkRefreshTest|FullyQualifiedName~.FeatureListServiceTest|FullyQualifiedName~.ActiveWorkOnAnyLevelTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info",
+    "ignore-methods": [
+      "*Log*"
+    ]
+  }
+}

@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         private Mock<IWorkItemRepository> workItemRepositoryMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
         private Mock<ILogger<WriteBackTriggerService>> loggerMock;
-        private Mock<ITeamMetricsService> teamMetricsServiceMock;
+        private Mock<ISleRisk> sleRiskMock;
 
         // Bug #5567 root cause D - the subject's clock, the seeded work items and the expected
         // dates all hang off one fixed instant, so an expectation can no longer agree with the
@@ -57,10 +57,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             workItemRepositoryMock = new Mock<IWorkItemRepository>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
             loggerMock = new Mock<ILogger<WriteBackTriggerService>>();
-            teamMetricsServiceMock = new Mock<ITeamMetricsService>();
+            sleRiskMock = new Mock<ISleRisk>();
 
-            teamMetricsServiceMock
-                .Setup(s => s.GetSleRiskForTeam(It.IsAny<Team>()))
+            sleRiskMock
+                .Setup(s => s.Of(It.IsAny<Team>()))
                 .Returns([]);
 
             licenseServiceMock.Setup(l => l.CanUsePremiumFeatures()).Returns(true);
@@ -867,7 +867,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             CreateSubject().ResolveWriteBackForTeam(team, team.StoredOn);
 
-            teamMetricsServiceMock.Verify(s => s.GetSleRiskForTeam(team), Times.Once);
+            sleRiskMock.Verify(s => s.Of(team), Times.Once);
         }
 
         [Test]
@@ -895,7 +895,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
                     $"Resolved: [{string.Join(", ", plan.Select(u => $"{u.TargetFieldReference}={u.Value}"))}]");
             }
 
-            teamMetricsServiceMock.Verify(s => s.GetSleRiskForTeam(It.IsAny<Team>()), Times.Once);
+            sleRiskMock.Verify(s => s.Of(It.IsAny<Team>()), Times.Once);
         }
 
         [Test]
@@ -911,7 +911,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             CreateSubject().ResolveWriteBackForTeam(team, team.StoredOn);
 
-            teamMetricsServiceMock.Verify(s => s.GetSleRiskForTeam(It.IsAny<Team>()), Times.Never);
+            sleRiskMock.Verify(s => s.Of(It.IsAny<Team>()), Times.Never);
         }
 
         private static Team CreateTeamWithTarget()
@@ -931,8 +931,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
         private void GivenTheRiskIs(Team team, params (string ReferenceId, int Risk)[] answers)
         {
-            teamMetricsServiceMock
-                .Setup(s => s.GetSleRiskForTeam(team))
+            sleRiskMock
+                .Setup(s => s.Of(team))
                 // Write-back sends the risk and nothing else, so the disclosure's count is a value
                 // these tests are indifferent to. Written as a constant rather than varied, because
                 // varying it here would suggest it changes something that it does not.
@@ -959,7 +959,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
                 workItemRepositoryMock.Object,
                 blackoutPeriodServiceMock.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(FixedInstant, zone),
-                teamMetricsServiceMock.Object,
+                sleRiskMock.Object,
                 forecastsTheReaderIsShown,
                 loggerMock.Object);
         }

@@ -1828,6 +1828,253 @@ None.
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P1
+
+```text
+Ask for the yardstick of a leaf unit that has a whole Service Level Expectation, while every metric question is refused
+```
+
+```text
+The days and probability of the expectation, with no metric asked. Green before and after the build
+```
+
+```text
+A leaf unit with a target is measured against that target
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Refinement\/Application\/SleYardstickResolverTest\.cs
+
+SleYardstickResolverTest\.ALeafUnitWithAWholeServiceLevelExpectationAnswersItsOwnNumbersWithoutAskingForAnyMetric
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Ask for the yardstick of a leaf unit that finished nothing in its window
+```
+
+```text
+No yardstick. Green before and after the build
+```
+
+```text
+No number is made up
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Refinement\/Application\/SleYardstickResolverTest\.cs
+
+SleYardstickResolverTest\.ALeafUnitThatFinishedNothingInItsWindowHasNoYardstick
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Ask for the yardstick when the percentiles hold no 85th entry
+```
+
+```text
+No yardstick. Green before and after the build
+```
+
+```text
+Another percentile never stands in for the 85th
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Refinement\/Application\/SleYardstickResolverTest\.cs
+
+SleYardstickResolverTest\.PercentilesWithoutAn85thEntryLeaveNoYardstick
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Ask for the yardstick when the 85th percentile is 0 or below
+```
+
+```text
+No yardstick. Green before and after the build
+```
+
+```text
+An empty Cycle Time is not a target
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Refinement\/Application\/SleYardstickResolverTest\.cs
+
+SleYardstickResolverTest\.AnEmpty85thPercentileLeavesNoYardstick
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Compare what each context publishes with what another context reaches
+```
+
+```text
+Both sets match over the compiled code after the new contracts are published and reached. Green before the build, which moves the lists
+```
+
+```text
+A maintainer finds only the contracts that another context uses
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsMembershipArchUnitTest\.cs
+
+ContextContractsMembershipArchUnitTest
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P2
+
+```text
+Ask for the yardstick of a leaf unit that lacks days or probability and samples the last 45 days
+```
+
+```text
+The 85th percentile of the default Cycle Time over those 45 days ending on the day of the instance, which is already a day ahead of the UTC day. Red before the build
+```
+
+```text
+A leaf unit without a target is measured against its own recent Cycle Time
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Refinement\/Application\/SleYardstickResolverTest\.cs
+
+SleYardstickResolverTest\.ALeafUnitWithoutAWholeServiceLevelExpectationTakesThe85thPercentileOfItsDefaultCycleTimeOverItsRollingThroughputWindow
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P2
+
+```text
+Ask for the yardstick of a leaf unit without an expectation whose throughput window is two fixed dates
+```
+
+```text
+The 85th percentile of the default Cycle Time over exactly those dates. Red before the build
+```
+
+```text
+A fixed window is respected
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Refinement\/Application\/SleYardstickResolverTest\.cs
+
+SleYardstickResolverTest\.ALeafUnitWithAFixedThroughputWindowTakesThePercentileOverThoseDates
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P2
+
+```text
+Ask for the yardstick when the 85th percentile is one day
+```
+
+```text
+A yardstick of one day at 85 percent. Red before the build
+```
+
+```text
+The smallest real Cycle Time still counts
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Refinement\/Application\/SleYardstickResolverTest\.cs
+
+SleYardstickResolverTest\.TheSmallestRealCycleTimeIsStillAYardstick
+
+None.
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

@@ -656,7 +656,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             services.AddScoped<UpperUnitBlockedHistory>();
             services.AddScoped<IBlockedHistoryQuery, BlockedHistoryQuery>();
             services.AddSingleton(Mock.Of<IFeatureBlockedTransitionRepository>());
-            services.AddSingleton(Mock.Of<IUpperUnitMetricsService>());
+            services.AddSingleton(Mock.Of<IUnitThroughput>());
+            services.AddSingleton(Mock.Of<IUnitSizeMetrics>());
+            services.AddSingleton(Mock.Of<ISleRisk>());
+            services.AddSingleton(Mock.Of<IWorkOnFeatures>());
             services.AddSingleton(Mock.Of<IUpperUnitItems>());
             services.AddScoped<IOverTimeHistory, OverTimeHistory>();
             services.AddSingleton(Mock.Of<IBlockedCountSnapshotRepository>());
@@ -683,15 +686,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
         }
 
         /// <summary>Every metric is about all the items the Team has stored, so a page shows as many rows as there are items.</summary>
-        private static ITeamMetricsService TheMetricsOver(IWorkItemRepository items)
+        private static IUnitMetrics TheMetricsOver(IWorkItemRepository items)
         {
-            var metrics = new Mock<ITeamMetricsService>();
+            var metrics = new Mock<IUnitMetrics>();
             metrics
-                .Setup(service => service.GetCycleTimeDataForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int?>()))
-                .Returns((Team team, DateTime _, DateTime _, int? _) => [.. items.ItemsOfTeam(team.Id).Select(item => new CycleTimeWorkItem(item, []))]);
-            metrics
-                .Setup(service => service.GetStartedItemsForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
-                .Returns((Team team, DateTime _, DateTime _) => new RunChartData(new Dictionary<int, List<WorkItemBase>> { [0] = [.. items.ItemsOfTeam(team.Id)] }));
+                .Setup(service => service.StartedItems(It.IsAny<Unit>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+                .Returns((Unit leafUnit, DateTime _, DateTime _) => new RunChartData(new Dictionary<int, List<WorkItemBase>> { [0] = [.. items.ItemsOfTeam(leafUnit.Id)] }));
             return metrics.Object;
         }
 
@@ -704,6 +704,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             lists
                 .Setup(reader => reader.ToDoOrInProgress(It.IsAny<Team>()))
                 .Returns((Team leafUnit) => [.. items.ItemsOfTeam(leafUnit.Id)]);
+            lists
+                .Setup(reader => reader.CycleTimeData(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int?>()))
+                .Returns((Team leafUnit, DateTime _, DateTime _, int? _) => [.. items.ItemsOfTeam(leafUnit.Id).Select(item => new CycleTimeWorkItem(item, []))]);
             return lists.Object;
         }
 

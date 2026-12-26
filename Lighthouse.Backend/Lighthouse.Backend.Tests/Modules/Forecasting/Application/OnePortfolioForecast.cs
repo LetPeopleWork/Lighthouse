@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             => new(
                 LeafCapacityFromTheTeam.OfNoTeam,
                 Mock.Of<ILogger<ForecastService>>(),
-                Mock.Of<ITeamMetricsService>(),
+                Mock.Of<ILeafUnitCreatedItems>(),
                 forecastThroughput.Object,
                 features.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(features.Object),
