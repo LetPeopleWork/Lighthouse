@@ -11,24 +11,17 @@ using Moq;
 namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 {
     /// <summary>
-    /// Story 5508 (widget-loose-ends) slice 03 — Work Item Age percentiles as of the LAST DAY of the
-    /// selected range (DISCUSS D3, DESIGN D13-D16).
-    ///
-    /// The defect: GetWorkItemAgePercentilesFor{Team,Portfolio} take a date-correct WIP snapshot and
-    /// then project it through WorkItemAge, which is today-anchored AND returns 0 unless the item is
-    /// Doing right now. Historical items are zeroed and then dropped by the `age > 0` filter.
-    ///
-    /// CI6 is the anti-drift assertion: the corrected projection must agree with the shipped
-    /// GenerateTotalWorkItemAgeByDay reference at the same date, so a second definition of "age on a
-    /// day" cannot come into existence.
-    /// CI4 is the live-view regression guard: when endDate is today, nothing changes.
+    /// Work Item Age percentiles answer as of the last day of the selected range. An age that is anchored to today
+    /// is zero for every item that is no longer in progress, so a past range would lose the items closed since.
+    /// The age on a day is defined once: the percentiles agree with the total Work Item Age of that day, and for a
+    /// range that ends today they agree with the age each item shows.
     /// </summary>
     [TestFixture]
-    public class TeamWorkItemAgeAsOfDateTest
+    public class LeafUnitWorkItemAgeAsOfDateTest
     {
         private Mock<IWorkItemRepository> workItemRepositoryMock;
         private UnitAnswers subject;
-        private Team testTeam;
+        private Team leafUnit;
         private List<WorkItem> workItems;
 
         private static readonly DateTime Jul01 = new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -45,7 +38,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var transitionRepositoryMock = new Mock<IWorkItemStateTransitionRepository>();
             transitionRepositoryMock.AnswersTransitionReadsFrom([]);
 
-            testTeam = new Team { Id = 1, Name = "Test Team", ThroughputHistory = 30 };
+            leafUnit = new Team { Id = 1, Name = "Test Team", ThroughputHistory = 30 };
             subject = new MetricsServiceBuilder { WorkItems = workItemRepositoryMock.Object, WorkItemTransitions = transitionRepositoryMock.Object }.OverOneMemory();
 
             workItems = new List<WorkItem>();
@@ -55,7 +48,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [TearDown]
         public void TearDown()
         {
-            subject.Metrics.DropRemembered(testTeam);
+            subject.Metrics.DropRemembered(leafUnit);
         }
 
         private WorkItem AddItem(string referenceId, DateTime started, DateTime? closed)
@@ -64,7 +57,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             {
                 Id = workItems.Count + 1,
                 ReferenceId = referenceId,
-                TeamId = testTeam.Id,
+                TeamId = leafUnit.Id,
                 StartedDate = started,
                 ClosedDate = closed,
                 StateCategory = closed.HasValue ? StateCategories.Done : StateCategories.Doing,
@@ -76,10 +69,10 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [Test]
         public void GetWorkItemAgePercentiles_ItemClosedAfterTheSelectedDay_IsIncludedAndAgedToThatDay()
         {
-            // Slice 03 domain example 1: started 01 Jul, closed 06 Jul, range ends 04 Jul -> age 4.
+            // Started 01 Jul, closed 06 Jul, range ends 04 Jul: age 4.
             AddItem("ITEM-1", started: Jul01, closed: Jul06);
 
-            var percentiles = subject.Metrics.WorkItemAgePercentiles(testTeam, Jul04).ToList();
+            var percentiles = subject.Metrics.WorkItemAgePercentiles(leafUnit, Jul04).ToList();
 
             Assert.That(percentiles.Select(p => p.Value), Has.All.EqualTo(4));
         }
@@ -87,11 +80,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [Test]
         public void GetWorkItemAgePercentiles_ItemClosedBeforeTheSelectedDay_IsExcluded()
         {
-            // Slice 03 domain example 3: closed 06 Jul, range ends 10 Jul -> not in the population.
+            // Closed 06 Jul, range ends 10 Jul: not part of the answer.
             AddItem("ITEM-CLOSED-EARLIER", started: Jul01, closed: Jul06);
             AddItem("ITEM-STILL-OPEN", started: Jul01, closed: null);
 
-            var percentiles = subject.Metrics.WorkItemAgePercentiles(testTeam, Jul10).ToList();
+            var percentiles = subject.Metrics.WorkItemAgePercentiles(leafUnit, Jul10).ToList();
 
             // Only the still-open item contributes; its age on 10 Jul is 10.
             Assert.That(percentiles.Select(p => p.Value), Has.All.EqualTo(10));
@@ -100,13 +93,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [Test]
         public void GetWorkItemAgePercentiles_ItemClosedOnTheSelectedDayItself_IsExcluded()
         {
-            // WasItemProgressOnDay treats an item as in progress only while ClosedDate > day, so an item
-            // closing ON the selected day is NOT in the population. Slice-03 domain example 2 asserts the
-            // opposite ("range ends 06 July -> included, age 6"); this test pins the SHIPPED primitive,
-            // which DESIGN D14 forbids changing. Flagged upstream for the user to confirm.
+            // An item counts as in progress on a day only while it closes after that day, so one that closes on the
+            // selected day is not part of the answer.
             AddItem("ITEM-CLOSED-ON-DAY", started: Jul01, closed: Jul06);
 
-            var percentiles = subject.Metrics.WorkItemAgePercentiles(testTeam, Jul06).ToList();
+            var percentiles = subject.Metrics.WorkItemAgePercentiles(leafUnit, Jul06).ToList();
 
             // BuildPercentiles always emits the four 50/70/85/95 entries; an empty population shows up
             // as zero VALUES, not as an empty list.
@@ -118,7 +109,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             AddItem("ITEM-FUTURE", started: Jul10, closed: null);
 
-            var percentiles = subject.Metrics.WorkItemAgePercentiles(testTeam, Jul04).ToList();
+            var percentiles = subject.Metrics.WorkItemAgePercentiles(leafUnit, Jul04).ToList();
 
             Assert.That(percentiles.Select(p => p.Value), Has.All.Zero);
         }
@@ -126,19 +117,17 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [Test]
         public void GetWorkItemAgePercentiles_AgreesWithTheTotalWorkItemAgeReferenceAtTheSameDate()
         {
-            // CI6: the percentile projection and TotalWorkItemAge both claim to describe "the ages of
-            // the items in progress on endDate". TotalWorkItemAge already goes through
-            // GenerateTotalWorkItemAgeByDay and is already correct, so their SUM must agree. If they ever
-            // diverge, a second definition of "age on a day" has been introduced.
+            // The percentiles and the total Work Item Age both describe the ages of the items in progress on the last
+            // day of the range, so their sum agrees. If they differ, "age on a day" has a second definition.
             AddItem("A", started: Jul01, closed: Jul06);
             AddItem("B", started: Jul01, closed: null);
             AddItem("C", started: Jul04, closed: null);
 
-            var ages = subject.LeafUnitItems.InProgressOn(testTeam, Jul04)
+            var ages = subject.LeafUnitItems.InProgressOn(leafUnit, Jul04)
                 .Select(i => i.AgeOnDay(TestToday.Zone, DateOnly.FromDateTime(Jul04)))
                 .Where(age => age > 0)
                 .ToList();
-            var referenceTotal = subject.Metrics.TotalWorkItemAge(testTeam, Jul04);
+            var referenceTotal = subject.Metrics.TotalWorkItemAge(leafUnit, Jul04);
 
             Assert.That(ages.Sum(), Is.EqualTo(referenceTotal));
         }
@@ -146,13 +135,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [Test]
         public void GetWorkItemAgePercentiles_MatchHandComputedAgesOnTheSelectedDay()
         {
-            // CI6, second oracle. Added 2026-07-19 by the DISTILL review gate.
-            //
-            // The agreement test above compares the new projection against GenerateTotalWorkItemAgeByDay.
-            // That is an anti-drift guard, NOT a correctness proof: if both definitions are wrong in the
-            // same way they still agree and the test stays green. This test states the expected ages
-            // outright, derived by hand from the D3 rule (age = (endDate − started) + 1, inclusive), so at
-            // least one assertion in the suite is independent of the reference implementation.
+            // The agreement above stays green when both are wrong in the same way. These ages are worked out by hand:
+            // (last day of the range - day started) + 1, both days counted.
             //
             //   A: started Jul01, closed Jul06 → in progress on Jul04 → 1,2,3,4  → age 4
             //   B: started Jul01, still open   → in progress on Jul04 → 1,2,3,4  → age 4
@@ -161,7 +145,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             AddItem("B", started: Jul01, closed: null);
             AddItem("C", started: Jul04, closed: null);
 
-            var ages = subject.LeafUnitItems.InProgressOn(testTeam, Jul04)
+            var ages = subject.LeafUnitItems.InProgressOn(leafUnit, Jul04)
                 .Select(i => i.AgeOnDay(TestToday.Zone, DateOnly.FromDateTime(Jul04)))
                 .OrderBy(age => age)
                 .ToList();
@@ -169,8 +153,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(ages, Is.EqualTo(ExpectedWipAgesOnJul04));
-                // Pins the total the agreement test compares against, so a drift in BOTH definitions
-                // cannot pass unnoticed.
+                // The total the agreement test compares against, so a change to both definitions is still seen.
                 Assert.That(ages.Sum(), Is.EqualTo(9));
             }
         }
@@ -178,14 +161,13 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [Test]
         public void GetWorkItemAgePercentiles_WhenTheRangeEndsToday_MatchesTheTodayAnchoredProperty()
         {
-            // CI4 / US-04 AC2: this is a correctness fix for HISTORICAL ranges only. With endDate = today
-            // the population is the currently-Doing set and every age must equal the shipped WorkItemAge
-            // property, byte for byte.
+            // Only past ranges are aged to their last day. For a range that ends today every age equals the age the
+            // item shows.
             var today = TestToday.AmbientAsUtcMidnight;
             AddItem("OPEN-NOW", started: today.AddDays(-3), closed: null);
             AddItem("ALSO-OPEN-NOW", started: today.AddDays(-9), closed: null);
 
-            var wip = subject.LeafUnitItems.InProgressOn(testTeam, today).ToList();
+            var wip = subject.LeafUnitItems.InProgressOn(leafUnit, today).ToList();
             var asOfAges = wip.Select(i => i.AgeOnDay(TestToday.Zone, DateOnly.FromDateTime(today))).OrderBy(a => a).ToList();
             var todayAnchoredAges = wip.Select(i => i.WorkItemAge(TestToday.Zone, TestToday.Ambient)).OrderBy(a => a).ToList();
 
@@ -194,15 +176,14 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
     }
 
     /// <summary>
-    /// Portfolio-scope mirror of <see cref="TeamWorkItemAgeAsOfDateTest"/>. CI2: a widget fixed for
-    /// teams and left broken for portfolios is not done.
+    /// The same rule for an upper unit, whose items are Features.
     /// </summary>
     [TestFixture]
-    public class PortfolioWorkItemAgeAsOfDateTest
+    public class UpperUnitWorkItemAgeAsOfDateTest
     {
         private Mock<IFeatureRepository> featureRepository;
         private UnitAnswers subject;
-        private Portfolio portfolio;
+        private Portfolio upperUnit;
         private List<Feature> features;
 
         private static readonly DateTime Jul01 = new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -216,7 +197,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var featureTransitionRepository = new Mock<IFeatureStateTransitionRepository>();
             featureTransitionRepository.AnswersTransitionReadsFrom([]);
 
-            portfolio = new Portfolio { Id = 1, Name = "Test Portfolio" };
+            upperUnit = new Portfolio { Id = 1, Name = "Test Portfolio" };
             subject = new MetricsServiceBuilder { Features = featureRepository.Object, FeatureTransitions = featureTransitionRepository.Object }.OverOneMemory();
 
             features = new List<Feature>();
@@ -226,7 +207,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [TearDown]
         public void TearDown()
         {
-            subject.Metrics.DropRemembered(portfolio);
+            subject.Metrics.DropRemembered(upperUnit);
         }
 
         private void AddFeature(string referenceId, DateTime started, DateTime? closed)
@@ -239,7 +220,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 ClosedDate = closed,
                 StateCategory = closed.HasValue ? StateCategories.Done : StateCategories.Doing,
             };
-            feature.UpperUnits.Add(portfolio);
+            feature.UpperUnits.Add(upperUnit);
             features.Add(feature);
         }
 
@@ -248,7 +229,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             AddFeature("F-1", started: Jul01, closed: Jul06);
 
-            var percentiles = subject.Metrics.WorkItemAgePercentiles(portfolio, Jul04).ToList();
+            var percentiles = subject.Metrics.WorkItemAgePercentiles(upperUnit, Jul04).ToList();
 
             Assert.That(percentiles.Select(p => p.Value), Has.All.EqualTo(4));
         }
@@ -259,7 +240,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var today = TestToday.AmbientAsUtcMidnight;
             AddFeature("F-OPEN", started: today.AddDays(-5), closed: null);
 
-            var wip = subject.UpperUnitItems.InProgressOn(portfolio, today).ToList();
+            var wip = subject.UpperUnitItems.InProgressOn(upperUnit, today).ToList();
 
             Assert.That(
                 wip.Select(f => f.AgeOnDay(TestToday.Zone, DateOnly.FromDateTime(today))).OrderBy(a => a),

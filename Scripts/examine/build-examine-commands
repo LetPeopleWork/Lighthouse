@@ -1748,7 +1748,7 @@ fi
 # The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
 export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
 groups=(
-  "E1 handler order and failure|TeamMetricsFollowTheTeamRefreshTest DomainEventHandlerOrderPinTest"
+  "E1 handler order and failure|LeafUnitMetricsFollowTheRefreshTest DomainEventHandlerOrderPinTest"
   "E2 module rules|WorkItemsDoesNotCommandFlowMetricsArchUnitTest WorkItemsModuleBoundariesArchUnitTest FlowMetricsInboundApplicationArchUnitTest"
   "E3 placement|WorkItemsUnitTestPlacementTest"
 )
