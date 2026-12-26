@@ -279,7 +279,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FastWithManyFeatures
         private async Task<IReadOnlyList<FeatureDto>> WhenTheFeaturesInProgressAreRead(int teamId)
         {
             using var scope = harness.NewScope();
-            var answer = await TheTeamMetricsService(scope.ServiceProvider).GetFeaturesInProgress(teamId, Now.UtcDateTime.Date);
+            var answer = await TheTeamMetricsController(scope.ServiceProvider).GetFeaturesInProgress(teamId, Now.UtcDateTime.Date);
 
             return ((TeamFeaturesDto)((OkObjectResult)answer.Result!).Value!).Items;
         }
@@ -363,7 +363,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FastWithManyFeatures
             return controller;
         }
 
-        private static TeamMetricsController TheTeamMetricsService(IServiceProvider services)
+        private static TeamMetricsController TheTeamMetricsController(IServiceProvider services)
         {
             var controller = BuiltAsTheHostBuildsIt<TeamMetricsController>(services);
             controller.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal() } };
