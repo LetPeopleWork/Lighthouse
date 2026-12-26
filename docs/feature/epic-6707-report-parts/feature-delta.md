@@ -439,3 +439,12 @@ names the step twice.
 
 **Improvement backlog, checked again 2026-12-26**: nothing goes first. #6977 (one architecture rule per module) would save the
 few rows this Epic adds to `ReportsMembership.cs`; #6993 and #6740 are about running tests.
+
+## Wave: DELIVER / Found on the way
+
+| Slice | What | Outcome |
+|---|---|---|
+| S1 | `ReportWindow` and `CapturedValue` were to get files of their own. The payload would then be alone in its file, and the architecture tests would send it from `Models` to the module | Dropped. The three stay in `ThenAndNowPayload.cs`; Slice 1 only adds two members there. The design record still counts five preparation commits; four were made |
+| S1 | Can PostHog count the words of a list one by one? | Yes, with an SQL breakdown (`arrayJoin`). A plain breakdown by property would treat the whole list as one text |
+| S1 | `openapi/v1.json` grows after all, by the sections on the usage-data event, which is a REST request | Reports keep their REST answers and requests unchanged |
+| S1 | Three refusals have a text that was in no sketch (unknown number, unknown section, a section named twice) | The screen never causes them. The maintainer sees the texts at the end of the run |
