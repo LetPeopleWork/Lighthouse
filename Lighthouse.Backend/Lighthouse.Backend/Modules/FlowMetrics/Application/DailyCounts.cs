@@ -90,6 +90,14 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return items.Where(item => WasClosedBetween(item, firstDay, lastDay));
         }
 
+        /// <summary>The items that had started by the end of a day, whether they were closed since or not.</summary>
+        public IEnumerable<TItem> StartedBy<TItem>(IEnumerable<TItem> items, DateTime lastDay) where TItem : WorkItemBase
+        {
+            var day = DateOnly.FromDateTime(lastDay);
+
+            return items.Where(item => HadStartedBy(day, item));
+        }
+
         // The stored close instant is reduced to a day once, in the instance's time zone, and compared
         // against day bounds the caller already reduced, so a late-evening close lands on its local day.
         public bool WasClosedBetween(WorkItemBase item, DateOnly firstDay, DateOnly lastDay)
@@ -139,25 +147,19 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         private bool WasItemProgressOnDay(DateTime day, WorkItemBase item)
         {
-            var startedDate = item.StartedDate ?? item.CreatedDate;
-
-            // Item not started --> Can't be in progress
-            if (!startedDate.HasValue)
-            {
-                return false;
-            }
-
             if (!item.ClosedDate.HasValue && item.StateCategory == StateCategories.Done)
             {
                 return false;
             }
 
             var instanceDay = DateOnly.FromDateTime(day);
-            var wasStartedOnOrAfterDay = clock.ToInstanceDay(startedDate.Value) <= instanceDay;
             var wasClosedOnOrAfterDay = !item.ClosedDate.HasValue || clock.ToInstanceDay(item.ClosedDate.Value) > instanceDay;
 
-            return wasStartedOnOrAfterDay && wasClosedOnOrAfterDay;
+            return HadStartedBy(instanceDay, item) && wasClosedOnOrAfterDay;
         }
+
+        private bool HadStartedBy(DateOnly day, WorkItemBase item)
+            => (item.StartedDate ?? item.CreatedDate) is { } startedDate && clock.ToInstanceDay(startedDate) <= day;
 
         private static Dictionary<int, List<WorkItemBase>> InitializeRunChartDictionary(int totalDays)
         {

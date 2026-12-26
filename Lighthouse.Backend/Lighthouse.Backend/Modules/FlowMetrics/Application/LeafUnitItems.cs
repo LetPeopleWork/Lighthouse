@@ -28,6 +28,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         public IEnumerable<WorkItem> ClosedBetween(Team leafUnit, DateTime startDate, DateTime endDate)
             => dailyCounts.ClosedInDateRange(Done(leafUnit), startDate, endDate);
 
+        public IEnumerable<WorkItem> StartedBy(Team leafUnit, DateTime lastDay)
+            => dailyCounts.StartedBy(InProgressOrDone(leafUnit), lastDay);
+
         /// <summary>
         /// Copies of the items with their state changes. They do not say when an item entered its current state,
         /// because the lists of closed items answer without it.

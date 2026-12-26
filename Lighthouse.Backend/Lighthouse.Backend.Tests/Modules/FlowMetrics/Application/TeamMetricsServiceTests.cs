@@ -387,28 +387,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         [Test]
-        public void GetStartedItemsForTeam_GivenStartDate_ReturnsStartedItemsPerDayFromThisRange()
-        {
-            var startDate = new DateTime(1991, 4, 1, 0, 0, 0, DateTimeKind.Utc);
-            var endDate = new DateTime(1991, 4, 8, 0, 0, 0, DateTimeKind.Utc);
-
-            // Before
-            AddWorkItem(StateCategories.Done, 1, string.Empty).StartedDate = new DateTime(1991, 4, 9, 0, 0, 0, DateTimeKind.Utc);
-
-            // In Range
-            AddWorkItem(StateCategories.Doing, 1, string.Empty).StartedDate = new DateTime(1991, 4, 8, 0, 0, 0, DateTimeKind.Utc);
-            AddWorkItem(StateCategories.Done, 1, string.Empty).StartedDate = new DateTime(1991, 4, 5, 0, 0, 0, DateTimeKind.Utc);
-            AddWorkItem(StateCategories.Doing, 1, string.Empty).StartedDate = new DateTime(1991, 4, 1, 0, 0, 0, DateTimeKind.Utc);
-
-            // After
-            AddWorkItem(StateCategories.Done, 1, string.Empty).StartedDate = new DateTime(1991, 3, 31, 0, 0, 0, DateTimeKind.Utc);
-
-            var throughput = subject.GetStartedItemsForTeam(testTeam, startDate, endDate);
-
-            Assert.That(throughput.Total, Is.EqualTo(3));
-        }
-
-        [Test]
         public void GetCreatedItemsRunChartForTeam_GivenStartAndEndDate_ReturnsCreatedItemsFromThisRange()
         {
             var startDate = new DateTime(1991, 4, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -535,48 +513,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         [Test]
-        public void GetWorkInProgressForTeam_ReturnsWorkInProgressPerDay()
-        {
-            var startDate = TestToday.FrozenNow.UtcDateTime.AddDays(-9);
-            var endDate = TestToday.FrozenNow.UtcDateTime;
-
-            // Add items that are all in progress, and that are closed one after the other
-            for (var index = 0; index < 10; index++)
-            {
-                var workItem = AddWorkItem(StateCategories.Done, 1, string.Empty);
-                workItem.StartedDate = startDate.AddDays(-1);
-                workItem.ClosedDate = startDate.AddDays(index);
-            }
-
-            var wipData = subject.GetWorkInProgressOverTimeForTeam(testTeam, startDate, endDate);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(wipData.History, Is.EqualTo(10));
-
-                for (var index = 0; index < 10; index++)
-                {
-                    Assert.That(wipData.WorkItemsPerUnitOfTime[index], Has.Count.EqualTo(9 - index));
-                }
-            }
-        }
-
-        [Test]
-        public void GetWorkInProgressForTeam_ItemClosedBeforeStartDate_DoesNotCount()
-        {
-            var startDate = TestToday.FrozenNow.UtcDateTime.AddDays(-9);
-            var endDate = TestToday.FrozenNow.UtcDateTime;
-
-            var workItem = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            workItem.StartedDate = startDate.AddDays(-1);
-            workItem.ClosedDate = startDate.AddDays(-1);
-
-            var wipData = subject.GetWorkInProgressOverTimeForTeam(testTeam, startDate, endDate);
-
-            Assert.That(wipData.Total, Is.Zero);
-        }
-
-        [Test]
         public void GetWorkInProgressOverTime_NoWorkItemsInDoing_ReturnsEmpty()
         {
             var startDate = TestToday.FrozenNow.UtcDateTime.AddDays(-10);
@@ -588,60 +524,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var wipData = subject.GetWorkInProgressOverTimeForTeam(testTeam, startDate, endDate);
 
             Assert.That(wipData.Total, Is.Zero);
-        }
-
-        [Test]
-        public void GetWorkInProgressOverTime_NoWorkOfTeamInDoing_ReturnsEmpty()
-        {
-            var startDate = TestToday.FrozenNow.UtcDateTime.AddDays(-10);
-            var endDate = TestToday.FrozenNow.UtcDateTime;
-
-            AddWorkItem(StateCategories.Doing, 2, string.Empty);
-
-            var wipData = subject.GetWorkInProgressOverTimeForTeam(testTeam, startDate, endDate);
-
-            Assert.That(wipData.Total, Is.Zero);
-        }
-
-        [Test]
-        public void GetWorkInProgressOverTime_ItemClosed_DoesNotAddItemToDayWhenItWasClosed()
-        {
-            var startDate = TestToday.FrozenNow.UtcDateTime.AddDays(-1);
-            var endDate = TestToday.FrozenNow.UtcDateTime;
-
-            var workItem = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            workItem.StartedDate = startDate;
-            workItem.ClosedDate = endDate;
-
-            var wipData = subject.GetWorkInProgressOverTimeForTeam(testTeam, startDate, endDate);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(wipData.WorkItemsPerUnitOfTime, Has.Count.EqualTo(2));
-                Assert.That(wipData.WorkItemsPerUnitOfTime[0], Has.Count.EqualTo(1));
-                Assert.That(wipData.WorkItemsPerUnitOfTime[1], Is.Empty);
-            }
-        }
-
-        [Test]
-        public void GetWorkInProgressOverTime_ItemNotClosed_StartedAfterDateRange_DoesNotAddItemToDaysBeforeItWasStarted()
-        {
-            var startDate = TestToday.FrozenNow.UtcDateTime.AddDays(-2);
-            var endDate = TestToday.FrozenNow.UtcDateTime;
-
-            var workItem = AddWorkItem(StateCategories.Doing, 1, string.Empty);
-            workItem.StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-1);
-            workItem.ClosedDate = null;
-
-            var wipData = subject.GetWorkInProgressOverTimeForTeam(testTeam, startDate, endDate);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(wipData.WorkItemsPerUnitOfTime, Has.Count.EqualTo(3));
-                Assert.That(wipData.WorkItemsPerUnitOfTime[0], Has.Count.EqualTo(0));
-                Assert.That(wipData.WorkItemsPerUnitOfTime[1], Has.Count.EqualTo(1));
-                Assert.That(wipData.WorkItemsPerUnitOfTime[2], Has.Count.EqualTo(1));
-            }
         }
 
         [Test]
@@ -662,61 +544,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Assert.That(wipData.WorkItemsPerUnitOfTime[0], Has.Count.EqualTo(0));
                 Assert.That(wipData.WorkItemsPerUnitOfTime[1], Has.Count.EqualTo(0));
                 Assert.That(wipData.WorkItemsPerUnitOfTime[2], Has.Count.EqualTo(0));
-            }
-        }
-
-        [Test]
-        public void GetCycleTimePercentilesForTeam_GetsCycleTimeForItemsInRange()
-        {
-            // Set up work item cycle times (1, 2, 3, ... 10)
-            for (var index = 0; index < 10; index++)
-            {
-                AddWorkItem(StateCategories.Done, 1, string.Empty);
-                workItems[index].ClosedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-index);
-                workItems[index].StartedDate = workItems[index].ClosedDate?.AddDays(-index);
-            }
-
-            var cycleTimePercentiles = subject.GetCycleTimePercentilesForTeam(testTeam, TestToday.FrozenNow.UtcDateTime.AddDays(-10), TestToday.FrozenNow.UtcDateTime).ToList();
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(cycleTimePercentiles, Has.Count.EqualTo(4));
-
-                Assert.That(cycleTimePercentiles[0].Percentile, Is.EqualTo(50));
-                Assert.That(cycleTimePercentiles[0].Value, Is.EqualTo(5));
-
-                Assert.That(cycleTimePercentiles[1].Percentile, Is.EqualTo(70));
-                Assert.That(cycleTimePercentiles[1].Value, Is.EqualTo(7));
-
-                Assert.That(cycleTimePercentiles[2].Percentile, Is.EqualTo(85));
-                Assert.That(cycleTimePercentiles[2].Value, Is.EqualTo(8));
-
-                Assert.That(cycleTimePercentiles[3].Percentile, Is.EqualTo(95));
-                Assert.That(cycleTimePercentiles[3].Value, Is.EqualTo(9));
-            }
-        }
-
-        [Test]
-        public void GetCycleTimePercentilesForTeam_ItemClosedSixtyDaysAgo_IsCountedOverNinetyDaysAndNotOverThirty()
-        {
-            var today = TestToday.FrozenNow.UtcDateTime;
-            var recent = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            recent.ClosedDate = today.AddDays(-5);
-            recent.StartedDate = recent.ClosedDate?.AddDays(-1);
-            for (var count = 0; count < 3; count++)
-            {
-                var older = AddWorkItem(StateCategories.Done, 1, string.Empty);
-                older.ClosedDate = today.AddDays(-60);
-                older.StartedDate = older.ClosedDate?.AddDays(-20);
-            }
-
-            var overNinetyDays = subject.GetCycleTimePercentilesForTeam(testTeam, today.AddDays(-90), today).ToList();
-            var overThirtyDays = subject.GetCycleTimePercentilesForTeam(testTeam, today.AddDays(-30), today).ToList();
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(overNinetyDays[0].Value, Is.EqualTo(21), "the 90-day window must reach back to the items closed 60 days ago, so the slow stretch shows in the longer look-back");
-                Assert.That(overThirtyDays[0].Value, Is.EqualTo(2), "the 30-day window must leave the items closed 60 days ago out");
             }
         }
 
@@ -748,29 +575,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-2);
 
-            var percentiles = subject.GetWorkItemAgePercentilesForTeam(testTeam, TestToday.AmbientAsUtcMidnight).ToList();
+            var percentiles = subject.GetWorkItemAgePercentilesForTeam(testTeam, TestToday.AmbientAsUtcMidnight);
 
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(percentiles, Has.Count.EqualTo(4));
-                Assert.That(percentiles.Select(p => p.Value), Is.All.Zero);
-            }
-        }
-
-        [Test]
-        public void GetWorkItemAgePercentilesForTeam_KeyedOnEndDateOnly_DoesNotCollideWithCycleTimePercentilesCache()
-        {
-            AddInProgressItemAged(2);
-            var closedItem = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            closedItem.StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-100);
-            closedItem.ClosedDate = TestToday.FrozenNow.UtcDateTime;
-
-            var endDate = TestToday.AmbientAsUtcMidnight;
-            var cycleTimePercentiles = subject.GetCycleTimePercentilesForTeam(testTeam, endDate.AddDays(-30), endDate).ToList();
-            var agePercentiles = subject.GetWorkItemAgePercentilesForTeam(testTeam, endDate).ToList();
-
-            Assert.That(agePercentiles[3].Value, Is.Not.EqualTo(cycleTimePercentiles[3].Value),
-                "WorkItemAgePercentiles_{endDate} must be a distinct cache key from CycleTimePercentiles_{startDate}_{endDate}; a collision would echo the closed item's 101-day cycle time as the WIP age.");
+            Assert.That(string.Join(", ", percentiles.Select(p => $"{p.Percentile}% {p.Value}")), Is.EqualTo("50% 0, 70% 0, 85% 0, 95% 0"));
         }
 
         [Test]
@@ -854,34 +661,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         [Test]
-        public void GetMultiItemForecastPredictabilityScoreForTeam_ReturnsScoreBasedOnTeamsThroughputAndHowManyForecast()
-        {
-            var startDate = new DateTime(1991, 4, 1, 0, 0, 0, DateTimeKind.Utc);
-            var endDate = new DateTime(1991, 4, 8, 0, 0, 0, DateTimeKind.Utc);
-
-            AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = new DateTime(1991, 4, 8, 0, 0, 0, DateTimeKind.Utc);
-            AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = new DateTime(1991, 4, 5, 0, 0, 0, DateTimeKind.Utc);
-            AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = new DateTime(1991, 4, 1, 0, 0, 0, DateTimeKind.Utc);
-
-            var howManyForecast = new HowManyForecast();
-            var expectedResult = new ForecastPredictabilityScore(howManyForecast);
-
-            forecastServiceMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), 30)).Returns(howManyForecast);
-
-            var score = subject.GetMultiItemForecastPredictabilityScoreForTeam(testTeam, startDate, endDate);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(score, Is.Not.Null);
-                Assert.That(score.PredictabilityScore, Is.EqualTo(expectedResult.PredictabilityScore));
-                foreach (var percentile in score.Percentiles)
-                {
-                    Assert.That(percentile.Value, Is.EqualTo(expectedResult.Percentiles.Single(p => p.Percentile == percentile.Percentile).Value));
-                }
-            }
-        }
-
-        [Test]
         public void GetTotalWorkItemAge_NoWorkItemsInDoing_ReturnsZero()
         {
             AddWorkItem(StateCategories.ToDo, 1, string.Empty);
@@ -896,46 +675,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         [Test]
-        public void GetTotalWorkItemAge_NoWorkOfTeamInDoing_ReturnsZero()
-        {
-            AddWorkItem(StateCategories.Doing, 2, string.Empty);
-
-            var totalAge = subject.GetTotalWorkItemAge(testTeam, TestToday.AmbientAsUtcMidnight);
-
-            Assert.That(totalAge, Is.Zero);
-        }
-
-        [Test]
-        public void GetTotalWorkItemAge_SingleItemInProgress_ReturnsItemAge()
-        {
-            var workItem = AddWorkItem(StateCategories.Doing, 1, string.Empty);
-            workItem.StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-5);
-
-            var totalAge = subject.GetTotalWorkItemAge(testTeam, TestToday.AmbientAsUtcMidnight);
-
-            Assert.That(totalAge, Is.EqualTo(6));
-        }
-
-        [Test]
-        public void GetDailyTotalWorkItemAgeForTeam_CachesValue()
-        {
-            var startDate = TestToday.AmbientAsUtcMidnight.AddDays(-2);
-            var endDate = TestToday.AmbientAsUtcMidnight;
-            AddWorkItem(StateCategories.Doing, 1, string.Empty).StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-5);
-
-            var first = subject.GetDailyTotalWorkItemAgeForTeam(testTeam, startDate, endDate).ToList();
-
-            AddWorkItem(StateCategories.Doing, 1, string.Empty).StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-5);
-            var second = subject.GetDailyTotalWorkItemAgeForTeam(testTeam, startDate, endDate).ToList();
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(first, Has.All.GreaterThan(0));
-                Assert.That(second, Is.EqualTo(first));
-            }
-        }
-
-        [Test]
         public void GetDailyTotalWorkItemAgeForTeam_CachedDaysCannotBeChangedByACaller()
         {
             var startDate = TestToday.AmbientAsUtcMidnight.AddDays(-2);
@@ -945,40 +684,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var days = subject.GetDailyTotalWorkItemAgeForTeam(testTeam, startDate, endDate);
 
             Assert.That(days, Is.Not.InstanceOf<int[]>().And.InstanceOf<System.Collections.ObjectModel.ReadOnlyCollection<int>>());
-        }
-
-        [Test]
-        public void GetDailyTotalWorkItemAgeForTeam_InvalidateCache()
-        {
-            var startDate = TestToday.AmbientAsUtcMidnight.AddDays(-2);
-            var endDate = TestToday.AmbientAsUtcMidnight;
-            AddWorkItem(StateCategories.Doing, 1, string.Empty).StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-5);
-
-            var first = subject.GetDailyTotalWorkItemAgeForTeam(testTeam, startDate, endDate).ToList();
-            subject.InvalidateTeamMetrics(testTeam);
-
-            AddWorkItem(StateCategories.Doing, 1, string.Empty).StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-5);
-            var second = subject.GetDailyTotalWorkItemAgeForTeam(testTeam, startDate, endDate).ToList();
-
-            Assert.That(second, Is.EqualTo(first.Select(age => age * 2)));
-        }
-
-        [Test]
-        public void GetTotalWorkItemAge_MultipleItemsInProgress_ReturnsSumOfAges()
-        {
-            var workItem1 = AddWorkItem(StateCategories.Doing, 1, string.Empty);
-            workItem1.StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-5);
-
-            var workItem2 = AddWorkItem(StateCategories.Doing, 1, string.Empty);
-            workItem2.StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-3);
-
-            var workItem3 = AddWorkItem(StateCategories.Doing, 1, string.Empty);
-            workItem3.StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-1);
-
-            var totalAge = subject.GetTotalWorkItemAge(testTeam, TestToday.AmbientAsUtcMidnight);
-
-            // 6 + 4 + 2 = 12
-            Assert.That(totalAge, Is.EqualTo(12));
         }
 
         [Test]
@@ -1155,192 +860,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             };
         }
 
-        /// <summary>
-        /// The window a chart covers and the day the question is asked about are two different things,
-        /// and it takes both of them to identify the answer: a reference stretch out of reach of the
-        /// finished work the team still keeps today can be well inside what it kept a month ago. Ask
-        /// about the same window as of two different days and two different charts are owed.
-        /// </summary>
-        [Test]
-        public void GetThroughputProcessBehaviourChart_SameWindowAskedAboutTwoDifferentDays_DoesNotHandBackOneAnswerForTheOther()
-        {
-            testTeam.DoneItemsCutoffDays = 100;
-            testTeam.ProcessBehaviourChartBaselineStartDate = TestToday.AmbientAsUtcMidnight.AddDays(-120);
-            testTeam.ProcessBehaviourChartBaselineEndDate = TestToday.AmbientAsUtcMidnight.AddDays(-100);
-
-            var displayStart = TestToday.AmbientAsUtcMidnight.AddDays(-60);
-            var displayEnd = TestToday.AmbientAsUtcMidnight.AddDays(-40);
-
-            var askedAboutToday = subject.GetThroughputProcessBehaviourChart(testTeam, displayStart, displayEnd);
-            var askedAboutAMonthAgo = subject.GetThroughputProcessBehaviourChart(testTeam, displayStart, displayEnd, TestToday.Ambient.AddDays(-30));
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(askedAboutToday.Status, Is.EqualTo(BaselineStatus.BaselineInvalid),
-                    "Measured from today the team no longer keeps finished work reaching back to the stretch it pinned.");
-                Assert.That(askedAboutAMonthAgo.Status, Is.EqualTo(BaselineStatus.Ready),
-                    "Measured from a month ago it did, so the same window asked about that day has limits to report.");
-            }
-        }
-
-        [Test]
-        public void GetThroughputProcessBehaviourChart_ValidBaseline_ReturnsReadyStatus()
-        {
-            var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var baselineEnd = TestToday.FrozenNow.UtcDateTime.AddDays(-16).Date;
-            var displayStart = TestToday.FrozenNow.UtcDateTime.AddDays(-7).Date;
-            var displayEnd = TestToday.AmbientAsUtcMidnight;
-
-            testTeam.ProcessBehaviourChartBaselineStartDate = baselineStart;
-            testTeam.ProcessBehaviourChartBaselineEndDate = baselineEnd;
-
-            var result = subject.GetThroughputProcessBehaviourChart(testTeam, displayStart, displayEnd);
-
-            Assert.That(result.Status, Is.EqualTo(BaselineStatus.Ready));
-        }
-
-        [Test]
-        public void GetThroughputProcessBehaviourChart_ValidBaseline_ReturnsCorrectNumberOfDataPoints()
-        {
-            var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var baselineEnd = TestToday.FrozenNow.UtcDateTime.AddDays(-16).Date;
-            var displayStart = TestToday.FrozenNow.UtcDateTime.AddDays(-7).Date;
-            var displayEnd = TestToday.AmbientAsUtcMidnight;
-
-            testTeam.ProcessBehaviourChartBaselineStartDate = baselineStart;
-            testTeam.ProcessBehaviourChartBaselineEndDate = baselineEnd;
-
-            var result = subject.GetThroughputProcessBehaviourChart(testTeam, displayStart, displayEnd);
-
-            var expectedDays = (displayEnd - displayStart).Days + 1;
-            Assert.That(result.DataPoints, Has.Length.EqualTo(expectedDays));
-        }
-
-        [Test]
-        public void GetThroughputProcessBehaviourChart_ValidBaseline_ReturnsDateXAxisKind()
-        {
-            var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var baselineEnd = TestToday.FrozenNow.UtcDateTime.AddDays(-16).Date;
-            var displayStart = TestToday.FrozenNow.UtcDateTime.AddDays(-7).Date;
-            var displayEnd = TestToday.AmbientAsUtcMidnight;
-
-            testTeam.ProcessBehaviourChartBaselineStartDate = baselineStart;
-            testTeam.ProcessBehaviourChartBaselineEndDate = baselineEnd;
-
-            var result = subject.GetThroughputProcessBehaviourChart(testTeam, displayStart, displayEnd);
-
-            Assert.That(result.XAxisKind, Is.EqualTo(XAxisKind.Date));
-        }
-
-        [Test]
-        public void GetThroughputProcessBehaviourChart_ValidBaseline_XValuesAreFormattedDates()
-        {
-            var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var baselineEnd = TestToday.FrozenNow.UtcDateTime.AddDays(-16).Date;
-            var displayStart = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-            var displayEnd = new DateTime(2025, 1, 3, 0, 0, 0, DateTimeKind.Utc);
-
-            testTeam.ProcessBehaviourChartBaselineStartDate = baselineStart;
-            testTeam.ProcessBehaviourChartBaselineEndDate = baselineEnd;
-
-            var result = subject.GetThroughputProcessBehaviourChart(testTeam, displayStart, displayEnd);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.DataPoints[0].XValue, Is.EqualTo("2025-01-01"));
-                Assert.That(result.DataPoints[1].XValue, Is.EqualTo("2025-01-02"));
-                Assert.That(result.DataPoints[2].XValue, Is.EqualTo("2025-01-03"));
-            }
-        }
-
-        [Test]
-        public void GetThroughputProcessBehaviourChart_ValidBaseline_YValuesMatchThroughputCounts()
-        {
-            var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var baselineEnd = TestToday.FrozenNow.UtcDateTime.AddDays(-16).Date;
-            var displayStart = TestToday.FrozenNow.UtcDateTime.AddDays(-2).Date;
-            var displayEnd = TestToday.AmbientAsUtcMidnight;
-
-            testTeam.ProcessBehaviourChartBaselineStartDate = baselineStart;
-            testTeam.ProcessBehaviourChartBaselineEndDate = baselineEnd;
-
-            var item1 = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            item1.ClosedDate = displayStart;
-
-            var item2 = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            item2.ClosedDate = displayStart;
-
-            var item3 = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            item3.ClosedDate = displayEnd;
-
-            var result = subject.GetThroughputProcessBehaviourChart(testTeam, displayStart, displayEnd);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.DataPoints[0].YValue, Is.EqualTo(2));
-                Assert.That(result.DataPoints[1].YValue, Is.Zero);
-                Assert.That(result.DataPoints[2].YValue, Is.EqualTo(1));
-            }
-        }
-
-        [Test]
-        public void GetThroughputProcessBehaviourChart_ValidBaseline_WorkItemIdsIncluded()
-        {
-            var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var baselineEnd = TestToday.FrozenNow.UtcDateTime.AddDays(-16).Date;
-            var displayStart = TestToday.FrozenNow.UtcDateTime.AddDays(-1).Date;
-            var displayEnd = TestToday.AmbientAsUtcMidnight;
-
-            testTeam.ProcessBehaviourChartBaselineStartDate = baselineStart;
-            testTeam.ProcessBehaviourChartBaselineEndDate = baselineEnd;
-
-            var item1 = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            item1.ClosedDate = displayStart;
-
-            var item2 = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            item2.ClosedDate = displayStart;
-
-            var result = subject.GetThroughputProcessBehaviourChart(testTeam, displayStart, displayEnd);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.DataPoints[0].WorkItemIds, Has.Length.EqualTo(2));
-                Assert.That(result.DataPoints[0].WorkItemIds, Does.Contain(item1.Id));
-                Assert.That(result.DataPoints[0].WorkItemIds, Does.Contain(item2.Id));
-                Assert.That(result.DataPoints[1].WorkItemIds, Is.Empty);
-            }
-        }
-
-        [Test]
-        public void GetThroughputProcessBehaviourChart_ValidBaseline_ComputesBaselineStatistics()
-        {
-            var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var baselineEnd = TestToday.FrozenNow.UtcDateTime.AddDays(-16).Date;
-            var displayStart = TestToday.FrozenNow.UtcDateTime.AddDays(-3).Date;
-            var displayEnd = TestToday.AmbientAsUtcMidnight;
-
-            testTeam.ProcessBehaviourChartBaselineStartDate = baselineStart;
-            testTeam.ProcessBehaviourChartBaselineEndDate = baselineEnd;
-
-            // Add items in baseline period to create known statistics
-            for (var day = 0; day < 15; day++)
-            {
-                var closedDate = baselineStart.AddDays(day);
-                var item = AddWorkItem(StateCategories.Done, 1, string.Empty);
-                item.ClosedDate = closedDate;
-            }
-
-            var result = subject.GetThroughputProcessBehaviourChart(testTeam, displayStart, displayEnd);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Status, Is.EqualTo(BaselineStatus.Ready));
-                Assert.That(result.Average, Is.GreaterThan(0));
-                Assert.That(result.UpperNaturalProcessLimit, Is.GreaterThanOrEqualTo(result.Average));
-                Assert.That(result.LowerNaturalProcessLimit, Is.GreaterThanOrEqualTo(0));
-            }
-        }
-
         [Test]
         public void GetThroughputProcessBehaviourChart_PinnedBaseline_GivesTheSameLimitsForEveryDisplayedPeriodHoweverThePeriodsThroughputMoves()
         {
@@ -1381,26 +900,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             {
                 AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = day;
             }
-        }
-
-        [Test]
-        public void GetThroughputProcessBehaviourChart_ValidBaseline_LnplClampedToZero()
-        {
-            var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var baselineEnd = TestToday.FrozenNow.UtcDateTime.AddDays(-16).Date;
-            var displayStart = TestToday.FrozenNow.UtcDateTime.AddDays(-1).Date;
-            var displayEnd = TestToday.AmbientAsUtcMidnight;
-
-            testTeam.ProcessBehaviourChartBaselineStartDate = baselineStart;
-            testTeam.ProcessBehaviourChartBaselineEndDate = baselineEnd;
-
-            // Sparse throughput in baseline creates conditions where LNPL would be negative
-            var item = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            item.ClosedDate = baselineStart.AddDays(5);
-
-            var result = subject.GetThroughputProcessBehaviourChart(testTeam, displayStart, displayEnd);
-
-            Assert.That(result.LowerNaturalProcessLimit, Is.GreaterThanOrEqualTo(0));
         }
 
         [Test]
@@ -1451,79 +950,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             }
         }
 
-        [Test]
-        public void GetWipProcessBehaviourChart_ValidBaseline_ReturnsReadyWithDataPoints()
-        {
-            var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var baselineEnd = TestToday.FrozenNow.UtcDateTime.AddDays(-16).Date;
-            var displayStart = TestToday.FrozenNow.UtcDateTime.AddDays(-3).Date;
-            var displayEnd = TestToday.AmbientAsUtcMidnight;
-
-            testTeam.ProcessBehaviourChartBaselineStartDate = baselineStart;
-            testTeam.ProcessBehaviourChartBaselineEndDate = baselineEnd;
-
-            // Add an in-progress item
-            var item = AddWorkItem(StateCategories.Doing, 1, string.Empty);
-            item.StartedDate = displayStart.AddDays(-1);
-            item.ClosedDate = null;
-
-            var result = subject.GetWipProcessBehaviourChart(testTeam, displayStart, displayEnd);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Status, Is.EqualTo(BaselineStatus.Ready));
-                Assert.That(result.XAxisKind, Is.EqualTo(XAxisKind.Date));
-                Assert.That(result.DataPoints, Has.Length.EqualTo(4));
-            }
-        }
-
-        [Test]
-        public void GetWipProcessBehaviourChart_ValidBaseline_YValuesMatchWipCounts()
-        {
-            var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var baselineEnd = TestToday.FrozenNow.UtcDateTime.AddDays(-16).Date;
-            var displayStart = TestToday.FrozenNow.UtcDateTime.AddDays(-2).Date;
-            var displayEnd = TestToday.AmbientAsUtcMidnight;
-
-            testTeam.ProcessBehaviourChartBaselineStartDate = baselineStart;
-            testTeam.ProcessBehaviourChartBaselineEndDate = baselineEnd;
-
-            // Item in progress for entire display range
-            var item1 = AddWorkItem(StateCategories.Doing, 1, string.Empty);
-            item1.StartedDate = displayStart.AddDays(-1);
-            item1.ClosedDate = null;
-
-            // Item closed during display range
-            var item2 = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            item2.StartedDate = displayStart.AddDays(-1);
-            item2.ClosedDate = displayStart.AddDays(1);
-
-            var result = subject.GetWipProcessBehaviourChart(testTeam, displayStart, displayEnd);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.DataPoints[0].YValue, Is.EqualTo(2)); // Both in progress on day 0
-                Assert.That(result.DataPoints[1].YValue, Is.EqualTo(1)); // item2 closed on day 1
-                Assert.That(result.DataPoints[2].YValue, Is.EqualTo(1)); // Only item1
-            }
-        }
-
-        [Test]
-        public void GetWipProcessBehaviourChart_ValidBaseline_LnplClampedToZero()
-        {
-            var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var baselineEnd = TestToday.FrozenNow.UtcDateTime.AddDays(-16).Date;
-            var displayStart = TestToday.FrozenNow.UtcDateTime.AddDays(-1).Date;
-            var displayEnd = TestToday.AmbientAsUtcMidnight;
-
-            testTeam.ProcessBehaviourChartBaselineStartDate = baselineStart;
-            testTeam.ProcessBehaviourChartBaselineEndDate = baselineEnd;
-
-            var result = subject.GetWipProcessBehaviourChart(testTeam, displayStart, displayEnd);
-
-            Assert.That(result.LowerNaturalProcessLimit, Is.GreaterThanOrEqualTo(0));
-        }
-
         // --- Total Work Item Age PBC Tests ---
 
         [Test]
@@ -1559,91 +985,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Assert.That(result.BaselineConfigured, Is.False);
                 Assert.That(result.DataPoints, Has.Length.EqualTo(31));
             }
-        }
-
-        [Test]
-        public void GetTotalWorkItemAgeProcessBehaviourChart_ValidBaseline_ReturnsReadyWithDataPoints()
-        {
-            var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var baselineEnd = TestToday.FrozenNow.UtcDateTime.AddDays(-16).Date;
-            var displayStart = TestToday.FrozenNow.UtcDateTime.AddDays(-3).Date;
-            var displayEnd = TestToday.AmbientAsUtcMidnight;
-
-            testTeam.ProcessBehaviourChartBaselineStartDate = baselineStart;
-            testTeam.ProcessBehaviourChartBaselineEndDate = baselineEnd;
-
-            var result = subject.GetTotalWorkItemAgeProcessBehaviourChart(testTeam, displayStart, displayEnd);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Status, Is.EqualTo(BaselineStatus.Ready));
-                Assert.That(result.XAxisKind, Is.EqualTo(XAxisKind.Date));
-                Assert.That(result.DataPoints, Has.Length.EqualTo(4));
-            }
-        }
-
-        [Test]
-        public void GetTotalWorkItemAgeProcessBehaviourChart_ValidBaseline_AgeIncreasesOverTime()
-        {
-            var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var baselineEnd = TestToday.FrozenNow.UtcDateTime.AddDays(-16).Date;
-            var displayStart = TestToday.FrozenNow.UtcDateTime.AddDays(-2).Date;
-            var displayEnd = TestToday.AmbientAsUtcMidnight;
-
-            testTeam.ProcessBehaviourChartBaselineStartDate = baselineStart;
-            testTeam.ProcessBehaviourChartBaselineEndDate = baselineEnd;
-
-            var item = AddWorkItem(StateCategories.Doing, 1, string.Empty);
-            item.StartedDate = displayStart.AddDays(-5);
-            item.ClosedDate = null;
-
-            var result = subject.GetTotalWorkItemAgeProcessBehaviourChart(testTeam, displayStart, displayEnd);
-
-            using (Assert.EnterMultipleScope())
-            {
-                // Age should increase each day
-                Assert.That(result.DataPoints[1].YValue, Is.GreaterThan(result.DataPoints[0].YValue));
-                Assert.That(result.DataPoints[2].YValue, Is.GreaterThan(result.DataPoints[1].YValue));
-            }
-        }
-
-        [Test]
-        public void GetTotalWorkItemAgeProcessBehaviourChart_ValidBaseline_WorkItemIdsIncluded()
-        {
-            var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var baselineEnd = TestToday.FrozenNow.UtcDateTime.AddDays(-16).Date;
-            var displayStart = TestToday.FrozenNow.UtcDateTime.AddDays(-1).Date;
-            var displayEnd = TestToday.AmbientAsUtcMidnight;
-
-            testTeam.ProcessBehaviourChartBaselineStartDate = baselineStart;
-            testTeam.ProcessBehaviourChartBaselineEndDate = baselineEnd;
-
-            var item = AddWorkItem(StateCategories.Doing, 1, string.Empty);
-            item.StartedDate = displayStart.AddDays(-1);
-            item.ClosedDate = null;
-
-            var result = subject.GetTotalWorkItemAgeProcessBehaviourChart(testTeam, displayStart, displayEnd);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.DataPoints[0].WorkItemIds, Does.Contain(item.Id));
-            }
-        }
-
-        [Test]
-        public void GetTotalWorkItemAgeProcessBehaviourChart_ValidBaseline_LnplClampedToZero()
-        {
-            var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var baselineEnd = TestToday.FrozenNow.UtcDateTime.AddDays(-16).Date;
-            var displayStart = TestToday.FrozenNow.UtcDateTime.AddDays(-1).Date;
-            var displayEnd = TestToday.AmbientAsUtcMidnight;
-
-            testTeam.ProcessBehaviourChartBaselineStartDate = baselineStart;
-            testTeam.ProcessBehaviourChartBaselineEndDate = baselineEnd;
-
-            var result = subject.GetTotalWorkItemAgeProcessBehaviourChart(testTeam, displayStart, displayEnd);
-
-            Assert.That(result.LowerNaturalProcessLimit, Is.GreaterThanOrEqualTo(0));
         }
 
         // --- Cycle Time PBC Tests ---
@@ -1688,61 +1029,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         [Test]
-        public void GetCycleTimeProcessBehaviourChart_ValidBaseline_ReturnsReadyWithDateTimeXAxis()
-        {
-            var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var baselineEnd = TestToday.FrozenNow.UtcDateTime.AddDays(-16).Date;
-            var displayStart = TestToday.FrozenNow.UtcDateTime.AddDays(-7).Date;
-            var displayEnd = TestToday.AmbientAsUtcMidnight;
-
-            testTeam.ProcessBehaviourChartBaselineStartDate = baselineStart;
-            testTeam.ProcessBehaviourChartBaselineEndDate = baselineEnd;
-
-            var item = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            item.StartedDate = displayStart;
-            item.ClosedDate = displayStart.AddDays(3);
-
-            var result = subject.GetCycleTimeProcessBehaviourChart(testTeam, displayStart, displayEnd);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Status, Is.EqualTo(BaselineStatus.Ready));
-                Assert.That(result.XAxisKind, Is.EqualTo(XAxisKind.DateTime));
-            }
-        }
-
-        [Test]
-        public void GetCycleTimeProcessBehaviourChart_ValidBaseline_PerItemDataPoints()
-        {
-            var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var baselineEnd = TestToday.FrozenNow.UtcDateTime.AddDays(-16).Date;
-            var displayStart = TestToday.FrozenNow.UtcDateTime.AddDays(-7).Date;
-            var displayEnd = TestToday.AmbientAsUtcMidnight;
-
-            testTeam.ProcessBehaviourChartBaselineStartDate = baselineStart;
-            testTeam.ProcessBehaviourChartBaselineEndDate = baselineEnd;
-
-            var item1 = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            item1.StartedDate = displayStart;
-            item1.ClosedDate = displayStart.AddDays(2);
-
-            var item2 = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            item2.StartedDate = displayStart;
-            item2.ClosedDate = displayStart.AddDays(5);
-
-            var result = subject.GetCycleTimeProcessBehaviourChart(testTeam, displayStart, displayEnd);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.DataPoints, Has.Length.EqualTo(2));
-                Assert.That(result.DataPoints[0].YValue, Is.EqualTo(item1.CycleTime(TestToday.Zone)));
-                Assert.That(result.DataPoints[1].YValue, Is.EqualTo(item2.CycleTime(TestToday.Zone)));
-                Assert.That(result.DataPoints[0].WorkItemIds, Is.EqualTo(new[] { item1.Id }));
-                Assert.That(result.DataPoints[1].WorkItemIds, Is.EqualTo(new[] { item2.Id }));
-            }
-        }
-
-        [Test]
         public void GetCycleTimeProcessBehaviourChart_ValidBaseline_OrderedByClosedDateThenId()
         {
             var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
@@ -1771,26 +1057,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Assert.That(result.DataPoints[0].WorkItemIds[0], Is.EqualTo(item2.Id));
                 Assert.That(result.DataPoints[1].WorkItemIds[0], Is.EqualTo(item1.Id));
             }
-        }
-
-        [Test]
-        public void GetCycleTimeProcessBehaviourChart_ValidBaseline_XValuesAreIsoDateTimes()
-        {
-            var baselineStart = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var baselineEnd = TestToday.FrozenNow.UtcDateTime.AddDays(-16).Date;
-            var displayStart = new DateTime(2025, 6, 1, 0, 0, 0, DateTimeKind.Utc);
-            var displayEnd = new DateTime(2025, 6, 10, 0, 0, 0, DateTimeKind.Utc);
-
-            testTeam.ProcessBehaviourChartBaselineStartDate = baselineStart;
-            testTeam.ProcessBehaviourChartBaselineEndDate = baselineEnd;
-
-            var item = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            item.StartedDate = displayStart;
-            item.ClosedDate = new DateTime(2025, 6, 5, 14, 30, 0, DateTimeKind.Utc);
-
-            var result = subject.GetCycleTimeProcessBehaviourChart(testTeam, displayStart, displayEnd);
-
-            Assert.That(result.DataPoints[0].XValue, Is.EqualTo("2025-06-05T14:30:00Z"));
         }
 
         #region GetForecastInputCandidates
@@ -1982,66 +1248,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Assert.That(result.Status, Is.EqualTo(EstimationVsCycleTimeStatus.NoData));
                 Assert.That(result.DataPoints, Is.Empty);
                 Assert.That(result.Diagnostics.TotalCount, Is.Zero);
-            }
-        }
-
-        [Test]
-        public void GetEstimationVsCycleTimeData_NumericEstimates_ReturnsMappedDataPoints()
-        {
-            const int fieldId = 42;
-            testTeam.OwningEstimationField(fieldId);
-            testTeam.OwningNonNumericEstimation(false);
-
-            var startDate = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var endDate = TestToday.AmbientAsUtcMidnight;
-
-            var item1 = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            item1.StartedDate = startDate;
-            item1.ClosedDate = startDate.AddDays(5);
-            item1.AdditionalFieldValues[fieldId] = "3";
-
-            var item2 = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            item2.StartedDate = startDate;
-            item2.ClosedDate = startDate.AddDays(10);
-            item2.AdditionalFieldValues[fieldId] = "8";
-
-            var result = subject.GetEstimationVsCycleTimeData(testTeam.OnAConnectionWithoutDefaults(), startDate, endDate);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Status, Is.EqualTo(EstimationVsCycleTimeStatus.Ready));
-                Assert.That(result.DataPoints, Has.Count.EqualTo(2));
-                Assert.That(result.Diagnostics.TotalCount, Is.EqualTo(2));
-                Assert.That(result.Diagnostics.MappedCount, Is.EqualTo(2));
-                Assert.That(result.Diagnostics.UnmappedCount, Is.Zero);
-                Assert.That(result.Diagnostics.InvalidCount, Is.Zero);
-            }
-        }
-
-        [Test]
-        public void GetEstimationVsCycleTimeData_NumericEstimates_DataPointsHaveCorrectValues()
-        {
-            const int fieldId = 42;
-            testTeam.OwningEstimationField(fieldId);
-            testTeam.OwningNonNumericEstimation(false);
-
-            var startDate = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var endDate = TestToday.AmbientAsUtcMidnight;
-
-            var item1 = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            item1.StartedDate = startDate;
-            item1.ClosedDate = startDate.AddDays(5);
-            item1.AdditionalFieldValues[fieldId] = "3";
-
-            var result = subject.GetEstimationVsCycleTimeData(testTeam.OnAConnectionWithoutDefaults(), startDate, endDate);
-
-            using (Assert.EnterMultipleScope())
-            {
-                var dataPoint = result.DataPoints[0];
-                Assert.That(dataPoint.EstimationNumericValue, Is.EqualTo(3.0));
-                Assert.That(dataPoint.EstimationDisplayValue, Is.EqualTo("3"));
-                Assert.That(dataPoint.CycleTime, Is.EqualTo(item1.CycleTime(TestToday.Zone)));
-                Assert.That(dataPoint.WorkItemIds, Does.Contain(item1.Id));
             }
         }
 
@@ -2251,84 +1457,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Assert.That(result.DataPoints, Has.Count.EqualTo(1));
                 Assert.That(result.Diagnostics.MappedCount, Is.EqualTo(1));
                 Assert.That(result.Diagnostics.UnmappedCount, Is.EqualTo(1));
-            }
-        }
-
-        [Test]
-        public void GetEstimationVsCycleTimeData_ReturnsEstimationUnit()
-        {
-            const int fieldId = 42;
-            testTeam.OwningEstimationField(fieldId);
-            testTeam.OwningEstimationUnit("Points");
-
-            var startDate = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var endDate = TestToday.AmbientAsUtcMidnight;
-
-            var item1 = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            item1.StartedDate = startDate;
-            item1.ClosedDate = startDate.AddDays(5);
-            item1.AdditionalFieldValues[fieldId] = "3";
-
-            var result = subject.GetEstimationVsCycleTimeData(testTeam.OnAConnectionWithoutDefaults(), startDate, endDate);
-
-            Assert.That(result.EstimationUnit, Is.EqualTo("Points"));
-        }
-
-        [Test]
-        public void GetEstimationVsCycleTimeData_OnlyIncludesItemsFromTeam()
-        {
-            const int fieldId = 42;
-            testTeam.OwningEstimationField(fieldId);
-
-            var startDate = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var endDate = TestToday.AmbientAsUtcMidnight;
-
-            var item1 = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            item1.StartedDate = startDate;
-            item1.ClosedDate = startDate.AddDays(5);
-            item1.AdditionalFieldValues[fieldId] = "3";
-
-            // Different team
-            var item2 = AddWorkItem(StateCategories.Done, 2, string.Empty);
-            item2.StartedDate = startDate;
-            item2.ClosedDate = startDate.AddDays(5);
-            item2.AdditionalFieldValues[fieldId] = "5";
-
-            var result = subject.GetEstimationVsCycleTimeData(testTeam.OnAConnectionWithoutDefaults(), startDate, endDate);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.DataPoints, Has.Count.EqualTo(1));
-                Assert.That(result.DataPoints[0].WorkItemIds, Does.Contain(item1.Id));
-            }
-        }
-
-        [Test]
-        public void GetEstimationVsCycleTimeData_OnlyIncludesItemsInDateRange()
-        {
-            const int fieldId = 42;
-            testTeam.OwningEstimationField(fieldId);
-
-            var startDate = TestToday.FrozenNow.UtcDateTime.AddDays(-10).Date;
-            var endDate = TestToday.AmbientAsUtcMidnight;
-
-            var item1 = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            item1.StartedDate = startDate;
-            item1.ClosedDate = startDate.AddDays(5);
-            item1.AdditionalFieldValues[fieldId] = "3";
-
-            // Closed before start date
-            var item2 = AddWorkItem(StateCategories.Done, 1, string.Empty);
-            item2.StartedDate = startDate.AddDays(-20);
-            item2.ClosedDate = startDate.AddDays(-15);
-            item2.AdditionalFieldValues[fieldId] = "5";
-
-            var result = subject.GetEstimationVsCycleTimeData(testTeam.OnAConnectionWithoutDefaults(), startDate, endDate);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.DataPoints, Has.Count.EqualTo(1));
-                Assert.That(result.DataPoints[0].WorkItemIds, Does.Contain(item1.Id));
             }
         }
 
@@ -2588,33 +1716,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Assert.That(throughput.History, Is.EqualTo(3), "5 calendar-day window minus 2 blackout days = 3 effective days");
                 Assert.That(throughput.Total, Is.EqualTo(3), "both blackout-day items are excluded");
             }
-        }
-
-        [Test]
-        public void GetMultiItemForecastPredictabilityScoreForTeam_WithBlackoutDays_UsesBlackoutAwareThroughput()
-        {
-            var startDate = new DateTime(1991, 4, 1, 0, 0, 0, DateTimeKind.Utc);
-            var endDate = new DateTime(1991, 4, 10, 0, 0, 0, DateTimeKind.Utc);
-
-            AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = new DateTime(1991, 4, 1, 0, 0, 0, DateTimeKind.Utc);
-            AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = new DateTime(1991, 4, 2, 0, 0, 0, DateTimeKind.Utc);
-            AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = new DateTime(1991, 4, 8, 0, 0, 0, DateTimeKind.Utc);
-            AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = new DateTime(1991, 4, 10, 0, 0, 0, DateTimeKind.Utc);
-
-            // Blackout Apr 4-6 (3 days)
-            SetupEffectiveBlackoutDays(new BlackoutPeriod(new DateOnly(1991, 4, 4), new DateOnly(1991, 4, 6), string.Empty) { Id = 1 });
-
-            forecastServiceMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
-                .Returns((Throughput throughput, int days) =>
-                {
-                    // Verify the throughput passed to HowMany has blackout days excluded
-                    Assert.That(throughput.History, Is.EqualTo(7));
-                    return new HowManyForecast();
-                });
-
-            subject.GetMultiItemForecastPredictabilityScoreForTeam(testTeam, startDate, endDate);
-
-            forecastServiceMock.Verify(x => x.HowMany(It.Is<Throughput>(t => t.History == 7), It.IsAny<int>()), Times.Once);
         }
 
         private static readonly DateTime TrendStart = new(1991, 4, 11, 0, 0, 0, DateTimeKind.Utc);

@@ -28,8 +28,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private Portfolio portfolio;
         private List<Feature> features;
 
-        private static readonly int[] ClosedPerDayWithoutTheBlackout = [0, 0, 0, 0, 1, 0, 1];
-
         private static readonly string[] ExpectedBlockedEligibleReferenceIds = ["F3", "F4", "F5"];
 
         [SetUp]
@@ -82,38 +80,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Assert.That(result.ItemsPerDay, Has.Count.EqualTo(10));
                 Assert.That(result.Total, Is.EqualTo(2));
             }
-        }
-
-        [Test]
-        public void GetFeaturesInProgressOverTimeForProject_ReturnsCorrectRunChartData()
-        {
-            // Arrange
-            var startDate = new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-            var endDate = new DateTime(2023, 1, 5, 0, 0, 0, DateTimeKind.Utc);
-
-            featureRepository.AnswersPortfolioReadsFrom(() => features);
-
-            // Act
-            var result = subject.GetFeaturesInProgressOverTimeForPortfolio(portfolio, startDate, endDate);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result, Is.Not.Null);
-                Assert.That(result.WorkItemsPerUnitOfTime, Has.Count.EqualTo(5));
-            }
-        }
-
-        [Test]
-        public void GetStartedItemsForProject_GivenStartDate_ReturnsStartedItemsPerDayFromThisRange()
-        {
-            var startDate = new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-            var endDate = new DateTime(2023, 1, 3, 0, 0, 0, DateTimeKind.Utc);
-
-            featureRepository.AnswersPortfolioReadsFrom(() => features);
-
-            var throughput = subject.GetStartedItemsForPortfolio(portfolio, startDate, endDate);
-
-            Assert.That(throughput.Total, Is.EqualTo(2));
         }
 
         [Test]
@@ -170,40 +136,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         [Test]
-        public void GetCycleTimePercentilesForProject_ReturnsCorrectPercentileValues()
-        {
-            var startDate = new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-            var endDate = new DateTime(2023, 1, 31, 0, 0, 0, DateTimeKind.Utc);
-
-            var result = subject.GetCycleTimePercentilesForPortfolio(portfolio, startDate, endDate).ToList();
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result, Is.Not.Null);
-                Assert.That(result, Has.Count.EqualTo(4));
-                Assert.That(result[0].Percentile, Is.EqualTo(50));
-                Assert.That(result[1].Percentile, Is.EqualTo(70));
-                Assert.That(result[2].Percentile, Is.EqualTo(85));
-                Assert.That(result[3].Percentile, Is.EqualTo(95));
-            }
-        }
-
-        [Test]
-        public void GetCycleTimePercentilesForProject_NoClosedItems_ReturnsEmpty()
-        {
-            var startDate = new DateTime(2077, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-            var endDate = new DateTime(2077, 1, 31, 0, 0, 0, DateTimeKind.Utc);
-
-            var result = subject.GetCycleTimePercentilesForPortfolio(portfolio, startDate, endDate).ToList();
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result, Is.Not.Null);
-                Assert.That(result, Has.Count.EqualTo(0));
-            }
-        }
-
-        [Test]
         public void GetWorkItemAgePercentilesForPortfolio_InProgressFeaturesOfKnownAges_ReturnsNearestRankPercentiles()
         {
             features.Clear();
@@ -241,36 +173,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             done.UpperUnits.Add(portfolio);
             features.Add(done);
 
-            var percentiles = subject.GetWorkItemAgePercentilesForPortfolio(portfolio, TestToday.FrozenNow.UtcDateTime.Date).ToList();
+            var percentiles = subject.GetWorkItemAgePercentilesForPortfolio(portfolio, TestToday.FrozenNow.UtcDateTime.Date);
 
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(percentiles, Has.Count.EqualTo(4));
-                Assert.That(percentiles.Select(p => p.Value), Is.All.Zero);
-            }
-        }
-
-        [Test]
-        public void GetWorkItemAgePercentilesForPortfolio_KeyedOnEndDateOnly_DoesNotCollideWithCycleTimePercentilesCache()
-        {
-            features.Clear();
-            AddInProgressFeatureAged(2);
-            var closed = new Feature
-            {
-                Id = 99,
-                StateCategory = StateCategories.Done,
-                StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-100),
-                ClosedDate = TestToday.FrozenNow.UtcDateTime,
-            };
-            closed.UpperUnits.Add(portfolio);
-            features.Add(closed);
-
-            var endDate = TestToday.FrozenNow.UtcDateTime.Date;
-            var cycleTimePercentiles = subject.GetCycleTimePercentilesForPortfolio(portfolio, endDate.AddDays(-101), endDate).ToList();
-            var agePercentiles = subject.GetWorkItemAgePercentilesForPortfolio(portfolio, endDate).ToList();
-
-            Assert.That(agePercentiles[3].Value, Is.Not.EqualTo(cycleTimePercentiles[3].Value),
-                "WorkItemAgePercentiles_{endDate} must be a distinct cache key from CycleTimePercentiles_{startDate}_{endDate}; a collision would echo the closed feature's cycle time as the WIP age.");
+            Assert.That(string.Join(", ", percentiles.Select(p => $"{p.Percentile}% {p.Value}")), Is.EqualTo("50% 0, 70% 0, 85% 0, 95% 0"));
         }
 
         [Test]
@@ -373,56 +278,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             }
         }
 
-        [Test]
-        public void InvalidateProjectMetrics_DoesNotThrow()
-        {
-            Assert.DoesNotThrow(() => subject.InvalidateUnitMetrics(portfolio));
-        }
-
-        [Test]
-        public void GetMultiItemForecastPredictabilityScoreForProject_ReturnsScoreBasedOnProjectssThroughputAndHowManyForecast()
-        {
-            var startDate = new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-            var endDate = new DateTime(2023, 1, 10, 0, 0, 0, DateTimeKind.Utc);
-
-            featureRepository.AnswersPortfolioReadsFrom(() => features);
-
-            var howManyForecast = new HowManyForecast();
-            var expectedResult = new ForecastPredictabilityScore(howManyForecast);
-
-            forecastServiceMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), 30)).Returns(howManyForecast);
-
-            var score = subject.GetMultiItemForecastPredictabilityScoreForPortfolio(portfolio, startDate, endDate);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(score, Is.Not.Null);
-                Assert.That(score.PredictabilityScore, Is.EqualTo(expectedResult.PredictabilityScore));
-                foreach (var percentile in score.Percentiles)
-                {
-                    Assert.That(percentile.Value, Is.EqualTo(expectedResult.Percentiles.Single(p => p.Percentile == percentile.Percentile).Value));
-                }
-            }
-        }
-
-        [Test]
-        public void PredictabilityScoreOfAnUpperUnit_WithBlackoutDays_IsForecastFromTheOtherDaysOnly()
-        {
-            var firstDay = new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-            var lastDay = new DateTime(2023, 1, 10, 0, 0, 0, DateTimeKind.Utc);
-            blackoutPeriodService.Setup(calendar => calendar.GetEffectiveBlackoutDays(firstDay, lastDay))
-                .Returns([new BlackoutPeriod(new DateOnly(2023, 1, 6), new DateOnly(2023, 1, 8), string.Empty)]);
-
-            Throughput? forecastFrom = null;
-            forecastServiceMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), 30))
-                .Callback((Throughput throughput, int _) => forecastFrom = throughput)
-                .Returns(new HowManyForecast());
-
-            subject.GetMultiItemForecastPredictabilityScoreForPortfolio(portfolio, firstDay, lastDay);
-
-            Assert.That(forecastFrom!.CountPerDay, Is.EqualTo(ClosedPerDayWithoutTheBlackout));
-        }
-
         private static readonly DateTime TrendStart = new(2019, 4, 11, 0, 0, 0, DateTimeKind.Utc);
 
         private static readonly DateTime TrendEnd = new(2019, 4, 20, 0, 0, 0, DateTimeKind.Utc);
@@ -506,80 +361,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var totalAge = subject.GetTotalWorkItemAge(portfolio, TestToday.FrozenNow.UtcDateTime.Date);
 
             Assert.That(totalAge, Is.Zero);
-        }
-
-        [Test]
-        public void GetTotalWorkItemAge_FeaturesOfOtherProject_ReturnsZero()
-        {
-            var otherProject = new Portfolio { Id = 999, Name = "Other Project" };
-            features.Clear();
-            var feature = new Feature
-            {
-                Id = 1,
-                StateCategory = StateCategories.Doing,
-                StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-5),
-            };
-            feature.UpperUnits.Add(otherProject);
-            features.Add(feature);
-
-            var totalAge = subject.GetTotalWorkItemAge(portfolio, TestToday.FrozenNow.UtcDateTime.Date);
-
-            Assert.That(totalAge, Is.Zero);
-        }
-
-        [Test]
-        public void GetTotalWorkItemAge_SingleFeatureInProgress_ReturnsFeatureAge()
-        {
-            features.Clear();
-            var feature = new Feature
-            {
-                Id = 1,
-                StateCategory = StateCategories.Doing,
-                StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-5),
-            };
-            feature.UpperUnits.Add(portfolio);
-            features.Add(feature);
-
-            var totalAge = subject.GetTotalWorkItemAge(portfolio, TestToday.FrozenNow.UtcDateTime.Date);
-
-            Assert.That(totalAge, Is.EqualTo(6));
-        }
-
-        [Test]
-        public void GetTotalWorkItemAge_MultipleFeaturesInProgress_ReturnsSumOfAges()
-        {
-            features.Clear();
-            var feature1 = new Feature
-            {
-                Id = 1,
-                StateCategory = StateCategories.Doing,
-                StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-10),
-            };
-            feature1.UpperUnits.Add(portfolio);
-            features.Add(feature1);
-
-            var feature2 = new Feature
-            {
-                Id = 2,
-                StateCategory = StateCategories.Doing,
-                StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-5),
-            };
-            feature2.UpperUnits.Add(portfolio);
-            features.Add(feature2);
-
-            var feature3 = new Feature
-            {
-                Id = 3,
-                StateCategory = StateCategories.Doing,
-                StartedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-2),
-            };
-            feature3.UpperUnits.Add(portfolio);
-            features.Add(feature3);
-
-            var totalAge = subject.GetTotalWorkItemAge(portfolio, TestToday.FrozenNow.UtcDateTime.Date);
-
-            // 11 + 6 + 3 = 20
-            Assert.That(totalAge, Is.EqualTo(20));
         }
 
         [Test]
@@ -1280,26 +1061,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Assert.That(result.Average, Is.EqualTo(6));
                 Assert.That(result.UpperNaturalProcessLimit, Is.EqualTo(21));
             }
-        }
-
-        [Test]
-        public void GetEstimationVsCycleTimeData_ClosedItemWithAnEstimate_ShowsTheEstimateAgainstItsCycleTime()
-        {
-            const int fieldId = 42;
-            portfolio.OwningEstimationField(fieldId);
-            portfolio.OwningNonNumericEstimation(false);
-
-            var startDate = TestToday.FrozenNow.UtcDateTime.AddDays(-30).Date;
-            var endDate = TestToday.FrozenNow.UtcDateTime.Date;
-            features[0].AdditionalFieldValues[fieldId] = "5";
-            features[0].StartedDate = startDate;
-            features[0].ClosedDate = startDate.AddDays(3);
-
-            var result = subject.GetEstimationVsCycleTimeData(portfolio.OnAConnectionWithoutDefaults(), startDate, endDate);
-
-            Assert.That(
-                result.DataPoints.Select(point => (point.WorkItemIds.Single(), point.EstimationNumericValue, point.CycleTime)),
-                Is.EqualTo(new[] { (features[0].Id, 5.0, 4) }));
         }
 
         #region GetFeatureSizeEstimationData

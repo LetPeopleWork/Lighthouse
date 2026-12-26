@@ -468,14 +468,43 @@ closes them here, without a second round:
 Two small differences without an effect on any answer: a filtered throughput read from the cache no longer fills the unfiltered entry
 as well, and an item without a loaded leaf unit takes the one it was asked for instead of failing.
 
-### Resume here (2026-12-25, afternoon)
+### Start of A5 (2026-12-26)
 
-A4 is built, reviewed, mutated (92.62 %) and rebased onto `59ec87de6` or later; **nothing of it is pushed**, nor are the two fixes (run chart
-days, no Predictability Score trend without throughput). Gates on the rebased code: backend 20,124 green, frontend build green, E2E 11 of 11 green.
-The second full `pnpm test` is green too (11,323, 0 over budget). The first one failed only in the start-up step of
-`UnitCreate.upperLevel.test.tsx` under load; alone the file passed 3 of 3. **All gates are green; only the push is left.** It waited because
-the machine was shut down and nobody could have watched CI.
+A4 and the two fixes were pushed on 2026-12-25 (`cbae6e70b`); CI is green.
 
-1. `git fetch`; if main moved, rebase (no overlap: a build is enough; overlap: full gates).
-2. Push, watch CI, then A5: first take the dropped rule (T2) out of the nwdes record.
-3. Helper scripts and briefs are saved in `.nwave/scratch-6378/` (gitignored); they name the old scratchpad path.
+**The dropped rule stays in the nwdes record.** Tried on 2026-12-26: nwdes saves a corrected design only if A1 to A4 also lose the files
+they changed and later slices deleted, which would make the record false. So the record still names
+`OldMetricsContractsAreNotSpreadArchUnitTest` (T2, one row of A2, one command of A5) and `CumulativeStateTimeSeamArchUnitTest`. Neither
+exists and neither is to be written; this file decides. Every reviewer of A5 and of the whole candidate is told so.
+
+**Order of A5 (host, engineering choice):** the contract `IUnitMetrics` is declared first, with an empty `UnitMetrics` nobody uses, so the
+tests can call it by type and fail on what it answers. Then the tests, then the build.
+
+Traps found by reading both services side by side:
+
+| Trap | What would go wrong |
+|---|---|
+| The predictability score of a leaf unit follows the unit's throughput filter setting. `IUnitThroughput.WithoutBlackoutDays(Unit, ...)` does not apply it, and a variable of type `Unit` picks that overload silently | The score of every leaf unit with a filter changes |
+| The two services and `UnitMetrics` remember in the same cache. `WipSnapshot_<day>` and the Cycle Time lists hold typed lists | The same key with another type is calculated and overwritten on every read |
+| `UnitItems.InProgressOrDone` and `Done` also read every state change. Charts of counts and ages read none today | Same numbers, but many more rows read per chart |
+| Copies of Features carry no estimate | The estimation chart of an upper unit becomes empty |
+| The items in progress on a past day come in their state of that day for a leaf unit only | The lists stay typed per level; `UnitMetrics` only counts and ages them |
+
+**Maintainer decision, 2026-12-26: the old contracts and their forwarders are deleted in this Story, whatever happens to #6970.** If Reports
+still works on them when B3 gets there, the Story holds and waits; it is not closed with the forwarders left. This replaces the earlier
+notes that Reports may stay on the old contracts and that part B may be postponed.
+
+### Decisions during A5 (2026-12-26)
+
+- The approval of the A5 test was refused once, rightly: no test asked a metric for a second range of dates, so a cache key that forgets
+  its dates would have passed. The repaired test asks every metric for a second range; round 2 accepted it.
+- `UnitItems.StartedBy(unit, last day)` reads the items of the charts of counts and ages. It leaves out only items that had not started by
+  the last day, which no such chart counts, and reads no state changes.
+- `UnitMetrics` writes one debug line per metric instead of a text of its own for each.
+- For the examination of part A: expectation E1 still asks for four zeros and compares with `ed0d4b561`. Answers changed on purpose since
+  (L9, days in the zone of the instance, no trend with an empty period). nwdes lets a fixed expectation leave only after it was judged
+  unmet as `expectation_defect`; the examiner is told so.
+- The slice review accepted A5 with no finding. Two of its notes to keep: the comparison of the work in progress and the age percentiles no
+  longer reuse the remembered list of a day, so opening a dashboard after a refresh may read the items of the last day up to two more times
+  (no state changes are read); and the choice of the leaf unit's filter stands in `UnitMetrics` itself until part B.
+- For B2: when the last host tests of the percentiles over time move, one wire contract test stays for that route.

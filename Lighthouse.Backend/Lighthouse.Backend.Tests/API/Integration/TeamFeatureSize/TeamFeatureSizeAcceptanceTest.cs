@@ -4,7 +4,6 @@ using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
-using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Tests.TestDoubles;
@@ -265,18 +264,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize
         }
 
         /// <summary>
-        /// What a Portfolio refresh announces once its Features are synced. Every handler the instance
-        /// registers for it runs, including the one that forgets the Portfolio's remembered metrics.
-        /// </summary>
-        protected void RefreshThePortfolio(int portfolioId)
-        {
-            using var scope = Factory.Services.CreateScope();
-            scope.ServiceProvider.GetRequiredService<IDomainEventDispatcher>()
-                .PublishAsync(new UnitItemsRefreshed(portfolioId))
-                .GetAwaiter().GetResult();
-        }
-
-        /// <summary>
         /// A scenario may ask several times, so each answer replaces and disposes the one before it.
         /// </summary>
         protected async Task Ask(Uri route)
@@ -465,24 +452,12 @@ namespace Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize
             features.Save().GetAwaiter().GetResult();
         }
 
-        /// <summary>
-        /// A Work Item the Team finished <paramref name="closedDaysAgo"/> days before today, after
-        /// <paramref name="cycleTimeInDays"/> days of work (both ends counted).
-        /// </summary>
-        protected void SeedFinishedWorkItem(int teamId, int closedDaysAgo, int cycleTimeInDays)
-        {
-            var closed = Today.UtcDateTime.Date.AddDays(-closedDaysAgo).AddHours(12);
-            var started = closed.AddDays(-(cycleTimeInDays - 1));
-
-            SeedWorkItem(teamId, $"Finished in {cycleTimeInDays} days", StateCategories.Done, started, closed, parentReferenceId: string.Empty);
-        }
-
         /// <summary>A Work Item the Team started ten days ago and is still working on, under that parent.</summary>
         protected void SeedWorkItemInProgress(int teamId, string parentReferenceId)
         {
             var started = Today.UtcDateTime.Date.AddDays(-10);
 
-            SeedWorkItem(teamId, $"Work under {parentReferenceId}", StateCategories.Doing, started, closed: null, parentReferenceId);
+            SeedWorkItem(teamId, $"Work under {parentReferenceId}", StateCategories.Doing, started, parentReferenceId);
         }
 
         protected static Uri TeamMetric(int teamId, string metric, DateTime start, DateTime end) => new(
@@ -498,7 +473,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize
             $"/api/latest/teams/{teamId}/metrics/{FeaturesInProgress}?asOfDate={WindowEnd:yyyy-MM-dd}",
             UriKind.Relative);
 
-        private void SeedWorkItem(int teamId, string name, StateCategories stateCategory, DateTime started, DateTime? closed, string parentReferenceId)
+        private void SeedWorkItem(int teamId, string name, StateCategories stateCategory, DateTime started, string parentReferenceId)
         {
             using var scope = Factory.Services.CreateScope();
             var sp = scope.ServiceProvider;
@@ -516,7 +491,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize
                 StateCategory = stateCategory,
                 CreatedDate = started.AddDays(-1),
                 StartedDate = started,
-                ClosedDate = closed,
                 ParentReferenceId = parentReferenceId,
                 Order = reference,
             });

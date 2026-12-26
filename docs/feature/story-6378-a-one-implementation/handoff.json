@@ -553,6 +553,216 @@
 "stimulus": "F448",
 "user_result": "F450"
 }
+],
+"S5": [
+{
+"covers": [
+"P1",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F255"
+],
+"still_passes_if": "F455",
+"test": "UnitMetricsTest.Items_with_the_same_dates_and_state_changes_give_the_same_numbers_on_both_levels",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsTest.cs"
+},
+"expected": "F453",
+"stimulus": "F452",
+"user_result": "F454"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F295"
+],
+"test": "UnitMetricsTest.Without_a_finished_item_in_the_dates_there_are_no_Cycle_Time_percentiles_and_no_trend",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsTest.cs"
+},
+"expected": "F457",
+"stimulus": "F456",
+"user_result": "F458"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F255"
+],
+"test": "UnitMetricsTest.A_process_behaviour_chart_judges_its_baseline_from_the_day_it_is_asked_about",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsTest.cs"
+},
+"expected": "F460",
+"stimulus": "F459",
+"user_result": "F461"
+},
+{
+"covers": [
+"P1",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F255"
+],
+"test": "UnitMetricsTest.The_predictability_score_leaves_out_blackout_days_and_on_a_leaf_unit_what_its_filter_leaves_out",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsTest.cs"
+},
+"expected": "F463",
+"stimulus": "F462",
+"user_result": "F464"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F255"
+],
+"still_passes_if": "F468",
+"test": "UnitMetricsTest.A_metric_is_remembered_until_the_metrics_of_its_unit_are_dropped",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsTest.cs"
+},
+"expected": "F466",
+"stimulus": "F465",
+"user_result": "F467"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "UnitMetricsTest.The_Cycle_Time_list_of_an_upper_unit_is_remembered_until_its_metrics_are_dropped",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsTest.cs"
+},
+"expected": "F498",
+"stimulus": "F497",
+"user_result": "F499"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F255"
+],
+"test": "UnitMetricsTest.The_lists_of_items_and_the_metrics_of_a_unit_keep_their_answers_when_they_are_asked_in_turns",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsTest.cs"
+},
+"expected": "F491",
+"stimulus": "F490",
+"user_result": "F492"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F255"
+],
+"test": "UnitMetricsTest.Dropping_the_metrics_of_a_unit_keeps_those_of_the_unit_with_the_same_number_on_the_other_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsTest.cs"
+},
+"expected": "F476",
+"stimulus": "F475",
+"user_result": "F477"
+},
+{
+"covers": [
+"P1",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "LevelDifferencesStayAsTheyAreTest.Only_the_predictability_score_of_a_leaf_unit_follows_the_throughput_filter_and_no_throughput_chart_does",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LevelDifferencesStayAsTheyAreTest.cs"
+},
+"expected": "F479",
+"stimulus": "F478",
+"user_result": "F480"
+},
+{
+"covers": [
+"P1",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F294"
+],
+"test": "LevelDifferencesStayAsTheyAreTest.A_leaf_unit_counts_its_own_share_of_an_item_and_an_upper_unit_the_whole_item",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LevelDifferencesStayAsTheyAreTest.cs"
+},
+"expected": "F482",
+"stimulus": "F481",
+"user_result": "F483"
+},
+{
+"covers": [
+"P1",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F294"
+],
+"test": "LevelDifferencesStayAsTheyAreTest.The_item_sizes_of_a_leaf_unit_are_read_anew_and_those_of_an_upper_unit_are_remembered_until_dropped",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LevelDifferencesStayAsTheyAreTest.cs"
+},
+"expected": "F485",
+"stimulus": "F484",
+"user_result": "F486"
+},
+{
+"covers": [
+"P1",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "LevelDifferencesStayAsTheyAreTest.On_a_past_day_an_item_of_a_leaf_unit_carries_its_state_of_that_day_and_an_upper_unit_answers_it_separately",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LevelDifferencesStayAsTheyAreTest.cs"
+},
+"expected": "F488",
+"stimulus": "F487",
+"user_result": "F489"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F255"
+],
+"still_passes_if": "F496",
+"test": "UnitMetricsTest.A_metric_asked_for_other_dates_is_not_the_one_remembered_for_the_first_dates",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsTest.cs"
+},
+"expected": "F494",
+"stimulus": "F493",
+"user_result": "F495"
+}
 ]
 },
 "counters": {
@@ -560,7 +770,7 @@
 "C": 2,
 "D": 14,
 "E": 7,
-"F": 451,
+"F": 499,
 "K": 17,
 "L": 6,
 "N": 3,
@@ -4453,10 +4663,52 @@
 "F45": "UpdateTeamMetrics leaves the contract in S4; from S5 on the shared metrics are forwarded.",
 "F450": "A maintainer can change one metric without touching a class every metric shares",
 "F451": "A shared base class comes back under a name without the word metrics and no metrics class extends it. The other composition rules are checked by the architecture test that the build of this slice extends.",
+"F452": "Give a leaf unit 3 and an upper unit 3 items with the same dates, state changes and estimates, and ask each of them for every flow metric of 1 to 15 March",
+"F453": "Both levels answer every metric with the same written numbers, which are the numbers the two metrics services gave before",
+"F454": "Every flow metric keeps its numbers, whatever level the unit is on",
+"F455": "A detail the answer is not compared on is wrong, such as which special cause a point of a chart has.",
+"F456": "Ask a leaf unit and an upper unit for the Cycle Time percentiles of dates in which nothing was finished, and compare a period with an earlier one in which nothing was finished",
+"F457": "There are no percentiles for the empty dates, and the comparison shows the current percentiles, a dash for each earlier one and no direction",
+"F458": "A unit without finished work shows no made-up Cycle Time and no made-up trend",
+"F459": "Keep done items for 20 days, and ask a leaf unit and an upper unit for each of the five process behaviour charts, first as of today and then as of 1 March",
 "F46": "The only production caller of UpdateTeamMetrics; it stores the update time itself from S4 on.",
+"F460": "As of today the baseline is refused as too old; as of 1 March the chart is ready and has its usual numbers",
+"F461": "A chart recorded for a past day is judged as it was on that day",
+"F462": "Let the leaf unit filter Bugs out of its throughput, and ask the predictability score and its comparison of both units for dates with one blackout day",
+"F463": "The forecast of the leaf unit is made without the blackout day and without the Bug and scores 0.3; that of the upper unit is made without the blackout day only and scores 0.4",
+"F464": "The predictability score still rests on the days and the items the unit wants counted",
+"F465": "Ask a leaf unit and an upper unit for a metric, add items, ask again, drop the metrics of the unit and ask a third time; do this for every metric",
+"F466": "The second answer is the first one, and the third one has the new items in it",
+"F467": "A metric is quick to open again, and it is up to date after each refresh of the unit",
+"F468": "The answer is remembered for a wrong length of time; another test covers how long an answer is kept.",
 "F47": "Same members; from S5 on the shared metrics are forwarded.",
+"F475": "Ask the leaf unit 3 and the upper unit 3 for their total Work Item Age, add items to both, drop the metrics of one of them and ask both again",
+"F476": "The unit whose metrics were dropped has the new items in its age; the other one still has its remembered age",
+"F477": "The refresh of one unit does not slow down a unit on another level that has the same number",
+"F478": "Let the leaf unit filter Bugs out of its throughput, and ask both units for their predictability score and their throughput chart without saying how to filter",
+"F479": "Only the score of the leaf unit is made without the Bug; both throughput charts count all five finished items",
 "F48": "Uses members that stay; it moves to the new contract in part B.",
+"F480": "The filter of a leaf unit changes its forecasts and leaves its throughput chart as it is",
+"F481": "Finish an item of 3 Work Items in the leaf unit and 5 in another leaf unit, and ask the leaf unit and the upper unit for their size percentiles",
+"F482": "The leaf unit answers 3 and the upper unit 8",
+"F483": "A leaf unit sees the size of its own work, and an upper unit the size of the whole item",
+"F484": "Ask both units for their size percentiles and the comparison with the period before, make the item larger and ask again; then drop the metrics of the upper unit and ask it a third time",
+"F485": "The leaf unit shows the new size at once; the upper unit shows the old size until its metrics are dropped",
+"F486": "A leaf unit never shows an old size after the refresh of an upper unit has changed it",
+"F487": "Ask both units for their items in progress on 4 March, and ask the upper unit for the states of those items on that day",
+"F488": "The items of the leaf unit carry their state of 4 March; those of the upper unit carry their state of today, and the separate answer has their state of 4 March",
+"F489": "The items of a past day can be shown in the state they were in on that day",
 "F49": "Every producer and consumer of the changed contracts is in one deployable and changes in the same commit. The HTTP answers do not change and are compared by metrics-answers-compare.",
+"F490": "Ask a unit for its lists of items and for every metric, among them the same metric for another state, for chosen items and for another Cycle Time; add items and ask for all of them again; do this on both levels, once with the lists first and once with the metrics first",
+"F491": "Every list and every metric gives its own written answer, and the items in progress on a past day keep the state each level shows for them",
+"F492": "A list of items and a metric never take each other's remembered answer, and neither do two metrics that differ only in the state, the chosen items or the Cycle Time",
+"F493": "Ask a leaf unit and an upper unit for a metric of 1 to 15 March, and then for the same metric of other dates: once only the last day is another one, and once only the first day; do this for every metric, and only with another last day for a metric about one day",
+"F494": "The second answer differs from the first and is the one a unit gives that was never asked before",
+"F495": "A user who changes the dates sees the numbers of the new dates",
+"F496": "The numbers for the other dates are wrong in the same way for a unit that was never asked before; the written numbers for 1 to 15 March are checked by another test.",
+"F497": "Ask an upper unit for its list of finished items with their Cycle Times, once by the default and once by a named Cycle Time; add items, ask again, drop its metrics and ask a third time",
+"F498": "The second list is the first one, and the third one has the new items in it",
+"F499": "The Cycle Time chart of an upper unit opens as quickly as that of a leaf unit",
 "F5": "A maintainer finds each metric rule once, in a class named after what it does, and can test it without a metrics service; no base class for metrics services exists.",
 "F50": "ITeamMetricsService and IUpperUnitMetricsService, reached by the Flow metrics API controllers; both unchanged except that UpdateTeamMetrics leaves in S4",
 "F51": "IWorkItemRepository and IFeatureRepository with their two transition repositories, read-only",
