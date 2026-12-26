@@ -4,6 +4,7 @@
 **Date**: 2026-05-24
 **Feature**: state-time-cumulative-view (Epic 4144 MVP bundle, slice B3)
 **Decider**: Morgan (Solution Architect)
+**Placement amended by**: [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md) (2026-12-24): the rule stands in a calculator of its own, and one service asks it for a unit on any level. The other decisions here stand.
 
 ---
 

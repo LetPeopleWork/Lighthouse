@@ -4,6 +4,7 @@
 **Date**: 2026-06-08
 **Feature**: multiple-cycle-times (Epic 5251)
 **Decider**: Morgan (Solution Architect)
+**Placement amended by**: [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md) (2026-12-24): the rule stands in a calculator of its own, and one service asks it for a unit on any level. The other decisions here stand.
 **Relationship to prior ADRs**: consumes the transition log placed by ADR-015/016/017 and the ordered-state universe (`AllStates`) + `GetRawStatesForCategory` resolver (ADR-056 mapping-aware pattern). Sibling to ADR-022 (cumulative state-time algorithm), whose `CompletedVisits` transition-ordering primitive (in `BaseMetricsService`) this decision reuses. Resolves DISCUSS **D1/D2/D10** placement (locked semantics) — this ADR fixes WHERE the generalised derivation lives, not WHAT it computes.
 
 ---

@@ -4,6 +4,7 @@
 **Date**: 2026-06-05
 **Feature**: wait-states-flow-efficiency (Story #5173, additive extension of `state-time-cumulative-view` Epic 4144)
 **Decider**: Morgan (Solution Architect)
+**Placement amended by**: [ADR-302](./adr-302-one-metrics-service-serves-every-unit.md) (2026-12-24): the rule stands in a calculator of its own, and one service asks it for a unit on any level. The other decisions here stand.
 **Relationship to prior ADRs**: ADDS to (does not supersede) ADR-022 (cumulative algorithm), ADR-024/ADR-028 (no shared per-state aggregation; `itemIds` subset). Those remain Accepted and authoritative. This ADR resolves DISCUSS-deferred decision **D8(a)**.
 
 ---
