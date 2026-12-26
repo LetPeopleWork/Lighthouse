@@ -24,7 +24,7 @@ const NO_METRIC = "Choose at least one metric";
 const NOT_CAPTURED = "Not captured for this report";
 const NAME_MAX_LENGTH = 200;
 
-const MetricsAndNameStep: React.FC<
+const SectionsStep: React.FC<
 	Readonly<ReportTypeStepProps<ThenAndNowDraft>>
 > = ({ templates, draft, onChange, disabled }) => {
 	const { getTerm } = useTerminology();
@@ -86,4 +86,4 @@ const MetricsAndNameStep: React.FC<
 	);
 };
 
-export default MetricsAndNameStep;
+export default SectionsStep;

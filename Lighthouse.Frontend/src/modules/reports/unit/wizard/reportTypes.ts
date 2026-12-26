@@ -9,7 +9,7 @@ import type {
 	ReportTemplateKey,
 } from "../../models/Report";
 import type { IReportCreationOptions } from "../../models/ReportsAcrossOwners";
-import MetricsAndNameStep from "./thenAndNow/MetricsAndNameStep";
+import SectionsStep from "./thenAndNow/SectionsStep";
 import ThenStep from "./thenAndNow/ThenStep";
 import {
 	lengthOf,
@@ -90,7 +90,7 @@ export const reportTypes: {
 			},
 			{
 				label: "Metrics & name",
-				component: MetricsAndNameStep,
+				component: SectionsStep,
 				isComplete: (draft, templates) =>
 					nameOf(draft, templates).trim() !== "" &&
 					shownMetricsOf(draft, templates).length > 0,

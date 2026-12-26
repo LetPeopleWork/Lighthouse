@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { TERMINOLOGY_KEYS } from "../../../../../models/TerminologyKeys";
 import type { IReportTemplates, ReportMetricKey } from "../../../models/Report";
-import MetricsAndNameStep from "./MetricsAndNameStep";
+import SectionsStep from "./SectionsStep";
 import { newThenAndNowDraft, type ThenAndNowDraft } from "./thenAndNowDraft";
 
 vi.mock("../../../../../services/TerminologyContext", () => ({
@@ -44,7 +44,7 @@ const renderStep = (
 		capturedMetricKeys,
 	};
 	render(
-		<MetricsAndNameStep
+		<SectionsStep
 			owner={{ level: 1, id: 7 }}
 			templates={templates}
 			draft={draft}
