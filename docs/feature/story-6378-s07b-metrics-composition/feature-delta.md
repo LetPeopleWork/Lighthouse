@@ -591,3 +591,28 @@ does not change them:
 over time. It only drops the remembered metrics; a refresh records the history. The code stays as it is. nwdes does not let the fixed
 expectation E7, which repeats the mistake, change before it was judged, so E8 states it correctly. The examiner is told to class E7 as
 `expectation_defect`; it then leaves the set.
+
+## Part B: what was built, and what is open for the maintainer (2026-12-26)
+
+`ITeamMetricsService`, `IUpperUnitMetricsService` and both classes are gone. Callers ask `IUnitMetrics` and `IUnitThroughput` for a unit
+of any level, and the small classes beside them for what only one level has.
+
+- The answers of the API before and after are identical (366 responses, 3 snapshot tables), for B3 and for B4.
+- 154 test methods of the old services were deleted. A mutation run with and without them (581 mutants) showed one check that was lost, and
+  the review one more. Both have a test again.
+- The check that forbids the old names goes with the last commit before the push (maintainer, 2026-12-26). It only proved the deletion.
+- After the build, some files named in `handoff.json` got a new name: `LeafUnitMetricsFollowTheRefreshTest`, `CountsAndChartsTest`,
+  `FlowMetricsWiring`.
+
+**To decide, nothing of it changed by this Story:**
+
+1. L12, L13 and L14 above: three differences between the levels without a written reason.
+2. When saving after a refresh fails, the new update time of the unit stays in memory although it was not stored.
+3. A percentile takes the item at `floor(n * p / 100) - 1` of the sorted list. The tests pin it as it is.
+4. A refresh of a leaf unit does not drop the remembered metrics of the upper units that show its work.
+5. The published route for the arrivals of an upper unit answers with its started items.
+6. `ForecastingAnswersToFlowMetrics` still looks the forecaster up late (M4). The construction loop that made it necessary seems to be gone
+   (read, not proven), so a plain constructor parameter may do.
+
+**Smaller clean-ups left:** `MetricsServiceBuilder` and `AddMetricsServices` in the test helpers keep their names, because approved test files
+use them. The two metrics controllers call their locals `team` and `portfolio`, like the routes they serve.
