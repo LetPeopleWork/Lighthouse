@@ -4,7 +4,7 @@
 directions and the maintainer's decisions R1 to R20: `docs/feature/initiative-6935-reports-from-parts/`.
 
 **Waves**: DISCUSS (2026-12-23), reviewed once: conditionally approved, all findings worked in. DESIGN (2026-12-23): reviewed once,
-conditionally approved, all findings worked in. DEVOPS (2026-12-23): done. Checked against GraphQL (2026-12-26). Next: DELIVER, once Story #6970 is done.
+conditionally approved, all findings worked in. DEVOPS (2026-12-23): done. Checked against GraphQL (2026-12-26). Next: DELIVER, when the maintainer says so.
 
 **One line**: a Then & Now report is made of sections. Its creator chooses which numbers each section shows, in which order the
 sections come, and whether the notes are printed.
@@ -381,10 +381,10 @@ holds a list; check in that Story that PostHog can count its words one by one. T
 
 ## Before DELIVER: checked against GraphQL, decided by the maintainer (2026-12-26)
 
-Checked against `main` at `4bd54e635`: all four slices of Story #6970 are built, its last review and EXAMINE are still open. **The
+Checked against `main` at `4bd54e635`: the code Story #6970 shipped, accepted by its last review and EXAMINE. **The
 design holds.** The stored form, the rules, the warning, the notes, usage data and the three slices stay as they are.
 
-**DELIVER starts only once Story #6970 is done and on `origin/main`.** If its last review changes code, check the table below again.
+**DELIVER starts when the maintainer says so.** Story #6970, which had to come first, is on `origin/main` (2026-12-26).
 
 **Decisions of the maintainer**
 
