@@ -2701,21 +2701,17 @@ forecast-answers-compare base d5b62805f vs candidate 56dfd8089 (probe): VERDICT 
 
 ### E3
 
-not_examined
+met
 
 #### Observations
 
 ```text
-architecture-rules (probe): 3098 passed, 0 failed. No passed test name states absence of ITeamMetricsService, IUpperUnitMetricsService, TeamMetricsService or UpperUnitMetricsService, and none names a forwarder or a unit-level refusal rule.
+E3 probe backend-tests MetricsServicesAreComposed (log scratchpad/exam2/E3-services-composed.log, exit=0): Total tests 6, Passed 6, Failed 0. Named passes: TheMetricsBaseClassAndTheServicesPerLevel_DoNotExist; OnlyUnitMetrics_CallsTheStateTimeCalculatorsAndTheForecastScore; OnlyTheMetricsCache_ReadsOrWritesTheProcessWideCacheInFlowMetrics; TheFlowMetricsApplication_IsHandedItsServices_InsteadOfFetchingThemFromTheServiceProvider; two TheRulePattern_KeepsItsDeclaredRole rows.
 ```
 
 ```text
-unobservable: absence of the two old contracts in the code base and of their callers is architectural; architecture-rules (O5) shows only the rules it checks and names neither contract as absent
+E3/E5 probe architecture-rules (log scratchpad/exam2/E3E5-architecture-rules.log, exit=0): Total tests 3098, Passed 3098. Totals only; no per-rule names printed. Rule rows named in the log include TrackerIntegration_ReachesNoOtherContext and TheRulePattern rows; no failing rule.
 ```
-
-#### Waiver
-
-None.
 
 ### E4
 
@@ -2733,21 +2729,25 @@ backend-tests LeafUnitCreatedItemsTest 4/4, WorkOnFeaturesTest 9/9, LeafUnitThro
 
 ### E5
 
-not_examined
+met
 
 #### Observations
 
 ```text
-architecture-rules (probe): 3098 passed, 0 failed. No passed test name states absence of ITeamMetricsService, IUpperUnitMetricsService, TeamMetricsService or UpperUnitMetricsService, and none names a forwarder or a unit-level refusal rule.
+E3 probe backend-tests MetricsServicesAreComposed (log scratchpad/exam2/E3-services-composed.log, exit=0): Total tests 6, Passed 6, Failed 0. Named passes: TheMetricsBaseClassAndTheServicesPerLevel_DoNotExist; OnlyUnitMetrics_CallsTheStateTimeCalculatorsAndTheForecastScore; OnlyTheMetricsCache_ReadsOrWritesTheProcessWideCacheInFlowMetrics; TheFlowMetricsApplication_IsHandedItsServices_InsteadOfFetchingThemFromTheServiceProvider; two TheRulePattern_KeepsItsDeclaredRole rows.
 ```
 
 ```text
-unobservable: no forwarder or unit-level refusal is visible from the user's point of view; architecture-rules (O5) shows only the rules it checks
+E3/E5 probe architecture-rules (log scratchpad/exam2/E3E5-architecture-rules.log, exit=0): Total tests 3098, Passed 3098. Totals only; no per-rule names printed. Rule rows named in the log include TrackerIntegration_ReachesNoOtherContext and TheRulePattern rows; no failing rule.
 ```
 
-#### Waiver
+```text
+E5 probe backend-tests UnitMetricsTest (log scratchpad/exam2/E5a-unitmetrics.log, exit=0): Total tests 297, Passed 297, Failed 0. Every metric case runs on both levels: 144 case rows name Leaf and 144 name Upper, e.g. Items_with_the_same_dates_and_state_changes_give_the_same_numbers_on_both_levels(work item age percentiles, Leaf) and (..., Upper); A_metric_asked_for_other_dates_is_not_the_one_remembered_for_the_first_dates(throughput process behaviour chart, Leaf|Upper, ...). No case refuses a level.
+```
 
-None.
+```text
+E5 probe backend-tests MetricsControllersHoldOnlyHttpConcerns (log scratchpad/exam2/E5c-controllers.log, exit=0): Total tests 10, Passed 10, Failed 0. Named passes include EveryMetricsControllerGathersFeatureForecastsThroughTheFeatureForecastContext, NeitherMetricsControllerReadsStoredForecastsOrBlackoutDaysItself, TheTeamControllerChoosesNoThroughputFilterModeItself, OnlyTheOverTimeHistoryReadsTheOverTimeSeriesPorts.
+```
 
 ### E6
 
