@@ -385,6 +385,26 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public void GetWorkInProgressOverTime_Rows_SayWhichIsBlockedAndAgeTheOpenOnesOnTheLastDayOfTheRange()
+        {
+            var startDate = new DateTime(2025, 6, 1, 0, 0, 0, DateTimeKind.Utc);
+            var endDate = new DateTime(2025, 6, 15, 0, 0, 0, DateTimeKind.Utc);
+            var open = new Feature { Id = 1, ReferenceId = "OPEN", StateCategory = StateCategories.Doing, StartedDate = new DateTime(2025, 6, 4, 12, 0, 0, DateTimeKind.Utc) };
+            var closed = new Feature { Id = 2, ReferenceId = "CLOSED", StateCategory = StateCategories.Done, StartedDate = new DateTime(2025, 6, 3, 12, 0, 0, DateTimeKind.Utc), ClosedDate = new DateTime(2025, 6, 7, 12, 0, 0, DateTimeKind.Utc) };
+            blockedItemServiceMock.Setup(service => service.IsBlocked(open, project)).Returns(true);
+            unitMetrics.Setup(service => service.WorkInProgressOverTime(project, startDate, endDate))
+                .Returns(new RunChartData(new Dictionary<int, List<WorkItemBase>> { [0] = [open, closed] }));
+
+            var response = subject.GetFeaturesInProgressOverTime(project.Id, startDate, endDate);
+
+            var rows = ((RunChartDataDto<PortfolioRunChartWorkItemDto>)((OkObjectResult)response.Result!).Value!).WorkItemsPerUnitOfTime[0];
+
+            Assert.That(
+                rows.Select(row => (row.ReferenceId, row.IsBlocked, row.WorkItemAge, row.CycleTime)),
+                Is.EqualTo(new[] { ("OPEN", true, 12, 0), ("CLOSED", false, 0, 5) }));
+        }
+
+        [Test]
         public async Task GetInProgressFeatures_WithValidInput_ReturnsOk()
         {
             var features = new List<Feature>

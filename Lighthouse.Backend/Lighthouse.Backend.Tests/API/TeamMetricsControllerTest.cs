@@ -1642,6 +1642,28 @@ namespace Lighthouse.Backend.Tests.API
                 ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
             };
 
+        [Test]
+        public void GetWorkInProgressOverTime_Rows_SayWhichIsBlockedAndAgeTheOpenOnesOnTheLastDayOfTheRange()
+        {
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
+            unitReaderMock.Setup(reader => reader.FindTeam(1)).Returns(team);
+            var startDate = new DateTime(2025, 6, 1, 0, 0, 0, DateTimeKind.Utc);
+            var endDate = new DateTime(2025, 6, 15, 0, 0, 0, DateTimeKind.Utc);
+            var open = new WorkItem { Id = 1, ReferenceId = "OPEN", StateCategory = StateCategories.Doing, StartedDate = new DateTime(2025, 6, 4, 12, 0, 0, DateTimeKind.Utc) };
+            var closed = new WorkItem { Id = 2, ReferenceId = "CLOSED", StateCategory = StateCategories.Done, StartedDate = new DateTime(2025, 6, 3, 12, 0, 0, DateTimeKind.Utc), ClosedDate = new DateTime(2025, 6, 7, 12, 0, 0, DateTimeKind.Utc) };
+            blockedItemServiceMock.Setup(service => service.IsBlocked(open, team)).Returns(true);
+            unitMetricsMock.Setup(service => service.WorkInProgressOverTime(team, startDate, endDate))
+                .Returns(new RunChartData(new Dictionary<int, List<WorkItemBase>> { [0] = [open, closed] }));
+
+            var response = CreateSubject().GetWorkInProgressOverTime(team.Id, startDate, endDate);
+
+            var rows = ((RunChartDataDto<RunChartWorkItemDto>)((OkObjectResult)response.Result!).Value!).WorkItemsPerUnitOfTime[0];
+
+            Assert.That(
+                rows.Select(row => (row.ReferenceId, row.IsBlocked, row.WorkItemAge, row.CycleTime)),
+                Is.EqualTo(new[] { ("OPEN", true, 12, 0), ("CLOSED", false, 0, 5) }));
+        }
+
         private TeamMetricsController CreateSubject()
         {
             return new TeamMetricsController(unitReaderMock.Object, unitMetricsMock.Object, leafUnitItemsMock.Object, sleRiskMock.Object, workOnFeaturesMock.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), new ThroughputViewQuery(unitThroughputMock.Object, unitMetricsMock.Object, leafUnitThroughputMetricsMock.Object), blockedItemServiceMock.Object, blockedHistoryMock.Object, new OverTimeHistory(percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, withinSleOverTimeSeriesQueryMock.Object, unitReaderMock.Object), new Mock<IWithinSleInfoQuery>().Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new FeatureForecastContextReader(new ForecastsArrangedForTheFeatures(), blackoutPeriodServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow)), TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock), OpenToTheReader.EveryUnitOf(unitReaderMock.Object))
