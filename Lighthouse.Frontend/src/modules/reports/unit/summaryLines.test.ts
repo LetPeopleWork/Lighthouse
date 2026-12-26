@@ -48,6 +48,12 @@ describe("The line naming a window of the report's summary", () => {
 			expect(windowLineOf({ start, end, lengthDays })).toBe(line);
 		},
 	);
+
+	it("gives the length alone where a day cannot be read", () => {
+		expect(windowLineOf({ start: "", end: "2026-10-02", lengthDays: 90 })).toBe(
+			"90 days",
+		);
+	});
 });
 
 describe("The count of closed Work Items in the report's summary", () => {
@@ -98,8 +104,17 @@ describe("The count of closed Work Items in the report's summary", () => {
 		},
 	);
 
-	it("is left out when neither Throughput nor Cycle Time was captured", () => {
-		expect(closedLineOf(undefined, undefined, getTerm)).toBeNull();
+	it("comes from Cycle Time where Throughput has no total to show", () => {
+		expect(
+			closedLineOf({ total: nothingFinished(null) }, percentiles(38), getTerm),
+		).toBe("38 Tickets closed");
+	});
+
+	it.each<[string, ReportMetricSide | undefined]>([
+		["neither Throughput nor Cycle Time was captured", undefined],
+		["no percentile was", { p85: null, p70: null, p50: null }],
+	])("is left out when %s", (_, cycleTime) => {
+		expect(closedLineOf({}, cycleTime, getTerm)).toBeNull();
 	});
 });
 

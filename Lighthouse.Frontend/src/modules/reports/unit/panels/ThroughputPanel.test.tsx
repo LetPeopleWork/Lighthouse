@@ -82,6 +82,30 @@ describe("the Throughput panel", () => {
 			expect(iconsIn(side)).toEqual(["FunctionsIcon", "CalendarTodayIcon"]);
 		}
 	});
+
+	it.each<[string, IReportMetric["atThen"], string]>([
+		["was never captured", {}, "Not captured for this report"],
+		[
+			"has a reason for one of them",
+			{
+				perDay: {
+					value: null,
+					sampleSize: 0,
+					absentReason: "no-finished-items",
+				},
+			},
+			"No finished Work Items in Then",
+		],
+	])(
+		"says once why a side reads as dashes when it %s",
+		(_, atThen, explanation) => {
+			const container = aThroughputPanel({ atThen, atNow: aSide(65, 0.72) });
+
+			expect(readingOf(segmentOf(container, "then"))).toBe(
+				`Then Total ${DASH} ${DASH} ${explanation}`,
+			);
+		},
+	);
 });
 
 describe("the Throughput panel's change column", () => {
