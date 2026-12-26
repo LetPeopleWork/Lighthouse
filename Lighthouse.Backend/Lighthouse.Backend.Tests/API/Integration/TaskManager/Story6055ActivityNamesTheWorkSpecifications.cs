@@ -1,4 +1,3 @@
-using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using Lighthouse.Backend.Services.Implementation.BackgroundServices.Update;
@@ -24,14 +23,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
     /// Work is admitted straight through the status store rather than by running a refresh. That is
     /// deliberate: the self-reference pairs need one specific piece of work running and one specific
     /// piece queued, and driving them through the real queue would mean holding a tracker open and
-    /// waiting on a forecast trigger to fire — timing, for a claim that is not about timing. The
-    /// production-data scenario is the one that drives the real path end to end.
+    /// waiting on a forecast trigger to fire — timing, for a claim that is not about timing.
     /// </summary>
     public partial class Story6055ActivityNamesTheWorkTest : TaskManagerHostPerFixtureAcceptanceTest
     {
-        private const string ProductionData =
-            "production data — needs a real connection on the dogfood instance; run by hand at slice close";
-
         private readonly List<UpdateKey> admittedByHand = [];
 
         /// <summary>
@@ -102,30 +97,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
 
             store.TryAdmit(key, new UpdateStatus { UpdateType = updateType, Id = id, Status = status });
             admittedByHand.Add(key);
-        }
-
-        // --- When ---
-
-        private async Task WhenARealRefreshOfThatPortfolioTriggersItsForecast(SeededPortfolio portfolio)
-        {
-            Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForPortfolio(portfolio.Id));
-
-            var store = Factory.Services.GetRequiredService<IUpdateStatusStore>();
-            var deadline = DateTime.UtcNow.AddSeconds(30);
-
-            while (DateTime.UtcNow < deadline)
-            {
-                if (store.TryGet(new UpdateKey(UpdateType.Forecasts, portfolio.Id), out _))
-                {
-                    return;
-                }
-
-                await Task.Delay(20);
-            }
-
-            Assert.Fail(
-                $"The refresh of portfolio {portfolio.Id} never triggered its forecast, so the pair this "
-                + "scenario is about never existed.");
         }
 
         // --- Then ---

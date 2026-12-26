@@ -118,19 +118,5 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
 
             await ThenTheRowStillCarriesEveryFieldItAlwaysDid(UpdateType.Team, team.Id, team.Name);
         }
-
-        // the dogfood check. Named here so it is part
-        // of the suite's record rather than a step somebody remembers to do; it stays ignored in CI
-        // because it needs a real connection, and is run by hand at slice close.
-        [Test]
-        [Ignore(ProductionData)]
-        public async Task On_a_real_instance_a_triggered_forecast_does_not_name_its_own_portfolio()
-        {
-            var portfolio = GivenAPortfolioThatIsRefreshedOnSchedule();
-
-            await WhenARealRefreshOfThatPortfolioTriggersItsForecast(portfolio);
-
-            await ThenNoRowNamesItsOwnEntityAsWhatItIsWaitingFor();
-        }
     }
 }

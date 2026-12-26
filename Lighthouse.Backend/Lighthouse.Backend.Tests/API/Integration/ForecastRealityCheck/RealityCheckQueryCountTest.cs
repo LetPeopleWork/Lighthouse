@@ -32,8 +32,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
     /// and it is the only automated check that notices the actual being read once per check instead of
     /// once per horizon, which shows up as a count one or more too high.
     ///
-    /// No clock time is asserted anywhere. The hand-run probe beside this file keeps the wall clock, which
-    /// only means something on the machine it was taken on. The forecast is scripted, because the number
+    /// No clock time is asserted anywhere: a time only means something on the machine it was taken on. The
+    /// forecast is scripted, because the number
     /// of reads does not depend on what the simulation says and the simulation is the expensive part.
     /// </summary>
     [TestFixture]
