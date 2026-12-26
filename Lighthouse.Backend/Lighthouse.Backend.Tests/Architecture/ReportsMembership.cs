@@ -125,6 +125,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "UnitReportsField.cs", "UnitReportsField"),
             .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "ReportCreationType.cs", "ReportCreationType"),
             .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "ReportDetails.cs", "ReportDetails"),
+            .. File(ImplementationNamespace, ReportsLayer.Domain, "ReportNoteCallers.cs", "ReportNoteCallers"),
             .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "ReportMetricDetails.cs", "ReportMetricDetails"),
             .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "ReportNumber.cs", "ReportNumber"),
             .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "ReportPayload.cs", "ReportPayload"),

@@ -27,12 +27,7 @@ namespace Lighthouse.Backend.API
 
         protected ILighthouseClock Clock { get; } = clock;
 
-        public static ReportNoteCaller CallerOf(AuthMode mode, UserProfile? profile) => (mode, profile) switch
-        {
-            (AuthMode.Disabled, _) => new ReportNoteCaller.Anonymous(),
-            (AuthMode.Enabled, UserProfile signedIn) => new ReportNoteCaller.Signed(signedIn.Id, signedIn.DisplayName),
-            _ => new ReportNoteCaller.Unresolved(),
-        };
+        public static ReportNoteCaller CallerOf(AuthMode mode, UserProfile? profile) => ReportNoteCallers.Of(mode, profile);
 
         protected async Task<ActionResult<IReadOnlyList<ReportNoteDto>>> NotesOf(ReportOwner owner, int reportId)
         {
