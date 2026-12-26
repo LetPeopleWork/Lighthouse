@@ -29,7 +29,7 @@ sections come, and whether the notes are printed.
 | P2 | Cycle Time, Throughput, WIP and Work Item Age let the user choose which of their numbers are shown | Confirmed (sketch) |
 | P3 | Existing reports look the same until someone changes their sections. Editing something else, such as the name, changes no section | Confirmed (sketch) |
 | P4 | A shown section shows at least one number | Confirmed (sketch) |
-| P5 | Arrivals has no choice of numbers at first: its panel reads as a whole, started against finished | Confirmed (sketch) |
+| P5 | Arrivals has no choice of numbers at first: its panel reads as a whole, started against finished | Confirmed (sketch); **replaced 2026-12-26 evening** by V10 |
 | P6 | Sections move with "move up" and "move down" | Confirmed (R10, sketch) |
 | P7 | Notes can be printed. Author names are printed too, and can be left out | Confirmed |
 | P8 | No items behind a number and no last-day comparison | Confirmed (R19, R20) |
@@ -447,6 +447,35 @@ comes after this Epic. Anything in reports that would get in its way is fixed he
   near it, `TeamMetricsService` through its interface, and that class belongs to #6378.
 - `ReportQueries`, `ReportCommands` and `ReportBulkCommands` have seven constructor parameters, the most the rule allows. This
   Epic adds none to them and adds no S107 suppression. If a change needs an eighth, the class is split here.
+
+**After trying S1 (maintainer, 2026-12-26 evening).** "It's not easy to see which setting belongs to which section", and "arrivals
+have no settings at all? a bit strange no?"
+
+| # | Decision |
+|---|---|
+| V10 | Arrivals gets a choice of numbers too. This replaces P5 |
+| V11 | The Sections step keeps its layout and gets lines between the rows and a smaller gap between a section and its numbers. No boxes and no chips: Epic #6299 may rethink the step |
+| V12 | Both are built after S2 and before S3, as a slice of their own in nwdes, with no Story of their own. They improve S1's Story #6956, which stays Resolved until they are done, even when CI is green |
+
+To settle with a sketch before that slice's tests are written:
+
+- Which numbers Arrivals offers. Suggested: "Total" and "Per day" of the started items, both on by default; the gap between
+  started and finished always stays.
+- Whether the Throughput-per-day line beside them goes with "Per day".
+- Whether the line "Not shown, but got worse" may name a hidden Arrivals number. Today it never names Arrivals.
+
+That slice also corrects what still says Arrivals has no choice: ADR-299, `docs/reports/thenandnow.md` and the design record. The
+tests of S1 and S2 that send Arrivals without numbers change with it, not in S2.
+
+### Resume here (2026-12-26 evening)
+
+S1 is pushed (`5de7e2fdf`). S2's tests are written, seen failing and approved (`3b2dcab31`, review accepted in round 2); they are not
+pushed, because they are red until S2 is built. Next steps:
+
+1. S2's craft: `bash .nwave/6707-prompt.sh nw-software-crafter S2 6707-s2-cr`, on `sonnet`. The sketch is agreed.
+2. S2's refactoring, review (`haiku`), mutation run, full gates, push. The three small helpers that `ReportSectionOrder.test.tsx`
+   shares with `ReportSections.test.tsx` are merged in the refactoring.
+3. The sketch for V10 and V11, then that slice, then S3.
 
 ## Wave: DELIVER / Found on the way
 
