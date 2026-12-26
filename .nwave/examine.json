@@ -138,6 +138,11 @@
       "timeout": 600
     },
     {
+      "name": "refresh-history-show",
+      "path": "Scripts/examine/bin/refresh-history-show",
+      "timeout": 600
+    },
+    {
       "name": "graphql-schema-break-show",
       "path": "Scripts/examine/bin/graphql-schema-break-show",
       "timeout": 600
