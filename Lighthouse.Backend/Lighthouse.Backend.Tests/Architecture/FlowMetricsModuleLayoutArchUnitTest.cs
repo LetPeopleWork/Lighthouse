@@ -130,6 +130,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "IPercentileSnapshotWriter.cs",
             "IProcessBehaviorSnapshotWriter.cs",
+            "ProcessBehaviorFamilyReader.cs",
             "IPercentilesOverTimeSeriesQuery.cs",
             "IProcessBehaviorSeriesQuery.cs",
             "IOverTimeGapReconciler.cs",
