@@ -4,7 +4,7 @@
 directions and the maintainer's decisions R1 to R20: `docs/feature/initiative-6935-reports-from-parts/`.
 
 **Waves**: DISCUSS (2026-12-23), reviewed once: conditionally approved, all findings worked in. DESIGN (2026-12-23): reviewed once,
-conditionally approved, all findings worked in. DEVOPS is next.
+conditionally approved, all findings worked in. DEVOPS (2026-12-23): done. Next: the session under "Before DELIVER", then DELIVER.
 
 **One line**: a Then & Now report is made of parts. Its creator chooses which numbers each part shows, in which order the
 parts come, and whether the notes are printed.
@@ -377,4 +377,32 @@ back to an older version is covered in ADR-299.
 holds a list; check in that Story that PostHog can count its words one by one. The same Story updates
 `docs/settings/usagedata.md`: the row "A report was created" and the table of fields.
 
-**Next: DELIVER**, only when the maintainer says so. It starts with the UI sketches and the rigor profile per slice.
+**Next: DELIVER**, only when the maintainer says so. It starts with the session below.
+
+## Before DELIVER: one short session with the maintainer (noted 2026-12-26)
+
+Do this once Story #6970 (reports on GraphQL) is finished, and before the first oracle. The waves above were written on 2026-12-23
+against the REST answers, so parts of them are out of date.
+
+**1. Bring the design up to date**
+
+- `parts` and `notesInPdf` go into the GraphQL schema only, not into a REST answer. A part's settings become a type per kind of
+  part. The four new refusal codes become members of `ReportRefusalReason`. See "For the features that follow" in
+  `docs/feature/epic-6959-graphql-foundation-and-reports/feature-delta.md`.
+- Replace what the design says about controllers, request types, `openapi/v1.json` and the row in `ReportsWireContractTest`.
+- Check every file it names against the code: Story #6970 moved report files and types in the frontend.
+- Check the test plan and the list of tests that start a host against the tests as they are after Story #6970.
+- How parts are stored (ADR-299) does not change.
+
+**2. Decisions the maintainer takes**
+
+| # | Question | Proposal |
+|---|---|---|
+| 1 | Are the UI sketches approved: the step, the header's warning, the notes in the PDF? | As drawn under "DESIGN / Sketches" |
+| 2 | Which rigor per slice? | thorough, standard, thorough |
+| 3 | Are ADR-299 and ADR-300 accepted? | Both are "Proposed" |
+
+**3. To clear up:** the Epic carries the tag "Feedback Needed". Is an answer still awaited, or can the tag go?
+
+**Not needed first:** Story #6380 (constructor suppressions; none is in Reports) and Story #6378 (metrics composition; needed before
+Flow metrics move to GraphQL, #6963).
