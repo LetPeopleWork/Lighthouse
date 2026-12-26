@@ -25,12 +25,18 @@ None.
 Outcome
 
 ```text
-Every unit in Refresh History is named by its own level's word, also on levels above the second and for refreshes recorded before this change
+Every unit in Refresh History is named by its own level's word, also on levels above the second and for refreshes recorded before this change, as long as the level names can be read
 ```
 
 #### Amendment
 
-None.
+```text
+The maintainer, asked on 2026-12-26 after the first user check
+```
+
+```text
+Keep the fallback: it only happens while that one request fails, reloading fixes it, and it is the shared fallback other pages with level names use too
+```
 
 ### P2
 

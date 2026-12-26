@@ -157,6 +157,10 @@ def topic_names(app):
 
 def topic_slow_and_failing(app):
     prepare(app)
+    say("\nThe general terms (GET /api/latest/terminology/all):")
+    for term in ask("/api/latest/terminology/all"):
+        if term["key"] in ("team", "portfolio", "workItem", "feature"):
+            say(f"  {term['key']} ({term.get('description', '')}): {term['value'] or term['defaultValue']}")
     in_a_browser("slow-and-failing")
 
 

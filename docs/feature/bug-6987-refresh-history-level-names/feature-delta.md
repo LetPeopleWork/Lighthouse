@@ -11,6 +11,8 @@
   ("Avg Epics", "Epics"). The overview of all units keeps "Avg Items" and "Total Items Fetched", because it mixes levels.
 - D6. The whole-candidate review gets a third, short round for the message of `examine-feature`. Before the push, this
   feature's own unpushed commits are rebased onto `origin/main`; a conflict that is not trivial is a stop.
+- D7. When only the level names cannot be read, the shared Terminology fallback stays, although it calls every unit above
+  the lowest level by the second level's word. The case is rare, a reload fixes it, and other pages use the same fallback.
 
 ## Root cause
 
