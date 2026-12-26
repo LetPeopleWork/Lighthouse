@@ -18,9 +18,9 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         public async Task<IReadOnlyList<ReportNoteDetails>> GetNotes(
             [Parent] ReportDetails report,
             IReportNoteQueries notes,
-            ILighthouseClock clock,
             IResolverContext context)
         {
+            var clock = ClockOf(context);
             var caller = await WhoWrites(context);
             var listed = notes.List(new ReportOwner(report.Unit), report.Id, caller);
 
@@ -34,5 +34,9 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         // where nobody has said who asks.
         internal static Task<ReportNoteCaller> WhoWrites(IResolverContext context)
             => context.RequestServices.GetRequiredService<IReportCallerRights>().NoteCaller(context.RequestAborted);
+
+        // The schema is also built without a running app, where a parameter of this type would be taken for an argument.
+        internal static ILighthouseClock ClockOf(IResolverContext context)
+            => context.RequestServices.GetRequiredService<ILighthouseClock>();
     }
 }

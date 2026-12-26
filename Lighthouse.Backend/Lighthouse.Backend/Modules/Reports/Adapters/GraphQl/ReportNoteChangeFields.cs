@@ -4,7 +4,6 @@ using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.Reports.Application;
 using Lighthouse.Backend.Modules.Reports.Domain;
-using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
 {
@@ -16,7 +15,7 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         public async Task<ReportNotePayload> AddReportNote(
             UnitKey unit, int reportId, string text, IReportOwnerLookup owners, IReportNoteCommands commands, IResolverContext context)
         {
-            var clock = ClockOf(context);
+            var clock = ReportNotesField.ClockOf(context);
             var owner = UnitReportsField.OwnerOf(unit, owners);
             var caller = await ReportNotesField.WhoWrites(context);
             var added = await commands.Add(owner, reportId, caller, text, clock.Now.UtcDateTime);
@@ -28,7 +27,7 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         public async Task<ReportNotePayload> EditReportNote(
             UnitKey unit, int reportId, int noteId, string text, IReportOwnerLookup owners, IReportNoteCommands commands, IResolverContext context)
         {
-            var clock = ClockOf(context);
+            var clock = ReportNotesField.ClockOf(context);
             var owner = UnitReportsField.OwnerOf(unit, owners);
             var caller = await ReportNotesField.WhoWrites(context);
             var changed = await commands.Edit(owner, reportId, noteId, caller, text, clock.Now.UtcDateTime);
@@ -44,8 +43,5 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
 
             return ReportNotePayload.Removed(await commands.Delete(owner, reportId, noteId, await ReportNotesField.WhoWrites(context)));
         }
-
-        private static ILighthouseClock ClockOf(IResolverContext context)
-            => context.RequestServices.GetRequiredService<ILighthouseClock>();
     }
 }
