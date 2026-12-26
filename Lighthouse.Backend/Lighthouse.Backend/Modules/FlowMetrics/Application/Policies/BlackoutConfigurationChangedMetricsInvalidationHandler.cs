@@ -1,24 +1,22 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 {
     public class BlackoutConfigurationChangedMetricsInvalidationHandler(
         IUnitReader unitReader,
-        ITeamMetricsService teamMetricsService,
-        IUpperUnitMetricsService upperUnitMetricsService) : IDomainEventHandler<BlackoutConfigurationChanged>
+        IUnitMetrics unitMetrics) : IDomainEventHandler<BlackoutConfigurationChanged>
     {
         public Task HandleAsync(BlackoutConfigurationChanged domainEvent, CancellationToken cancellationToken)
         {
-            foreach (var team in unitReader.AllTeams())
+            foreach (var leafUnit in unitReader.AllTeams())
             {
-                teamMetricsService.InvalidateTeamMetrics(team);
+                unitMetrics.DropRemembered(leafUnit);
             }
 
-            foreach (var portfolio in unitReader.AllPortfolios())
+            foreach (var upperUnit in unitReader.AllPortfolios())
             {
-                upperUnitMetricsService.InvalidateUnitMetrics(portfolio);
+                unitMetrics.DropRemembered(upperUnit);
             }
 
             return Task.CompletedTask;

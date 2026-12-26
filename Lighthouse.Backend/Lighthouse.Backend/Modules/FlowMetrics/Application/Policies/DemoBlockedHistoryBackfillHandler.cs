@@ -28,8 +28,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
     {
         private const int HistoryWindowDays = 14;
 
-        private readonly ITeamMetricsService teamMetricsService;
-        private readonly IUpperUnitMetricsService upperUnitMetricsService;
+        private readonly ILeafUnitItems leafUnitItems;
+        private readonly IUpperUnitItems upperUnitItems;
         private readonly IUnitReader unitReader;
         private readonly IConnectionReader connections;
         private readonly IBlockedItemService blockedItemService;
@@ -38,10 +38,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
         private readonly ILighthouseClock clock;
         private readonly ILogger<DemoBlockedHistoryBackfillHandler> logger;
 
-#pragma warning disable S107 // This demo backfill genuinely needs both metrics services, both owner repos, the connection repo (demo gate), the blocked-item service, the backdating port and the snapshot repo; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale (same rationale as BlockedCountSnapshotRecordingHandler + TeamMetricsController).
+#pragma warning disable S107 // This demo backfill genuinely needs both item readers, the unit reader, the connection reader (demo gate), the blocked-item service, the backdating port and the snapshot repo; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale (same rationale as BlockedCountSnapshotRecordingHandler + TeamMetricsController).
         public DemoBlockedHistoryBackfillHandler(
-            ITeamMetricsService teamMetricsService,
-            IUpperUnitMetricsService upperUnitMetricsService,
+            ILeafUnitItems leafUnitItems,
+            IUpperUnitItems upperUnitItems,
             IUnitReader unitReader,
             IConnectionReader connections,
             IBlockedItemService blockedItemService,
@@ -51,8 +51,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             ILogger<DemoBlockedHistoryBackfillHandler> logger)
 #pragma warning restore S107
         {
-            this.teamMetricsService = teamMetricsService;
-            this.upperUnitMetricsService = upperUnitMetricsService;
+            this.leafUnitItems = leafUnitItems;
+            this.upperUnitItems = upperUnitItems;
             this.unitReader = unitReader;
             this.connections = connections;
             this.blockedItemService = blockedItemService;
@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 return;
             }
 
-            var blockedItems = teamMetricsService.GetBlockedEligibleItemsForTeam(team)
+            var blockedItems = leafUnitItems.ToDoOrInProgress(team)
                 .Where(item => blockedItemService.IsBlocked(item, team))
                 .OrderBy(item => item.Id)
                 .Select(item => (item.Id, item.StartedDate))
@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 return;
             }
 
-            var blockedFeatures = upperUnitMetricsService.GetBlockedEligibleFeaturesForPortfolio(upperUnit)
+            var blockedFeatures = upperUnitItems.ToDoOrInProgress(upperUnit)
                 .Where(feature => blockedItemService.IsBlocked(feature, upperUnit))
                 .OrderBy(feature => feature.Id)
                 .Select(feature => (feature.Id, feature.StartedDate))

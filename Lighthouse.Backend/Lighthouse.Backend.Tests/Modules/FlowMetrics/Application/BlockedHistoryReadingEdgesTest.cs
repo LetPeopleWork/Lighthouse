@@ -31,13 +31,13 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             var item = new WorkItem { Id = 1, ReferenceId = "W-1", TeamId = 1, CurrentStateEnteredAt = new DateTime(2026, 11, 2, 9, 0, 0) };
             var spells = new Mock<IWorkItemBlockedTransitionRepository>();
-            var metrics = new Mock<ITeamMetricsService>();
+            var items = new Mock<ILeafUnitItems>();
             var rule = new Mock<IBlockedItemService>();
             var team = new Team { Id = 1 };
-            metrics.Setup(service => service.GetWipSnapshotForTeam(team, Today)).Returns([item]);
+            items.Setup(service => service.InProgressOn(team, Today)).Returns([item]);
             rule.Setup(service => service.IsBlocked(item, team)).Returns(true);
 
-            var served = LeafStrategy(spells, metrics, rule).InProgressAsOf(team, Today);
+            var served = LeafStrategy(spells, items, rule).InProgressAsOf(team, Today);
 
             using (Assert.EnterMultipleScope())
             {
@@ -52,14 +52,14 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             var item = new Feature { Id = 1, ReferenceId = "F-1" };
             var spells = new Mock<IFeatureBlockedTransitionRepository>();
-            var metrics = new Mock<IUpperUnitMetricsService>();
+            var items = new Mock<IUpperUnitItems>();
             var rule = new Mock<IBlockedItemService>();
             var portfolio = new Portfolio { Id = 1 };
-            metrics.Setup(service => service.GetInProgressFeaturesForPortfolio(portfolio, Today)).Returns([item]);
+            items.Setup(service => service.InProgressOn(portfolio, Today)).Returns([item]);
             rule.Setup(service => service.IsBlocked(item, portfolio)).Returns(true);
             spells.Setup(repository => repository.GetOpenSpellsForPortfolio(1)).Returns(new Dictionary<int, FeatureBlockedTransition> { [1] = new() { FeatureId = 1, PortfolioId = 1, EnteredAt = FirstSpellStart } });
 
-            var served = UpperStrategy(spells, metrics, rule).InProgressAsOf(portfolio, Today);
+            var served = UpperStrategy(spells, items, rule).InProgressAsOf(portfolio, Today);
 
             using (Assert.EnterMultipleScope())
             {
@@ -74,9 +74,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             var item = new WorkItem { Id = 1, ReferenceId = "W-1", TeamId = 1 };
             var spells = new Mock<IWorkItemBlockedTransitionRepository>();
-            var metrics = new Mock<ITeamMetricsService>();
+            var items = new Mock<ILeafUnitItems>();
             var team = new Team { Id = 1 };
-            metrics.Setup(service => service.GetWipSnapshotForTeam(team, PastDay)).Returns([item]);
+            items.Setup(service => service.InProgressOn(team, PastDay)).Returns([item]);
             spells.Setup(repository => repository.GetBlockedTransitionsAt(new DateOnly(2026, 12, 10))).Returns(
             [
                 new WorkItemBlockedTransition { WorkItemId = 1, EnteredAt = FirstSpellStart },
@@ -84,7 +84,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             ]);
             spells.Setup(repository => repository.GetWorkItemIdsWithBlockedHistory(It.IsAny<IReadOnlyCollection<int>>())).Returns([1]);
 
-            var served = LeafStrategy(spells, metrics, new Mock<IBlockedItemService>()).InProgressAsOf(team, PastDay);
+            var served = LeafStrategy(spells, items, new Mock<IBlockedItemService>()).InProgressAsOf(team, PastDay);
 
             Assert.That(served, Is.EqualTo(new[] { new BlockedItemReading(item, true, FirstSpellStart) }), "WHAT: the blocked-since was not the start of the first spell row. WHY: the read has always taken the first row of an item. HOW: take the first row per item.");
         }
@@ -94,9 +94,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             var item = new Feature { Id = 1, ReferenceId = "F-1" };
             var spells = new Mock<IFeatureBlockedTransitionRepository>();
-            var metrics = new Mock<IUpperUnitMetricsService>();
+            var items = new Mock<IUpperUnitItems>();
             var portfolio = new Portfolio { Id = 1 };
-            metrics.Setup(service => service.GetInProgressFeaturesForPortfolio(portfolio, PastDay)).Returns([item]);
+            items.Setup(service => service.InProgressOn(portfolio, PastDay)).Returns([item]);
             spells.Setup(repository => repository.GetOpenSpellsForPortfolio(1)).Returns(new Dictionary<int, FeatureBlockedTransition>());
             spells.Setup(repository => repository.GetBlockedTransitionsAt(1, new DateOnly(2026, 12, 10))).Returns(
             [
@@ -105,7 +105,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             ]);
             spells.Setup(repository => repository.GetFeatureIdsWithBlockedHistory(1, It.IsAny<IReadOnlyCollection<int>>())).Returns([1]);
 
-            var served = UpperStrategy(spells, metrics, new Mock<IBlockedItemService>()).InProgressAsOf(portfolio, PastDay);
+            var served = UpperStrategy(spells, items, new Mock<IBlockedItemService>()).InProgressAsOf(portfolio, PastDay);
 
             Assert.That(served, Is.EqualTo(new[] { new BlockedItemReading(item, true, FirstSpellStart) }), "WHAT: the blocked-since was not the start of the first spell row. WHY: the read has always taken the first row of an item. HOW: take the first row per item.");
         }
@@ -114,8 +114,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         public void RefuseAUnitOfAKindThatKeepsNoBlockedSpells_NamingTheKindAndTheFix()
         {
             var query = new BlockedHistoryQuery(
-                LeafStrategy(new Mock<IWorkItemBlockedTransitionRepository>(), new Mock<ITeamMetricsService>(), new Mock<IBlockedItemService>()),
-                UpperStrategy(new Mock<IFeatureBlockedTransitionRepository>(), new Mock<IUpperUnitMetricsService>(), new Mock<IBlockedItemService>()),
+                LeafStrategy(new Mock<IWorkItemBlockedTransitionRepository>(), new Mock<ILeafUnitItems>(), new Mock<IBlockedItemService>()),
+                UpperStrategy(new Mock<IFeatureBlockedTransitionRepository>(), new Mock<IUpperUnitItems>(), new Mock<IBlockedItemService>()),
                 new Mock<IBlockedCountSnapshotRepository>().Object,
                 NullLogger<BlockedHistoryQuery>.Instance);
 
@@ -124,11 +124,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             Assert.That(refusal!.Message, Does.Contain(nameof(UnitOfAnotherKind)).And.Contain("neither a leaf unit nor an upper unit").And.Contain("ask with a Team or a Portfolio"));
         }
 
-        private static LeafUnitBlockedHistory LeafStrategy(Mock<IWorkItemBlockedTransitionRepository> spells, Mock<ITeamMetricsService> metrics, Mock<IBlockedItemService> rule)
-            => new(spells.Object, rule.Object, metrics.Object, new Mock<IWorkItemRepository>().Object, Clock);
+        private static LeafUnitBlockedHistory LeafStrategy(Mock<IWorkItemBlockedTransitionRepository> spells, Mock<ILeafUnitItems> items, Mock<IBlockedItemService> rule)
+            => new(spells.Object, rule.Object, items.Object, new Mock<IWorkItemRepository>().Object, Clock);
 
-        private static UpperUnitBlockedHistory UpperStrategy(Mock<IFeatureBlockedTransitionRepository> spells, Mock<IUpperUnitMetricsService> metrics, Mock<IBlockedItemService> rule)
-            => new(spells.Object, rule.Object, metrics.Object, Clock);
+        private static UpperUnitBlockedHistory UpperStrategy(Mock<IFeatureBlockedTransitionRepository> spells, Mock<IUpperUnitItems> items, Mock<IBlockedItemService> rule)
+            => new(spells.Object, rule.Object, items.Object, Clock);
 
         private sealed class UnitOfAnotherKind() : Unit(Lighthouse.Backend.Models.LevelId.Team)
         {

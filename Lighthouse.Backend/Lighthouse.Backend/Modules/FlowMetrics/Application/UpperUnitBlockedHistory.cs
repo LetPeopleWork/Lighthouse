@@ -1,5 +1,4 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -10,7 +9,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     public class UpperUnitBlockedHistory(
         IFeatureBlockedTransitionRepository spells,
         IBlockedItemService blockedRule,
-        IUpperUnitMetricsService metrics,
+        IUpperUnitItems upperUnitItems,
         ILighthouseClock clock)
     {
         public bool IsPast(DateOnly day) => BlockedReadingRule.IsPast(clock, day);
@@ -21,8 +20,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             {
                 return
                 [
-                    .. metrics
-                        .GetBlockedEligibleFeaturesForPortfolio(upperUnit)
+                    .. upperUnitItems
+                        .ToDoOrInProgress(upperUnit)
                         .Where(feature => blockedRule.IsBlocked(feature, upperUnit))
                         .Select(feature => new BlockedItemReading(feature, true, feature.CurrentStateEnteredAt)),
                 ];
@@ -36,8 +35,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             // A feature that has left the unit is left out even on days inside its spell.
             return
             [
-                .. metrics
-                    .GetBlockedEligibleFeaturesForPortfolio(upperUnit)
+                .. upperUnitItems
+                    .ToDoOrInProgress(upperUnit)
                     .Where(feature => blockedFeatureIds.Contains(feature.Id))
                     .Select(feature => new BlockedItemReading(feature, true, feature.CurrentStateEnteredAt)),
             ];
@@ -45,7 +44,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         public IReadOnlyList<BlockedItemReading> InProgressAsOf(Portfolio upperUnit, DateTime asOfDate)
         {
-            var inProgress = metrics.GetInProgressFeaturesForPortfolio(upperUnit, asOfDate).ToList();
+            var inProgress = upperUnitItems.InProgressOn(upperUnit, asOfDate).ToList();
             var asOfDay = DateOnly.FromDateTime(asOfDate);
             var isPast = IsPast(asOfDay);
 

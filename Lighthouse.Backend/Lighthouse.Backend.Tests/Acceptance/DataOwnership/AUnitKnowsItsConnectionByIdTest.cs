@@ -835,6 +835,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             services.AddScoped<IBlockedHistoryQuery, BlockedHistoryQuery>();
             services.AddScoped<IOverTimeHistory, OverTimeHistory>();
             services.AddScoped(provider => EveryItemIsInProgress(provider.GetRequiredService<IWorkItemRepository>()));
+            services.AddSingleton(Mock.Of<ITeamMetricsService>());
 
             services.AddSingleton(Mock.Of<IBlockedItemService>());
             services.AddSingleton(Mock.Of<IBlockedCountSnapshotRepository>());
@@ -858,6 +859,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             services.AddSingleton(Mock.Of<IOrphanedFeatureCleanupService>());
             services.AddSingleton(Mock.Of<IPercentilesOverTimeSeriesQuery>());
             services.AddSingleton(Mock.Of<IUpperUnitMetricsService>());
+            services.AddSingleton(Mock.Of<IUpperUnitItems>());
             services.AddSingleton(Mock.Of<IProcessBehaviorSeriesQuery>());
             services.AddSingleton(Mock.Of<ITerminologyService>());
             services.AddSingleton(Mock.Of<ITrackedWorkItemCount>());
@@ -900,13 +902,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             return blackouts.Object;
         }
 
-        private static ITeamMetricsService EveryItemIsInProgress(IWorkItemRepository items)
+        private static ILeafUnitItems EveryItemIsInProgress(IWorkItemRepository items)
         {
-            var metrics = new Mock<ITeamMetricsService>();
-            metrics
-                .Setup(service => service.GetWipSnapshotForTeam(It.IsAny<Team>(), It.IsAny<DateTime>()))
-                .Returns((Team team, DateTime _) => items.ItemsOfTeam(team.Id));
-            return metrics.Object;
+            var lists = new Mock<ILeafUnitItems>();
+            lists
+                .Setup(reader => reader.InProgressOn(It.IsAny<Team>(), It.IsAny<DateTime>()))
+                .Returns((Team leafUnit, DateTime _) => items.ItemsOfTeam(leafUnit.Id));
+            return lists.Object;
         }
 
         private static IFeatureRepository AFeatureRepositoryHolding(Feature feature)

@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.Data;
+﻿using Lighthouse.Backend.Modules.FlowMetrics.Application;
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence;
@@ -32,8 +33,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         private Mock<ICryptoService> cryptoServiceMock = null!;
         private Mock<ILogger<LighthouseAppContext>> appContextLoggerMock = null!;
 
-        private Mock<ITeamMetricsService> teamMetricsServiceMock = null!;
-        private Mock<IUpperUnitMetricsService> upperUnitMetricsServiceMock = null!;
+        private Mock<ILeafUnitItems> leafUnitItemsMock = null!;
+        private Mock<IUpperUnitItems> upperUnitItemsMock = null!;
         private Mock<IUnitReader> unitReaderMock = null!;
         private Mock<IConnectionReader> connectionReaderMock = null!;
         private Mock<IBlockedItemService> blockedItemServiceMock = null!;
@@ -48,8 +49,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             cryptoServiceMock = new Mock<ICryptoService>();
             appContextLoggerMock = new Mock<ILogger<LighthouseAppContext>>();
 
-            teamMetricsServiceMock = new Mock<ITeamMetricsService>();
-            upperUnitMetricsServiceMock = new Mock<IUpperUnitMetricsService>();
+            leafUnitItemsMock = new Mock<ILeafUnitItems>();
+            upperUnitItemsMock = new Mock<IUpperUnitItems>();
             unitReaderMock = new Mock<IUnitReader>();
             connectionReaderMock = new Mock<IConnectionReader>();
             blockedItemServiceMock = new Mock<IBlockedItemService>();
@@ -71,8 +72,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var featureTransitionRepo = new FeatureBlockedTransitionRepository(context, Mock.Of<ILogger<FeatureBlockedTransitionRepository>>());
 
             return new DemoBlockedHistoryBackfillHandler(
-                teamMetricsServiceMock.Object,
-                upperUnitMetricsServiceMock.Object,
+                leafUnitItemsMock.Object,
+                upperUnitItemsMock.Object,
                 unitReaderMock.Object,
                 connectionReaderMock.Object,
                 blockedItemServiceMock.Object,
@@ -107,7 +108,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         {
             var team = new Team { Id = teamId, Name = $"Team {teamId}", WorkTrackingSystemConnectionId = connectionId };
             unitReaderMock.Setup(x => x.FindTeam(teamId)).Returns(team);
-            teamMetricsServiceMock.Setup(x => x.GetBlockedEligibleItemsForTeam(team)).Returns(blockedItems);
+            leafUnitItemsMock.Setup(x => x.ToDoOrInProgress(team)).Returns(blockedItems);
             return team;
         }
 

@@ -646,6 +646,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
             services.AddScoped<IWorkItemBlockedTransitionRepository, WorkItemBlockedTransitionRepository>();
             services.AddScoped(provider => TheMetricsOver(provider.GetRequiredService<IWorkItemRepository>()));
+            services.AddScoped(provider => TheListsOver(provider.GetRequiredService<IWorkItemRepository>()));
 
             services.AddSingleton(EveryItemIsBlocked());
             services.AddSingleton(NoBlackoutDays());
@@ -656,6 +657,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             services.AddScoped<IBlockedHistoryQuery, BlockedHistoryQuery>();
             services.AddSingleton(Mock.Of<IFeatureBlockedTransitionRepository>());
             services.AddSingleton(Mock.Of<IUpperUnitMetricsService>());
+            services.AddSingleton(Mock.Of<IUpperUnitItems>());
             services.AddScoped<IOverTimeHistory, OverTimeHistory>();
             services.AddSingleton(Mock.Of<IBlockedCountSnapshotRepository>());
             services.AddSingleton(Mock.Of<IPercentilesOverTimeSeriesQuery>());
@@ -685,18 +687,24 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
         {
             var metrics = new Mock<ITeamMetricsService>();
             metrics
-                .Setup(service => service.GetWipSnapshotForTeam(It.IsAny<Team>(), It.IsAny<DateTime>()))
-                .Returns((Team team, DateTime _) => items.ItemsOfTeam(team.Id));
-            metrics
-                .Setup(service => service.GetBlockedEligibleItemsForTeam(It.IsAny<Team>()))
-                .Returns((Team team) => items.ItemsOfTeam(team.Id));
-            metrics
                 .Setup(service => service.GetCycleTimeDataForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int?>()))
                 .Returns((Team team, DateTime _, DateTime _, int? _) => [.. items.ItemsOfTeam(team.Id).Select(item => new CycleTimeWorkItem(item, []))]);
             metrics
                 .Setup(service => service.GetStartedItemsForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns((Team team, DateTime _, DateTime _) => new RunChartData(new Dictionary<int, List<WorkItemBase>> { [0] = [.. items.ItemsOfTeam(team.Id)] }));
             return metrics.Object;
+        }
+
+        private static ILeafUnitItems TheListsOver(IWorkItemRepository items)
+        {
+            var lists = new Mock<ILeafUnitItems>();
+            lists
+                .Setup(reader => reader.InProgressOn(It.IsAny<Team>(), It.IsAny<DateTime>()))
+                .Returns((Team leafUnit, DateTime _) => items.ItemsOfTeam(leafUnit.Id));
+            lists
+                .Setup(reader => reader.ToDoOrInProgress(It.IsAny<Team>()))
+                .Returns((Team leafUnit) => [.. items.ItemsOfTeam(leafUnit.Id)]);
+            return lists.Object;
         }
 
         /// <summary>Counts each statement that reads a Team, a Portfolio or a connection, by the table's name in the database.</summary>

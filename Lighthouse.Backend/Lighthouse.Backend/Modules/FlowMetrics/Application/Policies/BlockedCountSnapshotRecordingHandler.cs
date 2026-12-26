@@ -14,27 +14,25 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
         : IDomainEventHandler<TeamDataRefreshed>,
           IDomainEventHandler<UnitItemsRefreshed>
     {
-        private readonly ITeamMetricsService teamMetricsService;
-        private readonly IUpperUnitMetricsService upperUnitMetricsService;
+        private readonly ILeafUnitItems leafUnitItems;
+        private readonly IUpperUnitItems upperUnitItems;
         private readonly IUnitReader unitReader;
         private readonly IBlockedItemService blockedItemService;
         private readonly IBlockedCountSnapshotRepository snapshotRepository;
         private readonly ILighthouseClock clock;
         private readonly ILogger<BlockedCountSnapshotRecordingHandler> logger;
 
-#pragma warning disable S107 // Bug #5567 adds the clock as the named seam for "which calendar day is it?"; folding it into an aggregate with the unrelated metrics services and repositories would hide it.
         public BlockedCountSnapshotRecordingHandler(
-            ITeamMetricsService teamMetricsService,
-            IUpperUnitMetricsService upperUnitMetricsService,
+            ILeafUnitItems leafUnitItems,
+            IUpperUnitItems upperUnitItems,
             IUnitReader unitReader,
             IBlockedItemService blockedItemService,
             IBlockedCountSnapshotRepository snapshotRepository,
             ILighthouseClock clock,
             ILogger<BlockedCountSnapshotRecordingHandler> logger)
-#pragma warning restore S107
         {
-            this.teamMetricsService = teamMetricsService;
-            this.upperUnitMetricsService = upperUnitMetricsService;
+            this.leafUnitItems = leafUnitItems;
+            this.upperUnitItems = upperUnitItems;
             this.unitReader = unitReader;
             this.blockedItemService = blockedItemService;
             this.snapshotRepository = snapshotRepository;
@@ -53,7 +51,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 return;
             }
 
-            var blockedEligibleItems = teamMetricsService.GetBlockedEligibleItemsForTeam(team);
+            var blockedEligibleItems = leafUnitItems.ToDoOrInProgress(team);
 
             var blockedCount = blockedEligibleItems.Count(item => blockedItemService.IsBlocked(item, team));
 
@@ -71,7 +69,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 return;
             }
 
-            var blockedEligibleFeatures = upperUnitMetricsService.GetBlockedEligibleFeaturesForPortfolio(upperUnit);
+            var blockedEligibleFeatures = upperUnitItems.ToDoOrInProgress(upperUnit);
 
             var blockedCount = blockedEligibleFeatures.Count(item => blockedItemService.IsBlocked(item, upperUnit));
 

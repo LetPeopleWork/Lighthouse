@@ -74,6 +74,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
         private Mock<ILogger<LighthouseAppContext>> appContextLoggerMock = null!;
 
         private Mock<ITeamMetricsService> teamMetricsServiceMock = null!;
+        private Mock<ILeafUnitItems> leafUnitItemsMock = null!;
         private Mock<IUpperUnitMetricsService> upperUnitMetricsServiceMock = null!;
         private Mock<IUnitReader> unitReaderMock = null!;
         private Mock<IBlockedItemService> blockedItemServiceMock = null!;
@@ -99,6 +100,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
             context.Database.EnsureCreated();
 
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
+            leafUnitItemsMock = new Mock<ILeafUnitItems>();
             upperUnitMetricsServiceMock = new Mock<IUpperUnitMetricsService>();
             unitReaderMock = new Mock<IUnitReader>();
             blockedItemServiceMock = new Mock<IBlockedItemService>();
@@ -272,8 +274,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
                 .Select(index => new WorkItem { ReferenceId = $"ITEM-{index}" })
                 .ToList();
 
-            teamMetricsServiceMock
-                .Setup(service => service.GetBlockedEligibleItemsForTeam(team))
+            leafUnitItemsMock
+                .Setup(items => items.ToDoOrInProgress(team))
                 .Returns(items);
             blockedItemServiceMock
                 .Setup(service => service.IsBlocked(It.IsAny<WorkItem>(), It.IsAny<Team>()))
@@ -281,8 +283,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
 
             using var context = CreateContext();
             var handler = new BlockedCountSnapshotRecordingHandler(
-                teamMetricsServiceMock.Object,
-                upperUnitMetricsServiceMock.Object,
+                leafUnitItemsMock.Object,
+                Mock.Of<IUpperUnitItems>(),
                 unitReaderMock.Object,
                 blockedItemServiceMock.Object,
                 new BlockedCountSnapshotRepository(context, Mock.Of<ILogger<BlockedCountSnapshotRepository>>()),
