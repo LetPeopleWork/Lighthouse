@@ -1,0 +1,60 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.mutation.ts"
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "concurrency": 4,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "incremental": true,
+  "disableTypeChecks": false,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "incrementalFile": "reports/mutation/stryker-incremental-6707-S1.json",
+  "mutate": [
+    "src/modules/reports/all/useBulkReportCreation.ts",
+    "src/modules/reports/reportAnswers.ts",
+    "src/modules/reports/reportRefusalFailure.ts",
+    "src/modules/reports/unit/ThenAndNowSummary.tsx",
+    "src/modules/reports/unit/panels/changeSummary.ts",
+    "src/modules/reports/unit/panels/reportPanelRegistry.ts",
+    "src/modules/reports/unit/panels/shownSections.ts",
+    "src/modules/reports/unit/panels/ReportPanels.tsx",
+    "src/modules/reports/unit/panels/CycleTimePanel.tsx",
+    "src/modules/reports/unit/panels/DailySpreadPanel.tsx",
+    "src/modules/reports/unit/panels/ThroughputPanel.tsx",
+    "src/modules/reports/unit/summaryLines.ts",
+    "src/modules/reports/unit/wizard/reportRefusalCopy.ts",
+    "src/modules/reports/unit/wizard/reportTypes.ts",
+    "src/modules/reports/unit/wizard/thenAndNow/MetricNumbersChoice.tsx",
+    "src/modules/reports/unit/wizard/thenAndNow/SectionRow.tsx",
+    "src/modules/reports/unit/wizard/thenAndNow/SectionsStep.tsx",
+    "src/modules/reports/unit/wizard/thenAndNow/sectionsDraft.ts",
+    "src/modules/reports/unit/wizard/thenAndNow/thenAndNowDraft.ts",
+    "src/services/UsageData/usageDataReporter.ts"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-6707-S1-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-6707"
+}

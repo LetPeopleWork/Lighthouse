@@ -51,6 +51,8 @@ Qualities, in order: a saved report never changes by itself; safe to roll back; 
 9. **Two kinds of unknown stay apart.** A section or number written by a later version is left out of the answer, logged as
    unknown metrics are today, and kept on edit. A number this version knows but the report never captured is shown with
    a dash and "Not captured for this report", as today.
+   One exception: `settings` or `numbers` stored in a shape this version cannot read at all, such as a text where a list
+   belongs, is kept until somebody changes the numbers of that section. The new numbers then take its place.
 10. **No stored value of these two members can make a report unreadable.** In `ThenAndNowPayload` both are held as raw
     JSON (`JsonNode?`), not as a list of records, an enum or a string, so any later shape can be read. `ReportSections` takes from it
     what it understands: an entry without a text `id` and `kind` is skipped, `settings` or `numbers` of another shape
