@@ -215,7 +215,7 @@ them from the code or the walk, and the maintainer accepted them with the ADR.
 | Licensing → every context except Organisation set-up | generic; published events (loaded, last 30 days, expired) | Reacts to licence events; asks "is Premium available" through its contract. Since Story 6363 (2026-11-22) eleven outside types besides `API`, the composition root and Access's `Application` ask `ILicenseService`, each listed by name in R-L3 | Today checked on read; the refresh paths (Portfolio/Delivery) depend on RBAC/Identity, which §4 does not allow. Ratchet candidate | |
 | Licensing → Work Items | generic; published events | Stops refreshing when the licence expires and more units exist than the free tier allows | Same ratchet candidate as above | **Derived** |
 | Organisation set-up → Licensing | customer/supplier | Counts units against the free-tier limit, and says which level a unit sits on by its place; the count of a level is read only when a decision asks for it (`UnitsHeldOn`, since Epic 6455 feature C) | Through the kernel today | **Derived** |
-| Public HTTP API → SPA, Lighthouse-Clients (CLI and MCP) | open host service with a published language | HTTP, the clients' contract: REST, and since Story 6960 (2026-12-24) also one GraphQL schema at `POST /api/graphql` (ADR-301), to which each module adds its part from its own `Adapters/GraphQl`. So far it holds the unit (Organisation set-up) and the list of a unit's reports (Reports), and the SPA reads that list there; the clients use REST. Target only: every other module's part, and the end of REST | Yes (the API is the driving adapter) | |
+| Public HTTP API → SPA, Lighthouse-Clients (CLI and MCP) | open host service with a published language | HTTP, the clients' contract: REST, and since Story 6960 (2026-12-24) also one GraphQL schema at `POST /api/graphql` (ADR-301), to which each module adds its part from its own `Adapters/GraphQl`. So far it holds the unit (Organisation set-up) and, since Story 6970 (2026-12-26), everything of Reports, which the SPA reads and changes only there; the clients use REST, where the addresses of Reports are marked deprecated. Target only: every other module's part, and the end of REST | Yes (the API is the driving adapter) | |
 | Platform lane → PostHog | external downstream | The usage-data pipe forwards events the clients hand in | n/a (composition root) | |
 | GitHub Releases → Platform lane | external upstream | Version check and release notes | n/a (composition root) | |
 | Forecasting → Work Items | customer/supplier, by events | Work Items reacts to `ForecastRoundFinished` (Forecasting's Contracts) and writes the round's entry in its own refresh log; Forecasting no longer calls Work Items to write it | Yes, by event only, through Contracts. The reverse of Work Items → Forecasting above; both run in one deployable | |
@@ -1100,7 +1100,7 @@ Chosen over:
   rules the backend follows.
 
 **Frontend.** `src/modules/<context>/`, each with one public `index.ts`. Code outside a module imports only from that
-entry. Reports is the first one (Story 6960): it holds its screens, its GraphQL query and its own API port, `ReportsApi`.
+entry. Reports is the first one (Story 6960): it holds its screens, its GraphQL documents and its own API port, `ReportsApi`.
 `ApiServiceContext`, which puts the services together, names that port by its file.
 Chosen over `features/` (collides with the domain word Feature) and `contexts/` (collides with React Context and
 the existing `src/context/`).

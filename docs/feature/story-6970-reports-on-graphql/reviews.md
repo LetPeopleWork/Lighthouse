@@ -70,3 +70,20 @@ The reviewer (haiku) found no blocker, no major and four minor points. The host 
 | The answer's shape is no longer checked with zod | Known. The server's schema and the types generated from it take that place, as in S1 and S2 |
 
 The host compared the whole table of moved tests with the code, the rows the reviewer did not open included.
+
+## S4, the page of all reports (2026-12-26, commits ee4f83f69 to 1af64d6b9)
+
+Two fresh reviewers (haiku), one per half. After the fixes each of them judged only what had changed, and accepted.
+
+| Point, backend | Result |
+|---|---|
+| A run writes a log line although GraphQL should write none | Refuted. The line belongs to the run and is older than this Story; X14 |
+| The words for a missing right are not in the answer | Refuted. The page says them, `reportRefusalCopy.ts` |
+| Two unit checks of one request could use one database connection at once | Not so today: each has a scope of its own. Nothing guarded it, and with shared services the whole request fails. `AccessChecksOfOneRequestTest` proves it now, and was seen to fail |
+| `RightsOf` fetched by hand without a reason | The reason is stated |
+| Four notes: a failed lookup is shared by the fields that asked, the place of the deprecation test, one mock set-up, names on an allow-list | Stay |
+
+| Point, frontend | Result |
+|---|---|
+| No page test proved that Export PDF is disabled with nothing picked, and says why | Confirmed; the test is back |
+| A report whose unit has no name was listed with a blank one, where REST counted it as a bad answer | Confirmed, fixed in 4e11c20d0 with a test |
