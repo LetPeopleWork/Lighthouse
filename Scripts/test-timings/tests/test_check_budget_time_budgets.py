@@ -559,6 +559,7 @@ class TheWorkflowStepsKeepTheSwitchOutOfTheUnitTests(unittest.TestCase):
         "backend": REPOSITORY / ".github" / "workflows" / "ci_backend.yml",
         "frontend": REPOSITORY / ".github" / "workflows" / "ci_frontend.yml",
     }
+    CHECKS = REPOSITORY / ".github" / "workflows" / "ci_checks.yml"
 
     @staticmethod
     def steps(path):
@@ -586,22 +587,24 @@ class TheWorkflowStepsKeepTheSwitchOutOfTheUnitTests(unittest.TestCase):
                 entries.append(line.strip())
         return entries
 
-    def test_the_switch_is_in_the_environment_of_the_budget_step_and_not_of_the_unit_test_step(self):
+    def test_the_switch_is_in_the_environment_of_the_budget_step(self):
         for stack, path in self.WORKFLOWS.items():
             with self.subTest(stack=stack):
-                steps = self.steps(path)
-                budget = [step for step in steps if step.lstrip().startswith(f"- name: {BUDGET_STEP}")]
-                unit = [step for step in steps if "unittest discover" in step]
+                budget = [step for step in self.steps(path) if step.lstrip().startswith(f"- name: {BUDGET_STEP}")]
 
                 self.assertEqual(len(budget), 1)
-                self.assertEqual(len(unit), 1)
-                self.assertNotIn("check_budget.py", unit[0])
-                self.assertNotIn(SWITCH, unit[0])
                 self.assertIn(f"{SWITCH}: ${{{{ vars.{SWITCH} }}}}", self.env_entries(budget[0]))
-                self.assertNotIn("--warn-only", unit[0])
                 self.assertNotIn("--warn-only", budget[0])
                 self.assertIsNone(re.search(r"(?<![A-Z_])BUDGET_WARN_ONLY", budget[0]))
                 self.assertNotIn("case ", budget[0])
+
+    def test_the_unit_tests_run_once_in_the_checks_workflow_without_the_switch(self):
+        unit = [step for step in self.steps(self.CHECKS) if "unittest discover" in step]
+
+        self.assertEqual(len(unit), 1)
+        self.assertNotIn("check_budget.py", unit[0])
+        self.assertNotIn("--warn-only", unit[0])
+        self.assertNotIn(SWITCH, self.CHECKS.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
