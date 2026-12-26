@@ -61,12 +61,18 @@ None.
 Outcome
 
 ```text
-After a refresh or a change of the blackout days, the remembered metrics of a unit are dropped and its history over time is recorded for units on every level, as before.
+After a refresh the remembered metrics of a unit are dropped and its history over time is recorded, and after a change of the blackout days its remembered metrics are dropped, for units on every level, as before.
 ```
 
 #### Amendment
 
-None.
+```text
+Maintainer, 2026-12-26, asked "May I narrow promise P4 of story-6378-b-one-contract so that a blackout-day change only drops the remembered metrics, and history is recorded by a refresh?": "yes you may."
+```
+
+```text
+The promise was written too wide: a change of the blackout days never recorded the history over time, only a refresh does. The product does not change.
+```
 
 ## Scope
 

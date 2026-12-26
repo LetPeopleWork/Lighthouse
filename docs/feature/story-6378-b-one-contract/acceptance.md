@@ -148,6 +148,26 @@ no
 
 None.
 
+#### E8
+
+##### Promises
+
+P4
+
+```text
+After a change of the blackout days, the remembered metrics of a unit are dropped, so its next answer is calculated anew, for units on every level (a named backend test selection).
+```
+
+```text
+A passing test shows the assertion holds, not that a user sees the same result for every blackout change; it does not show the route that changes the days.
+```
+
+None.
+
+None.
+
+None.
+
 ### Waivers
 
 None.

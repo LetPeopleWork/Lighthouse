@@ -2,8 +2,8 @@
 "counters": {
 "C": 2,
 "D": 8,
-"E": 7,
-"F": 252,
+"E": 8,
+"F": 257,
 "K": 18,
 "L": 5,
 "P": 4,
@@ -4638,6 +4638,14 @@
 "P4"
 ],
 "text": "F251"
+},
+{
+"id": "E8",
+"lacuna": "F257",
+"promises": [
+"P4"
+],
+"text": "F256"
 }
 ]
 },
@@ -4813,6 +4821,11 @@
 "F250": "Shows only the refresh answers and reactions the probe captured on the two revisions; not timing, concurrency or other refresh inputs.",
 "F251": "After a change of the blackout days, the remembered metrics of a unit are dropped and its history over time is recorded, for units on every level.",
 "F252": "A named backend test selection asserts this; a passing test shows the assertion holds, not that a user sees the same result for every blackout change.",
+"F253": "After a refresh the remembered metrics of a unit are dropped and its history over time is recorded, and after a change of the blackout days its remembered metrics are dropped, for units on every level, as before.",
+"F254": "Maintainer, 2026-12-26, asked \"May I narrow promise P4 of story-6378-b-one-contract so that a blackout-day change only drops the remembered metrics, and history is recorded by a refresh?\": \"yes you may.\"",
+"F255": "The promise was written too wide: a change of the blackout days never recorded the history over time, only a refresh does. The product does not change.",
+"F256": "After a change of the blackout days, the remembered metrics of a unit are dropped, so its next answer is calculated anew, for units on every level (a named backend test selection).",
+"F257": "A passing test shows the assertion holds, not that a user sees the same result for every blackout change; it does not show the route that changes the days.",
 "F26": "Checker per claim. Placement, absence of types, dependency direction, who calls the calculators, what each context publishes: the existing architecture rules over the compiled code, each compared both ways. Level rules, cache lifetimes and each moved rule: native NUnit tests that call the class or the application-service port; each is a finite table. Every API answer unchanged: Scripts/examine/bin/metrics-answers-compare against d5b62805f. No new Quint, TLA+ or Agda model: part B adds no state, transition, concurrency or unbounded proof obligation; the order of the refresh reaction is untouched and stays bound by TeamMetricsFollowTheTeamRefreshTest and DomainEventHandlerOrderPinTest.",
 "F27": "Names: nothing new is named after Team or Portfolio, and members, parameters and tests a slice rewrites use unit, leaf unit, upper unit and level. Existing controller, event, repository and helper class names, published routes, DTO fields and database names stay: renaming them is not what this Story changes.",
 "F28": "Rejected: the leaf-only answers on one class (no single subject); keeping the two filter-mode overloads on ITeamMetricsService (the forwarder would need 8 constructor parameters); the lists in classes of their own beside the item readers (the accepted design puts them on the readers); merging the two blocked histories (two spell stores, and merging would change answers); one Reports series class for both levels (two item list types until the GraphQL move).",
@@ -4850,7 +4863,6 @@
 "F57": "a named Cycle Time and the default one",
 "F58": "A finite table of levels, metrics and dates; the test-writing rules prefer written-out examples",
 "F59": "The size percentiles of an upper unit and their comparison are remembered until the unit is dropped; those of a leaf unit are read anew on every call.",
-"F6": "After a refresh or a change of the blackout days, the remembered metrics of a unit are dropped and its history over time is recorded for units on every level, as before.",
 "F60": "upper unit, items added, same answer until dropped",
 "F61": "leaf unit, items added, new answer at once",
 "F62": "A leaf unit's blackout-aware throughput asked by Forecasting follows the unit's throughput filter setting.",
@@ -4957,9 +4969,13 @@
 "text": "F5"
 },
 {
+"amendment": {
+"authority": "F254",
+"reason": "F255"
+},
 "id": "P4",
 "kind": "Outcome",
-"text": "F6"
+"text": "F253"
 }
 ],
 "scope_out": [

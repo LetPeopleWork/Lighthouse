@@ -585,3 +585,8 @@ does not change them:
 |---|---|---|---|
 | L12 | Which items were blocked on a past day? | Every item that was blocked then, also when it is closed by now | Only Features that are still open today |
 | L13 | Since when is a listed item blocked? | Past day: not given. Today: the day it entered its state | Past day: the day it entered its state. In the list of items in progress: the start of its open blocked spell |
+
+**Maintainer decision, 2026-12-26: promise P4 is narrowed.** The host had written that a change of the blackout days also records the history
+over time. It only drops the remembered metrics; a refresh records the history. The code stays as it is. nwdes does not let the fixed
+expectation E7, which repeats the mistake, change before it was judged, so E8 states it correctly. The examiner is told to class E7 as
+`expectation_defect`; it then leaves the set.
