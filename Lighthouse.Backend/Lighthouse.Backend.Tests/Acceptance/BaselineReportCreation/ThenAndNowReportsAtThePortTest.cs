@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
@@ -354,6 +355,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
 
             context.Database.ExecuteSqlRaw(
                 "UPDATE \"Reports\" SET \"TemplatePayloadJson\" = {0} WHERE \"Id\" = {1}", payload.ToJsonString(), reportId);
+        }
+
+        /// <summary>The stored report's list of shown metrics is replaced, the way a later version, which knows more metrics, left it.</summary>
+        protected void TheStoredShownListIsReshaped(int reportId, params string[] shownMetricKeys)
+        {
+            using var scope = harness.NewScope();
+            scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database
+                .ExecuteSqlRaw("UPDATE \"Reports\" SET \"ShownMetricKeysJson\" = {0} WHERE \"Id\" = {1}", JsonSerializer.Serialize(shownMetricKeys), reportId);
         }
 
         /// <summary>Removes what the report captured for a metric, as if the report was created before that metric was in the catalog.</summary>

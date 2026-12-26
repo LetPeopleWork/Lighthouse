@@ -1,9 +1,281 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_new_report_says_which_numbers_it_shows",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsOverGraphQlTest.cs"
+},
+"expected": "F361",
+"stimulus": "F360",
+"user_result": "F362"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_report_created_without_a_choice_stores_the_numbers_it_starts_with",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsAreKeptTest.cs"
+},
+"expected": "F364",
+"stimulus": "F363",
+"user_result": "F365"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_number_hidden_with_its_metric_comes_back_when_the_metric_is_shown_again",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsOverGraphQlTest.cs"
+},
+"expected": "F367",
+"stimulus": "F366",
+"user_result": "F368"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F57"
+],
+"test": "A_report_from_before_shows_every_number_in_the_usual_order_also_after_it_is_renamed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsOverGraphQlTest.cs"
+},
+"expected": "F370",
+"stimulus": "F369",
+"user_result": "F371"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F57"
+],
+"test": "Renaming_a_report_from_before_writes_no_sections_and_no_notes_choice",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsAreKeptTest.cs"
+},
+"expected": "F373",
+"stimulus": "F372",
+"user_result": "F374"
+},
+{
+"covers": [
+"P1",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_choice_that_cannot_be_shown_is_refused_with_its_reason_and_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsOverGraphQlTest.cs"
+},
+"expected": "F376",
+"stimulus": "F375",
+"user_result": "F377"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Numbers_chosen_on_an_outdated_report_are_refused_and_the_other_persons_choice_stays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsOverGraphQlTest.cs"
+},
+"expected": "F379",
+"stimulus": "F378",
+"user_result": "F380"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F58",
+"L1/F59",
+"L2/F58",
+"L2/F59",
+"L3/F58"
+],
+"test": "A_report_a_later_version_saved_opens_without_what_is_unknown_and_an_edit_of_its_sections_keeps_that",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsOverGraphQlTest.cs"
+},
+"expected": "F382",
+"stimulus": "F381",
+"user_result": "F383"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F57",
+"L3/F57"
+],
+"test": "An_edit_of_name_and_shown_metrics_keeps_everything_a_later_version_stored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsAreKeptTest.cs"
+},
+"expected": "F385",
+"stimulus": "F384",
+"user_result": "F386"
+},
+{
+"covers": [
+"P6",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_report_with_sections_of_another_shape_opens_with_every_number_and_keeps_them_when_renamed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsOverGraphQlTest.cs"
+},
+"expected": "F388",
+"stimulus": "F387",
+"user_result": "F389"
+},
+{
+"covers": [
+"P1",
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "The_answers_the_frontend_is_tested_with_are_the_answers_the_server_gives",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsOverGraphQlTest.cs"
+},
+"expected": "F391",
+"stimulus": "F390",
+"user_result": "F392"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F396",
+"test": "the header of a report with hidden numbers",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx"
+},
+"expected": "F394",
+"stimulus": "F393",
+"user_result": "F395"
+},
+{
+"covers": [
+"P1",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "the PDF of a report > draws the chosen numbers and no others, and the header's warning",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx"
+},
+"expected": "F398",
+"stimulus": "F397",
+"user_result": "F399"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "the PDF of a report > draws every number of a report made before the choice, in the usual order and without a warning",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx"
+},
+"expected": "F401",
+"stimulus": "F400",
+"user_result": "F402"
+},
+{
+"covers": [
+"P3",
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "the wizard's step for the sections of a report > starts a new report for %s with two numbers per metric and offers none for Arrivals",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx"
+},
+"expected": "F404",
+"stimulus": "F403",
+"user_result": "F405"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "the wizard's step for the sections of a report > asks for a number while a shown metric has none, and sends what was chosen",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx"
+},
+"expected": "F407",
+"stimulus": "F406",
+"user_result": "F408"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "ReportsModuleBoundariesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F410",
+"stimulus": "F409",
+"user_result": "F411"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"test": "UsageDataPayloadPurityTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UsageDataPayloadPurityTest.cs"
+},
+"expected": "F413",
+"stimulus": "F412",
+"user_result": "F414"
+}
+]
+},
 "counters": {
 "B": 8,
 "D": 8,
 "E": 14,
-"F": 359,
+"F": 414,
 "K": 9,
 "L": 3,
 "P": 9,
@@ -2061,12 +2333,67 @@
 "F358": "When notes are to be printed and cannot be loaded, no PDF is made and the user is told that it failed; for a PDF of several reports the message names the report.",
 "F359": "A failing notes load has to be forced; without a browser, whether a PDF file is produced and what the user sees is only seen by a person at the screen.",
 "F36": "Nothing owns the order, starting numbers or keeping of unknown sections today; in the template it would be a domain rule in the application layer.",
+"F360": "A report is created for one unit and for several, once without a choice and once with chosen numbers, one of them named twice and a hidden metric naming none",
+"F361": "Without a choice: Cycle Time 85th and 50th, Throughput total and per day, WIP and Work Item Age median and max, Arrivals no choice. With a choice: the chosen numbers, once each, in the order of the sections asked, the same for every unit",
+"F362": "Each new report shows the numbers its creator chose, or two per metric",
+"F363": "A report is created by a caller that names no sections",
+"F364": "Every section is written out with its starting numbers, hidden ones too",
+"F365": "A later change of the starting numbers does not change a saved report",
+"F366": "A metric with a chosen number is hidden, shown again, then all its numbers are shown",
+"F367": "The choice comes back, other sections keep theirs, and the Then values are the ones captured on creation",
+"F368": "Hiding a number or a metric loses nothing",
+"F369": "A report without sections is opened by a reader without write access and then renamed",
 "F37": "Already edits the stored tree so that members it cannot name survive.",
+"F370": "Every number of every metric in the usual order, before and after",
+"F371": "An old report looks as it did",
+"F372": "A report without sections is renamed at the service port",
+"F373": "Only the name changes; the stored content is the same text as before",
+"F374": "A rename changes nothing else",
+"F375": "One creation, a run for two units and an edit each ask for: no number of a shown metric; a number the metric lacks; a number for Arrivals; an unknown section; a section twice; no metric at all",
+"F376": "Each is refused with its own reason, for every unit of the run, and nothing is stored or changed; no metric shown is judged first",
+"F377": "The user learns why the choice is refused and the report stays as it was",
+"F378": "Two people save chosen numbers from the same version of a report",
+"F379": "The second is refused as changed meanwhile, and the numbers of the first stay",
 "F38": "A metric already owns its numbers; it now also says which it offers and which it starts with.",
+"F380": "Nobody overwrites the choice of somebody else",
+"F381": "A report holding an unknown section between two known ones, unknown numbers, an unknown setting and an unknown notes value is opened and its numbers are changed",
+"F382": "It opens with the known sections and numbers; after the edit everything unknown is still stored and an unchanged entry is as it was",
+"F383": "A report of a later version opens and loses nothing",
+"F384": "A report of a later version is edited by name and shown metrics only",
+"F385": "The unknown shown metrics stay behind the ones asked for; sections and notes choice stay as stored",
+"F386": "A metric of a later version is still shown after the next upgrade",
+"F387": "Six reports whose stored sections or notes choice have a shape this version does not expect are opened and renamed",
+"F388": "Each opens with every number, and the stored values stay as they were",
+"F389": "No stored shape stops a report from opening",
 "F39": "Same row, same version check.",
+"F390": "The choices for one unit and for several, a report with chosen numbers and one from before are asked with the fields the app selects",
+"F391": "The answers equal the sample the browser tests read",
+"F392": "The app understands what the server really answers",
+"F393": "The header is drawn for reports with: a hidden number that improved; one that got worse; several of one metric; nothing comparable but a hidden one worse, another without a Then; a metric switched off; Throughput hidden",
+"F394": "The groups follow the shown numbers. The warning names exactly the hidden numbers that got worse, as a line under the columns with an icon a screen reader skips, or is not there. The number of closed items stays",
+"F395": "The reader learns of a hidden number that got worse and of nothing else",
+"F396": "The warning names Work Item Age by a word other than its panel title; the sketches show no such line",
+"F397": "The printed report is drawn from the answered report",
+"F398": "Each panel shows the chosen numbers on all three sides and no others; Arrivals stays whole; the warning is there",
+"F399": "The PDF shows what was chosen and the same warning",
 "F4": "A report made before this change shows the same numbers in the same order as before and prints no notes, until someone changes its sections or its notes choice. Renaming it changes none of these",
 "F40": "The judgement of better and worse stays here; hidden numbers are judged by the same function.",
+"F400": "The printed report is drawn from an answered report made before the choice",
+"F401": "Every number in the usual order, no warning",
+"F402": "An old report prints as it did",
+"F403": "The step Sections is opened for a new report, for one unit and for several, and for an edit",
+"F404": "Each metric offers its numbers as a group named after it, the starting ones or those of the report ticked; Arrivals has none",
+"F405": "The creator sees and changes which numbers are shown",
+"F406": "Numbers are unticked and ticked, the metric is hidden and shown, the last number is unticked and another ticked",
+"F407": "The choice survives hiding; without a number the group says Choose at least one number and the step is not complete; afterwards it is, and every section is sent with its numbers",
+"F408": "The wizard does not save a shown metric without a number and says why",
+"F409": "The types of the reports module are checked",
 "F41": "Its two buttons and focus rule become the shared MoveButtons; no second copy.",
+"F410": "Every new type sits in its declared layer",
+"F411": "None directly: the rules stay apart from storage and transport",
+"F412": "What a browser may send as usage data is checked, lists included",
+"F413": "No text can be sent, only words of a closed list",
+"F414": "Usage data never carries a name or other text",
 "F42": "The PDF prints the same byline, with or without the name.",
 "F43": "Reads a unit by level and number; replaces the two reads by kind in the print port.",
 "F44": "GraphQL adapter of the Reports module (Unit.report, reportTemplates, reportCreationOptions, createReport, editReport, createReports) on IReportQueries, IReportCommands and IReportBulkCommands; in the browser the wizard steps, the open report and the print pages",

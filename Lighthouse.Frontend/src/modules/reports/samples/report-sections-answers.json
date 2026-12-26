@@ -1,0 +1,840 @@
+{
+	"templates": {
+		"data": {
+			"unit": {
+				"reportTemplates": {
+					"today": "2026-10-02",
+					"earliestStart": "2025-10-02",
+					"minimumLengthDays": 14,
+					"templates": [
+						{
+							"templateKey": "then-and-now",
+							"metrics": [
+								{
+									"key": "cycle-time",
+									"numbers": [
+										"p95",
+										"p85",
+										"p70",
+										"p50"
+									],
+									"startingNumbers": [
+										"p85",
+										"p50"
+									]
+								},
+								{
+									"key": "throughput",
+									"numbers": [
+										"total",
+										"perDay"
+									],
+									"startingNumbers": [
+										"total",
+										"perDay"
+									]
+								},
+								{
+									"key": "wip",
+									"numbers": [
+										"average",
+										"median",
+										"min",
+										"max"
+									],
+									"startingNumbers": [
+										"median",
+										"max"
+									]
+								},
+								{
+									"key": "work-item-age",
+									"numbers": [
+										"average",
+										"median",
+										"min",
+										"max"
+									],
+									"startingNumbers": [
+										"median",
+										"max"
+									]
+								},
+								{
+									"key": "arrivals",
+									"numbers": [],
+									"startingNumbers": []
+								}
+							]
+						}
+					]
+				}
+			}
+		}
+	},
+	"options": {
+		"data": {
+			"reportCreationOptions": {
+				"today": "2026-10-02",
+				"minimumLengthDays": 14,
+				"templates": [
+					{
+						"templateKey": "then-and-now",
+						"metricKeys": {
+							"leaf": [
+								"cycle-time",
+								"throughput",
+								"wip",
+								"work-item-age",
+								"arrivals"
+							],
+							"upper": [
+								"cycle-time",
+								"throughput",
+								"wip",
+								"work-item-age",
+								"arrivals"
+							]
+						},
+						"metrics": [
+							{
+								"key": "cycle-time",
+								"numbers": [
+									"p95",
+									"p85",
+									"p70",
+									"p50"
+								],
+								"startingNumbers": [
+									"p85",
+									"p50"
+								]
+							},
+							{
+								"key": "throughput",
+								"numbers": [
+									"total",
+									"perDay"
+								],
+								"startingNumbers": [
+									"total",
+									"perDay"
+								]
+							},
+							{
+								"key": "wip",
+								"numbers": [
+									"average",
+									"median",
+									"min",
+									"max"
+								],
+								"startingNumbers": [
+									"median",
+									"max"
+								]
+							},
+							{
+								"key": "work-item-age",
+								"numbers": [
+									"average",
+									"median",
+									"min",
+									"max"
+								],
+								"startingNumbers": [
+									"median",
+									"max"
+								]
+							},
+							{
+								"key": "arrivals",
+								"numbers": [],
+								"startingNumbers": []
+							}
+						]
+					}
+				],
+				"units": [
+					{
+						"level": 1,
+						"number": 7,
+						"name": "Checkout 1-7",
+						"earliestStart": "2025-10-02"
+					},
+					{
+						"level": 3,
+						"number": 12,
+						"name": "Checkout 3-12",
+						"earliestStart": "2025-10-02"
+					}
+				]
+			}
+		}
+	},
+	"report": {
+		"data": {
+			"unit": {
+				"report": {
+					"report": {
+						"id": 4,
+						"name": "Engagement start",
+						"templateKey": "then-and-now",
+						"createdOn": "2026-09-01",
+						"concurrencyToken": "11111111-1111-1111-1111-111111111111",
+						"shownMetricKeys": [
+							"cycle-time",
+							"throughput",
+							"wip",
+							"arrivals"
+						],
+						"sections": [
+							{
+								"id": "cycle-time",
+								"metricSettings": {
+									"numbers": [
+										"p85",
+										"p50"
+									]
+								}
+							},
+							{
+								"id": "throughput",
+								"metricSettings": {
+									"numbers": [
+										"total"
+									]
+								}
+							},
+							{
+								"id": "wip",
+								"metricSettings": {
+									"numbers": [
+										"median",
+										"max"
+									]
+								}
+							},
+							{
+								"id": "work-item-age",
+								"metricSettings": {
+									"numbers": [
+										"median",
+										"max"
+									]
+								}
+							},
+							{
+								"id": "arrivals",
+								"metricSettings": null
+							}
+						],
+						"thenAndNow": {
+							"thenWindow": {
+								"start": "2026-06-01",
+								"end": "2026-06-30",
+								"lengthDays": 30
+							},
+							"nowWindow": {
+								"start": "2026-09-03",
+								"end": "2026-10-02",
+								"lengthDays": 30
+							},
+							"thenRebuildable": true,
+							"metrics": [
+								{
+									"key": "cycle-time",
+									"atThen": [
+										{
+											"number": "p95",
+											"value": 10,
+											"sampleSize": 6,
+											"absentReason": null
+										},
+										{
+											"number": "p85",
+											"value": 9,
+											"sampleSize": 6,
+											"absentReason": null
+										},
+										{
+											"number": "p70",
+											"value": 5,
+											"sampleSize": 6,
+											"absentReason": null
+										},
+										{
+											"number": "p50",
+											"value": 4,
+											"sampleSize": 6,
+											"absentReason": null
+										}
+									],
+									"atNow": [
+										{
+											"number": "p95",
+											"value": 6,
+											"sampleSize": 4,
+											"absentReason": null
+										},
+										{
+											"number": "p85",
+											"value": 6,
+											"sampleSize": 4,
+											"absentReason": null
+										},
+										{
+											"number": "p70",
+											"value": 4,
+											"sampleSize": 4,
+											"absentReason": null
+										},
+										{
+											"number": "p50",
+											"value": 4,
+											"sampleSize": 4,
+											"absentReason": null
+										}
+									]
+								},
+								{
+									"key": "throughput",
+									"atThen": [
+										{
+											"number": "total",
+											"value": 6,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "perDay",
+											"value": 0.2,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									],
+									"atNow": [
+										{
+											"number": "total",
+											"value": 4,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "perDay",
+											"value": 0.13333333333333333,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									]
+								},
+								{
+									"key": "wip",
+									"atThen": [
+										{
+											"number": "average",
+											"value": 2.4,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "median",
+											"value": 4,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "min",
+											"value": 1,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "max",
+											"value": 6,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									],
+									"atNow": [
+										{
+											"number": "average",
+											"value": 3.6666666666666665,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "median",
+											"value": 3,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "min",
+											"value": 3,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "max",
+											"value": 7,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									]
+								},
+								{
+									"key": "work-item-age",
+									"atThen": [
+										{
+											"number": "average",
+											"value": 20.5,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "median",
+											"value": 20,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "min",
+											"value": 2,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "max",
+											"value": 41,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									],
+									"atNow": [
+										{
+											"number": "average",
+											"value": 79.43333333333334,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "median",
+											"value": 84,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "min",
+											"value": 33,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "max",
+											"value": 120,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									]
+								},
+								{
+									"key": "arrivals",
+									"atThen": [
+										{
+											"number": "total",
+											"value": 3,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "perDay",
+											"value": 0.1,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "throughputPerDay",
+											"value": 0.2,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "gapPerDay",
+											"value": -0.1,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									],
+									"atNow": [
+										{
+											"number": "total",
+											"value": 4,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "perDay",
+											"value": 0.13333333333333333,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "throughputPerDay",
+											"value": 0.13333333333333333,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "gapPerDay",
+											"value": 0,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									]
+								}
+							]
+						}
+					},
+					"refusal": null
+				}
+			}
+		}
+	},
+	"reportFromBefore": {
+		"data": {
+			"unit": {
+				"report": {
+					"report": {
+						"id": 5,
+						"name": "Made before the choice",
+						"templateKey": "then-and-now",
+						"createdOn": "2026-09-01",
+						"concurrencyToken": "11111111-1111-1111-1111-111111111111",
+						"shownMetricKeys": [
+							"cycle-time",
+							"throughput",
+							"wip",
+							"arrivals"
+						],
+						"sections": [
+							{
+								"id": "cycle-time",
+								"metricSettings": {
+									"numbers": [
+										"p95",
+										"p85",
+										"p70",
+										"p50"
+									]
+								}
+							},
+							{
+								"id": "throughput",
+								"metricSettings": {
+									"numbers": [
+										"total",
+										"perDay"
+									]
+								}
+							},
+							{
+								"id": "wip",
+								"metricSettings": {
+									"numbers": [
+										"average",
+										"median",
+										"min",
+										"max"
+									]
+								}
+							},
+							{
+								"id": "work-item-age",
+								"metricSettings": {
+									"numbers": [
+										"average",
+										"median",
+										"min",
+										"max"
+									]
+								}
+							},
+							{
+								"id": "arrivals",
+								"metricSettings": null
+							}
+						],
+						"thenAndNow": {
+							"thenWindow": {
+								"start": "2026-06-01",
+								"end": "2026-06-30",
+								"lengthDays": 30
+							},
+							"nowWindow": {
+								"start": "2026-09-03",
+								"end": "2026-10-02",
+								"lengthDays": 30
+							},
+							"thenRebuildable": true,
+							"metrics": [
+								{
+									"key": "cycle-time",
+									"atThen": [
+										{
+											"number": "p95",
+											"value": 10,
+											"sampleSize": 6,
+											"absentReason": null
+										},
+										{
+											"number": "p85",
+											"value": 9,
+											"sampleSize": 6,
+											"absentReason": null
+										},
+										{
+											"number": "p70",
+											"value": 5,
+											"sampleSize": 6,
+											"absentReason": null
+										},
+										{
+											"number": "p50",
+											"value": 4,
+											"sampleSize": 6,
+											"absentReason": null
+										}
+									],
+									"atNow": [
+										{
+											"number": "p95",
+											"value": 6,
+											"sampleSize": 4,
+											"absentReason": null
+										},
+										{
+											"number": "p85",
+											"value": 6,
+											"sampleSize": 4,
+											"absentReason": null
+										},
+										{
+											"number": "p70",
+											"value": 4,
+											"sampleSize": 4,
+											"absentReason": null
+										},
+										{
+											"number": "p50",
+											"value": 4,
+											"sampleSize": 4,
+											"absentReason": null
+										}
+									]
+								},
+								{
+									"key": "throughput",
+									"atThen": [
+										{
+											"number": "total",
+											"value": 6,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "perDay",
+											"value": 0.2,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									],
+									"atNow": [
+										{
+											"number": "total",
+											"value": 4,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "perDay",
+											"value": 0.13333333333333333,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									]
+								},
+								{
+									"key": "wip",
+									"atThen": [
+										{
+											"number": "average",
+											"value": 2.4,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "median",
+											"value": 4,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "min",
+											"value": 1,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "max",
+											"value": 6,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									],
+									"atNow": [
+										{
+											"number": "average",
+											"value": 3.6666666666666665,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "median",
+											"value": 3,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "min",
+											"value": 3,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "max",
+											"value": 7,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									]
+								},
+								{
+									"key": "work-item-age",
+									"atThen": [
+										{
+											"number": "average",
+											"value": 20.5,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "median",
+											"value": 20,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "min",
+											"value": 2,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "max",
+											"value": 41,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									],
+									"atNow": [
+										{
+											"number": "average",
+											"value": 79.43333333333334,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "median",
+											"value": 84,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "min",
+											"value": 33,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "max",
+											"value": 120,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									]
+								},
+								{
+									"key": "arrivals",
+									"atThen": [
+										{
+											"number": "total",
+											"value": 3,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "perDay",
+											"value": 0.1,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "throughputPerDay",
+											"value": 0.2,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "gapPerDay",
+											"value": -0.1,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									],
+									"atNow": [
+										{
+											"number": "total",
+											"value": 4,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "perDay",
+											"value": 0.13333333333333333,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "throughputPerDay",
+											"value": 0.13333333333333333,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "gapPerDay",
+											"value": 0,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									]
+								}
+							]
+						}
+					},
+					"refusal": null
+				}
+			}
+		}
+	}
+}

@@ -2,7 +2,561 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+P3
+
+```text
+A report is created for one unit and for several, once without a choice and once with chosen numbers, one of them named twice and a hidden metric naming none
+```
+
+```text
+Without a choice: Cycle Time 85th and 50th, Throughput total and per day, WIP and Work Item Age median and max, Arrivals no choice. With a choice: the chosen numbers, once each, in the order of the sections asked, the same for every unit
+```
+
+```text
+Each new report shows the numbers its creator chose, or two per metric
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportSectionsOverGraphQlTest\.cs
+
+A\_new\_report\_says\_which\_numbers\_it\_shows
+
 None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A report is created by a caller that names no sections
+```
+
+```text
+Every section is written out with its starting numbers, hidden ones too
+```
+
+```text
+A later change of the starting numbers does not change a saved report
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportSectionsAreKeptTest\.cs
+
+A\_report\_created\_without\_a\_choice\_stores\_the\_numbers\_it\_starts\_with
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A metric with a chosen number is hidden, shown again, then all its numbers are shown
+```
+
+```text
+The choice comes back, other sections keep theirs, and the Then values are the ones captured on creation
+```
+
+```text
+Hiding a number or a metric loses nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportSectionsOverGraphQlTest\.cs
+
+A\_number\_hidden\_with\_its\_metric\_comes\_back\_when\_the\_metric\_is\_shown\_again
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A report without sections is opened by a reader without write access and then renamed
+```
+
+```text
+Every number of every metric in the usual order, before and after
+```
+
+```text
+An old report looks as it did
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportSectionsOverGraphQlTest\.cs
+
+A\_report\_from\_before\_shows\_every\_number\_in\_the\_usual\_order\_also\_after\_it\_is\_renamed
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A report without sections is renamed at the service port
+```
+
+```text
+Only the name changes; the stored content is the same text as before
+```
+
+```text
+A rename changes nothing else
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportSectionsAreKeptTest\.cs
+
+Renaming\_a\_report\_from\_before\_writes\_no\_sections\_and\_no\_notes\_choice
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P4
+
+```text
+One creation, a run for two units and an edit each ask for: no number of a shown metric; a number the metric lacks; a number for Arrivals; an unknown section; a section twice; no metric at all
+```
+
+```text
+Each is refused with its own reason, for every unit of the run, and nothing is stored or changed; no metric shown is judged first
+```
+
+```text
+The user learns why the choice is refused and the report stays as it was
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportSectionsOverGraphQlTest\.cs
+
+A\_choice\_that\_cannot\_be\_shown\_is\_refused\_with\_its\_reason\_and\_changes\_nothing
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Two people save chosen numbers from the same version of a report
+```
+
+```text
+The second is refused as changed meanwhile, and the numbers of the first stay
+```
+
+```text
+Nobody overwrites the choice of somebody else
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportSectionsOverGraphQlTest\.cs
+
+Numbers\_chosen\_on\_an\_outdated\_report\_are\_refused\_and\_the\_other\_persons\_choice\_stays
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+A report holding an unknown section between two known ones, unknown numbers, an unknown setting and an unknown notes value is opened and its numbers are changed
+```
+
+```text
+It opens with the known sections and numbers; after the edit everything unknown is still stored and an unchanged entry is as it was
+```
+
+```text
+A report of a later version opens and loses nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportSectionsOverGraphQlTest\.cs
+
+A\_report\_a\_later\_version\_saved\_opens\_without\_what\_is\_unknown\_and\_an\_edit\_of\_its\_sections\_keeps\_that
+
+None.
+
+###### Obligations
+
+
+
+
+
+
+##### Covers
+
+P6
+
+```text
+A report of a later version is edited by name and shown metrics only
+```
+
+```text
+The unknown shown metrics stay behind the ones asked for; sections and notes choice stay as stored
+```
+
+```text
+A metric of a later version is still shown after the next upgrade
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportSectionsAreKeptTest\.cs
+
+An\_edit\_of\_name\_and\_shown\_metrics\_keeps\_everything\_a\_later\_version\_stored
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P6
+
+P2
+
+```text
+Six reports whose stored sections or notes choice have a shape this version does not expect are opened and renamed
+```
+
+```text
+Each opens with every number, and the stored values stay as they were
+```
+
+```text
+No stored shape stops a report from opening
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportSectionsOverGraphQlTest\.cs
+
+A\_report\_with\_sections\_of\_another\_shape\_opens\_with\_every\_number\_and\_keeps\_them\_when\_renamed
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P2
+
+P3
+
+```text
+The choices for one unit and for several, a report with chosen numbers and one from before are asked with the fields the app selects
+```
+
+```text
+The answers equal the sample the browser tests read
+```
+
+```text
+The app understands what the server really answers
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportSectionsOverGraphQlTest\.cs
+
+The\_answers\_the\_frontend\_is\_tested\_with\_are\_the\_answers\_the\_server\_gives
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+The header is drawn for reports with: a hidden number that improved; one that got worse; several of one metric; nothing comparable but a hidden one worse, another without a Then; a metric switched off; Throughput hidden
+```
+
+```text
+The groups follow the shown numbers. The warning names exactly the hidden numbers that got worse, as a line under the columns with an icon a screen reader skips, or is not there. The number of closed items stays
+```
+
+```text
+The reader learns of a hidden number that got worse and of nothing else
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSections\.test\.tsx
+
+the header of a report with hidden numbers
+
+```text
+The warning names Work Item Age by a word other than its panel title; the sketches show no such line
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P5
+
+```text
+The printed report is drawn from the answered report
+```
+
+```text
+Each panel shows the chosen numbers on all three sides and no others; Arrivals stays whole; the warning is there
+```
+
+```text
+The PDF shows what was chosen and the same warning
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSections\.test\.tsx
+
+the PDF of a report \> draws the chosen numbers and no others\, and the header\'s warning
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+The printed report is drawn from an answered report made before the choice
+```
+
+```text
+Every number in the usual order, no warning
+```
+
+```text
+An old report prints as it did
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSections\.test\.tsx
+
+the PDF of a report \> draws every number of a report made before the choice\, in the usual order and without a warning
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+P1
+
+```text
+The step Sections is opened for a new report, for one unit and for several, and for an edit
+```
+
+```text
+Each metric offers its numbers as a group named after it, the starting ones or those of the report ticked; Arrivals has none
+```
+
+```text
+The creator sees and changes which numbers are shown
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSections\.test\.tsx
+
+the wizard\'s step for the sections of a report \> starts a new report for \%s with two numbers per metric and offers none for Arrivals
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Numbers are unticked and ticked, the metric is hidden and shown, the last number is unticked and another ticked
+```
+
+```text
+The choice survives hiding; without a number the group says Choose at least one number and the step is not complete; afterwards it is, and every section is sent with its numbers
+```
+
+```text
+The wizard does not save a shown metric without a number and says why
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSections\.test\.tsx
+
+the wizard\'s step for the sections of a report \> asks for a number while a shown metric has none\, and sends what was chosen
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The types of the reports module are checked
+```
+
+```text
+Every new type sits in its declared layer
+```
+
+```text
+None directly: the rules stay apart from storage and transport
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReportsModuleBoundariesArchUnitTest\.cs
+
+ReportsModuleBoundariesArchUnitTest
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+What a browser may send as usage data is checked, lists included
+```
+
+```text
+No text can be sent, only words of a closed list
+```
+
+```text
+Usage data never carries a name or other text
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/UsageDataPayloadPurityTest\.cs
+
+UsageDataPayloadPurityTest
+
+None.
+
+###### Obligations
+
 
 ## Expectations
 
