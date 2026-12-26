@@ -136,7 +136,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Adapters.Persistence
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(subject.ListForOwner(new ReportOwner(UnitId.ForTeam(SharedId))).Select(report => report.Name), Is.EqualTo((string[])["Stored"]));
-                Assert.That(context.ChangeTracker.Entries<Report>().Select(entry => (entry.Entity.Id, entry.State)), Is.EqualTo(new[] { (stored.Id, EntityState.Unchanged) }));
+                Assert.That(context.ChangeTracker.Entries<Report>(), Is.Empty);
             }
         }
 
@@ -150,6 +150,21 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Adapters.Persistence
             await subject.Save();
 
             Assert.That(subject.ListForOwner(new ReportOwner(UnitId.ForTeam(SharedId))).Select(report => report.Id), Is.EqualTo(new[] { stored.Id }));
+        }
+
+        [Test]
+        public async Task A_change_that_lost_against_somebody_elses_is_forgotten_so_the_next_save_does_not_write_it_again()
+        {
+            var owner = new ReportOwner(UnitId.ForTeam(SharedId));
+            var stored = await Stored(owner, "Theirs");
+            subject.ExpectUnchangedSince(stored, Guid.Parse("33333333-3333-3333-3333-333333333333"));
+            stored.Name = "Mine";
+
+            Assert.That(async () => await subject.Save(), Throws.InstanceOf<DbUpdateConcurrencyException>());
+            subject.Remove(owner, stored.Id);
+            await subject.Save();
+
+            Assert.That(subject.ListForOwner(owner), Is.Empty);
         }
 
         private async Task<Report> Stored(ReportOwner owner, string name)

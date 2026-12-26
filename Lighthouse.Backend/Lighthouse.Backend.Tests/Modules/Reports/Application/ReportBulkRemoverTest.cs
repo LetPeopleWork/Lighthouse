@@ -151,7 +151,6 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
                     ReportRemovalOutcome.Removed(OnZenith, ReportRefusalCodes.AlreadyGone),
                     ReportRemovalOutcome.Removed(OnGravity),
                 }));
-                writer.Verify(port => port.DiscardPendingChanges(), Times.Once);
                 Assert.That(logger.Everything.Where(line => line.Level == LogLevel.Warning), Is.Empty);
             }
         }

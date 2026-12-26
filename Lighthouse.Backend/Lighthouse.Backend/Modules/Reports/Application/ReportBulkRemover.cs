@@ -50,9 +50,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             }
             catch (DbUpdateConcurrencyException)
             {
-                // Someone else deleted the report between loading and saving, so it is gone as asked. The stale delete
-                // is dropped so it cannot fail the save of the next report in the run.
-                writer.DiscardPendingChanges();
+                // Someone else deleted the report between loading and saving, so it is gone as asked.
                 return ReportRemovalOutcome.Removed(reportId, ReportRefusalCodes.AlreadyGone);
             }
             catch (DbUpdateException failure)

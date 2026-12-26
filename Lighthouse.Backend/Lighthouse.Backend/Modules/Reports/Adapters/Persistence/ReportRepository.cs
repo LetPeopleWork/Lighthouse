@@ -108,20 +108,27 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.Persistence
             return report;
         }
 
-        public Task Save() => context.SaveChangesAsync();
+        public async Task Save()
+        {
+            try
+            {
+                await context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // A change that lost against somebody else's must not be written again by the next save of the same request.
+                DiscardPendingChanges();
+                throw;
+            }
+        }
 
         public void DiscardPendingChanges()
         {
             foreach (var entry in context.ChangeTracker.Entries<Report>().Where(entry => entry.State is EntityState.Added or EntityState.Modified or EntityState.Deleted).ToList())
             {
-                if (entry.State == EntityState.Added)
-                {
-                    entry.State = EntityState.Detached;
-                    continue;
-                }
-
-                entry.CurrentValues.SetValues(entry.OriginalValues);
-                entry.State = EntityState.Unchanged;
+                // Not set back to unchanged: a refused edit left its outdated token on the report, and the next change to it
+                // would be refused for that token too. The next read brings the report as it is stored.
+                entry.State = EntityState.Detached;
             }
         }
 
