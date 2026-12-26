@@ -208,6 +208,9 @@ Two standing principles worth keeping visible here because they're easy to skip 
   than it found it. On the backend, the rows it touches move down to the service port or to unit level, so a line
   comes off `HostUsersStillToMove`. On the frontend, a test moves down a layer the frontend half allows. The skill
   carries the how.
+  **Container tests too:** when a change touches a store or its "same on both databases" test, drop the rows whose
+  answer cannot differ between SQLite and Postgres (find by id, exists, read all) once a cheaper test proves them. Keep
+  what can differ: sorting, text comparison, dates, limits, concurrency and migrations. A new store gets only those rows.
 - **A feature starts by looking at the expensive tests in its area.** "Tests you touch" only fires when a test file
   is edited; a feature that changes a subject without editing its slow tests would never look at them. So at DESIGN
   (at the start of DELIVER at the latest), list the slow tests whose subject the feature will change and plan their
