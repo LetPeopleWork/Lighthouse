@@ -2649,26 +2649,6 @@ no
 
 None.
 
-#### E7
-
-##### Promises
-
-P4
-
-```text
-After a change of the blackout days, the remembered metrics of a unit are dropped and its history over time is recorded, for units on every level.
-```
-
-```text
-A named backend test selection asserts this; a passing test shows the assertion holds, not that a user sees the same result for every blackout change.
-```
-
-yes
-
-no
-
-None.
-
 #### E8
 
 ##### Promises
@@ -2786,22 +2766,6 @@ refresh-reactions-compare base vs candidate (probe): IDENTICAL for 3 observable 
 ```text
 backend-tests ReactionsFollowTheLevelOfTheirUnitTest (probe): 8 of 8 passed. Passed test A_change_of_the_blackout_days_drops_what_was_remembered_of_every_unit_and_records_nothing: after blackout change remembered metrics dropped for every unit and no history recorded. Refresh tests passed for leaf and upper: refresh drops remembered metrics of refreshed unit and units above; refresh records history of refreshed unit only.
 ```
-
-### E7
-
-unmet
-
-#### Observations
-
-```text
-backend-tests ReactionsFollowTheLevelOfTheirUnitTest (probe): 8 of 8 passed. Passed test A_change_of_the_blackout_days_drops_what_was_remembered_of_every_unit_and_records_nothing: after blackout change remembered metrics dropped for every unit and no history recorded. Refresh tests passed for leaf and upper: refresh drops remembered metrics of refreshed unit and units above; refresh records history of refreshed unit only.
-```
-
-expectation_defect
-
-#### Waiver
-
-None.
 
 ### E8
 

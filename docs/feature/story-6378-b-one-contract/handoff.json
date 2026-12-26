@@ -5991,13 +5991,6 @@
 ],
 "verdict": "met"
 },
-"E7": {
-"class": "expectation_defect",
-"observations": [
-"F500"
-],
-"verdict": "unmet"
-},
 "E8": {
 "observations": [
 "F500"
@@ -6066,16 +6059,6 @@
 "P4"
 ],
 "text": "F249"
-},
-{
-"blocking": "yes",
-"id": "E7",
-"isolated": "no",
-"lacuna": "F252",
-"promises": [
-"P4"
-],
-"text": "F251"
 },
 {
 "id": "E8",
@@ -6257,8 +6240,6 @@
 "F249": "After a refresh, the remembered metrics of a unit are dropped and its history over time is recorded, for units on every level, with the same stored results as commit d5b62805f.",
 "F25": "Contracts gets only what another context reaches, because the membership rule compares that set both ways: IUnitMetrics, IUnitThroughput, ISleRisk, ILeafUnitItems, IUpperUnitItems and ILeafUnitCreatedItems move from Application to Contracts in S3, as a pure move in a commit of its own, when the first outside context asks them. IUnitSizeMetrics, IWorkOnFeatures and ILeafUnitThroughputMetrics stay in Application: only the API, the Feature list and Flow metrics ask them.",
 "F250": "Shows only the refresh answers and reactions the probe captured on the two revisions; not timing, concurrency or other refresh inputs.",
-"F251": "After a change of the blackout days, the remembered metrics of a unit are dropped and its history over time is recorded, for units on every level.",
-"F252": "A named backend test selection asserts this; a passing test shows the assertion holds, not that a user sees the same result for every blackout change.",
 "F253": "After a refresh the remembered metrics of a unit are dropped and its history over time is recorded, and after a change of the blackout days its remembered metrics are dropped, for units on every level, as before.",
 "F254": "Maintainer, 2026-12-26, asked \"May I narrow promise P4 of story-6378-b-one-contract so that a blackout-day change only drops the remembered metrics, and history is recorded by a refresh?\": \"yes you may.\"",
 "F255": "The promise was written too wide: a change of the blackout days never recorded the history over time, only a refresh does. The product does not change.",
