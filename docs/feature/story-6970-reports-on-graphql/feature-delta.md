@@ -27,6 +27,7 @@ holds what is decided during DELIVER of #6970.
 | R6 | `creationBlockedByCap` and `communityCap` leave the list for a field of their own on `Unit` (agreed before the start): `reportCreation { blockedByLimit freeLimit }`. The names were proposed by the host and not objected to |
 | R9 | Edit and Delete show on a note right after it was added or changed (2026-12-26). An exception to "nothing changes for the user"; see X9 |
 | R10 | S3 is pushed after a shorter set (2026-12-26): both builds, the backend tests of reports, GraphQL and the architecture, the frontend tests of reports and of the API services, and the browser tests of reports. CI runs the rest. The full gates run once at the end of the Story |
+| R11 | The oracle of S4 was rejected in three review rounds. It goes to a fourth, focused one: the plan names the existing page tests for the loading and failure look, and only that change is judged (2026-12-26) |
 
 Still binding from the Epic: G3, G5, G8, G9, D3 to D9, and the corrections C1 to C3.
 

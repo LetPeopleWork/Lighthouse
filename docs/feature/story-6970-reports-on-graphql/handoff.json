@@ -847,9 +847,9 @@
 "test": "The reports of every unit",
 "test_path": "Lighthouse.Frontend/src/modules/reports/ReportsApiAcrossUnits.test.ts"
 },
-"expected": "F541",
+"expected": "F561",
 "stimulus": "F540",
-"user_result": "F542"
+"user_result": "F562"
 },
 {
 "covers": [
@@ -953,7 +953,7 @@
 "C": 3,
 "D": 16,
 "E": 11,
-"F": 560,
+"F": 562,
 "K": 14,
 "L": 6,
 "P": 8,
@@ -4615,8 +4615,6 @@
 "F539": "A script author sees that the old addresses are deprecated; they still answer",
 "F54": "Its documents are type-checked against the schema by codegen at build.",
 "F540": "The page's reading port is fed the committed answers, a whole refusal, a refused access and a lost connection",
-"F541": "Today's shapes and variables are produced, and each failure is the error the page words today",
-"F542": "A failed request looks on the page as it does today",
 "F543": "A refusal reached the screen with another problem code than today; the screen shows one failure look for any error of these runs, and the reason table has its own test",
 "F544": "The production sources are searched for callers of the bulk runs",
 "F545": "Only the creation hook and the removal hook call them; already satisfied and kept green",
@@ -4637,6 +4635,8 @@
 "F559": "The outside types reaching the access module are compared with the listed rows",
 "F56": "Answers as before; deprecated in S4.",
 "F560": "Each new schema type that declares its access is listed",
+"F561": "Today's shapes and variables are produced, each failure is the error the page words today, and each call asks once",
+"F562": "The page is given the same failures as over REST, so it looks as it does today. How it looks is proven by two cases of src/modules/reports/all/ReportsPage.test.tsx that stay: 'while the reports are on their way it shows a loading look and no table' and 'when the reports cannot be loaded it says so, shows no empty table, and Retry loads them'. The change renames their wiring and nothing they assert. The page has one list and one cache entry, so there is no answer for another list that could arrive late",
 "F57": "Answers as before; shares the moved readable-owner rule; deprecated in S4.",
 "F58": "Already deprecated; unchanged.",
 "F59": "What a signed-in caller gets from one GraphQL document: data, refusal reason and earliestStart, or error code",

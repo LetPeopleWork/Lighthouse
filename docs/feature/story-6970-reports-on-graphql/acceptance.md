@@ -1604,11 +1604,11 @@ The page's reading port is fed the committed answers, a whole refusal, a refused
 ```
 
 ```text
-Today's shapes and variables are produced, and each failure is the error the page words today
+Today's shapes and variables are produced, each failure is the error the page words today, and each call asks once
 ```
 
 ```text
-A failed request looks on the page as it does today
+The page is given the same failures as over REST, so it looks as it does today. How it looks is proven by two cases of src/modules/reports/all/ReportsPage.test.tsx that stay: 'while the reports are on their way it shows a loading look and no table' and 'when the reports cannot be loaded it says so, shows no empty table, and Retry loads them'. The change renames their wiring and nothing they assert. The page has one list and one cache entry, so there is no answer for another list that could arrive late
 ```
 
 ##### Disposition
