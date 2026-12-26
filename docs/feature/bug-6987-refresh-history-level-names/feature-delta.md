@@ -31,3 +31,13 @@
 - RBAC: unchanged, the endpoint stays limited to System Admins.
 - Expensive tests in the area: none start a host for this subject; the three component test files stay at one render per
   wiring, and the rules of label and order are proven on the function.
+
+## Expensive tests moved down (maintainer decision D4, 2026-12-26)
+
+The figures of Refresh History were calculated inside the component, so 33 rendered tests (2.9 s) proved arithmetic. Before
+the fix, in a commit without a behaviour change, the arithmetic moves to `refreshHistoryFigures.ts` and its tests to
+functions; renders stay for loading, failure, empty history, choosing a unit, and one wiring check each. The three
+sibling test files are therefore changed files of this feature, not approved oracle files.
+
+A deleted unit takes its history with it (`TeamDeletedRefreshLogCleanupHandler`, and the clean-up at start for leftovers), so
+the stored level only ever stands in for a row in the moment between the two.

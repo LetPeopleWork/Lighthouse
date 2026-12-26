@@ -20,6 +20,24 @@ Create
 
 None.
 
+Lighthouse\.Frontend\/src\/pages\/Settings\/SystemInfo\/refreshHistoryUnits\.test\.ts
+
+Create
+
+None.
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/SystemInfo\/refreshHistoryFigures\.ts
+
+Create
+
+None.
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/SystemInfo\/refreshHistoryFigures\.test\.ts
+
+Create
+
+None.
+
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Contracts\/RefreshHistoryEntry\.cs
 
 Create
@@ -33,6 +51,36 @@ Extend
 None.
 
 Lighthouse\.Frontend\/src\/models\/SystemInfo\/RefreshLog\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/SystemInfo\/RefreshHistorySection\.test\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/SystemInfo\/RefreshHistorySection\.findings\.test\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/SystemInfo\/RefreshHistorySection\.skippedForecasts\.test\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/SystemInfo\/refreshFindingSentences\.test\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/RefreshHistoryChart\.tsx
 
 Extend
 
@@ -110,12 +158,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 #### Supports
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/RefreshHistorySaysTheLevelTest\.cs
-
-Lighthouse\.Frontend\/src\/pages\/Settings\/SystemInfo\/RefreshHistorySection\.test\.tsx
-
-Lighthouse\.Frontend\/src\/pages\/Settings\/SystemInfo\/RefreshHistorySection\.findings\.test\.tsx
-
-Lighthouse\.Frontend\/src\/pages\/Settings\/SystemInfo\/RefreshHistorySection\.skippedForecasts\.test\.tsx
 
 None.
 

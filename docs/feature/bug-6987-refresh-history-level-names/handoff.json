@@ -67,15 +67,24 @@
 "stimulus": "F7"
 },
 "supports": [
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshHistorySaysTheLevelTest.cs",
-"Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.test.tsx",
-"Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.findings.test.tsx",
-"Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.skippedForecasts.test.tsx"
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshHistorySaysTheLevelTest.cs"
 ],
 "targets": [
 {
 "change": "Create",
 "path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/refreshHistoryUnits.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/refreshHistoryUnits.test.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/refreshHistoryFigures.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/refreshHistoryFigures.test.ts"
 },
 {
 "change": "Create",
@@ -88,6 +97,26 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/models/SystemInfo/RefreshLog.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.test.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.findings.test.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.skippedForecasts.test.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/refreshFindingSentences.test.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Charts/RefreshHistoryChart.tsx"
 },
 {
 "change": "Extend",
