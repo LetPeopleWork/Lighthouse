@@ -198,6 +198,23 @@ describe("Editing a report", () => {
 		expect(queryClient.getQueryState(anotherReport)?.isInvalidated).toBe(false);
 	});
 
+	// The steps before this one are locked and always complete; this one is not.
+	it("cannot save a report showing no metric", async () => {
+		await openTheEditWizard(
+			aReportService({
+				getReport: vi
+					.fn()
+					.mockResolvedValue(
+						theEngagementStartReport({ shownMetricKeys: ["cycle-time"] }),
+					),
+			}),
+		);
+
+		await userEvent.click(await theMetricBox("Cycle Time"));
+
+		expect(await theSaveButton()).toBeDisabled();
+	});
+
 	// Another Team Admin saved a change after this wizard was opened.
 	it("says the report was changed by someone else when the save comes too late, keeping the edit", async () => {
 		await openTheEditWizard(
