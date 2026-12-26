@@ -4,7 +4,7 @@ using Lighthouse.Backend.Models.Reports;
 
 namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
 {
-    /// <summary>One report in a list.</summary>
+    /// <summary>One report in a list. Its unit's name is filled only in a list across units.</summary>
     public class ReportSummaryType : ObjectType<ReportSummary>
     {
         protected override void Configure(IObjectTypeDescriptor<ReportSummary> descriptor)
@@ -16,7 +16,6 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
             descriptor.Field(report => report.CreatedOn);
             descriptor.Field(report => report.OwnerLevel).Name("level");
             descriptor.Field(report => report.OwnerId).Name("number");
-            // Named in a list across units only; a unit's own list says which unit it is by where it is asked.
             descriptor.Field(report => report.OwnerName).Name("unitName");
 
             // The value is already read with the report, so it does not count against the limit of one request.

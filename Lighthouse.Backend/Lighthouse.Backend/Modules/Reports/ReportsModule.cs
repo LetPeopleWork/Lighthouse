@@ -3,6 +3,7 @@ using Lighthouse.Backend.Modules.Reports.Adapters.GraphQl;
 using Lighthouse.Backend.Modules.Reports.Adapters.Persistence;
 using Lighthouse.Backend.Modules.Reports.Application.Metrics;
 using Lighthouse.Backend.Modules.Reports.Application;
+using Lighthouse.Backend.Modules.Reports.Domain;
 
 namespace Lighthouse.Backend.Modules.Reports
 {
@@ -36,9 +37,13 @@ namespace Lighthouse.Backend.Modules.Reports
         }
 
         // Who asks is read from the request, which only the host can do, so it hands in how.
-        public static IServiceCollection AddReportCallerRights<TRights>(this IServiceCollection serviceCollection)
+        public static IServiceCollection AddReportCallerRights<TRights, TNoteCallers>(this IServiceCollection serviceCollection)
             where TRights : class, IReportCallerRights
-            => serviceCollection.AddScoped<IReportCallerRights, TRights>();
+            where TNoteCallers : class, IReportNoteCallerSource
+            => serviceCollection
+                .AddScoped<CallerReadsInTurn>()
+                .AddScoped<IReportCallerRights, TRights>()
+                .AddScoped<IReportNoteCallerSource, TNoteCallers>();
 
         public static IRequestExecutorBuilder AddReportsToSchema(this IRequestExecutorBuilder schema)
             => schema

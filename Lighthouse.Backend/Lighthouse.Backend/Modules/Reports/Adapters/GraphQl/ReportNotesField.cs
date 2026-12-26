@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         // Taken from the request's services, never as a parameter: a query field's parameters come from services of its own,
         // where nobody has said who asks.
         internal static Task<ReportNoteCaller> WhoWrites(IResolverContext context)
-            => context.RequestServices.GetRequiredService<IReportCallerRights>().NoteCaller(context.RequestAborted);
+            => context.RequestServices.GetRequiredService<IReportNoteCallerSource>().NoteCaller(context.RequestAborted);
 
         // The schema is also built without a running app, where a parameter of this type would be taken for an argument.
         internal static ILighthouseClock ClockOf(IResolverContext context)
