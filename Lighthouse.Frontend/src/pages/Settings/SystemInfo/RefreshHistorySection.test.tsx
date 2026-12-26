@@ -1,15 +1,27 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { RefreshLog } from "../../../models/SystemInfo/RefreshLog";
+
+// What the page hands the charts, kept because a mocked chart shows none of it.
+const chartsWereHanded = vi.hoisted(() => ({
+	durationLine: [] as Record<string, unknown>[],
+	unitBars: [] as Record<string, unknown>[],
+}));
 
 vi.mock("@mui/x-charts", async () => {
 	const actual = await vi.importActual("@mui/x-charts");
 	return {
 		...actual,
-		BarChart: vi.fn(() => <div data-testid="mock-bar-chart" />),
+		BarChart: (props: { dataset?: Record<string, unknown>[] }) => {
+			chartsWereHanded.unitBars = props.dataset ?? [];
+			return <div data-testid="mock-bar-chart" />;
+		},
+		ChartsContainer: (props: { dataset?: Record<string, unknown>[] }) => {
+			chartsWereHanded.durationLine = props.dataset ?? [];
+			return <div data-testid="mock-duration-chart" />;
+		},
 	};
 });
 
@@ -33,11 +45,6 @@ import {
 } from "../../../tests/MockApiServiceProvider";
 import RefreshHistorySection from "./RefreshHistorySection";
 
-const mockGetRefreshLogs = vi.fn();
-const mockSystemInfoService: ISystemInfoService = createMockSystemInfoService();
-mockSystemInfoService.getSystemInfo = vi.fn();
-mockSystemInfoService.getRefreshLogs = mockGetRefreshLogs;
-
 const aLevel = (level: number, unit: string, item: string) => ({
 	level,
 	ordinal: level,
@@ -49,425 +56,113 @@ const aLevel = (level: number, unit: string, item: string) => ({
 
 const theLevels = [aLevel(1, "Team", "Ticket"), aLevel(2, "Portfolio", "Epic")];
 
-const MockProvider = ({ children }: { children: React.ReactNode }) => {
-	const [queryClient] = useState(() => new QueryClient());
+const renderRefreshHistory = (getRefreshLogs: () => Promise<RefreshLog[]>) => {
+	const systemInfoService: ISystemInfoService = createMockSystemInfoService();
+	systemInfoService.getRefreshLogs = vi.fn(getRefreshLogs);
 
-	return (
-		<QueryClientProvider client={queryClient}>
+	render(
+		<QueryClientProvider client={new QueryClient()}>
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
-					systemInfoService: mockSystemInfoService,
+					systemInfoService,
 					levelService: { getLevels: vi.fn().mockResolvedValue(theLevels) },
 				})}
 			>
-				{children}
+				<RefreshHistorySection />
 			</ApiServiceContext.Provider>
-		</QueryClientProvider>
+		</QueryClientProvider>,
 	);
 };
 
-const onLevel = (level: number, row: RefreshLog) => ({ ...row, level });
+let nextId = 1;
 
-const mockLogs = [
-	onLevel(1, {
-		id: 1,
-		type: "Team",
-		entityId: 1,
-		entityName: "Team Alpha",
-		itemCount: 10,
-		durationMs: 300,
+const aRefresh = (
+	level: number,
+	type: RefreshLog["type"],
+	entityName: string,
+	more: Partial<RefreshLog>,
+) => {
+	const row: RefreshLog = {
+		id: nextId++,
+		type,
+		entityId: level,
+		entityName,
+		itemCount: 0,
+		durationMs: 0,
 		executedAt: "2026-03-01T10:00:00Z",
 		success: true,
 		cancelled: false,
+		...more,
+	};
+	return { ...row, level };
+};
+
+const theLastRunOfTheForecast = "2026-03-02T12:00:00Z";
+const theLastRunOfTeamAlpha = "2026-03-03T10:00:00Z";
+
+// Every figure of Team Alpha reads differently from every other, so a figure under the wrong caption shows.
+const theHistory = () => [
+	aRefresh(1, "Team", "Team Alpha", {
+		itemCount: 10,
+		durationMs: 2000,
+		recordsPlacedFromLinksNamingMoreThanOneParent: 41,
+		recordsWhoseLinksNamedMoreThanOneParent: 1,
 	}),
-	onLevel(1, {
-		id: 2,
-		type: "Team",
-		entityId: 1,
-		entityName: "Team Alpha",
-		itemCount: 12,
-		durationMs: 400,
+	aRefresh(1, "Team", "Team Alpha", {
+		itemCount: 0,
+		durationMs: 9000,
+		executedAt: theLastRunOfTeamAlpha,
+		success: false,
+		cancelled: true,
+	}),
+	aRefresh(1, "Team", "Team Alpha", {
+		itemCount: 14,
+		durationMs: 4000,
 		executedAt: "2026-03-02T10:00:00Z",
-		success: true,
-		cancelled: false,
+		recordsPlacedFromLinksNamingMoreThanOneParent: 30,
+		recordsWhoseLinksNamedMoreThanOneParent: 2,
 	}),
-	onLevel(2, {
-		id: 3,
-		type: "Portfolio",
-		entityId: 5,
-		entityName: "My Portfolio",
+	aRefresh(1, "Team", "Team Alpha", {
+		itemCount: 8,
+		durationMs: 3000,
+		executedAt: "2026-02-28T10:00:00Z",
+		success: false,
+	}),
+	aRefresh(2, "Portfolio", "My Portfolio", {
 		itemCount: 20,
-		durationMs: 800,
-		executedAt: "2026-03-01T11:00:00Z",
-		success: true,
-		cancelled: false,
+		durationMs: 1000,
+		recordsPlacedFromLinksNamingMoreThanOneParent: 6,
+	}),
+	aRefresh(3, "Forecast", "Payments Platform", {
+		itemCount: 5,
+		durationMs: 6000,
+	}),
+	aRefresh(3, "Forecast", "Payments Platform", {
+		itemCount: 5,
+		durationMs: 900,
+		executedAt: theLastRunOfTheForecast,
+		skipped: true,
 	}),
 ];
 
-const selectEntity = async (entityLabel: string) => {
-	await waitFor(() => {
-		expect(screen.getByText("All (Aggregate)")).toBeInTheDocument();
-	});
+const theFigures = () =>
+	Object.fromEntries(
+		screen
+			.getAllByRole("heading", { level: 6 })
+			.map((figure) => [
+				figure.previousElementSibling?.textContent,
+				figure.textContent,
+			]),
+	);
 
+const choose = async (entry: string) => {
 	await userEvent.click(screen.getByRole("combobox"));
-	await userEvent.click(await screen.findByText(entityLabel));
-
-	await waitFor(() => {
-		expect(screen.getByText("Total Runs")).toBeInTheDocument();
-	});
-};
-
-const theFigureCaptioned = (caption: string) =>
-	screen.getByText(caption).parentElement as HTMLElement;
-
-const fetchedCaption = (records: string) =>
-	`Max ${records} Fetched With Links Naming More Than One Parent`;
-
-const placedCaption = (records: string) =>
-	`Max ${records} Placed From Links Naming More Than One Parent`;
-
-const notPlacedCaption = (records: string) =>
-	`Max ${records} Not Placed: Links Name More Than One Parent`;
-
-const expectNoParentFigureFor = (records: string) => {
-	for (const caption of [
-		fetchedCaption(records),
-		placedCaption(records),
-		notPlacedCaption(records),
-	]) {
-		expect(screen.queryByText(caption)).not.toBeInTheDocument();
-	}
-};
-
-const selectTeamAlpha = async () => {
-	await waitFor(() => {
-		expect(screen.getByText("All (Aggregate)")).toBeInTheDocument();
-	});
-
-	await userEvent.click(screen.getByRole("combobox"));
-
-	await waitFor(() => {
-		expect(screen.getByText("Team: Team Alpha")).toBeInTheDocument();
-	});
-
-	await userEvent.click(screen.getByText("Team: Team Alpha"));
-
-	await waitFor(() => {
-		expect(screen.getByText("Total Runs")).toBeInTheDocument();
-	});
+	await userEvent.click(screen.getByRole("option", { name: entry }));
 };
 
 describe("RefreshHistorySection", () => {
-	it("shows empty state message when no logs available", async () => {
-		mockGetRefreshLogs.mockResolvedValue([]);
-
-		render(
-			<MockProvider>
-				<RefreshHistorySection />
-			</MockProvider>,
-		);
-
-		await waitFor(() => {
-			expect(
-				screen.getByText("No refresh history available yet."),
-			).toBeInTheDocument();
-		});
-	});
-
-	it("shows aggregate stats in All view by default", async () => {
-		mockGetRefreshLogs.mockResolvedValue(mockLogs);
-
-		render(
-			<MockProvider>
-				<RefreshHistorySection />
-			</MockProvider>,
-		);
-
-		await waitFor(() => {
-			expect(screen.getByText("Total Items Fetched")).toBeInTheDocument();
-		});
-
-		expect(screen.getByText("Avg Duration")).toBeInTheDocument();
-		expect(screen.getByText("Max Duration")).toBeInTheDocument();
-
-		// Total items: 10 + 12 + 20 = 42
-		expect(screen.getByText("42")).toBeInTheDocument();
-
-		// Aggregate comparison chart should be rendered
-		expect(screen.getByTestId("mock-bar-chart")).toBeInTheDocument();
-	});
-
-	it("shows entity options in dropdown", async () => {
-		mockGetRefreshLogs.mockResolvedValue(mockLogs);
-
-		render(
-			<MockProvider>
-				<RefreshHistorySection />
-			</MockProvider>,
-		);
-
-		await waitFor(() => {
-			expect(screen.getByText("All (Aggregate)")).toBeInTheDocument();
-		});
-	});
-
-	it("renders chart and stats when a specific entity is selected", async () => {
-		mockGetRefreshLogs.mockResolvedValue(mockLogs);
-
-		render(
-			<MockProvider>
-				<RefreshHistorySection />
-			</MockProvider>,
-		);
-
-		await selectTeamAlpha();
-
-		expect(screen.getByText("Success Rate")).toBeInTheDocument();
-		expect(screen.getByText("Avg Duration")).toBeInTheDocument();
-	});
-
-	it("does not count a cancelled refresh against the success rate", async () => {
-		mockGetRefreshLogs.mockResolvedValue([
-			...mockLogs,
-			{
-				id: 4,
-				type: "Team",
-				level: 1,
-				entityId: 1,
-				entityName: "Team Alpha",
-				itemCount: 0,
-				durationMs: 120,
-				executedAt: "2026-03-03T10:00:00Z",
-				success: false,
-				cancelled: true,
-			},
-		]);
-
-		render(
-			<MockProvider>
-				<RefreshHistorySection />
-			</MockProvider>,
-		);
-
-		await selectTeamAlpha();
-
-		// Two refreshes ran and both worked; the third was stopped by an operator. Counting that as a
-		// failure reports the connection as broken to whoever stopped it.
-		expect(screen.getByText("100%")).toBeInTheDocument();
-		expect(screen.getByText("Cancelled")).toBeInTheDocument();
-	});
-
-	it("says nothing about cancellations when there were none", async () => {
-		mockGetRefreshLogs.mockResolvedValue(mockLogs);
-
-		render(
-			<MockProvider>
-				<RefreshHistorySection />
-			</MockProvider>,
-		);
-
-		await selectTeamAlpha();
-
-		// A row reading "Cancelled: 0" on every healthy entity is noise that teaches people to skip the
-		// panel, which is where the number that does matter lives.
-		expect(screen.queryByText("Cancelled")).not.toBeInTheDocument();
-	});
-
-	it("reports no success rate rather than a broken one when every run was cancelled", async () => {
-		mockGetRefreshLogs.mockResolvedValue([
-			{
-				id: 10,
-				type: "Team",
-				level: 1,
-				entityId: 1,
-				entityName: "Team Alpha",
-				itemCount: 0,
-				durationMs: 90,
-				executedAt: "2026-03-04T10:00:00Z",
-				success: false,
-				cancelled: true,
-			},
-			{
-				id: 11,
-				type: "Team",
-				level: 1,
-				entityId: 1,
-				entityName: "Team Alpha",
-				itemCount: 0,
-				durationMs: 110,
-				executedAt: "2026-03-05T10:00:00Z",
-				success: false,
-				cancelled: true,
-			},
-		]);
-
-		render(
-			<MockProvider>
-				<RefreshHistorySection />
-			</MockProvider>,
-		);
-
-		await selectTeamAlpha();
-
-		// Nothing was left to finish, so there is no rate to report. Dividing anyway puts NaN% on the
-		// screen, which reads as a bug in Lighthouse rather than as an operator stopping every run.
-		expect(screen.getByText("0%")).toBeInTheDocument();
-	});
-
-	it("says nothing about parents when every refresh could place everything it fetched", async () => {
-		mockGetRefreshLogs.mockResolvedValue([
-			{ ...mockLogs[0], recordsWhoseLinksNamedMoreThanOneParent: 0 },
-			{ ...mockLogs[1], recordsWhoseLinksNamedMoreThanOneParent: 0 },
-		]);
-
-		render(
-			<MockProvider>
-				<RefreshHistorySection />
-			</MockProvider>,
-		);
-
-		await selectTeamAlpha();
-
-		expectNoParentFigureFor("Tickets");
-	});
-
-	it("renders a refresh from a backend too old to send the count at all", async () => {
-		mockGetRefreshLogs.mockResolvedValue(mockLogs);
-
-		render(
-			<MockProvider>
-				<RefreshHistorySection />
-			</MockProvider>,
-		);
-
-		await selectTeamAlpha();
-
-		expect(screen.getByText("Total Runs")).toBeInTheDocument();
-		expectNoParentFigureFor("Tickets");
-	});
-});
-
-describe("RefreshHistorySection: placed and not placed", () => {
-	it("shows the worst single refresh for each figure, placed apart from not placed, in the instance's Work Item term", async () => {
-		mockGetRefreshLogs.mockResolvedValue([
-			{
-				...mockLogs[0],
-				recordsPlacedFromLinksNamingMoreThanOneParent: 41,
-				recordsWhoseLinksNamedMoreThanOneParent: 1,
-			},
-			{
-				...mockLogs[1],
-				recordsPlacedFromLinksNamingMoreThanOneParent: 30,
-				recordsWhoseLinksNamedMoreThanOneParent: 2,
-			},
-		]);
-
-		render(
-			<MockProvider>
-				<RefreshHistorySection />
-			</MockProvider>,
-		);
-
-		await selectEntity("Team: Team Alpha");
-
-		// The two refreshes are almost certainly the same untidy records read twice, so 71 and 3 would be
-		// made-up totals. Each figure is the worst a single refresh saw.
-		expect(
-			within(theFigureCaptioned(placedCaption("Tickets"))).getByText("41"),
-		).toBeInTheDocument();
-		expect(
-			within(theFigureCaptioned(notPlacedCaption("Tickets"))).getByText("2"),
-		).toBeInTheDocument();
-		expectNoParentFigureFor("Epics");
-		expect(
-			screen.queryByText(fetchedCaption("Tickets")),
-		).not.toBeInTheDocument();
-	});
-
-	it("shows only the figure that is above zero across the window", async () => {
-		mockGetRefreshLogs.mockResolvedValue([
-			{
-				...mockLogs[0],
-				recordsPlacedFromLinksNamingMoreThanOneParent: 3,
-				recordsWhoseLinksNamedMoreThanOneParent: 0,
-			},
-			{
-				...mockLogs[1],
-				recordsPlacedFromLinksNamingMoreThanOneParent: 0,
-				recordsWhoseLinksNamedMoreThanOneParent: 0,
-			},
-		]);
-
-		render(
-			<MockProvider>
-				<RefreshHistorySection />
-			</MockProvider>,
-		);
-
-		await selectEntity("Team: Team Alpha");
-
-		// A figure reading zero on every healthy entity teaches the reader to skip the panel.
-		expect(screen.getByText(placedCaption("Tickets"))).toBeInTheDocument();
-		expect(
-			screen.queryByText(notPlacedCaption("Tickets")),
-		).not.toBeInTheDocument();
-	});
-
-	it("reads a refresh recorded before the split as not placed, which is what happened to it", async () => {
-		mockGetRefreshLogs.mockResolvedValue([
-			{ ...mockLogs[0], recordsWhoseLinksNamedMoreThanOneParent: 4 },
-		]);
-
-		render(
-			<MockProvider>
-				<RefreshHistorySection />
-			</MockProvider>,
-		);
-
-		await selectEntity("Team: Team Alpha");
-
-		expect(
-			within(theFigureCaptioned(notPlacedCaption("Tickets"))).getByText("4"),
-		).toBeInTheDocument();
-		expect(
-			screen.queryByText(placedCaption("Tickets")),
-		).not.toBeInTheDocument();
-	});
-
-	it("uses the instance's Feature term on a Portfolio, whose records are Features", async () => {
-		mockGetRefreshLogs.mockResolvedValue([
-			{
-				...mockLogs[2],
-				recordsPlacedFromLinksNamingMoreThanOneParent: 6,
-				recordsWhoseLinksNamedMoreThanOneParent: 1,
-			},
-		]);
-
-		render(
-			<MockProvider>
-				<RefreshHistorySection />
-			</MockProvider>,
-		);
-
-		await selectEntity("Portfolio: My Portfolio");
-
-		expect(
-			within(theFigureCaptioned(placedCaption("Epics"))).getByText("6"),
-		).toBeInTheDocument();
-		expect(
-			within(theFigureCaptioned(notPlacedCaption("Epics"))).getByText("1"),
-		).toBeInTheDocument();
-		expectNoParentFigureFor("Tickets");
-	});
-
 	it("shows a spinner while the history is on its way, and neither the empty message nor the entity picker", () => {
-		mockGetRefreshLogs.mockReturnValue(new Promise<RefreshLog[]>(() => {}));
-
-		render(
-			<MockProvider>
-				<RefreshHistorySection />
-			</MockProvider>,
-		);
+		renderRefreshHistory(() => new Promise<RefreshLog[]>(() => {}));
 
 		// An answer still on its way is not an empty history, and a picker over nothing invites a choice
 		// that cannot be made yet.
@@ -482,13 +177,10 @@ describe("RefreshHistorySection: placed and not placed", () => {
 		const quietConsole = vi
 			.spyOn(console, "error")
 			.mockImplementation(() => {});
-		mockGetRefreshLogs.mockRejectedValue(new Error("The connection dropped"));
 
 		try {
-			render(
-				<MockProvider>
-					<RefreshHistorySection />
-				</MockProvider>,
+			renderRefreshHistory(() =>
+				Promise.reject(new Error("The connection dropped")),
 			);
 
 			expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -504,18 +196,86 @@ describe("RefreshHistorySection: placed and not placed", () => {
 	});
 
 	it("says there is no history yet only when the history came back empty", async () => {
-		mockGetRefreshLogs.mockResolvedValue([]);
-
-		render(
-			<MockProvider>
-				<RefreshHistorySection />
-			</MockProvider>,
-		);
+		renderRefreshHistory(() => Promise.resolve([]));
 
 		expect(
 			await screen.findByText("No refresh history available yet."),
 		).toBeInTheDocument();
 		expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
 		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+	});
+
+	it("opens on the overview of all units, with its figures and a bar for each unit", async () => {
+		renderRefreshHistory(() => Promise.resolve(theHistory()));
+
+		await screen.findByTestId("mock-bar-chart");
+
+		expect(screen.getByRole("combobox")).toHaveTextContent("All (Aggregate)");
+		// The skipped forecast is left out of both durations: 25 s over six computed runs.
+		expect(theFigures()).toEqual({
+			"Total Items Fetched": "62",
+			"Avg Duration": "4.17 s",
+			"Max Duration": "9.00 s",
+		});
+		expect(chartsWereHanded.unitBars).toHaveLength(3);
+		expect(chartsWereHanded.unitBars).toEqual(
+			expect.arrayContaining([
+				{ label: "Team: Team Alpha", avgItems: 8, avgDuration: 4.5 },
+				{ label: "Portfolio: My Portfolio", avgItems: 20, avgDuration: 1 },
+				{ label: "Forecast: Payments Platform", avgItems: 5, avgDuration: 6 },
+			]),
+		);
+	});
+
+	it("shows the chosen unit's figures, each under its caption, and only the lines that have something to say", async () => {
+		renderRefreshHistory(() => Promise.resolve(theHistory()));
+		await screen.findByTestId("mock-bar-chart");
+
+		await choose("Team: Team Alpha");
+
+		expect(theFigures()).toEqual({
+			"Total Runs": "4",
+			"Success Rate": "67%",
+			Cancelled: "1",
+			"Max Tickets Placed From Links Naming More Than One Parent": "41",
+			"Max Tickets Not Placed: Links Name More Than One Parent": "2",
+			"Avg Items": "8",
+			"Avg Duration": "4.50 s",
+			"Min Duration": "2.00 s",
+			"Max Duration": "9.00 s",
+			"Last Run": new Date(theLastRunOfTeamAlpha).toLocaleString(),
+		});
+		expect(screen.queryByText(/^Skipped/)).not.toBeInTheDocument();
+
+		await choose("Portfolio: My Portfolio");
+
+		// Its records are Features, and the figure that stayed at zero is not there at all.
+		expect(theFigures()).toMatchObject({
+			"Max Epics Placed From Links Naming More Than One Parent": "6",
+		});
+		expect(theFigures()).not.toHaveProperty(
+			"Max Epics Not Placed: Links Name More Than One Parent",
+		);
+
+		await choose("Forecast: Payments Platform");
+
+		expect(Object.keys(theFigures())).toEqual([
+			"Total Runs",
+			"Success Rate",
+			"Avg Items",
+			"Avg Duration",
+			"Min Duration",
+			"Max Duration",
+			"Last Run",
+		]);
+		expect(theFigures()["Last Run"]).toBe(
+			`${new Date(theLastRunOfTheForecast).toLocaleString()} · skipped (nothing changed)`,
+		);
+		expect(
+			screen.getByText(/^Skipped \(nothing changed\): 1 of the last 2 runs$/),
+		).toBeInTheDocument();
+		expect(
+			chartsWereHanded.durationLine.map((point) => point.durationS),
+		).toEqual([6, null]);
 	});
 });

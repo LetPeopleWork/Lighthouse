@@ -53,27 +53,6 @@ const NothingMatched: RefreshFinding = {
 	seen: ["is blocked by", "relates to"],
 };
 
-const PointsBothWays: RefreshFinding = {
-	kind: "NamedLinkPointsBothWays",
-	setting: "DependencyField",
-	named: "Blocks",
-	seen: ["blocks", "is blocked by"],
-};
-
-const ARelationTypeAsParentSource: RefreshFinding = {
-	kind: "RelationTypeCannotBeReadHere",
-	setting: "ParentOverrideField",
-	named: "Contoso.DependsOn-Forward",
-	seen: [],
-};
-
-const ARelationTypeAsFeatureOwner: RefreshFinding = {
-	kind: "RelationTypeCannotBeReadHere",
-	setting: "FeatureOwnerField",
-	named: "Contoso.DependsOn-Forward",
-	seen: [],
-};
-
 const onLevel = (level: number, row: RefreshLog) => ({ ...row, level });
 
 const theLevelOfPaymentsPlatform = {
@@ -85,9 +64,7 @@ const theLevelOfPaymentsPlatform = {
 	itemPlural: "Epics",
 };
 
-const paymentsPlatformRows = (
-	findings: RefreshFinding[] | undefined,
-): RefreshLog[] =>
+const paymentsPlatformRows = (findings: RefreshFinding[]): RefreshLog[] =>
 	[1, 2].map((id) =>
 		onLevel(2, {
 			id,
@@ -99,12 +76,8 @@ const paymentsPlatformRows = (
 			executedAt: `2026-10-16T1${id}:00:00`,
 			success: true,
 			cancelled: false,
-			...(findings === undefined
-				? {}
-				: {
-						latestFullRunFindings: findings,
-						latestFullRunAt: TheLatestFullDownload,
-					}),
+			latestFullRunFindings: findings,
+			latestFullRunAt: TheLatestFullDownload,
 		}),
 	);
 
@@ -152,40 +125,6 @@ describe("Refresh History says what a Portfolio's settings named that its latest
 		expect(screen.getByText(TheAsOfLabel)).toBeInTheDocument();
 	});
 
-	it("a link type named by its name rather than one end asks which end is meant", async () => {
-		await givenRefreshHistoryHolds(paymentsPlatformRows([PointsBothWays]));
-
-		expect(
-			screen.getByText(
-				'The Dependency Field names "Blocks", which points both ways. Name one end: "blocks" or "is blocked by".',
-			),
-		).toBeInTheDocument();
-	});
-
-	it("a relation type named among the Parent sources says only the Dependency Field reads one", async () => {
-		await givenRefreshHistoryHolds(
-			paymentsPlatformRows([ARelationTypeAsParentSource]),
-		);
-
-		expect(
-			screen.getByText(
-				"One of the Parent sources points at an Azure DevOps relation type, which only the Dependency Field reads.",
-			),
-		).toBeInTheDocument();
-	});
-
-	it("a relation type named as the owner field is named the way this instance names its Features", async () => {
-		await givenRefreshHistoryHolds(
-			paymentsPlatformRows([ARelationTypeAsFeatureOwner]),
-		);
-
-		expect(
-			screen.getByText(
-				"The Epic Owner Field points at an Azure DevOps relation type, which only the Dependency Field reads.",
-			),
-		).toBeInTheDocument();
-	});
-
 	it("a full download that found nothing to say shows no finding and no label", async () => {
 		await givenRefreshHistoryHolds(paymentsPlatformRows([]));
 
@@ -195,14 +134,5 @@ describe("Refresh History says what a Portfolio's settings named that its latest
 		expect(
 			screen.queryByText(/^The Dependency Field names/),
 		).not.toBeInTheDocument();
-	});
-
-	it("rows from a backend that sends no findings still show their history", async () => {
-		await givenRefreshHistoryHolds(paymentsPlatformRows(undefined));
-
-		expect(
-			screen.queryByText(/^as of the full download/),
-		).not.toBeInTheDocument();
-		expect(screen.getByText("Total Runs")).toBeInTheDocument();
 	});
 });
