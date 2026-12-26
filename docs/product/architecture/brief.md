@@ -11246,7 +11246,7 @@ Workspace: `docs/feature/story-6358-s02-metrics-pilot/feature-delta.md`. **Targe
 
 - Root `Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/`, namespace `Lighthouse.Backend.Modules.FlowMetrics.<Layer>`, inside the one assembly.
 - `Domain`: `PercentileCalculator`, `XmRCalculator`, `SleRiskCalculator`, `BaselineValidationService`. Pure; depend on the kernel only.
-- `Application`: the two metrics-service ports with their records, `UnitMetrics`, which computes every metric for any unit from the item readers, throughput, cache and calculators, and the two metrics services per level, which forward to it (S07b, ADR-302), snapshot writers, series queries with the gap reconciler, history-filler ports, the snapshot-repository ports, and `Policies/` (recording, invalidation and demo backfill handlers).
+- `Application`: the two metrics-service ports with their records, `UnitMetrics`, which computes every metric for any unit from the item readers, throughput, cache and calculators, the classes for the sizes of a unit's items and for the answers only a leaf unit has, and the two metrics services per level, which only forward (S07b, ADR-302), snapshot writers, series queries with the gap reconciler, history-filler ports, the snapshot-repository ports, and `Policies/` (recording, invalidation and demo backfill handlers).
 - `Adapters`: `Background/OverTimeHistoryFiller` (hosted service), `Persistence/` (the three snapshot repositories).
 - Stay outside: the Metrics controllers (S12a), the entities and `Models/Metrics` DTOs (EF snapshot names, S04b and S12c), Delivery metric types (Promises), blocked-transition capture (Work Items), Program.cs registrations (same lines, order pinned).
 
