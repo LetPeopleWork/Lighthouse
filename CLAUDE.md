@@ -411,8 +411,12 @@ Two heavy runs side by side slow each other down several times over and produce 
 heavy run waits for its turn, whichever session, subagent or checkout starts it. Put this in front of the command:
 
 ```bash
-flock -o /storage/repos/Lighthouse/.nwave/heavy-run.lock <command>
+bash .claude/scripts/heavy-run.sh <command>
 ```
+
+It takes the lock `/storage/repos/Lighthouse/.nwave/heavy-run.lock` with `flock -o`, and lets the checkouts that this
+checkout's `.nwave/afk.json` lists under `priority` go first (`/afk` asks for them on entry). A checkout without the
+script calls `flock -o <lock> <command>` itself. Never put one inside the other: the run would wait for itself.
 
 - **Heavy:** `Test-Fast.ps1`, the architecture tests, any backend filter with more than a few hundred tests, the full
   `dotnet test`, `pnpm test`, `pnpm test --changed`, `pnpm build`, Stryker and E2E on a throwaway instance.
