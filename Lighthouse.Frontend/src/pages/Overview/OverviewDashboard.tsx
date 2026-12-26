@@ -73,7 +73,8 @@ const OverviewDashboard: React.FC = () => {
 	const { hasLevelAbove } = levels;
 	const unitListsChanged = useUnitListsChanged();
 	const teams = listOf(teamsRead) ?? NO_TEAMS;
-	const portfolios = listOf(portfoliosRead) ?? NO_PORTFOLIOS;
+	const knownPortfolios = listOf(portfoliosRead);
+	const portfolios = knownPortfolios ?? NO_PORTFOLIOS;
 	const [connections, setConnections] = useState<
 		IWorkTrackingSystemConnection[]
 	>([]);
@@ -126,6 +127,10 @@ const OverviewDashboard: React.FC = () => {
 
 	const hasConnections = connections.length > 0;
 	const hasTeams = teams.length > 0;
+	// An unknown list counts as empty, which would ask a finished installation to add a unit it already has.
+	// Without a Team that is the next step whatever the levels are, so only then need they not be known.
+	const canTellWhatIsMissing =
+		knownPortfolios !== undefined && (!hasTeams || !levels.isLoading);
 
 	const fetchConnections = useCallback(async () => {
 		try {
@@ -346,7 +351,7 @@ const OverviewDashboard: React.FC = () => {
 					</Alert>
 				)}
 
-				{rbac.isSystemAdmin && !connectionsRefused && (
+				{rbac.isSystemAdmin && !connectionsRefused && canTellWhatIsMissing && (
 					<Box sx={{ mt: 2 }}>
 						<OnboardingStepper
 							hasConnections={hasConnections}

@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { pageFreshQueryKey } from "../../hooks/pageFreshQueryKey";
 import type { ILevel } from "../../models/Levels/Level";
+import type { Portfolio } from "../../models/Portfolio/Portfolio";
 import { ApiServiceContext } from "../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../services/TerminologyContext";
 import {
@@ -37,6 +38,16 @@ const levelOne: ILevel = {
 	unitCount: 1,
 };
 
+const levelTwo: ILevel = {
+	level: 2,
+	ordinal: 2,
+	unitSingular: "Portfolio",
+	unitPlural: "Portfolios",
+	itemSingular: "Feature",
+	itemPlural: "Features",
+	unitCount: 0,
+};
+
 const aTeam = {
 	id: 1,
 	name: "Payments",
@@ -56,14 +67,29 @@ const aTeam = {
 
 const neverAnswered = () => new Promise<never>(() => {});
 
-type Levels = () => Promise<ILevel[]>;
+/** An answer the test gives when it is ready to. */
+const answeredLater = <T,>() => {
+	let resolve: (answer: T) => void = () => {};
+	const promise = new Promise<T>((settle) => {
+		resolve = settle;
+	});
+	return { promise, resolve };
+};
 
-/** The Overview of an installation with one Team and no Portfolio, whose levels read answers as given. */
-const openTheOverview = (levels: Levels) => {
+type Levels = () => Promise<ILevel[]>;
+type Portfolios = () => Promise<Portfolio[]>;
+
+const noPortfolios: Portfolios = () => Promise.resolve([]);
+
+/** The Overview of an installation with one Team, whose levels and Portfolios reads answer as given. */
+const openTheOverview = (
+	levels: Levels,
+	portfolios: Portfolios = noPortfolios,
+) => {
 	const levelService = createMockLevelService();
 	levelService.getLevels = vi.fn(levels);
 	const portfolioService = createMockPortfolioService();
-	portfolioService.getPortfolios = vi.fn().mockResolvedValue([]);
+	portfolioService.getPortfolios = vi.fn(portfolios);
 	const teamService = createMockTeamService();
 	teamService.getTeams = vi.fn().mockResolvedValue([aTeam]);
 	const workTrackingSystemService = createMockWorkTrackingSystemService();
@@ -144,5 +170,52 @@ describe("OverviewDashboard with the Teams only", () => {
 		await screen.findAllByText("Add Team");
 
 		twoLevelLookShown();
+	});
+});
+
+/**
+ * Get Started counts the units, so before they are known it would tell a finished installation to add the unit it
+ * already has, and vanish a moment later.
+ */
+describe("Get Started on the OverviewDashboard", () => {
+	const bothLevels = () => Promise.resolve([levelOne, levelTwo]);
+	const getStarted = () => screen.queryByTestId("onboarding-stepper");
+
+	it("stays hidden until the units above the Teams have arrived", async () => {
+		const portfolios = answeredLater<Portfolio[]>();
+		openTheOverview(bothLevels, () => portfolios.promise);
+
+		await screen.findByText("Payments");
+		expect(getStarted()).not.toBeInTheDocument();
+
+		await act(async () => portfolios.resolve([]));
+		expect(await screen.findByTestId("onboarding-stepper")).toBeVisible();
+	});
+
+	it("stays hidden until the levels have arrived", async () => {
+		const levels = answeredLater<ILevel[]>();
+		openTheOverview(() => levels.promise);
+
+		await screen.findByText("Payments");
+		expect(getStarted()).not.toBeInTheDocument();
+
+		await act(async () => levels.resolve([levelOne, levelTwo]));
+		expect(await screen.findByTestId("onboarding-stepper")).toBeVisible();
+	});
+
+	it("stays hidden when the units above the Teams could not be loaded", async () => {
+		const { queryClient } = openTheOverview(bothLevels, () =>
+			Promise.reject(new Error("outage")),
+		);
+
+		await screen.findByText("Payments");
+		await waitFor(() =>
+			expect(
+				queryClient.getQueryState(pageFreshQueryKey(["units-of-level", 2]))
+					?.status,
+			).toBe("error"),
+		);
+
+		expect(getStarted()).not.toBeInTheDocument();
 	});
 });
