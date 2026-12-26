@@ -1,6 +1,6 @@
 # ADR-299: A report stores its parts, their settings and their order in its payload, and the shown list keeps deciding what is shown
 
-- **Status**: Proposed (2026-12-23, DESIGN of epic-6707-report-parts)
+- **Status**: Accepted (2026-12-26, by the maintainer; proposed 2026-12-23, DESIGN of epic-6707-report-parts)
 - **Date**: 2026-12-23
 - **Feature**: epic-6707-report-parts (ADO Epic #6707, Stories #6956, #6957, #6958)
 - **Deciders**: the maintainer (what a part is, decisions P1 to P14); the solution architect (the stored form)
@@ -136,7 +136,7 @@ the parts are still there, and the user can move them after upgrading.
 - **Cost**: what a report shows is read from two places, the shown list and `parts`. `ReportParts` and one answer hide
   that from every reader.
 - **Cost**: a stored word such as `median` is now a promise. Renaming a number of a metric needs care.
-- The OpenAPI document changes by additions only (ADR-297).
+- The new members are in the GraphQL schema only (ADR-301). The REST answer and the OpenAPI document do not change.
 
 ## Enforcement
 

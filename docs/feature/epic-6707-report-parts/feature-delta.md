@@ -4,7 +4,7 @@
 directions and the maintainer's decisions R1 to R20: `docs/feature/initiative-6935-reports-from-parts/`.
 
 **Waves**: DISCUSS (2026-12-23), reviewed once: conditionally approved, all findings worked in. DESIGN (2026-12-23): reviewed once,
-conditionally approved, all findings worked in. DEVOPS (2026-12-23): done. Next: the session under "Before DELIVER", then DELIVER.
+conditionally approved, all findings worked in. DEVOPS (2026-12-23): done. Checked against GraphQL (2026-12-26). Next: DELIVER, once Story #6970 is done.
 
 **One line**: a Then & Now report is made of parts. Its creator chooses which numbers each part shows, in which order the
 parts come, and whether the notes are printed.
@@ -148,7 +148,7 @@ last-day values; a link from the PDF back to Lighthouse (P14).
 | UI surface (ADR-271) | The Reports tab of a unit and the wizard, already in their target place |
 | Improvement backlog | Checked 2026-12-23 across Epics #6508, #6509, #6713 and #6808 by title. No open item needs to come first; #6715 (closed sets of values become enums) touches the same kind of code and can follow |
 
-## Wave: DESIGN / Decisions (2026-12-23, Proposed)
+## Wave: DESIGN / Decisions (2026-12-23, accepted 2026-12-26 with the corrections under "Before DELIVER")
 
 Records: ADR-299 (how parts are stored), ADR-300 (the print page may read the notes).
 
@@ -325,7 +325,7 @@ One nwdes feature, three slices, one per Story, in this order.
 
 New backend scenarios go to `Tests/Acceptance/ReportParts/`. No new host, container or E2E test.
 
-**Rigor, proposed**
+**Rigor** (V2)
 
 | Slice | Profile | Why |
 |---|---|---|
@@ -377,32 +377,38 @@ back to an older version is covered in ADR-299.
 holds a list; check in that Story that PostHog can count its words one by one. The same Story updates
 `docs/settings/usagedata.md`: the row "A report was created" and the table of fields.
 
-**Next: DELIVER**, only when the maintainer says so. It starts with the session below.
+**Next: DELIVER**, only when the maintainer says so. What was settled before it is below.
 
-## Before DELIVER: one short session with the maintainer (noted 2026-12-26)
+## Before DELIVER: checked against GraphQL, decided by the maintainer (2026-12-26)
 
-Do this once Story #6970 (reports on GraphQL) is finished, and before the first oracle. The waves above were written on 2026-12-23
-against the REST answers, so parts of them are out of date.
+Checked against `main` at `4bd54e635`: all four slices of Story #6970 are built, its last review and EXAMINE are still open. **The
+design holds.** The stored form, the rules, the warning, the notes, usage data and the three slices stay as they are.
 
-**1. Bring the design up to date**
+**DELIVER starts only once Story #6970 is done and on `origin/main`.** If its last review changes code, check the table below again.
 
-- `parts` and `notesInPdf` go into the GraphQL schema only, not into a REST answer. A part's settings become a type per kind of
-  part. The four new refusal codes become members of `ReportRefusalReason`. See "For the features that follow" in
-  `docs/feature/epic-6959-graphql-foundation-and-reports/feature-delta.md`.
-- Replace what the design says about controllers, request types, `openapi/v1.json` and the row in `ReportsWireContractTest`.
-- Check every file it names against the code: Story #6970 moved report files and types in the frontend.
-- Check the test plan and the list of tests that start a host against the tests as they are after Story #6970.
-- How parts are stored (ADR-299) does not change.
+**Decisions of the maintainer**
 
-**2. Decisions the maintainer takes**
+| # | Decision |
+|---|---|
+| V1 | The sketches of the step, the header's warning and the notes in the PDF are approved as drawn under "DESIGN / Sketches" |
+| V2 | Rigor: slice 1 `thorough`, slice 2 `standard`, slice 3 `thorough` |
+| V3 | ADR-299 and ADR-300 are accepted, with the corrections below |
+| V4 | **Open:** the word a user reads for a part, in the step's heading and in the step's name ("Metrics & name" today). It must be settled before the first oracle, because the tests pin the text |
 
-| # | Question | Proposal |
+**Corrections. Where the sections above say something else, this table wins**
+
+| Topic | The design said | Now |
 |---|---|---|
-| 1 | Are the UI sketches approved: the step, the header's warning, the notes in the PDF? | As drawn under "DESIGN / Sketches" |
-| 2 | Which rigor per slice? | thorough, standard, thorough |
-| 3 | Are ADR-299 and ADR-300 accepted? | Both are "Proposed" |
+| Where the new fields are | In the REST answer and in `openapi/v1.json` | In the GraphQL schema only (`Lighthouse.Frontend/schema.graphql`). A part's settings are a type per kind of part |
+| `ReportRead` | EXTEND | REST sends this record as it is, so a member added to it would show up there. The parts and the notes choice reach GraphQL another way; the design record of slice 1 says how |
+| `ReportPart`, notes choice, offered part | `Models/Reports` | `Modules/Reports/Domain`, as Story #6970 found (its X7). `Models` may not reach into a module, so no record that stays in `Models/Reports` can hold them |
+| Controllers and REST request types | EXTEND | Not touched. A report created over REST gets the starting numbers; an edit over REST names no parts, so the stored ones stay (D6) |
+| GraphQL adapter | Not there yet | EXTEND `ReportDetails`, `NewReportInput`, `ReportEditInput`, `ReportTemplateMetricDetails`, `ReportCreationTemplateDetails`, `ReportChangeFields` |
+| The four refusals | `ReportRefusalCodes`, `reportRefusalCopy.ts` | Also members of `ReportRefusalReason`, and entries in `reportRefusalFailure.ts` |
+| Frontend types and schemas | `models/Reports/*.ts` with schemas | `src/modules/reports/models/`. The schemas are gone: a new field goes into `reportContentFragment.ts` and `reportAnswers.ts`; what can be chosen goes into `reportChangeDocuments.ts` and `reportsAcrossUnitsDocuments.ts` |
+| The header's lines | `ThenAndNowSummary.tsx`, `changeSummary.ts` | Also `unit/summaryLines.ts`, which now sorts out which lines are judged |
+| `bylineOf` | In the notes component | In `unit/reportNoteByline.ts`, which print code may import |
+| `getNotes` of the print page | A new read | `ReportsApi.getNotes` exists. Its cache key is in `useReportNotes.ts`, which print code may not import, so the key moves out first |
+| Row in `ReportsWireContractTest` | One row in slice 1 | None. The schema test in process covers the new fields |
+| Tests that start a host | Six classes | Still there; the plan for each stays |
 
-**3. To clear up:** the Epic carries the tag "Feedback Needed". Is an answer still awaited, or can the tag go?
-
-**Not needed first:** Story #6380 (constructor suppressions; none is in Reports) and Story #6378 (metrics composition; needed before
-Flow metrics move to GraphQL, #6963).

@@ -1,6 +1,6 @@
 # ADR-300: The print page may also read the notes of its report, and is ready only when it has them
 
-- **Status**: Proposed (2026-12-23, DESIGN of epic-6707-report-parts)
+- **Status**: Accepted (2026-12-26, by the maintainer; proposed 2026-12-23, DESIGN of epic-6707-report-parts)
 - **Date**: 2026-12-23
 - **Feature**: epic-6707-report-parts, Story #6958
 - **Changes**: decision 2 and decision 3 of [ADR-245](./adr-245-a-printed-report-is-its-own-chrome-less-route-that-prints-once-its-fresh-answer-is-ready.md)
@@ -22,7 +22,7 @@ they can write.
    every level. This is a commit of its own, before the notes, and changes nothing a user sees. A missing unit counts as
    a failed read, as today.
 3. **Notes are asked for only when the fresh report says they are printed, and only notes that arrived after this page
-   opened are printed.** The page shares the cache entry of the notes on screen, which may be five minutes old, so the rule
+   opened are printed.** The page shares the cache entry of the notes on screen (its key moves out of the on-screen hook, which stays forbidden here), which may be five minutes old, so the rule
    for the report (`isAFreshAnswer`) applies to the notes too. An older answer is held and never drawn, and a failed read
    wins over any notes in the cache. The page's own read has `staleTime: 0`. `refetchOnMount: "always"`, which the report
    read uses, is not enough here: the notes read is switched on only once the report is in, and at that moment TanStack
@@ -31,7 +31,7 @@ they can write.
    arrival time, error and whether they are being read. It decides in this order: the report, then the notes, then the
    other parts of the page.
    - **Failed or late notes are a failed report**, not a failed part of the page: `failedRetryable`, also when time runs
-     out with the report in hand and the notes missing. A 404 or 422 is `failedFinal`, as for the report. So a PDF of
+     out with the report in hand and the notes missing. A 404, a 422 or "not allowed" is `failedFinal`, as for the report. So a PDF of
      several reports names the report, because `failedPart` never does.
    - **Retry reads the notes again**, and the report too when that is what is missing. Today this Retry reads only the
      report. While notes are read again, the page prepares.
