@@ -7,7 +7,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const sourceRoot = resolve(here, "../../..");
 /** The kits tests are built from; they ship nowhere. */
 const testSupport = resolve(sourceRoot, "tests");
-const THE_SERVICE = "services/Api/ReportService.ts";
+const THE_API = "modules/reports/ReportsApi.ts";
 
 const productionSourcesUnder = (directory: string): string[] =>
 	readdirSync(directory).flatMap((entry) => {
@@ -25,7 +25,7 @@ const sourcesCalling = (member: string): string[] =>
 			new RegExp(String.raw`\.${member}\s*\(`).test(readFileSync(file, "utf8")),
 		)
 		.map((file) => relative(sourceRoot, file).replaceAll("\\", "/"))
-		.filter((file) => file !== THE_SERVICE);
+		.filter((file) => file !== THE_API);
 
 /**
  * A bulk run reads every report list again once it is over, created or not. One hook makes the call and does

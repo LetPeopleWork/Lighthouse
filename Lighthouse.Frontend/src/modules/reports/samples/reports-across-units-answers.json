@@ -1,0 +1,141 @@
+{
+	"list": {
+		"data": {
+			"reports": [
+				{
+					"id": 4,
+					"name": "Engagement start",
+					"templateKey": "then-and-now",
+					"createdOn": "2026-09-01",
+					"thenRebuildable": true,
+					"level": 1,
+					"number": 7,
+					"unitName": "Checkout 1-7"
+				},
+				{
+					"id": 5,
+					"name": "Made by a later version",
+					"templateKey": "signal",
+					"createdOn": "2026-09-01",
+					"thenRebuildable": null,
+					"level": 3,
+					"number": 12,
+					"unitName": "Checkout 3-12"
+				}
+			]
+		}
+	},
+	"options": {
+		"data": {
+			"reportCreationOptions": {
+				"today": "2026-10-02",
+				"minimumLengthDays": 14,
+				"templates": [
+					{
+						"templateKey": "then-and-now",
+						"metricKeys": {
+							"leaf": [
+								"cycle-time",
+								"throughput",
+								"wip",
+								"work-item-age",
+								"arrivals"
+							],
+							"upper": [
+								"cycle-time",
+								"throughput",
+								"wip",
+								"work-item-age",
+								"arrivals"
+							]
+						}
+					}
+				],
+				"units": [
+					{
+						"level": 1,
+						"number": 7,
+						"name": "Checkout 1-7",
+						"earliestStart": "2025-10-02"
+					},
+					{
+						"level": 3,
+						"number": 12,
+						"name": "Checkout 3-12",
+						"earliestStart": "2025-10-02"
+					}
+				]
+			}
+		}
+	},
+	"created": {
+		"data": {
+			"createReports": {
+				"outcomes": [
+					{
+						"level": 3,
+						"number": 12,
+						"unitName": null,
+						"reportId": null,
+						"refusal": { "reason": "NOT_ADMIN", "earliestStart": null }
+					},
+					{
+						"level": 1,
+						"number": 7,
+						"unitName": "Checkout 1-7",
+						"reportId": 6,
+						"refusal": null
+					}
+				],
+				"refusal": null
+			}
+		}
+	},
+	"outsideHistory": {
+		"data": {
+			"createReports": {
+				"outcomes": [
+					{
+						"level": 1,
+						"number": 7,
+						"unitName": "Checkout 1-7",
+						"reportId": null,
+						"refusal": {
+							"reason": "THEN_BEFORE_CUTOFF",
+							"earliestStart": "2025-10-02"
+						}
+					}
+				],
+				"refusal": null
+			}
+		}
+	},
+	"tooManyUnits": {
+		"data": {
+			"createReports": {
+				"outcomes": [],
+				"refusal": { "reason": "TOO_MANY", "earliestStart": null }
+			}
+		}
+	},
+	"removed": {
+		"data": {
+			"deleteReports": {
+				"outcomes": [
+					{ "reportId": 5, "removed": false, "reason": "NOT_ADMIN" },
+					{ "reportId": 4, "removed": true, "reason": null },
+					{ "reportId": 999, "removed": true, "reason": "ALREADY_GONE" }
+				],
+				"refusal": null
+			}
+		}
+	},
+	"tooManyReports": {
+		"data": {
+			"deleteReports": {
+				"outcomes": [],
+				"refusal": { "reason": "TOO_MANY", "earliestStart": null }
+			}
+		}
+	}
+}

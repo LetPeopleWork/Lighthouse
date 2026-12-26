@@ -1322,6 +1322,485 @@ None.
 ###### Obligations
 
 
+### S4
+
+##### Covers
+
+P5
+
+```text
+Somebody with no right, a viewer of two units on different levels and an admin open the page and ask for the choices to create
+```
+
+```text
+Empty lists, then only the two readable units and their reports, then all of them, each named with level, number and name; this also fails when the two page questions do not say who asks
+```
+
+```text
+Nobody sees the name or the reports of a unit they may not read
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportsAcrossUnitsOverGraphQlTest\.cs
+
+The\_page\_names\_and\_offers\_only\_the\_units\_each\_person\_may\_read
+
+None.
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P5
+
+P6
+
+```text
+The page, the choices, a creation with one unit not allowed, a window reaching past the kept history, a run of 51 and a removal with a report already gone are asked
+```
+
+```text
+The answers are the committed sample answers, a gone report reading as removed with its reason
+```
+
+```text
+The page shows the same names, types, days, values offered and reasons as today
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportsAcrossUnitsOverGraphQlTest\.cs
+
+The\_page\_and\_its\_runs\_are\_the\_sample\_answers\_the\_frontend\_is\_tested\_with
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+One creation names a unit not allowed, an allowed unit twice and a missing unit; an admin names a missing unit
+```
+
+```text
+One answer per distinct unit in the order asked, a missing unit told as today, one report stored only where allowed
+```
+
+```text
+One refusal does not stop the other units
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportsAcrossUnitsOverGraphQlTest\.cs
+
+A\_run\_answers\_each\_unit\_once\_in\_the\_order\_asked\_and\_creates\_only\_where\_it\_may
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+A removal names a report that may not be changed and an allowed one twice
+```
+
+```text
+One answer per report, the first stays stored, the second is gone
+```
+
+```text
+Only reports the person may change are removed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportsAcrossUnitsOverGraphQlTest\.cs
+
+A\_removal\_answers\_each\_report\_once\_and\_keeps\_what\_may\_not\_be\_removed
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+The free version creates for one unit, for 51 units and for none, then removes two reports
+```
+
+```text
+Each creation is refused as needing Premium and stores nothing; the removal works
+```
+
+```text
+Creating many needs Premium, removing many does not
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportsAcrossUnitsOverGraphQlTest\.cs
+
+The\_free\_version\_is\_refused\_a\_run\_before\_anything\_else\_is\_judged\_and\_may\_still\_remove
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+A creation names 51 units, then 50 units with one of them twice
+```
+
+```text
+The first is refused whole and stores nothing; the second answers 50 units
+```
+
+```text
+One run holds at most 50 units
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportsAcrossUnitsOverGraphQlTest\.cs
+
+A\_run\_holds\_fifty\_units\_each\_counted\_once\_and\_a\_longer\_one\_changes\_nothing
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+A removal sends 51 ids with one repeated, then 50 ids
+```
+
+```text
+The first is refused whole and removes nothing; the second answers 50 reports
+```
+
+```text
+One removal holds at most 50 reports
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportsAcrossUnitsOverGraphQlTest\.cs
+
+A\_removal\_holds\_fifty\_ids\_as\_sent\_and\_a\_longer\_one\_removes\_nothing
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+A creation without units, with level zero, or with 51 units and no windows, and a removal without ids are sent
+```
+
+```text
+Each is an invalid request with the text used today, and nothing is stored
+```
+
+```text
+A mistaken request changes nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportsAcrossUnitsOverGraphQlTest\.cs
+
+A\_run\_the\_app\_never\_sends\_is\_a\_mistake\_of\_the\_caller
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+The committed API description is read
+```
+
+```text
+All 19 report addresses are listed and every operation on them is marked deprecated
+```
+
+```text
+A script author sees that the old addresses are deprecated; they still answer
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportsAcrossUnitsOverGraphQlTest\.cs
+
+Every\_REST\_address\_of\_reports\_is\_marked\_deprecated
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+P5
+
+P6
+
+```text
+The page's reading port is fed the committed answers, a whole refusal, a refused access and a lost connection
+```
+
+```text
+Today's shapes and variables are produced, and each failure is the error the page words today
+```
+
+```text
+A failed request looks on the page as it does today
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/ReportsApiAcrossUnits\.test\.ts
+
+The reports of every unit
+
+```text
+A refusal reached the screen with another problem code than today; the screen shows one failure look for any error of these runs, and the reason table has its own test
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+The production sources are searched for callers of the bulk runs
+```
+
+```text
+Only the creation hook and the removal hook call them; already satisfied and kept green
+```
+
+```text
+Report lists are read again after every run
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/all\/reportsPage\.enforcement\.test\.ts
+
+only the bulk creation hook asks the server to create reports in bulk
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+The compiled Reports types are compared with the listed rows
+```
+
+```text
+Every new type has its row with file and layer
+```
+
+```text
+The module stays mapped
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReportsMembershipArchUnitTest\.cs
+
+TheReportsTypesInTheCompiledCode\_AreExactlyTheTypesTheMapListsToMove\_EachFoundOnce
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+Every field of the built schema is checked for a declaration of access
+```
+
+```text
+No field is without one
+```
+
+```text
+No field is open by omission
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/EveryActionDeclaresItsAccessArchitectureTest\.cs
+
+EveryFieldOfTheProductionSchemaDeclaresItsAccess
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+The module's dependencies and writers are checked
+```
+
+```text
+It never sees who asks and writes only through the single commands
+```
+
+```text
+Rights cannot be bypassed inside the module
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReportsModuleArchUnitTest\.cs
+
+The\_Reports\_module\_never\_sees\_who\_is\_asking
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+The reach of the module's layers is compared with the listed rows
+```
+
+```text
+Each new type sits in its layer list and no layer gains an unlisted edge
+```
+
+```text
+No visible effect
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReportsModuleBoundariesArchUnitTest\.cs
+
+AReportsListedRule\_MatchesWhatTheCompiledCodeReaches\_InBothDirections
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+The outside types reaching the access module are compared with the listed rows
+```
+
+```text
+Each new schema type that declares its access is listed
+```
+
+```text
+No visible effect
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessModuleBoundariesArchUnitTest\.cs
+
+AnAccessListedRule\_MatchesWhatTheCompiledCodeReaches\_InBothDirections
+
+None.
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

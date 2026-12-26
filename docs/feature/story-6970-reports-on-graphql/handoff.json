@@ -692,13 +692,268 @@
 "stimulus": "F510",
 "user_result": "F512"
 }
+],
+"S4": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F348",
+"L5/F349",
+"L5/F350"
+],
+"test": "The_page_names_and_offers_only_the_units_each_person_may_read",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs"
+},
+"expected": "F514",
+"stimulus": "F513",
+"user_result": "F515"
+},
+{
+"covers": [
+"P5",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F358"
+],
+"test": "The_page_and_its_runs_are_the_sample_answers_the_frontend_is_tested_with",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs"
+},
+"expected": "F517",
+"stimulus": "F516",
+"user_result": "F518"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F357"
+],
+"test": "A_run_answers_each_unit_once_in_the_order_asked_and_creates_only_where_it_may",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs"
+},
+"expected": "F520",
+"stimulus": "F519",
+"user_result": "F521"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_removal_answers_each_report_once_and_keeps_what_may_not_be_removed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs"
+},
+"expected": "F523",
+"stimulus": "F522",
+"user_result": "F524"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F353"
+],
+"test": "The_free_version_is_refused_a_run_before_anything_else_is_judged_and_may_still_remove",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs"
+},
+"expected": "F526",
+"stimulus": "F525",
+"user_result": "F527"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F354"
+],
+"test": "A_run_holds_fifty_units_each_counted_once_and_a_longer_one_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs"
+},
+"expected": "F529",
+"stimulus": "F528",
+"user_result": "F530"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F355"
+],
+"test": "A_removal_holds_fifty_ids_as_sent_and_a_longer_one_removes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs"
+},
+"expected": "F532",
+"stimulus": "F531",
+"user_result": "F533"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F356"
+],
+"test": "A_run_the_app_never_sends_is_a_mistake_of_the_caller",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs"
+},
+"expected": "F535",
+"stimulus": "F534",
+"user_result": "F536"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Every_REST_address_of_reports_is_marked_deprecated",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs"
+},
+"expected": "F538",
+"stimulus": "F537",
+"user_result": "F539"
+},
+{
+"covers": [
+"P7",
+"P5",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F543",
+"test": "The reports of every unit",
+"test_path": "Lighthouse.Frontend/src/modules/reports/ReportsApiAcrossUnits.test.ts"
+},
+"expected": "F541",
+"stimulus": "F540",
+"user_result": "F542"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T18"
+],
+"test": "only the bulk creation hook asks the server to create reports in bulk",
+"test_path": "Lighthouse.Frontend/src/modules/reports/all/reportsPage.enforcement.test.ts"
+},
+"expected": "F545",
+"stimulus": "F544",
+"user_result": "F546"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T16"
+],
+"test": "TheReportsTypesInTheCompiledCode_AreExactlyTheTypesTheMapListsToMove_EachFoundOnce",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembershipArchUnitTest.cs"
+},
+"expected": "F548",
+"stimulus": "F547",
+"user_result": "F549"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "EveryFieldOfTheProductionSchemaDeclaresItsAccess",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs"
+},
+"expected": "F551",
+"stimulus": "F550",
+"user_result": "F552"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"test": "The_Reports_module_never_sees_who_is_asking",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleArchUnitTest.cs"
+},
+"expected": "F554",
+"stimulus": "F553",
+"user_result": "F555"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T15"
+],
+"test": "AReportsListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F557",
+"stimulus": "F556",
+"user_result": "F558"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T17"
+],
+"test": "AnAccessListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F560",
+"stimulus": "F559",
+"user_result": "F558"
+}
 ]
 },
 "counters": {
 "C": 3,
 "D": 16,
 "E": 11,
-"F": 512,
+"F": 560,
 "K": 14,
 "L": 6,
 "P": 8,
@@ -4329,11 +4584,59 @@
 "F510": "Somebody signed in whom nobody can name reads an unsigned note and tries to add, change and remove notes",
 "F511": "No change is offered, each attempt is refused because the author is unknown, and nothing changes",
 "F512": "Somebody who cannot be named writes and changes no note",
+"F513": "Somebody with no right, a viewer of two units on different levels and an admin open the page and ask for the choices to create",
+"F514": "Empty lists, then only the two readable units and their reports, then all of them, each named with level, number and name; this also fails when the two page questions do not say who asks",
+"F515": "Nobody sees the name or the reports of a unit they may not read",
+"F516": "The page, the choices, a creation with one unit not allowed, a window reaching past the kept history, a run of 51 and a removal with a report already gone are asked",
+"F517": "The answers are the committed sample answers, a gone report reading as removed with its reason",
+"F518": "The page shows the same names, types, days, values offered and reasons as today",
+"F519": "One creation names a unit not allowed, an allowed unit twice and a missing unit; an admin names a missing unit",
 "F52": "No new name carries Team or Portfolio. Filters end with the five live-connector exclusions; heavy runs take the flock.",
+"F520": "One answer per distinct unit in the order asked, a missing unit told as today, one report stored only where allowed",
+"F521": "One refusal does not stop the other units",
+"F522": "A removal names a report that may not be changed and an allowed one twice",
+"F523": "One answer per report, the first stays stored, the second is gone",
+"F524": "Only reports the person may change are removed",
+"F525": "The free version creates for one unit, for 51 units and for none, then removes two reports",
+"F526": "Each creation is refused as needing Premium and stores nothing; the removal works",
+"F527": "Creating many needs Premium, removing many does not",
+"F528": "A creation names 51 units, then 50 units with one of them twice",
+"F529": "The first is refused whole and stores nothing; the second answers 50 units",
 "F53": "Grows per slice; CommittedGraphQlSchemaTest holds it to the server.",
+"F530": "One run holds at most 50 units",
+"F531": "A removal sends 51 ids with one repeated, then 50 ids",
+"F532": "The first is refused whole and removes nothing; the second answers 50 reports",
+"F533": "One removal holds at most 50 reports",
+"F534": "A creation without units, with level zero, or with 51 units and no windows, and a removal without ids are sent",
+"F535": "Each is an invalid request with the text used today, and nothing is stored",
+"F536": "A mistaken request changes nothing",
+"F537": "The committed API description is read",
+"F538": "All 19 report addresses are listed and every operation on them is marked deprecated",
+"F539": "A script author sees that the old addresses are deprecated; they still answer",
 "F54": "Its documents are type-checked against the schema by codegen at build.",
+"F540": "The page's reading port is fed the committed answers, a whole refusal, a refused access and a lost connection",
+"F541": "Today's shapes and variables are produced, and each failure is the error the page words today",
+"F542": "A failed request looks on the page as it does today",
+"F543": "A refusal reached the screen with another problem code than today; the screen shows one failure look for any error of these runs, and the reason table has its own test",
+"F544": "The production sources are searched for callers of the bulk runs",
+"F545": "Only the creation hook and the removal hook call them; already satisfied and kept green",
+"F546": "Report lists are read again after every run",
+"F547": "The compiled Reports types are compared with the listed rows",
+"F548": "Every new type has its row with file and layer",
+"F549": "The module stays mapped",
 "F55": "Answers as before; only the description marks it deprecated in S4.",
+"F550": "Every field of the built schema is checked for a declaration of access",
+"F551": "No field is without one",
+"F552": "No field is open by omission",
+"F553": "The module's dependencies and writers are checked",
+"F554": "It never sees who asks and writes only through the single commands",
+"F555": "Rights cannot be bypassed inside the module",
+"F556": "The reach of the module's layers is compared with the listed rows",
+"F557": "Each new type sits in its layer list and no layer gains an unlisted edge",
+"F558": "No visible effect",
+"F559": "The outside types reaching the access module are compared with the listed rows",
 "F56": "Answers as before; deprecated in S4.",
+"F560": "Each new schema type that declares its access is listed",
 "F57": "Answers as before; shares the moved readable-owner rule; deprecated in S4.",
 "F58": "Already deprecated; unchanged.",
 "F59": "What a signed-in caller gets from one GraphQL document: data, refusal reason and earliestStart, or error code",

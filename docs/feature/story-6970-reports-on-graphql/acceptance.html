@@ -1341,6 +1341,436 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Somebody with no right, a viewer of two units on different levels and an admin open the page and ask for the choices to create
+</code></pre>
+
+<pre><code>Empty lists, then only the two readable units and their reports, then all of them, each named with level, number and name; this also fails when the two page questions do not say who asks
+</code></pre>
+
+<pre><code>Nobody sees the name or the reports of a unit they may not read
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs</p>
+
+<p>The_page_names_and_offers_only_the_units_each_person_may_read</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<pre><code>The page, the choices, a creation with one unit not allowed, a window reaching past the kept history, a run of 51 and a removal with a report already gone are asked
+</code></pre>
+
+<pre><code>The answers are the committed sample answers, a gone report reading as removed with its reason
+</code></pre>
+
+<pre><code>The page shows the same names, types, days, values offered and reasons as today
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs</p>
+
+<p>The_page_and_its_runs_are_the_sample_answers_the_frontend_is_tested_with</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>One creation names a unit not allowed, an allowed unit twice and a missing unit; an admin names a missing unit
+</code></pre>
+
+<pre><code>One answer per distinct unit in the order asked, a missing unit told as today, one report stored only where allowed
+</code></pre>
+
+<pre><code>One refusal does not stop the other units
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs</p>
+
+<p>A_run_answers_each_unit_once_in_the_order_asked_and_creates_only_where_it_may</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>A removal names a report that may not be changed and an allowed one twice
+</code></pre>
+
+<pre><code>One answer per report, the first stays stored, the second is gone
+</code></pre>
+
+<pre><code>Only reports the person may change are removed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs</p>
+
+<p>A_removal_answers_each_report_once_and_keeps_what_may_not_be_removed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The free version creates for one unit, for 51 units and for none, then removes two reports
+</code></pre>
+
+<pre><code>Each creation is refused as needing Premium and stores nothing; the removal works
+</code></pre>
+
+<pre><code>Creating many needs Premium, removing many does not
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs</p>
+
+<p>The_free_version_is_refused_a_run_before_anything_else_is_judged_and_may_still_remove</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>A creation names 51 units, then 50 units with one of them twice
+</code></pre>
+
+<pre><code>The first is refused whole and stores nothing; the second answers 50 units
+</code></pre>
+
+<pre><code>One run holds at most 50 units
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs</p>
+
+<p>A_run_holds_fifty_units_each_counted_once_and_a_longer_one_changes_nothing</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>A removal sends 51 ids with one repeated, then 50 ids
+</code></pre>
+
+<pre><code>The first is refused whole and removes nothing; the second answers 50 reports
+</code></pre>
+
+<pre><code>One removal holds at most 50 reports
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs</p>
+
+<p>A_removal_holds_fifty_ids_as_sent_and_a_longer_one_removes_nothing</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>A creation without units, with level zero, or with 51 units and no windows, and a removal without ids are sent
+</code></pre>
+
+<pre><code>Each is an invalid request with the text used today, and nothing is stored
+</code></pre>
+
+<pre><code>A mistaken request changes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs</p>
+
+<p>A_run_the_app_never_sends_is_a_mistake_of_the_caller</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>The committed API description is read
+</code></pre>
+
+<pre><code>All 19 report addresses are listed and every operation on them is marked deprecated
+</code></pre>
+
+<pre><code>A script author sees that the old addresses are deprecated; they still answer
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs</p>
+
+<p>Every_REST_address_of_reports_is_marked_deprecated</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<pre><code>The page&#x27;s reading port is fed the committed answers, a whole refusal, a refused access and a lost connection
+</code></pre>
+
+<pre><code>Today&#x27;s shapes and variables are produced, and each failure is the error the page words today
+</code></pre>
+
+<pre><code>A failed request looks on the page as it does today
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApiAcrossUnits.test.ts</p>
+
+<p>The reports of every unit</p>
+
+<pre><code>A refusal reached the screen with another problem code than today; the screen shows one failure look for any error of these runs, and the reason table has its own test
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The production sources are searched for callers of the bulk runs
+</code></pre>
+
+<pre><code>Only the creation hook and the removal hook call them; already satisfied and kept green
+</code></pre>
+
+<pre><code>Report lists are read again after every run
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/reportsPage.enforcement.test.ts</p>
+
+<p>only the bulk creation hook asks the server to create reports in bulk</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The compiled Reports types are compared with the listed rows
+</code></pre>
+
+<pre><code>Every new type has its row with file and layer
+</code></pre>
+
+<pre><code>The module stays mapped
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembershipArchUnitTest.cs</p>
+
+<p>TheReportsTypesInTheCompiledCode_AreExactlyTheTypesTheMapListsToMove_EachFoundOnce</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Every field of the built schema is checked for a declaration of access
+</code></pre>
+
+<pre><code>No field is without one
+</code></pre>
+
+<pre><code>No field is open by omission
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs</p>
+
+<p>EveryFieldOfTheProductionSchemaDeclaresItsAccess</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The module&#x27;s dependencies and writers are checked
+</code></pre>
+
+<pre><code>It never sees who asks and writes only through the single commands
+</code></pre>
+
+<pre><code>Rights cannot be bypassed inside the module
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleArchUnitTest.cs</p>
+
+<p>The_Reports_module_never_sees_who_is_asking</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The reach of the module&#x27;s layers is compared with the listed rows
+</code></pre>
+
+<pre><code>Each new type sits in its layer list and no layer gains an unlisted edge
+</code></pre>
+
+<pre><code>No visible effect
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>AReportsListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The outside types reaching the access module are compared with the listed rows
+</code></pre>
+
+<pre><code>Each new schema type that declares its access is listed
+</code></pre>
+
+<pre><code>No visible effect
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>AnAccessListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
