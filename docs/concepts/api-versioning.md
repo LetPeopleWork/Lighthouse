@@ -30,11 +30,13 @@ Examples:
 
 The unit routes under `/api/v1/levels/{level}/units` and the `/teams` and `/portfolios` routes answer alike for a unit of their level. The `/teams` and `/portfolios` routes are deprecated and stay until the Lighthouse clients move to the unit routes.
 
+The routes for reports are marked deprecated as well, on every level, because the web app now uses [GraphQL](#graphql-may-still-change) for them. They keep answering as before.
+
 `/api/latest` can change as Lighthouse evolves and is not the stable contract for external integrations.
 
 # GraphQL (May Still Change)
 
-Lighthouse also answers GraphQL at `/api/graphql`. The web app reads the list of a unit's reports from it, and more of the app follows step by step.
+Lighthouse also answers GraphQL at `/api/graphql`. The web app reads and changes [reports](../reports/reports.html) and their notes through it, and more of the app follows step by step.
 
 {: .important}
 The GraphQL schema is not a stable contract yet: fields can change or go away with any release. Use `/api/v1` for anything that has to keep working.

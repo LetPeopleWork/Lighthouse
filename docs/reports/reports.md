@@ -107,7 +107,7 @@ Nothing is stored. Lighthouse keeps no copy of the PDF and no record of what you
 
 If the report or part of the page could not be loaded, no print dialog opens. A message at the bottom of the screen says why, for example "This report couldn't be loaded, so no PDF was made.", with a **Retry** button. Retry tries the export again. If the report itself could not be read and you exported from the report, the report on screen says so too. If preparing the PDF takes longer than 30 seconds, the export stops with the same message and Retry.
 
-If the report no longer exists, or was made by a newer version of Lighthouse, the message says so and offers no Retry.
+If the report no longer exists, was made by a newer version of Lighthouse, or is one you don't have access to, the message says so and offers no Retry.
 
 ## Tips for Printing
 
