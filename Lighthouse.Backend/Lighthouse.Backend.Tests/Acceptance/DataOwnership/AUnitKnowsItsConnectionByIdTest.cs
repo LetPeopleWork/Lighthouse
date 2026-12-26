@@ -829,7 +829,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             services.AddSingleton(EveryoneMayReadEverything());
             services.AddSingleton(NoBlackoutDays());
             services.AddSingleton<IChartBlackoutDays, ChartBlackoutDays>();
-            services.AddSingleton<IThroughputViewQuery, ThroughputViewQuery>();
+            services.AddSingleton(Mock.Of<IThroughputViewQuery>());
             services.AddScoped<LeafUnitBlockedHistory>();
             services.AddScoped<UpperUnitBlockedHistory>();
             services.AddScoped<IBlockedHistoryQuery, BlockedHistoryQuery>();

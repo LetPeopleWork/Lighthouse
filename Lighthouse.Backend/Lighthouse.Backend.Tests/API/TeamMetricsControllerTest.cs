@@ -25,6 +25,9 @@ namespace Lighthouse.Backend.Tests.API
     {
         private Mock<IUnitReader> unitReaderMock;
         private Mock<ITeamMetricsService> teamMetricsServiceMock;
+        private Mock<IUnitThroughput> unitThroughputMock;
+        private Mock<IUnitMetrics> unitMetricsMock;
+        private Mock<ILeafUnitThroughputMetrics> leafUnitThroughputMetricsMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
         private Mock<IBlockedItemService> blockedItemServiceMock;
         private Mock<IBlockedHistoryQuery> blockedHistoryMock;
@@ -39,6 +42,9 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock = new Mock<IUnitReader>();
             unitReaderMock.Setup(reader => reader.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.None);
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
+            unitThroughputMock = new Mock<IUnitThroughput>();
+            unitMetricsMock = new Mock<IUnitMetrics>();
+            leafUnitThroughputMetricsMock = new Mock<ILeafUnitThroughputMetrics>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
             blockedItemServiceMock = new Mock<IBlockedItemService>();
             blockedHistoryMock = new Mock<IBlockedHistoryQuery>();
@@ -115,7 +121,7 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedThroughput = RunChartDataGenerator.GenerateThroughput([1, 88, 6]);
-            teamMetricsServiceMock.Setup(service => service.GetThroughputForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedThroughput);
+            unitThroughputMock.Setup(throughput => throughput.Of(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedThroughput);
 
             var subject = CreateSubject();
 
@@ -140,7 +146,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
-            teamMetricsServiceMock.Setup(service => service.GetThroughputForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter))
+            unitThroughputMock.Setup(throughput => throughput.Of(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter))
                 .Returns(RunChartDataGenerator.GenerateThroughput([2, 0, 5]));
 
             var response = CreateSubject().GetThroughput(team.Id, TestToday.AmbientAsUtcMidnight.AddDays(-2), TestToday.AmbientAsUtcMidnight, "filtered");
@@ -154,7 +160,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
-            teamMetricsServiceMock.Setup(service => service.GetThroughputProcessBehaviourChart(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter, (DateOnly?)null))
+            leafUnitThroughputMetricsMock.Setup(metrics => metrics.ProcessBehaviour(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter, (DateOnly?)null))
                 .Returns(new ProcessBehaviourChart { Average = 7, DataPoints = [] });
 
             var response = CreateSubject().GetThroughputProcessBehaviourChart(team.Id, TestToday.AmbientAsUtcMidnight.AddDays(-2), TestToday.AmbientAsUtcMidnight, "filtered");
@@ -192,8 +198,8 @@ namespace Lighthouse.Backend.Tests.API
             var dateOnlyStart = DateTime.Parse("2026-03-28");
             var dateOnlyEnd = DateTime.Parse("2026-03-28");
 
-            teamMetricsServiceMock.Setup(service =>
-                service.GetThroughputForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            unitThroughputMock.Setup(throughput =>
+                throughput.Of(team, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(expectedThroughput);
 
             var subject = CreateSubject();
@@ -688,15 +694,15 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetMultiItemForecastPredictabilityScore_TeamExists_GetsPredictabilityScoreFromTeamMetricsService()
+        public void GetMultiItemForecastPredictabilityScore_TeamExists_GetsPredictabilityScoreFromTheLeafUnitThroughputMetrics()
         {
             var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var howManyForecast = new HowManyForecast();
             var expectedScore = new ForecastPredictabilityScore(howManyForecast);
-            teamMetricsServiceMock
-                .Setup(service => service.GetMultiItemForecastPredictabilityScoreForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.SkipFilter))
+            leafUnitThroughputMetricsMock
+                .Setup(metrics => metrics.PredictabilityScore(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.SkipFilter))
                 .Returns(expectedScore);
 
             var subject = CreateSubject();
@@ -798,7 +804,7 @@ namespace Lighthouse.Backend.Tests.API
                 LowerNaturalProcessLimit = 0,
                 DataPoints = [new ProcessBehaviourChartDataPoint("2025-01-01", 3, [], [1, 2])],
             };
-            teamMetricsServiceMock.Setup(service => service.GetThroughputProcessBehaviourChart(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedPbc);
+            unitMetricsMock.Setup(metrics => metrics.ThroughputProcessBehaviour(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedPbc);
 
             var subject = CreateSubject();
 
@@ -1048,8 +1054,8 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
             var filtered = new ForecastPredictabilityScore(new HowManyForecast());
             var unfiltered = new ForecastPredictabilityScore(new HowManyForecast());
-            teamMetricsServiceMock.Setup(service => service.GetMultiItemForecastPredictabilityScoreForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter)).Returns(filtered);
-            teamMetricsServiceMock.Setup(service => service.GetMultiItemForecastPredictabilityScoreForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.SkipFilter)).Returns(unfiltered);
+            leafUnitThroughputMetricsMock.Setup(metrics => metrics.PredictabilityScore(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter)).Returns(filtered);
+            leafUnitThroughputMetricsMock.Setup(metrics => metrics.PredictabilityScore(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.SkipFilter)).Returns(unfiltered);
 
             var response = CreateSubject().GetMultiItemForecastPredictabilityScore(team.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight, "filtered");
 
@@ -1063,8 +1069,8 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
             var filtered = new ForecastPredictabilityScore(new HowManyForecast());
             var unfiltered = new ForecastPredictabilityScore(new HowManyForecast());
-            teamMetricsServiceMock.Setup(service => service.GetMultiItemForecastPredictabilityScoreForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter)).Returns(filtered);
-            teamMetricsServiceMock.Setup(service => service.GetMultiItemForecastPredictabilityScoreForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.SkipFilter)).Returns(unfiltered);
+            leafUnitThroughputMetricsMock.Setup(metrics => metrics.PredictabilityScore(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter)).Returns(filtered);
+            leafUnitThroughputMetricsMock.Setup(metrics => metrics.PredictabilityScore(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.SkipFilter)).Returns(unfiltered);
 
             var response = CreateSubject().GetMultiItemForecastPredictabilityScore(team.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight);
 
@@ -1081,7 +1087,7 @@ namespace Lighthouse.Backend.Tests.API
             var endDate = new DateTime(2025, 1, 10, 0, 0, 0, DateTimeKind.Utc);
 
             var throughputData = RunChartDataGenerator.GenerateThroughput([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-            teamMetricsServiceMock.Setup(s => s.GetThroughputForTeam(team, startDate, endDate)).Returns(throughputData);
+            unitThroughputMock.Setup(throughput => throughput.Of(team, startDate, endDate)).Returns(throughputData);
 
             blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(startDate, endDate))
                 .Returns([new BlackoutPeriod(new DateOnly(2025, 1, 3), new DateOnly(2025, 1, 5), string.Empty)]);
@@ -1122,7 +1128,7 @@ namespace Lighthouse.Backend.Tests.API
                     new ProcessBehaviourChartDataPoint("2025-01-03", 4, [], [3]),
                 ],
             };
-            teamMetricsServiceMock.Setup(s => s.GetThroughputProcessBehaviourChart(team, startDate, endDate)).Returns(pbcChart);
+            unitMetricsMock.Setup(metrics => metrics.ThroughputProcessBehaviour(team, startDate, endDate)).Returns(pbcChart);
 
             blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(startDate, endDate))
                 .Returns([new BlackoutPeriod(new DateOnly(2025, 1, 2), new DateOnly(2025, 1, 2), string.Empty)]);
@@ -1572,7 +1578,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private TeamMetricsController CreateSubject()
         {
-            return new TeamMetricsController(unitReaderMock.Object, teamMetricsServiceMock.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), new ThroughputViewQuery(teamMetricsServiceMock.Object), blockedItemServiceMock.Object, blockedHistoryMock.Object, new OverTimeHistory(percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, withinSleOverTimeSeriesQueryMock.Object, unitReaderMock.Object), new Mock<IWithinSleInfoQuery>().Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new FeatureForecastContextReader(new ForecastsArrangedForTheFeatures(), blackoutPeriodServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow)), TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock), OpenToTheReader.EveryUnitOf(unitReaderMock.Object))
+            return new TeamMetricsController(unitReaderMock.Object, teamMetricsServiceMock.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), new ThroughputViewQuery(unitThroughputMock.Object, unitMetricsMock.Object, leafUnitThroughputMetricsMock.Object), blockedItemServiceMock.Object, blockedHistoryMock.Object, new OverTimeHistory(percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, withinSleOverTimeSeriesQueryMock.Object, unitReaderMock.Object), new Mock<IWithinSleInfoQuery>().Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new FeatureForecastContextReader(new ForecastsArrangedForTheFeatures(), blackoutPeriodServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow)), TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock), OpenToTheReader.EveryUnitOf(unitReaderMock.Object))
             {
                 ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
             };

@@ -17,14 +17,12 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         IFeatureRepository featureRepository,
         UnitMetricsCaches caches,
         IUnitThroughput unitThroughput,
-        IHowManyForecaster forecaster,
         ITeamForecastWindow teamForecastWindow,
         ILighthouseClock clock)
 #pragma warning restore S107
         : ITeamMetricsService
     {
         private readonly DailyCounts dailyCounts = new(clock);
-        private readonly ProcessBehaviourCharts processBehaviourCharts = new(clock);
         private readonly CycleTimeSamples cycleTimeSamples = new(clock);
         private const string FeatureWipMetricIdentifier = "FeatureWIP";
 
@@ -111,15 +109,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         public ProcessBehaviourChart GetThroughputProcessBehaviourChart(Team team, DateTime startDate, DateTime endDate, DateOnly? asOf = null)
             => unitMetrics.ThroughputProcessBehaviour(team, startDate, endDate, asOf);
 
-        public ProcessBehaviourChart GetThroughputProcessBehaviourChart(Team team, DateTime startDate, DateTime endDate, ThroughputFilterMode mode, DateOnly? asOf = null)
-        {
-            return caches.Of(team).GetOrCalculate(team, $"ThroughputProcessBehaviour_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}_{mode}{MetricsCacheKey.AsOfSuffix(asOf ?? clock.Today)}", () =>
-            {
-                return processBehaviourCharts.BuildThroughputProcessBehaviourChart(team, startDate, endDate,
-                    (s, e) => unitThroughput.FilteredNow(team, s, e, mode), asOf);
-            }, logger);
-        }
-
         public ProcessBehaviourChart GetWipProcessBehaviourChart(Team team, DateTime startDate, DateTime endDate, DateOnly? asOf = null)
             => unitMetrics.WipProcessBehaviour(team, startDate, endDate, asOf);
 
@@ -168,15 +157,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         public ForecastPredictabilityScore GetMultiItemForecastPredictabilityScoreForTeam(Team team, DateTime startDate, DateTime endDate)
             => unitMetrics.PredictabilityScore(team, startDate, endDate);
-
-        public ForecastPredictabilityScore GetMultiItemForecastPredictabilityScoreForTeam(Team team, DateTime startDate, DateTime endDate, ThroughputFilterMode mode)
-        {
-            return caches.Of(team).GetOrCalculate(team, $"ForecastPredictabilityScore_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}_{mode}", () =>
-            {
-                var throughput = GetBlackoutAwareThroughputForTeam(team, startDate, endDate, mode);
-                return PredictabilityForecast.ScoreOf(throughput, forecaster);
-            }, logger);
-        }
 
         public IEnumerable<WorkItem> GetClosedItemsForTeam(Team team, DateTime startDate, DateTime endDate)
         {

@@ -2,6 +2,7 @@ using System.Globalization;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using FlowThroughput = Lighthouse.Backend.Modules.FlowMetrics.Contracts.Throughput;
 using Moq;
@@ -131,10 +132,10 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         private static string FilteredExpected(string chart, string? view) =>
-            $"WHAT: the {chart} for view '{view}' was not the filtered answer. WHY: view=filtered in any letter case shows the filtered data. HOW: ask the metrics service for the filtered mode.";
+            $"WHAT: the {chart} for view '{view}' was not the filtered answer. WHY: view=filtered in any letter case shows the filtered data. HOW: ask the throughput metrics for the filtered mode.";
 
         private static string UnfilteredExpected(string chart, string? view) =>
-            $"WHAT: the {chart} for view '{view}' was not the unfiltered answer. WHY: a missing or other view shows the leaf unit's own setting (or skips the filter for the predictability score). HOW: use the matching service overload.";
+            $"WHAT: the {chart} for view '{view}' was not the unfiltered answer. WHY: a missing or other view shows the leaf unit's own setting (or skips the filter for the predictability score). HOW: ask for the matching answer.";
 
         private static object ThroughputViewNamed(string? view)
         {
@@ -168,19 +169,23 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             public ForecastPredictabilityScore UnfilteredScore { get; } = new(new HowManyForecast());
 
-            private readonly Mock<ITeamMetricsService> service = new();
+            private readonly Mock<IUnitThroughput> throughput = new();
+
+            private readonly Mock<IUnitMetrics> unitMetrics = new();
+
+            private readonly Mock<ILeafUnitThroughputMetrics> leafUnitMetrics = new();
 
             public Answers()
             {
-                service.Setup(s => s.GetThroughputForTeam(LeafUnit, Start, End, ThroughputFilterMode.ApplyFilter)).Returns(FilteredThroughput);
-                service.Setup(s => s.GetThroughputForTeam(LeafUnit, Start, End)).Returns(UnfilteredThroughput);
-                service.Setup(s => s.GetThroughputProcessBehaviourChart(LeafUnit, Start, End, ThroughputFilterMode.ApplyFilter, (DateOnly?)null)).Returns(FilteredChart);
-                service.Setup(s => s.GetThroughputProcessBehaviourChart(LeafUnit, Start, End, (DateOnly?)null)).Returns(UnfilteredChart);
-                service.Setup(s => s.GetMultiItemForecastPredictabilityScoreForTeam(LeafUnit, Start, End, ThroughputFilterMode.ApplyFilter)).Returns(FilteredScore);
-                service.Setup(s => s.GetMultiItemForecastPredictabilityScoreForTeam(LeafUnit, Start, End, ThroughputFilterMode.SkipFilter)).Returns(UnfilteredScore);
+                throughput.Setup(s => s.Of(LeafUnit, Start, End, ThroughputFilterMode.ApplyFilter)).Returns(FilteredThroughput);
+                throughput.Setup(s => s.Of(LeafUnit, Start, End)).Returns(UnfilteredThroughput);
+                leafUnitMetrics.Setup(s => s.ProcessBehaviour(LeafUnit, Start, End, ThroughputFilterMode.ApplyFilter, (DateOnly?)null)).Returns(FilteredChart);
+                unitMetrics.Setup(s => s.ThroughputProcessBehaviour(LeafUnit, Start, End, (DateOnly?)null)).Returns(UnfilteredChart);
+                leafUnitMetrics.Setup(s => s.PredictabilityScore(LeafUnit, Start, End, ThroughputFilterMode.ApplyFilter)).Returns(FilteredScore);
+                leafUnitMetrics.Setup(s => s.PredictabilityScore(LeafUnit, Start, End, ThroughputFilterMode.SkipFilter)).Returns(UnfilteredScore);
             }
 
-            public ThroughputPort Port() => ThroughputPort.Over(service.Object);
+            public ThroughputPort Port() => ThroughputPort.Over(throughput.Object, unitMetrics.Object, leafUnitMetrics.Object);
         }
 
         /// <summary>
@@ -199,7 +204,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 this.instance = instance;
             }
 
-            public static ThroughputPort Over(ITeamMetricsService service)
+            public static ThroughputPort Over(params object[] answering)
             {
                 var portType = typeof(Team).Assembly.GetType(PortTypeName);
 
@@ -212,10 +217,10 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
                 if (implementation == null)
                 {
-                    Assert.Fail($"WHAT: nothing implements {PortTypeName}. WHY: the controllers ask it for the view. HOW: add a class over the metrics service that implements it.");
+                    Assert.Fail($"WHAT: nothing implements {PortTypeName}. WHY: the controllers ask it for the view. HOW: add a class over the throughput metrics that implements it.");
                 }
 
-                return new ThroughputPort(portType!, Activator.CreateInstance(implementation!, service)!);
+                return new ThroughputPort(portType!, Activator.CreateInstance(implementation!, answering)!);
             }
 
             public FlowThroughput Throughput(Team leafUnit, DateTime start, DateTime end, object view) => (FlowThroughput)Invoke(nameof(Throughput), leafUnit, start, end, view)!;

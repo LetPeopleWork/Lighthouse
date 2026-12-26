@@ -110,7 +110,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 Features,
                 caches,
                 ThroughputRememberedIn(caches),
-                Forecaster,
                 new ForecastWindowFromTheTeam(),
                 Clock);
         }

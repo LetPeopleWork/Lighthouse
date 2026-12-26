@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         public void A_leaf_unit_is_answered_its_started_items_and_its_work_in_progress()
         {
             var unit = new Team { Id = 1 };
-            var service = new TeamMetricsService(NullLogger<TeamMetricsService>.Instance, MetricsOf(unit), null!, null!, null!, null!, null!, null!, TestToday.Clock);
+            var service = new TeamMetricsService(NullLogger<TeamMetricsService>.Instance, MetricsOf(unit), null!, null!, null!, null!, null!, TestToday.Clock);
 
             using (Assert.EnterMultipleScope())
             {

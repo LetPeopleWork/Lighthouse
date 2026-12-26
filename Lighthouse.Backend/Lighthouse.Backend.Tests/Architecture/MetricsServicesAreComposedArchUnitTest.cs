@@ -31,7 +31,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             [typeof(AgeInStateCalculator), typeof(CumulativeStateTimeCalculator), typeof(NamedCycleTimeCalculator), typeof(PredictabilityForecast)];
 
         // Next to UnitMetrics: the samples choose the items of a named Cycle Time for it; the services per level still
-        // answer the lists of items with their named Cycle Times, and the one of the leaf units the score with a chosen filter.
+        // answer the lists of items with their named Cycle Times, and the throughput metrics of a leaf unit the score with a
+        // chosen filter.
         private static readonly string[] CallersOfTheCalculators =
         [
             Calls<UnitMetrics>(typeof(AgeInStateCalculator)),
@@ -40,7 +41,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Calls<UnitMetrics>(typeof(PredictabilityForecast)),
             Calls<CycleTimeSamples>(typeof(NamedCycleTimeCalculator)),
             Calls<TeamMetricsService>(typeof(NamedCycleTimeCalculator)),
-            Calls<TeamMetricsService>(typeof(PredictabilityForecast)),
+            Calls<LeafUnitThroughputMetrics>(typeof(PredictabilityForecast)),
             Calls<UpperUnitMetricsService>(typeof(NamedCycleTimeCalculator)),
         ];
 

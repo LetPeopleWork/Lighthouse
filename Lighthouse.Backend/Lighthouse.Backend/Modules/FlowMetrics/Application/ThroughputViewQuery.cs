@@ -5,25 +5,29 @@ using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 {
-    public class ThroughputViewQuery(ITeamMetricsService teamMetricsService) : IThroughputViewQuery
+    public class ThroughputViewQuery(
+        IUnitThroughput throughput,
+        IUnitMetrics unitMetrics,
+        ILeafUnitThroughputMetrics leafUnitMetrics)
+        : IThroughputViewQuery
     {
         public Throughput Throughput(Team leafUnit, DateTime start, DateTime end, ThroughputView view)
         {
             return view.IsFiltered
-                ? teamMetricsService.GetThroughputForTeam(leafUnit, start, end, ThroughputFilterMode.ApplyFilter)
-                : teamMetricsService.GetThroughputForTeam(leafUnit, start, end);
+                ? throughput.Of(leafUnit, start, end, ThroughputFilterMode.ApplyFilter)
+                : throughput.Of(leafUnit, start, end);
         }
 
         public ProcessBehaviourChart ProcessBehaviour(Team leafUnit, DateTime start, DateTime end, ThroughputView view)
         {
             return view.IsFiltered
-                ? teamMetricsService.GetThroughputProcessBehaviourChart(leafUnit, start, end, ThroughputFilterMode.ApplyFilter)
-                : teamMetricsService.GetThroughputProcessBehaviourChart(leafUnit, start, end);
+                ? leafUnitMetrics.ProcessBehaviour(leafUnit, start, end, ThroughputFilterMode.ApplyFilter)
+                : unitMetrics.ThroughputProcessBehaviour(leafUnit, start, end);
         }
 
         public ForecastPredictabilityScore PredictabilityScore(Team leafUnit, DateTime start, DateTime end, ThroughputView view)
         {
-            return teamMetricsService.GetMultiItemForecastPredictabilityScoreForTeam(
+            return leafUnitMetrics.PredictabilityScore(
                 leafUnit, start, end, view.IsFiltered ? ThroughputFilterMode.ApplyFilter : ThroughputFilterMode.SkipFilter);
         }
     }

@@ -27,6 +27,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private const string CycleTimeChart = "CycleTime";
 
         private TeamMetricsService subject;
+
+        private LeafUnitThroughputMetrics throughputMetrics;
         private List<WorkItem> workItems;
 
         [SetUp]
@@ -42,14 +44,16 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             SetupEffectiveBlackoutDays();
 
             testTeam = new Team { Id = 1, Name = "Test Team", ThroughputHistory = 30 };
-            subject = new MetricsServiceBuilder
+            var builder = new MetricsServiceBuilder
             {
                 WorkItems = workItemRepositoryMock.Object,
                 WorkItemTransitions = workItemStateTransitionRepositoryMock.Object,
                 Features = featureRepositoryMock.Object,
                 BlackoutPeriods = blackoutPeriodServiceMock.Object,
                 Forecaster = MetricsServiceBuilder.TheForecasterAsking(forecastServiceMock.Object),
-            }.ForLeafUnits();
+            };
+            subject = builder.ForLeafUnits();
+            throughputMetrics = builder.ForThroughputOfLeafUnits();
 
             workItems = new List<WorkItem>();
 
@@ -851,7 +855,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             return chart switch
             {
                 "Throughput" => subject.GetThroughputProcessBehaviourChart(testTeam, displayStart, displayEnd),
-                "FilteredThroughput" => subject.GetThroughputProcessBehaviourChart(testTeam, displayStart, displayEnd, ThroughputFilterMode.ApplyFilter),
+                "FilteredThroughput" => throughputMetrics.ProcessBehaviour(testTeam, displayStart, displayEnd, ThroughputFilterMode.ApplyFilter),
                 "Wip" => subject.GetWipProcessBehaviourChart(testTeam, displayStart, displayEnd),
                 "TotalWorkItemAge" => subject.GetTotalWorkItemAgeProcessBehaviourChart(testTeam, displayStart, displayEnd),
                 CycleTimeChart => subject.GetCycleTimeProcessBehaviourChart(testTeam, displayStart, displayEnd),

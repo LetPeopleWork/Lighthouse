@@ -7,27 +7,34 @@ using Lighthouse.Backend.Platform.Host;
 namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 {
     /// <summary>
-    /// Answers nothing yet: the calculations are still in the services per level, and nothing in the product asks here.
+    /// The metrics built on a leaf unit's throughput under the filter mode the caller chooses.
     /// </summary>
-    public class LeafUnitThroughputMetrics : ILeafUnitThroughputMetrics
+    public class LeafUnitThroughputMetrics(
+        ILogger<LeafUnitThroughputMetrics> logger,
+        IUnitThroughput throughput,
+        IHowManyForecaster forecaster,
+        UnitMetricsCaches caches,
+        ILighthouseClock clock)
+        : ILeafUnitThroughputMetrics
     {
-        public LeafUnitThroughputMetrics(
-            ILogger<LeafUnitThroughputMetrics> logger,
-            IUnitThroughput throughput,
-            IHowManyForecaster forecaster,
-            UnitMetricsCaches caches,
-            ILighthouseClock clock)
-        {
-        }
+        private readonly ProcessBehaviourCharts processBehaviourCharts = new(clock);
 
-        public ProcessBehaviourChart ProcessBehaviour(Team leafUnit, DateTime startDate, DateTime endDate, ThroughputFilterMode mode, DateOnly? asOf = null) => new();
+        public ProcessBehaviourChart ProcessBehaviour(Team leafUnit, DateTime startDate, DateTime endDate, ThroughputFilterMode mode, DateOnly? asOf = null)
+        {
+            return caches.Of(leafUnit).GetOrCalculate(leafUnit, $"ThroughputProcessBehaviour_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}_{mode}{MetricsCacheKey.AsOfSuffix(asOf ?? clock.Today)}", () =>
+            {
+                return processBehaviourCharts.BuildThroughputProcessBehaviourChart(leafUnit, startDate, endDate,
+                    (s, e) => throughput.FilteredNow(leafUnit, s, e, mode), asOf);
+            }, logger);
+        }
 
         public ForecastPredictabilityScore PredictabilityScore(Team leafUnit, DateTime startDate, DateTime endDate, ThroughputFilterMode mode)
         {
-            // A forecast without any run would score 1, which reads as perfectly predictable. One run of zero items scores 0.
-            var nothingFinished = new Dictionary<int, int> { [0] = 1 };
-
-            return new ForecastPredictabilityScore(new HowManyForecast(nothingFinished, 0, DateTime.UnixEpoch));
+            return caches.Of(leafUnit).GetOrCalculate(leafUnit, $"ForecastPredictabilityScore_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}_{mode}", () =>
+            {
+                var filtered = throughput.WithoutBlackoutDays(leafUnit, startDate, endDate, mode);
+                return PredictabilityForecast.ScoreOf(filtered, forecaster);
+            }, logger);
         }
     }
 }
