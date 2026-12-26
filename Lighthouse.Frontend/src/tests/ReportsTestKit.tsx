@@ -81,11 +81,6 @@ export const tooLittleHistory = (
 	lengthDays: number,
 ) =>
 	`${ownerName} keeps history from ${keptFrom}: too little for a ${lengthDays}-day Then and Now. Pick a shorter length or a later end date.`;
-export const CUTOFF_REFUSAL = tooLittleHistory(
-	LIGHTSPEED_NAME,
-	"2 Oct 2025",
-	90,
-);
 export const thenNeedsAtLeast = (days: number) =>
 	`Then needs at least ${days} days.`;
 export const THEN_TOO_SHORT = thenNeedsAtLeast(14);
@@ -190,7 +185,6 @@ export const theEngagementStartReport = (
 	thenAndNow: {
 		thenWindow: { start: "2026-05-03", end: "2026-07-31", lengthDays: 90 },
 		nowWindow: { start: "2026-07-05", end: "2026-10-02", lengthDays: 90 },
-		daysSinceThenEnded: 63,
 		thenRebuildable: true,
 		metrics: {
 			"cycle-time": {

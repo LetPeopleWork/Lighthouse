@@ -96,8 +96,6 @@ export interface IReportWindow {
 export interface IThenAndNow {
 	thenWindow: IReportWindow;
 	nowWindow: IReportWindow;
-	/** No screen shows it, so the app does not ask the server for it. */
-	daysSinceThenEnded?: number;
 	thenRebuildable: boolean;
 	/** A metric the report never captured is missing here. */
 	metrics: Partial<Record<ReportMetricKey, IReportMetric | null>>;
