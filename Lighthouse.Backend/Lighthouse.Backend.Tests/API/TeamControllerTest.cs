@@ -6,6 +6,7 @@ using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Refinement;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
@@ -1040,6 +1041,26 @@ namespace Lighthouse.Backend.Tests.API
 
             Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
             VerifyTeamSaved(Times.Never());
+        }
+
+        // A high end of 55 is fine beside the default low end of 50, so only the stored 60 refuses it.
+        [Test]
+        public async Task UpdateTeam_ABandEndBelowTheStoredOtherEnd_IsRefusedNamingBothAndNothingIsSaved()
+        {
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180, StoredOn = new WorkTrackingSystemConnection() });
+            var dto = AValidTeamSave();
+            dto.Refinement = new RefinementSettingsDto { Band = new RefinementBandDto { HighPercentile = 55 } };
+            var subject = CreateSubject();
+            refinementSettings.Keep(1, new RefinementSettings { Band = new RefinementBand { LowPercentile = 60, HighPercentile = 95 } });
+
+            var result = await RefusalFilterTestHelper.AnsweredThroughTheRefusalFilter(() => subject.UpdateTeam(1, dto));
+
+            var refusal = result.Result as BadRequestObjectResult;
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(refusal?.Value, Has.Some.Contains("'60' to '55'"));
+                VerifyTeamSaved(Times.Never());
+            }
         }
 
         [Test]

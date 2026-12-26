@@ -10,6 +10,16 @@ namespace Lighthouse.Backend.Tests.API.DTO
         private static readonly DiscussionRules StoredRules = new() { No = 2, YesIf = 3 };
 
         [Test]
+        public void The_band_a_Team_has_is_read_out_whole()
+        {
+            var settings = new RefinementSettings { Band = new RefinementBand { LowPercentile = 60, HighPercentile = 95 } };
+
+            var band = new RefinementSettingsDto(settings).Band;
+
+            Assert.That((band?.LowPercentile, band?.HighPercentile), Is.EqualTo(((int?)60, (int?)95)));
+        }
+
+        [Test]
         public void The_readiness_a_Team_has_is_read_out_whole()
         {
             var settings = new RefinementSettings

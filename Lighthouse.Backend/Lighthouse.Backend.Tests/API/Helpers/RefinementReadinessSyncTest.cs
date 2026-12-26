@@ -76,6 +76,34 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             }
         }
 
+        [Test]
+        public void A_save_naming_only_the_low_end_of_the_band_keeps_the_stored_high_end()
+        {
+            var save = ASave(null);
+            save.Refinement!.Band = new RefinementBandDto { LowPercentile = 70 };
+
+            Assert.That(BandAfter(save), Is.EqualTo((70, 95)));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void A_save_that_says_nothing_about_the_band_keeps_it(bool withARefinementSection)
+        {
+            var save = withARefinementSection ? ASave(null) : new TeamSettingDto { ToDoStates = ["Backlog"] };
+
+            Assert.That(BandAfter(save), Is.EqualTo((60, 95)));
+        }
+
+        private static (int? Low, int? High) BandAfter(TeamSettingDto save)
+        {
+            var team = new Team { ToDoStates = ["Backlog"] }.OnAConnectionWithoutDefaults();
+            team.SyncTeamWithTeamSettings(save);
+            var stored = StoredWithReadiness();
+            stored.Band = new RefinementBand { LowPercentile = 60, HighPercentile = 95 };
+            var band = team.RefinementSettingsAsSaved(save, stored)?.Band;
+            return (band?.LowPercentile, band?.HighPercentile);
+        }
+
         private static IEnumerable<string>? StatesAfter(TeamSettingDto save)
         {
             var team = new Team { ToDoStates = ["Backlog", "Ready"] }.OnAConnectionWithoutDefaults();
