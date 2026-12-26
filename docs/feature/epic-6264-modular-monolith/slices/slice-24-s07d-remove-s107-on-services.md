@@ -20,7 +20,7 @@ The list as of 2026-12-25 (re-check at start), 11 types:
 - WorkTrackingAuthStrategyFactory
 - BlockedCountSnapshotRecordingHandler
 - DemoBlockedHistoryBackfillHandler
-- RefinementViewQuery (see "Left to the GraphQL move")
+- RefinementViewQuery
 
 **Correction to the brief**: StubOAuthProvider suppresses S1075 (a hard-coded URI), not S107, so it is not in scope.
 
@@ -30,11 +30,10 @@ The list as of 2026-12-25 (re-check at start), 11 types:
 - TeamMetricsService: handled in S07b (#6378).
 - WorkItemService: has no suppression any more.
 
-### Left to the GraphQL move
+### Nothing is left to the GraphQL move
 
-A type that builds an answer for a screen is left to the GraphQL Story of its module (Epic #6959): GraphQL may split it by
-itself, because each field can fetch its own part. Candidates: RefinementViewQuery, maybe ConnectionHealthService (to check
-at the start).
+Decided by the maintainer on 2026-12-26: RefinementViewQuery and ConnectionHealthService are split in this Story, not in the
+GraphQL Stories of their modules. The design is in `docs/feature/story-6380-s07d-no-s107-on-services/feature-delta.md`.
 
 ## Hypothesis
 
@@ -49,7 +48,7 @@ plain-language justification.
 
 ## Acceptance criteria
 
-- [ ] `grep -rln "disable S107" --include=*.cs Lighthouse.Backend/Lighthouse.Backend` lists only API types, types left to a GraphQL Story, or exceptions the maintainer approved one by one, recorded in this Story.
+- [ ] `grep -rln "disable S107" --include=*.cs Lighthouse.Backend/Lighthouse.Backend` lists only API types, or exceptions the maintainer approved one by one, recorded in this Story.
 - [ ] No parameter objects, no `[FromServices]`. Behaviour-free, mutation score held.
 
 ## Dependencies

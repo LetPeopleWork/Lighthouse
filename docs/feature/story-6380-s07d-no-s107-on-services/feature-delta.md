@@ -7,27 +7,25 @@ Story #6380 · S07d Remove the remaining S107 suppressions on services · Epic #
 
 DISCUSS: covered at Epic level; waves start at DESIGN.
 
-DESIGN prepared 2026-12-26 at `7934adef2`, in a worktree, documents only. **Proposed: the maintainer has not reviewed it yet.**
+DESIGN prepared 2026-12-26 at `7934adef2`, in a worktree, documents only. The maintainer decided the open questions the same day.
 
 ## Before DELIVER
 
 1. Story #6378 is done: its last slices change `ForecastService` and `WriteBackTriggerService` (the metrics contract they call).
 2. Read "Baseline" again against the code of that day. Read `ForecastService`, `WriteBackTriggerService` and
    `DemoBlockedHistoryBackfillHandler` again in full: #6378 changes them or changed them last.
-3. The open decisions below are answered, the rigor profile included.
-4. Move the Story to Active (it is Next).
+3. Move the Story to Active (it is Next).
 
-## Wave: DESIGN / [REF] Open decisions for the maintainer
+## Wave: DESIGN / [REF] Maintainer decisions (2026-12-26)
 
-| # | Question | Recommendation |
-|---|---|---|
-| O1 | Cut: two nwdes features, A (four slices) and B (four slices)? | Yes. nwdes allows five slices per feature, and only B touches what #6378 changes |
-| O2 | `ConnectionHealthService`: split here, or leave to #6967 (Tracker connections move to GraphQL)? | Split here. Only one of its three jobs answers a screen; the other two are background work and stay |
-| O3 | `RefinementViewQuery`: leave to #6965 (Refinement moves to GraphQL)? | Yes. Both its jobs answer a screen. Its suppression stays until then |
-| O4 | Rigor per slice | See "Slices" |
-| O5 | The slow tests of `SkipUnchangedForecasts` (about 140 s): move them with slice B2? | Yes, in a test lane beside the slice, not inside it |
+| # | Decision |
+|---|---|
+| M1 | Two nwdes features, A (four slices) and B (five slices), with the rigor in "Slices" |
+| M2 | `ConnectionHealthService` is split here. Only one of its three jobs answers a screen |
+| M3 | `RefinementViewQuery` is split here too, not left to #6965: all suppressions on services go now. This replaces "Left to the GraphQL move" in the brief |
+| M4 | The slow tests of `SkipUnchangedForecasts` move in a test lane beside slice B2, not inside it |
 
-**No suppression is proposed to be kept.** So no type needs the maintainer's yes for keeping one.
+**No suppression is kept.** So no type needs the maintainer's yes for keeping one.
 
 ## Wave: DESIGN / [REF] Baseline (2026-12-26)
 
@@ -48,7 +46,7 @@ DESIGN prepared 2026-12-26 at `7934adef2`, in a worktree, documents only. **Prop
 | `ForecastService` | 11 | 466 | B2 |
 | `DemoBlockedHistoryBackfillHandler` | 9 | 212 | B3 |
 | `DemoDataService` | 13 | 561 | B4 |
-| `RefinementViewQuery` | 8 | 100 | No, #6965 (O3) |
+| `RefinementViewQuery` | 8 | 100 | B5 |
 
 ## Wave: DESIGN / [REF] The splits
 
@@ -130,6 +128,14 @@ constructor parameters.
 - Its rows in `WritesIntoAnotherContextsTable` and `PlatformLaneMembership` move to the new classes; the lists do not get longer
   in what they allow.
 
+### B5 `RefinementViewQuery`: the view, the log of one item
+
+- **The view** of a unit's refinement, and whether the unit refines at all: list, yardstick, sizing log, voter, stage rules, need,
+  settings (7).
+- **The log of one item**: units, settings, list, sizing log, voter (5). Caller: one action of `RefinementController`.
+- `IRefinementViewQuery` splits the same way. #6965 later finds two questions, one per class.
+- **Trap:** the log answers nothing for an item that is not on the unit's list. That check goes with the log.
+
 ## Wave: DESIGN / [REF] Slices
 
 | Slice | What | Rigor (proposal) | Why |
@@ -142,9 +148,10 @@ constructor parameters.
 | B2 | Forecast: how many, inputs, runs, a unit's forecast | thorough | The numbers users rely on, and threads |
 | B3 | Demo blocked history | standard | Demo data only |
 | B4 | Demo data | standard | Demo data only |
+| B5 | Refinement: the view, the log of one item | standard | One method with its own caller moves out |
 
 Each slice takes its file off `FilesSilencingTheParameterCountRule`. Taking the line off first is the failing test of the slice.
-At the end the list holds the eight API files and `RefinementViewQuery`.
+At the end the list holds the eight API files only.
 
 Commits: a pure move and an edit are separate commits, and so are the test moves.
 
@@ -163,10 +170,11 @@ Costs from CI run 51981531690 (2026-12-26). "To move" means the class is on `Hos
 | A4 | `OAuthControllerIntegrationTest` (12), `OAuthCallbackCsrfIntegrationTest`, `OAuthProviderAbstractionIntegrationTest` | 1.3 s for the first | To move; one wire contract stays for the callback |
 | A4 | `OAuthCredentialReadsParityOnBothProvidersTests` (14, containers) | 53.2 s | Keep how tokens are stored; drop the plain lookups once a cheaper test proves them |
 | B1 | `Slice01WriteBackCollectionTest` (9), `Slice04QuietWriteBackTest` (5) | 12.3 s, 6.7 s | To move to the port |
-| B2 | `SkipUnchangedForecasts`, six classes (36) | about 140 s | To move in a test lane (O5); one skeleton stays |
+| B2 | `SkipUnchangedForecasts`, six classes (36) | about 140 s | To move in a test lane (M4); one skeleton stays |
 | B2 | `Slice00OneForecastPerBatchScenarios` (7) | 20.1 s | To move in the same lane |
 | B3 | `Slice05DemoPortfolioBlockedHistoryTest` (7), `Slice01DemoBackfillTeamHistoryTest` (5) | 9.7 s, 8.9 s | To move to the port |
 | B4 | `DemoDataStateEnteredSeamIntegrationTest` (2) | 1.7 s | To move |
+| B5 | `Slice02RefinementListTest` (15) | 9.2 s | To move to the port, with the rows of other Refinement classes that read the log of an item. The rest of those classes (settings, votes, cadence) is not this slice's subject |
 
 Order inside a slice: the existing tests stay unmodified until the split is green, because they prove that nothing changed. The
 moves follow in commits of their own. #6378 moves the metrics tests; they are not on this list.
@@ -175,7 +183,7 @@ moves follow in commits of their own. #6378 moves the metrics tests; they are no
 
 | Work | Overlap | What to do |
 |---|---|---|
-| #6378 (part B, running) | `ForecastService`, `WriteBackTriggerService`, tests of `RefinementViewQuery` in its slice B3; it changed `DemoBlockedHistoryBackfillHandler` in B2 | Start after it. Feature A touches none of these |
+| #6378 (part B, running) | `ForecastService`, `WriteBackTriggerService`, and the tests of `RefinementViewQuery`, in its slice B3; it changed `DemoBlockedHistoryBackfillHandler` in B2 | Start after it. Feature A touches none of these |
 | Epic #6707 (on `main`) | **No shared production file.** Its record says reports leave nothing for this Story | Its record also says this Story comes after the Epic; the files do not need that |
 | Epic #6707, shared places | The lock for heavy runs, pushes to `main` | Ask on entry which session has priority |
 
