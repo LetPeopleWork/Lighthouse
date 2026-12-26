@@ -1092,7 +1092,7 @@
 "test": "SleYardstickResolverTest.ALeafUnitWithoutAWholeServiceLevelExpectationTakesThe85thPercentileOfItsDefaultCycleTimeOverItsRollingThroughputWindow",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SleYardstickResolverTest.cs"
 },
-"expected": "F434",
+"expected": "F442",
 "stimulus": "F433",
 "user_result": "F435"
 },
@@ -1130,7 +1130,7 @@
 "C": 2,
 "D": 8,
 "E": 8,
-"F": 441,
+"F": 442,
 "K": 18,
 "L": 5,
 "P": 4,
@@ -6150,7 +6150,6 @@
 "F431": "Both sets match over the compiled code after the new contracts are published and reached. Green before the build, which moves the lists",
 "F432": "A maintainer finds only the contracts that another context uses",
 "F433": "Ask for the yardstick of a leaf unit that lacks days or probability and samples the last 45 days",
-"F434": "The 85th percentile of the default Cycle Time over those 45 days ending today. Red before the build",
 "F435": "A leaf unit without a target is measured against its own recent Cycle Time",
 "F436": "Ask for the yardstick of a leaf unit without an expectation whose throughput window is two fixed dates",
 "F437": "The 85th percentile of the default Cycle Time over exactly those dates. Red before the build",
@@ -6159,6 +6158,7 @@
 "F44": "The process-wide cache, reached only through MetricsCache",
 "F440": "A yardstick of one day at 85 percent. Red before the build",
 "F441": "The smallest real Cycle Time still counts",
+"F442": "The 85th percentile of the default Cycle Time over those 45 days ending on the day of the instance, which is already a day ahead of the UTC day. Red before the build",
 "F45": "Callers reach Flow metrics through its interfaces; Application reaches Domain, Contracts and Models; Domain reaches Models, Contracts and the BCL; no Flow metrics type reaches Forecasting's Application.",
 "F46": "Every Flow metrics API answer, and the answers of other modules built from a Flow metric, captured from the same backup database on two revisions",
 "F47": "Cases the backup database does not hold, which class computed an answer, and whether it was remembered or read anew",

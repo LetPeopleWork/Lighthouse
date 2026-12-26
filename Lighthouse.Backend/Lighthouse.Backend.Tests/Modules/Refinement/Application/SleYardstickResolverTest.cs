@@ -14,7 +14,9 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
     [TestFixture]
     public class SleYardstickResolverTest
     {
-        private static readonly DateTimeOffset Now = new(2026, 10, 3, 12, 0, 0, TimeSpan.Zero);
+        private static readonly DateTimeOffset Now = new(2026, 10, 2, 23, 30, 0, TimeSpan.Zero);
+
+        private static readonly TimeZoneInfo ZoneAlreadyOnTheNextDay = TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich");
 
         private static readonly DateTime Today = new(2026, 10, 3, 0, 0, 0, DateTimeKind.Utc);
 
@@ -131,7 +133,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             var resolver = ActivatorUtilities.CreateInstance<SleYardstickResolver>(new EverythingElseAnswersNothing(
                 unitMetrics,
                 new LeafCapacityFromTheTeam(_ => Task.FromResult<Team?>(leafUnit)),
-                new FakeLighthouseClock(Now)));
+                new FakeLighthouseClock(Now, ZoneAlreadyOnTheNextDay)));
 
             return resolver.For(leafUnit);
         }

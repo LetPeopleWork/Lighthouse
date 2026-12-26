@@ -1990,7 +1990,7 @@ Ask for the yardstick of a leaf unit that lacks days or probability and samples 
 ```
 
 ```text
-The 85th percentile of the default Cycle Time over those 45 days ending today. Red before the build
+The 85th percentile of the default Cycle Time over those 45 days ending on the day of the instance, which is already a day ahead of the UTC day. Red before the build
 ```
 
 ```text
