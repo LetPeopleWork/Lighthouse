@@ -11,7 +11,8 @@ if [ -z "$name" ]; then
 fi
 path="$(awk -F'\t' -v name="$name" '$1 == name { print $2 }' <<<"$declared")"
 if [ -z "$path" ]; then
-  echo "'$name' is not declared in .nwave/examine.json. Declared commands:" >&2
+  echo "'$name' was not run: only commands declared in .nwave/examine.json may run through this script." >&2
+  echo "Use one of the names below, or declare the new command there and in Scripts/examine/build-examine-commands." >&2
   cut -f1 <<<"$declared" >&2
   exit 2
 fi
