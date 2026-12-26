@@ -151,10 +151,12 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             var two = Work.ForecastInputCandidates(world.LeafUnit, [stored[41], stored[44]]);
             var ofAnotherUnit = Work.ForecastInputCandidates(world.LeafUnit, [stored[45]]);
+            var withoutWork = Work.ForecastInputCandidates(new Team { Id = 9, Name = "Leaf unit 9" }, []);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That((two.CurrentWipCount, two.BacklogCount), Is.EqualTo((5, 6)));
+                Assert.That((withoutWork.CurrentWipCount, withoutWork.BacklogCount), Is.EqualTo((0, 0)));
                 Assert.That(two.Features.Select(candidate => $"{candidate.Id} {candidate.Name} {candidate.RemainingWork}"), Is.EqualTo(TwoCandidates));
                 Assert.That(ofAnotherUnit.Features.Select(candidate => $"{candidate.Id} {candidate.RemainingWork}"), Is.EqualTo(CandidateOfAnotherUnit));
             }
