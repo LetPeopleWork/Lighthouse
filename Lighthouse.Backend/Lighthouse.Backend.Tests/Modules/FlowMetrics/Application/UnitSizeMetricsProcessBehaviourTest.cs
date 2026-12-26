@@ -42,6 +42,61 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             Assert.That(chart.StatusReason, Is.EqualTo("No closed features with a non-zero size were found in the selected date range."));
         }
 
+        [Test]
+        public void Without_a_baseline_a_period_too_short_to_be_one_gives_no_points()
+        {
+            WithoutABaseline();
+            world.AddUpperFeature(3, size: 6, StateCategories.Done, UnitWorld.At(3, 9));
+
+            var chart = world.Get<IUnitSizeMetrics>().ProcessBehaviour(world.UpperUnit, UnitWorld.At(3, 1), UnitWorld.At(3, 10));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That((chart.Status, chart.BaselineConfigured, chart.XAxisKind), Is.EqualTo((BaselineStatus.BaselineInvalid, false, XAxisKind.DateTime)));
+                Assert.That(chart.DataPoints, Is.Empty);
+            }
+        }
+
+        [TestCase(21)]
+        [TestCase(22)]
+        public void Without_a_baseline_the_period_asked_for_stands_in_for_one_even_when_it_ends_after_today(int lastDay)
+        {
+            WithoutABaseline();
+            world.AddUpperFeature(3, size: 6, StateCategories.Done, UnitWorld.At(3, 9));
+            world.AddUpperFeature(4, size: 11, StateCategories.Done, UnitWorld.At(3, 4));
+
+            var chart = world.Get<IUnitSizeMetrics>().ProcessBehaviour(world.UpperUnit, UnitWorld.At(3, 1), UnitWorld.At(3, lastDay));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That((chart.Status, chart.BaselineConfigured, chart.XAxisKind), Is.EqualTo((BaselineStatus.Ready, false, XAxisKind.DateTime)));
+                Assert.That(chart.DataPoints.Select(point => $"{point.YValue}"), Is.EqualTo(new List<string> { "11", "6" }));
+            }
+        }
+
+        [Test]
+        public void Items_closed_at_the_same_moment_are_judged_in_the_order_of_their_number()
+        {
+            world.AddUpperFeature(13, size: 9, StateCategories.Done, UnitWorld.At(2, 26));
+            world.AddUpperFeature(12, size: 3, StateCategories.Done, UnitWorld.At(2, 26));
+            world.AddUpperFeature(71, size: 7, StateCategories.Done, UnitWorld.At(3, 10));
+            world.AddUpperFeature(70, size: 5, StateCategories.Done, UnitWorld.At(3, 10));
+
+            var chart = ChartOfMarch();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(chart.DataPoints.Select(point => point.WorkItemIds.Single()), Is.EqualTo(new List<int> { 70, 71 }));
+                Assert.That(chart.UpperNaturalProcessLimit, Is.EqualTo(12.48).Within(0.5), "The baseline is 2, 4, 3, 9 in this order.");
+            }
+        }
+
+        private void WithoutABaseline()
+        {
+            world.UpperUnit.ProcessBehaviourChartBaselineStartDate = null;
+            world.UpperUnit.ProcessBehaviourChartBaselineEndDate = null;
+        }
+
         private ProcessBehaviourChart ChartOfMarch()
             => world.Get<IUnitSizeMetrics>().ProcessBehaviour(world.UpperUnit, UnitWorld.At(3, 1), UnitWorld.At(3, 15));
     }

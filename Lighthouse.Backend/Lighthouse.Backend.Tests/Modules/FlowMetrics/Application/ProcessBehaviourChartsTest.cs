@@ -23,6 +23,10 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             "2026-07-27T22:01:00Z|2||31",
         ];
 
+        private static readonly int[] AgeOfOneDay = [2];
+
+        private static readonly int[][] ItemsOfOneDay = [[1, 2]];
+
         private readonly ProcessBehaviourCharts charts = new(FirstOfAugust);
 
         [Test]
@@ -125,6 +129,81 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Assert.That(endingLater.StatusReason, Is.EqualTo("Baseline end date must not be in the future."));
                 Assert.That(askedAboutAnEarlierDay.StatusReason, Is.EqualTo("Baseline end date must not be in the future."), "On 10 July the baseline had not ended yet.");
             }
+        }
+
+        [Test]
+        public void Without_a_baseline_a_period_too_short_to_be_one_gives_no_points()
+        {
+            var asked = EveryChartOf(UnitWithoutABaseline(), Day(1), Day(10), []);
+
+            using (Assert.EnterMultipleScope())
+            {
+                foreach (var chart in asked)
+                {
+                    Assert.That((chart.Status, chart.BaselineConfigured, chart.DataPoints.Length), Is.EqualTo((BaselineStatus.BaselineInvalid, false, 0)));
+                }
+            }
+        }
+
+        [TestCase(2)]
+        [TestCase(3)]
+        public void Without_a_baseline_the_period_asked_for_stands_in_for_one_even_when_it_ends_after_today(int lastDayOfAugust)
+        {
+            var periodsRead = new List<(DateTime, DateTime)>();
+            var lastDay = new DateTime(2026, 8, lastDayOfAugust, 0, 0, 0, DateTimeKind.Utc);
+
+            var asked = EveryChartOf(UnitWithoutABaseline(), Day(10), lastDay, periodsRead);
+
+            using (Assert.EnterMultipleScope())
+            {
+                foreach (var chart in asked)
+                {
+                    Assert.That((chart.Status, chart.BaselineConfigured), Is.EqualTo((BaselineStatus.Ready, false)));
+                    Assert.That(chart.DataPoints, Is.Not.Empty);
+                }
+
+                Assert.That(periodsRead, Is.All.EqualTo((Day(10), lastDay)), "The values judged and the values they are judged against are those of the same period.");
+            }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void A_baseline_with_one_end_only_gives_no_points_rather_than_using_the_period_asked_for(bool startOnly)
+        {
+            var unit = UnitWithoutABaseline();
+            unit.ProcessBehaviourChartBaselineStartDate = startOnly ? Day(1) : null;
+            unit.ProcessBehaviourChartBaselineEndDate = startOnly ? null : Day(20);
+
+            var asked = EveryChartOf(unit, Day(1), Day(31), []);
+
+            using (Assert.EnterMultipleScope())
+            {
+                foreach (var chart in asked)
+                {
+                    Assert.That((chart.Status, chart.StatusReason, chart.BaselineConfigured, chart.DataPoints.Length),
+                        Is.EqualTo((BaselineStatus.BaselineInvalid, "Baseline start and end dates must both be set or both be empty.", true, 0)));
+                }
+            }
+        }
+
+        private static Team UnitWithoutABaseline() => new() { Id = 1, Name = "Leaf unit", DoneItemsCutoffDays = 0 };
+
+        private List<ProcessBehaviourChart> EveryChartOf(Team unit, DateTime from, DateTime to, List<(DateTime, DateTime)> periodsRead)
+        {
+            var day = ItemsNumbered(1, 2);
+            T Read<T>(DateTime start, DateTime end, T values)
+            {
+                periodsRead.Add((start, end));
+                return values;
+            }
+
+            return
+            [
+                charts.BuildThroughputProcessBehaviourChart(unit, from, to, (start, end) => Read(start, end, new Throughput([day]))),
+                charts.BuildDailyRunChartProcessBehaviourChart(unit, from, to, (start, end) => Read(start, end, new RunChartData(new Dictionary<int, List<WorkItemBase>> { [0] = day }))),
+                charts.BuildTotalWorkItemAgeProcessBehaviourChart(unit, from, to, (start, end) => Read(start, end, (AgeOfOneDay, ItemsOfOneDay))),
+                charts.BuildCycleTimeProcessBehaviourChart(unit, from, to, (start, end) => Read<IEnumerable<WorkItemBase>>(start, end, BaselineItems())),
+            ];
         }
 
         private static List<WorkItemBase> ItemsNumbered(int first, int count)
