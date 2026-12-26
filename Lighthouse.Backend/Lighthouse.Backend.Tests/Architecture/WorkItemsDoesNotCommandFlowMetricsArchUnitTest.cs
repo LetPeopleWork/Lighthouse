@@ -7,7 +7,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     /// <summary>
     /// Work Items refreshes a Team and announces it; Flow metrics, downstream, updates the Team's metrics when it
     /// hears the announcement. So no Work Items type may tell Flow metrics to update a Team's metrics: a Work Items
-    /// type that reaches the Team metrics service would make Work Items depend on the module that depends on it.
+    /// type that reaches the unit metrics would make Work Items depend on the module that depends on it.
     /// The rule reads the compiled production assembly. The same rule runs on made-up Work Items types: one that
     /// updates the metrics inside an async method must fail and be named, and one that only announces the refresh
     /// must pass. The compiled code cannot show a service looked up by name at run time; none exists.
@@ -23,8 +23,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] TheTeamMetricsUpdate =
         [
-            "Lighthouse.Backend.Modules.FlowMetrics.Contracts.ITeamMetricsService",
-            "Lighthouse.Backend.Modules.FlowMetrics.Application.TeamMetricsService",
+            "Lighthouse.Backend.Modules.FlowMetrics.Contracts.IUnitMetrics",
+            "Lighthouse.Backend.Modules.FlowMetrics.Application.UnitMetrics",
             "Lighthouse.Backend.Modules.FlowMetrics.Application.Policies.LeafUnitRefreshedMetricsUpdateHandler",
         ];
 
@@ -61,9 +61,9 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             var failure = Assert.Throws<AssertionException>(
                 verdict.Check,
-                "The rule passed although a made-up Work Items type calls the Team metrics service inside an async method. " +
+                "The rule passed although a made-up Work Items type calls the unit metrics inside an async method. " +
                 "Why it matters: the rule would let Work Items command Flow metrics again unseen. How to fix: report every Work " +
-                "Items type, async bodies included, that references the Team metrics service.");
+                "Items type, async bodies included, that references the unit metrics.");
 
             var offender = typeof(ATeamRefreshThatUpdatesTheMetrics).FullName!;
             using (Assert.EnterMultipleScope())
@@ -88,7 +88,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 => InlineBaseline.AssertMatches(
                     Dependents.Select(dependent => dependent.TypeName),
                     [],
-                    "No Work Items type may reference Flow metrics' Team metrics service, because Flow metrics depends on Work Items: " +
+                    "No Work Items type may reference Flow metrics' unit metrics, because Flow metrics depends on Work Items: " +
                     "a Work Items type that tells Flow metrics to update a Team's metrics makes the two modules depend on each other. " +
                     "Announce the refresh with TeamDataRefreshed and let the Flow metrics reaction to it update the metrics." +
                     Environment.NewLine +
@@ -103,9 +103,9 @@ namespace Lighthouse.Backend.Modules.WorkItemsFixtures.MetricsCommand.Applicatio
     {
         public static async Task Refresh(global::Lighthouse.Backend.Models.Team team, IServiceProvider services)
         {
-            var teamMetricsService = (global::Lighthouse.Backend.Modules.FlowMetrics.Contracts.ITeamMetricsService)services.GetService(typeof(global::Lighthouse.Backend.Modules.FlowMetrics.Contracts.ITeamMetricsService))!;
+            var unitMetrics = (global::Lighthouse.Backend.Modules.FlowMetrics.Contracts.IUnitMetrics)services.GetService(typeof(global::Lighthouse.Backend.Modules.FlowMetrics.Contracts.IUnitMetrics))!;
             await Task.Yield();
-            teamMetricsService.InvalidateTeamMetrics(team);
+            unitMetrics.DropRemembered(team);
         }
     }
 

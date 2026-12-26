@@ -45,8 +45,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.TryAddScoped<IWorkOnFeatures, WorkOnFeatures>();
             services.TryAddScoped<ILeafUnitCreatedItems, LeafUnitCreatedItems>();
             services.TryAddScoped<ILeafUnitThroughputMetrics, LeafUnitThroughputMetrics>();
-            services.TryAddScoped<ITeamMetricsService, TeamMetricsService>();
-            services.TryAddScoped<IUpperUnitMetricsService, UpperUnitMetricsService>();
 
             AddTheItemsAndTheCalendar(services);
             AddTheAnswersOfForecasting(services);

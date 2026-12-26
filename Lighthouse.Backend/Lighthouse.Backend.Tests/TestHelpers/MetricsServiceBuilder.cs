@@ -15,8 +15,8 @@ using Moq;
 namespace Lighthouse.Backend.Tests.TestHelpers
 {
     /// <summary>
-    /// Builds the metrics services for a test that needs no container. A test names only the collaborators it is
-    /// about; every other one answers with nothing: no items, no blackout days, no filter, no forecast. Each service
+    /// Builds the metrics classes for a test that needs no container. A test names only the collaborators it is
+    /// about; every other one answers with nothing: no items, no blackout days, no filter, no forecast. Each one
     /// it builds remembers its metrics in a cache of its own, so no test is served what another one asked for.
     /// </summary>
     public sealed class MetricsServiceBuilder
@@ -69,31 +69,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return new UnitAnswers(
                 ForAnyUnitRememberedIn(caches),
                 ItemsOfLeafUnits(caches),
-                ItemsOfUpperUnits(caches),
-                ThroughputRememberedIn(caches),
-                SizesRememberedIn(caches));
-        }
-
-        public TeamMetricsService ForLeafUnits()
-        {
-            var caches = CachesOfTheirOwn();
-
-            return new TeamMetricsService(
-                ForAnyUnitRememberedIn(caches),
-                ItemsOfLeafUnits(caches),
-                ThroughputRememberedIn(caches),
-                SizesRememberedIn(caches),
-                SleRiskRememberedIn(caches),
-                WorkOnFeaturesRememberedIn(caches),
-                CreatedItemsRememberedIn(caches));
-        }
-
-        public UpperUnitMetricsService ForUpperUnits()
-        {
-            var caches = CachesOfTheirOwn();
-
-            return new UpperUnitMetricsService(
-                ForAnyUnitRememberedIn(caches),
                 ItemsOfUpperUnits(caches),
                 ThroughputRememberedIn(caches),
                 SizesRememberedIn(caches));

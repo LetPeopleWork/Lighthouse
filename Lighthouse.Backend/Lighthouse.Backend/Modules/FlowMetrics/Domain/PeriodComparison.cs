@@ -86,14 +86,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
         }
 
         public static PredictabilityScoreInfoDto BuildPredictabilityScoreInfoDto(
-            double currentScore, double previousScore,
-            DateTime currentStart, DateTime currentEnd,
-            DateTime previousStart, DateTime previousEnd)
-            => BuildPredictabilityScoreInfoDto(
-                new PeriodScore(currentScore, HasThroughput: true), new PeriodScore(previousScore, HasThroughput: true),
-                currentStart, currentEnd, previousStart, previousEnd);
-
-        public static PredictabilityScoreInfoDto BuildPredictabilityScoreInfoDto(
             PeriodScore current, PeriodScore previous,
             DateTime currentStart, DateTime currentEnd,
             DateTime previousStart, DateTime previousEnd)

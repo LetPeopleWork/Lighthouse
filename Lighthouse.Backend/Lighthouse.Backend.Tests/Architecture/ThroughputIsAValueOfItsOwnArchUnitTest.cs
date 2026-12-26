@@ -106,9 +106,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] WhereAThroughputTravels =
         [
-            "ITeamMetricsService.GetBlackoutAwareThroughputForTeam answers Throughput",
-            "ITeamMetricsService.GetThroughputForTeam answers Throughput",
-            "IUpperUnitMetricsService.GetThroughputForPortfolio answers Throughput",
+            "IUnitThroughput.Of answers Throughput",
+            "IUnitThroughput.WithoutBlackoutDays answers Throughput",
             "IHowManyForecaster.HowMany takes Throughput",
             "IForecastService.HowMany takes Throughput",
         ];
@@ -128,8 +127,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void TheFinishedItemsOfAUnit_AreAnsweredAndForecastAsAThroughput()
         {
-            var found = AnswersOf(typeof(ITeamMetricsService), "GetBlackoutAwareThroughputForTeam", "GetThroughputForTeam")
-                .Concat(AnswersOf(typeof(IUpperUnitMetricsService), "GetThroughputForPortfolio"))
+            var found = AnswersOf(typeof(IUnitThroughput), nameof(IUnitThroughput.Of), nameof(IUnitThroughput.WithoutBlackoutDays))
                 .Concat(FirstParameterOf(typeof(IHowManyForecaster), nameof(IHowManyForecaster.HowMany)))
                 .Concat(FirstParameterOf(typeof(IForecastService), nameof(IForecastService.HowMany)))
                 .Distinct(StringComparer.Ordinal);
@@ -185,7 +183,11 @@ namespace Lighthouse.Backend.Tests.Architecture
             TheType($"{ForecastingContracts}.{ForecastThroughputStatus}");
             var port = TheType($"{ForecastingContracts}.IForecastThroughput");
 
-            var stillAskedOfFlowMetrics = ProductionModule.Value.GetType(typeof(ITeamMetricsService).FullName).Methods
+            var portsOfFlowMetrics = ProductionModule.Value.Types
+                .Where(type => type.IsInterface && type.Namespace.StartsWith($"{ContextContractsMembership.TheModulesRoot}.FlowMetrics.", StringComparison.Ordinal))
+                .ToList();
+            var stillAskedOfFlowMetrics = portsOfFlowMetrics
+                .SelectMany(type => type.Methods)
                 .Select(method => method.Name)
                 .Intersect(ForecastQuestionsFlowMetricsMustNotAnswer);
             var statusesElsewhere = ProductionModule.Value.Types
@@ -198,6 +200,10 @@ namespace Lighthouse.Backend.Tests.Architecture
                     port.Methods.Select(method => method.ReturnType.FullName),
                     Has.Some.Contains($"{ForecastingContracts}.{ForecastThroughputStatus}"),
                     "IForecastThroughput must answer the status, so that a forecast, the Reality Check and Refinement all ask one place.");
+                Assert.That(
+                    portsOfFlowMetrics.Select(type => type.FullName),
+                    Does.Contain(typeof(IUnitThroughput).FullName),
+                    "The rule reads the ports of Flow metrics; finding none of them, it would pass while it guards nothing.");
                 Assert.That(
                     stillAskedOfFlowMetrics,
                     Is.Empty,
@@ -606,11 +612,11 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             using var scope = harness.NewScope();
             var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(stored.Id)!;
-            var metrics = scope.ServiceProvider.GetRequiredService<ITeamMetricsService>();
+            var metrics = scope.ServiceProvider.GetRequiredService<IUnitMetrics>();
 
             return new TheNumbersOfATeam(
-                metrics.GetMultiItemForecastPredictabilityScoreForTeam(team, Today.AddDays(1 - AnUnevenFortnight.Length), Today),
-                metrics.GetThroughputProcessBehaviourChart(team, Today.AddDays(-AnUnevenFortnight.Length), Today),
+                metrics.PredictabilityScore(team, Today.AddDays(1 - AnUnevenFortnight.Length), Today),
+                metrics.ThroughputProcessBehaviour(team, Today.AddDays(-AnUnevenFortnight.Length), Today),
                 await scope.ServiceProvider.GetRequiredService<IForecastService>().When(team, 20),
                 scope.ServiceProvider.GetRequiredService<IForecastService>().PredictWorkItemCreation(team, ["Task", "Bug"], Today.AddDays(1 - AnUnevenFortnight.Length), Today, 30));
         }

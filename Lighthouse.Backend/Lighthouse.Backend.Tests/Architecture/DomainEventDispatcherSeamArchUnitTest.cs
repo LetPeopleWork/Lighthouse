@@ -6,7 +6,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     [TestFixture]
     public class DomainEventDispatcherSeamArchUnitTest
     {
-        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(TeamMetricsService).Assembly));
+        private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(UnitMetrics).Assembly));
 
         [OneTimeTearDown]
         public void DisposeModule()

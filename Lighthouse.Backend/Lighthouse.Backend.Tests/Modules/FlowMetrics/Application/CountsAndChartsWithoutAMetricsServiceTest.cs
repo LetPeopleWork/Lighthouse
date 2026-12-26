@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var inProgress = PeriodComparison.BuildWipOverviewInfoDto(5, 5, Day(29), Day(26));
             var workedOn = PeriodComparison.BuildFeaturesWorkedOnInfoDto(2, 4, Day(29), Day(26));
             var age = PeriodComparison.BuildTotalWorkItemAgeInfoDto(30, 20, Day(29), Day(26));
-            var predictability = PeriodComparison.BuildPredictabilityScoreInfoDto(0.83, 0.8, Day(27), Day(29), Day(24), Day(26));
+            var predictability = PeriodComparison.BuildPredictabilityScoreInfoDto(new PeriodScore(0.83, HasThroughput: true), new PeriodScore(0.8, HasThroughput: true), Day(27), Day(29), Day(24), Day(26));
 
             const string Current = "2026-07-27 – 2026-07-29";
             const string Previous = "2026-07-24 – 2026-07-26";
