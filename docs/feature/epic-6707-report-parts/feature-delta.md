@@ -4,7 +4,7 @@
 directions and the maintainer's decisions R1 to R20: `docs/feature/initiative-6935-reports-from-parts/`.
 
 **Waves**: DISCUSS (2026-12-23), reviewed once: conditionally approved, all findings worked in. DESIGN (2026-12-23): reviewed once,
-conditionally approved, all findings worked in. DEVOPS (2026-12-23): done. Checked against GraphQL (2026-12-26). Next: DELIVER, when the maintainer says so.
+conditionally approved, all findings worked in. DEVOPS (2026-12-23): done. Checked against GraphQL (2026-12-26). DELIVER started 2026-12-26.
 
 **One line**: a Then & Now report is made of sections. Its creator chooses which numbers each section shows, in which order the
 sections come, and whether the notes are printed.
@@ -427,3 +427,15 @@ names the step twice.
   later setting does not touch the row.
 - **Percentiles the user adds** are meant for the metrics report (#6299), not for Then & Now (maintainer, 2026-12-26). That report
   freezes nothing, so any percentile can be worked out. Then & Now keeps its four, because Then is frozen with only those.
+
+## Wave: DELIVER / Maintainer decisions (2026-12-26)
+
+| # | Decision |
+|---|---|
+| V6 | DELIVER runs in AFK mode, in the main checkout, as one nwdes feature with three slices |
+| V7 | Each slice ends with refactoring, review and its own mutation run |
+| V8 | Each slice is pushed on its own after the full gates. If `origin/main` has moved by then, the run stops and asks |
+| V9 | Story #6957 keeps its title, although it says "parts" |
+
+**Improvement backlog, checked again 2026-12-26**: nothing goes first. #6977 (one architecture rule per module) would save the
+few rows this Epic adds to `ReportsMembership.cs`; #6993 and #6740 are about running tests.
