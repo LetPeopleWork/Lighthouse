@@ -9,7 +9,7 @@
 - **Note 2026-12-23, on the Community cap**: the text below still speaks of 2 reports per owner. Decision D57 of Epic 5878
   changed that before release: Community allows **one report per unit and report type** (`ReportCapPolicy.CommunityCap`
   is 1). So the race named under "Risk named" can leave two reports, not three. The rest of decision 8 stands.
-- **Extended by**: [ADR-299](./adr-299-a-report-stores-its-parts-in-its-payload-and-the-shown-list-keeps-deciding-what-is-shown.md)
+- **Extended by**: [ADR-299](./adr-299-a-report-stores-its-sections-in-its-payload-and-the-shown-list-keeps-deciding-what-is-shown.md)
   (Proposed), which adds the parts of a report and the notes choice to the payload.
 
 ## Context

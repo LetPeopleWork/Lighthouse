@@ -968,7 +968,7 @@ the maintainer). The refresh process itself is still called sync.
 |---|---|---|---|
 | Refinement | Getting Work Items ready at the leaf; above the leaf, approximate sizing for Forecasting (target) | `Refinement*` | |
 | Report | A frozen record of live numbers, kept for others | `Report`, `IReportTemplate` | |
-| Report part | One block of a report, with its own settings and its place in the order. In Then & Now each metric is a part | `ReportPart`, `ReportParts` | Target, Epic 6707 (ADR-299); today a report only lists its shown metrics |
+| Report section | One block of a report, with its own settings and its place in the order. In Then & Now each metric is a section; the notes are not one | `ReportSection`, `ReportSections` | Target, Epic 6707 (ADR-299); today a report only lists its shown metrics |
 | Report note | A short, dated text a person writes on one report to give its numbers context. It shows who wrote it when someone signed it, goes when its report goes, and is never printed | `ReportNote`, `IReportNoteCommands`, `IReportNoteQueries` | Target, Story 6958 (ADR-300): printed when its report says so |
 | Key ID | The public part of an API key, by which the stored key is found. Its beginning is shown in the list of keys | `ApiKey.PublicId`, `ApiKeyText.WithId` | A key from an earlier version has none |
 | Key secret | The long random part of an API key that proves the sender holds it. It is never stored as text or shown again | the last part of `ApiKeyText` | |
