@@ -25,6 +25,12 @@ import type {
 } from "./models/ReportsAcrossOwners";
 import { failureOf } from "./reportRefusalFailure";
 
+export const unexpectedAnswer = () =>
+	new ApiError(
+		"INVALID_RESPONSE",
+		"Received an unexpected response from the server.",
+	);
+
 type ListedReport = NonNullable<
 	UnitReportsQuery["unit"]
 >["reports"]["reports"][number];
@@ -61,10 +67,7 @@ export const creationOptionsOf = ({
 	templates: templates.map(({ templateKey, metricKeys }) => {
 		// The wizard has steps for this type only; a later one cannot be offered.
 		if (templateKey !== "then-and-now") {
-			throw new ApiError(
-				"INVALID_RESPONSE",
-				"Received an unexpected response from the server.",
-			);
+			throw unexpectedAnswer();
 		}
 		return {
 			templateKey,

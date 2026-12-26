@@ -23,6 +23,7 @@ import {
 	listItemOf,
 	removalOutcomeOf,
 	reportOf,
+	unexpectedAnswer,
 } from "./reportAnswers";
 import {
 	createReportMutation,
@@ -93,12 +94,6 @@ const unitKeyOf = ({ level, id }: IReportOwner) => ({ level, number: id });
 
 const noSuchUnit = () =>
 	new ApiError(404, "No such unit.", undefined, undefined, "not-found");
-
-const unexpectedAnswer = () =>
-	new ApiError(
-		"INVALID_RESPONSE",
-		"Received an unexpected response from the server.",
-	);
 
 /** The report a payload carries; throws the refusal it carries instead. */
 const reportIn = <TReport>(payload: {

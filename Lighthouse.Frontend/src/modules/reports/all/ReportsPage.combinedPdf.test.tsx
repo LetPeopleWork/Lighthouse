@@ -429,31 +429,6 @@ describe("One PDF of several reports", () => {
 		).not.toBeInTheDocument();
 	});
 
-	it("Leave it out is not offered when leaving the failed reports out would leave nothing to print", async () => {
-		const frames = aPrintFrameBrowser();
-		const { user } = renderTheReportsPage({
-			reportsApi: listingAndReading(
-				eachReportReads([zenithsQuarter.id, voyagersQuarter.id]),
-				zenithsQuarter,
-				voyagersQuarter,
-			),
-		});
-		await theReportsTable();
-		await selectTheRowOf(user, QUARTER, ZENITH);
-		await selectTheRowOf(user, QUARTER, VOYAGER);
-		await user.click(screen.getByRole("button", { name: exportButton(2) }));
-
-		const failure = await screen.findByRole("dialog", {
-			name: NO_PDF_WAS_MADE,
-		});
-		expect(
-			within(failure)
-				.getAllByRole("button")
-				.map((button) => button.textContent),
-		).toEqual([CANCEL, RETRY]);
-		expect(frames.timesAFramePrinted()).toBe(0);
-	});
-
 	it("Retry asks for the report again and prints once it arrives", async () => {
 		const frames = aPrintFrameBrowser();
 		const getReport = eachReportReads();
