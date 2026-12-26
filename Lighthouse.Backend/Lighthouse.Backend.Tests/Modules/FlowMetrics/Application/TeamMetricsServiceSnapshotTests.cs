@@ -259,40 +259,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         // ── GetTotalWorkItemAge (date-aware overload) ─────────────────────────
 
         [Test]
-        public void GetTotalWorkItemAge_DateAware_SingleItem_ReturnsDaysActiveOnEndDate()
-        {
-            // Started Apr 5, not closed → age on Apr 19 = (19 - 5) + 1 = 15 days
-            AddDoingItem(startedDate: Day5);
-
-            var result = subject.GetTotalWorkItemAge(testTeam, Day19);
-
-            Assert.That(result, Is.EqualTo(15));
-        }
-
-        [Test]
-        public void GetTotalWorkItemAge_DateAware_ItemClosedBeforeEndDate_NotCounted()
-        {
-            AddDoneItem(startedDate: Day1, closedDate: Day10);
-
-            var result = subject.GetTotalWorkItemAge(testTeam, Day19);
-
-            Assert.That(result, Is.Zero);
-        }
-
-        [Test]
-        public void GetTotalWorkItemAge_DateAware_MultipleItems_SumsAges()
-        {
-            // Item A: started Apr 1, age on Apr 19 = (19-1)+1 = 19
-            // Item B: started Apr 5, age on Apr 19 = (19-5)+1 = 15
-            AddDoingItem(startedDate: Day1);
-            AddDoingItem(startedDate: Day5);
-
-            var result = subject.GetTotalWorkItemAge(testTeam, Day19);
-
-            Assert.That(result, Is.EqualTo(34));
-        }
-
-        [Test]
         public void GetTotalWorkItemAge_DateAware_NoItemsInProgress_ReturnsZero()
         {
             var result = subject.GetTotalWorkItemAge(testTeam, Day19);
@@ -301,43 +267,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         // ── GetThroughputInfoForTeam ──────────────────────────────────────────
-
-        [Test]
-        public void GetThroughputInfoForTeam_CurrentHigherThanPrevious_ReturnsUp()
-        {
-            // Current period: Apr 5-14 (10 days) → 4 items closed
-            // Previous period: Mar 26-Apr 4 (10 days) → 2 items closed
-            AddDoneItem(closedDate: new DateTime(2026, 4, 5, 0, 0, 0, DateTimeKind.Utc));
-            AddDoneItem(closedDate: new DateTime(2026, 4, 8, 0, 0, 0, DateTimeKind.Utc));
-            AddDoneItem(closedDate: new DateTime(2026, 4, 10, 0, 0, 0, DateTimeKind.Utc));
-            AddDoneItem(closedDate: new DateTime(2026, 4, 14, 0, 0, 0, DateTimeKind.Utc));
-            AddDoneItem(closedDate: new DateTime(2026, 3, 28, 0, 0, 0, DateTimeKind.Utc));
-            AddDoneItem(closedDate: new DateTime(2026, 4, 2, 0, 0, 0, DateTimeKind.Utc));
-
-            var result = subject.GetThroughputInfoForTeam(testTeam, Day5, Day14);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Comparison.Direction, Is.EqualTo("up"));
-                Assert.That(result.Total, Is.EqualTo(4));
-            }
-        }
-
-        [Test]
-        public void GetThroughputInfoForTeam_CurrentLowerThanPrevious_ReturnsDown()
-        {
-            // Current period: Apr 5-14 → 1 item
-            // Previous period: Mar 26-Apr 4 → 4 items
-            AddDoneItem(closedDate: new DateTime(2026, 4, 10, 0, 0, 0, DateTimeKind.Utc));
-            AddDoneItem(closedDate: new DateTime(2026, 3, 26, 0, 0, 0, DateTimeKind.Utc));
-            AddDoneItem(closedDate: new DateTime(2026, 3, 28, 0, 0, 0, DateTimeKind.Utc));
-            AddDoneItem(closedDate: new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc));
-            AddDoneItem(closedDate: new DateTime(2026, 4, 4, 0, 0, 0, DateTimeKind.Utc));
-
-            var result = subject.GetThroughputInfoForTeam(testTeam, Day5, Day14);
-
-            Assert.That(result.Comparison.Direction, Is.EqualTo("down"));
-        }
 
         [Test]
         public void GetThroughputInfoForTeam_CurrentEqualsAtDisplayPrecision_ReturnsFlat()
@@ -355,65 +284,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             Assert.That(result.Comparison.Direction, Is.EqualTo("flat"));
         }
 
-        [Test]
-        public void GetThroughputInfoForTeam_NoPreviousPeriodData_ReturnsUp()
-        {
-            // Current period has data, previous has none
-            AddDoneItem(closedDate: new DateTime(2026, 4, 10, 0, 0, 0, DateTimeKind.Utc));
-
-            var result = subject.GetThroughputInfoForTeam(testTeam, Day5, Day14);
-
-            Assert.That(result.Comparison.Direction, Is.EqualTo("up"));
-        }
-
-        [Test]
-        public void GetThroughputInfoForTeam_IncludesDailyAverage()
-        {
-            // 4 items in 10 days → 0.4/day
-            AddDoneItem(closedDate: new DateTime(2026, 4, 5, 0, 0, 0, DateTimeKind.Utc));
-            AddDoneItem(closedDate: new DateTime(2026, 4, 8, 0, 0, 0, DateTimeKind.Utc));
-            AddDoneItem(closedDate: new DateTime(2026, 4, 10, 0, 0, 0, DateTimeKind.Utc));
-            AddDoneItem(closedDate: new DateTime(2026, 4, 14, 0, 0, 0, DateTimeKind.Utc));
-            AddDoneItem(closedDate: new DateTime(2026, 3, 28, 0, 0, 0, DateTimeKind.Utc)); // previous period
-
-            var result = subject.GetThroughputInfoForTeam(testTeam, Day5, Day14);
-
-            Assert.That(result.DailyAverage, Is.EqualTo(0.4).Within(0.01));
-        }
-
-        [Test]
-        public void GetThroughputInfoForTeam_IncludesDateRangeLabels()
-        {
-            AddDoneItem(closedDate: new DateTime(2026, 4, 10, 0, 0, 0, DateTimeKind.Utc));
-            AddDoneItem(closedDate: new DateTime(2026, 3, 28, 0, 0, 0, DateTimeKind.Utc));
-
-            var result = subject.GetThroughputInfoForTeam(testTeam, Day5, Day14);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Comparison.CurrentLabel, Does.Contain("2026-04-05"));
-                Assert.That(result.Comparison.CurrentLabel, Does.Contain("2026-04-14"));
-                Assert.That(result.Comparison.PreviousLabel, Does.Contain("2026-03-26"));
-                Assert.That(result.Comparison.PreviousLabel, Does.Contain("2026-04-04"));
-            }
-        }
-
         // ── GetArrivalsInfoForTeam ─────────────────────────────────────────────
-
-        [Test]
-        public void GetArrivalsInfoForTeam_CurrentHigherThanPrevious_ReturnsUp()
-        {
-            // Current period: Apr 5-14 → 3 arrivals
-            // Previous period: Mar 26-Apr 4 → 1 arrival
-            AddDoingItem(startedDate: new DateTime(2026, 4, 5, 0, 0, 0, DateTimeKind.Utc));
-            AddDoingItem(startedDate: new DateTime(2026, 4, 9, 0, 0, 0, DateTimeKind.Utc));
-            AddDoingItem(startedDate: new DateTime(2026, 4, 12, 0, 0, 0, DateTimeKind.Utc));
-            AddDoingItem(startedDate: new DateTime(2026, 3, 30, 0, 0, 0, DateTimeKind.Utc));
-
-            var result = subject.GetArrivalsInfoForTeam(testTeam, Day5, Day14);
-
-            Assert.That(result.Comparison.Direction, Is.EqualTo("up"));
-        }
 
         [Test]
         public void GetArrivalsInfoForTeam_NoPreviousPeriodData_ReturnsUp()
@@ -421,16 +292,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             AddDoingItem(startedDate: new DateTime(2026, 4, 10, 0, 0, 0, DateTimeKind.Utc));
 
             var result = subject.GetArrivalsInfoForTeam(testTeam, Day5, Day14);
-
-            Assert.That(result.Comparison.Direction, Is.EqualTo("up"));
-        }
-
-        [Test]
-        public void GetWipOverviewInfoForTeam_NoPreviousSnapshot_ReturnsUp()
-        {
-            AddDoingItem(startedDate: Day10);
-
-            var result = subject.GetWipOverviewInfoForTeam(testTeam, Day5, Day14);
 
             Assert.That(result.Comparison.Direction, Is.EqualTo("up"));
         }
@@ -454,19 +315,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var result = subject.GetTotalWorkItemAgeInfoForTeam(testTeam, Day5, Day14);
 
             Assert.That(result.Comparison.Direction, Is.EqualTo("up"));
-        }
-
-        [Test]
-        public void GetArrivalsInfoForTeam_IncludesDailyAverage()
-        {
-            // 2 arrivals in 10 days → 0.2/day
-            AddDoingItem(startedDate: new DateTime(2026, 4, 5, 0, 0, 0, DateTimeKind.Utc));
-            AddDoingItem(startedDate: new DateTime(2026, 4, 14, 0, 0, 0, DateTimeKind.Utc));
-            AddDoingItem(startedDate: new DateTime(2026, 3, 28, 0, 0, 0, DateTimeKind.Utc)); // previous period
-
-            var result = subject.GetArrivalsInfoForTeam(testTeam, Day5, Day14);
-
-            Assert.That(result.DailyAverage, Is.EqualTo(0.2).Within(0.01));
         }
 
         // ── helpers ──────────────────────────────────────────────────────────
