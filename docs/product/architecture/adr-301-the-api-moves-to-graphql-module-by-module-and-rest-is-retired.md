@@ -42,6 +42,8 @@ docs/feature/story-6886-graphql/.
 11. Until most modules have moved, GraphQL works with API keys and may still change. After that it becomes the stable
     contract instead of /api/v1. A breaking-change gate for the schema is added then.
 12. A REST endpoint that is rate limited or never compressed keeps that protection when it moves.
+13. An answer is compressed only when every field asked for is marked as safe to compress; a change never is. The mark is needed
+    on every field a module adds to a type by extension (added 2026-12-26, ADR-304).
 ```
 
 ## Alternatives
