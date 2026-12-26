@@ -38,8 +38,10 @@ Stryker could not compile 39 mutants of the backend (list expressions and switch
 | Stack | Score |
 |---|---|
 | Backend (Stryker.NET) | 89.66 % (52 of 58), run on 5c9d3e63d |
+| Frontend (StrykerJS) | 91.67 % (220 of 240), run on 1c7be1fbb |
 
-Config: `stryker.6970-S2.backend.json`. Stryker could not compile 35 mutants; they count for nothing.
+Configs: `stryker.6970-S2.backend.json`, `stryker.6970-S2.frontend.json`, `vitest.stryker.mutation.ts`.
+Stryker could not compile 35 mutants of the backend; they count for nothing.
 The fix c98ec417c came after the run. `SeveralReportChangesInOneRequestTest` was seen to fail before it.
 
 ### Survivors that stay, backend
@@ -50,3 +52,24 @@ The fix c98ec417c came after the run. `SeveralReportChangesInOneRequestTest` was
 | `UnitAccessCheck` 64 | A field with an argument `unit` of another type fails while it is read, and never lets anybody in |
 | `UnitAccessCheck` 45 | Equivalent for our fields: both names lead to the same member |
 | `NewReportFactory` 16 | A type of report that is missing is refused as unknown, whatever stands in for it |
+
+### Test this led to, frontend
+
+| Test | What nothing noticed before |
+|---|---|
+| `ReportView.editWizard.test.tsx`, no metric shown | Save stayed enabled when the last step of an edit counted as locked. The shortening of the component tests had dropped this test; it is back and was seen to fail with that mutant (`ReportWizard` 86). The score above is from before it |
+
+### Survivors that stay, frontend
+
+| Where | Why |
+|---|---|
+| `ReportsApi` 44 | Text no screen shows |
+| `ReportsApi` 81 | The read of the choices fails either way, and the wizard says the same for every failure |
+| `useReportDeletion` 59 | From before this Story: every caller names an owner |
+| `useReportDeletion` 62, 68 | Equivalent: each clears the failure, so either one alone is enough |
+| `useReportDeletion` 80 | Equivalent: only "deleted" and "failed" are compared |
+| `useReportDeletion` 85 | The button is disabled during a delete, and there is no button without a report |
+| `useReportDeletion` 101 | Equivalent: no cache entry lies below the one of a report |
+| `ReportWizard` 75, 78 | The choices are read again on every opening and are not used while they are read |
+| `ReportWizard` 85 | Equivalent: there is no step before the first |
+| `thenAndNowDraft` 183, 186 | Equivalent: windows that lie apart name no day, and no day gives no line |

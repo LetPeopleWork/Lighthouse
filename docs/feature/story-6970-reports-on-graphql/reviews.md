@@ -33,3 +33,15 @@ The reviewer (haiku) answered "rejected". The host checked every point against t
 | The row "may not even read" repeats "may only read" | Stays. It is approved, and it is the case with no role at all |
 
 The host also went through the 33 tests that left `ReportsTab.createWizard.test.tsx`: each rule is proven elsewhere.
+
+### S2, frontend half (commits 9fe403f4c to b4a4ae079)
+
+The reviewer (haiku) found no blocker, one major and four minor points. The host checked every point against the code:
+
+| Point | Result |
+|---|---|
+| `getTemplates` casts the answer, where the REST answer was parsed | Refuted. The GraphQL schema makes every member required, so the server cannot leave `minimumLengthDays` out. The cast only narrows the type and metric keys, which the server names as text |
+| A refusal whose `earliestStart` is null lost the null | Confirmed, fixed in 1c7be1fbb with a test that failed first. It showed only when the unit stopped cutting off its history between the refusal and the read of the day |
+| The delete row of "keeps the general words" checks a sentence the delete dialog never shows | True for that one line. The row stays: it is approved, and it also proves the error's code and that a delete is not sent twice. `ReportsTab.test.tsx` proves the dialog's own sentence |
+| Three refusals of a save are no longer shown on a screen | The functions prove the sentences; the stale save proves on screen that the wizard shows what they return. The mutation run of `ReportWizard.tsx` showed one other loss, Save without a metric; that test is back |
+| Names in tests | The one test named after a Team is renamed. `reportService` in the test kit goes with the last REST slice |
