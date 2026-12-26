@@ -156,9 +156,151 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A System Admin opens Refresh History of an organisation with renamed levels, one above the second, whose units on every level were refreshed, also before this change
+</code></pre>
+
+<pre><code>Every unit reads its own level&#x27;s word and its name, and the figures and sentences of one unit use its level&#x27;s word for an item
+</code></pre>
+
+<pre><code>Each unit is named the way the organisation names its level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.levelNames.test.tsx</p>
+
+<p>words the figures and sentences of a unit with its level&#x27;s word for an item</p>
+
+<pre><code>The page words units rightly but the history answers a wrong level for a stored refresh; the port-level test Every_row_says_the_level_of_its_unit_on_any_level guards that
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin opens the Entity list and the overview of a history with units on three levels and a forecast
+</code></pre>
+
+<pre><code>Entries and bars run from the lowest level up, by name within a level, with the forecasts last
+</code></pre>
+
+<pre><code>The list and the bars read in the order of the organisation&#x27;s levels
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.levelNames.test.tsx</p>
+
+<p>lists the units from the lowest level up, by name within a level, with the forecasts last, and labels the bars alike</p>
+
+<pre><code>Two or more forecasts come in any order among themselves
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A System Admin opens Refresh History while the level names are still on their way, and when they cannot be read
+</code></pre>
+
+<pre><code>The spinner stays until history and level names are answered; when only the level names fail, the Terminology words stand in
+</code></pre>
+
+<pre><code>No fixed or guessed names are shown while loading, and the history stays readable when level names fail
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.levelNames.test.tsx</p>
+
+<p>keeps the spinner while the level names are on their way, although the history is there</p>
+
+<pre><code>With the level names unreadable, the upper units come in any order among themselves; the Terminology fallback itself is pinned by the test that uses the Terminology words when only the level names cannot be read
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
 
 <h2>Expectations</h2>
+
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>On Refresh History every unit shows the word of its own level, on levels above the second and on refreshes recorded before this change too; no unit shows a generic or another level&#x27;s word.
+</code></pre>
+
+<pre><code>Sees only the names shown; cannot tell whether a name was recomputed or came from a stale record, and does not show the level structure behind the word.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>On Refresh History entries appear from the lowest level upward, sorted by name within each level, with the forecast entries after all history entries.
+</code></pre>
+
+<pre><code>Sees one page&#x27;s order only; does not establish order when several levels, duplicate names or no forecasts are present at once.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>On Refresh History the loading spinner stays while history or level names are still pending; when only the level names fail, the page shows the Terminology words instead of level names and the spinner clears.
+</code></pre>
+
+<pre><code>Sees the final state only under the conditions the capture makes; a slow or partly failed connection that is not reproduced cannot show whether the spinner clears too early or too late.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
 
 <p>None.</p>
 

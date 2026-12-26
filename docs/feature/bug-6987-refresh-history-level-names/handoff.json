@@ -1,6 +1,53 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F19",
+"test": "words the figures and sentences of a unit with its level's word for an item",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.levelNames.test.tsx"
+},
+"expected": "F17",
+"stimulus": "F16",
+"user_result": "F18"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F23",
+"test": "lists the units from the lowest level up, by name within a level, with the forecasts last, and labels the bars alike",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.levelNames.test.tsx"
+},
+"expected": "F21",
+"stimulus": "F20",
+"user_result": "F22"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F27",
+"test": "keeps the spinner while the level names are on their way, although the history is there",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.levelNames.test.tsx"
+},
+"expected": "F25",
+"stimulus": "F24",
+"user_result": "F26"
+}
+]
+},
 "counters": {
-"F": 9,
+"E": 3,
+"F": 27,
 "P": 3,
 "S": 1
 },
@@ -90,9 +137,61 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"isolated": "no",
+"lacuna": "F11",
+"promises": [
+"P1"
+],
+"text": "F10"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"isolated": "no",
+"lacuna": "F13",
+"promises": [
+"P2"
+],
+"text": "F12"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"isolated": "no",
+"lacuna": "F15",
+"promises": [
+"P3"
+],
+"text": "F14"
+}
+]
+},
 "facts": {
 "F1": "Refresh History still uses fixed names Teams and Portfolio and we should make this more generic. (Bug 6987: Refresh History uses hardcoded Level Names)",
+"F10": "On Refresh History every unit shows the word of its own level, on levels above the second and on refreshes recorded before this change too; no unit shows a generic or another level's word.",
+"F11": "Sees only the names shown; cannot tell whether a name was recomputed or came from a stale record, and does not show the level structure behind the word.",
+"F12": "On Refresh History entries appear from the lowest level upward, sorted by name within each level, with the forecast entries after all history entries.",
+"F13": "Sees one page's order only; does not establish order when several levels, duplicate names or no forecasts are present at once.",
+"F14": "On Refresh History the loading spinner stays while history or level names are still pending; when only the level names fail, the page shows the Terminology words instead of level names and the spinner clears.",
+"F15": "Sees the final state only under the conditions the capture makes; a slow or partly failed connection that is not reproduced cannot show whether the spinner clears too early or too late.",
+"F16": "A System Admin opens Refresh History of an organisation with renamed levels, one above the second, whose units on every level were refreshed, also before this change",
+"F17": "Every unit reads its own level's word and its name, and the figures and sentences of one unit use its level's word for an item",
+"F18": "Each unit is named the way the organisation names its level",
+"F19": "The page words units rightly but the history answers a wrong level for a stored refresh; the port-level test Every_row_says_the_level_of_its_unit_on_any_level guards that",
 "F2": "An administrator reads Refresh History in the organisation's own names for its levels",
+"F20": "A System Admin opens the Entity list and the overview of a history with units on three levels and a forecast",
+"F21": "Entries and bars run from the lowest level up, by name within a level, with the forecasts last",
+"F22": "The list and the bars read in the order of the organisation's levels",
+"F23": "Two or more forecasts come in any order among themselves",
+"F24": "A System Admin opens Refresh History while the level names are still on their way, and when they cannot be read",
+"F25": "The spinner stays until history and level names are answered; when only the level names fail, the Terminology words stand in",
+"F26": "No fixed or guessed names are shown while loading, and the history stays readable when level names fail",
+"F27": "With the level names unreadable, the upper units come in any order among themselves; the Terminology fallback itself is pinned by the test that uses the Terminology words when only the level names cannot be read",
 "F3": "Every unit in Refresh History is named by its own level's word, also on levels above the second and for refreshes recorded before this change",
 "F4": "Entries run from the lowest level up, by name within a level, with the forecasts last",
 "F5": "The spinner stays until the history and the level names are both answered; when only the level names cannot be read, the Terminology words stand in",

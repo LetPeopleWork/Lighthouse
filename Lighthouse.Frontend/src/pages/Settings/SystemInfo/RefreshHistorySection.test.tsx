@@ -1,5 +1,7 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { RefreshLog } from "../../../models/SystemInfo/RefreshLog";
 
@@ -36,18 +38,38 @@ const mockSystemInfoService: ISystemInfoService = createMockSystemInfoService();
 mockSystemInfoService.getSystemInfo = vi.fn();
 mockSystemInfoService.getRefreshLogs = mockGetRefreshLogs;
 
-const MockProvider = ({ children }: { children: React.ReactNode }) => (
-	<ApiServiceContext.Provider
-		value={createMockApiServiceContext({
-			systemInfoService: mockSystemInfoService,
-		})}
-	>
-		{children}
-	</ApiServiceContext.Provider>
-);
+const aLevel = (level: number, unit: string, item: string) => ({
+	level,
+	ordinal: level,
+	unitSingular: unit,
+	unitPlural: `${unit}s`,
+	itemSingular: item,
+	itemPlural: `${item}s`,
+});
 
-const mockLogs: RefreshLog[] = [
-	{
+const theLevels = [aLevel(1, "Team", "Ticket"), aLevel(2, "Portfolio", "Epic")];
+
+const MockProvider = ({ children }: { children: React.ReactNode }) => {
+	const [queryClient] = useState(() => new QueryClient());
+
+	return (
+		<QueryClientProvider client={queryClient}>
+			<ApiServiceContext.Provider
+				value={createMockApiServiceContext({
+					systemInfoService: mockSystemInfoService,
+					levelService: { getLevels: vi.fn().mockResolvedValue(theLevels) },
+				})}
+			>
+				{children}
+			</ApiServiceContext.Provider>
+		</QueryClientProvider>
+	);
+};
+
+const onLevel = (level: number, row: RefreshLog) => ({ ...row, level });
+
+const mockLogs = [
+	onLevel(1, {
 		id: 1,
 		type: "Team",
 		entityId: 1,
@@ -57,8 +79,8 @@ const mockLogs: RefreshLog[] = [
 		executedAt: "2026-03-01T10:00:00Z",
 		success: true,
 		cancelled: false,
-	},
-	{
+	}),
+	onLevel(1, {
 		id: 2,
 		type: "Team",
 		entityId: 1,
@@ -68,8 +90,8 @@ const mockLogs: RefreshLog[] = [
 		executedAt: "2026-03-02T10:00:00Z",
 		success: true,
 		cancelled: false,
-	},
-	{
+	}),
+	onLevel(2, {
 		id: 3,
 		type: "Portfolio",
 		entityId: 5,
@@ -79,7 +101,7 @@ const mockLogs: RefreshLog[] = [
 		executedAt: "2026-03-01T11:00:00Z",
 		success: true,
 		cancelled: false,
-	},
+	}),
 ];
 
 const selectEntity = async (entityLabel: string) => {
@@ -210,6 +232,7 @@ describe("RefreshHistorySection", () => {
 			{
 				id: 4,
 				type: "Team",
+				level: 1,
 				entityId: 1,
 				entityName: "Team Alpha",
 				itemCount: 0,
@@ -255,6 +278,7 @@ describe("RefreshHistorySection", () => {
 			{
 				id: 10,
 				type: "Team",
+				level: 1,
 				entityId: 1,
 				entityName: "Team Alpha",
 				itemCount: 0,
@@ -266,6 +290,7 @@ describe("RefreshHistorySection", () => {
 			{
 				id: 11,
 				type: "Team",
+				level: 1,
 				entityId: 1,
 				entityName: "Team Alpha",
 				itemCount: 0,

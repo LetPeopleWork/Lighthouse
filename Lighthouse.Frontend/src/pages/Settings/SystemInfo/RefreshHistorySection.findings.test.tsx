@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -73,26 +74,39 @@ const ARelationTypeAsFeatureOwner: RefreshFinding = {
 	seen: [],
 };
 
+const onLevel = (level: number, row: RefreshLog) => ({ ...row, level });
+
+const theLevelOfPaymentsPlatform = {
+	level: 2,
+	ordinal: 2,
+	unitSingular: "Portfolio",
+	unitPlural: "Portfolios",
+	itemSingular: "Epic",
+	itemPlural: "Epics",
+};
+
 const paymentsPlatformRows = (
 	findings: RefreshFinding[] | undefined,
 ): RefreshLog[] =>
-	[1, 2].map((id) => ({
-		id,
-		type: "Portfolio",
-		entityId: 5,
-		entityName: "Payments Platform",
-		itemCount: 3,
-		durationMs: 400,
-		executedAt: `2026-10-16T1${id}:00:00`,
-		success: true,
-		cancelled: false,
-		...(findings === undefined
-			? {}
-			: {
-					latestFullRunFindings: findings,
-					latestFullRunAt: TheLatestFullDownload,
-				}),
-	}));
+	[1, 2].map((id) =>
+		onLevel(2, {
+			id,
+			type: "Portfolio",
+			entityId: 5,
+			entityName: "Payments Platform",
+			itemCount: 3,
+			durationMs: 400,
+			executedAt: `2026-10-16T1${id}:00:00`,
+			success: true,
+			cancelled: false,
+			...(findings === undefined
+				? {}
+				: {
+						latestFullRunFindings: findings,
+						latestFullRunAt: TheLatestFullDownload,
+					}),
+		}),
+	);
 
 const givenRefreshHistoryHolds = async (rows: RefreshLog[]) => {
 	const systemInfo: ISystemInfoService = createMockSystemInfoService();
@@ -100,11 +114,18 @@ const givenRefreshHistoryHolds = async (rows: RefreshLog[]) => {
 	systemInfo.getRefreshLogs = vi.fn().mockResolvedValue(rows);
 
 	render(
-		<ApiServiceContext.Provider
-			value={createMockApiServiceContext({ systemInfoService: systemInfo })}
-		>
-			<RefreshHistorySection />
-		</ApiServiceContext.Provider>,
+		<QueryClientProvider client={new QueryClient()}>
+			<ApiServiceContext.Provider
+				value={createMockApiServiceContext({
+					systemInfoService: systemInfo,
+					levelService: {
+						getLevels: vi.fn().mockResolvedValue([theLevelOfPaymentsPlatform]),
+					},
+				})}
+			>
+				<RefreshHistorySection />
+			</ApiServiceContext.Provider>
+		</QueryClientProvider>,
 	);
 
 	await waitFor(() =>

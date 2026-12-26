@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -42,44 +43,50 @@ systemInfoService.getRefreshLogs = getRefreshLogs;
 
 const renderRefreshHistory = () =>
 	render(
-		<ApiServiceContext.Provider
-			value={createMockApiServiceContext({ systemInfoService })}
-		>
-			<RefreshHistorySection />
-		</ApiServiceContext.Provider>,
+		<QueryClientProvider client={new QueryClient()}>
+			<ApiServiceContext.Provider
+				value={createMockApiServiceContext({ systemInfoService })}
+			>
+				<RefreshHistorySection />
+			</ApiServiceContext.Provider>
+		</QueryClientProvider>,
 	);
 
 let nextId = 1;
+
+const onLevel = (level: number, row: RefreshLog) => ({ ...row, level });
 
 const aForecastOfPaymentsPlatform = (
 	executedAt: string,
 	durationMs: number,
 	skipped?: boolean,
-): RefreshLog => ({
-	id: nextId++,
-	type: "Forecast",
-	entityId: 7,
-	entityName: "Payments Platform",
-	itemCount: 412,
-	durationMs,
-	executedAt,
-	success: true,
-	cancelled: false,
-	...(skipped === undefined ? {} : { skipped }),
-});
+): RefreshLog =>
+	onLevel(2, {
+		id: nextId++,
+		type: "Forecast",
+		entityId: 7,
+		entityName: "Payments Platform",
+		itemCount: 412,
+		durationMs,
+		executedAt,
+		success: true,
+		cancelled: false,
+		...(skipped === undefined ? {} : { skipped }),
+	});
 
-const aRefreshOfFss = (executedAt: string, durationMs: number): RefreshLog => ({
-	id: nextId++,
-	type: "Team",
-	entityId: 3,
-	entityName: "FSS",
-	itemCount: 71,
-	durationMs,
-	executedAt,
-	success: true,
-	cancelled: false,
-	skipped: false,
-});
+const aRefreshOfFss = (executedAt: string, durationMs: number): RefreshLog =>
+	onLevel(1, {
+		id: nextId++,
+		type: "Team",
+		entityId: 3,
+		entityName: "FSS",
+		itemCount: 71,
+		durationMs,
+		executedAt,
+		success: true,
+		cancelled: false,
+		skipped: false,
+	});
 
 const theLastRunAt = "2026-10-23T07:15:02Z";
 
