@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
         private readonly ILighthouseClock clock;
         private readonly ILogger<DemoBlockedHistoryBackfillHandler> logger;
 
-#pragma warning disable S107 // This demo backfill genuinely needs both item readers, the unit reader, the connection reader (demo gate), the blocked-item service, the backdating port and the snapshot repo; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale (same rationale as BlockedCountSnapshotRecordingHandler + TeamMetricsController).
+#pragma warning disable S107 // This demo backfill genuinely needs both item readers, the unit reader, the connection reader (demo gate), the blocked-item service, the backdating port and the snapshot repo; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale.
         public DemoBlockedHistoryBackfillHandler(
             ILeafUnitItems leafUnitItems,
             IUpperUnitItems upperUnitItems,
