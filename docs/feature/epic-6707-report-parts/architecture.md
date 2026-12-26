@@ -796,22 +796,6 @@ Extend
 Two raw members, left out when null.
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Reports\/ReportWindow\.cs
-
-Create
-
-```text
-Moved out, same namespace.
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Reports\/CapturedValue\.cs
-
-Create
-
-```text
-Moved out, same namespace.
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Reports\/ReportRefusalCodes\.cs
 
 Extend

@@ -584,16 +584,6 @@
 "reason": "F104"
 },
 {
-"change": "Create",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportWindow.cs",
-"reason": "F105"
-},
-{
-"change": "Create",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/CapturedValue.cs",
-"reason": "F105"
-},
-{
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportRefusalCodes.cs",
 "reason": "F106"
@@ -1789,7 +1779,6 @@
 "F102": "Says which numbers it offers and starts with.",
 "F103": "Passes the offered numbers on where needed.",
 "F104": "Two raw members, left out when null.",
-"F105": "Moved out, same namespace.",
 "F106": "Four codes.",
 "F107": "Answer type ReportSection.",
 "F108": "Answer type ReportMetricSettings.",
