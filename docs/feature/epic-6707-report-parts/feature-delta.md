@@ -440,6 +440,14 @@ names the step twice.
 **Improvement backlog, checked again 2026-12-26**: nothing goes first. #6977 (one architecture rule per module) would save the
 few rows this Epic adds to `ReportsMembership.cs`; #6993 and #6740 are about running tests.
 
+**Room for Story #6380 (maintainer, 2026-12-26).** Story #6380 (no service suppresses S107, too many constructor parameters)
+comes after this Epic. Anything in reports that would get in its way is fixed here, so that Story can leave reports alone.
+
+- Checked on 2026-12-26: no report type suppresses S107, and none of the types on its list uses reports. Reports use one class
+  near it, `TeamMetricsService` through its interface, and that class belongs to #6378.
+- `ReportQueries`, `ReportCommands` and `ReportBulkCommands` have seven constructor parameters, the most the rule allows. This
+  Epic adds none to them and adds no S107 suppression. If a change needs an eighth, the class is split here.
+
 ## Wave: DELIVER / Found on the way
 
 | Slice | What | Outcome |
