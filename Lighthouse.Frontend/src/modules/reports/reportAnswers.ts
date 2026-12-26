@@ -52,11 +52,16 @@ export const listItemAcrossOf = ({
 	number,
 	unitName,
 	...report
-}: ReportOfSomeUnit): IReportAcrossOwners => ({
-	...listItemOf(report, { level, id: number }),
-	// Only a list across units names them; the server leaves no name out here.
-	ownerName: unitName ?? "",
-});
+}: ReportOfSomeUnit): IReportAcrossOwners => {
+	// Only a list across units names them, so the schema allows a report without a name; this list needs it.
+	if (unitName === null) {
+		throw unexpectedAnswer();
+	}
+	return {
+		...listItemOf(report, { level, id: number }),
+		ownerName: unitName,
+	};
+};
 
 export const creationOptionsOf = ({
 	templates,

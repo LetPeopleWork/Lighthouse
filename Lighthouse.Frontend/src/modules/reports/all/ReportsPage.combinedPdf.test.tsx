@@ -18,6 +18,7 @@ import {
 	LEAVE_IT_OUT,
 	MONTH,
 	NO_PDF_WAS_MADE,
+	NOTHING_SELECTED_TO_EXPORT,
 	neverAnswered,
 	PART_OF_THE_PAGE_FAILED,
 	PULSAR,
@@ -424,5 +425,21 @@ describe("One PDF of several reports", () => {
 				.map((button) => button.textContent),
 		).toEqual([CANCEL, RETRY]);
 		expect(frames.timesAFramePrinted()).toBe(0);
+	});
+
+	it("with nothing picked Export PDF is disabled and says why", async () => {
+		const { user } = renderTheReportsPage({
+			reportsApi: listingAndReading(eachReportReads(), zenithsQuarter),
+		});
+		await theReportsTable();
+
+		const exportSeveral = screen.getByRole("button", {
+			name: exportButton(0),
+		});
+		expect(exportSeveral).toBeDisabled();
+		await user.hover(exportSeveral.parentElement ?? exportSeveral);
+		expect(await screen.findByRole("tooltip")).toHaveTextContent(
+			new RegExp(`^${NOTHING_SELECTED_TO_EXPORT.replaceAll(".", "\\.")}$`),
+		);
 	});
 });
