@@ -135,8 +135,8 @@ the sections are still there, and the user can move them after upgrading.
 - **Good**: #6299 can add kinds without a new stored form.
 - **Cost**: what a report shows is read from two places, the shown list and `sections`. `ReportSections` and one answer hide
   that from every reader.
-- **Room for more**: `numbers` is the only setting now. Another one, such as a percentile the user adds, is a new member of `settings` and
-  needs no new stored form. Then holds only the numbers captured at creation, so a new number has no Then value in an existing report.
+- **Room for more**: `numbers` is the only setting now. Another one, such as a percentile the user adds in a metrics
+  report (#6299), is a new member of `settings` and needs no new stored form.
 - **Cost**: a stored word such as `median` is now a promise. Renaming a number of a metric needs care.
 - The new members are in the GraphQL schema only (ADR-301). The REST answer and the OpenAPI document do not change.
 

@@ -425,6 +425,5 @@ names the step twice.
   setting is then one more optional field and breaks nothing.
 - **Wizard**: the row of a section owns the tick, the name and the move buttons. What is set inside it is a component of its own, so a
   later setting does not touch the row.
-- **To know before anybody plans free percentiles**: Then is frozen with the 95th, 85th, 70th and 50th only. A percentile added later
-  has no Then value in an existing report, and reads as "Not captured for this report". Whether Then may be worked out again while its
-  history is still kept is a decision for that feature.
+- **Percentiles the user adds** are meant for the metrics report (#6299), not for Then & Now (maintainer, 2026-12-26). That report
+  freezes nothing, so any percentile can be worked out. Then & Now keeps its four, because Then is frozen with only those.
