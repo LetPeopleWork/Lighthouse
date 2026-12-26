@@ -124,3 +124,36 @@ Written after the run, so the score is from before them. Each was seen to fail w
 | `ThenAndNowSummary` 84, 90, `summaryLines` 39, 95, `useReportNotes` 21 | A guard for a member that is there in every case we can build |
 | `ThenAndNowSummary` 30, 50, 74, 87, 96, `ThroughputPanel` 74, `ReportNotes` 126 | Look only: spacing, weight, borders |
 | `summaryLines` 25, "some" against "every" | Equivalent: a side with nothing finished has that reason on every percentile |
+
+## S4, the page of all reports (2026-12-26)
+
+| Stack | Score |
+|---|---|
+| Backend (Stryker.NET) | 98.51 % (66 of 67), run on d62d044ad, 6 minutes |
+| Frontend (StrykerJS) | 92.10 % (338 of 367), run on ee02c97e3, 9 minutes |
+
+Configs: `stryker.6970-S4.backend.json`, `stryker.6970-S4.frontend.json`, `vitest.stryker.mutation.ts`.
+
+### Test this led to
+
+| Test | What nothing noticed before |
+|---|---|
+| `reportAnswers.test.ts`, a type this version has no steps for | The choices could offer a report type the wizard cannot make. Seen to fail with the rule broken by hand |
+
+### Survivors that stay
+
+| Where | Why |
+|---|---|
+| `ReportSummaryType` 12 | The name in the published schema; `CommittedGraphQlSchemaTest` proves it and was not in the run |
+| `ReportsApi` 114, 142, 184 | An answer without a unit or a note and without a reason, which the server never gives |
+| `BulkResult` 40, 149, 150 | Look only; the empty name is a guard, every picked unit has one |
+| `BulkResult` 136 | The words are used only for a unit nobody names, which cannot happen after a pick; `BulkResult.test.ts` proves the line |
+| `BulkResult` 151 | Equivalent: a created report has a number and no other has one |
+| `bulkWizardSteps` 34 | Equivalent: there is no step of the type before the first or after the last |
+| `useBulkReportCreation` 49, `useBulkReportRemoval` 55 | Equivalent on this page: every list is read again instead of the lists of reports |
+| `useBulkReportRemoval` 20 | Equivalent: only a removed or an already gone report has this status, and the reason sorts out the second |
+| `useBulkReportRemoval` 36 | `ReportsPage.removal.test.tsx` proves the numbers sent and was not in the run |
+| `useBulkReportRemoval` 45, 48 | Only picked reports are answered; no cache entry lies below the one of a report |
+| `useReportCreationOptions` 16 | From before this Story |
+| `reportAnswers` 124 | Equivalent: no reason reads as no code |
+| `reportAnswers` 162 | Text no screen shows |

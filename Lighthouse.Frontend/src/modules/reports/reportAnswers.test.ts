@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listItemAcrossOf } from "./reportAnswers";
+import { creationOptionsOf, listItemAcrossOf } from "./reportAnswers";
 
 describe("a report in the list across units", () => {
 	it("is refused when its unit has no name, rather than shown without one", () => {
@@ -15,6 +15,23 @@ describe("a report in the list across units", () => {
 		};
 
 		expect(() => listItemAcrossOf(unnamed)).toThrow(
+			"Received an unexpected response from the server.",
+		);
+	});
+});
+
+describe("what a new report may be made of", () => {
+	it("is refused when it offers a type this version has no steps for", () => {
+		const ofALaterVersion = {
+			today: "2026-10-02",
+			minimumLengthDays: 14,
+			templates: [
+				{ templateKey: "signal", metricKeys: { leaf: [], upper: [] } },
+			],
+			units: [],
+		};
+
+		expect(() => creationOptionsOf(ofALaterVersion)).toThrow(
 			"Received an unexpected response from the server.",
 		);
 	});

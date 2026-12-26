@@ -48,6 +48,7 @@ export default defineConfig({
 			"src/modules/reports/unit/panels/thenNowComparison.test.ts",
 			"src/modules/reports/unit/panels/changeSummary.test.ts",
 			"src/modules/reports/ReportsApiAcrossUnits.test.ts",
+			"src/modules/reports/reportAnswers.test.ts",
 			"src/modules/reports/all/bulkWizardSteps.test.ts",
 			"src/modules/reports/all/BulkResult.test.ts",
 			"src/modules/reports/all/useBulkReportCreation.test.ts",
