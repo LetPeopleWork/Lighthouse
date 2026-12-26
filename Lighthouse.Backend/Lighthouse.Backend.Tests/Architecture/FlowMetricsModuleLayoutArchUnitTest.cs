@@ -101,6 +101,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "WithinSleFamilyReader",
             "IWithinSleOverTimeSeriesQuery",
             "IWithinSleSnapshotRepository",
+            "IUnitMetrics",
         ];
 
         // What the other contexts may name, published in the module's Contracts.
@@ -134,6 +135,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "WithinSleFamilyReader.cs",
             "IWithinSleOverTimeSeriesQuery.cs",
             "IWithinSleSnapshotRepository.cs",
+            "IUnitMetrics.cs",
         ];
 
         // Each implementation file declares exactly one type, named like the file.
@@ -150,6 +152,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "UpperUnitItems",
             "UnitItems",
             "UnitThroughput",
+            "UnitMetrics",
             "PredictabilityForecast",
             "TeamMetricsService",
             "UpperUnitMetricsService",

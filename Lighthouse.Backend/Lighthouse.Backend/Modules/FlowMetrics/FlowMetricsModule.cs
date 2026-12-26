@@ -33,6 +33,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
             serviceCollection.AddScoped<UpperUnitItems>();
             serviceCollection.AddScoped<UnitItems>();
             serviceCollection.AddScoped<IUnitThroughput, UnitThroughput>();
+            serviceCollection.AddScoped<IUnitMetrics, UnitMetrics>();
             serviceCollection.AddScoped<ITeamMetricsService, TeamMetricsService>();
             serviceCollection.AddScoped<IUpperUnitMetricsService, UpperUnitMetricsService>();
             serviceCollection.AddScoped<IWithinSleInfoQuery, WithinSleInfoQuery>();
