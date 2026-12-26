@@ -469,7 +469,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P5</p>
 
-<pre><code>The header is drawn for reports with: a hidden number that improved; one that got worse; several of one metric; nothing comparable but a hidden one worse, another without a Then; a metric switched off; Throughput hidden
+<pre><code>The header is drawn for reports with: a hidden number that improved; one that is unchanged; one that got worse; several of one metric; nothing comparable but a hidden one worse, another without a Then; a metric switched off; Throughput hidden
 </code></pre>
 
 <pre><code>The groups follow the shown numbers. The warning names exactly the hidden numbers that got worse, as a line under the columns with an icon a screen reader skips, or is not there. The number of closed items stays
@@ -582,10 +582,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P4</p>
 
-<pre><code>Numbers are unticked and ticked, the metric is hidden and shown, the last number is unticked and another ticked
+<pre><code>Numbers are unticked and ticked, the metric is hidden and shown, the last number is unticked, the metric without a number is hidden and shown, and another number is ticked
 </code></pre>
 
-<pre><code>The choice survives hiding; without a number the group says Choose at least one number and the step is not complete; afterwards it is, and every section is sent with its numbers
+<pre><code>The choice survives hiding; a shown metric without a number says Choose at least one number and the step is not complete; a hidden one does not hold the step up; at the end every section is sent with its numbers
 </code></pre>
 
 <pre><code>The wizard does not save a shown metric without a number and says why
@@ -656,6 +656,62 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Obligations</h6>
 
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A report from before is opened for editing and only its name is changed
+</code></pre>
+
+<pre><code>The edit carries the new name and names no sections
+</code></pre>
+
+<pre><code>A rename leaves the numbers of an old report alone
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx</p>
+
+<p>the wizard&#x27;s step for the sections of a report &gt; sends no sections when an edit changes only the name</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P4</p>
+
+<pre><code>A report from before is opened for editing and one number is unticked
+</code></pre>
+
+<pre><code>The edit carries every section in order, the hidden one too, with the changed numbers
+</code></pre>
+
+<pre><code>A choice made on an existing report is saved, and no section moves
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx</p>
+
+<p>the wizard&#x27;s step for the sections of a report &gt; sends every section of an edited report in order, hidden ones too, once a number is changed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h2>Expectations</h2>
 

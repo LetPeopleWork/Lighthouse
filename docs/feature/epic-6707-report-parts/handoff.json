@@ -180,7 +180,7 @@
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx"
 },
 "expected": "F394",
-"stimulus": "F393",
+"stimulus": "F415",
 "user_result": "F395"
 },
 {
@@ -233,8 +233,8 @@
 "test": "the wizard's step for the sections of a report > asks for a number while a shown metric has none, and sends what was chosen",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx"
 },
-"expected": "F407",
-"stimulus": "F406",
+"expected": "F417",
+"stimulus": "F416",
 "user_result": "F408"
 },
 {
@@ -268,6 +268,33 @@
 "expected": "F413",
 "stimulus": "F412",
 "user_result": "F414"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "the wizard's step for the sections of a report > sends no sections when an edit changes only the name",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx"
+},
+"expected": "F419",
+"stimulus": "F418",
+"user_result": "F420"
+},
+{
+"covers": [
+"P1",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "the wizard's step for the sections of a report > sends every section of an edited report in order, hidden ones too, once a number is changed",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx"
+},
+"expected": "F422",
+"stimulus": "F421",
+"user_result": "F423"
 }
 ]
 },
@@ -275,7 +302,7 @@
 "B": 8,
 "D": 8,
 "E": 14,
-"F": 414,
+"F": 423,
 "K": 9,
 "L": 3,
 "P": 9,
@@ -2369,7 +2396,6 @@
 "F390": "The choices for one unit and for several, a report with chosen numbers and one from before are asked with the fields the app selects",
 "F391": "The answers equal the sample the browser tests read",
 "F392": "The app understands what the server really answers",
-"F393": "The header is drawn for reports with: a hidden number that improved; one that got worse; several of one metric; nothing comparable but a hidden one worse, another without a Then; a metric switched off; Throughput hidden",
 "F394": "The groups follow the shown numbers. The warning names exactly the hidden numbers that got worse, as a line under the columns with an icon a screen reader skips, or is not there. The number of closed items stays",
 "F395": "The reader learns of a hidden number that got worse and of nothing else",
 "F396": "The warning names Work Item Age by a word other than its panel title; the sketches show no such line",
@@ -2384,8 +2410,6 @@
 "F403": "The step Sections is opened for a new report, for one unit and for several, and for an edit",
 "F404": "Each metric offers its numbers as a group named after it, the starting ones or those of the report ticked; Arrivals has none",
 "F405": "The creator sees and changes which numbers are shown",
-"F406": "Numbers are unticked and ticked, the metric is hidden and shown, the last number is unticked and another ticked",
-"F407": "The choice survives hiding; without a number the group says Choose at least one number and the step is not complete; afterwards it is, and every section is sent with its numbers",
 "F408": "The wizard does not save a shown metric without a number and says why",
 "F409": "The types of the reports module are checked",
 "F41": "Its two buttons and focus rule become the shared MoveButtons; no second copy.",
@@ -2394,7 +2418,16 @@
 "F412": "What a browser may send as usage data is checked, lists included",
 "F413": "No text can be sent, only words of a closed list",
 "F414": "Usage data never carries a name or other text",
+"F415": "The header is drawn for reports with: a hidden number that improved; one that is unchanged; one that got worse; several of one metric; nothing comparable but a hidden one worse, another without a Then; a metric switched off; Throughput hidden",
+"F416": "Numbers are unticked and ticked, the metric is hidden and shown, the last number is unticked, the metric without a number is hidden and shown, and another number is ticked",
+"F417": "The choice survives hiding; a shown metric without a number says Choose at least one number and the step is not complete; a hidden one does not hold the step up; at the end every section is sent with its numbers",
+"F418": "A report from before is opened for editing and only its name is changed",
+"F419": "The edit carries the new name and names no sections",
 "F42": "The PDF prints the same byline, with or without the name.",
+"F420": "A rename leaves the numbers of an old report alone",
+"F421": "A report from before is opened for editing and one number is unticked",
+"F422": "The edit carries every section in order, the hidden one too, with the changed numbers",
+"F423": "A choice made on an existing report is saved, and no section moves",
 "F43": "Reads a unit by level and number; replaces the two reads by kind in the print port.",
 "F44": "GraphQL adapter of the Reports module (Unit.report, reportTemplates, reportCreationOptions, createReport, editReport, createReports) on IReportQueries, IReportCommands and IReportBulkCommands; in the browser the wizard steps, the open report and the print pages",
 "F45": "IReportWriter and IReportReader (stored row, unchanged)",

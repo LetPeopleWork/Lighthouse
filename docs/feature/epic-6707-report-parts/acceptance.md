@@ -349,7 +349,7 @@ None.
 P5
 
 ```text
-The header is drawn for reports with: a hidden number that improved; one that got worse; several of one metric; nothing comparable but a hidden one worse, another without a Then; a metric switched off; Throughput hidden
+The header is drawn for reports with: a hidden number that improved; one that is unchanged; one that got worse; several of one metric; nothing comparable but a hidden one worse, another without a Then; a metric switched off; Throughput hidden
 ```
 
 ```text
@@ -475,11 +475,11 @@ None.
 P4
 
 ```text
-Numbers are unticked and ticked, the metric is hidden and shown, the last number is unticked and another ticked
+Numbers are unticked and ticked, the metric is hidden and shown, the last number is unticked, the metric without a number is hidden and shown, and another number is ticked
 ```
 
 ```text
-The choice survives hiding; without a number the group says Choose at least one number and the step is not complete; afterwards it is, and every section is sent with its numbers
+The choice survives hiding; a shown metric without a number says Choose at least one number and the step is not complete; a hidden one does not hold the step up; at the end every section is sent with its numbers
 ```
 
 ```text
@@ -557,6 +557,68 @@ None.
 
 ###### Obligations
 
+
+##### Covers
+
+P2
+
+```text
+A report from before is opened for editing and only its name is changed
+```
+
+```text
+The edit carries the new name and names no sections
+```
+
+```text
+A rename leaves the numbers of an old report alone
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSections\.test\.tsx
+
+the wizard\'s step for the sections of a report \> sends no sections when an edit changes only the name
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P4
+
+```text
+A report from before is opened for editing and one number is unticked
+```
+
+```text
+The edit carries every section in order, the hidden one too, with the changed numbers
+```
+
+```text
+A choice made on an existing report is saved, and no section moves
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSections\.test\.tsx
+
+the wizard\'s step for the sections of a report \> sends every section of an edited report in order\, hidden ones too\, once a number is changed
+
+None.
+
+###### Obligations
+
+None.
 
 ## Expectations
 

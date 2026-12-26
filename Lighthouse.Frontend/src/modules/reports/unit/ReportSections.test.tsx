@@ -93,6 +93,12 @@ describe("the header of a report with hidden numbers", () => {
 			"no warning",
 		],
 		[
+			"does not mention a hidden number that is unchanged",
+			() => aReportShowing({ "cycle-time": ["p85"] }),
+			"Change Improved: Lead Time",
+			"no warning",
+		],
+		[
 			"names a hidden number that got worse",
 			() => aReportShowing({ wip: ["median", "min", "max"] }),
 			"Change Mixed: WIP",
@@ -300,6 +306,13 @@ const tickNumber = (metric: string, number: string) =>
 		}),
 	);
 
+/** The sections a creation or an edit sends: "wip: median max", in the order sent, or that it names none. */
+const theSectionsSentBy = (request: object): string[] | string =>
+	(request as { sections?: Section[] }).sections?.map(
+		({ id, metricSettings }) =>
+			`${id}: ${metricSettings?.numbers.join(" ") ?? "no numbers"}`,
+	) ?? "no sections";
+
 describe("the wizard's step for the sections of a report", () => {
 	it.each([
 		["one unit", FOR_ONE_UNIT],
@@ -349,24 +362,51 @@ describe("the wizard's step for the sections of a report", () => {
 			"Choose at least one number",
 		);
 		expect(sectionsStep.isComplete(theDraft(), FOR_ONE_UNIT)).toBe(false);
+		tick("WIP");
+		expect(sectionsStep.isComplete(theDraft(), FOR_ONE_UNIT)).toBe(true);
+		tick("WIP");
 
 		tickNumber("WIP", "Average");
 		expect(theNumbersOf("WIP")).not.toHaveAccessibleDescription();
 		expect(sectionsStep.isComplete(theDraft(), FOR_ONE_UNIT)).toBe(true);
-		const { sections } = thenAndNow.toNewReport(
-			theDraft(),
-			FOR_ONE_UNIT,
-		) as unknown as { sections?: Section[] };
 		expect(
-			sections?.map(
-				({ id, metricSettings }) =>
-					`${id}: ${metricSettings?.numbers.join(" ") ?? "no numbers"}`,
-			),
+			theSectionsSentBy(thenAndNow.toNewReport(theDraft(), FOR_ONE_UNIT)),
 		).toEqual([
 			"cycle-time: p85 p50",
 			"throughput: total perDay",
 			"wip: average",
 			"work-item-age: median max",
+			"arrivals: no numbers",
+		]);
+	});
+
+	it("sends no sections when an edit changes only the name", () => {
+		const renamed = {
+			...thenAndNow.draftOf(theReport("reportFromBefore")),
+			name: "Renamed",
+		};
+
+		const change = thenAndNow.toChange(renamed, FOR_ONE_UNIT);
+
+		expect(change.name).toBe("Renamed");
+		expect(theSectionsSentBy(change)).toBe("no sections");
+	});
+
+	it("sends every section of an edited report in order, hidden ones too, once a number is changed", () => {
+		const theDraft = renderTheStep(
+			thenAndNow.draftOf(theReport("reportFromBefore")),
+		);
+		expect(theChoiceOf("WIP")).toBe("[x] Average [x] Median [x] Min [x] Max");
+
+		tickNumber("WIP", "Average");
+
+		expect(
+			theSectionsSentBy(thenAndNow.toChange(theDraft(), FOR_ONE_UNIT)),
+		).toEqual([
+			"cycle-time: p95 p85 p70 p50",
+			"throughput: total perDay",
+			"wip: median min max",
+			"work-item-age: average median min max",
 			"arrivals: no numbers",
 		]);
 	});
