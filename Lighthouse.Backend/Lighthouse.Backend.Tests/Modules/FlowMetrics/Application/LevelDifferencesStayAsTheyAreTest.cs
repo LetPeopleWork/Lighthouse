@@ -203,30 +203,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
         public IUpperUnitItems UpperUnitItems => services.GetRequiredService<IUpperUnitItems>();
 
-        /// <summary>The names <c>UnitMetricsTest</c> asks by. That file is approved and stays as it is, so they lead to the classes that answer now.</summary>
-        public AskedOfALeafUnit LeafUnitMetrics => new(LeafUnitItems);
-
-        /// <summary>The same for the upper unit.</summary>
-        public AskedOfAnUpperUnit UpperUnitMetrics => new(Metrics, UpperUnitItems);
-
-        public sealed record AskedOfALeafUnit(ILeafUnitItems Items)
-        {
-            public IEnumerable<WorkItem> GetWipSnapshotForTeam(Team leafUnit, DateTime day) => Items.InProgressOn(leafUnit, day);
-
-            public IReadOnlyList<CycleTimeWorkItem> GetCycleTimeDataForTeam(Team leafUnit, DateTime from, DateTime to, int? definition)
-                => Items.CycleTimeData(leafUnit, from, to, definition);
-        }
-
-        public sealed record AskedOfAnUpperUnit(IUnitMetrics Metrics, IUpperUnitItems Items)
-        {
-            public void InvalidateUnitMetrics(Portfolio upperUnit) => Metrics.DropRemembered(upperUnit);
-
-            public IEnumerable<Feature> GetInProgressFeaturesForPortfolio(Portfolio upperUnit, DateTime day) => Items.InProgressOn(upperUnit, day);
-
-            public IReadOnlyList<CycleTimeFeature> GetNamedCycleTimeDataForPortfolio(Portfolio upperUnit, DateTime from, DateTime to, int? definition)
-                => Items.CycleTimeData(upperUnit, from, to, definition);
-        }
-
         /// <summary>The finished items per day the last forecast was made from.</summary>
         public string LastForecastFrom => forecaster.LastAskedWith;
 

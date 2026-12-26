@@ -201,7 +201,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             CycleTimeListOf(UnitLevel.Upper, definition);
             units.MoreItemsArrive();
             var afterMoreItems = CycleTimeListOf(UnitLevel.Upper, definition);
-            units.UpperUnitMetrics.InvalidateUnitMetrics(units.UpperUnit);
+            units.Metrics.DropRemembered(units.UpperUnit);
 
             using (Assert.EnterMultipleScope())
             {
@@ -319,15 +319,15 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private string InProgressOn(DateTime day, UnitLevel level)
         {
             IEnumerable<WorkItemBase> items = level == UnitLevel.Leaf
-                ? units.LeafUnitMetrics.GetWipSnapshotForTeam(units.LeafUnit, day)
-                : units.UpperUnitMetrics.GetInProgressFeaturesForPortfolio(units.UpperUnit, day);
+                ? units.LeafUnitItems.InProgressOn(units.LeafUnit, day)
+                : units.UpperUnitItems.InProgressOn(units.UpperUnit, day);
 
             return string.Join(", ", items.OrderBy(item => item.Id).Select(item => $"{item.Id} {item.State}"));
         }
 
         private string CycleTimeListOf(UnitLevel level, int? definition) => Ids(level == UnitLevel.Leaf
-            ? units.LeafUnitMetrics.GetCycleTimeDataForTeam(units.LeafUnit, FirstDay, LastDay, definition).Select(entry => entry.WorkItem)
-            : units.UpperUnitMetrics.GetNamedCycleTimeDataForPortfolio(units.UpperUnit, FirstDay, LastDay, definition).Select(entry => entry.Feature));
+            ? units.LeafUnitItems.CycleTimeData(units.LeafUnit, FirstDay, LastDay, definition).Select(entry => entry.WorkItem)
+            : units.UpperUnitItems.CycleTimeData(units.UpperUnit, FirstDay, LastDay, definition).Select(entry => entry.Feature));
 
         private static IEnumerable<TestCaseData> EveryMetricOnBothLevels()
             => EveryMetric.SelectMany(metric => Enum.GetValues<UnitLevel>().Select(level => new TestCaseData(metric, level).SetArgDisplayNames(metric.Name, $"{level}")));
