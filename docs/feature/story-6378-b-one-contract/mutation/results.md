@@ -1,0 +1,40 @@
+# Mutation testing: Story 6378, part B
+
+Backend only; no frontend file changes in part B. One run per slice, on its frozen code. Gate: 80 % kill rate on the lines a slice changed.
+
+## B1: sizes and the answers only a leaf unit has
+
+Run 2026-12-26 at `a0a68ec6a`, config `stryker.6378-b1.backend.json`, fast test classes only, 2 min 52 s. Counted are the lines B1 changed
+since `c2a81e932`; over the whole files the score is 96.63 %.
+
+| File | Killed | Survived | Compile error |
+|---|---|---|---|
+| `UnitSizeMetrics.cs` | 30 | 0 | 1 |
+| `WorkOnFeatures.cs` | 16 | 0 | 1 |
+| `SleRisk.cs` | 7 | 1 | 0 |
+| `LeafUnitItems.cs` | 6 | 0 | 0 |
+| `UpperUnitItems.cs` | 6 | 0 | 2 |
+| `LeafUnitThroughputMetrics.cs` | 5 | 0 | 0 |
+| `LeafUnitCreatedItems.cs` | 2 | 1 | 1 |
+| **All** | **72 (97.3 %)** | **2** | **5** |
+
+`ThroughputViewQuery` got no mutant on its changed lines.
+
+**The first run** (`4b9094209`, 3 min 47 s) gave 65 of 104 (62.5 %). 34 of its 39 survivors changed the text of a log call or removed one. No
+answer depends on them, so the config leaves log calls out now (`ignore-methods`). Three survivors were real gaps, each closed by a test
+that kills it: the moment each point of the size process behaviour chart stands at, the text of that chart when nothing closed had a size
+(`UnitSizeMetricsProcessBehaviourTest`), and a Feature shared with another leaf unit (`WorkOnFeaturesSharedBetweenUnitsTest`).
+
+**Accepted survivors:**
+
+- `LeafUnitCreatedItems` line 23: the separator between item types in the cache key. It only matters when two lists of types read the same
+  without it, such as `Story` and `Bug` next to one type named `StoryBug`.
+- `SleRisk` line 53, `> 0` to `>= 0`: an item in progress on a day has an age of at least 1, so none reaches the filter with 0.
+
+**Compile errors:** a choice between a pattern variable and an empty list, and methods the types do not have.
+
+**The slow test classes of B1** (3 classes, 62 tests, and 2 tests of their shared set-up) moved off the web host; none stays. The host
+compared every old check with what proves it now and found none missing. That a route does not exist or takes no dates is held by the
+committed OpenAPI document.
+
+**Answers:** `metrics-answers-compare d5b62805f cac3a03e7` is identical, 366 responses and 3 snapshot tables.
