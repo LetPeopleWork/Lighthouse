@@ -33,7 +33,6 @@ SHIPPED_BACKEND_CEILINGS = {
     "Platform.Encryption.PublishedKeySecretCountTests": 64,
     "Platform.Encryption.ReferencedKeyIdsTests": 57,
     "Integration.Containers.BlockedCountSnapshotMigrationTests": 53,
-    "API.Integration.PercentilesOverTime.Slice05ReconstructCycleTimeHistoryTest": 50,
     "Platform.Encryption.ReadableSecretsNotOnTheActiveKeyTests": 46,
     "Integration.Containers.BlockedDurationMigrationTests": 45,
     "API.Integration.FasterUpdates.Slice03JiraCloudPortfolioDeltaTest": 40,

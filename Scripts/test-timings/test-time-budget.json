@@ -66,11 +66,6 @@
         "ceiling_seconds": 53
       },
       {
-        "unit": "Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime.Slice05ReconstructCycleTimeHistoryTest",
-        "reason": "boots the app in a test host and creates and seeds a database for every scenario",
-        "ceiling_seconds": 50
-      },
-      {
         "unit": "Lighthouse.Backend.Tests.Platform.Encryption.ReadableSecretsNotOnTheActiveKeyTests",
         "reason": "works against a real SQLite database for every test, because what it checks lives in the stored values",
         "ceiling_seconds": 46
