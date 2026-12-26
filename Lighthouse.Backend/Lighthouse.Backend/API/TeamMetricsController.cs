@@ -418,7 +418,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
-                withinSleInfoQuery.GetForTeam(team, startDate, endDate));
+                withinSleInfoQuery.GetFor(team, startDate, endDate));
         }
 
         [HttpGet("throughput/pbc")]

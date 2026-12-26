@@ -8,21 +8,15 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     /// the row on the snapshot store. Every path that produces a process-behaviour day goes through
     /// here, so a day rebuilt from history and a day recorded live cannot be computed differently.
     ///
-    /// Which families a scope has is decided here too. A team has five and a portfolio has six, and
-    /// that asymmetry is structural rather than a filter: Feature Size describes a portfolio's items
-    /// and there is no team-side chart to read for it. Callers stage whole owners and then save, so
+    /// Which families a unit has is decided here too. A leaf unit has five and an upper unit has six, and
+    /// that asymmetry is structural rather than a filter: Feature Size describes an upper unit's items
+    /// and there is no chart of it to read for a leaf unit. Callers stage whole units and then save, so
     /// one family failing never discards what another already staged.
     /// </summary>
     public interface IProcessBehaviorSnapshotWriter
     {
         /// <summary>The families a unit records, each carrying the window span a day of its level covers.</summary>
         IReadOnlyList<ProcessBehaviorFamilyReader> FamiliesFor(Unit unit);
-
-        /// <summary>The families a team records, each carrying the window span a team's day covers.</summary>
-        IReadOnlyList<ProcessBehaviorFamilyReader> FamiliesFor(Team team);
-
-        /// <summary>The families a portfolio records, each carrying the window span a portfolio's day covers.</summary>
-        IReadOnlyList<ProcessBehaviorFamilyReader> FamiliesFor(Portfolio portfolio);
 
         /// <summary>
         /// Computes today and overwrites whatever is already stored for it. Today's limits legitimately

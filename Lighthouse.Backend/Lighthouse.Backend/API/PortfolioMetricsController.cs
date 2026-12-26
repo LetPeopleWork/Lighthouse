@@ -419,7 +419,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                withinSleInfoQuery.GetForPortfolio(portfolio, startDate, endDate));
+                withinSleInfoQuery.GetFor(portfolio, startDate, endDate));
         }
 
         [HttpGet("throughput/pbc")]

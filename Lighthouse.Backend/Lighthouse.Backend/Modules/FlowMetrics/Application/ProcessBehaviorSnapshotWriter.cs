@@ -8,68 +8,57 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 {
     public class ProcessBehaviorSnapshotWriter : IProcessBehaviorSnapshotWriter
     {
-        // The same 90 days the portfolio metrics page always opens on, so a recorded day's limits are
+        // The same 90 days the metrics page of an upper unit always opens on, so a recorded day's limits are
         // the ones a reader sees there.
-        private const int PortfolioLookbackDays = 90;
+        private const int UpperUnitLookbackDays = 90;
 
-        // TeamMetricsView falls back to a 30-day range when the team pins fixed throughput dates,
+        // TeamMetricsView falls back to a 30-day range when the leaf unit pins fixed throughput dates,
         // because a fixed past window is not an as-of-today window.
-        private const int FixedDatesTeamLookbackDays = 30;
+        private const int FixedDatesLeafUnitLookbackDays = 30;
 
-        private readonly ITeamMetricsService teamMetricsService;
-        private readonly IUpperUnitMetricsService upperUnitMetricsService;
+        private readonly IUnitMetrics unitMetrics;
+        private readonly IUnitSizeMetrics sizeMetrics;
         private readonly IProcessBehaviorSnapshotRepository snapshotRepository;
         private readonly ITeamForecastWindow teamForecastWindow;
         private readonly ILighthouseClock clock;
 
         public ProcessBehaviorSnapshotWriter(
-            ITeamMetricsService teamMetricsService,
-            IUpperUnitMetricsService upperUnitMetricsService,
+            IUnitMetrics unitMetrics,
+            IUnitSizeMetrics sizeMetrics,
             IProcessBehaviorSnapshotRepository snapshotRepository,
             ITeamForecastWindow teamForecastWindow,
             ILighthouseClock clock)
         {
-            this.teamMetricsService = teamMetricsService;
-            this.upperUnitMetricsService = upperUnitMetricsService;
+            this.unitMetrics = unitMetrics;
+            this.sizeMetrics = sizeMetrics;
             this.snapshotRepository = snapshotRepository;
             this.teamForecastWindow = teamForecastWindow;
             this.clock = clock;
         }
 
-        // Five families for a team, six for a portfolio. The asymmetry is structural, not a filter:
-        // Feature Size describes how big a portfolio's items are, and there is no team-side read
-        // method to call for it. Dropping a line here is a silent capability loss, so the recorder
-        // tests assert the exact family SET each scope produces.
+        // Five families for a leaf unit, six for an upper unit. The asymmetry is structural, not a filter:
+        // Feature Size describes how big an upper unit's items are, and there is no chart of it to read for
+        // a leaf unit. Dropping a line here is a silent capability loss, so the tests assert the exact
+        // family set each level produces.
         public IReadOnlyList<ProcessBehaviorFamilyReader> FamiliesFor(Unit unit)
         {
-            return [];
-        }
+            var lookbackDays = unit is Team leafUnit ? LookbackDaysFor(leafUnit) : UpperUnitLookbackDays;
 
-        public IReadOnlyList<ProcessBehaviorFamilyReader> FamiliesFor(Team team)
-        {
-            var lookbackDays = LookbackDaysFor(team);
-
-            return
+            List<ProcessBehaviorFamilyReader> families =
             [
-                new(ProcessBehaviorMetricType.Throughput, lookbackDays, (startDate, endDate, asOf) => teamMetricsService.GetThroughputProcessBehaviourChart(team, startDate, endDate, asOf)),
-                new(ProcessBehaviorMetricType.WorkItemAge, lookbackDays, (startDate, endDate, asOf) => teamMetricsService.GetTotalWorkItemAgeProcessBehaviourChart(team, startDate, endDate, asOf)),
-                new(ProcessBehaviorMetricType.Wip, lookbackDays, (startDate, endDate, asOf) => teamMetricsService.GetWipProcessBehaviourChart(team, startDate, endDate, asOf)),
-                new(ProcessBehaviorMetricType.CycleTime, lookbackDays, (startDate, endDate, asOf) => teamMetricsService.GetCycleTimeProcessBehaviourChart(team, startDate, endDate, asOf)),
-                new(ProcessBehaviorMetricType.Arrivals, lookbackDays, (startDate, endDate, asOf) => teamMetricsService.GetArrivalsProcessBehaviourChart(team, startDate, endDate, asOf)),
+                new(ProcessBehaviorMetricType.Throughput, lookbackDays, (startDate, endDate, asOf) => unitMetrics.ThroughputProcessBehaviour(unit, startDate, endDate, asOf)),
+                new(ProcessBehaviorMetricType.WorkItemAge, lookbackDays, (startDate, endDate, asOf) => unitMetrics.TotalWorkItemAgeProcessBehaviour(unit, startDate, endDate, asOf)),
+                new(ProcessBehaviorMetricType.Wip, lookbackDays, (startDate, endDate, asOf) => unitMetrics.WipProcessBehaviour(unit, startDate, endDate, asOf)),
+                new(ProcessBehaviorMetricType.CycleTime, lookbackDays, (startDate, endDate, asOf) => unitMetrics.CycleTimeProcessBehaviour(unit, startDate, endDate, asOf)),
+                new(ProcessBehaviorMetricType.Arrivals, lookbackDays, (startDate, endDate, asOf) => unitMetrics.ArrivalsProcessBehaviour(unit, startDate, endDate, asOf)),
             ];
-        }
 
-        public IReadOnlyList<ProcessBehaviorFamilyReader> FamiliesFor(Portfolio portfolio)
-        {
-            return
-            [
-                new(ProcessBehaviorMetricType.Throughput, PortfolioLookbackDays, (startDate, endDate, asOf) => upperUnitMetricsService.GetThroughputProcessBehaviourChart(portfolio, startDate, endDate, asOf)),
-                new(ProcessBehaviorMetricType.WorkItemAge, PortfolioLookbackDays, (startDate, endDate, asOf) => upperUnitMetricsService.GetTotalWorkItemAgeProcessBehaviourChart(portfolio, startDate, endDate, asOf)),
-                new(ProcessBehaviorMetricType.Wip, PortfolioLookbackDays, (startDate, endDate, asOf) => upperUnitMetricsService.GetWipProcessBehaviourChart(portfolio, startDate, endDate, asOf)),
-                new(ProcessBehaviorMetricType.CycleTime, PortfolioLookbackDays, (startDate, endDate, asOf) => upperUnitMetricsService.GetCycleTimeProcessBehaviourChart(portfolio, startDate, endDate, asOf)),
-                new(ProcessBehaviorMetricType.Arrivals, PortfolioLookbackDays, (startDate, endDate, asOf) => upperUnitMetricsService.GetArrivalsProcessBehaviourChart(portfolio, startDate, endDate, asOf)),
-                new(ProcessBehaviorMetricType.FeatureSize, PortfolioLookbackDays, (startDate, endDate, asOf) => upperUnitMetricsService.GetFeatureSizeProcessBehaviourChart(portfolio, startDate, endDate, asOf)),
-            ];
+            if (unit is Portfolio upperUnit)
+            {
+                families.Add(new(ProcessBehaviorMetricType.FeatureSize, lookbackDays, (startDate, endDate, asOf) => sizeMetrics.ProcessBehaviour(upperUnit, startDate, endDate, asOf)));
+            }
+
+            return families;
         }
 
         public void RecordToday(UnitId owner, ProcessBehaviorFamilyReader family)
@@ -148,11 +137,11 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             Apply(chart, stored);
         }
 
-        private int LookbackDaysFor(Team team)
+        private int LookbackDaysFor(Team leafUnit)
         {
             // Only the SPAN of the rolling window is wanted, never its position on the calendar: every
             // day's window is placed to end on that day, which is one of the days the window covers.
-            return teamForecastWindow.RollingDaysOf(team) is { } rollingDays ? rollingDays - 1 : FixedDatesTeamLookbackDays;
+            return teamForecastWindow.RollingDaysOf(leafUnit) is { } rollingDays ? rollingDays - 1 : FixedDatesLeafUnitLookbackDays;
         }
 
         private ProcessBehaviorSnapshot? StoredRow(

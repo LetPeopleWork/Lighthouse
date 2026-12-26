@@ -34,8 +34,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         private Mock<ICryptoService> cryptoServiceMock = null!;
         private Mock<ILogger<LighthouseAppContext>> appContextLoggerMock = null!;
 
-        private Mock<ITeamMetricsService> teamMetricsServiceMock = null!;
-        private Mock<IUpperUnitMetricsService> upperUnitMetricsServiceMock = null!;
+        private Mock<IUnitMetrics> unitMetricsMock = null!;
         private Mock<IUnitReader> unitReaderMock = null!;
         private Mock<ILogger<PercentilesOverTimeRecordingHandler>> handlerLoggerMock = null!;
 
@@ -49,8 +48,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             cryptoServiceMock = new Mock<ICryptoService>();
             appContextLoggerMock = new Mock<ILogger<LighthouseAppContext>>();
 
-            teamMetricsServiceMock = new Mock<ITeamMetricsService>();
-            upperUnitMetricsServiceMock = new Mock<IUpperUnitMetricsService>();
+            unitMetricsMock = new Mock<IUnitMetrics>();
             unitReaderMock = new Mock<IUnitReader>();
             handlerLoggerMock = new Mock<ILogger<PercentilesOverTimeRecordingHandler>>();
         }
@@ -70,8 +68,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         {
             var snapshotRepo = snapshotRepository ?? CreateSnapshotRepository(context);
             return new PercentilesOverTimeRecordingHandler(
-                teamMetricsServiceMock.Object,
-                upperUnitMetricsServiceMock.Object,
+                unitMetricsMock.Object,
                 unitReaderMock.Object,
                 snapshotRepo,
                 new PercentileSnapshotWriter(snapshotRepo, Clock),
@@ -197,14 +194,14 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             // Each horizon reads an as-of-today window [today-H, today] and yields
             // horizon-specific percentile values so we can prove the right window is used.
-            teamMetricsServiceMock
-                .Setup(x => x.GetCycleTimePercentilesForTeam(team, TodayDate.AddDays(-30), TodayDate))
+            unitMetricsMock
+                .Setup(x => x.CycleTimePercentiles(team, TodayDate.AddDays(-30), TodayDate))
                 .Returns(Percentiles(11, 12, 13, 14));
-            teamMetricsServiceMock
-                .Setup(x => x.GetCycleTimePercentilesForTeam(team, TodayDate.AddDays(-60), TodayDate))
+            unitMetricsMock
+                .Setup(x => x.CycleTimePercentiles(team, TodayDate.AddDays(-60), TodayDate))
                 .Returns(Percentiles(21, 22, 23, 24));
-            teamMetricsServiceMock
-                .Setup(x => x.GetCycleTimePercentilesForTeam(team, TodayDate.AddDays(-90), TodayDate))
+            unitMetricsMock
+                .Setup(x => x.CycleTimePercentiles(team, TodayDate.AddDays(-90), TodayDate))
                 .Returns(Percentiles(31, 32, 33, 34));
 
             using var context = CreateContext();
@@ -243,15 +240,15 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var portfolio = CreatePortfolio(7);
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
 
-            teamMetricsServiceMock.Reset();
-            upperUnitMetricsServiceMock
-                .Setup(x => x.GetCycleTimePercentilesForPortfolio(portfolio, TodayDate.AddDays(-30), TodayDate))
+            unitMetricsMock.Reset();
+            unitMetricsMock
+                .Setup(x => x.CycleTimePercentiles(portfolio, TodayDate.AddDays(-30), TodayDate))
                 .Returns(Percentiles(1, 2, 3, 4));
-            upperUnitMetricsServiceMock
-                .Setup(x => x.GetCycleTimePercentilesForPortfolio(portfolio, TodayDate.AddDays(-60), TodayDate))
+            unitMetricsMock
+                .Setup(x => x.CycleTimePercentiles(portfolio, TodayDate.AddDays(-60), TodayDate))
                 .Returns(Percentiles(5, 6, 7, 8));
-            upperUnitMetricsServiceMock
-                .Setup(x => x.GetCycleTimePercentilesForPortfolio(portfolio, TodayDate.AddDays(-90), TodayDate))
+            unitMetricsMock
+                .Setup(x => x.CycleTimePercentiles(portfolio, TodayDate.AddDays(-90), TodayDate))
                 .Returns(Percentiles(9, 10, 11, 12));
 
             using var context = CreateContext();
@@ -332,8 +329,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         {
             var team = CreateTeam(1);
             unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
-            teamMetricsServiceMock
-                .Setup(x => x.GetCycleTimePercentilesForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            unitMetricsMock
+                .Setup(x => x.CycleTimePercentiles(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Throws(new InvalidOperationException("metrics boom"));
 
             using var context = CreateContext();
@@ -353,8 +350,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         {
             var portfolio = CreatePortfolio(7);
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
-            upperUnitMetricsServiceMock
-                .Setup(x => x.GetCycleTimePercentilesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            unitMetricsMock
+                .Setup(x => x.CycleTimePercentiles(It.IsAny<Portfolio>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(Percentiles(1, 2, 3, 4));
 
             var throwingRepo = new Mock<IPercentilesOverTimeSnapshotRepository>();
@@ -414,7 +411,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             await subject.HandleAsync(new TeamDataRefreshed(999), CancellationToken.None);
 
-            teamMetricsServiceMock.VerifyNoOtherCalls();
+            unitMetricsMock.VerifyNoOtherCalls();
         }
 
         [Test]
@@ -427,7 +424,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             await subject.HandleAsync(new UnitItemsRefreshed(999), CancellationToken.None);
 
-            upperUnitMetricsServiceMock.VerifyNoOtherCalls();
+            unitMetricsMock.VerifyNoOtherCalls();
         }
 
         [Test]
@@ -435,8 +432,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         {
             var team = CreateTeam(1);
             unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
-            teamMetricsServiceMock
-                .Setup(x => x.GetCycleTimePercentilesForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            unitMetricsMock
+                .Setup(x => x.CycleTimePercentiles(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(Percentiles(1, 2, 3, 4));
 
             var refusingRepo = new Mock<IPercentilesOverTimeSnapshotRepository>();
@@ -470,8 +467,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
                 new PercentileValue(70, 9),
                 new PercentileValue(85, 10),
             ];
-            teamMetricsServiceMock
-                .Setup(x => x.GetCycleTimePercentilesForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            unitMetricsMock
+                .Setup(x => x.CycleTimePercentiles(team, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(PartialReading());
 
             using var context = CreateContext();
@@ -559,8 +556,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             await subject.HandleAsync(new TeamDataRefreshed(team.Id), CancellationToken.None);
 
-            teamMetricsServiceMock.Verify(
-                x => x.InvalidateTeamMetrics(team),
+            unitMetricsMock.Verify(
+                x => x.DropRemembered(team),
                 Times.Once,
                 "reading percentiles warms the UI metrics cache — the recorder must invalidate it so the UI recomputes on settled data");
         }
@@ -570,8 +567,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         {
             var team = CreateTeam(1);
             unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
-            teamMetricsServiceMock
-                .Setup(x => x.GetCycleTimePercentilesForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            unitMetricsMock
+                .Setup(x => x.CycleTimePercentiles(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Throws(new InvalidOperationException("metrics boom"));
 
             using var context = CreateContext();
@@ -579,8 +576,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             await subject.HandleAsync(new TeamDataRefreshed(team.Id), CancellationToken.None);
 
-            teamMetricsServiceMock.Verify(
-                x => x.InvalidateTeamMetrics(team),
+            unitMetricsMock.Verify(
+                x => x.DropRemembered(team),
                 Times.Once,
                 "cache cleanup runs in a finally — a mid-loop failure must still leave the warmed cache invalidated");
         }
@@ -590,8 +587,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         {
             var portfolio = CreatePortfolio(7);
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
-            upperUnitMetricsServiceMock
-                .Setup(x => x.GetCycleTimePercentilesForPortfolio(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            unitMetricsMock
+                .Setup(x => x.CycleTimePercentiles(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(Percentiles(1, 2, 3, 4));
 
             using var context = CreateContext();
@@ -599,8 +596,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             await subject.HandleAsync(new UnitItemsRefreshed(portfolio.Id), CancellationToken.None);
 
-            upperUnitMetricsServiceMock.Verify(
-                x => x.InvalidateUnitMetrics(portfolio),
+            unitMetricsMock.Verify(
+                x => x.DropRemembered(portfolio),
                 Times.Once,
                 "the portfolio recorder must invalidate the portfolio metrics cache it warmed");
         }
@@ -616,8 +613,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var team = CreateTeam(42);
             unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamPercentiles(team, h30: Percentiles(1, 1, 1, 1), h60: Percentiles(2, 2, 2, 2), h90: Percentiles(3, 3, 3, 3));
-            teamMetricsServiceMock
-                .Setup(x => x.GetWorkItemAgePercentilesForTeam(team, TodayDate))
+            unitMetricsMock
+                .Setup(x => x.WorkItemAgePercentiles(team, TodayDate))
                 .Returns(Percentiles(4, 6, 9, 13));
 
             using var context = CreateContext();
@@ -648,11 +645,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         {
             var portfolio = CreatePortfolio(7);
             unitReaderMock.Setup(x => x.FindUpperUnit(portfolio.Id)).Returns(portfolio);
-            upperUnitMetricsServiceMock
-                .Setup(x => x.GetCycleTimePercentilesForPortfolio(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            unitMetricsMock
+                .Setup(x => x.CycleTimePercentiles(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(Percentiles(1, 2, 3, 4));
-            upperUnitMetricsServiceMock
-                .Setup(x => x.GetWorkItemAgePercentilesForPortfolio(portfolio, TodayDate))
+            unitMetricsMock
+                .Setup(x => x.WorkItemAgePercentiles(portfolio, TodayDate))
                 .Returns(Percentiles(2, 3, 5, 8));
 
             using var context = CreateContext();
@@ -680,8 +677,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var team = CreateTeam(1);
             unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamPercentiles(team, h30: Percentiles(1, 1, 1, 1), h60: Percentiles(2, 2, 2, 2), h90: Percentiles(3, 3, 3, 3));
-            teamMetricsServiceMock
-                .Setup(x => x.GetWorkItemAgePercentilesForTeam(team, TodayDate))
+            unitMetricsMock
+                .Setup(x => x.WorkItemAgePercentiles(team, TodayDate))
                 .Returns(Percentiles(4, 4, 4, 4));
 
             using var context = CreateContext();
@@ -689,8 +686,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             await subject.HandleAsync(new TeamDataRefreshed(team.Id), CancellationToken.None);
 
-            teamMetricsServiceMock
-                .Setup(x => x.GetWorkItemAgePercentilesForTeam(team, TodayDate))
+            unitMetricsMock
+                .Setup(x => x.WorkItemAgePercentiles(team, TodayDate))
                 .Returns(Percentiles(40, 40, 40, 40));
             await subject.HandleAsync(new TeamDataRefreshed(team.Id), CancellationToken.None);
 
@@ -710,8 +707,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var team = CreateTeam(5);
             unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamPercentiles(team, h30: Percentiles(1, 1, 1, 1), h60: Percentiles(2, 2, 2, 2), h90: Percentiles(3, 3, 3, 3));
-            teamMetricsServiceMock
-                .Setup(x => x.GetWorkItemAgePercentilesForTeam(It.IsAny<Team>(), It.IsAny<DateTime>()))
+            unitMetricsMock
+                .Setup(x => x.WorkItemAgePercentiles(It.IsAny<Team>(), It.IsAny<DateTime>()))
                 .Throws(new InvalidOperationException("age boom"));
 
             using var context = CreateContext();
@@ -736,8 +733,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
                 "the age failure is reported under the Percentiles family, not the WorkItemAge metric type");
             VerifyNoRecordingFailureLoggedUnderAnyOtherFamily();
 
-            teamMetricsServiceMock.Verify(
-                x => x.InvalidateTeamMetrics(team),
+            unitMetricsMock.Verify(
+                x => x.DropRemembered(team),
                 Times.Once,
                 "the age read warms the same shared metrics cache — cleanup must still run on the failure path");
         }
@@ -748,8 +745,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var team = CreateTeam(9);
             unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamPercentiles(team, h30: Percentiles(1, 1, 1, 1), h60: Percentiles(2, 2, 2, 2), h90: Percentiles(3, 3, 3, 3));
-            teamMetricsServiceMock
-                .Setup(x => x.GetWorkItemAgePercentilesForTeam(team, TodayDate))
+            unitMetricsMock
+                .Setup(x => x.WorkItemAgePercentiles(team, TodayDate))
                 .Returns(Percentiles(4, 4, 4, 4));
 
             using var context = CreateContext();
@@ -757,8 +754,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             await subject.HandleAsync(new TeamDataRefreshed(team.Id), CancellationToken.None);
 
-            teamMetricsServiceMock.Verify(
-                x => x.InvalidateTeamMetrics(team),
+            unitMetricsMock.Verify(
+                x => x.DropRemembered(team),
                 Times.Once,
                 "reading age percentiles warms the shared cache too — one cleanup covers both families in a single pass");
         }
@@ -766,14 +763,14 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         private void SetupTeamPercentiles(
             Team team, List<PercentileValue> h30, List<PercentileValue> h60, List<PercentileValue> h90)
         {
-            teamMetricsServiceMock
-                .Setup(x => x.GetCycleTimePercentilesForTeam(team, TodayDate.AddDays(-30), TodayDate))
+            unitMetricsMock
+                .Setup(x => x.CycleTimePercentiles(team, TodayDate.AddDays(-30), TodayDate))
                 .Returns(h30);
-            teamMetricsServiceMock
-                .Setup(x => x.GetCycleTimePercentilesForTeam(team, TodayDate.AddDays(-60), TodayDate))
+            unitMetricsMock
+                .Setup(x => x.CycleTimePercentiles(team, TodayDate.AddDays(-60), TodayDate))
                 .Returns(h60);
-            teamMetricsServiceMock
-                .Setup(x => x.GetCycleTimePercentilesForTeam(team, TodayDate.AddDays(-90), TodayDate))
+            unitMetricsMock
+                .Setup(x => x.CycleTimePercentiles(team, TodayDate.AddDays(-90), TodayDate))
                 .Returns(h90);
         }
     }

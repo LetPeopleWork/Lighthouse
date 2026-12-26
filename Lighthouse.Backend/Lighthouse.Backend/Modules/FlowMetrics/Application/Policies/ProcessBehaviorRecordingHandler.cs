@@ -2,7 +2,6 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
-using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
@@ -15,23 +14,20 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
     {
         private const string MetricFamily = "ProcessBehavior";
 
-        private readonly ITeamMetricsService teamMetricsService;
-        private readonly IUpperUnitMetricsService upperUnitMetricsService;
+        private readonly IUnitMetrics unitMetrics;
         private readonly IUnitReader unitReader;
         private readonly IProcessBehaviorSnapshotRepository snapshotRepository;
         private readonly IProcessBehaviorSnapshotWriter snapshotWriter;
         private readonly ILogger<ProcessBehaviorRecordingHandler> logger;
 
         public ProcessBehaviorRecordingHandler(
-            ITeamMetricsService teamMetricsService,
-            IUpperUnitMetricsService upperUnitMetricsService,
+            IUnitMetrics unitMetrics,
             IUnitReader unitReader,
             IProcessBehaviorSnapshotRepository snapshotRepository,
             IProcessBehaviorSnapshotWriter snapshotWriter,
             ILogger<ProcessBehaviorRecordingHandler> logger)
         {
-            this.teamMetricsService = teamMetricsService;
-            this.upperUnitMetricsService = upperUnitMetricsService;
+            this.unitMetrics = unitMetrics;
             this.unitReader = unitReader;
             this.snapshotRepository = snapshotRepository;
             this.snapshotWriter = snapshotWriter;
@@ -40,16 +36,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         public async Task HandleAsync(TeamDataRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var team = unitReader.FindTeam(domainEvent.TeamId);
-            if (team == null)
+            var leafUnit = unitReader.FindTeam(domainEvent.TeamId);
+            if (leafUnit == null)
             {
                 return;
             }
 
-            await RecordAsync(
-                UnitId.Of(team),
-                snapshotWriter.FamiliesFor(team),
-                () => teamMetricsService.InvalidateTeamMetrics(team));
+            await RecordAsync(leafUnit);
         }
 
         public async Task HandleAsync(UnitItemsRefreshed domainEvent, CancellationToken cancellationToken)
@@ -60,17 +53,14 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 return;
             }
 
-            await RecordAsync(
-                UnitId.Of(upperUnit),
-                snapshotWriter.FamiliesFor(upperUnit),
-                () => upperUnitMetricsService.InvalidateUnitMetrics(upperUnit));
+            await RecordAsync(upperUnit);
         }
 
-        private async Task RecordAsync(
-            UnitId owner,
-            IReadOnlyList<ProcessBehaviorFamilyReader> families,
-            Action invalidateReadCache)
+        private async Task RecordAsync(Unit unit)
         {
+            var owner = UnitId.Of(unit);
+            var families = snapshotWriter.FamiliesFor(unit);
+
             try
             {
                 foreach (var family in families)
@@ -90,7 +80,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 // (owner, window) key the widget reads. Recording runs on the refresh event, which can
                 // fire on partially-seeded data, so leaving that entry behind would serve the UI a stale
                 // snapshot instead of a value computed on the settled data.
-                invalidateReadCache();
+                unitMetrics.DropRemembered(unit);
             }
         }
 
