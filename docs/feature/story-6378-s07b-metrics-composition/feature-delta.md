@@ -522,6 +522,9 @@ slice, no review windows). The run holds again after the final gates of part B.
 - `UnitMetrics` is the only implementation of `IUnitMetrics`. `TeamMetricsService` and `UpperUnitMetricsService` forward to it and keep only
   what B1 takes over: feature sizes, SLE risk and the lists of worked-on Features.
 
+- The second examination accepted part A on `d9a03d2ef`. Compared with the revision before the Story, only the three decided changes show; no
+  predictability score changed.
+
 **First steps**
 1. Look at #6970 (Reports). It has to be done before B3 reaches Reports; if it is not, hold and wait.
 2. Open the nwdes feature `story-6378-b-one-contract` with B1 to B4 (table under "Slices"), its promises, and expectations that do **not** ask for "no

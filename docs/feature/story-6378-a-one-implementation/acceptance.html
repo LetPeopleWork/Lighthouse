@@ -1691,26 +1691,17 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>architecture-rules (no fragment) on the candidate: Test Run Successful, 3087 of 3087 passed. The Metric-filtered run (280 passed) includes passing test TheMetricsBaseClass_DoesNotExist.
+<pre><code>probe architecture-rules on d9a03d2ef: fragment Metrics 262/262 passed; fragment BaseClass 3/3 passed including &#x27;TheMetricsBaseClass_DoesNotExist&#x27;.
 </code></pre>
 
 <h3>E4</h3>
 
-<p>unmet</p>
+<p>met</p>
 
 <h4>Observations</h4>
 
-<pre><code>backend-tests by rule class name pass: StateHistory 11, Calculator 198, DailyCounts 3, PeriodComparison 8, CycleTimeSamples 4, UnitItems 47, UnitMetrics 385 tests, all passed. PeriodComparison includes no trend when the previous period closed nothing; CycleTimeSamples includes invalid named Cycle Time has no limits.
+<pre><code>probe backend-tests by class-name fragment, all passed, none matched zero tests: DailyCounts 3, PeriodComparison 8, ProcessBehaviourCharts 4, CycleTimeSamples 4, EstimationCharts 1, StateHistory 11, AgeInState 24, CumulativeStateTime 34, FlowEfficiency 8, NamedCycleTime 44, CycleTimePercentiles 12, Predictability 37, UnitMetrics 385. Printed test names of DailyCounts, PeriodComparison, ProcessBehaviourCharts, CycleTimeSamples and EstimationCharts speak of items, periods, baselines and estimates, not of a metrics service.
 </code></pre>
-
-<pre><code>backend-tests ProcessBehaviourCharts and backend-tests EstimationCharts each exit 0 with empty output (no test run). Also empty: ProcessBehaviorChart (fragment BehaviorChart) and ChartsTest. BehaviourChart gives 82 model and DTO style tests and EstimationChart 3 tests (BothEstimationChartBuilders..., Team_/Portfolio_EveryItem...ListsTheSameEstimateInItsRow), none named after these two rule classes.
-</code></pre>
-
-<p>oracle_gap</p>
-
-<h4>Waiver</h4>
-
-<p>None.</p>
 
 <h3>E5</h3>
 
@@ -1731,6 +1722,30 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h4>Observations</h4>
 
 <pre><code>backend-tests Refresh: 725 passed, including A_failed_metrics_save_leaves_the_refresh_succeeded_the_Team_due_again_and_every_other_reaction_run, TeamDataRefreshed_MetricsReadThrows_DoesNotRethrow..., TeamRefresh_WhenTheWriterFails_...LetsTheRefreshFinish, RefreshUpdateTime_RefreshesLastUpdateTime.
+</code></pre>
+
+<h3>E8</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe metrics-answers-compare ed0d4b561 vs d9a03d2ef: manifest names teams 1,4,5, portfolios 1,4,5, window 2026-07-20..2026-10-17, 366 requests per side, same database digests; 36 answers differ, 330 identical. All printed hunks applied to the base capture and compared field by field: (a) added startedDay, closedDay, currentStateEnteredDay on items (feature-list of all 6 units and other item lists); (b) cycleTimePercentiles and cycleTimePercentilesInfo of team-4 and team-5: four zero percentiles become an empty list; (c) cycleTimePercentilesInfo of team-4, team-5: comparison direction none, period labels and detailRows null; (d) predictabilityScoreInfo of team-4, team-5, portfolio-4, portfolio-5: direction flat to none, currentLabel, previousLabel, currentValue, previousValue, percentageDelta null where base said 0% vs 0%, score 0 unchanged. No other kind of difference. All multiitemforecastpredictabilityscore answers (plain and filtered) identical; predictabilityScoreInfo of team-1 and portfolio-1 identical. The printed output names differing answers and the units compared; identical answers are listed only as request files in the named capture folder.
+</code></pre>
+
+<h3>E9</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe refresh-answers-compare ed0d4b561 vs d9a03d2ef: 403 answers per side over 10 scenarios, lastUpdated, creationTime, concurrencyToken masked; 220 differ. Captured folders of both sides compared field by field: the only differences are added startedDay, closedDay, currentStateEnteredDay on items and features; parent-placement 2600 compared, 0 different. lastUpdated is present in both sides&#x27; item and feature answers with a value that differs per run.
+</code></pre>
+
+<pre><code>probe refresh-reactions-compare ed0d4b561 vs d9a03d2ef: VERDICT IDENTICAL for all 3 observable reactions (team refresh recorded in refresh history, 22 Work Items in progress, 5 blocked, both sides; changed download refreshes the connection&#x27;s teams; deleted team leaves the history). Blocked-period open/close reactions are reported NOT OBSERVABLE on both sides.
+</code></pre>
+
+<pre><code>probe backend-tests: UpdateTime 5/5 passed including RefreshUpdateTime_RefreshesLastUpdateTime; TeamDataRefreshed 58/58 passed including that a failing metrics read or save is not rethrown.
 </code></pre>
 
 </body></html>
