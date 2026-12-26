@@ -160,6 +160,262 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>For Cycle Time, Throughput, WIP and Work Item Age the creator of a Then &amp; Now report chooses which numbers are shown, and that metric&#x27;s panel on screen and in the PDF shows the chosen numbers and no others. Arrivals offers no choice of numbers.
+</code></pre>
+
+<pre><code>Text of rendered pages does not show how the choice looks or is clicked, or how the printed PDF file lays the panel out; only the combinations tried are seen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>A report made before this change shows the same numbers in the same order as before and prints no notes until someone changes its sections or its notes choice; renaming it changes none of these.
+</code></pre>
+
+<pre><code>A report created for the test by the new version is not a report made before the change; only a report in the old stored form shows this.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>A new report starts with two numbers per metric: Cycle Time 85th and 50th percentile, Throughput total and per day, WIP median and max, Work Item Age median and max.
+</code></pre>
+
+<pre><code>What the creator sees pre-ticked in the wizard before saving is only visible to a person at the screen or a rendered wizard.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>Whoever creates reports for several units makes the choice of numbers once, and every report created gets it.
+</code></pre>
+
+<pre><code>The single pass through the wizard is not clicked in a browser; answers for the created reports do not show how often the creator had to choose.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>When a shown metric has no number chosen, the wizard does not save and says &#x27;Choose at least one number&#x27;.
+</code></pre>
+
+<pre><code>Without clicking in a browser, the disabled or refused save and the moment the message appears are only seen in a rendered wizard or by a person at the screen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>Hiding a number deletes nothing: when it is shown again, its Then value is still there.
+</code></pre>
+
+<pre><code>Only the numbers hidden and shown again in the test are checked.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>The header sorts metrics into Improved and Got worse by the shown numbers only.
+</code></pre>
+
+<pre><code>Only the value combinations in the observed data are judged; how the header looks is seen only by a person at the screen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>When a hidden number of a shown metric got worse, a visible line on screen and in the PDF says so and names metric and number (for example &#x27;Not shown, but got worse: WIP (Average)&#x27;), also when nothing else can be compared. When no hidden number of a shown metric got worse there is no such line, and a metric switched off as a whole is not mentioned.
+</code></pre>
+
+<pre><code>Page text does not show that the line is visible to the eye, and data where a hidden number got worse while nothing else can be compared may not arise in the observed reports.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>A save made on an outdated report is refused as today, and nothing of the other person&#x27;s sections, order or notes choice is lost.
+</code></pre>
+
+<pre><code>What the second person sees on screen at the refusal is not observed through answers alone.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E10</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>A report that a later version saved with sections or numbers this version does not know still opens, without them.
+</code></pre>
+
+<pre><code>No later version exists; a hand-made stored report only stands in for the shapes a later version might save.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E11</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>The report and its PDF show the sections in the order the creator set, and a section that was hidden returns to its place when shown again.
+</code></pre>
+
+<pre><code>Rendered text shows the order but not the printed PDF file; only the orders tried are seen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E12</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>The creator moves sections up and down with the mouse or the keyboard, a screen reader hears the new place, and the first section cannot move up and the last cannot move down.
+</code></pre>
+
+<pre><code>Nobody clicks or tabs in a browser and no screen reader listens; mouse, keyboard, focus and spoken announcement are only seen by a person at the screen or with a screen reader.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E13</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>When &#x27;Include notes in the PDF&#x27; is on, the PDF prints the report&#x27;s notes after its sections, each with its date and, where the author is known, the author&#x27;s name; with &#x27;With author names&#x27; off, without the name. When the choice is off or there are no notes, the PDF says nothing about notes. In a PDF of several reports each report follows its own choice.
+</code></pre>
+
+<pre><code>Rendered print-page text is not the PDF file, so page breaks and print layout are unseen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E14</h4>
+
+<h5>Promises</h5>
+
+<p>P9</p>
+
+<pre><code>When notes are to be printed and cannot be loaded, no PDF is made and the user is told that it failed; for a PDF of several reports the message names the report.
+</code></pre>
+
+<pre><code>A failing notes load has to be forced; without a browser, whether a PDF file is produced and what the user sees is only seen by a person at the screen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>

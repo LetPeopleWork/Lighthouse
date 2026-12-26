@@ -109,12 +109,18 @@ None.
 Outcome
 
 ```text
-When 'Include notes in the PDF' is on, the PDF prints the report's notes after its sections, each with its date and its author's name; with 'With author names' off, without the name. When it is off, or there are no notes, the PDF says nothing about notes. In a PDF of several reports each report follows its own choice
+When 'Include notes in the PDF' is on, the PDF prints the report's notes after its sections, each with its date and, where the author is known, the author's name; with 'With author names' off, without the name. When it is off, or there are no notes, the PDF says nothing about notes. In a PDF of several reports each report follows its own choice
 ```
 
 #### Amendment
 
-None.
+```text
+Story 6958 as agreed with the maintainer in DISCUSS (feature-delta.md, Story 3)
+```
+
+```text
+The Story says: given a note without a known author, then it is printed with its date only. The host left that out when recording the promise
+```
 
 ### P9
 
