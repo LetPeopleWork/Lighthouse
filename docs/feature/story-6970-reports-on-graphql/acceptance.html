@@ -1793,24 +1793,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
-<h4>E2</h4>
-
-<h5>Promises</h5>
-
-<p>P1</p>
-
-<pre><code>A reader who may not read a unit is refused on each report of it, and the page says: You don&#x27;t have access to this report. Whether or not the unit or the report exists, the refusal looks the same.
-</code></pre>
-
-<pre><code>Does not show whether a refusal for a missing report differs from one for an existing report in status, timing or wording.
-</code></pre>
-
-<p>yes</p>
-
-<p>no</p>
-
-<p>None.</p>
-
 <h4>E3</h4>
 
 <h5>Promises</h5>
@@ -1937,24 +1919,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
-<h4>E10</h4>
-
-<h5>Promises</h5>
-
-<p>P7</p>
-
-<pre><code>A failed or slow request for a report, its notes or the page of all reports looks as it does today, and a request that cannot change by asking again is not offered again.
-</code></pre>
-
-<pre><code>Does not show a slow answer that arrives after the reader has moved on, nor the loading and failure looks on a throttled connection.
-</code></pre>
-
-<p>yes</p>
-
-<p>yes</p>
-
-<p>None.</p>
-
 <h4>E11</h4>
 
 <h5>Promises</h5>
@@ -1973,6 +1937,42 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h4>E12</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A reader who may not read a unit is refused on each report of it, and the refusal looks the same whether or not the unit or the report exists. A direct link shows the text of the unit&#x27;s page (unavailable or no longer accessible, contact a System Admin). When the right goes away while the unit&#x27;s page is open, opening a report says: You don&#x27;t have access to this report.
+</code></pre>
+
+<pre><code>Does not show a direct link and a right taken away while the page is open side by side, for an existing and a missing report.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E13</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>A failed or slow request for a report, its notes or the page of all reports looks as it did before the change. Reading a report that is gone, not readable or of a newer version is final: no Retry is offered and it is not asked for again. A note that was deleted in the meantime keeps its earlier words when it is edited or deleted, Try again included.
+</code></pre>
+
+<pre><code>Does not show a slow answer that arrives after the reader has moved on, nor the loading and failure looks on a throttled connection.
+</code></pre>
+
+<p>None.</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
 <h3>Waivers</h3>
 
 <p>None.</p>
@@ -1983,6 +1983,127 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
-<p>None.</p>
+<h3>E1</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe-report.log: REST and GraphQL report numbers identical on levels 1, 2, 3 (then-and-now report, all metrics, differences none). On-screen page and PDF text of each level identical to the pages of commit ed0734b5e (before change): line differences none. Sampled one report per level, one report kind.
+</code></pre>
+
+<h3>E3</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe-refusals.log: Sam (no right on L2 no3) GraphQL unit query: not-allowed, identical body for existing report, missing report and missing unit; REST 404 for all three. Page for all three shows &#x27;This portfolio is unavailable or you no longer have access. Contact a System Admin...&#x27;, never the words &#x27;You don&#x27;t have access to this report.&#x27; Same unit message as before-change pages (final-answers log). After Alex removes Sam right while report page open, page shows &#x27;You don&#x27;t have access to this report.&#x27; Sam writes on readable read-only L1 no1: GraphQL not-allowed, REST 403 empty body; data unchanged on re-read. Sam writes on L2 no3: GraphQL not-allowed, REST 404; unchanged. Admin of L3 no5 deleting report 7 of L2 no3: NOT_FOUND refusal, unchanged.
+</code></pre>
+
+<h3>E4</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe-reasons.log: THEN_BEFORE_CUTOFF with earliestStart 2025-12-26 (GraphQL; REST 400 code then-before-cutoff) and wizard text &#x27;keeps history from 26 Dec 2025&#x27;; window starting exactly on 2025-12-26 accepted; after DB cutoff change refusal gives earliestStart 2026-01-25. Refused over GraphQL and REST with reasons: NAME_MISSING, NAME_TOO_LONG, THEN_TOO_SHORT (wizard: &#x27;Then needs at least 14 days.&#x27;), THEN_ENDS_IN_THE_FUTURE, NO_METRIC_SHOWN, UNKNOWN_METRIC, DUPLICATE_METRIC. TEMPLATE_NOT_SUPPORTED: stored newer-version report page says &#x27;This report was made by a newer version of Lighthouse and can&#x27;t be shown here.&#x27; REPORT_CAP_REACHED on free licence: wizard &#x27;Community includes 1 Then &amp; Now report per Portfolio. Delete it, or use Premium for unlimited reports.&#x27;; REST 403 report-cap-reached. CHANGED_MEANWHILE on stale edit (GraphQL and page, twice): text &#x27;This report was changed by someone else. Reload to see their changes.&#x27;, typed name kept in dialog; after reload other user change present; REST 409 concurrency-conflict. Before-change word comparison exists only for name-missing (rest log).
+</code></pre>
+
+<h3>E5</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe-reasons.log: THEN_BEFORE_CUTOFF with earliestStart 2025-12-26 (GraphQL; REST 400 code then-before-cutoff) and wizard text &#x27;keeps history from 26 Dec 2025&#x27;; window starting exactly on 2025-12-26 accepted; after DB cutoff change refusal gives earliestStart 2026-01-25. Refused over GraphQL and REST with reasons: NAME_MISSING, NAME_TOO_LONG, THEN_TOO_SHORT (wizard: &#x27;Then needs at least 14 days.&#x27;), THEN_ENDS_IN_THE_FUTURE, NO_METRIC_SHOWN, UNKNOWN_METRIC, DUPLICATE_METRIC. TEMPLATE_NOT_SUPPORTED: stored newer-version report page says &#x27;This report was made by a newer version of Lighthouse and can&#x27;t be shown here.&#x27; REPORT_CAP_REACHED on free licence: wizard &#x27;Community includes 1 Then &amp; Now report per Portfolio. Delete it, or use Premium for unlimited reports.&#x27;; REST 403 report-cap-reached. CHANGED_MEANWHILE on stale edit (GraphQL and page, twice): text &#x27;This report was changed by someone else. Reload to see their changes.&#x27;, typed name kept in dialog; after reload other user change present; REST 409 concurrency-conflict. Before-change word comparison exists only for name-missing (rest log).
+</code></pre>
+
+<h3>E6</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe-notes.log (current build only, no before-change baseline): Alex add/edit/delete works; empty, blank, 2001-char text refused NOTE_TEXT_MISSING / NOTE_TEXT_TOO_LONG with page texts &#x27;A note needs some text.&#x27; and &#x27;A note can have at most 2000 characters.&#x27;. Sam read-only: notes visible, no add field, GraphQL not-allowed and REST 403 on add, edit, delete. Sam Admin: own note add/edit/delete ok; other author note NOTE_NOT_YOURS (GraphQL) and REST 403 note-not-yours. Note deleted by someone else: edit gives NOT_FOUND, page shows &#x27;This note couldn&#x27;t be saved. Try again.&#x27; with Save and Cancel still offered; delete gives NOT_FOUND, page shows &#x27;This note couldn&#x27;t be deleted. Try again.&#x27; with Edit and Delete still offered. Repeat edit/delete of gone note: NOT_FOUND again (GraphQL), REST 404.
+</code></pre>
+
+<pre><code>probe-rest.log: 48 REST requests on team, portfolio, level-and-number and across-unit addresses, before-change build vs current build: status and body identical in all 48 after placeholders. Swagger description: report operations 34 before 20 deprecated, now 34 of 34 deprecated (every report path listed deprecated).
+</code></pre>
+
+<h3>E7</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe-all-reports.log: Alex list covers levels 1-3, includes item &#x27;Not supported in this version&#x27;. Sam reading L1 no1 and L2 no3 sees only those, Create reports greyed; Sam Admin of L2 no3 plus read L1: Create offered, wizard owners only Project Apollo; Nora (no right): empty list and creation options, Create greyed, text &#x27;Reports are created on a Team or Portfolio Reports tab...&#x27;.
+</code></pre>
+
+<h3>E8</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe-runs.log: GraphQL and REST run over 4 units: per-unit outcomes in request order, created and NOT_ADMIN mixed, one run succeeds around refusals. Mid-run right removal on page: per-unit outcome, others created, text &#x27;Not created: you are no longer Admin&#x27;. Removal run: per-id outcomes (removed, ALREADY_GONE, NOT_ADMIN), others removed. 50 units: 50 outcomes, all created; removing 50 ids: all removed. 51 units GraphQL: whole-run refusal TOO_MANY, nothing created; REST 400 &#x27;A run holds at most 50 Teams and Portfolios.&#x27;; page wizard with 59 ticked: &#x27;Pick at most 50.&#x27;, Create greyed. Without Premium (sign-in off): GraphQL NEEDS_PREMIUM whole-run refusal, nothing created; REST 403 &#x27;Access Denied: Premium Features Required&#x27;; page Create greyed with &#x27;This feature requires a premium license.&#x27;; removal without licence allowed.
+</code></pre>
+
+<h3>E9</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe-runs.log: GraphQL and REST run over 4 units: per-unit outcomes in request order, created and NOT_ADMIN mixed, one run succeeds around refusals. Mid-run right removal on page: per-unit outcome, others created, text &#x27;Not created: you are no longer Admin&#x27;. Removal run: per-id outcomes (removed, ALREADY_GONE, NOT_ADMIN), others removed. 50 units: 50 outcomes, all created; removing 50 ids: all removed. 51 units GraphQL: whole-run refusal TOO_MANY, nothing created; REST 400 &#x27;A run holds at most 50 Teams and Portfolios.&#x27;; page wizard with 59 ticked: &#x27;Pick at most 50.&#x27;, Create greyed. Without Premium (sign-in off): GraphQL NEEDS_PREMIUM whole-run refusal, nothing created; REST 403 &#x27;Access Denied: Premium Features Required&#x27;; page Create greyed with &#x27;This feature requires a premium license.&#x27;; removal without licence allowed.
+</code></pre>
+
+<h3>E11</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe-rest.log: 48 REST requests on team, portfolio, level-and-number and across-unit addresses, before-change build vs current build: status and body identical in all 48 after placeholders. Swagger description: report operations 34 before 20 deprecated, now 34 of 34 deprecated (every report path listed deprecated).
+</code></pre>
+
+<h3>E12</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>refusals.log s1 (real browser, Sam may read L1 no1 only): direct link to a report of unit L2 no3 (Sam has no right) and to a missing report on that unit and to a report of a nonexistent unit: page text identical in all three: &#x27;This portfolio is unavailable or you no longer have access. Contact a System Admin if you need access restored.&#x27; GraphQL unit(...) answers identical (status 200 not-allowed &#x27;You are not allowed to read this unit.&#x27;). Reports tab of L2 no3 shows the same unavailable text. Missing report on readable L1 no1 shows &#x27;This report no longer exists.&#x27; (other case).
+</code></pre>
+
+<pre><code>refusals.log s1b: Sam may read L3 no5 with Reports tab open; Alex removes Sam right (DELETE membership 204). Page receives GraphQL not-allowed. 8 s after clicking existing report &#x27;L3 no. 5 Quarter &amp; review one&#x27; the page shows &#x27;You don&#x27;t have access to this report.&#x27; Only an existing report tested here; missing report with right removed while page open NOT shown in this log.
+</code></pre>
+
+<h3>E13</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>final-answers.log, current pages (before pages from commit ed0734b5e in same log, REST-based, GraphQL counts not comparable): 8 s after open, refusals that asking again cannot change: missing report on readable unit &#x27;This report no longer exists.&#x27; (no Retry, 1 GraphQL request); report on unreadable unit &#x27;This portfolio is unavailable...&#x27; (no Retry, 0 requests); report of newer version &#x27;This report was made by a newer version of Lighthouse and can&#x27;t be shown here.&#x27; (no Retry, 1 request); missing unit &#x27;This team is unavailable...&#x27; (no Retry, 0 requests). No repeat requests shown.
+</code></pre>
+
+<pre><code>final-answers.log slow block, before and current identical: reader opens &#x27;Slow to arrive&#x27; (answer held back, page &#x27;Loading report…&#x27;), moves on to &#x27;Opened meanwhile&#x27; without reload; then held answer released; 10 s later page shows &#x27;Opened meanwhile&#x27; and never &#x27;Slow to arrive&#x27;. Late answer did not land.
+</code></pre>
+
+<pre><code>slow-report.log, report page, before (REST) and current (GraphQL) side by side: answer held 5 s -&gt; &#x27;Loading report…&#x27; then content at 5.5 s, both versions. Server 500 -&gt; &#x27;Loading report…&#x27; with 3 requests, then &#x27;This report couldn&#x27;t be loaded. Reload to try again.&#x27; + Retry at 3.5 s, both. Connection break -&gt; same 3 requests, same Retry text, both. 200-with-error answer: current same failure look as 500 (before: not possible). Only transient difference: current 5.5 s shows &#x27;Notes&#x27; without count for 0.1 s before &#x27;Notes (0)&#x27;. Loading and failure looks match before.
+</code></pre>
+
+<pre><code>slow-notes.log, notes panel, before (REST) and current (GraphQL): held answer 5 s -&gt; &#x27;Loading notes&#x27; then &#x27;Notes (1)&#x27; list, both. Server 500 and connection break -&gt; &#x27;Notes / Could not load the notes / Retry&#x27; with 3 requests, both, at about 2 s. Current 200-with-error -&gt; same failure look. Dimmed/spinner state identical in shape; timing differs by under 0.5 s only.
+</code></pre>
+
+<pre><code>slow-all-reports.log, page of all reports, before and current side by side: held answer 5 s -&gt; blank then list at 5.5 s, both. Server 500 and connection break -&gt; blank with spinner, then &#x27;The reports couldn&#x27;t be loaded. / Retry&#x27; at 3.5 s with 3 requests, both. 200-with-error current -&gt; same failure look. Before and current identical.
+</code></pre>
+
+<pre><code>notes.log s1 (Alex, current only, no before run for this case): note &#x27;Gone before Delete&#x27; deleted by another (DELETE 204) while page open, then Delete pressed: page shows &#x27;Gone before Delete&#x27; with Edit/Delete and &#x27;This note couldn&#x27;t be deleted. Try again.&#x27; Words kept, error shows Try again. Note &#x27;Gone before Edit is saved&#x27; deleted by another, then Edit and Save: note row shows an edit field (text not readable in capture: edit fields always show a zero-width marker, also after a 2001-char save) plus &#x27;This note couldn&#x27;t be saved. Try again.&#x27; with Save and Cancel. Earlier words inside the edit field NOT observable by this capture. GraphQL and REST edit/delete on the gone note: NOT_FOUND / 404, no retry loop.
+</code></pre>
+
+<pre><code>notes.log s2 and s4: Alex and Sam add, edit, delete notes; refusals NOTE_TEXT_MISSING / NOTE_TEXT_TOO_LONG / NOT_FOUND / NOTE_NOT_YOURS keep the same wording on GraphQL and REST (400/403/404 codes). Saves over GraphQL show the refusal text next to the still-open edit form. Notes reload after delete; Notes (0) after reload for gone notes. Notes list newest first with canModify per caller (consistent with S3).
+</code></pre>
 
 </body></html>

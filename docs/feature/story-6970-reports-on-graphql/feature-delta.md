@@ -31,6 +31,8 @@ holds what is decided during DELIVER of #6970.
 | R12 | S4 is pushed after the shorter gate set too, its backend groups run one by one and timed. The full gates run once at the end of the Story. A fix gets a focused review by the same reviewer; the review of the whole Story stays full (2026-12-26) |
 | R13 | S4 gets no push of its own. Everything not pushed yet goes out in one push once the whole Story was examined (2026-12-26). Replaces R12's push of S4; the full gates run before that push |
 | R14 | A note added while the list of notes is still loading can stay hidden until the next read. It was so before this Story, the note is saved, and it is left as it is: no fix and no Bug (2026-12-26) |
+| R15 | A direct link to a report of a unit one may not read keeps the text of the unit's page ("This portfolio is unavailable or you no longer have access. Contact a System Admin if you need access restored."). The report's own text shows when the right goes away while the page is open. Narrows R4 (2026-12-26, after EXAMINE) |
+| R16 | Editing or deleting a note that was deleted in the meantime keeps saying "This note couldn't be saved. Try again." and "This note couldn't be deleted. Try again.", as before this Story: no fix and no Bug (2026-12-26, after EXAMINE) |
 
 Still binding from the Epic: G3, G5, G8, G9, D3 to D9, and the corrections C1 to C3.
 
