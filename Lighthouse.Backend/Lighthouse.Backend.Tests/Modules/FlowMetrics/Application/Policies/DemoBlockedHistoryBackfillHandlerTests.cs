@@ -167,6 +167,50 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             }
         }
 
+        // Three blocked items spread over the 14 days before 10 March in the order of their numbers, the longest
+        // blocked first; the last one is moved to the day it was started.
+        [Test]
+        public async Task A_refresh_of_a_demo_unit_makes_up_when_its_items_were_blocked_and_how_many_were_each_day([Values] UnitLevel level)
+        {
+            const int unitNumber = 7;
+            ArrangeConnection(1886, isDemo: true);
+            blockedItemServiceMock.Setup(x => x.IsBlocked(It.IsAny<WorkItem>(), It.IsAny<Team>())).Returns((WorkItem item, Team _) => item.Id != 104);
+            blockedItemServiceMock.Setup(x => x.IsBlocked(It.IsAny<Feature>(), It.IsAny<Portfolio>())).Returns((Feature item, Portfolio _) => item.Id != 104);
+            (int Id, DateTime Started)[] items =
+                [(103, FixedToday.AddDays(-2)), (101, FixedToday.AddDays(-40)), (104, FixedToday.AddDays(-40)), (102, FixedToday.AddDays(-40))];
+
+            using var context = CreateContext();
+            var subject = CreateSubject(context);
+
+            if (level == UnitLevel.Leaf)
+            {
+                ArrangeTeam(unitNumber, 1886, [.. items.Select(item => CreateBlockedItem(item.Id, item.Started))]);
+                await subject.HandleAsync(new TeamDataRefreshed(unitNumber), CancellationToken.None);
+            }
+            else
+            {
+                var upperUnit = new Portfolio { Id = unitNumber, Name = "Upper unit 7", WorkTrackingSystemConnectionId = 1886 };
+                unitReaderMock.Setup(x => x.FindUpperUnit(unitNumber)).Returns(upperUnit);
+                upperUnitItemsMock.Setup(x => x.ToDoOrInProgress(upperUnit)).Returns([.. items.Select(item => new Feature { Id = item.Id, StartedDate = item.Started })]);
+                await subject.HandleAsync(new UnitItemsRefreshed(unitNumber), CancellationToken.None);
+            }
+
+            var ofLeafUnits = context.WorkItemBlockedTransitions.AsEnumerable().Select(spell => $"{spell.WorkItemId} {spell.EnteredAt:MM-dd}");
+            var ofUpperUnits = context.FeatureBlockedTransitions.AsEnumerable().Select(spell => $"{spell.FeatureId} {spell.EnteredAt:MM-dd}");
+            var counts = context.BlockedCountSnapshots.AsEnumerable().OrderBy(day => day.RecordedAt).ToList();
+            string[] expected = ["101 02-24", "102 03-01", "103 03-08"];
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(ofLeafUnits, Is.EqualTo(level == UnitLevel.Leaf ? expected : []));
+                Assert.That(ofUpperUnits, Is.EqualTo(level == UnitLevel.Leaf ? [] : expected));
+                Assert.That(string.Concat(counts.Select(day => day.BlockedCount)), Is.EqualTo("111112222222333"));
+                Assert.That(counts.Select(day => (day.OwnerId, day.OwnerType)).Distinct(),
+                    Is.EqualTo(new[] { (unitNumber, level == UnitLevel.Leaf ? OwnerType.Team : OwnerType.Portfolio) }));
+                Assert.That(counts[^1].RecordedAt, Is.EqualTo(new DateOnly(2026, 3, 10)));
+            }
+        }
+
         [Test]
         public async Task HandleTeamRefreshed_NonDemoOwner_DoesNothing()
         {
