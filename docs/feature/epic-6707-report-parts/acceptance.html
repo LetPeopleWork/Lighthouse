@@ -713,6 +713,234 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>In the wizard&#x27;s step, hide one section and move another up twice with the mouse, then show the hidden one
+</code></pre>
+
+<pre><code>It swaps with its neighbour, hidden ones included; a polite message names the new place of five and is empty before; the first cannot go up and the last cannot go down; the shown section is back in its place
+</code></pre>
+
+<pre><code>The creator moves a section and hears where it is
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Move a section to both ends with the keyboard only
+</code></pre>
+
+<pre><code>Focus stays on the pressed button and goes to the row&#x27;s other button at an end
+</code></pre>
+
+<pre><code>A keyboard user never loses their place
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Move a section on a new report for one unit, for several units, and on an edit
+</code></pre>
+
+<pre><code>The request names every section in the new order, hidden ones too, each with its numbers
+</code></pre>
+
+<pre><code>The saved report has the order the creator set
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Edit a report saved with its sections in another order
+</code></pre>
+
+<pre><code>The step lists the sections in that order
+</code></pre>
+
+<pre><code>The creator sees the order they saved
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Draw the PDF of a report whose sections were moved
+</code></pre>
+
+<pre><code>Panels follow that order; the header&#x27;s groups and the warning name metrics in that order
+</code></pre>
+
+<pre><code>The reader meets the metrics in the creator&#x27;s order
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Move a section to the top while hiding it, then show it again
+</code></pre>
+
+<pre><code>Both edits are saved and the report stores the section at the top
+</code></pre>
+
+<pre><code>A section shown again is where it was put
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionOrderTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionOrderTest.cs</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Open, print or rename a report nobody moved
+</code></pre>
+
+<pre><code>It keeps the usual order and a rename sends no sections
+</code></pre>
+
+<pre><code>Existing reports look the same until someone changes them
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Read and edit stored sections with known and unknown entries, in any order
+</code></pre>
+
+<pre><code>Unknown entries are kept, every known section is read once, unchanged entries stay as stored
+</code></pre>
+
+<pre><code>Nothing a report stores is lost by reading or editing it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Domain/ReportSectionsTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Domain/ReportSectionsTest.cs</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+
+
+
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

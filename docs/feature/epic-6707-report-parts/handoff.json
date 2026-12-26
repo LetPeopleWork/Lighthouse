@@ -296,13 +296,133 @@
 "stimulus": "F421",
 "user_result": "F423"
 }
+],
+"S2": [
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx"
+},
+"expected": "F425",
+"stimulus": "F424",
+"user_result": "F426"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx"
+},
+"expected": "F428",
+"stimulus": "F427",
+"user_result": "F429"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx"
+},
+"expected": "F431",
+"stimulus": "F430",
+"user_result": "F432"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx"
+},
+"expected": "F434",
+"stimulus": "F433",
+"user_result": "F435"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx"
+},
+"expected": "F437",
+"stimulus": "F436",
+"user_result": "F438"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionOrderTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionOrderTest.cs"
+},
+"expected": "F440",
+"stimulus": "F439",
+"user_result": "F441"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx"
+},
+"expected": "F443",
+"stimulus": "F442",
+"user_result": "F444"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F57",
+"L1/F58",
+"L1/F59",
+"L2",
+"L2/F57",
+"L2/F58",
+"L2/F59",
+"L3",
+"L3/F57",
+"L3/F58",
+"L3/F59"
+],
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Domain/ReportSectionsTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Domain/ReportSectionsTest.cs"
+},
+"expected": "F446",
+"stimulus": "F445",
+"user_result": "F447"
+}
 ]
 },
 "counters": {
 "B": 8,
 "D": 8,
 "E": 14,
-"F": 423,
+"F": 447,
 "K": 9,
 "L": 3,
 "P": 9,
@@ -2428,8 +2548,32 @@
 "F421": "A report from before is opened for editing and one number is unticked",
 "F422": "The edit carries every section in order, the hidden one too, with the changed numbers",
 "F423": "A choice made on an existing report is saved, and no section moves",
+"F424": "In the wizard's step, hide one section and move another up twice with the mouse, then show the hidden one",
+"F425": "It swaps with its neighbour, hidden ones included; a polite message names the new place of five and is empty before; the first cannot go up and the last cannot go down; the shown section is back in its place",
+"F426": "The creator moves a section and hears where it is",
+"F427": "Move a section to both ends with the keyboard only",
+"F428": "Focus stays on the pressed button and goes to the row's other button at an end",
+"F429": "A keyboard user never loses their place",
 "F43": "Reads a unit by level and number; replaces the two reads by kind in the print port.",
+"F430": "Move a section on a new report for one unit, for several units, and on an edit",
+"F431": "The request names every section in the new order, hidden ones too, each with its numbers",
+"F432": "The saved report has the order the creator set",
+"F433": "Edit a report saved with its sections in another order",
+"F434": "The step lists the sections in that order",
+"F435": "The creator sees the order they saved",
+"F436": "Draw the PDF of a report whose sections were moved",
+"F437": "Panels follow that order; the header's groups and the warning name metrics in that order",
+"F438": "The reader meets the metrics in the creator's order",
+"F439": "Move a section to the top while hiding it, then show it again",
 "F44": "GraphQL adapter of the Reports module (Unit.report, reportTemplates, reportCreationOptions, createReport, editReport, createReports) on IReportQueries, IReportCommands and IReportBulkCommands; in the browser the wizard steps, the open report and the print pages",
+"F440": "Both edits are saved and the report stores the section at the top",
+"F441": "A section shown again is where it was put",
+"F442": "Open, print or rename a report nobody moved",
+"F443": "It keeps the usual order and a rename sends no sections",
+"F444": "Existing reports look the same until someone changes them",
+"F445": "Read and edit stored sections with known and unknown entries, in any order",
+"F446": "Unknown entries are kept, every known section is read once, unchanged entries stay as stored",
+"F447": "Nothing a report stores is lost by reading or editing it",
 "F45": "IReportWriter and IReportReader (stored row, unchanged)",
 "F46": "IReportMetric (each metric says which numbers it offers and starts with)",
 "F47": "Adapters/GraphQl to Application to Domain; Models/Reports holds the raw payload and names no Modules type; print code imports no wizard, note editor or navigation code",

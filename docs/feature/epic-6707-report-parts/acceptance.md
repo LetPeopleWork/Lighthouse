@@ -620,6 +620,258 @@ None.
 
 None.
 
+### S2
+
+##### Covers
+
+P7
+
+```text
+In the wizard's step, hide one section and move another up twice with the mouse, then show the hidden one
+```
+
+```text
+It swaps with its neighbour, hidden ones included; a polite message names the new place of five and is empty before; the first cannot go up and the last cannot go down; the shown section is back in its place
+```
+
+```text
+The creator moves a section and hears where it is
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSectionOrder\.test\.tsx
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSectionOrder\.test\.tsx
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Move a section to both ends with the keyboard only
+```
+
+```text
+Focus stays on the pressed button and goes to the row's other button at an end
+```
+
+```text
+A keyboard user never loses their place
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSectionOrder\.test\.tsx
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSectionOrder\.test\.tsx
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Move a section on a new report for one unit, for several units, and on an edit
+```
+
+```text
+The request names every section in the new order, hidden ones too, each with its numbers
+```
+
+```text
+The saved report has the order the creator set
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSectionOrder\.test\.tsx
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSectionOrder\.test\.tsx
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Edit a report saved with its sections in another order
+```
+
+```text
+The step lists the sections in that order
+```
+
+```text
+The creator sees the order they saved
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSectionOrder\.test\.tsx
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSectionOrder\.test\.tsx
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Draw the PDF of a report whose sections were moved
+```
+
+```text
+Panels follow that order; the header's groups and the warning name metrics in that order
+```
+
+```text
+The reader meets the metrics in the creator's order
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSectionOrder\.test\.tsx
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSectionOrder\.test\.tsx
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Move a section to the top while hiding it, then show it again
+```
+
+```text
+Both edits are saved and the report stores the section at the top
+```
+
+```text
+A section shown again is where it was put
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportSectionOrderTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportSectionOrderTest\.cs
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Open, print or rename a report nobody moved
+```
+
+```text
+It keeps the usual order and a rename sends no sections
+```
+
+```text
+Existing reports look the same until someone changes them
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSections\.test\.tsx
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSections\.test\.tsx
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Read and edit stored sections with known and unknown entries, in any order
+```
+
+```text
+Unknown entries are kept, every known section is read once, unchanged entries stay as stored
+```
+
+```text
+Nothing a report stores is lost by reading or editing it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Reports\/Domain\/ReportSectionsTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Reports\/Domain\/ReportSectionsTest\.cs
+
+None.
+
+###### Obligations
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## Expectations
 
 ### Rows
