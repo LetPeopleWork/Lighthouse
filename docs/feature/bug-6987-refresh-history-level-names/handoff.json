@@ -1,0 +1,145 @@
+{
+"counters": {
+"F": 9,
+"P": 3,
+"S": 1
+},
+"design": {
+"paradigm": "object_oriented",
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.levelNames.test.tsx",
+"public_oracle": {
+"expected": "F8",
+"falsifier": "F9",
+"promises": [
+"P1",
+"P2",
+"P3"
+],
+"stimulus": "F7"
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshHistorySaysTheLevelTest.cs",
+"Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.test.tsx",
+"Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.findings.test.tsx",
+"Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.skippedForecasts.test.tsx"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/refreshHistoryUnits.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/RefreshHistoryEntry.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/SystemInfo/RefreshLog.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IRefreshLogService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshLogService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/RefreshLogDto.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/SystemInfoController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/openapi/v1.json"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/RefreshLogDtoTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/SystemInfoControllerTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RefreshLogServiceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/ForecastRoundsKeepTheirRefreshLogEntryTest.cs"
+},
+{
+"change": "Extend",
+"path": "docs/settings/refreshhistory.md"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/pages/Settings/SystemInfo/RefreshHistorySection",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RefreshHistorySaysTheLevelTest\""
+]
+}
+}
+},
+"facts": {
+"F1": "Refresh History still uses fixed names Teams and Portfolio and we should make this more generic. (Bug 6987: Refresh History uses hardcoded Level Names)",
+"F2": "An administrator reads Refresh History in the organisation's own names for its levels",
+"F3": "Every unit in Refresh History is named by its own level's word, also on levels above the second and for refreshes recorded before this change",
+"F4": "Entries run from the lowest level up, by name within a level, with the forecasts last",
+"F5": "The spinner stays until the history and the level names are both answered; when only the level names cannot be read, the Terminology words stand in",
+"F6": "Refresh History names every unit by the word its organisation gave the unit's level, on any level",
+"F7": "An organisation with renamed levels, one of them above the second level, refreshes units on every level and a System Admin opens Refresh History",
+"F8": "The Entity list and the bars of the overview read '<level word>: <unit name>', from the lowest level up with the forecasts last, and the figures and sentences of one unit use its level's word for an item",
+"F9": "An entry reads Team or Portfolio although the level is named otherwise, a unit above the second level carries the second level's word, or fixed names show while the level names are on their way"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+}
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F6",
+"promises": [
+"P1",
+"P2",
+"P3"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "bug-6987-refresh-history-level-names",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "S",
+"value": "F2"
+}
+}
