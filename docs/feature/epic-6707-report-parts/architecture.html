@@ -156,15 +156,2718 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Paradigm</h2>
 
-<p>None.</p>
+<p>object_oriented</p>
 
 <h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>The sections and the notes choice stay off every record REST sends (ReportRead, ReportTemplateMetricRead, ReportCreationTemplate, NewReport). They travel in records of Modules/Reports/Domain: ReportLayout is what a report answers, ReportLayoutChoice what a caller asked for, OfferedSection what the wizard may offer. Rejected: a member on ReportRead hidden from JSON, because the OpenAPI document and the kernel would still carry it.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>Answer: IReportQueries.Layout(owner, reportId) returns ReportOutcome&lt;ReportLayout&gt; from the stored row alone, without computing a metric. ReportDetails.Of and ReportPayload.Of take it as Lazy&lt;ReportLayout&gt;, so the row is read once, and only when a field of it is asked. UnitReportField and ReportChangeFields.Answer build it the same way: one report, a created one and an edited one share one path. A report deleted between the two reads answers no sections. A layout newer than the token does no harm: the save is refused as outdated.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>Input: ReportEdit gets the optional init member Layout; not set means ReportLayoutChoice.NotNamed. IReportCommands.Create and IReportBulkCommands.CreateForEach get a form with the choice as one more argument; today&#x27;s form stays as a default interface method that passes NotNamed. REST callers and the port tests keep compiling and mean: starting numbers on creation, stored ones on edit. NewReport stays as it is: it lives in Models, which may not name a Modules type, and a new record in Models/Reports would grow the kernel. Rejected: an optional parameter, because Moq set-ups are expression trees and cannot leave it out.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>ReportSections (Modules/Reports/Domain) is the one owner of reading, starting sections, checking and keeping what is unknown. ThenAndNowTemplate asks it and still edits the stored JSON tree. IReportTemplate.Edit returns EditedReport(PayloadJson, ShownMetricKeys), and ReportCommands stores that shown list instead of the one it was sent, so shown metrics of a later version stay in the row.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>Stored form, both members in S1: ThenAndNowPayload declares sections and notesInPdf as raw JsonNode?, left out when null. S1 writes sections only. notesInPdf in S1 is only declared and proven to survive in any shape. Its meaning, writing, schema field, inputs, wizard boxes and printing are S3: no field reaches the schema before a slice uses it.
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>Frontend: one function, shownSectionsOf, gives the shown sections in the server&#x27;s order, each with its shown and hidden lines. Panels, header and PDF all use it, so they cannot disagree. New answer fields pass through reportAnswers unmapped; a report object without sections (existing test data) shows every number in catalogue order, which is the reading rule for old reports.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>Formal check: no new model. The claim &#x27;an edit loses nothing a later version wrote&#x27; was modelled in Quint at DESIGN (run and verify without violation, every rule failed when mutated); its rules are carried by the generated tests of ReportSections. No model for two people editing: one row and the unchanged version check, no new step. No model for the header: a function of one answer, no shared state. No model for the PDF waiting for notes: a function of its present inputs with no memory between looks; a table covers every combination. code-fact: not used (memory). typesafe: unavailable (refused by configuration).
+</code></pre>
+
+<h4>D8</h4>
+
+<pre><code>Records match the per-module lists: every new backend type gets its row in ReportsMembership and in the layer list of ReportsModuleBoundariesArchUnitTest in the commit that adds it. No list of allowed dependencies grows.
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>REST answers and requests of reports do not change. The one change in openapi/v1.json is the reportSections list of the usage-data event, which is a REST request; see S1.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>No migration. ShownMetricKeysJson alone decides what is shown; a section never says whether it is shown.
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>Say section, unit and level. No new type, member, field, route or test is named after Team or Portfolio. A section&#x27;s numbers sit inside a settings type, in the answer and in the input, never on the section itself, so another setting can join later.
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>Oracle and support files are written by the acceptance designer only and are never edited by the crafter or a later slice. Existing samples (report-answer.json, report-changes-answers.json, reports-across-units-answers.json, unit-reports-answer.json) never grow: new samples are new files, and the backend oracles send documents of their own, so a later slice may add a field to the app&#x27;s documents.
+</code></pre>
+
+<h4>K5</h4>
+
+<pre><code>No new web host, container or E2E test. Every new test or row fails for a deliberate break, named in the commit or the report. Every backend filter ends with the five tracker exclusions and names one class.
+</code></pre>
+
+<h4>K6</h4>
+
+<pre><code>Hidden numbers that did not get worse are not mentioned anywhere in the report (maintainer, 2026-12-23)
+</code></pre>
+
+<h4>K7</h4>
+
+<pre><code>A part of a report is called a section, on screen, in code, in the stored data and in the glossary (maintainer, 2026-12-26)
+</code></pre>
+
+<h4>K8</h4>
+
+<pre><code>The notes choice is off for existing and new reports; once it is on, author names are on until switched off (maintainer, 2026-12-23)
+</code></pre>
+
+<h4>K9</h4>
+
+<pre><code>The sketches of the step, the header&#x27;s warning and the notes in the PDF are approved as drawn in feature-delta.md (maintainer, 2026-12-26)
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>ReportSections</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportSections.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Nothing owns the order, starting numbers or keeping of unknown sections today; in the template it would be a domain rule in the application layer.
+</code></pre>
+
+<p>ThenAndNowTemplate</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ThenAndNowTemplate.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>Already edits the stored tree so that members it cannot name survive.
+</code></pre>
+
+<p>IReportMetric</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportMetric.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>A metric already owns its numbers; it now also says which it offers and which it starts with.
+</code></pre>
+
+<p>ReportRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/Persistence/ReportRepository.cs:8</p>
+
+<p>Reuse</p>
+
+<pre><code>Same row, same version check.
+</code></pre>
+
+<p>summariseChange</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/changeSummary.ts:40</p>
+
+<p>Extend</p>
+
+<pre><code>The judgement of better and worse stays here; hidden numbers are judged by the same function.
+</code></pre>
+
+<p>ParentSourceRow</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ConnectionDefault/ParentSourcesList.tsx:71</p>
+
+<p>Extend</p>
+
+<pre><code>Its two buttons and focus rule become the shared MoveButtons; no second copy.
+</code></pre>
+
+<p>bylineOf</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/reportNoteByline.ts:4</p>
+
+<p>Extend</p>
+
+<pre><code>The PDF prints the same byline, with or without the name.
+</code></pre>
+
+<p>getUnit</p>
+
+<p>Lighthouse.Frontend/src/services/Api/UnitService.ts:39</p>
+
+<p>Reuse</p>
+
+<pre><code>Reads a unit by level and number; replaces the two reads by kind in the print port.
+</code></pre>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<pre><code>GraphQL adapter of the Reports module (Unit.report, reportTemplates, reportCreationOptions, createReport, editReport, createReports) on IReportQueries, IReportCommands and IReportBulkCommands; in the browser the wizard steps, the open report and the print pages
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IReportWriter and IReportReader (stored row, unchanged)
+</code></pre>
+
+<pre><code>IReportMetric (each metric says which numbers it offers and starts with)
+</code></pre>
+
+<pre><code>Adapters/GraphQl to Application to Domain; Models/Reports holds the raw payload and names no Modules type; print code imports no wizard, note editor or navigation code
+</code></pre>
+
+<h4>Failures</h4>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<pre><code>O1: the sections of a report as answered: ids in order, each with its shown numbers
+</code></pre>
+
+<p>list of section</p>
+
+<pre><code>a stored section from one filled in by reading, and any stored entry this version does not know
+</code></pre>
+
+<pre><code>O2: the stored row after a change: shown list and payload
+</code></pre>
+
+<p>JSON</p>
+
+<pre><code>which version wrote it
+</code></pre>
+
+<pre><code>O3: what the reader sees: panels, their lines, the header&#x27;s groups and the warning, on screen and printed
+</code></pre>
+
+<p>text in order</p>
+
+<pre><code>how the lines were sorted out
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>O1</p>
+
+<pre><code>Two layouts are equal when they answer the same section ids in the same order with the same set of numbers; numbers are always answered in the metric&#x27;s own order.
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>ReportSections.Read</p>
+
+<p>(JsonNode? stored, IReadOnlyList&lt;OfferedSection&gt; known) -&gt; ReportSections</p>
+
+<p>ReportSections.Starting</p>
+
+<p>(IReadOnlyList&lt;OfferedSection&gt; known, ReportLayoutChoice asked) -&gt; ReportOutcome&lt;ReportSections&gt;</p>
+
+<p>ReportSections.Edited</p>
+
+<p>(ReportLayoutChoice asked, IReadOnlyList&lt;string&gt; shown) -&gt; ReportOutcome&lt;JsonNode?&gt;</p>
+
+<h3>Laws</h3>
+
+<h4>L1</h4>
+
+<pre><code>After an edit by this version every section, number and setting it does not know is still stored, whatever the edit asked for.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>ReportSections</p>
+
+<h5>Treatment</h5>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>Stored sections with known and unknown ids, unknown numbers, unknown settings and odd shapes, and edits that name none, some or all known sections in any order
+</code></pre>
+
+<p>0 to 7 stored entries, 0 to 5 asked sections, 0 to 4 numbers each</p>
+
+<p>Fixed seed list in the test, printed on failure</p>
+
+<h6>Must include</h6>
+
+<pre><code>an edit without sections
+</code></pre>
+
+<pre><code>an unknown section between two known ones
+</code></pre>
+
+<pre><code>an unknown number beside a changed one
+</code></pre>
+
+<p>one read or edit, then one read</p>
+
+<pre><code>Drop entries one at a time and rerun; no property library is in the project
+</code></pre>
+
+<pre><code>The unknown entries taken from the stored JSON before and after with JsonNode.DeepEquals
+</code></pre>
+
+<pre><code>Write the sections from the known ones only
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L2</h4>
+
+<pre><code>Reading gives every known metric once: stored known sections in their order, then the missing ones in catalogue order.
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Domain</p>
+
+<p>ReportSections</p>
+
+<h5>Treatment</h5>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>Stored sections with known and unknown ids, unknown numbers, unknown settings and odd shapes, and edits that name none, some or all known sections in any order
+</code></pre>
+
+<p>0 to 7 stored entries, 0 to 5 asked sections, 0 to 4 numbers each</p>
+
+<p>Fixed seed list in the test, printed on failure</p>
+
+<h6>Must include</h6>
+
+<pre><code>an edit without sections
+</code></pre>
+
+<pre><code>an unknown section between two known ones
+</code></pre>
+
+<pre><code>an unknown number beside a changed one
+</code></pre>
+
+<p>one read or edit, then one read</p>
+
+<pre><code>Drop entries one at a time and rerun; no property library is in the project
+</code></pre>
+
+<pre><code>Ids compared with the catalogue as a set, and with the filtered stored order
+</code></pre>
+
+<pre><code>Append missing sections without removing duplicates
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L3</h4>
+
+<pre><code>An edit without sections leaves the stored sections unchanged, and an edit that names a section with the numbers it already has keeps that stored entry.
+</code></pre>
+
+<p>RoundTrip</p>
+
+<p>Domain</p>
+
+<p>ReportSections</p>
+
+<h5>Treatment</h5>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>Stored sections with known and unknown ids, unknown numbers, unknown settings and odd shapes, and edits that name none, some or all known sections in any order
+</code></pre>
+
+<p>0 to 7 stored entries, 0 to 5 asked sections, 0 to 4 numbers each</p>
+
+<p>Fixed seed list in the test, printed on failure</p>
+
+<h6>Must include</h6>
+
+<pre><code>an edit without sections
+</code></pre>
+
+<pre><code>an unknown section between two known ones
+</code></pre>
+
+<pre><code>an unknown number beside a changed one
+</code></pre>
+
+<p>one read or edit, then one read</p>
+
+<pre><code>Drop entries one at a time and rerun; no property library is in the project
+</code></pre>
+
+<pre><code>JsonNode.DeepEquals of the stored member before and after
+</code></pre>
+
+<pre><code>Always rewrite the entry
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<p>None.</p>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>An old payload without sections; a section without numbers, which reads as all; a hidden section without a chosen number; a section or number of a later version
+</code></pre>
+
+<p>ReportSections</p>
+
+<p>Excluded</p>
+
+<pre><code>A shown section that offers numbers and shows none, written by this version; the same section twice, asked by a caller
+</code></pre>
+
+<p>ReportSections</p>
+
+<p>Admitted</p>
+
+<pre><code>A stored member of another shape, for example a word instead of a list: it reads as not there and an edit without sections keeps it
+</code></pre>
+
+<p>ReportSections</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<pre><code>An edit keeps what it does not know
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>ADR-299, modelled in Quint at DESIGN; carried by the generated laws of ReportSections
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>A chosen layout reaches the reader
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>SectionsStep to createReport or editReport to ReportCommands to ThenAndNowTemplate to the stored row to IReportQueries.Layout to Report.sections to shownSectionsOf to panel, header and PDF
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>An older released version edits a report whose sections this version wrote
+</code></pre>
+
+<pre><code>Sections and notes choice stay, because every version edits the JSON tree
+</code></pre>
+
+<pre><code>The older version shows every number in catalogue order
+</code></pre>
+
+<pre><code>A lost section or notes choice
+</code></pre>
+
+<pre><code>An older version drops unknown shown metric keys; only this version onwards keeps them
+</code></pre>
+
+<p>ThenAndNowTemplate</p>
+
+<h4>Y2</h4>
+
+<p>Bypass</p>
+
+<pre><code>A row edited in the database by hand
+</code></pre>
+
+<pre><code>The report opens
+</code></pre>
+
+<pre><code>A member of another shape reads as not there
+</code></pre>
+
+<pre><code>A report that cannot be opened because of its sections or notes choice
+</code></pre>
+
+<pre><code>None known
+</code></pre>
+
+<p>ReportSections</p>
+
+<h3>Architectural tests</h3>
+
+<p>None.</p>
+
+<h3>Contract tests</h3>
 
 <p>None.</p>
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportSections.cs</p>
+
+<p>Create</p>
+
+<pre><code>Reading, starting, checking, keeping.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportSection.cs</p>
+
+<p>Create</p>
+
+<pre><code>Id and numbers of one section.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/OfferedSection.cs</p>
+
+<p>Create</p>
+
+<pre><code>Id, offered numbers, starting numbers.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/AskedSection.cs</p>
+
+<p>Create</p>
+
+<pre><code>Id and optional numbers a caller names.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportLayout.cs</p>
+
+<p>Create</p>
+
+<pre><code>What a report answers; sections now, the notes choice in S3.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportLayoutChoice.cs</p>
+
+<p>Create</p>
+
+<pre><code>What a caller asked for; NotNamed for REST.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/EditedReport.cs</p>
+
+<p>Create</p>
+
+<pre><code>Payload and shown list an edit hands back.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportTemplate.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Freeze takes the choice; Edit returns EditedReport; Layout; OfferedSections.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ThenAndNowTemplate.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Asks ReportSections; keeps unknown shown keys.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportCommands.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ReportEdit.Layout; Create with the choice.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportCommands.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Passes the choice; stores the shown list handed back.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportBulkCommands.cs</p>
+
+<p>Extend</p>
+
+<pre><code>CreateForEach with the choice.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportBulkCommands.cs</p>
+
+<p>Extend</p>
+
+<pre><code>One choice for every unit.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportQueries.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Layout(owner, id); OfferedSections(templateKey).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportQueries.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Reads the layout from the row.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportMetric.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Offered and starting numbers.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/ArrivalsReportMetric.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Says which numbers it offers and starts with.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/CycleTimeReportMetric.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Says which numbers it offers and starts with.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/ThroughputReportMetric.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Says which numbers it offers and starts with.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/WipReportMetric.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Says which numbers it offers and starts with.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/WorkItemAgeReportMetric.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Says which numbers it offers and starts with.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/WindowedReportMetric.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Passes the offered numbers on where needed.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/ReportMetricCatalog.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Passes the offered numbers on where needed.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ThenAndNowPayload.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Two raw members, left out when null.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportWindow.cs</p>
+
+<p>Create</p>
+
+<pre><code>Moved out, same namespace.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/CapturedValue.cs</p>
+
+<p>Create</p>
+
+<pre><code>Moved out, same namespace.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportRefusalCodes.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Four codes.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportSectionDetails.cs</p>
+
+<p>Create</p>
+
+<pre><code>Answer type ReportSection.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportMetricSettingsDetails.cs</p>
+
+<p>Create</p>
+
+<pre><code>Answer type ReportMetricSettings.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportSectionInput.cs</p>
+
+<p>Create</p>
+
+<pre><code>Input type.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportMetricSettingsInput.cs</p>
+
+<p>Create</p>
+
+<pre><code>Input type.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReasons.cs</p>
+
+<p>Create</p>
+
+<pre><code>Moved out of ReportRefusalReason.cs.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Four members.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportDetails.cs</p>
+
+<p>Extend</p>
+
+<pre><code>sections from the layout.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportPayload.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Takes the layout.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportChangeFields.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Input to choice; layout in the answer.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/BulkReportChangeFields.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Passes the choice.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportField.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Takes the layout.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportTemplatesField.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Takes the offered numbers.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportsAcrossUnitsFields.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Takes the offered numbers.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateMetricDetails.cs</p>
+
+<p>Extend</p>
+
+<pre><code>numbers, startingNumbers.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateDetails.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Passes the offered numbers.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplatesDetails.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Passes the offered numbers.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportCreationTemplateDetails.cs</p>
+
+<p>Extend</p>
+
+<pre><code>metrics.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportCreationOptionsDetails.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Passes the offered numbers.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/NewReportInput.cs</p>
+
+<p>Extend</p>
+
+<pre><code>sections.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportEditInput.cs</p>
+
+<p>Extend</p>
+
+<pre><code>sections.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers the new schema types and inputs.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UsageData/UsageDataReportSection.cs</p>
+
+<p>Create</p>
+
+<pre><code>Closed list of sections.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UsageDataEventDto.cs</p>
+
+<p>Create</p>
+
+<pre><code>Moved out; reportSections.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UsageDataEventBatchDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Keeps the batch only.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UsageDataController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Hands the list on.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataEventReported.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The list.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataEventShapes.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Which event may carry it, and the refusals.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/PostHogUsageDataPublisher.cs</p>
+
+<p>Extend</p>
+
+<pre><code>report_sections in the list order.
+</code></pre>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<p>Extend</p>
+
+<pre><code>Regenerated: the usage-data event only.
+</code></pre>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Extend</p>
+
+<pre><code>Regenerated.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Rows of the new types.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Layer list.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Files split; the new usage-data enum.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UsageDataPayloadPurityTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Admits a list of closed words.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Domain/ReportSectionsTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>Generated laws and the table of rules.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ThenAndNowTemplateTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New Freeze form.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ThenAndNowTemplateEditTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New Edit result.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportCommandsTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New forms.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportBulkCommandsTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Set-ups with the choice.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportQueriesTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Layout.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportChangesOverGraphQlTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Set-up for the offered numbers of the stand-in queries, if needed.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UsageData/UsageDataEventShapesTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Rows moved down and the new refusals.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UsageData/UsageDataPublishedMessageTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Rows moved down and the list sent.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/UsageDataControllerTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The list is handed on.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/UsageData/ReportUsageEventsTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Loses the rows that moved.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/UsageData/BulkReportsUsageEventTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Loses the rows that moved.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportContentFragment.ts</p>
+
+<p>Extend</p>
+
+<pre><code>sections.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportAnswers.ts</p>
+
+<p>Extend</p>
+
+<pre><code>sections and offered numbers pass through.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportChangeDocuments.ts</p>
+
+<p>Extend</p>
+
+<pre><code>numbers of a template metric.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportsAcrossUnitsDocuments.ts</p>
+
+<p>Extend</p>
+
+<pre><code>metrics of a creation template.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportRefusalFailure.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Four refusals.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportRefusalFailure.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Four refusals.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/Report.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Section types; sections on report, new report and edit.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/ReportsAcrossOwners.ts</p>
+
+<p>Extend</p>
+
+<pre><code>metrics.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/shownSections.ts</p>
+
+<p>Create</p>
+
+<pre><code>Shown and hidden lines per shown section, in server order.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/shownSections.test.ts</p>
+
+<p>Create</p>
+
+<pre><code>Table.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/changeSummary.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Hidden lines that got worse.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/changeSummary.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Table for the warning.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/reportPanelRegistry.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Lines handed in.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/reportPanelRegistry.parity.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Lines handed in.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/ReportPanels.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Draws shownSectionsOf.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/CycleTimePanel.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>lines input.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/DailySpreadPanel.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>lines input.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/ThroughputPanel.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>lines input.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/ArrivalsPanel.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>lines input.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/WipPanel.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>lines input.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/WorkItemAgePanel.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>lines input.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/thenNowComparison.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Compares the lines handed in.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/CycleTimePanel.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>lines input.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/DailySpreadPanel.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>lines input.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/ThroughputPanel.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>lines input.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/ArrivalsPanel.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>lines input.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/ArrivalsPanel.sides.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>lines input.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/thenNowComparison.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>lines input.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/summaryLines.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Judges the shown lines.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/summaryLines.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Shown lines.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ThenAndNowSummary.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Takes the report; the warning row.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportView.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Hands the report on.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintDocument.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Hands the report on.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionRow.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Tick, name, place of one section.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/MetricNumbersChoice.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The number boxes and their message.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/thenAndNowDraft.ts</p>
+
+<p>Extend</p>
+
+<pre><code>sections in the draft.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/thenAndNowDraft.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Untouched sections are not sent.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Step Sections; isComplete.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Label and isComplete.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportRefusalCopy.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Copy.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportRefusalCopy.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Copy.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportWizardRules.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Which refusal belongs to the step.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportWizardRules.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Label.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/ReportWizard.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Usage data from the request.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/bulkWizardSteps.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Offered numbers for several units.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/bulkWizardSteps.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Label and numbers.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useBulkReportCreation.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Usage data per created report.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useBulkReportCreation.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Usage data per created report.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Hands sections and offered numbers on.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Label.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.upperUnits.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Label.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportView.editWizard.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Label.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.createWizard.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Label.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionsStep.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Renamed from MetricsAndNameStep.tsx.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionsStep.test.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Renamed from MetricsAndNameStep.test.tsx.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/MetricsAndNameStep.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Removed by the rename.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/MetricsAndNameStep.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Removed by the rename.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/tests/ReportsTestKit.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Copy constant and offered numbers.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/UsageData/UsageData.ts</p>
+
+<p>Extend</p>
+
+<pre><code>UsageDataReportSection.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/UsageDataEvent.ts</p>
+
+<p>Extend</p>
+
+<pre><code>reportSections.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/UsageData/usageDataReporter.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Metric to word.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/UsageData/usageDataReporter.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Metric to word.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/UsageData/usageDataBuffer.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Carries the list.
+</code></pre>
+
+<p>docs/reports/thenandnow.md</p>
+
+<p>Extend</p>
+
+<pre><code>Step name, numbers, warning.
+</code></pre>
+
+<p>docs/settings/usagedata.md</p>
+
+<p>Extend</p>
+
+<pre><code>The list on A report was created.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsOverGraphQlTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~ReportSectionsOverGraphQlTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~ReportSectionsAreKeptTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~CommittedGraphQlSchemaTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/ReportSections.test.tsx
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsAreKeptTest.cs</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/report-sections-answers.json</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/BaselineReportCreation/ThenAndNowReportsAtThePortTest.cs</p>
+
 <p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Backend: documents of the test&#x27;s own sent to the in-process schema (reportTemplates and reportCreationOptions with numbers; createReport, createReports and editReport with and without sections; the report read back), and the report commands at the service port on rows reshaped as a later version would store them. Browser: the wizard&#x27;s third step reached through reportTypes[&#x27;then-and-now&#x27;].steps, and ThenAndNowSummary and ReportPanels drawn from report objects taken from the new sample.
+</code></pre>
+
+<pre><code>Created and bulk-created reports hold the starting numbers 85th/50th, total/per day, median/max, median/max and Arrivals without settings; a chosen set is answered and drawn alone; an edit by name and shown list keeps sections, unknown metric, section, number and notes choice; an old report answers and draws every number in catalogue order; each of the four refusals gives its reason and changes nothing; an outdated save is refused. The step says &#x27;Choose at least one number&#x27; at the group and cannot be completed; the header groups by shown numbers and says &#x27;Not shown, but got worse: WIP (Average)&#x27; only when it is so.
+</code></pre>
+
+<pre><code>Write the asked shown list as it came, fill a missing layout with all numbers on creation, judge the header by all lines, or let the step finish without a number
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Five commits: rename the step, lines as a panel input, ReportWindow and CapturedValue in files of their own, UsageDataEventDto in its own file, ReportRefusalReasons in its own file. They make it possible to hand each panel its chosen lines and to add members without touching files that hold several types.
+</code></pre>
+
+<pre><code>What every panel, the header and the wizard draw, the wire format of reports and usage data, and the type names and namespaces
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/panels/reportPanelRegistry.parity.test.tsx</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/modules/reports
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~ThenAndNowTemplateTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~UsageDataEventShapesTests&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~ReportsMembershipArchUnitTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~KernelCatalogueArchUnitTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Schema, answers: Report.sections: [ReportSection!]!; ReportSection { id: String! metricSettings: ReportMetricSettings }; ReportMetricSettings { numbers: [String!]! }; metricSettings is null for Arrivals. ReportTemplateMetric gains numbers: [String!]! and startingNumbers: [String!]! (both empty for Arrivals). ReportCreationTemplate gains metrics: [ReportTemplateMetric!]!, one entry per known metric, beside metricKeys, which stays split by the old owner kind. Ids and numbers are text, so a later version&#x27;s word passes. The stored member kind is not in the schema: nothing uses it yet.
+</code></pre>
+
+<pre><code>Schema, inputs: NewReport.sections and ReportEdit.sections: [ReportSectionInput!], nullable, null meaning not named. ReportSectionInput { id: String! metricSettings: ReportMetricSettingsInput }; ReportMetricSettingsInput { numbers: [String!]! }. createReports uses NewReport and so carries the same choice once for every unit. A section without metricSettings keeps its stored numbers, or the starting ones on creation.
+</code></pre>
+
+<pre><code>Cost: the limit per request is 1000 (HotChocolate&#x27;s default; the module sets none). The new members are filled by their parent, not by resolvers with a service, so they get no @cost(10): objects count 1 each, text 0. unit (10) + report (10) or a change (10) stay the large terms. Not measured: how lists are counted; the backend oracle sends the same fields the app selects, so a document over the limit fails there.
+</code></pre>
+
+<pre><code>Rules at the edges, owned by ReportSections. A shown section that offers numbers and names none: no-number-shown. A hidden section may name none; it is stored so and reads as all. Arrivals named with numbers, or a number the metric does not offer: unknown-number. A section id this version does not know, asked by a caller: unknown-section. The same id twice: duplicate-section. The same number twice in one section counts once. Shown rules (no-metric-shown, unknown-metric, duplicate-metric, metric-not-captured) are checked first and unchanged.
+</code></pre>
+
+<pre><code>Refusals end to end: four constants in ReportRefusalCodes; NO_NUMBER_SHOWN, UNKNOWN_NUMBER, UNKNOWN_SECTION, DUPLICATE_SECTION in ReportRefusalReason (parsed by name; the existing schema test holds enum and codes together); four entries in reportRefusalFailure.ts as bad requests; copy in reportRefusalCopy.ts: &#x27;Choose at least one number&#x27; / &#x27;One of the chosen numbers isn&#x27;t known to this version of Lighthouse.&#x27; / &#x27;One of the sections isn&#x27;t known to this version of Lighthouse.&#x27; / &#x27;A section is listed twice.&#x27; The last three cannot happen from the screen; the wording was not in the sketches.
+</code></pre>
+
+<pre><code>Shown list on an edit: asked keys, then the stored keys this version does not know, in their stored order. Read already leaves those out of the answer, so the app never sends them; without this rule an edit drops them.
+</code></pre>
+
+<pre><code>Bulk: ReportBulkCommands passes the one choice to each Create. A refused choice refuses every unit with the same reason, as other refusals do today. ReportBulkCommandsTest set-ups move to the form with the choice.
+</code></pre>
+
+<pre><code>Browser draft: sections is null until the user changes something and is then not sent; once changed, all sections are sent, hidden ones included. A new report shows startingNumbers, an edited one its answered numbers. isComplete needs a number for every shown metric that offers some. SectionRow owns tick, name and place; MetricNumbersChoice owns the number boxes, so another setting does not touch the row. The &#x27;Choose at least one number&#x27; text is tied to its group for screen readers.
+</code></pre>
+
+<pre><code>A shown key without a section (a later version&#x27;s metric) is drawn last by UnsupportedMetricPanel. Number words in the warning are the panels&#x27; own labels with a capital: 95th, 85th, Average, Total, Per day. The warning is a row under the three columns, also when nothing can be compared; its icon is drawn and skipped by screen readers.
+</code></pre>
+
+<pre><code>Usage data end to end: enum UsageDataReportSection { Wip = 0, CycleTime = 1, WorkItemAge = 2, Throughput = 3, Arrivals = 4 }; optional list reportSections on UsageDataEventDto and UsageDataEventReported; sent as report_sections, left out when absent. Accepted on ReportCreated only. Refused: a word off the list, a word twice, an empty list, the list on another event. ReportCreated without it still counts (an older browser tab). The server sends the words in the list&#x27;s own order, so the user&#x27;s order never leaves. Browser: a Record&lt;ReportMetricKey, UsageDataReportSection&gt; in usageDataReporter, so a new metric does not compile until it is decided; ReportWizard and createdReportEventsOf use the shown keys of the request, in bulk once per created report.
+</code></pre>
+
+<pre><code>openapi/v1.json grows by reportSections and the enum UsageDataReportSection, because the usage-data event is a REST request. The recorded &#x27;openapi/v1.json does not change&#x27; is about reports and holds for them. No report address, request or answer changes. Reported to the maintainer.
+</code></pre>
+
+<pre><code>UsageDataPayloadPurityTest today refuses any list. It is widened by one case: a list whose element is a word from a closed enum. A list of text still fails, and that is shown by a deliberate break. Before S1 closes, the host checks that PostHog counts the words of a list one by one.
+</code></pre>
+
+<pre><code>Tests moving down with S1: in ReportUsageEventsTests the rows on the created event (travels with its type and nothing else; refused parts) go to UsageDataPublishedMessageTests and UsageDataEventShapesTests; in BulkReportsUsageEventTests the refusal rows of ReportBulkCreationStarted go to UsageDataEventShapesTests. One row of each class stays as the wire proof. ReportsWireContractTest, ReportNotesWireContractTest and BulkReportOwnerDeletedMidRunOnPostgresTests stay and get no row.
+</code></pre>
+
+<pre><code>Rename: MetricsAndNameStep and its test become SectionsStep in the first prefactoring commit, with label and copy unchanged. The label &#x27;Sections&#x27; and &#x27;Choose at least one section&#x27; come with the behaviour. The oracle reaches the step through reportTypes, so it depends on neither name and compiles before S1. New answer fields are read from the sample as JSON, so no empty shapes are needed. The designer adds one helper to ThenAndNowReportsAtThePortTest that reshapes the stored shown list beside the existing payload helper; the crafter does not edit that file.
+</code></pre>
+
+<pre><code>Prefactoring commits, in order, each without a change in behaviour, before the oracle is written: (1) MetricsAndNameStep to SectionsStep with its test; (2) panels take their lines as an input and ThenAndNowSummary takes the report; (3) ReportWindow and CapturedValue out of ThenAndNowPayload.cs, same namespace; (4) UsageDataEventDto out of UsageDataEventBatchDto.cs, same namespace; (5) ReportRefusalReasons out of ReportRefusalReason.cs. The planned split of ReportReadModels.cs is not needed: S1 changes no record in it. IReportCommands.cs and IReportTemplate.cs keep the record beside the port.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>None.</p>
+
+<h5>Impact</h5>
+
+<p>None.</p>
+
+<h5>Agreement</h5>
+
+<p>Stored Then &amp; Now payload</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ThenAndNowPayload.cs</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Members are only added; every released version edits the JSON tree and keeps them.
+</code></pre>
+
+<p>GraphQL schema</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>New nullable inputs and new answer members; nothing removed.
+</code></pre>
+
+<p>GraphQL schema</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportContentFragment.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Selects sections; an open tab of the older version keeps working.
+</code></pre>
+
+<p>REST reports</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ReportsControllerBase.cs</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Uses the unchanged forms of Create and Edit.
+</code></pre>
+
+<p>Usage-data event</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UsageDataEventBatchDto.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>One optional list; an event without it still counts.
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>Unit.report, reportTemplates, reportCreationOptions, createReport, createReports, editReport; IReportCommands, IReportBulkCommands and IReportQueries at the service port; the wizard&#x27;s Sections step, the open report and its print page; the usage-data event address
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>The stored report row, through the unchanged writer and reader
+</code></pre>
+
+<pre><code>IReportMetric
+</code></pre>
+
+<pre><code>PostHog, through the unchanged publisher
+</code></pre>
+
+<pre><code>GraphQL adapter to Application to Domain; Models/Reports names no Modules type; the wizard and the panels depend on models/Report, not on each other&#x27;s files
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B1</p>
+
+<pre><code>A shown section that offers numbers names none
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>NO_NUMBER_SHOWN; nothing stored; the wizard blocks it before sending
+</code></pre>
+
+<p>####### B2</p>
+
+<pre><code>An asked number or section this version does not know, or a section named twice
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>UNKNOWN_NUMBER, UNKNOWN_SECTION or DUPLICATE_SECTION; nothing stored
+</code></pre>
+
+<p>####### B3</p>
+
+<pre><code>A save made on an outdated token
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>CHANGED_MEANWHILE; the other person&#x27;s sections stay
+</code></pre>
+
+<p>####### B4</p>
+
+<pre><code>The report cannot be loaded, or is loading
+</code></pre>
+
+<p>Retry</p>
+
+<pre><code>The open report and the wizard keep today&#x27;s loading and could-not-load looks; the step asks for nothing itself
+</code></pre>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T1</h6>
+
+<pre><code>Every new Reports type sits in its declared layer, and Domain reaches only the kernel and the base library
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~ReportsModuleBoundariesArchUnitTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h6>T2</h6>
+
+<pre><code>Nothing a browser sends as usage data can carry text, lists included
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UsageDataPayloadPurityTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~UsageDataPayloadPurityTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<h6>T3</h6>
+
+<pre><code>The app understands the server&#x27;s real answer with sections
+</code></pre>
+
+<p>report-sections-answers.json</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsOverGraphQlTest.cs</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx</p>
+
+<pre><code>O1
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsOverGraphQlTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~ReportSectionsOverGraphQlTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Frontend/src/components/Common/MoveButtons/MoveButtons.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The pair of buttons and the focus rule.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/MoveButtons/MoveButtons.test.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Focus and edges.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/ConnectionDefault/ParentSourcesList.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Uses MoveButtons.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/ConnectionDefault/ParentSourcesList.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Keeps the wiring.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionRow.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Places the buttons.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionsStep.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Move and status message.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionsStep.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>One move.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/thenAndNowDraft.ts</p>
+
+<p>Extend</p>
+
+<pre><code>moveSection.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/thenAndNowDraft.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Moves, edges, hidden sections.
+</code></pre>
+
+<p>docs/reports/thenandnow.md</p>
+
+<p>Extend</p>
+
+<pre><code>Order of sections.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<h4>Verification</h4>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/ReportSectionOrder.test.tsx
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~ReportSectionOrderTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionOrderTest.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Browser: the Sections step reached through reportTypes[&#x27;then-and-now&#x27;].steps, with a draft of five sections; the buttons &#x27;Move WIP up&#x27; and &#x27;Move WIP down&#x27; are used with mouse and keyboard, also with one section hidden, and the request the draft gives is read. ThenAndNowSummary and ReportPanels are drawn from a report whose sections come in another order. Service port: a report is moved, one section hidden, then shown again.
+</code></pre>
+
+<pre><code>The moved section swaps with its neighbour, hidden ones included; the first has no way up and the last none down; focus stays on the pressed button, or goes to the other one at an end; a polite status says &#x27;WIP is now 1 of 5&#x27;; the request names every section in the new order. Panels follow the sections&#x27; order; the header&#x27;s groups use it inside each group. At the port the section shown again is back in its place. A report nobody moved keeps catalogue order.
+</code></pre>
+
+<pre><code>Skip hidden sections when moving, lose focus when the button turns disabled, or announce the old place
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<p>P2</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Take the two move buttons and their focus rule out of ParentSourceRow into MoveButtons, so the section row can use them
+</code></pre>
+
+<pre><code>Names, disabled state, order and focus of the parent-source list
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/ConnectionDefault/ParentSourcesList.test.tsx</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/components/Common/ConnectionDefault/ParentSourcesList.test.tsx
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Shared control: components/Common/MoveButtons/MoveButtons.tsx holds the two buttons, their names &#x27;Move X up&#x27; and &#x27;Move X down&#x27;, and the focus rule. Inputs: name, position, canMoveUp, canMoveDown, onMoveUp, onMoveDown. ParentSourceRow keeps its number, name and Remove and uses it. Nothing about sections or parent sources is in it.
+</code></pre>
+
+<pre><code>Move is one function of the draft: moveSection(draft, id, direction) swaps with the neighbour in the full list, hidden sections included, and returns the draft unchanged at an end. After it the draft sends all sections. SectionRow places the buttons; the row&#x27;s settings component is untouched.
+</code></pre>
+
+<pre><code>Screen reader: SectionsStep holds one visually hidden element with role status (polite), empty until the first move, then &#x27;&lt;name&gt; is now &lt;place&gt; of &lt;count&gt;&#x27;. The count is all sections, hidden ones included, because all are listed in the step. The shared buttons do not announce: the parent-source list says nothing today and does not change.
+</code></pre>
+
+<pre><code>The server already keeps the order since S1, so S2 changes no backend code. ReportSectionOrderTest is one row at the service port (move, hide, show, same place). It is green from its first run by design; its proof is a recorded deliberate break (write shown sections first), not a RED. The RED of S2 is the browser oracle.
+</code></pre>
+
+<pre><code>Tests moving down: the edge and swap cases are rows in thenAndNowDraft.test.ts; the step&#x27;s component test keeps one move for the wiring. The focus cases move from ParentSourcesList.test.tsx to MoveButtons.test.tsx in the prefactoring; one stays as wiring.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>None.</p>
+
+<h5>Impact</h5>
+
+<p>None.</p>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>agreement</p>
+
+<pre><code>S2 changes no shared contract: the schema, the stored form and the server&#x27;s rule are S1&#x27;s.
+</code></pre>
+
+<p>architectural_tests</p>
+
+<pre><code>No new boundary: a presentational component in components/Common, which reports may already use.
+</code></pre>
+
+<p>contract_tests</p>
+
+<pre><code>The request with sections is covered by S1&#x27;s contract; only the order of its entries differs.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>The wizard&#x27;s Sections step; IReportCommands and IReportQueries for the one port row
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<p>None.</p>
+
+<pre><code>SectionRow and ParentSourcesList both depend on components/Common/MoveButtons, which knows neither
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B5</p>
+
+<pre><code>A move beyond the first or last place
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>The button is disabled; the draft does not change
+</code></pre>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportNotesChoice.cs</p>
+
+<p>Create</p>
+
+<pre><code>The choice and its stored words.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportLayout.cs</p>
+
+<p>Extend</p>
+
+<pre><code>NotesInPdf.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportLayoutChoice.cs</p>
+
+<p>Extend</p>
+
+<pre><code>NotesInPdf, optional.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ThenAndNowTemplate.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Writes and reads the choice.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportNotesInPdf.cs</p>
+
+<p>Create</p>
+
+<pre><code>Schema enum.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportDetails.cs</p>
+
+<p>Extend</p>
+
+<pre><code>notesInPdf.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/NewReportInput.cs</p>
+
+<p>Extend</p>
+
+<pre><code>notesInPdf.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportEditInput.cs</p>
+
+<p>Extend</p>
+
+<pre><code>notesInPdf.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportChangeFields.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Input to choice.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers the enum.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Two rows.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Layer list.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Domain/ReportNotesChoiceTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>Stored words and unknown shapes.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ThenAndNowTemplateEditTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Not named keeps the stored value.
+</code></pre>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Extend</p>
+
+<pre><code>Regenerated.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportContentFragment.ts</p>
+
+<p>Extend</p>
+
+<pre><code>notesInPdf.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportAnswers.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Passes it on.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/Report.ts</p>
+
+<p>Extend</p>
+
+<pre><code>notesInPdf on report, new report and edit.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/reportOwner.ts</p>
+
+<p>Extend</p>
+
+<pre><code>reportNotesQueryKeyOf.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/reportOwner.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The key.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/useReportNotes.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Key moved out.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/useReportNotes.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Key moved out.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportNotes.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Import of the key.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/reportNoteByline.ts</p>
+
+<p>Extend</p>
+
+<pre><code>With or without the name.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportNotes.byline.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Without the name.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printReadPort.ts</p>
+
+<p>Extend</p>
+
+<pre><code>getUnit, then getNotes.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printReadPort.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Three reads.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/reportPrintRoutes.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Builds the port.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/reportPrintRoutes.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>The port.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printPageState.ts</p>
+
+<p>Extend</p>
+
+<pre><code>notes input.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printPageState.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Table.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printFailureLook.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The deciding error.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printFailureLook.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The deciding error.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintContent.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Reads notes; Retry.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintDocument.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Places the notes.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintNotes.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The printed notes.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintBundle.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Only if the port type needs it; no new rule.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintPage.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>getUnit.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/reportPrint.enforcement.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Its comment.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/NotesInPdfChoice.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The two boxes.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionsStep.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Places the boxes.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionsStep.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Wiring.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/thenAndNowDraft.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The notes choice.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/thenAndNowDraft.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The notes choice.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/bulkWizardSteps.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Hands the choice on, if the step needs it.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/tests/ReportPrintTestKit.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>getUnit and getNotes.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/tests/BulkReportsTestKit.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>getUnit and getNotes.
+</code></pre>
+
+<p>docs/reports/reports.md</p>
+
+<p>Extend</p>
+
+<pre><code>Notes in the PDF.
+</code></pre>
+
+<p>docs/reports/thenandnow.md</p>
+
+<p>Extend</p>
+
+<pre><code>The two boxes.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx</p>
+
+<h4>Verification</h4>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/print/ReportPrintedNotes.test.tsx
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~ReportNotesInPdfOverGraphQlTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~ReportNotesInPdfAreKeptTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~CommittedGraphQlSchemaTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfOverGraphQlTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfAreKeptTest.cs</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/report-notes-in-pdf-answers.json</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Browser: ReportPrintContent and ReportPrintBundle are opened with a read port of its own (getReport, getUnit, getNotes) and a query cache that already holds older notes; the notes answer in time, late, with an error, or not at all; Retry is pressed; several reports, each with its own choice. The two boxes are used on the Sections step reached through reportTypes. Backend: createReport, createReports and editReport with and without notesInPdf, and the report read back; at the service port a row with a value of a later version is edited by name.
+</code></pre>
+
+<pre><code>With names: after the last panel a heading and the notes, newest first, line breaks kept, each with &#x27;2026-12-20 · Ann Example · edited 2026-12-21&#x27;; without names the same line without the name. Off or no notes: nothing about notes, and when off no notes are asked for. Older notes in the cache are never drawn. Late or failed notes give &#x27;This report couldn&#x27;t be loaded, so no PDF was made.&#x27;, name the report in a PDF of several, and Retry asks for the notes again. Backend: none for old and new reports, the choice given to every unit in bulk, an unknown stored value reads as none and is kept by a rename.
+</code></pre>
+
+<pre><code>Print with the notes that were in the cache, print without notes after a failed read, or take a failure of the notes for a failed part of the page
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<p>P9</p>
+
+<p>P2</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Two commits: the print port reads the unit&#x27;s name with getUnit(level, number) instead of getTeam and getPortfolio; reportNotesQueryKeyOf moves to unit/reportOwner.ts
+</code></pre>
+
+<pre><code>What the print pages show, including the failure for a missing unit, and the notes on screen
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintPage.test.tsx</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/print src/modules/reports/unit/reportOwner.test.ts src/modules/reports/unit/ReportNotes.reader.test.tsx src/modules/reports/all/ReportsPage.combinedPdf.test.tsx
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Backend: enum ReportNotesChoice { None, WithNames, WithoutNames } in Modules/Reports/Domain owns the stored words none, with-names and without-names; anything else reads as None. ReportLayout gains NotesInPdf, ReportLayoutChoice an optional one (null = not named). Creating writes the member only when it was named; an edit that does not name it leaves the stored value, known or not.
+</code></pre>
+
+<pre><code>Schema: enum ReportNotesInPdf { NONE WITH_NAMES WITHOUT_NAMES }, Report.notesInPdf: ReportNotesInPdf!, and notesInPdf: ReportNotesInPdf, nullable, on NewReport and ReportEdit. A closed list is safe because an unknown stored value reads as none. Cost: one text field, 0, from the row already read for the sections. No new refusal: the schema refuses a wrong word.
+</code></pre>
+
+<pre><code>Wizard: &#x27;Include notes in the PDF&#x27; and, only while it is on, &#x27;With author names&#x27;, under the sections. Turning notes on turns names on. The draft holds null until the user changes it, and is then sent, for one report, several units and an edit.
+</code></pre>
+
+<pre><code>Print port: Pick&lt;IReportsApi, &#x27;getReport&#x27; | &#x27;getNotes&#x27;&gt; and Pick&lt;IUnitService, &#x27;getUnit&#x27;&gt;; usePrintPagePorts builds it from reportsApi and unitService. getUnit answers null for a missing unit; the page turns that into a failed read, as today.
+</code></pre>
+
+<pre><code>Notes read on the page: enabled only when the fresh report&#x27;s choice is not none; key reportNotesQueryKeyOf, moved from useReportNotes.ts to unit/reportOwner.ts beside the other keys; staleTime 0, so the older answer of the screen is asked again. The on-screen hook stays forbidden in print code; the enforcement test&#x27;s comment is updated.
+</code></pre>
+
+<pre><code>Ready function: PrintPageInputs gains notes: { wanted, fetchedAt, error, fetching }. Order: the report; then the notes; then unit name, words, fonts and mark. Not wanted: ignored. A 403, 404 or 422 is failedFinal. Another error is failedRetryable, unless the notes are being read again in time, which is preparing. No fresh answer when time runs out is failedRetryable, although the report is in hand. A failed read wins over notes in the cache.
+</code></pre>
+
+<pre><code>failureLookOf gets the error that decided: the report&#x27;s, else the notes&#x27;. Retry for failedRetryable asks for whatever is missing or failed: the notes, and the report when it has no fresh answer.
+</code></pre>
+
+<pre><code>Several reports: ReportPrintBundle needs no rule of its own. Each ReportPrintContent reads its own report, choice and notes; because the notes&#x27; failure is failedRetryable, the bundle names the report. The bundle&#x27;s own time limit applies unchanged.
+</code></pre>
+
+<pre><code>Drawing: ReportPrintNotes in unit/print draws the notes after the last panel inside the report&#x27;s own table body, so they stay with their report and under its running line. Newest first as the server answers; line breaks kept; a note is not split across pages; heading &#x27;Notes&#x27;. bylineOf(note, withName = true) leaves the name out; the page then holds no name at all.
+</code></pre>
+
+<pre><code>Tests moving down: the combinations are a table in printPageState.test.ts and printFailureLook.test.ts; the wizard&#x27;s choice in thenAndNowDraft.test.ts; the byline in ReportNotes.byline.test.ts. ReportPdfExportUsageEventTests was looked at: S3 changes nothing it checks, so it stays. printReadPort.test.ts and reportPrintRoutes.test.tsx are edited by the crafter and are no oracle.
+</code></pre>
+
+<pre><code>The report is drawn only once everything it says is in: the printable report needs the fresh notes when they are wanted. Fonts and the mark are asked for after that, so the faces the notes use are loaded too and notes from the cache never appear on the page, not even hidden. Names are put in the server&#x27;s order of notes, the same as on screen.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>None.</p>
+
+<h5>Impact</h5>
+
+<p>None.</p>
+
+<h5>Agreement</h5>
+
+<p>GraphQL schema</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>One answer field, one enum, two nullable inputs.
+</code></pre>
+
+<p>GraphQL schema</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportContentFragment.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Selects notesInPdf.
+</code></pre>
+
+<p>PrintReadPort</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/reportPrintRoutes.tsx</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Builds three reads and no write.
+</code></pre>
+
+<p>PrintReadPort</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintContent.tsx</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the notes when wanted.
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>The print page of one report and of several; the wizard&#x27;s Sections step; createReport, createReports, editReport and Unit.report
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>PrintReadPort: getReport, getNotes, getUnit; reads only
+</code></pre>
+
+<pre><code>Print code depends on panels, summary, reportOwner and reportNoteByline; never on the wizard&#x27;s components, the on-screen notes, navigation or a write
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B6</p>
+
+<pre><code>Notes are wanted and their read fails or is late
+</code></pre>
+
+<p>Retry</p>
+
+<pre><code>failedRetryable: no PDF, the existing message, Retry reads the notes again; a PDF of several names the report
+</code></pre>
+
+<p>####### B7</p>
+
+<pre><code>Notes are wanted and the answer is 403, 404 or 422
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>failedFinal: no PDF and no Retry
+</code></pre>
+
+<p>####### B8</p>
+
+<pre><code>Notes are wanted and still loading
+</code></pre>
+
+<p>Indeterminate</p>
+
+<pre><code>The existing &#x27;Preparing the PDF&#x27; look; nothing is printed
+</code></pre>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>Excluded</p>
+
+<pre><code>A PDF without its notes, or with notes from before the export, when notes are to be printed
+</code></pre>
+
+<p>printPageStateOf</p>
+
+<p>Admitted</p>
+
+<pre><code>Notes to be printed and the report has none: the page is ready and says nothing about notes
+</code></pre>
+
+<p>ReportPrintNotes</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T4</h6>
+
+<pre><code>Print code reaches no navigation, no writing and not the on-screen notes
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/reportPrint.enforcement.test.ts</p>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/print/reportPrint.enforcement.test.ts
+</code></pre>
+
+<h6>T5</h6>
+
+<pre><code>The print port holds only reads
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printReadPort.test.ts</p>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/print/printReadPort.test.ts
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<h6>T6</h6>
+
+<pre><code>The app understands the server&#x27;s real answer with a notes choice
+</code></pre>
+
+<p>report-notes-in-pdf-answers.json</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfOverGraphQlTest.cs</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx</p>
+
+<pre><code>O3
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfOverGraphQlTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~ReportNotesInPdfOverGraphQlTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
 
 <h2>ADRs</h2>
 
