@@ -455,27 +455,39 @@ have no settings at all? a bit strange no?"
 |---|---|
 | V10 | Arrivals gets a choice of numbers too. This replaces P5 |
 | V11 | The Sections step keeps its layout and gets lines between the rows and a smaller gap between a section and its numbers. No boxes and no chips: Epic #6299 may rethink the step |
-| V12 | Both are built after S2 and before S3, as a slice of their own in nwdes, with no Story of their own. They improve S1's Story #6956, which stays Resolved until they are done, even when CI is green |
+| V12 | Both are built **as part of S2**, decided after reading the design of Epic #6299, which reuses this step's order buttons and settings. No Story of their own. They improve S1's Story #6956, which stays Resolved until S2 is pushed and green; then #6956 and #6957 close together |
+| V13 | The row, sketch approved: name, its numbers close beside it, up and down at the right, a line between sections. On a narrow screen the numbers go below the name, between the same two lines. It is built as one row that #6299 can take over; a "settings" button like #6299's is not needed here |
+| V14 | Arrivals offers "Total" and "Per day", both on at first. "Per day" shows or hides Arrivals per day and Throughput per day together, because they are compared with each other. The gap always stays. Reports from before keep showing everything |
 
-To settle with a sketch before that slice's tests are written:
+```
+[x] Cycle Time      [ ] 95th [x] 85th [ ] 70th [x] 50th    [^][v]
+-----------------------------------------------------------------
+[x] Throughput      [x] Total [x] Per day                  [^][v]
+-----------------------------------------------------------------
+[x] WIP             [ ] Average [x] Median [ ] Min [x] Max [^][v]
+-----------------------------------------------------------------
+[ ] Work Item Age                                          [^][v]
+-----------------------------------------------------------------
+[x] Arrivals        [x] Total [x] Per day                  [^][v]
+```
 
-- Which numbers Arrivals offers. Suggested: "Total" and "Per day" of the started items, both on by default; the gap between
-  started and finished always stays.
-- Whether the Throughput-per-day line beside them goes with "Per day".
-- Whether the line "Not shown, but got worse" may name a hidden Arrivals number. Today it never names Arrivals.
+The Arrivals panel with only "Total": "Total started 99" and "0.30 more started than finished per day".
 
-That slice also corrects what still says Arrivals has no choice: ADR-299, `docs/reports/thenandnow.md` and the design record. The
-tests of S1 and S2 that send Arrivals without numbers change with it, not in S2.
+"Not shown, but got worse" still never names Arrivals: only its gap counts as better or worse, and the gap is always shown.
 
 ### Resume here (2026-12-26 evening)
 
-S1 is pushed (`5de7e2fdf`). S2's tests are written, seen failing and approved (`3b2dcab31`, review accepted in round 2); they are not
-pushed, because they are red until S2 is built. Next steps:
+S1 is pushed (`5de7e2fdf`) and its CI is green. S2's tests were approved in round 2 (`3b2dcab31`) **before** V12 to V14, so they are
+not the last word: Arrivals now sends numbers. They are not pushed, because they are red until S2 is built. Next steps:
 
-1. S2's craft: `bash .nwave/6707-prompt.sh nw-software-crafter S2 6707-s2-cr`, on `sonnet`. The sketch is agreed.
-2. S2's refactoring, review (`haiku`), mutation run, full gates, push. The three small helpers that `ReportSectionOrder.test.tsx`
-   shares with `ReportSections.test.tsx` are merged in the refactoring.
-3. The sketch for V10 and V11, then that slice, then S3.
+1. Fetch and merge `origin/main` (two commits with documents only, on 2026-12-26).
+2. Bring the design record of S2 up to V12 to V14, and correct what still says Arrivals has no choice: ADR-299 and
+   `docs/reports/thenandnow.md`. S2 now also has a small backend part.
+3. Change the tests: S2's own, and those of S1 that send or read Arrivals without numbers (S1's approved files need their approval
+   renewed). See them fail, then a review on `haiku`.
+4. Craft on `sonnet`, after updating the brief `.nwave/6707-s2-cr.md`. Then refactoring (the three small helpers that
+   `ReportSectionOrder.test.tsx` shares with `ReportSections.test.tsx` are merged there), review, mutation run, gates, push.
+5. S3.
 
 ## Wave: DELIVER / Found on the way
 
