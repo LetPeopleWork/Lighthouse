@@ -14,6 +14,7 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.GraphQl
     /// Puts the check of a right in front of every schema field that asks for one with <see cref="UnitReadAttribute"/> or
     /// <see cref="UnitWriteAttribute"/>.
     /// The right is checked before anything looks for the unit, so a caller without it cannot find out which units exist.
+    /// A field marked <see cref="ChecksAccessItselfAttribute"/> gets no check; it is only told who asks.
     /// </summary>
     public class UnitAccessCheck : TypeInterceptor
     {

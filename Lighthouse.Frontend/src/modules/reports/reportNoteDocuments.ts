@@ -18,7 +18,7 @@ export const reportNotesQuery = graphql(`
 	}
 `);
 
-export const reportNoteContent = graphql(`
+graphql(`
 	fragment ReportNoteContent on ReportNote {
 		id
 		text
