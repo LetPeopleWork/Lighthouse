@@ -5,7 +5,6 @@ import { createElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../../services/Api/ApiError";
 import { ApiServiceContext } from "../../services/Api/ApiServiceContext";
-import type { IReportService } from "../../services/Api/ReportService";
 import { createMockApiServiceContext } from "../../tests/MockApiServiceProvider";
 import type { IReportOwner } from "./models/Report";
 import { ReportsApi } from "./ReportsApi";
@@ -260,7 +259,6 @@ describe("Reading one report", () => {
 				new ApiError(403, "Refused.", undefined, undefined, "not-allowed"),
 			);
 		const context = createMockApiServiceContext({
-			reportService: { getReport: refused } as unknown as IReportService,
 			reportsApi: { getReport: refused } as unknown as ReportsApi,
 		});
 

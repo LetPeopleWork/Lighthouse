@@ -207,12 +207,12 @@ describe("The reports of every unit", () => {
 		["a creation refused as a whole", create, answers.tooManyUnits, 400],
 		["a removal refused as a whole", remove, answers.tooManyReports, 400],
 		["a list that may not be read", list, notAllowed, 403],
-	])("fails on %s", async (_, call, answer, status) => {
+	])("fails on %s", async (_, call, answer, code) => {
 		theServerAnswers(answer);
 
 		const failure = await asking(call);
 
-		expect(failure).toMatchObject({ name: "ApiError", status });
+		expect(failure).toMatchObject({ name: "ApiError", code });
 		expect(server).toHaveBeenCalledTimes(1);
 	});
 
@@ -226,7 +226,7 @@ describe("The reports of every unit", () => {
 
 		const failure = await asking(call);
 
-		expect(failure).toMatchObject({ name: "ApiError", status: "UNKNOWN" });
+		expect(failure).toMatchObject({ name: "ApiError", code: "UNKNOWN" });
 		expect(server).toHaveBeenCalledTimes(1);
 	});
 });
