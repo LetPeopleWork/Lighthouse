@@ -113,7 +113,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.RbacExceptionEndpointsAuthorizationTests",
             "Lighthouse.Backend.Tests.API.Integration.RecurringBlackoutRulesAuthorizationTests",
             "Lighthouse.Backend.Tests.API.Integration.RecurringBlackoutRulesByDateForecastIntegrationTest",
-            "Lighthouse.Backend.Tests.API.Integration.RecurringBlackoutRulesChartOverlayIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.RecurringBlackoutRulesDeliveryIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.RecurringBlackoutRulesDownstreamParityIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.RecurringBlackoutRulesIntervalRuleIntegrationTest",
