@@ -246,6 +246,14 @@ Two standing principles worth keeping visible here because they're easy to skip 
   Pass `model` explicitly on every agent dispatch. nWave 4's agents pin `model: claude-opus-5`, so a dispatch
   without `model` runs on Opus whatever the profile says. EXAMINE (`nw-user-examiner`) uses the reviewer model.
   The project's own gates (mutation testing per feature, the AFK reviews) run under every profile.
+- **A first review is full; the review of a fix is focused.** The first review of an oracle, a slice or the whole
+  candidate goes to a fresh reviewer and covers everything. After a rejection, continue the **same** reviewer
+  (`SendMessage`) and have it judge only the diff since its last verdict, what that diff can affect, and its open
+  findings. It does not read the skills again, and it runs again only the tests whose files or production code
+  changed. In nwdes it repeats its earlier answers for the new commit and says that they come from the earlier round.
+  Go back to a full review with a fresh reviewer when a fix changes the design or a large part of the tests or the
+  code, or when the earlier reviewer cannot be continued. The whole-candidate review at the end stays full: it
+  catches what a focused round cannot see.
 - **Share the slice table once the slices are recorded.** As soon as the feature's slices are set in nwdes (in AFK
   mode too), post a short table in chat: one row per slice, with its id and what it delivers in plain words. No
   test names. If a slice is later split or added, say so and post the updated table.
