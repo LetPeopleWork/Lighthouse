@@ -24,74 +24,76 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
         private static readonly List<Chart> ProcessBehaviourCharts =
         [
-            new("throughput", (metrics, unit, asOf) => metrics.ThroughputProcessBehaviour(unit, FirstDay, LastDay, asOf),
+            new("throughput", (metrics, unit, from, to, asOf) => metrics.ThroughputProcessBehaviour(unit, from, to, asOf),
                 "Ready by Date, average 0, limits 0 to 1, 2026-03-01 to 2026-03-15: 0 0 1[2]! 0 0 1[4]! 0 0 0 0 1[3]! 1[5]! 0 1[8]! 0"),
-            new("arrivals", (metrics, unit, asOf) => metrics.ArrivalsProcessBehaviour(unit, FirstDay, LastDay, asOf),
+            new("arrivals", (metrics, unit, from, to, asOf) => metrics.ArrivalsProcessBehaviour(unit, from, to, asOf),
                 "Ready by Date, average 0, limits 0 to 1, 2026-03-01 to 2026-03-15: 0 1[3] 0 1[4] 0! 0! 0! 0! 0! 0! 0! 0! 1[8] 0 0"),
-            new("work in progress", (metrics, unit, asOf) => metrics.WipProcessBehaviour(unit, FirstDay, LastDay, asOf),
+            new("work in progress", (metrics, unit, from, to, asOf) => metrics.WipProcessBehaviour(unit, from, to, asOf),
                 "Ready by Date, average 2, limits 2 to 3, 2026-03-01 to 2026-03-15: 3[2,5,6]! 4[2,3,5,6]! 3[3,5,6]! 4[3,4,5,6]! 4[3,4,5,6]! 3[3,5,6]! 3[3,5,6]! 3[3,5,6]! 4[3,5,6,7]! 4[3,5,6,7]! 3[5,6,7]! 2[6,7] 3[6,7,8]! 2[6,7] 2[6,7]"),
-            new("total work item age", (metrics, unit, asOf) => metrics.TotalWorkItemAgeProcessBehaviour(unit, FirstDay, LastDay, asOf),
+            new("total work item age", (metrics, unit, from, to, asOf) => metrics.TotalWorkItemAgeProcessBehaviour(unit, from, to, asOf),
                 "Ready by Date, average 13, limits 5 to 21, 2026-03-01 to 2026-03-15: 22[2,5,6]! 26[2,3,5,6]! 14[3,5,6]! 18[3,4,5,6]! 22[3,4,5,6]! 23[3,5,6]! 26[3,5,6]! 29[3,5,6]! 33[3,5,6,7]! 37[3,5,6,7]! 31[5,6,7]! 19[6,7]! 22[6,7,8]! 23[6,7]! 25[6,7]!"),
-            new("Cycle Time", (metrics, unit, asOf) => metrics.CycleTimeProcessBehaviour(unit, FirstDay, LastDay, asOf),
+            new("Cycle Time", (metrics, unit, from, to, asOf) => metrics.CycleTimeProcessBehaviour(unit, from, to, asOf),
                 "Ready by DateTime, average 10, limits 8 to 13, 2026-03-03T09:00:00Z to 2026-03-14T09:00:00Z: 16[2]! 3[4]! 10[3] 15[5]! 2[8]!"),
         ];
 
         private static readonly List<Metric> EveryMetric =
         [
-            .. ProcessBehaviourCharts.Select(chart => new Metric($"{chart.Name} process behaviour chart", (metrics, unit) => Text(chart.Ask(metrics, unit.Unit, null)), chart.Expected)),
-            new("throughput comparison", (metrics, unit) => Text(metrics.ThroughputComparison(unit.Unit, FirstDay, LastDay)),
+            .. ProcessBehaviourCharts.Select(chart => new Metric($"{chart.Name} process behaviour chart", (metrics, unit, from, to) => Text(chart.Ask(metrics, unit.Unit, from, to, null)), chart.Expected)),
+            new("throughput comparison", (metrics, unit, from, to) => Text(metrics.ThroughputComparison(unit.Unit, from, to)),
                 "5, 0.3 a day, Total Throughput up +150.0% from 2 (2026-02-14 – 2026-02-28) to 5 (2026-03-01 – 2026-03-15)"),
-            new("arrivals per day", (metrics, unit) => Text(metrics.StartedItems(unit.Unit, FirstDay, LastDay)),
+            new("arrivals per day", (metrics, unit, from, to) => Text(metrics.StartedItems(unit.Unit, from, to)),
                 "- / 3 / - / 4 / - / - / - / - / - / - / - / - / 8 / - / -"),
-            new("arrivals comparison", (metrics, unit) => Text(metrics.ArrivalsComparison(unit.Unit, FirstDay, LastDay)),
+            new("arrivals comparison", (metrics, unit, from, to) => Text(metrics.ArrivalsComparison(unit.Unit, from, to)),
                 "3, 0.2 a day, Total Arrivals down -25.0% from 4 (2026-02-14 – 2026-02-28) to 3 (2026-03-01 – 2026-03-15)"),
-            new("work in progress per day", (metrics, unit) => Text(metrics.WorkInProgressOverTime(unit.Unit, FirstDay, LastDay)),
+            new("work in progress per day", (metrics, unit, from, to) => Text(metrics.WorkInProgressOverTime(unit.Unit, from, to)),
                 "2,5,6 / 2,3,5,6 / 3,5,6 / 3,4,5,6 / 3,4,5,6 / 3,5,6 / 3,5,6 / 3,5,6 / 3,5,6,7 / 3,5,6,7 / 5,6,7 / 6,7 / 6,7,8 / 6,7 / 6,7"),
-            new("work in progress comparison", (metrics, unit) => Text(metrics.WipComparison(unit.Unit, FirstDay, LastDay)),
+            new("work in progress comparison", (metrics, unit, from, to) => Text(metrics.WipComparison(unit.Unit, from, to)),
                 "2, WIP down -33.3% from 3 (2026-03-01) to 2 (2026-03-15)"),
-            new("total work item age", (metrics, unit) => Text(metrics.TotalWorkItemAge(unit.Unit, LastDay)),
-                "25"),
-            new("total work item age per day", (metrics, unit) => string.Join(' ', metrics.DailyTotalWorkItemAge(unit.Unit, FirstDay, LastDay)),
+            new("total work item age", (metrics, unit, _, to) => Text(metrics.TotalWorkItemAge(unit.Unit, to)),
+                "25", OnOneDay: true),
+            new("total work item age per day", (metrics, unit, from, to) => string.Join(' ', metrics.DailyTotalWorkItemAge(unit.Unit, from, to)),
                 "22 26 14 18 22 23 26 29 33 37 31 19 22 23 25"),
-            new("total work item age comparison", (metrics, unit) => Text(metrics.TotalWorkItemAgeComparison(unit.Unit, FirstDay, LastDay)),
+            new("total work item age comparison", (metrics, unit, from, to) => Text(metrics.TotalWorkItemAgeComparison(unit.Unit, from, to)),
                 "25, Total Work Item Age up +13.6% from 22 (2026-03-01) to 25 (2026-03-15)"),
-            new("work item age percentiles", (metrics, unit) => Text(metrics.WorkItemAgePercentiles(unit.Unit, LastDay)),
-                "50% 7, 70% 7, 85% 7, 95% 7"),
-            new("Cycle Time percentiles", (metrics, unit) => Text(metrics.CycleTimePercentiles(unit.Unit, FirstDay, LastDay)),
+            new("work item age percentiles", (metrics, unit, _, to) => Text(metrics.WorkItemAgePercentiles(unit.Unit, to)),
+                "50% 7, 70% 7, 85% 7, 95% 7", OnOneDay: true),
+            new("Cycle Time percentiles", (metrics, unit, from, to) => Text(metrics.CycleTimePercentiles(unit.Unit, from, to)),
                 "50% 3, 70% 10, 85% 15, 95% 15"),
-            new("Cycle Time percentiles comparison", (metrics, unit) => Text(metrics.CycleTimePercentilesComparison(unit.Unit, FirstDay, LastDay)),
+            new("Cycle Time percentiles comparison", (metrics, unit, from, to) => Text(metrics.CycleTimePercentilesComparison(unit.Unit, from, to)),
                 "50% 3, 70% 10, 85% 15, 95% 15, Cycle Time Percentiles down  from  (2026-02-14 – 2026-02-28) to  (2026-03-01 – 2026-03-15), 50th 10 to 3, 70th 10 to 10, 85th 10 to 15, 95th 10 to 15"),
-            new("Cycle Time outliers", (metrics, unit) => Text(metrics.CycleTimeOutliers(unit.Unit, FirstDay, LastDay, null)),
+            new("Cycle Time outliers", (metrics, unit, from, to) => Text(metrics.CycleTimeOutliers(unit.Unit, from, to, null)),
                 "2, 5 above 13.16"),
-            new("Build to Review percentiles", (metrics, unit) => Text(metrics.NamedCycleTimePercentiles(unit.Unit, FirstDay, LastDay, LeafAndUpperUnit.BuildToReview)),
+            new("Build to Review percentiles", (metrics, unit, from, to) => Text(metrics.NamedCycleTimePercentiles(unit.Unit, from, to, LeafAndUpperUnit.BuildToReview)),
                 "50% 1, 70% 2, 85% 6, 95% 6"),
-            new("Planned to Closed percentiles", (metrics, unit) => Text(metrics.NamedCycleTimePercentiles(unit.Unit, FirstDay, LastDay, LeafAndUpperUnit.PlannedToClosed)),
+            new("Planned to Closed percentiles", (metrics, unit, from, to) => Text(metrics.NamedCycleTimePercentiles(unit.Unit, from, to, LeafAndUpperUnit.PlannedToClosed)),
                 "50% 4, 70% 11, 85% 21, 95% 21"),
-            new("Build to Review percentiles comparison", (metrics, unit) => Text(metrics.CycleTimePercentilesComparison(unit.Unit, FirstDay, LastDay, LeafAndUpperUnit.BuildToReview)),
+            new("Build to Review percentiles comparison", (metrics, unit, from, to) => Text(metrics.CycleTimePercentilesComparison(unit.Unit, from, to, LeafAndUpperUnit.BuildToReview)),
                 "50% 1, 70% 2, 85% 6, 95% 6, Cycle Time Percentiles down  from  (2026-02-14 – 2026-02-28) to  (2026-03-01 – 2026-03-15), 50th 5 to 1, 70th 7 to 2, 85th 7 to 6, 95th 7 to 6"),
-            new("Build to Review outliers", (metrics, unit) => Text(metrics.CycleTimeOutliers(unit.Unit, FirstDay, LastDay, LeafAndUpperUnit.BuildToReview)),
+            new("Build to Review outliers", (metrics, unit, from, to) => Text(metrics.CycleTimeOutliers(unit.Unit, from, to, LeafAndUpperUnit.BuildToReview)),
                 "5 above 11.653"),
-            new("estimates against Cycle Time", (metrics, unit) => Text(metrics.EstimationVsCycleTime(unit, FirstDay, LastDay)),
+            new("estimates against Cycle Time", (metrics, unit, from, to) => Text(metrics.EstimationVsCycleTime(unit, from, to)),
                 "Ready, 4 of 5 estimated in Points: 1 took 3 [4], 3 took 10 [3], 5 took 16 [2], 8 took 15 [5]"),
-            new("age in state percentiles", (metrics, unit) => string.Join(" | ", metrics.AgeInStatePercentiles(unit.Unit, FirstDay, LastDay).Select(state => $"{state.State}: {Text(state.Percentiles)}")),
+            new("age in state percentiles", (metrics, unit, from, to) => string.Join(" | ", metrics.AgeInStatePercentiles(unit.Unit, from, to).Select(state => $"{state.State}: {Text(state.Percentiles)}")),
                 "Analysis: 50% 2, 70% 2, 85% 3, 95% 3 | Build: 50% 7, 70% 7, 85% 9, 95% 9 | Review: 50% 7, 70% 10, 85% 15, 95% 15"),
-            new("cumulative state time", (metrics, unit) => Text(metrics.CumulativeStateTime(unit.Unit, FirstDay, LastDay)),
+            new("cumulative state time", (metrics, unit, from, to) => Text(metrics.CumulativeStateTime(unit.Unit, from, to)),
                 "Analysis 12.25 of 5 + 0 of 0, mean 2.042, median 1 | Build 21.75 of 4 + 9.625 of 1, mean 4.35, median 2 | Review 12.604 of 4 + 5.625 of 1, mean 3.151, median 2"),
-            new("cumulative state time of chosen items", (metrics, unit) => Text(metrics.CumulativeStateTime(unit.Unit, FirstDay, LastDay, itemIds: ChosenItems)),
+            new("cumulative state time of chosen items", (metrics, unit, from, to) => Text(metrics.CumulativeStateTime(unit.Unit, from, to, itemIds: ChosenItems)),
                 "Analysis 9 of 2 + 0 of 0, mean 3, median 1 | Build 4 of 1 + 9.625 of 1, mean 2, median 2 | Review 2.604 of 1 + 0 of 0, mean 2.604, median 3"),
-            new("cumulative state time from Planned to Closed", (metrics, unit) => Text(metrics.CumulativeStateTime(unit.Unit, FirstDay, LastDay, definitionId: LeafAndUpperUnit.PlannedToClosed)),
+            new("cumulative state time from Planned to Closed", (metrics, unit, from, to) => Text(metrics.CumulativeStateTime(unit.Unit, from, to, definitionId: LeafAndUpperUnit.PlannedToClosed)),
                 "Planned 20 of 5 + 0 of 0, mean 4, median 1 | Analysis 12.25 of 5 + 0 of 0, mean 2.042, median 1 | Build 21.75 of 4 + 9.625 of 1, mean 4.35, median 2 | Review 12.604 of 4 + 5.625 of 1, mean 3.151, median 2"),
-            new("items behind the time in Build", (metrics, unit) => Text(metrics.CumulativeStateTimeItems(unit.Unit, "Build", FirstDay, LastDay)),
+            new("items behind the time in Build", (metrics, unit, from, to) => Text(metrics.CumulativeStateTimeItems(unit.Unit, "Build", from, to)),
                 "Build: ITEM-5 11, ITEM-6 9.625, ITEM-2 6, ITEM-3 4, ITEM-4 0.75"),
-            new("chosen items behind the time in Build", (metrics, unit) => Text(metrics.CumulativeStateTimeItems(unit.Unit, "Build", FirstDay, LastDay, ChosenItems)),
+            new("items behind the time in Review", (metrics, unit, from, to) => Text(metrics.CumulativeStateTimeItems(unit.Unit, "Review", from, to)),
+                "Review: ITEM-2 7, ITEM-7 5.625, ITEM-3 2.604, ITEM-5 2, ITEM-4 1"),
+            new("chosen items behind the time in Build", (metrics, unit, from, to) => Text(metrics.CumulativeStateTimeItems(unit.Unit, "Build", from, to, ChosenItems)),
                 "Build: ITEM-6 9.625, ITEM-3 4"),
-            new("items to narrow the state time down to", (metrics, unit) => string.Join(", ", metrics.CumulativeStateTimeCandidates(unit.Unit, FirstDay, LastDay).Items.OrderBy(item => item.WorkItemId).Select(item => $"{item.WorkItemId} {item.ReferenceId} {item.Title} {item.WorkItemType}")),
+            new("items to narrow the state time down to", (metrics, unit, from, to) => string.Join(", ", metrics.CumulativeStateTimeCandidates(unit.Unit, from, to).Items.OrderBy(item => item.WorkItemId).Select(item => $"{item.WorkItemId} {item.ReferenceId} {item.Title} {item.WorkItemType}")),
                 "2 ITEM-2 Item 2 Story, 3 ITEM-3 Item 3 Bug, 4 ITEM-4 Item 4 Story, 5 ITEM-5 Item 5 Story, 6 ITEM-6 Item 6 Story, 7 ITEM-7 Item 7 Story"),
-            new("flow efficiency", (metrics, unit) => Text(metrics.FlowEfficiency(unit.Unit, FirstDay, LastDay)),
+            new("flow efficiency", (metrics, unit, from, to) => Text(metrics.FlowEfficiency(unit.Unit, from, to)),
                 "70.529 %, 18.229 of 61.854 days waiting"),
-            new("predictability score", (metrics, unit) => Text(metrics.PredictabilityScore(unit.Unit, FirstDay, LastDay).PredictabilityScore),
+            new("predictability score", (metrics, unit, from, to) => Text(metrics.PredictabilityScore(unit.Unit, from, to).PredictabilityScore),
                 "0.4"),
-            new("predictability score comparison", (metrics, unit) => Text(metrics.PredictabilityScoreComparison(unit.Unit, FirstDay, LastDay)),
+            new("predictability score comparison", (metrics, unit, from, to) => Text(metrics.PredictabilityScoreComparison(unit.Unit, from, to)),
                 "0.4, Predictability Score up +20pp from 20% (2026-02-14 – 2026-02-28) to 40% (2026-03-01 – 2026-03-15)"),
         ];
 
@@ -133,8 +135,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             units.DoneItemsAreKeptFor(20);
             var unit = units.On(level).Unit;
 
-            var fromToday = chart.Ask(units.Metrics, unit, null);
-            var fromTheFirstOfMarch = chart.Ask(units.Metrics, unit, new DateOnly(2026, 3, 1));
+            var fromToday = chart.Ask(units.Metrics, unit, FirstDay, LastDay, null);
+            var fromTheFirstOfMarch = chart.Ask(units.Metrics, unit, FirstDay, LastDay, new DateOnly(2026, 3, 1));
 
             using (Assert.EnterMultipleScope())
             {
@@ -176,6 +178,21 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             }
         }
 
+        [TestCaseSource(nameof(EveryMetricForOtherDatesOnBothLevels))]
+        public void A_metric_asked_for_other_dates_is_not_the_one_remembered_for_the_first_dates(Metric metric, UnitLevel level, DateTime from, DateTime to)
+        {
+            using var neverAskedBefore = new LeafAndUpperUnit();
+
+            var first = Answer(metric, level);
+            var forOtherDates = metric.Ask(units.Metrics, units.On(level), from, to);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(forOtherDates, Is.Not.EqualTo(first), "Other items belong to the other dates, so this is the answer for 1 to 15 March.");
+                Assert.That(forOtherDates, Is.EqualTo(metric.Ask(neverAskedBefore.Metrics, neverAskedBefore.On(level), from, to)), "The answer depends on what was asked before.");
+            }
+        }
+
         [TestCase(null, "2, 3, 4, 5, 8")]
         [TestCase(LeafAndUpperUnit.BuildToReview, "3, 4, 5, 7, 8")]
         public void The_Cycle_Time_list_of_an_upper_unit_is_remembered_until_its_metrics_are_dropped(int? definition, string expected)
@@ -192,18 +209,24 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             }
         }
 
-        [Test]
-        public void The_lists_of_items_and_the_metrics_of_a_unit_keep_their_answers_when_they_are_asked_in_turns([Values] UnitLevel level)
+        [TestCase(UnitLevel.Leaf, true, "2 Review, 5 Build, 6 Analysis")]
+        [TestCase(UnitLevel.Leaf, false, "2 Review, 5 Build, 6 Analysis")]
+        [TestCase(UnitLevel.Upper, true, "2 Closed, 5 Closed, 6 Build")]
+        [TestCase(UnitLevel.Upper, false, "2 Closed, 5 Closed, 6 Build")]
+        public void The_lists_of_items_and_the_metrics_of_a_unit_keep_their_answers_when_they_are_asked_in_turns(UnitLevel level, bool listsFirst, string inProgressOnTheFirstDay)
         {
-            var lists = ListsOf(level);
-            EveryMetric.ForEach(metric => Answer(metric, level));
+            Action[] turns = [() => ListsOf(level), () => EveryMetric.ForEach(metric => Answer(metric, level))];
+            foreach (var turn in listsFirst ? turns : turns.Reverse())
+            {
+                turn();
+            }
 
             units.MoreItemsArrive();
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(ListsOf(level), Is.EqualTo(lists), "A list was read again: it was not remembered, or a metric took its place.");
-                Assert.That(EveryMetric.Where(metric => Answer(metric, level) != metric.Expected).Select(metric => metric.Name), Is.Empty, "These metrics were calculated again: they were not remembered, or a list took their place.");
+                Assert.That(ListsOf(level), Is.EqualTo($"{inProgressOnTheFirstDay} | 6 Build, 7 Review | 2, 3, 4, 5, 8 | 3, 4, 5, 7, 8"), "A list was read again, or a metric took its place.");
+                Assert.That(EveryMetric.Where(metric => Answer(metric, level) != metric.Expected).Select(metric => metric.Name), Is.Empty, "These metrics were calculated again, or a list or another metric took their place.");
             }
         }
 
@@ -222,16 +245,19 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
         private int TotalAgeOn(UnitLevel level) => units.Metrics.TotalWorkItemAge(units.On(level).Unit, LastDay);
 
-        private string Answer(Metric metric, UnitLevel level) => metric.Ask(units.Metrics, units.On(level));
+        private string Answer(Metric metric, UnitLevel level) => metric.Ask(units.Metrics, units.On(level), FirstDay, LastDay);
 
-        /// <summary>The items in progress on the last day, and the items of the default and of the named Cycle Time.</summary>
+        /// <summary>The items in progress on the first and on the last day, and the items of the default and of the named Cycle Time.</summary>
         private string ListsOf(UnitLevel level)
-        {
-            IEnumerable<WorkItemBase> inProgress = level == UnitLevel.Leaf
-                ? units.LeafUnitMetrics.GetWipSnapshotForTeam(units.LeafUnit, LastDay)
-                : units.UpperUnitMetrics.GetInProgressFeaturesForPortfolio(units.UpperUnit, LastDay);
+            => $"{InProgressOn(FirstDay, level)} | {InProgressOn(LastDay, level)} | {CycleTimeListOf(level, null)} | {CycleTimeListOf(level, LeafAndUpperUnit.BuildToReview)}";
 
-            return $"{Ids(inProgress)} | {CycleTimeListOf(level, null)} | {CycleTimeListOf(level, LeafAndUpperUnit.BuildToReview)}";
+        private string InProgressOn(DateTime day, UnitLevel level)
+        {
+            IEnumerable<WorkItemBase> items = level == UnitLevel.Leaf
+                ? units.LeafUnitMetrics.GetWipSnapshotForTeam(units.LeafUnit, day)
+                : units.UpperUnitMetrics.GetInProgressFeaturesForPortfolio(units.UpperUnit, day);
+
+            return string.Join(", ", items.OrderBy(item => item.Id).Select(item => $"{item.Id} {item.State}"));
         }
 
         private string CycleTimeListOf(UnitLevel level, int? definition) => Ids(level == UnitLevel.Leaf
@@ -240,6 +266,14 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
         private static IEnumerable<TestCaseData> EveryMetricOnBothLevels()
             => EveryMetric.SelectMany(metric => Enum.GetValues<UnitLevel>().Select(level => new TestCaseData(metric, level).SetArgDisplayNames(metric.Name, $"{level}")));
+
+        /// <summary>Only the last day is another one, and then, for a metric that is not about one day, only the first.</summary>
+        private static IEnumerable<TestCaseData> EveryMetricForOtherDatesOnBothLevels()
+            => from metric in EveryMetric
+               from level in Enum.GetValues<UnitLevel>()
+               from dates in new[] { (From: FirstDay, To: new DateTime(2026, 3, 8, 0, 0, 0, DateTimeKind.Utc)), (From: new DateTime(2026, 3, 13, 0, 0, 0, DateTimeKind.Utc), To: LastDay) }
+               where !metric.OnOneDay || dates.To != LastDay
+               select new TestCaseData(metric, level, dates.From, dates.To).SetArgDisplayNames(metric.Name, $"{level}", $"{dates.From:yyyy-MM-dd}", $"{dates.To:yyyy-MM-dd}");
 
         private static IEnumerable<TestCaseData> EveryChartOnBothLevels()
             => ProcessBehaviourCharts.SelectMany(chart => Enum.GetValues<UnitLevel>().Select(level => new TestCaseData(chart, level).SetArgDisplayNames(chart.Name, $"{level}")));
@@ -292,8 +326,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
         private static string Text(FlowEfficiencyInfoDto efficiency) => $"{Text(efficiency.EfficiencyPercent)} %, {Text(efficiency.WaitDays)} of {Text(efficiency.TotalDoingDays)} days waiting";
 
-        public sealed record Metric(string Name, Func<IUnitMetrics, UnitOnItsConnection, string> Ask, string Expected);
+        public sealed record Metric(string Name, Func<IUnitMetrics, UnitOnItsConnection, DateTime, DateTime, string> Ask, string Expected, bool OnOneDay = false);
 
-        public sealed record Chart(string Name, Func<IUnitMetrics, Unit, DateOnly?, ProcessBehaviourChart> Ask, string Expected);
+        public sealed record Chart(string Name, Func<IUnitMetrics, Unit, DateTime, DateTime, DateOnly?, ProcessBehaviourChart> Ask, string Expected);
     }
 }

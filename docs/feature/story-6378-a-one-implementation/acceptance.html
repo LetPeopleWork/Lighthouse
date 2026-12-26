@@ -1347,13 +1347,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>Ask a unit for its lists of items, then for every metric, add items, and ask for the lists and for the metrics again; do this on both levels
+<pre><code>Ask a unit for its lists of items and for every metric, among them the same metric for another state, for chosen items and for another Cycle Time; add items and ask for all of them again; do this on both levels, once with the lists first and once with the metrics first
 </code></pre>
 
-<pre><code>Every list and every metric answers as it did the first time
+<pre><code>Every list and every metric gives its own written answer, and the items in progress on a past day keep the state each level shows for them
 </code></pre>
 
-<pre><code>A list of items and a metric never take each other&#x27;s remembered answer
+<pre><code>A list of items and a metric never take each other&#x27;s remembered answer, and neither do two metrics that differ only in the state, the chosen items or the Cycle Time
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1508,6 +1508,33 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask a leaf unit and an upper unit for a metric of 1 to 15 March, and then for the same metric of other dates: once only the last day is another one, and once only the first day; do this for every metric, and only with another last day for a metric about one day
+</code></pre>
+
+<pre><code>The second answer differs from the first and is the one a unit gives that was never asked before
+</code></pre>
+
+<pre><code>A user who changes the dates sees the numbers of the new dates
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsTest.cs</p>
+
+<p>UnitMetricsTest.A_metric_asked_for_other_dates_is_not_the_one_remembered_for_the_first_dates</p>
+
+<pre><code>The numbers for the other dates are wrong in the same way for a unit that was never asked before; the written numbers for 1 to 15 March are checked by another test.
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

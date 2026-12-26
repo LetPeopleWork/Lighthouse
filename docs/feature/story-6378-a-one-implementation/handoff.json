@@ -648,9 +648,9 @@
 "test": "UnitMetricsTest.The_Cycle_Time_list_of_an_upper_unit_is_remembered_until_its_metrics_are_dropped",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsTest.cs"
 },
-"expected": "F470",
-"stimulus": "F469",
-"user_result": "F471"
+"expected": "F498",
+"stimulus": "F497",
+"user_result": "F499"
 },
 {
 "covers": [
@@ -664,9 +664,9 @@
 "test": "UnitMetricsTest.The_lists_of_items_and_the_metrics_of_a_unit_keep_their_answers_when_they_are_asked_in_turns",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsTest.cs"
 },
-"expected": "F473",
-"stimulus": "F472",
-"user_result": "F474"
+"expected": "F491",
+"stimulus": "F490",
+"user_result": "F492"
 },
 {
 "covers": [
@@ -745,6 +745,23 @@
 "expected": "F488",
 "stimulus": "F487",
 "user_result": "F489"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F255"
+],
+"still_passes_if": "F496",
+"test": "UnitMetricsTest.A_metric_asked_for_other_dates_is_not_the_one_remembered_for_the_first_dates",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsTest.cs"
+},
+"expected": "F494",
+"stimulus": "F493",
+"user_result": "F495"
 }
 ]
 },
@@ -753,7 +770,7 @@
 "C": 2,
 "D": 14,
 "E": 7,
-"F": 489,
+"F": 499,
 "K": 17,
 "L": 6,
 "N": 3,
@@ -4664,13 +4681,7 @@
 "F466": "The second answer is the first one, and the third one has the new items in it",
 "F467": "A metric is quick to open again, and it is up to date after each refresh of the unit",
 "F468": "The answer is remembered for a wrong length of time; another test covers how long an answer is kept.",
-"F469": "Ask an upper unit for its list of finished items with their Cycle Times, once by the default and once by a named Cycle Time; add items, ask again, drop its metrics and ask a third time",
 "F47": "Same members; from S5 on the shared metrics are forwarded.",
-"F470": "The second list is the first one, and the third one has the new items in it",
-"F471": "The Cycle Time chart of an upper unit opens as quickly as that of a leaf unit",
-"F472": "Ask a unit for its lists of items, then for every metric, add items, and ask for the lists and for the metrics again; do this on both levels",
-"F473": "Every list and every metric answers as it did the first time",
-"F474": "A list of items and a metric never take each other's remembered answer",
 "F475": "Ask the leaf unit 3 and the upper unit 3 for their total Work Item Age, add items to both, drop the metrics of one of them and ask both again",
 "F476": "The unit whose metrics were dropped has the new items in its age; the other one still has its remembered age",
 "F477": "The refresh of one unit does not slow down a unit on another level that has the same number",
@@ -4688,6 +4699,16 @@
 "F488": "The items of the leaf unit carry their state of 4 March; those of the upper unit carry their state of today, and the separate answer has their state of 4 March",
 "F489": "The items of a past day can be shown in the state they were in on that day",
 "F49": "Every producer and consumer of the changed contracts is in one deployable and changes in the same commit. The HTTP answers do not change and are compared by metrics-answers-compare.",
+"F490": "Ask a unit for its lists of items and for every metric, among them the same metric for another state, for chosen items and for another Cycle Time; add items and ask for all of them again; do this on both levels, once with the lists first and once with the metrics first",
+"F491": "Every list and every metric gives its own written answer, and the items in progress on a past day keep the state each level shows for them",
+"F492": "A list of items and a metric never take each other's remembered answer, and neither do two metrics that differ only in the state, the chosen items or the Cycle Time",
+"F493": "Ask a leaf unit and an upper unit for a metric of 1 to 15 March, and then for the same metric of other dates: once only the last day is another one, and once only the first day; do this for every metric, and only with another last day for a metric about one day",
+"F494": "The second answer differs from the first and is the one a unit gives that was never asked before",
+"F495": "A user who changes the dates sees the numbers of the new dates",
+"F496": "The numbers for the other dates are wrong in the same way for a unit that was never asked before; the written numbers for 1 to 15 March are checked by another test.",
+"F497": "Ask an upper unit for its list of finished items with their Cycle Times, once by the default and once by a named Cycle Time; add items, ask again, drop its metrics and ask a third time",
+"F498": "The second list is the first one, and the third one has the new items in it",
+"F499": "The Cycle Time chart of an upper unit opens as quickly as that of a leaf unit",
 "F5": "A maintainer finds each metric rule once, in a class named after what it does, and can test it without a metrics service; no base class for metrics services exists.",
 "F50": "ITeamMetricsService and IUpperUnitMetricsService, reached by the Flow metrics API controllers; both unchanged except that UpdateTeamMetrics leaves in S4",
 "F51": "IWorkItemRepository and IFeatureRepository with their two transition repositories, read-only",

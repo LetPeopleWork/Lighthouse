@@ -1338,15 +1338,15 @@ None.
 P1
 
 ```text
-Ask a unit for its lists of items, then for every metric, add items, and ask for the lists and for the metrics again; do this on both levels
+Ask a unit for its lists of items and for every metric, among them the same metric for another state, for chosen items and for another Cycle Time; add items and ask for all of them again; do this on both levels, once with the lists first and once with the metrics first
 ```
 
 ```text
-Every list and every metric answers as it did the first time
+Every list and every metric gives its own written answer, and the items in progress on a past day keep the state each level shows for them
 ```
 
 ```text
-A list of items and a metric never take each other's remembered answer
+A list of items and a metric never take each other's remembered answer, and neither do two metrics that differ only in the state, the chosen items or the Cycle Time
 ```
 
 ##### Disposition
@@ -1516,6 +1516,37 @@ None.
 ###### Obligations
 
 None.
+
+##### Covers
+
+P1
+
+```text
+Ask a leaf unit and an upper unit for a metric of 1 to 15 March, and then for the same metric of other dates: once only the last day is another one, and once only the first day; do this for every metric, and only with another last day for a metric about one day
+```
+
+```text
+The second answer differs from the first and is the one a unit gives that was never asked before
+```
+
+```text
+A user who changes the dates sees the numbers of the new dates
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitMetricsTest\.cs
+
+UnitMetricsTest\.A\_metric\_asked\_for\_other\_dates\_is\_not\_the\_one\_remembered\_for\_the\_first\_dates
+
+```text
+The numbers for the other dates are wrong in the same way for a unit that was never asked before; the written numbers for 1 to 15 March are checked by another test.
+```
+
+###### Obligations
+
 
 ## Expectations
 
