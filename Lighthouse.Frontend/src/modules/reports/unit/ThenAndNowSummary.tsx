@@ -8,52 +8,22 @@ import type {
 	ReportMetricKey,
 } from "../models/Report";
 import { ChangeMarkIcon, type ChangeMarkKind } from "./panels/ChangeMarkIcon";
-import {
-	type ChangeKind,
-	type ShownMetricLines,
-	summariseChange,
-} from "./panels/changeSummary";
-import { inCatalogOrder, panelFor } from "./panels/reportPanelRegistry";
+import type { ChangeKind } from "./panels/changeSummary";
 import { verdictColours, visuallyHidden } from "./panels/ThenNowLineParts";
 import { ThenNowColumn, ThenNowColumns } from "./panels/ThenNowPanelFrame";
-import { DASH, lineComparisonsOf } from "./panels/thenNowComparison";
-import { closedLineOf, windowLineOf } from "./summaryLines";
+import { DASH } from "./panels/thenNowComparison";
+import { changeGroupLinesOf, closedLineOf, windowLineOf } from "./summaryLines";
 
-/** How each kind of change is marked and named. Only the mark is coloured; the word carries the meaning. */
+/** How each kind of change is marked. Only the mark is coloured; the word beside it carries the meaning. */
 const CHANGE_KIND_LOOK: Record<
 	ChangeKind,
-	{
-		readonly mark: ChangeMarkKind;
-		readonly word: string;
-		readonly colour: string;
-	}
+	{ readonly mark: ChangeMarkKind; readonly colour: string }
 > = {
-	improved: {
-		mark: "improved",
-		word: "Improved",
-		colour: verdictColours.better,
-	},
-	worse: { mark: "worse", word: "Got worse", colour: verdictColours.worse },
-	mixed: { mark: "mixed", word: "Mixed", colour: verdictColours.neutral },
-	unchanged: {
-		mark: "none",
-		word: "Unchanged",
-		colour: verdictColours.neutral,
-	},
+	improved: { mark: "improved", colour: verdictColours.better },
+	worse: { mark: "worse", colour: verdictColours.worse },
+	mixed: { mark: "mixed", colour: verdictColours.neutral },
+	unchanged: { mark: "none", colour: verdictColours.neutral },
 };
-
-/** Each shown metric that has a panel and was captured, its lines judged as its panel shows them. */
-const shownMetricLinesOf = (
-	thenAndNow: IThenAndNow,
-	shownMetricKeys: readonly ReportMetricKey[],
-): ShownMetricLines[] =>
-	inCatalogOrder(shownMetricKeys).flatMap((key) => {
-		const panel = panelFor(key);
-		const metric = thenAndNow.metrics[key];
-		if (panel === undefined || metric === null || metric === undefined)
-			return [];
-		return [{ key, lines: lineComparisonsOf(metric, panel) }];
-	});
 
 /** Ends in a space so the summary reads as separate lines to a screen reader or anything else taking its text. */
 const SummaryLine: React.FC<{ readonly text: string | null }> = ({ text }) =>
@@ -63,25 +33,20 @@ const SummaryLine: React.FC<{ readonly text: string | null }> = ({ text }) =>
 		</>
 	);
 
-/** The shown metrics grouped by which way they moved, named as their panels are titled; a dash when none compares. */
+/** The groups of the metrics that changed, each led by its mark; a dash when none compares. */
 const SummaryChange: React.FC<{
 	readonly thenAndNow: IThenAndNow;
 	readonly shownMetricKeys: readonly ReportMetricKey[];
 }> = ({ thenAndNow, shownMetricKeys }) => {
 	const { getTerm } = useTerminology();
-	const groups = summariseChange(
-		shownMetricLinesOf(thenAndNow, shownMetricKeys),
-	);
+	const groups = changeGroupLinesOf(thenAndNow, shownMetricKeys, getTerm);
 	if (groups.length === 0) return <SummaryLine text={DASH} />;
-	const nameOf = (key: ReportMetricKey) =>
-		panelFor(key)?.titleOf(getTerm) ?? key;
-	return groups.map(({ kind, keys }) => {
-		const { mark, word, colour } = CHANGE_KIND_LOOK[kind];
+	return groups.map(({ kind, text }) => {
+		const { mark, colour } = CHANGE_KIND_LOOK[kind];
 		return (
 			<Fragment key={kind}>
 				<Typography component="div" data-change-kind={kind}>
-					<ChangeMarkIcon kind={mark} colour={colour} />{" "}
-					{`${word}: ${keys.map(nameOf).join(", ")}`}
+					<ChangeMarkIcon kind={mark} colour={colour} /> {text}
 				</Typography>{" "}
 			</Fragment>
 		);

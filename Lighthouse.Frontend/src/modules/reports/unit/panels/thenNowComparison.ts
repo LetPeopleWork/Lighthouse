@@ -75,6 +75,17 @@ const dayWord = (value: number) => (Math.abs(value) === 1 ? "day" : "days");
 
 export const daysText = (value: number) => `${value} ${dayWord(value)}`;
 
+/** "Total 52 Work Items" in the instance's words, or "Total" and a dash. */
+export const throughputTotalText = (
+	total: number | null,
+	workItem: string,
+	workItems: string,
+): string => {
+	if (total === null) return `Total ${DASH}`;
+	const noun = total === 1 ? workItem : workItems;
+	return `Total ${total} ${noun}`;
+};
+
 export const signed = (value: number): string => {
 	if (value > 0) return `+${value}`;
 	if (value < 0) return `${MINUS}${Math.abs(value)}`;

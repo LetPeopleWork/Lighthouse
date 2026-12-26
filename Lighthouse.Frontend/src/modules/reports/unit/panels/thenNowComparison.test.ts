@@ -10,10 +10,14 @@ import {
 	absentReasonText,
 	changeText,
 	compareThenNow,
+	DASH,
 	type DirectionOfGood,
+	distinctAbsenceNotesOf,
 	lineComparisonsOf,
 	roundForDisplay,
+	shownText,
 	signed,
+	throughputTotalText,
 } from "./thenNowComparison";
 
 /**
@@ -186,6 +190,40 @@ const nothingFinished: IReportValue = {
 	sampleSize: 0,
 	absentReason: "no-finished-items",
 };
+
+// Thin data is shown, not hidden: the reader judges it by the count in the report's summary.
+describe("shownText", () => {
+	it("writes a value however few Work Items stand behind it", () => {
+		expect(shownText({ ...aValue(9), sampleSize: 2 }, 0, String)).toBe("9");
+	});
+});
+
+describe("distinctAbsenceNotesOf", () => {
+	it("says once why several lines of a side read as a dash", () => {
+		const lines = reportPanelRegistry["cycle-time"].changeLines;
+		const side = {
+			p95: nothingFinished,
+			p85: nothingFinished,
+			p70: nothingFinished,
+			p50: nothingFinished,
+		};
+
+		expect(distinctAbsenceNotesOf(lines, side, "Then", "Tickets")).toEqual([
+			"No finished Tickets in Then",
+		]);
+	});
+});
+
+describe("throughputTotalText", () => {
+	it.each<[number | null, string]>([
+		[1, "Total 1 Ticket"],
+		[2, "Total 2 Tickets"],
+		[0, "Total 0 Tickets"],
+		[null, `Total ${DASH}`],
+	])("writes a total of %s as %s", (total, text) => {
+		expect(throughputTotalText(total, "Ticket", "Tickets")).toBe(text);
+	});
+});
 
 /** Every member any panel draws, on both sides, so each panel finds all of its lines. */
 const EVERY_LINE: IReportMetric = {

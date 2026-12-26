@@ -1,5 +1,17 @@
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import type { IReportWindow, ReportMetricSide } from "../models/Report";
+import type {
+	IReportWindow,
+	IThenAndNow,
+	ReportMetricKey,
+	ReportMetricSide,
+} from "../models/Report";
+import {
+	type ChangeKind,
+	type ShownMetricLines,
+	summariseChange,
+} from "./panels/changeSummary";
+import { inCatalogOrder, panelFor } from "./panels/reportPanelRegistry";
+import { lineComparisonsOf } from "./panels/thenNowComparison";
 import { windowDaysOf } from "./wizard/thenAndNow/thenAndNowDraft";
 
 const CYCLE_TIME_PERCENTILES = ["p85", "p70", "p50"] as const;
@@ -51,3 +63,36 @@ export const windowLineOf = (reportWindow: IReportWindow): string => {
 	const days = windowDaysOf(reportWindow.start, reportWindow.end);
 	return days === null ? length : `${days} · ${length}`;
 };
+
+const CHANGE_WORDS: Record<ChangeKind, string> = {
+	improved: "Improved",
+	worse: "Got worse",
+	mixed: "Mixed",
+	unchanged: "Unchanged",
+};
+
+/** Each shown metric that has a panel and was captured, its lines judged as its panel shows them. */
+const shownMetricLinesOf = (
+	thenAndNow: IThenAndNow,
+	shownMetricKeys: readonly ReportMetricKey[],
+): ShownMetricLines[] =>
+	inCatalogOrder(shownMetricKeys).flatMap((key) => {
+		const panel = panelFor(key);
+		const metric = thenAndNow.metrics[key];
+		if (panel === undefined || metric === null || metric === undefined)
+			return [];
+		return [{ key, lines: lineComparisonsOf(metric, panel) }];
+	});
+
+/** The shown metrics grouped by which way they moved, each group in words that name them as their panels are titled. */
+export const changeGroupLinesOf = (
+	thenAndNow: IThenAndNow,
+	shownMetricKeys: readonly ReportMetricKey[],
+	getTerm: (key: string) => string,
+): readonly { readonly kind: ChangeKind; readonly text: string }[] =>
+	summariseChange(shownMetricLinesOf(thenAndNow, shownMetricKeys)).map(
+		({ kind, keys }) => {
+			const names = keys.map((key) => panelFor(key)?.titleOf(getTerm) ?? key);
+			return { kind, text: `${CHANGE_WORDS[kind]}: ${names.join(", ")}` };
+		},
+	);

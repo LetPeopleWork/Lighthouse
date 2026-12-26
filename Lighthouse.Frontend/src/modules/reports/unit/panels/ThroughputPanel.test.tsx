@@ -53,6 +53,37 @@ const risesDrawn = (change: HTMLElement) =>
 
 const BOTH_ZERO = "No change (both 0)";
 
+const segmentOf = (container: HTMLElement, name: "then" | "now" | "change") =>
+	container.querySelector<HTMLElement>(
+		`[data-segment="${name}"]`,
+	) as HTMLElement;
+
+const iconsIn = (segment: HTMLElement) =>
+	Array.from(segment.querySelectorAll<SVGElement>("svg[data-testid]")).map(
+		(icon) => icon.dataset.testid,
+	);
+
+describe("the Throughput panel", () => {
+	it("shows each side as a total and a per-day average behind their icons, and names the line of each change", () => {
+		const container = aThroughputPanel({
+			atThen: aSide(52, 0.58),
+			atNow: aSide(65, 0.72),
+		});
+		const [then, now, change] = (["then", "now", "change"] as const).map(
+			(name) => segmentOf(container, name),
+		);
+
+		expect(readingOf(then)).toMatch(/^Then Total 52 Work Items 0\.58 per day$/);
+		expect(readingOf(now)).toMatch(/^Now Total 65 Work Items 0\.72 per day$/);
+		expect(readingOf(change)).toBe(
+			"Change total: 13 (+25 %) per day: 0.14 per day (+24 %)",
+		);
+		for (const side of [then, now]) {
+			expect(iconsIn(side)).toEqual(["FunctionsIcon", "CalendarTodayIcon"]);
+		}
+	});
+});
+
 describe("the Throughput panel's change column", () => {
 	it('shows the Total change "13 (+25 %)" with a rise mark beside "Total 65 Work Items", before per day "0.44 per day (+25 %)", both marked better, when Then finished 52 and Now 65 in 30 days', () => {
 		const container = aThroughputPanel({

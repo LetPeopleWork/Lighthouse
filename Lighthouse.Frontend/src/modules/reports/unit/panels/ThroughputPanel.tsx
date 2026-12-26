@@ -12,9 +12,9 @@ import {
 import ThenNowPanelFrame, { PanelLine } from "./ThenNowPanelFrame";
 import {
 	absenceTextOf,
-	DASH,
 	shownText,
 	shownValue,
+	throughputTotalText,
 } from "./thenNowComparison";
 
 export const TOTAL_DECIMALS = 0;
@@ -56,16 +56,6 @@ const absenceNotesOf = ({
 	return [absenceTextOf(explained, sideName, workItems)];
 };
 
-const totalText = (
-	total: number | null,
-	workItem: string,
-	workItems: string,
-): string => {
-	if (total === null) return `Total ${DASH}`;
-	const noun = total === 1 ? workItem : workItems;
-	return `Total ${total} ${noun}`;
-};
-
 const ThroughputLines: React.FC<
 	Readonly<ThenNowSideProps & { workItem: string }>
 > = ({ workItem, ...sideProps }) => {
@@ -76,7 +66,7 @@ const ThroughputLines: React.FC<
 			<PanelLine>
 				<NeutralLineIcon Icon={FunctionsIcon} />
 				<Typography component="span">
-					{totalText(total, workItem, workItems)}
+					{throughputTotalText(total, workItem, workItems)}
 				</Typography>
 			</PanelLine>
 			<PanelLine>

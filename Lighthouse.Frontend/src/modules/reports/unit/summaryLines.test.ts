@@ -1,11 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import type { ReportMetricSide } from "../models/Report";
-import { closedLineOf, windowLineOf } from "./summaryLines";
+import type {
+	IReportMetric,
+	IThenAndNow,
+	ReportMetricKey,
+	ReportMetricSide,
+} from "../models/Report";
+import { changeGroupLinesOf, closedLineOf, windowLineOf } from "./summaryLines";
 
 const words: Record<string, string> = {
 	[TERMINOLOGY_KEYS.WORK_ITEM]: "Ticket",
 	[TERMINOLOGY_KEYS.WORK_ITEMS]: "Tickets",
+	[TERMINOLOGY_KEYS.CYCLE_TIME]: "Lead Time",
+	[TERMINOLOGY_KEYS.THROUGHPUT]: "Delivery Rate",
+	[TERMINOLOGY_KEYS.WIP]: "Work in Progress",
+	[TERMINOLOGY_KEYS.WORK_ITEM_AGE]: "Ticket Age",
 };
 const getTerm = (key: string) => words[key] ?? key;
 
@@ -91,5 +100,76 @@ describe("The count of closed Work Items in the report's summary", () => {
 
 	it("is left out when neither Throughput nor Cycle Time was captured", () => {
 		expect(closedLineOf(undefined, undefined, getTerm)).toBeNull();
+	});
+});
+
+describe("The CHANGE groups of the report's summary", () => {
+	const better: IReportMetric = {
+		atThen: { p85: shown(30, 12), average: shown(9, 90), total: shown(5, 90) },
+		atNow: { p85: shown(20, 12), average: shown(7, 90), total: shown(9, 90) },
+	};
+	const worse: IReportMetric = {
+		atThen: { average: shown(610, 90) },
+		atNow: { average: shown(880, 90) },
+	};
+	const groupsOf = (
+		metrics: IThenAndNow["metrics"],
+		shownKeys: ReportMetricKey[],
+	) => {
+		const aWindow = { start: "2026-06-01", end: "2026-07-31", lengthDays: 90 };
+		return changeGroupLinesOf(
+			{
+				thenWindow: aWindow,
+				nowWindow: aWindow,
+				thenRebuildable: true,
+				metrics,
+			},
+			shownKeys,
+			getTerm,
+		);
+	};
+
+	it("names the metrics in the instance's words, as their panels are titled and in their order", () => {
+		const metrics = {
+			"cycle-time": better,
+			throughput: better,
+			wip: better,
+			"work-item-age": worse,
+		};
+
+		expect(
+			groupsOf(metrics, ["work-item-age", "wip", "throughput", "cycle-time"]),
+		).toEqual([
+			{
+				kind: "improved",
+				text: "Improved: Lead Time, Delivery Rate, Work in Progress",
+			},
+			{ kind: "worse", text: "Got worse: Total Ticket Age" },
+		]);
+	});
+
+	it.each<[string, IThenAndNow["metrics"], ReportMetricKey[]]>([
+		[
+			"a metric the report does not show",
+			{ "cycle-time": better, wip: worse },
+			["cycle-time"],
+		],
+		[
+			"a metric this version has no panel for",
+			{
+				"cycle-time": better,
+				["a-later-metric" as ReportMetricKey]: better,
+			},
+			["cycle-time", "a-later-metric" as ReportMetricKey],
+		],
+		[
+			"a shown metric the report never captured",
+			{ "cycle-time": better, "work-item-age": null },
+			["cycle-time", "wip", "work-item-age"],
+		],
+	])("lists %s in no group", (_, metrics, shownKeys) => {
+		expect(groupsOf(metrics, shownKeys)).toEqual([
+			{ kind: "improved", text: "Improved: Lead Time" },
+		]);
 	});
 });
