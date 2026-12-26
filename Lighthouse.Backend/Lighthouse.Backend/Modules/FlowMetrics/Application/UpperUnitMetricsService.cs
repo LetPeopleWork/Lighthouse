@@ -13,7 +13,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         UpperUnitItems upperUnitItems,
         UnitMetricsCaches caches,
         IUnitThroughput unitThroughput,
-        ILighthouseClock clock)
+        ILighthouseClock clock,
+        ItemSizes itemSizes)
         : IUpperUnitMetricsService
     {
         private readonly DailyCounts dailyCounts = new(clock);
@@ -57,7 +58,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
                  var closedInTheBaseline = upperUnitItems.ClosedBetween(portfolio, baseline.Start!.Value, baseline.End!.Value).ToList();
                  var closedInTheWindow = upperUnitItems.ClosedBetween(portfolio, startDate, endDate).ToList();
-                 var sizes = upperUnitItems.SizesOf([.. closedInTheBaseline, .. closedInTheWindow]);
+                 var sizes = itemSizes.OfNow([.. closedInTheBaseline, .. closedInTheWindow]);
 
                  var baselineItems = ProcessBehaviourCharts.InClosingOrder(closedInTheBaseline.Where(f => sizes[f] > 0)).ToList();
 
@@ -209,7 +210,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return caches.Of(portfolio).GetOrCalculate(portfolio, $"SizePercentiles_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
                 var closedFeaturesInDateRange = upperUnitItems.ClosedBetween(portfolio, startDate, endDate).ToList();
-                var sizeOfEach = upperUnitItems.SizesOf(closedFeaturesInDateRange);
+                var sizeOfEach = itemSizes.OfNow(closedFeaturesInDateRange);
                 var sizes = closedFeaturesInDateRange.Select(f => sizeOfEach[f]).Where(s => s > 0).ToList();
 
                 if (sizes.Count == 0)

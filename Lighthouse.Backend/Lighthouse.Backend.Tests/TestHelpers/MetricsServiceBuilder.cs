@@ -39,6 +39,66 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
         public UnitMetrics ForAnyUnit() => ForAnyUnitRememberedIn(CachesOfTheirOwn());
 
+        public UnitSizeMetrics ForSizes()
+        {
+            var caches = CachesOfTheirOwn();
+
+            return new UnitSizeMetrics(
+                Mock.Of<ILogger<UnitSizeMetrics>>(),
+                ItemsOfUpperUnits(caches),
+                ItemSizesWithoutLevels.Read(),
+                Features,
+                caches,
+                Clock);
+        }
+
+        public SleRisk ForSleRisk()
+        {
+            var caches = CachesOfTheirOwn();
+
+            return new SleRisk(
+                Mock.Of<ILogger<SleRisk>>(),
+                ItemsOfLeafUnits(caches),
+                new ForecastWindowFromTheTeam(),
+                caches,
+                Clock);
+        }
+
+        public WorkOnFeatures ForWorkOnFeatures()
+        {
+            var caches = CachesOfTheirOwn();
+
+            return new WorkOnFeatures(
+                Mock.Of<ILogger<WorkOnFeatures>>(),
+                ItemsOfLeafUnits(caches),
+                Features,
+                caches,
+                Clock);
+        }
+
+        public LeafUnitCreatedItems ForCreatedItems()
+        {
+            var caches = CachesOfTheirOwn();
+
+            return new LeafUnitCreatedItems(
+                Mock.Of<ILogger<LeafUnitCreatedItems>>(),
+                ItemsOfLeafUnits(caches),
+                caches,
+                Clock);
+        }
+
+        public LeafUnitThroughputMetrics ForThroughputOfLeafUnits()
+        {
+            var caches = CachesOfTheirOwn();
+
+            return new LeafUnitThroughputMetrics(
+                Mock.Of<ILogger<LeafUnitThroughputMetrics>>(),
+                ThroughputRememberedIn(caches),
+                Forecaster,
+                caches,
+                Clock);
+        }
+
         public TeamMetricsService ForLeafUnits()
         {
             var caches = CachesOfTheirOwn();
@@ -46,7 +106,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return new TeamMetricsService(
                 Mock.Of<ILogger<TeamMetricsService>>(),
                 ForAnyUnitRememberedIn(caches),
-                ItemsOfLeafUnits(),
+                ItemsOfLeafUnits(caches),
                 Features,
                 caches,
                 ThroughputRememberedIn(caches),
@@ -62,10 +122,11 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return new UpperUnitMetricsService(
                 Mock.Of<ILogger<UpperUnitMetricsService>>(),
                 ForAnyUnitRememberedIn(caches),
-                ItemsOfUpperUnits(),
+                ItemsOfUpperUnits(caches),
                 caches,
                 ThroughputRememberedIn(caches),
-                Clock);
+                Clock,
+                ItemSizesWithoutLevels.Read());
         }
 
         /// <summary>The forecaster of the product, asking the given forecast service.</summary>
@@ -87,20 +148,22 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
         private UnitMetrics ForAnyUnitRememberedIn(UnitMetricsCaches caches) => new(
             Mock.Of<ILogger<UnitMetrics>>(),
-            ItemsOfAnyUnit(),
+            ItemsOfAnyUnit(caches),
             caches,
             ThroughputRememberedIn(caches),
             Forecaster,
             Clock);
 
         private UnitThroughput ThroughputRememberedIn(UnitMetricsCaches caches)
-            => new(ItemsOfAnyUnit(), caches, BlackoutPeriods, ThroughputFilter, Clock, Mock.Of<ILogger<UnitThroughput>>());
+            => new(ItemsOfAnyUnit(caches), caches, BlackoutPeriods, ThroughputFilter, Clock, Mock.Of<ILogger<UnitThroughput>>());
 
-        private UnitItems ItemsOfAnyUnit() => new(ItemsOfLeafUnits(), ItemsOfUpperUnits());
+        private UnitItems ItemsOfAnyUnit(UnitMetricsCaches caches) => new(ItemsOfLeafUnits(caches), ItemsOfUpperUnits(caches));
 
-        private LeafUnitItems ItemsOfLeafUnits() => new(WorkItems, WorkItemTransitions, Clock);
+        private LeafUnitItems ItemsOfLeafUnits(UnitMetricsCaches caches)
+            => new(WorkItems, WorkItemTransitions, Clock, caches, Mock.Of<ILogger<LeafUnitItems>>());
 
-        private UpperUnitItems ItemsOfUpperUnits() => new(Features, FeatureTransitions, Clock, ItemSizesWithoutLevels.Read());
+        private UpperUnitItems ItemsOfUpperUnits(UnitMetricsCaches caches)
+            => new(Features, FeatureTransitions, Clock, caches, Mock.Of<ILogger<UpperUnitItems>>());
 
         public static UnitMetricsCaches CachesOfTheirOwn()
         {

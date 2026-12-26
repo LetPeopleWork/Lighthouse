@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Domain;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -8,12 +9,29 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     /// <summary>
     /// The Work Items of a leaf unit and their state changes.
     /// </summary>
-    public class LeafUnitItems(
-        IWorkItemRepository workItems,
-        IWorkItemStateTransitionRepository stateChanges,
-        ILighthouseClock clock)
+    public class LeafUnitItems : ILeafUnitItems
     {
-        private readonly DailyCounts dailyCounts = new(clock);
+        private readonly IWorkItemRepository workItems;
+        private readonly IWorkItemStateTransitionRepository stateChanges;
+        private readonly ILighthouseClock clock;
+        private readonly DailyCounts dailyCounts;
+
+        public LeafUnitItems(
+            IWorkItemRepository workItems,
+            IWorkItemStateTransitionRepository stateChanges,
+            ILighthouseClock clock,
+            UnitMetricsCaches caches,
+            ILogger<LeafUnitItems> logger)
+        {
+            this.workItems = workItems;
+            this.stateChanges = stateChanges;
+            this.clock = clock;
+            dailyCounts = new(clock);
+        }
+
+        public IEnumerable<WorkItem> InProgressOn(Team leafUnit, DateTime day) => [];
+
+        public IReadOnlyList<CycleTimeWorkItem> CycleTimeData(Team leafUnit, DateTime startDate, DateTime endDate, int? definitionId = null) => [];
 
         public IReadOnlyList<WorkItem> Done(Team leafUnit) => workItems.DoneItemsOfTeam(leafUnit.Id);
 
