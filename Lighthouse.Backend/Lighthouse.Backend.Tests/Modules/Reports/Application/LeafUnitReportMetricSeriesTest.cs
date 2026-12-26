@@ -23,6 +23,10 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
 
         private static readonly PercentileValue[] Percentiles = [new(50, 6), new(70, 11), new(85, 21), new(95, 30)];
 
+        private static readonly int[] OneThenNoneInProgress = [1, 0];
+
+        private static readonly int[] AgeOfTheTwoDays = [4, 9];
+
         private Mock<IUnitReader> units = null!;
         private LeafUnitReportMetricSeries subject = null!;
 
@@ -33,11 +37,12 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             units = new Mock<IUnitReader>();
             units.Setup(repository => repository.FindTeam(SharedId)).Returns(team);
 
-            var metrics = new Mock<ITeamMetricsService>();
-            metrics.Setup(service => service.GetCycleTimePercentilesForTeam(team, FirstDay, LastDay)).Returns(Percentiles);
-            metrics.Setup(service => service.GetClosedItemsForTeam(team, FirstDay, LastDay)).Returns([]);
+            var metrics = new Mock<IUnitMetrics>();
+            var items = new Mock<ILeafUnitItems>();
+            metrics.Setup(service => service.CycleTimePercentiles(team, FirstDay, LastDay)).Returns(Percentiles);
+            items.Setup(service => service.ClosedBetween(team, FirstDay, LastDay)).Returns([]);
 
-            subject = new LeafUnitReportMetricSeries(units.Object, metrics.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
+            subject = new LeafUnitReportMetricSeries(units.Object, metrics.Object, Mock.Of<IUnitThroughput>(), items.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
         }
 
         [Test]
@@ -54,11 +59,12 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var team = new Team { Name = "Team Lightspeed", Id = SharedId };
             var finished = new WorkItem { StateCategory = StateCategories.Done, StartedDate = new DateTime(2026, 8, 3, 9, 0, 0, DateTimeKind.Utc), ClosedDate = new DateTime(2026, 8, 5, 9, 0, 0, DateTimeKind.Utc) };
             var stillOpen = new WorkItem { StateCategory = StateCategories.Doing, StartedDate = new DateTime(2026, 8, 3, 9, 0, 0, DateTimeKind.Utc) };
-            var metrics = new Mock<ITeamMetricsService>();
-            metrics.Setup(service => service.GetCycleTimePercentilesForTeam(team, FirstDay, LastDay)).Returns(Percentiles);
-            metrics.Setup(service => service.GetClosedItemsForTeam(team, FirstDay, LastDay)).Returns([finished, stillOpen]);
+            var metrics = new Mock<IUnitMetrics>();
+            var items = new Mock<ILeafUnitItems>();
+            metrics.Setup(service => service.CycleTimePercentiles(team, FirstDay, LastDay)).Returns(Percentiles);
+            items.Setup(service => service.ClosedBetween(team, FirstDay, LastDay)).Returns([finished, stillOpen]);
             units.Setup(repository => repository.FindTeam(SharedId)).Returns(team);
-            var reading = new LeafUnitReportMetricSeries(units.Object, metrics.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
+            var reading = new LeafUnitReportMetricSeries(units.Object, metrics.Object, Mock.Of<IUnitThroughput>(), items.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
 
             var percentiles = reading.CycleTimePercentiles(new ReportOwner(UnitId.ForTeam(SharedId)), Window);
 
@@ -69,15 +75,34 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         public void A_leaf_unit_with_nothing_finished_reads_no_percentiles_and_no_finished_items()
         {
             var leafUnit = new Team { Name = "Team Lightspeed", Id = SharedId };
-            var metrics = new Mock<ITeamMetricsService>();
-            metrics.Setup(service => service.GetCycleTimePercentilesForTeam(leafUnit, FirstDay, LastDay)).Returns([]);
-            metrics.Setup(service => service.GetClosedItemsForTeam(leafUnit, FirstDay, LastDay)).Returns([]);
+            var metrics = new Mock<IUnitMetrics>();
+            var items = new Mock<ILeafUnitItems>();
+            metrics.Setup(service => service.CycleTimePercentiles(leafUnit, FirstDay, LastDay)).Returns([]);
+            items.Setup(service => service.ClosedBetween(leafUnit, FirstDay, LastDay)).Returns([]);
             units.Setup(repository => repository.FindTeam(SharedId)).Returns(leafUnit);
-            var reading = new LeafUnitReportMetricSeries(units.Object, metrics.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
+            var reading = new LeafUnitReportMetricSeries(units.Object, metrics.Object, Mock.Of<IUnitThroughput>(), items.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
 
             var percentiles = reading.CycleTimePercentiles(new ReportOwner(UnitId.ForTeam(SharedId)), Window);
 
             Assert.That(percentiles, Is.EqualTo(new CycleTimePercentiles(0, 0, 0, 0, 0)));
+        }
+
+        [Test]
+        public void The_daily_work_in_progress_and_total_age_are_those_of_the_leaf_unit_over_the_window()
+        {
+            var leafUnit = new Team { Name = "Team Lightspeed", Id = SharedId };
+            units.Setup(repository => repository.FindTeam(SharedId)).Returns(leafUnit);
+            var metrics = new Mock<IUnitMetrics>();
+            metrics.Setup(service => service.WorkInProgressOverTime(leafUnit, FirstDay, LastDay)).Returns(new RunChartData(new Dictionary<int, List<WorkItemBase>> { [0] = [new WorkItem()], [1] = [] }));
+            metrics.Setup(service => service.DailyTotalWorkItemAge(leafUnit, FirstDay, LastDay)).Returns([4, 9]);
+            var reading = new LeafUnitReportMetricSeries(units.Object, metrics.Object, Mock.Of<IUnitThroughput>(), Mock.Of<ILeafUnitItems>(), new FakeLighthouseClock(DateTimeOffset.UtcNow));
+            var owner = new ReportOwner(UnitId.ForTeam(SharedId));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(reading.DailyWorkInProgress(owner, Window), Is.EqualTo(OneThenNoneInProgress));
+                Assert.That(reading.DailyTotalWorkItemAge(owner, Window), Is.EqualTo(AgeOfTheTwoDays));
+            }
         }
 
         [Test]

@@ -26,22 +26,24 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var team = new Team { Name = "Team Lightspeed", Id = SharedId };
             var teams = new Mock<IUnitReader>();
             teams.Setup(reader => reader.FindTeam(SharedId)).Returns(team);
-            var teamMetrics = new Mock<ITeamMetricsService>();
-            teamMetrics.Setup(service => service.GetCycleTimePercentilesForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            var teamMetrics = new Mock<IUnitMetrics>();
+            teamMetrics.Setup(service => service.CycleTimePercentiles(team, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns([new PercentileValue(50, 1), new PercentileValue(70, 2), new PercentileValue(85, 3), new PercentileValue(95, 4)]);
-            teamMetrics.Setup(service => service.GetClosedItemsForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
+            var leafItems = new Mock<ILeafUnitItems>();
+            leafItems.Setup(service => service.ClosedBetween(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
 
             var portfolio = new Portfolio { Name = "Apollo", Id = SharedId };
             var portfolios = new Mock<IUnitReader>();
             portfolios.Setup(reader => reader.FindUpperUnit(SharedId)).Returns(portfolio);
-            var portfolioMetrics = new Mock<IUpperUnitMetricsService>();
-            portfolioMetrics.Setup(service => service.GetCycleTimePercentilesForPortfolio(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            var portfolioMetrics = new Mock<IUnitMetrics>();
+            portfolioMetrics.Setup(service => service.CycleTimePercentiles(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns([new PercentileValue(50, 10), new PercentileValue(70, 20), new PercentileValue(85, 30), new PercentileValue(95, 40)]);
-            portfolioMetrics.Setup(service => service.GetCycleTimeDataForPortfolio(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
+            var upperItems = new Mock<IUpperUnitItems>();
+            upperItems.Setup(service => service.ClosedBetween(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
 
             subject = new ReportMetricSeriesByOwner(
-                new LeafUnitReportMetricSeries(teams.Object, teamMetrics.Object, clock),
-                new UpperUnitReportMetricSeries(portfolios.Object, portfolioMetrics.Object, clock));
+                new LeafUnitReportMetricSeries(teams.Object, teamMetrics.Object, Mock.Of<IUnitThroughput>(), leafItems.Object, clock),
+                new UpperUnitReportMetricSeries(portfolios.Object, portfolioMetrics.Object, Mock.Of<IUnitThroughput>(), upperItems.Object, clock));
         }
 
         [Test]
