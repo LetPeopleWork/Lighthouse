@@ -61,6 +61,7 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
                 outcome.Code is null ? null : ReportRefusalReasons.Of(outcome.Code)))]);
         }
 
+        // Taken from the request's services, because only there has it been said who asks.
         private static IReportCallerRights RightsOf(IResolverContext context)
             => context.RequestServices.GetRequiredService<IReportCallerRights>();
     }
