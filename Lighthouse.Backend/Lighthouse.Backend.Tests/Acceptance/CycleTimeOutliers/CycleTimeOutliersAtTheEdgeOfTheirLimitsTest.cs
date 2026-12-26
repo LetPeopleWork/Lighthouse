@@ -177,7 +177,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.CycleTimeOutliers
         private OutlierVerdict WhenTheOutliersAreAskedFor(Team team, DateTime rangeEnd, int? definitionId)
         {
             using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<ITeamMetricsService>().GetCycleTimeOutliers(team, RangeStart, rangeEnd, definitionId);
+            return scope.ServiceProvider.GetRequiredService<IUnitMetrics>().CycleTimeOutliers(team, RangeStart, rangeEnd, definitionId);
         }
 
         private static void RegisterTheMetricsAsTheProductBuildsThem(IServiceCollection services)

@@ -61,6 +61,19 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
         public UnitThroughput ForThroughput() => ThroughputRememberedIn(CachesOfTheirOwn());
 
+        /// <summary>Every answer about a unit over one memory, for a test that asks several of them about the same items.</summary>
+        public UnitAnswers OverOneMemory()
+        {
+            var caches = CachesOfTheirOwn();
+
+            return new UnitAnswers(
+                ForAnyUnitRememberedIn(caches),
+                ItemsOfLeafUnits(caches),
+                ItemsOfUpperUnits(caches),
+                ThroughputRememberedIn(caches),
+                SizesRememberedIn(caches));
+        }
+
         public TeamMetricsService ForLeafUnits()
         {
             var caches = CachesOfTheirOwn();
@@ -159,4 +172,11 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return new UnitMetricsCaches(new Cache<string, object>(), settings.Object);
         }
     }
+
+    public sealed record UnitAnswers(
+        UnitMetrics Metrics,
+        LeafUnitItems LeafUnitItems,
+        UpperUnitItems UpperUnitItems,
+        UnitThroughput Throughput,
+        UnitSizeMetrics Sizes);
 }

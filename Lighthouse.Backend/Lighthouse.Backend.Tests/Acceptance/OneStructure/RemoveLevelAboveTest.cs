@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
@@ -586,17 +587,18 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             using var scope = harness.NewScope();
             var services = scope.ServiceProvider;
             var team = services.GetRequiredService<IRepository<Team>>().GetAll().Single(candidate => candidate.Name == name);
-            var metrics = services.GetRequiredService<ITeamMetricsService>();
+            var metrics = services.GetRequiredService<IUnitMetrics>();
+            var throughputs = services.GetRequiredService<IUnitThroughput>();
             var end = Today.ToDateTime(TimeOnly.MinValue);
             var start = end.AddDays(-29);
-            var throughput = metrics.GetThroughputForTeam(team, start, end);
+            var throughput = throughputs.Of(team, start, end);
             var forecast = services.GetRequiredService<IForecastService>().When(team, 10).GetAwaiter().GetResult();
             return
             [
                 $"throughput per day {string.Join(",", throughput.CountPerDay)}",
-                $"total Work Item Age {metrics.GetTotalWorkItemAge(team, end)}",
-                $"Work Item Age percentiles {string.Join(",", metrics.GetWorkItemAgePercentilesForTeam(team, end).Select(value => $"{value.Percentile}:{value.Value}"))}",
-                $"cycle time percentiles {string.Join(",", metrics.GetCycleTimePercentilesForTeam(team, start, end).Select(value => $"{value.Percentile}:{value.Value}"))}",
+                $"total Work Item Age {metrics.TotalWorkItemAge(team, end)}",
+                $"Work Item Age percentiles {string.Join(",", metrics.WorkItemAgePercentiles(team, end).Select(value => $"{value.Percentile}:{value.Value}"))}",
+                $"cycle time percentiles {string.Join(",", metrics.CycleTimePercentiles(team, start, end).Select(value => $"{value.Percentile}:{value.Value}"))}",
                 $"When forecast for 10 items {string.Join(",", TheFourPercentiles.Select(forecast.GetProbability))}",
             ];
         }

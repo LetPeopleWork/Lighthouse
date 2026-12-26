@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Services.Interfaces;
@@ -75,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [TestCaseSource(nameof(EachZone))]
         public void A_Portfolio_s_Cycle_Time_data_holds_the_Features_closed_in_the_range(string zone, string[] closedInTheRange)
         {
-            var features = PortfolioMetrics(zone).GetCycleTimeDataForPortfolio(portfolio, FirstDay, LastDay);
+            var features = UpperUnits(zone).UpperUnitItems.ClosedBetween(portfolio, FirstDay, LastDay);
 
             Assert.That(features.Select(f => f.Name), Is.EquivalentTo(closedInTheRange));
         }
@@ -83,7 +84,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [TestCaseSource(nameof(EachZone))]
         public void A_Portfolio_s_Feature_Size_chart_holds_the_Features_closed_in_the_range_and_every_open_one(string zone, string[] closedInTheRange)
         {
-            var features = PortfolioMetrics(zone).GetAllFeaturesForSizeChart(portfolio, FirstDay, LastDay);
+            var features = UpperUnits(zone).Sizes.ForSizeChart(portfolio, FirstDay, LastDay);
 
             Assert.That(features.Select(f => f.Name), Is.EquivalentTo(closedInTheRange.Concat([StillToDo, InProgress])));
         }
@@ -95,7 +96,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [TestCase(Auckland, 1, 3, 3, 3)]
         public void A_Portfolio_s_size_percentiles_come_from_the_Features_closed_in_the_range(string zone, int p50, int p70, int p85, int p95)
         {
-            var percentiles = PortfolioMetrics(zone).GetSizePercentilesForPortfolio(portfolio, FirstDay, LastDay);
+            var percentiles = UpperUnits(zone).Sizes.Percentiles(portfolio, FirstDay, LastDay);
 
             Assert.That(
                 percentiles.ToDictionary(percentile => percentile.Percentile, percentile => percentile.Value),
@@ -105,12 +106,12 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [TestCaseSource(nameof(EachZone))]
         public void A_Team_s_closed_Work_Items_are_the_ones_closed_in_the_range(string zone, string[] closedInTheRange)
         {
-            var workItems = TeamMetrics(zone).GetClosedItemsForTeam(team, FirstDay, LastDay);
+            var workItems = LeafUnits(zone).LeafUnitItems.ClosedBetween(team, FirstDay, LastDay);
 
             Assert.That(workItems.Select(i => i.Name), Is.EquivalentTo(closedInTheRange));
         }
 
-        private UpperUnitMetricsService PortfolioMetrics(string zone)
+        private UnitAnswers UpperUnits(string zone)
         {
             var features = Universe.Select(AFeatureOfThePortfolio).ToList();
 
@@ -124,17 +125,17 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Features = featureRepository.Object,
                 FeatureTransitions = featureTransitionRepository.Object,
                 Clock = ClockIn(zone),
-            }.ForUpperUnits();
+            }.OverOneMemory();
         }
 
-        private TeamMetricsService TeamMetrics(string zone)
+        private UnitAnswers LeafUnits(string zone)
         {
             var workItems = Universe.Select(AWorkItemOfTheTeam).ToList();
 
             var workItemRepository = new Mock<IWorkItemRepository>();
             workItemRepository.AnswersTeamReadsFrom(workItems);
 
-            return new MetricsServiceBuilder { WorkItems = workItemRepository.Object, Clock = ClockIn(zone) }.ForLeafUnits();
+            return new MetricsServiceBuilder { WorkItems = workItemRepository.Object, Clock = ClockIn(zone) }.OverOneMemory();
         }
 
         private Feature AFeatureOfThePortfolio((string Name, StateCategories State, DateTime? ClosedAt, int Size) item)

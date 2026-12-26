@@ -102,8 +102,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             GivenALeafUnitThatFinished((new(2026, 7, 4), "Story", 3), (new(2026, 7, 6), "Bug", 2));
 
             using var scope = harness.NewScope();
-            var throughput = scope.ServiceProvider.GetRequiredService<ITeamMetricsService>()
-                .GetThroughputForTeam(TheLeafUnit(scope), Start, End, ThroughputFilterMode.SkipFilter);
+            var throughput = scope.ServiceProvider.GetRequiredService<IUnitThroughput>()
+                .Of(TheLeafUnit(scope), Start, End, ThroughputFilterMode.SkipFilter);
 
             Assert.That(throughput.Total, Is.EqualTo(5));
         }

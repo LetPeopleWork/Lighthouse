@@ -395,11 +395,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
         {
             using var scope = harness.NewScope();
             var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(teamId)!;
-            var metrics = scope.ServiceProvider.GetRequiredService<ITeamMetricsService>();
+            var metrics = scope.ServiceProvider.GetRequiredService<IUnitMetrics>();
+            var throughputs = scope.ServiceProvider.GetRequiredService<IUnitThroughput>();
+            var workOnFeatures = scope.ServiceProvider.GetRequiredService<IWorkOnFeatures>();
 
             return (
-                metrics.GetThroughputForTeam(team, ThroughputFrom, ThroughputUntil).Total,
-                [.. metrics.GetInProgressFeatureReferences(team, FeaturesInProgressOn).Select(reference => reference ?? "-").Order(StringComparer.Ordinal)]);
+                throughputs.Of(team, ThroughputFrom, ThroughputUntil).Total,
+                [.. workOnFeatures.InProgressReferences(team, FeaturesInProgressOn).Select(reference => reference ?? "-").Order(StringComparer.Ordinal)]);
         }
 
         private T Read<T>(Func<LighthouseAppContext, T> query)

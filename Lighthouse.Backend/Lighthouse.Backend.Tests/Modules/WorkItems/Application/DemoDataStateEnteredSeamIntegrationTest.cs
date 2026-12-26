@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Factories;
 using Lighthouse.Backend.Models;
@@ -60,11 +61,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var windowStart = DateTime.UtcNow.Date.AddDays(-90);
             var windowEnd = DateTime.UtcNow.Date;
 
-            var teamBands = GetTeamMetricsService().GetAgeInStatePercentilesForTeam(team, windowStart, windowEnd).ToList();
-            var teamCycleTime = GetTeamMetricsService().GetCycleTimePercentilesForTeam(team, windowStart, windowEnd).ToList();
+            var teamBands = GetUnitMetrics().AgeInStatePercentiles(team, windowStart, windowEnd).ToList();
+            var teamCycleTime = GetUnitMetrics().CycleTimePercentiles(team, windowStart, windowEnd).ToList();
 
-            var portfolioBands = GetPortfolioMetricsService().GetAgeInStatePercentilesForPortfolio(portfolio, windowStart, windowEnd).ToList();
-            var portfolioCycleTime = GetPortfolioMetricsService().GetCycleTimePercentilesForPortfolio(portfolio, windowStart, windowEnd).ToList();
+            var portfolioBands = GetUnitMetrics().AgeInStatePercentiles(portfolio, windowStart, windowEnd).ToList();
+            var portfolioCycleTime = GetUnitMetrics().CycleTimePercentiles(portfolio, windowStart, windowEnd).ToList();
 
             using (Assert.EnterMultipleScope())
             {
@@ -182,14 +183,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             return ServiceProvider.GetService<IWorkTrackingSystemFactory>() ?? throw new InvalidOperationException("Could not resolve Work Tracking System Factory");
         }
 
-        private ITeamMetricsService GetTeamMetricsService()
+        private IUnitMetrics GetUnitMetrics()
         {
-            return ServiceProvider.GetService<ITeamMetricsService>() ?? throw new InvalidOperationException("Could not resolve Team Metrics Service");
-        }
-
-        private IUpperUnitMetricsService GetPortfolioMetricsService()
-        {
-            return ServiceProvider.GetService<IUpperUnitMetricsService>() ?? throw new InvalidOperationException("Could not resolve Portfolio Metrics Service");
+            return ServiceProvider.GetService<IUnitMetrics>() ?? throw new InvalidOperationException("Could not resolve the unit metrics");
         }
 
         private WorkItemRefreshTestBuilder CreateSubject(IWorkItemQueryOwner owner)

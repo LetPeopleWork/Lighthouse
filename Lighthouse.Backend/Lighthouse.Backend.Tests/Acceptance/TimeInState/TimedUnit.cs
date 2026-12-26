@@ -119,73 +119,64 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
 
         public CumulativeStateTimeDto Bars(IReadOnlyList<int>? itemIds = null, int? definitionId = null)
             => Ask(
-                (service, team) => service.GetCumulativeStateTimeForTeam(team, Start, End, itemIds, definitionId),
-                (service, portfolio) => service.GetCumulativeStateTimeForPortfolio(portfolio, Start, End, itemIds, definitionId));
+                (services, unit) => services.GetRequiredService<IUnitMetrics>().CumulativeStateTime(unit, Start, End, itemIds, definitionId));
 
         public CumulativeStateTimeItemsDto ItemsIn(string state)
             => Ask(
-                (service, team) => service.GetCumulativeStateTimeItemsForTeam(team, state, Start, End),
-                (service, portfolio) => service.GetCumulativeStateTimeItemsForPortfolio(portfolio, state, Start, End));
+                (services, unit) => services.GetRequiredService<IUnitMetrics>().CumulativeStateTimeItems(unit, state, Start, End));
 
         public IReadOnlyList<string> Candidates()
             => [.. Ask(
-                (service, team) => service.GetCumulativeStateTimeCandidatesForTeam(team, Start, End),
-                (service, portfolio) => service.GetCumulativeStateTimeCandidatesForPortfolio(portfolio, Start, End)).Items.Select(item => item.ReferenceId)];
+                (services, unit) => services.GetRequiredService<IUnitMetrics>().CumulativeStateTimeCandidates(unit, Start, End)).Items.Select(item => item.ReferenceId)];
 
         public FlowEfficiencyInfoDto FlowEfficiency()
             => Ask(
-                (service, team) => service.GetFlowEfficiencyInfoForTeam(team, Start, End),
-                (service, portfolio) => service.GetFlowEfficiencyInfoForPortfolio(portfolio, Start, End));
+                (services, unit) => services.GetRequiredService<IUnitMetrics>().FlowEfficiency(unit, Start, End));
 
         public IReadOnlyList<AgeInStatePercentilesDto> AgeInState()
             => [.. Ask(
-                (service, team) => service.GetAgeInStatePercentilesForTeam(team, Start, End),
-                (service, portfolio) => service.GetAgeInStatePercentilesForPortfolio(portfolio, Start, End))];
+                (services, unit) => services.GetRequiredService<IUnitMetrics>().AgeInStatePercentiles(unit, Start, End))];
 
         /// <summary>The state an item in progress on <paramref name="day"/> is shown in when that day is asked about.</summary>
         public string StateOn(DateTime day, string reference)
             => Ask(
-                (service, team) => service.GetWipSnapshotForTeam(team, day).Single(item => item.ReferenceId == reference).State,
-                (service, portfolio) => service.GetFeatureStatesAsOf(
-                    portfolio, [.. service.GetInProgressFeaturesForPortfolio(portfolio, day)], day)[IdOf(reference)].State);
+                (services, team) => services.GetRequiredService<ILeafUnitItems>().InProgressOn(team, day).Single(item => item.ReferenceId == reference).State,
+                (services, portfolio) =>
+                {
+                    var items = services.GetRequiredService<IUpperUnitItems>();
+                    return items.StatesOn(day, portfolio, [.. items.InProgressOn(portfolio, day)])[IdOf(reference)].State;
+                });
 
         public IReadOnlyDictionary<string, IReadOnlyDictionary<int, int>> CycleTimeData(int? definitionId = null)
             => Ask<IReadOnlyDictionary<string, IReadOnlyDictionary<int, int>>>(
-                (service, team) => service.GetCycleTimeDataForTeam(team, Start, End, definitionId)
+                (services, team) => services.GetRequiredService<ILeafUnitItems>().CycleTimeData(team, Start, End, definitionId)
                     .ToDictionary(entry => entry.WorkItem.ReferenceId, entry => (IReadOnlyDictionary<int, int>)DaysByDefinition(entry.NamedCycleTimes)),
-                (service, portfolio) => service.GetNamedCycleTimeDataForPortfolio(portfolio, Start, End, definitionId)
+                (services, portfolio) => services.GetRequiredService<IUpperUnitItems>().CycleTimeData(portfolio, Start, End, definitionId)
                     .ToDictionary(entry => entry.Feature.ReferenceId, entry => (IReadOnlyDictionary<int, int>)DaysByDefinition(entry.NamedCycleTimes)));
 
         public IReadOnlyDictionary<string, int> DefaultCycleTimes()
             => Ask<IReadOnlyDictionary<string, int>>(
-                (service, team) => service.GetCycleTimeDataForTeam(team, Start, End)
+                (services, team) => services.GetRequiredService<ILeafUnitItems>().CycleTimeData(team, Start, End)
                     .ToDictionary(entry => entry.WorkItem.ReferenceId, entry => entry.WorkItem.CycleTime(zone)),
-                (service, portfolio) => service.GetNamedCycleTimeDataForPortfolio(portfolio, Start, End)
+                (services, portfolio) => services.GetRequiredService<IUpperUnitItems>().CycleTimeData(portfolio, Start, End)
                     .ToDictionary(entry => entry.Feature.ReferenceId, entry => entry.Feature.CycleTime(zone)));
 
         public Throughput Throughput()
             => Ask(
-                (service, team) => service.GetThroughputForTeam(team, Start, End),
-                (service, portfolio) => service.GetThroughputForPortfolio(portfolio, Start, End));
+                (services, unit) => services.GetRequiredService<IUnitThroughput>().Of(unit, Start, End));
 
         public IReadOnlyList<int> CycleTimePercentiles(int? definitionId = null)
-            => [.. Ask(
-                (service, team) => definitionId.HasValue
-                    ? service.GetNamedCycleTimePercentilesForTeam(team, Start, End, definitionId.Value)
-                    : service.GetCycleTimePercentilesForTeam(team, Start, End),
-                (service, portfolio) => definitionId.HasValue
-                    ? service.GetNamedCycleTimePercentilesForPortfolio(portfolio, Start, End, definitionId.Value)
-                    : service.GetCycleTimePercentilesForPortfolio(portfolio, Start, End)).Select(entry => entry.Value)];
+            => [.. Ask((services, unit) => definitionId.HasValue
+                ? services.GetRequiredService<IUnitMetrics>().NamedCycleTimePercentiles(unit, Start, End, definitionId.Value)
+                : services.GetRequiredService<IUnitMetrics>().CycleTimePercentiles(unit, Start, End)).Select(entry => entry.Value)];
 
         public CycleTimePercentilesInfoDto PercentilesInfo(int? definitionId = null, DateTime? from = null, DateTime? to = null)
             => Ask(
-                (service, team) => service.GetCycleTimePercentilesInfoForTeam(team, from ?? Start, to ?? End, definitionId),
-                (service, portfolio) => service.GetCycleTimePercentilesInfoForPortfolio(portfolio, from ?? Start, to ?? End, definitionId));
+                (services, unit) => services.GetRequiredService<IUnitMetrics>().CycleTimePercentilesComparison(unit, from ?? Start, to ?? End, definitionId));
 
         public FeatureSizePercentilesInfoDto SizePercentilesInfo()
             => Ask(
-                (service, team) => service.GetFeatureSizePercentilesInfoForTeam(team, Start, End),
-                (service, portfolio) => service.GetFeatureSizePercentilesInfoForPortfolio(portfolio, Start, End));
+                (services, unit) => services.GetRequiredService<IUnitSizeMetrics>().PercentilesComparison(unit, Start, End));
 
         public void ClosedFeatureOfSize(string reference, DateTime closedAt, int size)
         {
@@ -233,15 +224,18 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
         private static Dictionary<int, int> DaysByDefinition(IReadOnlyList<NamedCycleTimeValue> values)
             => values.ToDictionary(value => value.DefinitionId, value => value.Days);
 
+        private TAnswer Ask<TAnswer>(Func<IServiceProvider, Unit, TAnswer> question)
+            => Ask(question, question);
+
         private TAnswer Ask<TAnswer>(
-            Func<ITeamMetricsService, Team, TAnswer> leaf,
-            Func<IUpperUnitMetricsService, Portfolio, TAnswer> upper)
+            Func<IServiceProvider, Team, TAnswer> leaf,
+            Func<IServiceProvider, Portfolio, TAnswer> upper)
         {
             using var scope = harness.NewScope();
             var services = scope.ServiceProvider;
             return level == UnitLevel.Leaf
-                ? leaf(services.GetRequiredService<ITeamMetricsService>(), services.GetRequiredService<IRepository<Team>>().GetById(unitId)!)
-                : upper(services.GetRequiredService<IUpperUnitMetricsService>(), services.GetRequiredService<IRepository<Portfolio>>().GetById(unitId)!);
+                ? leaf(services, services.GetRequiredService<IRepository<Team>>().GetById(unitId)!)
+                : upper(services, services.GetRequiredService<IRepository<Portfolio>>().GetById(unitId)!);
         }
 
         private void Store(string reference, string firstState, DateTime startedIn, Move[] moves, Action<WorkItemBase> change, int? otherUnitId)

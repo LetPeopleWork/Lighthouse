@@ -279,13 +279,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.CycleTimeOutliers
         private OutlierVerdict WhenTheOutliersAreAskedFor(Team team, DateTime rangeEnd, int? definitionId)
         {
             using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<ITeamMetricsService>().GetCycleTimeOutliers(team, RangeStart, rangeEnd, definitionId);
+            return scope.ServiceProvider.GetRequiredService<IUnitMetrics>().CycleTimeOutliers(team, RangeStart, rangeEnd, definitionId);
         }
 
         private OutlierVerdict WhenThePortfoliosOutliersAreAskedFor(Portfolio portfolio, DateTime rangeEnd)
         {
             using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>().GetCycleTimeOutliers(portfolio, RangeStart, rangeEnd, null);
+            return scope.ServiceProvider.GetRequiredService<IUnitMetrics>().CycleTimeOutliers(portfolio, RangeStart, rangeEnd, null);
         }
 
         private static void ThenThereAreNoLimitsAndNoOutliers(OutlierVerdict verdict)
