@@ -75,7 +75,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "API/UpperUnitCollectionEndpoints.cs",
             "API/TeamMetricsController.cs",
             "Modules/Access/Application/ApiKeyService.cs",
-            "Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs",
             "Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs",
             "Modules/Forecasting/Application/ForecastService.cs",
             "Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs",
