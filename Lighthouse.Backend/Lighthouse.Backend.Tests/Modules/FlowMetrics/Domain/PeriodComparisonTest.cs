@@ -84,6 +84,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
                 Assert.That((cycleTimes.MetricLabel, cycleTimes.CurrentLabel, cycleTimes.PreviousLabel),
                     Is.EqualTo(("Cycle Time Percentiles", CurrentRange, PreviousRange)));
                 Assert.That(sizes.MetricLabel, Is.EqualTo("Feature Size Percentiles"));
+                Assert.That(PeriodComparison.BuildFeatureSizePercentilesInfoDto(
+                    previous, previous, CurrentStart, CurrentEnd, PreviousStart, PreviousEnd).Comparison.Direction, Is.EqualTo("flat"));
                 Assert.That(cycleTimes.DetailRows, Is.EqualTo(new List<TrendDetailRowDto> { new("50th", "4", "7"), new("85th", "9", "–") }));
             }
         }

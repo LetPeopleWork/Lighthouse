@@ -86,11 +86,6 @@
         "ceiling_seconds": 40
       },
       {
-        "unit": "Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize.Slice01TeamFeatureSizeTest",
-        "reason": "boots the app in a test host and creates and seeds a database for every scenario",
-        "ceiling_seconds": 40
-      },
-      {
         "unit": "Lighthouse.Backend.Tests.API.Integration.Dependencies.Slice02DependencyDetailTest",
         "reason": "boots the app in a test host and creates and seeds a database for every scenario",
         "ceiling_seconds": 38

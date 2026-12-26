@@ -1421,7 +1421,7 @@ describe("Work Item Age Band column", () => {
 //
 // Zenith published a ten-day target. The risks below are what the endpoint answered for these items
 // and this window; how they were computed is the backend's promise, pinned in
-// Lighthouse.Backend.Tests/API/Integration/SleRisk/. Here the only question is what a coach sees, and
+// Lighthouse.Backend.Tests/Modules/FlowMetrics/. Here the only question is what a coach sees, and
 // whether they can order and carry out the list by it.
 const riskByReference: Record<string, number | undefined> = {
 	"ZEN-388": 100,

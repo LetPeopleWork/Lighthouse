@@ -37,7 +37,6 @@ SHIPPED_BACKEND_CEILINGS = {
     "Platform.Encryption.ReadableSecretsNotOnTheActiveKeyTests": 46,
     "Integration.Containers.BlockedDurationMigrationTests": 45,
     "API.Integration.FasterUpdates.Slice03JiraCloudPortfolioDeltaTest": 40,
-    "API.Integration.TeamFeatureSize.Slice01TeamFeatureSizeTest": 40,
     "API.Integration.Dependencies.Slice02DependencyDetailTest": 38,
     "API.Integration.Refinement.Slice13ReadinessTest": 37,
     "Modules.TrackerIntegration.Adapters.Connectors.Jira.JiraWorkTrackingConnectorTest": 127,

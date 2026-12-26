@@ -66,10 +66,11 @@ namespace Lighthouse.Backend.Tests.API
                 .Returns([]);
         }
 
-        [Test]
-        public void Controller_HasTeamReadRbacGuardAttribute()
+        [TestCase(typeof(TeamMetricsController))]
+        [TestCase(typeof(TeamFeatureSizeMetricsController))]
+        public void Controller_HasTeamReadRbacGuardAttribute(Type controller)
         {
-            var attribute = typeof(TeamMetricsController)
+            var attribute = controller
                 .GetCustomAttributes(typeof(RbacGuardAttribute), inherit: true)
                 .Cast<RbacGuardAttribute>()
                 .SingleOrDefault();
@@ -375,6 +376,29 @@ namespace Lighthouse.Backend.Tests.API
 
             var answer = (TeamFeaturesDto)((OkObjectResult)response.Result!).Value!;
             Assert.That(answer.Items.Select(item => item.Size), Is.EqualTo([3]));
+        }
+
+        [Test]
+        public async Task The_size_answers_of_a_leaf_unit_refuse_a_period_that_ends_before_it_starts_and_a_unit_nobody_has()
+        {
+            var day = TestToday.Clock.TodayAsUtcMidnight;
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(new Team { Id = 1, Name = "Atlas", StoredOn = new WorkTrackingSystemConnection() });
+            var subject = CreateSizeChartSubject();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That((await subject.GetAllFeaturesForSizeChart(1, day, day.AddDays(-1))).Result, Is.InstanceOf<BadRequestObjectResult>());
+                Assert.That(subject.GetSizePercentiles(1, day, day.AddDays(-1)).Result, Is.InstanceOf<BadRequestObjectResult>());
+                Assert.That(subject.GetFeatureSizePercentilesInfo(1, day, day.AddDays(-1)).Result, Is.InstanceOf<BadRequestObjectResult>());
+
+                Assert.That((await subject.GetAllFeaturesForSizeChart(1337, day, day)).Result, Is.InstanceOf<NotFoundResult>());
+                Assert.That(subject.GetSizePercentiles(1337, day, day).Result, Is.InstanceOf<NotFoundResult>());
+                Assert.That(subject.GetFeatureSizePercentilesInfo(1337, day, day).Result, Is.InstanceOf<NotFoundResult>());
+
+                Assert.That((await subject.GetAllFeaturesForSizeChart(1, day, day)).Result, Is.InstanceOf<OkObjectResult>(), "A single day is a valid range.");
+                Assert.That(subject.GetSizePercentiles(1, day, day).Result, Is.InstanceOf<OkObjectResult>(), "A single day is a valid range.");
+                Assert.That(subject.GetFeatureSizePercentilesInfo(1, day, day).Result, Is.InstanceOf<OkObjectResult>(), "A single day is a valid range.");
+            }
         }
 
         [Test]
