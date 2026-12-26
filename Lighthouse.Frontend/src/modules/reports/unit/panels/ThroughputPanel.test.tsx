@@ -2,7 +2,8 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { readingOf } from "../../../../tests/ReportsTestKit";
 import type { IReportMetric, IReportValue } from "../../models/Report";
-import ThroughputPanel from "./ThroughputPanel";
+import { SPREAD_LINES } from "./DailySpreadPanel";
+import ThroughputPanel, { CHANGE_LINES } from "./ThroughputPanel";
 import { DASH } from "./thenNowComparison";
 import WipPanel from "./WipPanel";
 import WorkItemAgePanel from "./WorkItemAgePanel";
@@ -26,6 +27,7 @@ const aThroughputPanel = (metric: IReportMetric) =>
 		<ThroughputPanel
 			title="Throughput"
 			metric={metric}
+			lines={CHANGE_LINES}
 			workItem="Work Item"
 			workItems="Work Items"
 			directionOfGood="higher"
@@ -198,6 +200,7 @@ describe("the WIP and Total Work Item Age panels, which keep their look for a va
 				<Panel
 					title={title}
 					metric={{ atThen: ZERO_SPREAD, atNow: ZERO_SPREAD }}
+					lines={SPREAD_LINES}
 					workItem="Work Item"
 					workItems="Work Items"
 					directionOfGood="lower"

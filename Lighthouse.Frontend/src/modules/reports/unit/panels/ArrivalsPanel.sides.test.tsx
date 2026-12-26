@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { aDash, shown } from "../../../../tests/ReportsTestKit";
 import type { IReportMetric } from "../../models/Report";
-import ArrivalsPanel from "./ArrivalsPanel";
+import ArrivalsPanel, { ARRIVALS_CHANGE_LINES } from "./ArrivalsPanel";
 import ThenNowPanelFrame from "./ThenNowPanelFrame";
 
 const segment = (name: "then" | "now" | "change") =>
@@ -18,6 +18,7 @@ const renderPanel = (metric: IReportMetric) =>
 		<ArrivalsPanel
 			title="Arrivals"
 			metric={metric}
+			lines={ARRIVALS_CHANGE_LINES}
 			workItem="Work Item"
 			workItems="Work Items"
 			directionOfGood="lower"

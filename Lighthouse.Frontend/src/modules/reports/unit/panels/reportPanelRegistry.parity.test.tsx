@@ -6,7 +6,10 @@ import type {
 	IReportValue,
 	ReportMetricKey,
 } from "../../models/Report";
-import { reportPanelRegistry } from "./reportPanelRegistry";
+import {
+	type ReportPanelDefinition,
+	reportPanelRegistry,
+} from "./reportPanelRegistry";
 import { DASH, lineComparisonsOf } from "./thenNowComparison";
 
 const aValue = (value: number): IReportValue => ({
@@ -68,6 +71,7 @@ describe("every panel in the registry", () => {
 				<Panel
 					title="A panel"
 					metric={MIXED}
+					lines={definition.changeLines}
 					workItem="Work Item"
 					workItems="Work Items"
 					directionOfGood={definition.directionOfGood}
@@ -89,6 +93,48 @@ describe("every panel in the registry", () => {
 	);
 });
 
+describe("a panel handed one of its lines", () => {
+	it.each<[ReportMetricKey, string, string[]]>([
+		[
+			"cycle-time",
+			"p85",
+			["Then 85th 21 days", "Now 85th 12 days", "Change 85th: 9 days (−43 %)"],
+		],
+		[
+			"throughput",
+			"total",
+			[
+				"Then Total 52 Work Items",
+				"Now Total 65 Work Items",
+				"Change total: 13 (+25 %)",
+			],
+		],
+		[
+			"wip",
+			"median",
+			["Then Median 9", "Now Median 10", "Change Median: 1 (+11 %)"],
+		],
+	])("draws only that line on the %s panel: %s", (key, only, readings) => {
+		const definition: ReportPanelDefinition = reportPanelRegistry[key];
+		const Panel = definition.component;
+		render(
+			<Panel
+				title="A panel"
+				metric={MIXED}
+				lines={definition.changeLines.filter((line) => line.key === only)}
+				workItem="Work Item"
+				workItems="Work Items"
+				directionOfGood={definition.directionOfGood}
+			/>,
+		);
+
+		const segments = document.querySelectorAll<HTMLElement>("[data-segment]");
+		expect(Array.from(segments, (segment) => readingOf(segment))).toEqual(
+			readings,
+		);
+	});
+});
+
 describe("the Throughput panel for a read of 0 on both sides", () => {
 	it("draws no change mark where the summary tallies no change on both its lines", () => {
 		const ZERO: IReportMetric = {
@@ -101,6 +147,7 @@ describe("the Throughput panel for a read of 0 on both sides", () => {
 			<Panel
 				title="A panel"
 				metric={ZERO}
+				lines={definition.changeLines}
 				workItem="Work Item"
 				workItems="Work Items"
 				directionOfGood={definition.directionOfGood}

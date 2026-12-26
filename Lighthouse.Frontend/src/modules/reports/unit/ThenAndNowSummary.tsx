@@ -3,6 +3,7 @@ import type React from "react";
 import { Fragment } from "react";
 import { useTerminology } from "../../../services/TerminologyContext";
 import type {
+	IReport,
 	IReportMetric,
 	IThenAndNow,
 	ReportMetricKey,
@@ -57,11 +58,11 @@ const SummaryChange: React.FC<{
  * Each side's window, its length and how many Work Items closed in it, so two windows of different lengths are not
  * misread, and which of the shown metrics changed, so a reader knows before the first panel.
  */
-const ThenAndNowSummary: React.FC<{
-	readonly thenAndNow: IThenAndNow;
-	readonly shownMetricKeys: readonly ReportMetricKey[];
-}> = ({ thenAndNow, shownMetricKeys }) => {
+const ThenAndNowSummary: React.FC<{ readonly report: IReport }> = ({
+	report,
+}) => {
 	const { getTerm } = useTerminology();
+	const { thenAndNow, shownMetricKeys } = report;
 	const throughput: IReportMetric | null | undefined =
 		thenAndNow.metrics.throughput;
 	const cycleTime: IReportMetric | null | undefined =

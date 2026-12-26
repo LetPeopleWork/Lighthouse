@@ -121,6 +121,7 @@ const SPACER_ROWS = Array.from({ length: ROWS_ABOVE_THE_GAP }, (_, row) => row);
 const ArrivalsPanel: React.FC<Readonly<ReportPanelProps>> = ({
 	title,
 	metric,
+	lines,
 	workItems,
 	directionOfGood,
 }) => (
@@ -149,7 +150,7 @@ const ArrivalsPanel: React.FC<Readonly<ReportPanelProps>> = ({
 				))}
 				<LineChanges
 					metric={metric}
-					lines={ARRIVALS_CHANGE_LINES}
+					lines={lines}
 					directionOfGood={directionOfGood}
 					magnitudeText={perDayText}
 				/>

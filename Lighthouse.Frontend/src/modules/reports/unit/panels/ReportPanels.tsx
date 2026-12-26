@@ -27,6 +27,7 @@ const ReportPanels: React.FC<{ readonly report: IReport }> = ({ report }) => {
 				key={key}
 				title={panel.titleOf(getTerm)}
 				metric={metric}
+				lines={panel.changeLines}
 				workItem={workItem}
 				workItems={workItems}
 				directionOfGood={panel.directionOfGood}

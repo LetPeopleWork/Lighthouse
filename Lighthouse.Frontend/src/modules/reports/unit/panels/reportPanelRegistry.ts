@@ -9,10 +9,20 @@ import type { ChangeLine, DirectionOfGood } from "./thenNowComparison";
 import WipPanel from "./WipPanel";
 import WorkItemAgePanel from "./WorkItemAgePanel";
 
+/** A line a panel draws on both sides and judges in its change column. */
+export interface ReportPanelLine extends ChangeLine {
+	/** Leads the line on each side. */
+	readonly icon?: React.ReactNode;
+	/** Colours the value; without it the value reads in the text's own colour. */
+	readonly colour?: string;
+}
+
 /** Everything a panel draws comes in through its props, so the same props always draw the same panel. */
 export interface ReportPanelProps {
 	title: string;
 	metric: IReportMetric;
+	/** The lines to draw, in their row order. */
+	lines: readonly ReportPanelLine[];
 	workItem: string;
 	workItems: string;
 	directionOfGood: DirectionOfGood;
@@ -22,8 +32,8 @@ export interface ReportPanelDefinition {
 	component: React.FC<Readonly<ReportPanelProps>>;
 	titleOf: (getTerm: (key: string) => string) => string;
 	directionOfGood: DirectionOfGood;
-	/** The lines the panel draws a change mark on, in its row order. */
-	changeLines: readonly ChangeLine[];
+	/** Every line the panel can draw a change mark on, in its row order. */
+	changeLines: readonly ReportPanelLine[];
 }
 
 const ARRIVALS_NAME = "Arrivals";

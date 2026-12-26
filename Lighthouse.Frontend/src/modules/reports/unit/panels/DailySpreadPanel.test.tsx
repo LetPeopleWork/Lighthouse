@@ -2,6 +2,7 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { readingOf } from "../../../../tests/ReportsTestKit";
 import type { IReportMetric, ReportMetricSide } from "../../models/Report";
+import { SPREAD_LINES } from "./DailySpreadPanel";
 import WipPanel from "./WipPanel";
 import WorkItemAgePanel from "./WorkItemAgePanel";
 
@@ -27,6 +28,7 @@ const aPanel = (Panel: typeof WipPanel, metric: IReportMetric) => {
 		<Panel
 			title="A panel"
 			metric={metric}
+			lines={SPREAD_LINES}
 			workItem="Work Item"
 			workItems="Work Items"
 			directionOfGood="lower"

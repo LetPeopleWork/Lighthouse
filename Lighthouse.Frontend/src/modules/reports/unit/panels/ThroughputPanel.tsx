@@ -2,7 +2,7 @@ import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import FunctionsIcon from "@mui/icons-material/Functions";
 import { Typography } from "@mui/material";
 import type React from "react";
-import type { ReportPanelProps } from "./reportPanelRegistry";
+import type { ReportPanelLine, ReportPanelProps } from "./reportPanelRegistry";
 import {
 	AbsenceNotes,
 	LineChanges,
@@ -29,6 +29,7 @@ export const CHANGE_LINES = [
 	{
 		key: "total",
 		label: "total",
+		icon: <NeutralLineIcon Icon={FunctionsIcon} />,
 		decimals: TOTAL_DECIMALS,
 		magnitudeText: totalChangeText,
 		readsBothZero: true,
@@ -36,6 +37,7 @@ export const CHANGE_LINES = [
 	{
 		key: "perDay",
 		label: "per day",
+		icon: <NeutralLineIcon Icon={CalendarTodayIcon} />,
 		decimals: PER_DAY_DECIMALS,
 		magnitudeText: perDayText,
 		readsBothZero: true,
@@ -43,39 +45,48 @@ export const CHANGE_LINES = [
 ] as const;
 
 /** One note for the side however many of its values are dashes, preferring one the server gave a reason for. */
-const absenceNotesOf = ({
-	side,
-	sideName,
-	workItems,
-}: ThenNowSideProps): string[] => {
-	const absent = [side.total, side.perDay].filter(
-		(value) => shownValue(value, PER_DAY_DECIMALS) === null,
-	);
+const absenceNotesOf = (
+	lines: readonly ReportPanelLine[],
+	{ side, sideName, workItems }: ThenNowSideProps,
+): string[] => {
+	const absent = lines
+		.filter(({ key, decimals }) => shownValue(side[key], decimals) === null)
+		.map(({ key }) => side[key]);
 	if (absent.length === 0) return [];
 	const explained = absent.find((value) => value?.absentReason) ?? absent[0];
 	return [absenceTextOf(explained, sideName, workItems)];
 };
 
 const ThroughputLines: React.FC<
-	Readonly<ThenNowSideProps & { workItem: string }>
-> = ({ workItem, ...sideProps }) => {
+	Readonly<
+		ThenNowSideProps & {
+			lines: readonly ReportPanelLine[];
+			workItem: string;
+		}
+	>
+> = ({ lines, workItem, ...sideProps }) => {
 	const { side, workItems } = sideProps;
-	const total = shownValue(side.total, TOTAL_DECIMALS);
 	return (
 		<>
-			<PanelLine>
-				<NeutralLineIcon Icon={FunctionsIcon} />
-				<Typography component="span">
-					{throughputTotalText(total, workItem, workItems)}
-				</Typography>
-			</PanelLine>
-			<PanelLine>
-				<NeutralLineIcon Icon={CalendarTodayIcon} />
-				<Typography component="span" sx={{ fontWeight: "bold" }}>
-					{shownText(side.perDay, PER_DAY_DECIMALS, perDayText)}
-				</Typography>
-			</PanelLine>
-			<AbsenceNotes notes={absenceNotesOf(sideProps)} />
+			{lines.map(({ key, decimals, icon }) => (
+				<PanelLine key={key}>
+					{icon}
+					{key === "total" ? (
+						<Typography component="span">
+							{throughputTotalText(
+								shownValue(side[key], decimals),
+								workItem,
+								workItems,
+							)}
+						</Typography>
+					) : (
+						<Typography component="span" sx={{ fontWeight: "bold" }}>
+							{shownText(side[key], decimals, perDayText)}
+						</Typography>
+					)}
+				</PanelLine>
+			))}
+			<AbsenceNotes notes={absenceNotesOf(lines, sideProps)} />
 		</>
 	);
 };
@@ -84,6 +95,7 @@ const ThroughputLines: React.FC<
 const ThroughputPanel: React.FC<Readonly<ReportPanelProps>> = ({
 	title,
 	metric,
+	lines,
 	workItem,
 	workItems,
 	directionOfGood,
@@ -92,6 +104,7 @@ const ThroughputPanel: React.FC<Readonly<ReportPanelProps>> = ({
 		title={title}
 		then={
 			<ThroughputLines
+				lines={lines}
 				side={metric.atThen}
 				sideName="Then"
 				workItem={workItem}
@@ -100,6 +113,7 @@ const ThroughputPanel: React.FC<Readonly<ReportPanelProps>> = ({
 		}
 		now={
 			<ThroughputLines
+				lines={lines}
 				side={metric.atNow}
 				sideName="Now"
 				workItem={workItem}
@@ -109,7 +123,7 @@ const ThroughputPanel: React.FC<Readonly<ReportPanelProps>> = ({
 		change={
 			<LineChanges
 				metric={metric}
-				lines={CHANGE_LINES}
+				lines={lines}
 				directionOfGood={directionOfGood}
 				magnitudeText={perDayText}
 			/>

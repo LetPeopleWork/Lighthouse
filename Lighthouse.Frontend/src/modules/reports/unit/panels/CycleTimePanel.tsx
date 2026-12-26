@@ -1,6 +1,6 @@
 import type React from "react";
 import { ForecastLevel } from "../../../../components/Common/Forecasts/ForecastLevel";
-import type { ReportPanelProps } from "./reportPanelRegistry";
+import type { ReportPanelLine, ReportPanelProps } from "./reportPanelRegistry";
 import {
 	AbsenceNotes,
 	LineChanges,
@@ -11,47 +11,57 @@ import ThenNowPanelFrame from "./ThenNowPanelFrame";
 import {
 	daysText,
 	distinctAbsenceNotesOf,
+	type ReportMetricSideKey,
 	shownText,
 } from "./thenNowComparison";
 
 const DECIMALS = 0;
 
-export const PERCENTILES = [
-	{ key: "p95", label: "95th", percentile: 95, decimals: DECIMALS },
-	{ key: "p85", label: "85th", percentile: 85, decimals: DECIMALS },
-	{ key: "p70", label: "70th", percentile: 70, decimals: DECIMALS },
-	{ key: "p50", label: "50th", percentile: 50, decimals: DECIMALS },
-] as const;
+const percentileLine = (
+	key: ReportMetricSideKey,
+	percentile: number,
+): ReportPanelLine => {
+	const { IconComponent: Icon, color } = new ForecastLevel(percentile);
+	return {
+		key,
+		label: `${percentile}th`,
+		decimals: DECIMALS,
+		icon: <Icon fontSize="small" sx={{ color }} />,
+		colour: color,
+	};
+};
 
-const PercentileLines: React.FC<Readonly<ThenNowSideProps>> = ({
-	side,
-	sideName,
-	workItems,
-}) => (
+export const PERCENTILES: readonly ReportPanelLine[] = [
+	percentileLine("p95", 95),
+	percentileLine("p85", 85),
+	percentileLine("p70", 70),
+	percentileLine("p50", 50),
+];
+
+const PercentileLines: React.FC<
+	Readonly<ThenNowSideProps & { lines: readonly ReportPanelLine[] }>
+> = ({ lines, side, sideName, workItems }) => (
 	<>
-		{PERCENTILES.map(({ key, label, percentile, decimals }) => {
-			const level = new ForecastLevel(percentile);
-			const Icon = level.IconComponent;
-			return (
-				<ValueLine
-					key={key}
-					label={label}
-					value={shownText(side[key], decimals, daysText)}
-					icon={<Icon fontSize="small" sx={{ color: level.color }} />}
-					color={level.color}
-				/>
-			);
-		})}
+		{lines.map(({ key, label, decimals, icon, colour }) => (
+			<ValueLine
+				key={key}
+				label={label}
+				value={shownText(side[key], decimals, daysText)}
+				icon={icon}
+				color={colour}
+			/>
+		))}
 		<AbsenceNotes
-			notes={distinctAbsenceNotesOf(PERCENTILES, side, sideName, workItems)}
+			notes={distinctAbsenceNotesOf(lines, side, sideName, workItems)}
 		/>
 	</>
 );
 
-/** Then's 95th, 85th, 70th and 50th percentiles beside Now's, with the change on each. */
+/** Then's percentiles beside Now's, with the change on each. */
 const CycleTimePanel: React.FC<Readonly<ReportPanelProps>> = ({
 	title,
 	metric,
+	lines,
 	workItems,
 	directionOfGood,
 }) => (
@@ -59,6 +69,7 @@ const CycleTimePanel: React.FC<Readonly<ReportPanelProps>> = ({
 		title={title}
 		then={
 			<PercentileLines
+				lines={lines}
 				side={metric.atThen}
 				sideName="Then"
 				workItems={workItems}
@@ -66,6 +77,7 @@ const CycleTimePanel: React.FC<Readonly<ReportPanelProps>> = ({
 		}
 		now={
 			<PercentileLines
+				lines={lines}
 				side={metric.atNow}
 				sideName="Now"
 				workItems={workItems}
@@ -74,7 +86,7 @@ const CycleTimePanel: React.FC<Readonly<ReportPanelProps>> = ({
 		change={
 			<LineChanges
 				metric={metric}
-				lines={PERCENTILES}
+				lines={lines}
 				directionOfGood={directionOfGood}
 				magnitudeText={daysText}
 			/>

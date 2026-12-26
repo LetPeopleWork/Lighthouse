@@ -5,7 +5,7 @@ import type {
 	IReportValue,
 	ReportAbsentReason,
 } from "../../models/Report";
-import CycleTimePanel from "./CycleTimePanel";
+import CycleTimePanel, { PERCENTILES } from "./CycleTimePanel";
 
 const shown = (value: number, sampleSize: number): IReportValue => ({
 	value,
@@ -53,6 +53,7 @@ const renderPanel = (metric: IReportMetric) =>
 		<CycleTimePanel
 			title="Cycle Time"
 			metric={metric}
+			lines={PERCENTILES}
 			workItem="Work Item"
 			workItems="Work Items"
 			directionOfGood="lower"

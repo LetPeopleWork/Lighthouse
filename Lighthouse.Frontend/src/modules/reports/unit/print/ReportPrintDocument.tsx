@@ -133,10 +133,7 @@ const ReportPrintDocument: React.FC<ReportPrintDocumentProps> = ({
 				<Typography variant="h4" component="h1">
 					{report.name}
 				</Typography>
-				<ThenAndNowSummary
-					thenAndNow={report.thenAndNow}
-					shownMetricKeys={report.shownMetricKeys}
-				/>
+				<ThenAndNowSummary report={report} />
 				<ReportPanels report={report} />
 			</Stack>
 			<Box sx={THE_ROOM_FOR_THE_CREDIT}>

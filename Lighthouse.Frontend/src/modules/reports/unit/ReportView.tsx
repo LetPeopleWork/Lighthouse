@@ -105,10 +105,7 @@ const ReportView: React.FC<Readonly<ReportViewProps>> = ({
 				>
 					{report !== undefined && (
 						<Stack spacing={2}>
-							<ThenAndNowSummary
-								thenAndNow={report.thenAndNow}
-								shownMetricKeys={report.shownMetricKeys}
-							/>
+							<ThenAndNowSummary report={report} />
 							<ReportPanels report={report} />
 						</Stack>
 					)}
