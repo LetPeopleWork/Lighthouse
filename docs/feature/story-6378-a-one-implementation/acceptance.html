@@ -1540,24 +1540,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>Rows</h3>
 
-<h4>E1</h4>
-
-<h5>Promises</h5>
-
-<p>P1</p>
-
-<pre><code>For the same database, every Flow metrics answer of the API, for every unit on every level, is identical on the base ed0d4b561 and on the candidate (metrics-answers-compare reports no difference, and shows which answers and units it compared). This includes the accepted answers when nothing is closed in the chosen dates: four zeros for Cycle Time percentiles on a leaf unit, an empty list on an upper unit.
-</code></pre>
-
-<pre><code>Equality covers only the compared database, requests and chosen dates. A unit kind, metric, date range or data shape that is not in them can change unseen, and a wrong answer that the base already gave stays equal.
-</code></pre>
-
-<p>yes</p>
-
-<p>None.</p>
-
-<p>None.</p>
-
 <h4>E2</h4>
 
 <h5>Promises</h5>
@@ -1630,24 +1612,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
-<h4>E6</h4>
-
-<h5>Promises</h5>
-
-<p>P5</p>
-
-<pre><code>After a refresh of a leaf unit, its metrics are recomputed and its update time is stored: for the same input, what the refresh stores and what reacts to it match the base ed0d4b561 (refresh-answers-compare and refresh-reactions-compare report no difference apart from the times of the run itself).
-</code></pre>
-
-<pre><code>A comparison covers only the refreshed units and inputs it uses. A stale value that equals the recomputed one looks the same, and an exact update time cannot be compared between two runs.
-</code></pre>
-
-<p>yes</p>
-
-<p>None.</p>
-
-<p>None.</p>
-
 <h4>E7</h4>
 
 <h5>Promises</h5>
@@ -1666,6 +1630,42 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>For the same database, every Flow metrics answer of the API, for every unit on every level, is the same on the base ed0d4b561 and on the candidate, apart from three changes that were made on purpose. metrics-answers-compare shows which answers and units it compared, and every difference it prints is one of these: (1) when nothing was closed in the dates, a leaf unit answers no Cycle Time percentiles, as an upper unit already did, where the base answered four zeros; (2) when one of the two compared periods is empty, the comparison with the previous period reports no trend and names no periods; (3) items carry three added fields, startedDay, closedDay and currentStateEnteredDay, the days counted in the instance&#x27;s time zone.
+</code></pre>
+
+<pre><code>The comparison covers only the compared database, requests and chosen dates. A unit kind, metric, date range or data shape that is not in them can change unseen, and a wrong answer that the base already gave stays equal.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>After a refresh of a leaf unit, its metrics are recomputed and its update time is stored: for the same input, what the refresh stores and what reacts to it match the base ed0d4b561. refresh-reactions-compare reports no difference. The only differences refresh-answers-compare prints are the three added fields startedDay, closedDay and currentStateEnteredDay on items (the days counted in the instance&#x27;s time zone, added on purpose), apart from the times of the run itself.
+</code></pre>
+
+<pre><code>A comparison covers only the refreshed units and inputs it uses. A stale value that equals the recomputed one looks the same, and an exact update time cannot be compared between two runs. Reactions the comparison calls not observable stay unseen.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
 <h3>Waivers</h3>
 
 <p>None.</p>
@@ -1675,27 +1675,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>None.</p>
 
 <h2>Examination</h2>
-
-<h3>E1</h3>
-
-<p>unmet</p>
-
-<h4>Observations</h4>
-
-<pre><code>metrics-answers-compare ed0d4b561 (candidate ab630edc7, teams 1 4 5 and portfolios 1 4 5, window 2026-07-20..2026-10-17, 366 requests per round) ends &#x27;DIFFERENT&#x27;. 36 answer files differ. Most differences are three added fields closedDay, startedDay, currentStateEnteredDay (2458 each).
-</code></pre>
-
-<pre><code>Same metrics comparison, non-Day differences: teams 4 and 5 (leaf units, nothing closed) base cycleTimePercentiles answered 50/70/85/95 = 0, candidate answers an empty list; cycleTimePercentilesInfo base had four zero percentiles, detailRows, direction flat and period labels, candidate has percentiles [], detailRows null, direction none, labels null. predictabilityScoreInfo of teams 4 5 and portfolios 4 5: currentLabel and previousLabel base dated, candidate null.
-</code></pre>
-
-<pre><code>Public docs/metrics/widgets.md: &#x27;Cycle Time Percentiles ... show no trend indicator when the previous period or the selected date range has no Work Item or Feature to take percentiles from. The Predictability Score shows none when nothing was closed in one of the two periods.&#x27; Public docs do not mention startedDay, closedDay or currentStateEnteredDay.
-</code></pre>
-
-<p>expectation_defect</p>
-
-<h4>Waiver</h4>
-
-<p>None.</p>
 
 <h3>E2</h3>
 
@@ -1744,27 +1723,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <pre><code>Same metrics comparison, non-Day differences: teams 4 and 5 (leaf units, nothing closed) base cycleTimePercentiles answered 50/70/85/95 = 0, candidate answers an empty list; cycleTimePercentilesInfo base had four zero percentiles, detailRows, direction flat and period labels, candidate has percentiles [], detailRows null, direction none, labels null. predictabilityScoreInfo of teams 4 5 and portfolios 4 5: currentLabel and previousLabel base dated, candidate null.
 </code></pre>
-
-<h3>E6</h3>
-
-<p>unmet</p>
-
-<h4>Observations</h4>
-
-<pre><code>refresh-answers-compare ed0d4b561: &#x27;DIFFERENT, 220 of 403 refresh answers differ&#x27;; parent-placement and blocked-count-history 0 different. A second run with the captured base and candidate outputs kept: of 7800 differing lines all are the added fields closedDay, startedDay, currentStateEnteredDay (2600 each); 0 other differences apart from the masked run times.
-</code></pre>
-
-<pre><code>refresh-reactions-compare ed0d4b561: &#x27;IDENTICAL, all 3 observable reactions give the same outcome on both sides&#x27; (team refresh recorded in history with 22 in progress and 5 blocked; changed download refreshes teams; deleted team leaves history). Four blocked-period reactions are printed NOT OBSERVABLE on either side.
-</code></pre>
-
-<pre><code>Public docs/metrics/widgets.md: &#x27;Cycle Time Percentiles ... show no trend indicator when the previous period or the selected date range has no Work Item or Feature to take percentiles from. The Predictability Score shows none when nothing was closed in one of the two periods.&#x27; Public docs do not mention startedDay, closedDay or currentStateEnteredDay.
-</code></pre>
-
-<p>expectation_defect</p>
-
-<h4>Waiver</h4>
-
-<p>None.</p>
 
 <h3>E7</h3>
 

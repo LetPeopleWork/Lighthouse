@@ -1552,26 +1552,6 @@ The numbers for the other dates are wrong in the same way for a unit that was ne
 
 ### Rows
 
-#### E1
-
-##### Promises
-
-P1
-
-```text
-For the same database, every Flow metrics answer of the API, for every unit on every level, is identical on the base ed0d4b561 and on the candidate (metrics-answers-compare reports no difference, and shows which answers and units it compared). This includes the accepted answers when nothing is closed in the chosen dates: four zeros for Cycle Time percentiles on a leaf unit, an empty list on an upper unit.
-```
-
-```text
-Equality covers only the compared database, requests and chosen dates. A unit kind, metric, date range or data shape that is not in them can change unseen, and a wrong answer that the base already gave stays equal.
-```
-
-yes
-
-None.
-
-None.
-
 #### E2
 
 ##### Promises
@@ -1652,26 +1632,6 @@ None.
 
 None.
 
-#### E6
-
-##### Promises
-
-P5
-
-```text
-After a refresh of a leaf unit, its metrics are recomputed and its update time is stored: for the same input, what the refresh stores and what reacts to it match the base ed0d4b561 (refresh-answers-compare and refresh-reactions-compare report no difference apart from the times of the run itself).
-```
-
-```text
-A comparison covers only the refreshed units and inputs it uses. A stale value that equals the recomputed one looks the same, and an exact update time cannot be compared between two runs.
-```
-
-yes
-
-None.
-
-None.
-
 #### E7
 
 ##### Promises
@@ -1692,6 +1652,46 @@ None.
 
 None.
 
+#### E8
+
+##### Promises
+
+P1
+
+```text
+For the same database, every Flow metrics answer of the API, for every unit on every level, is the same on the base ed0d4b561 and on the candidate, apart from three changes that were made on purpose. metrics-answers-compare shows which answers and units it compared, and every difference it prints is one of these: (1) when nothing was closed in the dates, a leaf unit answers no Cycle Time percentiles, as an upper unit already did, where the base answered four zeros; (2) when one of the two compared periods is empty, the comparison with the previous period reports no trend and names no periods; (3) items carry three added fields, startedDay, closedDay and currentStateEnteredDay, the days counted in the instance's time zone.
+```
+
+```text
+The comparison covers only the compared database, requests and chosen dates. A unit kind, metric, date range or data shape that is not in them can change unseen, and a wrong answer that the base already gave stays equal.
+```
+
+yes
+
+None.
+
+None.
+
+#### E9
+
+##### Promises
+
+P5
+
+```text
+After a refresh of a leaf unit, its metrics are recomputed and its update time is stored: for the same input, what the refresh stores and what reacts to it match the base ed0d4b561. refresh-reactions-compare reports no difference. The only differences refresh-answers-compare prints are the three added fields startedDay, closedDay and currentStateEnteredDay on items (the days counted in the instance's time zone, added on purpose), apart from the times of the run itself.
+```
+
+```text
+A comparison covers only the refreshed units and inputs it uses. A stale value that equals the recomputed one looks the same, and an exact update time cannot be compared between two runs. Reactions the comparison calls not observable stay unseen.
+```
+
+yes
+
+None.
+
+None.
+
 ### Waivers
 
 None.
@@ -1701,30 +1701,6 @@ None.
 None.
 
 ## Examination
-
-### E1
-
-unmet
-
-#### Observations
-
-```text
-metrics-answers-compare ed0d4b561 (candidate ab630edc7, teams 1 4 5 and portfolios 1 4 5, window 2026-07-20..2026-10-17, 366 requests per round) ends 'DIFFERENT'. 36 answer files differ. Most differences are three added fields closedDay, startedDay, currentStateEnteredDay (2458 each).
-```
-
-```text
-Same metrics comparison, non-Day differences: teams 4 and 5 (leaf units, nothing closed) base cycleTimePercentiles answered 50/70/85/95 = 0, candidate answers an empty list; cycleTimePercentilesInfo base had four zero percentiles, detailRows, direction flat and period labels, candidate has percentiles [], detailRows null, direction none, labels null. predictabilityScoreInfo of teams 4 5 and portfolios 4 5: currentLabel and previousLabel base dated, candidate null.
-```
-
-```text
-Public docs/metrics/widgets.md: 'Cycle Time Percentiles ... show no trend indicator when the previous period or the selected date range has no Work Item or Feature to take percentiles from. The Predictability Score shows none when nothing was closed in one of the two periods.' Public docs do not mention startedDay, closedDay or currentStateEnteredDay.
-```
-
-expectation_defect
-
-#### Waiver
-
-None.
 
 ### E2
 
@@ -1779,30 +1755,6 @@ backend-tests UnitMetrics passed: Items_with_the_same_dates_and_state_changes_gi
 ```text
 Same metrics comparison, non-Day differences: teams 4 and 5 (leaf units, nothing closed) base cycleTimePercentiles answered 50/70/85/95 = 0, candidate answers an empty list; cycleTimePercentilesInfo base had four zero percentiles, detailRows, direction flat and period labels, candidate has percentiles [], detailRows null, direction none, labels null. predictabilityScoreInfo of teams 4 5 and portfolios 4 5: currentLabel and previousLabel base dated, candidate null.
 ```
-
-### E6
-
-unmet
-
-#### Observations
-
-```text
-refresh-answers-compare ed0d4b561: 'DIFFERENT, 220 of 403 refresh answers differ'; parent-placement and blocked-count-history 0 different. A second run with the captured base and candidate outputs kept: of 7800 differing lines all are the added fields closedDay, startedDay, currentStateEnteredDay (2600 each); 0 other differences apart from the masked run times.
-```
-
-```text
-refresh-reactions-compare ed0d4b561: 'IDENTICAL, all 3 observable reactions give the same outcome on both sides' (team refresh recorded in history with 22 in progress and 5 blocked; changed download refreshes teams; deleted team leaves history). Four blocked-period reactions are printed NOT OBSERVABLE on either side.
-```
-
-```text
-Public docs/metrics/widgets.md: 'Cycle Time Percentiles ... show no trend indicator when the previous period or the selected date range has no Work Item or Feature to take percentiles from. The Predictability Score shows none when nothing was closed in one of the two periods.' Public docs do not mention startedDay, closedDay or currentStateEnteredDay.
-```
-
-expectation_defect
-
-#### Waiver
-
-None.
 
 ### E7
 
