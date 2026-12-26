@@ -69,6 +69,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             await service.LogRefreshAsync(newEntry);
 
             storeMock.Verify(r => r.Remove(It.IsAny<RefreshLog>()), Times.Exactly(2));
+            storeMock.Verify(r => r.Save(), Times.Exactly(2), "Once for the new entry and once for the pruned ones.");
         }
 
         [Test]

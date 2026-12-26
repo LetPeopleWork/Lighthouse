@@ -94,6 +94,15 @@ describe("the units a refresh history shows", () => {
 		).toEqual(["Tribe: Banking", "Area: Banking"]);
 	});
 
+	it("name a renamed unit once, by the name of its newest refresh, which the history lists first", () => {
+		expect(
+			labelsOf(
+				[aRow("Team", 1, 7, "Falcon"), aRow("Team", 1, 7, "Old Falcon")],
+				theLevels,
+			),
+		).toEqual(["Squad: Falcon"]);
+	});
+
 	it("keep a leaf unit and an upper unit with one number as two entries, each with its own rows", () => {
 		const rows = [
 			aRow("Team", 1, 7, "Falcon"),
