@@ -9,6 +9,8 @@
   EXAMINE are green (given on entering AFK mode; replaces an earlier pause before the push).
 - D5. For a selected unit, the average figure and the chart's bars and axis use the level's word for its items as well
   ("Avg Epics", "Epics"). The overview of all units keeps "Avg Items" and "Total Items Fetched", because it mixes levels.
+- D6. The whole-candidate review gets a third, short round for the message of `examine-feature`. Before the push, this
+  feature's own unpushed commits are rebased onto `origin/main`; a conflict that is not trivial is a stop.
 
 ## Root cause
 
