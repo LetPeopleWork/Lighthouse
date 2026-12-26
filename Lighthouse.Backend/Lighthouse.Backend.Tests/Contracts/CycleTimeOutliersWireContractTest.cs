@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Tests.Contracts
             }
         }
 
-        /// <summary>The metrics services read the refresh settings, which a fresh database only has once the start-up seeder ran.</summary>
+        /// <summary>The metrics read the refresh settings, which a fresh database only has once the start-up seeder ran.</summary>
         private void GivenTheAppSettingsAsSeeded()
         {
             using var scope = NewScope();
