@@ -63,6 +63,8 @@ Replaces the local times in the Epic's list. All report test files together: 1,1
 | X8 | Editing and deleting a note never answer `CHANGED_MEANWHILE`, although the design record of S3 lists it | Notes carry no version. The store answers a note deleted meanwhile as not found, as REST does. The reason stays for edits and deletes of a report |
 | X9 | A note offers its author Edit and Delete right after it was added or changed. Until now it did so only once the notes were read again | The REST answer to a save said `canModify: false` for the writer's own note. REST keeps that answer until its addresses go |
 | X10 | Who writes a note is decided in `Modules/Reports/Domain`, and the port is registered through `ReportsModule.AddReportCallerRights`, not in `Application` and `Program` as the design says | Architecture tests refuse the places the design names |
+| X11 | Deleting several reports answers a number that no longer exists as removed ("already gone"), also to somebody who may not change the unit it was on. So the answer tells that person whether a number is in use, and nothing else | It is what the REST address does on purpose: a report that is gone has no unit left whose right could be checked, and two people cleaning up at once see no error. "Access before existence" holds for units and for one report, where the unit is named |
+| X12 | `createReports` and `deleteReports` answer an empty `outcomes` when the whole run is refused | The design left it open |
 
 GraphQL answers are not compressed, REST reads were: the server compresses GET only. For reports this is a few kilobytes. It matters for
 the Flow metrics (#6963), whose answers are large.

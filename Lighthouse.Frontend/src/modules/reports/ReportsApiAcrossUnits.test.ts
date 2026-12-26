@@ -213,6 +213,7 @@ describe("The reports of every unit", () => {
 		const failure = await asking(call);
 
 		expect(failure).toMatchObject({ name: "ApiError", status });
+		expect(server).toHaveBeenCalledTimes(1);
 	});
 
 	it.each([
@@ -226,5 +227,6 @@ describe("The reports of every unit", () => {
 		const failure = await asking(call);
 
 		expect(failure).toMatchObject({ name: "ApiError", status: "UNKNOWN" });
+		expect(server).toHaveBeenCalledTimes(1);
 	});
 });

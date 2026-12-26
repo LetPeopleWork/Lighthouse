@@ -101,11 +101,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
 
             var mixed = await WhenCreating(Ines, ANewReport(), (2, 7), (1, 7), (1, 7), (1, ANumberNothingHas));
             var missing = await WhenCreating(Alex, ANewReport(), (1, ANumberNothingHas));
+            var idsAnswered = OutcomesOf(mixed, "createReports").Select(outcome => outcome["reportId"]?.GetValue<int>()).Where(id => id is not null);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(WhatEachUnitGot(mixed), Is.EqualTo($"2/7 NOT_ADMIN, 1/7 created, 1/{ANumberNothingHas} NOT_ADMIN"), $"WHAT: the run was answered {mixed}. WHY: each unit is answered once, in the order first named, and without the right a missing unit reads as any other. HOW: hand the distinct units and the caller's right to the bulk commands.");
                 Assert.That(WhatEachUnitGot(missing), Is.EqualTo($"1/{ANumberNothingHas} OWNER_NOT_FOUND"), $"WHAT: a unit that does not exist was answered {missing}. WHY: who has the right is told that it is gone. HOW: answer the refusal of the bulk commands.");
+                Assert.That(idsAnswered, Is.EqualTo(await IdsStoredOn(mayChange)), $"WHAT: the run was answered {mixed}, with other ids than the unit's reports have. WHY: the page opens and marks the new report by this id. HOW: answer the id the bulk commands give.");
                 Assert.That((await ReportsStoredOn(mayChange), await ReportsStoredOn(mayOnlyRead)), Is.EqualTo((1, 0)), "WHAT: the units hold other numbers of reports than one and none. WHY: a unit named twice gets one report, and a unit the person may not change gets none. HOW: create only through the bulk commands.");
             }
         }
@@ -260,10 +262,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
         private Task<string> WhenDeleting(ClaimsPrincipal who, params int[] ids)
             => WhenAsked(who, DeleteSeveral, new Dictionary<string, object?> { ["ids"] = ids.ToList() });
 
-        private async Task<int> ReportsStoredOn(UnitId unit)
+        private async Task<int> ReportsStoredOn(UnitId unit) => (await IdsStoredOn(unit)).Count;
+
+        private async Task<IReadOnlyList<int>> IdsStoredOn(UnitId unit)
         {
             var answer = await WhenTheReportsAreAsked(Alex, unit.Level.ToNumber(), unit.Number);
-            return JsonNode.Parse(answer)!["data"]!["unit"]!["reports"]!["reports"]!.AsArray().Count;
+            return [.. JsonNode.Parse(answer)!["data"]!["unit"]!["reports"]!["reports"]!.AsArray().Select(report => report!["id"]!.GetValue<int>())];
         }
 
         private static string ThePageShowing(params (int Level, int Number, string Report)[] shown)
