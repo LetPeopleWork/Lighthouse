@@ -25,6 +25,7 @@ holds what is decided during DELIVER of #6970.
 | R8 | No 5-minute review window after a slice. The summary is still posted |
 | R7 | Before each slice push, `origin/main` is merged into the local `main`, without asking again. The full gates run on the merged code; a conflict that is not trivial is a stop |
 | R6 | `creationBlockedByCap` and `communityCap` leave the list for a field of their own on `Unit` (agreed before the start): `reportCreation { blockedByLimit freeLimit }`. The names were proposed by the host and not objected to |
+| R9 | Edit and Delete show on a note right after it was added or changed (2026-12-26). An exception to "nothing changes for the user"; see X9 |
 
 Still binding from the Epic: G3, G5, G8, G9, D3 to D9, and the corrections C1 to C3.
 
