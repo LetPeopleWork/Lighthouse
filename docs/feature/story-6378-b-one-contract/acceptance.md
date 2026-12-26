@@ -1375,11 +1375,11 @@ None.
 P1
 
 ```text
-Read the percentile families of each level with another window start and with another window end.
+Read the percentile families of each level with three windows: one starting after some open items started, one with an earlier start and one with an earlier end.
 ```
 
 ```text
-Cycle Time follows the start and the end of the window; Work Item Age follows its last day only.
+Cycle Time follows the start and the end of the window; Work Item Age follows its last day only, and keeps the items that started before the window.
 ```
 
 ```text
@@ -1704,6 +1704,124 @@ Tested
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FlowMetricsModuleLayoutArchUnitTest\.cs
 
 TheFlowMetricsContractFiles\_SitInTheModuleApplicationFolder\_AndNowhereElse
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Refresh a leaf unit, or an upper unit of the same number.
+```
+
+```text
+Percentiles, process behaviour, Within SLE and the blocked count are recorded for the refreshed unit only, with the families of its level. This holds today and must stay so.
+```
+
+```text
+A refresh records the history of the refreshed unit and of no other.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/Policies\/ReactionsFollowTheLevelOfTheirUnitTest\.cs
+
+A\_refresh\_records\_the\_history\_of\_the\_refreshed\_unit\_and\_of\_no\_other
+
+None.
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P4
+
+```text
+Read a metric of three units, close one more item for each, refresh one unit and read again.
+```
+
+```text
+A refresh of the leaf unit renews the answer of the leaf unit only; a refresh of the upper unit renews the answers of that unit and of the unit above it. This holds today and must stay so.
+```
+
+```text
+After a refresh the reader sees new numbers for the units the refresh touched.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/Policies\/ReactionsFollowTheLevelOfTheirUnitTest\.cs
+
+A\_refresh\_drops\_what\_was\_remembered\_of\_the\_refreshed\_unit\_and\_of\_the\_units\_above\_it
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Read a metric of each unit, close one more item for each, change the blackout days and read again.
+```
+
+```text
+Every unit of both levels answers anew and no history is recorded. This holds today and must stay so.
+```
+
+```text
+After a change of the blackout days no unit shows an old number.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/Policies\/ReactionsFollowTheLevelOfTheirUnitTest\.cs
+
+A\_change\_of\_the\_blackout\_days\_drops\_what\_was\_remembered\_of\_every\_unit\_and\_records\_nothing
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Refresh a unit of each level that no longer exists.
+```
+
+```text
+No error, nothing recorded and nothing forgotten. This holds today and must stay so.
+```
+
+```text
+A refresh that arrives after a unit was deleted changes nothing.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/Policies\/ReactionsFollowTheLevelOfTheirUnitTest\.cs
+
+A\_refresh\_of\_a\_unit\_that\_no\_longer\_exists\_records\_and\_drops\_nothing
 
 None.
 

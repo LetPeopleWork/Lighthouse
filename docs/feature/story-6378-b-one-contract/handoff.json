@@ -767,8 +767,8 @@
 "test": "Cycle_Time_is_read_over_the_whole_window_and_Work_Item_Age_as_of_its_last_day",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs"
 },
-"expected": "F374",
-"stimulus": "F373",
+"expected": "F407",
+"stimulus": "F406",
 "user_result": "F375"
 },
 {
@@ -945,6 +945,72 @@
 "expected": "F404",
 "stimulus": "F403",
 "user_result": "F405"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F66",
+"L4/F67"
+],
+"test": "A_refresh_records_the_history_of_the_refreshed_unit_and_of_no_other",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/ReactionsFollowTheLevelOfTheirUnitTest.cs"
+},
+"expected": "F409",
+"stimulus": "F408",
+"user_result": "F410"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "A_refresh_drops_what_was_remembered_of_the_refreshed_unit_and_of_the_units_above_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/ReactionsFollowTheLevelOfTheirUnitTest.cs"
+},
+"expected": "F412",
+"stimulus": "F411",
+"user_result": "F413"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "A_change_of_the_blackout_days_drops_what_was_remembered_of_every_unit_and_records_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/ReactionsFollowTheLevelOfTheirUnitTest.cs"
+},
+"expected": "F415",
+"stimulus": "F414",
+"user_result": "F416"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"test": "A_refresh_of_a_unit_that_no_longer_exists_records_and_drops_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/ReactionsFollowTheLevelOfTheirUnitTest.cs"
+},
+"expected": "F418",
+"stimulus": "F417",
+"user_result": "F419"
 }
 ]
 },
@@ -952,7 +1018,7 @@
 "C": 2,
 "D": 8,
 "E": 8,
-"F": 405,
+"F": 419,
 "K": 18,
 "L": 5,
 "P": 4,
@@ -5906,8 +5972,6 @@
 "F370": "Read every percentile family of a leaf unit and of an upper unit of the same number over one window.",
 "F371": "Both answer Cycle Time and then Work Item Age, once each, with the values of their own items.",
 "F372": "The percentile history of every unit is the same as before.",
-"F373": "Read the percentile families of each level with another window start and with another window end.",
-"F374": "Cycle Time follows the start and the end of the window; Work Item Age follows its last day only.",
 "F375": "A recorded or filled-in day shows the numbers of the window it stands for.",
 "F376": "Ask which process behaviour families a leaf unit with rolling dates, a leaf unit with fixed dates and an upper unit record.",
 "F377": "A leaf unit records Throughput, Work Item Age, WIP, Cycle Time and Arrivals over its rolling window minus one day, or 30 days with fixed dates; an upper unit the same five and Feature Size over 90 days.",
@@ -5943,7 +6007,21 @@
 "F403": "Check where each listed type of Flow metrics sits in the compiled product.",
 "F404": "One type per file and every type listed.",
 "F405": "No visible change; the structure holds.",
+"F406": "Read the percentile families of each level with three windows: one starting after some open items started, one with an earlier start and one with an earlier end.",
+"F407": "Cycle Time follows the start and the end of the window; Work Item Age follows its last day only, and keeps the items that started before the window.",
+"F408": "Refresh a leaf unit, or an upper unit of the same number.",
+"F409": "Percentiles, process behaviour, Within SLE and the blocked count are recorded for the refreshed unit only, with the families of its level. This holds today and must stay so.",
 "F41": "The Flow metrics API controllers, and the contracts of Flow metrics that Forecasting, Refinement, Reports, Work Items and the Feature list call",
+"F410": "A refresh records the history of the refreshed unit and of no other.",
+"F411": "Read a metric of three units, close one more item for each, refresh one unit and read again.",
+"F412": "A refresh of the leaf unit renews the answer of the leaf unit only; a refresh of the upper unit renews the answers of that unit and of the unit above it. This holds today and must stay so.",
+"F413": "After a refresh the reader sees new numbers for the units the refresh touched.",
+"F414": "Read a metric of each unit, close one more item for each, change the blackout days and read again.",
+"F415": "Every unit of both levels answers anew and no history is recorded. This holds today and must stay so.",
+"F416": "After a change of the blackout days no unit shows an old number.",
+"F417": "Refresh a unit of each level that no longer exists.",
+"F418": "No error, nothing recorded and nothing forgotten. This holds today and must stay so.",
+"F419": "A refresh that arrives after a unit was deleted changes nothing.",
 "F42": "IWorkItemRepository, IFeatureRepository and their two transition repositories, read-only",
 "F43": "IHowManyForecaster, IBlackoutPeriodService, IThroughputFilter, ITeamForecastWindow, IAppSettingService, ILighthouseClock",
 "F44": "The process-wide cache, reached only through MetricsCache",

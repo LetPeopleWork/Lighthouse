@@ -69,6 +69,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ("PercentilesOverTimeRecordingHandlerTests", "Application/Policies"),
             ("UnitItemsRefreshedMetricsInvalidationHandlerTest", "Application/Policies"),
             ("LeafUnitRefreshedMetricsUpdateHandlerTest", "Application/Policies"),
+            ("ReactionsFollowTheLevelOfTheirUnitTest", "Application/Policies"),
             ("ProcessBehaviorRecordingHandlerTests", "Application/Policies"),
             ("UnitDeletedSnapshotCleanupHandlerTest", "Application/Policies"),
             ("OverTimeHistoryFillerTest", "Adapters/Background"),

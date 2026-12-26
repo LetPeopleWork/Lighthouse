@@ -59,16 +59,20 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
         [TestCase(UnitLevel.Leaf,
             "CycleTime 50=3, 70=4, 85=4, 95=5 | WorkItemAge 50=4, 70=11, 85=11, 95=11",
-            "CycleTime 50=2, 70=2, 85=2, 95=2 | WorkItemAge 50=2, 70=2, 85=6, 95=6")]
+            "CycleTime 50=2, 70=2, 85=2, 95=2 | WorkItemAge 50=2, 70=2, 85=6, 95=6",
+            "CycleTime 50=3, 70=3, 85=4, 95=4 | WorkItemAge 50=4, 70=11, 85=11, 95=11")]
         [TestCase(UnitLevel.Upper,
             "CycleTime 50=5, 70=6, 85=8, 95=9 | WorkItemAge 50=8, 70=12, 85=12, 95=12",
-            "CycleTime 50=3, 70=3, 85=3, 95=3 | WorkItemAge 50=3, 70=5, 85=7, 95=7")]
-        public void Cycle_Time_is_read_over_the_whole_window_and_Work_Item_Age_as_of_its_last_day(UnitLevel level, string earlierStart, string earlierEnd)
+            "CycleTime 50=3, 70=3, 85=3, 95=3 | WorkItemAge 50=3, 70=5, 85=7, 95=7",
+            "CycleTime 50=5, 70=5, 85=5, 95=5 | WorkItemAge 50=8, 70=12, 85=12, 95=12")]
+        public void Cycle_Time_is_read_over_the_whole_window_and_Work_Item_Age_as_of_its_last_day(UnitLevel level, string earlierStart, string earlierEnd, string startAmidTheOpenItems)
         {
             var families = PercentileFamilies.For(Of(level), world.Get<IUnitMetrics>());
 
             using (Assert.EnterMultipleScope())
             {
+                // Asked first, so that no answer remembered for the same last day stands in for this one.
+                Assert.That(Written(families, At(3, 10), At(3, 15)), Is.EqualTo(startAmidTheOpenItems));
                 Assert.That(Written(families, At(2, 14), At(3, 15)), Is.EqualTo(earlierStart));
                 Assert.That(Written(families, At(3, 1), At(3, 10)), Is.EqualTo(earlierEnd));
             }
@@ -261,7 +265,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 .AddSingleton(world.Get<IThroughputFilter>())
                 .AddSingleton(world.Get<IHowManyForecaster>())
                 .AddSingleton(world.Get<ITeamForecastWindow>())
-                .AddSingleton(Mock.Of<IProcessBehaviorSnapshotRepository>())
+                .AddSingleton(new Mock<IProcessBehaviorSnapshotRepository>(MockBehavior.Strict).Object)
                 .AddScoped<IProcessBehaviorSnapshotWriter, ProcessBehaviorSnapshotWriter>()
                 .AddScoped<IWithinSleInfoQuery, WithinSleInfoQuery>()
                 .AddMetricsServices()
