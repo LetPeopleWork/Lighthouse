@@ -61,7 +61,8 @@ describe("What a refused report request reads as", () => {
 		expect(refused("THEN_BEFORE_CUTOFF", "2026-01-31").earliestStart).toBe(
 			"2026-01-31",
 		);
-		expect(refused("THEN_BEFORE_CUTOFF").earliestStart).toBeUndefined();
+		// Null says that nothing is cut off any more; undefined would bring back the day the wizard opened with.
+		expect(refused("THEN_BEFORE_CUTOFF").earliestStart).toBeNull();
 	});
 
 	it("reads a reason of a later server as a failure that may pass", () => {

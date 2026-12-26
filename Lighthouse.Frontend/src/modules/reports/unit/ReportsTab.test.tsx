@@ -188,7 +188,7 @@ describe("The Community cap on the Reports tab", () => {
 	});
 
 	// The same tooltip every other Premium-limited control carries, so the way to Premium looks the same.
-	it("disables Create Report at the cap, says why in the instance's word for a Team, and offers Premium", async () => {
+	it("disables Create Report at the cap, says why in the instance's word for the level, and offers Premium", async () => {
 		terms.current = { ...defaultTerms, [TERMINOLOGY_KEYS.TEAM]: "Squad" };
 		renderWithReports(<ReportsTab owner={LIGHTSPEED} />, {
 			reportService: aReportService({

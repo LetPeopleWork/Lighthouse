@@ -58,6 +58,6 @@ export const failureOf = ({ reason, earliestStart }: Refusal): ApiError => {
 		undefined,
 		undefined,
 		refusal?.problemCode,
-		earliestStart ?? undefined,
+		earliestStart,
 	);
 };
