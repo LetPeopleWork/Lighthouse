@@ -731,13 +731,228 @@
 "stimulus": "F367",
 "user_result": "F369"
 }
+],
+"S2": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F66",
+"L4/F67",
+"L1",
+"L1/F55"
+],
+"test": "A_unit_records_the_Cycle_Time_and_Work_Item_Age_percentiles_of_its_own_items",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs"
+},
+"expected": "F371",
+"stimulus": "F370",
+"user_result": "F372"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F68",
+"L1/F56"
+],
+"test": "Cycle_Time_is_read_over_the_whole_window_and_Work_Item_Age_as_of_its_last_day",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs"
+},
+"expected": "F374",
+"stimulus": "F373",
+"user_result": "F375"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F66",
+"L4/F67",
+"L4/F68"
+],
+"test": "A_unit_records_the_process_behaviour_families_of_its_level_over_its_own_lookback",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs"
+},
+"expected": "F377",
+"stimulus": "F376",
+"user_result": "F378"
+},
+{
+"covers": [
+"P1",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L1",
+"L1/F55"
+],
+"test": "Each_process_behaviour_family_reads_its_own_chart",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs"
+},
+"expected": "F380",
+"stimulus": "F379",
+"user_result": "F381"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F68"
+],
+"test": "The_day_asked_for_reaches_every_process_behaviour_family",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs"
+},
+"expected": "F383",
+"stimulus": "F382",
+"user_result": "F384"
+},
+{
+"covers": [
+"P4",
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F66",
+"L4/F67"
+],
+"test": "Within_SLE_reads_the_days_each_item_of_the_unit_took_in_the_instance_time_zone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs"
+},
+"expected": "F386",
+"stimulus": "F385",
+"user_result": "F387"
+},
+{
+"covers": [
+"P4",
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"test": "Within_SLE_leaves_out_an_item_with_a_Cycle_Time_of_zero",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs"
+},
+"expected": "F389",
+"stimulus": "F388",
+"user_result": "F390"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F56"
+],
+"test": "Within_SLE_of_a_leaf_unit_reads_its_remembered_items_and_of_an_upper_unit_the_items_of_now",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs"
+},
+"expected": "F392",
+"stimulus": "F391",
+"user_result": "F393"
+},
+{
+"covers": [
+"P4",
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"test": "Within_SLE_takes_the_target_set_on_the_unit_at_the_time_of_asking",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs"
+},
+"expected": "F395",
+"stimulus": "F394",
+"user_result": "F396"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F55",
+"L1/F56"
+],
+"test": "The_Within_SLE_answer_sets_each_period_next_to_the_one_of_the_same_length_before_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs"
+},
+"expected": "F398",
+"stimulus": "F397",
+"user_result": "F399"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "The_Within_SLE_answer_of_a_unit_without_a_target_has_no_verdict_and_no_trend",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs"
+},
+"expected": "F401",
+"stimulus": "F400",
+"user_result": "F402"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"test": "TheFlowMetricsContractFiles_SitInTheModuleApplicationFolder_AndNowhereElse",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs"
+},
+"expected": "F404",
+"stimulus": "F403",
+"user_result": "F405"
+}
 ]
 },
 "counters": {
 "C": 2,
 "D": 8,
 "E": 8,
-"F": 369,
+"F": 405,
 "K": 18,
 "L": 5,
 "P": 4,
@@ -5685,10 +5900,46 @@
 "F368": "Only the listed classes call the calculators, only the metrics cache touches the process cache, every type is listed; green now and kept green while the lists follow the code",
 "F369": "Metric rules stay in one place each",
 "F37": "Slow host tests move after the GREEN commit of their slice, in commits of their own, with their line taken off HostUsersStillToMove: S1 Slice01TeamFeatureSize and Slice02TeamFeatureSizePercentiles to UnitSizeMetricsTest, Slice01SleRiskRead to SleRiskTest; S2 Slice05ReconstructCycleTimeHistory, Slice07BandPercentiles, Slice06EveryPercentileTabSpansTheSamePeriod and Slice01PercentilesOverTime to the service port, leaving one wire contract test for the percentiles-over-time route. At most one host test per route stays where the answer's shape is not pinned elsewhere.",
+"F370": "Read every percentile family of a leaf unit and of an upper unit of the same number over one window.",
+"F371": "Both answer Cycle Time and then Work Item Age, once each, with the values of their own items.",
+"F372": "The percentile history of every unit is the same as before.",
+"F373": "Read the percentile families of each level with another window start and with another window end.",
+"F374": "Cycle Time follows the start and the end of the window; Work Item Age follows its last day only.",
+"F375": "A recorded or filled-in day shows the numbers of the window it stands for.",
+"F376": "Ask which process behaviour families a leaf unit with rolling dates, a leaf unit with fixed dates and an upper unit record.",
+"F377": "A leaf unit records Throughput, Work Item Age, WIP, Cycle Time and Arrivals over its rolling window minus one day, or 30 days with fixed dates; an upper unit the same five and Feature Size over 90 days.",
+"F378": "The limits recorded after a refresh cover the same days as before.",
+"F379": "Read every process behaviour family of each level over one window.",
 "F38": "The S3 move deletes the six Application interface files; using lines follow in every file that names a moved interface.",
+"F380": "Each family answers the points of its own chart, from the items of its own level.",
+"F381": "No history chart shows the numbers of another metric or of another unit.",
+"F382": "Read every process behaviour family as of today and as of a day before the baseline ended.",
+"F383": "Every family is ready today and has an invalid baseline on the earlier day.",
+"F384": "A day filled in later is judged as of that day.",
+"F385": "Read the closed Cycle Times of each level for one window, with an item closed late in the evening UTC.",
+"F386": "The days of the items of the unit, counted in the time zone of the instance.",
+"F387": "The Within SLE share and history of every unit stay as before.",
+"F388": "Read the closed Cycle Times of each level when one listed item has no Cycle Time.",
+"F389": "Only the item with a Cycle Time above zero is counted.",
 "F39": "S4 also updates ARCHITECTURE.md, docs/product/architecture/brief.md, c4-diagrams.md and ADR-270 where they name the deleted types, and adds to docs/metrics/flow-overview.md that a widget says 'No data available' when nothing was closed. Prose is verified by review.",
+"F390": "An item with no Cycle Time never counts towards the share within the Service Level Expectation.",
+"F391": "Read the closed Cycle Times, let one more item close, read again, forget what the unit remembers and read again.",
+"F392": "A leaf unit shows the new item only after forgetting; an upper unit shows it at once.",
+"F393": "The widget and the history see new items at the same moments as before.",
+"F394": "Ask the reader of each level for its target before and after the unit gets one.",
+"F395": "No target at first, then the target set on the unit.",
+"F396": "A recorded day uses the Service Level Expectation in force when it is recorded.",
+"F397": "Ask the Within SLE answer of each level for two different periods.",
+"F398": "Each period answers its own share and compares with the period of the same length right before it; no trend when that one has too few items.",
+"F399": "The Within SLE widget shows the same numbers and trend as before.",
 "F4": "A maintainer finds one contract for the metrics of a unit on any level; ITeamMetricsService and IUpperUnitMetricsService no longer exist, and nothing in the product asks for them.",
 "F40": "The host takes the S3 Reports commit last and only after reading what Story #6970 changed in the two report series classes; while #6970 still works on them, the Story holds and waits.",
+"F400": "Ask the Within SLE answer of a unit of each level that has no target.",
+"F401": "No verdict and no trend, with the number of closed items.",
+"F402": "A unit without a Service Level Expectation is told so.",
+"F403": "Check where each listed type of Flow metrics sits in the compiled product.",
+"F404": "One type per file and every type listed.",
+"F405": "No visible change; the structure holds.",
 "F41": "The Flow metrics API controllers, and the contracts of Flow metrics that Forecasting, Refinement, Reports, Work Items and the Feature list call",
 "F42": "IWorkItemRepository, IFeatureRepository and their two transition repositories, read-only",
 "F43": "IHowManyForecaster, IBlackoutPeriodService, IThroughputFilter, ITeamForecastWindow, IAppSettingService, ILighthouseClock",

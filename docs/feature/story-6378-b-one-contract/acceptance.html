@@ -1360,6 +1360,345 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read every percentile family of a leaf unit and of an upper unit of the same number over one window.
+</code></pre>
+
+<pre><code>Both answer Cycle Time and then Work Item Age, once each, with the values of their own items.
+</code></pre>
+
+<pre><code>The percentile history of every unit is the same as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs</p>
+
+<p>A_unit_records_the_Cycle_Time_and_Work_Item_Age_percentiles_of_its_own_items</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the percentile families of each level with another window start and with another window end.
+</code></pre>
+
+<pre><code>Cycle Time follows the start and the end of the window; Work Item Age follows its last day only.
+</code></pre>
+
+<pre><code>A recorded or filled-in day shows the numbers of the window it stands for.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs</p>
+
+<p>Cycle_Time_is_read_over_the_whole_window_and_Work_Item_Age_as_of_its_last_day</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Ask which process behaviour families a leaf unit with rolling dates, a leaf unit with fixed dates and an upper unit record.
+</code></pre>
+
+<pre><code>A leaf unit records Throughput, Work Item Age, WIP, Cycle Time and Arrivals over its rolling window minus one day, or 30 days with fixed dates; an upper unit the same five and Feature Size over 90 days.
+</code></pre>
+
+<pre><code>The limits recorded after a refresh cover the same days as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs</p>
+
+<p>A_unit_records_the_process_behaviour_families_of_its_level_over_its_own_lookback</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P4</p>
+
+<pre><code>Read every process behaviour family of each level over one window.
+</code></pre>
+
+<pre><code>Each family answers the points of its own chart, from the items of its own level.
+</code></pre>
+
+<pre><code>No history chart shows the numbers of another metric or of another unit.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs</p>
+
+<p>Each_process_behaviour_family_reads_its_own_chart</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Read every process behaviour family as of today and as of a day before the baseline ended.
+</code></pre>
+
+<pre><code>Every family is ready today and has an invalid baseline on the earlier day.
+</code></pre>
+
+<pre><code>A day filled in later is judged as of that day.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs</p>
+
+<p>The_day_asked_for_reaches_every_process_behaviour_family</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P1</p>
+
+<pre><code>Read the closed Cycle Times of each level for one window, with an item closed late in the evening UTC.
+</code></pre>
+
+<pre><code>The days of the items of the unit, counted in the time zone of the instance.
+</code></pre>
+
+<pre><code>The Within SLE share and history of every unit stay as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs</p>
+
+<p>Within_SLE_reads_the_days_each_item_of_the_unit_took_in_the_instance_time_zone</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P1</p>
+
+<pre><code>Read the closed Cycle Times of each level when one listed item has no Cycle Time.
+</code></pre>
+
+<pre><code>Only the item with a Cycle Time above zero is counted.
+</code></pre>
+
+<pre><code>An item with no Cycle Time never counts towards the share within the Service Level Expectation.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs</p>
+
+<p>Within_SLE_leaves_out_an_item_with_a_Cycle_Time_of_zero</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the closed Cycle Times, let one more item close, read again, forget what the unit remembers and read again.
+</code></pre>
+
+<pre><code>A leaf unit shows the new item only after forgetting; an upper unit shows it at once.
+</code></pre>
+
+<pre><code>The widget and the history see new items at the same moments as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs</p>
+
+<p>Within_SLE_of_a_leaf_unit_reads_its_remembered_items_and_of_an_upper_unit_the_items_of_now</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P1</p>
+
+<pre><code>Ask the reader of each level for its target before and after the unit gets one.
+</code></pre>
+
+<pre><code>No target at first, then the target set on the unit.
+</code></pre>
+
+<pre><code>A recorded day uses the Service Level Expectation in force when it is recorded.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs</p>
+
+<p>Within_SLE_takes_the_target_set_on_the_unit_at_the_time_of_asking</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask the Within SLE answer of each level for two different periods.
+</code></pre>
+
+<pre><code>Each period answers its own share and compares with the period of the same length right before it; no trend when that one has too few items.
+</code></pre>
+
+<pre><code>The Within SLE widget shows the same numbers and trend as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs</p>
+
+<p>The_Within_SLE_answer_sets_each_period_next_to_the_one_of_the_same_length_before_it</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask the Within SLE answer of a unit of each level that has no target.
+</code></pre>
+
+<pre><code>No verdict and no trend, with the number of closed items.
+</code></pre>
+
+<pre><code>A unit without a Service Level Expectation is told so.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs</p>
+
+<p>The_Within_SLE_answer_of_a_unit_without_a_target_has_no_verdict_and_no_trend</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Check where each listed type of Flow metrics sits in the compiled product.
+</code></pre>
+
+<pre><code>One type per file and every type listed.
+</code></pre>
+
+<pre><code>No visible change; the structure holds.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs</p>
+
+<p>TheFlowMetricsContractFiles_SitInTheModuleApplicationFolder_AndNowhereElse</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

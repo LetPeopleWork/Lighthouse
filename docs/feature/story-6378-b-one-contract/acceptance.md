@@ -1335,6 +1335,381 @@ None.
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P1
+
+```text
+Read every percentile family of a leaf unit and of an upper unit of the same number over one window.
+```
+
+```text
+Both answer Cycle Time and then Work Item Age, once each, with the values of their own items.
+```
+
+```text
+The percentile history of every unit is the same as before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/PercentileFamiliesTest\.cs
+
+A\_unit\_records\_the\_Cycle\_Time\_and\_Work\_Item\_Age\_percentiles\_of\_its\_own\_items
+
+None.
+
+###### Obligations
+
+
+
+
+
+
+##### Covers
+
+P1
+
+```text
+Read the percentile families of each level with another window start and with another window end.
+```
+
+```text
+Cycle Time follows the start and the end of the window; Work Item Age follows its last day only.
+```
+
+```text
+A recorded or filled-in day shows the numbers of the window it stands for.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/PercentileFamiliesTest\.cs
+
+Cycle\_Time\_is\_read\_over\_the\_whole\_window\_and\_Work\_Item\_Age\_as\_of\_its\_last\_day
+
+None.
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P4
+
+```text
+Ask which process behaviour families a leaf unit with rolling dates, a leaf unit with fixed dates and an upper unit record.
+```
+
+```text
+A leaf unit records Throughput, Work Item Age, WIP, Cycle Time and Arrivals over its rolling window minus one day, or 30 days with fixed dates; an upper unit the same five and Feature Size over 90 days.
+```
+
+```text
+The limits recorded after a refresh cover the same days as before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/PercentileFamiliesTest\.cs
+
+A\_unit\_records\_the\_process\_behaviour\_families\_of\_its\_level\_over\_its\_own\_lookback
+
+None.
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P1
+
+P4
+
+```text
+Read every process behaviour family of each level over one window.
+```
+
+```text
+Each family answers the points of its own chart, from the items of its own level.
+```
+
+```text
+No history chart shows the numbers of another metric or of another unit.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/PercentileFamiliesTest\.cs
+
+Each\_process\_behaviour\_family\_reads\_its\_own\_chart
+
+None.
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P4
+
+```text
+Read every process behaviour family as of today and as of a day before the baseline ended.
+```
+
+```text
+Every family is ready today and has an invalid baseline on the earlier day.
+```
+
+```text
+A day filled in later is judged as of that day.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/PercentileFamiliesTest\.cs
+
+The\_day\_asked\_for\_reaches\_every\_process\_behaviour\_family
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P4
+
+P1
+
+```text
+Read the closed Cycle Times of each level for one window, with an item closed late in the evening UTC.
+```
+
+```text
+The days of the items of the unit, counted in the time zone of the instance.
+```
+
+```text
+The Within SLE share and history of every unit stay as before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/PercentileFamiliesTest\.cs
+
+Within\_SLE\_reads\_the\_days\_each\_item\_of\_the\_unit\_took\_in\_the\_instance\_time\_zone
+
+None.
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P4
+
+P1
+
+```text
+Read the closed Cycle Times of each level when one listed item has no Cycle Time.
+```
+
+```text
+Only the item with a Cycle Time above zero is counted.
+```
+
+```text
+An item with no Cycle Time never counts towards the share within the Service Level Expectation.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/PercentileFamiliesTest\.cs
+
+Within\_SLE\_leaves\_out\_an\_item\_with\_a\_Cycle\_Time\_of\_zero
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Read the closed Cycle Times, let one more item close, read again, forget what the unit remembers and read again.
+```
+
+```text
+A leaf unit shows the new item only after forgetting; an upper unit shows it at once.
+```
+
+```text
+The widget and the history see new items at the same moments as before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/PercentileFamiliesTest\.cs
+
+Within\_SLE\_of\_a\_leaf\_unit\_reads\_its\_remembered\_items\_and\_of\_an\_upper\_unit\_the\_items\_of\_now
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P4
+
+P1
+
+```text
+Ask the reader of each level for its target before and after the unit gets one.
+```
+
+```text
+No target at first, then the target set on the unit.
+```
+
+```text
+A recorded day uses the Service Level Expectation in force when it is recorded.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/PercentileFamiliesTest\.cs
+
+Within\_SLE\_takes\_the\_target\_set\_on\_the\_unit\_at\_the\_time\_of\_asking
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Ask the Within SLE answer of each level for two different periods.
+```
+
+```text
+Each period answers its own share and compares with the period of the same length right before it; no trend when that one has too few items.
+```
+
+```text
+The Within SLE widget shows the same numbers and trend as before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/PercentileFamiliesTest\.cs
+
+The\_Within\_SLE\_answer\_sets\_each\_period\_next\_to\_the\_one\_of\_the\_same\_length\_before\_it
+
+None.
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P1
+
+```text
+Ask the Within SLE answer of a unit of each level that has no target.
+```
+
+```text
+No verdict and no trend, with the number of closed items.
+```
+
+```text
+A unit without a Service Level Expectation is told so.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/PercentileFamiliesTest\.cs
+
+The\_Within\_SLE\_answer\_of\_a\_unit\_without\_a\_target\_has\_no\_verdict\_and\_no\_trend
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Check where each listed type of Flow metrics sits in the compiled product.
+```
+
+```text
+One type per file and every type listed.
+```
+
+```text
+No visible change; the structure holds.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FlowMetricsModuleLayoutArchUnitTest\.cs
+
+TheFlowMetricsContractFiles\_SitInTheModuleApplicationFolder\_AndNowhereElse
+
+None.
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
