@@ -56,6 +56,13 @@ if [ ! -f "$licence" ] && [ -f "$main_checkout/$licence_rel" ]; then
   cp "$main_checkout/$licence_rel" "$licence"
   echo "copied the premium licence fixture from $main_checkout"
 fi
+# Playwright skips a path that matches nothing as long as another one matches, and the run still ends green.
+for spec in "$@"; do
+  case "$spec" in
+    *.spec.ts) [ -f "$repo/Lighthouse.EndToEndTests/$spec" ] || fail "no such spec: $spec" ;;
+  esac
+done
+
 [ -f "$licence" ] || fail "no premium licence at $licence_rel (nor in $main_checkout); put it there and run again"
 
 if curl -s -o /dev/null -m 2 "http://localhost:$port/"; then
