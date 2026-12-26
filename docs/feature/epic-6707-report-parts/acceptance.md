@@ -627,11 +627,11 @@ None.
 P7
 
 ```text
-In the wizard's step, hide one section and move another up twice with the mouse, then show the hidden one
+Open the wizard's step on a new report, hide one section and move another up twice with the mouse, read what would be saved, then show the hidden one
 ```
 
 ```text
-It swaps with its neighbour, hidden ones included; a polite message names the new place of five and is empty before; the first cannot go up and the last cannot go down; the shown section is back in its place
+Before any move the sections stand in the usual order and nothing is said; the moved one swaps with its neighbour, hidden ones included; a polite message names the new place of five; what is saved while one is hidden names all five in the new order; the first cannot go up and the last cannot go down; the shown section is back in its place
 ```
 
 ```text
@@ -646,7 +646,9 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSectionOrder\.test\.tsx
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSectionOrder\.test\.tsx
 
-None.
+```text
+Excluded on purpose: pressing a disabled end button is not exercised, because the browser swallows the press and such a check cannot fail; the disabled ends are the proof
+```
 
 ###### Obligations
 
@@ -751,7 +753,7 @@ Draw the PDF of a report whose sections were moved
 ```
 
 ```text
-Panels follow that order; the header's groups and the warning name metrics in that order
+The panels (ReportPanels) follow that order; the header (ThenAndNowSummary) names metrics in that order within each group and in the warning
 ```
 
 ```text
@@ -766,7 +768,9 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSectionOrder\.test\.tsx
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSectionOrder\.test\.tsx
 
-None.
+```text
+Excluded on purpose: a PDF of several reports has no case of its own, because each of its reports is drawn through the same report document as this one
+```
 
 ###### Obligations
 

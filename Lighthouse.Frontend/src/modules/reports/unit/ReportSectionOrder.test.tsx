@@ -146,7 +146,8 @@ const A_NEW_REPORT_WITH_WIP_MOVED_UP = [
 
 describe("the order of the sections in the wizard", () => {
 	it("moves a section past its neighbour, a hidden one included, and says its new place", () => {
-		renderTheStep();
+		const theDraft = renderTheStep();
+		expect(theRows()).toEqual(SECTION_NAMES);
 		tick("Throughput");
 		expect(theSpokenPlace()).toBe("");
 		expect(theDeadEnds()).toEqual(["Move Lead Time up", "Move Arrivals down"]);
@@ -161,6 +162,15 @@ describe("the order of the sections in the wizard", () => {
 		press("Move WIP up");
 
 		expect(theSpokenPlace()).toBe("WIP is now 1 of 5");
+		expect(
+			theSectionsSentBy(thenAndNow.toNewReport(theDraft(), FOR_ONE_UNIT)),
+		).toEqual([
+			"wip: median max",
+			"cycle-time: p85 p50",
+			"throughput: total perDay",
+			"work-item-age: median max",
+			"arrivals: no numbers",
+		]);
 		tick("Throughput");
 		expect(theRows()).toEqual([
 			"WIP",

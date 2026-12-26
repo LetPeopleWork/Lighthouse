@@ -304,11 +304,12 @@
 ],
 "disposition": {
 "kind": "Tested",
+"still_passes_if": "F450",
 "test": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx"
 },
-"expected": "F425",
-"stimulus": "F424",
+"expected": "F449",
+"stimulus": "F448",
 "user_result": "F426"
 },
 {
@@ -356,10 +357,11 @@
 ],
 "disposition": {
 "kind": "Tested",
+"still_passes_if": "F452",
 "test": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx"
 },
-"expected": "F437",
+"expected": "F451",
 "stimulus": "F436",
 "user_result": "F438"
 },
@@ -422,7 +424,7 @@
 "B": 8,
 "D": 8,
 "E": 14,
-"F": 447,
+"F": 452,
 "K": 9,
 "L": 3,
 "P": 9,
@@ -2548,8 +2550,6 @@
 "F421": "A report from before is opened for editing and one number is unticked",
 "F422": "The edit carries every section in order, the hidden one too, with the changed numbers",
 "F423": "A choice made on an existing report is saved, and no section moves",
-"F424": "In the wizard's step, hide one section and move another up twice with the mouse, then show the hidden one",
-"F425": "It swaps with its neighbour, hidden ones included; a polite message names the new place of five and is empty before; the first cannot go up and the last cannot go down; the shown section is back in its place",
 "F426": "The creator moves a section and hears where it is",
 "F427": "Move a section to both ends with the keyboard only",
 "F428": "Focus stays on the pressed button and goes to the row's other button at an end",
@@ -2562,7 +2562,6 @@
 "F434": "The step lists the sections in that order",
 "F435": "The creator sees the order they saved",
 "F436": "Draw the PDF of a report whose sections were moved",
-"F437": "Panels follow that order; the header's groups and the warning name metrics in that order",
 "F438": "The reader meets the metrics in the creator's order",
 "F439": "Move a section to the top while hiding it, then show it again",
 "F44": "GraphQL adapter of the Reports module (Unit.report, reportTemplates, reportCreationOptions, createReport, editReport, createReports) on IReportQueries, IReportCommands and IReportBulkCommands; in the browser the wizard steps, the open report and the print pages",
@@ -2574,7 +2573,12 @@
 "F445": "Read and edit stored sections with known and unknown entries, in any order",
 "F446": "Unknown entries are kept, every known section is read once, unchanged entries stay as stored",
 "F447": "Nothing a report stores is lost by reading or editing it",
+"F448": "Open the wizard's step on a new report, hide one section and move another up twice with the mouse, read what would be saved, then show the hidden one",
+"F449": "Before any move the sections stand in the usual order and nothing is said; the moved one swaps with its neighbour, hidden ones included; a polite message names the new place of five; what is saved while one is hidden names all five in the new order; the first cannot go up and the last cannot go down; the shown section is back in its place",
 "F45": "IReportWriter and IReportReader (stored row, unchanged)",
+"F450": "Excluded on purpose: pressing a disabled end button is not exercised, because the browser swallows the press and such a check cannot fail; the disabled ends are the proof",
+"F451": "The panels (ReportPanels) follow that order; the header (ThenAndNowSummary) names metrics in that order within each group and in the warning",
+"F452": "Excluded on purpose: a PDF of several reports has no case of its own, because each of its reports is drawn through the same report document as this one",
 "F46": "IReportMetric (each metric says which numbers it offers and starts with)",
 "F47": "Adapters/GraphQl to Application to Domain; Models/Reports holds the raw payload and names no Modules type; print code imports no wizard, note editor or navigation code",
 "F48": "O1: the sections of a report as answered: ids in order, each with its shown numbers",
