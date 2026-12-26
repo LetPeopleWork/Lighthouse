@@ -122,7 +122,7 @@ templates and each report of every team and portfolio, and `GET /api/v1/reports`
 
 Not covered:
 - The `POST` forecast endpoints (`ForecastController`, `ForecastRealityCheckController`), which use
-  `ITeamMetricsService`. They run unseeded Monte Carlo simulations, and some write forecasts.
+  `ITeamMetricsService`. Some of them write forecasts.
 - The optional `definitionId` (named cycle-time definitions) and `itemIds` filters. Only the
   defaults are requested.
 - The over-time endpoints' first, unsettled answers (see "Why rounds").
