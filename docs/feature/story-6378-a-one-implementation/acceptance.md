@@ -1702,4 +1702,114 @@ None.
 
 ## Examination
 
+### E1
+
+unmet
+
+#### Observations
+
+```text
+metrics-answers-compare ed0d4b561 (candidate ab630edc7, teams 1 4 5 and portfolios 1 4 5, window 2026-07-20..2026-10-17, 366 requests per round) ends 'DIFFERENT'. 36 answer files differ. Most differences are three added fields closedDay, startedDay, currentStateEnteredDay (2458 each).
+```
+
+```text
+Same metrics comparison, non-Day differences: teams 4 and 5 (leaf units, nothing closed) base cycleTimePercentiles answered 50/70/85/95 = 0, candidate answers an empty list; cycleTimePercentilesInfo base had four zero percentiles, detailRows, direction flat and period labels, candidate has percentiles [], detailRows null, direction none, labels null. predictabilityScoreInfo of teams 4 5 and portfolios 4 5: currentLabel and previousLabel base dated, candidate null.
+```
+
+```text
+Public docs/metrics/widgets.md: 'Cycle Time Percentiles ... show no trend indicator when the previous period or the selected date range has no Work Item or Feature to take percentiles from. The Predictability Score shows none when nothing was closed in one of the two periods.' Public docs do not mention startedDay, closedDay or currentStateEnteredDay.
+```
+
+expectation_defect
+
+#### Waiver
+
 None.
+
+### E2
+
+met
+
+#### Observations
+
+```text
+backend-tests UnitMetrics passed: Units_on_two_levels_with_the_same_number_each_get_their_own_answer in both ask orders; Dropping_the_metrics_of_a_unit_keeps_those_of_the_unit_with_the_same_number_on_the_other_level both ways. UnitItems passed: A_unit_is_answered_its_own_items for Leaf (L-) and Upper (U-). The metrics comparison database holds team and portfolio pairs 1, 4, 5 whose answers differ from each other (team-1 vs portfolio-1 throughput).
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+architecture-rules (no fragment) on the candidate: Test Run Successful, 3087 of 3087 passed. The Metric-filtered run (280 passed) includes passing test TheMetricsBaseClass_DoesNotExist.
+```
+
+### E4
+
+unmet
+
+#### Observations
+
+```text
+backend-tests by rule class name pass: StateHistory 11, Calculator 198, DailyCounts 3, PeriodComparison 8, CycleTimeSamples 4, UnitItems 47, UnitMetrics 385 tests, all passed. PeriodComparison includes no trend when the previous period closed nothing; CycleTimeSamples includes invalid named Cycle Time has no limits.
+```
+
+```text
+backend-tests ProcessBehaviourCharts and backend-tests EstimationCharts each exit 0 with empty output (no test run). Also empty: ProcessBehaviorChart (fragment BehaviorChart) and ChartsTest. BehaviourChart gives 82 model and DTO style tests and EstimationChart 3 tests (BothEstimationChartBuilders..., Team_/Portfolio_EveryItem...ListsTheSameEstimateInItsRow), none named after these two rule classes.
+```
+
+oracle_gap
+
+#### Waiver
+
+None.
+
+### E5
+
+met
+
+#### Observations
+
+```text
+backend-tests UnitMetrics passed: Items_with_the_same_dates_and_state_changes_give_the_same_numbers_on_both_levels for 33 metrics on Leaf and Upper (66 cases). Level differences seen in tests: leaf unit filter setting applied to throughput and predictability, upper never filtered; cache lifetime by level. The design list of differences is not public. In the comparison both levels now answer empty percentiles when nothing is closed.
+```
+
+```text
+Same metrics comparison, non-Day differences: teams 4 and 5 (leaf units, nothing closed) base cycleTimePercentiles answered 50/70/85/95 = 0, candidate answers an empty list; cycleTimePercentilesInfo base had four zero percentiles, detailRows, direction flat and period labels, candidate has percentiles [], detailRows null, direction none, labels null. predictabilityScoreInfo of teams 4 5 and portfolios 4 5: currentLabel and previousLabel base dated, candidate null.
+```
+
+### E6
+
+unmet
+
+#### Observations
+
+```text
+refresh-answers-compare ed0d4b561: 'DIFFERENT, 220 of 403 refresh answers differ'; parent-placement and blocked-count-history 0 different. A second run with the captured base and candidate outputs kept: of 7800 differing lines all are the added fields closedDay, startedDay, currentStateEnteredDay (2600 each); 0 other differences apart from the masked run times.
+```
+
+```text
+refresh-reactions-compare ed0d4b561: 'IDENTICAL, all 3 observable reactions give the same outcome on both sides' (team refresh recorded in history with 22 in progress and 5 blocked; changed download refreshes teams; deleted team leaves history). Four blocked-period reactions are printed NOT OBSERVABLE on either side.
+```
+
+```text
+Public docs/metrics/widgets.md: 'Cycle Time Percentiles ... show no trend indicator when the previous period or the selected date range has no Work Item or Feature to take percentiles from. The Predictability Score shows none when nothing was closed in one of the two periods.' Public docs do not mention startedDay, closedDay or currentStateEnteredDay.
+```
+
+expectation_defect
+
+#### Waiver
+
+None.
+
+### E7
+
+met
+
+#### Observations
+
+```text
+backend-tests Refresh: 725 passed, including A_failed_metrics_save_leaves_the_refresh_succeeded_the_Team_due_again_and_every_other_reaction_run, TeamDataRefreshed_MetricsReadThrows_DoesNotRethrow..., TeamRefresh_WhenTheWriterFails_...LetsTheRefreshFinish, RefreshUpdateTime_RefreshesLastUpdateTime.
+```

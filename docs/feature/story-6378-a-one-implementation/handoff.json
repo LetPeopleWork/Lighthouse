@@ -770,7 +770,7 @@
 "C": 2,
 "D": 14,
 "E": 7,
-"F": 499,
+"F": 518,
 "K": 17,
 "L": 6,
 "N": 3,
@@ -4229,6 +4229,59 @@
 }
 }
 },
+"examination": {
+"E1": {
+"class": "expectation_defect",
+"observations": [
+"F500",
+"F501",
+"F502"
+],
+"verdict": "unmet"
+},
+"E2": {
+"observations": [
+"F503"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F504"
+],
+"verdict": "met"
+},
+"E4": {
+"class": "oracle_gap",
+"observations": [
+"F505",
+"F506"
+],
+"verdict": "unmet"
+},
+"E5": {
+"observations": [
+"F507",
+"F501"
+],
+"verdict": "met"
+},
+"E6": {
+"class": "expectation_defect",
+"observations": [
+"F508",
+"F509",
+"F502"
+],
+"verdict": "unmet"
+},
+"E7": {
+"observations": [
+"F510"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -4711,7 +4764,26 @@
 "F499": "The Cycle Time chart of an upper unit opens as quickly as that of a leaf unit",
 "F5": "A maintainer finds each metric rule once, in a class named after what it does, and can test it without a metrics service; no base class for metrics services exists.",
 "F50": "ITeamMetricsService and IUpperUnitMetricsService, reached by the Flow metrics API controllers; both unchanged except that UpdateTeamMetrics leaves in S4",
+"F500": "metrics-answers-compare ed0d4b561 (candidate ab630edc7, teams 1 4 5 and portfolios 1 4 5, window 2026-07-20..2026-10-17, 366 requests per round) ends 'DIFFERENT'. 36 answer files differ. Most differences are three added fields closedDay, startedDay, currentStateEnteredDay (2458 each).",
+"F501": "Same metrics comparison, non-Day differences: teams 4 and 5 (leaf units, nothing closed) base cycleTimePercentiles answered 50/70/85/95 = 0, candidate answers an empty list; cycleTimePercentilesInfo base had four zero percentiles, detailRows, direction flat and period labels, candidate has percentiles [], detailRows null, direction none, labels null. predictabilityScoreInfo of teams 4 5 and portfolios 4 5: currentLabel and previousLabel base dated, candidate null.",
+"F502": "Public docs/metrics/widgets.md: 'Cycle Time Percentiles ... show no trend indicator when the previous period or the selected date range has no Work Item or Feature to take percentiles from. The Predictability Score shows none when nothing was closed in one of the two periods.' Public docs do not mention startedDay, closedDay or currentStateEnteredDay.",
+"F503": "backend-tests UnitMetrics passed: Units_on_two_levels_with_the_same_number_each_get_their_own_answer in both ask orders; Dropping_the_metrics_of_a_unit_keeps_those_of_the_unit_with_the_same_number_on_the_other_level both ways. UnitItems passed: A_unit_is_answered_its_own_items for Leaf (L-) and Upper (U-). The metrics comparison database holds team and portfolio pairs 1, 4, 5 whose answers differ from each other (team-1 vs portfolio-1 throughput).",
+"F504": "architecture-rules (no fragment) on the candidate: Test Run Successful, 3087 of 3087 passed. The Metric-filtered run (280 passed) includes passing test TheMetricsBaseClass_DoesNotExist.",
+"F505": "backend-tests by rule class name pass: StateHistory 11, Calculator 198, DailyCounts 3, PeriodComparison 8, CycleTimeSamples 4, UnitItems 47, UnitMetrics 385 tests, all passed. PeriodComparison includes no trend when the previous period closed nothing; CycleTimeSamples includes invalid named Cycle Time has no limits.",
+"F506": "backend-tests ProcessBehaviourCharts and backend-tests EstimationCharts each exit 0 with empty output (no test run). Also empty: ProcessBehaviorChart (fragment BehaviorChart) and ChartsTest. BehaviourChart gives 82 model and DTO style tests and EstimationChart 3 tests (BothEstimationChartBuilders..., Team_/Portfolio_EveryItem...ListsTheSameEstimateInItsRow), none named after these two rule classes.",
+"F507": "backend-tests UnitMetrics passed: Items_with_the_same_dates_and_state_changes_give_the_same_numbers_on_both_levels for 33 metrics on Leaf and Upper (66 cases). Level differences seen in tests: leaf unit filter setting applied to throughput and predictability, upper never filtered; cache lifetime by level. The design list of differences is not public. In the comparison both levels now answer empty percentiles when nothing is closed.",
+"F508": "refresh-answers-compare ed0d4b561: 'DIFFERENT, 220 of 403 refresh answers differ'; parent-placement and blocked-count-history 0 different. A second run with the captured base and candidate outputs kept: of 7800 differing lines all are the added fields closedDay, startedDay, currentStateEnteredDay (2600 each); 0 other differences apart from the masked run times.",
+"F509": "refresh-reactions-compare ed0d4b561: 'IDENTICAL, all 3 observable reactions give the same outcome on both sides' (team refresh recorded in history with 22 in progress and 5 blocked; changed download refreshes teams; deleted team leaves history). Four blocked-period reactions are printed NOT OBSERVABLE on either side.",
 "F51": "IWorkItemRepository and IFeatureRepository with their two transition repositories, read-only",
+"F510": "backend-tests Refresh: 725 passed, including A_failed_metrics_save_leaves_the_refresh_succeeded_the_Team_due_again_and_every_other_reaction_run, TeamDataRefreshed_MetricsReadThrows_DoesNotRethrow..., TeamRefresh_WhenTheWriterFails_...LetsTheRefreshFinish, RefreshUpdateTime_RefreshesLastUpdateTime.",
+"F511": "EXA-1 and EXA-2: expected -h to print usage and refusals to say how to fix; observed backend-tests -h and architecture-rules -h start a test run, and the three compare commands answer only 'fatal: Needed a single revision'. A test fragment that matches nothing exits 0 with no output.",
+"F512": "A maintainer gets no help and no sign that a selection ran nothing. Whether this feature changed these commands is not known from public material.",
+"F513": "Print usage for -h; name the bad revision and the usage line; say when a fragment matches no test.",
+"F514": "observations O12 O8",
+"F515": "Origin of the E1 and E6 differences, as stated by the host: all were made inside this feature, on purpose, on maintainer decisions of 24 and 25 December 2026 (no Cycle Time percentiles when nothing was closed, no trend when a period is empty, days counted in the instance time zone, which added closedDay, startedDay and currentStateEnteredDay). The maintainer confirmed them again on 26 December and is amending promise P1. The examiner did not verify this from history; public documents cover only the missing trend.",
+"F516": "E1 and E6 are expectation_defect because they demand identity where the contract was changed on purpose; their replacement rows must name these exceptions.",
+"F517": "Amend P1 and replace E1 and E6 with rows that name the three exceptions; document the day fields and the empty percentile list publicly.",
+"F518": "observations O1 O2 O3 O4",
 "F52": "IUnitStore.SaveChanges, used by the refresh reaction from S4 on",
 "F53": "IHowManyForecaster, IBlackoutPeriodService, IThroughputFilter, ITeamForecastWindow, IAppSettingService, ILighthouseClock",
 "F54": "the process-wide Cache of string and object, reached only through MetricsCache",
@@ -4763,6 +4835,22 @@
 "F97": "c1Swapped: another reaction runs before the metrics step",
 "F98": "c1Dropped: the metrics step does not run",
 "F99": "c1Rethrow: the metrics failure ends the refresh"
+},
+"outside": {
+"notes": [
+{
+"how": "F513",
+"locator": "F514",
+"what": "F511",
+"why": "F512"
+},
+{
+"how": "F517",
+"locator": "F518",
+"what": "F515",
+"why": "F516"
+}
+]
 },
 "product": {
 "decisions": [
