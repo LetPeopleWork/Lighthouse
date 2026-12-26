@@ -81,3 +81,12 @@ with the old tests (`stryker.6378-b4-old.backend.json`, 96.57 %) and at `1b1ffec
 - Stryker was not run again for them.
 
 **Answers:** `metrics-answers-compare 7b28e4781 9cd601989` is identical, 366 responses and 3 snapshot tables. Only tests and records changed after it.
+
+## Test files outside the declared oracles
+
+These are unit tests of B1 that no slice declares as oracle or support, on purpose:
+
+- `UnitSizeMetricsPeriodBeforeTest`: rules of the size comparison, moved down from host-starting classes (`6378ef06b`).
+- `UnitSizeMetricsProcessBehaviourTest`, `WorkOnFeaturesSharedBetweenUnitsTest`: written to kill mutants of B1 (`72d7eef97`).
+
+`ProcessBehaviourChartsTest`, `EstimationChartsTest` and `ChartTestData` belong to part A, where they are declared.
