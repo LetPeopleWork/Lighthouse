@@ -3,7 +3,10 @@ using System.Text.Json;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application.Metrics;
 using Lighthouse.Backend.Modules.Reports.Application;
+using Lighthouse.Backend.Modules.Reports.Domain;
 using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Tests.TestHelpers;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
@@ -18,6 +21,8 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
 
         private static readonly string[] CycleTimeShown = [CycleTimeReportMetric.MetricKey];
 
+        private static readonly string[] TheUnknownSectionAndNumber = ["chart-1", "cycle-time p99"];
+
         private static readonly string[] CycleTimeShownTwice = [CycleTimeReportMetric.MetricKey, CycleTimeReportMetric.MetricKey];
 
         [TestCase(90, null)]
@@ -29,6 +34,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var frozen = Subject().Freeze(
                 Lightspeed,
                 new NewReport(ThenAndNowTemplate.TemplateKey, "Engagement start", CycleTimeShown, new NewThenAndNow(Today, 90, nowLengthDays)),
+                ReportLayoutChoice.NotNamed,
                 new ReportCalendar(Today, 365));
 
             using (Assert.EnterMultipleScope())
@@ -48,6 +54,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var frozen = subject.Freeze(
                 Lightspeed,
                 new NewReport(ThenAndNowTemplate.TemplateKey, "Engagement start", CycleTimeShown, new NewThenAndNow(Today, 90, 90)),
+                ReportLayoutChoice.NotNamed,
                 calendar);
             var report = Report.For(Lightspeed, ThenAndNowTemplate.TemplateKey, "Engagement start", new DateTime(2026, 10, 2, 7, 0, 0, DateTimeKind.Utc));
             report.TemplatePayloadJson = frozen.Value ?? "{}";
@@ -58,12 +65,29 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             Assert.That(read.ShownMetricKeys, Is.EqualTo(CycleTimeShown));
         }
 
-        private static ThenAndNowTemplate Subject()
+        [Test]
+        public void A_stored_section_and_number_this_version_does_not_know_are_logged_with_their_report()
+        {
+            var logger = new RecordingLogger<ThenAndNowTemplate>();
+            var report = Report.For(Lightspeed, ThenAndNowTemplate.TemplateKey, "Engagement start", new DateTime(2026, 10, 2, 7, 0, 0, DateTimeKind.Utc));
+            report.Id = 17;
+            report.TemplatePayloadJson = """{"sections":[{"id":"chart-1","kind":"chart"},{"id":"cycle-time","kind":"metric","settings":{"numbers":["p99"]}}]}""";
+
+            Subject(logger).Layout(report);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(logger.Everything.Select(line => line.Properties["Section"]), Is.EqualTo(TheUnknownSectionAndNumber));
+                Assert.That(logger.Everything.Select(line => line.Properties["ReportId"]), Is.All.EqualTo(17));
+            }
+        }
+
+        private static ThenAndNowTemplate Subject(ILogger<ThenAndNowTemplate>? logger = null)
         {
             var series = new Mock<IReportMetricSeries>();
             series.Setup(s => s.CycleTimePercentiles(Lightspeed, It.IsAny<ReportWindow>())).Returns(new CycleTimePercentiles(6, 11, 21, 30, 20));
             var clock = new FakeLighthouseClock(new DateTimeOffset(2026, 10, 2, 7, 0, 0, TimeSpan.Zero));
-            return new ThenAndNowTemplate(new ReportMetricCatalog([new CycleTimeReportMetric(series.Object)]), clock, NullLogger<ThenAndNowTemplate>.Instance);
+            return new ThenAndNowTemplate(new ReportMetricCatalog([new CycleTimeReportMetric(series.Object)]), clock, logger ?? NullLogger<ThenAndNowTemplate>.Instance);
         }
     }
 }

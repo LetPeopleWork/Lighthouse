@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         [ChecksAccessItself("Offers only the units the caller may read.")]
         [Cost(10)]
         public async Task<ReportCreationOptionsDetails> GetReportCreationOptions(IReportQueries queries, IResolverContext context)
-            => ReportCreationOptionsDetails.Of(queries.CreationOptions(await ReadableOwners(context)).Value!);
+            => ReportCreationOptionsDetails.Of(queries.CreationOptions(await ReadableOwners(context)).Value!, queries.OfferedSections);
 
         // Taken from the request's services, because only there has it been said who asks.
         private static Task<IReadOnlyCollection<ReportOwner>> ReadableOwners(IResolverContext context)

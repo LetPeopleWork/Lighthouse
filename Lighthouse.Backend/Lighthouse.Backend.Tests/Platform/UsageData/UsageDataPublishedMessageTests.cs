@@ -27,6 +27,11 @@ namespace Lighthouse.Backend.Tests.Platform.UsageData
 
         private const int HowLongTheBrowserSaidItHadBeenWaiting = 2500;
 
+        private static readonly string[] WhatTravelsWithEveryEvent =
+            ["version", "deployment_mode", "licence_tier", "auth_enabled", "source", "$ip", "$geoip_disable"];
+
+        private static readonly string[] TheSectionsInTheOrderOfTheList = ["Wip", "CycleTime", "Arrivals"];
+
         private static readonly DateTimeOffset WhenItWasHandedIn =
             new(2026, 9, 13, 12, 0, 0, TimeSpan.Zero);
 
@@ -156,6 +161,48 @@ namespace Lighthouse.Backend.Tests.Platform.UsageData
 
             Assert.That(TheOneMessageIn(posted).GetProperty("properties").TryGetProperty("features_held", out _), Is.False,
                 "an event that carried no band left with one written anyway");
+        }
+
+        /// <summary>
+        /// The type is the whole of what these events say about a report, a created one from a browser that does not
+        /// know the sections yet included: nothing is written for the sections it did not name.
+        /// </summary>
+        [TestCase(UsageDataEventName.ReportCreated)]
+        [TestCase(UsageDataEventName.ReportOpened)]
+        public async Task AReportCreatedOrOpened_TravelsWithItsTypeAndNothingElse(UsageDataEventName name)
+        {
+            var posted = new WhatWasPosted();
+            var wayOut = AWayOutToldToSendTo(AnAddressAnythingCanPostTo, posted);
+
+            await wayOut.PublishAsync(APermit(), AReportEvent(name, sections: null), CancellationToken.None);
+
+            var carried = TheOneMessageIn(posted).GetProperty("properties");
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(carried.EnumerateObject().Select(property => property.Name), Is.EquivalentTo(WhatTravelsWithEveryEvent.Append("report_template")),
+                    "something about the report other than its type left with the event");
+                Assert.That(carried.GetProperty("report_template").GetString(), Is.EqualTo("ThenAndNow"));
+            }
+        }
+
+        /// <summary>
+        /// The words leave in the order of the closed list, so nobody can read from them how somebody arranged a report.
+        /// </summary>
+        [Test]
+        public async Task ACreatedReportsSections_TravelAsWordsInTheOrderOfTheListNeverInTheOrderSent()
+        {
+            var posted = new WhatWasPosted();
+            var wayOut = AWayOutToldToSendTo(AnAddressAnythingCanPostTo, posted);
+            var asSomebodyArrangedThem = new[] { UsageDataReportSection.Arrivals, UsageDataReportSection.Wip, UsageDataReportSection.CycleTime };
+
+            await wayOut.PublishAsync(APermit(), AReportEvent(UsageDataEventName.ReportCreated, asSomebodyArrangedThem), CancellationToken.None);
+
+            var carried = TheOneMessageIn(posted).GetProperty("properties");
+
+            Assert.That(
+                carried.TryGetProperty("report_sections", out var written) ? written.EnumerateArray().Select(word => word.GetString()) : null,
+                Is.EqualTo(TheSectionsInTheOrderOfTheList));
         }
 
         /// <summary>
@@ -324,6 +371,24 @@ namespace Lighthouse.Backend.Tests.Platform.UsageData
                     Sequence: 0,
                     FeaturesHeld: featuresHeld)],
                 source);
+        }
+
+        private static AcceptedUsageDataBatch AReportEvent(UsageDataEventName name, IReadOnlyList<UsageDataReportSection>? sections)
+        {
+            return new AcceptedUsageDataBatch(
+                "a-token-a-browser-presented",
+                [new UsageDataEventReported(
+                    name,
+                    Route: null,
+                    WorkTrackingSystem: null,
+                    OptionalFeature: null,
+                    Enabled: null,
+                    SizingMoment: null,
+                    OffsetMs: 0,
+                    Sequence: 0,
+                    ReportTemplate: UsageDataReportTemplate.ThenAndNow,
+                    ReportSections: sections)],
+                UsageDataSource.Browser);
         }
 
         private static AcceptedUsageDataBatch ALevelAddedOn(int place)

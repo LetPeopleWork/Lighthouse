@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application;
+using Lighthouse.Backend.Modules.Reports.Domain;
 
 namespace Lighthouse.Backend.Modules.Reports.Application.Metrics
 {
@@ -19,6 +20,8 @@ namespace Lighthouse.Backend.Modules.Reports.Application.Metrics
         private const string P50 = "p50";
 
         public override string Key => MetricKey;
+
+        public override OfferedSection Offered { get; } = new(MetricKey, [P95, P85, P70, P50], [P85, P50]);
 
         protected override Dictionary<string, CapturedValue> ValuesOver(ReportOwner owner, ReportWindow window)
         {

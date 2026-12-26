@@ -8,6 +8,8 @@ namespace Lighthouse.Backend.Modules.Reports.Application.Metrics
     {
         private readonly List<IReportMetric> metrics = [.. metrics];
 
+        public IReadOnlyList<IReportMetric> All => metrics;
+
         public IReadOnlyList<IReportMetric> For(LevelRole ownerRole) => [.. metrics.Where(metric => metric.AppliesTo(ownerRole))];
 
         public IReportMetric? Find(string key) => metrics.Find(metric => metric.Key == key);

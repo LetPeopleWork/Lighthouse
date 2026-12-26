@@ -42,6 +42,7 @@ type DeleteReportPayload {
 }
 
 type Report {
+  sections: [ReportSection!]!
   id: Int!
   name: String!
   templateKey: String!
@@ -75,6 +76,7 @@ type ReportCreationOutcome {
 type ReportCreationTemplate {
   templateKey: String!
   metricKeys: ReportMetricKeys!
+  metrics: [ReportTemplateMetric!]!
 }
 
 type ReportCreationUnit {
@@ -93,6 +95,10 @@ type ReportMetric {
 type ReportMetricKeys {
   leaf: [String!]!
   upper: [String!]!
+}
+
+type ReportMetricSettings {
+  numbers: [String!]!
 }
 
 type ReportNote {
@@ -132,6 +138,11 @@ type ReportRemovalOutcome {
   reason: ReportRefusalReason
 }
 
+type ReportSection {
+  id: String!
+  metricSettings: ReportMetricSettings
+}
+
 type ReportSummary {
   id: Int!
   name: String!
@@ -150,6 +161,8 @@ type ReportTemplate {
 
 type ReportTemplateMetric {
   key: String!
+  numbers: [String!]!
+  startingNumbers: [String!]!
 }
 
 type ReportTemplates {
@@ -190,6 +203,7 @@ input NewReport {
   name: String!
   shownMetricKeys: [String!]!
   thenAndNow: NewThenAndNow
+  sections: [ReportSectionInput!]
 }
 
 input NewThenAndNow {
@@ -203,10 +217,20 @@ input ReportEdit {
   shownMetricKeys: [String!]!
   concurrencyToken: UUID!
   thenAndNow: ReportEditThenAndNow
+  sections: [ReportSectionInput!]
 }
 
 input ReportEditThenAndNow {
   nowLengthDays: Int
+}
+
+input ReportMetricSettingsInput {
+  numbers: [String!]!
+}
+
+input ReportSectionInput {
+  id: String!
+  metricSettings: ReportMetricSettingsInput
 }
 
 input UnitKey {
@@ -230,6 +254,10 @@ enum ReportRefusalReason {
   UNKNOWN_METRIC
   DUPLICATE_METRIC
   METRIC_NOT_CAPTURED
+  NO_NUMBER_SHOWN
+  UNKNOWN_NUMBER
+  UNKNOWN_SECTION
+  DUPLICATE_SECTION
   REPORT_CAP_REACHED
   NOT_ADMIN
   OWNER_NOT_FOUND

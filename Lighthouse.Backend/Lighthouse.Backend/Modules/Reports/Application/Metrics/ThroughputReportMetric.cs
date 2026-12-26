@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application;
+using Lighthouse.Backend.Modules.Reports.Domain;
 
 namespace Lighthouse.Backend.Modules.Reports.Application.Metrics
 {
@@ -15,6 +16,8 @@ namespace Lighthouse.Backend.Modules.Reports.Application.Metrics
         private const string PerDay = "perDay";
 
         public override string Key => MetricKey;
+
+        public override OfferedSection Offered { get; } = new(MetricKey, [Total, PerDay], [Total, PerDay]);
 
         protected override Dictionary<string, CapturedValue> ValuesOver(ReportOwner owner, ReportWindow window)
         {

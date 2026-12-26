@@ -16,17 +16,29 @@ namespace Lighthouse.Backend.Modules.Reports.Application
     {
         public const string TemplateKey = NewReportFactory.ThenAndNowTemplateKey;
 
+        private const string SectionsMember = "sections";
+
         public string Key => TemplateKey;
 
         public IReadOnlyList<string> MetricKeysFor(LevelRole ownerRole) => [.. catalog.For(ownerRole).Select(metric => metric.Key)];
 
+        public IReadOnlyList<OfferedSection> OfferedSections() => [.. catalog.All.Select(metric => metric.Offered)];
+
+        private List<OfferedSection> SectionsOfferedTo(LevelRole ownerRole) => [.. catalog.For(ownerRole).Select(metric => metric.Offered)];
+
         private HashSet<string> KnownMetricKeys(LevelRole ownerRole) => [.. MetricKeysFor(ownerRole)];
 
-        public ReportOutcome<string> Freeze(ReportOwner owner, NewReport request, ReportCalendar calendar)
+        public ReportOutcome<string> Freeze(ReportOwner owner, NewReport request, ReportLayoutChoice layout, ReportCalendar calendar)
         {
             if (ShownMetricsRefusal(request.ShownMetricKeys, owner.Role) is string shownRefusal)
             {
                 return ReportOutcome<string>.Refused(shownRefusal);
+            }
+
+            var sections = ReportSections.Starting(SectionsOfferedTo(owner.Role), layout, request.ShownMetricKeys);
+            if (sections.Code is string sectionsRefusal)
+            {
+                return ReportOutcome<string>.Refused(sectionsRefusal);
             }
 
             if (request.ThenAndNow is not NewThenAndNow settings)
@@ -55,6 +67,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             {
                 ThenWindow = thenWindow,
                 Captures = captures,
+                Sections = sections.Value?.Stored,
             };
 
             return ReportOutcome<string>.Done(payload.ToJson());
@@ -62,18 +75,25 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
         // The stored payload is edited as a JSON tree rather than through the payload record, so members a later
         // version wrote, which this one cannot name, survive the edit untouched.
-        public ReportOutcome<string> Edit(Report report, ReportEdit edit, ReportCalendar calendar)
+        public ReportOutcome<EditedReport> Edit(Report report, ReportEdit edit, ReportCalendar calendar)
         {
-            if (ShownMetricsRefusal(edit.ShownMetricKeys, report.OwnedBy().Role) is string shownRefusal)
+            var ownerRole = report.OwnedBy().Role;
+            if (ShownMetricsRefusal(edit.ShownMetricKeys, ownerRole) is string shownRefusal)
             {
-                return ReportOutcome<string>.Refused(shownRefusal);
+                return ReportOutcome<EditedReport>.Refused(shownRefusal);
             }
 
             var stored = PayloadOf(report);
             var captured = stored.Captures ?? [];
             if (!edit.ShownMetricKeys.All(captured.ContainsKey))
             {
-                return ReportOutcome<string>.Refused(ReportRefusalCodes.MetricNotCaptured);
+                return ReportOutcome<EditedReport>.Refused(ReportRefusalCodes.MetricNotCaptured);
+            }
+
+            var sections = ReportSections.Read(stored.Sections, SectionsOfferedTo(ownerRole)).Edited(edit.Layout, edit.ShownMetricKeys);
+            if (sections.Code is string sectionsRefusal)
+            {
+                return ReportOutcome<EditedReport>.Refused(sectionsRefusal);
             }
 
             var payload = JsonNode.Parse(report.TemplatePayloadJson) as JsonObject
@@ -82,10 +102,18 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             var thenLengthDays = (stored.ThenWindow ?? throw new JsonException($"Report {report.Id} holds no Then window")).LengthDays;
             if (ReportWindowPolicy.NowLengthRefusal(edit.RequestedNowLengthDays, thenLengthDays) is string nowRefusal)
             {
-                return ReportOutcome<string>.Refused(nowRefusal);
+                return ReportOutcome<EditedReport>.Refused(nowRefusal);
             }
 
-            return ReportOutcome<string>.Done(payload.ToJsonString());
+            if (edit.Layout.Sections is not null)
+            {
+                payload[SectionsMember] = sections.Value;
+            }
+
+            var known = KnownMetricKeys(ownerRole);
+            return ReportOutcome<EditedReport>.Done(new EditedReport(
+                payload.ToJsonString(),
+                [.. edit.ShownMetricKeys, .. ShownMetricKeysOf(report).Where(key => !known.Contains(key))]));
         }
 
         public ReportRead Read(Report report, ReportCalendar calendar)
@@ -115,6 +143,19 @@ namespace Lighthouse.Backend.Modules.Reports.Application
                 ShownMetricKeys = [.. storedShown.Where(known.Contains).Distinct()],
                 ThenAndNow = new ThenAndNowRead(thenWindow, nowWindow, IsRebuildable(thenWindow, calendar), metrics),
             };
+        }
+
+        public ReportLayout Layout(Report report)
+        {
+            var owner = report.OwnedBy();
+            var sections = ReportSections.Read(PayloadOf(report).Sections, SectionsOfferedTo(owner.Role));
+            foreach (var leftOut in sections.LeftOut())
+            {
+                logger.LogWarning("Stored report {ReportId} of level {OwnerLevel} unit {OwnerId} holds section or number {Section}, which this version does not know; it is skipped",
+                    report.Id, owner.Level, owner.Id, leftOut);
+            }
+
+            return new ReportLayout(sections.Sections);
         }
 
         public ReportSummary Summarise(Report report, ReportCalendar calendar)

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 
 namespace Lighthouse.Backend.Models.Reports
 {
@@ -14,6 +15,13 @@ namespace Lighthouse.Backend.Models.Reports
         public ReportWindow? ThenWindow { get; init; }
 
         public Dictionary<string, JsonObject>? Captures { get; init; }
+
+        /// <summary>Raw, like the notes choice below: a later version may store any shape here, and none may stop the report from opening.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public JsonNode? Sections { get; init; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public JsonNode? NotesInPdf { get; init; }
 
         public string ToJson() => JsonSerializer.Serialize(this, JsonOptions);
 

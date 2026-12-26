@@ -32,7 +32,7 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
                 return BulkCreationPayload.Refused(ReportRefusal.TooMany);
             }
 
-            var outcomes = await context.Service<IReportBulkCommands>().CreateForEach(asked, newReport, RightsOf(context).OwnerWriteAccess());
+            var outcomes = await context.Service<IReportBulkCommands>().CreateForEach(asked, newReport, ReportChangeFields.LayoutChoiceOf(report.Sections), RightsOf(context).OwnerWriteAccess());
             return BulkCreationPayload.Of([.. outcomes.Select(outcome => new BulkCreationOutcomeDetails(
                 outcome.OwnerLevel,
                 outcome.OwnerId,

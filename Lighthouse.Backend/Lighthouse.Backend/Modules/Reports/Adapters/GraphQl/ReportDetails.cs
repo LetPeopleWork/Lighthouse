@@ -1,6 +1,7 @@
 using HotChocolate;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
+using Lighthouse.Backend.Modules.Reports.Domain;
 
 namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
 {
@@ -13,9 +14,13 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         Guid ConcurrencyToken,
         IReadOnlyList<string> ShownMetricKeys,
         ThenAndNowDetails? ThenAndNow,
-        [property: GraphQLIgnore] UnitId Unit)
+        [property: GraphQLIgnore] UnitId Unit,
+        [property: GraphQLIgnore] Lazy<ReportLayout> Layout)
     {
-        public static ReportDetails Of(ReportRead read, UnitId unit)
+        /// <summary>Every section in the report's order, hidden ones too.</summary>
+        public IReadOnlyList<ReportSectionDetails> GetSections() => [.. Layout.Value.Sections.Select(ReportSectionDetails.Of)];
+
+        public static ReportDetails Of(ReportRead read, UnitId unit, Lazy<ReportLayout> layout)
             => new(
                 read.Id,
                 read.Name,
@@ -24,6 +29,7 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
                 read.ConcurrencyToken,
                 read.ShownMetricKeys,
                 read.ThenAndNow is { } thenAndNow ? ThenAndNowDetails.Of(thenAndNow) : null,
-                unit);
+                unit,
+                layout);
     }
 }

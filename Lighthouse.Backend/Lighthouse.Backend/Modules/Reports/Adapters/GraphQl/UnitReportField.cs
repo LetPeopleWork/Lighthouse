@@ -14,6 +14,9 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         [UnitRead]
         [Cost(10)]
         public ReportPayload GetReport([Parent] UnitId unit, int id, IReportQueries reports)
-            => ReportPayload.Of(reports.Get(new ReportOwner(unit), id), unit);
+        {
+            var owner = new ReportOwner(unit);
+            return ReportPayload.Of(reports.Get(owner, id), owner, reports);
+        }
     }
 }

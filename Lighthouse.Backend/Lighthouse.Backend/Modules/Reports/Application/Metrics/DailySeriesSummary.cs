@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.FlowMetrics.Domain;
+using Lighthouse.Backend.Modules.Reports.Domain;
 
 namespace Lighthouse.Backend.Modules.Reports.Application.Metrics
 {
@@ -15,6 +16,8 @@ namespace Lighthouse.Backend.Modules.Reports.Application.Metrics
         private const string Median = "median";
         private const string Min = "min";
         private const string Max = "max";
+
+        public static OfferedSection OfferedAs(string metricKey) => new(metricKey, [Average, Median, Min, Max], [Median, Max]);
 
         public static Dictionary<string, CapturedValue> Of(IReadOnlyList<int> daily)
         {

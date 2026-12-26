@@ -126,6 +126,28 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         }
 
         [Test]
+        public void The_sections_of_a_report_the_unit_does_not_hold_are_not_found()
+        {
+            var report = Stored(PayloadOf(ThenInsideTheKeptYear));
+
+            Assert.That(Subject().Layout(Apollo, report.Id).Status, Is.EqualTo(ReportOutcomeStatus.NotFound));
+        }
+
+        [Test]
+        public void The_sections_of_a_report_this_version_cannot_read_are_refused()
+        {
+            var report = Stored("this is not a payload");
+
+            Assert.That(Subject().Layout(Lightspeed, report.Id).Code, Is.EqualTo(ReportRefusalCodes.TemplateNotSupported));
+        }
+
+        [Test]
+        public void A_type_of_report_this_version_does_not_know_offers_no_sections()
+        {
+            Assert.That(Subject().OfferedSections("from-a-later-version"), Is.Empty);
+        }
+
+        [Test]
         public void An_opened_report_shows_the_metrics_its_row_names()
         {
             var report = Stored(PayloadOf(ThenInsideTheKeptYear));

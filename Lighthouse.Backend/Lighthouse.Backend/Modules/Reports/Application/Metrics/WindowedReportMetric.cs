@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application;
+using Lighthouse.Backend.Modules.Reports.Domain;
 
 namespace Lighthouse.Backend.Modules.Reports.Application.Metrics
 {
@@ -16,6 +17,8 @@ namespace Lighthouse.Backend.Modules.Reports.Application.Metrics
         protected IReportMetricSeries Series { get; } = series;
 
         public abstract string Key { get; }
+
+        public abstract OfferedSection Offered { get; }
 
         public virtual bool AppliesTo(LevelRole ownerRole) => true;
 

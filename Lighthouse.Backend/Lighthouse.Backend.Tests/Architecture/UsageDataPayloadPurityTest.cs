@@ -15,8 +15,8 @@ namespace Lighthouse.Backend.Tests.Architecture
     /// more fact about one more event is exactly how a page address, a name somebody picked or a
     /// sentence somebody typed gets a way out.
     ///
-    /// So every part of what a browser sends has to be a choice from a closed list or a whole
-    /// number. A string of any kind fails here, including one that happens to be well behaved
+    /// So every part of what a browser sends has to be a choice from a closed list, a list of such
+    /// choices or a whole number. A string of any kind fails here, including one that happens to be well behaved
     /// today, because the next person to reach for it will find it already there.
     /// </summary>
     [TestFixture]
@@ -49,17 +49,17 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         [Test]
         [TestCaseSource(nameof(EverythingABrowserSends))]
-        public void Everything_a_browser_sends_is_a_choice_from_a_closed_list_or_a_whole_number(Type shape)
+        public void Everything_a_browser_sends_is_a_choice_from_a_closed_list_or_several_or_a_whole_number(Type shape)
         {
             ArgumentNullException.ThrowIfNull(shape);
 
             var somethingElse = shape.GetProperties()
-                .Where(property => !IsAChoiceOrANumber(property.PropertyType))
+                .Where(property => !IsAChoiceOrANumber(property.PropertyType) && !IsAListOfChoices(property.PropertyType))
                 .Select(property => $"{shape.Name}.{property.Name} is {property.PropertyType.Name}")
                 .ToList();
 
             Assert.That(somethingElse, Is.Empty,
-                "something a browser sends is neither a member of a list this product published nor "
+                "something a browser sends is neither one or several members of a list this product published nor "
                 + "a whole number. Both of those can be read off this repository by anyone deciding "
                 + "whether to agree; anything else cannot");
         }
@@ -72,6 +72,9 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             return actual.IsEnum || actual == typeof(int) || actual == typeof(bool);
         }
+
+        private static bool IsAListOfChoices(Type type)
+            => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IReadOnlyList<>) && type.GetGenericArguments()[0].IsEnum;
 
         private static Type Underlying(Type type) => Nullable.GetUnderlyingType(type) ?? type;
     }

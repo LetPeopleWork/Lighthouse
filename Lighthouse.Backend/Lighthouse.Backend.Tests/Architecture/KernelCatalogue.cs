@@ -413,6 +413,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("UsageData.UsageDataFeaturesHeld", "Platform", Wire, KernelBlocker.Wire),
             CatalogueRow.Owned("UsageData.UsageDataOptionalFeature", "Platform", Wire, KernelBlocker.Wire),
             CatalogueRow.Owned("UsageData.UsageDataRefinementVerdict", "Platform", Wire, KernelBlocker.Wire),
+            CatalogueRow.Owned("UsageData.UsageDataReportSection", "Platform", Wire, KernelBlocker.Wire),
             CatalogueRow.Owned("UsageData.UsageDataReportTemplate", "Platform", Wire, KernelBlocker.Wire),
             CatalogueRow.Owned("UsageData.UsageDataRouteKey", "Platform", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.PathPinned),
             CatalogueRow.Owned("UsageData.UsageDataRoutePatterns", "Platform", Pinned, KernelBlocker.PathPinned),

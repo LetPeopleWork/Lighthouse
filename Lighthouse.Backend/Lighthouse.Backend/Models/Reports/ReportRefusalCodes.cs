@@ -33,6 +33,14 @@ namespace Lighthouse.Backend.Models.Reports
 
         public const string MetricNotCaptured = "metric-not-captured";
 
+        public const string NoNumberShown = "no-number-shown";
+
+        public const string UnknownNumber = "unknown-number";
+
+        public const string UnknownSection = "unknown-section";
+
+        public const string DuplicateSection = "duplicate-section";
+
         public const string ReportCapReached = "report-cap-reached";
 
         public const string NotAdmin = "not-admin";

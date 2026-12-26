@@ -100,6 +100,13 @@ namespace Lighthouse.Backend.Platform.UsageData
         private static readonly FrozenSet<UsageDataEventName> EventsThatSayWhereALevelSits =
             FrozenSet.ToFrozenSet([UsageDataEventName.LevelAdded, UsageDataEventName.LevelRemoved]);
 
+        /// <summary>
+        /// A report being created, which may say which sections it shows. It still counts without them, because a
+        /// browser opened before they existed does not send them.
+        /// </summary>
+        private static readonly FrozenSet<UsageDataEventName> EventsThatSayWhichSectionsAReportShows =
+            FrozenSet.ToFrozenSet([UsageDataEventName.ReportCreated]);
+
         private const int PlaceRightAboveTheTeams = 2;
 
         private const int HighestLevelPlace = 100;
@@ -118,7 +125,19 @@ namespace Lighthouse.Backend.Platform.UsageData
                 && IsCarriedExactlyWhenDeclared(EventsThatSayWhenTheUpdatesRun, name, reported.Updates)
                 && IsCarriedExactlyWhenDeclared(EventsThatSayWhereALevelSits, name, reported.LevelPlace)
                 && (reported.LevelPlace is not { } place || IsAPlaceAboveTheTeams(place))
-                && IsCarriedOnlyWhenDeclared(EventsThatSayHowManyFeaturesTheirPageHolds, name, reported.FeaturesHeld);
+                && IsCarriedOnlyWhenDeclared(EventsThatSayHowManyFeaturesTheirPageHolds, name, reported.FeaturesHeld)
+                && (reported.ReportSections is not { } sections || (EventsThatSayWhichSectionsAReportShows.Contains(name) && NamesSectionsOnceEach(sections)));
+        }
+
+        /// <summary>
+        /// A report shows at least one section and each only once, so a list that is empty or repeats a word was not
+        /// made by our own page. A word off the list arrives here as a number no section has.
+        /// </summary>
+        private static bool NamesSectionsOnceEach(IReadOnlyList<UsageDataReportSection> sections)
+        {
+            return sections.Count > 0
+                && sections.All(Enum.IsDefined)
+                && sections.Distinct().Count() == sections.Count;
         }
 
         /// <summary>

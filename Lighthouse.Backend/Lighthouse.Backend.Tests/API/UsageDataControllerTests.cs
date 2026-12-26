@@ -23,6 +23,8 @@ namespace Lighthouse.Backend.Tests.API
     {
         private const string APresentedToken = "a-token-a-browser-presented";
 
+        private static readonly UsageDataReportSection[] ThroughputAndWip = [UsageDataReportSection.Throughput, UsageDataReportSection.Wip];
+
         private static readonly JsonSerializerOptions AsTheApplicationReadsIt =
             new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
 
@@ -255,6 +257,21 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         /// <summary>
+        /// The sections a created report shows wait with it, read from the message as the application reads every message.
+        /// </summary>
+        [Test]
+        public async Task AReportBeingCreatedWithItsSections_WaitsWithThem()
+        {
+            var queue = new UsageDataEventQueue(Mock.Of<ILogger<UsageDataEventQueue>>());
+            var controller = AController(queue, ABrowserThatAgreed());
+
+            await controller.HandInEvents(
+                ABatchOf(ReadAReportCreatedShowing("Throughput", "Wip")), APresentedToken, TestContext.CurrentContext.CancellationToken);
+
+            Assert.That(queue.TryTakeNext(out var waiting) ? waiting.Events.Single().ReportSections : null, Is.EqualTo(ThroughputAndWip));
+        }
+
+        /// <summary>
         /// Adding or removing a level is counted by the level's place counted from the Teams, as a plain whole number, and
         /// that number waits with it. The Teams are the first place, so the level right above them is the second.
         /// </summary>
@@ -346,6 +363,13 @@ namespace Lighthouse.Backend.Tests.API
         {
             return JsonSerializer.Deserialize<UsageDataEventDto>(
                 $"{{\"name\":\"PortfolioTabOpened\",\"route\":\"PortfolioDetail_Features\",\"featuresHeld\":{band},\"offsetMs\":0,\"sequence\":0}}",
+                AsTheApplicationReadsIt)!;
+        }
+
+        private static UsageDataEventDto ReadAReportCreatedShowing(params string[] sections)
+        {
+            return JsonSerializer.Deserialize<UsageDataEventDto>(
+                $"{{\"name\":\"ReportCreated\",\"reportTemplate\":\"ThenAndNow\",\"reportSections\":{JsonSerializer.Serialize(sections)},\"offsetMs\":0,\"sequence\":0}}",
                 AsTheApplicationReadsIt)!;
         }
 

@@ -12,7 +12,7 @@ namespace Lighthouse.Backend.Platform.UsageData
     /// kind of work tracking system was connected, one says which setting was switched and whether it
     /// is now on or off, a sizing vote says when it was cast relative to the Team's Refinement, a
     /// Refinement day says which verdict its tab showed, a report being created or opened says which
-    /// type of report it was, and a change to a connection's fields says whether its updates run now
+    /// type of report it was, one being created may also say which sections it shows, and a change to a connection's fields says whether its updates run now
     /// or later; the rest say only that somebody did something. Which event may carry which part is
     /// declared in <see cref="UsageDataEventShapes"/>.
     ///
@@ -33,5 +33,6 @@ namespace Lighthouse.Backend.Platform.UsageData
         UsageDataReportTemplate? ReportTemplate = null,
         UsageDataUpdates? Updates = null,
         UsageDataFeaturesHeld? FeaturesHeld = null,
-        int? LevelPlace = null);
+        int? LevelPlace = null,
+        IReadOnlyList<UsageDataReportSection>? ReportSections = null);
 }

@@ -4,6 +4,7 @@ using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Adapters.Persistence;
 using Lighthouse.Backend.Modules.Reports.Application.Metrics;
 using Lighthouse.Backend.Modules.Reports.Application;
+using Lighthouse.Backend.Modules.Reports.Domain;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.Extensions.DependencyInjection;
@@ -106,6 +107,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         private sealed class AMetricTheHostNeverRegisters : IReportMetric
         {
             public string Key => "a-stray-metric";
+
+            public OfferedSection Offered => throw new NotSupportedException();
 
             public bool AppliesTo(LevelRole ownerRole) => false;
 

@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application.Metrics;
 using Lighthouse.Backend.Modules.Reports.Application;
+using Lighthouse.Backend.Modules.Reports.Domain;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Tests.TestDoubles;
@@ -94,7 +95,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         public async Task A_create_without_a_Now_length_logs_Now_as_long_as_Then()
         {
             var outcome = await Subject(seconds: 0).Create(Lightspeed, new NewReport(
-                ThenAndNowTemplate.TemplateKey, SecretName, ["cycle-time"], new NewThenAndNow(new DateOnly(2026, 10, 2), 90, null)));
+                ThenAndNowTemplate.TemplateKey, SecretName, ["cycle-time"], new NewThenAndNow(new DateOnly(2026, 10, 2), 90, null)), ReportLayoutChoice.NotNamed);
 
             using (Assert.EnterMultipleScope())
             {
@@ -109,7 +110,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var thenEnd = new DateOnly(2026, 9, 17);
 
             var outcome = await Subject(seconds: 0).Create(Lightspeed, new NewReport(
-                ThenAndNowTemplate.TemplateKey, SecretName, ["cycle-time"], new NewThenAndNow(thenEnd, 0, 30)));
+                ThenAndNowTemplate.TemplateKey, SecretName, ["cycle-time"], new NewThenAndNow(thenEnd, 0, 30)), ReportLayoutChoice.NotNamed);
 
             var line = logger.Lines.Single();
             using (Assert.EnterMultipleScope())
@@ -133,7 +134,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var tooLong = SecretName + new string('x', Report.LongestName);
 
             var outcome = await Subject(seconds: 0).Create(Lightspeed, new NewReport(
-                ThenAndNowTemplate.TemplateKey, tooLong, ["cycle-time"], new NewThenAndNow(new DateOnly(2026, 10, 2), 90, 90)));
+                ThenAndNowTemplate.TemplateKey, tooLong, ["cycle-time"], new NewThenAndNow(new DateOnly(2026, 10, 2), 90, 90)), ReportLayoutChoice.NotNamed);
 
             var line = logger.Lines.Single();
             using (Assert.EnterMultipleScope())
@@ -388,7 +389,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         private async Task<ReportRead> CreateTakingSeconds(int seconds)
         {
             var outcome = await Subject(seconds).Create(Lightspeed, new NewReport(
-                ThenAndNowTemplate.TemplateKey, SecretName, ["cycle-time"], new NewThenAndNow(new DateOnly(2026, 10, 2), 90, 90)));
+                ThenAndNowTemplate.TemplateKey, SecretName, ["cycle-time"], new NewThenAndNow(new DateOnly(2026, 10, 2), 90, 90)), ReportLayoutChoice.NotNamed);
 
             Assert.That(outcome.Status, Is.EqualTo(ReportOutcomeStatus.Done));
             return outcome.Value!;

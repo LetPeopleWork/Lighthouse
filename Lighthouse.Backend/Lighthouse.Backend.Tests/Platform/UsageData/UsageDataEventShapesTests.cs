@@ -5,8 +5,9 @@ namespace Lighthouse.Backend.Tests.Platform.UsageData
 {
     /// <summary>
     /// When a vote was cast is the one thing a sizing event says, which verdict a Refinement day
-    /// showed is the one thing the verdict event says, and where a level sits is the one thing adding or
-    /// removing a level says; nothing else may say any of them. Checked
+    /// showed is the one thing the verdict event says, where a level sits is the one thing adding or
+    /// removing a level says, and only a report being created may say which sections it shows. The page, the type of
+    /// report and when updates run belong to their own events in the same way. Checked
     /// over every name on the list, each otherwise in the shape it is sent in, so a name appended later
     /// is covered without anybody remembering to add it here. The other parts are judged alongside it,
     /// so an event short of any one of them must still not fit.
@@ -62,6 +63,75 @@ namespace Lighthouse.Backend.Tests.Platform.UsageData
             }
         }
 
+        [TestCaseSource(nameof(EveryName))]
+        public void A_page_is_named_exactly_by_a_tab_opening(UsageDataEventName name)
+        {
+            var isATabOpening = name is UsageDataEventName.TeamTabOpened or UsageDataEventName.PortfolioTabOpened;
+            var inItsOwnShape = InItsOwnShape(name, SizingMomentOf(name));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(UsageDataEventShapes.Fits(inItsOwnShape with { Route = UsageDataRouteKey.TeamDetail_Reports }), Is.EqualTo(name is UsageDataEventName.TeamTabOpened),
+                    $"{name} naming a page of the lowest level");
+                Assert.That(UsageDataEventShapes.Fits(inItsOwnShape with { Route = null }), Is.EqualTo(!isATabOpening),
+                    $"{name} naming no page");
+            }
+        }
+
+        [TestCaseSource(nameof(EveryName))]
+        public void A_type_of_report_is_carried_exactly_by_a_report_being_created_opened_or_exported(UsageDataEventName name)
+        {
+            var saysWhichType = name is UsageDataEventName.ReportCreated or UsageDataEventName.ReportOpened or UsageDataEventName.ReportPdfExportStarted;
+            var inItsOwnShape = InItsOwnShape(name, SizingMomentOf(name));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(UsageDataEventShapes.Fits(inItsOwnShape with { ReportTemplate = UsageDataReportTemplate.ThenAndNow }), Is.EqualTo(saysWhichType),
+                    $"{name} carrying a type of report");
+                Assert.That(UsageDataEventShapes.Fits(inItsOwnShape with { ReportTemplate = null }), Is.EqualTo(!saysWhichType),
+                    $"{name} without a type of report");
+            }
+        }
+
+        [TestCaseSource(nameof(EveryName))]
+        public void When_updates_run_is_carried_exactly_by_a_change_to_a_connections_fields(UsageDataEventName name)
+        {
+            var saysWhenUpdatesRun = name is UsageDataEventName.WorkTrackingSystemFieldsChanged;
+            var inItsOwnShape = InItsOwnShape(name, SizingMomentOf(name));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(UsageDataEventShapes.Fits(inItsOwnShape with { Updates = UsageDataUpdates.Later }), Is.EqualTo(saysWhenUpdatesRun),
+                    $"{name} saying when updates run");
+                Assert.That(UsageDataEventShapes.Fits(inItsOwnShape with { Updates = null }), Is.EqualTo(!saysWhenUpdatesRun),
+                    $"{name} not saying when updates run");
+            }
+        }
+
+        [TestCaseSource(nameof(EveryName))]
+        public void The_sections_of_a_report_are_carried_only_by_a_report_being_created_which_also_counts_without_them(UsageDataEventName name)
+        {
+            var inItsOwnShape = InItsOwnShape(name, SizingMomentOf(name));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(UsageDataEventShapes.Fits(inItsOwnShape with { ReportSections = [UsageDataReportSection.Throughput, UsageDataReportSection.Wip] }), Is.EqualTo(name is UsageDataEventName.ReportCreated),
+                    $"{name} carrying sections: nothing but a report being created has any");
+                Assert.That(UsageDataEventShapes.Fits(inItsOwnShape with { ReportSections = null }), Is.True,
+                    $"{name} without sections: a browser opened before the update does not send them");
+            }
+        }
+
+        [TestCase(TestName = "A created report with an empty list of sections")]
+        [TestCase(UsageDataReportSection.Wip, UsageDataReportSection.Arrivals, UsageDataReportSection.Wip, TestName = "A created report naming a section twice")]
+        [TestCase((UsageDataReportSection)5, TestName = "A created report naming a section off the list")]
+        public void A_created_report_whose_sections_no_page_of_ours_could_send_does_not_fit(params UsageDataReportSection[] sections)
+        {
+            var created = InItsOwnShape(UsageDataEventName.ReportCreated, null) with { ReportSections = sections };
+
+            Assert.That(UsageDataEventShapes.Fits(created), Is.False);
+        }
+
         private static UsageDataSizingMoment? SizingMomentOf(UsageDataEventName name)
             => name is UsageDataEventName.TeamSizingVoteCast or UsageDataEventName.TeamSizingReadinessReached
                 ? UsageDataSizingMoment.NoCadence
@@ -73,8 +143,6 @@ namespace Lighthouse.Backend.Tests.Platform.UsageData
                 .SetName("A Team tab naming a Portfolio page");
             yield return new TestCaseData(InItsOwnShape(UsageDataEventName.PortfolioTabOpened, null) with { Route = UsageDataRouteKey.TeamDetail_Metrics })
                 .SetName("A Portfolio tab naming a Team page");
-            yield return new TestCaseData(InItsOwnShape(UsageDataEventName.TeamTabOpened, null) with { Route = null })
-                .SetName("A Team tab naming no page");
             yield return new TestCaseData(InItsOwnShape(UsageDataEventName.WorkTrackingSystemConnected, null) with { WorkTrackingSystem = null })
                 .SetName("A connection naming no kind of system");
             yield return new TestCaseData(InItsOwnShape(UsageDataEventName.OptionalFeatureToggled, null) with { OptionalFeature = null })

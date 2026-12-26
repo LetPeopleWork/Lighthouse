@@ -22197,6 +22197,13 @@
             ],
             "nullable": true
           },
+          "reportSections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsageDataReportSection"
+            },
+            "nullable": true
+          },
           "reportTemplate": {
             "allOf": [
               {
@@ -22310,6 +22317,16 @@
           "In",
           "Above",
           "None"
+        ],
+        "type": "string"
+      },
+      "UsageDataReportSection": {
+        "enum": [
+          "Wip",
+          "CycleTime",
+          "WorkItemAge",
+          "Throughput",
+          "Arrivals"
         ],
         "type": "string"
       },

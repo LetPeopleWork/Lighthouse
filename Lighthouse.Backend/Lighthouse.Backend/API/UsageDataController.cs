@@ -218,7 +218,8 @@ namespace Lighthouse.Backend.API
                 reported.ReportTemplate,
                 reported.Updates,
                 reported.FeaturesHeld,
-                reported.LevelPlace);
+                reported.LevelPlace,
+                reported.ReportSections);
 
             return UsageDataEventShapes.Fits(taken) ? taken : null;
         }

@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application;
+using Lighthouse.Backend.Modules.Reports.Domain;
 
 namespace Lighthouse.Backend.Modules.Reports.Application.Metrics
 {
@@ -12,6 +13,8 @@ namespace Lighthouse.Backend.Modules.Reports.Application.Metrics
         public const string MetricKey = "wip";
 
         public override string Key => MetricKey;
+
+        public override OfferedSection Offered { get; } = DailySeriesSummary.OfferedAs(MetricKey);
 
         protected override Dictionary<string, CapturedValue> ValuesOver(ReportOwner owner, ReportWindow window)
             => DailySeriesSummary.Of(Series.DailyWorkInProgress(owner, window));

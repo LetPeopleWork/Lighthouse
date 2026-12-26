@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
+using Lighthouse.Backend.Modules.Reports.Domain;
 
 namespace Lighthouse.Backend.Modules.Reports.Application
 {
@@ -12,12 +13,18 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
         IReadOnlyList<string> MetricKeysFor(LevelRole ownerRole);
 
-        ReportOutcome<string> Freeze(ReportOwner owner, NewReport request, ReportCalendar calendar);
+        /// <summary>Every section this type of report can show, in the order a report from before shows them.</summary>
+        IReadOnlyList<OfferedSection> OfferedSections();
 
-        /// <summary>The report's payload with the edit applied, leaving every member the edit may not change as it was stored.</summary>
-        ReportOutcome<string> Edit(Report report, ReportEdit edit, ReportCalendar calendar);
+        ReportOutcome<string> Freeze(ReportOwner owner, NewReport request, ReportLayoutChoice layout, ReportCalendar calendar);
+
+        /// <summary>The report's row with the edit applied, leaving everything the edit may not change as it was stored.</summary>
+        ReportOutcome<EditedReport> Edit(Report report, ReportEdit edit, ReportCalendar calendar);
 
         ReportRead Read(Report report, ReportCalendar calendar);
+
+        /// <summary>How the report is put together, read from its row alone and without working out a number.</summary>
+        ReportLayout Layout(Report report);
 
         ReportSummary Summarise(Report report, ReportCalendar calendar);
     }

@@ -23,6 +23,8 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
 
         private static readonly NewReport TheQuarter = new(ThenAndNowTemplate.TemplateKey, SecretName, ["cycleTime"], new NewThenAndNow(new DateOnly(2026, 7, 29), 90, 30));
 
+        private static readonly ReportLayoutChoice OnlyTheMedianOfWip = new([new AskedSection("wip", ["median"])]);
+
         private static readonly string[] RunFields = ["Action", "TemplateKey", "ThenLengthDays", "NowLengthDays", "Asked", "Done", "NotDone", "RefusedByCode", "ElapsedMs"];
 
         private static readonly DateOnly Today = new(2026, 10, 27);
@@ -45,8 +47,8 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             eachCreateTakes = TimeSpan.Zero;
             var nextId = 100;
             commands = new Mock<IReportCommands>();
-            commands.Setup(port => port.Create(It.IsAny<ReportOwner>(), It.IsAny<NewReport>()))
-                .ReturnsAsync((ReportOwner owner, NewReport request) =>
+            commands.Setup(port => port.Create(It.IsAny<ReportOwner>(), It.IsAny<NewReport>(), It.IsAny<ReportLayoutChoice>()))
+                .ReturnsAsync((ReportOwner owner, NewReport request, ReportLayoutChoice _) =>
                 {
                     timeProvider.Advance(eachCreateTakes);
                     return ReportOutcome<ReportRead>.Done(new ReportRead(nextId++, request.Name, request.TemplateKey, StoredUnitKind.ReportOwnerKindOf(owner.Unit), owner.Level, owner.Id, new DateOnly(2026, 10, 27)));
@@ -64,9 +66,9 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         [Test]
         public async Task An_owner_gone_by_the_time_the_run_reaches_it_is_answered_owner_not_found_and_the_run_goes_on()
         {
-            commands.Setup(port => port.Create(Zenith, It.IsAny<NewReport>())).ReturnsAsync(ReportOutcome<ReportRead>.NotFound());
+            commands.Setup(port => port.Create(Zenith, It.IsAny<NewReport>(), It.IsAny<ReportLayoutChoice>())).ReturnsAsync(ReportOutcome<ReportRead>.NotFound());
 
-            var outcomes = await Subject().CreateForEach([Zenith, Gravity], TheQuarter, writeAccess.Object);
+            var outcomes = await Subject().CreateForEach([Zenith, Gravity], TheQuarter, ReportLayoutChoice.NotNamed, writeAccess.Object);
 
             Assert.That(outcomes, Is.EqualTo(new[]
             {
@@ -78,11 +80,11 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         [Test]
         public async Task An_owner_whose_save_fails_is_answered_not_saved_its_pending_change_is_discarded_and_the_run_goes_on()
         {
-            commands.Setup(port => port.Create(Zenith, It.IsAny<NewReport>())).ThrowsAsync(new DbUpdateException("FOREIGN KEY constraint failed"));
+            commands.Setup(port => port.Create(Zenith, It.IsAny<NewReport>(), It.IsAny<ReportLayoutChoice>())).ThrowsAsync(new DbUpdateException("FOREIGN KEY constraint failed"));
             writer.Setup(port => port.DiscardPendingChanges())
-                .Callback(() => commands.Verify(port => port.Create(Gravity, It.IsAny<NewReport>()), Times.Never));
+                .Callback(() => commands.Verify(port => port.Create(Gravity, It.IsAny<NewReport>(), It.IsAny<ReportLayoutChoice>()), Times.Never));
 
-            var outcomes = await Subject().CreateForEach([Zenith, Gravity], TheQuarter, writeAccess.Object);
+            var outcomes = await Subject().CreateForEach([Zenith, Gravity], TheQuarter, ReportLayoutChoice.NotNamed, writeAccess.Object);
 
             using (Assert.EnterMultipleScope())
             {
@@ -98,9 +100,9 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         [Test]
         public async Task An_owner_gone_while_its_report_is_being_made_is_answered_not_saved_and_the_run_goes_on()
         {
-            commands.Setup(port => port.Create(Zenith, It.IsAny<NewReport>())).ThrowsAsync(new ReportOwnerGoneException(Zenith));
+            commands.Setup(port => port.Create(Zenith, It.IsAny<NewReport>(), It.IsAny<ReportLayoutChoice>())).ThrowsAsync(new ReportOwnerGoneException(Zenith));
 
-            var outcomes = await Subject().CreateForEach([Zenith, Gravity], TheQuarter, writeAccess.Object);
+            var outcomes = await Subject().CreateForEach([Zenith, Gravity], TheQuarter, ReportLayoutChoice.NotNamed, writeAccess.Object);
 
             using (Assert.EnterMultipleScope())
             {
@@ -117,9 +119,9 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         [Test]
         public async Task A_run_ended_by_an_unexpected_failure_still_logs_its_run_line_with_the_counts_so_far()
         {
-            commands.Setup(port => port.Create(Gravity, It.IsAny<NewReport>())).ThrowsAsync(new TimeoutException());
+            commands.Setup(port => port.Create(Gravity, It.IsAny<NewReport>(), It.IsAny<ReportLayoutChoice>())).ThrowsAsync(new TimeoutException());
 
-            Assert.That(async () => await Subject().CreateForEach([Zenith, Gravity, OceanExplorer], TheQuarter, writeAccess.Object), Throws.TypeOf<TimeoutException>());
+            Assert.That(async () => await Subject().CreateForEach([Zenith, Gravity, OceanExplorer], TheQuarter, ReportLayoutChoice.NotNamed, writeAccess.Object), Throws.TypeOf<TimeoutException>());
 
             var line = logger.Everything.Single();
             using (Assert.EnterMultipleScope())
@@ -136,9 +138,9 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         {
             const string DatabaseMessage = "duplicate value 'Gravity' on host db.internal";
             var failure = new DbUpdateException(DatabaseMessage, new InvalidOperationException(DatabaseMessage));
-            commands.Setup(port => port.Create(Zenith, It.IsAny<NewReport>())).ThrowsAsync(failure);
+            commands.Setup(port => port.Create(Zenith, It.IsAny<NewReport>(), It.IsAny<ReportLayoutChoice>())).ThrowsAsync(failure);
 
-            await Subject().CreateForEach([Zenith], TheQuarter, writeAccess.Object);
+            await Subject().CreateForEach([Zenith], TheQuarter, ReportLayoutChoice.NotNamed, writeAccess.Object);
 
             var warning = logger.Everything.Single(line => line.Level == LogLevel.Warning);
             using (Assert.EnterMultipleScope())
@@ -159,9 +161,9 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         public async Task A_window_reaching_before_the_owners_kept_history_names_the_day_that_history_starts(string code)
         {
             owners.Setup(lookup => lookup.Find(Gravity)).Returns(new ReportOwnerFacts("Gravity", 90));
-            commands.Setup(port => port.Create(Gravity, It.IsAny<NewReport>())).ReturnsAsync(ReportOutcome<ReportRead>.Refused(code));
+            commands.Setup(port => port.Create(Gravity, It.IsAny<NewReport>(), It.IsAny<ReportLayoutChoice>())).ReturnsAsync(ReportOutcome<ReportRead>.Refused(code));
 
-            var outcomes = await Subject().CreateForEach([Zenith, Gravity], TheQuarter, writeAccess.Object);
+            var outcomes = await Subject().CreateForEach([Zenith, Gravity], TheQuarter, ReportLayoutChoice.NotNamed, writeAccess.Object);
 
             Assert.That(outcomes[1], Is.EqualTo(ReportOwnerOutcome.NotCreated(Gravity, code, new DateOnly(2026, 7, 29)) with { OwnerName = "Gravity" }));
         }
@@ -170,9 +172,9 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         public async Task Another_refusal_names_no_day_even_when_the_owner_keeps_a_short_history()
         {
             owners.Setup(lookup => lookup.Find(Gravity)).Returns(new ReportOwnerFacts("Gravity", 90));
-            commands.Setup(port => port.Create(Gravity, It.IsAny<NewReport>())).ReturnsAsync(ReportOutcome<ReportRead>.Refused(ReportRefusalCodes.ReportCapReached));
+            commands.Setup(port => port.Create(Gravity, It.IsAny<NewReport>(), It.IsAny<ReportLayoutChoice>())).ReturnsAsync(ReportOutcome<ReportRead>.Refused(ReportRefusalCodes.ReportCapReached));
 
-            var outcomes = await Subject().CreateForEach([Gravity], TheQuarter, writeAccess.Object);
+            var outcomes = await Subject().CreateForEach([Gravity], TheQuarter, ReportLayoutChoice.NotNamed, writeAccess.Object);
 
             Assert.That(outcomes.Single(), Is.EqualTo(ReportOwnerOutcome.NotCreated(Gravity, ReportRefusalCodes.ReportCapReached) with { OwnerName = "Gravity" }));
         }
@@ -181,12 +183,12 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         public async Task The_right_to_write_an_owner_is_asked_when_the_run_reaches_it_not_before_the_run_starts()
         {
             var zenithCreated = false;
-            commands.Setup(port => port.Create(Zenith, It.IsAny<NewReport>()))
+            commands.Setup(port => port.Create(Zenith, It.IsAny<NewReport>(), It.IsAny<ReportLayoutChoice>()))
                 .Callback(() => zenithCreated = true)
                 .ReturnsAsync(ReportOutcome<ReportRead>.Done(new ReportRead(100, SecretName, ThenAndNowTemplate.TemplateKey, StoredUnitKind.ReportOwnerKindOf(Zenith.Unit), Zenith.Level, Zenith.Id, Today)));
             writeAccess.Setup(access => access.MayWriteAsync(Gravity)).ReturnsAsync(() => !zenithCreated);
 
-            var outcomes = await Subject().CreateForEach([Zenith, Gravity], TheQuarter, writeAccess.Object);
+            var outcomes = await Subject().CreateForEach([Zenith, Gravity], TheQuarter, ReportLayoutChoice.NotNamed, writeAccess.Object);
 
             using (Assert.EnterMultipleScope())
             {
@@ -195,7 +197,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
                     ReportOwnerOutcome.Created(Zenith, 100),
                     ReportOwnerOutcome.NotCreated(Gravity, ReportRefusalCodes.NotAdmin),
                 }));
-                commands.Verify(port => port.Create(Gravity, It.IsAny<NewReport>()), Times.Never);
+                commands.Verify(port => port.Create(Gravity, It.IsAny<NewReport>(), It.IsAny<ReportLayoutChoice>()), Times.Never);
             }
         }
 
@@ -204,15 +206,15 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         {
             var forged = TheQuarter with { TemplateKey = "then-and-now\nreport-bulk-run: forged line" };
 
-            await Subject().CreateForEach([Zenith], forged, writeAccess.Object);
+            await Subject().CreateForEach([Zenith], forged, ReportLayoutChoice.NotNamed, writeAccess.Object);
 
             Assert.That(logger.Everything.Single().Properties["TemplateKey"], Is.EqualTo("unknown"));
         }
 
         [Test]
-        public async Task Every_owner_is_answered_once_in_the_order_asked_through_the_single_create()
+        public async Task Every_owner_is_answered_once_in_the_order_asked_through_the_single_create_with_the_one_choice()
         {
-            var outcomes = await Subject().CreateForEach([Zenith, OceanExplorer, Gravity], TheQuarter, MayWriteEvery());
+            var outcomes = await Subject().CreateForEach([Zenith, OceanExplorer, Gravity], TheQuarter, OnlyTheMedianOfWip, MayWriteEvery());
 
             using (Assert.EnterMultipleScope())
             {
@@ -222,9 +224,9 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
                     ReportOwnerOutcome.Created(OceanExplorer, 101),
                     ReportOwnerOutcome.Created(Gravity, 102),
                 }));
-                commands.Verify(port => port.Create(Zenith, TheQuarter), Times.Once);
-                commands.Verify(port => port.Create(OceanExplorer, TheQuarter), Times.Once);
-                commands.Verify(port => port.Create(Gravity, TheQuarter), Times.Once);
+                commands.Verify(port => port.Create(Zenith, TheQuarter, OnlyTheMedianOfWip), Times.Once);
+                commands.Verify(port => port.Create(OceanExplorer, TheQuarter, OnlyTheMedianOfWip), Times.Once);
+                commands.Verify(port => port.Create(Gravity, TheQuarter, OnlyTheMedianOfWip), Times.Once);
                 commands.VerifyNoOtherCalls();
             }
         }
@@ -235,7 +237,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var writeAccess = new Mock<IReportOwnerWriteAccess>();
             writeAccess.Setup(access => access.MayWriteAsync(It.IsAny<ReportOwner>())).ReturnsAsync((ReportOwner owner) => owner != Zenith);
 
-            var outcomes = await Subject().CreateForEach([Zenith, Gravity], TheQuarter, writeAccess.Object);
+            var outcomes = await Subject().CreateForEach([Zenith, Gravity], TheQuarter, ReportLayoutChoice.NotNamed, writeAccess.Object);
 
             using (Assert.EnterMultipleScope())
             {
@@ -244,16 +246,16 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
                     ReportOwnerOutcome.NotCreated(Zenith, ReportRefusalCodes.NotAdmin),
                     ReportOwnerOutcome.Created(Gravity, 100),
                 }));
-                commands.Verify(port => port.Create(Zenith, It.IsAny<NewReport>()), Times.Never);
+                commands.Verify(port => port.Create(Zenith, It.IsAny<NewReport>(), It.IsAny<ReportLayoutChoice>()), Times.Never);
             }
         }
 
         [Test]
         public async Task A_refused_owner_carries_the_single_creates_reason()
         {
-            commands.Setup(port => port.Create(Gravity, It.IsAny<NewReport>())).ReturnsAsync(ReportOutcome<ReportRead>.Refused(ReportRefusalCodes.ThenBeforeCutoff));
+            commands.Setup(port => port.Create(Gravity, It.IsAny<NewReport>(), It.IsAny<ReportLayoutChoice>())).ReturnsAsync(ReportOutcome<ReportRead>.Refused(ReportRefusalCodes.ThenBeforeCutoff));
 
-            var outcomes = await Subject().CreateForEach([Zenith, Gravity], TheQuarter, MayWriteEvery());
+            var outcomes = await Subject().CreateForEach([Zenith, Gravity], TheQuarter, ReportLayoutChoice.NotNamed, MayWriteEvery());
 
             Assert.That(outcomes[1], Is.EqualTo(ReportOwnerOutcome.NotCreated(Gravity, ReportRefusalCodes.ThenBeforeCutoff)));
         }
@@ -262,9 +264,9 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         public async Task A_run_logs_one_report_bulk_run_line_with_its_counts_and_never_a_name()
         {
             eachCreateTakes = TimeSpan.FromSeconds(2);
-            commands.Setup(port => port.Create(Gravity, It.IsAny<NewReport>())).ReturnsAsync(ReportOutcome<ReportRead>.Refused(ReportRefusalCodes.ThenBeforeCutoff));
+            commands.Setup(port => port.Create(Gravity, It.IsAny<NewReport>(), It.IsAny<ReportLayoutChoice>())).ReturnsAsync(ReportOutcome<ReportRead>.Refused(ReportRefusalCodes.ThenBeforeCutoff));
 
-            await Subject().CreateForEach([Zenith, Gravity, OceanExplorer], TheQuarter, MayWriteEvery());
+            await Subject().CreateForEach([Zenith, Gravity, OceanExplorer], TheQuarter, ReportLayoutChoice.NotNamed, MayWriteEvery());
 
             var line = logger.Everything.Single();
             using (Assert.EnterMultipleScope())
@@ -291,7 +293,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         {
             eachCreateTakes = TimeSpan.FromMilliseconds(10_001);
 
-            await Subject().CreateForEach([Zenith, Gravity], TheQuarter, MayWriteEvery());
+            await Subject().CreateForEach([Zenith, Gravity], TheQuarter, ReportLayoutChoice.NotNamed, MayWriteEvery());
 
             var line = logger.Everything.Single();
             using (Assert.EnterMultipleScope())
@@ -308,7 +310,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         {
             eachCreateTakes = TimeSpan.FromSeconds(10);
 
-            await Subject().CreateForEach([Zenith, Gravity], TheQuarter, MayWriteEvery());
+            await Subject().CreateForEach([Zenith, Gravity], TheQuarter, ReportLayoutChoice.NotNamed, MayWriteEvery());
 
             Assert.That(logger.Everything.Single().Level, Is.EqualTo(LogLevel.Information));
         }
@@ -317,9 +319,9 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         public async Task A_slow_run_warns_with_how_many_owners_were_and_were_not_done()
         {
             eachCreateTakes = TimeSpan.FromSeconds(11);
-            commands.Setup(port => port.Create(Gravity, It.IsAny<NewReport>())).ReturnsAsync(ReportOutcome<ReportRead>.Refused(ReportRefusalCodes.ReportCapReached));
+            commands.Setup(port => port.Create(Gravity, It.IsAny<NewReport>(), It.IsAny<ReportLayoutChoice>())).ReturnsAsync(ReportOutcome<ReportRead>.Refused(ReportRefusalCodes.ReportCapReached));
 
-            await Subject().CreateForEach([Zenith, Gravity, OceanExplorer], TheQuarter, MayWriteEvery());
+            await Subject().CreateForEach([Zenith, Gravity, OceanExplorer], TheQuarter, ReportLayoutChoice.NotNamed, MayWriteEvery());
 
             var line = logger.Everything.Single();
             using (Assert.EnterMultipleScope())
@@ -336,7 +338,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         {
             var sameLengths = TheQuarter with { ThenAndNow = new NewThenAndNow(new DateOnly(2026, 7, 29), 90, null) };
 
-            await Subject().CreateForEach([Zenith], sameLengths, MayWriteEvery());
+            await Subject().CreateForEach([Zenith], sameLengths, ReportLayoutChoice.NotNamed, MayWriteEvery());
 
             Assert.That(logger.Everything.Single().Properties["NowLengthDays"], Is.EqualTo(90));
         }

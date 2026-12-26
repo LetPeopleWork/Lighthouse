@@ -95,7 +95,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         // placed here on purpose.
         private static readonly Dictionary<string, string[]> TypesByLayer = new(StringComparer.Ordinal)
         {
-            [ReportsDomainNamespace] = ["CallerReadsInTurn", "NewReportFactory", "ReportCapPolicy", "ReportCreation", "ReportNoteCaller", "ReportNoteCallers", "ReportNoteRead", "ReportOwnerGoneException", "ReportSeriesReading", "ReportWindowPolicy"],
+            [ReportsDomainNamespace] = ["AskedSection", "CallerReadsInTurn", "EditedReport", "NewReportFactory", "OfferedSection", "ReportCapPolicy", "ReportCreation", "ReportLayout", "ReportLayoutChoice", "ReportNoteCaller", "ReportNoteCallers", "ReportNoteRead", "ReportOwnerGoneException", "ReportSection", "ReportSections", "ReportSeriesReading", "ReportWindowPolicy"],
             [ReportsApplicationNamespace] =
             [
                 "CycleTimePercentiles",
@@ -157,6 +157,10 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "ReportMetricKeysDetails",
                 "ReportsAcrossUnitsFields",
                 "DeleteReportPayload",
+                "ReportMetricSettingsDetails",
+                "ReportMetricSettingsInput",
+                "ReportSectionDetails",
+                "ReportSectionInput",
                 "NewReportInput",
                 "NewThenAndNowInput",
                 "ReportChangeFields",

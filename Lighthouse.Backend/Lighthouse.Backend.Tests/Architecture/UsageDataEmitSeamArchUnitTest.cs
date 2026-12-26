@@ -56,6 +56,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "optional_feature",
             "properties",
             "refinement_verdict",
+            "report_sections",
             "report_template",
             "route",
             "sizing_moment",

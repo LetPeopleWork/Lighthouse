@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
         private readonly HashSet<string> offeredTemplateKeys = templates.Select(template => template.Key).ToHashSet(StringComparer.Ordinal);
 
-        public async Task<IReadOnlyList<ReportOwnerOutcome>> CreateForEach(IReadOnlyList<ReportOwner> owners, NewReport request, IReportOwnerWriteAccess writeAccess)
+        public async Task<IReadOnlyList<ReportOwnerOutcome>> CreateForEach(IReadOnlyList<ReportOwner> owners, NewReport request, ReportLayoutChoice layout, IReportOwnerWriteAccess writeAccess)
         {
             var started = timeProvider.GetTimestamp();
 
@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             {
                 foreach (var owner in owners)
                 {
-                    outcomes.Add(await CreateFor(owner, request, writeAccess));
+                    outcomes.Add(await CreateFor(owner, request, layout, writeAccess));
                 }
 
                 return outcomes;
@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             }
         }
 
-        private async Task<ReportOwnerOutcome> CreateFor(ReportOwner owner, NewReport request, IReportOwnerWriteAccess writeAccess)
+        private async Task<ReportOwnerOutcome> CreateFor(ReportOwner owner, NewReport request, ReportLayoutChoice layout, IReportOwnerWriteAccess writeAccess)
         {
             if (!await writeAccess.MayWriteAsync(owner))
             {
@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             ReportOutcome<ReportRead> created;
             try
             {
-                created = await commands.Create(owner, request);
+                created = await commands.Create(owner, request, layout);
             }
             catch (Exception failure) when (failure is DbUpdateException or ReportOwnerGoneException)
             {

@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
+using Lighthouse.Backend.Modules.Reports.Domain;
 
 namespace Lighthouse.Backend.Modules.Reports.Application
 {
@@ -8,6 +9,9 @@ namespace Lighthouse.Backend.Modules.Reports.Application
     public interface IReportMetric
     {
         string Key { get; }
+
+        /// <summary>Its section, with the numbers a reader may choose from and the ones a new report starts with.</summary>
+        OfferedSection Offered { get; }
 
         bool AppliesTo(LevelRole ownerRole);
 

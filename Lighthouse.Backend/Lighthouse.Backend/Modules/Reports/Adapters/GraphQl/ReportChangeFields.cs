@@ -20,14 +20,14 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
             var owner = UnitReportsField.OwnerOf(unit, owners);
             var newReport = NewReportOf(report);
 
-            return Answer(await commands.Create(owner, newReport), owner, queries);
+            return Answer(await commands.Create(owner, newReport, LayoutChoiceOf(report.Sections)), owner, queries);
         }
 
         [UnitWrite]
         public async Task<ReportPayload> EditReport(UnitKey unit, int id, ReportEditInput edit, IReportOwnerLookup owners, IReportCommands commands, IReportQueries queries)
         {
             var owner = UnitReportsField.OwnerOf(unit, owners);
-            var change = new ReportEdit(edit.Name, edit.ShownMetricKeys, edit.ConcurrencyToken, edit.ThenAndNow?.NowLengthDays);
+            var change = new ReportEdit(edit.Name, edit.ShownMetricKeys, edit.ConcurrencyToken, edit.ThenAndNow?.NowLengthDays) { Layout = LayoutChoiceOf(edit.Sections) };
 
             return await UnlessChangedMeanwhile(
                 async () => Answer(await commands.Edit(owner, id, change), owner, queries),
@@ -51,13 +51,18 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
                 ?? throw InvalidRequestSaying(NewReportFactory.ThenAndNowIncomplete);
         }
 
+        internal static ReportLayoutChoice LayoutChoiceOf(IReadOnlyList<ReportSectionInput>? sections)
+            => sections is null
+                ? ReportLayoutChoice.NotNamed
+                : new ReportLayoutChoice([.. sections.Select(section => new AskedSection(section.Id, section.MetricSettings?.Numbers))]);
+
         internal static GraphQLException InvalidRequestSaying(string message)
             => new(ErrorBuilder.New().SetMessage(message).SetCode(InvalidRequest).Build());
 
         private static ReportPayload Answer(ReportOutcome<ReportRead> outcome, ReportOwner owner, IReportQueries queries)
         {
             var earliestStart = ReportRefusalCodes.NamesEarliestStart(outcome.Code) ? queries.Templates(owner).Value?.EarliestStart : null;
-            return ReportPayload.Of(outcome, owner.Unit, earliestStart);
+            return ReportPayload.Of(outcome, owner, queries, earliestStart);
         }
 
         private static async Task<T> UnlessChangedMeanwhile<T>(Func<Task<T>> change, T changedMeanwhile)

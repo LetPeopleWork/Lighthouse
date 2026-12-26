@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application.Metrics;
 using Lighthouse.Backend.Modules.Reports.Application;
+using Lighthouse.Backend.Modules.Reports.Domain;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -41,7 +42,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
 
             var edited = Subject().Edit(report, new ReportEdit(Name, CycleTimeShown, report.ConcurrencyToken, requestedNowLengthDays), Calendar);
 
-            var after = JsonNode.Parse(edited.Value ?? "{}")!.AsObject();
+            var after = JsonNode.Parse(edited.Value?.PayloadJson ?? "{}")!.AsObject();
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(edited.Status, Is.EqualTo(ReportOutcomeStatus.Done),
@@ -49,7 +50,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
                 Assert.That(after["nowLengthDays"]!.GetValue<int>(), Is.EqualTo(StoredByAnOlderVersion),
                     "WHAT: the Now length an older version stored changed. WHY: Now is derived and the stored member is left unread and unchanged. HOW: write no Now length on Edit.");
                 Assert.That(JsonNode.DeepEquals(after, before), Is.True,
-                    $"WHAT: the edit changed the stored payload: {edited.Value}. WHY: only the name and shown metrics change, and those are not in the payload. HOW: return the payload as it was.");
+                    $"WHAT: the edit changed the stored payload: {edited.Value?.PayloadJson}. WHY: only the name and shown metrics change, and those are not in the payload. HOW: return the payload as it was.");
             }
         }
 
@@ -136,7 +137,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             yield return new TestCaseData(CycleTimeShownTwice, ReportRefusalCodes.DuplicateMetric);
         }
 
-        private static void ThenItIsRefused(ReportOutcome<string> edited, string expectedRefusal, Report report, string stored)
+        private static void ThenItIsRefused(ReportOutcome<EditedReport> edited, string expectedRefusal, Report report, string stored)
         {
             using (Assert.EnterMultipleScope())
             {
@@ -152,6 +153,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var frozen = Subject().Freeze(
                 Lightspeed,
                 new NewReport(ThenAndNowTemplate.TemplateKey, Name, CycleTimeShown, new NewThenAndNow(Today, 90, 90)),
+                ReportLayoutChoice.NotNamed,
                 Calendar);
             var payload = JsonNode.Parse(frozen.Value!)!.AsObject();
             payload["nowLengthDays"] = StoredByAnOlderVersion;

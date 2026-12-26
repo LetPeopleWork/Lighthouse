@@ -4,7 +4,7 @@ using Lighthouse.Backend.Models.UsageData;
 namespace Lighthouse.Backend.API.DTO
 {
     /// <summary>
-    /// One thing that happened. Nothing here is text: choices from closed lists, one on-or-off answer
+    /// One thing that happened. Nothing here is text: choices from closed lists, one of them possibly several, one on-or-off answer
     /// and three bounded numbers, the level's place read only as a number and never as text, so there is no field in which a page address, a name someone picked
     /// or a sentence someone typed could travel - not because the reader is careful, but because no
     /// such field exists to be careless with.
@@ -29,5 +29,6 @@ namespace Lighthouse.Backend.API.DTO
         UsageDataReportTemplate? ReportTemplate = null,
         UsageDataUpdates? Updates = null,
         [property: JsonConverter(typeof(UsageDataFeaturesHeldByNameOnly))] UsageDataFeaturesHeld? FeaturesHeld = null,
-        [property: JsonNumberHandling(JsonNumberHandling.Strict)] int? LevelPlace = null);
+        [property: JsonNumberHandling(JsonNumberHandling.Strict)] int? LevelPlace = null,
+        IReadOnlyList<UsageDataReportSection>? ReportSections = null);
 }

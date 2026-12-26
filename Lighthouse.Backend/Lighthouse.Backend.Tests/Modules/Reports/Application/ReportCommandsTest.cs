@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application;
+using Lighthouse.Backend.Modules.Reports.Domain;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Tests.TestDoubles;
@@ -37,9 +38,9 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         [Test]
         public async Task A_template_that_freezes_no_payload_is_refused_and_nothing_is_stored()
         {
-            template.Setup(t => t.Freeze(Lightspeed, It.IsAny<NewReport>(), It.IsAny<ReportCalendar>())).Returns(DoneWithoutAPayload);
+            template.Setup(t => t.Freeze(Lightspeed, It.IsAny<NewReport>(), It.IsAny<ReportLayoutChoice>(), It.IsAny<ReportCalendar>())).Returns(DoneWithoutAPayload);
 
-            var outcome = await Subject().Create(Lightspeed, new NewReport(TemplateKey, StoredName, ["cycle-time"], null));
+            var outcome = await Subject().Create(Lightspeed, new NewReport(TemplateKey, StoredName, ["cycle-time"], null), ReportLayoutChoice.NotNamed);
 
             using (Assert.EnterMultipleScope())
             {
@@ -56,7 +57,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var report = Report.For(Lightspeed, TemplateKey, StoredName, new DateTime(2026, 10, 2, 7, 0, 0, DateTimeKind.Utc));
             report.TemplatePayloadJson = StoredPayload;
             writer.Setup(w => w.FindForEdit(Lightspeed, 17)).Returns(report);
-            template.Setup(t => t.Edit(report, It.IsAny<ReportEdit>(), It.IsAny<ReportCalendar>())).Returns(DoneWithoutAPayload);
+            template.Setup(t => t.Edit(report, It.IsAny<ReportEdit>(), It.IsAny<ReportCalendar>())).Returns(new ReportOutcome<EditedReport>(ReportOutcomeStatus.Done, null, null));
 
             var outcome = await Subject().Edit(Lightspeed, 17, new ReportEdit("Renamed", ["cycle-time"], report.ConcurrencyToken, 30));
 

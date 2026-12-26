@@ -5,8 +5,8 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
 {
     /// <summary>
     /// What Reports add to the usage data a consenting browser hands in. A report being created and a report
-    /// being opened each travel as one event carrying which type of report it was, from a closed list, and
-    /// nothing else - not its name, its owner, its dates or its numbers. A report being deleted travels as its
+    /// being opened each travel as one event carrying which type of report it was, from a closed list, a created
+    /// one also which sections it shows, and nothing else - not its name, its owner, its dates or its numbers. A report being deleted travels as its
     /// name alone. Opening the Reports tab is the existing tab opening, naming one more tab of a Team or a
     /// Portfolio.
     ///
@@ -29,6 +29,8 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
 
         private const string TemplateOnTheWire = "report_template";
 
+        private const string SectionsOnTheWire = "report_sections";
+
         private const string TheLastEventNamedBeforeReports = "TeamRefinementDayVerdictShown";
 
         private const string TeamReportsTab = "TeamDetail_Reports";
@@ -50,15 +52,16 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
             "$geoip_disable",
         ];
 
-        private static readonly string[] EverythingThePageSaysTravelsWithATemplate = [.. EverythingThePageSaysTravels, TemplateOnTheWire];
+        private static readonly string[] EverythingThePageSaysTravelsWithACreatedReport = [.. EverythingThePageSaysTravels, TemplateOnTheWire, SectionsOnTheWire];
 
-        [TestCase(ReportCreated)]
-        [TestCase(ReportOpened)]
-        public async Task A_report_created_or_opened_travels_with_its_type_and_nothing_else(string name)
+        private static readonly string[] CycleTimeAndArrivals = ["CycleTime", "Arrivals"];
+
+        [Test]
+        public async Task A_report_created_travels_with_its_type_and_its_sections_and_nothing_else()
         {
             var token = await ABrowserThatAgreedAsync();
 
-            using var handedIn = await HandInAsync(token, AnEvent(name, $",\"reportTemplate\":\"{ThenAndNow}\""));
+            using var handedIn = await HandInAsync(token, AnEvent(ReportCreated, $",\"reportTemplate\":\"{ThenAndNow}\",\"reportSections\":[\"Arrivals\",\"CycleTime\"]"));
             var messages = EveryMessageIn(await EverythingTheCollectorReceived());
             var answer = await handedIn.Content.ReadAsStringAsync();
 
@@ -71,39 +74,22 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
             var properties = messages[0].GetProperty("properties");
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(messages[0].GetProperty("event").GetString(), Is.EqualTo(name));
-                Assert.That(PropertyNames(properties), Is.EquivalentTo(EverythingThePageSaysTravelsWithATemplate),
-                    "nothing about the report, its owner, its windows or its numbers may travel with the event");
+                Assert.That(messages[0].GetProperty("event").GetString(), Is.EqualTo(ReportCreated));
+                Assert.That(PropertyNames(properties), Is.EquivalentTo(EverythingThePageSaysTravelsWithACreatedReport),
+                    "nothing about the report, its owner, its windows, its numbers or the order of its sections may travel with the event");
                 Assert.That(properties.GetProperty(TemplateOnTheWire).GetString(), Is.EqualTo(ThenAndNow));
+                Assert.That(properties.GetProperty(SectionsOnTheWire).EnumerateArray().Select(section => section.GetString()), Is.EqualTo(CycleTimeAndArrivals));
             }
         }
 
-        // The type is the whole of what these two events say; without one from the list, or with anything beside it, they are refused.
-        [TestCase(ReportCreated, "")]
-        [TestCase(ReportCreated, ",\"reportTemplate\":\"Signal\"")]
-        [TestCase(ReportCreated, ",\"reportTemplate\":\"then-and-now\"")]
-        [TestCase(ReportCreated, ",\"reportTemplate\":\"ThenAndNow\",\"route\":\"" + TeamReportsTab + "\"")]
-        [TestCase(ReportOpened, "")]
-        [TestCase(ReportOpened, ",\"reportTemplate\":\"ThenAndNow\",\"refinementVerdict\":\"In\"")]
-        public async Task A_report_event_without_a_type_from_the_list_or_carrying_anything_more_is_refused(string name, string parts)
-        {
-            var token = await ABrowserThatAgreedAsync();
-            await ThePlainEventIsAccepted(token, AnEvent(name, $",\"reportTemplate\":\"{ThenAndNow}\""));
-
-            using var refused = await HandInAsync(token, AnEvent(name, parts));
-
-            await ThenItIsRefusedAndNothingIsForwarded(refused);
-        }
-
-        // Only a report being created or opened may say which type it was.
+        // Which event may carry which part is proven on the declaration itself; this is the address refusing one it cannot read.
         [Test]
-        public async Task A_tab_opening_carrying_a_report_type_is_refused()
+        public async Task A_report_created_with_a_type_off_the_list_is_refused()
         {
             var token = await ABrowserThatAgreedAsync();
-            await ThePlainEventIsAccepted(token, ABatchOf(TabOpened, TeamMetricsTab));
+            await ThePlainEventIsAccepted(token, AnEvent(ReportCreated, $",\"reportTemplate\":\"{ThenAndNow}\""));
 
-            using var refused = await HandInAsync(token,
-                $"{{\"events\":[{{\"name\":\"{TabOpened}\",\"route\":\"{TeamMetricsTab}\",\"reportTemplate\":\"{ThenAndNow}\",\"offsetMs\":0,\"sequence\":0}}]}}");
+            using var refused = await HandInAsync(token, AnEvent(ReportCreated, ",\"reportTemplate\":\"Signal\""));
 
             await ThenItIsRefusedAndNothingIsForwarded(refused);
         }
@@ -144,17 +130,6 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
                 Assert.That(messages[0].GetProperty("event").GetString(), Is.EqualTo(ReportDeleted));
                 Assert.That(PropertyNames(messages[0].GetProperty("properties")), Is.EquivalentTo(EverythingThePageSaysTravels));
             }
-        }
-
-        [Test]
-        public async Task A_report_deleted_carrying_its_type_is_refused()
-        {
-            var token = await ABrowserThatAgreedAsync();
-            await ThePlainEventIsAccepted(token, AnEvent(ReportDeleted));
-
-            using var refused = await HandInAsync(token, AnEvent(ReportDeleted, $",\"reportTemplate\":\"{ThenAndNow}\""));
-
-            await ThenItIsRefusedAndNothingIsForwarded(refused);
         }
 
         /// <summary>

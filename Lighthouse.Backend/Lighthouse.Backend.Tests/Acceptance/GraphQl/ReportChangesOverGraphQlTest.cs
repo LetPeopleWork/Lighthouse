@@ -261,6 +261,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
             var ofALeafUnit = new ReportTemplatesRead(new DateOnly(2026, 10, 2), null, 14, [new ReportTemplateRead("then-and-now", [new ReportTemplateMetricRead("wip")])]);
             var ofAnUpperUnit = new ReportTemplatesRead(new DateOnly(2026, 10, 2), new DateOnly(2026, 7, 4), 21, [new ReportTemplateRead("signal", [new ReportTemplateMetricRead("signals-per-week"), new ReportTemplateMetricRead("arrivals")])]);
             var queries = new Mock<IReportQueries>();
+            queries.Setup(port => port.OfferedSections(It.IsAny<string>())).Returns([]);
             queries.Setup(port => port.Templates(new ReportOwner(new UnitId(LevelId.FromNumber(1), 7)))).Returns(ReportOutcome<ReportTemplatesRead>.Done(ofALeafUnit));
             queries.Setup(port => port.Templates(new ReportOwner(new UnitId(LevelId.FromNumber(3), 12)))).Returns(ReportOutcome<ReportTemplatesRead>.Done(ofAnUpperUnit));
             queries.Setup(port => port.Templates(new ReportOwner(new UnitId(LevelId.FromNumber(2), ANumberNothingHas)))).Returns(ReportOutcome<ReportTemplatesRead>.NotFound());

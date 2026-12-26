@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Application;
+using Lighthouse.Backend.Modules.Reports.Domain;
 
 namespace Lighthouse.Backend.Modules.Reports.Application.Metrics
 {
@@ -18,6 +19,8 @@ namespace Lighthouse.Backend.Modules.Reports.Application.Metrics
         private const string GapPerDay = "gapPerDay";
 
         public override string Key => MetricKey;
+
+        public override OfferedSection Offered { get; } = OfferedSection.WithoutAChoice(MetricKey);
 
         protected override Dictionary<string, CapturedValue> ValuesOver(ReportOwner owner, ReportWindow window)
         {

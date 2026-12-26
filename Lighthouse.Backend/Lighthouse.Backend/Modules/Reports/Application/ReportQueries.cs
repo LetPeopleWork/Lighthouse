@@ -110,10 +110,18 @@ namespace Lighthouse.Backend.Modules.Reports.Application
                 return ReportOutcome<ReportRead>.NotFound();
             }
 
-            var outcome = Read(report, calendar);
+            var outcome = ReadWithItsTemplate(report, template => template.Read(report, calendar));
             LogIfSlow(report, owner, timeProvider.GetElapsedTime(started).TotalMilliseconds);
             return outcome;
         }
+
+        public ReportOutcome<ReportLayout> Layout(ReportOwner owner, int reportId)
+            => reader.GetForOwner(owner, reportId) is Report report
+                ? ReadWithItsTemplate(report, template => template.Layout(report))
+                : ReportOutcome<ReportLayout>.NotFound();
+
+        public IReadOnlyList<OfferedSection> OfferedSections(string templateKey)
+            => templates.Find(template => template.Key == templateKey)?.OfferedSections() ?? [];
 
         private ReportCreation CreationGiven(Func<string, int> countOfTemplate)
         {
@@ -123,22 +131,22 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             return new ReportCreation(blocked, ReportCapPolicy.CommunityCap);
         }
 
-        private ReportOutcome<ReportRead> Read(Report report, ReportCalendar calendar)
+        private ReportOutcome<T> ReadWithItsTemplate<T>(Report report, Func<IReportTemplate, T> read)
         {
             if (TemplateOf(report) is not IReportTemplate template)
             {
                 LogUnreadable(report, null);
-                return ReportOutcome<ReportRead>.Unsupported(ReportRefusalCodes.TemplateNotSupported);
+                return ReportOutcome<T>.Unsupported(ReportRefusalCodes.TemplateNotSupported);
             }
 
             try
             {
-                return ReportOutcome<ReportRead>.Done(template.Read(report, calendar));
+                return ReportOutcome<T>.Done(read(template));
             }
             catch (JsonException exception)
             {
                 LogUnreadable(report, exception);
-                return ReportOutcome<ReportRead>.Unsupported(ReportRefusalCodes.TemplateNotSupported);
+                return ReportOutcome<T>.Unsupported(ReportRefusalCodes.TemplateNotSupported);
             }
         }
 

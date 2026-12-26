@@ -13,7 +13,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
         private readonly List<IReportTemplate> templates = [.. templates];
 
-        public async Task<ReportOutcome<ReportRead>> Create(ReportOwner owner, NewReport request)
+        public async Task<ReportOutcome<ReportRead>> Create(ReportOwner owner, NewReport request, ReportLayoutChoice layout)
         {
             var started = timeProvider.GetTimestamp();
 
@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             }
 
             var calendar = new ReportCalendar(clock.Today, facts.DoneItemsCutoffDays);
-            var frozen = template.Freeze(owner, request, calendar);
+            var frozen = template.Freeze(owner, request, layout, calendar);
             if (frozen.Status != ReportOutcomeStatus.Done || frozen.Value is null)
             {
                 return Refuse(owner, template.Key, frozen.Code ?? ReportRefusalCodes.TemplateNotSupported);
@@ -75,15 +75,15 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
             var calendar = new ReportCalendar(clock.Today, facts.DoneItemsCutoffDays);
             var edited = template.Edit(report, edit, calendar);
-            if (edited.Status != ReportOutcomeStatus.Done || edited.Value is null)
+            if (edited.Status != ReportOutcomeStatus.Done || edited.Value is not EditedReport changed)
             {
                 return RefuseEdit(report, edited.Code ?? ReportRefusalCodes.TemplateNotSupported);
             }
 
             writer.ExpectUnchangedSince(report, edit.ConcurrencyToken);
             report.Name = edit.Name.Trim();
-            report.ShownMetricKeysJson = JsonSerializer.Serialize(edit.ShownMetricKeys, ThenAndNowPayload.JsonOptions);
-            report.TemplatePayloadJson = edited.Value;
+            report.ShownMetricKeysJson = JsonSerializer.Serialize(changed.ShownMetricKeys, ThenAndNowPayload.JsonOptions);
+            report.TemplatePayloadJson = changed.PayloadJson;
             await writer.Save();
 
             logger.LogDebug("Report {ReportId} of level {OwnerLevel} unit {OwnerId} was edited", report.Id, owner.Level, owner.Id);

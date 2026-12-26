@@ -84,20 +84,14 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
             }
         }
 
-        [TestCase("AllReportsListed", ",\"reportTemplate\":\"ThenAndNow\"")]
-        [TestCase("AllReportsListed", ",\"route\":\"TeamDetail_Reports\"")]
-        [TestCase("ReportBulkCreationStarted", ",\"reportTemplate\":\"ThenAndNow\"")]
-        [TestCase("ReportBulkCreationStarted", ",\"updates\":\"Now\"")]
-        [TestCase("ReportBulkRemovalStarted", ",\"reportTemplate\":\"ThenAndNow\"")]
-        [TestCase("ReportBulkRemovalStarted", ",\"refinementVerdict\":\"In\"")]
-        [TestCase("ReportCombinedPdfExportStarted", ",\"reportTemplate\":\"ThenAndNow\"")]
-        [TestCase("ReportCombinedPdfExportStarted", ",\"route\":\"TeamDetail_Reports\"")]
-        public async Task The_event_carrying_anything_beside_its_name_is_refused(string name, string parts)
+        // Every event with every part it must not carry is proven on the declaration itself; this is the address refusing one.
+        [Test]
+        public async Task A_bulk_creation_carrying_anything_beside_its_name_is_refused()
         {
             var token = await ABrowserThatAgreedAsync();
-            await ThePlainEventIsAccepted(token, AnEvent(name, string.Empty));
+            await ThePlainEventIsAccepted(token, AnEvent("ReportBulkCreationStarted", string.Empty));
 
-            using var refused = await HandInAsync(token, AnEvent(name, parts));
+            using var refused = await HandInAsync(token, AnEvent("ReportBulkCreationStarted", ",\"reportTemplate\":\"ThenAndNow\""));
 
             await ThenItIsRefusedAndNothingIsForwarded(refused);
         }
