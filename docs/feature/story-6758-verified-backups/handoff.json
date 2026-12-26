@@ -1,0 +1,1465 @@
+{
+"counters": {
+"B": 6,
+"C": 1,
+"D": 20,
+"F": 302,
+"K": 13,
+"L": 5,
+"P": 8,
+"S": 2,
+"T": 6,
+"Y": 4
+},
+"design": {
+"adrs": [
+{
+"key": "019",
+"status": "Proposed",
+"title": "Backups are sealed in a versioned format with a salt of their own and are verified in full before a restore"
+}
+],
+"paradigm": "object_oriented",
+"shared": {
+"agreement": [
+{
+"contract": "Backup file format version 1, as the ADR states it",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/SealedBackupFile.cs",
+"party": "Producer",
+"reason": "F65"
+},
+{
+"contract": "Backup file format version 1, as the ADR states it",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/DatabaseManagementService.cs:95",
+"party": "Consumer",
+"reason": "F66"
+},
+{
+"contract": "POST database-management/restore: form fields file, password, removeUnreadableCredentials, restoreUnverifiableBackup; answer DatabaseOperationStatus with failureCode",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DatabaseManagementController.cs:59",
+"party": "Producer",
+"reason": "F67"
+},
+{
+"contract": "POST database-management/restore: form fields file, password, removeUnreadableCredentials, restoreUnverifiableBackup; answer DatabaseOperationStatus with failureCode",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/services/Api/DatabaseManagementService.ts:55",
+"party": "Consumer",
+"reason": "F68"
+},
+{
+"contract": "POST database-management/restore: form fields file, password, removeUnreadableCredentials, restoreUnverifiableBackup; answer DatabaseOperationStatus with failureCode",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/models/DatabaseManagement/DatabaseManagementTypes.ts:13",
+"party": "Consumer",
+"reason": "F69"
+},
+{
+"contract": "POST database-management/restore: form fields file, password, removeUnreadableCredentials, restoreUnverifiableBackup; answer DatabaseOperationStatus with failureCode",
+"decision": "Migrated",
+"locator": "Lighthouse.EndToEndTests/tests/models/settings/DatabaseManagement/DatabaseManagementPage.ts:48",
+"party": "Consumer",
+"reason": "F70"
+},
+{
+"contract": "POST database-management/restore: form fields file, password, removeUnreadableCredentials, restoreUnverifiableBackup; answer DatabaseOperationStatus with failureCode",
+"decision": "Migrated",
+"locator": "chart/tests/upgrade-path/backup-restore.sh",
+"party": "Consumer",
+"reason": "F255"
+},
+{
+"contract": "Backup file format version 1, as the ADR states it",
+"decision": "Migrated",
+"locator": "chart/tests/upgrade-path/backup-restore.sh",
+"party": "Consumer",
+"reason": "F256"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter '(FullyQualifiedName~PlatformLaneMembershipArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"id": "T1",
+"obligation": "F82",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneMembershipArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter '(FullyQualifiedName~PlatformLaneBoundariesArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"id": "T2",
+"obligation": "F83",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneBoundariesArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter '(FullyQualifiedName~SecretReadPathSourceStructureTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"id": "T5",
+"obligation": "F258",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SecretReadPathSourceStructureTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter '(FullyQualifiedName~PlatformDatabaseAndSeedingLayoutArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"id": "T6",
+"obligation": "F259",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformDatabaseAndSeedingLayoutArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F74",
+"driven_ports": [
+"F72",
+"F73"
+],
+"driving_port": "F71"
+},
+"constraints": [
+{
+"id": "K1",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F57"
+},
+{
+"id": "K2",
+"slices": [
+"S1"
+],
+"text": "F58"
+},
+{
+"id": "K3",
+"slices": [
+"S1"
+],
+"text": "F254"
+},
+{
+"id": "K4",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F60"
+},
+{
+"id": "K5",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F61"
+},
+{
+"id": "K6",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F62"
+},
+{
+"id": "K7",
+"slices": [
+"S1"
+],
+"text": "F63"
+},
+{
+"id": "K8",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F64"
+},
+{
+"id": "K9",
+"text": "F32"
+},
+{
+"id": "K10",
+"text": "F33"
+},
+{
+"id": "K11",
+"text": "F34"
+},
+{
+"id": "K12",
+"text": "F35"
+},
+{
+"id": "K13",
+"text": "F36"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F245"
+},
+{
+"id": "D2",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F40"
+},
+{
+"id": "D3",
+"slices": [
+"S1"
+],
+"text": "F246"
+},
+{
+"id": "D4",
+"slices": [
+"S1"
+],
+"text": "F247"
+},
+{
+"id": "D5",
+"slices": [
+"S1"
+],
+"text": "F43"
+},
+{
+"id": "D6",
+"slices": [
+"S1"
+],
+"text": "F248"
+},
+{
+"id": "D7",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F45"
+},
+{
+"id": "D8",
+"slices": [
+"S1"
+],
+"text": "F249"
+},
+{
+"id": "D9",
+"slices": [
+"S1"
+],
+"text": "F47"
+},
+{
+"id": "D10",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F48"
+},
+{
+"id": "D11",
+"slices": [
+"S2"
+],
+"text": "F49"
+},
+{
+"id": "D12",
+"slices": [
+"S2"
+],
+"text": "F50"
+},
+{
+"id": "D13",
+"slices": [
+"S1"
+],
+"text": "F51"
+},
+{
+"id": "D14",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F52"
+},
+{
+"id": "D15",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F250"
+},
+{
+"id": "D16",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F54"
+},
+{
+"id": "D17",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F55"
+},
+{
+"id": "D18",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F251"
+},
+{
+"id": "D19",
+"slices": [
+"S1"
+],
+"text": "F252"
+},
+{
+"id": "D20",
+"slices": [
+"S2"
+],
+"text": "F253"
+}
+],
+"equality": [
+{
+"definition": "F81",
+"under": "backup and restored content"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F257",
+"description": "F75",
+"result_type": "DatabaseOperationStatus"
+},
+{
+"cannot_distinguish": "F78",
+"description": "F77",
+"result_type": "recorded calls and table rows"
+},
+{
+"cannot_distinguish": "F80",
+"description": "F79",
+"result_type": "bytes"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DatabaseManagement/DatabaseManagementServiceTest.cs",
+"move": "F272",
+"preserved": "F273",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter '(FullyQualifiedName~Platform.DatabaseManagement.DatabaseManagementServiceTest|FullyQualifiedName~SecretReadPathSourceStructureTest|FullyQualifiedName~PlatformDatabaseAndSeedingLayoutArchUnitTest|FullyQualifiedName~PlatformLane)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'"
+]
+},
+"public_oracle": {
+"expected": "F270",
+"falsifier": "F271",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4",
+"P5"
+],
+"stimulus": "F269"
+},
+"records": {
+"boundaries": {
+"dependency_direction": "F122",
+"driven_ports": [
+"F121"
+],
+"driving_port": "F120",
+"failures": [
+{
+"condition": "F275",
+"id": "B1",
+"observation": "F124",
+"outcome": "Refusal"
+},
+{
+"condition": "F276",
+"id": "B2",
+"observation": "F277",
+"outcome": "Refusal"
+},
+{
+"condition": "F278",
+"id": "B3",
+"observation": "F128",
+"outcome": "Refusal"
+},
+{
+"condition": "F129",
+"id": "B4",
+"observation": "F130",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F160",
+"bypass": "F162",
+"constructor": "SealedBackupFile.Open returning BackupOpening.Opened",
+"consumer": "DatabaseManagementService.RestoreBackup",
+"harm": "F159",
+"id": "C1",
+"owner": "SealedBackupFile",
+"proposition": "F158",
+"public_observation": "F161"
+}
+],
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter '(FullyQualifiedName~BackupFormatVersionOneStaysReadableTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"consumer": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/SealedBackupFile.cs",
+"contract": "Backup file format version 1, as the ADR states it",
+"id": "T3",
+"obligation": "F178",
+"observation": "F179",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupFormatVersionOneStaysReadableTest.cs",
+"producer": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/SealedBackupFile.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "API document",
+"locator": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F243"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "host test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BehaviourSettings/Story6084HistoryFillAlwaysOnSpecifications.cs:166",
+"reason": "F118"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "development script",
+"locator": "Lighthouse.Backend/Restore-DbBackup.ps1",
+"reason": "F119"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "RoundTrip",
+"layer": "Infrastructure",
+"owner": "SealedBackupFile",
+"statement": "F131",
+"treatment": {
+"falsifier": "F138",
+"generator": {
+"depth_bound": "one alteration per case",
+"domain": "F132",
+"must_include": [
+"F133",
+"F134",
+"F135"
+],
+"seed_policy": "A fixed list of seeds; seed and case are printed when a case fails",
+"shrinking": "F136",
+"size_bound": "0 to 3 segments of 65536 bytes plus a remainder"
+},
+"independent_observation": "F137",
+"kind": "Broad"
+}
+},
+{
+"id": "L2",
+"kind": "Invariant",
+"layer": "Infrastructure",
+"owner": "SealedSegments",
+"statement": "F139",
+"treatment": {
+"falsifier": "F280",
+"generator": {
+"depth_bound": "one alteration per case",
+"domain": "F140",
+"must_include": [
+"F133",
+"F134",
+"F135",
+"F141",
+"F142",
+"F143",
+"F279"
+],
+"seed_policy": "A fixed list of seeds; seed and case are printed when a case fails",
+"shrinking": "F136",
+"size_bound": "0 to 3 segments of 65536 bytes plus a remainder"
+},
+"independent_observation": "F144",
+"kind": "Broad"
+}
+},
+{
+"id": "L3",
+"kind": "Invariant",
+"layer": "Infrastructure",
+"owner": "BackupHeader",
+"statement": "F281",
+"treatment": {
+"cases": [
+"F282",
+"F147",
+"F283",
+"F284",
+"F285",
+"F286",
+"F287"
+],
+"kind": "Finite",
+"reason": "F288"
+}
+}
+],
+"refuted": [
+{
+"cause": "F289",
+"counterexample": "F290",
+"statement": "F155"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/DatabaseManagementService.cs:95",
+"reason": "F108",
+"symbol": "DatabaseManagementService"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/Encryption/SecretEnvelope.cs:61",
+"reason": "F109",
+"symbol": "SecretEnvelope"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/DatabaseOperationFailure.cs:3",
+"reason": "F110",
+"symbol": "DatabaseOperationFailure"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/OldBackupFile.cs",
+"reason": "F111",
+"symbol": "OldBackupFile"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/SealedBackupFile.cs",
+"reason": "F112",
+"symbol": "SealedBackupFile"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/BackupHeader.cs",
+"reason": "F274",
+"symbol": "BackupHeader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/BackupKeys.cs",
+"reason": "F114",
+"symbol": "BackupKeys"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/SealedSegments.cs",
+"reason": "F115",
+"symbol": "SealedSegments"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/BackupOpening.cs",
+"reason": "F116",
+"symbol": "BackupOpening"
+}
+],
+"risks": [
+{
+"allowed": "F165",
+"forbidden": "F166",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "BackupHeader",
+"preserved": "F164",
+"residue": "F167",
+"source": "F163"
+},
+{
+"allowed": "F170",
+"forbidden": "F171",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "maintainer",
+"preserved": "F169",
+"residue": "F172",
+"source": "F168"
+},
+{
+"allowed": "F175",
+"forbidden": "F176",
+"id": "Y3",
+"kind": "SinglePointOfFailure",
+"owner": "maintainer",
+"preserved": "F174",
+"residue": "F177",
+"source": "F173"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ReferenceBackupFile.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/BackupHeader.cs",
+"reason": "F260"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/BackupKeys.cs",
+"reason": "F85"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/SealedSegments.cs",
+"reason": "F86"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/SealedBackupFile.cs",
+"reason": "F261"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/BackupOpening.cs",
+"reason": "F88"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/OldBackupFile.cs",
+"reason": "F262"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/DatabaseManagementService.cs",
+"reason": "F90"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/DatabaseOperationFailure.cs",
+"reason": "F91"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/DatabaseManagement/DatabaseManagementTypes.ts",
+"reason": "F92"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F93"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneMembership.cs",
+"reason": "F263"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DatabaseManagement/SealedSegmentsTest.cs",
+"reason": "F264"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DatabaseManagement/SealedBackupFileTest.cs",
+"reason": "F265"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DatabaseManagement/DatabaseManagementServiceTest.cs",
+"reason": "F266"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupFormatVersionOneStaysReadableTest.cs",
+"reason": "F98"
+},
+{
+"change": "Extend",
+"path": "docs/settings/databasemanagement.md",
+"reason": "F99"
+},
+{
+"change": "Extend",
+"path": "docs/security.md",
+"reason": "F100"
+},
+{
+"change": "Extend",
+"path": "docs/compliance/cra-self-assessment.md",
+"reason": "F101"
+},
+{
+"change": "Extend",
+"path": "ARCHITECTURE.md",
+"reason": "F102"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DatabaseManagement/BackupHeaderTest.cs",
+"reason": "F267"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SecretReadPathSourceStructureTest.cs",
+"reason": "F268"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter '(FullyQualifiedName~BackupsAreVerifiedBeforeARestoreTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter '(FullyQualifiedName~Platform.DatabaseManagement|FullyQualifiedName~Acceptance.DatabaseManagement)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter '(FullyQualifiedName~OpenApiCommittedDocumentTest|FullyQualifiedName~PlatformLane|FullyQualifiedName~SecretReadPathSourceStructureTest|FullyQualifiedName~PlatformDatabaseAndSeedingLayoutArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/OldBackupsAskBeforeARestoreTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Frontend/src/pages/Settings/DatabaseManagement/DatabaseManagementSettings.test.tsx",
+"move": "F205",
+"preserved": "F206",
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/pages/Settings/DatabaseManagement/DatabaseManagementSettings.test.tsx"
+]
+},
+"public_oracle": {
+"expected": "F296",
+"falsifier": "F297",
+"promises": [
+"P6",
+"P7",
+"P8"
+],
+"stimulus": "F295"
+},
+"records": {
+"boundaries": {
+"dependency_direction": "F214",
+"driven_ports": [
+"F121"
+],
+"driving_port": "F213",
+"failures": [
+{
+"condition": "F215",
+"id": "B5",
+"observation": "F216",
+"outcome": "Refusal"
+},
+{
+"condition": "F299",
+"id": "B6",
+"observation": "F218",
+"outcome": "Refusal"
+}
+]
+},
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter '(FullyQualifiedName~BackupsFromMarch2026StillRestoreTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"consumer": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/OldBackupFile.cs",
+"contract": "Backup files made before format version 1",
+"id": "T4",
+"obligation": "F241",
+"observation": "F242",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsFromMarch2026StillRestoreTest.cs",
+"producer": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/TestData/Lighthouse_Backup_2026-03-24_sqlite.zip"
+}
+],
+"impact": [
+{
+"decision": "UnchangedCompatible",
+"kind": "command line and MCP clients",
+"locator": "docs/feature/story-6758-verified-backups/feature-delta.md",
+"reason": "F211"
+},
+{
+"decision": "Changed",
+"kind": "API document",
+"locator": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F244"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "CI job on a cluster",
+"locator": ".github/workflows/ci_chart.yml",
+"reason": "F298"
+}
+],
+"laws": [
+{
+"id": "L4",
+"kind": "Invariant",
+"layer": "Infrastructure",
+"owner": "DatabaseManagementService",
+"statement": "F219",
+"treatment": {
+"falsifier": "F301",
+"generator": {
+"depth_bound": "one alteration per case",
+"domain": "F300",
+"must_include": [
+"F221",
+"F222",
+"F223"
+],
+"seed_policy": "A fixed list of seeds; seed and case are printed when a case fails",
+"shrinking": "F136",
+"size_bound": "one small backup, about 100 alterations"
+},
+"independent_observation": "F224",
+"kind": "Broad"
+}
+},
+{
+"id": "L5",
+"kind": "Invariant",
+"layer": "Infrastructure",
+"owner": "DatabaseManagementService",
+"statement": "F226",
+"treatment": {
+"cases": [
+"F227",
+"F228",
+"F229",
+"F230",
+"F231",
+"F302",
+"F232",
+"F233",
+"F234"
+],
+"kind": "Finite",
+"reason": "F235"
+}
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/IDatabaseManagementService.cs:3",
+"reason": "F207",
+"symbol": "IDatabaseManagementService"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/UnverifiableBackup.cs",
+"reason": "F208",
+"symbol": "UnverifiableBackup"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/pages/Settings/DatabaseManagement/RestoreQuestionDialog.tsx",
+"reason": "F209",
+"symbol": "RestoreQuestionDialog"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/pages/Settings/DatabaseManagement/restoreQuestion.ts",
+"reason": "F210",
+"symbol": "restoreQuestion"
+}
+],
+"risks": [
+{
+"allowed": "F238",
+"forbidden": "F239",
+"id": "Y4",
+"kind": "Bypass",
+"owner": "administrator",
+"preserved": "F237",
+"residue": "F240",
+"source": "F236"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/OldBackupFileWriter.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/EncryptedBackupStream.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/UnverifiableBackup.cs",
+"reason": "F180"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/IDatabaseManagementService.cs",
+"reason": "F181"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/DatabaseManagementService.cs",
+"reason": "F182"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/DatabaseOperationFailure.cs",
+"reason": "F183"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DatabaseManagementController.cs",
+"reason": "F184"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F93"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneMembership.cs",
+"reason": "F185"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Settings/DatabaseManagement/RestoreQuestionDialog.tsx",
+"reason": "F186"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Settings/DatabaseManagement/restoreQuestion.ts",
+"reason": "F187"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Settings/DatabaseManagement/restoreQuestion.test.ts",
+"reason": "F188"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/DatabaseManagement/DatabaseManagementSettings.tsx",
+"reason": "F189"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/DatabaseManagement/DatabaseManagementSettings.test.tsx",
+"reason": "F190"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/DatabaseManagementService.ts",
+"reason": "F191"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/DatabaseManagementService.test.ts",
+"reason": "F192"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/DatabaseManagement/DatabaseManagementTypes.ts",
+"reason": "F183"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DatabaseManagementControllerTest.cs",
+"reason": "F193"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DatabaseManagement/DatabaseManagementServiceTest.cs",
+"reason": "F291"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BehaviourSettings/Story6084HistoryFillAlwaysOnSpecifications.cs",
+"reason": "F195"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/RestoreAndClearLeaveNoHistoryFillSettingTest.cs",
+"reason": "F196"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsFromMarch2026StillRestoreTest.cs",
+"reason": "F197"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DatabaseManagementCompatibilityTest.cs",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.EndToEndTests/tests/models/settings/DatabaseManagement/DatabaseManagementPage.ts",
+"reason": "F199"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.EndToEndTests/tests/specs/settings/DatabaseManagement.spec.ts",
+"reason": "F200"
+},
+{
+"change": "Extend",
+"path": "docs/settings/databasemanagement.md",
+"reason": "F201"
+},
+{
+"change": "Extend",
+"path": "chart/tests/upgrade-path/backup-restore.sh",
+"reason": "F293"
+},
+{
+"change": "Extend",
+"path": "chart/tests/acceptance/backup-restore-across-postgres-major.feature",
+"reason": "F294"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter '(FullyQualifiedName~OldBackupsAskBeforeARestoreTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter '(FullyQualifiedName~Platform.DatabaseManagement|FullyQualifiedName~Acceptance.DatabaseManagement|FullyQualifiedName~DatabaseManagementControllerTest|FullyQualifiedName~Story6084HistoryFill)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter '(FullyQualifiedName~OpenApiCommittedDocumentTest|FullyQualifiedName~PlatformLane|FullyQualifiedName~SecretReadPathSourceStructureTest|FullyQualifiedName~PlatformDatabaseAndSeedingLayoutArchUnitTest|FullyQualifiedName~TestHostUseGuardTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
+"pnpm --dir Lighthouse.Frontend test src/pages/Settings/DatabaseManagement src/services/Api/DatabaseManagementService.test.ts",
+"bash -n chart/tests/upgrade-path/backup-restore.sh"
+]
+}
+}
+},
+"facts": {
+"F1": "Backups use a random salt and are verified before restore. Backups are encrypted with AES, with a key derived from the backup password. Two weaknesses: No integrity check: plain AES-CBC without a MAC. A changed file is only noticed if decryption or unzip happens to fail. Fixed salt: the key derivation uses the same salt for every backup and every instance. Fix: authenticated encryption (AES-GCM, or AES-CBC plus HMAC) and a random salt per backup, stored in the file header. Restore verifies the backup before it replaces the database. Old backups can still be restored.",
+"F10": "an unchanged new backup",
+"F100": "The table row about database backups.",
+"F101": "Row 1.5 says how backups are encrypted and checked.",
+"F102": "ADR row.",
+"F108": "Already runs unpack, credential check, provider restore and migration behind the gate; the opened file slots in before unpack.",
+"F109": "Consulted as the house example of AES-GCM with a 16-byte tag; left unchanged, because it seals one short text under a key-ring key and cannot stream a file under a password.",
+"F11": "an administrator restores it with a wrong password",
+"F110": "The one closed failure code; gains two members here and one in S2.",
+"F111": "The old reader is private statics inside the service; as its own type it can be kept, untouched, for as long as old backups exist.",
+"F112": "No type owns a backup file; the format would otherwise be more private statics in the service.",
+"F114": "The key ring derives nothing from a password; ApiKey hashes to a stored text for comparison, which answers another question.",
+"F115": ".NET's AesGcm works on one buffer only; no streaming use of it exists in the code.",
+"F116": "Four expected answers returned as a value instead of exceptions told apart by text.",
+"F118": "Restores an old-format stream, which still restores without a question in S1.",
+"F119": "Copies plain database files and never opens a backup made by the application.",
+"F12": "the message says that the password is wrong, and nothing in the database is changed",
+"F120": "IDatabaseManagementService: CreateBackup, GetBackupArtifact, RestoreBackup",
+"F121": "IDatabaseManagementProvider, unchanged",
+"F122": "DatabaseManagementService to SealedBackupFile and OldBackupFile; SealedBackupFile to BackupHeader, BackupKeys and SealedSegments; none of them back.",
+"F124": "Failed, WrongPassword, provider never asked to restore",
+"F128": "Failed, BackupChanged with the text that also names a newer version, at once, without a key derivation",
+"F129": "Writing the plain or the encrypted file fails, for example because the disk is full",
+"F13": "A changed file is named as such",
+"F130": "Failed with the system's message as today, database unchanged, no plain file left",
+"F131": "Whatever is sealed opens to the same bytes, and the product and the reference encoder read each other's files.",
+"F132": "Any byte content; the segments are tested with a given key, a few whole files with a password",
+"F133": "content of 0 and 1 bytes",
+"F134": "one byte under, exactly and one byte over a segment",
+"F135": "exactly two and exactly three segments",
+"F136": "None in the library sense: cases run from the smallest content upwards, so the first failure is the smallest one",
+"F137": "ReferenceBackupFile, written from the ADR's table without product code",
+"F138": "A reader or writer that disagrees with the table in one offset, byte order, label or nonce fails against the reference although it agrees with itself.",
+"F139": "With the right key, any change after the header is refused: a flipped bit, a cut, an addition, an exchange, a repetition or a removal of segments, and a segment from another file.",
+"F14": "a new backup whose content was changed or cut off, with its header intact",
+"F140": "A sealed content and one alteration of the listed kinds at a generated place",
+"F141": "a cut exactly at each segment border",
+"F142": "the last segment removed",
+"F143": "two full segments exchanged",
+"F144": "The answer of SealedSegments and, for one case of each kind, the BackupChanged code of the service",
+"F147": "version 0 and 2: BackupChanged, naming a newer version",
+"F15": "the message says that the backup was changed or is damaged, not that the password is wrong",
+"F155": "Every changed byte of a new backup is reported as a changed file.",
+"F158": "A zip is unpacked only after its last segment was accepted.",
+"F159": "Changed data reaches the unpacker or the database before the change is noticed.",
+"F16": "An old backup asks first",
+"F160": "Any uploaded file and password",
+"F161": "A file whose last segment only was changed is refused and the provider's RestoreBackup is not called",
+"F162": "The compiler does not force the service to look at the answer. SealedBackupFile therefore deletes the decrypted zip on every answer but Opened, so code that ignores the answer finds no file to unpack.",
+"F163": "Assumption negated: the header can be trusted before the password is checked",
+"F164": "The server answers and the database is unchanged",
+"F165": "A key derivation of at most 10000000 iterations, measured at 1.4 s on the design machine",
+"F166": "A header that keeps the server busy without limit or lowers the cost for new files",
+"F167": "An administrator can still upload such files one after another; the endpoint is for System Administrators only",
+"F168": "Assumption negated: the process survives the operation",
+"F169": "The database is unchanged until the provider's restore starts",
+"F17": "a backup made before this change, and its right password",
+"F170": "A working folder with plain data stays on disk, readable only by the server's account on Linux and macOS",
+"F171": "Plain data readable by other accounts there",
+"F172": "Left-over folder after a kill; on Windows the protection is that of the temp folder. Same as today, not cleaned up by this story",
+"F173": "The password is the only protection of a downloaded file",
+"F174": "Each guess costs a full key derivation for one file only",
+"F175": "A short password is still guessed",
+"F176": "A guess that counts for two backups",
+"F177": "Password strength is the administrator's choice; the documentation advises a long one",
+"F178": "Files of format version 1 outlive the version that wrote them. One small version 1 file, with its password, is kept as text in the test, written once by the finished product, and must open in every later version.",
+"F179": "RestoreBackup completes and hands the provider the known content",
+"F18": "an administrator restores it",
+"F180": "The second confirmation.",
+"F181": "The new last parameter.",
+"F182": "Asks after unpacking an old backup and before the credential check.",
+"F183": "BackupNotVerifiable.",
+"F184": "Reads restoreUnverifiableBackup.",
+"F185": "Row for UnverifiableBackup.",
+"F186": "One dialog for both questions.",
+"F187": "Which question an answer asks and what the next request carries.",
+"F188": "The rule without a render.",
+"F189": "Holds one question; sends the confirmations given so far.",
+"F19": "the restore stops with nothing changed and says that this backup is from an older version and cannot be verified, with the choice to cancel or restore anyway",
+"F190": "One wiring test per question with its loading and failure look; rule rows leave.",
+"F191": "Choices object and the new form field.",
+"F192": "The fields sent for each set of choices.",
+"F193": "The form field reaches the service as the closed choice; mocks name the new parameter.",
+"F195": "Restore and clear rows leave for the service port.",
+"F196": "Those five rows at the service port.",
+"F197": "Replaces the test that ran its own copy of the old reader.",
+"F199": "Restoring an old backup confirms Restore anyway.",
+"F2": "A backup that was changed after it was made is never restored unnoticed, and guessing the password of one backup does not help with another",
+"F20": "An old backup can still be restored",
+"F200": "The fixture restore expects the question; the new backup expects none.",
+"F201": "The question about old backups.",
+"F205": "L3: move the credentials dialog from DatabaseManagementSettings.tsx into the new file RestoreQuestionDialog.tsx, in its own commit. It makes the second question a second use instead of a second copy.",
+"F206": "Title, text, buttons, loading state, Cancel and Escape of the credentials dialog.",
+"F207": "RestoreBackup gains the second confirmation next to the first.",
+"F208": "UnreadableCredentials answers a different question; one enum for both could not say yes to one and no to the other.",
+"F209": "The credentials dialog is inline markup; the second question is the second real use that justifies a component.",
+"F21": "the warning about an old backup",
+"F210": "The rule sits in event handlers today, where only a render can test it.",
+"F211": "Neither client calls these endpoints, as the DISCUSS checklist records.",
+"F213": "IDatabaseManagementService.RestoreBackup with both confirmations, reached from POST database-management/restore",
+"F214": "DatabaseManagementSettings to the frontend DatabaseManagementService to DatabaseManagementController to IDatabaseManagementService; the page and the controller hold no rule about files.",
+"F215": "An old backup was opened and the request does not confirm it",
+"F216": "Failed, BackupNotVerifiable, database unchanged",
+"F218": "Failed with today's texts and no code, so no question",
+"F219": "A new backup whose first 16 bytes were changed or removed is refused, also with Restore anyway, and never brings up the question.",
+"F22": "the administrator chooses to restore anyway",
+"F221": "the first byte changed",
+"F222": "the marker removed",
+"F223": "the whole header removed",
+"F224": "FailureCode is empty and the provider's RestoreBackup was not called",
+"F226": "The answer to a restore depends on the kind of file and the two confirmations only.",
+"F227": "old, none given: BackupNotVerifiable",
+"F228": "old, credentials readable, restore anyway: Completed",
+"F229": "old, credentials unreadable, restore anyway: CredentialsUnreadable",
+"F23": "the data of the old backup is restored; if its stored credentials cannot be read, the existing question about them still comes first",
+"F230": "old, credentials unreadable, both given: Completed without credentials",
+"F231": "old, only the credentials confirmation given: BackupNotVerifiable",
+"F232": "new, unchanged, restore anyway given: Completed as without it",
+"F233": "new, changed, restore anyway given: BackupChanged",
+"F234": "old, wrong password, restore anyway given: today's text, no code",
+"F235": "Few combinations; each is one row at the service port.",
+"F236": "An attacker swaps a new backup for a changed copy of an old one made with the same password",
+"F237": "The administrator is asked before anything is restored",
+"F238": "The restore after Restore anyway",
+"F239": "A restore of an unverifiable file without a question",
+"F24": "A new backup is never taken for an old one",
+"F240": "The old format cannot show a change; the administrator decides",
+"F241": "The real SQLite and Postgres backup files of 2026-03-24 ask first and then restore through the service. Needs the secret password CI holds; without it the test is skipped, as today.",
+"F242": "BackupNotVerifiable without the confirmation; with it the provider receives manifest.json and the database file or dump",
+"F243": "Two more values in DatabaseOperationFailure; regenerated with the command OpenApiDocumentWriter names. The contract check of CI treats a new value in an answer as breaking (rule response-property-enum-value-added, level ERR in the current oasdiff source), and GET database-management/status and operations/{operationId} answer with this enum. The commit therefore carries the trailer API-Breaking-Change: a restore can fail for new reasons; no known client reads the code. Not run here, the tool is not installed.",
+"F244": "One more failure value and the optional form field restoreUnverifiableBackup. The contract check of CI treats a new value in an answer as breaking (rule response-property-enum-value-added, level ERR in the current oasdiff source), and GET database-management/status and operations/{operationId} answer with this enum. The commit therefore carries the trailer API-Breaking-Change: a restore can fail for new reasons; no known client reads the code. Not run here, the tool is not installed.",
+"F245": "File format, version 1. All numbers are big-endian. Bytes 0-15: the ASCII text LighthouseBackup. Byte 16: format version, 1. Byte 17: key derivation, 1 = PBKDF2 with HMAC-SHA-256. Bytes 18-21: iterations, unsigned, 600000 for new backups. Bytes 22-53: 32 random salt bytes from RandomNumberGenerator, new for every backup. Bytes 54-85: header tag, HMAC-SHA-256 over bytes 0-53 with the header key. Bytes 86-117: header checksum, plain SHA-256 over bytes 0-85, without a key. From byte 118: the zip archive in segments of 65536 bytes, each encrypted with AES-256-GCM and followed by its 16-byte tag; only the last segment may be shorter, and it is empty only when the archive is empty. Nonce of a segment, 12 bytes: an 11-byte counter from 0, then 1 for the last segment and 0 for every other. No associated data.",
+"F246": "Cipher choice: AES-256-GCM in segments after STREAM (Hoang, Reyhanitabar, Rogaway, Vizar, 2015), with the segment size and nonce layout the age file format uses. The counter refuses reordered, repeated and dropped segments; the last-segment mark refuses a file cut at a segment border or extended. Header bytes are not repeated as associated data: the header tag and the checksum already cover them and the keys depend on them, so no change could be caught by that alone. Rejected: AES-CBC with HMAC over the file (sound, but composed by hand, two passes, more to get wrong); one AES-GCM call over the file (needs the whole file in memory twice); the AES-256 zip encryption .NET 11 now has (WinZip AES: its key derivation is fixed at 1000 rounds of PBKDF2 with SHA-1, a hundredth of today's guessing cost, and it does not protect the zip's own directory); the age or libsodium libraries (a new package, native files for every platform, or a key derivation .NET does not have).",
+"F247": "Which change reads as what, for a file that starts with the marker, in the order of the checks. Format version other than 1: changed, damaged or newer version, because the rest of the layout is unknown. File shorter than 118 bytes, or the header checksum does not match: changed or damaged; so accidental damage to the salt, the iterations, the header tag or the checksum itself never reads as a wrong password. Checksum right, but the key derivation or iterations are not accepted: changed, damaged or newer version. Checksum right and the header tag does not match: wrong password. Any change after byte 117 with the right password: changed or damaged. What stays: somebody who edits the header on purpose can compute a fitting checksum, and such a file reads as a wrong password. It is still refused; only the message is the other one, and nobody can tell the two apart without the password. The checksum gives a password guesser nothing: it is computed from bytes that stand openly in the same file. The marker is in it because all bytes before the checksum is the simplest rule; it decides nothing there, since a file with another marker is not read as this format. The header tag does not make a guess cheaper in practice: every guess still pays the full key derivation (1.2 million SHA-256 blocks); the tag only saves it one segment check, and without the tag that segment check would answer the same question.",
+"F248": "Reading order, so that nothing unverified is unpacked and no key is derived for a damaged header: marker, version, length and checksum, accepted values, derive the key, check the header tag in fixed time, then decrypt and check segment by segment into a private working file. An empty last segment after a full one is refused as changed: the writer never makes one, and one content must have one form. Only when the last segment has been accepted may the zip be unpacked. If any segment fails, the working file is deleted and the restore stops. Memory stays at one segment, whatever the file size. The database provider is called only after this and after the existing credential check.",
+"F249": "Owners, all in Lighthouse.Backend.Platform.DatabaseManagement, one type per file. SealedBackupFile: the one entry for the service; Write(Stream content, sealedPath, password), IsOne(path), Open(sealedPath, archivePath, password) returning BackupOpening. BackupHeader: value object for bytes 0-117; creates a header with a new salt and later closes it with tag and checksum, and reads one, answering either a header or the refusal Changed or UnknownFormat. Reading takes no password, so it cannot derive a key; BackupKeys takes a BackupHeader, so no key is derived from a header that was refused. BackupKeys: derives the two keys and answers whether a header tag matches. SealedSegments: encrypts and decrypts the segments between two streams with a given key, and knows nothing about passwords, so its tests do not pay the key derivation. OldBackupFile: reads the old format only; nothing writes it any more. BackupOpening: closed enum Opened, WrongPassword, Changed, UnknownFormat. DatabaseManagementService keeps the order of steps, zip and unzip, and turns a BackupOpening into a failure code and text. No interface and no registration in Program.cs: there is one implementation and no test needs to replace it. Catching: SealedSegments catches only AuthenticationTagMismatchException, .NET's one answer to a failed segment tag, as SecretEnvelope does; the other new types catch no cryptographic failure. OldBackupFile holds the one catch of CryptographicException, which moves with the old reader.",
+"F25": "a new backup whose header was changed or removed",
+"F250": "Tests. TestHelpers/ReferenceBackupFile.cs writes and reads version 1 from the ADR's table without calling product code, and keeps the bytes it made per password, so a test class pays the key derivation for it once. It can also write what the product never does: a header value with a fitting checksum, and an empty last segment after a full one. EncryptedBackupStream stays as it is in S1, where old files still restore without a question. In S2 it becomes OldBackupFileWriter and serves only tests about old backups; it takes any bytes as content, so a test can encrypt something that is no zip. Tests that merely need some backup take ReferenceBackupFile. A database whose segments a test exchanges holds a table with 262144 bytes from a seeded Random: they do not compress, so the backup has at least four full segments. How sealing fails in a test: SealedBackupFile.Write takes its content as a Stream, so its test hands it one that throws after the first segment and finds no sealed file afterwards; the service test lets the provider mock write its file and then throw, and finds the folder the mock was given gone. The oracles are written before the product code exists and C# does not compile unknown names, so at RED they read a failure code as text and reach a new parameter by reflection, as the tests of ADR-286 did; the slice's last refactor makes them typed. The repository has no backend property library and none is added: generated cases come from a seeded Random whose seed and case are printed on failure.",
+"F251": "File layout and prefactoring per touched file. DatabaseManagementService.cs: one type; S1 first moves the old reader out of it. DatabaseManagementSettings.tsx: one component; S2 first moves the credentials dialog out of it. DatabaseManagementTypes.ts and the frontend DatabaseManagementService.ts hold two types each and stay together, as every API service and wire-type file of the frontend does. DatabaseManagementController.cs keeps its nested request record. SecretReadPathSourceStructureTest.cs and PlatformLaneMembership.cs change by one line each and keep their layout. backup-restore.sh is one script; nothing moves. Every new file holds one type.",
+"F252": "The exemption moves with the code it describes. SecretReadPathSourceStructureTest lets two named files outside Platform/Encryption catch CryptographicException, and fails when a named file no longer has such a catch. One of them is DatabaseManagementService.cs, whose only such catch belongs to the old reader. In the commit that moves the old reader, the constant BackupArchiveReader names Platform/DatabaseManagement/OldBackupFile.cs instead; its comment stays true. The number of exemptions stays two, and this one now covers a small type that does nothing but read old files instead of the whole service. PlatformLaneMembership.StringsTheMoveRenames lists the old constant as a string an earlier move rewrote; that text is gone from the file, so its row is taken off, as the message of that check says. The rule that the move's strings name only new places keeps its other row. Rejected: keeping the catch in the service, away from the only code that can cause it, which would leave the whole service exempt; a check of the padding by hand, which needs no exemption but is cryptography of our own.",
+"F253": "The chart's upgrade check restores a real old backup. chart/tests/upgrade-path/backup-restore.sh takes a backup on the chart version BEFORE_CHART names, now 0.1.26, and restores it on the chart of the repository with file and password only. It sends restoreUnverifiableBackup=true when the file does not start with the text LighthouseBackup, and nothing otherwise. So the decision follows the file and not a version number: nobody has to remember to take the confirmation out once BEFORE_CHART names a version that writes the new format, and the scenario with a fresh backup proves that a new file needs no confirmation. The chart installs a released image, not this source, so the scenario first meets the question when the chart's appVersion names a release with this Story; until then the server ignores the field. Searched for other callers of the restore endpoint in the whole repository, including scripts, workflows, the chart, the browser tests and the Standalone app: none.",
+"F254": "Iterations accepted in a header: 600000 to 10000000, both included, read as an unsigned number. Format version 1 and key derivation 1 are the only accepted values. A header is 118 bytes.",
+"F255": "Sends restoreUnverifiableBackup=true for a file without the marker of the new format, nothing for one that has it.",
+"F256": "Compares the first 16 bytes with the marker and reads nothing else.",
+"F257": "A wrong password from a header that somebody edited on purpose and gave a fitting checksum.",
+"F258": "Only named files outside the encryption code catch a cryptographic failure, and each named file really does. The backup exemption names OldBackupFile.cs; no other new type needs one.",
+"F259": "The strings of rules and lists name a moved type only in its new place; it reads the list the exemption's row leaves.",
+"F26": "the restore fails with nothing changed, and restore anyway is not offered",
+"F260": "Bytes 0 to 117, the checksum and the accepted values.",
+"F261": "The one entry to the new format; writes from a stream and deletes a half-written file.",
+"F262": "The old reader with its one catch, moved unchanged out of the service.",
+"F263": "A row per new type. Changes with the production types: a row for a type that does not exist yet fails the map. In the prefactoring commit the row for the old exemption text leaves StringsTheMoveRenames.",
+"F264": "Segment laws with a given key, without paying the key derivation, including an empty last segment after a full one. Written with the type, which the oracle cannot name before it exists.",
+"F265": "One row per answer of Open; content that fails while it is read leaves no sealed file.",
+"F266": "A provider that writes its file and then fails leaves no working folder; the working-files row names the new places.",
+"F267": "Every damaged byte and every boundary of the accepted values, without a key derivation.",
+"F268": "The backup exemption names OldBackupFile.cs. In the prefactoring commit.",
+"F269": "Through IDatabaseManagementService over a real SQLite file that also holds 262144 bytes of seeded random data, so that a backup has at least four full segments: create two backups with one password, add a row, and restore one of them, once unchanged, once with a wrong password, and once each with a changed content byte, a cut end, two exchanged segments, an added end and a changed salt byte.",
+"F27": "The file format of new backups, verification before restore, the two failure messages, the warning for old backups, a higher cost per password guess, and the documentation of all of it",
+"F270": "Unchanged: Completed, and the rows are those of the backup. The two files hold different salts and ReferenceBackupFile reads both. Wrong password: Failed, WrongPassword, \"The password is wrong. Nothing has been changed.\" Each changed file, the changed salt included: Failed, BackupChanged, \"This backup was changed or is damaged. Nothing has been changed.\" After every refusal the rows are as before.",
+"F271": "Today's code gives both files the same key, answers a wrong password and a changed file with one shared text and no code, and restores some changed files. A reader that unpacks before the last segment, or checks after the restore, changes the rows. A reader without the header checksum calls the changed salt a wrong password.",
+"F272": "L3: move the reading of an old backup (fixed-salt key, decryption, its catch and texts) from DatabaseManagementService.cs into the new file OldBackupFile.cs, in its own commit. It makes room for a second format beside it. The same commit adds the row of OldBackupFile to PlatformLaneMembership.cs, points the exemption in SecretReadPathSourceStructureTest.cs at OldBackupFile.cs, and takes the row about the old exemption text off StringsTheMoveRenames. The old writer stays in the service until the behaviour change removes it.",
+"F273": "Every old backup restores, and every bad file is refused with the same text. The number of files allowed to catch a cryptographic failure stays the same.",
+"F274": "Owns the accepted versions and costs and the checksum over them; nothing holds them today.",
+"F275": "The header is intact and its tag does not match the password",
+"F276": "The header checksum does not match, a segment is refused, or the file ends too early",
+"F277": "Failed, BackupChanged, provider never asked to restore, no plain file left; no key was derived when the header was the cause",
+"F278": "The file names another version, or an intact header a key derivation or cost that is not accepted",
+"F279": "an empty last segment after a full one, sealed with the right key by ReferenceBackupFile",
+"F28": "A minimum length or any other rule for backup passwords",
+"F280": "Leaving the last-segment mark out of the nonce lets a file cut at a segment border pass; a constant counter lets exchanged segments pass; a reader that takes any last segment accepts the empty one.",
+"F281": "Each place of the header answers with its own refusal, damage never answers as a wrong password, and no key is derived for a header that is refused.",
+"F282": "any one of bytes 17 to 117 changed, each byte in turn, checksum left as it was: BackupChanged",
+"F283": "key derivation 0 and 2 with a fitting checksum: the same",
+"F284": "iterations 599999, 10000001 and 4294967295 with a fitting checksum: the same",
+"F285": "iterations 600000 and 10000000 with a fitting checksum: accepted by BackupHeader",
+"F286": "iterations 600001, one salt byte or one header tag byte changed, each with a fitting checksum: WrongPassword",
+"F287": "file of 16 and of 117 bytes: BackupChanged",
+"F288": "A closed list of fields and boundaries. All but the wrong-password cases run on BackupHeader, whose reading takes no password and so cannot derive a key.",
+"F289": "The checksum has no key, so whoever edits the header on purpose can compute a fitting one; the key then differs exactly as it does for a wrong password. A key-less check cannot stop that, and a keyed one needs the password. A changed marker makes the file no file of this format.",
+"F29": "Opening a new backup in an older Lighthouse version",
+"F290": "One salt byte changed and the checksum computed again reads as a wrong password. One flipped bit in the marker gets the old shared text, and one in byte 16 the text that also names a newer version. All three are refused.",
+"F291": "Rows that need some backup take a new one; rows that restore an old file confirm. RestoreBackup_EncryptedFileThatIsNotAZip_FailsAsNotAValidBackup stays without a confirmation and also expects no code.",
+"F292": "DELETE this file; the record has no word for a deletion. It decrypts with its own copy of the old code, so it cannot fail when the product breaks. Its two data files stay where they are.",
+"F293": "restore_backup sends restoreUnverifiableBackup=true when the file does not start with the marker.",
+"F294": "The first scenario says that the restore is confirmed when Lighthouse cannot verify the backup.",
+"F295": "Through IDatabaseManagementService over a real SQLite file: restore a file written by OldBackupFileWriter without a confirmation, then with restore anyway; the same with credentials this key cannot read; a new backup without its header, with and without the confirmation; and a text that is no zip, encrypted the old way with the right password, without the confirmation.",
+"F296": "First: Failed, BackupNotVerifiable, rows unchanged. With restore anyway: Completed, rows of the old backup. With unreadable credentials: BackupNotVerifiable, then CredentialsUnreadable, then Completed once both are given. New backup without its header: Failed with today's text and no code both times, rows unchanged. The text that is no zip: Failed with \"Failed to extract the backup archive. The file may be corrupted or not a valid backup.\" and no code, rows unchanged.",
+"F297": "S1 restores the old file at once. A question asked by looking at the marker alone also appears for the new backup without its header. A question asked after decrypting and before unpacking appears for the text that is no zip. One flag for both questions removes credentials after the first yes.",
+"F298": "Runs shellcheck and the changed script; a change under chart/ starts it. The script's effect is seen only there, on a cluster. The pre-push commands check its syntax alone.",
+"F299": "An old backup is damaged or has another password, or the file is no backup, also when it decrypts correctly to something that is no zip",
+"F3": "A new backup restores with its password and brings back the data it was made from",
+"F30": "Converting old backup files to the new format; a new backup replaces them",
+"F300": "A new backup with one changed marker byte, or cut by 1 to 118 bytes at its start",
+"F301": "A reader that calls every file without the marker an old backup asks the question here. This law does not catch a reader that asks after decrypting and before unpacking: noise nearly always fails at the padding already (all but 44 of 20000 files in a trial). The case of L5 with content that is no zip catches that one.",
+"F302": "encrypted correctly the old way and the right password, but the content is no zip, none given: today's text that it is not a valid backup, no code",
+"F31": "The encryption of stored credentials in the database",
+"F32": "An old backup cannot be verified; restoring one warns first and needs an explicit restore anyway",
+"F33": "For new backups a wrong password and a changed file get two separate messages",
+"F34": "No rule for backup passwords; the key derivation cost is raised instead and the documentation advises a long password",
+"F35": "Quantum-safe encryption where needed and possible: 256-bit symmetric keys. No public-key encryption is involved, so no post-quantum key exchange applies",
+"F36": "Older Lighthouse versions need not open new backups; new versions must open old ones",
+"F37": "An administrator creates a backup and restores it; the same file, changed in any place, is refused with nothing changed, and a wrong password is told apart from a changed file",
+"F38": "An administrator restores a backup from an older version: Lighthouse warns that it cannot be verified, and restores it after restore anyway",
+"F4": "Two backups made with the same password use different random salts, so work spent on guessing the password of one cannot be reused for the other",
+"F40": "Keys. Password key = PBKDF2-HMAC-SHA-256(UTF-8 password, salt, iterations, 32 bytes): never more than 32 bytes, because longer output costs the server more and a guesser nothing. Header key = HKDF-Expand-SHA-256(password key, ASCII \"Lighthouse backup v1 header\", 32). Content key = the same with \"Lighthouse backup v1 content\". All keys are 256 bits, which keeps the quantum-safe decision. Because every file has its own salt, a content key encrypts one file only, so a counter as nonce never repeats under a key.",
+"F43": "Guessing cost: PBKDF2-HMAC-SHA-256 with 600000 iterations, six times today's 100000. Source: OWASP Password Storage Cheat Sheet, value for PBKDF2-HMAC-SHA256. .NET 11.0.1 has no memory-hard key derivation: its System.Security.Cryptography holds no Argon2, scrypt or balloon type, and the request for Argon2 (dotnet/runtime issue 19933) is still open. An Argon2 package is not taken: it would put a third-party implementation in the way of every restore for years. Byte 17 leaves room for one later without a new file layout. Accepted iterations on reading: 600000 to 10000000 inclusive. The lower bound keeps a prepared file from lowering the cost, the upper bound keeps it from holding the server.",
+"F45": "New or old is decided by the marker alone. A file that starts with the marker is read only as a new backup and never by the old reader, whatever the request confirms. Any other file goes to the old reader. An old backup starts with 16 random bytes, so taking one for a new backup has a chance of 1 in 2 to the power of 128. A new backup whose marker was changed or removed goes to the old reader and fails there, because the old key is another key: decryption gives noise, and noise is not a zip archive with a directory. It then gets the message old files get today, and no question.",
+"F47": "Working files. Each operation works in one folder made with Directory.CreateTempSubdirectory, which on Linux and macOS only the account of the server can read. Everything in plain form lives inside it: the provider's files, the zip before encryption, the zip after decryption, the unpacked files. The folder is deleted in a finally block on every path, and a deletion that fails is logged as a warning instead of being ignored. This closes a gap of today, where a failed encryption leaves the plain zip in the temp folder. A half-written encrypted file is deleted when writing it fails. The finished encrypted file stays in the temp folder for the download, as today. A server process that is killed can still leave a working folder behind, as today.",
+"F48": "Codes and texts. DatabaseOperationFailure gains WrongPassword and BackupChanged (S1) and BackupNotVerifiable (S2). Texts: \"The password is wrong. Nothing has been changed.\"; \"This backup was changed or is damaged. Nothing has been changed.\"; for an unknown format, with code BackupChanged: \"This backup was changed, is damaged, or was made by a newer version of Lighthouse. Nothing has been changed.\"; for BackupNotVerifiable: \"It was made by an older version of Lighthouse, which did not protect backups against changes. Nothing has been changed yet.\" Failures of old files keep today's texts and no code. The page shows the text and decides only on the code.",
+"F49": "Two confirmations in one stateless request. IDatabaseManagementService.RestoreBackup gains a last optional parameter UnverifiableBackup onUnverifiable = StopRestore, a closed enum StopRestore, Restore, beside the existing UnreadableCredentials. The form gains the optional field restoreUnverifiableBackup, absent means false. Each request carries every confirmation given so far, so an old backup with unreadable credentials takes up to three requests: none, the first, both. The service asks about the unverifiable backup first, after decrypting and unpacking and before staging, then about the credentials. Rejected: one field with a list of confirmations (harder to describe in the API document, no gain for two); keeping the upload on the server between requests (a decryptable database waits on disk and needs an expiry); one confirmation for both questions (it would remove credentials nobody was asked about).",
+"F5": "A changed new backup is refused",
+"F50": "Screens (System, Database tab, already the target surface). The two dialogs become one component, RestoreQuestionDialog, with title, text, confirm label, loading and two callbacks. The page holds one question or none, so two dialogs can never be open together. The rules sit in restoreQuestion.ts without a DOM: which question a status asks, and which confirmations the next request carries once a question is answered. Pressing Restore Backup starts with no confirmation; Cancel keeps the file and password and drops the confirmations. Dialog title \"This backup cannot be verified\", the reason text, \"Restore it only if you trust where the file comes from.\", buttons Cancel and Restore anyway. The page fetches no new data. Loading look: Restore Backup, or the confirm button of the open dialog, shows its loading state, as today. Failure look: the existing error alert, with the dialog closed. Correction to the sketch, for its review: while a confirmed restore runs, Cancel, Escape and a click outside do nothing, because closing would look like stopping a restore that goes on.",
+"F51": "The download keeps the name Lighthouse_Backup_<date>.zip and the type application/zip, although no version of the file is a real zip. The file picker accepts only .zip, the documentation and people's own scripts use that name, and older backups carry it. The format is recognised by its marker, never by its name.",
+"F52": "No formal model. No model for the restore: requests share no state with each other, the existing maintenance gate admits one database operation at a time, and the stop, copy and credential-removal order is already modelled for ADR-286 and is not changed; the new stop comes before all of it. No model for the file format: it is a pure function of file and password with a finite set of answers. Its laws were run against a throwaway encoder and decoder outside the repository, and become native tests in S1. No liveness claim: one bounded request that waits on nobody.",
+"F54": "Slow tests of this subject and their plan. Story6084HistoryFillAlwaysOnTest starts a host per scenario, 22.8 s for 12 rows in the CI run of 2026-12-26; its four restore rows and its clear row, about 18 s, move to the service port in S2, which touches them anyway; the class stays on the list of host users for its other rows. DatabaseManagementCompatibilityTest, 0.5 s, decrypts the 2026-03-24 files with its own copy of the old code and so cannot fail when the product breaks; S2 replaces it with a test that restores those files through the service. RestoreAndClearWhileTheDatabaseIsOpenTest, 8.4 s of which 7.3 s is the first-test start-up, RestoreWithoutUnreadableCredentialsTest, 2.1 s, RestoreStopsWhenNoStoredCredentialCanBeReadTest, 1.7 s, and DatabaseManagementServiceTest, 4.2 s, already run without a host and stay. DatabaseManagementSettings.test.tsx, 3.4 s for 22 tests: in S2 the rows about which answer opens which dialog, and what a retry sends, move to restoreQuestion.test.ts; one component test per question stays.",
+"F55": "Documentation. S1: docs/settings/databasemanagement.md (new format, 600000 iterations, a check before restore, the two messages, a long password because the password is the only protection of a file somebody else holds, new backups do not open in older versions), docs/security.md (its table states today's cipher and 100000 iterations), docs/compliance/cra-self-assessment.md row 1.5, ARCHITECTURE.md (row for the ADR). S2: docs/settings/databasemanagement.md (the question about old backups; make a new backup after upgrading). No change: docs/dataprotection.md says only that a download is encrypted under the chosen password; docs/Installation/installation.md and kubernetes.md describe going back with a backup taken before the upgrade, which the older version made itself and can read.",
+"F57": "Input bounds kept: an upload of at most 512 MiB and a password that is not empty. No other rule for passwords, by the maintainer's decision.",
+"F58": "Memory during backup and restore does not grow with the file: one 65536-byte segment and its tag.",
+"F6": "a new backup of which any part was changed, cut off, reordered or added to after it was made",
+"F60": "No new package, no schema change, no migration, no setting.",
+"F61": "A stopped or refused restore writes nothing to the database: the provider's RestoreBackup is not called.",
+"F62": "Between S1 and S2 an old backup restores as today, without a question. Release both slices together.",
+"F63": "Not promised: a new backup that is replaced by another valid new backup made with the same password is not noticed, and neither is a file somebody built who knows the password.",
+"F64": "Every backend test filter ends with the five live-connector exclusions. No new test starts a host or a container.",
+"F65": "Writes only version 1.",
+"F66": "Reads version 1 and, through OldBackupFile, every backup made before it.",
+"F67": "Gains one optional field; the answer gains three code values.",
+"F68": "Sends each confirmation only when it was given; one choices object replaces the boolean parameter.",
+"F69": "The failureCode union gains the new values in the slice that sends them.",
+"F7": "an administrator restores it with the right password",
+"F70": "In S2 restoring the old fixture answers the question with Restore anyway; restoring the new backup expects no question.",
+"F71": "IDatabaseManagementService: CreateBackup, GetBackupArtifact, RestoreBackup; driven by DatabaseManagementController and by the acceptance scenarios",
+"F72": "IDatabaseManagementProvider (SQLite, Postgres), unchanged",
+"F73": "IEncryptionKeyRingHolder with the credential readability probe, unchanged",
+"F74": "DatabaseManagementController to IDatabaseManagementService; DatabaseManagementService to SealedBackupFile, OldBackupFile and IDatabaseManagementProvider; SealedBackupFile to BackupHeader, BackupKeys and SealedSegments. The format types depend only on .NET cryptography and streams, not on the service, the provider or the key ring.",
+"F75": "The DatabaseOperationStatus that RestoreBackup answers: State, FailureCode, FailureReason",
+"F77": "Whether and with which files the provider's RestoreBackup was called, and the live database rows read before and after",
+"F78": "Whether a refused restore had already decrypted some segments into its private folder.",
+"F79": "The bytes of the downloaded file, read by ReferenceBackupFile",
+"F8": "the restore fails before anything in the database is changed",
+"F80": "How good the random source is; only that two files differ in their salt.",
+"F81": "Same relative file names with the same bytes. Two sealed files of the same content are never equal byte for byte, because the salt differs.",
+"F82": "Every type of the platform lane is on the membership map with its area. The new types get their rows in the commit that creates them; no new law.",
+"F83": "The platform lane keeps its dependency directions: the format types depend on no context, provider or key ring.",
+"F85": "The two keys and the header tag check.",
+"F86": "Encryption and decryption of the segments.",
+"F88": "The four answers of opening a file.",
+"F9": "A wrong password is named as such",
+"F90": "Writes and opens through SealedBackupFile, maps answers to codes and texts, keeps plain files in one private folder.",
+"F91": "WrongPassword, BackupChanged.",
+"F92": "The two new codes; the page already shows the text of any failure.",
+"F93": "Regenerated.",
+"F98": "The kept version 1 file; its bytes come from the finished product.",
+"F99": "New format, check before restore, messages, password advice, older versions."
+},
+"product": {
+"decisions": [
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F32"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F33"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F34"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F35"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F36"
+}
+],
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"given": "F6",
+"id": "P3",
+"kind": "Scenario",
+"then": "F8",
+"title": "F5",
+"when": "F7"
+},
+{
+"given": "F10",
+"id": "P4",
+"kind": "Scenario",
+"then": "F12",
+"title": "F9",
+"when": "F11"
+},
+{
+"given": "F14",
+"id": "P5",
+"kind": "Scenario",
+"then": "F15",
+"title": "F13",
+"when": "F7"
+},
+{
+"given": "F17",
+"id": "P6",
+"kind": "Scenario",
+"then": "F19",
+"title": "F16",
+"when": "F18"
+},
+{
+"given": "F21",
+"id": "P7",
+"kind": "Scenario",
+"then": "F23",
+"title": "F20",
+"when": "F22"
+},
+{
+"given": "F25",
+"id": "P8",
+"kind": "Scenario",
+"then": "F26",
+"title": "F24",
+"when": "F18"
+}
+],
+"scope_in": [
+"F27"
+],
+"scope_out": [
+"F28",
+"F29",
+"F30",
+"F31"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F37",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4",
+"P5"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F38",
+"promises": [
+"P6",
+"P7",
+"P8"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6758-verified-backups",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}
