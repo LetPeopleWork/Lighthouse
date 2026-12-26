@@ -174,4 +174,52 @@ None.
 
 ## Examination
 
+### E1
+
+unmet
+
+#### Observations
+
+```text
+Probe refresh-history-show names (exit 0; log scratchpad probe-names.log). Demo instance with renamed levels: L1 Squad (items Tickets), L2 Product (items Epics), L3 Initiative (items Goals). Stored rows: units Team Voyager/Zenith kind0 level1; Program Artemis/Odyssey and Project Apollo/Orion kind1 and kind2 all stored level2 (legacy rows). Refresh log units: Team L1, Portfolio L2/L3, Forecast L2/L3. Entity list top to bottom: All (Aggregate); Squad: Team Voyager; Squad: Team Zenith; Product: Project Apollo; Product: Project Orion; Initiative: Program Artemis; Initiative: Program Odyssey; Forecast: Program Artemis; Forecast: Program Odyssey; Forecast: Project Apollo; Forecast: Project Orion. Bars left to right identical order. All (Aggregate) overview captions: Total Items Fetched, Avg Duration, Max Duration, Avg Items, Avg Duration (s), Avg Items, Avg Duration (s); axes Avg Items and Avg Duration (s). Squad: Team Zenith chosen captions: Total Runs, Max Tickets Placed From Links Naming More Than One Parent, Avg Tickets, Avg Duration, Min Duration, Max Duration; axes Tickets and Duration (s). Product: Project Apollo chosen captions use Epics (Max Epics Placed..., Avg Epics); axes Epics and Duration (s). Initiative: Program Artemis chosen captions use Goals (Max Goals Placed..., Avg Goals); axes Goals and Duration (s).
+```
+
+```text
+Probe refresh-history-show slow-and-failing (exit 0; log scratchpad probe-slow.log). Level names held back 6 s: at about 2.5 s spinners 1 and text Refresh History, no fixed names shown. Level names cannot be read: after 4 s spinners 0 and entity list All (Aggregate), Squad: Team Voyager, Squad: Team Zenith, Product: Project Apollo, Product: Project Orion, Product: Program Artemis, Product: Program Odyssey, Forecast: Program Artemis, Forecast: Program Odyssey, Forecast: Project Apollo, Forecast: Project Orion. The two level-3 units Program Artemis and Program Odyssey carry the label Product (the level-2 word), where the normal view in O1 labels them Initiative. Overview generic captions Total Items Fetched, Avg Items, Avg Duration (s) appear on the All (Aggregate) view. History held back 6 s: at about 2.5 s spinners 1 and text Refresh History; the completed entity list has the same order and Initiative labels as O1. History cannot be read: after 4 s spinners 0 and text Refresh History Could not load refresh history. Terminology settings were not observed, so it is not established whether the word Product on level-3 units is a Terminology word or a level word.
+```
+
+product_violation
+
+#### Waiver
+
+None.
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Probe refresh-history-show names (exit 0; log scratchpad probe-names.log). Demo instance with renamed levels: L1 Squad (items Tickets), L2 Product (items Epics), L3 Initiative (items Goals). Stored rows: units Team Voyager/Zenith kind0 level1; Program Artemis/Odyssey and Project Apollo/Orion kind1 and kind2 all stored level2 (legacy rows). Refresh log units: Team L1, Portfolio L2/L3, Forecast L2/L3. Entity list top to bottom: All (Aggregate); Squad: Team Voyager; Squad: Team Zenith; Product: Project Apollo; Product: Project Orion; Initiative: Program Artemis; Initiative: Program Odyssey; Forecast: Program Artemis; Forecast: Program Odyssey; Forecast: Project Apollo; Forecast: Project Orion. Bars left to right identical order. All (Aggregate) overview captions: Total Items Fetched, Avg Duration, Max Duration, Avg Items, Avg Duration (s), Avg Items, Avg Duration (s); axes Avg Items and Avg Duration (s). Squad: Team Zenith chosen captions: Total Runs, Max Tickets Placed From Links Naming More Than One Parent, Avg Tickets, Avg Duration, Min Duration, Max Duration; axes Tickets and Duration (s). Product: Project Apollo chosen captions use Epics (Max Epics Placed..., Avg Epics); axes Epics and Duration (s). Initiative: Program Artemis chosen captions use Goals (Max Goals Placed..., Avg Goals); axes Goals and Duration (s).
+```
+
+```text
+Probe refresh-history-show slow-and-failing (exit 0; log scratchpad probe-slow.log). Level names held back 6 s: at about 2.5 s spinners 1 and text Refresh History, no fixed names shown. Level names cannot be read: after 4 s spinners 0 and entity list All (Aggregate), Squad: Team Voyager, Squad: Team Zenith, Product: Project Apollo, Product: Project Orion, Product: Program Artemis, Product: Program Odyssey, Forecast: Program Artemis, Forecast: Program Odyssey, Forecast: Project Apollo, Forecast: Project Orion. The two level-3 units Program Artemis and Program Odyssey carry the label Product (the level-2 word), where the normal view in O1 labels them Initiative. Overview generic captions Total Items Fetched, Avg Items, Avg Duration (s) appear on the All (Aggregate) view. History held back 6 s: at about 2.5 s spinners 1 and text Refresh History; the completed entity list has the same order and Initiative labels as O1. History cannot be read: after 4 s spinners 0 and text Refresh History Could not load refresh history. Terminology settings were not observed, so it is not established whether the word Product on level-3 units is a Terminology word or a level word.
+```
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+Probe refresh-history-show slow-and-failing (exit 0; log scratchpad probe-slow.log). Level names held back 6 s: at about 2.5 s spinners 1 and text Refresh History, no fixed names shown. Level names cannot be read: after 4 s spinners 0 and entity list All (Aggregate), Squad: Team Voyager, Squad: Team Zenith, Product: Project Apollo, Product: Project Orion, Product: Program Artemis, Product: Program Odyssey, Forecast: Program Artemis, Forecast: Program Odyssey, Forecast: Project Apollo, Forecast: Project Orion. The two level-3 units Program Artemis and Program Odyssey carry the label Product (the level-2 word), where the normal view in O1 labels them Initiative. Overview generic captions Total Items Fetched, Avg Items, Avg Duration (s) appear on the All (Aggregate) view. History held back 6 s: at about 2.5 s spinners 1 and text Refresh History; the completed entity list has the same order and Initiative labels as O1. History cannot be read: after 4 s spinners 0 and text Refresh History Could not load refresh history. Terminology settings were not observed, so it is not established whether the word Product on level-3 units is a Terminology word or a level word.
+```
+
+product_violation
+
+#### Waiver
+
 None.

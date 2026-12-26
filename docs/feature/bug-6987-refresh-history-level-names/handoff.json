@@ -47,7 +47,7 @@
 },
 "counters": {
 "E": 3,
-"F": 27,
+"F": 33,
 "P": 3,
 "S": 1
 },
@@ -174,6 +174,30 @@
 }
 }
 },
+"examination": {
+"E1": {
+"class": "product_violation",
+"observations": [
+"F28",
+"F29"
+],
+"verdict": "unmet"
+},
+"E2": {
+"observations": [
+"F28",
+"F29"
+],
+"verdict": "met"
+},
+"E3": {
+"class": "product_violation",
+"observations": [
+"F29"
+],
+"verdict": "unmet"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -229,13 +253,29 @@
 "F25": "The spinner stays until history and level names are answered; when only the level names fail, the Terminology words stand in",
 "F26": "No fixed or guessed names are shown while loading, and the history stays readable when level names fail",
 "F27": "With the level names unreadable, the upper units come in any order among themselves; the Terminology fallback itself is pinned by the test that uses the Terminology words when only the level names cannot be read",
+"F28": "Probe refresh-history-show names (exit 0; log scratchpad probe-names.log). Demo instance with renamed levels: L1 Squad (items Tickets), L2 Product (items Epics), L3 Initiative (items Goals). Stored rows: units Team Voyager/Zenith kind0 level1; Program Artemis/Odyssey and Project Apollo/Orion kind1 and kind2 all stored level2 (legacy rows). Refresh log units: Team L1, Portfolio L2/L3, Forecast L2/L3. Entity list top to bottom: All (Aggregate); Squad: Team Voyager; Squad: Team Zenith; Product: Project Apollo; Product: Project Orion; Initiative: Program Artemis; Initiative: Program Odyssey; Forecast: Program Artemis; Forecast: Program Odyssey; Forecast: Project Apollo; Forecast: Project Orion. Bars left to right identical order. All (Aggregate) overview captions: Total Items Fetched, Avg Duration, Max Duration, Avg Items, Avg Duration (s), Avg Items, Avg Duration (s); axes Avg Items and Avg Duration (s). Squad: Team Zenith chosen captions: Total Runs, Max Tickets Placed From Links Naming More Than One Parent, Avg Tickets, Avg Duration, Min Duration, Max Duration; axes Tickets and Duration (s). Product: Project Apollo chosen captions use Epics (Max Epics Placed..., Avg Epics); axes Epics and Duration (s). Initiative: Program Artemis chosen captions use Goals (Max Goals Placed..., Avg Goals); axes Goals and Duration (s).",
+"F29": "Probe refresh-history-show slow-and-failing (exit 0; log scratchpad probe-slow.log). Level names held back 6 s: at about 2.5 s spinners 1 and text Refresh History, no fixed names shown. Level names cannot be read: after 4 s spinners 0 and entity list All (Aggregate), Squad: Team Voyager, Squad: Team Zenith, Product: Project Apollo, Product: Project Orion, Product: Program Artemis, Product: Program Odyssey, Forecast: Program Artemis, Forecast: Program Odyssey, Forecast: Project Apollo, Forecast: Project Orion. The two level-3 units Program Artemis and Program Odyssey carry the label Product (the level-2 word), where the normal view in O1 labels them Initiative. Overview generic captions Total Items Fetched, Avg Items, Avg Duration (s) appear on the All (Aggregate) view. History held back 6 s: at about 2.5 s spinners 1 and text Refresh History; the completed entity list has the same order and Initiative labels as O1. History cannot be read: after 4 s spinners 0 and text Refresh History Could not load refresh history. Terminology settings were not observed, so it is not established whether the word Product on level-3 units is a Terminology word or a level word.",
 "F3": "Every unit in Refresh History is named by its own level's word, also on levels above the second and for refreshes recorded before this change",
+"F30": "EXA-1 and EXA-2 not examined",
+"F31": "Probe budget of three probing calls was spent on the two topics and the help; no changed-verb help or refusal path was captured",
+"F32": "Capture help of each changed verb and one refusal path in a later examination",
+"F33": "standing requests EXA-1 and EXA-2 in the bundle",
 "F4": "Entries run from the lowest level up, by name within a level, with the forecasts last",
 "F5": "The spinner stays until the history and the level names are both answered; when only the level names cannot be read, the Terminology words stand in",
 "F6": "Refresh History names every unit by the word its organisation gave the unit's level, on any level",
 "F7": "An organisation with renamed levels, one of them above the second level, refreshes units on every level and a System Admin opens Refresh History",
 "F8": "The Entity list and the bars of the overview read '<level word>: <unit name>', from the lowest level up with the forecasts last, and the figures and sentences of one unit use its level's word for an item",
 "F9": "An entry reads Team or Portfolio although the level is named otherwise, a unit above the second level carries the second level's word, or fixed names show while the level names are on their way"
+},
+"outside": {
+"notes": [
+{
+"how": "F32",
+"locator": "F33",
+"what": "F30",
+"why": "F31"
+}
+]
 },
 "product": {
 "promises": [
