@@ -1,4 +1,5 @@
 using HotChocolate;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
 
 namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
@@ -11,9 +12,10 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         DateOnly CreatedOn,
         Guid ConcurrencyToken,
         IReadOnlyList<string> ShownMetricKeys,
-        ThenAndNowDetails? ThenAndNow)
+        ThenAndNowDetails? ThenAndNow,
+        [property: GraphQLIgnore] UnitId Unit)
     {
-        public static ReportDetails Of(ReportRead read)
+        public static ReportDetails Of(ReportRead read, UnitId unit)
             => new(
                 read.Id,
                 read.Name,
@@ -21,6 +23,7 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
                 read.CreatedOn,
                 read.ConcurrencyToken,
                 read.ShownMetricKeys,
-                read.ThenAndNow is { } thenAndNow ? ThenAndNowDetails.Of(thenAndNow) : null);
+                read.ThenAndNow is { } thenAndNow ? ThenAndNowDetails.Of(thenAndNow) : null,
+                unit);
     }
 }

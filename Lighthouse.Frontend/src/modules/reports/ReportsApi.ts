@@ -8,6 +8,7 @@ import type {
 	IReportOwner,
 	IReportTemplates,
 } from "./models/Report";
+import type { IReportNote } from "./models/ReportNote";
 import { listItemOf, reportOf } from "./reportAnswers";
 import {
 	createReportMutation,
@@ -15,6 +16,12 @@ import {
 	editReportMutation,
 	reportTemplatesQuery,
 } from "./reportChangeDocuments";
+import {
+	addReportNoteMutation,
+	deleteReportNoteMutation,
+	editReportNoteMutation,
+	reportNotesQuery,
+} from "./reportNoteDocuments";
 import { reportQuery } from "./reportQuery";
 import { failureOf, type Refusal } from "./reportRefusalFailure";
 import { unitReportsQuery } from "./unitReportsQuery";
@@ -31,6 +38,26 @@ export interface IReportsApi {
 		edit: IReportEdit,
 	): Promise<IReport>;
 	deleteReport(owner: IReportOwner, reportId: number): Promise<void>;
+	/** The notes of one report, newest first. */
+	getNotes(owner: IReportOwner, reportId: number): Promise<IReportNote[]>;
+	/** Answers the saved note. */
+	addNote(
+		owner: IReportOwner,
+		reportId: number,
+		text: string,
+	): Promise<IReportNote>;
+	/** Answers the changed note. */
+	updateNote(
+		owner: IReportOwner,
+		reportId: number,
+		noteId: number,
+		text: string,
+	): Promise<IReportNote>;
+	deleteNote(
+		owner: IReportOwner,
+		reportId: number,
+		noteId: number,
+	): Promise<void>;
 }
 
 const unitKeyOf = ({ level, id }: IReportOwner) => ({ level, number: id });
@@ -52,6 +79,16 @@ const reportIn = <TReport>(payload: {
 	if (payload.refusal !== null) throw failureOf(payload.refusal);
 	if (payload.report === null) throw unexpectedAnswer();
 	return payload.report;
+};
+
+/** The note a payload carries; throws the refusal it carries instead. */
+const noteIn = (payload: {
+	note: IReportNote | null;
+	refusal: Refusal | null;
+}): IReportNote => {
+	if (payload.refusal !== null) throw failureOf(payload.refusal);
+	if (payload.note === null) throw unexpectedAnswer();
+	return payload.note;
 };
 
 export class ReportsApi implements IReportsApi {
@@ -110,5 +147,60 @@ export class ReportsApi implements IReportsApi {
 			id: reportId,
 		});
 		if (deleteReport.refusal !== null) throw failureOf(deleteReport.refusal);
+	}
+
+	async getNotes(
+		owner: IReportOwner,
+		reportId: number,
+	): Promise<IReportNote[]> {
+		const { unit } = await askGraphQl(reportNotesQuery, {
+			...unitKeyOf(owner),
+			id: reportId,
+		});
+		if (unit === null) throw noSuchUnit();
+		return reportIn(unit.report).notes;
+	}
+
+	async addNote(
+		owner: IReportOwner,
+		reportId: number,
+		text: string,
+	): Promise<IReportNote> {
+		const { addReportNote } = await askGraphQl(addReportNoteMutation, {
+			unit: unitKeyOf(owner),
+			reportId,
+			text,
+		});
+		return noteIn(addReportNote);
+	}
+
+	async updateNote(
+		owner: IReportOwner,
+		reportId: number,
+		noteId: number,
+		text: string,
+	): Promise<IReportNote> {
+		const { editReportNote } = await askGraphQl(editReportNoteMutation, {
+			unit: unitKeyOf(owner),
+			reportId,
+			noteId,
+			text,
+		});
+		return noteIn(editReportNote);
+	}
+
+	async deleteNote(
+		owner: IReportOwner,
+		reportId: number,
+		noteId: number,
+	): Promise<void> {
+		const { deleteReportNote } = await askGraphQl(deleteReportNoteMutation, {
+			unit: unitKeyOf(owner),
+			reportId,
+			noteId,
+		});
+		if (deleteReportNote.refusal !== null) {
+			throw failureOf(deleteReportNote.refusal);
+		}
 	}
 }

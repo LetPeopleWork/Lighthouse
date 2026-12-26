@@ -17,11 +17,11 @@ export const useReportNotes = (
 	owner: IReportOwner,
 	reportId: number,
 ): UseQueryResult<IReportNote[]> => {
-	const { reportService } = useContext(ApiServiceContext);
+	const { reportsApi } = useContext(ApiServiceContext);
 	const usualRetry = useQueryClient().getDefaultOptions().queries?.retry;
 	return useQuery({
 		queryKey: reportNotesQueryKeyOf(owner, reportId),
-		queryFn: () => reportService.getNotes(owner, reportId),
+		queryFn: () => reportsApi.getNotes(owner, reportId),
 		retry: retriesUnlessFinal(usualRetry),
 	});
 };

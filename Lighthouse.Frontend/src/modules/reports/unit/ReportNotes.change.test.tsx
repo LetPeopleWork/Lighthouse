@@ -39,9 +39,7 @@ const COULD_NOT_DELETE = "This note couldn't be deleted. Try again.";
 const aNote = (overrides: Partial<IReportNote> = {}): IReportNote => ({
 	id: 1,
 	text: "Training took place",
-	createdAt: "2026-10-02T07:00:00Z",
 	createdOn: "2026-10-02",
-	lastEditedAt: null,
 	lastEditedOn: null,
 	authorDisplayName: "Ann",
 	canModify: true,

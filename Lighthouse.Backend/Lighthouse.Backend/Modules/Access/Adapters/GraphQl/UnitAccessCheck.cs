@@ -36,6 +36,14 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.GraphQl
                 {
                     field.MiddlewareConfigurations.Insert(0, new FieldMiddlewareConfiguration(next => context => RunIfAllowed(context, check, next)));
                 }
+                else if ((field.ResolverMember ?? field.Member)?.GetCustomAttribute<ChecksAccessItselfAttribute>() is not null)
+                {
+                    field.MiddlewareConfigurations.Insert(0, new FieldMiddlewareConfiguration(next => context =>
+                    {
+                        SayWhoAsks(context);
+                        return next(context);
+                    }));
+                }
             }
         }
 
@@ -87,7 +95,7 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.GraphQl
                 return;
             }
 
-            var caller = context.GetUser() ?? new ClaimsPrincipal(new ClaimsIdentity());
+            var caller = SayWhoAsks(context);
             var access = context.Services.GetRequiredService<IRbacAdministrationService>();
             if (!await access.CanSatisfyRequirementAsync(caller, right, unit.Number, context.RequestAborted))
             {
@@ -96,6 +104,14 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.GraphQl
             }
 
             await next(context);
+        }
+
+        // Held by the request's own services, so every field of the request finds the same one.
+        private static ClaimsPrincipal SayWhoAsks(IMiddlewareContext context)
+        {
+            var caller = context.GetUser() ?? new ClaimsPrincipal(new ClaimsIdentity());
+            context.RequestServices.GetRequiredService<RequestCaller>().Is(caller);
+            return caller;
         }
 
         private static void Refuse(IMiddlewareContext context, string message, string code)

@@ -1269,7 +1269,8 @@ namespace Lighthouse.Backend
 
         /// <summary>The one method that joins every part of the GraphQL schema, so whatever reads the schema sees all of it.</summary>
         internal static IRequestExecutorBuilder AddGraphQlSchema(IServiceCollection services)
-            => services.AddGraphQlApi()
+            => services.AddReportCallerRights<API.ReportCallerRights>()
+                .AddGraphQlApi()
                 .AddAccessToSchema()
                 .AddOrganisationSetupToSchema()
                 .AddReportsToSchema();

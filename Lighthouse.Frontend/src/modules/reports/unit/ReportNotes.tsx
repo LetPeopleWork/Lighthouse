@@ -25,7 +25,7 @@ import { reportNotesQueryKeyOf, useReportNotes } from "./useReportNotes";
 const ReportNotes: React.FC<
 	Readonly<{ owner: IReportOwner; reportId: number; mayWrite: boolean }>
 > = ({ owner, reportId, mayWrite }) => {
-	const { reportService } = useContext(ApiServiceContext);
+	const { reportsApi } = useContext(ApiServiceContext);
 	const queryClient = useQueryClient();
 	const reportUsage = useUsageDataReporter();
 	const notes = useReportNotes(owner, reportId);
@@ -43,7 +43,7 @@ const ReportNotes: React.FC<
 		);
 
 	const change = async (noteId: number, changedText: string) => {
-		const changed = await reportService.updateNote(
+		const changed = await reportsApi.updateNote(
 			owner,
 			reportId,
 			noteId,
@@ -55,7 +55,7 @@ const ReportNotes: React.FC<
 	};
 
 	const remove = async (noteId: number) => {
-		await reportService.deleteNote(owner, reportId, noteId);
+		await reportsApi.deleteNote(owner, reportId, noteId);
 		keepNotes((held) => held.filter((kept) => kept.id !== noteId));
 	};
 
@@ -66,7 +66,7 @@ const ReportNotes: React.FC<
 		setIsSaving(true);
 		setRefusal(undefined);
 		try {
-			const saved = await reportService.addNote(owner, reportId, text);
+			const saved = await reportsApi.addNote(owner, reportId, text);
 			keepNotes((held) => [saved, ...held]);
 			reportUsage({ name: UsageDataEventName.ReportNoteAdded });
 			setText("");

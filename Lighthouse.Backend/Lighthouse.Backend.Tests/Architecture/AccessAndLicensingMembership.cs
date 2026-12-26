@@ -60,6 +60,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "ChecksAccessItselfAttribute",
             "IAuthModeResolver",
             "IRbacAdministrationService",
+            "RequestCaller",
             "RightOnLevel",
             "UnitKey",
             "UnitReadAttribute",

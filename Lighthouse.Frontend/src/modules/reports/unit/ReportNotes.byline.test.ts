@@ -5,9 +5,7 @@ import { bylineOf } from "./reportNoteByline";
 const aNote = (overrides: Partial<IReportNote> = {}): IReportNote => ({
 	id: 1,
 	text: "Training took place",
-	createdAt: "2026-10-02T07:00:00Z",
 	createdOn: "2026-10-02",
-	lastEditedAt: null,
 	lastEditedOn: null,
 	authorDisplayName: null,
 	...overrides,

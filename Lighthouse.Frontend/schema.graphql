@@ -14,6 +14,12 @@ type Mutation {
     @cost(weight: "10")
   deleteReport(unit: UnitKey!, id: Int!): DeleteReportPayload!
     @cost(weight: "10")
+  addReportNote(unit: UnitKey!, reportId: Int!, text: String!): ReportNotePayload!
+    @cost(weight: "10")
+  editReportNote(unit: UnitKey!, reportId: Int!, noteId: Int!, text: String!): ReportNotePayload!
+    @cost(weight: "10")
+  deleteReportNote(unit: UnitKey!, reportId: Int!, noteId: Int!): ReportNotePayload!
+    @cost(weight: "10")
 }
 
 type DeleteReportPayload {
@@ -28,6 +34,7 @@ type Report {
   concurrencyToken: UUID!
   shownMetricKeys: [String!]!
   thenAndNow: ThenAndNow
+  notes: [ReportNote!]! @cost(weight: "10")
 }
 
 type ReportCreation {
@@ -39,6 +46,20 @@ type ReportMetric {
   key: String!
   atThen: [ReportNumber!]!
   atNow: [ReportNumber!]!
+}
+
+type ReportNote {
+  id: Int!
+  text: String!
+  createdOn: LocalDate!
+  lastEditedOn: LocalDate
+  authorDisplayName: String
+  canModify: Boolean!
+}
+
+type ReportNotePayload {
+  note: ReportNote
+  refusal: ReportRefusal
 }
 
 type ReportNumber {

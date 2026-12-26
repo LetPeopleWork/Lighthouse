@@ -22,6 +22,7 @@ namespace Lighthouse.Backend.Modules.Access
             serviceCollection.AddSingleton<IAuthConfigurationValidator, AuthConfigurationValidator>();
             serviceCollection.AddScoped<IAuthModeResolver, AuthModeResolver>();
             serviceCollection.AddScoped<ICurrentUserProfileService, CurrentUserProfileService>();
+            serviceCollection.AddScoped<RequestCaller>();
             serviceCollection.AddScoped<IRbacAdministrationService, RbacAdministrationService>();
             serviceCollection.AddScoped<IOidcGroupSnapshotWriter, OidcGroupSnapshotWriter>();
 

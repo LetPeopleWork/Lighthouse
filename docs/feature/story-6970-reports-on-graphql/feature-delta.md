@@ -59,6 +59,8 @@ Replaces the local times in the Epic's list. All report test files together: 1,1
 | X6 | Opening "Edit" from the list without the right shows the approved access text | It is the same failed read of a report |
 | X7 | New types of the application live in `Modules/Reports/Domain`, not in `Models/Reports` as the design says (`ReportCreation` in S1) | The shared `Models` folder may only shrink; an architecture test refuses a new type there |
 | X8 | Editing and deleting a note never answer `CHANGED_MEANWHILE`, although the design record of S3 lists it | Notes carry no version. The store answers a note deleted meanwhile as not found, as REST does. The reason stays for edits and deletes of a report |
+| X9 | A note offers its author Edit and Delete right after it was added or changed. Until now it did so only once the notes were read again | The REST answer to a save said `canModify: false` for the writer's own note. REST keeps that answer until its addresses go |
+| X10 | Who writes a note is decided in `Modules/Reports/Domain`, and the port is registered through `ReportsModule.AddReportCallerRights`, not in `Application` and `Program` as the design says | Architecture tests refuse the places the design names |
 
 GraphQL answers are not compressed, REST reads were: the server compresses GET only. For reports this is a few kilobytes. It matters for
 the Flow metrics (#6963), whose answers are large.

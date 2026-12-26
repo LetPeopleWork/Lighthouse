@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         }
 
         // Asked before the change, so that a missing unit is not mistaken for a missing report.
-        private static ReportOwner OwnerOf(UnitKey unit, IReportOwnerLookup owners)
+        internal static ReportOwner OwnerOf(UnitKey unit, IReportOwnerLookup owners)
         {
             var owner = new ReportOwner(unit.ToUnitId());
             return owners.Find(owner) is null ? throw UnitReportsField.NoSuchUnit() : owner;
@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         private static ReportPayload Answer(ReportOutcome<ReportRead> outcome, ReportOwner owner, IReportQueries queries)
         {
             var earliestStart = ReportRefusalCodes.NamesEarliestStart(outcome.Code) ? queries.Templates(owner).Value?.EarliestStart : null;
-            return ReportPayload.Of(outcome, earliestStart);
+            return ReportPayload.Of(outcome, owner.Unit, earliestStart);
         }
 
         private static async Task<T> UnlessChangedMeanwhile<T>(Func<Task<T>> change, T changedMeanwhile)

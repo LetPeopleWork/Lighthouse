@@ -1,10 +1,3 @@
-import { unitAddress } from "../../models/Units/unitAddress";
-import type { IReportOwner } from "../../modules/reports/models/Report";
-import {
-	type IReportNote,
-	ReportNoteSchema,
-	ReportNotesSchema,
-} from "../../modules/reports/models/ReportNote";
 import {
 	type INewReportsForOwners,
 	type IReportCreationOptions,
@@ -18,7 +11,7 @@ import {
 } from "../../modules/reports/models/ReportsAcrossOwners";
 import { BaseApiService } from "./BaseApiService";
 
-/** The reports of one unit; reading and changing one goes through ReportsApi. Refusals arrive as an ApiError carrying the reason's code. */
+/** The reports of every unit; those of one unit, with their notes, go through ReportsApi. Refusals arrive as an ApiError carrying the reason's code. */
 export interface IReportService {
 	/** Every report the caller can read, on every unit. */
 	getAllReports(): Promise<IReportsAcrossOwners>;
@@ -29,30 +22,7 @@ export interface IReportService {
 	): Promise<IReportCreationOutcome[]>;
 	/** Answers one outcome per report, in the order they were sent. */
 	removeReportsInBulk(reportIds: number[]): Promise<IReportRemovalOutcome[]>;
-	/** The notes of one report, newest first. */
-	getNotes(owner: IReportOwner, reportId: number): Promise<IReportNote[]>;
-	/** Answers the saved note. */
-	addNote(
-		owner: IReportOwner,
-		reportId: number,
-		text: string,
-	): Promise<IReportNote>;
-	/** Answers the changed note. */
-	updateNote(
-		owner: IReportOwner,
-		reportId: number,
-		noteId: number,
-		text: string,
-	): Promise<IReportNote>;
-	deleteNote(
-		owner: IReportOwner,
-		reportId: number,
-		noteId: number,
-	): Promise<void>;
 }
-
-const reportsOf = (owner: IReportOwner): string =>
-	unitAddress(owner.level, owner.id, "reports");
 
 export class ReportService extends BaseApiService implements IReportService {
 	public getAllReports(): Promise<IReportsAcrossOwners> {
@@ -97,59 +67,6 @@ export class ReportService extends BaseApiService implements IReportService {
 			);
 			return BaseApiService.parse(ReportRemovalOutcomesSchema, response.data)
 				.outcomes;
-		});
-	}
-
-	public getNotes(
-		owner: IReportOwner,
-		reportId: number,
-	): Promise<IReportNote[]> {
-		return this.withErrorHandling(async () => {
-			const response = await this.apiService.get<unknown>(
-				`${reportsOf(owner)}/${reportId}/notes`,
-			);
-			return BaseApiService.parse(ReportNotesSchema, response.data);
-		});
-	}
-
-	public addNote(
-		owner: IReportOwner,
-		reportId: number,
-		text: string,
-	): Promise<IReportNote> {
-		return this.withErrorHandling(async () => {
-			const response = await this.apiService.post<unknown>(
-				`${reportsOf(owner)}/${reportId}/notes`,
-				{ text },
-			);
-			return BaseApiService.parse(ReportNoteSchema, response.data);
-		});
-	}
-
-	public updateNote(
-		owner: IReportOwner,
-		reportId: number,
-		noteId: number,
-		text: string,
-	): Promise<IReportNote> {
-		return this.withErrorHandling(async () => {
-			const response = await this.apiService.put<unknown>(
-				`${reportsOf(owner)}/${reportId}/notes/${noteId}`,
-				{ text },
-			);
-			return BaseApiService.parse(ReportNoteSchema, response.data);
-		});
-	}
-
-	public deleteNote(
-		owner: IReportOwner,
-		reportId: number,
-		noteId: number,
-	): Promise<void> {
-		return this.withErrorHandling(async () => {
-			await this.apiService.delete(
-				`${reportsOf(owner)}/${reportId}/notes/${noteId}`,
-			);
 		});
 	}
 }

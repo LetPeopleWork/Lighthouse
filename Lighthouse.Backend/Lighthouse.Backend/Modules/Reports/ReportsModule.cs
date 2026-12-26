@@ -35,6 +35,11 @@ namespace Lighthouse.Backend.Modules.Reports
             return serviceCollection;
         }
 
+        // Who asks is read from the request, which only the host can do, so it hands in how.
+        public static IServiceCollection AddReportCallerRights<TRights>(this IServiceCollection serviceCollection)
+            where TRights : class, IReportCallerRights
+            => serviceCollection.AddScoped<IReportCallerRights, TRights>();
+
         public static IRequestExecutorBuilder AddReportsToSchema(this IRequestExecutorBuilder schema)
             => schema
                 .AddTypeExtension<UnitReportsField>()
@@ -42,6 +47,8 @@ namespace Lighthouse.Backend.Modules.Reports
                 .AddTypeExtension<UnitReportCreationField>()
                 .AddTypeExtension<UnitReportTemplatesField>()
                 .AddTypeExtension<ReportChangeFields>()
+                .AddTypeExtension<ReportNotesField>()
+                .AddTypeExtension<ReportNoteChangeFields>()
                 .AddInputObjectType<NewReportInput>(input => input.Name("NewReport"))
                 .AddInputObjectType<NewThenAndNowInput>(input => input.Name("NewThenAndNow"))
                 .AddInputObjectType<ReportEditInput>(input => input.Name("ReportEdit"))

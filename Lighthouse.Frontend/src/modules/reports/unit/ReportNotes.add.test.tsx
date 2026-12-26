@@ -61,9 +61,7 @@ const COULD_NOT_LOAD_NOTES = "Could not load the notes";
 const aNote = (overrides: Partial<IReportNote> = {}): IReportNote => ({
 	id: 1,
 	text: "Training took place",
-	createdAt: "2026-10-02T07:00:00Z",
 	createdOn: "2026-10-02",
-	lastEditedAt: null,
 	lastEditedOn: null,
 	authorDisplayName: null,
 	...overrides,
@@ -72,7 +70,6 @@ const aNote = (overrides: Partial<IReportNote> = {}): IReportNote => ({
 const NEWER = aNote({
 	id: 2,
 	text: "Team grew to 9",
-	createdAt: "2026-10-02T23:30:00Z",
 	createdOn: "2026-10-03",
 	authorDisplayName: "Ann",
 });
