@@ -75,15 +75,12 @@ the filler got, which depends on machine speed. The capture keeps the **settled*
 snapshot tables at the end of the run are compared too (`db/`). Periodic refresh is off, so the
 filler is the only background writer during the run.
 
-### Excluded values: the Monte Carlo predictability score
+### The predictability score is compared too
 
 `multiitemforecastpredictabilityscore` (both views) and `predictabilityScoreInfo` run a Monte Carlo
-"how many" forecast. Its random source is not seeded (`DrawStreamFactory` uses `Random.Shared`), so
-the trial histogram, the percentiles, the score and the score's comparison sentence change from run
-to run while the code is unchanged. Inside one run the metrics cache can hold a result for some time,
-so rounds can agree, but two runs do not. In these responses those values are replaced by a marker.
-The status, the shape, the labels and the total number of trials are still compared. The raw bodies
-are kept in `raw-monte-carlo/`, which `compare.sh` does not compare.
+"how many" forecast. Since `344469028` the same data gives the same forecast on the same day, so these
+answers are compared in full. A revision before that commit draws random numbers on every run: a
+comparison with one shows differences in these answers that say nothing about the code.
 
 ## Output layout
 
@@ -91,7 +88,6 @@ are kept in `raw-monte-carlo/`, which `compare.sh` does not compare.
 <out>/_manifest.txt           revision, capture time, today (UTC), window, request count, rounds, sha256 of the backup files
 <out>/requests/<owner>/<endpoint>[__variant].json   {status, request, body} (or bodyText), keys sorted (jq -S)
 <out>/db/<table>.tsv          PercentilesOverTimeSnapshots, ProcessBehaviorSnapshots, BlockedCountSnapshots at the end of the run, without Id, sorted
-<out>/raw-monte-carlo/...     raw predictability-score bodies, not compared
 ```
 
 ## Requests (366 per round on the current backup)
