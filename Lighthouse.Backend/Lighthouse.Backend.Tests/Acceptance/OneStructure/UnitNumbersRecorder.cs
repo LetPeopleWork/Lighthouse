@@ -187,7 +187,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             {
                 var unit = $"Team {team.Id} {team.Name}";
                 var metrics = services.GetRequiredService<IUnitMetrics>();
-                    var throughputs = services.GetRequiredService<IUnitThroughput>();
+                var throughputs = services.GetRequiredService<IUnitThroughput>();
                 var items = services.GetRequiredService<IWorkItemRepository>().ItemsOfTeam(team.Id).ToList();
 
                 CountsByType(lines, unit, items.Select(item => item.Type));
@@ -200,7 +200,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             {
                 var unit = $"Portfolio {portfolio.Id} {portfolio.Name}";
                 var metrics = services.GetRequiredService<IUnitMetrics>();
-                    var throughputs = services.GetRequiredService<IUnitThroughput>();
+                var throughputs = services.GetRequiredService<IUnitThroughput>();
 
                 var features = services.GetRequiredService<IFeatureRepository>().EveryFeatureOfPortfolio(portfolio.Id);
                 CountsByType(lines, unit, features.Select(feature => feature.Type));
