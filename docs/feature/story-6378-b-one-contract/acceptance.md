@@ -2,7 +2,1338 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask size percentiles of a leaf unit for two periods
+```
+
+```text
+Its own share only, items without its work or sized by default left out, each period its own values
+```
+
+```text
+A leaf unit sees its own item sizes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitSizeMetricsTest\.cs
+
+A\_leaf\_unit\_counts\_its\_own\_share\_of\_the\_items\_it\_finished\_in\_each\_period
+
 None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask size percentiles of an upper unit for two periods
+```
+
+```text
+Whole item sizes, items without work left out, each period its own values
+```
+
+```text
+An upper unit sees whole item sizes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitSizeMetricsTest\.cs
+
+An\_upper\_unit\_counts\_the\_whole\_item\_in\_each\_period\_and\_leaves\_out\_items\_without\_work
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask the size comparison for both levels and a shorter period
+```
+
+```text
+Percentiles, trend direction and previous values of the period right before
+```
+
+```text
+The size widget shows the trend against the period before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitSizeMetricsTest\.cs
+
+The\_comparison\_of\_each\_unit\_sets\_a\_period\_next\_to\_the\_one\_right\_before\_it
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask sizes for a period without sized items on both levels
+```
+
+```text
+No percentiles, no trend, the widget keeps its label
+```
+
+```text
+No data shows no trend
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitSizeMetricsTest\.cs
+
+A\_period\_without\_any\_sized\_item\_has\_no\_percentiles\_and\_no\_trend
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Add an item to a leaf unit and ask again
+```
+
+```text
+Percentiles and comparison change at once
+```
+
+```text
+A leaf unit never shows old sizes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitSizeMetricsTest\.cs
+
+The\_sizes\_of\_a\_leaf\_unit\_are\_read\_anew\_on\_every\_question
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Add an item to an upper unit, ask, drop, ask
+```
+
+```text
+Same answer until the drop, new answer after it
+```
+
+```text
+An upper unit answers from memory until refreshed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitSizeMetricsTest\.cs
+
+The\_sizes\_of\_an\_upper\_unit\_are\_remembered\_until\_the\_unit\_is\_dropped
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask the upper unit then the leaf unit with the same number
+```
+
+```text
+Each gets its own values
+```
+
+```text
+Units with the same number do not mix
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitSizeMetricsTest\.cs
+
+A\_leaf\_unit\_never\_sees\_the\_sizes\_remembered\_for\_the\_upper\_unit\_with\_its\_number
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask the size chart for both levels and two periods
+```
+
+```text
+Items closed in the period plus every open one
+```
+
+```text
+The size chart shows the right items
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitSizeMetricsTest\.cs
+
+The\_size\_chart\_shows\_the\_items\_closed\_in\_the\_period\_and\_every\_open\_item
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask the size chart of an upper unit with a baseline for two periods
+```
+
+```text
+Ready chart, baseline limits, sized items in closing order
+```
+
+```text
+The behaviour chart of item sizes is unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitSizeMetricsTest\.cs
+
+The\_size\_process\_behaviour\_chart\_judges\_the\_closed\_items\_against\_the\_baseline\_in\_closing\_order
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask it for a period where nothing closed has a size
+```
+
+```text
+Not enough data and no points
+```
+
+```text
+An empty period says so
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitSizeMetricsTest\.cs
+
+The\_size\_process\_behaviour\_chart\_has\_no\_points\_when\_nothing\_closed\_in\_the\_period\_has\_a\_size
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask it for today and as of a day before the baseline ended
+```
+
+```text
+Ready today, invalid baseline as of the earlier day
+```
+
+```text
+History as of a day judges the baseline on that day
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitSizeMetricsTest\.cs
+
+The\_size\_process\_behaviour\_chart\_judges\_the\_baseline\_as\_of\_the\_day\_asked\_for
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask size against estimate for two periods
+```
+
+```text
+One estimate per item of the size chart
+```
+
+```text
+Size against estimate is unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitSizeMetricsTest\.cs
+
+The\_sizes\_of\_an\_upper\_unit\_are\_set\_against\_the\_estimates\_of\_the\_items\_the\_size\_chart\_shows
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask sizes of a unit one level higher up
+```
+
+```text
+Child items are counted, not work items
+```
+
+```text
+Higher levels size items by their children
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitSizeMetricsTest\.cs
+
+An\_upper\_unit\_one\_level\_higher\_up\_counts\_the\_child\_items\_of\_each\_item
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask the risk of a leaf unit with items in progress
+```
+
+```text
+Risk and counts per started item from the window, unstarted left out
+```
+
+```text
+SLE risk per item is unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/SleRiskTest\.cs
+
+Each\_started\_item\_in\_progress\_gets\_its\_risk\_from\_what\_the\_unit\_finished\_in\_its\_forecast\_window
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask the risk with no target
+```
+
+```text
+No entries (support, already green on empty answers)
+```
+
+```text
+No target means no risk shown
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/SleRiskTest\.cs
+
+A\_unit\_without\_a\_target\_has\_no\_risks
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Change the target and ask again
+```
+
+```text
+Risks of the new target
+```
+
+```text
+A new target takes effect at once
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/SleRiskTest\.cs
+
+A\_change\_of\_the\_target\_is\_not\_answered\_from\_what\_was\_remembered
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Change the forecast window and ask again
+```
+
+```text
+Risks from the new window
+```
+
+```text
+A new window takes effect at once
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/SleRiskTest\.cs
+
+A\_change\_of\_the\_forecast\_window\_is\_answered\_from\_the\_new\_window
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask on a later day with fixed window dates
+```
+
+```text
+Ages and risks of that day
+```
+
+```text
+Risks advance with the calendar
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/SleRiskTest\.cs
+
+The\_next\_day\_is\_not\_answered\_from\_what\_was\_remembered\_even\_when\_the\_window\_stands\_still
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Add an item, ask, drop, ask
+```
+
+```text
+Same until the drop, then includes the item
+```
+
+```text
+Risks refresh with the unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/SleRiskTest\.cs
+
+The\_risks\_are\_remembered\_until\_the\_unit\_is\_dropped
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask parent references on a past day and today
+```
+
+```text
+Work in progress on that day, each parent once in order
+```
+
+```text
+Features worked on follow the day asked
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/WorkOnFeaturesTest\.cs
+
+The\_references\_of\_a\_day\_name\_each\_parent\_of\_the\_work\_in\_progress\_then\_once\_and\_in\_order
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask Features of two days
+```
+
+```text
+First stored per reference, placeholder otherwise
+```
+
+```text
+Every piece of work is listed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/WorkOnFeaturesTest\.cs
+
+The\_Features\_of\_a\_day\_are\_the\_first\_stored\_under\_each\_reference\_and\_a\_placeholder\_for\_the\_rest
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask twice for one day and once for another
+```
+
+```text
+One warning per day and unit
+```
+
+```text
+Operators are told once
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/WorkOnFeaturesTest\.cs
+
+A\_reference\_stored\_twice\_is\_warned\_about\_once\_for\_each\_day
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Add work, ask, drop, ask
+```
+
+```text
+Same until the drop
+```
+
+```text
+The list refreshes with the unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/WorkOnFeaturesTest\.cs
+
+The\_references\_of\_a\_day\_are\_remembered\_until\_the\_unit\_is\_dropped
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Compare two date ranges
+```
+
+```text
+Counts of last and first day with direction
+```
+
+```text
+The widget shows the trend
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/WorkOnFeaturesTest\.cs
+
+The\_comparison\_sets\_the\_Features\_on\_the\_last\_day\_next\_to\_those\_on\_the\_first
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask open Features, add one, ask again
+```
+
+```text
+Only Features with remaining work of this unit, read anew
+```
+
+```text
+Open work list is current
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/WorkOnFeaturesTest\.cs
+
+Features\_with\_open\_work\_are\_those\_the\_unit\_itself\_still\_has\_work\_left\_on
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask candidates for two sets of Features
+```
+
+```text
+Work in progress and backlog of the unit, remaining work per Feature
+```
+
+```text
+Forecast inputs are unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/WorkOnFeaturesTest\.cs
+
+Forecast\_input\_candidates\_count\_the\_work\_of\_the\_unit\_and\_its\_open\_work\_on\_each\_Feature\_handed\_in
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask created items for two type sets and two ranges
+```
+
+```text
+Types without regard to case, counted on the instance day
+```
+
+```text
+Created items chart is unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/LeafUnitCreatedItemsTest\.cs
+
+Items\_of\_the\_named\_types\_are\_counted\_on\_the\_day\_of\_the\_instance\_they\_were\_created
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Add an item, ask, drop, ask
+```
+
+```text
+Same until the drop
+```
+
+```text
+The chart refreshes with the unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/LeafUnitCreatedItemsTest\.cs
+
+The\_created\_items\_are\_remembered\_until\_the\_unit\_is\_dropped
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask the score for every mode, filter on and off, two ranges
+```
+
+```text
+Blackout days left out and the filter applied as the mode says
+```
+
+```text
+The score follows the filter setting
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/LeafUnitThroughputMetricsTest\.cs
+
+The\_predictability\_score\_leaves\_out\_blackout\_days\_and\_filters\_as\_the\_mode\_says
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask with the filter respected, then skipped
+```
+
+```text
+Two different scores
+```
+
+```text
+Filtered and unfiltered views do not mix
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/LeafUnitThroughputMetricsTest\.cs
+
+A\_unit\_with\_a\_filter\_answers\_a\_score\_for\_each\_mode\_from\_the\_same\_memory
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask the chart for two modes and two periods
+```
+
+```text
+Daily counts of what the mode keeps
+```
+
+```text
+The throughput chart follows the mode
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/LeafUnitThroughputMetricsTest\.cs
+
+The\_throughput\_chart\_of\_each\_mode\_and\_period\_counts\_what\_that\_mode\_keeps
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask the chart today and as of an earlier day
+```
+
+```text
+Ready today, invalid baseline earlier
+```
+
+```text
+History judges the baseline on that day
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/LeafUnitThroughputMetricsTest\.cs
+
+The\_throughput\_chart\_judges\_the\_baseline\_as\_of\_the\_day\_asked\_for
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask work in progress on two days
+```
+
+```text
+Items of that day in their state then
+```
+
+```text
+The aging chart shows states of the day
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/LeafUnitItemsTest\.cs
+
+The\_items\_in\_progress\_on\_a\_day\_are\_in\_the\_state\_of\_that\_day
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Add an item, ask, drop, ask
+```
+
+```text
+Same until the drop
+```
+
+```text
+The list refreshes with the unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/LeafUnitItemsTest\.cs
+
+The\_items\_in\_progress\_on\_a\_day\_are\_remembered\_until\_the\_unit\_is\_dropped
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask Cycle Time data for two periods
+```
+
+```text
+Closed items with every named Cycle Time
+```
+
+```text
+The scatterplot data is unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/LeafUnitItemsTest\.cs
+
+Cycle\_Time\_data\_lists\_the\_items\_closed\_in\_the\_period\_with\_every\_named\_Cycle\_Time
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask with two definitions, an unknown one and two periods
+```
+
+```text
+Items with that Cycle Time only, unknown gives nothing
+```
+
+```text
+Named Cycle Times are unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/LeafUnitItemsTest\.cs
+
+Cycle\_Time\_data\_of\_a\_definition\_lists\_its\_items\_with\_that\_Cycle\_Time\_only
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Add an item, ask both forms, drop, ask
+```
+
+```text
+Same until the drop
+```
+
+```text
+Cycle Time data refreshes with the unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/LeafUnitItemsTest\.cs
+
+Cycle\_Time\_data\_is\_remembered\_until\_the\_unit\_is\_dropped
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask work in progress of an upper unit on two days and the states of one
+```
+
+```text
+Features as stored, states of the day beside them
+```
+
+```text
+The upper aging chart shows states of the day
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UpperUnitItemsTest\.cs
+
+The\_items\_in\_progress\_on\_a\_day\_are\_handed\_out\_as\_stored\_with\_their\_state\_of\_that\_day\_beside\_them
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Add an item, ask, drop, ask
+```
+
+```text
+Same until the drop
+```
+
+```text
+The list refreshes with the unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UpperUnitItemsTest\.cs
+
+The\_items\_in\_progress\_on\_a\_day\_are\_remembered\_until\_the\_unit\_is\_dropped
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask Cycle Time data of an upper unit for two periods
+```
+
+```text
+Closed items with every named Cycle Time
+```
+
+```text
+The scatterplot data is unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UpperUnitItemsTest\.cs
+
+Cycle\_Time\_data\_lists\_the\_items\_closed\_in\_the\_period\_with\_every\_named\_Cycle\_Time
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Ask with two definitions, an unknown one and two periods
+```
+
+```text
+Items with that Cycle Time only, unknown gives nothing
+```
+
+```text
+Named Cycle Times are unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UpperUnitItemsTest\.cs
+
+Cycle\_Time\_data\_of\_a\_definition\_lists\_its\_items\_with\_that\_Cycle\_Time\_only
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Add an item, ask both forms, drop, ask
+```
+
+```text
+Same until the drop
+```
+
+```text
+Cycle Time data refreshes with the unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UpperUnitItemsTest\.cs
+
+Cycle\_Time\_data\_is\_remembered\_until\_the\_unit\_is\_dropped
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Run the architecture rules over the compiled product
+```
+
+```text
+Only the listed classes call the calculators, only the metrics cache touches the process cache, every type is listed; green now and kept green while the lists follow the code
+```
+
+```text
+Metric rules stay in one place each
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsServicesAreComposedArchUnitTest\.cs
+
+TheMetricsBaseClass\_DoesNotExist
+
+None.
+
+###### Obligations
+
 
 ## Expectations
 

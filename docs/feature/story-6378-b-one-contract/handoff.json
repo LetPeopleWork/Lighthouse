@@ -1,9 +1,743 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "A_leaf_unit_counts_its_own_share_of_the_items_it_finished_in_each_period",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs"
+},
+"expected": "F259",
+"stimulus": "F258",
+"user_result": "F260"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "An_upper_unit_counts_the_whole_item_in_each_period_and_leaves_out_items_without_work",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs"
+},
+"expected": "F262",
+"stimulus": "F261",
+"user_result": "F263"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "The_comparison_of_each_unit_sets_a_period_next_to_the_one_right_before_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs"
+},
+"expected": "F265",
+"stimulus": "F264",
+"user_result": "F266"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "A_period_without_any_sized_item_has_no_percentiles_and_no_trend",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs"
+},
+"expected": "F268",
+"stimulus": "F267",
+"user_result": "F269"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"test": "The_sizes_of_a_leaf_unit_are_read_anew_on_every_question",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs"
+},
+"expected": "F271",
+"stimulus": "F270",
+"user_result": "F272"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"test": "The_sizes_of_an_upper_unit_are_remembered_until_the_unit_is_dropped",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs"
+},
+"expected": "F274",
+"stimulus": "F273",
+"user_result": "F275"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "A_leaf_unit_never_sees_the_sizes_remembered_for_the_upper_unit_with_its_number",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs"
+},
+"expected": "F277",
+"stimulus": "F276",
+"user_result": "F278"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "The_size_chart_shows_the_items_closed_in_the_period_and_every_open_item",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs"
+},
+"expected": "F280",
+"stimulus": "F279",
+"user_result": "F281"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "The_size_process_behaviour_chart_judges_the_closed_items_against_the_baseline_in_closing_order",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs"
+},
+"expected": "F283",
+"stimulus": "F282",
+"user_result": "F284"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "The_size_process_behaviour_chart_has_no_points_when_nothing_closed_in_the_period_has_a_size",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs"
+},
+"expected": "F286",
+"stimulus": "F285",
+"user_result": "F287"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "The_size_process_behaviour_chart_judges_the_baseline_as_of_the_day_asked_for",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs"
+},
+"expected": "F289",
+"stimulus": "F288",
+"user_result": "F290"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "The_sizes_of_an_upper_unit_are_set_against_the_estimates_of_the_items_the_size_chart_shows",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs"
+},
+"expected": "F292",
+"stimulus": "F291",
+"user_result": "F293"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "An_upper_unit_one_level_higher_up_counts_the_child_items_of_each_item",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs"
+},
+"expected": "F295",
+"stimulus": "F294",
+"user_result": "F296"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "Each_started_item_in_progress_gets_its_risk_from_what_the_unit_finished_in_its_forecast_window",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/SleRiskTest.cs"
+},
+"expected": "F298",
+"stimulus": "F297",
+"user_result": "F299"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "A_unit_without_a_target_has_no_risks",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/SleRiskTest.cs"
+},
+"expected": "F301",
+"stimulus": "F300",
+"user_result": "F302"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "A_change_of_the_target_is_not_answered_from_what_was_remembered",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/SleRiskTest.cs"
+},
+"expected": "F304",
+"stimulus": "F303",
+"user_result": "F305"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "A_change_of_the_forecast_window_is_answered_from_the_new_window",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/SleRiskTest.cs"
+},
+"expected": "F307",
+"stimulus": "F306",
+"user_result": "F308"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "The_next_day_is_not_answered_from_what_was_remembered_even_when_the_window_stands_still",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/SleRiskTest.cs"
+},
+"expected": "F310",
+"stimulus": "F309",
+"user_result": "F311"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "The_risks_are_remembered_until_the_unit_is_dropped",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/SleRiskTest.cs"
+},
+"expected": "F313",
+"stimulus": "F312",
+"user_result": "F314"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "The_references_of_a_day_name_each_parent_of_the_work_in_progress_then_once_and_in_order",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkOnFeaturesTest.cs"
+},
+"expected": "F316",
+"stimulus": "F315",
+"user_result": "F317"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "The_Features_of_a_day_are_the_first_stored_under_each_reference_and_a_placeholder_for_the_rest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkOnFeaturesTest.cs"
+},
+"expected": "F319",
+"stimulus": "F318",
+"user_result": "F320"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "A_reference_stored_twice_is_warned_about_once_for_each_day",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkOnFeaturesTest.cs"
+},
+"expected": "F322",
+"stimulus": "F321",
+"user_result": "F323"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "The_references_of_a_day_are_remembered_until_the_unit_is_dropped",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkOnFeaturesTest.cs"
+},
+"expected": "F325",
+"stimulus": "F324",
+"user_result": "F326"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "The_comparison_sets_the_Features_on_the_last_day_next_to_those_on_the_first",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkOnFeaturesTest.cs"
+},
+"expected": "F328",
+"stimulus": "F327",
+"user_result": "F329"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "Features_with_open_work_are_those_the_unit_itself_still_has_work_left_on",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkOnFeaturesTest.cs"
+},
+"expected": "F331",
+"stimulus": "F330",
+"user_result": "F332"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "Forecast_input_candidates_count_the_work_of_the_unit_and_its_open_work_on_each_Feature_handed_in",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkOnFeaturesTest.cs"
+},
+"expected": "F334",
+"stimulus": "F333",
+"user_result": "F335"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "Items_of_the_named_types_are_counted_on_the_day_of_the_instance_they_were_created",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitCreatedItemsTest.cs"
+},
+"expected": "F337",
+"stimulus": "F336",
+"user_result": "F338"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "The_created_items_are_remembered_until_the_unit_is_dropped",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitCreatedItemsTest.cs"
+},
+"expected": "F325",
+"stimulus": "F312",
+"user_result": "F339"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"test": "The_predictability_score_leaves_out_blackout_days_and_filters_as_the_mode_says",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitThroughputMetricsTest.cs"
+},
+"expected": "F341",
+"stimulus": "F340",
+"user_result": "F342"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"test": "A_unit_with_a_filter_answers_a_score_for_each_mode_from_the_same_memory",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitThroughputMetricsTest.cs"
+},
+"expected": "F344",
+"stimulus": "F343",
+"user_result": "F345"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"test": "The_throughput_chart_of_each_mode_and_period_counts_what_that_mode_keeps",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitThroughputMetricsTest.cs"
+},
+"expected": "F347",
+"stimulus": "F346",
+"user_result": "F348"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "The_throughput_chart_judges_the_baseline_as_of_the_day_asked_for",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitThroughputMetricsTest.cs"
+},
+"expected": "F350",
+"stimulus": "F349",
+"user_result": "F351"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "The_items_in_progress_on_a_day_are_in_the_state_of_that_day",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitItemsTest.cs"
+},
+"expected": "F353",
+"stimulus": "F352",
+"user_result": "F354"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "The_items_in_progress_on_a_day_are_remembered_until_the_unit_is_dropped",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitItemsTest.cs"
+},
+"expected": "F325",
+"stimulus": "F312",
+"user_result": "F326"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "Cycle_Time_data_lists_the_items_closed_in_the_period_with_every_named_Cycle_Time",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitItemsTest.cs"
+},
+"expected": "F356",
+"stimulus": "F355",
+"user_result": "F357"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "Cycle_Time_data_of_a_definition_lists_its_items_with_that_Cycle_Time_only",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitItemsTest.cs"
+},
+"expected": "F359",
+"stimulus": "F358",
+"user_result": "F360"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "Cycle_Time_data_is_remembered_until_the_unit_is_dropped",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitItemsTest.cs"
+},
+"expected": "F325",
+"stimulus": "F361",
+"user_result": "F362"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "The_items_in_progress_on_a_day_are_handed_out_as_stored_with_their_state_of_that_day_beside_them",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitItemsTest.cs"
+},
+"expected": "F364",
+"stimulus": "F363",
+"user_result": "F365"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "The_items_in_progress_on_a_day_are_remembered_until_the_unit_is_dropped",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitItemsTest.cs"
+},
+"expected": "F325",
+"stimulus": "F312",
+"user_result": "F326"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "Cycle_Time_data_lists_the_items_closed_in_the_period_with_every_named_Cycle_Time",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitItemsTest.cs"
+},
+"expected": "F356",
+"stimulus": "F366",
+"user_result": "F357"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "Cycle_Time_data_of_a_definition_lists_its_items_with_that_Cycle_Time_only",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitItemsTest.cs"
+},
+"expected": "F359",
+"stimulus": "F358",
+"user_result": "F360"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "Cycle_Time_data_is_remembered_until_the_unit_is_dropped",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitItemsTest.cs"
+},
+"expected": "F325",
+"stimulus": "F361",
+"user_result": "F362"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "TheMetricsBaseClass_DoesNotExist",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsServicesAreComposedArchUnitTest.cs"
+},
+"expected": "F368",
+"stimulus": "F367",
+"user_result": "F369"
+}
+]
+},
 "counters": {
 "C": 2,
 "D": 8,
 "E": 8,
-"F": 257,
+"F": 369,
 "K": 18,
 "L": 5,
 "P": 4,
@@ -4826,18 +5560,130 @@
 "F255": "The promise was written too wide: a change of the blackout days never recorded the history over time, only a refresh does. The product does not change.",
 "F256": "After a change of the blackout days, the remembered metrics of a unit are dropped, so its next answer is calculated anew, for units on every level (a named backend test selection).",
 "F257": "A passing test shows the assertion holds, not that a user sees the same result for every blackout change; it does not show the route that changes the days.",
+"F258": "Ask size percentiles of a leaf unit for two periods",
+"F259": "Its own share only, items without its work or sized by default left out, each period its own values",
 "F26": "Checker per claim. Placement, absence of types, dependency direction, who calls the calculators, what each context publishes: the existing architecture rules over the compiled code, each compared both ways. Level rules, cache lifetimes and each moved rule: native NUnit tests that call the class or the application-service port; each is a finite table. Every API answer unchanged: Scripts/examine/bin/metrics-answers-compare against d5b62805f. No new Quint, TLA+ or Agda model: part B adds no state, transition, concurrency or unbounded proof obligation; the order of the refresh reaction is untouched and stays bound by TeamMetricsFollowTheTeamRefreshTest and DomainEventHandlerOrderPinTest.",
+"F260": "A leaf unit sees its own item sizes",
+"F261": "Ask size percentiles of an upper unit for two periods",
+"F262": "Whole item sizes, items without work left out, each period its own values",
+"F263": "An upper unit sees whole item sizes",
+"F264": "Ask the size comparison for both levels and a shorter period",
+"F265": "Percentiles, trend direction and previous values of the period right before",
+"F266": "The size widget shows the trend against the period before",
+"F267": "Ask sizes for a period without sized items on both levels",
+"F268": "No percentiles, no trend, the widget keeps its label",
+"F269": "No data shows no trend",
 "F27": "Names: nothing new is named after Team or Portfolio, and members, parameters and tests a slice rewrites use unit, leaf unit, upper unit and level. Existing controller, event, repository and helper class names, published routes, DTO fields and database names stay: renaming them is not what this Story changes.",
+"F270": "Add an item to a leaf unit and ask again",
+"F271": "Percentiles and comparison change at once",
+"F272": "A leaf unit never shows old sizes",
+"F273": "Add an item to an upper unit, ask, drop, ask",
+"F274": "Same answer until the drop, new answer after it",
+"F275": "An upper unit answers from memory until refreshed",
+"F276": "Ask the upper unit then the leaf unit with the same number",
+"F277": "Each gets its own values",
+"F278": "Units with the same number do not mix",
+"F279": "Ask the size chart for both levels and two periods",
 "F28": "Rejected: the leaf-only answers on one class (no single subject); keeping the two filter-mode overloads on ITeamMetricsService (the forwarder would need 8 constructor parameters); the lists in classes of their own beside the item readers (the accepted design puts them on the readers); merging the two blocked histories (two spell stores, and merging would change answers); one Reports series class for both levels (two item list types until the GraphQL move).",
+"F280": "Items closed in the period plus every open one",
+"F281": "The size chart shows the right items",
+"F282": "Ask the size chart of an upper unit with a baseline for two periods",
+"F283": "Ready chart, baseline limits, sized items in closing order",
+"F284": "The behaviour chart of item sizes is unchanged",
+"F285": "Ask it for a period where nothing closed has a size",
+"F286": "Not enough data and no points",
+"F287": "An empty period says so",
+"F288": "Ask it for today and as of a day before the baseline ended",
+"F289": "Ready today, invalid baseline as of the earlier day",
 "F29": "Rigor (maintainer decision): standard for all four slices.",
+"F290": "History as of a day judges the baseline on that day",
+"F291": "Ask size against estimate for two periods",
+"F292": "One estimate per item of the size chart",
+"F293": "Size against estimate is unchanged",
+"F294": "Ask sizes of a unit one level higher up",
+"F295": "Child items are counted, not work items",
+"F296": "Higher levels size items by their children",
+"F297": "Ask the risk of a leaf unit with items in progress",
+"F298": "Risk and counts per started item from the window, unstarted left out",
+"F299": "SLE risk per item is unchanged",
 "F3": "Every Flow metrics answer of the API, and every answer of another module that is built from a Flow metric, is the same as on commit d5b62805f, for units on every level.",
 "F30": "Behaviour-free. Every route, DTO shape, answer, cache key, cache lifetime and domain-event reaction stays as on d5b62805f, the three decided changes of part A included (no Cycle Time percentiles when nothing was closed, no trend with an empty period, days in the instance's time zone).",
+"F300": "Ask the risk with no target",
+"F301": "No entries (support, already green on empty answers)",
+"F302": "No target means no risk shown",
+"F303": "Change the target and ask again",
+"F304": "Risks of the new target",
+"F305": "A new target takes effect at once",
+"F306": "Change the forecast window and ask again",
+"F307": "Risks from the new window",
+"F308": "A new window takes effect at once",
+"F309": "Ask on a later day with fixed window dates",
 "F31": "SonarAnalyzer S107 allows 7 constructor parameters. No new suppression. TeamMetricsService loses its suppression in S1.",
+"F310": "Ages and risks of that day",
+"F311": "Risks advance with the calendar",
+"F312": "Add an item, ask, drop, ask",
+"F313": "Same until the drop, then includes the item",
+"F314": "Risks refresh with the unit",
+"F315": "Ask parent references on a past day and today",
+"F316": "Work in progress on that day, each parent once in order",
+"F317": "Features worked on follow the day asked",
+"F318": "Ask Features of two days",
+"F319": "First stored per reference, placeholder otherwise",
 "F32": "Overload trap: every caller of the old GetBlackoutAwareThroughputForTeam without a mode must pass ThroughputFilterMode.RespectTeamSetting to IUnitThroughput.WithoutBlackoutDays. The call without a mode applies no filter and compiles for a leaf unit.",
+"F320": "Every piece of work is listed",
+"F321": "Ask twice for one day and once for another",
+"F322": "One warning per day and unit",
+"F323": "Operators are told once",
+"F324": "Add work, ask, drop, ask",
+"F325": "Same until the drop",
+"F326": "The list refreshes with the unit",
+"F327": "Compare two date ranges",
+"F328": "Counts of last and first day with direction",
+"F329": "The widget shows the trend",
 "F33": "Level differences stay with their reason: the size percentiles of a leaf unit and their comparison are never remembered, those of an upper unit are; a leaf unit counts its own share of a Feature; upper-only size questions take Portfolio or PortfolioOnItsConnection, leaf-only questions take Team, and no method refuses a level. A newly found difference is pinned and put to the maintainer, never merged away or changed here.",
+"F330": "Ask open Features, add one, ask again",
+"F331": "Only Features with remaining work of this unit, read anew",
+"F332": "Open work list is current",
+"F333": "Ask candidates for two sets of Features",
+"F334": "Work in progress and backlog of the unit, remaining work per Feature",
+"F335": "Forecast inputs are unchanged",
+"F336": "Ask created items for two type sets and two ranges",
+"F337": "Types without regard to case, counted on the instance day",
+"F338": "Created items chart is unchanged",
+"F339": "The chart refreshes with the unit",
 "F34": "Contract first: the crafter commits each new class or signature with an empty answer before the oracle runs, so that RED is a failing assertion and not a compile error. A pure move or rename is a commit of its own, apart from edits. No architecture rule or list is loosened; no rule against new uses of the old contracts is written.",
+"F340": "Ask the score for every mode, filter on and off, two ranges",
+"F341": "Blackout days left out and the filter applied as the mode says",
+"F342": "The score follows the filter setting",
+"F343": "Ask with the filter respected, then skipped",
+"F344": "Two different scores",
+"F345": "Filtered and unfiltered views do not mix",
+"F346": "Ask the chart for two modes and two periods",
+"F347": "Daily counts of what the mode keeps",
+"F348": "The throughput chart follows the mode",
+"F349": "Ask the chart today and as of an earlier day",
 "F35": "Architecture lists are compared both ways and written inline; an entry moves to the type that now holds the code and the old key leaves in the same commit.",
+"F350": "Ready today, invalid baseline earlier",
+"F351": "History judges the baseline on that day",
+"F352": "Ask work in progress on two days",
+"F353": "Items of that day in their state then",
+"F354": "The aging chart shows states of the day",
+"F355": "Ask Cycle Time data for two periods",
+"F356": "Closed items with every named Cycle Time",
+"F357": "The scatterplot data is unchanged",
+"F358": "Ask with two definitions, an unknown one and two periods",
+"F359": "Items with that Cycle Time only, unknown gives nothing",
 "F36": "Tests: new classes are named after the class that holds the rule and listed in the unit test placement rule; no web host, no container, no sleep, FakeLighthouseClock or the test clock. A mock of an old contract that a caller no longer asks is replaced, never left: a loose mock that nothing calls passes without proving anything.",
+"F360": "Named Cycle Times are unchanged",
+"F361": "Add an item, ask both forms, drop, ask",
+"F362": "Cycle Time data refreshes with the unit",
+"F363": "Ask work in progress of an upper unit on two days and the states of one",
+"F364": "Features as stored, states of the day beside them",
+"F365": "The upper aging chart shows states of the day",
+"F366": "Ask Cycle Time data of an upper unit for two periods",
+"F367": "Run the architecture rules over the compiled product",
+"F368": "Only the listed classes call the calculators, only the metrics cache touches the process cache, every type is listed; green now and kept green while the lists follow the code",
+"F369": "Metric rules stay in one place each",
 "F37": "Slow host tests move after the GREEN commit of their slice, in commits of their own, with their line taken off HostUsersStillToMove: S1 Slice01TeamFeatureSize and Slice02TeamFeatureSizePercentiles to UnitSizeMetricsTest, Slice01SleRiskRead to SleRiskTest; S2 Slice05ReconstructCycleTimeHistory, Slice07BandPercentiles, Slice06EveryPercentileTabSpansTheSamePeriod and Slice01PercentilesOverTime to the service port, leaving one wire contract test for the percentiles-over-time route. At most one host test per route stays where the answer's shape is not pinned elsewhere.",
 "F38": "The S3 move deletes the six Application interface files; using lines follow in every file that names a moved interface.",
 "F39": "S4 also updates ARCHITECTURE.md, docs/product/architecture/brief.md, c4-diagrams.md and ADR-270 where they name the deleted types, and adds to docs/metrics/flow-overview.md that a widget says 'No data available' when nothing was closed. Prose is verified by review.",

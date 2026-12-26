@@ -156,7 +156,1209 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask size percentiles of a leaf unit for two periods
+</code></pre>
+
+<pre><code>Its own share only, items without its work or sized by default left out, each period its own values
+</code></pre>
+
+<pre><code>A leaf unit sees its own item sizes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs</p>
+
+<p>A_leaf_unit_counts_its_own_share_of_the_items_it_finished_in_each_period</p>
+
 <p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask size percentiles of an upper unit for two periods
+</code></pre>
+
+<pre><code>Whole item sizes, items without work left out, each period its own values
+</code></pre>
+
+<pre><code>An upper unit sees whole item sizes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs</p>
+
+<p>An_upper_unit_counts_the_whole_item_in_each_period_and_leaves_out_items_without_work</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask the size comparison for both levels and a shorter period
+</code></pre>
+
+<pre><code>Percentiles, trend direction and previous values of the period right before
+</code></pre>
+
+<pre><code>The size widget shows the trend against the period before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs</p>
+
+<p>The_comparison_of_each_unit_sets_a_period_next_to_the_one_right_before_it</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask sizes for a period without sized items on both levels
+</code></pre>
+
+<pre><code>No percentiles, no trend, the widget keeps its label
+</code></pre>
+
+<pre><code>No data shows no trend
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs</p>
+
+<p>A_period_without_any_sized_item_has_no_percentiles_and_no_trend</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Add an item to a leaf unit and ask again
+</code></pre>
+
+<pre><code>Percentiles and comparison change at once
+</code></pre>
+
+<pre><code>A leaf unit never shows old sizes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs</p>
+
+<p>The_sizes_of_a_leaf_unit_are_read_anew_on_every_question</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Add an item to an upper unit, ask, drop, ask
+</code></pre>
+
+<pre><code>Same answer until the drop, new answer after it
+</code></pre>
+
+<pre><code>An upper unit answers from memory until refreshed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs</p>
+
+<p>The_sizes_of_an_upper_unit_are_remembered_until_the_unit_is_dropped</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask the upper unit then the leaf unit with the same number
+</code></pre>
+
+<pre><code>Each gets its own values
+</code></pre>
+
+<pre><code>Units with the same number do not mix
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs</p>
+
+<p>A_leaf_unit_never_sees_the_sizes_remembered_for_the_upper_unit_with_its_number</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask the size chart for both levels and two periods
+</code></pre>
+
+<pre><code>Items closed in the period plus every open one
+</code></pre>
+
+<pre><code>The size chart shows the right items
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs</p>
+
+<p>The_size_chart_shows_the_items_closed_in_the_period_and_every_open_item</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask the size chart of an upper unit with a baseline for two periods
+</code></pre>
+
+<pre><code>Ready chart, baseline limits, sized items in closing order
+</code></pre>
+
+<pre><code>The behaviour chart of item sizes is unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs</p>
+
+<p>The_size_process_behaviour_chart_judges_the_closed_items_against_the_baseline_in_closing_order</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask it for a period where nothing closed has a size
+</code></pre>
+
+<pre><code>Not enough data and no points
+</code></pre>
+
+<pre><code>An empty period says so
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs</p>
+
+<p>The_size_process_behaviour_chart_has_no_points_when_nothing_closed_in_the_period_has_a_size</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask it for today and as of a day before the baseline ended
+</code></pre>
+
+<pre><code>Ready today, invalid baseline as of the earlier day
+</code></pre>
+
+<pre><code>History as of a day judges the baseline on that day
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs</p>
+
+<p>The_size_process_behaviour_chart_judges_the_baseline_as_of_the_day_asked_for</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask size against estimate for two periods
+</code></pre>
+
+<pre><code>One estimate per item of the size chart
+</code></pre>
+
+<pre><code>Size against estimate is unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs</p>
+
+<p>The_sizes_of_an_upper_unit_are_set_against_the_estimates_of_the_items_the_size_chart_shows</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask sizes of a unit one level higher up
+</code></pre>
+
+<pre><code>Child items are counted, not work items
+</code></pre>
+
+<pre><code>Higher levels size items by their children
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs</p>
+
+<p>An_upper_unit_one_level_higher_up_counts_the_child_items_of_each_item</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask the risk of a leaf unit with items in progress
+</code></pre>
+
+<pre><code>Risk and counts per started item from the window, unstarted left out
+</code></pre>
+
+<pre><code>SLE risk per item is unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/SleRiskTest.cs</p>
+
+<p>Each_started_item_in_progress_gets_its_risk_from_what_the_unit_finished_in_its_forecast_window</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask the risk with no target
+</code></pre>
+
+<pre><code>No entries (support, already green on empty answers)
+</code></pre>
+
+<pre><code>No target means no risk shown
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/SleRiskTest.cs</p>
+
+<p>A_unit_without_a_target_has_no_risks</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Change the target and ask again
+</code></pre>
+
+<pre><code>Risks of the new target
+</code></pre>
+
+<pre><code>A new target takes effect at once
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/SleRiskTest.cs</p>
+
+<p>A_change_of_the_target_is_not_answered_from_what_was_remembered</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Change the forecast window and ask again
+</code></pre>
+
+<pre><code>Risks from the new window
+</code></pre>
+
+<pre><code>A new window takes effect at once
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/SleRiskTest.cs</p>
+
+<p>A_change_of_the_forecast_window_is_answered_from_the_new_window</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask on a later day with fixed window dates
+</code></pre>
+
+<pre><code>Ages and risks of that day
+</code></pre>
+
+<pre><code>Risks advance with the calendar
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/SleRiskTest.cs</p>
+
+<p>The_next_day_is_not_answered_from_what_was_remembered_even_when_the_window_stands_still</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Add an item, ask, drop, ask
+</code></pre>
+
+<pre><code>Same until the drop, then includes the item
+</code></pre>
+
+<pre><code>Risks refresh with the unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/SleRiskTest.cs</p>
+
+<p>The_risks_are_remembered_until_the_unit_is_dropped</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask parent references on a past day and today
+</code></pre>
+
+<pre><code>Work in progress on that day, each parent once in order
+</code></pre>
+
+<pre><code>Features worked on follow the day asked
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkOnFeaturesTest.cs</p>
+
+<p>The_references_of_a_day_name_each_parent_of_the_work_in_progress_then_once_and_in_order</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask Features of two days
+</code></pre>
+
+<pre><code>First stored per reference, placeholder otherwise
+</code></pre>
+
+<pre><code>Every piece of work is listed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkOnFeaturesTest.cs</p>
+
+<p>The_Features_of_a_day_are_the_first_stored_under_each_reference_and_a_placeholder_for_the_rest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask twice for one day and once for another
+</code></pre>
+
+<pre><code>One warning per day and unit
+</code></pre>
+
+<pre><code>Operators are told once
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkOnFeaturesTest.cs</p>
+
+<p>A_reference_stored_twice_is_warned_about_once_for_each_day</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Add work, ask, drop, ask
+</code></pre>
+
+<pre><code>Same until the drop
+</code></pre>
+
+<pre><code>The list refreshes with the unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkOnFeaturesTest.cs</p>
+
+<p>The_references_of_a_day_are_remembered_until_the_unit_is_dropped</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Compare two date ranges
+</code></pre>
+
+<pre><code>Counts of last and first day with direction
+</code></pre>
+
+<pre><code>The widget shows the trend
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkOnFeaturesTest.cs</p>
+
+<p>The_comparison_sets_the_Features_on_the_last_day_next_to_those_on_the_first</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask open Features, add one, ask again
+</code></pre>
+
+<pre><code>Only Features with remaining work of this unit, read anew
+</code></pre>
+
+<pre><code>Open work list is current
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkOnFeaturesTest.cs</p>
+
+<p>Features_with_open_work_are_those_the_unit_itself_still_has_work_left_on</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask candidates for two sets of Features
+</code></pre>
+
+<pre><code>Work in progress and backlog of the unit, remaining work per Feature
+</code></pre>
+
+<pre><code>Forecast inputs are unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/WorkOnFeaturesTest.cs</p>
+
+<p>Forecast_input_candidates_count_the_work_of_the_unit_and_its_open_work_on_each_Feature_handed_in</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask created items for two type sets and two ranges
+</code></pre>
+
+<pre><code>Types without regard to case, counted on the instance day
+</code></pre>
+
+<pre><code>Created items chart is unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitCreatedItemsTest.cs</p>
+
+<p>Items_of_the_named_types_are_counted_on_the_day_of_the_instance_they_were_created</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Add an item, ask, drop, ask
+</code></pre>
+
+<pre><code>Same until the drop
+</code></pre>
+
+<pre><code>The chart refreshes with the unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitCreatedItemsTest.cs</p>
+
+<p>The_created_items_are_remembered_until_the_unit_is_dropped</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask the score for every mode, filter on and off, two ranges
+</code></pre>
+
+<pre><code>Blackout days left out and the filter applied as the mode says
+</code></pre>
+
+<pre><code>The score follows the filter setting
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitThroughputMetricsTest.cs</p>
+
+<p>The_predictability_score_leaves_out_blackout_days_and_filters_as_the_mode_says</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask with the filter respected, then skipped
+</code></pre>
+
+<pre><code>Two different scores
+</code></pre>
+
+<pre><code>Filtered and unfiltered views do not mix
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitThroughputMetricsTest.cs</p>
+
+<p>A_unit_with_a_filter_answers_a_score_for_each_mode_from_the_same_memory</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask the chart for two modes and two periods
+</code></pre>
+
+<pre><code>Daily counts of what the mode keeps
+</code></pre>
+
+<pre><code>The throughput chart follows the mode
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitThroughputMetricsTest.cs</p>
+
+<p>The_throughput_chart_of_each_mode_and_period_counts_what_that_mode_keeps</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask the chart today and as of an earlier day
+</code></pre>
+
+<pre><code>Ready today, invalid baseline earlier
+</code></pre>
+
+<pre><code>History judges the baseline on that day
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitThroughputMetricsTest.cs</p>
+
+<p>The_throughput_chart_judges_the_baseline_as_of_the_day_asked_for</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask work in progress on two days
+</code></pre>
+
+<pre><code>Items of that day in their state then
+</code></pre>
+
+<pre><code>The aging chart shows states of the day
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitItemsTest.cs</p>
+
+<p>The_items_in_progress_on_a_day_are_in_the_state_of_that_day</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Add an item, ask, drop, ask
+</code></pre>
+
+<pre><code>Same until the drop
+</code></pre>
+
+<pre><code>The list refreshes with the unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitItemsTest.cs</p>
+
+<p>The_items_in_progress_on_a_day_are_remembered_until_the_unit_is_dropped</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask Cycle Time data for two periods
+</code></pre>
+
+<pre><code>Closed items with every named Cycle Time
+</code></pre>
+
+<pre><code>The scatterplot data is unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitItemsTest.cs</p>
+
+<p>Cycle_Time_data_lists_the_items_closed_in_the_period_with_every_named_Cycle_Time</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask with two definitions, an unknown one and two periods
+</code></pre>
+
+<pre><code>Items with that Cycle Time only, unknown gives nothing
+</code></pre>
+
+<pre><code>Named Cycle Times are unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitItemsTest.cs</p>
+
+<p>Cycle_Time_data_of_a_definition_lists_its_items_with_that_Cycle_Time_only</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Add an item, ask both forms, drop, ask
+</code></pre>
+
+<pre><code>Same until the drop
+</code></pre>
+
+<pre><code>Cycle Time data refreshes with the unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitItemsTest.cs</p>
+
+<p>Cycle_Time_data_is_remembered_until_the_unit_is_dropped</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask work in progress of an upper unit on two days and the states of one
+</code></pre>
+
+<pre><code>Features as stored, states of the day beside them
+</code></pre>
+
+<pre><code>The upper aging chart shows states of the day
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitItemsTest.cs</p>
+
+<p>The_items_in_progress_on_a_day_are_handed_out_as_stored_with_their_state_of_that_day_beside_them</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Add an item, ask, drop, ask
+</code></pre>
+
+<pre><code>Same until the drop
+</code></pre>
+
+<pre><code>The list refreshes with the unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitItemsTest.cs</p>
+
+<p>The_items_in_progress_on_a_day_are_remembered_until_the_unit_is_dropped</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask Cycle Time data of an upper unit for two periods
+</code></pre>
+
+<pre><code>Closed items with every named Cycle Time
+</code></pre>
+
+<pre><code>The scatterplot data is unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitItemsTest.cs</p>
+
+<p>Cycle_Time_data_lists_the_items_closed_in_the_period_with_every_named_Cycle_Time</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Ask with two definitions, an unknown one and two periods
+</code></pre>
+
+<pre><code>Items with that Cycle Time only, unknown gives nothing
+</code></pre>
+
+<pre><code>Named Cycle Times are unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitItemsTest.cs</p>
+
+<p>Cycle_Time_data_of_a_definition_lists_its_items_with_that_Cycle_Time_only</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Add an item, ask both forms, drop, ask
+</code></pre>
+
+<pre><code>Same until the drop
+</code></pre>
+
+<pre><code>Cycle Time data refreshes with the unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UpperUnitItemsTest.cs</p>
+
+<p>Cycle_Time_data_is_remembered_until_the_unit_is_dropped</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Run the architecture rules over the compiled product
+</code></pre>
+
+<pre><code>Only the listed classes call the calculators, only the metrics cache touches the process cache, every type is listed; green now and kept green while the lists follow the code
+</code></pre>
+
+<pre><code>Metric rules stay in one place each
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsServicesAreComposedArchUnitTest.cs</p>
+
+<p>TheMetricsBaseClass_DoesNotExist</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 
