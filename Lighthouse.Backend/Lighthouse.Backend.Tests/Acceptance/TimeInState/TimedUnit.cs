@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
 
     /// <summary>
     /// A unit on either level with its own database and no web host. An item is described by the state it starts in
-    /// and the moves it made; the unit answers through its metrics service.
+    /// and the moves it made; the unit answers through its metrics.
     /// </summary>
     internal sealed class TimedUnit : IDisposable
     {

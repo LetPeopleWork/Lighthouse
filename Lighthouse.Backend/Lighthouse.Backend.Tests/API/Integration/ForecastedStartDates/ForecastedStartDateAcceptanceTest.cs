@@ -32,7 +32,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
     ///
     /// Delivery history is handed in rather than seeded as closed work items. The throughput a Team is
     /// forecast from is an input to this feature, not part of it: building it out of dated work items would
-    /// put the metrics service's own windowing, filtering and blackout arithmetic between the number the
+    /// put the throughput's own windowing, filtering and blackout arithmetic between the number the
     /// test chose and the number the simulation drew from, and a scenario that says "three a day" would be
     /// asserting all of that too.
     /// </summary>

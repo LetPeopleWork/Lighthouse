@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.CycleTimeOutliers
     /// range, is shorter than 14 days) or holds fewer than 2 closed Work Items with a Cycle Time. There is no fallback to
     /// 5 x the median: the Work Items of 5, 5, 5 and 90 days would set the 90-day one apart under that rule.
     ///
-    /// The Team and Portfolio metrics services are asked as the product builds them, over a database of the scenario's
+    /// The metrics of a unit on either level are asked of the classes as the product builds them, over a database of the scenario's
     /// own, with no web host.
     /// </summary>
     [TestFixture]

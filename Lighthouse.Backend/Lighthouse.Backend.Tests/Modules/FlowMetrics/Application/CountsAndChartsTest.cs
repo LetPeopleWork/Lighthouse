@@ -9,7 +9,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 {
     /// <summary>
     /// The counts per day, the comparisons with the previous period, the percentiles and the Cycle Time samples, each
-    /// asked without a metrics service. The instance is in Zurich, where 22:00 UTC on a July day is already midnight
+    /// asked directly. The instance is in Zurich, where 22:00 UTC on a July day is already midnight
     /// of the next day.
     /// </summary>
     [TestFixture]

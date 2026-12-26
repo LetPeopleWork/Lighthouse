@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "JiraWorkTrackingConnector.cs",
         ];
 
-        // Catches a call with the list inline. A call through a variable or a parameter (the metrics service passes a
+        // Catches a call with the list inline. A call through a variable or a parameter (the metrics pass a
         // cycle time boundary through a list) is caught by OnlyCodeThatReadsSettingsNamingAGroupCallsTheExpansion,
         // which allows only the files that read settings naming a group.
         [GeneratedRegex(@"GetRawStatesForCategory\(\s*[\w.]*\b(ToDoStates|DoingStates|DoneStates)\b", RegexOptions.CultureInvariant)]

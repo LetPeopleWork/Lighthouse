@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .ToList();
 
             Assert.That(passingAMode, Is.Empty,
-                "WHAT: the Team metrics controller asks the metrics service with a ThroughputFilterMode. WHY: the choice of the filter mode belongs to the throughput view capability. HOW: delete the view methods and call IThroughputViewQuery.");
+                "WHAT: the Team metrics controller asks for metrics with a ThroughputFilterMode. WHY: the choice of the filter mode belongs to the throughput view capability. HOW: delete the view methods and call IThroughputViewQuery.");
         }
 
         [Test]

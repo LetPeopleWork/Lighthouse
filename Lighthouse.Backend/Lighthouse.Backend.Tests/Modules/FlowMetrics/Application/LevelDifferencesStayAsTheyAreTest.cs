@@ -128,7 +128,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
     /// <summary>
     /// A leaf unit 3 and an upper unit 3 with the same settings, whose items have the same numbers, dates, state changes
-    /// and estimates, and the metrics services built on them, all remembering in one cache. The instance is in Zurich,
+    /// and estimates, and the classes that answer metrics from them, all remembering in one cache. The instance is in Zurich,
     /// one hour ahead of UTC, and it is 20 March 2026. The metrics are asked for 1 to 15 March; the 15 days before
     /// are also the baseline of the process behaviour charts. 6 March is a blackout day.
     /// </summary>

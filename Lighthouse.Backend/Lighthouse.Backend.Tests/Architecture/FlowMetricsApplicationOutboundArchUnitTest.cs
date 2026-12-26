@@ -355,7 +355,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 Assert.That(
                     nameRulesLeft,
                     Is.EquivalentTo(MetricsNameRulesThatStay),
-                    $"Expected the two name rules of the metrics services, [{string.Join(", ", MetricsNameRulesThatStay)}], to stay as tests, " +
+                    $"Expected the name rules on the per-state helper, [{string.Join(", ", MetricsNameRulesThatStay)}], to stay as tests, " +
                     $"found [{string.Join(", ", nameRulesLeft)}]. Why it matters: they guard the shared per-state helper, which no " +
                     "namespace rule checks. How to fix: delete only the scanner, not the name rules.");
             }

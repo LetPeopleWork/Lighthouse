@@ -4,7 +4,7 @@ using static Lighthouse.Backend.Tests.Acceptance.TimeInState.TimedUnit;
 namespace Lighthouse.Backend.Tests.Acceptance.TimeInState
 {
     /// <summary>
-    /// The time per state and the flow efficiency a unit answers with, asked of its metrics service: which stored
+    /// The time per state and the flow efficiency a unit answers with, asked at the port its metrics are read through: which stored
     /// items it reads, and which of the unit's settings it hands on. A unit on either level answers alike.
     /// </summary>
     [TestFixture(UnitLevel.Leaf)]

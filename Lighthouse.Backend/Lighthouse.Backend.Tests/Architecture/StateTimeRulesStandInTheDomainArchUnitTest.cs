@@ -9,8 +9,8 @@ using Mono.Cecil.Cil;
 namespace Lighthouse.Backend.Tests.Architecture
 {
     /// <summary>
-    /// The rules that read an item's state changes stand in classes of their own, so each can be called without a
-    /// metrics service: age in state, time per state with flow efficiency, and named Cycle Time, over one shared
+    /// The rules that read an item's state changes stand in classes of their own, so each can be called on its
+    /// own: age in state, time per state with flow efficiency, and named Cycle Time, over one shared
     /// walk through the changes. Every check runs on the compiled production code and on made-up code that breaks
     /// it next to made-up code that keeps it.
     /// </summary>
@@ -63,7 +63,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             Assert.That(problems, Is.Empty,
                 $"The rules of {calculator} are not where they belong:{Environment.NewLine}{string.Join(Environment.NewLine, problems)}{Environment.NewLine}" +
-                "Why it matters: a rule that stays on a metrics service, on its base class or in two places cannot be tested on its own " +
+                "Why it matters: a rule that stays on a class that answers metrics or in two places cannot be tested on its own " +
                 "and can drift between the levels. " +
                 $"How to fix: move each named rule to the static class {TheDomain()}.{calculator}, delete every other declaration of it, " +
                 "and let no interface declare it.");

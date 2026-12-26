@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
     /// RealityCheckWireContractTest.
     ///
     /// The app is the production app: the real ASP.NET host over a real SQLite file, real EF, real DI,
-    /// the real metrics service reading real finished Work Items. One host serves the whole fixture; every
+    /// the real throughput reading real finished Work Items. One host serves the whole fixture; every
     /// scenario gets its own database, clock reading, scripted forecast and log capture inside it, and ends
     /// by leaving the host idle. The day, the licence, the engine and the forecast script are replaced as on
     /// every web host that runs the check (<see cref="RealityCheckOnAWebHost"/>).

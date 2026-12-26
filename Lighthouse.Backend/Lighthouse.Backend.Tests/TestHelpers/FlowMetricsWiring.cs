@@ -21,7 +21,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace Lighthouse.Backend.Tests.TestHelpers
 {
     /// <summary>
-    /// Registers the metrics services for a scenario at the service port, with the collaborators the product builds
+    /// Registers Flow metrics for a scenario at the service port, with the collaborators the product builds
     /// them from. What the fixture registered before stays, so a fixture registers its stand-ins first. It always
     /// registers what differs from one scenario to the next itself: the settings, the licence and the repository of
     /// Features.

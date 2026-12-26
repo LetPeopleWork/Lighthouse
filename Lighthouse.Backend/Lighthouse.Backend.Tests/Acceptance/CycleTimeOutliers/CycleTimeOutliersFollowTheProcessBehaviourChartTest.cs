@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.CycleTimeOutliers
     /// taken from its configured baseline and compared without rounding. A named Cycle Time is judged the same way, over
     /// the named durations.
     ///
-    /// The Team and Portfolio metrics services are asked as the product builds them, over a database of the scenario's own, with no web
+    /// The metrics of a unit on either level are asked of the classes as the product builds them, over a database of the scenario's own, with no web
     /// host. Each baseline below was chosen so its limit is an exact number: 20.5 + 2.66 x 25/7 is 30 and
     /// 23 + 2.66 x 20/7 is 30.6, which the process behaviour chart shows rounded to 31.
     /// </summary>

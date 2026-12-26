@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.CycleTimeOutliers
     /// have them, for a configured baseline and for the selected range standing in for one; and a named Cycle Time that
     /// exists but names a state outside the Team's workflow has no limits, even when the default Cycle Time has them.
     ///
-    /// The Team metrics service is asked as the product builds it, over a database of the scenario's own, with no web host.
+    /// A leaf unit's metrics are asked of the classes as the product builds them, over a database of the scenario's own, with no web host.
     /// </summary>
     [TestFixture]
     public class CycleTimeOutliersAtTheEdgeOfTheirLimitsTest
