@@ -116,3 +116,37 @@ now; Stryker did not run again for this one line.
 
 **The slow test class of A4** (`ForecastFilterThroughputChartIntegrationTest`, 12 rows, 28 checks) moved to the service port and to the
 classes that decide; none of its checks starts a host now. The host compared every old check with the new ones and found none missing.
+
+## A5: every metric in one place
+
+Run 2026-12-26 on `c00e60843`, config `stryker.6378-a5.backend.json`, fast test classes only, 4 min 46 s. Counted are the lines A5 changed
+since `804bd6333`. Over the whole files the score is 62.98 % (165 of 262): the two services per level still hold code A5 did not touch
+(item sizes, risk, work on Features, log lines), whose test classes are mostly not in this filter. Part B moves that code and measures it.
+
+| File | Counted | Killed | Survived | No coverage | Compile error |
+|---|---|---|---|---|---|
+| `UnitMetrics.cs` | 71 | 59 | 12 | 0 | 6 |
+| `DailyCounts.cs` | 7 | 7 | 0 | 0 | 2 |
+| `UpperUnitMetricsService.cs` | 4 | 2 | 2 | 0 | 0 |
+| `TeamMetricsService.cs` | 1 | 1 | 0 | 0 | 0 |
+| **All** | **83** | **69 (83.13 %)** | **14** | **0** | **8** |
+
+The changed lines of `UnitItems`, `LeafUnitItems` and `UpperUnitItems` got no mutant.
+
+**Real gaps, closed by `CycleTimeAnswersFollowTheQuestionTest`** (not run through Stryker again; the same breaks made by hand fail all
+6 cases):
+
+- `UpperUnitMetricsService` lines 161 and 167: the dates in the cache key of the Cycle Time list, which A5 made an upper unit remember.
+- `UnitMetrics` line 117, twice: definition 0 means no definition.
+
+**Proven by fast tests outside this filter:** line 30 (a chosen outlier rule: `CycleTimeOutliersAtTheEdgeOfTheirLimitsTest`), line 155 (a
+definition that does not exist: `NamedMeasureByLevelTest`), line 183 (no wait states: `StateTimeByLevelTest`).
+
+**Accepted, because no answer changes:** line 98 and 106, `> 0` to `>= 0` (an item in progress or finished counts at least one day); line
+154, twice (no definition has the number 0 or none); line 157 (the same text in every such key); line 203, twice (a debug log line).
+
+**Compile errors:** the choice between a named and the default Cycle Time (line 122) and between a leaf and an upper unit's throughput
+(line 266) cannot be mutated. The rows of `UnitMetricsTest` ask for both of the first, and its blackout and filter test for both of the
+second. The rest are operators that do not exist for the types, or a pattern variable used without its value.
+
+**The slow test classes of A5** (4 classes, 27 tests) moved off the web host; none stays.
