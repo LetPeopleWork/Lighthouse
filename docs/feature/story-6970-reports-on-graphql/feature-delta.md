@@ -58,6 +58,7 @@ Replaces the local times in the Epic's list. All report test files together: 1,1
 | X5 | `createdAt`, `lastEditedAt` and `daysSinceThenEnded` are not in the schema | No screen shows them; a field can be added when one does |
 | X6 | Opening "Edit" from the list without the right shows the approved access text | It is the same failed read of a report |
 | X7 | New types of the application live in `Modules/Reports/Domain`, not in `Models/Reports` as the design says (`ReportCreation` in S1) | The shared `Models` folder may only shrink; an architecture test refuses a new type there |
+| X8 | Editing and deleting a note never answer `CHANGED_MEANWHILE`, although the design record of S3 lists it | Notes carry no version. The store answers a note deleted meanwhile as not found, as REST does. The reason stays for edits and deletes of a report |
 
 GraphQL answers are not compressed, REST reads were: the server compresses GET only. For reports this is a few kilobytes. It matters for
 the Flow metrics (#6963), whose answers are large.

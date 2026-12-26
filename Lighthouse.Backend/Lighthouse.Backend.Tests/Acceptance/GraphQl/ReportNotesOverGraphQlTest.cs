@@ -122,6 +122,39 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
         }
 
         [Test]
+        public async Task Somebody_signed_in_whom_nobody_can_name_writes_no_note_and_is_offered_no_change()
+        {
+            var signInMode = AuthMode.Disabled;
+            var signIn = new Mock<IAuthModeResolver>();
+            signIn.Setup(port => port.Resolve()).Returns(() => new RuntimeAuthStatus { Mode = signInMode });
+            await GivenAccessRulesAreOn(services =>
+            {
+                services.AddSingleton(signIn.Object);
+                services.AddSingleton(Options.Create(new AuthorizationConfiguration { Enabled = false, GroupClaimName = "groups" }));
+            });
+            var unit = await GivenAUnit(1, 7, new ReportToStore(1, "Engagement start"));
+            var note = await GivenANote(Nobody, unit, 1, "Unsigned");
+
+            // Sign-in is switched on, and the identity provider gives this person no subject to keep a profile under.
+            signInMode = AuthMode.Enabled;
+            var withoutSubject = new ClaimsPrincipal(new ClaimsIdentity([new Claim("name", "Sam Doe")], "oidc"));
+            var listed = await NotesRead(withoutSubject, 1, 7, 1);
+            var add = await WhenAdding(withoutSubject, 1, 7, 1, "Mine");
+            var edit = await WhenEditing(withoutSubject, 1, 7, 1, note, "Changed");
+            var delete = await WhenDeleting(withoutSubject, 1, 7, 1, note);
+            var afterwards = await NotesRead(withoutSubject, 1, 7, 1);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(listed, Is.EqualTo(new[] { Line(note, "Unsigned", null, null, false) }), "WHAT: the view of somebody nobody can name differs. WHY: they may change no note. HOW: ask as an unresolved caller, never as an anonymous one.");
+                AssertSameContent(add, Refused("addReportNote", "NOTE_AUTHOR_UNKNOWN"), $"WHAT: adding was answered {add}. WHY: a note cannot be signed for them. HOW: pass the unresolved caller to the note commands.");
+                AssertSameContent(edit, Refused("editReportNote", "NOTE_AUTHOR_UNKNOWN"), $"WHAT: the change was answered {edit}. WHY: they may change no note, not even an unsigned one. HOW: pass the unresolved caller to the note commands.");
+                AssertSameContent(delete, DeleteRefused("NOTE_AUTHOR_UNKNOWN"), $"WHAT: the delete was answered {delete}. WHY: they may delete no note, not even an unsigned one. HOW: pass the unresolved caller to the note commands.");
+                Assert.That(afterwards, Is.EqualTo(listed), "WHAT: the stored notes changed. WHY: a refusal changes nothing. HOW: write only through the note commands.");
+            }
+        }
+
+        [Test]
         public async Task The_notes_of_two_reports_asked_at_once_are_each_judged_for_the_person_asking()
         {
             await GivenSignInAndAccessRulesAreOn();
@@ -170,6 +203,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
                     if (mayRead)
                     {
                         Assert.That(await NotesRead(InesByName, level, number, level), Is.EqualTo(new[] { Line(note, "Keep me", "Alex Chen", null, false) }), $"WHAT: a reader's view on level {level} differs. WHY: reading a unit includes the notes of its reports. HOW: answer Report.notes to whoever reached the report.");
+                    }
+                    else
+                    {
+                        var read = await WhenTheNotesAreAsked(InesByName, level, number, level);
+
+                        Assert.That(read, Does.Contain("\"code\":\"not-allowed\""), $"WHAT: somebody who may not read level {level} was answered {read}. WHY: notes are read with their unit's right only. HOW: reach notes only through a checked report.");
+                        Assert.That(await WhenTheNotesAreAsked(InesByName, level, number, ANumberNothingHas), Is.EqualTo(read), "WHAT: a missing report is answered differently from a stored one. WHY: the difference tells what exists. HOW: refuse before looking anything up.");
                     }
                 }
             }

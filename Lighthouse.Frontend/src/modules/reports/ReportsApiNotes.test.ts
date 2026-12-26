@@ -150,29 +150,43 @@ describe("The notes of a report", () => {
 		expect(failure).toMatchObject({ name: "ApiError", code: 404 });
 	});
 
-	it.each([
-		{ request: "reading", call: read },
+	const changes = [
 		{ request: "adding", call: add },
 		{ request: "changing", call: change },
 		{ request: "deleting", call: remove },
-	])(
+	];
+
+	/** Asks while not allowed, then with the connection lost: each is asked once and fails in its own way. */
+	const refusedThenLost = async (call: (api: Notes) => Promise<unknown>) => {
+		theServerAnswers({ ...notAllowed, data: null });
+		const notAllowedFailure = await asking(call);
+		server.mockRejectedValue(new AxiosError("Network Error"));
+		const lost = await asking(call);
+
+		// A note that is sent again on its own could be written twice.
+		expect(server).toHaveBeenCalledTimes(2);
+		expect(notAllowedFailure).toMatchObject({
+			name: "ApiError",
+			code: 403,
+			problemCode: "not-allowed",
+		});
+		expect(lost).toMatchObject({ name: "ApiError" });
+		return [notAllowedFailure, lost];
+	};
+
+	it("asks once when reading is not allowed and once when the connection is lost", async () => {
+		await refusedThenLost(read);
+	});
+
+	it.each(changes)(
 		"keeps the general words when $request is not allowed or the connection is lost",
 		async ({ call }) => {
-			theServerAnswers({ ...notAllowed, data: null });
-			const notAllowedFailure = await asking(call);
-			server.mockRejectedValue(new AxiosError("Network Error"));
-			const lost = await asking(call);
+			const failures = await refusedThenLost(call);
 
-			// A note that is sent again on its own could be written twice.
-			expect(server).toHaveBeenCalledTimes(2);
-			expect(notAllowedFailure).toMatchObject({
-				name: "ApiError",
-				code: 403,
-				problemCode: "not-allowed",
-			});
-			expect(lost).toMatchObject({ name: "ApiError" });
-			expect(refusalCopyOf(notAllowedFailure)).toBe(COULD_NOT_SAVE);
-			expect(refusalCopyOf(lost)).toBe(COULD_NOT_SAVE);
+			expect(failures.map(refusalCopyOf)).toStrictEqual([
+				COULD_NOT_SAVE,
+				COULD_NOT_SAVE,
+			]);
 		},
 	);
 });

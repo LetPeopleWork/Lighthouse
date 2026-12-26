@@ -675,6 +675,22 @@
 "expected": "F508",
 "stimulus": "F507",
 "user_result": "F509"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F216"
+],
+"test": "Somebody_signed_in_whom_nobody_can_name_writes_no_note_and_is_offered_no_change",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportNotesOverGraphQlTest.cs"
+},
+"expected": "F511",
+"stimulus": "F510",
+"user_result": "F512"
 }
 ]
 },
@@ -682,7 +698,7 @@
 "C": 3,
 "D": 16,
 "E": 11,
-"F": 509,
+"F": 512,
 "K": 14,
 "L": 6,
 "P": 8,
@@ -4310,6 +4326,9 @@
 "F508": "Each new type is in its place and listed, and reports never see who is asking",
 "F509": "No change the user can see",
 "F51": "No HotChocolate.AspNetCore. schema.graphql is written by the backend test with LIGHTHOUSE_WRITE_GRAPHQL_SCHEMA=1.",
+"F510": "Somebody signed in whom nobody can name reads an unsigned note and tries to add, change and remove notes",
+"F511": "No change is offered, each attempt is refused because the author is unknown, and nothing changes",
+"F512": "Somebody who cannot be named writes and changes no note",
 "F52": "No new name carries Team or Portfolio. Filters end with the five live-connector exclusions; heavy runs take the flock.",
 "F53": "Grows per slice; CommittedGraphQlSchemaTest holds it to the server.",
 "F54": "Its documents are type-checked against the schema by codegen at build.",

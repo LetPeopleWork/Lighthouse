@@ -1293,6 +1293,35 @@ None.
 ###### Obligations
 
 
+##### Covers
+
+P4
+
+```text
+Somebody signed in whom nobody can name reads an unsigned note and tries to add, change and remove notes
+```
+
+```text
+No change is offered, each attempt is refused because the author is unknown, and nothing changes
+```
+
+```text
+Somebody who cannot be named writes and changes no note
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportNotesOverGraphQlTest\.cs
+
+Somebody\_signed\_in\_whom\_nobody\_can\_name\_writes\_no\_note\_and\_is\_offered\_no\_change
+
+None.
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
