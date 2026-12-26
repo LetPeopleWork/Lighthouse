@@ -2199,9 +2199,38 @@ fi
 # The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
 export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
 export PATH="$node_bin:\$PATH"
-python3 "$repo/Scripts/examine/graphql-reports-show.py" "$repo" "\${1:-}" 2>&1
+python3 -B "$repo/Scripts/examine/graphql-reports-show.py" "$repo" "\${1:-}" 2>&1
 EOF
 chmod +x "$out/graphql-reports-show"
+
+cat > "$out/report-work-show" <<EOF
+#!/usr/bin/env bash
+# Works with reports on a real Lighthouse with sign-in on (open, export, create, edit, delete, notes, the page of all
+# reports, runs over several units, slow and failing answers, the REST addresses) and prints what a person sees in a
+# browser and what a caller gets back. It starts its own server with its own database and removes both at the end.
+# Usage: report-work-show <topic>   (each topic takes up to about five minutes)
+#   report            a report on three levels: numbers over REST and GraphQL, page and PDF text, earlier and current pages
+#   refusals          reading, creating, editing and deleting without the right
+#   reasons           every refusal of a change, in the wizard and over GraphQL and REST, and two people editing one report
+#   notes             adding, changing and deleting notes, on the page and over GraphQL and REST
+#   all-reports       the page of all reports and its create wizard for four kinds of reader
+#   runs              creating and removing several at once, the largest run and one more, without a Premium licence
+#   slow-report       one report held back or failing, earlier and current pages
+#   slow-notes        the notes held back or failing
+#   slow-all-reports  the page of all reports held back or failing
+#   final-answers     refusals that asking again cannot change, and a slow answer after the reader moved on
+#   rest              every REST address before and now, and which are marked deprecated
+set -euo pipefail
+if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+export PATH="$node_bin:\$PATH"
+python3 -B "$repo/Scripts/examine/report-work-show.py" "$repo" "\${1:-}" 2>&1
+EOF
+chmod +x "$out/report-work-show"
 
 cat > "$out/graphql-schema-break-show" <<EOF
 #!/usr/bin/env bash

@@ -138,6 +138,11 @@
       "timeout": 600
     },
     {
+      "name": "report-work-show",
+      "path": "Scripts/examine/bin/report-work-show",
+      "timeout": 1800
+    },
+    {
       "name": "graphql-schema-break-show",
       "path": "Scripts/examine/bin/graphql-schema-break-show",
       "timeout": 600

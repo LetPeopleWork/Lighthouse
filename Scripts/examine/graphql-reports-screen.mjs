@@ -131,9 +131,8 @@ const comeBack = (page) => page.getByRole("tab", { name: /reports/i }).click();
 const isGraphQl = (request) => request.url().endsWith("/api/graphql");
 const anError = { message: "Unexpected Execution Error", path: ["unit"] };
 const noReports = {
-	creationBlockedByCap: false,
-	communityCap: 1,
-	reports: [],
+	reports: { reports: [] },
+	reportCreation: { blockedByLimit: false, freeLimit: 1 },
 };
 const WAYS_TO_DISTURB = [
 	{
@@ -162,7 +161,7 @@ const WAYS_TO_DISTURB = [
 		onlyGraphQl: true,
 		answer: (route) =>
 			route.fulfill({
-				json: { errors: [anError], data: { unit: { reports: noReports } } },
+				json: { errors: [anError], data: { unit: noReports } },
 			}),
 	},
 ];
