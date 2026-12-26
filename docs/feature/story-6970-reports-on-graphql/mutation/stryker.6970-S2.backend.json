@@ -1,0 +1,38 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/Reports/Adapters/GraphQl/DeleteReportPayload.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportChangeFields.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportPayload.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportRefusal.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportTemplateDetails.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportTemplateMetricDetails.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportTemplatesDetails.cs",
+      "**/Modules/Reports/Adapters/GraphQl/UnitReportTemplatesField.cs",
+      "**/Modules/Reports/Domain/NewReportFactory.cs",
+      "**/API/DTO/Reports/NewReportRequest.cs",
+      "**/Modules/Access/Adapters/GraphQl/UnitAccessCheck.cs",
+      "**/Modules/Access/Contracts/UnitKey.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.ReportChangesOverGraphQlTest|FullyQualifiedName~.AFieldWithTheWriteRightNamesItsUnitTest|FullyQualifiedName~.ReportReadOverGraphQlTest|FullyQualifiedName~.UnitReportsOverGraphQlTest|FullyQualifiedName~.CallersMistakeOverGraphQlTest|FullyQualifiedName~.CommittedGraphQlSchemaTest|FullyQualifiedName~.ReportsControllerTest|FullyQualifiedName~.TeamReportsControllerTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

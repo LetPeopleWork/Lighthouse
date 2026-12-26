@@ -19,3 +19,17 @@ The reviewer (haiku) answered "rejected"; the record could not be closed. The ho
 
 Not looked at by the reviewer: running the tests, the REST code line by line. The host ran a break of `earliestStart` that no test had
 noticed, and added `reportRefusalFailure.test.ts`.
+
+## S2, create, edit and delete a report (2026-12-26, backend half, commits 9fe403f4c to 10821ece4)
+
+The reviewer (haiku) answered "rejected". The host checked every point against the code:
+
+| Point | Result |
+|---|---|
+| After an edit refused as outdated, a later change in the same request fails | Confirmed with a failing test, fixed in c98ec417c. `SeveralReportChangesInOneRequestTest` proves it. The app sends one change per request, so no user met it |
+| Level 0 answers "not found" to somebody without rights | Refuted. Level 0 names no level for anybody, so the answer tells nothing. An approved test of the Epic says so |
+| `earliestStart` is decided in the GraphQL and in the REST adapter | Known. Both ask `ReportRefusalCodes.NamesEarliestStart`; the REST side goes with the REST addresses |
+| `NEEDS_PREMIUM` and `TOO_MANY` have no producer yet | Known, choice X4: the enum is complete from the start, S4 uses them |
+| The row "may not even read" repeats "may only read" | Stays. It is approved, and it is the case with no role at all |
+
+The host also went through the 33 tests that left `ReportsTab.createWizard.test.tsx`: each rule is proven elsewhere.

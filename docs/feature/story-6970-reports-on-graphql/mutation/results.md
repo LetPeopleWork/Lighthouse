@@ -32,3 +32,21 @@ Stryker could not compile 39 mutants of the backend (list expressions and switch
 | `ReportsApi` 39 and 50, `reportAnswers` 60, `reportRefusalFailure` 57 | Text no screen shows; the code decides the sentence |
 | `useReportEditing` 68, 81, 90 | From before this Story. 81: the button is disabled while a report is read. 90: an empty alert against none |
 | `reportRefusalCopy` 90 | From before this Story: reading no day gives no day |
+
+## S2, create, edit and delete a report (2026-12-26)
+
+| Stack | Score |
+|---|---|
+| Backend (Stryker.NET) | 89.66 % (52 of 58), run on 5c9d3e63d |
+
+Config: `stryker.6970-S2.backend.json`. Stryker could not compile 35 mutants; they count for nothing.
+The fix c98ec417c came after the run. `SeveralReportChangesInOneRequestTest` was seen to fail before it.
+
+### Survivors that stay, backend
+
+| Where | Why |
+|---|---|
+| `UnitAccessCheck` 69, 79 | Not real: `AFieldWithTheReadRightNamesItsUnitTest` proves both, and the filter left it out |
+| `UnitAccessCheck` 64 | A field with an argument `unit` of another type fails while it is read, and never lets anybody in |
+| `UnitAccessCheck` 45 | Equivalent for our fields: both names lead to the same member |
+| `NewReportFactory` 16 | A type of report that is missing is refused as unknown, whatever stands in for it |
