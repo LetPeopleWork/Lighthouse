@@ -7,6 +7,8 @@
 - D2. The fix stays on REST. Moving Refresh History to GraphQL is Story 6962.
 - D3. Rigor: `standard` (Sonnet writes, Haiku reviews). Mutation testing runs once, at the end. Push when all gates, the review and
   EXAMINE are green (given on entering AFK mode; replaces an earlier pause before the push).
+- D5. For a selected unit, the average figure and the chart's bars and axis use the level's word for its items as well
+  ("Avg Epics", "Epics"). The overview of all units keeps "Avg Items" and "Total Items Fetched", because it mixes levels.
 
 ## Root cause
 
