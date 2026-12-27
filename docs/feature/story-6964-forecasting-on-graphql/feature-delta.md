@@ -1,0 +1,234 @@
+# Feature Delta: story-6964-forecasting-on-graphql
+
+**ADO**: Story #6964 *Forecasting moves to GraphQL*, under Epic #6959. Builds on #6963 (Flow metrics), which is in DELIVER.
+
+**Read first**: ADR-301 (rules for every module), `docs/feature/epic-6959-graphql-foundation-and-reports/feature-delta.md` (G1 to G10) and
+`docs/feature/story-6962-work-items-on-graphql/feature-delta.md`, which takes the forecasts shown on items.
+
+## Wave: DISCUSS / Request (verbatim)
+
+Maintainer, 2026-12-27:
+
+> pls run the waves before deliver (we do deliver another day), for stories 6962 and 6964. keep commits local, we will push tomorrow.
+
+> onte that the lfow metrics to graphql is already adding a tiny endpoint for forecasts right now (see parallel session in worktree)
+
+Story #6964:
+
+> Forecasts of items, units and Deliveries, and manual forecasts. The module's frontend code lives in its own folder and uses the generated
+> types; its hand-written API models and REST service go away. Its queries and mutations, with its own schema types and real enums, live in
+> the backend module. Its non-HTTP logic leaves the controllers and DTOs first. Its REST endpoints are marked deprecated.
+
+## Wave: DISCUSS / What the code shows (2026-12-27)
+
+Read on the branch of #6963 at `dc25e11db`, whose second slice is not merged yet.
+
+- **Four calculations and two changes.** Manual forecast, new item forecast, backtest and reality check are `POST` but change nothing. The two
+  changes ask for a new forecast: of one upper unit, and of every upper unit a leaf unit works for.
+- **The calculations are written in the controllers**, blackout days, percentiles and the "or less" reading of new items included.
+- **All four exist for a leaf unit only.** They need its throughput.
+- **One view holds the state of three forecasts** (`TeamForecastView.tsx`, 481 lines). It waits for typing to stop and drops late answers.
+- **The backtest refuses four kinds of date ranges with a sentence** that the user reads in the error message.
+- **Dates travel as points in time.** The manual and the new item forecast send the picked day with the browser's time of day, in UTC. The backtest
+  sends plain days.
+- **The forecast part of the schema exists since #6963** (`Modules/Forecasting/Adapters/GraphQl`), with the forecasts on `FlowItem`.
+
+## Wave: DISCUSS / Decisions
+
+| # | Decision | Status |
+|---|---|---|
+| D1 | **The forecasts of Deliveries move with #6961.** Their screens move once, as a whole | Confirmed (maintainer, 2026-12-27) |
+| D2 | **The forecasts shown on items move with the lists in #6962** | Confirmed (maintainer, 2026-12-27) |
+| D3 | So this Story covers the Forecast tab of a leaf unit and asking for a new forecast. #6962 and #6964 can be delivered in any order | Follows from D1 and D2 |
+| D4 | Nothing changes for the user, except that a forecast counts to exactly the day picked (E4) | Confirmed (G5 of the Epic; the exception by the maintainer, 2026-12-27) |
+| D5 | The list of fields for the forecast filter (`forecast-filter/schema`) is a setting and moves with #6966 | Proposed |
+| D6 | One nwdes feature with three slices | Proposed |
+
+## Wave: DISCUSS / Promises
+
+| # | Promise |
+|---|---|
+| P1 | Manual forecast, new item forecast, backtest and reality check give the same results as before for the same input, apart from E4 |
+| P2 | Someone who may not read a unit gets "not allowed" and no numbers, whether or not it exists; someone who may gets "not found" for a number that does not exist |
+| P3 | On a level without its own throughput these forecasts answer "not available" (null) |
+| P4 | A backtest with dates that do not fit says why, in the same words as today |
+| P5 | A late answer to an earlier input never replaces the newer one |
+| P6 | A failed forecast shows the same message as today, and the last result stays |
+| P7 | With too little data the forecast says so, as today |
+| P8 | Someone with write access to a unit can ask for a new forecast. For a leaf unit that means every unit it works for, and the answer says how many |
+| P9 | Asking again always leads to a new forecast, even when nothing changed |
+| P10 | An operator finds each reality check in the log, as today |
+| P11 | The REST addresses answer as before and are marked deprecated |
+| P12 | Without write access the answer is "not allowed", for a missing unit "not found", and in both cases no forecast is asked for and nothing is forgotten |
+
+**Exploration judgment:** skipped. No behaviour is new.
+
+## Wave: DISCUSS / Not in this Story
+
+Forecasts on items (#6962) and of Deliveries (#6961); forecast inputs and SLE risk (#6963, slice B3); the settings of a forecast (#6966);
+forecasts of new kinds or for other levels; removing REST (#6969).
+
+### DISCUSS checklist
+
+| Item | Answer |
+|---|---|
+| RBAC impact | No new permission. The unit read guard on the four calculations, the unit write guard on asking for a new forecast, as today |
+| Lighthouse-Clients CLI / MCP | None. The clients go away; REST stays until #6969 |
+| Website marketing surface | N/A, because users see no change |
+| Context map (ADR-270) | Forecasting. No new concept, term, event or edge |
+| UI surface (ADR-271) | N/A, because the Forecast tab stays on the unit's page |
+| Improvement backlog | Checked 2026-12-27. #6780 (process behaviour chart for Delivery forecasts) is a feature idea, not a step before this. No open improvement item touches this code |
+
+## Wave: DESIGN / Decisions (proposed)
+
+| # | Decision | Why |
+|---|---|---|
+| E1 | **The four calculations are fields on `Unit`**, each with its own input, and null on a level that does not have them | They change nothing, so they are queries. Same form as SLE risk in #6963 |
+| E2 | **The calculations move into `Application` first**, behaviour-free, one class each: `ManualForecasts`, `NewItemForecasts`, `Backtests`; the reality check gets its filter status and log line there. REST and GraphQL both use them | ADR-301 |
+| E3 | **One mutation, `updateForecasts(unit)`**, for every level. It answers how many forecasts were asked for: one for an upper unit, one per unit worked for on a leaf unit | One operation for all levels (G3, G4). The two REST calls do the same thing |
+| E4 | **Days travel as days (`LocalDate`)**, everywhere | The user picks a day. Today the time of day and the time zone of the browser go along, so in some time zones and at some hours a forecast counts one day more or less. The result can therefore differ by one day from before, and is then the right one |
+| E5 | The four refusals of a backtest are reasons in the answer, as an enum. The frontend holds the four sentences | ADR-301 rule 7. The user can cause them by picking dates |
+| E6 | The filter choice becomes an enum: `AS_CONFIGURED`, `ON`, `OFF` | Today it is a yes, a no or nothing |
+| E7 | **The state of each forecast moves into a hook of its own**: input, waiting for typing to stop, late answers, result | One file holds three of them today; the rules can then be tested without a screen. The reality check has no waiting and no late answers: its button is blocked while it runs, and it keeps that rule |
+| E8 | Every run asks the server again; no result is kept. A failed run keeps the last result and shows the message | As today (P5, P6). A forecast is a simulation, so two runs may differ slightly |
+| E9 | The fields are marked safe to compress, `updateForecasts` is not. Each calculation gets a high cost, so one request cannot ask for many | No secret in the answers. Each one runs a simulation |
+| E10 | **The hook keeps the input with its result.** The headings ("When will 12 Work Items be done?") read it from there | A failed run keeps the last result, so the current input must not label it. The days are read as days of the calendar, because `new Date("2027-01-10")` shows the day before west of UTC |
+
+### Schema (shape, not every field)
+
+```graphql
+type Unit {
+  manualForecast(remainingItems: Int, targetDate: LocalDate, filter: ForecastFilterChoice! = AS_CONFIGURED): ManualForecast
+  newItemForecast(historyFrom: LocalDate!, historyTo: LocalDate!, targetDate: LocalDate!, itemTypes: [String!]!): NewItemForecast
+  backtest(input: BacktestInput!): BacktestPayload          # backtest or refusal { reason }
+  realityCheck(filter: ForecastFilterChoice! = AS_CONFIGURED): RealityCheck
+}
+type ManualForecast {
+  dates: [ForecastDate!]!  itemCounts: [ItemCountForecast!]!  likelihood: Float
+  filterApplied: Boolean!  excludedSummary: String  hasSufficientData: Boolean!
+}
+type Mutation { updateForecasts(unit: UnitKey!): UpdateForecastsPayload! }   # requested: Int!
+```
+
+`ForecastDate` is the type #6963 added. The readings of the reality check (`Determination`, `CellOutcome`, `LevelReading`,
+`SufficiencyReason`, `CurrentSettingStanding`, `NotTestedReason`) become enums of the schema. In the backtest a level without it answers null
+before its dates are checked.
+
+## Wave: DESIGN / Reuse
+
+| Piece | Choice | Why |
+|---|---|---|
+| `IForecastService`, `IForecastThroughput`, `IForecastRealityCheckService`, `IUnitThroughput`, `IBlackoutPeriodService`, `IForecastUpdater`, the fingerprint store | REUSE | The calculation itself does not change |
+| Code in `ForecastController` and `ForecastRealityCheckController` | EXTEND (move, E2) | Logic in HTTP code |
+| `ForecastDate`, `ForecastingModule.AddForecastingToSchema` | REUSE | From #6963 |
+| `[UnitRead]`, `[UnitWrite]`, `[SafeToCompress]`, `[ReplacedByGraphQl]`, `UnitKey`, `askGraphQl`, `ServicePortHarness` | REUSE | From #6960, #6970 and #6963 |
+| `ManualForecaster`, `NewItemForecaster`, `BacktestForecaster`, `RealityCheck*`, `realityCheckCopy.ts`, `realityCheckGrading.ts` | REUSE (move into the frontend module) | They take plain data |
+| `useDebouncedRevisionRun` and the late-answer rule in `TeamForecastView` | EXTEND | Becomes one hook the three use (E7) |
+| `ManualForecasts`, `NewItemForecasts`, `Backtests`, `ForecastRequests` | CREATE_NEW | Nothing answers these outside HTTP |
+| `ForecastService.ts`, the REST schemas in `models/Forecasts`, `refreshForecastsForPortfolio`, `updateForecastsForTeamPortfolios` | REPLACE | By the reads and generated types. The view models Deliveries and items show stay until #6961 |
+
+## Wave: DESIGN / Boundaries
+
+```text
+     Forecast tab ─► src/modules/forecasting ─► Unit.manualForecast · newItemForecast · backtest · realityCheck
+     quick settings ─► src/modules/forecasting ─► Mutation.updateForecasts
+                                                   │
+        Modules/Forecasting/Adapters/GraphQl ──────┤◄── ForecastController (REST, deprecated)
+                                                   ▼
+        Modules/Forecasting/Application   ManualForecasts · NewItemForecasts · Backtests · reality check · ForecastRequests
+                 │ Contracts only                        │
+                 ├─► Flow metrics        throughput      └─► update queue (as today)
+                 ├─► Organisation set-up units, blackout days
+                 └─► Work Items          which units a leaf unit works for
+```
+
+- **Contexts:** no new edge.
+- **Kernel classes:** checked. The `RealityCheck*` records and their enums in `Models/Forecast` are still held by REST and move with #6978.
+- **Frontend:** `src/modules/forecasting` with `reads/`, `manual/`, `new-items/`, `backtest/`, `reality-check/` and one public entry.
+- **External calls:** none.
+
+## Wave: DESIGN / Looks
+
+No new screen and no changed look, so no sketch to approve.
+
+| View | Data on its way | Could not be loaded |
+|---|---|---|
+| Manual, new item forecast and backtest | As today: the last result stays until the new one is there | As today: the message at the edge of the screen; the last result stays |
+| Reality check | As today | As today: the message in its place |
+
+Keeping the last result without a sign that a new one is coming goes against the rule for new views. It is today's look and stays under D4.
+
+## Wave: DESIGN / Slices
+
+Every slice starts with behaviour-free commits that move the calculation it needs (E2).
+
+| Slice | Delivers | Promises | Rigor (proposed) |
+|---|---|---|---|
+| **S1** (skeleton) | Manual forecast and new item forecast. Brings the frontend folder, the shared hook and days as days (E4) | P1, P2, P3, P5, P6, P7 | `thorough` |
+| **S2** | Backtest and reality check | P1, P4, P10 | `standard` |
+| **S3** | Asking for a new forecast on any level. The old frontend service goes; REST is marked deprecated | P8, P9, P11, P12 | `standard` |
+
+### Where every REST address goes
+
+| REST | GraphQL | Slice |
+|---|---|---|
+| `POST forecast/manual/{id}` | `unit.manualForecast` | S1 |
+| `POST forecast/itemprediction/{id}` | `unit.newItemForecast` | S1 |
+| `POST forecast/backtest/{teamId}` | `unit.backtest` | S2 |
+| `POST forecast/reality-check/{teamId}` | `unit.realityCheck` | S2 |
+| `POST forecast/update/{id}`, `POST forecast/update-portfolios-for-team/{teamId}` | `updateForecasts` | S3 |
+
+## Wave: DESIGN / Tests
+
+- Oracles drive the schema in process with the real access rules, no web host. One row per promise, on a leaf unit and on an upper unit.
+- **Same results (P1):** the draws of the simulation are fixed through `IDrawStreamFactory`, the throughput is uneven and the range holds a blackout
+  day. Then swapped percentiles or a lost "or less" reading of new items makes the comparison with REST fail.
+- **Days (E4):** a frontend test in the project that runs west of UTC, and one late in the evening, send the picked day.
+- **Asking for a forecast (P12):** a refused request leaves the queue and the stored fingerprints as they were.
+- **Backtest:** one row per reason, at the border of each rule.
+- **Frontend:** the hook's rules in `.test.ts` (waiting, late answer, failed run, the label of a kept result); one component test per forecaster.
+- **Formal model:** not used. The late-answer rule exists and stays one counter.
+- **E2E:** no spec waits for these addresses. `perf/helpers/rounds.ts` starts a forecast over REST and keeps doing so until #6969.
+
+### Slow tests in the area (CI run 52131958339)
+
+"Host" means: on the list of tests that still start a web host.
+
+| Slice | Test class or file | Tests | Time | Plan |
+|---|---|---|---|---|
+| S1 | `RecurringBlackoutRules`: `IntervalRule`, `ByDateForecast`, `DownstreamParity`, `WeekendsForever` (host) | 8 | 2.4 s | Service port, on `ManualForecasts` |
+| S1 | `BlackoutForecastShift`: `ItemPrediction`, `TeamForecast`; `InstanceDayForecastWindowIntegrationTest`, `ForecastControllerCalendarDayAnchorTest` (host) | 13 | 1.6 s | Service port or unit level |
+| S2 | `ForecastRealityCheck.Slice01OneSentenceAboutYourSamplingWindowTest` | 51 | 27.0 s | Read first; the grading rules to unit level |
+| S2 | `ForecastRealityCheck.Slice06AnOperatorSeesEveryRealityCheckTest` (host) | 10 | 9.3 s | Service port; the log line is written in `Application` |
+| S2 | `Contracts.Forecasting.RealityCheckWireContractTest` | 28 | 18.5 s | Wire contract of REST; stays until #6969, rows about rules move |
+| S3 | `SkipUnchangedForecasts.Slice01UserPressScenarios` (host) | 9 | 25.6 s | Service port, on `ForecastRequests` |
+| S3 | `ForecastControllerAuthorizationTests` (host) | 2 | 0.6 s | Covered by the guard rows of S3; delete if so |
+| stay | The other `SkipUnchangedForecasts` classes, `DependencyAwareForecasting`, the container tests | | | Their subject is the forecast run, not an answer |
+| S2 | `TeamForecastView.realityCheck.*.test.tsx` (six files) | 124 | 31.3 s | Copy and grading onto their functions; keep a few for the wiring |
+
+## Wave: DESIGN / Risks
+
+1. **#6963 is not finished.** Its slice B3 moves the forecast inputs and the throughput charts that the Forecast tab shows, in the same files. DELIVER of
+   this Story starts after #6963 is merged, with a check of the names in this file.
+2. **A result differs by one day after the update** (E4). It is wanted, and the release notes may need a line; the maintainer decides.
+3. **A wide question starts many simulations.** The cost (E9) limits it; S1 asks for its two at once and for more than allowed,
+   S2 for all four.
+
+## Wave: DEVOPS (2026-12-27)
+
+- **Platform risk:** none. Same process, port and database; no migration, no new secret, no new pipeline stage.
+- **Rollback:** the previous release. REST stays, so an old browser tab keeps working during an update.
+- **OpenAPI contract (ADR-297):** six addresses become deprecated in `openapi/v1.json`; that is no breaking change.
+- **Usage data:** N/A for new events, because users get nothing new to use. `TeamManualForecastRun` and the event of the reality check come from the
+  browser after a result arrived; S1 and S2 keep them, with a test.
+
+## Wave: DESIGN / Review (2026-12-27)
+
+An independent review took two rounds, together with #6962. All its findings on this Story are worked in above, and the second round approved it. The
+review read the code; nothing was built or run.
+
+## Before DELIVER
+
+1. The maintainer accepts the decisions marked as proposed (D5, D6, E1 to E3 and E5 to E10) and the rigor per slice.
+2. #6963 is merged as a whole, because its slice B3 works in the same files, and the names in this file are checked against the merged code.
+3. The maintainer says so. The Story stays in `Next` until then.
