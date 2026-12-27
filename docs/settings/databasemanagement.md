@@ -54,6 +54,8 @@ Replaces the current database with the contents of a previously created backup f
 2. Enter the password that was used when the backup was created.
 3. Click **Restore**.
 
+The file can be up to 512 MB. If Lighthouse runs behind a reverse proxy, the proxy has an upload limit of its own, which is often much lower. Raise it if a large backup is refused.
+
 All running forecasts and background updates are paused until the restart completes.
 
 **Lighthouse checks the whole backup before it changes anything.** If the check fails, the restore stops, your current data stays as it is, and the page shows one of these messages:
@@ -105,7 +107,7 @@ The UI shows a warning banner when operations are blocked.
 
 | Provider | Backup format | Extra tooling required |
 |---|---|---|
-| **SQLite** | Raw database files (`.db`, `.db-wal`, `.db-shm`) | None — works out of the box; restore and clear write into the open database, so they work on Windows, macOS and Linux while Lighthouse is running |
+| **SQLite** | One database file (`.db`) | None — works out of the box; backup, restore and clear work while the database is open, so they work on Windows, macOS and Linux while Lighthouse is running |
 | **PostgreSQL** | Custom `pg_dump` archive (`lighthouse.pgdump`) | `pg_dump`, `pg_restore`, and `psql` must be installed |
 
 The active provider is shown on the page. You cannot change the provider from this screen — that is controlled by your Lighthouse configuration.

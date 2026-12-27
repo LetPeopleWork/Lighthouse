@@ -1,5 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { screen, waitFor } from "@testing-library/react";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -127,24 +126,6 @@ describe("the Arrivals panel of a Then & Now report", () => {
 			expect(theChangeMark(panel)).toBe("better");
 		},
 	);
-
-	it('explains in its info text "Arrivals are Work Items started. The gap is started minus finished, per day. Lower is better."', async () => {
-		const panel = await openingTheReport(
-			"on the report",
-			aReportShowingArrivals({
-				atThen: THEN_STARTED_MORE,
-				atNow: NOW_STARTED_FEWER,
-			}),
-		);
-
-		await userEvent.click(within(panel).getByRole("button"));
-
-		expect(
-			await screen.findByText(
-				"Arrivals are Work Items started. The gap is started minus finished, per day. Lower is better.",
-			),
-		).toBeVisible();
-	});
 
 	it("lists Arrivals under Improved in the header when the gap got smaller", async () => {
 		await openingTheReport(

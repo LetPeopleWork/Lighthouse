@@ -81,74 +81,34 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
         }
 
         [Test]
-        public async Task CreateBackup_CopiesDatabaseFileToDestination()
+        public async Task CreateBackup_WhileTheDatabaseIsOpen_WritesOneFileThatAlsoHoldsTheRowsStillInTheLog()
         {
-            var dbContent = "test database content"u8.ToArray();
-            await File.WriteAllBytesAsync(testDbPath, dbContent);
+            using var running = OpenWithItsNewestRowInTheLog(testDbPath, "Backup period", "Newest backup period");
+            var backupDir = EmptyBackupDirectory();
 
-            var backupDir = Path.Combine(testDbDirectory, "backup");
-            Directory.CreateDirectory(backupDir);
-
-            _ = await subject.CreateBackup(backupDir);
-
-            var backedUpFile = Path.Combine(backupDir, testDbFileName);
+            var backedUp = await subject.CreateBackup(backupDir);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(File.Exists(backedUpFile), Is.True);
-                Assert.That(await File.ReadAllBytesAsync(backedUpFile), Is.EqualTo(dbContent));
+                Assert.That(Directory.GetFiles(backupDir), Is.EqualTo(new[] { backedUp }));
+                Assert.That(Path.GetFileName(backedUp), Is.EqualTo(testDbFileName));
+                Assert.That(PeriodsInTheFileAlone(backedUp), Is.EqualTo(TheBackupsTwoPeriods));
             }
         }
 
+        // Linux and macOS drop every lock a process holds on a file as soon as that process closes any handle on it. Without its
+        // locks, the next program that opens the database takes it for unused, and the running server's next write fails.
         [Test]
-        public async Task CreateBackup_ReturnsCopiedFilePath()
+        [Platform("Linux")]
+        public async Task CreateBackup_WhileTheDatabaseIsOpen_LeavesTheLocksOfTheRunningServerInPlace()
         {
-            await File.WriteAllBytesAsync(testDbPath, "data"u8.ToArray());
+            using var running = OpenWithItsNewestRowInTheLog(testDbPath, "Backup period", "Newest backup period");
+            var before = LocksThisProcessHoldsOn(testDbPath);
+            Assert.That(before, Is.Not.Empty, "Set-up: an open database in write-ahead-log mode was meant to hold locks.");
 
-            var backupDir = Path.Combine(testDbDirectory, "backup");
-            Directory.CreateDirectory(backupDir);
+            await subject.CreateBackup(EmptyBackupDirectory());
 
-            var result = await subject.CreateBackup(backupDir);
-
-            Assert.That(result, Is.EqualTo(Path.Combine(backupDir, testDbFileName)));
-        }
-
-        [Test]
-        public async Task CreateBackup_AlsoCopiesWalFile_WhenExists()
-        {
-            await File.WriteAllBytesAsync(testDbPath, "db"u8.ToArray());
-            await File.WriteAllBytesAsync(testDbPath + "-wal", "wal-data"u8.ToArray());
-
-            var backupDir = Path.Combine(testDbDirectory, "backup");
-            Directory.CreateDirectory(backupDir);
-
-            await subject.CreateBackup(backupDir);
-
-            var walBackup = Path.Combine(backupDir, testDbFileName + "-wal");
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(File.Exists(walBackup), Is.True);
-                Assert.That(await File.ReadAllBytesAsync(walBackup), Is.EqualTo("wal-data"u8.ToArray()));
-            }
-        }
-
-        [Test]
-        public async Task CreateBackup_AlsoCopiesShmFile_WhenExists()
-        {
-            await File.WriteAllBytesAsync(testDbPath, "db"u8.ToArray());
-            await File.WriteAllBytesAsync(testDbPath + "-shm", "shm-data"u8.ToArray());
-
-            var backupDir = Path.Combine(testDbDirectory, "backup");
-            Directory.CreateDirectory(backupDir);
-
-            await subject.CreateBackup(backupDir);
-
-            var shmBackup = Path.Combine(backupDir, testDbFileName + "-shm");
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(File.Exists(shmBackup), Is.True);
-                Assert.That(await File.ReadAllBytesAsync(shmBackup), Is.EqualTo("shm-data"u8.ToArray()));
-            }
+            Assert.That(LocksThisProcessHoldsOn(testDbPath), Is.EqualTo(before));
         }
 
         [Test]
@@ -272,13 +232,8 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
             Directory.CreateDirectory(restoreDir);
             var backedUp = Path.Combine(restoreDir, "LighthouseAppContext.db");
 
-            using (var running = OpenInWriteAheadLogMode(source))
+            using (OpenWithItsNewestRowInTheLog(source, checkpointedPeriod, periodOnlyInTheLog))
             {
-                Execute(running, "CREATE TABLE Periods (Description TEXT NOT NULL);");
-                Insert(running, checkpointedPeriod);
-                Execute(running, "PRAGMA wal_checkpoint(TRUNCATE);");
-                Insert(running, periodOnlyInTheLog);
-
                 File.Copy(source, backedUp);
                 File.Copy(source + "-wal", backedUp + "-wal");
             }
@@ -287,6 +242,35 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
                 "Set-up: the copied backup file was meant to lack its newest row, which only its -wal file holds.");
 
             return restoreDir;
+        }
+
+        private static SqliteConnection OpenWithItsNewestRowInTheLog(string path, string checkpointedPeriod, string periodOnlyInTheLog)
+        {
+            var running = OpenInWriteAheadLogMode(path);
+            Execute(running, "CREATE TABLE Periods (Description TEXT NOT NULL);");
+            Insert(running, checkpointedPeriod);
+            Execute(running, "PRAGMA wal_checkpoint(TRUNCATE);");
+            Insert(running, periodOnlyInTheLog);
+            return running;
+        }
+
+        private string EmptyBackupDirectory()
+            => Directory.CreateDirectory(Path.Combine(testDbDirectory, "backup")).FullName;
+
+        // Linux lists the locks of a file under each open handle on it. Each line starts with a number that is only its place in the list.
+        private static List<string> LocksThisProcessHoldsOn(string databasePath)
+        {
+            string[] files = [databasePath, databasePath + "-shm"];
+
+            return Directory.GetFiles("/proc/self/fd")
+                .Select(handle => (Handle: Path.GetFileName(handle), File: new FileInfo(handle).LinkTarget))
+                .Where(open => files.Contains(open.File))
+                .SelectMany(open => File.ReadLines($"/proc/self/fdinfo/{open.Handle}")
+                    .Where(line => line.StartsWith("lock:", StringComparison.Ordinal))
+                    .Select(line => $"{Path.GetFileName(open.File)} {line[(line.IndexOf(' ') + 1)..]}"))
+                .Distinct()
+                .Order(StringComparer.Ordinal)
+                .ToList();
         }
 
         private static void WriteDatabase(string path, params string[] periods)
@@ -364,23 +348,6 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
             using var command = connection.CreateCommand();
             command.CommandText = statements;
             command.ExecuteNonQuery();
-        }
-
-        [Test]
-        public async Task CreateBackup_DoesNotCopyWalOrShm_WhenNotPresent()
-        {
-            await File.WriteAllBytesAsync(testDbPath, "db-content"u8.ToArray());
-
-            var backupDir = Path.Combine(testDbDirectory, "backup");
-            Directory.CreateDirectory(backupDir);
-
-            await subject.CreateBackup(backupDir);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(File.Exists(Path.Combine(backupDir, "LighthouseAppContext.db-wal")), Is.False);
-                Assert.That(File.Exists(Path.Combine(backupDir, "LighthouseAppContext.db-shm")), Is.False);
-            }
         }
     }
 }

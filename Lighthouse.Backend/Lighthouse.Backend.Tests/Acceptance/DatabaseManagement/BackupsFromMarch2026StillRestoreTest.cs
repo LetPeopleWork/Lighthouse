@@ -1,17 +1,6 @@
-using System.Security.Cryptography;
 using System.Text.Json;
-using Lighthouse.Backend.Models.Encryption;
-using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
 using Lighthouse.Backend.Platform.DatabaseManagement;
-using Lighthouse.Backend.Platform.Encryption;
-using Lighthouse.Backend.Platform.Host;
-using Lighthouse.Backend.Platform.Seeding;
-using Lighthouse.Backend.Platform.UpdateQueue;
 using Lighthouse.Backend.Tests.TestHelpers;
-using Microsoft.Data.Sqlite;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Time.Testing;
-using Moq;
 
 namespace Lighthouse.Backend.Tests.Acceptance.DatabaseManagement
 {
@@ -27,9 +16,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DatabaseManagement
 
         private string password = null!;
 
-        private Dictionary<string, byte[]>? handedToTheProvider;
-
-        private ServicePortHarness harness = null!;
+        private InstallationThatShowsWhatARestoreHandsOver installation = null!;
 
         [SetUp]
         public void GivenThePasswordOfTheBackups()
@@ -41,14 +28,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.DatabaseManagement
             }
 
             password = secret;
-            handedToTheProvider = null;
-            harness = new ServicePortHarness(RegisterDatabaseManagementWithAProviderThatShowsWhatItIsHanded);
+            installation = new InstallationThatShowsWhatARestoreHandsOver();
         }
 
         [TearDown]
         public void RemoveTheInstallation()
         {
-            harness?.Dispose();
+            installation?.Dispose();
         }
 
         [TestCase("sqlite", "sqlite", ".db")]
@@ -57,9 +43,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.DatabaseManagement
         {
             var backup = await File.ReadAllBytesAsync(Path.Combine(FolderOfTheBackups, $"Lighthouse_Backup_2026-03-24_{file}.zip"));
 
-            var asked = await Restore(backup, UnverifiableBackup.StopRestore);
-            var handedOverBeforeTheAnswer = handedToTheProvider;
-            var restored = await Restore(backup, UnverifiableBackup.Restore);
+            var asked = await installation.Restore(backup, password, UnverifiableBackup.StopRestore);
+            var handedOverBeforeTheAnswer = installation.HandedOver;
+            var restored = await installation.Restore(backup, password, UnverifiableBackup.Restore);
 
             using (Assert.EnterMultipleScope())
             {
@@ -69,51 +55,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.DatabaseManagement
                     $"A backup made by a released version no longer restores ({restored.FailureReason}). Keep reading old backups.");
             }
 
-            var manifest = JsonSerializer.Deserialize<Dictionary<string, string>>(handedToTheProvider!["manifest.json"])!;
+            var handedOver = installation.HandedOver!;
+            var manifest = JsonSerializer.Deserialize<Dictionary<string, string>>(handedOver["manifest.json"])!;
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(manifest["provider"], Is.EqualTo(provider));
-                Assert.That(handedToTheProvider.Where(entry => entry.Key.EndsWith(databaseExtension, StringComparison.Ordinal)).Select(entry => entry.Value.Length),
+                Assert.That(handedOver.Where(entry => entry.Key.EndsWith(databaseExtension, StringComparison.Ordinal)).Select(entry => entry.Value.Length),
                     Has.Some.GreaterThan(0), "The provider was handed no database to restore.");
             }
-        }
-
-        private async Task<DatabaseOperationStatus> Restore(byte[] backup, UnverifiableBackup onUnverifiable)
-        {
-            using var scope = harness.NewScope();
-            using var upload = new MemoryStream(backup);
-            return await scope.ServiceProvider.GetRequiredService<IDatabaseManagementService>()
-                .RestoreBackup(upload, password, onUnverifiable: onUnverifiable);
-        }
-
-        private void RegisterDatabaseManagementWithAProviderThatShowsWhatItIsHanded(IServiceCollection services)
-        {
-            services.AddSingleton<IEncryptionKeyRingHolder>(new EncryptionKeyRingHolder(new EncryptionKeyRing(
-                new EncryptionKey("key-test", RandomNumberGenerator.GetBytes(EncryptionKey.MaterialLength)))));
-            services.AddScoped<ISeeder, TerminologySeeder>();
-            services.AddSingleton<IUpdateStatusStore>(provider =>
-                new InProcessUpdateStatusStore(new(), provider.GetRequiredService<ILighthouseClock>()));
-            services.AddSingleton<DatabaseMaintenanceGate>();
-            services.AddSingleton<DatabaseOperationTracker>();
-            services.AddSingleton<TimeProvider>(new FakeTimeProvider(TestToday.FrozenNow));
-            services.AddSingleton(AProviderThatShowsWhatItIsHanded());
-            services.AddSingleton<IDatabaseManagementService, DatabaseManagementService>();
-        }
-
-        private IDatabaseManagementProvider AProviderThatShowsWhatItIsHanded()
-        {
-            var staged = new Mock<IStagedBackup>();
-            staged.Setup(backup => backup.OpenConnection()).Returns(() => new SqliteConnection("Data Source=:memory:"));
-
-            var provider = new Mock<IDatabaseManagementProvider>();
-            provider.Setup(database => database.StageBackup(It.IsAny<string>())).ReturnsAsync(staged.Object);
-            provider.Setup(database => database.RestoreBackup(It.IsAny<string>()))
-                .Callback<string>(folder => handedToTheProvider = Directory
-                    .GetFiles(folder, "*", SearchOption.AllDirectories)
-                    .ToDictionary(path => Path.GetFileName(path), File.ReadAllBytes))
-                .Returns(Task.CompletedTask);
-
-            return provider.Object;
         }
     }
 }

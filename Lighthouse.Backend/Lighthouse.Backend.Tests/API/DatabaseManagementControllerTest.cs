@@ -3,6 +3,7 @@ using Lighthouse.Backend.API;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Platform.DatabaseManagement;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Moq.Language.Flow;
@@ -315,6 +316,23 @@ namespace Lighthouse.Backend.Tests.API
             var result = subject.GetOperationStatus("unknown");
 
             Assert.That(result.Result, Is.InstanceOf<NotFoundResult>());
+        }
+
+        // The server limits a request and the form in it separately, and the lower limit wins.
+        [Test]
+        public void RestoreBackup_AcceptsAFormAsLargeAsTheRequestMayBe()
+        {
+            var attributes = typeof(DatabaseManagementController)
+                .GetMethod(nameof(DatabaseManagementController.RestoreBackup))!
+                .GetCustomAttributes(inherit: true);
+            var largestRequest = attributes.OfType<IRequestSizeLimitMetadata>().Single().MaxRequestBodySize;
+            var formLimits = attributes.OfType<RequestFormLimitsAttribute>().SingleOrDefault();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(largestRequest, Is.EqualTo(512L * 1024 * 1024));
+                Assert.That(formLimits?.MultipartBodyLengthLimit, Is.EqualTo(largestRequest));
+            }
         }
 
         [Test]

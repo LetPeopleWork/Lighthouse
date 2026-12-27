@@ -150,8 +150,8 @@ Backend cost from CI run 51947759418, frontend from 51948603564.
 
 ### Not verified
 
-Windows, macOS, a real Postgres restore, a file of the full 512 MB, and the real old backup files (their password is a CI secret).
-The browser test in S2 restores those files.
+Windows, macOS, and a file of the full 512 MB. The chart job of CI restores on a real Postgres. The real old backup files are
+restored by the tests of S2, here and in CI.
 
 ## DEVOPS (2026-12-26)
 
@@ -190,3 +190,31 @@ Next: DELIVER, when the maintainer starts it. It opens with the sketch review an
   needs a new approval, and the text comparison proves the same.
 - Checked on a running Lighthouse: unchanged backups bring the data back; 19 kinds of change are refused with nothing changed.
 - The password of the two old backup files is set on this machine too, so the browser test and the tests on those files can run here.
+
+### Slice S2 and the final refactoring (built 2026-12-27)
+
+- Accepted by its review in round 2. Round 1 found no fault in the product, but a lost check: that a confirmed restore sends the
+  chosen file and password again.
+- `RestoreBackup_EncryptedFileThatIsNotAZip` is deleted, although the design keeps it: a scenario of S2 proves the same thing, and
+  also that the database is unchanged.
+- The dialog disappears at once when it closes, without fading out, because it exists only while a question is open.
+- `RestoreBackup_WrongPassword_FailsWithoutTouchingTheDatabase` is deleted too. Three scenarios prove it: a new backup changed in
+  its first byte, Restore anyway with a wrong password, and a new backup that lost its marker.
+
+### An older fault, fixed here: a backup above 128 MiB could not be restored
+
+Found by the whole-candidate review with an upload of 130 MiB: 400, `Multipart body length limit 134217728 exceeded`. The restore
+endpoint raised the limit of the request to 512 MiB, but not the one of the form, since it was written in March 2026. This Story
+did not cause it. The maintainer decided on 2026-12-27 to fix it here, without a Bug: both limits are now 512 MiB, and the user
+documentation names the limit and the one a reverse proxy adds.
+
+### Another older fault, fixed here: a SQLite backup took the locks from the running server
+
+Found on 2026-12-27 while the examine command was built. Backup copied the live file, its `-wal` and its `-shm` byte by byte, since
+March 2026. Linux and macOS drop every lock a process holds on a file when that process closes any handle on it. The next program
+that opened the database then took it for unused and removed its log, and the running server's next write failed with "database disk
+image is malformed". The three files were also copied one after the other, so a save in between could spoil the backup on any system.
+
+Backup now goes through SQLite's online backup, as restore and clear do since Bug 6654. The maintainer decided to fix it here or leave
+it, without a Bug. Seen on Linux only: the loss of the locks in a test, the broken write in a script, and a running Lighthouse that
+keeps saving after the fix. A new backup holds one database file; an older one with its `-wal` beside it still restores.

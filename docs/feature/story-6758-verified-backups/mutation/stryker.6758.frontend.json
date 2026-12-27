@@ -1,0 +1,49 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.mutation.ts"
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "concurrency": 4,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "incremental": true,
+  "disableTypeChecks": false,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "incrementalFile": "reports/mutation/stryker-incremental-6758.json",
+  "mutate": [
+    "src/pages/Settings/DatabaseManagement/restoreQuestion.ts",
+    "src/pages/Settings/DatabaseManagement/RestoreQuestionDialog.tsx",
+    "src/pages/Settings/DatabaseManagement/DatabaseManagementSettings.tsx:39-43",
+    "src/pages/Settings/DatabaseManagement/DatabaseManagementSettings.tsx:108-108",
+    "src/pages/Settings/DatabaseManagement/DatabaseManagementSettings.tsx:129-172",
+    "src/pages/Settings/DatabaseManagement/DatabaseManagementSettings.tsx:190-190",
+    "src/pages/Settings/DatabaseManagement/DatabaseManagementSettings.tsx:401-401",
+    "src/pages/Settings/DatabaseManagement/DatabaseManagementSettings.tsx:472-482",
+    "src/services/Api/DatabaseManagementService.ts:56-78"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-6758-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-6758"
+}
