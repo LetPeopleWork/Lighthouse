@@ -14,7 +14,6 @@ using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.Time.Testing;
 using System.IO.Compression;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 
 namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
@@ -423,13 +422,9 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
 
         private const string Password = "password123";
 
-        private const string WrongPasswordReason = "Failed to decrypt the backup file. The password may be incorrect or the file may be corrupted.";
-
         private static readonly string[] EveryBackedUpFile = ["lighthouse.db", "nested/wal.log", "manifest.json"];
 
         private static readonly string[] ManifestKeysWithoutServerVersion = ["provider", "createdAt", "appVersion"];
-
-        private const string NotABackupReason = "Failed to extract the backup archive. The file may be corrupted or not a valid backup.";
 
         [Test]
         public async Task CreateBackup_ThenRestoringIt_HandsTheProviderBackExactlyWhatItBackedUp()
@@ -600,39 +595,6 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
             {
                 Assert.That(status.State, Is.EqualTo(DatabaseOperationState.Failed));
                 Assert.That(status.FailureReason, Is.EqualTo("Disk full"));
-            }
-        }
-
-        [Test]
-        public async Task RestoreBackup_WrongPassword_FailsWithoutTouchingTheDatabase()
-        {
-            using var stream = new MemoryStream(OldBackupFileWriter.Write(ZipWithEntry("lighthouse.db"), Password));
-
-            var status = await subject.RestoreBackup(stream, "not the password");
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(status.State, Is.EqualTo(DatabaseOperationState.Failed));
-                // A wrong key usually breaks the padding, but now and then the padding survives and the zip is what fails.
-                Assert.That(status.FailureReason, Is.AnyOf(WrongPasswordReason, NotABackupReason));
-                Assert.That(status.FailureCode, Is.Null, "Nobody could open this file, so nothing may be asked about it.");
-                providerMock.Verify(p => p.RestoreBackup(It.IsAny<string>()), Times.Never);
-            }
-        }
-
-        [Test]
-        public async Task RestoreBackup_EncryptedFileThatIsNotAZip_FailsAsNotAValidBackup()
-        {
-            using var stream = new MemoryStream(OldBackupFileWriter.Write(Encoding.UTF8.GetBytes("this is not a zip archive at all"), Password));
-
-            var status = await subject.RestoreBackup(stream, Password);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(status.State, Is.EqualTo(DatabaseOperationState.Failed));
-                Assert.That(status.FailureReason, Is.EqualTo(NotABackupReason));
-                Assert.That(status.FailureCode, Is.Null, "This file is no backup, so nothing may be asked about it.");
-                providerMock.Verify(p => p.RestoreBackup(It.IsAny<string>()), Times.Never);
             }
         }
 

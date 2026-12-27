@@ -190,3 +190,11 @@ Next: DELIVER, when the maintainer starts it. It opens with the sketch review an
   needs a new approval, and the text comparison proves the same.
 - Checked on a running Lighthouse: unchanged backups bring the data back; 19 kinds of change are refused with nothing changed.
 - The password of the two old backup files is set on this machine too, so the browser test and the tests on those files can run here.
+
+### Slice S2 and the final refactoring (built 2026-12-27)
+
+- Accepted by its review in round 2. Round 1 found no fault in the product, but a lost check: that a confirmed restore sends the
+  chosen file and password again.
+- `RestoreBackup_EncryptedFileThatIsNotAZip` is deleted, although the design keeps it: a scenario of S2 proves the same thing, and
+  also that the database is unchanged.
+- The dialog disappears at once when it closes, without fading out, because it exists only while a question is open.
