@@ -36,12 +36,12 @@ const SectionsStep: React.FC<
 	const { getTerm } = useTerminology();
 	const shown = shownMetricsOf(draft, templates);
 	const listed = listedMetricsOf(draft, templates);
-	const [movedTo, setMovedTo] = useState("");
+	const [moveAnnouncement, setMoveAnnouncement] = useState("");
 
 	const move = (key: ReportMetricKey, direction: "up" | "down") => {
 		const moved = moveSection(draft, templates, key, direction);
 		const places = listedMetricsOf(moved, templates);
-		setMovedTo(
+		setMoveAnnouncement(
 			`${metricNameOf(key, getTerm)} is now ${places.indexOf(key) + 1} of ${places.length}`,
 		);
 		onChange(moved);
@@ -97,7 +97,7 @@ const SectionsStep: React.FC<
 				)}
 			</FormGroup>
 			<Box role="status" sx={visuallyHidden}>
-				{movedTo}
+				{moveAnnouncement}
 			</Box>
 			<TextField
 				label="Name"

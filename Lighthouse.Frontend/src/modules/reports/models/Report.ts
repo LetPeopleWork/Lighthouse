@@ -16,7 +16,7 @@ export type ReportMetricKey =
 /** What the server offers for a metric: the numbers its section can show and those a new report starts with. */
 export interface IReportTemplateMetric {
 	key: ReportMetricKey;
-	/** Empty for a metric that is shown as a whole. */
+	/** Empty for a metric the server knows no numbers for. */
 	numbers: string[];
 	startingNumbers: string[];
 }
@@ -24,7 +24,7 @@ export interface IReportTemplateMetric {
 /** One block of a report: which it is, and the numbers it shows. Its place in the list is its place in the report. */
 export interface IReportSection {
 	id: string;
-	/** Null for a section that offers no choice of numbers. */
+	/** Null reads as every number. */
 	metricSettings: { numbers: string[] } | null;
 }
 

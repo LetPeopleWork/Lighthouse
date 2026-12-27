@@ -105,7 +105,7 @@ const chosenWordsOf = (
 	sectionsOf(draft, templates).find(({ id }) => id === key)?.metricSettings
 		?.numbers ?? [];
 
-/** The numbers the server offers for the metric that this version has a word for; none for one shown as a whole. */
+/** The numbers the server offers for the metric that this version has a word for. */
 export const offeredNumbersOf = (
 	draft: SectionsDraft,
 	templates: IReportTemplates,
@@ -183,8 +183,11 @@ export const moveSection = <TDraft extends SectionsDraft>(
 	if (from < 0 || neighbour === undefined) return draft;
 
 	const sections = [...sectionsOf(draft, templates)];
-	const moved = sections.findIndex(({ id }) => id === key);
-	const passed = sections.findIndex(({ id }) => id === neighbour);
-	[sections[moved], sections[passed]] = [sections[passed], sections[moved]];
+	const movedAt = sections.findIndex(({ id }) => id === key);
+	const passedAt = sections.findIndex(({ id }) => id === neighbour);
+	[sections[movedAt], sections[passedAt]] = [
+		sections[passedAt],
+		sections[movedAt],
+	];
 	return { ...draft, sections };
 };

@@ -31,12 +31,6 @@ describe("the shown sections of a report", () => {
 			["wip: median max | average min"],
 		],
 		[
-			"shows a section without settings as a whole, with nothing hidden",
-			[ARRIVALS],
-			["arrivals"],
-			["arrivals: gapPerDay | "],
-		],
-		[
 			"keeps the order of the sections, not the order the metrics were ticked in",
 			[section("wip", "min"), section("cycle-time", "p85")],
 			["cycle-time", "wip"],

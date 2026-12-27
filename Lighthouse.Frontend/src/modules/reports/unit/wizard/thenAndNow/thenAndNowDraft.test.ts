@@ -373,7 +373,7 @@ describe("reportChangeOf", () => {
 const readingOf = (request: { sections?: IReportSection[] }) =>
 	request.sections?.map(
 		({ id, metricSettings }) =>
-			`${id}: ${metricSettings?.numbers.join(" ") ?? "as a whole"}`,
+			`${id}: ${metricSettings?.numbers.join(" ") ?? "no settings"}`,
 	) ?? "not sent";
 
 describe("the sections the server is asked for", () => {

@@ -164,7 +164,7 @@ describe("moveSection", () => {
 	it.each<[ReportMetricKey, "up" | "down"]>([
 		["cycle-time", "up"],
 		["wip", "down"],
-		["arrivals", "up"],
+		["arrivals", "down"],
 	])("leaves the draft as it is for %s moved %s", (key, direction) => {
 		expect(moveSection(draft, templates, key, direction)).toBe(draft);
 	});

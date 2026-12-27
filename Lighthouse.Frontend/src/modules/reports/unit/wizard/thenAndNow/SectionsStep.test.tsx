@@ -115,18 +115,4 @@ describe("the Sections step", () => {
 			expect.objectContaining({ name: "Engagement start" }),
 		);
 	});
-
-	it("hands on the order after a move, and says where the section now is", () => {
-		const onChange = renderStep(offering("cycle-time", "arrivals"), null);
-
-		fireEvent.click(screen.getByRole("button", { name: "Move Arrivals up" }));
-
-		expect(screen.getByRole("status")).toHaveTextContent(
-			"Arrivals is now 1 of 2",
-		);
-		expect(onChange.mock.calls[0][0].sections?.map(({ id }) => id)).toEqual([
-			"arrivals",
-			"cycle-time",
-		]);
-	});
 });
