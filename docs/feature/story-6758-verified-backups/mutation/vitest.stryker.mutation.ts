@@ -20,6 +20,7 @@ export default defineConfig({
 		// Only the specs that cover the mutated files run; sweeping the whole suite per mutant runs out of node heap.
 		include: [
 			"src/pages/Settings/DatabaseManagement/DatabaseManagementSettings.test.tsx",
+			"src/pages/Settings/DatabaseManagement/DatabaseManagementSettingsBetweenRestores.test.tsx",
 			"src/pages/Settings/DatabaseManagement/restoreQuestion.test.ts",
 			"src/services/Api/DatabaseManagementService.test.ts",
 		],
