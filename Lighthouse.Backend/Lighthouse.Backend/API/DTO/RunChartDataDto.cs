@@ -1,6 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
-using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 
 namespace Lighthouse.Backend.API.DTO
 {
@@ -32,33 +32,12 @@ namespace Lighthouse.Backend.API.DTO
 
         public int[] BlackoutDayIndices { get; }
 
-        public static RunChartDataDto<TWorkItem> From(RunChartData runChartData, Func<WorkItemBase, bool> isBlocked, Func<WorkItemBase, bool, TWorkItem> toDto)
-            => OfDays(runChartData.WorkItemsPerUnitOfTime.Select(bucket => (bucket.Key, bucket.Value.AsEnumerable())), runChartData.BlackoutDayIndices, isBlocked, toDto);
-
-        public static RunChartDataDto<TWorkItem> From(Throughput throughput, int[] blackoutDayIndices, Func<WorkItemBase, bool> isBlocked, Func<WorkItemBase, bool, TWorkItem> toDto)
-            => OfDays(throughput.ItemsPerDay.Select((items, day) => (day, items.AsEnumerable())), blackoutDayIndices, isBlocked, toDto);
-
-        private static RunChartDataDto<TWorkItem> OfDays(IEnumerable<(int Day, IEnumerable<WorkItemBase> Items)> days, int[] blackoutDayIndices, Func<WorkItemBase, bool> isBlocked, Func<WorkItemBase, bool, TWorkItem> toDto)
+        public static RunChartDataDto<TWorkItem> Of(IEnumerable<IReadOnlyList<WorkItemBase>> itemsPerDay, IEnumerable<FlowItem> rows, int[] blackoutDayIndices, Func<FlowItem, TWorkItem> toDto)
         {
-            // The same item occupies one bucket per day it was in progress, and answering "is it
-            // blocked" means evaluating the owner's whole rule set, so a wide range would ask the
-            // same question hundreds of times over.
-            var blockedByItemId = new Dictionary<int, bool>();
-
-            bool IsItemBlocked(WorkItemBase item)
-            {
-                if (!blockedByItemId.TryGetValue(item.Id, out var blocked))
-                {
-                    blocked = isBlocked(item);
-                    blockedByItemId[item.Id] = blocked;
-                }
-
-                return blocked;
-            }
-
-            var itemsPerUnitOfTime = days.ToDictionary(
-                bucket => bucket.Day,
-                bucket => bucket.Items.Select(item => toDto(item, IsItemBlocked(item))).ToList());
+            var dtoOfItem = rows.ToDictionary(row => row.Id, toDto);
+            var itemsPerUnitOfTime = itemsPerDay
+                .Select((items, day) => (day, items))
+                .ToDictionary(bucket => bucket.day, bucket => bucket.items.Select(item => dtoOfItem[item.Id]).ToList());
 
             return new RunChartDataDto<TWorkItem>(itemsPerUnitOfTime, blackoutDayIndices);
         }

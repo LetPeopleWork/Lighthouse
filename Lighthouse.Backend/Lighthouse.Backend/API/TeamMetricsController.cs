@@ -46,14 +46,16 @@ namespace Lighthouse.Backend.API
         private readonly ILighthouseClock clock;
         private readonly IFeatureForecastContext featureForecastContext;
         private readonly UnitsOpenToReaderLookup unitsOpenToReader;
+        private readonly FlowItemReader flowItems;
         private readonly ILogger<TeamMetricsController> logger;
 
 #pragma warning disable S107 // Each constructor parameter is one read capability this route family forwards to; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale, and a later item replaces this controller with the unit controller.
-        public TeamMetricsController(IUnitReader unitReader, IUnitMetrics unitMetrics, ILeafUnitItems leafUnitItems, ISleRisk sleRisk, IWorkOnFeatures workOnFeatures, IChartBlackoutDays chartBlackoutDays, IThroughputViewQuery throughputViewQuery, IBlockedItemService blockedItemService, IBlockedHistoryQuery blockedHistory, IOverTimeHistory overTimeHistory, IWithinSleInfoQuery withinSleInfoQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IFeatureForecastContext featureForecastContext, IConnectionReader connectionReader, UnitsOpenToReaderLookup unitsOpenToReader)
+        public TeamMetricsController(IUnitReader unitReader, IUnitMetrics unitMetrics, ILeafUnitItems leafUnitItems, ISleRisk sleRisk, IWorkOnFeatures workOnFeatures, IChartBlackoutDays chartBlackoutDays, IThroughputViewQuery throughputViewQuery, IBlockedItemService blockedItemService, IBlockedHistoryQuery blockedHistory, IOverTimeHistory overTimeHistory, IWithinSleInfoQuery withinSleInfoQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IFeatureForecastContext featureForecastContext, IConnectionReader connectionReader, UnitsOpenToReaderLookup unitsOpenToReader, FlowItemReader flowItems)
 #pragma warning restore S107
         {
             this.unitReader = unitReader;
             this.unitsOpenToReader = unitsOpenToReader;
+            this.flowItems = flowItems;
             this.connectionReader = connectionReader;
             this.unitMetrics = unitMetrics;
             this.leafUnitItems = leafUnitItems;
@@ -82,8 +84,9 @@ namespace Lighthouse.Backend.API
             {
                 var team = teamOnItsConnection.Team;
                 var throughput = throughputViewQuery.Throughput(team, startDate, endDate, ThroughputView.Named(view));
-                return RunChartDataDto<RunChartWorkItemDto>.From(
-                    throughput, chartBlackoutDays.DayIndices(startDate, endDate), IsBlockedIn(team), RowsOf(teamOnItsConnection));
+                var rows = flowItems.Rows(teamOnItsConnection, throughput.ItemsPerDay.SelectMany(items => items));
+                return RunChartDataDto<RunChartWorkItemDto>.Of(
+                    throughput.ItemsPerDay, rows, chartBlackoutDays.DayIndices(startDate, endDate), row => new RunChartWorkItemDto(row));
             });
         }
 
@@ -100,7 +103,7 @@ namespace Lighthouse.Backend.API
                 var team = teamOnItsConnection.Team;
                 var data = unitMetrics.StartedItems(team, startDate, endDate);
                 data.BlackoutDayIndices = chartBlackoutDays.DayIndices(startDate, endDate);
-                return ToRunChartDataDto(data, teamOnItsConnection);
+                return ToRunChartDataDto(data, flowItems.Rows(teamOnItsConnection, ItemsOf(data)));
             });
         }
 
@@ -121,20 +124,14 @@ namespace Lighthouse.Backend.API
                 // An item still open at the end of the range is aged to that day rather than to today,
                 // the same anchor /wip and the aging chart use. Items that closed inside the range are
                 // also in this chart, on the days they were open, and age does not apply to them.
-                return ToRunChartDataDto(data, teamOnItsConnection, endDate);
+                return ToRunChartDataDto(data, flowItems.RowsOnDay(teamOnItsConnection, ItemsOf(data), DateOnly.FromDateTime(endDate)));
             });
         }
 
-        private RunChartDataDto<RunChartWorkItemDto> ToRunChartDataDto(RunChartData data, TeamOnItsConnection teamOnItsConnection, DateTime? asOf = null)
-            => RunChartDataDto<RunChartWorkItemDto>.From(data, IsBlockedIn(teamOnItsConnection.Team), RowsOf(teamOnItsConnection, asOf));
+        private static IEnumerable<WorkItemBase> ItemsOf(RunChartData data) => data.WorkItemsPerUnitOfTime.Values.SelectMany(items => items);
 
-        // The run chart is typed to the base entity, but a blocked rule set belongs to a team and
-        // is evaluated against that team's own work items.
-        private Func<WorkItemBase, bool> IsBlockedIn(Team team)
-            => item => item is WorkItem workItem && blockedItemService.IsBlocked(workItem, team);
-
-        private Func<WorkItemBase, bool, RunChartWorkItemDto> RowsOf(TeamOnItsConnection teamOnItsConnection, DateTime? asOf = null)
-            => (item, isBlocked) => new RunChartWorkItemDto(item, clock, isBlocked, asOf) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, item) };
+        private static RunChartDataDto<RunChartWorkItemDto> ToRunChartDataDto(RunChartData data, IReadOnlyList<FlowItem> rows)
+            => RunChartDataDto<RunChartWorkItemDto>.Of(data.WorkItemsPerUnitOfTime.OrderBy(day => day.Key).Select(day => day.Value), rows, data.BlackoutDayIndices, row => new RunChartWorkItemDto(row));
 
         [HttpGet("featuresInProgress")]
         public async Task<ActionResult<TeamFeaturesDto>> GetFeaturesInProgress(int teamId, [FromQuery] DateTime asOfDate)

@@ -41,7 +41,8 @@ namespace Lighthouse.Backend.API
         IFeatureForecastContext featureForecastContext,
         IConnectionReader connectionReader,
         ItemSizes itemSizes,
-        UnitsOpenToReaderLookup unitsOpenToReader)
+        UnitsOpenToReaderLookup unitsOpenToReader,
+        FlowItemReader flowItems)
         : ControllerBase
 #pragma warning restore S107
 #pragma warning restore S6960
@@ -61,8 +62,9 @@ namespace Lighthouse.Backend.API
             {
                 var portfolio = portfolioOnItsConnection.Portfolio;
                 var throughput = unitThroughput.Of(portfolio, startDate, endDate);
-                return RunChartDataDto<PortfolioRunChartWorkItemDto>.From(
-                    throughput, chartBlackoutDays.DayIndices(startDate, endDate), IsBlockedIn(portfolio), RowsOf(portfolioOnItsConnection));
+                var rows = flowItems.Rows(portfolioOnItsConnection, throughput.ItemsPerDay.SelectMany(items => items));
+                return RunChartDataDto<PortfolioRunChartWorkItemDto>.Of(
+                    throughput.ItemsPerDay, rows, chartBlackoutDays.DayIndices(startDate, endDate), row => new PortfolioRunChartWorkItemDto(row));
             });
         }
 
@@ -79,7 +81,7 @@ namespace Lighthouse.Backend.API
                 var portfolio = portfolioOnItsConnection.Portfolio;
                 var data = unitMetrics.StartedItems(portfolio, startDate, endDate);
                 data.BlackoutDayIndices = chartBlackoutDays.DayIndices(startDate, endDate);
-                return ToRunChartDataDto(data, portfolioOnItsConnection);
+                return ToRunChartDataDto(data, flowItems.Rows(portfolioOnItsConnection, ItemsOf(data)));
             });
         }
 
@@ -107,20 +109,14 @@ namespace Lighthouse.Backend.API
                 // A Feature still open at the end of the range is aged to that day rather than to today,
                 // the same anchor /wip and the aging chart use. Features that closed inside the range are
                 // also in this chart, on the days they were open, and age does not apply to them.
-                return ToRunChartDataDto(data, portfolioOnItsConnection, endDate);
+                return ToRunChartDataDto(data, flowItems.RowsOnDay(portfolioOnItsConnection, ItemsOf(data), DateOnly.FromDateTime(endDate)));
             });
         }
 
-        private RunChartDataDto<PortfolioRunChartWorkItemDto> ToRunChartDataDto(RunChartData data, PortfolioOnItsConnection portfolioOnItsConnection, DateTime? asOf = null)
-            => RunChartDataDto<PortfolioRunChartWorkItemDto>.From(data, IsBlockedIn(portfolioOnItsConnection.Portfolio), RowsOf(portfolioOnItsConnection, asOf));
+        private static IEnumerable<WorkItemBase> ItemsOf(RunChartData data) => data.WorkItemsPerUnitOfTime.Values.SelectMany(items => items);
 
-        // The run chart is typed to the base entity, but a blocked rule set belongs to a portfolio
-        // and is evaluated against that portfolio's own Features.
-        private Func<WorkItemBase, bool> IsBlockedIn(Portfolio portfolio)
-            => item => item is Feature feature && blockedItemService.IsBlocked(feature, portfolio);
-
-        private Func<WorkItemBase, bool, PortfolioRunChartWorkItemDto> RowsOf(PortfolioOnItsConnection portfolioOnItsConnection, DateTime? asOf = null)
-            => (item, isBlocked) => new PortfolioRunChartWorkItemDto(item, clock, isBlocked, asOf) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, item) };
+        private static RunChartDataDto<PortfolioRunChartWorkItemDto> ToRunChartDataDto(RunChartData data, IReadOnlyList<FlowItem> rows)
+            => RunChartDataDto<PortfolioRunChartWorkItemDto>.Of(data.WorkItemsPerUnitOfTime.OrderBy(day => day.Key).Select(day => day.Value), rows, data.BlackoutDayIndices, row => new PortfolioRunChartWorkItemDto(row));
 
         [HttpGet("wip")]
         public async Task<ActionResult<IEnumerable<FeatureDto>>> GetInProgressFeatures(int portfolioId, [FromQuery] DateTime asOfDate)

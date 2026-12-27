@@ -45,9 +45,19 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.TryAddScoped<IWorkOnFeatures, WorkOnFeatures>();
             services.TryAddScoped<ILeafUnitCreatedItems, LeafUnitCreatedItems>();
             services.TryAddScoped<ILeafUnitThroughputMetrics, LeafUnitThroughputMetrics>();
+            services.TryAddScoped<IBlockedItemService, BlockedItemService>();
+            services.AddTheRowsOfAUnit();
 
             AddTheItemsAndTheCalendar(services);
             AddTheAnswersOfForecasting(services);
+
+            return services;
+        }
+
+        /// <summary>What builds the rows of a unit's items, for a scenario that asks a metrics controller.</summary>
+        public static IServiceCollection AddTheRowsOfAUnit(this IServiceCollection services)
+        {
+            services.TryAddScoped<FlowItemReader>();
 
             return services;
         }

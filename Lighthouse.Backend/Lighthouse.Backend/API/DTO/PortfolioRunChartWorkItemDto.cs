@@ -1,5 +1,4 @@
-using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Platform.Host;
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 
 namespace Lighthouse.Backend.API.DTO
 {
@@ -11,12 +10,11 @@ namespace Lighthouse.Backend.API.DTO
     /// </summary>
     public class PortfolioRunChartWorkItemDto : RunChartWorkItemDto
     {
-        public PortfolioRunChartWorkItemDto(WorkItemBase workItem, ILighthouseClock clock, bool isBlocked, DateTime? asOf = null)
-            : base(workItem, clock, isBlocked, asOf)
+        public PortfolioRunChartWorkItemDto(FlowItem row)
+            : base(row)
         {
-            var feature = workItem as Feature;
-            Size = feature?.Size ?? 0;
-            OwningTeam = feature?.OwningTeam ?? string.Empty;
+            Size = row.Size ?? 0;
+            OwningTeam = row.OwningUnitName ?? string.Empty;
         }
 
         public int Size { get; }

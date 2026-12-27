@@ -1,6 +1,5 @@
 using System.Reflection;
 using System.Reflection.Emit;
-using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Services.Implementation;
 
@@ -87,10 +86,10 @@ namespace Lighthouse.Backend.Tests.Architecture
         public void TheRowsEstimate_IsReadThroughEstimateOf()
         {
             var estimateOf = typeof(EstimateNormalizer).GetMethod(nameof(EstimateNormalizer.EstimateOf))!;
-            var forRow = typeof(WorkItemEstimateDto).GetMethod(nameof(WorkItemEstimateDto.For))!;
+            var forRow = typeof(FlowItemEstimate).GetMethod(nameof(FlowItemEstimate.Of))!;
 
             Assert.That(MethodCalls(forRow, estimateOf), Is.True,
-                "WorkItemEstimateDto.For must read the estimate through EstimateNormalizer.EstimateOf.");
+                "FlowItemEstimate.Of must read the estimate through EstimateNormalizer.EstimateOf.");
         }
 
         private static bool CallsDirectlyOrThroughItsLambdas(MethodInfo method, MethodInfo target)
