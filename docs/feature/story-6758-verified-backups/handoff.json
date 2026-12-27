@@ -83,7 +83,7 @@
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs"
 },
 "expected": "F338",
-"stimulus": "F337",
+"stimulus": "F365",
 "user_result": "F339"
 },
 {
@@ -147,7 +147,7 @@
 "test": "A_backup_changed_in_its_very_first_byte_is_refused_and_nothing_is_changed",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs"
 },
-"expected": "F351",
+"expected": "F366",
 "stimulus": "F350",
 "user_result": "F352"
 },
@@ -227,7 +227,7 @@
 "C": 1,
 "D": 20,
 "E": 10,
-"F": 364,
+"F": 366,
 "K": 13,
 "L": 5,
 "P": 8,
@@ -1613,7 +1613,6 @@
 "F334": "Restore an unchanged backup with another password.",
 "F335": "Failed, code WrongPassword, text \"The password is wrong. Nothing has been changed.\" Nothing is written to the database and its rows are as before.",
 "F336": "The administrator knows to look for the right password and that nothing was lost.",
-"F337": "Restore, with the right password, a backup with one change: a byte of the last segment changed, the end cut off, the last segment removed, a middle segment removed, two segments exchanged, a segment repeated, a segment taken from another backup with the same password, bytes added at the end, a salt byte changed, or cut off inside the header.",
 "F338": "Each time Failed, code BackupChanged, text \"This backup was changed or is damaged. Nothing has been changed.\" Nothing is written to the database and its rows are as before.",
 "F339": "The administrator learns that the file is the problem, not the password, and that nothing was lost.",
 "F34": "No rule for backup passwords; the key derivation cost is raised instead and the documentation advises a long password",
@@ -1629,7 +1628,6 @@
 "F349": "The edited file is refused; it reads as a wrong password because nobody can tell the two apart without the password.",
 "F35": "Quantum-safe encryption where needed and possible: 256-bit symmetric keys. No public-key encryption is involved, so no post-quantum key exchange applies",
 "F350": "Restore a backup whose very first byte was changed.",
-"F351": "Failed, without a code. Nothing is written to the database and its rows are as before.",
 "F352": "The file is refused like any unknown file, and nothing was lost.",
 "F353": "Seal content of 0 and 1 bytes, of one byte under, exactly and one byte over a segment, of exactly two and three segments, and of generated sizes; exchange the result with the independent writer and reader.",
 "F354": "Each side opens what the other sealed to the same bytes. Not written yet and not observed: this test is written together with the product type, as the design says.",
@@ -1644,6 +1642,8 @@
 "F362": "Restore the kept version 1 file with its password.",
 "F363": "The restore completes and hands over the known content. Not written yet and not observed: the kept file is made once by the finished product, as the design says.",
 "F364": "A backup made today still opens in every later version.",
+"F365": "Restore, with the right password, a backup with one change: a byte of the first segment changed, a byte of the last segment changed, the end cut off, the last segment removed, a middle segment removed, two segments exchanged, a segment repeated, a segment taken from another backup with the same password, bytes added at the end, a salt byte changed, or cut off inside the header.",
+"F366": "Failed, without a code, with the text any unknown file gets today, which names password and damage together. Nothing is written to the database and its rows are as before.",
 "F37": "An administrator creates a backup and restores it; the same file, changed in any place, is refused with nothing changed, and a wrong password is told apart from a changed file",
 "F38": "An administrator restores a backup from an older version: Lighthouse warns that it cannot be verified, and restores it after restore anyway",
 "F4": "Two backups made with the same password use different random salts, so work spent on guessing the password of one cannot be reused for the other",

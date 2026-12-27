@@ -132,7 +132,7 @@ P3
 P5
 
 ```text
-Restore, with the right password, a backup with one change: a byte of the last segment changed, the end cut off, the last segment removed, a middle segment removed, two segments exchanged, a segment repeated, a segment taken from another backup with the same password, bytes added at the end, a salt byte changed, or cut off inside the header.
+Restore, with the right password, a backup with one change: a byte of the first segment changed, a byte of the last segment changed, the end cut off, the last segment removed, a middle segment removed, two segments exchanged, a segment repeated, a segment taken from another backup with the same password, bytes added at the end, a salt byte changed, or cut off inside the header.
 ```
 
 ```text
@@ -264,7 +264,7 @@ Restore a backup whose very first byte was changed.
 ```
 
 ```text
-Failed, without a code. Nothing is written to the database and its rows are as before.
+Failed, without a code, with the text any unknown file gets today, which names password and damage together. Nothing is written to the database and its rows are as before.
 ```
 
 ```text

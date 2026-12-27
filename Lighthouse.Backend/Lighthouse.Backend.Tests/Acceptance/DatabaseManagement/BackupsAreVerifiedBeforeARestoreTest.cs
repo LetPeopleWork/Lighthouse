@@ -43,6 +43,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.DatabaseManagement
         private const string ReasonTheHeaderIsNotKnownHere =
             "This backup was changed, is damaged, or was made by a newer version of Lighthouse. Nothing has been changed.";
 
+        // Read as an old backup, a new one decrypts to noise. Its padding is almost always wrong, which gives the first
+        // text; about once in 256 times it fits by chance, and the noise is then refused as no zip, with the second.
+        private static readonly string[] ReasonsAnUnknownFileIsRefused =
+        [
+            "Failed to decrypt the backup file. The password may be incorrect or the file may be corrupted.",
+            "Failed to extract the backup archive. The file may be corrupted or not a valid backup.",
+        ];
+
         // Random data does not compress, so a backup holding this much of it always has at least four full segments.
         private const int IncompressibleBytes = 4 * ReferenceBackupFile.SegmentLength;
 
@@ -62,6 +70,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DatabaseManagement
 
         public enum ChangeToTheFile
         {
+            AByteOfTheFirstSegmentChanged,
             AByteOfTheLastSegmentChanged,
             TheEndCutOff,
             TheWholeLastSegmentCutOff,
@@ -152,6 +161,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DatabaseManagement
             ThenNothingInTheDatabaseChanged();
         }
 
+        [TestCase(ChangeToTheFile.AByteOfTheFirstSegmentChanged)]
         [TestCase(ChangeToTheFile.AByteOfTheLastSegmentChanged)]
         [TestCase(ChangeToTheFile.TheEndCutOff)]
         [TestCase(ChangeToTheFile.TheWholeLastSegmentCutOff)]
@@ -304,6 +314,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DatabaseManagement
 
         private byte[] BackupWith(ChangeToTheFile change) => change switch
         {
+            ChangeToTheFile.AByteOfTheFirstSegmentChanged => WithByteFlippedAt(backup, StartOfSegment(0)),
             ChangeToTheFile.AByteOfTheLastSegmentChanged => WithByteFlippedAt(backup, StartOfTheLastSegment(backup)),
             ChangeToTheFile.TheEndCutOff => backup[..^1],
             ChangeToTheFile.TheWholeLastSegmentCutOff => backup[..StartOfTheLastSegment(backup)],
@@ -455,6 +466,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.DatabaseManagement
                     $"The restore ended {outcome.State}, but the file was changed after it was made. No change to a backup may be restored.");
                 Assert.That(outcome.FailureCode, Is.Null,
                     "A file that shows no known marker and cannot be read must be refused without a failure code.");
+                Assert.That(ReasonsAnUnknownFileIsRefused, Does.Contain(outcome.FailureReason),
+                    "A file that shows no known marker must get the text any unknown file gets. It must not claim that the password is wrong.");
             }
         }
 
