@@ -170,3 +170,15 @@ one chart test: `chart/tests/upgrade-path/backup-restore.sh` restores a backup o
 | Usage-data event | N/A, because this protects a file and is not a feature somebody chooses to use. How often a restore is refused would say something about an installation's incidents, which we do not want to collect. |
 
 Next: DELIVER, when the maintainer starts it. It opens with the sketch review and the rigor profile (proposed: `thorough` for both slices).
+
+## DELIVER
+
+### Maintainer decisions at the start (2026-12-27)
+
+| # | Decision |
+|---|---|
+| V1 | The sketch under "What the user sees" is approved as shown, for S1 and S2: the dialog with its title, text and the buttons Cancel and Restore anyway, the error messages (M7 included), and today's loading state on the pressed button. The dialog cannot be closed while a restore runs (M8). |
+| V2 | Rigor `thorough` for S1 and S2: `opus` for the acceptance designer, the crafter and the architect, `sonnet` for reviewers and the examiner. |
+| V3 | Each slice ends with a refactor and a review. Mutation testing runs once, at the end, on frozen code. |
+| V4 | Each slice is pushed when its gates are green. If `main` moved, it is merged and both stacks are built again before the push. A conflict that is not trivial stops the run. |
+| V5 | S1 and S2 are released together (K6 of the design). |
