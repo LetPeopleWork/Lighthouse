@@ -138,6 +138,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.DatabaseManagement
         }
 
         [Test]
+        public async Task The_question_about_an_old_backup_comes_before_the_one_about_its_unreadable_credentials()
+        {
+            GivenThisInstallationCannotReadTheCredentialsOfTheBackup();
+
+            await WhenTheAdministratorRestores(oldBackup, BackupPassword, Confirmations.None);
+
+            ThenTheRestoreStops("BackupNotVerifiable", ReasonTheBackupCannotBeVerified);
+            ThenNothingInTheDatabaseChanged();
+        }
+
+        [Test]
         public async Task Restoring_an_old_backup_anyway_still_asks_about_credentials_that_cannot_be_read_here()
         {
             GivenThisInstallationCannotReadTheCredentialsOfTheBackup();

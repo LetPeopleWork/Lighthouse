@@ -943,6 +943,32 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>An old backup whose credentials this installation cannot read is restored with its right password and no confirmation.
+</code></pre>
+
+<pre><code>The restore fails with code BackupNotVerifiable and the agreed text, not with the question about the credentials. The database is unchanged.
+</code></pre>
+
+<pre><code>The administrator first reads that the backup cannot be verified, and only then is asked to give up credentials.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/OldBackupsAskBeforeARestoreTest.cs</p>
+
+<p>The_question_about_an_old_backup_comes_before_the_one_about_its_unreadable_credentials</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

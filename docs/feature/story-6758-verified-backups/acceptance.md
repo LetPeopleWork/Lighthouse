@@ -882,6 +882,35 @@ None.
 ###### Obligations
 
 
+##### Covers
+
+P7
+
+```text
+An old backup whose credentials this installation cannot read is restored with its right password and no confirmation.
+```
+
+```text
+The restore fails with code BackupNotVerifiable and the agreed text, not with the question about the credentials. The database is unchanged.
+```
+
+```text
+The administrator first reads that the backup cannot be verified, and only then is asked to give up credentials.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/OldBackupsAskBeforeARestoreTest\.cs
+
+The\_question\_about\_an\_old\_backup\_comes\_before\_the\_one\_about\_its\_unreadable\_credentials
+
+None.
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

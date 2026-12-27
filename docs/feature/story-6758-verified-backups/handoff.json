@@ -483,6 +483,22 @@
 "expected": "F412",
 "stimulus": "F410",
 "user_result": "F407"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"test": "The_question_about_an_old_backup_comes_before_the_one_about_its_unreadable_credentials",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/OldBackupsAskBeforeARestoreTest.cs"
+},
+"expected": "F414",
+"stimulus": "F413",
+"user_result": "F415"
 }
 ]
 },
@@ -491,7 +507,7 @@
 "C": 1,
 "D": 20,
 "E": 10,
-"F": 412,
+"F": 415,
 "K": 13,
 "L": 5,
 "P": 8,
@@ -1958,6 +1974,9 @@
 "F410": "The restore reads old backups and asks about them.",
 "F411": "Only the named files catch a cryptographic failure, and each named file really does.",
 "F412": "Rules and lists name each moved type only in its new place.",
+"F413": "An old backup whose credentials this installation cannot read is restored with its right password and no confirmation.",
+"F414": "The restore fails with code BackupNotVerifiable and the agreed text, not with the question about the credentials. The database is unchanged.",
+"F415": "The administrator first reads that the backup cannot be verified, and only then is asked to give up credentials.",
 "F43": "Guessing cost: PBKDF2-HMAC-SHA-256 with 600000 iterations, six times today's 100000. Source: OWASP Password Storage Cheat Sheet, value for PBKDF2-HMAC-SHA256. .NET 11.0.1 has no memory-hard key derivation: its System.Security.Cryptography holds no Argon2, scrypt or balloon type, and the request for Argon2 (dotnet/runtime issue 19933) is still open. An Argon2 package is not taken: it would put a third-party implementation in the way of every restore for years. Byte 17 leaves room for one later without a new file layout. Accepted iterations on reading: 600000 to 10000000 inclusive. The lower bound keeps a prepared file from lowering the cost, the upper bound keeps it from holding the server.",
 "F45": "New or old is decided by the marker alone. A file that starts with the marker is read only as a new backup and never by the old reader, whatever the request confirms. Any other file goes to the old reader. An old backup starts with 16 random bytes, so taking one for a new backup has a chance of 1 in 2 to the power of 128. A new backup whose marker was changed or removed goes to the old reader and fails there, because the old key is another key: decryption gives noise, and noise is not a zip archive with a directory. It then gets the message old files get today, and no question.",
 "F47": "Working files. Each operation works in one folder made with Directory.CreateTempSubdirectory, which on Linux and macOS only the account of the server can read. Everything in plain form lives inside it: the provider's files, the zip before encryption, the zip after decryption, the unpacked files. The folder is deleted in a finally block on every path, and a deletion that fails is logged as a warning instead of being ignored. This closes a gap of today, where a failed encryption leaves the plain zip in the temp folder. A half-written encrypted file is deleted when writing it fails. The finished encrypted file stays in the temp folder for the download, as today. A server process that is killed can still leave a working folder behind, as today.",
