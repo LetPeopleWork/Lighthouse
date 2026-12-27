@@ -47,7 +47,7 @@ Commits of a slice, in order: (1) oracle and trap tests; (2) pure move of the co
 #### D7
 
 ```text
-Architecture lists are re-keyed to the successor that really has the dependency. A row that splits into two names the same target as before; no successor is listed for something it does not use, and no rule loses a type it covered.
+Architecture lists are re-keyed in two ways. A rule that forbids something to a listed type, and every membership and layout list, names each class that takes over code, also one that does not touch the subject today; so no moved line leaves a rule that covers it now. A list that allows an exception names only the successors that really need it, with the same targets as before.
 ```
 
 #### D8
@@ -1324,15 +1324,15 @@ None.
 #### Public oracle
 
 ```text
-ConnectionHealthService.cs is taken off the list, then TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile reads the production files. Beside it, ConnectionHealthProber runs one pass over two connections of which one fails.
+ConnectionHealthService.cs is taken off the list, then TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile reads the production files. Beside it, ConnectionHealthProber runs one pass over two connections of which the first fails: in its connector, in its claim, or in the save of its verdict.
 ```
 
 ```text
-Before: the list test fails and names ConnectionHealthService.cs, and the pass tests succeed. After: both pass; the healthy connection reads Healthy.
+Before: the list test fails and names ConnectionHealthService.cs, and the pass tests succeed. After: both pass; the second connection reads Healthy.
 ```
 
 ```text
-A pass that shares one database context between connections, or claims outside its guard: the second connection stays Unknown and the pass test fails.
+A claim taken outside the guard: the row where the claim throws fails, the second connection stays Unknown. One database context shared by the pass: the row where the verdict cannot be saved fails the same way.
 ```
 
 ##### Promises
@@ -1370,7 +1370,7 @@ Callers: ConnectionHealthController takes IConnectionHealthQuery and IConnection
 ```
 
 ```text
-Trap, one failed check must not end the pass: held by StaleConnectionHealthPass. Today only host tests prove it. OneConnectionThatFailsDoesNotStopTheOthersTest adds three rows without a host, driven through ConnectionHealthProber, whose name survives the split: a connector that throws, a verdict that cannot be saved (needs its own context), and a pass that starts while the host stops.
+Trap, one failed check must not end the pass: held by StaleConnectionHealthPass. Today only host tests prove it. OneConnectionThatFailsDoesNotStopTheOthersTest adds four rows without a host, driven through ConnectionHealthProber, whose name survives the split: a connector that throws; a claim that throws; a verdict that cannot be saved (needs its own context); a pass that starts while the host stops. In the first three the first connection fails and the second reads Healthy. For the claim, a command interceptor on the harness database makes the first claiming update fail with an exception that is not a DbUpdateException, since the claim itself treats that one as a lost race.
 ```
 
 ```text
@@ -1378,11 +1378,11 @@ ConnectionHealthSingleWriterArchUnitTest today lets ConnectionHealthService depe
 ```
 
 ```text
-Other lists: membership names the three classes and interfaces; the four boundary edges become six rows with the same targets (check: ConnectionSecrets, ICryptoService, the verdict repository and its base; query: the verdict repository and its base); the lists of services with their own records, of repository users and of connection readers name the successors that really use them.
+Other lists. Membership and layout name the three classes and their interfaces. The rule that connections are not read through a repository, and the rule that repositories are asked by name, get one case for each of the three classes. Lists of exceptions name only what needs them: the four boundary edges become six rows with the same targets (check: ConnectionSecrets, ICryptoService, the verdict repository and its base; query: the verdict repository and its base), and the list of services that keep their own records in TrackerIntegrationModuleBoundariesArchUnitTest names check and query. The exemption in DependencySingleDecisionArchUnitTest is about stored Features and generic repositories, which no successor uses: ConnectionHealthService leaves it and nothing takes its place. The two edges in TrackerIntegrationMembershipArchUnitTest name the check.
 ```
 
 ```text
-Tests after the split is green: ConnectionHealthServiceTest is split by class into ConnectionHealthQueryTest, ConnectionHealthCheckTest and StaleConnectionHealthPassTest, a file only for a class that has rows.
+Tests after the split is green: ConnectionHealthServiceTest is split by class into ConnectionHealthQueryTest, ConnectionHealthCheckTest and StaleConnectionHealthPassTest, a file only for a class that has rows. The helper that builds ConnectionHealthCheck gives it a real ConnectionHealthQuery over the same doubles, so no assertion changes.
 ```
 
 ```text
@@ -1390,7 +1390,7 @@ Slow tests, Slice08HealthThatChecksItself, refresh rows. After a check, on a con
 ```
 
 ```text
-Slow tests, Slice08, pass rows: the three trap rows are deleted, the new support file proves them. The other eleven move to ConnectionHealthAtThePortTest through ConnectionHealthProber, on in-process SQLite. The row for two replicas keeps two scopes and the real claim.
+Slow tests, Slice08, pass rows: the rows for a connector that throws, a verdict that cannot be written and a stopping host are deleted, the new support file proves them. The other eleven move to ConnectionHealthAtThePortTest through ConnectionHealthProber, on in-process SQLite. The row for two replicas keeps two scopes and the real claim.
 ```
 
 ```text
@@ -1484,6 +1484,10 @@ The connector throws.
 ```
 
 ```text
+The claim throws.
+```
+
+```text
 The verdict cannot be saved.
 ```
 
@@ -1492,7 +1496,7 @@ The host is stopping: nothing is asked and nothing is reported.
 ```
 
 ```text
-Three distinct ways a check ends without a verdict.
+Four distinct ways a check ends without a verdict.
 ```
 
 ###### Evidence
@@ -1706,7 +1710,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OAuthTokens\/Signin
 Create
 
 ```text
-Changed state, and a provider added by registration.
+A provider added by registration.
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/Connections\/OAuthWireContractTest\.cs
@@ -1714,7 +1718,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/Connections\/OAuthWi
 Create
 
 ```text
-The HTTP answers of connect, callback and disconnect.
+The HTTP answers of connect, callback and disconnect, with the 400 for a changed state.
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/OAuthControllerTest\.cs
@@ -1738,7 +1742,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/OAuthCallback
 Extend
 
 ```text
-Removed when its row has moved.
+Removed: OAuthWireContractTest holds its row.
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/OAuthProviderAbstractionIntegrationTest\.cs
@@ -1917,6 +1921,22 @@ Extend
 Names a type that is split; takes the successor it uses. Assertions unchanged.
 ```
 
+Scripts\/examine\/address\-change\-show\.cs
+
+Extend
+
+```text
+Takes IOAuthSignIn; its output stays the same.
+```
+
+Scripts\/test\-selection\/test\-path\-classifier\.sh
+
+Extend
+
+```text
+Its sample path follows the renamed file.
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
 
 #### Verification
@@ -1925,6 +1945,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshSh
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "FullyQualifiedName~WorkItemRefreshShapeArchUnitTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "(FullyQualifiedName~Tests.Acceptance.OAuthTokens|FullyQualifiedName~TrackerIntegration.Application.OAuth|FullyQualifiedName~WorkTrackingAuthStrategyTest|FullyQualifiedName~JiraOAuthWriteConsentTest|FullyQualifiedName~AdoOAuthWriteConsentTest|FullyQualifiedName~ChangedAddressSignsOutTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "(FullyQualifiedName~OAuthWireContractTest|FullyQualifiedName~Architecture.TrackerIntegration|FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest|FullyQualifiedName~DependencySingleDecisionArchUnitTest|FullyQualifiedName~TestHostUseGuardTest|FullyQualifiedName~TestHostPerFixtureGuardTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
+Scripts/examine/examine-feature address-change-show
 ```
 
 #### Supports
@@ -1938,7 +1959,7 @@ None.
 #### Public oracle
 
 ```text
-OAuthService.cs is taken off the list, then TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile reads the production files. Beside it, two callers in one scope ask for a token that has expired, with the classes registered as the module registers them.
+OAuthService.cs is taken off the list, then TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile reads the production files. Beside it, two callers in one scope, each with a sign-in strategy of its own, ask for a token that has expired, with the classes registered as the module registers them.
 ```
 
 ```text
@@ -1946,7 +1967,7 @@ Before: the list test fails and names OAuthService.cs, and the renewal tests suc
 ```
 
 ```text
-FreshOAuthToken registered as transient: each caller has its own lock, the provider is asked twice and the renewal test fails.
+FreshOAuthToken registered as transient: each strategy gets its own instance with its own lock, the provider is asked twice and the renewal test fails.
 ```
 
 ##### Promises
@@ -1984,11 +2005,11 @@ The refusal for an unknown connection is needed by OAuthSignIn and FreshOAuthTok
 ```
 
 ```text
-Trap, one renewal: FreshOAuthToken is scoped like OAuthService. One instance is proven by OAuthRefreshSingleFlightTest, OAuthCredentialConcurrentLoadTest and OAuthServiceTest. Nothing proves the lifetime. New row in OneRenewalForCallersAtTheSameTimeTest: with the module's own registrations, two callers in one scope cause one renewal, asked through the factory for tracker sign-in, whose name survives.
+Trap, one renewal: FreshOAuthToken is scoped like OAuthService. One instance is proven by OAuthRefreshSingleFlightTest, OAuthCredentialConcurrentLoadTest and OAuthServiceTest. Nothing proves the lifetime. New row in OneRenewalForCallersAtTheSameTimeTest, with the module's own registrations: one scope, and two OAuthBearerAuthStrategy objects, each built with ActivatorUtilities.CreateInstance from that scope, so each resolves its token service for itself. Both ask while the provider holds the first renewal open; the provider is then released and was asked once, and both requests carry the same token.
 ```
 
 ```text
-The lock covers one scope, today and after. Callers in two scopes can each renew; this Story does not change that.
+That row needs no new type name: the strategy takes IOAuthService today and IFreshOAuthToken after the split, and the test names neither. So it is written and approved before the split and never edited. Resolving the strategy from the scope, or through the factory for tracker sign-in, is wrong here: both hand out one scoped strategy with one token service, and a transient registration would go unnoticed. The deliberate break is a transient registration, of IOAuthService before the split and of IFreshOAuthToken after it. The lock covers one scope, today and after; callers in two scopes can each renew, and this Story does not change that.
 ```
 
 ```text
@@ -2000,23 +2021,27 @@ Trap, tokens reach the store in plain text and are protected there once: StoredO
 ```
 
 ```text
-Lists: membership names the successors and SignInConnections; the ICryptoService edge names OAuthSignIn and FreshOAuthToken, the UnreadableSecretException edge FreshOAuthToken; the layout, connection-reader and own-records lists name the successors that use what is listed.
+Lists. Membership and layout name every successor and interface, and SignInConnections. The rule that connections are not read through a repository gets one case each for OAuthSignIn, OAuthCallbackAddress, StoredOAuthGrant, FreshOAuthToken and SignInConnections. Lists of exceptions name only what needs them: the ICryptoService edge names OAuthSignIn and FreshOAuthToken, and the UnreadableSecretException edge names FreshOAuthToken. OAuthService leaves the exemption in DependencySingleDecisionArchUnitTest and nothing takes its place, since no successor uses stored Features or a generic repository.
 ```
 
 ```text
-Tests after the split is green: OAuthServiceTest is split by class into OAuthSignInTest, StoredOAuthGrantTest and FreshOAuthTokenTest. Its create helper goes with each part and builds only that class.
+Tests after the split is green: OAuthServiceTest is split by class into OAuthSignInTest, StoredOAuthGrantTest and FreshOAuthTokenTest. The helper that builds OAuthSignIn gives it a real StoredOAuthGrant and a real OAuthCallbackAddress over the same mocks of the store, the configuration and the request, so the CompleteAsync rows still check the stored credential and no assertion changes.
 ```
 
 ```text
-Slow tests, OAuthControllerIntegrationTest: connect with 200, 401, 403 without premium and 403 without admin right, the redirect after a completed callback, and disconnect with 204 become one HTTP contract test, OAuthWireContractTest, with one host for the class. The rows for an error from the provider and for neither code nor error become unit tests of OAuthController. The callback without a provider in the address is deleted, since the contract row sends exactly that. The unique-index row moves to in-process SQLite. The state after disconnect is deleted, OAuthServiceTest.DisconnectAsync proves it.
+Slow tests, OAuthControllerIntegrationTest. One HTTP contract test, OAuthWireContractTest, with one host for the class, takes: connect with 200, 401, 403 without premium and 403 without admin right; the redirect after a completed callback, with its check that the stored credential is valid; the callback with a changed state, which answers 400 with "invalid state" and stores no credential; and disconnect with 204. The rows for an error from the provider and for neither code nor error become unit tests of OAuthController. The callback without a provider in the address is deleted, since the contract row sends exactly that. The unique-index row moves to in-process SQLite. The state after disconnect is deleted, OAuthServiceTest.DisconnectAsync proves it.
 ```
 
 ```text
-Slow tests, OAuthCallbackCsrfIntegrationTest: a changed state moves to the port with the real state issuer and proves that nothing is stored; the class is deleted. OAuthProviderAbstractionIntegrationTest moves to the port with a stub provider added to the registrations. Their lines leave the host lists.
+Slow tests, OAuthCallbackCsrfIntegrationTest: its only row is the same as the changed-state row of OAuthControllerIntegrationTest. The contract row above keeps both, answer and nothing stored, with the real state issuer; the class is deleted. OAuthProviderAbstractionIntegrationTest moves to the port with a stub provider added to the registrations. Their lines leave the host lists.
 ```
 
 ```text
 Slow tests, OAuthCredentialReadsParityOnBothProvidersTests: protected once and kept byte for byte stay, they are about the stored column. The rows that only find or list credentials are deleted once an in-process row proves each of them.
+```
+
+```text
+Callers outside the backend projects: Scripts/examine/address-change-show.cs starts its sign-in on the service and takes IOAuthSignIn instead. Scripts/test-selection/test-path-classifier.sh names the path of OAuthService.cs as a sample of shared code and names OAuthSignIn.cs instead. The whole of Scripts was searched for the five types; nothing else names the three that are removed.
 ```
 
 ##### Constraints
