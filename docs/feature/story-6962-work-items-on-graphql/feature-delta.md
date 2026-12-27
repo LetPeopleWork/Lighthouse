@@ -46,8 +46,8 @@ Read on the branch of #6963 at `dc25e11db`, whose second slice is not merged yet
 | W2 | **The forecasts shown on items in the lists move here, with the lists.** Forecasting owns the code; #6964 no longer covers them | Confirmed (maintainer, 2026-12-27) |
 | W3 | **The Delivery screens' own data stays on REST until #6961**: Deliveries, Features by id, and the forecast per unit on them. **The dialogs they share with the lists move for them too**: the items below a Feature and the names of parents | Confirmed (maintainer, 2026-12-27) |
 | W4 | **The Features page shows the could-not-load message with Retry**, as the unit lists do | Confirmed (maintainer, 2026-12-27) |
-| W5 | Moving a Feature belongs here, because the lists offer it. The order itself stays with Organisation set-up | Proposed |
-| W6 | One nwdes feature with five slices. Each can be released | Proposed |
+| W5 | Moving a Feature belongs here, because the lists offer it. The order itself stays with Organisation set-up | Confirmed (maintainer, 2026-12-27) |
+| W6 | One nwdes feature with five slices. Each can be released | Confirmed (maintainer, 2026-12-27) |
 
 ## Wave: DISCUSS / Promises
 
@@ -83,7 +83,7 @@ all levels in the database; paging of the lists; removing REST (#6969).
 | UI surface (ADR-271) | N/A, because no screen moves |
 | Improvement backlog | Checked 2026-12-27. #6380 (remaining long constructors) is in progress in its own worktree and may touch `FeaturesController`; no other open item touches this code. Nothing to do first |
 
-## Wave: DESIGN / Decisions (proposed)
+## Wave: DESIGN / Decisions (accepted by the maintainer, 2026-12-27)
 
 | # | Decision | Why |
 |---|---|---|
@@ -203,7 +203,7 @@ over the unit list's rule for "loading" unchanged.
 Every slice starts with behaviour-free commits that move the logic it needs (D4 to D6). The small slices come first, so that the item row, the
 readability rule and the estimate exist before the large one.
 
-| Slice | Delivers | Promises | Rigor (proposed) |
+| Slice | Delivers | Promises | Rigor (accepted, 2026-12-27) |
 |---|---|---|---|
 | **S1** (skeleton) | Refresh History over GraphQL. Brings the module's schema part and the frontend folder | P9 | `standard` |
 | **S2** | The items below a Feature, and the names of parents: in dialogs, Refinement and the work distribution chart. Brings `Item` with its common fields | P4, P10 | `standard` |
@@ -284,6 +284,6 @@ corrections of the text, which are applied. The review read the code; nothing wa
 
 ## Before DELIVER
 
-1. The maintainer accepts the decisions marked as proposed (W5, W6, D1 to D15) and the rigor per slice.
+1. Done: the maintainer accepted the design and the rigor per slice on 2026-12-27.
 2. #6963 is merged up to its second slice at least, and the names in this file are checked against the merged code.
 3. The maintainer says so. The Story stays in `Next` until then.

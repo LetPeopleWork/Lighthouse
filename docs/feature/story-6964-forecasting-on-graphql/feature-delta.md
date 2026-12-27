@@ -41,8 +41,8 @@ Read on the branch of #6963 at `dc25e11db`, whose second slice is not merged yet
 | D2 | **The forecasts shown on items move with the lists in #6962** | Confirmed (maintainer, 2026-12-27) |
 | D3 | So this Story covers the Forecast tab of a leaf unit and asking for a new forecast. #6962 and #6964 can be delivered in any order | Follows from D1 and D2 |
 | D4 | Nothing changes for the user, except that a forecast counts to exactly the day picked (E4) | Confirmed (G5 of the Epic; the exception by the maintainer, 2026-12-27) |
-| D5 | The list of fields for the forecast filter (`forecast-filter/schema`) is a setting and moves with #6966 | Proposed |
-| D6 | One nwdes feature with three slices | Proposed |
+| D5 | The list of fields for the forecast filter (`forecast-filter/schema`) is a setting and moves with #6966 | Confirmed (maintainer, 2026-12-27) |
+| D6 | One nwdes feature with three slices | Confirmed (maintainer, 2026-12-27) |
 
 ## Wave: DISCUSS / Promises
 
@@ -79,7 +79,7 @@ forecasts of new kinds or for other levels; removing REST (#6969).
 | UI surface (ADR-271) | N/A, because the Forecast tab stays on the unit's page |
 | Improvement backlog | Checked 2026-12-27. #6780 (process behaviour chart for Delivery forecasts) is a feature idea, not a step before this. No open improvement item touches this code |
 
-## Wave: DESIGN / Decisions (proposed)
+## Wave: DESIGN / Decisions (accepted by the maintainer, 2026-12-27)
 
 | # | Decision | Why |
 |---|---|---|
@@ -162,7 +162,7 @@ Keeping the last result without a sign that a new one is coming goes against the
 
 Every slice starts with behaviour-free commits that move the calculation it needs (E2).
 
-| Slice | Delivers | Promises | Rigor (proposed) |
+| Slice | Delivers | Promises | Rigor (accepted, 2026-12-27) |
 |---|---|---|---|
 | **S1** (skeleton) | Manual forecast and new item forecast. Brings the frontend folder, the shared hook and days as days (E4) | P1, P2, P3, P5, P6, P7 | `thorough` |
 | **S2** | Backtest and reality check | P1, P4, P10 | `standard` |
@@ -229,6 +229,6 @@ review read the code; nothing was built or run.
 
 ## Before DELIVER
 
-1. The maintainer accepts the decisions marked as proposed (D5, D6, E1 to E3 and E5 to E10) and the rigor per slice.
+1. Done: the maintainer accepted the design and the rigor per slice on 2026-12-27.
 2. #6963 is merged as a whole, because its slice B3 works in the same files, and the names in this file are checked against the merged code.
 3. The maintainer says so. The Story stays in `Next` until then.
