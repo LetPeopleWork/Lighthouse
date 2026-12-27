@@ -308,7 +308,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
             {
                 using var scope = harness.NewScope();
                 var controller = new ApiKeyController(
-                    scope.ServiceProvider.GetRequiredService<IApiKeyService>(),
+                    scope.ServiceProvider.GetRequiredService<IApiKeyManagement>(),
                     scope.ServiceProvider.GetRequiredService<IRbacAdministrationService>())
                 {
                     ControllerContext = new ControllerContext

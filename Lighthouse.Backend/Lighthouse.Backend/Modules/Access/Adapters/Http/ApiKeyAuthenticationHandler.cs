@@ -11,17 +11,17 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.Http
     {
         public const string ApiKeyIdClaimType = ApiKeyPrincipalFactory.ApiKeyIdClaimType;
         public const string ApiKeyHeaderName = "X-Api-Key";
-        private readonly IApiKeyService apiKeyService;
+        private readonly IApiKeyCheck apiKeyCheck;
         private TimeSpan? retryAfter;
 
         public ApiKeyAuthenticationHandler(
             IOptionsMonitor<AuthenticationSchemeOptions> options,
             ILoggerFactory logger,
             UrlEncoder encoder,
-            IApiKeyService apiKeyService)
+            IApiKeyCheck apiKeyCheck)
             : base(options, logger, encoder)
         {
-            this.apiKeyService = apiKeyService;
+            this.apiKeyCheck = apiKeyCheck;
         }
 
         // Answered here, before any route: a challenge goes to the browser sign-in, which would answer 401, and a route open
@@ -61,7 +61,7 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.Http
                 return AuthenticateResult.Fail("Empty API key.");
             }
 
-            var validationResult = await apiKeyService.ValidateApiKeyWithOwnerAsync(apiKey);
+            var validationResult = await apiKeyCheck.ValidateApiKeyWithOwnerAsync(apiKey);
             if (validationResult.RetryAfter is not null)
             {
                 retryAfter = validationResult.RetryAfter;

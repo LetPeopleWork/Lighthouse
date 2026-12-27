@@ -222,7 +222,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         private async Task<string> CreateKeyFor(UserProfile owner, IReadOnlyList<ApiKeyScopeDto>? scope)
         {
             using var scopeOfTheStep = harness.NewScope();
-            var created = await scopeOfTheStep.ServiceProvider.GetRequiredService<IApiKeyService>()
+            var created = await scopeOfTheStep.ServiceProvider.GetRequiredService<IApiKeyManagement>()
                 .CreateApiKeyAsync($"test-key-{Guid.NewGuid():N}", "for the group snapshot tests", owner.Subject, owner.Subject, scope);
             return created.PlainTextKey;
         }
@@ -230,7 +230,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         private async Task<KeyCaller> CallerSignedInWith(string plainTextKey)
         {
             using var scope = harness.NewScope();
-            var validated = await scope.ServiceProvider.GetRequiredService<IApiKeyService>().ValidateApiKeyWithOwnerAsync(plainTextKey);
+            var validated = await scope.ServiceProvider.GetRequiredService<IApiKeyCheck>().ValidateApiKeyWithOwnerAsync(plainTextKey);
             Assert.That(validated.IsValid, Is.True, "WHAT: the key just created did not validate. WHY: the scenario signs in with it. HOW: check the key's hash and salt.");
             return new KeyCaller(harness, ApiKeyPrincipalFactory.Create(validated, "LighthouseApiKey"));
         }

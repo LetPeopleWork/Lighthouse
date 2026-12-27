@@ -12,6 +12,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     {
         public static IReadOnlyList<string> AccessDomain { get; } =
         [
+            "ApiKeyOwner",
             "ApiKeyPrincipalFactory",
             "ApiKeyRightsVerdict",
             "ApiKeyText",
@@ -33,15 +34,17 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         public static IReadOnlyList<string> AccessApplication { get; } =
         [
-            "ApiKeyService",
+            "ApiKeyCheck",
+            "ApiKeyManagement",
             "AuthConfigurationValidator",
             "AuthModeResolver",
             "CallerApiKeyRights",
             "CurrentUserProfileService",
             "EmbedSessionTokenService",
             "FeatureMoveAuthorization",
+            "IApiKeyCheck",
+            "IApiKeyManagement",
             "IApiKeyPermissionStore",
-            "IApiKeyService",
             "IAuthConfigurationValidator",
             "ICurrentUserProfileService",
             "IEmbedSessionTokenRepository",

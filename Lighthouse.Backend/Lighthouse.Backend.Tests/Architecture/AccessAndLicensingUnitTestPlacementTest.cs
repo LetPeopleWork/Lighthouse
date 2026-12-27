@@ -73,22 +73,22 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static IEnumerable<TestCaseData> MadeUpTestTrees()
         {
-            const string leftInAnOldFolder = "Services/Implementation/Auth/ApiKeyServiceTest.cs";
-            const string inItsLayer = $"{AccessFolder}/Application/ApiKeyServiceTest.cs";
+            const string leftInAnOldFolder = "Services/Implementation/Auth/ApiKeyManagementTest.cs";
+            const string inItsLayer = $"{AccessFolder}/Application/ApiKeyManagementTest.cs";
             const string atTheModuleRoot = $"{LicensingFolder}/LicenseServiceTest.cs";
             const string atTheTestRoot = "LicenseVerifierTest.cs";
             const string inTheWrongLayer = $"{AccessFolder}/Application/EffectiveAccessTests.cs";
             const string inTheOtherModule = $"{AccessFolder}/Adapters/Http/LicenseGuardAttributeTest.cs";
             const string anAdapterTestInItsLayer = $"{AccessFolder}/Adapters/Http/RbacGuardAttributeTest.cs";
             const string aDomainTestInItsLayer = $"{AccessFolder}/Domain/EffectiveAccessTest.cs";
-            const string anInterfaceTestInItsLayer = $"{AccessFolder}/Application/IApiKeyServiceTests.cs";
+            const string anInterfaceTestInItsLayer = $"{AccessFolder}/Application/IApiKeyManagementTests.cs";
             const string aLicensingTestInItsLayer = $"{LicensingFolder}/Application/LicenseVerifierTest.cs";
             const string aNameThatOnlyStartsAlike = "Services/Implementation/Forecast/LicenseServicesOverviewTest.cs";
-            const string aHelperThatIsNoTest = "Services/Implementation/ApiKeyServiceLikeHelper.cs";
+            const string aHelperThatIsNoTest = "Services/Implementation/ApiKeyManagementLikeHelper.cs";
             const string aTestOfAnotherContext = "Services/Implementation/ForecastServiceTest.cs";
             const string anIntegrationTest = "API/Integration/LicenseServiceIntegrationTest.cs";
             const string anAcceptanceTest = "Acceptance/Rbac/RbacAdministrationServiceScenarioTest.cs";
-            const string aContractTest = "Contracts/ApiKeyServiceWireContractTest.cs";
+            const string aContractTest = "Contracts/ApiKeyManagementWireContractTest.cs";
             const string anArchitectureTest = "Architecture/LicenseServiceGateTest.cs";
 
             yield return new TestCaseData(new[] { leftInAnOldFolder, inItsLayer }, new[] { leftInAnOldFolder })
@@ -111,7 +111,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             const string deeperInAnOldFolder = "Services/Implementation/Licensing/Keys/AMadeUpKeyReader.cs";
             string[] notInAnOldFolder =
             [
-                $"{AccessFolder}/Application/ApiKeyService.cs",
+                $"{AccessFolder}/Application/ApiKeyManagement.cs",
                 $"{LicensingFolder}/Application/LicenseService.cs",
                 "Services/Implementation/Authentication/AThing.cs",
                 "Services/Interfaces/AuthorizationRules/AThing.cs",
@@ -330,7 +330,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .Select(test => new SubjectTest(test.Path, test.Subject!, FolderOfEachSubject.Value[test.Subject!]))];
 
         // A unit test of a type is a file named after the type, followed by more words starting with a capital letter, and
-        // ending in Test or Tests. The longest such type is the subject, so a test of IApiKeyService is not taken for one
+        // ending in Test or Tests. The longest such type is the subject, so a test of IApiKeyManagement is not taken for one
         // of a shorter name.
         private static string? SubjectOf(string fileTypeName)
         {

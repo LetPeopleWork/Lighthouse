@@ -17,7 +17,7 @@ namespace Lighthouse.Backend.API
     [ApiController]
     [Authorize]
     public class ApiKeyController(
-        IApiKeyService apiKeyService,
+        IApiKeyManagement apiKeyManagement,
         IRbacAdministrationService rbacAdministrationService) : ControllerBase
     {
         private const string InvalidScopeEntry = "API key scope entry is invalid.";
@@ -52,7 +52,7 @@ namespace Lighthouse.Backend.API
             var limits = new List<PermissionRule>();
             foreach (var scopeEntry in request.Scope ?? [])
             {
-                limits.Add(await apiKeyService.ReadAskedEntryAsync(scopeEntry, cancellationToken));
+                limits.Add(await apiKeyManagement.ReadAskedEntryAsync(scopeEntry, cancellationToken));
             }
 
             var verdict = await RightsOfTheCaller().JudgeAsync(limits, cancellationToken);
@@ -69,7 +69,7 @@ namespace Lighthouse.Backend.API
             }
 
             var userName = User.FindFirst(ClaimTypes.Name)?.Value ?? "unknown";
-            var result = await apiKeyService.CreateApiKeyAsync(
+            var result = await apiKeyManagement.CreateApiKeyAsync(
                 request.Name,
                 request.Description ?? string.Empty,
                 userName,
@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.API
                 return Forbid();
             }
 
-            var keys = apiKeyService.GetApiKeysByOwnerSubject(stableSubject);
+            var keys = apiKeyManagement.GetApiKeysByOwnerSubject(stableSubject);
             return Ok(await RightsOfTheCaller().AmongAsync(keys, cancellationToken));
         }
 
@@ -115,7 +115,7 @@ namespace Lighthouse.Backend.API
             }
 
             if (!await CallerMayDeleteAsync(id, stableSubject, cancellationToken)
-                || !await apiKeyService.DeleteApiKey(id, stableSubject))
+                || !await apiKeyManagement.DeleteApiKey(id, stableSubject))
             {
                 return NotFound();
             }
@@ -131,7 +131,7 @@ namespace Lighthouse.Backend.API
                 return true;
             }
 
-            var askedKey = apiKeyService.GetApiKeysByOwnerSubject(ownerSubject).Where(key => key.Id == id);
+            var askedKey = apiKeyManagement.GetApiKeysByOwnerSubject(ownerSubject).Where(key => key.Id == id);
             return (await rights.AmongAsync(askedKey, cancellationToken)).Any();
         }
 

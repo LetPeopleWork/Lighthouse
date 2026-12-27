@@ -57,7 +57,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
         public void Dispose() => scenario.Dispose();
 
         [TestCase("UserWithPermissions", typeof(RbacAdministrationService), TestName = "What a person's rows allow has a home in the Access Domain and whoever needs it asks there")]
-        [TestCase("ApiKeyWithPermissions", typeof(RbacAdministrationService), typeof(ApiKeyService), typeof(ApiKeyController), TestName = "What a key's rows allow has a home in the Access Domain and whoever needs it asks there")]
+        [TestCase("ApiKeyWithPermissions", typeof(RbacAdministrationService), typeof(ApiKeyManagement), typeof(ApiKeyController), TestName = "What a key's rows allow has a home in the Access Domain and whoever needs it asks there")]
         public void What_the_rows_allow_has_a_home_in_the_Access_Domain_and_whoever_needs_it_asks_there(string homeName, params Type[] whoAsks)
         {
             var home = $"{AccessDomainNamespace}.{homeName}";
@@ -342,7 +342,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
             public async Task<ClaimsPrincipal> IsIssuedAKey(string owner, IEnumerable<StoredRow> limits)
             {
                 using var scope = harness.NewScope();
-                var issued = await scope.ServiceProvider.GetRequiredService<IApiKeyService>().CreateApiKeyAsync(
+                var issued = await scope.ServiceProvider.GetRequiredService<IApiKeyManagement>().CreateApiKeyAsync(
                     "report", string.Empty, owner, owner,
                     [.. limits.Select(limit => new ApiKeyScopeDto { Role = limit.Role, ScopeType = limit.ScopeType, ScopeId = limit.ScopeId })]);
 
@@ -397,7 +397,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
             {
                 using var scope = harness.NewScope();
                 Claim[] claims = person is null ? [] : [new Claim("sub", person)];
-                var controller = new ApiKeyController(scope.ServiceProvider.GetRequiredService<IApiKeyService>(), Port(scope))
+                var controller = new ApiKeyController(scope.ServiceProvider.GetRequiredService<IApiKeyManagement>(), Port(scope))
                 {
                     ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(claims, "oidc")) } },
                 };

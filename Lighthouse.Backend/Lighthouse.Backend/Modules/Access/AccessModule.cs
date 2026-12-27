@@ -14,7 +14,8 @@ namespace Lighthouse.Backend.Modules.Access
         {
             serviceCollection.AddScoped<IUserProfileReader, UserProfileReader>();
             serviceCollection.AddScoped<IApiKeyPermissionStore, ApiKeyPermissionStore>();
-            serviceCollection.AddScoped<IApiKeyService, ApiKeyService>();
+            serviceCollection.AddScoped<IApiKeyManagement, ApiKeyManagement>();
+            serviceCollection.AddScoped<IApiKeyCheck, ApiKeyCheck>();
             serviceCollection.AddSingleton<SlowKeyCheckLimit>();
             serviceCollection.AddScoped<IEmbedSessionTokenRepository, EmbedSessionTokenRepository>();
             serviceCollection.AddScoped<IEmbedSessionTokenService, EmbedSessionTokenService>();

@@ -9,17 +9,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Lighthouse.Backend.Modules.Access.Application
 {
-#pragma warning disable S107 // Each parameter is a distinct port or rule the key check needs; bundling them would only hide the count.
-    public class ApiKeyService(
+    public class ApiKeyManagement(
         IApiKeyRepository repository,
         IUserProfileReader userProfileReader,
         IApiKeyPermissionStore apiKeyPermissionStore,
         LighthouseAppContext context,
         IUnitReader units,
-        ILogger<ApiKeyService> logger,
-        TimeProvider timeProvider,
-        SlowKeyCheckLimit slowKeyCheckLimit) : IApiKeyService
-#pragma warning restore S107
+        ILogger<ApiKeyManagement> logger,
+        TimeProvider timeProvider) : IApiKeyManagement
     {
         public async Task<PermissionRule> ReadAskedEntryAsync(ApiKeyScopeDto entry, CancellationToken cancellationToken = default)
         {
@@ -53,7 +50,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             IReadOnlyList<ApiKeyScopeDto>? scope)
         {
             var newKey = ApiKeyText.Make();
-            var ownerProfile = ResolveOwnerProfileBySubject(ownerSubject, userProfileReader.GetAll().ToList());
+            var ownerProfile = ApiKeyOwner.ResolveOwnerProfileBySubject(ownerSubject, userProfileReader.GetAll().ToList());
             var createdAt = timeProvider.GetUtcNow().UtcDateTime;
 
             var apiKey = new ApiKey
@@ -140,7 +137,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             var scopesByKeyId = BuildScopeIndex(apiKeyPermissionStore.GetAll().ToList());
 
             return repository.GetAll()
-                .Where(k => string.Equals(TryResolveOwnerSubject(k, profiles), ownerSubject, StringComparison.Ordinal))
+                .Where(k => string.Equals(ApiKeyOwner.TryResolveOwnerSubject(k, profiles), ownerSubject, StringComparison.Ordinal))
                 .Select(k => new ApiKeyInfo
                 {
                     Id = k.Id,
@@ -186,7 +183,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             }
 
             var profiles = userProfileReader.GetAll().ToList();
-            var resolvedOwnerSubject = TryResolveOwnerSubject(key, profiles);
+            var resolvedOwnerSubject = ApiKeyOwner.TryResolveOwnerSubject(key, profiles);
 
             if (!string.Equals(resolvedOwnerSubject, ownerSubject, StringComparison.Ordinal))
             {
@@ -199,146 +196,6 @@ namespace Lighthouse.Backend.Modules.Access.Application
             repository.Remove(id);
             await repository.Save();
             return true;
-        }
-
-        public async Task<ApiKeyValidationResult> ValidateApiKeyWithOwnerAsync(string plainTextKey)
-        {
-            var (key, wait) = await FindOpenedKeyAsync(ApiKeyText.Read(plainTextKey));
-            if (key is null)
-            {
-                return wait is { } left
-                    ? ApiKeyValidationResult.TooManyAttempts(left)
-                    : new ApiKeyValidationResult { IsValid = false };
-            }
-
-            var profiles = userProfileReader.GetAll().ToList();
-            var ownerProfile = TryResolveOwnerProfile(key, profiles);
-
-            key.LastUsedAt = timeProvider.GetUtcNow().UtcDateTime;
-            if (ownerProfile is not null)
-            {
-                key.OwnerUserProfileId = ownerProfile.Id;
-                key.OwnerSubject = ownerProfile.Subject;
-            }
-
-            await repository.Save();
-
-            if (ownerProfile is null)
-            {
-                logger.LogWarning(
-                    "API key {KeyId} authenticated but owner is unlinked. Requests will use authenticated-read-only baseline until the key is reassigned or revoked",
-                    key.Id);
-
-                return new ApiKeyValidationResult
-                {
-                    IsValid = true,
-                    ApiKeyId = key.Id,
-                    OwnerResolutionState = ApiKeyOwnerResolutionState.Unlinked,
-                };
-            }
-
-            logger.LogDebug(
-                "API key {KeyId} authenticated with resolved owner subject {OwnerSubject}",
-                key.Id,
-                ownerProfile.Subject);
-
-            return new ApiKeyValidationResult
-            {
-                IsValid = true,
-                ApiKeyId = key.Id,
-                OwnerResolutionState = ApiKeyOwnerResolutionState.Resolved,
-                OwnerSubject = ownerProfile.Subject,
-                OwnerDisplayName = ownerProfile.DisplayName,
-                OwnerEmail = ownerProfile.Email,
-            };
-        }
-
-        private async Task<(ApiKey? Opened, TimeSpan? Wait)> FindOpenedKeyAsync(ApiKeyText? sent)
-        {
-            return sent switch
-            {
-                ApiKeyText.WithId withId => (await FindByPublicIdAsync(withId), null),
-                ApiKeyText.WithoutId withoutId => await FindWithoutPublicIdAsync(withoutId),
-                _ => (null, null),
-            };
-        }
-
-        // The fast hash was computed when the text was read, so an unknown ID costs the same hash as a wrong secret.
-        private async Task<ApiKey?> FindByPublicIdAsync(ApiKeyText.WithId sent)
-        {
-            var named = await repository.FindByPublicIdAsync(sent.PublicId);
-            return named?.IsOpenedByDigest(sent.Digest) == true ? named : null;
-        }
-
-        private async Task<(ApiKey? Opened, TimeSpan? Wait)> FindWithoutPublicIdAsync(ApiKeyText.WithoutId sent)
-        {
-            var candidates = await repository.FindByDigestOrWithoutOneAsync(sent.Digest);
-
-            // All fast hashes first: the slow check of a key nobody uses must not run before the right key is found.
-            var openedFast = candidates.FirstOrDefault(key => key.IsOpenedByDigest(sent.Digest));
-            if (openedFast is not null)
-            {
-                return (openedFast, null);
-            }
-
-            // One take for the request, however many keys it is then tried against.
-            var toCheckSlowly = candidates.Where(key => key.NeedsTheSlowCheck).ToList();
-            if (toCheckSlowly.Count > 0 && !slowKeyCheckLimit.TryTake(out var wait))
-            {
-                return (null, wait);
-            }
-
-            return (toCheckSlowly.Find(key => key.TryOpenBySlowCheck(sent.Text, sent.Digest)), null);
-        }
-
-        private static string? TryResolveOwnerSubject(ApiKey apiKey, IReadOnlyList<UserProfile> profiles)
-        {
-            if (!string.IsNullOrWhiteSpace(apiKey.OwnerSubject))
-            {
-                return apiKey.OwnerSubject;
-            }
-
-            return TryResolveOwnerProfile(apiKey, profiles)?.Subject;
-        }
-
-        private static UserProfile? ResolveOwnerProfileBySubject(string ownerSubject, IReadOnlyList<UserProfile> profiles)
-        {
-            return profiles.SingleOrDefault(profile => string.Equals(profile.Subject, ownerSubject, StringComparison.Ordinal));
-        }
-
-        private static UserProfile? TryResolveOwnerProfile(ApiKey apiKey, IReadOnlyList<UserProfile> profiles)
-        {
-            if (apiKey.OwnerUserProfileId.HasValue)
-            {
-                var byId = profiles.SingleOrDefault(profile => profile.Id == apiKey.OwnerUserProfileId.Value);
-                if (byId is not null)
-                {
-                    return byId;
-                }
-            }
-
-            if (!string.IsNullOrWhiteSpace(apiKey.OwnerSubject))
-            {
-                var bySubject = profiles.SingleOrDefault(profile => string.Equals(profile.Subject, apiKey.OwnerSubject, StringComparison.Ordinal));
-                if (bySubject is not null)
-                {
-                    return bySubject;
-                }
-            }
-
-            if (string.IsNullOrWhiteSpace(apiKey.CreatedByUser))
-            {
-                return null;
-            }
-
-            var candidates = profiles
-                .Where(profile =>
-                    string.Equals(profile.DisplayName, apiKey.CreatedByUser, StringComparison.Ordinal)
-                    || string.Equals(profile.Email, apiKey.CreatedByUser, StringComparison.OrdinalIgnoreCase))
-                .DistinctBy(profile => profile.Id)
-                .ToList();
-
-            return candidates.Count == 1 ? candidates[0] : null;
         }
     }
 }

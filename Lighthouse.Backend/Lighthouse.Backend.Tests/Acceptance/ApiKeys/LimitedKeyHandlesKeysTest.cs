@@ -237,7 +237,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         private async Task<ClaimsPrincipal> SignedInWith(string key)
         {
             using var scope = harness.NewScope();
-            var validated = await Keys(scope).ValidateApiKeyWithOwnerAsync(keysByName[key].PlainTextKey);
+            var validated = await KeyCheck(scope).ValidateApiKeyWithOwnerAsync(keysByName[key].PlainTextKey);
             Assert.That(validated.IsValid, Is.True, "WHAT: the key just created did not validate. WHY: the scenario signs in with it. HOW: check the key's hash and salt.");
             return ApiKeyPrincipalFactory.Create(validated, "LighthouseApiKey");
         }
@@ -248,7 +248,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
             foreach (var key in keys)
             {
                 using var scope = harness.NewScope();
-                var validated = await Keys(scope).ValidateApiKeyWithOwnerAsync(keysByName[key].PlainTextKey);
+                var validated = await KeyCheck(scope).ValidateApiKeyWithOwnerAsync(keysByName[key].PlainTextKey);
                 if (validated.IsValid && validated.OwnerSubject == Alex)
                 {
                     signIn.Add(key);
@@ -324,6 +324,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
             context.SaveChanges();
         }
 
-        private static IApiKeyService Keys(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<IApiKeyService>();
+        private static IApiKeyManagement Keys(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<IApiKeyManagement>();
+
+        private static IApiKeyCheck KeyCheck(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<IApiKeyCheck>();
     }
 }

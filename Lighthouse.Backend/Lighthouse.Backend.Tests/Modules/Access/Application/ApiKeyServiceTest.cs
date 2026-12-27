@@ -22,9 +22,10 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         private Mock<IApiKeyRepository> repositoryMock;
         private Mock<IUserProfileReader> userProfileReaderMock;
         private Mock<IApiKeyPermissionStore> apiKeyPermissionStoreMock;
-        private Mock<ILogger<ApiKeyService>> loggerMock;
+        private Mock<ILogger<ApiKeyManagement>> loggerMock;
         private LighthouseAppContext context;
-        private ApiKeyService subject;
+        private ApiKeyManagement subject;
+        private ApiKeyCheck keyCheck;
         private readonly FakeTimeProvider time = new(TheClocksInstant);
 
         private static readonly DateTimeOffset TheClocksInstant = new(2026, 3, 14, 9, 30, 0, TimeSpan.Zero);
@@ -40,7 +41,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             repositoryMock = new Mock<IApiKeyRepository>();
             userProfileReaderMock = new Mock<IUserProfileReader>();
             apiKeyPermissionStoreMock = new Mock<IApiKeyPermissionStore>();
-            loggerMock = new Mock<ILogger<ApiKeyService>>();
+            loggerMock = new Mock<ILogger<ApiKeyManagement>>();
+            var keyCheckLogger = loggerMock.As<ILogger<ApiKeyCheck>>();
             context = new LighthouseAppContext(
                 new DbContextOptionsBuilder<LighthouseAppContext>()
                     .UseInMemoryDatabase(Guid.NewGuid().ToString())
@@ -50,13 +52,18 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                 Mock.Of<ILogger<LighthouseAppContext>>());
             userProfileReaderMock.Setup(r => r.GetAll()).Returns([]);
             apiKeyPermissionStoreMock.Setup(r => r.GetAll()).Returns([]);
-            subject = new ApiKeyService(
+            subject = new ApiKeyManagement(
                 repositoryMock.Object,
                 userProfileReaderMock.Object,
                 apiKeyPermissionStoreMock.Object,
                 context,
                 Mock.Of<IUnitReader>(),
                 loggerMock.Object,
+                time);
+            keyCheck = new ApiKeyCheck(
+                repositoryMock.Object,
+                userProfileReaderMock.Object,
+                keyCheckLogger.Object,
                 time,
                 SlowKeyCheckLimits.WithTheBuiltInNumbers(time));
         }
@@ -101,7 +108,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             repositoryMock.Setup(r => r.FindByDigestOrWithoutOneAsync(It.IsAny<string>())).ReturnsAsync([key]);
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
 
-            await subject.ValidateApiKeyWithOwnerAsync(plainText);
+            await keyCheck.ValidateApiKeyWithOwnerAsync(plainText);
 
             using (Assert.EnterMultipleScope())
             {
@@ -334,7 +341,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
             userProfileReaderMock.Setup(r => r.GetAll()).Returns(profiles);
 
-            var result = await subject.ValidateApiKeyWithOwnerAsync(plainText);
+            var result = await keyCheck.ValidateApiKeyWithOwnerAsync(plainText);
 
             using (Assert.EnterMultipleScope())
             {
@@ -357,7 +364,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
             userProfileReaderMock.Setup(r => r.GetAll()).Returns([]);
 
-            var result = await subject.ValidateApiKeyWithOwnerAsync(plainText);
+            var result = await keyCheck.ValidateApiKeyWithOwnerAsync(plainText);
 
             using (Assert.EnterMultipleScope())
             {
@@ -449,7 +456,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
             userProfileReaderMock.Setup(r => r.GetAll()).Returns(OwnerCandidates());
 
-            var result = await subject.ValidateApiKeyWithOwnerAsync(plainText);
+            var result = await keyCheck.ValidateApiKeyWithOwnerAsync(plainText);
 
             using (Assert.EnterMultipleScope())
             {
@@ -468,7 +475,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
             userProfileReaderMock.Setup(r => r.GetAll()).Returns(OwnerCandidates());
 
-            await subject.ValidateApiKeyWithOwnerAsync(plainText);
+            await keyCheck.ValidateApiKeyWithOwnerAsync(plainText);
 
             using (Assert.EnterMultipleScope())
             {
@@ -498,7 +505,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
             userProfileReaderMock.Setup(r => r.GetAll()).Returns([]);
 
-            await subject.ValidateApiKeyWithOwnerAsync(plainText);
+            await keyCheck.ValidateApiKeyWithOwnerAsync(plainText);
 
             loggerMock.Verify(
                 x => x.Log(
@@ -520,7 +527,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
             userProfileReaderMock.Setup(r => r.GetAll()).Returns([profile]);
 
-            await subject.ValidateApiKeyWithOwnerAsync(plainText);
+            await keyCheck.ValidateApiKeyWithOwnerAsync(plainText);
 
             loggerMock.Verify(
                 x => x.Log(

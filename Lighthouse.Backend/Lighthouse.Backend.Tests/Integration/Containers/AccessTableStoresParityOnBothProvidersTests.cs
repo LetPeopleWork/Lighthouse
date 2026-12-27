@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
     /// User profiles and API-key permission rows are read and written through named ports. On SQLite and on
     /// Postgres alike, the whole-table reads must give every stored row with the profiles tracked, added
     /// permission rows must be read back with their key, one save must write the pending key of another table
-    /// too, and a restricted key created through the API-key service must be stored with exactly its rows, or,
+    /// too, and a restricted key created through ApiKeyManagement must be stored with exactly its rows, or,
     /// when its rows are refused, with neither the key nor any row, leaving the next create in the same request
     /// clean.
     /// </summary>
@@ -387,13 +387,13 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             {
                 using var request = provider.CreateScope();
 
-                await ApiKeyServiceOf(request).CreateApiKeyAsync(name, string.Empty, "Ada", Owner, scope);
+                await ApiKeyManagementOf(request).CreateApiKeyAsync(name, string.Empty, "Ada", Owner, scope);
             }
 
             public async Task<Exception?> AdaCreatesAKeyAndTheCreateFails(string name, IReadOnlyList<ApiKeyScopeDto> scope)
             {
                 using var request = provider.CreateScope();
-                var keys = ApiKeyServiceOf(request);
+                var keys = ApiKeyManagementOf(request);
 
                 return await CaptureFailure(() => keys.CreateApiKeyAsync(name, string.Empty, "Ada", Owner, scope));
             }
@@ -401,7 +401,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             public async Task AdaCreatesAKeyAfterARefusedOneInTheSameRequest((string Name, IReadOnlyList<ApiKeyScopeDto> Scope) refused, (string Name, IReadOnlyList<ApiKeyScopeDto> Scope) next)
             {
                 using var request = provider.CreateScope();
-                var keys = ApiKeyServiceOf(request);
+                var keys = ApiKeyManagementOf(request);
                 refusal.OnTheNextSave();
 
                 await CaptureFailure(() => keys.CreateApiKeyAsync(refused.Name, string.Empty, "Ada", Owner, refused.Scope));
@@ -432,22 +432,22 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 }
             }
 
-            private static IApiKeyService ApiKeyServiceOf(IServiceScope request)
+            private static IApiKeyManagement ApiKeyManagementOf(IServiceScope request)
             {
                 var readerContract = ContractOf(ReaderContract);
                 var storeContract = ContractOf(StoreContract);
 
                 Assert.That(
-                    typeof(ApiKeyService).GetConstructors().Single().GetParameters().Select(parameter => parameter.ParameterType),
+                    typeof(ApiKeyManagement).GetConstructors().Single().GetParameters().Select(parameter => parameter.ParameterType),
                     Has.Member(readerContract).And.Member(storeContract),
                     $"The API-key service does not take {ReaderContract} and {StoreContract}. It must read profiles and keep permission rows through the named ports and no longer through the generic repository, with the store on the one context of its transaction.");
 
-                return request.ServiceProvider.GetRequiredService<IApiKeyService>();
+                return request.ServiceProvider.GetRequiredService<IApiKeyManagement>();
             }
 
             private static Type ContractOf(string contractName)
             {
-                var contract = typeof(ApiKeyService).Assembly.GetType(contractName);
+                var contract = typeof(ApiKeyManagement).Assembly.GetType(contractName);
 
                 Assert.That(contract, Is.Not.Null, $"The port {contractName} does not exist yet. User profiles and API-key permissions must be read and written through named ports; create the contract in the Access application with only the members the callers use.");
 
@@ -457,7 +457,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             private static object PortOf(IServiceScope scope, string contractName, string adapterName)
             {
                 var contract = ContractOf(contractName);
-                var adapter = typeof(ApiKeyService).Assembly.GetType(adapterName);
+                var adapter = typeof(ApiKeyManagement).Assembly.GetType(adapterName);
 
                 using (Assert.EnterMultipleScope())
                 {

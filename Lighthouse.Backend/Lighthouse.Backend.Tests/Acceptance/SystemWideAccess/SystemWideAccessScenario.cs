@@ -208,7 +208,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
         public async Task<ObjectResult?> AsksForAKey(ClaimsPrincipal person, UserRole role, int teamId)
         {
             using var scope = harness.NewScope();
-            var keys = new Mock<IApiKeyService>(MockBehavior.Strict);
+            var keys = new Mock<IApiKeyManagement>(MockBehavior.Strict);
             keys.ReadsEntriesAsTheServiceDoes();
             var controller = new ApiKeyController(keys.Object, scope.ServiceProvider.GetRequiredService<IRbacAdministrationService>())
             {

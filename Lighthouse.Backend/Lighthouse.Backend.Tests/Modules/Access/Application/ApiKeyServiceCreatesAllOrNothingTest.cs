@@ -72,7 +72,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         public async Task A_key_that_could_not_be_created_leaves_nothing_behind_for_the_next_key_created_in_the_same_request()
         {
             using var request = services.CreateScope();
-            var keys = request.ServiceProvider.GetRequiredService<IApiKeyService>();
+            var keys = request.ServiceProvider.GetRequiredService<IApiKeyManagement>();
             permissionRowsFail.OnTheNextSave();
             await Assert.ThrowsAsync<InvalidOperationException>(async () => await keys.CreateApiKeyAsync("Team 3 reader", "", "Ada", Owner, ViewerOn(PermissionScopeType.Team, 3)));
 
@@ -106,7 +106,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         private async Task<ApiKeyCreationResult> WhenAdaCreatesAKey(string name, IReadOnlyList<ApiKeyScopeDto> scope)
         {
             using var request = services.CreateScope();
-            return await request.ServiceProvider.GetRequiredService<IApiKeyService>().CreateApiKeyAsync(name, "", "Ada", Owner, scope);
+            return await request.ServiceProvider.GetRequiredService<IApiKeyManagement>().CreateApiKeyAsync(name, "", "Ada", Owner, scope);
         }
 
         private void ThenNoKeyAndNoPermissionRowIsStored()

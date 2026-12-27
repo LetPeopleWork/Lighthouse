@@ -4,7 +4,7 @@ using Lighthouse.Backend.Modules.Access.Domain;
 
 namespace Lighthouse.Backend.Modules.Access.Application
 {
-    public interface IApiKeyService
+    public interface IApiKeyManagement
     {
         /// <summary>
         /// Creates a new API key. Returns the result including the plaintext key (shown only once).
@@ -36,10 +36,5 @@ namespace Lighthouse.Backend.Modules.Access.Application
         /// Deletes an API key by ID if owned by the given subject. Returns false if not found or not owned by the subject.
         /// </summary>
         Task<bool> DeleteApiKey(int id, string ownerSubject);
-
-        /// <summary>
-        /// Validates a plaintext API key and returns owner resolution details for authentication.
-        /// </summary>
-        Task<ApiKeyValidationResult> ValidateApiKeyWithOwnerAsync(string plainTextKey);
     }
 }
