@@ -169,7 +169,7 @@ The refusal is logged as an error of the server
 P8
 
 ```text
-A client that accepts Brotli asks marked fields and one without the mark: on the query, on the unit, on an item, inside a fragment, and in the one of two operations that it names
+A client that accepts Brotli asks marked fields and one without the mark: first on the query, on the unit, inside an inline fragment on an item, in a fragment that only another fragment of the chosen second operation uses, and as the last field of the chosen operation between two marked ones
 ```
 
 ```text

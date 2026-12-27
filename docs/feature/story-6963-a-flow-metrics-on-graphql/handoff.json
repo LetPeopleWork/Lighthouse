@@ -104,7 +104,7 @@
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/OnlyMarkedAnswersAreCompressedTest.cs"
 },
 "expected": "F600",
-"stimulus": "F599",
+"stimulus": "F618",
 "user_result": "F601"
 },
 {
@@ -394,7 +394,7 @@
 "C": 2,
 "D": 17,
 "E": 14,
-"F": 617,
+"F": 618,
 "K": 12,
 "L": 5,
 "P": 9,
@@ -6818,7 +6818,6 @@
 "F596": "REST and GraphQL are wrong in the same way",
 "F597": "No refusal, and every unit gets the answer REST gives for it alone",
 "F598": "The units are read one after the other",
-"F599": "A client that accepts Brotli asks marked fields and one without the mark: on the query, on the unit, on an item, inside a fragment, and in the one of two operations that it names",
 "F6": "A moved chart whose data cannot be loaded says so as it does today, and the other charts still show",
 "F60": "POST /api/graphql: Query.unit(level, number) { flowMetrics(from, to) flowMetricsOn(day) }. In tests the same schema is asked in process.",
 "F600": "The answer is sent as it is",
@@ -6840,6 +6839,7 @@
 "F615": "The tab asks GraphQL for the filtered view and shows its total; REST is not asked",
 "F616": "The filter works on the tab as before",
 "F617": "The items behind the filtered bars are the unfiltered ones",
+"F618": "A client that accepts Brotli asks marked fields and one without the mark: first on the query, on the unit, inside an inline fragment on an item, in a fragment that only another fragment of the chosen second operation uses, and as the last field of the chosen operation between two marked ones",
 "F62": "IUnitReader of Organisation set-up, IConnectionReader of Tracker integration, IBlockedItemService of Work Items, IRbacAdministrationService of Access through the UnitRead declaration",
 "F63": "Adapters/GraphQl to Application to Domain and Contracts. API to Application. Forecasting to Flow metrics' Contracts, never back. Modules to Platform/Host for the compression mark. Frontend: pages to the module's entry; the module to components, hooks, models, services, utils and, until part B, the pages it came from.",
 "F64": "The caller may not read the unit: code not-allowed, no numbers",

@@ -32,16 +32,18 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             $"{{ unit(level: 1, number: 7) {{ unmarkedOnUnit flowMetrics({FromTo}) {{ throughput {{ total }} }} }} }}";
 
         private const string UnmarkedOnItem =
-            $"{{ unit(level: 1, number: 7) {{ flowMetrics({FromTo}) {{ throughput {{ total items {{ name unmarkedOnItem }} }} }} }} }}";
+            $"{{ unit(level: 1, number: 7) {{ flowMetrics({FromTo}) {{ throughput {{ total items {{ name ... on FlowItem {{ unmarkedOnItem }} }} }} }} }} }}";
 
-        private const string UnmarkedInFragment =
-            $"query Rows {{ unit(level: 1, number: 7) {{ flowMetrics({FromTo}) {{ throughput {{ ...rows }} }} }} }} fragment rows on ItemsPerDay {{ total items {{ name unmarkedOnItem }} }}";
+        private const string MarkedTotals =
+            $"query Totals {{ unit(level: 1, number: 7) {{ flowMetrics({FromTo}) {{ arrivals {{ total }} }} }} }}";
 
-        private const string TwoMarkedQuestions =
-            $"query Totals {{ unit(level: 1, number: 7) {{ flowMetrics({FromTo}) {{ arrivals {{ total }} }} }} }} {AllMarked}";
+        private const string UnmarkedInNestedFragment =
+            $"{MarkedTotals} query Rows {{ unit(level: 1, number: 7) {{ flowMetrics({FromTo}) {{ throughput {{ ...rows }} }} }} }} fragment rows on ItemsPerDay {{ total items {{ ...names }} }} fragment names on FlowItem {{ name unmarkedOnItem }}";
 
-        private const string MarkedNextToUnmarked =
-            $"query Unmarked {{ unmarkedOnQuery unit(level: 1, number: 7) {{ flowMetrics({FromTo}) {{ throughput {{ total }} }} }} }} {AllMarked}";
+        private const string TwoMarkedQuestions = $"{MarkedTotals} {AllMarked}";
+
+        private const string UnmarkedBetweenMarked =
+            $"{MarkedTotals} query Unmarked {{ unit(level: 1, number: 7) {{ flowMetrics({FromTo}) {{ throughput {{ total }} }} }} unmarkedOnQuery }} {AllMarked}";
 
         private IServiceCollection registrations = new ServiceCollection();
 
@@ -63,8 +65,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
         [TestCase(UnmarkedOnQuery)]
         [TestCase(UnmarkedOnUnit)]
         [TestCase(UnmarkedOnItem)]
-        [TestCase(UnmarkedInFragment)]
-        [TestCase(MarkedNextToUnmarked, "Unmarked")]
+        [TestCase(UnmarkedInNestedFragment, "Rows")]
+        [TestCase(UnmarkedBetweenMarked, "Unmarked")]
         public async Task One_field_without_the_mark_keeps_the_whole_answer_uncompressed(string question, string? operationName = null)
         {
             await GivenTheAddressWithCompression(switchedOn: true);
