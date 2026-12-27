@@ -29,6 +29,7 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
         private ConcurrentDictionary<UpdateKey, UpdateStatus> updateStatuses;
         private DatabaseManagementService subject;
         private Mock<ISeeder> seederMock;
+        private Mock<ILogger<DatabaseManagementService>> loggerMock;
 
         private static readonly DateTimeOffset BackupInstant = new(2026, 7, 27, 23, 30, 0, TimeSpan.Zero);
 
@@ -79,7 +80,7 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
             gate = new DatabaseMaintenanceGate(new InProcessUpdateStatusStore(updateStatuses, Clocks.SystemUtc));
             tracker = new DatabaseOperationTracker();
 
-            var loggerMock = new Mock<ILogger<DatabaseManagementService>>();
+            loggerMock = new Mock<ILogger<DatabaseManagementService>>();
             subject = new DatabaseManagementService(
                 providerMock.Object,
                 gate,
@@ -481,10 +482,61 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(Directory.Exists(restored.BackupWorkingDirectory), Is.False, "backup working directory");
-                Assert.That(File.Exists(restored.ArtifactPath + ".tmp"), Is.False, "unencrypted intermediate zip");
-                Assert.That(Directory.Exists(restored.RestoreWorkingDirectory), Is.False, "restore working directory");
+                Assert.That(Directory.Exists(restored.BackupWorkingDirectory), Is.False, "folder with the copied database and the plain zip");
+                Assert.That(Directory.Exists(restored.RestoreWorkingDirectory), Is.False, "folder with the opened zip and the unpacked files");
             }
+        }
+
+        [Test]
+        public async Task CreateBackup_ProviderFailsAfterWritingItsFile_LeavesNoWorkingFolder()
+        {
+            var contentFolder = GivenAProviderThatWritesItsFileAndThen(_ => throw new InvalidOperationException("Disk full"));
+
+            await subject.CreateBackup(Password);
+
+            Assert.That(Directory.Exists(Path.GetDirectoryName(contentFolder())), Is.False,
+                "The copy of the database stayed behind in plain form. Delete the working folder on every path, also when the backup fails.");
+        }
+
+        [Test]
+        public async Task CreateBackup_WorkingFolderCannotBeDeleted_KeepsTheReasonOfTheFailureAndLogsAWarning()
+        {
+            GivenAProviderThatWritesItsFileAndThen(folder =>
+            {
+                Directory.Delete(Path.GetDirectoryName(folder)!, recursive: true);
+                throw new InvalidOperationException("Disk full");
+            });
+
+            var status = await subject.CreateBackup(Password);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(status.FailureReason, Is.EqualTo("Disk full"));
+                loggerMock.Verify(logger => logger.Log(
+                    LogLevel.Warning,
+                    It.IsAny<EventId>(),
+                    It.Is<It.IsAnyType>((message, _) => message.ToString()!.Contains("Could not delete the working folder")),
+                    It.IsAny<DirectoryNotFoundException>(),
+                    It.IsAny<Func<It.IsAnyType, Exception?, string>>()), Times.Once);
+            }
+        }
+
+        [Test]
+        [Platform(Exclude = "Win", Reason = "Windows has no such file modes; there the temp folder itself belongs to the account.")]
+        public async Task CreateBackup_KeepsTheCopiedDatabaseWhereOnlyTheAccountOfTheServerCanReadIt()
+        {
+            UnixFileMode? mode = null;
+            GivenAProviderThatWritesItsFileAndThen(folder =>
+            {
+                if (!OperatingSystem.IsWindows())
+                {
+                    mode = File.GetUnixFileMode(Path.GetDirectoryName(folder)!);
+                }
+            });
+
+            await subject.CreateBackup(Password);
+
+            Assert.That(mode, Is.EqualTo(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute));
         }
 
         [Test]
@@ -636,12 +688,90 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
             Assert.That(thrown.Message, Is.EqualTo($"Backup artifact for operation {backup.OperationId} not found."));
         }
 
+        [Test]
+        public async Task CreateBackup_KeepsThePlainZipInTheWorkingFolder()
+        {
+            var contentFolder = GivenAProviderThatWritesItsFileAndThen(_ => { });
+            var zipsSeen = new List<string>();
+            loggerMock.Setup(logger => logger.Log(
+                    It.IsAny<LogLevel>(),
+                    It.IsAny<EventId>(),
+                    It.IsAny<It.IsAnyType>(),
+                    It.IsAny<Exception?>(),
+                    It.IsAny<Func<It.IsAnyType, Exception?, string>>()))
+                .Callback(() => zipsSeen.AddRange(ZipsBeside(contentFolder())));
+
+            await subject.CreateBackup(Password);
+
+            Assert.That(zipsSeen, Is.Not.Empty,
+                "The zip that is not encrypted yet was not in the working folder. Anywhere else other accounts can read it, and it stays behind when the backup fails.");
+        }
+
+        [Test]
+        public async Task RestoreBackup_KeepsTheOpenedZipInTheWorkingFolder()
+        {
+            using var upload = new UploadThatWatchesForAZip(ReferenceBackupFile.Write(ZipWithEntry("lighthouse.db"), Password));
+
+            var status = await subject.RestoreBackup(upload, Password);
+
+            Assert.That(status.State, Is.EqualTo(DatabaseOperationState.Completed), status.FailureReason);
+            Assert.That(async () => await upload.ZipCreatedInTheWorkingFolder.WaitAsync(TimeSpan.FromSeconds(10)), Throws.Nothing,
+                "The decrypted zip was not made in the working folder. Anywhere else other accounts can read it, and it stays behind when the restore fails.");
+        }
+
+        private static string[] ZipsBeside(string contentFolder)
+        {
+            var workingFolder = Path.GetDirectoryName(contentFolder);
+
+            return Directory.Exists(workingFolder) ? Directory.GetFiles(workingFolder, "*.zip") : [];
+        }
+
+        // The product deletes the opened zip before it calls anybody, so only watching the folder shows that it was there.
+        // The folder's name is known from the file the upload is copied into.
+        private sealed class UploadThatWatchesForAZip(byte[] file) : MemoryStream(file)
+        {
+            private readonly TaskCompletionSource zipCreated = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            private FileSystemWatcher? watcher;
+
+            public Task ZipCreatedInTheWorkingFolder => zipCreated.Task;
+
+            public override Task CopyToAsync(Stream destination, int bufferSize, CancellationToken cancellationToken)
+            {
+                watcher = new FileSystemWatcher(Path.GetDirectoryName(((FileStream)destination).Name)!, "*.zip");
+                watcher.Created += (_, _) => zipCreated.TrySetResult();
+                watcher.EnableRaisingEvents = true;
+
+                return base.CopyToAsync(destination, bufferSize, cancellationToken);
+            }
+
+            protected override void Dispose(bool disposing)
+            {
+                watcher?.Dispose();
+                base.Dispose(disposing);
+            }
+        }
+
+        private Func<string> GivenAProviderThatWritesItsFileAndThen(Action<string> next)
+        {
+            var contentFolder = string.Empty;
+            providerMock.Setup(p => p.CreateBackup(It.IsAny<string>()))
+                .Returns<string>(async folder =>
+                {
+                    contentFolder = folder;
+                    await File.WriteAllTextAsync(Path.Combine(folder, "lighthouse.db"), "database bytes");
+                    next(folder);
+                    return "lighthouse.db";
+                });
+
+            return () => contentFolder;
+        }
+
         private sealed record RoundTrip(
             DatabaseOperationStatus Restore,
             Dictionary<string, string> Files,
             string BackupWorkingDirectory,
             string RestoreWorkingDirectory,
-            string ArtifactPath,
             DatabaseOperationState? StateWhileBackingUp,
             DatabaseOperationState? StateWhileRestoring);
 
@@ -652,7 +782,7 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
             providerMock.Setup(p => p.CreateBackup(It.IsAny<string>()))
                 .Returns<string>(async directory =>
                 {
-                    backupDirectory = directory;
+                    backupDirectory = Path.GetDirectoryName(directory)!;
                     stateWhileBackingUp = subject.GetCapabilityStatus().ActiveOperation?.State;
                     await File.WriteAllTextAsync(Path.Combine(directory, "lighthouse.db"), "database bytes");
                     Directory.CreateDirectory(Path.Combine(directory, "nested"));
@@ -680,17 +810,15 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
             Assert.That(backup.State, Is.EqualTo(DatabaseOperationState.Completed), backup.FailureReason);
 
             using var copy = new MemoryStream();
-            string artifactPath;
-            using (var artifact = (FileStream)subject.GetBackupArtifact(backup.OperationId))
+            await using (var artifact = subject.GetBackupArtifact(backup.OperationId))
             {
-                artifactPath = artifact.Name;
                 await artifact.CopyToAsync(copy);
             }
 
             copy.Position = 0;
             var restore = await subject.RestoreBackup(copy, Password);
 
-            return new RoundTrip(restore, files, backupDirectory, restoreDirectory, artifactPath, stateWhileBackingUp, stateWhileRestoring);
+            return new RoundTrip(restore, files, backupDirectory, restoreDirectory, stateWhileBackingUp, stateWhileRestoring);
         }
 
         private static byte[] ZipWithEntry(string entryName)

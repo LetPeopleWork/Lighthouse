@@ -25,7 +25,17 @@ Creates an encrypted snapshot of the current database and downloads it to your m
 
 **Keep your password safe.** It is required to restore the backup later. Lighthouse does not store it anywhere and there is no recovery mechanism if you lose it.
 
-The backup file is AES-256 encrypted (PBKDF2 key derivation, SHA-256, 100 000 iterations). It contains all database content plus a `manifest.json` with metadata (provider name, creation date, app version).
+**Use a long password.** Somebody who gets hold of the file can try as many passwords as they like, and the password is the only thing that stops them. Lighthouse sets no rule for its length. Several random words, or a password from a password manager, are a good choice.
+
+The backup contains all database content plus a `manifest.json` with metadata (provider name, creation date, app version). It is protected like this:
+
+- It is encrypted with AES-256-GCM, which also shows any later change to the content.
+- The key is made from your password with PBKDF2 (SHA-256, 600 000 iterations) and a random salt. Every backup has its own salt, so guessing the password of one backup does not help with another.
+
+The file name ends in `.zip`, but a zip program cannot open the file. Only Lighthouse can, with the password.
+
+{: .important }
+> **An older version of Lighthouse cannot open a new backup.** Versions from before this format was introduced answer that the password may be incorrect or the file may be corrupted. If you may need to go back to an older version, keep the backup you made with that version. Backups made by older versions still restore here.
 
 {: .note }
 > **The backup does not contain this installation's encryption key.** The credentials stored in your Connections (tokens, OAuth sign-ins) are encrypted with that key, so only an installation that uses the same key can read them after a restore. See [Encryption](encryption.html) for where the key lives and how to move it.
@@ -43,7 +53,15 @@ Replaces the current database with the contents of a previously created backup f
 
 All running forecasts and background updates are paused until the restart completes.
 
-If the wrong password is supplied the operation fails immediately with an error — no data is changed.
+**Lighthouse checks the whole backup before it changes anything.** If the check fails, the restore stops, your current data stays as it is, and the page shows one of these messages:
+
+| Message | What to do |
+|---|---|
+| The password is wrong. Nothing has been changed. | Enter the password that was used when this backup was created. |
+| This backup was changed or is damaged. Nothing has been changed. | Use another copy of the file, or another backup. The password is not the problem. |
+| This backup was changed, is damaged, or was made by a newer version of Lighthouse. Nothing has been changed. | If the backup comes from a newer version, update Lighthouse and restore again. Otherwise use another copy or another backup. |
+
+A backup from an older version of Lighthouse cannot be checked like this, because its file does not show whether it was changed. If it cannot be read, one message covers a wrong password and a damaged file.
 
 **Before it changes anything, Lighthouse checks the backup's stored credentials.** If the backup holds credentials and this installation's encryption key can read none of them (typically a backup from another installation), the restore stops, nothing is changed, and a dialog explains why. You then have two choices:
 

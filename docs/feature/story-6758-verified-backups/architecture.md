@@ -1924,4 +1924,4 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 ## ADRs
 
-- 019 Backups are sealed in a versioned format with a salt of their own and are verified in full before a restore — Proposed
+- 019 Backups are sealed in a versioned format with a salt of their own and are verified in full before a restore — Accepted

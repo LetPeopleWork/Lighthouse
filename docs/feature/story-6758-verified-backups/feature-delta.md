@@ -170,3 +170,23 @@ one chart test: `chart/tests/upgrade-path/backup-restore.sh` restores a backup o
 | Usage-data event | N/A, because this protects a file and is not a feature somebody chooses to use. How often a restore is refused would say something about an installation's incidents, which we do not want to collect. |
 
 Next: DELIVER, when the maintainer starts it. It opens with the sketch review and the rigor profile (proposed: `thorough` for both slices).
+
+## DELIVER
+
+### Maintainer decisions at the start (2026-12-27)
+
+| # | Decision |
+|---|---|
+| V1 | The sketch under "What the user sees" is approved as shown, for S1 and S2: the dialog with its title, text and the buttons Cancel and Restore anyway, the error messages (M7 included), and today's loading state on the pressed button. The dialog cannot be closed while a restore runs (M8). |
+| V2 | Rigor `thorough` for S1 and S2: `opus` for the acceptance designer, the crafter and the architect, `sonnet` for reviewers and the examiner. |
+| V3 | Each slice ends with a refactor and a review. Mutation testing runs once, at the end, on frozen code. |
+| V4 | Each slice is pushed when its gates are green. If `main` moved, it is merged and both stacks are built again before the push. A conflict that is not trivial stops the run. |
+| V5 | S1 and S2 are released together (K6 of the design). |
+
+### Slice S1 (built 2026-12-27)
+
+- Accepted by its review in round 2. Round 1 found that a backup whose very last write fails left a half-written file behind.
+- The scenarios keep comparing the failure code as text, although D15 lets the last refactor type it. Changing an approved test file
+  needs a new approval, and the text comparison proves the same.
+- Checked on a running Lighthouse: unchanged backups bring the data back; 19 kinds of change are refused with nothing changed.
+- The browser test restores old files whose password only CI has, so it runs there and not on this machine.

@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         // The backup archive is unlocked with a password the operator types, not with a key from the ring,
         // so nothing on the secret read path passes through here and this catch cannot absorb an unreadable
         // secret. It is named rather than pattern-matched so that a second one has to be argued for.
-        private const string BackupArchiveReader = "Platform/DatabaseManagement/DatabaseManagementService.cs";
+        private const string BackupArchiveReader = "Platform/DatabaseManagement/OldBackupFile.cs";
 
         // The certificate for HTTPS is a file that the operator supplies and unlocks with its own password.
         // .NET reports a wrong password and a file that is no certificate only by throwing, and the start has to
