@@ -105,7 +105,7 @@ const chosenWordsOf = (
 	sectionsOf(draft, templates).find(({ id }) => id === key)?.metricSettings
 		?.numbers ?? [];
 
-/** The numbers the server offers for the metric that this version has a word for; none for one shown as a whole. */
+/** The numbers the server offers for the metric that this version has a word for. */
 export const offeredNumbersOf = (
 	draft: SectionsDraft,
 	templates: IReportTemplates,
@@ -160,3 +160,34 @@ export const changedSectionsOf = ({
 	sections,
 }: SectionsDraft): { sections?: IReportSection[] } =>
 	sections === null ? {} : { sections };
+
+/** The sections the step lists, in the report's order: every one this version has a panel for, shown or not. */
+export const listedMetricsOf = (
+	draft: SectionsDraft,
+	templates: IReportTemplates,
+): ReportMetricKey[] =>
+	sectionsOf(draft, templates)
+		.map(({ id }) => id as ReportMetricKey)
+		.filter((key) => panelFor(key) !== undefined);
+
+/** The draft with a section one listed place higher or lower; from then on every section is sent, in that order. */
+export const moveSection = <TDraft extends SectionsDraft>(
+	draft: TDraft,
+	templates: IReportTemplates,
+	key: ReportMetricKey,
+	direction: "up" | "down",
+): TDraft => {
+	const listed = listedMetricsOf(draft, templates);
+	const from = listed.indexOf(key);
+	const neighbour = listed[from + (direction === "up" ? -1 : 1)];
+	if (from < 0 || neighbour === undefined) return draft;
+
+	const sections = [...sectionsOf(draft, templates)];
+	const movedAt = sections.findIndex(({ id }) => id === key);
+	const passedAt = sections.findIndex(({ id }) => id === neighbour);
+	[sections[movedAt], sections[passedAt]] = [
+		sections[passedAt],
+		sections[movedAt],
+	];
+	return { ...draft, sections };
+};

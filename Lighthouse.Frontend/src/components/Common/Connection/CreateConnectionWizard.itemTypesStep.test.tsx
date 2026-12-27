@@ -210,6 +210,12 @@ const chooseAndConfigure = async (
 
 const nextButton = () => screen.getByRole("button", { name: /^Next$/ });
 
+/** The step shows its heading before it reports its types as ready, and only then can Next be clicked. */
+const goOnFromTheTypes = async (user: ReturnType<typeof userEvent.setup>) => {
+	await waitFor(() => expect(nextButton()).toBeEnabled());
+	await user.click(nextButton());
+};
+
 const chipOf = (type: string) => {
 	const chip = screen.getByText(type).closest(".MuiChip-root");
 	if (!(chip instanceof HTMLElement)) {
@@ -309,7 +315,7 @@ describe("CreateConnectionWizard item types step", () => {
 		await screen.findByRole("heading", { name: STEP_TITLE });
 
 		await user.click(within(chipOf("Bug")).getByTestId("CancelIcon"));
-		await user.click(nextButton());
+		await goOnFromTheTypes(user);
 		await user.type(
 			await screen.findByLabelText("Connection Name"),
 			"Jira prod",
@@ -354,7 +360,7 @@ describe("CreateConnectionWizard item types step", () => {
 			expect(screen.queryByRole("textbox", { name: "Type" })).toBeNull(),
 		);
 		expect(chipOf("Initiative")).toBeInTheDocument();
-		await user.click(nextButton());
+		await goOnFromTheTypes(user);
 		await user.type(
 			await screen.findByLabelText("Connection Name"),
 			"Jira prod",
@@ -382,7 +388,7 @@ describe("CreateConnectionWizard item types step", () => {
 		await chooseAndConfigure(user, "Jira");
 		await screen.findByRole("heading", { name: STEP_TITLE });
 
-		await user.click(nextButton());
+		await goOnFromTheTypes(user);
 		await user.type(
 			await screen.findByLabelText("Connection Name"),
 			"Jira prod",

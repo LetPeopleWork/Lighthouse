@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application.Metrics
 
         public override string Key => MetricKey;
 
-        public override OfferedSection Offered { get; } = OfferedSection.WithoutAChoice(MetricKey);
+        public override OfferedSection Offered { get; } = new(MetricKey, [Total, PerDay], [Total, PerDay]);
 
         protected override Dictionary<string, CapturedValue> ValuesOver(ReportOwner owner, ReportWindow window)
         {

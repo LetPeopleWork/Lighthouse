@@ -3,6 +3,7 @@ import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
 	act,
+	getConfig,
 	type RenderResult,
 	screen,
 	waitFor,
@@ -648,6 +649,7 @@ interface FramePrint {
 
 let theFrameWatch: MutationObserver | undefined;
 let framePrints: FramePrint[] = [];
+const whoHearsAFramePrint = new Set<() => void>();
 
 type FramesWindow = Window & typeof globalThis;
 
@@ -694,6 +696,7 @@ const standInForTheFramesPrint = (
 		}
 		const print: FramePrint = { frame, stillThereWhenPrintReturned: undefined };
 		framePrints.push(print);
+		for (const hear of whoHearsAFramePrint) hear();
 		if (dialog === "closes before print returns") {
 			frameWindow.dispatchEvent(new frameWindow.Event("afterprint"));
 		}
@@ -778,6 +781,7 @@ const forgetThePrintFrames = () => {
 	theFrameWatch?.disconnect();
 	theFrameWatch = undefined;
 	framePrints = [];
+	whoHearsAFramePrint.clear();
 	for (const frame of thePrintFrames()) frame.remove();
 };
 
@@ -799,15 +803,54 @@ export const theFramesPage = (): HTMLElement => {
 	return page as HTMLElement;
 };
 
+/**
+ * Waits until the condition holds, asking again whenever `listen` hears that something happened. Preparing a PDF reads
+ * and draws whole reports, which has no time of its own on a busy machine, so only the test's own limit ends the wait.
+ */
+const onceItHolds = (
+	holds: () => boolean,
+	listen: (ask: () => void) => () => void,
+): Promise<void> =>
+	getConfig().asyncWrapper(
+		() =>
+			new Promise<void>((resolve) => {
+				if (holds()) {
+					resolve();
+					return;
+				}
+				const stopListening = listen(() => {
+					if (!holds()) return;
+					stopListening();
+					resolve();
+				});
+			}),
+	);
+
 /** Waits until the export's frame has asked for its print dialog as often as given. */
-export const theFramesHavePrinted = (
+export const theFramesHavePrinted = async (
 	frames: ReturnType<typeof aPrintFrameBrowser>,
 	times = 1,
-) => waitFor(() => expect(frames.timesAFramePrinted()).toBe(times));
+): Promise<void> => {
+	await onceItHolds(
+		() => frames.timesAFramePrinted() >= times,
+		(ask) => {
+			whoHearsAFramePrint.add(ask);
+			return () => whoHearsAFramePrint.delete(ask);
+		},
+	);
+	expect(frames.timesAFramePrinted()).toBe(times);
+};
 
 /** Waits until no print frame is left in the page. */
-export const everyPrintFrameIsGone = () =>
-	waitFor(() => expect(thePrintFrames()).toHaveLength(0));
+export const everyPrintFrameIsGone = (): Promise<void> =>
+	onceItHolds(
+		() => thePrintFrames().length === 0,
+		(ask) => {
+			const watch = new MutationObserver(ask);
+			watch.observe(document.body, { childList: true, subtree: true });
+			return () => watch.disconnect();
+		},
+	);
 
 // --- The app's error snackbar ---
 
@@ -854,6 +897,17 @@ export const theStylesOfThePage = () =>
 /** What the page tells a renderer about itself: "true" only once everything it prints is in. */
 export const renderReadiness = (): string | undefined =>
 	thePrintPageIfDrawn()?.dataset.renderReady;
+
+/**
+ * Loads the code of the print pages, which the app fetches only when one is opened. Call it before the tests of a
+ * file, or its first test spends the time it waits for the page on loading that code.
+ */
+export const theCodeOfThePrintPagesIsLoaded = async (): Promise<void> => {
+	await Promise.all([
+		import("../modules/reports/unit/print/ReportPrintPage"),
+		import("../modules/reports/unit/print/ReportsPrintPage"),
+	]);
+};
 
 export const thePrintPageIsReady = () =>
 	waitFor(() => expect(renderReadiness()).toBe("true"));

@@ -15,10 +15,16 @@ interface AsksAgain {
 	readonly forTheFailedPart: () => void;
 }
 
+/** What went wrong reading the report and its notes; the notes are asked for only once the report is in, so its error comes first. */
+interface ReadErrors {
+	readonly ofTheReport: unknown;
+	readonly ofTheNotes: unknown;
+}
+
 /** What a failed page says, and whether Retry is offered: never for a report that asking again will not change. */
 export const failureLookOf = (
 	state: PrintPageState,
-	reportError: unknown,
+	errors: ReadErrors,
 	askAgain: AsksAgain,
 ): FailureLook => {
 	switch (state) {
@@ -34,7 +40,9 @@ export const failureLookOf = (
 			};
 		case "failedFinal":
 			return {
-				message: finalFailureOf(reportError) ?? THE_REPORT_COULD_NOT_BE_LOADED,
+				message:
+					finalFailureOf(errors.ofTheReport ?? errors.ofTheNotes) ??
+					THE_REPORT_COULD_NOT_BE_LOADED,
 			};
 		default:
 			return {};

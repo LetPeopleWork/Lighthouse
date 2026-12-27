@@ -18,7 +18,6 @@ import ThenStep from "./thenAndNow/ThenStep";
 import {
 	lengthOf,
 	nameOf,
-	newReportForOwnersOf,
 	newReportOf,
 	newThenAndNowDraft,
 	reportChangeOf,
@@ -107,7 +106,7 @@ export const reportTypes: {
 		forOwners: {
 			newDraft: newThenAndNowDraft,
 			windowPresets: [30, 90, 180],
-			toNewReport: newReportForOwnersOf,
+			toNewReport: newReportOf,
 		},
 	},
 };

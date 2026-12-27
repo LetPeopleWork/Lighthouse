@@ -5,6 +5,8 @@ import {
 	ownerOfReport,
 	ownerPathOf,
 	ownerReportQueryKeysOf,
+	printedNotesQueryKeyOf,
+	reportNotesQueryKeyOf,
 	reportPathOf,
 	reportQueryKeyOf,
 	reportsPathOf,
@@ -57,4 +59,33 @@ describe("a report's owner", () => {
 			expect(reportWindowPresetsFor(owner)).toEqual(presets);
 		},
 	);
+});
+
+describe("the cache entry of a report's notes", () => {
+	it.each([
+		["another report", team, 15],
+		["the same number on another level", unitRightAboveTheTeams, 14],
+	])("is not shared with %s", (_, owner, reportId) => {
+		expect(reportNotesQueryKeyOf(owner, reportId)).not.toEqual(
+			reportNotesQueryKeyOf(team, 14),
+		);
+	});
+
+	it.each([
+		["another report", team, 15],
+		["the same number on another level", unitRightAboveTheTeams, 14],
+		["another unit", { level: 1, id: 8 }, 14],
+	])("is not shared with %s in a PDF either", (_, owner, reportId) => {
+		expect(printedNotesQueryKeyOf(owner, reportId)).not.toEqual(
+			printedNotesQueryKeyOf(team, 14),
+		);
+	});
+
+	it("lies below the entry of its report, so it is dropped with it", () => {
+		const ofTheReport = reportQueryKeyOf(team, 14);
+
+		expect(
+			reportNotesQueryKeyOf(team, 14).slice(0, ofTheReport.length),
+		).toEqual(ofTheReport);
+	});
 });

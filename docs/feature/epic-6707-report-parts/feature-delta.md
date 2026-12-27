@@ -29,7 +29,7 @@ sections come, and whether the notes are printed.
 | P2 | Cycle Time, Throughput, WIP and Work Item Age let the user choose which of their numbers are shown | Confirmed (sketch) |
 | P3 | Existing reports look the same until someone changes their sections. Editing something else, such as the name, changes no section | Confirmed (sketch) |
 | P4 | A shown section shows at least one number | Confirmed (sketch) |
-| P5 | Arrivals has no choice of numbers at first: its panel reads as a whole, started against finished | Confirmed (sketch) |
+| P5 | Arrivals has no choice of numbers at first: its panel reads as a whole, started against finished | Confirmed (sketch); **replaced 2026-12-26 evening** by V10 |
 | P6 | Sections move with "move up" and "move down" | Confirmed (R10, sketch) |
 | P7 | Notes can be printed. Author names are printed too, and can be left out | Confirmed |
 | P8 | No items behind a number and no last-day comparison | Confirmed (R19, R20) |
@@ -448,6 +448,48 @@ comes after this Epic. Anything in reports that would get in its way is fixed he
 - `ReportQueries`, `ReportCommands` and `ReportBulkCommands` have seven constructor parameters, the most the rule allows. This
   Epic adds none to them and adds no S107 suppression. If a change needs an eighth, the class is split here.
 
+**After trying S1 (maintainer, 2026-12-26 evening).** "It's not easy to see which setting belongs to which section", and "arrivals
+have no settings at all? a bit strange no?"
+
+| # | Decision |
+|---|---|
+| V10 | Arrivals gets a choice of numbers too. This replaces P5 |
+| V11 | The Sections step keeps its layout and gets lines between the rows and a smaller gap between a section and its numbers. No boxes and no chips: Epic #6299 may rethink the step |
+| V12 | Both are built **as part of S2**, decided after reading the design of Epic #6299, which reuses this step's order buttons and settings. No Story of their own. They improve S1's Story #6956, which stays Resolved until S2 is pushed and green; then #6956 and #6957 close together |
+| V13 | The row, sketch approved: name, its numbers close beside it, up and down at the right, a line between sections. On a narrow screen the numbers go below the name, between the same two lines. It is built as one row that #6299 can take over; a "settings" button like #6299's is not needed here |
+| V14 | Arrivals offers "Total" and "Per day", both on at first. "Per day" shows or hides Arrivals per day and Throughput per day together, because they are compared with each other. The gap always stays. Reports from before keep showing everything |
+| V15 | Replaces the second half of V8 for the rest of this Epic (2026-12-27): if `origin/main` has moved before a push, the run may merge or rebase. It merges, builds both stacks and tests what both sides touched before pushing. It never forces a push, and a real conflict still stops the run |
+
+```
+[x] Cycle Time      [ ] 95th [x] 85th [ ] 70th [x] 50th    [^][v]
+-----------------------------------------------------------------
+[x] Throughput      [x] Total [x] Per day                  [^][v]
+-----------------------------------------------------------------
+[x] WIP             [ ] Average [x] Median [ ] Min [x] Max [^][v]
+-----------------------------------------------------------------
+[ ] Work Item Age                                          [^][v]
+-----------------------------------------------------------------
+[x] Arrivals        [x] Total [x] Per day                  [^][v]
+```
+
+The Arrivals panel with only "Total": "Total started 99" and "0.30 more started than finished per day".
+
+"Not shown, but got worse" still never names Arrivals: only its gap counts as better or worse, and the gap is always shown.
+
+### Resume here (2026-12-26 evening)
+
+S1 is pushed (`5de7e2fdf`) and its CI is green. S2's tests were approved in round 2 (`3b2dcab31`) **before** V12 to V14, so they are
+not the last word: Arrivals now sends numbers. They are not pushed, because they are red until S2 is built. Next steps:
+
+1. Fetch and merge `origin/main` (two commits with documents only, on 2026-12-26).
+2. Bring the design record of S2 up to V12 to V14, and correct what still says Arrivals has no choice: ADR-299 and
+   `docs/reports/thenandnow.md`. S2 now also has a small backend part.
+3. Change the tests: S2's own, and those of S1 that send or read Arrivals without numbers (S1's approved files need their approval
+   renewed). See them fail, then a review on `haiku`.
+4. Craft on `sonnet`, after updating the brief `.nwave/6707-s2-cr.md`. Then refactoring (the three small helpers that
+   `ReportSectionOrder.test.tsx` shares with `ReportSections.test.tsx` are merged there), review, mutation run, gates, push.
+5. S3.
+
 ## Wave: DELIVER / Found on the way
 
 | Slice | What | Outcome |
@@ -457,4 +499,5 @@ comes after this Epic. Anything in reports that would get in its way is fixed he
 | S1 | `openapi/v1.json` grows after all, by the sections on the usage-data event, which is a REST request | Reports keep their REST answers and requests unchanged |
 | S1 | Three refusals have a text that was in no sketch (unknown number, unknown section, a section named twice) | The screen never causes them. The maintainer sees the texts at the end of the run |
 | S1 | Older than this Epic: no test notices a wrong "was it sent" answer in `usageDataReporter.ts`, so opened reports could be miscounted | Left open, for the maintainer to schedule |
-| S1 | Older than this Epic: `resolvedThenDays` in `thenAndNowDraft.ts` is used by its own tests only, and the fallback sentences of `reportRefusalCopy.ts` have no test | Goes into the refactoring after S3, which covers the whole feature |
+| S1 | Older than this Epic: `resolvedThenDays` in `thenAndNowDraft.ts` is used by its own tests only, and the fallback sentences of `reportRefusalCopy.ts` have no test | Done in the refactoring of S3: the function is gone, the sentences have a test |
+| S3 | The design had the PDF read the notes into the same cache entry as the screen. A note added, changed or deleted on screen while the PDF is prepared marks that entry as new, so an older list could be printed. An export also dimmed the notes on screen, and hid them when its read failed | The PDF reads the notes into an entry of its own |

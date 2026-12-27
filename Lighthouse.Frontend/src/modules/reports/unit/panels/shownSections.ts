@@ -11,6 +11,8 @@ export interface PanelSection {
 	readonly panel: ReportPanelDefinition;
 	readonly shown: readonly ReportPanelLine[];
 	readonly hidden: readonly ReportPanelLine[];
+	/** The keys of the panel's choices the section shows. */
+	readonly chosen: readonly string[];
 }
 
 /** A shown metric only a later version knows how to draw. */
@@ -35,15 +37,21 @@ export const shownSectionsOf = ({
 			if (key === undefined) return [];
 			const panel = panelFor(key);
 			if (panel === undefined) return [{ key, panel: null }];
-			// A section without settings, such as Arrivals, offers no choice: its panel reads as a whole.
+			const choices = panel.choices.map((choice) => choice.key);
+			// A section without settings was never narrowed, so it shows every choice.
+			const chosen = choices.filter(
+				(choice) => metricSettings?.numbers.includes(choice) ?? true,
+			);
+			// Only what can be chosen can be left out; any other judged line is always shown.
 			const isShown = ({ key: number }: ReportPanelLine) =>
-				metricSettings === null || metricSettings.numbers.includes(number);
+				chosen.includes(number) || !choices.includes(number);
 			return [
 				{
 					key,
 					panel,
 					shown: panel.changeLines.filter(isShown),
 					hidden: panel.changeLines.filter((line) => !isShown(line)),
+					chosen,
 				},
 			];
 		},

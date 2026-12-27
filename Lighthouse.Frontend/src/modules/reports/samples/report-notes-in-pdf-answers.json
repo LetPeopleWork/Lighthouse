@@ -1,0 +1,460 @@
+{
+	"withNames": {
+		"data": {
+			"unit": {
+				"report": {
+					"report": {
+						"id": 4,
+						"name": "Notes with names",
+						"templateKey": "then-and-now",
+						"createdOn": "2026-09-01",
+						"concurrencyToken": "11111111-1111-1111-1111-111111111111",
+						"shownMetricKeys": [
+							"wip"
+						],
+						"notesInPdf": "WITH_NAMES",
+						"sections": [
+							{
+								"id": "cycle-time",
+								"metricSettings": {
+									"numbers": [
+										"p95",
+										"p85",
+										"p70",
+										"p50"
+									]
+								}
+							},
+							{
+								"id": "throughput",
+								"metricSettings": {
+									"numbers": [
+										"total",
+										"perDay"
+									]
+								}
+							},
+							{
+								"id": "wip",
+								"metricSettings": {
+									"numbers": [
+										"average",
+										"median",
+										"min",
+										"max"
+									]
+								}
+							},
+							{
+								"id": "work-item-age",
+								"metricSettings": {
+									"numbers": [
+										"average",
+										"median",
+										"min",
+										"max"
+									]
+								}
+							},
+							{
+								"id": "arrivals",
+								"metricSettings": {
+									"numbers": [
+										"total",
+										"perDay"
+									]
+								}
+							}
+						],
+						"thenAndNow": {
+							"thenWindow": {
+								"start": "2026-06-01",
+								"end": "2026-06-30",
+								"lengthDays": 30
+							},
+							"nowWindow": {
+								"start": "2026-09-03",
+								"end": "2026-10-02",
+								"lengthDays": 30
+							},
+							"thenRebuildable": true,
+							"metrics": [
+								{
+									"key": "wip",
+									"atThen": [
+										{
+											"number": "average",
+											"value": 2.4,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "median",
+											"value": 4,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "min",
+											"value": 1,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "max",
+											"value": 6,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									],
+									"atNow": [
+										{
+											"number": "average",
+											"value": 0,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "median",
+											"value": 0,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "min",
+											"value": 0,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "max",
+											"value": 0,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									]
+								}
+							]
+						}
+					},
+					"refusal": null
+				}
+			}
+		}
+	},
+	"withoutNames": {
+		"data": {
+			"unit": {
+				"report": {
+					"report": {
+						"id": 5,
+						"name": "Notes without names",
+						"templateKey": "then-and-now",
+						"createdOn": "2026-09-01",
+						"concurrencyToken": "11111111-1111-1111-1111-111111111111",
+						"shownMetricKeys": [
+							"wip"
+						],
+						"notesInPdf": "WITHOUT_NAMES",
+						"sections": [
+							{
+								"id": "cycle-time",
+								"metricSettings": {
+									"numbers": [
+										"p95",
+										"p85",
+										"p70",
+										"p50"
+									]
+								}
+							},
+							{
+								"id": "throughput",
+								"metricSettings": {
+									"numbers": [
+										"total",
+										"perDay"
+									]
+								}
+							},
+							{
+								"id": "wip",
+								"metricSettings": {
+									"numbers": [
+										"average",
+										"median",
+										"min",
+										"max"
+									]
+								}
+							},
+							{
+								"id": "work-item-age",
+								"metricSettings": {
+									"numbers": [
+										"average",
+										"median",
+										"min",
+										"max"
+									]
+								}
+							},
+							{
+								"id": "arrivals",
+								"metricSettings": {
+									"numbers": [
+										"total",
+										"perDay"
+									]
+								}
+							}
+						],
+						"thenAndNow": {
+							"thenWindow": {
+								"start": "2026-06-01",
+								"end": "2026-06-30",
+								"lengthDays": 30
+							},
+							"nowWindow": {
+								"start": "2026-09-03",
+								"end": "2026-10-02",
+								"lengthDays": 30
+							},
+							"thenRebuildable": true,
+							"metrics": [
+								{
+									"key": "wip",
+									"atThen": [
+										{
+											"number": "average",
+											"value": 2.4,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "median",
+											"value": 4,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "min",
+											"value": 1,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "max",
+											"value": 6,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									],
+									"atNow": [
+										{
+											"number": "average",
+											"value": 0,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "median",
+											"value": 0,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "min",
+											"value": 0,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "max",
+											"value": 0,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									]
+								}
+							]
+						}
+					},
+					"refusal": null
+				}
+			}
+		}
+	},
+	"notPrinted": {
+		"data": {
+			"unit": {
+				"report": {
+					"report": {
+						"id": 6,
+						"name": "Notes not printed",
+						"templateKey": "then-and-now",
+						"createdOn": "2026-09-01",
+						"concurrencyToken": "11111111-1111-1111-1111-111111111111",
+						"shownMetricKeys": [
+							"wip"
+						],
+						"notesInPdf": "NONE",
+						"sections": [
+							{
+								"id": "cycle-time",
+								"metricSettings": {
+									"numbers": [
+										"p95",
+										"p85",
+										"p70",
+										"p50"
+									]
+								}
+							},
+							{
+								"id": "throughput",
+								"metricSettings": {
+									"numbers": [
+										"total",
+										"perDay"
+									]
+								}
+							},
+							{
+								"id": "wip",
+								"metricSettings": {
+									"numbers": [
+										"average",
+										"median",
+										"min",
+										"max"
+									]
+								}
+							},
+							{
+								"id": "work-item-age",
+								"metricSettings": {
+									"numbers": [
+										"average",
+										"median",
+										"min",
+										"max"
+									]
+								}
+							},
+							{
+								"id": "arrivals",
+								"metricSettings": {
+									"numbers": [
+										"total",
+										"perDay"
+									]
+								}
+							}
+						],
+						"thenAndNow": {
+							"thenWindow": {
+								"start": "2026-06-01",
+								"end": "2026-06-30",
+								"lengthDays": 30
+							},
+							"nowWindow": {
+								"start": "2026-09-03",
+								"end": "2026-10-02",
+								"lengthDays": 30
+							},
+							"thenRebuildable": true,
+							"metrics": [
+								{
+									"key": "wip",
+									"atThen": [
+										{
+											"number": "average",
+											"value": 2.4,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "median",
+											"value": 4,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "min",
+											"value": 1,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "max",
+											"value": 6,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									],
+									"atNow": [
+										{
+											"number": "average",
+											"value": 0,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "median",
+											"value": 0,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "min",
+											"value": 0,
+											"sampleSize": 30,
+											"absentReason": null
+										},
+										{
+											"number": "max",
+											"value": 0,
+											"sampleSize": 30,
+											"absentReason": null
+										}
+									]
+								}
+							]
+						}
+					},
+					"refusal": null
+				}
+			}
+		}
+	},
+	"notes": {
+		"data": {
+			"unit": {
+				"report": {
+					"report": {
+						"notes": [
+							{
+								"id": 1,
+								"text": "Two people joined in October,\nso WIP went up on purpose.",
+								"createdOn": "2026-12-20",
+								"lastEditedOn": "2026-12-21",
+								"authorDisplayName": "Ann Example",
+								"canModify": true
+							},
+							{
+								"id": 2,
+								"text": "We changed how we size Work Items.",
+								"createdOn": "2026-12-02",
+								"lastEditedOn": null,
+								"authorDisplayName": null,
+								"canModify": true
+							}
+						]
+					},
+					"refusal": null
+				}
+			}
+		}
+	}
+}

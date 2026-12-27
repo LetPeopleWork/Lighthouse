@@ -167,7 +167,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>A report is created for one unit and for several, once without a choice and once with chosen numbers, one of them named twice and a hidden metric naming none
 </code></pre>
 
-<pre><code>Without a choice: Cycle Time 85th and 50th, Throughput total and per day, WIP and Work Item Age median and max, Arrivals no choice. With a choice: the chosen numbers, once each, in the order of the sections asked, the same for every unit
+<pre><code>Without a choice: Cycle Time 85th and 50th, Throughput total and per day, WIP and Work Item Age median and max, Arrivals total and per day. With a choice: the chosen numbers, once each, in the order of the sections asked, Arrivals per day alone, the same for every unit
 </code></pre>
 
 <pre><code>Each new report shows the numbers its creator chose, or two per metric
@@ -299,7 +299,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P4</p>
 
-<pre><code>One creation, a run for two units and an edit each ask for: no number of a shown metric; a number the metric lacks; a number for Arrivals; an unknown section; a section twice; no metric at all
+<pre><code>One creation, a run for two units and an edit each ask for: no number of a shown metric, Arrivals included; a number the metric or Arrivals lacks; an unknown section; a section twice; no metric at all
 </code></pre>
 
 <pre><code>Each is refused with its own reason, for every unit of the run, and nothing is stored or changed; no metric shown is judged first
@@ -502,7 +502,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>The printed report is drawn from the answered report
 </code></pre>
 
-<pre><code>Each panel shows the chosen numbers on all three sides and no others; Arrivals stays whole; the warning is there
+<pre><code>Each panel shows the chosen numbers on all three sides and no others; Arrivals keeps its own Throughput per day while the Throughput panel hides it; the warning is there
 </code></pre>
 
 <pre><code>The PDF shows what was chosen and the same warning
@@ -558,7 +558,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>The step Sections is opened for a new report, for one unit and for several, and for an edit
 </code></pre>
 
-<pre><code>Each metric offers its numbers as a group named after it, the starting ones or those of the report ticked; Arrivals has none
+<pre><code>Each metric, Arrivals included, offers its numbers as a group named after it, the starting ones or those of the report ticked
 </code></pre>
 
 <pre><code>The creator sees and changes which numbers are shown
@@ -570,7 +570,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx</p>
 
-<p>the wizard&#x27;s step for the sections of a report &gt; starts a new report for %s with two numbers per metric and offers none for Arrivals</p>
+<p>the wizard&#x27;s step for the sections of a report &gt; starts a new report for %s with two numbers per metric</p>
 
 <p>None.</p>
 
@@ -712,6 +712,901 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 <p>None.</p>
+
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Open the wizard&#x27;s step on a new report, hide one section and move another up twice with the mouse, read what would be saved, then show the hidden one
+</code></pre>
+
+<pre><code>Before any move the sections stand in the usual order and nothing is said; the moved one swaps with its neighbour, hidden ones included; a polite message names the new place of five; what is saved while one is hidden names all five in the new order; the first cannot go up and the last cannot go down; the shown section is back in its place
+</code></pre>
+
+<pre><code>The creator moves a section and hears where it is
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<pre><code>Excluded on purpose: pressing a disabled end button is not exercised, because the press reaches no handler and such a check cannot fail; the disabled ends are the proof here, and that the draft is unchanged at an end is a case of the crafter&#x27;s table of moves in sectionsDraft.test.ts
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Move a section to both ends with the keyboard only
+</code></pre>
+
+<pre><code>Focus stays on the pressed button and goes to the row&#x27;s other button at an end
+</code></pre>
+
+<pre><code>A keyboard user never loses their place
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Move a section on a new report for one unit, for several units, and on an edit
+</code></pre>
+
+<pre><code>The request names every section in the new order, hidden ones too, each with its numbers
+</code></pre>
+
+<pre><code>The saved report has the order the creator set
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Edit a report saved with its sections in another order
+</code></pre>
+
+<pre><code>The step lists the sections in that order
+</code></pre>
+
+<pre><code>The creator sees the order they saved
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Draw the PDF of a report whose sections were moved
+</code></pre>
+
+<pre><code>The panels (ReportPanels) follow that order; the header (ThenAndNowSummary) names metrics in that order within each group and in the warning
+</code></pre>
+
+<pre><code>The reader meets the metrics in the creator&#x27;s order
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<pre><code>Excluded on purpose: a PDF of several reports has no case of its own, because each of its reports is drawn through the same report document as this one
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Move a section to the top while hiding it, then show it again
+</code></pre>
+
+<pre><code>Both edits are saved and the report stores the section at the top
+</code></pre>
+
+<pre><code>A section shown again is where it was put
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionOrderTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionOrderTest.cs</p>
+
+<pre><code>Passes before the change because the order is already kept. Seen failing under a deliberate break, then restored: an edit that reorders only the shown sections stored cycle-time, wip, throughput instead of throughput first
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Open, print or rename a report nobody moved
+</code></pre>
+
+<pre><code>It keeps the usual order and a rename sends no sections
+</code></pre>
+
+<pre><code>Existing reports look the same until someone changes them
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Read and edit stored sections with known and unknown entries, in any order
+</code></pre>
+
+<pre><code>Unknown entries are kept, every known section is read once, unchanged entries stay as stored
+</code></pre>
+
+<pre><code>Nothing a report stores is lost by reading or editing it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsAreKeptTest.cs</p>
+
+<p>An_edit_of_name_and_shown_metrics_keeps_everything_a_later_version_stored</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Draw a report whose Arrivals shows Total alone and both in its PDF, and Per day alone as the report page draws it
+</code></pre>
+
+<pre><code>Arrivals draws the chosen lines and no others; the gap sentence always stays with its change mark on its row; the header judges the gap and the warning never names Arrivals
+</code></pre>
+
+<pre><code>The reader sees the chosen numbers of Arrivals and always the gap, on screen and in the PDF
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportArrivalsNumbers.test.tsx</p>
+
+<p>the numbers of Arrivals on a report and in its PDF &gt; draws $chosen, keeps the gap and judges it, and warns of nothing in Arrivals</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Print a report whose Arrivals shows Per day alone and has no total
+</code></pre>
+
+<pre><code>No note about a missing value
+</code></pre>
+
+<pre><code>The reader is not told about a number that was not chosen
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportArrivalsNumbers.test.tsx</p>
+
+<p>the numbers of Arrivals on a report and in its PDF &gt; says nothing about a missing total that was not chosen</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>On a new report, untick Per day of Arrivals, then Total
+</code></pre>
+
+<pre><code>The request names Total alone; with neither ticked the step says to choose at least one number and cannot be completed
+</code></pre>
+
+<pre><code>The creator chooses the numbers of Arrivals and keeps at least one
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportArrivalsNumbers.test.tsx</p>
+
+<p>the numbers of Arrivals in the wizard &gt; sends the chosen number, and asks for one once neither is ticked</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<p>P2</p>
+
+<pre><code>Ask what is offered, create for one and several units with and without chosen Arrivals numbers, ask for a lacking number and for none, read a report stored without Arrivals numbers
+</code></pre>
+
+<pre><code>Total and per day are offered and started; a chosen one is kept, for one report and for every unit of a run of two, as the chosen case of A_new_report_says_which_numbers_it_shows asks with per day alone; a lacking number and none are refused; the older report reads as both
+</code></pre>
+
+<pre><code>Arrivals has the same choice as the other metrics and older reports look the same
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsOverGraphQlTest.cs</p>
+
+<p>The_answers_the_frontend_is_tested_with_are_the_answers_the_server_gives</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Print a report with chosen Cycle Time, Throughput and WIP numbers
+</code></pre>
+
+<pre><code>The chosen numbers are drawn and a hidden one that got worse is named
+</code></pre>
+
+<pre><code>The other metrics show and warn as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx</p>
+
+<p>the PDF of a report &gt; draws the chosen numbers and no others, and the header&#x27;s warning</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A report whose notes are printed without names is opened for its PDF
+</code></pre>
+
+<pre><code>The same lines without the name, and the name nowhere on the page, not even hidden
+</code></pre>
+
+<pre><code>The PDF shows the notes with their dates and nobody&#x27;s name
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx</p>
+
+<p>leaves the author&#x27;s name off the whole page when names are not wanted</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Notes are to be printed and the report has none
+</code></pre>
+
+<pre><code>The notes are asked for once, the PDF is ready and says nothing about notes
+</code></pre>
+
+<pre><code>No empty Notes heading in the PDF
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx</p>
+
+<p>says nothing about notes when the report has none</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Three reports on two levels in one PDF: with names, without names, not printed
+</code></pre>
+
+<pre><code>Each report&#x27;s own table holds its notes after its panels, by its own choice, under its own unit&#x27;s line; notes are asked for twice
+</code></pre>
+
+<pre><code>In a PDF of several reports each follows its own choice
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx</p>
+
+<p>follow each report&#x27;s own choice and stay with their report</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>On the Sections step of a new report, for one unit and for several, notes are turned on, then names off
+</code></pre>
+
+<pre><code>First box off and the second absent; both on after turning notes on; the boxes stand above Name; the request says nothing, then WITH_NAMES, then WITHOUT_NAMES
+</code></pre>
+
+<pre><code>Notes are off until chosen, names are on until switched off, for one unit and several
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx</p>
+
+<p>is off for a new report for %s, and turning it on includes the names until they are switched off</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>In an edit the notes are turned off and on again
+</code></pre>
+
+<pre><code>The second box goes; NONE is sent; turned on again both are on and WITH_NAMES is sent
+</code></pre>
+
+<pre><code>Notes can be switched off again, and names come back with them
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx</p>
+
+<p>sends that an edited report no longer prints its notes, and brings the names back with the notes</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>The server is asked for the three reports and the notes the browser tests read
+</code></pre>
+
+<pre><code>Exactly the content of the shared sample
+</code></pre>
+
+<pre><code>The app understands the server&#x27;s real answer
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfOverGraphQlTest.cs</p>
+
+<p>The_answers_the_frontend_is_tested_with_are_the_answers_the_server_gives</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A report is created with names, edited to without names, then switched off
+</code></pre>
+
+<pre><code>The row holds with-names, without-names, none
+</code></pre>
+
+<pre><code>Other versions of Lighthouse read the same choice
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfAreKeptTest.cs</p>
+
+<p>The_choice_is_stored_in_words_other_versions_read</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A row holding an unknown word or another shape for the notes is opened, renamed, then given a choice
+</code></pre>
+
+<pre><code>Reads NONE, the stored value is untouched by the rename, and the new choice replaces it
+</code></pre>
+
+<pre><code>A report saved by a later version opens, prints no notes and loses nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfAreKeptTest.cs</p>
+
+<p>A_choice_of_a_later_version_reads_as_no_notes_and_stays</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A report whose notes are printed with names is opened for its PDF while the cache still holds an older note, and the notes of now arrive later
+</code></pre>
+
+<pre><code>Not ready and nothing of the older note on the page while waiting; then after the last panel the heading Notes and the notes, newest first, line breaks kept, each kept on one page, with &#x27;2026-12-20 · Ann Example · edited 2026-12-21&#x27;, and only the date where no author is known
+</code></pre>
+
+<pre><code>The PDF carries the notes as they are now, with who wrote them
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx</p>
+
+<p>waits for the notes as they are now, never drawing older ones, and prints them after the sections</p>
+
+<pre><code>The older note were drawn for an instant before the fresh notes are asked for
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<p>P2</p>
+
+<pre><code>A report that prints no notes is opened for its PDF while notes cannot be read
+</code></pre>
+
+<pre><code>Ready, no notes asked for, nothing about notes. Green before the change; it guards that notes nobody wants never delay or stop a PDF
+</code></pre>
+
+<pre><code>Reports without the choice print as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx</p>
+
+<p>does not ask for notes nobody wants printed, so they cannot stop the PDF</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Reading the notes fails once although an older note is in the cache, then Retry is pressed
+</code></pre>
+
+<pre><code>This report couldn&#x27;t be loaded, so no PDF was made.; not ready; after Retry the notes are asked for again and printed
+</code></pre>
+
+<pre><code>No PDF without its notes, and a way to try again
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx</p>
+
+<p>make no PDF, and Retry asks for them again and then prints them</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>The notes never arrive and the time allowed runs out
+</code></pre>
+
+<pre><code>This report couldn&#x27;t be loaded, so no PDF was made., with Retry, and not ready
+</code></pre>
+
+<pre><code>The user is told that no PDF was made
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx</p>
+
+<p>count as a report that could not be loaded when they are not there in time</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>The notes are answered with not allowed (403), not found (404) or made by a newer version (422)
+</code></pre>
+
+<pre><code>No PDF, the sentence that says why, and no Retry
+</code></pre>
+
+<pre><code>The user learns why and is not invited to try in vain
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx</p>
+
+<p>say why and offer no Retry when %s</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>In a PDF of three reports the notes of one cannot be read
+</code></pre>
+
+<pre><code>No PDF; the failure offers Retry and names that report and no other
+</code></pre>
+
+<pre><code>The user knows which report stopped the PDF
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx</p>
+
+<p>make no PDF when one report&#x27;s notes cannot be read, and that report is named</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P8</p>
+
+<pre><code>A report printing its notes with names, without names or not at all is opened for editing and only renamed
+</code></pre>
+
+<pre><code>The boxes show its choice; the change sent says nothing about notes
+</code></pre>
+
+<pre><code>Renaming a report changes nothing about its notes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx</p>
+
+<p>opens an edit of a report that prints them %s as it is, and a new name alone sends nothing about notes</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<p>P2</p>
+
+<pre><code>createReport without and with a choice, createReports with one choice for two units, each report read back
+</code></pre>
+
+<pre><code>NONE without a choice; the choice given; the same choice for every unit
+</code></pre>
+
+<pre><code>A new report prints notes only when asked, and every unit gets the choice
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfOverGraphQlTest.cs</p>
+
+<p>A_new_report_says_whether_its_notes_are_printed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P8</p>
+
+<pre><code>A report from before is opened, renamed, given a choice, renamed and switched off
+</code></pre>
+
+<pre><code>NONE, NONE, WITH_NAMES, WITH_NAMES, NONE, and its sections stay as they were
+</code></pre>
+
+<pre><code>Only choosing changes whether notes are printed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfOverGraphQlTest.cs</p>
+
+<p>A_report_from_before_prints_no_notes_until_chosen_and_an_edit_about_something_else_keeps_the_choice</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>The PDF page is drawn with no router and without the app&#x27;s services around it, only with the reads it is handed; the first read of the notes fails and the reader clicks Retry
+</code></pre>
+
+<pre><code>The page asks its own read port for the notes, twice in all, and then prints them. A page that navigates throws without a router, and one that takes its notes from the on-screen notes never asks the port, so either fails here. Which modules the print code imports is checked by the crafter&#x27;s own reportPrint.enforcement.test.ts, which is not this row&#x27;s test
+</code></pre>
+
+<pre><code>Making a PDF never moves the reader and never changes a note
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx</p>
+
+<p>make no PDF, and Retry asks for them again and then prints them</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>The PDF page of a report with notes is drawn with a read port that answers three reads and nothing else: the report, the unit and the notes
+</code></pre>
+
+<pre><code>The page becomes ready and prints the notes with those three reads alone. A page that needs any other read, or a write, calls something the port does not have and does not become ready. The declared list of the port&#x27;s members is checked by the crafter&#x27;s own printReadPort.test.ts, which is not this row&#x27;s test
+</code></pre>
+
+<pre><code>Making a PDF never changes anything on the server
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx</p>
+
+<p>waits for the notes as they are now, never drawing older ones, and prints them after the sections</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 
@@ -964,6 +1859,78 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 </code></pre>
 
 <p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E15</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>For Arrivals in a Then and Now report, the Total number is shown on screen and in the PDF when the creator chooses Total, and is not shown when the creator does not choose it.
+</code></pre>
+
+<pre><code>Rendered page text shows whether the Total number appears, not how the choice looks or is clicked, and not how the printed PDF lays out the panel; only a person at the screen sees the control.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E16</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>For Arrivals, choosing Per day shows or hides Arrivals per day and Throughput per day together, on screen and in the PDF.
+</code></pre>
+
+<pre><code>Rendered page text shows which numbers appear, not how the choice looks or is clicked, and not how the printed PDF lays out the panel; only a person at the screen sees the control.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E17</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>The sentence about the gap between Arrivals per day and Throughput per day stays shown whatever numbers of Arrivals are chosen, on screen and in the PDF.
+</code></pre>
+
+<pre><code>Rendered page text shows that the sentence appears, not where it sits in the printed PDF file or how the panel looks; only a person at the screen or with the printed file sees the layout.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E18</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>A new Then and Now report starts with Arrivals total and Arrivals per day.
+</code></pre>
+
+<pre><code>The boxes ticked in the wizard before saving are seen only by a person at the screen or in a rendered wizard; the saved numbers show what was kept, not what was pre-ticked.
+</code></pre>
+
+<p>yes</p>
 
 <p>None.</p>
 

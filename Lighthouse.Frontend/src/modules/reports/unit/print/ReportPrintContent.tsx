@@ -1,25 +1,28 @@
-import { useQuery } from "@tanstack/react-query";
 import type React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { LIGHTHOUSE_MARK } from "../../../../components/App/LetPeopleWork/LighthouseLogo";
 import type { LevelWords } from "../../../../models/Levels/LevelWords";
 import { WidgetBody } from "../../../../pages/Common/MetricsView/WidgetShell";
 import type { WidgetStatus } from "../../../../pages/Common/MetricsView/widgetStatus";
 import type { IReport, IReportOwner } from "../../models/Report";
-import { roleOfOwner } from "../reportOwner";
+import type { IReportNote } from "../../models/ReportNote";
 import { useReportRead } from "../useReportRead";
-import { failureLookOf } from "./printFailureLook";
 import {
-	isAFreshAnswer,
-	type PrintLoadState,
-	type PrintPageState,
-	printPageStateOf,
-} from "./printPageState";
+	askAgain,
+	askAgainIfMissing,
+	fetchedAtOf,
+	freshAnswerOf,
+} from "./printedRead";
+import { failureLookOf } from "./printFailureLook";
+import { type PrintPageState, printPageStateOf } from "./printPageState";
 import type { PrintReadPort } from "./printReadPort";
 import ReportPrintDocument, {
 	ownerLineOf,
 	printTitleOf,
 } from "./ReportPrintDocument";
+import { useLoadedOnceDrawn } from "./useLoadedOnceDrawn";
+import { useNotesToPrint } from "./useNotesToPrint";
+import { useOwnerName } from "./useOwnerName";
 import type { PrintEffectPort, PrintFailureLook } from "./usePrintOnce";
 
 const PREPARING = "Preparing the PDF…";
@@ -67,77 +70,26 @@ interface ReportPrintContentProps {
 	) => React.ReactNode;
 }
 
-const useOwnerName = (owner: IReportOwner, reads: PrintReadPort) =>
-	useQuery({
-		queryKey: ["reportPrintOwner", owner.level, owner.id],
-		queryFn: async () => {
-			const found =
-				roleOfOwner(owner) === "leaf"
-					? await reads.getTeam(owner.id)
-					: await reads.getPortfolio(owner.id);
-			// An owner deleted since the report was opened answers with no one, and its name would never arrive.
-			if (found === null || found === undefined) {
-				throw new Error(
-					`The unit ${owner.id} on level ${owner.level} was not found`,
-				);
-			}
-			return found.name;
-		},
-	});
-
-interface AskedOfTheBrowser {
-	readonly state: PrintLoadState;
-	readonly askAgainIfFailed: () => void;
-}
-
-/** Asks the browser for something the page shows once the report is drawn, so it loads what the page actually shows. */
-const useLoadedOnceDrawn = <T,>(
-	drawn: boolean,
-	load: (what: T) => Promise<PrintLoadState>,
-	what: T,
-): AskedOfTheBrowser => {
-	const [state, setState] = useState<PrintLoadState>("pending");
-
-	useEffect(() => {
-		if (!drawn || state !== "pending") {
-			return;
-		}
-		let gone = false;
-		load(what).then(
-			(outcome) => {
-				if (!gone) setState(outcome);
-			},
-			() => {
-				if (!gone) setState("failed");
-			},
-		);
-		return () => {
-			gone = true;
-		};
-	}, [drawn, state, load, what]);
-
-	return {
-		state,
-		askAgainIfFailed: () => {
-			if (state === "failed") setState("pending");
-		},
-	};
-};
-
 interface Printable {
 	readonly report: IReport;
+	readonly notes: readonly IReportNote[];
 	readonly ownerLine: string;
 }
 
-/** The report can go on paper once it has been read afresh and its owner's name is known. */
+/**
+ * What there is to draw, once the report, the notes it prints and its owner's name are all in, or nothing before that.
+ * Drawn is not yet printed: whether the page may print is decided from everything it has by printPageStateOf.
+ */
 const printableOf = (
 	report: IReport | undefined,
+	notes: readonly IReportNote[] | undefined,
 	owner: IReportOwner,
-	ownerName: string | null | undefined,
+	ownerName: string | undefined,
 	wordsOf: PrintTerms["wordsOf"],
 ): Printable | undefined => {
-	if (report === undefined || typeof ownerName !== "string") return undefined;
-	return { report, ownerLine: ownerLineOf(owner, ownerName, wordsOf) };
+	if (report === undefined || notes === undefined || ownerName === undefined)
+		return undefined;
+	return { report, notes, ownerLine: ownerLineOf(owner, ownerName, wordsOf) };
 };
 
 /** Names the printed document while the report is drawn, and gives the old name back when it goes. */
@@ -154,11 +106,6 @@ const useTitle = (
 const widgetStatusOf = (state: PrintPageState): WidgetStatus => {
 	if (state === "ready") return "ready";
 	return state === "preparing" ? "loading" : "error";
-};
-
-/** Reads again what could not be read; a failed read shows on the page through the query, not the returned promise. */
-const askAgainFor = (query: { readonly refetch: () => Promise<unknown> }) => {
-	query.refetch().catch(() => undefined);
 };
 
 /**
@@ -184,9 +131,15 @@ const ReportPrintContent: React.FC<ReportPrintContentProps> = ({
 	);
 	const ownerName = useOwnerName(owner, reads);
 
-	const fetchedAt = report.data === undefined ? null : report.dataUpdatedAt;
-	const fresh = isAFreshAnswer(fetchedAt, mountedAt) ? report.data : undefined;
-	const printable = printableOf(fresh, owner, ownerName.data, terms.wordsOf);
+	const freshReport = freshAnswerOf(report, mountedAt);
+	const notes = useNotesToPrint(owner, reportId, freshReport, reads, mountedAt);
+	const printable = printableOf(
+		freshReport,
+		notes.notes,
+		owner,
+		ownerName.data,
+		terms.wordsOf,
+	);
 	const drawn = printable !== undefined;
 	const fonts = useLoadedOnceDrawn(drawn, effects.loadFonts, THE_PRINTED_FACES);
 	const mark = useLoadedOnceDrawn(drawn, effects.loadPicture, LIGHTHOUSE_MARK);
@@ -198,10 +151,11 @@ const ReportPrintContent: React.FC<ReportPrintContentProps> = ({
 	);
 
 	const state = printPageStateOf({
-		fetchedAt,
+		fetchedAt: fetchedAtOf(report),
 		mountedAt,
 		reportError: report.error,
 		reportFetching: report.isFetching,
+		notes: notes.read,
 		ownerName: ownerName.data ?? null,
 		ownerError: ownerName.error,
 		termsLoading: terms.isLoading,
@@ -210,10 +164,14 @@ const ReportPrintContent: React.FC<ReportPrintContentProps> = ({
 		mark: mark.state,
 		timedOut,
 	});
-	const failure = failureLookOf(state, report.error, {
-		forTheReport: () => askAgainFor(report),
+	const errors = { ofTheReport: report.error, ofTheNotes: notes.read.error };
+	const failure = failureLookOf(state, errors, {
+		forTheReport: () => {
+			askAgainIfMissing(report, mountedAt);
+			notes.askAgainIfMissing();
+		},
 		forTheFailedPart: () => {
-			if (ownerName.isError) askAgainFor(ownerName);
+			if (ownerName.isError) askAgain(ownerName);
 			// biome-ignore lint/plugin/no-floating-refetch: this refetch is typed to return nothing, so there is no promise to handle
 			if (terms.error !== null) terms.refetch();
 			fonts.askAgainIfFailed();
@@ -237,6 +195,7 @@ const ReportPrintContent: React.FC<ReportPrintContentProps> = ({
 			{printable !== undefined && (
 				<ReportPrintDocument
 					report={printable.report}
+					notes={printable.notes}
 					ownerLine={printable.ownerLine}
 					producedAt={report.dataUpdatedAt}
 				/>

@@ -31,12 +31,6 @@ describe("the shown sections of a report", () => {
 			["wip: median max | average min"],
 		],
 		[
-			"shows a section without settings as a whole, with nothing hidden",
-			[ARRIVALS],
-			["arrivals"],
-			["arrivals: gapPerDay | "],
-		],
-		[
 			"keeps the order of the sections, not the order the metrics were ticked in",
 			[section("wip", "min"), section("cycle-time", "p85")],
 			["cycle-time", "wip"],
@@ -63,4 +57,27 @@ describe("the shown sections of a report", () => {
 	])("%s", (_, sections, shownMetricKeys, reading) => {
 		expect(readingOf(sections, shownMetricKeys)).toEqual(reading);
 	});
+});
+
+describe("the numbers of Arrivals that are shown", () => {
+	it.each<[string, IReportSection, string[]]>([
+		["total alone", section("arrivals", "total"), ["total"]],
+		["per day alone", section("arrivals", "perDay"), ["perDay"]],
+		["both", section("arrivals", "perDay", "total"), ["total", "perDay"]],
+		["no settings", ARRIVALS, ["total", "perDay"]],
+	])(
+		"keeps the gap judged, and hides nothing judged, with %s",
+		(_, arrivals, chosen) => {
+			const [shown] = shownSectionsOf({
+				sections: [arrivals],
+				shownMetricKeys: ["arrivals"],
+			});
+
+			expect(shown).toMatchObject({
+				chosen,
+				shown: [{ key: "gapPerDay" }],
+				hidden: [],
+			});
+		},
+	);
 });

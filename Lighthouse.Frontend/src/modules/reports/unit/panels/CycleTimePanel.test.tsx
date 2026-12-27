@@ -54,6 +54,7 @@ const renderPanel = (metric: IReportMetric) =>
 			title="Cycle Time"
 			metric={metric}
 			lines={PERCENTILES}
+			chosen={[]}
 			workItem="Work Item"
 			workItems="Work Items"
 			directionOfGood="lower"

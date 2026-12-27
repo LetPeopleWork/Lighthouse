@@ -109,6 +109,18 @@ describe("refusalCopyFor", () => {
 		);
 	});
 
+	it("speaks of the oldest kept day and of this Then and Now when it knows neither the day nor the length", () => {
+		expect(
+			refusalCopyFor(refusal("then-before-cutoff"), {
+				...words,
+				earliestStart: null,
+				thenLengthDays: undefined,
+			}),
+		).toBe(
+			"Lightspeed keeps history from the oldest kept day: too little for this Then and Now. Pick a shorter length or a later end date.",
+		);
+	});
+
 	it.each([
 		["a failure that is no refusal", new Error("Network Error")],
 		[

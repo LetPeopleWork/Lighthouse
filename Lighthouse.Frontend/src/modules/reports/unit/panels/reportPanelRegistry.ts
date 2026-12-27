@@ -1,7 +1,10 @@
 import type React from "react";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
 import type { IReportMetric, ReportMetricKey } from "../../models/Report";
-import ArrivalsPanel, { ARRIVALS_CHANGE_LINES } from "./ArrivalsPanel";
+import ArrivalsPanel, {
+	ARRIVALS_CHANGE_LINES,
+	ARRIVALS_CHOICES,
+} from "./ArrivalsPanel";
 import CycleTimePanel, { PERCENTILES } from "./CycleTimePanel";
 import { SPREAD_LINES } from "./DailySpreadPanel";
 import ThroughputPanel, { CHANGE_LINES } from "./ThroughputPanel";
@@ -23,6 +26,8 @@ export interface ReportPanelProps {
 	metric: IReportMetric;
 	/** The lines to draw, in their row order. */
 	lines: readonly ReportPanelLine[];
+	/** The keys of the panel's choices that the report shows. */
+	chosen: readonly string[];
 	workItem: string;
 	workItems: string;
 	directionOfGood: DirectionOfGood;
@@ -39,6 +44,8 @@ export interface ReportPanelDefinition {
 	directionOfGood: DirectionOfGood;
 	/** Every line the panel can draw a change mark on, in its row order. */
 	changeLines: readonly ReportPanelLine[];
+	/** What the creator of a report chooses among inside the panel. */
+	choices: readonly Pick<ReportPanelLine, "key" | "label">[];
 }
 
 /** One entry per metric this version can show; a report from a later version may still name a key with none. */
@@ -48,18 +55,21 @@ export const reportPanelRegistry = {
 		nameOf: (getTerm) => getTerm(TERMINOLOGY_KEYS.CYCLE_TIME),
 		directionOfGood: "lower",
 		changeLines: PERCENTILES,
+		choices: PERCENTILES,
 	},
 	throughput: {
 		component: ThroughputPanel,
 		nameOf: (getTerm) => getTerm(TERMINOLOGY_KEYS.THROUGHPUT),
 		directionOfGood: "higher",
 		changeLines: CHANGE_LINES,
+		choices: CHANGE_LINES,
 	},
 	wip: {
 		component: WipPanel,
 		nameOf: (getTerm) => getTerm(TERMINOLOGY_KEYS.WIP),
 		directionOfGood: "lower",
 		changeLines: SPREAD_LINES,
+		choices: SPREAD_LINES,
 	},
 	"work-item-age": {
 		component: WorkItemAgePanel,
@@ -67,12 +77,14 @@ export const reportPanelRegistry = {
 		titleOf: (getTerm) => `Total ${getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE)}`,
 		directionOfGood: "lower",
 		changeLines: SPREAD_LINES,
+		choices: SPREAD_LINES,
 	},
 	arrivals: {
 		component: ArrivalsPanel,
 		nameOf: () => "Arrivals",
 		directionOfGood: "lower",
 		changeLines: ARRIVALS_CHANGE_LINES,
+		choices: ARRIVALS_CHOICES,
 	},
 } satisfies Record<ReportMetricKey, ReportPanelDefinition>;
 
@@ -98,8 +110,8 @@ export const numberNameOf = (
 	key: ReportMetricKey,
 	number: string,
 ): string | undefined => {
-	const label = panelFor(key)?.changeLines.find(
-		(line) => line.key === number,
+	const label = panelFor(key)?.choices.find(
+		(choice) => choice.key === number,
 	)?.label;
 	return label && `${label.charAt(0).toUpperCase()}${label.slice(1)}`;
 };

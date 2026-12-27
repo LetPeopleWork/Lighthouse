@@ -117,30 +117,6 @@ describe("the Parent sources list of a Team", () => {
 			fireEvent.click(button);
 		};
 
-		it("stays on the moved row's button while the row can go on moving", () => {
-			aListThatTakesItsEdits();
-
-			press("Move Is caused by down");
-
-			expect(theRows()[1]).toContain("Is caused by");
-			expect(screen.getByLabelText("Move Is caused by down")).toHaveFocus();
-		});
-
-		it("stays on the up button of a row that can go on moving up", () => {
-			aListThatTakesItsEdits();
-
-			press("Move Sponsor up");
-
-			expect(theRows()[1]).toContain("Sponsor");
-			expect(screen.getByLabelText("Move Sponsor up")).toHaveFocus();
-		});
-
-		it("takes no focus until a row has moved", () => {
-			aListThatTakesItsEdits();
-
-			expect(document.body).toHaveFocus();
-		});
-
 		it("goes to the row's other button when the row reaches the end of the list", () => {
 			aListThatTakesItsEdits();
 
@@ -148,15 +124,6 @@ describe("the Parent sources list of a Team", () => {
 
 			expect(theRows()[2]).toContain("Program Ref");
 			expect(screen.getByLabelText("Move Program Ref up")).toHaveFocus();
-		});
-
-		it("goes to the row's other button when the row reaches the top of the list", () => {
-			aListThatTakesItsEdits();
-
-			press("Move Program Ref up");
-
-			expect(theRows()[0]).toContain("Program Ref");
-			expect(screen.getByLabelText("Move Program Ref down")).toHaveFocus();
 		});
 	});
 

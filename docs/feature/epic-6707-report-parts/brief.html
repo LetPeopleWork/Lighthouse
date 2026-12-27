@@ -174,11 +174,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Outcome</p>
 
-<p>For Cycle Time, Throughput, WIP and Work Item Age the creator of a Then &amp; Now report chooses which numbers are shown. The report on screen and its PDF show those numbers and no others in that metric&#x27;s panel. Arrivals offers no choice</p>
+<p>For Cycle Time, Throughput, WIP, Work Item Age and Arrivals the creator of a Then &amp; Now report chooses which numbers are shown. The report on screen and its PDF show those numbers and no others in that metric&#x27;s panel. Arrivals offers Total and Per day: Per day shows or hides Arrivals per day and Throughput per day together, and the sentence about the gap between them always stays</p>
 
 <h4>Amendment</h4>
 
-<p>None.</p>
+<p>The maintainer, 2026-12-26 (feature-delta.md, decisions V10 and V14)</p>
+
+<p>arrivals have no settings at all? a bit strange no?</p>
 
 <h3>P2</h3>
 
@@ -194,11 +196,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Outcome</p>
 
-<p>A new report starts with two numbers per metric: Cycle Time 85th and 50th, Throughput total and per day, WIP and Work Item Age median and max. Whoever creates reports for several units makes the choice once and every report gets it</p>
+<p>A new report starts with two numbers per metric: Cycle Time 85th and 50th, Throughput total and per day, WIP and Work Item Age median and max, Arrivals total and per day. Whoever creates reports for several units makes the choice once and every report gets it</p>
 
 <h4>Amendment</h4>
 
-<p>None.</p>
+<p>The maintainer, 2026-12-26 (feature-delta.md, decisions V10 and V14)</p>
+
+<p>arrivals have no settings at all? a bit strange no?</p>
 
 <h3>P4</h3>
 
@@ -302,6 +306,20 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Confirmed</p>
 
 
+<p>The Sections step has a line between sections and puts a section&#x27;s numbers close beside its name, the move buttons at the right; no boxes and no chips (maintainer, 2026-12-26)</p>
+
+<h4>Status</h4>
+
+<p>Confirmed</p>
+
+
+<p>The warning about hidden numbers never names Arrivals: only its gap counts as better or worse, and the gap is always shown (maintainer, 2026-12-26)</p>
+
+<h4>Status</h4>
+
+<p>Confirmed</p>
+
+
 <h2>Journey</h2>
 
 <p>None.</p>
@@ -336,13 +354,17 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>S2</h3>
 
-<p>Story 6957: the creator puts the sections of a report in the order they want</p>
+<p>Story 6957: the creator puts the sections of a report in the order they want, chooses the numbers of Arrivals too, and sees which numbers belong to which section</p>
 
 <h4>Promises</h4>
 
 <p>P7</p>
 
 <p>P2</p>
+
+<p>P1</p>
+
+<p>P3</p>
 
 <h4>Depends on</h4>
 

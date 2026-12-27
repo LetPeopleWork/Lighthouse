@@ -3,6 +3,7 @@
 - **Status**: Accepted (2026-12-26, by the maintainer; proposed 2026-12-23, DESIGN of epic-6707-report-parts)
 - **Date**: 2026-12-23
 - **Feature**: epic-6707-report-parts (ADO Epic #6707, Stories #6956, #6957, #6958)
+- **Changed**: 2026-12-27, Arrivals offers numbers too (`total`, `perDay`), decided by the maintainer on 2026-12-26: rule 2, rule 5, rule 6 and example (b)
 - **Deciders**: the maintainer (what a section is, decisions P1 to P14); the solution architect (the stored form)
 - **Builds on**: [ADR-219](./adr-219-a-report-is-an-owner-scoped-record-with-a-template-payload.md) (common columns plus a payload whose
   members are only ever added)
@@ -30,15 +31,17 @@ Qualities, in order: a saved report never changes by itself; safe to roll back; 
 1. **Two new optional members in `TemplatePayloadJson`: `sections` and `notesInPdf`.** No new column, no migration, and
    `PayloadSchemaVersion` stays 1.
 2. **A section has an `id`, a `kind` and `settings`.** Its place in the list is its place in the report. For kind `metric`
-   the id is the metric key and the only setting is `numbers`. Arrivals has no settings.
+   the id is the metric key and the only setting is `numbers`. Arrivals offers `total` and `perDay`; `perDay` shows or
+   hides Arrivals per day and Throughput per day together, and the gap between them is always shown.
 3. **A section never says whether it is shown.** `ShownMetricKeysJson` keeps deciding that. Hidden sections stay in the list,
    which is where their place is remembered.
 4. **`notesInPdf` is one choice of three**: `none`, `with-names`, `without-names`. Missing, or a value this version does
    not know, reads as `none`.
 5. **Reading** gives every metric this version knows exactly once: first the stored sections in their order, then the
    metrics without a stored section, in catalogue order. A section shows the stored numbers this version knows; if there are
-   none, it shows all of them. A report without `sections` therefore reads as all numbers, today's order, no notes.
-6. **Creating** always writes the sections out, with the starting numbers of that day (P9) where the request names none.
+   none, it shows all of them. A report without `sections` therefore reads as all numbers, today's order, no notes. An Arrivals entry stored without
+   settings reads as both of its numbers.
+6. **Creating** always writes the sections out, with the starting numbers of that day (P9) where the request names none; for Arrivals both.
    A later change of the starting numbers changes no saved report.
 7. **Editing** without `sections` leaves them as stored. The same holds for `notesInPdf`, an unknown value included. With
    `sections`, the named sections come first in the order asked, then every stored section the request did not name. So a caller
@@ -80,7 +83,7 @@ Shown list: `["wip","cycle-time","throughput","arrivals"]`. Payload, beside `the
   { "id": "cycle-time", "kind": "metric", "settings": { "numbers": ["p85", "p50"] } },
   { "id": "work-item-age", "kind": "metric", "settings": { "numbers": ["median", "max"] } },
   { "id": "throughput", "kind": "metric", "settings": { "numbers": ["total", "perDay"] } },
-  { "id": "arrivals", "kind": "metric" }
+  { "id": "arrivals", "kind": "metric", "settings": { "numbers": ["total", "perDay"] } }
 ],
 "notesInPdf": "with-names"
 ```

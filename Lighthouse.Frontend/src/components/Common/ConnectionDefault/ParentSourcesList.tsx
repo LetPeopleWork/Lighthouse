@@ -1,5 +1,3 @@
-import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
-import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import CloseIcon from "@mui/icons-material/Close";
 import {
 	Box,
@@ -10,7 +8,6 @@ import {
 	Typography,
 } from "@mui/material";
 import type React from "react";
-import { useEffect, useRef } from "react";
 import type { ParentSourceEntry } from "../../../models/Common/ParentSourceEntry";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/AdditionalFieldDefinition";
@@ -20,6 +17,7 @@ import FormSelectField, {
 	type FieldInfo,
 } from "../FormSelectField/FormSelectField";
 import InfoPopoverButton from "../InfoPopoverButton/InfoPopoverButton";
+import MoveButtons from "../MoveButtons/MoveButtons";
 import {
 	entriesStillToAdd,
 	MaximumParentSources,
@@ -78,30 +76,7 @@ const ParentSourceRow: React.FC<Readonly<ParentSourceRowProps>> = ({
 	const moveUp: ParentSourcesAction = { type: "moveUp", index: position };
 	const moveDown: ParentSourcesAction = { type: "moveDown", index: position };
 	const remove: ParentSourcesAction = { type: "remove", index: position };
-	const cannotMoveUp = isRefused(moveUp);
-	const cannotMoveDown = isRefused(moveDown);
 	const cannotBeRemoved = isRefused(remove);
-
-	const moveUpButton = useRef<HTMLButtonElement>(null);
-	const moveDownButton = useRef<HTMLButtonElement>(null);
-	const positionBeforeTheMove = useRef<number | null>(null);
-
-	const move = (action: ParentSourcesAction) => {
-		positionBeforeTheMove.current = position;
-		onEdit(action);
-	};
-
-	// The browser drops focus when the pressed button turns disabled at the end of the list, or when its row is
-	// moved in the page. Focus goes back to that button, or to the row's other one once it can go no further.
-	useEffect(() => {
-		const before = positionBeforeTheMove.current;
-		if (before === null || before === position) {
-			return;
-		}
-		positionBeforeTheMove.current = null;
-		const staysOnUp = position < before ? !cannotMoveUp : cannotMoveDown;
-		(staysOnUp ? moveUpButton : moveDownButton).current?.focus();
-	}, [position, cannotMoveUp, cannotMoveDown]);
 
 	return (
 		<ListItem disableGutters sx={{ gap: 1 }}>
@@ -112,24 +87,14 @@ const ParentSourceRow: React.FC<Readonly<ParentSourceRowProps>> = ({
 			>
 				{name}
 			</Typography>
-			<IconButton
-				size="small"
-				ref={moveUpButton}
-				aria-label={`Move ${name} up`}
-				disabled={cannotMoveUp}
-				onClick={() => move(moveUp)}
-			>
-				<ArrowUpwardIcon fontSize="small" />
-			</IconButton>
-			<IconButton
-				size="small"
-				ref={moveDownButton}
-				aria-label={`Move ${name} down`}
-				disabled={cannotMoveDown}
-				onClick={() => move(moveDown)}
-			>
-				<ArrowDownwardIcon fontSize="small" />
-			</IconButton>
+			<MoveButtons
+				name={name}
+				position={position}
+				canMoveUp={!isRefused(moveUp)}
+				canMoveDown={!isRefused(moveDown)}
+				onMoveUp={() => onEdit(moveUp)}
+				onMoveDown={() => onEdit(moveDown)}
+			/>
 			<Tooltip
 				title={cannotBeRemoved ? "A list needs at least one source" : ""}
 				describeChild

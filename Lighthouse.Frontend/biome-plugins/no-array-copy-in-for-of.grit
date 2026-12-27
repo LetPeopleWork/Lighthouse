@@ -1,0 +1,6 @@
+language js
+
+JsForOfStatement(expression = $list) where {
+    $list <: JsArrayExpression(elements = [JsSpread()]),
+    register_diagnostic(span=$list, message="A for...of loop reads any iterable, so copying it into an array first adds nothing (Sonar S7747). Loop over the list or set itself.", severity="error")
+}

@@ -17,7 +17,8 @@
 		"./biome-plugins/no-redundant-type-alias.grit",
 		"./biome-plugins/use-find-last.grit",
 		"./biome-plugins/use-optional-chain-for-null-check.grit",
-		"./biome-plugins/render-prefix-for-markup-props.grit"
+		"./biome-plugins/render-prefix-for-markup-props.grit",
+		"./biome-plugins/no-array-copy-in-for-of.grit"
 	],
 	"files": {
 		"includes": ["**", "!src/generated", "!src/modules/*/samples"]

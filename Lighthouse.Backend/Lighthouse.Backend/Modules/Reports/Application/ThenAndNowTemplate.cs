@@ -18,6 +18,8 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
         private const string SectionsMember = "sections";
 
+        private const string NotesInPdfMember = "notesInPdf";
+
         public string Key => TemplateKey;
 
         public IReadOnlyList<string> MetricKeysFor(LevelRole ownerRole) => [.. catalog.For(ownerRole).Select(metric => metric.Key)];
@@ -68,6 +70,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
                 ThenWindow = thenWindow,
                 Captures = captures,
                 Sections = sections.Value?.Stored,
+                NotesInPdf = layout.NotesInPdf?.Stored(),
             };
 
             return ReportOutcome<string>.Done(payload.ToJson());
@@ -110,6 +113,11 @@ namespace Lighthouse.Backend.Modules.Reports.Application
                 payload[SectionsMember] = sections.Value;
             }
 
+            if (edit.Layout.NotesInPdf is { } notes)
+            {
+                payload[NotesInPdfMember] = notes.Stored();
+            }
+
             var known = KnownMetricKeys(ownerRole);
             return ReportOutcome<EditedReport>.Done(new EditedReport(
                 payload.ToJsonString(),
@@ -148,14 +156,15 @@ namespace Lighthouse.Backend.Modules.Reports.Application
         public ReportLayout Layout(Report report)
         {
             var owner = report.OwnedBy();
-            var sections = ReportSections.Read(PayloadOf(report).Sections, SectionsOfferedTo(owner.Role));
+            var payload = PayloadOf(report);
+            var sections = ReportSections.Read(payload.Sections, SectionsOfferedTo(owner.Role));
             foreach (var leftOut in sections.LeftOut())
             {
                 logger.LogWarning("Stored report {ReportId} of level {OwnerLevel} unit {OwnerId} holds section or number {Section}, which this version does not know; it is skipped",
                     report.Id, owner.Level, owner.Id, leftOut);
             }
 
-            return new ReportLayout(sections.Sections);
+            return new ReportLayout(sections.Sections, ReportNotesChoiceWords.Read(payload.NotesInPdf));
         }
 
         public ReportSummary Summarise(Report report, ReportCalendar calendar)

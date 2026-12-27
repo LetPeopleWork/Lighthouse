@@ -131,7 +131,10 @@ const NUMBERS_OF: Record<
 		numbers: ["average", "median", "min", "max"],
 		startingNumbers: ["median", "max"],
 	},
-	arrivals: { numbers: [], startingNumbers: [] },
+	arrivals: {
+		numbers: ["total", "perDay"],
+		startingNumbers: ["total", "perDay"],
+	},
 };
 
 /** A metric as the server offers it, with its numbers and those a new report starts with. */
@@ -143,8 +146,7 @@ export const anOfferedMetric = (
 export const everySection = (): IReportSection[] =>
 	(Object.keys(NUMBERS_OF) as ReportMetricKey[]).map((id) => ({
 		id,
-		metricSettings:
-			id === "arrivals" ? null : { numbers: [...NUMBERS_OF[id].numbers] },
+		metricSettings: { numbers: [...NUMBERS_OF[id].numbers] },
 	}));
 
 export const aTemplateList = (
@@ -220,6 +222,7 @@ export const theEngagementStartReport = (
 	concurrencyToken: "token-1",
 	shownMetricKeys: [...ALL_FOUR_METRICS],
 	sections: everySection(),
+	notesInPdf: "NONE",
 	thenAndNow: {
 		thenWindow: { start: "2026-05-03", end: "2026-07-31", lengthDays: 90 },
 		nowWindow: { start: "2026-07-05", end: "2026-10-02", lengthDays: 90 },

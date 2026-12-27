@@ -19,6 +19,7 @@ const renderPanel = (metric: IReportMetric) =>
 			title="Arrivals"
 			metric={metric}
 			lines={ARRIVALS_CHANGE_LINES}
+			chosen={["total", "perDay"]}
 			workItem="Work Item"
 			workItems="Work Items"
 			directionOfGood="lower"
@@ -49,34 +50,6 @@ describe("the sides of the Arrivals panel when values are missing", () => {
 		expect(then).not.toMatch(/null|as many started/);
 		expect(then).not.toContain("Not captured for this report");
 		expect(then).toMatch(/finished/);
-	});
-
-	it("has three empty rows above the change so the mark sits level with the gap sentence", () => {
-		renderPanel({
-			atThen: {
-				total: shown(99, 90),
-				perDay: shown(1.1, 90),
-				throughputPerDay: shown(0.8, 90),
-				gapPerDay: shown(0.3, 90),
-			},
-			atNow: {
-				total: shown(81, 90),
-				perDay: shown(0.9, 90),
-				throughputPerDay: shown(1, 90),
-				gapPerDay: shown(-0.1, 90),
-			},
-		});
-
-		const rowsInChange = segment("change").querySelectorAll(
-			":scope > .MuiBox-root",
-		);
-		const rowsInThen = segment("then").querySelectorAll(
-			":scope > .MuiBox-root",
-		);
-
-		expect(rowsInChange.length).toBe(4);
-		expect(rowsInThen.length).toBe(4);
-		expect(reading(rowsInChange[0] as HTMLElement)).toBe("");
 	});
 
 	it("names its info button About Arrivals", () => {

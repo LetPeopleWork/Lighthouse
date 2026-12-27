@@ -11,6 +11,16 @@ export type PrintPageState =
 /** Where something the page asks the browser to load stands: still being asked for, in, or it could not be loaded. */
 export type PrintLoadState = "pending" | "loaded" | "failed";
 
+/** Where the read of the report's notes stands. */
+export interface PrintNotesRead {
+	/** Whether the report prints its notes; when it does not, nothing else here counts. */
+	readonly wanted: boolean;
+	/** When the notes in hand arrived, or null when there are none. */
+	readonly fetchedAt: number | null;
+	readonly error: unknown;
+	readonly fetching: boolean;
+}
+
 /** Everything the print page's state depends on, and nothing else. */
 export interface PrintPageInputs {
 	/** When the report answer in hand arrived, or null when there is none. */
@@ -20,6 +30,7 @@ export interface PrintPageInputs {
 	readonly reportError: unknown;
 	/** Whether the report is being read at this moment, as Retry does; a failure that read may mend is not shown meanwhile. */
 	readonly reportFetching?: boolean;
+	readonly notes: PrintNotesRead;
 	readonly ownerName: string | null;
 	readonly ownerError: unknown;
 	readonly termsLoading: boolean;
@@ -31,7 +42,7 @@ export interface PrintPageInputs {
 	readonly timedOut?: boolean;
 }
 
-/** Whether the report answer in hand arrived after the page opened; only such an answer is ever printed. */
+/** Whether an answer in hand, the report or its notes, arrived after the page opened; only such an answer is ever printed. */
 export const isAFreshAnswer = (
 	fetchedAt: number | null,
 	mountedAt: number,
@@ -40,15 +51,31 @@ export const isAFreshAnswer = (
 const isAnError = (error: unknown): boolean =>
 	error !== null && error !== undefined;
 
-/** What the report read alone decides, or nothing when it has not failed. */
-const reportReadStateOf = (
-	inputs: PrintPageInputs,
+/** What one read alone decides, or nothing when it has not failed. */
+const failedReadStateOf = (
+	error: unknown,
+	fetching: boolean,
+	timedOut: boolean,
 ): PrintPageState | undefined => {
-	if (isAFinalReadRefusal(inputs.reportError)) return "failedFinal";
-	if (!isAnError(inputs.reportError)) return undefined;
-	const stillReadingInTime =
-		inputs.reportFetching === true && inputs.timedOut !== true;
-	return stillReadingInTime ? "preparing" : "failedRetryable";
+	if (isAFinalReadRefusal(error)) return "failedFinal";
+	if (!isAnError(error)) return undefined;
+	return fetching && !timedOut ? "preparing" : "failedRetryable";
+};
+
+const notesAreIn = ({ notes, mountedAt }: PrintPageInputs): boolean =>
+	!notes.wanted || isAFreshAnswer(notes.fetchedAt, mountedAt);
+
+/**
+ * What the notes alone decide, or nothing when they are not printed or did not fail. A report without the notes it
+ * should print is a report that could not be loaded, also when only time ran out.
+ */
+const notesStateOf = (inputs: PrintPageInputs): PrintPageState | undefined => {
+	const { notes, timedOut = false } = inputs;
+	if (!notes.wanted) return undefined;
+	return (
+		failedReadStateOf(notes.error, notes.fetching, timedOut) ??
+		(timedOut && !notesAreIn(inputs) ? "failedRetryable" : undefined)
+	);
 };
 
 /** A page still preparing when time runs out failed on the report when no fresh answer came, else on a part of it. */
@@ -58,8 +85,13 @@ const whenTimeRanOut = (inputs: PrintPageInputs): PrintPageState =>
 		: "failedRetryable";
 
 export const printPageStateOf = (inputs: PrintPageInputs): PrintPageState => {
-	const decidedByTheReport = reportReadStateOf(inputs);
-	if (decidedByTheReport !== undefined) return decidedByTheReport;
+	const decidedByAFailedRead =
+		failedReadStateOf(
+			inputs.reportError,
+			inputs.reportFetching === true,
+			inputs.timedOut === true,
+		) ?? notesStateOf(inputs);
+	if (decidedByAFailedRead !== undefined) return decidedByAFailedRead;
 	if (
 		isAnError(inputs.ownerError) ||
 		isAnError(inputs.termsError) ||
@@ -70,6 +102,7 @@ export const printPageStateOf = (inputs: PrintPageInputs): PrintPageState => {
 
 	const everythingIsIn =
 		isAFreshAnswer(inputs.fetchedAt, inputs.mountedAt) &&
+		notesAreIn(inputs) &&
 		inputs.ownerName !== null &&
 		!inputs.termsLoading &&
 		inputs.fonts === "loaded" &&

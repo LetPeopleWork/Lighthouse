@@ -134,7 +134,8 @@ are reviewed is complete.
          added after the full gates ran gets `pnpm build` and `dotnet build` again before the push; running only
          the new tests misses Biome and Roslyn rules (Story 6920 went red on main this way).
       1. Run the full local gates first (the filtered `dotnet test`, `pnpm test`, `pnpm build`,
-         `dotnet build`); never push red. When the slice changes what an API returns or what a page
+         `dotnet build`); never push red. When a full run is red only on
+         time limits under load, re-run just the files it names, on a quiet machine; never the whole suite again. When the slice changes what an API returns or what a page
          shows, also run the E2E specs for that page on a throwaway instance with the premium licence.
          A changed rule can turn demo data that E2E reads into a case the rule now refuses; the unit
          and acceptance gates cannot see that, and CI then goes red on main.

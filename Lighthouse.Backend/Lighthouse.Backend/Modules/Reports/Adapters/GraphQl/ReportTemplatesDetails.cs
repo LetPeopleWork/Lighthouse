@@ -12,6 +12,6 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
 
         private static ReportTemplateDetails TemplateOf(ReportTemplateRead template, IReadOnlyList<OfferedSection> offered)
             => new(template.TemplateKey, [.. template.Metrics.Select(metric => ReportTemplateMetricDetails.Of(
-                offered.FirstOrDefault(section => section.Id == metric.Key) ?? OfferedSection.WithoutAChoice(metric.Key)))]);
+                offered.FirstOrDefault(section => section.Id == metric.Key) ?? new OfferedSection(metric.Key, [], [])))]);
     }
 }

@@ -22,8 +22,18 @@ import {
 	shownValue,
 } from "./thenNowComparison";
 
-/** The rows above the gap sentence, so the change mark sits level with it. */
-const ROWS_ABOVE_THE_GAP = 3;
+export const ARRIVALS_CHOICES = [
+	{ key: "total", label: "total" },
+	{ key: "perDay", label: "per day" },
+] as const;
+
+/** The values drawn above the gap sentence, one row each. */
+const valuesAboveTheGap = (chosen: readonly string[]) => [
+	...(chosen.includes("total") ? (["total"] as const) : []),
+	...(chosen.includes("perDay")
+		? (["perDay", "throughputPerDay"] as const)
+		: []),
+];
 
 export const ARRIVALS_CHANGE_LINES = [
 	{
@@ -67,44 +77,58 @@ const totalText = (total: number | null, workItems: string): string => {
 	return `Total started ${total} ${workItems}`;
 };
 
-const MEMBERS = ["total", "perDay", "throughputPerDay", "gapPerDay"] as const;
+type ArrivalsSideProps = ThenNowSideProps & {
+	readonly chosen: readonly string[];
+};
 
 /** One note for the side however many of its values are dashes, preferring one the server gave a reason for. */
 const absenceNotesOf = ({
 	side,
 	sideName,
 	workItems,
-}: ThenNowSideProps): string[] => {
-	const absent = MEMBERS.map((member) => side[member]).filter(
-		(value) => shownValue(value, PER_DAY_DECIMALS) === null,
-	);
+	chosen,
+}: ArrivalsSideProps): string[] => {
+	const drawn = [...valuesAboveTheGap(chosen), "gapPerDay" as const];
+	const absent = drawn
+		.map((member) => side[member])
+		.filter((value) => shownValue(value, PER_DAY_DECIMALS) === null);
 	if (absent.length === 0) return [];
 	const explained = absent.find((value) => value?.absentReason) ?? absent[0];
 	return [absenceTextOf(explained, sideName, workItems)];
 };
 
-const ArrivalsLines: React.FC<Readonly<ThenNowSideProps>> = (sideProps) => {
-	const { side, workItems } = sideProps;
+const ArrivalsLines: React.FC<Readonly<ArrivalsSideProps>> = (sideProps) => {
+	const { side, workItems, chosen } = sideProps;
 	const { getTerm } = useTerminology();
 	const gap = shownValue(side.gapPerDay, PER_DAY_DECIMALS);
 	return (
 		<>
-			<PanelLine>
-				<NeutralLineIcon Icon={FunctionsIcon} />
-				<Typography component="span">
-					{totalText(shownValue(side.total, TOTAL_DECIMALS), workItems)}
-				</Typography>
-			</PanelLine>
-			<ValueLine
-				icon={<NeutralLineIcon Icon={CalendarTodayIcon} />}
-				label="Arrivals"
-				value={shownText(side.perDay, PER_DAY_DECIMALS, perDayText)}
-			/>
-			<ValueLine
-				icon={<NeutralLineIcon Icon={CalendarTodayIcon} />}
-				label={getTerm(TERMINOLOGY_KEYS.THROUGHPUT)}
-				value={shownText(side.throughputPerDay, PER_DAY_DECIMALS, perDayText)}
-			/>
+			{chosen.includes("total") && (
+				<PanelLine>
+					<NeutralLineIcon Icon={FunctionsIcon} />
+					<Typography component="span">
+						{totalText(shownValue(side.total, TOTAL_DECIMALS), workItems)}
+					</Typography>
+				</PanelLine>
+			)}
+			{chosen.includes("perDay") && (
+				<>
+					<ValueLine
+						icon={<NeutralLineIcon Icon={CalendarTodayIcon} />}
+						label="Arrivals"
+						value={shownText(side.perDay, PER_DAY_DECIMALS, perDayText)}
+					/>
+					<ValueLine
+						icon={<NeutralLineIcon Icon={CalendarTodayIcon} />}
+						label={getTerm(TERMINOLOGY_KEYS.THROUGHPUT)}
+						value={shownText(
+							side.throughputPerDay,
+							PER_DAY_DECIMALS,
+							perDayText,
+						)}
+					/>
+				</>
+			)}
 			<PanelLine>
 				<Typography component="span" sx={{ fontWeight: "bold" }}>
 					{gap === null ? DASH : gapText(gap)}
@@ -115,13 +139,12 @@ const ArrivalsLines: React.FC<Readonly<ThenNowSideProps>> = (sideProps) => {
 	);
 };
 
-const SPACER_ROWS = Array.from({ length: ROWS_ABOVE_THE_GAP }, (_, row) => row);
-
 /** The Work Items started against those finished per day in each window, compared on the gap between them. */
 const ArrivalsPanel: React.FC<Readonly<ReportPanelProps>> = ({
 	title,
 	metric,
 	lines,
+	chosen,
 	workItems,
 	directionOfGood,
 }) => (
@@ -138,15 +161,21 @@ const ArrivalsPanel: React.FC<Readonly<ReportPanelProps>> = ({
 				side={metric.atThen}
 				sideName="Then"
 				workItems={workItems}
+				chosen={chosen}
 			/>
 		}
 		now={
-			<ArrivalsLines side={metric.atNow} sideName="Now" workItems={workItems} />
+			<ArrivalsLines
+				side={metric.atNow}
+				sideName="Now"
+				workItems={workItems}
+				chosen={chosen}
+			/>
 		}
 		change={
 			<>
-				{SPACER_ROWS.map((row) => (
-					<PanelLine key={row}>{null}</PanelLine>
+				{valuesAboveTheGap(chosen).map((member) => (
+					<PanelLine key={member}>{null}</PanelLine>
 				))}
 				<LineChanges
 					metric={metric}

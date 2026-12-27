@@ -30,7 +30,7 @@ On the Reports tab, click **Create Report**. The wizard has three steps:
 
 1. **Type**: choose *Then & Now*. It is selected already.
 2. **Then**: choose Then's length and the day it ends on. A Team offers 30 or 90 days, a Portfolio 90 or 180 days, or you can type any number of days. By default Then ends the day before Now starts, so the two windows sit back to back. Below, the wizard shows both windows by date, for example "Then 17 Sep – 16 Oct 2026 (30 days)" and "Now 17 Oct – 15 Nov 2026 (30 days, ends today)". There is no separate question for Now: it is always as long as Then.
-3. **Sections**: choose what the report shows. Each metric is a section: Cycle Time, Throughput, WIP, Total Work Item Age and Arrivals. All are selected by default. Beside each selected metric, choose [which of its numbers](#choosing-the-numbers) it shows. The report's name follows the window, for example "Then & Now — 90 days to 15 Oct 2026", until you type your own.
+3. **Sections**: choose what the report shows. Each metric is a section: Cycle Time, Throughput, WIP, Total Work Item Age and Arrivals. All are selected by default. Beside each selected metric, choose [which of its numbers](#choosing-the-numbers) it shows. Move a section up or down with its arrow buttons to set the order of the report and its PDF. Below the sections, choose whether [the notes are printed](#printing-the-notes). The report's name follows the window, for example "Then & Now — 90 days to 15 Oct 2026", until you type your own.
 
 If you move Then's end into Now, the Then step says so: "Now overlaps Then until 31 Oct 2026" names the last day both windows share, and a Then ending today reads "Now and Then are the same days today. Now moves forward from tomorrow; the comparison becomes meaningful as days pass."
 
@@ -46,13 +46,23 @@ A new report starts with two numbers per metric:
 | **Throughput** | Total, Per day | Total and Per day |
 | **WIP** | Average, Median, Min, Max | Median and Max |
 | **Work Item Age** | Average, Median, Min, Max | Median and Max |
+| **Arrivals** | Total, Per day | Total and Per day |
 
-Arrivals has no choice: its panel reads as a whole. Every selected metric shows at least one number. While one has none, the wizard says "Choose at least one number" and the report cannot be created or saved.
+Every selected metric shows at least one number. While one has none, the wizard says "Choose at least one number" and the report cannot be created or saved.
 
 A report made before you could choose shows every number, until you change it.
 
 {: .note}
 Every metric's Then values are frozen, even for metrics and numbers you do not show. If you show one later, its Then values are already there.
+
+## Printing the Notes
+
+The [notes](./reports.html#notes) of a report are not printed in its PDF, unless you ask for it. Two checkboxes below the sections decide:
+
+- **Include notes in the PDF** prints the notes after the last panel. It is off in a new report, and in every report made before you could choose.
+- **With author names** shows while notes are included, and is on until you switch it off. Without names, each note carries only its dates.
+
+This changes only the PDF. On screen, the notes always show who wrote them.
 
 # Creating Reports for Many Teams and Portfolios
 
@@ -60,7 +70,7 @@ With Premium you can create the same Then & Now report for many Teams and Portfo
 
 - **The windows are the same for every owner.** You choose the day Then ends on and its length (30, 90 or 180 days, or any number of days from 14); Now is as long as Then. Each owner's Then is frozen from its own history, as for a single report.
 - **Every owner must hold both windows.** Each Team and Portfolio keeps finished Work Items for as long as its own **Closed Items Cutoff** says. An owner whose kept history starts after the first day of Then or Now cannot be picked, and the Owners step shows when its history starts. To include it, shorten the windows, or keep more history under Closed Items Cutoff in that owner's settings first.
-- **The report's name, metrics and numbers are the ones you chose.** Every owner gets a report with these settings.
+- **The report's name, metrics, numbers, order and choice for the notes are the ones you chose.** Every owner gets a report with these settings.
 
 On Community, a Team or Portfolio holds one Then & Now report. An owner that already has its one report is not created, and the result says so.
 
@@ -93,7 +103,7 @@ Each panel shows **THEN**, **NOW** and **CHANGE** side by side, one line per num
 | **Throughput** | The total number of Work Items closed, and the average per day, each with its own change, for example "▲ 13 (+25 %)" and "▲ 0.44 per day (+25 %)" | Higher |
 | **WIP** | Average, Median, Min and Max of the daily WIP | Lower |
 | **Total Work Item Age** | Average, Median, Min and Max of the daily total age of all Work Items in progress | Lower |
-| **Arrivals** | How many Work Items were started in the window, how many per day, the Throughput per day beside it, and the gap between the two in words, for example "0.30 more started than finished per day" | A smaller gap |
+| **Arrivals** | How many Work Items were started in the window, how many per day, the Throughput per day beside it, and the gap between the two in words, for example "0.30 more started than finished per day". *Total* shows how many were started, *Per day* shows both per-day lines, and the gap is always shown | A smaller gap |
 
 **Arrivals** answers whether work comes in faster than it goes out. The gap is the Work Items started per day minus the Work Items finished per day: more started than finished means work piles up. A gap that rounds to 0.00 reads "as many started as finished per day". The ⓘ next to the panel's title explains the gap in one sentence.
 
@@ -112,13 +122,14 @@ You can [export a Then & Now report as a PDF](./reports.html#export-pdf) to shar
 - **The first page** carries the report's name as its title, then the summary and the panels, as on screen.
 - **Every panel keeps THEN, NOW and CHANGE side by side**, even on paper narrower than your screen, so each CHANGE stays on the same line as the values it compares.
 - **The summary and each panel stay whole.** A panel that does not fit at the bottom of a page moves to the next one. A report with every panel shown takes two or more A4 pages.
+- **The notes follow the last panel**, if you [chose to print them](#printing-the-notes): the newest first, each with its dates, for example "2026-12-20 · Ann · edited 2026-12-21". A note is not split across two pages when it fits on one.
 - **Every page ends with the Lighthouse mark** and "Made with Lighthouse by LetPeopleWork · letpeople.work". There are no page numbers.
 
 The PDF is laid out for A4 portrait, and it is always light, even if you use Lighthouse in the dark theme. The green and red of the CHANGE column print as on screen. The arrows and signs carry the same meaning, so a black-and-white printout still reads correctly.
 
 # Editing a Then & Now Report
 
-In edit mode, the wizard opens on **Sections**, with **Type** and **Then** locked: Then is frozen and cannot be changed, and Now follows it. You can change which metrics and numbers are shown, and the name. A metric that was not captured when the report was created cannot be selected.
+In edit mode, the wizard opens on **Sections**, with **Type** and **Then** locked: Then is frozen and cannot be changed, and Now follows it. You can change which metrics and numbers are shown, their order, whether the notes are printed, and the name. A metric that was not captured when the report was created cannot be selected.
 
 A report created before Now always matched Then may have stored a different Now length. It now reads a Now as long as its Then, ending today, without a notice; its frozen Then and any PDF you exported earlier stay as they are.
 

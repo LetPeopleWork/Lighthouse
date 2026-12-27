@@ -47,3 +47,14 @@ export const ownerReportQueryKeysOf = (owner: IReportOwner) =>
 /** The one cache entry for a single report, so its page and its deletion agree on it. */
 export const reportQueryKeyOf = (owner: IReportOwner, reportId: number) =>
 	[...ownerReportQueryKeysOf(owner), reportId] as const;
+
+/** The one cache entry for a report's notes, below its report's entry, so it is dropped with it. */
+export const reportNotesQueryKeyOf = (owner: IReportOwner, reportId: number) =>
+	[...reportQueryKeyOf(owner, reportId), "notes"] as const;
+
+/**
+ * The entry the PDF reads a report's notes into, apart from the one on screen: a note added there marks the list on
+ * screen as new, which must not pass for what the PDF read, and a PDF's failed read must not hide the notes on screen.
+ */
+export const printedNotesQueryKeyOf = (owner: IReportOwner, reportId: number) =>
+	["reportPrintNotes", owner.level, owner.id, reportId] as const;

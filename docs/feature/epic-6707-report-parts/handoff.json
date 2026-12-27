@@ -11,7 +11,7 @@
 "test": "A_new_report_says_which_numbers_it_shows",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsOverGraphQlTest.cs"
 },
-"expected": "F361",
+"expected": "F518",
 "stimulus": "F360",
 "user_result": "F362"
 },
@@ -84,7 +84,7 @@
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsOverGraphQlTest.cs"
 },
 "expected": "F376",
-"stimulus": "F375",
+"stimulus": "F519",
 "user_result": "F377"
 },
 {
@@ -193,7 +193,7 @@
 "test": "the PDF of a report > draws the chosen numbers and no others, and the header's warning",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx"
 },
-"expected": "F398",
+"expected": "F520",
 "stimulus": "F397",
 "user_result": "F399"
 },
@@ -217,10 +217,10 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "the wizard's step for the sections of a report > starts a new report for %s with two numbers per metric and offers none for Arrivals",
+"test": "the wizard's step for the sections of a report > starts a new report for %s with two numbers per metric",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx"
 },
-"expected": "F404",
+"expected": "F521",
 "stimulus": "F403",
 "user_result": "F405"
 },
@@ -296,15 +296,488 @@
 "stimulus": "F421",
 "user_result": "F423"
 }
+],
+"S2": [
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F537",
+"test": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx"
+},
+"expected": "F449",
+"stimulus": "F448",
+"user_result": "F426"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx"
+},
+"expected": "F428",
+"stimulus": "F427",
+"user_result": "F429"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx"
+},
+"expected": "F431",
+"stimulus": "F430",
+"user_result": "F432"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx"
+},
+"expected": "F434",
+"stimulus": "F433",
+"user_result": "F435"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F452",
+"test": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx"
+},
+"expected": "F451",
+"stimulus": "F436",
+"user_result": "F438"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F538",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionOrderTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionOrderTest.cs"
+},
+"expected": "F440",
+"stimulus": "F439",
+"user_result": "F441"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx"
+},
+"expected": "F443",
+"stimulus": "F442",
+"user_result": "F444"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F57",
+"L1/F58",
+"L1/F59",
+"L2",
+"L2/F57",
+"L2/F58",
+"L2/F59",
+"L3",
+"L3/F57",
+"L3/F58",
+"L3/F59"
+],
+"test": "An_edit_of_name_and_shown_metrics_keeps_everything_a_later_version_stored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsAreKeptTest.cs"
+},
+"expected": "F446",
+"stimulus": "F445",
+"user_result": "F447"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F500",
+"L4/F501",
+"L4/F502",
+"L5",
+"L5/F506",
+"L5/F507",
+"L5/F508"
+],
+"test": "the numbers of Arrivals on a report and in its PDF > draws $chosen, keeps the gap and judges it, and warns of nothing in Arrivals",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportArrivalsNumbers.test.tsx"
+},
+"expected": "F523",
+"stimulus": "F539",
+"user_result": "F540"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F509"
+],
+"test": "the numbers of Arrivals on a report and in its PDF > says nothing about a missing total that was not chosen",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportArrivalsNumbers.test.tsx"
+},
+"expected": "F526",
+"stimulus": "F525",
+"user_result": "F527"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "the numbers of Arrivals in the wizard > sends the chosen number, and asks for one once neither is ticked",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportArrivalsNumbers.test.tsx"
+},
+"expected": "F529",
+"stimulus": "F528",
+"user_result": "F530"
+},
+{
+"covers": [
+"P1",
+"P3",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_answers_the_frontend_is_tested_with_are_the_answers_the_server_gives",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsOverGraphQlTest.cs"
+},
+"expected": "F541",
+"stimulus": "F531",
+"user_result": "F533"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F503"
+],
+"test": "the PDF of a report > draws the chosen numbers and no others, and the header's warning",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx"
+},
+"expected": "F535",
+"stimulus": "F534",
+"user_result": "F536"
+}
+],
+"S3": [
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "leaves the author's name off the whole page when names are not wanted",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx"
+},
+"expected": "F543",
+"stimulus": "F542",
+"user_result": "F544"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "says nothing about notes when the report has none",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx"
+},
+"expected": "F546",
+"stimulus": "F545",
+"user_result": "F547"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "follow each report's own choice and stay with their report",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx"
+},
+"expected": "F549",
+"stimulus": "F548",
+"user_result": "F550"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "is off for a new report for %s, and turning it on includes the names until they are switched off",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx"
+},
+"expected": "F552",
+"stimulus": "F551",
+"user_result": "F553"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "sends that an edited report no longer prints its notes, and brings the names back with the notes",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx"
+},
+"expected": "F555",
+"stimulus": "F554",
+"user_result": "F556"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"test": "The_answers_the_frontend_is_tested_with_are_the_answers_the_server_gives",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfOverGraphQlTest.cs"
+},
+"expected": "F558",
+"stimulus": "F557",
+"user_result": "F559"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_choice_is_stored_in_words_other_versions_read",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfAreKeptTest.cs"
+},
+"expected": "F561",
+"stimulus": "F560",
+"user_result": "F562"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_choice_of_a_later_version_reads_as_no_notes_and_stays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfAreKeptTest.cs"
+},
+"expected": "F564",
+"stimulus": "F563",
+"user_result": "F565"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F569",
+"test": "waits for the notes as they are now, never drawing older ones, and prints them after the sections",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx"
+},
+"expected": "F567",
+"stimulus": "F566",
+"user_result": "F568"
+},
+{
+"covers": [
+"P8",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "does not ask for notes nobody wants printed, so they cannot stop the PDF",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx"
+},
+"expected": "F571",
+"stimulus": "F570",
+"user_result": "F572"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "make no PDF, and Retry asks for them again and then prints them",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx"
+},
+"expected": "F574",
+"stimulus": "F573",
+"user_result": "F575"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "count as a report that could not be loaded when they are not there in time",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx"
+},
+"expected": "F577",
+"stimulus": "F576",
+"user_result": "F578"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "say why and offer no Retry when %s",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx"
+},
+"expected": "F580",
+"stimulus": "F579",
+"user_result": "F581"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "make no PDF when one report's notes cannot be read, and that report is named",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx"
+},
+"expected": "F583",
+"stimulus": "F582",
+"user_result": "F584"
+},
+{
+"covers": [
+"P2",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"test": "opens an edit of a report that prints them %s as it is, and a new name alone sends nothing about notes",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx"
+},
+"expected": "F586",
+"stimulus": "F585",
+"user_result": "F587"
+},
+{
+"covers": [
+"P8",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_new_report_says_whether_its_notes_are_printed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfOverGraphQlTest.cs"
+},
+"expected": "F589",
+"stimulus": "F588",
+"user_result": "F590"
+},
+{
+"covers": [
+"P2",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_report_from_before_prints_no_notes_until_chosen_and_an_edit_about_something_else_keeps_the_choice",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfOverGraphQlTest.cs"
+},
+"expected": "F592",
+"stimulus": "F591",
+"user_result": "F593"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"test": "make no PDF, and Retry asks for them again and then prints them",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx"
+},
+"expected": "F601",
+"stimulus": "F600",
+"user_result": "F596"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"test": "waits for the notes as they are now, never drawing older ones, and prints them after the sections",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx"
+},
+"expected": "F603",
+"stimulus": "F602",
+"user_result": "F599"
+}
 ]
 },
 "counters": {
 "B": 8,
 "D": 8,
-"E": 14,
-"F": 423,
-"K": 9,
-"L": 3,
+"E": 18,
+"F": 603,
+"K": 11,
+"L": 5,
 "P": 9,
 "S": 3,
 "T": 6,
@@ -373,6 +846,21 @@
 {
 "id": "K9",
 "text": "F19"
+},
+{
+"id": "K10",
+"slices": [
+"S2"
+],
+"text": "F457"
+},
+{
+"id": "K11",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F458"
 }
 ],
 "constructors": [
@@ -626,7 +1114,7 @@
 ]
 },
 "public_oracle": {
-"expected": "F188",
+"expected": "F460",
 "falsifier": "F189",
 "promises": [
 "P1",
@@ -738,10 +1226,10 @@
 }
 ],
 "decisions": [
-"F192",
+"F461",
 "F193",
 "F194",
-"F195",
+"F462",
 "F196",
 "F197",
 "F198",
@@ -1461,15 +1949,47 @@
 ]
 },
 "public_oracle": {
-"expected": "F240",
-"falsifier": "F241",
+"expected": "F480",
+"falsifier": "F481",
 "promises": [
 "P7",
-"P2"
+"P2",
+"P1",
+"P3"
 ],
-"stimulus": "F239"
+"stimulus": "F479"
 },
 "records": {
+"agreement": [
+{
+"contract": "Offered numbers and section settings of Arrivals",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/ArrivalsReportMetric.cs:23",
+"party": "Producer",
+"reason": "F494"
+},
+{
+"contract": "Offered numbers and section settings of Arrivals",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/panels/reportPanelRegistry.ts:71",
+"party": "Consumer",
+"reason": "F495"
+},
+{
+"contract": "Offered numbers and section settings of Arrivals",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/sectionsDraft.ts:1",
+"party": "Consumer",
+"reason": "F496"
+},
+{
+"contract": "Offered numbers and section settings of Arrivals",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/modules/reports/samples/report-sections-answers.json:1",
+"party": "Consumer",
+"reason": "F497"
+}
+],
 "boundaries": {
 "dependency_direction": "F253",
 "driving_port": "F252",
@@ -1484,28 +2004,70 @@
 },
 "decisions": [
 "F244",
-"F245",
 "F246",
-"F247",
-"F248"
+"F482",
+"F483",
+"F484",
+"F485",
+"F486",
+"F487",
+"F488",
+"F489",
+"F490",
+"F491",
+"F492",
+"F493"
+],
+"laws": [
+{
+"id": "L4",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "Lighthouse.Frontend/src/modules/reports/unit/panels/shownSections.ts",
+"statement": "F499",
+"treatment": {
+"cases": [
+"F500",
+"F501",
+"F502",
+"F503"
+],
+"kind": "Finite",
+"reason": "F504"
+}
+},
+{
+"id": "L5",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "Lighthouse.Frontend/src/modules/reports/unit/panels/ArrivalsPanel.tsx",
+"statement": "F505",
+"treatment": {
+"cases": [
+"F506",
+"F507",
+"F508",
+"F509"
+],
+"kind": "Finite",
+"reason": "F504"
+}
+}
 ],
 "not_applicable": [
-{
-"analysis": "agreement",
-"reason": "F249"
-},
 {
 "analysis": "architectural_tests",
 "reason": "F250"
 },
 {
 "analysis": "contract_tests",
-"reason": "F251"
+"reason": "F498"
 }
 ]
 },
 "supports": [
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionOrderTest.cs"
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionOrderTest.cs",
+"Lighthouse.Frontend/src/modules/reports/unit/ReportArrivalsNumbers.test.tsx"
 ],
 "targets": [
 {
@@ -1545,23 +2107,118 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/thenAndNowDraft.ts",
-"reason": "F236"
+"path": "docs/reports/thenandnow.md",
+"reason": "F238"
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/thenAndNowDraft.test.ts",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/sectionsDraft.ts",
+"reason": "F463"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/sectionsDraft.test.ts",
 "reason": "F237"
 },
 {
 "change": "Extend",
-"path": "docs/reports/thenandnow.md",
-"reason": "F238"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/Metrics/ArrivalsReportMetric.cs",
+"reason": "F464"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/OfferedSection.cs",
+"reason": "F465"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportSection.cs",
+"reason": "F466"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportSections.cs",
+"reason": "F467"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportSectionDetails.cs",
+"reason": "F468"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplatesDetails.cs",
+"reason": "F469"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/panels/reportPanelRegistry.ts",
+"reason": "F470"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/panels/shownSections.ts",
+"reason": "F471"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/panels/shownSections.test.ts",
+"reason": "F472"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/panels/ReportPanels.tsx",
+"reason": "F473"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/panels/ArrivalsPanel.tsx",
+"reason": "F474"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/panels/ArrivalsPanel.test.tsx",
+"reason": "F475"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/panels/ArrivalsPanel.sides.test.tsx",
+"reason": "F475"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/panels/reportPanelRegistry.parity.test.tsx",
+"reason": "F475"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.test.ts",
+"reason": "F476"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/thenAndNowDraft.test.ts",
+"reason": "F472"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/tests/ReportsTestKit.tsx",
+"reason": "F477"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Domain/ReportSectionsTest.cs",
+"reason": "F478"
 }
 ],
 "verification": [
 "pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/ReportSectionOrder.test.tsx",
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~ReportSectionOrderTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+"pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/ReportArrivalsNumbers.test.tsx",
+"pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/ReportSections.test.tsx",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~ReportSectionOrderTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~ReportSectionsOverGraphQlTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~ReportSectionsAreKeptTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~ReportSectionsTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
 ]
 },
 "S3": {
@@ -2068,6 +2725,42 @@
 "P9"
 ],
 "text": "F358"
+},
+{
+"blocking": "yes",
+"id": "E15",
+"lacuna": "F511",
+"promises": [
+"P1"
+],
+"text": "F510"
+},
+{
+"blocking": "yes",
+"id": "E16",
+"lacuna": "F513",
+"promises": [
+"P1"
+],
+"text": "F512"
+},
+{
+"blocking": "yes",
+"id": "E17",
+"lacuna": "F515",
+"promises": [
+"P1"
+],
+"text": "F514"
+},
+{
+"blocking": "yes",
+"id": "E18",
+"lacuna": "F517",
+"promises": [
+"P3"
+],
+"text": "F516"
 }
 ]
 },
@@ -2168,15 +2861,12 @@
 "F185": "Step name, numbers, warning.",
 "F186": "The list on A report was created.",
 "F187": "Backend: documents of the test's own sent to the in-process schema (reportTemplates and reportCreationOptions with numbers; createReport, createReports and editReport with and without sections; the report read back), and the report commands at the service port on rows reshaped as a later version would store them. Browser: the wizard's third step reached through reportTypes['then-and-now'].steps, and ThenAndNowSummary and ReportPanels drawn from report objects taken from the new sample.",
-"F188": "Created and bulk-created reports hold the starting numbers 85th/50th, total/per day, median/max, median/max and Arrivals without settings; a chosen set is answered and drawn alone; an edit by name and shown list keeps sections, unknown metric, section, number and notes choice; an old report answers and draws every number in catalogue order; each of the four refusals gives its reason and changes nothing; an outdated save is refused. The step says 'Choose at least one number' at the group and cannot be completed; the header groups by shown numbers and says 'Not shown, but got worse: WIP (Average)' only when it is so.",
 "F189": "Write the asked shown list as it came, fill a missing layout with all numbers on creation, judge the header by all lines, or let the step finish without a number",
 "F19": "The sketches of the step, the header's warning and the notes in the PDF are approved as drawn in feature-delta.md (maintainer, 2026-12-26)",
 "F190": "Five commits: rename the step, lines as a panel input, ReportWindow and CapturedValue in files of their own, UsageDataEventDto in its own file, ReportRefusalReasons in its own file. They make it possible to hand each panel its chosen lines and to add members without touching files that hold several types.",
 "F191": "What every panel, the header and the wizard draw, the wire format of reports and usage data, and the type names and namespaces",
-"F192": "Schema, answers: Report.sections: [ReportSection!]!; ReportSection { id: String! metricSettings: ReportMetricSettings }; ReportMetricSettings { numbers: [String!]! }; metricSettings is null for Arrivals. ReportTemplateMetric gains numbers: [String!]! and startingNumbers: [String!]! (both empty for Arrivals). ReportCreationTemplate gains metrics: [ReportTemplateMetric!]!, one entry per known metric, beside metricKeys, which stays split by the old owner kind. Ids and numbers are text, so a later version's word passes. The stored member kind is not in the schema: nothing uses it yet.",
 "F193": "Schema, inputs: NewReport.sections and ReportEdit.sections: [ReportSectionInput!], nullable, null meaning not named. ReportSectionInput { id: String! metricSettings: ReportMetricSettingsInput }; ReportMetricSettingsInput { numbers: [String!]! }. createReports uses NewReport and so carries the same choice once for every unit. A section without metricSettings keeps its stored numbers, or the starting ones on creation.",
 "F194": "Cost: the limit per request is 1000 (HotChocolate's default; the module sets none). The new members are filled by their parent, not by resolvers with a service, so they get no @cost(10): objects count 1 each, text 0. unit (10) + report (10) or a change (10) stay the large terms. Not measured: how lists are counted; the backend oracle sends the same fields the app selects, so a document over the limit fails there.",
-"F195": "Rules at the edges, owned by ReportSections. A shown section that offers numbers and names none: no-number-shown. A hidden section may name none; it is stored so and reads as all. Arrivals named with numbers, or a number the metric does not offer: unknown-number. A section id this version does not know, asked by a caller: unknown-section. The same id twice: duplicate-section. The same number twice in one section counts once. Shown rules (no-metric-shown, unknown-metric, duplicate-metric, metric-not-captured) are checked first and unchanged.",
 "F196": "Refusals end to end: four constants in ReportRefusalCodes; NO_NUMBER_SHOWN, UNKNOWN_NUMBER, UNKNOWN_SECTION, DUPLICATE_SECTION in ReportRefusalReason (parsed by name; the existing schema test holds enum and codes together); four entries in reportRefusalFailure.ts as bad requests; copy in reportRefusalCopy.ts: 'Choose at least one number' / 'One of the chosen numbers isn't known to this version of Lighthouse.' / 'One of the sections isn't known to this version of Lighthouse.' / 'A section is listed twice.' The last three cannot happen from the screen; the wording was not in the sketches.",
 "F197": "Shown list on an edit: asked keys, then the stored keys this version does not know, in their stored order. Read already leaves those out of the answer, so the app never sends them; without this rule an edit drops them.",
 "F198": "Bulk: ReportBulkCommands passes the one choice to each Create. A refused choice refuses every unit with the same reason, as other refusals do today. ReportBulkCommandsTest set-ups move to the form with the choice.",
@@ -2193,7 +2883,6 @@
 "F207": "Members are only added; every released version edits the JSON tree and keeps them.",
 "F208": "New nullable inputs and new answer members; nothing removed.",
 "F209": "Selects sections; an open tab of the older version keeps working.",
-"F21": "Story 6957: the creator puts the sections of a report in the order they want",
 "F210": "Uses the unchanged forms of Create and Edit.",
 "F211": "One optional list; an event without it still counts.",
 "F212": "Unit.report, reportTemplates, reportCreationOptions, createReport, createReports, editReport; IReportCommands, IReportBulkCommands and IReportQueries at the service port; the wizard's Sections step, the open report and its print page; the usage-data event address",
@@ -2222,24 +2911,15 @@
 "F233": "Places the buttons.",
 "F234": "Move and status message.",
 "F235": "One move.",
-"F236": "moveSection.",
 "F237": "Moves, edges, hidden sections.",
 "F238": "Order of sections.",
-"F239": "Browser: the Sections step reached through reportTypes['then-and-now'].steps, with a draft of five sections; the buttons 'Move WIP up' and 'Move WIP down' are used with mouse and keyboard, also with one section hidden, and the request the draft gives is read. ThenAndNowSummary and ReportPanels are drawn from a report whose sections come in another order. Service port: a report is moved, one section hidden, then shown again.",
 "F24": "Answer: IReportQueries.Layout(owner, reportId) returns ReportOutcome<ReportLayout> from the stored row alone, without computing a metric. ReportDetails.Of and ReportPayload.Of take it as Lazy<ReportLayout>, so the row is read once, and only when a field of it is asked. UnitReportField and ReportChangeFields.Answer build it the same way: one report, a created one and an edited one share one path. A report deleted between the two reads answers no sections. A layout newer than the token does no harm: the save is refused as outdated.",
-"F240": "The moved section swaps with its neighbour, hidden ones included; the first has no way up and the last none down; focus stays on the pressed button, or goes to the other one at an end; a polite status says 'WIP is now 1 of 5'; the request names every section in the new order. Panels follow the sections' order; the header's groups use it inside each group. At the port the section shown again is back in its place. A report nobody moved keeps catalogue order.",
-"F241": "Skip hidden sections when moving, lose focus when the button turns disabled, or announce the old place",
 "F242": "Take the two move buttons and their focus rule out of ParentSourceRow into MoveButtons, so the section row can use them",
 "F243": "Names, disabled state, order and focus of the parent-source list",
 "F244": "Shared control: components/Common/MoveButtons/MoveButtons.tsx holds the two buttons, their names 'Move X up' and 'Move X down', and the focus rule. Inputs: name, position, canMoveUp, canMoveDown, onMoveUp, onMoveDown. ParentSourceRow keeps its number, name and Remove and uses it. Nothing about sections or parent sources is in it.",
-"F245": "Move is one function of the draft: moveSection(draft, id, direction) swaps with the neighbour in the full list, hidden sections included, and returns the draft unchanged at an end. After it the draft sends all sections. SectionRow places the buttons; the row's settings component is untouched.",
 "F246": "Screen reader: SectionsStep holds one visually hidden element with role status (polite), empty until the first move, then '<name> is now <place> of <count>'. The count is all sections, hidden ones included, because all are listed in the step. The shared buttons do not announce: the parent-source list says nothing today and does not change.",
-"F247": "The server already keeps the order since S1, so S2 changes no backend code. ReportSectionOrderTest is one row at the service port (move, hide, show, same place). It is green from its first run by design; its proof is a recorded deliberate break (write shown sections first), not a RED. The RED of S2 is the browser oracle.",
-"F248": "Tests moving down: the edge and swap cases are rows in thenAndNowDraft.test.ts; the step's component test keeps one move for the wiring. The focus cases move from ParentSourcesList.test.tsx to MoveButtons.test.tsx in the prefactoring; one stays as wiring.",
-"F249": "S2 changes no shared contract: the schema, the stored form and the server's rule are S1's.",
 "F25": "Input: ReportEdit gets the optional init member Layout; not set means ReportLayoutChoice.NotNamed. IReportCommands.Create and IReportBulkCommands.CreateForEach get a form with the choice as one more argument; today's form stays as a default interface method that passes NotNamed. REST callers and the port tests keep compiling and mean: starting numbers on creation, stored ones on edit. NewReport stays as it is: it lives in Models, which may not name a Modules type, and a new record in Models/Reports would grow the kernel. Rejected: an optional parameter, because Moq set-ups are expression trees and cannot leave it out.",
 "F250": "No new boundary: a presentational component in components/Common, which reports may already use.",
-"F251": "The request with sections is covered by S1's contract; only the order of its entries differs.",
 "F252": "The wizard's Sections step; IReportCommands and IReportQueries for the one port row",
 "F253": "SectionRow and ParentSourcesList both depend on components/Common/MoveButtons, which knows neither",
 "F254": "A move beyond the first or last place",
@@ -2292,7 +2972,6 @@
 "F297": "Two commits: the print port reads the unit's name with getUnit(level, number) instead of getTeam and getPortfolio; reportNotesQueryKeyOf moves to unit/reportOwner.ts",
 "F298": "What the print pages show, including the failure for a missing unit, and the notes on screen",
 "F299": "Backend: enum ReportNotesChoice { None, WithNames, WithoutNames } in Modules/Reports/Domain owns the stored words none, with-names and without-names; anything else reads as None. ReportLayout gains NotesInPdf, ReportLayoutChoice an optional one (null = not named). Creating writes the member only when it was named; an edit that does not name it leaves the stored value, known or not.",
-"F3": "For Cycle Time, Throughput, WIP and Work Item Age the creator of a Then & Now report chooses which numbers are shown. The report on screen and its PDF show those numbers and no others in that metric's panel. Arrivals offers no choice",
 "F30": "Records match the per-module lists: every new backend type gets its row in ReportsMembership and in the layer list of ReportsModuleBoundariesArchUnitTest in the commit that adds it. No list of allowed dependencies grows.",
 "F300": "Schema: enum ReportNotesInPdf { NONE WITH_NAMES WITHOUT_NAMES }, Report.notesInPdf: ReportNotesInPdf!, and notesInPdf: ReportNotesInPdf, nullable, on NewReport and ReportEdit. A closed list is safe because an unknown stored value reads as none. Cost: one text field, 0, from the row already read for the sections. No new refusal: the schema refuses a wrong word.",
 "F301": "Wizard: 'Include notes in the PDF' and, only while it is on, 'With author names', under the sections. Turning notes on turns names on. The draft holds null until the user changes it, and is then sent, for one report, several units and an edit.",
@@ -2361,7 +3040,6 @@
 "F359": "A failing notes load has to be forced; without a browser, whether a PDF file is produced and what the user sees is only seen by a person at the screen.",
 "F36": "Nothing owns the order, starting numbers or keeping of unknown sections today; in the template it would be a domain rule in the application layer.",
 "F360": "A report is created for one unit and for several, once without a choice and once with chosen numbers, one of them named twice and a hidden metric naming none",
-"F361": "Without a choice: Cycle Time 85th and 50th, Throughput total and per day, WIP and Work Item Age median and max, Arrivals no choice. With a choice: the chosen numbers, once each, in the order of the sections asked, the same for every unit",
 "F362": "Each new report shows the numbers its creator chose, or two per metric",
 "F363": "A report is created by a caller that names no sections",
 "F364": "Every section is written out with its starting numbers, hidden ones too",
@@ -2376,7 +3054,6 @@
 "F372": "A report without sections is renamed at the service port",
 "F373": "Only the name changes; the stored content is the same text as before",
 "F374": "A rename changes nothing else",
-"F375": "One creation, a run for two units and an edit each ask for: no number of a shown metric; a number the metric lacks; a number for Arrivals; an unknown section; a section twice; no metric at all",
 "F376": "Each is refused with its own reason, for every unit of the run, and nothing is stored or changed; no metric shown is judged first",
 "F377": "The user learns why the choice is refused and the report stays as it was",
 "F378": "Two people save chosen numbers from the same version of a report",
@@ -2400,7 +3077,6 @@
 "F395": "The reader learns of a hidden number that got worse and of nothing else",
 "F396": "The warning names Work Item Age by a word other than its panel title; the sketches show no such line",
 "F397": "The printed report is drawn from the answered report",
-"F398": "Each panel shows the chosen numbers on all three sides and no others; Arrivals stays whole; the warning is there",
 "F399": "The PDF shows what was chosen and the same warning",
 "F4": "A report made before this change shows the same numbers in the same order as before and prints no notes, until someone changes its sections or its notes choice. Renaming it changes none of these",
 "F40": "The judgement of better and worse stays here; hidden numbers are judged by the same function.",
@@ -2408,7 +3084,6 @@
 "F401": "Every number in the usual order, no warning",
 "F402": "An old report prints as it did",
 "F403": "The step Sections is opened for a new report, for one unit and for several, and for an edit",
-"F404": "Each metric offers its numbers as a group named after it, the starting ones or those of the report ticked; Arrivals has none",
 "F405": "The creator sees and changes which numbers are shown",
 "F408": "The wizard does not save a shown metric without a number and says why",
 "F409": "The types of the reports module are checked",
@@ -2428,26 +3103,194 @@
 "F421": "A report from before is opened for editing and one number is unticked",
 "F422": "The edit carries every section in order, the hidden one too, with the changed numbers",
 "F423": "A choice made on an existing report is saved, and no section moves",
+"F426": "The creator moves a section and hears where it is",
+"F427": "Move a section to both ends with the keyboard only",
+"F428": "Focus stays on the pressed button and goes to the row's other button at an end",
+"F429": "A keyboard user never loses their place",
 "F43": "Reads a unit by level and number; replaces the two reads by kind in the print port.",
+"F430": "Move a section on a new report for one unit, for several units, and on an edit",
+"F431": "The request names every section in the new order, hidden ones too, each with its numbers",
+"F432": "The saved report has the order the creator set",
+"F433": "Edit a report saved with its sections in another order",
+"F434": "The step lists the sections in that order",
+"F435": "The creator sees the order they saved",
+"F436": "Draw the PDF of a report whose sections were moved",
+"F438": "The reader meets the metrics in the creator's order",
+"F439": "Move a section to the top while hiding it, then show it again",
 "F44": "GraphQL adapter of the Reports module (Unit.report, reportTemplates, reportCreationOptions, createReport, editReport, createReports) on IReportQueries, IReportCommands and IReportBulkCommands; in the browser the wizard steps, the open report and the print pages",
+"F440": "Both edits are saved and the report stores the section at the top",
+"F441": "A section shown again is where it was put",
+"F442": "Open, print or rename a report nobody moved",
+"F443": "It keeps the usual order and a rename sends no sections",
+"F444": "Existing reports look the same until someone changes them",
+"F445": "Read and edit stored sections with known and unknown entries, in any order",
+"F446": "Unknown entries are kept, every known section is read once, unchanged entries stay as stored",
+"F447": "Nothing a report stores is lost by reading or editing it",
+"F448": "Open the wizard's step on a new report, hide one section and move another up twice with the mouse, read what would be saved, then show the hidden one",
+"F449": "Before any move the sections stand in the usual order and nothing is said; the moved one swaps with its neighbour, hidden ones included; a polite message names the new place of five; what is saved while one is hidden names all five in the new order; the first cannot go up and the last cannot go down; the shown section is back in its place",
 "F45": "IReportWriter and IReportReader (stored row, unchanged)",
+"F451": "The panels (ReportPanels) follow that order; the header (ThenAndNowSummary) names metrics in that order within each group and in the warning",
+"F452": "Excluded on purpose: a PDF of several reports has no case of its own, because each of its reports is drawn through the same report document as this one",
+"F453": "For Cycle Time, Throughput, WIP, Work Item Age and Arrivals the creator of a Then & Now report chooses which numbers are shown. The report on screen and its PDF show those numbers and no others in that metric's panel. Arrivals offers Total and Per day: Per day shows or hides Arrivals per day and Throughput per day together, and the sentence about the gap between them always stays",
+"F454": "The maintainer, 2026-12-26 (feature-delta.md, decisions V10 and V14)",
+"F455": "arrivals have no settings at all? a bit strange no?",
+"F456": "A new report starts with two numbers per metric: Cycle Time 85th and 50th, Throughput total and per day, WIP and Work Item Age median and max, Arrivals total and per day. Whoever creates reports for several units makes the choice once and every report gets it",
+"F457": "The Sections step has a line between sections and puts a section's numbers close beside its name, the move buttons at the right; no boxes and no chips (maintainer, 2026-12-26)",
+"F458": "The warning about hidden numbers never names Arrivals: only its gap counts as better or worse, and the gap is always shown (maintainer, 2026-12-26)",
+"F459": "Story 6957: the creator puts the sections of a report in the order they want, chooses the numbers of Arrivals too, and sees which numbers belong to which section",
 "F46": "IReportMetric (each metric says which numbers it offers and starts with)",
+"F460": "Created and bulk-created reports hold the starting numbers 85th/50th, total/per day, median/max, median/max and Arrivals without settings (until S2); a chosen set is answered and drawn alone; an edit by name and shown list keeps sections, unknown metric, section, number and notes choice; an old report answers and draws every number in catalogue order; each of the four refusals gives its reason and changes nothing; an outdated save is refused. The step says 'Choose at least one number' at the group and cannot be completed; the header groups by shown numbers and says 'Not shown, but got worse: WIP (Average)' only when it is so.",
+"F461": "Schema, answers: Report.sections: [ReportSection!]!; ReportSection { id: String! metricSettings: ReportMetricSettings }; ReportMetricSettings { numbers: [String!]! }; until S2 metricSettings is null for Arrivals. ReportTemplateMetric gains numbers: [String!]! and startingNumbers: [String!]! (until S2 both empty for Arrivals). ReportCreationTemplate gains metrics: [ReportTemplateMetric!]!, one entry per known metric, beside metricKeys, which stays split by the old owner kind. Ids and numbers are text, so a later version's word passes. The stored member kind is not in the schema: nothing uses it yet.",
+"F462": "Rules at the edges, owned by ReportSections. A shown section that offers numbers and names none: no-number-shown. A hidden section may name none; it is stored so and reads as all. Until S2 Arrivals named with numbers is refused too. A number the metric does not offer: unknown-number. A section id this version does not know, asked by a caller: unknown-section. The same id twice: duplicate-section. The same number twice in one section counts once. Shown rules (no-metric-shown, unknown-metric, duplicate-metric, metric-not-captured) are checked first and unchanged.",
+"F463": "moveSection and listedMetricsOf.",
+"F464": "Offers total and perDay.",
+"F465": "Drop HasAChoice and WithoutAChoice.",
+"F466": "Drop HasAChoice.",
+"F467": "Drop the two choiceless branches.",
+"F468": "Always fills metricSettings.",
+"F469": "Fallback offer with empty lists.",
 "F47": "Adapters/GraphQl to Application to Domain; Models/Reports holds the raw payload and names no Modules type; print code imports no wizard, note editor or navigation code",
+"F470": "choices beside changeLines.",
+"F471": "Split by choices; chosen.",
+"F472": "Arrivals rows.",
+"F473": "Hands chosen to the panel.",
+"F474": "Choices, rows and notes.",
+"F475": "Passes chosen.",
+"F476": "Not-shown-metric row.",
+"F477": "Arrivals numbers.",
+"F478": "Arrivals offers numbers.",
+"F479": "Browser: the Sections step reached through reportTypes['then-and-now'].steps, with a draft of five sections; the buttons 'Move WIP up' and 'Move WIP down' are used with mouse and keyboard, also with one section hidden, and the request the draft gives is read. ThenAndNowSummary and ReportPanels are drawn from a report whose sections come in another order. Service port: a report is moved, one section hidden, then shown again. For Arrivals: the step offers its boxes and ReportPanels and ThenAndNowSummary are drawn with Total only, Per day only and both, from a sample answer. At the schema: templates, create and edit with Arrivals numbers, and an old report read back.",
 "F48": "O1: the sections of a report as answered: ids in order, each with its shown numbers",
+"F480": "The moved section swaps with its neighbour, hidden ones included; the first has no way up and the last none down; focus stays on the pressed button, or goes to the other one at an end; a polite status says 'WIP is now 1 of 5'; the request names every section in the new order. Panels follow the sections' order; the header's groups use it inside each group. At the port the section shown again is back in its place. A report nobody moved keeps catalogue order. The step lists its rows in the draft's order. Each row has its numbers close beside its name, the buttons at the right and a line between rows (seen, not asserted in jsdom). Arrivals offers Total and Per day, both ticked on a new report and on a report from before; Total alone shows 'Total started N' and the gap sentence with its change mark; Per day alone shows both per-day lines and the gap; the header never says Arrivals is not shown; an Arrivals with no number says 'Choose at least one number'; a rename sends no sections.",
+"F481": "Skip hidden sections when moving, lose focus when the button turns disabled, announce the old place, list the rows in catalogue order, hide the gap or name Arrivals in the warning, keep Throughput per day when Per day is off, or leave three blank rows above the gap",
+"F482": "Move: moveSection(draft, id, direction) in wizard/thenAndNow/sectionsDraft.ts swaps with the neighbouring listed section, hidden ones included, returns the draft unchanged at an end, and from then on the draft sends all sections. The same file gains listedMetricsOf(draft, templates): the ids of sectionsOf(draft) (changed, else read, else template) that have a panel. SectionsStep lists its rows and counts places from it, not from offeredMetricsOf.",
+"F483": "Arrivals offers numbers: ArrivalsReportMetric.Offered = new(MetricKey, [Total, PerDay], [Total, PerDay]). HasAChoice (OfferedSection, ReportSection) and OfferedSection.WithoutAChoice are removed with their three branches: no shipped section lacks numbers, and Epic 6299 has its own MetricsReportSections, so keeping them serves no one. ReportTemplatesDetails falls back to an offer with empty lists for a listed metric nothing offers (a mocked test does that). ReportSectionDetails always fills metricSettings; the schema keeps it nullable, so no schema change and the browser keeps reading null as all numbers. Captured values and the usage-data event are unchanged.",
+"F484": "A stored Arrivals entry without settings reads as total and perDay, and stays without settings until its numbers are changed: no migration. A new report writes numbers [total, perDay]. A shown Arrivals asked with no number is refused as no-number-shown; an unknown word as unknown-number. A version without the choice reads the stored numbers as all and keeps them.",
+"F485": "Panel registry: ReportPanelDefinition gains a required list choices {key, label}, what the creator chooses among; changeLines stays what is judged. The four other metrics give their changeLines as choices. Arrivals gives total 'total' and perDay 'per day' (exported by ArrivalsPanel beside ARRIVALS_CHANGE_LINES, which stays gapPerDay). numberNameOf reads choices, so the step shows 'Total' and 'Per day'.",
+"F486": "shownSectionsOf is the one owner of the split: a judged line is hidden only when it is one of the choices and not chosen, so gapPerDay is always shown and never hidden. PanelSection gains chosen (the chosen keys of choices; all when metricSettings is null). summaryLines, changeSummary and the warning keep reading shown and hidden unchanged. ReportPanels hands chosen to the panel as a required prop; only ArrivalsPanel reads it.",
+"F487": "ArrivalsPanel: total draws 'Total started N'; perDay draws the Arrivals per day and Throughput per day rows together; the gap sentence and its change mark are always drawn. The blank rows in the change column are counted from what is drawn (1 for total, 2 for per day), replacing ROWS_ABOVE_THE_GAP = 3. Absence notes look only at drawn values: total when chosen, perDay and throughputPerDay when chosen, gapPerDay always. Header closed count and the Throughput panel are unchanged.",
+"F488": "SectionRow layout: a grid with areas name, numbers, buttons in that DOM order, so Tab goes box, numbers, up, down. From sm: one line, a fixed name column of 180px (longer words wrap inside it), column gap 8px, buttons at the right. On xs: name and buttons on the first line, numbers below across both. A 1px divider line between rows, none after the last; no boxes or chips. SectionRow keeps tick, name, place; its slots are children and the move buttons, nothing built for Epic 6299.",
+"F489": "Tests of S1 the acceptance designer corrects, then renews S1's approval. ReportSectionsOverGraphQlTest.cs: the starting and all-numbers strings and every expected reading end 'arrivals[total perDay]'; the case 'A number chosen for Arrivals is refused' becomes an unknown number for Arrivals and a shown Arrivals with none (NO_NUMBER_SHOWN). ReportSectionsAreKeptTest.cs: StartingSections gives Arrivals both numbers. unit/ReportSections.test.tsx: 'arrivals: no numbers' rows and the comment that Arrivals reads as a whole. samples/report-sections-answers.json: offered and section numbers of Arrivals. ThenAndNowReportsAtThePortTest.cs: no change.",
 "F49": "a stored section from one filled in by reading, and any stored entry this version does not know",
-"F5": "A new report starts with two numbers per metric: Cycle Time 85th and 50th, Throughput total and per day, WIP and Work Item Age median and max. Whoever creates reports for several units makes the choice once and every report gets it",
+"F490": "S2's own tests, the acceptance designer's: unit/ReportSectionOrder.test.tsx ('arrivals: no numbers' rows follow the sample); ReportSectionOrderTest.cs lists ids only and stays. New unit/ReportArrivalsNumbers.test.tsx is the oracle for the numbers of Arrivals in the browser; the backend rows are the corrected S1 rows. ReportArrivalsNumbers is a support because the slice has one oracle slot. Nothing is renamed.",
+"F491": "The crafter's tests: tests/ReportsTestKit.tsx (NUMBERS_OF arrivals, everySection); ReportSectionsTest.cs (Arrivals offers numbers; drop A_shown_section_that_offers_no_numbers_may_name_none; line with HasAChoice); shownSections.test.ts; sectionsDraft.test.ts (moves, edges, hidden); thenAndNowDraft.test.ts ('arrivals: as a whole' rows); reportTypes.test.ts (its not-shown-metric row now needs an Arrivals section with a number); SectionsStep.test.tsx (names 'Total' and 'Per day' now occur twice); ArrivalsPanel.test.tsx, ArrivalsPanel.sides.test.tsx and reportPanelRegistry.parity.test.tsx (pass chosen). Run, expected unchanged: ReportReadOverGraphQlTest, ReportChangesOverGraphQlTest, ReportsWireContractTest, ArrivalsReportMetricTest, ReportsApiAcrossUnits.test.ts, the other samples.",
+"F492": "Tests moving down: edge and swap cases are rows in sectionsDraft.test.ts; which Arrivals lines are shown or hidden are rows in shownSections.test.ts; component tests keep one wiring each. The focus cases move from ParentSourcesList.test.tsx to MoveButtons.test.tsx in the prefactoring; one stays as wiring.",
+"F493": "docs/reports/thenandnow.md (crafter): line 33 adds moving sections; the numbers table gains an Arrivals row (Total, Per day; both selected); the sentence 'Arrivals has no choice' goes; line 63 keeps 'numbers' and adds order; the Arrivals panel row says which lines Total and Per day show and that the gap always stays.",
+"F494": "Offers total and perDay; sections answer them.",
+"F495": "Words both numbers and keeps the gap judged.",
+"F496": "Offers whatever the server offers that has a word.",
+"F497": "Sample follows the server answer.",
+"F498": "No new shape: the schema is unchanged and the corrected GraphQL rows and sample of S1 cover the Arrivals values.",
+"F499": "A judged line is hidden only if the creator can choose it and did not: gapPerDay is shown for every choice of Arrivals numbers, and the warning never names Arrivals.",
 "F50": "O2: the stored row after a change: shown list and payload",
+"F500": "total only: gapPerDay shown, hidden empty",
+"F501": "perDay only: gapPerDay shown, hidden empty",
+"F502": "gap got worse: group Got worse names Arrivals, no warning",
+"F503": "Cycle Time and Throughput choices split as before",
+"F504": "A closed set of choices: two numbers, four combinations.",
+"F505": "The change mark of Arrivals stays level with the gap sentence, and a missing-value note speaks only of drawn values.",
+"F506": "total only: 1 row above the gap",
+"F507": "perDay only: 2 rows above the gap",
+"F508": "both: 3 rows above the gap",
+"F509": "total absent but not chosen: no note",
 "F51": "which version wrote it",
+"F510": "For Arrivals in a Then and Now report, the Total number is shown on screen and in the PDF when the creator chooses Total, and is not shown when the creator does not choose it.",
+"F511": "Rendered page text shows whether the Total number appears, not how the choice looks or is clicked, and not how the printed PDF lays out the panel; only a person at the screen sees the control.",
+"F512": "For Arrivals, choosing Per day shows or hides Arrivals per day and Throughput per day together, on screen and in the PDF.",
+"F513": "Rendered page text shows which numbers appear, not how the choice looks or is clicked, and not how the printed PDF lays out the panel; only a person at the screen sees the control.",
+"F514": "The sentence about the gap between Arrivals per day and Throughput per day stays shown whatever numbers of Arrivals are chosen, on screen and in the PDF.",
+"F515": "Rendered page text shows that the sentence appears, not where it sits in the printed PDF file or how the panel looks; only a person at the screen or with the printed file sees the layout.",
+"F516": "A new Then and Now report starts with Arrivals total and Arrivals per day.",
+"F517": "The boxes ticked in the wizard before saving are seen only by a person at the screen or in a rendered wizard; the saved numbers show what was kept, not what was pre-ticked.",
+"F518": "Without a choice: Cycle Time 85th and 50th, Throughput total and per day, WIP and Work Item Age median and max, Arrivals total and per day. With a choice: the chosen numbers, once each, in the order of the sections asked, Arrivals per day alone, the same for every unit",
+"F519": "One creation, a run for two units and an edit each ask for: no number of a shown metric, Arrivals included; a number the metric or Arrivals lacks; an unknown section; a section twice; no metric at all",
 "F52": "O3: what the reader sees: panels, their lines, the header's groups and the warning, on screen and printed",
+"F520": "Each panel shows the chosen numbers on all three sides and no others; Arrivals keeps its own Throughput per day while the Throughput panel hides it; the warning is there",
+"F521": "Each metric, Arrivals included, offers its numbers as a group named after it, the starting ones or those of the report ticked",
+"F523": "Arrivals draws the chosen lines and no others; the gap sentence always stays with its change mark on its row; the header judges the gap and the warning never names Arrivals",
+"F525": "Print a report whose Arrivals shows Per day alone and has no total",
+"F526": "No note about a missing value",
+"F527": "The reader is not told about a number that was not chosen",
+"F528": "On a new report, untick Per day of Arrivals, then Total",
+"F529": "The request names Total alone; with neither ticked the step says to choose at least one number and cannot be completed",
 "F53": "how the lines were sorted out",
+"F530": "The creator chooses the numbers of Arrivals and keeps at least one",
+"F531": "Ask what is offered, create for one and several units with and without chosen Arrivals numbers, ask for a lacking number and for none, read a report stored without Arrivals numbers",
+"F533": "Arrivals has the same choice as the other metrics and older reports look the same",
+"F534": "Print a report with chosen Cycle Time, Throughput and WIP numbers",
+"F535": "The chosen numbers are drawn and a hidden one that got worse is named",
+"F536": "The other metrics show and warn as before",
+"F537": "Excluded on purpose: pressing a disabled end button is not exercised, because the press reaches no handler and such a check cannot fail; the disabled ends are the proof here, and that the draft is unchanged at an end is a case of the crafter's table of moves in sectionsDraft.test.ts",
+"F538": "Passes before the change because the order is already kept. Seen failing under a deliberate break, then restored: an edit that reorders only the shown sections stored cycle-time, wip, throughput instead of throughput first",
+"F539": "Draw a report whose Arrivals shows Total alone and both in its PDF, and Per day alone as the report page draws it",
 "F54": "Two layouts are equal when they answer the same section ids in the same order with the same set of numbers; numbers are always answered in the metric's own order.",
+"F540": "The reader sees the chosen numbers of Arrivals and always the gap, on screen and in the PDF",
+"F541": "Total and per day are offered and started; a chosen one is kept, for one report and for every unit of a run of two, as the chosen case of A_new_report_says_which_numbers_it_shows asks with per day alone; a lacking number and none are refused; the older report reads as both",
+"F542": "A report whose notes are printed without names is opened for its PDF",
+"F543": "The same lines without the name, and the name nowhere on the page, not even hidden",
+"F544": "The PDF shows the notes with their dates and nobody's name",
+"F545": "Notes are to be printed and the report has none",
+"F546": "The notes are asked for once, the PDF is ready and says nothing about notes",
+"F547": "No empty Notes heading in the PDF",
+"F548": "Three reports on two levels in one PDF: with names, without names, not printed",
+"F549": "Each report's own table holds its notes after its panels, by its own choice, under its own unit's line; notes are asked for twice",
 "F55": "After an edit by this version every section, number and setting it does not know is still stored, whatever the edit asked for.",
+"F550": "In a PDF of several reports each follows its own choice",
+"F551": "On the Sections step of a new report, for one unit and for several, notes are turned on, then names off",
+"F552": "First box off and the second absent; both on after turning notes on; the boxes stand above Name; the request says nothing, then WITH_NAMES, then WITHOUT_NAMES",
+"F553": "Notes are off until chosen, names are on until switched off, for one unit and several",
+"F554": "In an edit the notes are turned off and on again",
+"F555": "The second box goes; NONE is sent; turned on again both are on and WITH_NAMES is sent",
+"F556": "Notes can be switched off again, and names come back with them",
+"F557": "The server is asked for the three reports and the notes the browser tests read",
+"F558": "Exactly the content of the shared sample",
+"F559": "The app understands the server's real answer",
 "F56": "Stored sections with known and unknown ids, unknown numbers, unknown settings and odd shapes, and edits that name none, some or all known sections in any order",
+"F560": "A report is created with names, edited to without names, then switched off",
+"F561": "The row holds with-names, without-names, none",
+"F562": "Other versions of Lighthouse read the same choice",
+"F563": "A row holding an unknown word or another shape for the notes is opened, renamed, then given a choice",
+"F564": "Reads NONE, the stored value is untouched by the rename, and the new choice replaces it",
+"F565": "A report saved by a later version opens, prints no notes and loses nothing",
+"F566": "A report whose notes are printed with names is opened for its PDF while the cache still holds an older note, and the notes of now arrive later",
+"F567": "Not ready and nothing of the older note on the page while waiting; then after the last panel the heading Notes and the notes, newest first, line breaks kept, each kept on one page, with '2026-12-20 · Ann Example · edited 2026-12-21', and only the date where no author is known",
+"F568": "The PDF carries the notes as they are now, with who wrote them",
+"F569": "The older note were drawn for an instant before the fresh notes are asked for",
 "F57": "an edit without sections",
+"F570": "A report that prints no notes is opened for its PDF while notes cannot be read",
+"F571": "Ready, no notes asked for, nothing about notes. Green before the change; it guards that notes nobody wants never delay or stop a PDF",
+"F572": "Reports without the choice print as before",
+"F573": "Reading the notes fails once although an older note is in the cache, then Retry is pressed",
+"F574": "This report couldn't be loaded, so no PDF was made.; not ready; after Retry the notes are asked for again and printed",
+"F575": "No PDF without its notes, and a way to try again",
+"F576": "The notes never arrive and the time allowed runs out",
+"F577": "This report couldn't be loaded, so no PDF was made., with Retry, and not ready",
+"F578": "The user is told that no PDF was made",
+"F579": "The notes are answered with not allowed (403), not found (404) or made by a newer version (422)",
 "F58": "an unknown section between two known ones",
+"F580": "No PDF, the sentence that says why, and no Retry",
+"F581": "The user learns why and is not invited to try in vain",
+"F582": "In a PDF of three reports the notes of one cannot be read",
+"F583": "No PDF; the failure offers Retry and names that report and no other",
+"F584": "The user knows which report stopped the PDF",
+"F585": "A report printing its notes with names, without names or not at all is opened for editing and only renamed",
+"F586": "The boxes show its choice; the change sent says nothing about notes",
+"F587": "Renaming a report changes nothing about its notes",
+"F588": "createReport without and with a choice, createReports with one choice for two units, each report read back",
+"F589": "NONE without a choice; the choice given; the same choice for every unit",
 "F59": "an unknown number beside a changed one",
+"F590": "A new report prints notes only when asked, and every unit gets the choice",
+"F591": "A report from before is opened, renamed, given a choice, renamed and switched off",
+"F592": "NONE, NONE, WITH_NAMES, WITH_NAMES, NONE, and its sections stay as they were",
+"F593": "Only choosing changes whether notes are printed",
+"F596": "Making a PDF never moves the reader and never changes a note",
+"F599": "Making a PDF never changes anything on the server",
 "F6": "A shown metric shows at least one number: the wizard does not save without one and says 'Choose at least one number'. Hiding a number deletes nothing: when it is shown again, its Then value is still there",
 "F60": "Drop entries one at a time and rerun; no property library is in the project",
+"F600": "The PDF page is drawn with no router and without the app's services around it, only with the reads it is handed; the first read of the notes fails and the reader clicks Retry",
+"F601": "The page asks its own read port for the notes, twice in all, and then prints them. A page that navigates throws without a router, and one that takes its notes from the on-screen notes never asks the port, so either fails here. Which modules the print code imports is checked by the crafter's own reportPrint.enforcement.test.ts, which is not this row's test",
+"F602": "The PDF page of a report with notes is drawn with a read port that answers three reads and nothing else: the report, the unit and the notes",
+"F603": "The page becomes ready and prints the notes with those three reads alone. A page that needs any other read, or a write, calls something the port does not have and does not become ready. The declared list of the port's members is checked by the crafter's own printReadPort.test.ts, which is not this row's test",
 "F61": "The unknown entries taken from the stored JSON before and after with JsonNode.DeepEquals",
 "F62": "Write the sections from the known ones only",
 "F63": "Reading gives every known metric once: stored known sections in their order, then the missing ones in catalogue order.",
@@ -2516,13 +3359,29 @@
 "kind": "Confirmed"
 },
 "text": "F19"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F457"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F458"
 }
 ],
 "promises": [
 {
+"amendment": {
+"authority": "F454",
+"reason": "F455"
+},
 "id": "P1",
 "kind": "Outcome",
-"text": "F3"
+"text": "F453"
 },
 {
 "id": "P2",
@@ -2530,9 +3389,13 @@
 "text": "F4"
 },
 {
+"amendment": {
+"authority": "F454",
+"reason": "F455"
+},
 "id": "P3",
 "kind": "Outcome",
-"text": "F5"
+"text": "F456"
 },
 {
 "id": "P4",
@@ -2595,10 +3458,12 @@
 "S1"
 ],
 "id": "S2",
-"observation": "F21",
+"observation": "F459",
 "promises": [
 "P7",
-"P2"
+"P2",
+"P1",
+"P3"
 ]
 },
 {

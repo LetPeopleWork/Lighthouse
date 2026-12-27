@@ -16,7 +16,7 @@ export type ReportMetricKey =
 /** What the server offers for a metric: the numbers its section can show and those a new report starts with. */
 export interface IReportTemplateMetric {
 	key: ReportMetricKey;
-	/** Empty for a metric that is shown as a whole. */
+	/** Empty for a metric the server knows no numbers for. */
 	numbers: string[];
 	startingNumbers: string[];
 }
@@ -24,9 +24,12 @@ export interface IReportTemplateMetric {
 /** One block of a report: which it is, and the numbers it shows. Its place in the list is its place in the report. */
 export interface IReportSection {
 	id: string;
-	/** Null for a section that offers no choice of numbers. */
+	/** Null reads as every number. */
 	metricSettings: { numbers: string[] } | null;
 }
+
+/** Whether the PDF of a report prints its notes, and with the names of those who wrote them. */
+export type ReportNotesInPdf = "NONE" | "WITH_NAMES" | "WITHOUT_NAMES";
 
 export interface IReportTemplate {
 	templateKey: ReportTemplateKey;
@@ -127,6 +130,7 @@ export interface IReport {
 	shownMetricKeys: ReportMetricKey[];
 	/** Every section, hidden ones too, in the report's order. */
 	sections: IReportSection[];
+	notesInPdf: ReportNotesInPdf;
 	thenAndNow: IThenAndNow;
 }
 
@@ -136,6 +140,8 @@ export interface INewReport {
 	shownMetricKeys: ReportMetricKey[];
 	/** Left out while nobody changed them; the server then starts with its own. */
 	sections?: IReportSection[];
+	/** Left out while nobody chose; the server then prints none. */
+	notesInPdf?: ReportNotesInPdf;
 	thenAndNow: {
 		thenEndDate: string;
 		thenLengthDays: number;
@@ -148,6 +154,8 @@ export interface IReportEdit {
 	shownMetricKeys: ReportMetricKey[];
 	/** Left out while nobody changed them; the server then keeps those it has. */
 	sections?: IReportSection[];
+	/** Left out while nobody changed it; the server then keeps the one it has. */
+	notesInPdf?: ReportNotesInPdf;
 	concurrencyToken: string;
 }
 

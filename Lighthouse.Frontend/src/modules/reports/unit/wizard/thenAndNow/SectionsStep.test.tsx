@@ -104,6 +104,22 @@ describe("the Sections step", () => {
 		);
 	});
 
+	it("locks the choice for the notes while the wizard is busy", () => {
+		render(
+			<SectionsStep
+				owner={{ level: 1, id: 7 }}
+				templates={offering("cycle-time")}
+				draft={{ ...newThenAndNowDraft(), notesInPdf: "WITH_NAMES" }}
+				onChange={vi.fn()}
+				disabled={true}
+			/>,
+		);
+
+		for (const name of ["Include notes in the PDF", "With author names"]) {
+			expect(screen.getByRole("checkbox", { name })).toBeDisabled();
+		}
+	});
+
 	it("takes a name of at most 200 characters", () => {
 		const onChange = renderStep(offering("cycle-time"), null);
 		const name = screen.getByRole("textbox", { name: "Name" });

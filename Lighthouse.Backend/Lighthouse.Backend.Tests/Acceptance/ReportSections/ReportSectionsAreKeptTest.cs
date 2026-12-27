@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSections
               { "id": "throughput", "kind": "metric", "settings": { "numbers": ["total", "perDay"] } },
               { "id": "wip", "kind": "metric", "settings": { "numbers": ["median", "max"] } },
               { "id": "work-item-age", "kind": "metric", "settings": { "numbers": ["median", "max"] } },
-              { "id": "arrivals", "kind": "metric" }
+              { "id": "arrivals", "kind": "metric", "settings": { "numbers": ["total", "perDay"] } }
             ]
             """;
 

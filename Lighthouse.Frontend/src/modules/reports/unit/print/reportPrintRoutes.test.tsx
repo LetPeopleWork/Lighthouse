@@ -4,8 +4,13 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../../services/TerminologyContext";
-import { createMockApiServiceContext } from "../../../../tests/MockApiServiceProvider";
+import {
+	createMockApiServiceContext,
+	createMockUnitService,
+} from "../../../../tests/MockApiServiceProvider";
+import { aReportsApi } from "../../../../tests/ReportsTestKit";
 import { renderWithQueryClient } from "../../../../tests/renderWithQueryClient";
+import type { PrintReadPort } from "./printReadPort";
 import { reportPrintRoutes } from "./reportPrintRoutes";
 
 /**
@@ -37,10 +42,14 @@ const theInputHolding = (member: string): object | undefined =>
 		);
 
 describe("what the print routes hand the print page", () => {
-	it("is the report read and the owner's name, and the instance's terms, each holding exactly what the page reads", async () => {
+	it("is the reads of the report, its notes and the owner's name, and the instance's terms, each holding exactly what the page reads", async () => {
+		const unitService = createMockUnitService();
+		const reportsApi = aReportsApi();
 		renderWithQueryClient(
 			<MemoryRouter initialEntries={["/print/teams/1/reports/42"]}>
-				<ApiServiceContext.Provider value={createMockApiServiceContext({})}>
+				<ApiServiceContext.Provider
+					value={createMockApiServiceContext({ unitService, reportsApi })}
+				>
 					<TerminologyProvider>
 						<Suspense fallback={null}>
 							<Routes>{reportPrintRoutes()}</Routes>
@@ -51,11 +60,16 @@ describe("what the print routes hand the print page", () => {
 		);
 		await screen.findByText("the print page");
 
-		expect(
-			Object.keys(theInputHolding("getReport") ?? {}).sort((a, b) =>
-				a.localeCompare(b),
-			),
-		).toEqual(["getPortfolio", "getReport", "getTeam"]);
+		const reads = theInputHolding("getReport") as PrintReadPort;
+		expect(Object.keys(reads).sort((a, b) => a.localeCompare(b))).toEqual([
+			"getNotes",
+			"getReport",
+			"getUnit",
+		]);
+		reads.getUnit(3, 8);
+		expect(unitService.getUnit).toHaveBeenCalledWith(3, 8);
+		await reads.getNotes({ level: 3, id: 8 }, 42);
+		expect(reportsApi.getNotes).toHaveBeenCalledWith({ level: 3, id: 8 }, 42);
 		expect(
 			Object.keys(theInputHolding("getTerm") ?? {}).sort((a, b) =>
 				a.localeCompare(b),
