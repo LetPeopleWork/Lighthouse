@@ -1274,6 +1274,7 @@ namespace Lighthouse.Backend
                 .AddAccessToSchema()
                 .AddOrganisationSetupToSchema()
                 .AddFlowMetricsToSchema()
+                .AddForecastingToSchema()
                 .AddReportsToSchema();
 
         private static void RegisterServices(WebApplicationBuilder builder)
@@ -1320,7 +1321,6 @@ namespace Lighthouse.Backend
             builder.Services.AddScoped<IFeaturePositionMap, FeaturePositionMap>();
             builder.Services.AddWorkItems();
             builder.Services.AddScoped<Lighthouse.Backend.API.FeatureListRows>();
-            builder.Services.AddScoped<Lighthouse.Backend.API.UnitsOpenToReaderLookup>();
             builder.Services.AddScoped<FeatureListActiveWork>();
             builder.Services.AddScoped<FeatureListOwners>();
             builder.Services.AddScoped<IFeatureListService, FeatureListService>();

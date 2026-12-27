@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Microsoft.Extensions.DependencyInjection;

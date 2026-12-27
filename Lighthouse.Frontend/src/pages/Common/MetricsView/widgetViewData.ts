@@ -9,13 +9,7 @@ import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import type { ISleRisk } from "../../../models/Metrics/SleRisk";
 import type { OpenToReader } from "../../../models/OpenToReader";
 import type { IPercentileValue } from "../../../models/PercentileValue";
-import type { IPerStatePercentileValues } from "../../../models/PerStatePercentileValues";
 import type { IWorkItem } from "../../../models/WorkItem";
-import {
-	ageBandColumnDescription,
-	ageBandColumnHeaderName,
-	buildAgeBandColumnDescriptor,
-} from "../../../utils/charts/paceBands";
 import {
 	buildSleRiskColumnDescriptor,
 	sleRiskColumnDescription,
@@ -31,7 +25,6 @@ type ViewDataInputs = {
 	readonly ownerKind: WorkItemsDialogOwnerKind;
 	readonly inProgressItems: IWorkItem[];
 	readonly blockedItems: IWorkItem[];
-	readonly staleItems: IWorkItem[];
 	readonly featuresInProgress: OpenToReader<IWorkItem> | undefined;
 	readonly cycleTimeData: IWorkItem[];
 	readonly throughputData: RunChartData | null;
@@ -54,9 +47,7 @@ type ViewDataInputs = {
 	readonly estimationVsCycleTimeData: IEstimationVsCycleTimeResponse | null;
 	readonly arrivalsData: RunChartData | null;
 	readonly workItemLookup: Map<number, IWorkItem>;
-	readonly perStatePercentileValues: IPerStatePercentileValues[];
 	readonly sleRiskValues: ISleRisk[];
-	readonly doingStates: string[];
 	readonly terms: {
 		workItem: string;
 		workItems: string;
@@ -73,12 +64,6 @@ export function buildViewData(
 ): Record<string, ViewDataPayload | undefined> {
 	const { terms } = inputs;
 
-	const ageBandColumn = buildAgeBandColumnDescriptor({
-		perStatePercentileValues: inputs.perStatePercentileValues,
-		doingStates: inputs.doingStates,
-		headerName: ageBandColumnHeaderName(terms.workItemAge),
-		description: ageBandColumnDescription(terms.workItems),
-	});
 	const sleRiskColumn = buildSleRiskColumnDescriptor({
 		answers: inputs.sleRiskValues,
 		headerName: sleRiskColumnHeaderName(terms.sle),
@@ -97,23 +82,6 @@ export function buildViewData(
 	const arrivalsItems = extractWorkItems(
 		inputs.arrivalsData?.workItemsPerUnitOfTime,
 	);
-
-	const startedVsFinishedItems = (() => {
-		const items: IWorkItem[] = [];
-		if (inputs.arrivalsData) {
-			const startedWorkItems = extractWorkItems(
-				inputs.arrivalsData.workItemsPerUnitOfTime,
-			);
-			const notClosedStartedItems = startedWorkItems.filter(
-				(item) => item.closedDate === null,
-			);
-			items.push(...notClosedStartedItems);
-		}
-		if (inputs.throughputData) {
-			items.push(...throughputItems);
-		}
-		return items;
-	})();
 
 	const workDistributionItems = [
 		...inputs.cycleTimeData,
@@ -169,23 +137,11 @@ export function buildViewData(
 		sleRiskColumn,
 	};
 
-	const timeInStateColumn = { now: inputs.endDate };
-
 	return {
-		wipOverview: {
-			...inFlight,
-			timeInStateColumn,
-		},
 		blockedOverview: {
 			title: `${terms.blocked} ${terms.workItems}`,
 			items: inputs.blockedItems,
 			...opens("blocked"),
-		},
-		staleOverview: {
-			title: `Stale ${terms.workItems}`,
-			items: inputs.staleItems,
-			...opens("stale"),
-			timeInStateColumn,
 		},
 		featuresWorkedOnOverview: inputs.featuresInProgress
 			? {
@@ -216,7 +172,6 @@ export function buildViewData(
 			...closedItems,
 			sle: inputs.serviceLevelExpectation?.value,
 		},
-		totalWorkItemAge: inFlight,
 		workItemAgePercentiles: inFlight,
 		// Every item in flight with its risk, not only the ones at risk — a coach opening this is
 		// asking what is behind the number, and the items just under the line are the ones worth
@@ -232,27 +187,6 @@ export function buildViewData(
 			title: `${terms.workItems} Distribution`,
 			items: workDistributionItems,
 			...opens("workDistribution"),
-		},
-		aging: {
-			...inFlight,
-			...opens("aging"),
-			title: `${terms.workItems} in Progress`,
-			ageBandColumn,
-		},
-		wipOverTime: {
-			title: `${inputs.title} In Progress`,
-			items: wipOverTimeItems,
-			...inProgressOverTheRange,
-		},
-		totalWorkItemAgeOverTime: {
-			title: `${inputs.title} Contributing to Total Age`,
-			items: wipOverTimeItems,
-			...inProgressOverTheRange,
-		},
-		stacked: {
-			title: `Started and Closed ${terms.workItems}`,
-			items: startedVsFinishedItems,
-			...opens("startedAndClosed"),
 		},
 		estimationVsCycleTime: {
 			title: `${terms.workItems} with Estimates`,

@@ -59,7 +59,6 @@ export function applicabilityFor(
 	const hasFeatureSizes = providesFeatureSize(service);
 	return {
 		blackoutPeriods: true,
-		predictability: true,
 		totalWorkItemAge: true,
 		throughput: true,
 		inProgressItems: true,
@@ -73,9 +72,6 @@ export function applicabilityFor(
 		flowEfficiency: true,
 		estimationVsCycleTime: true,
 		arrivals: true,
-		wipOverviewInfo: true,
-		totalWorkItemAgeInfo: true,
-		predictabilityScoreInfo: true,
 		cycleTimePercentilesInfo: true,
 		withinSleInfo: true,
 		blockedCountHistory: true,

@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Staleness;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.Host;
 
@@ -21,9 +22,20 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         public IReadOnlyList<FlowItem> RowsOnDay(UnitOnItsConnection unit, IEnumerable<WorkItemBase> items, DateOnly day)
             => [.. Rows(unit, items).Select(row => row.StateCategory == StateCategories.Doing ? row.OnDay(day) : row)];
 
+        /// <summary>
+        /// One row per reading, blocked as the reading says: the rule set of the unit is not asked again, and a past
+        /// day keeps what was recorded for it.
+        /// </summary>
+        public IReadOnlyList<FlowItem> RowsAsRead(UnitOnItsConnection unit, IEnumerable<BlockedItemReading> readings)
+            => [.. readings.Select(reading => RowOf(unit, reading.Item, reading.IsBlocked, reading.BlockedSince))];
+
         private FlowItem RowOf(UnitOnItsConnection unit, WorkItemBase item)
+            => RowOf(unit, item, IsBlocked(unit.Unit, item), blockedSince: null);
+
+        private FlowItem RowOf(UnitOnItsConnection unit, WorkItemBase item, bool isBlocked, DateTime? blockedSince)
             => FlowItem.Of(item, clock)
-                .Blocked(IsBlocked(unit.Unit, item), since: null)
+                .Blocked(isBlocked, blockedSince)
+                .JudgedBy(StalenessPolicy.For(unit.Unit))
                 .WithEstimate(FlowItemEstimate.Of(unit, item));
 
         // The rule set for blocked items belongs to a unit and is judged against the kind of item that unit holds.

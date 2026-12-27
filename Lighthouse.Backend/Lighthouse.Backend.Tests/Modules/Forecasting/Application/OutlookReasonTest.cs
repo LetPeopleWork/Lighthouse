@@ -1,12 +1,13 @@
-using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Access.Contracts;
+using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Tests.TestHelpers;
 
-namespace Lighthouse.Backend.Tests.API.DTO
+namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 {
     [TestFixture]
-    public class OutlookReasonDtoTest
+    public class OutlookReasonTest
     {
         private static readonly UnitsOpenToReader AtlasAndBorealis = OpenToTheReader.Teams([new Team { Id = 1, Name = "Borealis" }, new Team { Id = 2, Name = "Atlas" }]);
 
@@ -26,14 +27,14 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 new NoForecastReason.ItemHasNoChildren(7),
             ];
 
-            var dtos = OutlookReasonDto.Of(reasons, AtlasAndBorealis);
+            var reasonsShown = OutlookReason.Of(reasons, AtlasAndBorealis);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(dtos.Select(dto => (dto.Kind, dto.Count)), Is.EqualTo(new[] { ("TeamHasNoForecast", 3), ("ItemHasNoWorkItems", 2), ("ItemHasNoChildren", 2) }));
-                Assert.That(dtos[0].Names, Is.EqualTo(new List<string> { "Atlas", "Borealis" }), "Team 9 counts but the reader may not read it, so it is not named.");
-                Assert.That(dtos[1].Names, Is.Empty);
-                Assert.That(dtos[2].Names, Is.Empty);
+                Assert.That(reasonsShown.Select(reason => (reason.Kind, reason.Count)), Is.EqualTo(new[] { (OutlookReasonKind.UnitHasNoForecast, 3), (OutlookReasonKind.ItemHasNoWorkItems, 2), (OutlookReasonKind.ItemHasNoChildren, 2) }));
+                Assert.That(reasonsShown[0].Names, Is.EqualTo(new List<string> { "Atlas", "Borealis" }), "Team 9 counts but the reader may not read it, so it is not named.");
+                Assert.That(reasonsShown[1].Names, Is.Empty);
+                Assert.That(reasonsShown[2].Names, Is.Empty);
             }
         }
 
@@ -43,7 +44,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var twoTeamsNamedAtlas = OpenToTheReader.Teams([new Team { Id = 1, Name = "Atlas" }, new Team { Id = 2, Name = "Atlas" }]);
 
-            var reason = OutlookReasonDto.Of(teamsWithoutHistory.Select(team => new NoForecastReason.TeamHasNoForecast(team)), twoTeamsNamedAtlas).Single();
+            var reason = OutlookReason.Of(teamsWithoutHistory.Select(team => new NoForecastReason.TeamHasNoForecast(team)), twoTeamsNamedAtlas).Single();
 
             return $"{reason.Count}: {string.Join(", ", reason.Names)}";
         }
@@ -51,9 +52,9 @@ namespace Lighthouse.Backend.Tests.API.DTO
         [Test]
         public void A_kind_without_a_reason_has_no_entry()
         {
-            var dtos = OutlookReasonDto.Of([new NoForecastReason.ItemHasNoChildren(1)], AtlasAndBorealis);
+            var reasonsShown = OutlookReason.Of([new NoForecastReason.ItemHasNoChildren(1)], AtlasAndBorealis);
 
-            Assert.That(dtos.Select(dto => dto.Kind), Is.EqualTo(new List<string> { "ItemHasNoChildren" }));
+            Assert.That(reasonsShown.Select(reason => reason.Kind), Is.EqualTo(new List<OutlookReasonKind> { OutlookReasonKind.ItemHasNoChildren }));
         }
 
         [Test]
@@ -61,10 +62,10 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(OutlookReasonDto.Of(CompletionOutlook.NothingLeft, AtlasAndBorealis), Is.Empty);
+                Assert.That(OutlookReason.Of(CompletionOutlook.NothingLeft, AtlasAndBorealis), Is.Empty);
                 Assert.That(
-                    OutlookReasonDto.Of(CompletionOutlook.NoForecast([new NoForecastReason.TeamHasNoForecast(2)]), AtlasAndBorealis).Select(dto => (dto.Kind, dto.Count, string.Join(",", dto.Names))),
-                    Is.EqualTo(new[] { ("TeamHasNoForecast", 1, "Atlas") }));
+                    OutlookReason.Of(CompletionOutlook.NoForecast([new NoForecastReason.TeamHasNoForecast(2)]), AtlasAndBorealis).Select(reason => (reason.Kind, reason.Count, string.Join(",", reason.Names))),
+                    Is.EqualTo(new[] { (OutlookReasonKind.UnitHasNoForecast, 1, "Atlas") }));
             }
         }
 
@@ -81,22 +82,22 @@ namespace Lighthouse.Backend.Tests.API.DTO
             ];
             var levels = new Dictionary<int, int> { [1] = 3, [2] = 3, [3] = 4, [4] = 2 };
 
-            var dtos = OutlookReasonDto.Of(reasons, AtlasAndBorealis, levels);
+            var reasonsShown = OutlookReason.Of(reasons, AtlasAndBorealis, levels);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    dtos.Select(dto => (dto.Kind, dto.Count, dto.Level)),
-                    Is.EquivalentTo(new (string, int, int?)[] { ("TeamHasNoForecast", 1, null), ("ItemHasNoWorkItems", 1, 2), ("ItemHasNoChildren", 2, 3), ("ItemHasNoChildren", 1, 4) }));
+                    reasonsShown.Select(reason => (reason.Kind, reason.Count, reason.Level)),
+                    Is.EquivalentTo(new (OutlookReasonKind, int, int?)[] { (OutlookReasonKind.UnitHasNoForecast, 1, null), (OutlookReasonKind.ItemHasNoWorkItems, 1, 2), (OutlookReasonKind.ItemHasNoChildren, 2, 3), (OutlookReasonKind.ItemHasNoChildren, 1, 4) }));
             }
         }
 
         [Test]
         public void An_item_whose_level_is_not_known_has_no_level()
         {
-            var dtos = OutlookReasonDto.Of([new NoForecastReason.ItemHasNoChildren(9)], AtlasAndBorealis, new Dictionary<int, int>());
+            var reasonsShown = OutlookReason.Of([new NoForecastReason.ItemHasNoChildren(9)], AtlasAndBorealis, new Dictionary<int, int>());
 
-            Assert.That(dtos.Single().Level, Is.Null);
+            Assert.That(reasonsShown.Single().Level, Is.Null);
         }
     }
 }

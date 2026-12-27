@@ -737,6 +737,516 @@ The items behind the filtered bars are the unfiltered ones
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P4
+
+```text
+The items in progress cannot be loaded
+```
+
+```text
+Charts that need them say they could not be loaded; work in progress over time stays ready
+```
+
+```text
+Only the affected charts report the failure
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabWorkInProgress\.test\.tsx
+
+only the charts that need a failed answer say so
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+The range changes twice and the answer for the range left behind arrives late
+```
+
+```text
+Once that answer has arrived the older chart is still shown, dimmed; only the answer for the chosen range replaces it
+```
+
+```text
+An old answer never looks current
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/WorkInProgressOutsideTheTab\.test\.tsx
+
+dims the older chart while a new range is on its way and never shows a late answer
+
+```text
+Nearest wrong behaviour caught: a late answer drawn over the chart
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+The chart of work in progress is given a unit and a range only
+```
+
+```text
+It draws the items per day with the limit and opens the items of a day
+```
+
+```text
+The chart works outside the Metrics tab
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/WorkInProgressOutsideTheTab\.test\.tsx
+
+draws the items in progress per day with the limit\, from a unit and a range alone
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A reader asks a leaf and an upper unit for work in progress with every field a list of items shows, both comparisons and predictability of a range
+```
+
+```text
+The same values in the same order as REST
+```
+
+```text
+The charts and their item lists show the same as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/WorkInProgressAndPredictabilityOverGraphQlTest\.cs
+
+Work\_in\_progress\_and\_predictability\_of\_a\_range\_are\_what\_REST\_answers
+
+```text
+Nearest wrong behaviour caught: an item field, the order of simulation results or the filtered view differing from REST
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A reader asks a leaf and an upper unit for the items in progress and total age of a past day
+```
+
+```text
+The same two items and total age as REST, with staleness, blocked since and forecast dates as the same moments
+```
+
+```text
+The past day looks as it did before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/WorkInProgressAndPredictabilityOverGraphQlTest\.cs
+
+Items\_in\_progress\_on\_a\_past\_day\_are\_what\_REST\_answers
+
+```text
+Nearest wrong behaviour caught: ages or staleness counted to today
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+An upper unit is asked about a day before an item finished
+```
+
+```text
+State In Progress and three days in that state
+```
+
+```text
+A past day shows that day
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/WorkInProgressAndPredictabilityOverGraphQlTest\.cs
+
+An\_item\_that\_has\_moved\_on\_shows\_the\_state\_it\_had\_on\_the\_day\_on\_an\_upper\_unit
+
+```text
+Nearest wrong behaviour caught: today's state or today's day count
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A Work Item shares its number with a Feature that has work
+```
+
+```text
+The Work Item has no forecasts
+```
+
+```text
+No item shows another item's forecast
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/WorkInProgressAndPredictabilityOverGraphQlTest\.cs
+
+A\_Work\_Item\_numbered\_like\_a\_Feature\_has\_no\_forecasts
+
+```text
+Nearest wrong behaviour caught: the row number used as Feature number
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A reader may read only one of two units working on a Feature
+```
+
+```text
+Both are counted, only the readable one is named, the other name is nowhere in the answer and no dates are given
+```
+
+```text
+A hidden unit stays hidden
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/WorkInProgressAndPredictabilityOverGraphQlTest\.cs
+
+A\_unit\_the\_reader\_may\_not\_know\_is\_counted\_in\_a\_forecast\_and\_never\_named
+
+```text
+Nearest wrong behaviour caught: the hidden unit named or left out of the count
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Two lists with forecasts are asked in one request
+```
+
+```text
+No error, and each read of Features asks for all rows of a list
+```
+
+```text
+The lists load together
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/WorkInProgressAndPredictabilityOverGraphQlTest\.cs
+
+The\_Features\_of\_a\_whole\_list\_are\_read\_at\_once\_even\_when\_two\_lists\_are\_asked\_in\_one\_request
+
+```text
+Nearest wrong behaviour caught: one read per row, or two lists sharing one database context
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Somebody with read rights asks both units for everything of this slice
+```
+
+```text
+Exactly the committed sample
+```
+
+```text
+The charts are tested with real answers
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/WorkInProgressAndPredictabilityOverGraphQlTest\.cs
+
+Somebody\_who\_may\_only\_read\_is\_answered\_the\_sample\_the\_charts\_are\_tested\_with
+
+```text
+Nearest wrong behaviour caught: a name or format that differs from what the frontend tests read
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A day of a missing and of a stored unit is asked without and with the right
+```
+
+```text
+Without the right the same not allowed answer; with the right a missing unit is not found
+```
+
+```text
+Strangers learn nothing about which units exist
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/WorkInProgressAndPredictabilityOverGraphQlTest\.cs
+
+Somebody\_without\_the\_right\_learns\_nothing\_about\_a\_day\_of\_a\_unit
+
+```text
+Nearest wrong behaviour caught: the unit looked up before the right is checked
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The Metrics tab of a leaf unit is opened category by category
+```
+
+```text
+Each answer asked once for the unit and the chosen days, none over REST
+```
+
+```text
+The charts show the chosen days
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabWorkInProgress\.test\.tsx
+
+asks the items in progress once for all charts that need them\, and nothing over REST
+
+```text
+Nearest wrong behaviour caught: one request per chart, a wrong day, or a REST read left in place
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The range changes but ends on the same day
+```
+
+```text
+The range is asked anew, the last day is not, and the older chart is dimmed meanwhile
+```
+
+```text
+No needless reload, and no old chart shown as current
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabWorkInProgress\.test\.tsx
+
+does not ask about the last day again for a new range that ends on it\, and dims the older chart meanwhile
+
+```text
+Nearest wrong behaviour caught: the day answer keyed by the whole range
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+The chart is opened and the answer is still on its way
+```
+
+```text
+A spinner only, no chart and no text saying there is no data
+```
+
+```text
+Loading does not look like no data
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/WorkInProgressOutsideTheTab\.test\.tsx
+
+shows only a spinner until the first answer arrives
+
+```text
+Nearest wrong behaviour caught: an empty chart shown while loading
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+The answer fails and then the range changes
+```
+
+```text
+The could not load message, then a new question for the new days and the chart
+```
+
+```text
+A failure is said and can be left
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/WorkInProgressOutsideTheTab\.test\.tsx
+
+says that it could not be loaded\, and asks again once the days change
+
+```text
+Nearest wrong behaviour caught: an empty chart, or a failure that sticks
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The same range is asked over REST and over GraphQL
+```
+
+```text
+REST is the reference both answers agree with
+```
+
+```text
+REST addresses answer as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/WorkInProgressAndPredictabilityOverGraphQlTest\.cs
+
+Work\_in\_progress\_and\_predictability\_of\_a\_range\_are\_what\_REST\_answers
+
+```text
+Nearest wrong behaviour caught: GraphQL differing from the unchanged REST answer
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

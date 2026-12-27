@@ -1,17 +1,16 @@
 using System.Security.Claims;
-using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
-namespace Lighthouse.Backend.API
+namespace Lighthouse.Backend.Modules.Access.Application
 {
     /// <summary>
     /// Asks which units an answer may name to its reader: once for all upper units and once for all Teams, however many
     /// items are listed, and not at all where there is nothing to ask about. That everyone may read everything while access
     /// rules are off is the rights service's answer.
     /// </summary>
-    public class UnitsOpenToReaderLookup(IRbacAdministrationService rbacAdministrationService, IUnitReader unitReader)
+    public class UnitsOpenToReaderLookup(IRbacAdministrationService rbacAdministrationService, IUnitReader unitReader) : IUnitsOpenToReaderQuery
     {
         public async Task<UnitsOpenToReader> For(ClaimsPrincipal user, IEnumerable<int> upperUnitIds, IEnumerable<int> teamIds, CancellationToken cancellationToken)
         {
@@ -23,7 +22,7 @@ namespace Lighthouse.Backend.API
             return new UnitsOpenToReader(readableUpperUnitIds.ToHashSet(), unitReader.NamesOf(readableTeamIds));
         }
 
-        /// <summary>Of the upper units these items sit in and the Teams that work on them, the ones the reader may read.</summary>
+        /// <inheritdoc />
         public Task<UnitsOpenToReader> AmongTheUnitsOf(ClaimsPrincipal user, IReadOnlyCollection<Feature> items, CancellationToken cancellationToken)
             => For(user, items.SelectMany(item => item.UpperUnits).Select(upperUnit => upperUnit.Id), Feature.LeafUnitIdsOf(items), cancellationToken);
 
@@ -31,7 +30,7 @@ namespace Lighthouse.Backend.API
         /// Of these stored Team names, the ones the reader may see. A name was stored without its Team, so it is shown to
         /// a reader of a Team that carries it today; the name of a Team that is gone only to a reader no access rule limits.
         /// </summary>
-        public async Task<IReadOnlySet<string>> AmongStoredTeamNames(ClaimsPrincipal user, IReadOnlyCollection<string> storedNames, CancellationToken cancellationToken)
+        public async Task<IReadOnlySet<string>> AmongStoredLeafUnitNames(ClaimsPrincipal user, IReadOnlyCollection<string> storedNames, CancellationToken cancellationToken)
         {
             if (storedNames.Count == 0)
             {

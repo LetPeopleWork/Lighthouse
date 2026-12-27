@@ -21,7 +21,6 @@ import {
 import type { IBlackoutPeriod } from "../../../models/BlackoutPeriod";
 import type { BlockedCountSnapshot } from "../../../models/BlockedCountSnapshot";
 import type { IFeature } from "../../../models/Feature";
-import type { IForecastPredictabilityScore } from "../../../models/Forecasts/ForecastPredictabilityScore";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import type { ICumulativeStateTimeResponse } from "../../../models/Metrics/CumulativeStateTime";
 import type { IEstimationVsCycleTimeResponse } from "../../../models/Metrics/EstimationVsCycleTimeData";
@@ -31,9 +30,6 @@ import type {
 	ICycleTimePercentilesInfo,
 	IFeatureSizePercentilesInfo,
 	IFeaturesWorkedOnInfo,
-	IPredictabilityScoreInfo,
-	ITotalWorkItemAgeInfo,
-	IWipOverviewInfo,
 } from "../../../models/Metrics/InfoWidgetData";
 import type { ProcessBehaviourChartData } from "../../../models/Metrics/ProcessBehaviourChartData";
 import type { RunChartData } from "../../../models/Metrics/RunChartData";
@@ -59,9 +55,12 @@ import type {
 import { useTerminology } from "../../../services/TerminologyContext";
 import { formatLocalDate } from "../../../utils/date/localDate";
 import { arrivalsRead } from "../reads/arrivalsRead";
+import { itemsInProgressRead } from "../reads/itemsInProgressRead";
 import type { UnitAsked } from "../reads/metricRead";
 import { throughputRead } from "../reads/throughputRead";
+import { totalWorkItemAgeRead } from "../reads/totalWorkItemAgeRead";
 import { useMetricRead } from "../reads/useMetricRead";
+import { workInProgressRead } from "../reads/workInProgressRead";
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -103,7 +102,6 @@ export interface MetricsData<T> {
 	allFeaturesForSizeChart: IFeature[];
 	/** How many more there are that the reader may not open; counted for the same dates as the Features above. */
 	hiddenFeaturesForSizeChart: number;
-	predictabilityData: IForecastPredictabilityScore | null;
 	throughputPbcData: ProcessBehaviourChartData | null;
 	wipPbcData: ProcessBehaviourChartData | null;
 	totalWorkItemAgePbcData: ProcessBehaviourChartData | null;
@@ -117,10 +115,7 @@ export interface MetricsData<T> {
 	arrivalsData: RunChartData | null;
 	arrivalsPbcData: ProcessBehaviourChartData | null;
 	featureSizePercentilesInfo: IFeatureSizePercentilesInfo | null;
-	wipOverviewInfo: IWipOverviewInfo | null;
 	featuresWorkedOnInfo: IFeaturesWorkedOnInfo | null;
-	totalWorkItemAgeInfo: ITotalWorkItemAgeInfo | null;
-	predictabilityScoreInfo: IPredictabilityScoreInfo | null;
 	cycleTimePercentilesInfo: ICycleTimePercentilesInfo | null;
 	withinSleInfo: IWithinSleInfo | null;
 	flowEfficiencyInfo: IFlowEfficiencyInfo | null;
@@ -215,13 +210,11 @@ export function useMetricsData<
 		isAsked("blackoutPeriods"),
 	);
 
-	const totalWorkItemAge = useMetricsQuery(
-		"getTotalWorkItemAge",
-		asOfEnd,
-		({ ownerId, asOf }) =>
-			metricsService.getTotalWorkItemAge(ownerId, dayOf(asOf)),
+	const totalWorkItemAge = useMetricRead(
+		totalWorkItemAgeRead,
+		unit,
+		selectedWindow,
 		isAsked("totalWorkItemAge"),
-		"Error fetching total work item age:",
 	);
 
 	const throughput = useMetricRead(
@@ -231,13 +224,11 @@ export function useMetricsData<
 		isAsked("throughput"),
 	);
 
-	const inProgressItems = useMetricsQuery(
-		"getInProgressItems",
-		asOfEnd,
-		({ ownerId, asOf }) =>
-			metricsService.getInProgressItems(ownerId, dayOf(asOf)),
+	const inProgressItems = useMetricRead(
+		itemsInProgressRead,
+		unit,
+		selectedWindow,
 		isAsked("inProgressItems"),
-		`Error getting ${workItemsTerm} in progress:`,
 	);
 
 	// The blocked overview spans BOTH open state categories (To Do + In Progress) — an item can be
@@ -252,13 +243,11 @@ export function useMetricsData<
 		`Error getting blocked ${workItemsTerm}:`,
 	);
 
-	const wipOverTime = useMetricsQuery(
-		"getWorkInProgressOverTime",
+	const wipOverTime = useMetricRead(
+		workInProgressRead,
+		unit,
 		selectedWindow,
-		({ ownerId, from, to }) =>
-			metricsService.getWorkInProgressOverTime(ownerId, dayOf(from), dayOf(to)),
 		isAsked("wipOverTime"),
-		`Error getting ${workItemsTerm} over time:`,
 	);
 
 	const cycleTimeFailure = `Error fetching ${cycleTimeTerm} data:`;
@@ -444,19 +433,6 @@ export function useMetricsData<
 		coreProcessBehaviourFailure,
 	);
 
-	const predictability = useMetricsQuery(
-		"getMultiItemForecastPredictabilityScore",
-		selectedWindow,
-		({ ownerId, from, to }) =>
-			metricsService.getMultiItemForecastPredictabilityScore(
-				ownerId,
-				dayOf(from),
-				dayOf(to),
-			),
-		isAsked("predictability"),
-		"Error fetching predictability data:",
-	);
-
 	// Each is asked only of a service that has it, which is what `applicable` already says.
 	const featureSizeService =
 		metricsService as unknown as IFeatureSizeMetricsService;
@@ -558,37 +534,6 @@ export function useMetricsData<
 		"Error fetching estimation vs cycle time data:",
 	);
 
-	const wipOverviewInfo = useMetricsQuery(
-		"getWipOverviewInfo",
-		selectedWindow,
-		({ ownerId, from, to }) =>
-			metricsService.getWipOverviewInfo(ownerId, dayOf(from), dayOf(to)),
-		isAsked("wipOverviewInfo"),
-		"Error fetching WIP overview info:",
-	);
-
-	const totalWorkItemAgeInfo = useMetricsQuery(
-		"getTotalWorkItemAgeInfo",
-		selectedWindow,
-		({ ownerId, from, to }) =>
-			metricsService.getTotalWorkItemAgeInfo(ownerId, dayOf(from), dayOf(to)),
-		isAsked("totalWorkItemAgeInfo"),
-		"Error fetching total work item age info:",
-	);
-
-	const predictabilityScoreInfo = useMetricsQuery(
-		"getPredictabilityScoreInfo",
-		selectedWindow,
-		({ ownerId, from, to }) =>
-			metricsService.getPredictabilityScoreInfo(
-				ownerId,
-				dayOf(from),
-				dayOf(to),
-			),
-		isAsked("predictabilityScoreInfo"),
-		"Error fetching predictability score info:",
-	);
-
 	const cycleTimePercentilesInfo = useMetricsQuery(
 		"getCycleTimePercentilesInfo",
 		selectedWindow,
@@ -682,15 +627,11 @@ export function useMetricsData<
 		arrivals: [arrivals.progress],
 		blockedCountHistory: [blockedCountHistory.progress],
 		pbcCore: [wipPbc.progress, totalWorkItemAgePbc.progress],
-		predictability: [predictability.progress],
 		featureSizeData: [sizePercentiles.progress, featuresForSizeChart.progress],
 		featureSizePbc: [featureSizePbc.progress],
 		featureSizeEstimation: [featureSizeEstimation.progress],
 		featureSizePercentilesInfo: [featureSizePercentilesInfo.progress],
 		estimationVsCycleTime: [estimationVsCycleTime.progress],
-		wipOverviewInfo: [wipOverviewInfo.progress],
-		totalWorkItemAgeInfo: [totalWorkItemAgeInfo.progress],
-		predictabilityScoreInfo: [predictabilityScoreInfo.progress],
 		cycleTimePercentilesInfo: [cycleTimePercentilesInfo.progress],
 		withinSleInfo: [withinSleInfo.progress],
 		featuresWorkedOnInfo: [featuresWorkedOnInfo.progress],
@@ -737,7 +678,6 @@ export function useMetricsData<
 		sizePercentileValues: listOf(sizePercentiles),
 		allFeaturesForSizeChart: featuresForSizeChart.answer?.items ?? [],
 		hiddenFeaturesForSizeChart: featuresForSizeChart.answer?.hiddenCount ?? 0,
-		predictabilityData: predictability.answer,
 		throughputPbcData: throughputPbc.answer,
 		wipPbcData: wipPbc.answer,
 		totalWorkItemAgePbcData: totalWorkItemAgePbc.answer,
@@ -751,10 +691,7 @@ export function useMetricsData<
 		arrivalsData: arrivals.answer,
 		arrivalsPbcData: arrivalsPbc.answer,
 		featureSizePercentilesInfo: featureSizePercentilesInfo.answer,
-		wipOverviewInfo: wipOverviewInfo.answer,
 		featuresWorkedOnInfo: featuresWorkedOnInfo.answer,
-		totalWorkItemAgeInfo: totalWorkItemAgeInfo.answer,
-		predictabilityScoreInfo: predictabilityScoreInfo.answer,
 		cycleTimePercentilesInfo: cycleTimePercentilesInfo.answer,
 		withinSleInfo: withinSleInfo.answer,
 		flowEfficiencyInfo: flowEfficiency.answer,

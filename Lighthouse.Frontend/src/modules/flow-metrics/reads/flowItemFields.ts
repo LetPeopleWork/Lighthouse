@@ -1,10 +1,19 @@
 import { graphql } from "../../../generated";
 import type {
 	StateCategory as AnsweredCategory,
+	OutlookReasonKind as AnsweredReasonKind,
+	StaleReasonKind as AnsweredStaleKind,
 	FlowItemFieldsFragment,
+	FlowItemProgressFieldsFragment,
 } from "../../../generated/graphql";
 import type { IFeature } from "../../../models/Feature";
-import type { IWorkItem, StateCategory } from "../../../models/WorkItem";
+import { WhenForecast } from "../../../models/Forecasts/WhenForecast";
+import type { IOutlookReason } from "../../../models/OutlookReason";
+import type {
+	IWorkItem,
+	StaleReasonKind,
+	StateCategory,
+} from "../../../models/WorkItem";
 
 /** What a list of items shows of each item. */
 graphql(`
@@ -37,6 +46,54 @@ graphql(`
 	}
 `);
 
+/** What a list of items still in progress shows besides, so that the other lists stay as small. */
+graphql(`
+	fragment FlowItemProgressFields on FlowItem {
+		...FlowItemFields
+		blockedSince
+		staleness {
+			isStale
+			reasons {
+				kind
+				days
+				stateName
+			}
+		}
+		forecasts {
+			dates {
+				percentile
+				expectedDate
+				beyondHorizon
+				horizonYears
+				filterApplied
+				excludedSummary
+			}
+			unitsWithoutForecast
+			outlookReasons {
+				kind
+				count
+				names
+				level
+			}
+		}
+	}
+`);
+
+const staleKinds: Record<AnsweredStaleKind, StaleReasonKind> = {
+	TIME_IN_STATE: "TimeInState",
+	BLOCKED_DURATION: "BlockedDuration",
+	TIME_IN_STATE_WHILE_BLOCKED: "TimeInStateWhileBlocked",
+};
+
+export const outlookReasonKinds: Record<
+	AnsweredReasonKind,
+	IOutlookReason["kind"]
+> = {
+	UNIT_HAS_NO_FORECAST: "TeamHasNoForecast",
+	ITEM_HAS_NO_WORK_ITEMS: "ItemHasNoWorkItems",
+	ITEM_HAS_NO_CHILDREN: "ItemHasNoChildren",
+};
+
 const stateCategories: Record<AnsweredCategory, StateCategory> = {
 	UNKNOWN: "Unknown",
 	TODO: "ToDo",
@@ -64,4 +121,48 @@ export const itemOf = ({
 	currentStateEnteredAt: momentOf(item.currentStateEnteredAt),
 	// A list takes a row for a Feature when it names an owner at all, so a Work Item must not have the field.
 	...(isFeature && { size: size ?? 0, owningTeam: owningUnitName ?? "" }),
+});
+
+type Forecasts = NonNullable<FlowItemProgressFieldsFragment["forecasts"]>;
+
+const forecastsOf = ({
+	dates,
+	unitsWithoutForecast,
+	outlookReasons,
+}: Forecasts): Pick<
+	IFeature,
+	"forecasts" | "teamsWithoutForecast" | "outlookReasons"
+> => ({
+	forecasts: dates.map(({ percentile, expectedDate, ...horizon }) =>
+		WhenForecast.fromBackend({
+			probability: percentile,
+			expectedDate: new Date(expectedDate),
+			...horizon,
+			excludedSummary: horizon.excludedSummary ?? undefined,
+		}),
+	),
+	teamsWithoutForecast: [...unitsWithoutForecast],
+	outlookReasons: outlookReasons.map(({ kind, count, names, level }) => ({
+		kind: outlookReasonKinds[kind],
+		count,
+		names: [...names],
+		level,
+	})),
+});
+
+export const itemInProgressOf = ({
+	blockedSince,
+	staleness,
+	forecasts,
+	...item
+}: FlowItemProgressFieldsFragment): IWorkItem => ({
+	...itemOf(item),
+	blockedSince: blockedSince ?? undefined,
+	isStale: staleness.isStale,
+	staleReasons: staleness.reasons.map(({ kind, days, stateName }) => ({
+		kind: staleKinds[kind],
+		days,
+		stateName: stateName ?? undefined,
+	})),
+	...(forecasts && forecastsOf(forecasts)),
 });

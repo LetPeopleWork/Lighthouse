@@ -1,4 +1,5 @@
 ﻿using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using System.Text.Json.Serialization;
 
@@ -24,7 +25,7 @@ namespace Lighthouse.Backend.API.DTO
 
             InvolvedTeams.AddRange(DtoExtensions.CreateInvolvedTeamDtos(leafUnitIds, openToReader));
 
-            OwningTeam = portfolio.OwningTeam is { } owningTeam ? openToReader.Team(owningTeam.Id) : null;
+            OwningTeam = portfolio.OwningTeam is { } owningTeam ? DtoExtensions.ReferenceToLeafUnit(owningTeam.Id, openToReader) : null;
 
             SizeEstimateAdditionalFieldDefinitionId = portfolioOnItsConnection.SizeEstimateAdditionalFieldDefinitionId;
             SizeEstimateSource = portfolio.SizeEstimateFieldSource;

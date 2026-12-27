@@ -400,9 +400,6 @@ describe("useMetricsData", () => {
 				startDate,
 				endDate,
 			);
-			expect(
-				service.getMultiItemForecastPredictabilityScore,
-			).toHaveBeenCalledWith(entity.id, startDate, endDate);
 			expect(service.getTotalWorkItemAge).toHaveBeenCalledWith(
 				entity.id,
 				endDate,
@@ -1033,28 +1030,6 @@ describe("useMetricsData", () => {
 			expect(result.current.blackoutPeriods).toEqual([]);
 		});
 
-		it("should keep null for predictability data on fetch error", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-			vi.mocked(
-				service.getMultiItemForecastPredictabilityScore,
-			).mockRejectedValue(new Error("Service error"));
-			const consoleSpy = vi
-				.spyOn(console, "error")
-				.mockImplementation(() => {});
-
-			const { result } = renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(result.current.throughputData).not.toBeNull();
-			});
-
-			expect(result.current.predictabilityData).toBeNull();
-			consoleSpy.mockRestore();
-		});
-
 		it("fetches blockedCountHistory and populates the blockedCountHistory field", async () => {
 			const entity = createMockEntity();
 			const service = createMockTeamMetricsService();
@@ -1517,7 +1492,7 @@ describe("useMetricsData", () => {
 			);
 
 			await waitFor(() => {
-				expect(service.getTotalWorkItemAge).toHaveBeenCalledTimes(1);
+				expect(service.getCycleTimeData).toHaveBeenCalledTimes(1);
 			});
 
 			// Measured baseline before the gate: 29 calls from this hook alone (RCA §1.1). The
@@ -1530,7 +1505,8 @@ describe("useMetricsData", () => {
 			// Feature Size Percentiles, which asks for the Team's Feature sizes, its size percentiles
 			// and its percentiles info, and the Within SLE share is one more read. The throughput and arrivals tiles ask for their own four
 			// answers. The number only moves for a reason stated here.
-			expect(total).toBe(20);
+			// The predictability, work in progress and total age tiles ask for their own answers too.
+			expect(total).toBe(15);
 		});
 
 		/**
@@ -1615,7 +1591,6 @@ describe("useMetricsData while its requests are on their way", () => {
 
 	const teamFetchKeys: readonly MetricsFetchKey[] = [
 		"blackoutPeriods",
-		"predictability",
 		"totalWorkItemAge",
 		"throughput",
 		"inProgressItems",
@@ -1629,9 +1604,6 @@ describe("useMetricsData while its requests are on their way", () => {
 		"flowEfficiency",
 		"estimationVsCycleTime",
 		"arrivals",
-		"wipOverviewInfo",
-		"totalWorkItemAgeInfo",
-		"predictabilityScoreInfo",
 		"cycleTimePercentilesInfo",
 		"blockedCountHistory",
 		"pbcCore",
@@ -1698,7 +1670,7 @@ describe("useMetricsData when a request fails", () => {
 			{ method: "getTotalWorkItemAge", owner: "team" },
 		],
 		[
-			"Error getting workItems in progress:",
+			"Error fetching in progress items:",
 			{ method: "getInProgressItems", owner: "team" },
 		],
 		[
@@ -1706,7 +1678,7 @@ describe("useMetricsData when a request fails", () => {
 			{ method: "getBlockedItemsAtDate", owner: "team" },
 		],
 		[
-			"Error getting workItems over time:",
+			"Error getting work in progress over time:",
 			{ method: "getWorkInProgressOverTime", owner: "team" },
 		],
 		[
@@ -1747,24 +1719,8 @@ describe("useMetricsData when a request fails", () => {
 			{ method: "getWipPbc", owner: "team" },
 		],
 		[
-			"Error fetching predictability data:",
-			{ method: "getMultiItemForecastPredictabilityScore", owner: "team" },
-		],
-		[
 			"Error fetching estimation vs cycle time data:",
 			{ method: "getEstimationVsCycleTimeData", owner: "team" },
-		],
-		[
-			"Error fetching WIP overview info:",
-			{ method: "getWipOverviewInfo", owner: "team" },
-		],
-		[
-			"Error fetching total work item age info:",
-			{ method: "getTotalWorkItemAgeInfo", owner: "team" },
-		],
-		[
-			"Error fetching predictability score info:",
-			{ method: "getPredictabilityScoreInfo", owner: "team" },
 		],
 		[
 			"Error fetching cycle time percentiles info:",
