@@ -207,3 +207,14 @@ Found by the whole-candidate review with an upload of 130 MiB: 400, `Multipart b
 endpoint raised the limit of the request to 512 MiB, but not the one of the form, since it was written in March 2026. This Story
 did not cause it. The maintainer decided on 2026-12-27 to fix it here, without a Bug: both limits are now 512 MiB, and the user
 documentation names the limit and the one a reverse proxy adds.
+
+### Another older fault, fixed here: a SQLite backup took the locks from the running server
+
+Found on 2026-12-27 while the examine command was built. Backup copied the live file, its `-wal` and its `-shm` byte by byte, since
+March 2026. Linux and macOS drop every lock a process holds on a file when that process closes any handle on it. The next program
+that opened the database then took it for unused and removed its log, and the running server's next write failed with "database disk
+image is malformed". The three files were also copied one after the other, so a save in between could spoil the backup on any system.
+
+Backup now goes through SQLite's online backup, as restore and clear do since Bug 6654. The maintainer decided to fix it here or leave
+it, without a Bug. Seen on Linux only: the loss of the locks in a test, the broken write in a script, and a running Lighthouse that
+keeps saving after the fix. A new backup holds one database file; an older one with its `-wal` beside it still restores.
