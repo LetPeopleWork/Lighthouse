@@ -144,7 +144,9 @@ pnpm:settings-in-package-json ::: json ::: ^\s*"pnpm"\s*:\s*\{ ::: pnpm settings
   should have reset is intent.
 - **Load failures that never reproduced**: `Test timed out in 5000ms` and `pointer-events: none` in
   files nobody touched were seen on busy machines and could not be reproduced, so nothing was fixed
-  for them and no fix is claimed. Watch for those two signatures, and for a run that passes every test
+  for them and no fix is claimed. One `pointer-events: none` had a cause: the test clicked a button that is
+  enabled a moment after the step's heading shows. Look for that first, and wait for `toBeEnabled()`
+  before the click. Watch for those two signatures, and for a run that passes every test
   but exits 1 with `EnvironmentTeardownError: Closing rpc while "onUserConsoleLog" was pending`
   (seen once on one seed at a high load, not on two re-runs). Not automated because: they depend on
   the machine and on the whole run, not on any one test.
