@@ -394,7 +394,7 @@
 "C": 2,
 "D": 17,
 "E": 14,
-"F": 618,
+"F": 692,
 "K": 12,
 "L": 5,
 "P": 9,
@@ -680,7 +680,7 @@
 },
 {
 "id": "D10",
-"text": "F37"
+"text": "F619"
 },
 {
 "id": "D11",
@@ -704,7 +704,7 @@
 },
 {
 "id": "D16",
-"text": "F43"
+"text": "F620"
 },
 {
 "id": "D17",
@@ -2114,21 +2114,21 @@
 "symbol": "itemsPerDay.test"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Frontend/src/hooks/useMetricsData.ts:145",
-"reason": "F258",
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/hooks/useMetricsData.ts",
+"reason": "F635",
 "symbol": "useMetricsData"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Frontend/src/hooks/useMetricsData.test.ts:25",
-"reason": "F258",
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/hooks/useMetricsData.test.ts",
+"reason": "F636",
 "symbol": "mockBlackoutPeriodService"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Frontend/src/hooks/metricsDataModules.test.tsx:17",
-"reason": "F258",
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/hooks/metricsDataModules.test.tsx",
+"reason": "F637",
 "symbol": "serviceWith"
 },
 {
@@ -2174,45 +2174,45 @@
 "symbol": "RagFooter"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/ThroughputRunChartCard.tsx:23",
-"reason": "F266",
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/ThroughputRunChartCard.tsx",
+"reason": "F638",
 "symbol": "ThroughputRunChartCard"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/ThroughputRunChartCard.test.tsx:35",
-"reason": "F267",
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/ThroughputRunChartCard.test.tsx",
+"reason": "F639",
 "symbol": "mockCanUsePremiumFeatures"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/ThroughputRunChartCard.loading.test.tsx:44",
-"reason": "F267",
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/ThroughputRunChartCard.loading.test.tsx",
+"reason": "F639",
 "symbol": "LAST_30_DAYS"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/TotalThroughputWidget.tsx:10",
-"reason": "F268",
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/TotalThroughputWidget.tsx",
+"reason": "F640",
 "symbol": "TotalThroughputWidget"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/TotalThroughputWidget.test.tsx:6",
-"reason": "F267",
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/TotalThroughputWidget.test.tsx",
+"reason": "F641",
 "symbol": "describe"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/TotalArrivalsWidget.tsx:10",
-"reason": "F269",
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/TotalArrivalsWidget.tsx",
+"reason": "F642",
 "symbol": "TotalArrivalsWidget"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/TotalArrivalsWidget.test.tsx:6",
-"reason": "F267",
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/TotalArrivalsWidget.test.tsx",
+"reason": "F641",
 "symbol": "describe"
 },
 {
@@ -2223,9 +2223,9 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.loading.test.tsx:327",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.loading.test.tsx:309",
 "reason": "F270",
-"symbol": "LAST_7_DAYS"
+"symbol": "LAST_30_DAYS"
 },
 {
 "decision": "Extend",
@@ -2830,11 +2830,11 @@
 "S2": {
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs",
 "prefactoring": {
-"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/OutlookReasonDtoTest.cs",
-"move": "F369",
-"preserved": "F370",
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs",
+"move": "F679",
+"preserved": "F680",
 "verification": [
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~OutlookReasonDtoTest|FullyQualifiedName~WorkItemDtoTests)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~NamesTheReaderMayReadTest|FullyQualifiedName~UpperItemDatesAndProgressTest|FullyQualifiedName~WorkItemDtoTests)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
 ]
 },
 "public_oracle": {
@@ -2851,23 +2851,25 @@
 },
 "records": {
 "decisions": [
-"F371",
-"F372",
+"F681",
+"F682",
 "F373",
-"F374",
+"F683",
 "F376",
-"F377",
-"F378",
+"F684",
+"F685",
 "F379",
 "F380",
-"F485"
+"F686",
+"F687",
+"F688"
 ],
 "impact": [
 {
 "decision": "Changed",
 "kind": "implementation",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/FlowItem.cs",
-"reason": "F299"
+"reason": "F643"
 },
 {
 "decision": "Changed",
@@ -2879,7 +2881,7 @@
 "decision": "Changed",
 "kind": "implementation",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ItemsPerDayReader.cs",
-"reason": "F301"
+"reason": "F644"
 },
 {
 "decision": "Changed",
@@ -2951,25 +2953,13 @@
 "decision": "Changed",
 "kind": "implementation",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/FlowItemForecastField.cs",
-"reason": "F313"
+"reason": "F645"
 },
 {
 "decision": "Changed",
 "kind": "implementation",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/ItemForecastAnswer.cs",
 "reason": "F314"
-},
-{
-"decision": "Changed",
-"kind": "implementation",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IOutlookForReader.cs",
-"reason": "F315"
-},
-{
-"decision": "Changed",
-"kind": "implementation",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/OutlookShownToReader.cs",
-"reason": "F316"
 },
 {
 "decision": "Changed",
@@ -2981,13 +2971,7 @@
 "decision": "Changed",
 "kind": "implementation",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
-"reason": "F318"
-},
-{
-"decision": "Changed",
-"kind": "implementation",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/OutlookForReader.cs",
-"reason": "F319"
+"reason": "F646"
 },
 {
 "decision": "Changed",
@@ -2999,7 +2983,7 @@
 "decision": "Changed",
 "kind": "implementation",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs",
-"reason": "F321"
+"reason": "F647"
 },
 {
 "decision": "Changed",
@@ -3035,19 +3019,13 @@
 "decision": "Changed",
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs",
-"reason": "F326"
+"reason": "F648"
 },
 {
 "decision": "Changed",
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs",
-"reason": "F327"
-},
-{
-"decision": "Changed",
-"kind": "test",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs",
-"reason": "F328"
+"reason": "F649"
 },
 {
 "decision": "Changed",
@@ -3197,13 +3175,13 @@
 "decision": "Changed",
 "kind": "document",
 "locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
-"reason": "F350"
+"reason": "F650"
 },
 {
 "decision": "Changed",
 "kind": "document",
 "locator": "ARCHITECTURE.md",
-"reason": "F351"
+"reason": "F651"
 },
 {
 "decision": "Changed",
@@ -3221,13 +3199,13 @@
 "decision": "Changed",
 "kind": "implementation",
 "locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/movedWidgets.ts",
-"reason": "F354"
+"reason": "F652"
 },
 {
 "decision": "Changed",
 "kind": "implementation",
 "locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.ts",
-"reason": "F355"
+"reason": "F653"
 },
 {
 "decision": "Changed",
@@ -3293,13 +3271,13 @@
 "decision": "Changed",
 "kind": "implementation",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
-"reason": "F363"
+"reason": "F654"
 },
 {
 "decision": "Changed",
 "kind": "implementation",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs",
-"reason": "F363"
+"reason": "F654"
 },
 {
 "decision": "Changed",
@@ -3312,6 +3290,252 @@
 "kind": "implementation",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs",
 "reason": "F365"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitsOpenToReader.cs",
+"reason": "F655"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IUnitsOpenToReaderQuery.cs",
+"reason": "F656"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitsOpenToReaderLookup.cs",
+"reason": "F657"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs",
+"reason": "F658"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs",
+"reason": "F659"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs",
+"reason": "F659"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/OutlookReason.cs",
+"reason": "F660"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/OutlookReasonKind.cs",
+"reason": "F661"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs",
+"reason": "F662"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs",
+"reason": "F663"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs",
+"reason": "F663"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryProjection.cs",
+"reason": "F664"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs",
+"reason": "F665"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioSettingDto.cs",
+"reason": "F665"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs",
+"reason": "F666"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs",
+"reason": "F666"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs",
+"reason": "F666"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureDtoReadings.cs",
+"reason": "F666"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs",
+"reason": "F666"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs",
+"reason": "F666"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs",
+"reason": "F667"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs",
+"reason": "F667"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs",
+"reason": "F667"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitsOpenToReaderLookupTest.cs",
+"reason": "F668"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/UnitsOpenToReaderLookupTest.cs",
+"reason": "F669"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/OutlookReasonTest.cs",
+"reason": "F670"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/OutlookReasonDtoTest.cs",
+"reason": "F671"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/OpenToTheReader.cs",
+"reason": "F672"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitSettingsForms.cs",
+"reason": "F666"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoStartForecastTest.cs",
+"reason": "F666"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs",
+"reason": "F666"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/PortfolioDtoTest.cs",
+"reason": "F666"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/UpperItemRowTest.cs",
+"reason": "F666"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs",
+"reason": "F673"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/metricRead.ts",
+"reason": "F674"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/metricRead.test.ts",
+"reason": "F675"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/workInProgress/WorkInProgressChart.tsx",
+"reason": "F676"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/MovedWidget.tsx",
+"reason": "F677"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/hooks/metricsFetchKeys.ts",
+"reason": "F678"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/hooks/metricsApplicability.ts",
+"reason": "F678"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.test.ts",
+"reason": "F625"
 }
 ],
 "reuse": [
@@ -3378,7 +3602,7 @@
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/FlowItemForecastField.cs",
-"reason": "F313",
+"reason": "F645",
 "symbol": "FlowItemForecastField"
 },
 {
@@ -3386,18 +3610,6 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/ItemForecastAnswer.cs",
 "reason": "F314",
 "symbol": "ItemForecastAnswer"
-},
-{
-"decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IOutlookForReader.cs",
-"reason": "F315",
-"symbol": "IOutlookForReader"
-},
-{
-"decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/OutlookShownToReader.cs",
-"reason": "F316",
-"symbol": "OutlookShownToReader"
 },
 {
 "decision": "Extend",
@@ -3408,14 +3620,8 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:83",
-"reason": "F318",
+"reason": "F646",
 "symbol": "Program"
-},
-{
-"decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/OutlookForReader.cs",
-"reason": "F319",
-"symbol": "OutlookForReader"
 },
 {
 "decision": "Extend",
@@ -3426,7 +3632,7 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:9",
-"reason": "F321",
+"reason": "F647",
 "symbol": "FeatureDto"
 },
 {
@@ -3456,20 +3662,14 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs:36",
-"reason": "F326",
+"reason": "F648",
 "symbol": "AccessModuleBoundariesArchUnitTest"
 },
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:21",
-"reason": "F327",
+"reason": "F649",
 "symbol": "ContextContractsMembership"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs:15",
-"reason": "F328",
-"symbol": "FlowMetricsAndForecastingPublishTheirContractsArchUnitTest"
 },
 {
 "decision": "CreateNew",
@@ -3606,13 +3806,13 @@
 {
 "decision": "Extend",
 "locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:1",
-"reason": "F350",
+"reason": "F650",
 "symbol": "Bounded"
 },
 {
 "decision": "Extend",
 "locator": "ARCHITECTURE.md:1",
-"reason": "F351",
+"reason": "F651",
 "symbol": "Lighthouse"
 },
 {
@@ -3671,20 +3871,20 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.loading.test.tsx:327",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.loading.test.tsx:309",
 "reason": "F360",
-"symbol": "LAST_7_DAYS"
+"symbol": "LAST_30_DAYS"
 },
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:29",
-"reason": "F363",
+"reason": "F654",
 "symbol": "TeamMetricsController"
 },
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:28",
-"reason": "F363",
+"reason": "F654",
 "symbol": "PortfolioMetricsController"
 },
 {
@@ -3702,7 +3902,7 @@
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/FlowItem.cs",
-"reason": "F381",
+"reason": "F689",
 "symbol": "FlowItem"
 },
 {
@@ -3714,7 +3914,7 @@
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ItemsPerDayReader.cs",
-"reason": "F383",
+"reason": "F690",
 "symbol": "ItemsPerDayReader"
 },
 {
@@ -3750,13 +3950,13 @@
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/movedWidgets.ts",
-"reason": "F389",
+"reason": "F691",
 "symbol": "movedWidgets"
 },
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.ts",
-"reason": "F390",
+"reason": "F692",
 "symbol": "useMetricsData"
 },
 {
@@ -3764,6 +3964,252 @@
 "locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.test.ts",
 "reason": "F391",
 "symbol": "useMetricsData.test"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitsOpenToReader.cs",
+"reason": "F655",
+"symbol": "UnitsOpenToReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IUnitsOpenToReaderQuery.cs",
+"reason": "F656",
+"symbol": "IUnitsOpenToReaderQuery"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitsOpenToReaderLookup.cs",
+"reason": "F657",
+"symbol": "UnitsOpenToReaderLookup"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs:11",
+"reason": "F658",
+"symbol": "AccessModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs:9",
+"reason": "F659",
+"symbol": "UnitsOpenToReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs:14",
+"reason": "F659",
+"symbol": "UnitsOpenToReaderLookup"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/OutlookReason.cs",
+"reason": "F660",
+"symbol": "OutlookReason"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/OutlookReasonKind.cs",
+"reason": "F661",
+"symbol": "OutlookReasonKind"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs:10",
+"reason": "F662",
+"symbol": "OutlookReasonDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs:9",
+"reason": "F663",
+"symbol": "DeliveryWithLikelihoodDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:13",
+"reason": "F663",
+"symbol": "FeatureListRowDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryProjection.cs:12",
+"reason": "F664",
+"symbol": "ArchivedDeliveryProjection"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs:6",
+"reason": "F665",
+"symbol": "DtoExtensions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioSettingDto.cs:7",
+"reason": "F665",
+"symbol": "PortfolioSettingDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs:8",
+"reason": "F666",
+"symbol": "PortfolioDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs:10",
+"reason": "F666",
+"symbol": "TeamFeaturesDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs:12",
+"reason": "F666",
+"symbol": "UpperItemFacts"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureDtoReadings.cs:8",
+"reason": "F666",
+"symbol": "FeatureDtoReadings"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:13",
+"reason": "F666",
+"symbol": "FeatureListRows"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs:9",
+"reason": "F666",
+"symbol": "PortfolioExtensions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:24",
+"reason": "F667",
+"symbol": "DeliveryRulesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs:24",
+"reason": "F667",
+"symbol": "DeliverySourcesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:27",
+"reason": "F667",
+"symbol": "TeamFeatureSizeMetricsController"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitsOpenToReaderLookupTest.cs",
+"reason": "F668",
+"symbol": "UnitsOpenToReaderLookupTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/UnitsOpenToReaderLookupTest.cs:15",
+"reason": "F669",
+"symbol": "UnitsOpenToReaderLookupTest"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/OutlookReasonTest.cs",
+"reason": "F670",
+"symbol": "OutlookReasonTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/OutlookReasonDtoTest.cs:9",
+"reason": "F671",
+"symbol": "OutlookReasonDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/OpenToTheReader.cs:13",
+"reason": "F672",
+"symbol": "OpenToTheReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitSettingsForms.cs:15",
+"reason": "F666",
+"symbol": "UnitSettingsForms"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoStartForecastTest.cs:18",
+"reason": "F666",
+"symbol": "FeatureDtoStartForecastTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs:14",
+"reason": "F666",
+"symbol": "FeatureHasNoChildWorkItemsYetTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/PortfolioDtoTest.cs:8",
+"reason": "F666",
+"symbol": "PortfolioDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/UpperItemRowTest.cs:12",
+"reason": "F666",
+"symbol": "UpperItemRowTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:11",
+"reason": "F673",
+"symbol": "AccessAndLicensingMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/metricRead.ts:57",
+"reason": "F674",
+"symbol": "metricRead"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/metricRead.test.ts:1",
+"reason": "F675",
+"symbol": "describe"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/workInProgress/WorkInProgressChart.tsx",
+"reason": "F676",
+"symbol": "WorkInProgressChart"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/MovedWidget.tsx:19",
+"reason": "F677",
+"symbol": "MovedWidget"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/hooks/metricsFetchKeys.ts:8",
+"reason": "F678",
+"symbol": "metricsFetchKeys"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/hooks/metricsApplicability.ts:54",
+"reason": "F678",
+"symbol": "applicabilityFor"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.test.ts:1",
+"reason": "F625",
+"symbol": "describe"
 }
 ]
 },
@@ -3776,7 +4222,7 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/FlowItem.cs",
-"reason": "F299"
+"reason": "F643"
 },
 {
 "change": "Extend",
@@ -3786,7 +4232,7 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ItemsPerDayReader.cs",
-"reason": "F301"
+"reason": "F644"
 },
 {
 "change": "Create",
@@ -3846,22 +4292,12 @@
 {
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/FlowItemForecastField.cs",
-"reason": "F313"
+"reason": "F645"
 },
 {
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/ItemForecastAnswer.cs",
 "reason": "F314"
-},
-{
-"change": "Create",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IOutlookForReader.cs",
-"reason": "F315"
-},
-{
-"change": "Create",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/OutlookShownToReader.cs",
-"reason": "F316"
 },
 {
 "change": "Extend",
@@ -3871,12 +4307,7 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
-"reason": "F318"
-},
-{
-"change": "Create",
-"path": "Lighthouse.Backend/Lighthouse.Backend/API/OutlookForReader.cs",
-"reason": "F319"
+"reason": "F646"
 },
 {
 "change": "Extend",
@@ -3886,7 +4317,7 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs",
-"reason": "F321"
+"reason": "F647"
 },
 {
 "change": "Extend",
@@ -3916,17 +4347,12 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs",
-"reason": "F326"
+"reason": "F648"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs",
-"reason": "F327"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs",
-"reason": "F328"
+"reason": "F649"
 },
 {
 "change": "Extend",
@@ -4051,12 +4477,12 @@
 {
 "change": "Extend",
 "path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
-"reason": "F350"
+"reason": "F650"
 },
 {
 "change": "Extend",
 "path": "ARCHITECTURE.md",
-"reason": "F351"
+"reason": "F651"
 },
 {
 "change": "Extend",
@@ -4071,12 +4497,12 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/movedWidgets.ts",
-"reason": "F354"
+"reason": "F652"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.ts",
-"reason": "F355"
+"reason": "F653"
 },
 {
 "change": "Extend",
@@ -4131,12 +4557,12 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
-"reason": "F363"
+"reason": "F654"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs",
-"reason": "F363"
+"reason": "F654"
 },
 {
 "change": "Extend",
@@ -4147,6 +4573,211 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs",
 "reason": "F365"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitsOpenToReader.cs",
+"reason": "F655"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IUnitsOpenToReaderQuery.cs",
+"reason": "F656"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitsOpenToReaderLookup.cs",
+"reason": "F657"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs",
+"reason": "F658"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs",
+"reason": "F659"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs",
+"reason": "F659"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/OutlookReason.cs",
+"reason": "F660"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/OutlookReasonKind.cs",
+"reason": "F661"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs",
+"reason": "F662"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs",
+"reason": "F663"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs",
+"reason": "F663"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryProjection.cs",
+"reason": "F664"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs",
+"reason": "F665"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioSettingDto.cs",
+"reason": "F665"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs",
+"reason": "F666"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs",
+"reason": "F666"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs",
+"reason": "F666"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureDtoReadings.cs",
+"reason": "F666"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs",
+"reason": "F666"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs",
+"reason": "F666"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs",
+"reason": "F667"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs",
+"reason": "F667"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs",
+"reason": "F667"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitsOpenToReaderLookupTest.cs",
+"reason": "F668"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/UnitsOpenToReaderLookupTest.cs",
+"reason": "F669"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/OutlookReasonTest.cs",
+"reason": "F670"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/OutlookReasonDtoTest.cs",
+"reason": "F671"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/OpenToTheReader.cs",
+"reason": "F672"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitSettingsForms.cs",
+"reason": "F666"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoStartForecastTest.cs",
+"reason": "F666"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs",
+"reason": "F666"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/PortfolioDtoTest.cs",
+"reason": "F666"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/UpperItemRowTest.cs",
+"reason": "F666"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs",
+"reason": "F673"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/metricRead.ts",
+"reason": "F674"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/metricRead.test.ts",
+"reason": "F675"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/charts/workInProgress/WorkInProgressChart.tsx",
+"reason": "F676"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/MovedWidget.tsx",
+"reason": "F677"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/metricsFetchKeys.ts",
+"reason": "F678"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/metricsApplicability.ts",
+"reason": "F678"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.test.ts",
+"reason": "F625"
 }
 ],
 "verification": [
@@ -4181,10 +4812,10 @@
 "F425",
 "F426",
 "F427",
-"F428",
-"F429",
+"F626",
+"F627",
 "F430",
-"F431"
+"F628"
 ],
 "impact": [
 {
@@ -4389,7 +5020,7 @@
 "decision": "Changed",
 "kind": "implementation",
 "locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.ts",
-"reason": "F355"
+"reason": "F621"
 },
 {
 "decision": "Changed",
@@ -4474,6 +5105,36 @@
 "kind": "implementation",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs",
 "reason": "F365"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/blackoutPeriodsRead.ts",
+"reason": "F622"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/cycleTimes/CycleTimeScatterplot.tsx",
+"reason": "F623"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/hooks/metricsFetchKeys.ts",
+"reason": "F624"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/hooks/metricsApplicability.ts",
+"reason": "F624"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.test.ts",
+"reason": "F625"
 }
 ],
 "reuse": [
@@ -4671,9 +5332,9 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.loading.test.tsx:327",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.loading.test.tsx:309",
 "reason": "F360",
-"symbol": "LAST_7_DAYS"
+"symbol": "LAST_30_DAYS"
 },
 {
 "decision": "Extend",
@@ -4756,7 +5417,7 @@
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.ts",
-"reason": "F390",
+"reason": "F629",
 "symbol": "useMetricsData"
 },
 {
@@ -4764,6 +5425,36 @@
 "locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.test.ts",
 "reason": "F391",
 "symbol": "useMetricsData.test"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/blackoutPeriodsRead.ts",
+"reason": "F622",
+"symbol": "blackoutPeriodsRead"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/cycleTimes/CycleTimeScatterplot.tsx",
+"reason": "F623",
+"symbol": "CycleTimeScatterplot"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/hooks/metricsFetchKeys.ts:8",
+"reason": "F624",
+"symbol": "metricsFetchKeys"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/hooks/metricsApplicability.ts:54",
+"reason": "F624",
+"symbol": "applicabilityFor"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.test.ts:1",
+"reason": "F625",
+"symbol": "describe"
 }
 ]
 },
@@ -4941,7 +5632,7 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.ts",
-"reason": "F355"
+"reason": "F621"
 },
 {
 "change": "Extend",
@@ -5012,6 +5703,31 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs",
 "reason": "F365"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/blackoutPeriodsRead.ts",
+"reason": "F622"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/charts/cycleTimes/CycleTimeScatterplot.tsx",
+"reason": "F623"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/metricsFetchKeys.ts",
+"reason": "F624"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/metricsApplicability.ts",
+"reason": "F624"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.test.ts",
+"reason": "F625"
 }
 ],
 "verification": [
@@ -5049,7 +5765,7 @@
 "F477",
 "F478",
 "F479",
-"F480",
+"F633",
 "F481",
 "F482"
 ],
@@ -5352,7 +6068,7 @@
 "decision": "Changed",
 "kind": "implementation",
 "locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.ts",
-"reason": "F355"
+"reason": "F630"
 },
 {
 "decision": "Changed",
@@ -5437,6 +6153,36 @@
 "kind": "implementation",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs",
 "reason": "F365"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/processBehaviour/ProcessBehaviourChart.tsx",
+"reason": "F631"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/hooks/metricsFetchKeys.ts",
+"reason": "F632"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/hooks/metricsApplicability.ts",
+"reason": "F632"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.test.ts",
+"reason": "F625"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/metricsDataModules.test.tsx",
+"reason": "F625"
 }
 ],
 "reuse": [
@@ -5760,9 +6506,9 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.loading.test.tsx:327",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.loading.test.tsx:309",
 "reason": "F360",
-"symbol": "LAST_7_DAYS"
+"symbol": "LAST_30_DAYS"
 },
 {
 "decision": "Extend",
@@ -5815,7 +6561,7 @@
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.ts",
-"reason": "F390",
+"reason": "F634",
 "symbol": "useMetricsData"
 },
 {
@@ -5823,6 +6569,36 @@
 "locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.test.ts",
 "reason": "F391",
 "symbol": "useMetricsData.test"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/processBehaviour/ProcessBehaviourChart.tsx",
+"reason": "F631",
+"symbol": "ProcessBehaviourChart"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/hooks/metricsFetchKeys.ts:8",
+"reason": "F632",
+"symbol": "metricsFetchKeys"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/hooks/metricsApplicability.ts:54",
+"reason": "F632",
+"symbol": "applicabilityFor"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.test.ts:1",
+"reason": "F625",
+"symbol": "describe"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/metricsDataModules.test.tsx:1",
+"reason": "F625",
+"symbol": "describe"
 }
 ]
 },
@@ -6080,7 +6856,7 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.ts",
-"reason": "F355"
+"reason": "F630"
 },
 {
 "change": "Extend",
@@ -6151,6 +6927,31 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs",
 "reason": "F365"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/charts/processBehaviour/ProcessBehaviourChart.tsx",
+"reason": "F631"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/metricsFetchKeys.ts",
+"reason": "F632"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/metricsApplicability.ts",
+"reason": "F632"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.test.ts",
+"reason": "F625"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/metricsDataModules.test.tsx",
+"reason": "F625"
 }
 ],
 "verification": [
@@ -6498,7 +7299,6 @@
 "F296": "Measured in this slice, on demo data, for the slice record: bytes and time of the four answers over REST before and over GraphQL after, compressed and not.",
 "F297": "Edits the acceptance designer makes to a finished support, GraphQlAtThePortTest.cs, once: TheSchemaLighthouseBuilds also registers AddFlowMetrics, because without it the committed-schema test would take the services of the metric fields for arguments; and Seed and the harness become protected, so FlowMetricsAtThePortTest can store items. Both compile today and change no answer. FlowMetricsAtThePortTest is the new shared base of part A: a leaf unit and an upper unit with a connection, estimation, tags, one blackout day, items closed and started over several days, and a way to ask the REST controller of the same scope without a host. Later slices use it and do not edit it.",
 "F298": "OnlyMarkedAnswersAreCompressedTest runs without a host: it maps the GraphQL address on a small endpoint builder, puts UseResponseCompression of an ApplicationBuilder with the real provider in front of it, and sends a DefaultHttpContext that accepts br. Its unmarked fields are test classes that extend Query, Unit and FlowItem. Red today because no posted answer is compressed; the rows that expect no compression guard the rule and are green from the start.",
-"F299": "Blocked since, staleness, state on a day, Feature key",
 "F3": "Every chart and tile moved in this part shows the same numbers as before for a unit on every level that has it: throughput and arrivals; WIP over time, items in progress, Total Work Item Age and predictability; Cycle Time, Work Item Age and the share within the SLE; process behaviour charts and the charts over time",
 "F30": "Layers and owners. Domain: PeriodComparison and the pure rules stay as they are. Application of Flow metrics owns the row (FlowItem), who the row is about (FlowItemReader), days with ids (ItemsPerDay) and finding a unit with its connection (MeasuredUnits). Adapters/GraphQl owns the schema types and the translation of a missing unit to not-found and of a reversed range to invalid-request. API builds the REST answers from the same rows. No per-process state is added.",
 "F300": "InProgressOn for both kinds of unit",
@@ -6515,23 +7315,14 @@
 "F310": "Score, percentiles and results without a dictionary",
 "F311": "blockedSince and staleness",
 "F312": "Reasons as a closed enum",
-"F313": "FlowItem.forecasts, loaded for all rows at once",
 "F314": "Dates, units without forecast, reasons",
-"F315": "Port for the words a reader may see",
-"F316": "Names and reasons of one Feature",
 "F317": "AddForecastingToSchema",
-"F318": "Joins Forecasting's schema part; registers API's implementation",
-"F319": "Implements the port over UnitsOpenToReaderLookup and OutlookReasonDto",
 "F32": "Cost. Every field that reads the database carries Cost(10): Query.unit, Unit.flowMetrics, Unit.flowMetricsOn and each metric field. Pure fields carry none. The widest request of S1 is one unit with throughput UNFILTERED and FILTERED, throughputComparison, arrivals and arrivalsComparison: seven reads, 70, plus about 20 for nested objects. All fields of part A in one request are about 30 reads, 300 plus about 100. The library's documented limit is 1000 for fields and for types; Lighthouse sets no other. S1's oracle sends the widest request; if it is refused, set the weight or list size of the field named in the refusal, never the global limit.",
 "F320": "Staleness, blocked since and state on a day from the row",
-"F321": "Takes the row for the common part",
 "F322": "Items in progress on a day; staleness rows from the host tests",
 "F323": "One load for many rows, null for a Work Item, a hidden unit is counted and not named",
 "F324": "Rows move to the port",
 "F325": "The moved class leaves the list",
-"F326": "Lists UnitFlowMetricsOnDayField",
-"F327": "IFlowItemKey, IOutlookForReader, OutlookShownToReader",
-"F328": "The same three types",
 "F329": "Staleness, blocked since, forecasts, as a second fragment so S1's reads stay as small",
 "F33": "Services per field. Metric fields take their services as method parameters. The library's default gives each query field a scope of its own; the oracle of S1 proves it by asking all fields at once against one SQLite database. If a field is found sharing a scope, that field gets the library's per-resolver scope attribute; fields are not made to run one after another.",
 "F330": "Items in progress on a day",
@@ -6556,12 +7347,9 @@
 "F348": "Removed: became PredictabilityBody",
 "F349": "Removed: both users have moved",
 "F35": "Who marks: OrganisationSetup marks Query.unit, Unit.level and Unit.number; Flow metrics marks every field it adds; Forecasting marks FlowItem.forecasts (S2). Reports marks nothing, so its answers stay uncompressed. No architecture test lists marked fields: the default is uncompressed and the oracle of S1 adds an unmarked field to Query, to Unit and to FlowItem and sees each one stop compression.",
-"F350": "Forecasting adds a field to the row through Flow metrics' Contracts",
-"F351": "Section 4: Forecasting's schema part",
 "F352": "Rewritten by the committed-schema test's switch: flowMetricsOn, work in progress, age, predictability, forecasts",
 "F353": "Exports the charts of this slice",
 "F354": "Rows for the widgets of this slice",
-"F355": "Takes the moved answers from the new reads; their REST calls go",
 "F356": "Rows of the moved answers go to the charts' hooks",
 "F357": "Drops the moved widgets",
 "F358": "Drops what the moved widgets fetch",
@@ -6576,22 +7364,12 @@
 "F366": "Ask flowMetrics { workInProgress wipComparison totalWorkItemAgeComparison predictability predictability FILTERED predictabilityComparison } and flowMetricsOn(past day) { itemsInProgress with staleness, blockedSince, state, forecasts; totalWorkItemAge } for a leaf and an upper unit; render the WIP chart from a unit key and a range; open the tab, change the range while an answer is held, let one read fail.",
 "F367": "Same answers as REST in the same scope and the committed sample; an item that has moved on since shows its state of that day on an upper unit; a Work Item with the number of a Feature has null forecasts; a unit the reader may not know is counted, not named. Each answer asked once and not over REST; the failed chart alone says so; the held answer is never shown as ready.",
 "F368": "The row's number is used as Feature number; staleness counts to today; the upper unit gives today's state; the items are read once per widget; a hidden unit is named",
-"F369": "L3 to L4, commits 1 to 3 before the schema. No touched production file holds several types to split. Staleness, blocked since and the state on a day move from WorkItemDto and the controllers' wip answers into FlowItem and FlowItemReader; the words a reader may see move behind IOutlookForReader; PredictabilityScoreDetailsWidget moves into the module.",
-"F37": "Frontend module src/modules/flow-metrics. reads: one file per question with its document, key and mapping. charts: one folder per chart or tile with a hook that returns { status, hasContentToDim, body, header, trend, footer, viewData } and a body that gets plain data. dashboard: what only the Metrics tab needs. index.ts is the one entry other code may import. src/hooks may not import a module, and that list of exceptions only shrinks, so useMetricsData moves into dashboard in S1 before it asks the new reads.",
-"F370": "JSON of wip on every level and what the tab shows",
-"F371": "Order of commits. (1) FlowItem gets BlockedSince, Staleness, and the state on a past day; FlowItemReader.InProgressOn(unit, day) answers the rows of the items in progress for both kinds of unit; both controllers' wip answers read it, FeatureDto takes the row for what it has in common. (2) IOutlookForReader is cut out of the two answers of FeatureDto. (3) Frontend views move with new imports. (4) Schema. (5) Reads, charts, bridge.",
-"F372": "InProgressOn: the items and whether each was blocked come from IBlockedHistoryQuery.InProgressAsOf on every level; the state on that day comes from IUpperUnitItems.StatesOn for an upper unit, and stays today's for a leaf unit, as REST does; age and staleness count to that day, staleness by StalenessPolicy.For(unit). Staleness is worked out once in FlowItem and WorkItemDto.CarryStaleness reads it.",
 "F373": "Schema. Unit.flowMetricsOn(day): FlowMetricsOnDay!, UnitRead, Cost(10), SafeToCompress; there is no range to refuse. On FlowMetricsOnDay: itemsInProgress: [FlowItem!]!, totalWorkItemAge: Int!. On FlowMetrics: workInProgress: ItemsPerDay!, wipComparison: MetricTotal-like SnapshotComparison { count Int!, comparison }, totalWorkItemAgeComparison: SnapshotComparison!, predictability(view): PredictabilityScore! { score Float!, percentiles [PercentileDays!]!, results [OccurrenceCount!]! }, predictabilityComparison { score Float!, comparison }. FlowItem gains blockedSince DateTime and staleness { reasons, since what REST gives }, reasons a closed enum. All exist on every level.",
-"F374": "Forecasts. IFlowItemKey { int? FeatureId } sits in Flow metrics' Contracts; FlowItem implements it: the Feature's id, or null for a Work Item. In Forecasting, FlowItemForecastField extends the type FlowItem by its name in text and adds forecasts: ItemForecastAnswer { dates [{ percentile, date, what WhenForecastDto gives }], unitsWithoutForecast [String!]!, outlookReasons }, nullable, null without a Feature. A batch resolver loads all rows of one list at once through IFeatureForecastContext. It carries Cost(10) and SafeToCompress. Forecasting's schema part is joined in Program after Flow metrics.",
 "F376": "The view of predictability is the same enum as for throughput. A leaf unit is scored through IThroughputViewQuery, an upper one through IUnitMetrics, where the view changes nothing. useFilteredView goes with this slice.",
-"F377": "Charts: WIP over time, total Work Item Age over time, flow diagram (throughput and arrivals reads of S1 plus workInProgress), total Work Item Age tile, stale items tile, predictability tile and its large chart, WIP tile, aging chart. The rating of total age over time still takes the first and last points of its process behaviour chart from the old hook until S4. WIP tile and aging chart take SLE risk from the old hook until part B; the aging chart also takes percentiles and age per state from it until S3. The tab hands those to the hook as extras; outside the tab they are absent and the chart cannot be placed, which promise 6 excepts.",
-"F378": "Items in progress is one read asked by five widgets. Work distribution and load balance do not move here and take it through the bridge. The bridge rebuilds Feature rows with forecasts for the item list.",
 "F379": "Slow tests. Slice01ServerMarksStale: its rows go to the port on FlowItemReader and its two lines leave the list of host users. Slice01StaleSignal tests the signal a refresh raises and reads no metric, so FlowItemReader cannot carry it; it is not moved in this slice. StaleWorkItemsAcceptanceTest keeps what it asserts through the port.",
 "F38": "Reads. The key is [\"flowMetrics\", read name, { level, number, unitUpdatedAt, from, to, ...choices }]. Options are those of useMetricsQuery plus refetchOnMount false and retryOnMount false; without the second, a chart whose read failed would ask again each time its category is opened, which it does not do today. A changed key still asks. Print mode is a second factory over the same document whose options always ask the server and never use a kept answer. Settings a chart's own controls change (filter, lines, outliers, chosen selector) arrive as properties with a change callback; the tab keeps their state.",
 "F380": "MetricsPage's hold already covers posted questions by from; it also holds those whose variables carry the window's end as day only where a scenario needs it. No spec waits for a REST address of this slice; PredictabilityOverTime.spec waits for the over-time address and changes in S4.",
-"F381": "New in this feature: S1 creates the file, this slice extends that one and makes no second. Blocked since, staleness, state on a day, Feature key",
 "F382": "New in this feature: S1 creates the file, this slice extends that one and makes no second. InProgressOn for both kinds of unit",
-"F383": "New in this feature: S1 creates the file, this slice extends that one and makes no second. Work in progress per day",
 "F384": "New in this feature: S1 creates the file, this slice extends that one and makes no second. blockedSince and staleness",
 "F385": "New in this feature: S1 creates the file, this slice extends that one and makes no second. Items in progress on a day; staleness rows from the host tests",
 "F386": "New in this feature: S1 creates the file, this slice extends that one and makes no second. Staleness, blocked since, forecasts, as a second fragment so S1's reads stay as small",
@@ -6599,7 +7377,6 @@
 "F388": "New in this feature: S1 creates the file, this slice extends that one and makes no second. Exports the charts of this slice",
 "F389": "New in this feature: S1 creates the file, this slice extends that one and makes no second. Rows for the widgets of this slice",
 "F39": "Visited categories. Each chart publishes readsOf(unit, range). KeptReads in dashboard keeps one observer per read of every category visited for the present unit and range, so the answers outlive the unmounted charts; useVisitedCategories resets it on a new unit or range, as today.",
-"F390": "New in this feature: S1 creates the file, this slice extends that one and makes no second. Takes the moved answers from the new reads; their REST calls go",
 "F391": "New in this feature: S1 creates the file, this slice extends that one and makes no second. Rows of the moved answers go to the charts' hooks",
 "F392": "Named Cycle Times",
 "F393": "Closed items with named Cycle Times",
@@ -6641,11 +7418,7 @@
 "F425": "Order of commits. (1) FlowItemReader.Closed(unit, from, to) answers the closed items with their named Cycle Times on every level; both cycleTimeData answers read it. (2) Frontend views move. (3) Schema. (4) Reads, charts, bridge.",
 "F426": "Schema on FlowMetrics. cycleTimes(definitionId: Int): CycleTimes!, which holds only unit key, range and definition; its fields each ask for themselves, Cost(10), SafeToCompress: items [FlowItem!]!, percentiles [PercentileDays!]!, comparison { percentiles, comparison }, outliers { limit, itemIds, what the REST verdict gives }. withinSle: WithinSleShare! (share, verdict enum, comparison and what WithinSleInfoDto gives; an SLE that is not set is said in the answer as today, it is not null for the level). ageInStatePercentiles [{ state String!, percentiles }]. On FlowMetricsOnDay: workItemAgePercentiles [PercentileDays!]!. FlowItem gains namedCycleTimes [{ definitionId, days }]. All exist on every level.",
 "F427": "A definition the unit does not have is refused as REST refuses it: the not-found answer of REST becomes not-found, a bad definition invalid-request; the field asks the same check, ICycleTimeOutlierDefinition and IUnitMetrics stay the owners.",
-"F428": "Sources: IUnitMetrics for items, percentiles, comparison and age per state; IWithinSleInfoQuery for the share; the outlier answer from the same calls both controllers make. The forecasts of closed Features come through FlowItem.forecasts of S2 and are asked only by the read whose item list shows them.",
-"F429": "Charts: Cycle Time scatterplot with percentiles, outliers and named Cycle Times (chosen definition and outlier view are settings from outside), Cycle Time percentiles tile, share within the SLE, Work Item Age percentiles tile. The scatterplot reads blackout periods as a shared read of S1. The aging chart now takes percentiles and age per state from the new reads; only SLE risk stays from outside. Work distribution stays on the old hook, which takes the closed items from the new read.",
-"F43": "Readable units. Two answers of part A name units a reader may not know: the forecast of a Feature in the items in progress (S2) and in the closed items (S3) says which leaf units have no forecast. The rule that hides such names stays where it is, in API's UnitsOpenToReaderLookup and OutlookReasonDto, which REST of other contexts uses too. Forecasting asks for the finished words through a port in its Contracts, IOutlookForReader, that API implements over those two, as IReportNoteCallerSource does for reports. Flow metrics itself names no unit but the owning unit REST gives today, so it needs only the declaration attributes of Access.",
 "F430": "E2E. MetricsPage waits for workItemAgePercentiles and cycleTimePercentiles over REST in two places; both wait for the widget's status ready after the control changed, and the hold covers the posted question.",
-"F431": "Slow tests: CycleTimeDefinitionValidityIntegrationTest keeps its setting rows; a row that reads metrics moves to the port if the class has one; it is read first by the crafter.",
 "F432": "New in this feature: S1 creates the file, this slice extends that one and makes no second. Named Cycle Times",
 "F433": "New in this feature: S1 creates the file, this slice extends that one and makes no second. Closed items with named Cycle Times",
 "F434": "New in this feature: S1 creates the file, this slice extends that one and makes no second. namedCycleTimes",
@@ -6699,12 +7472,10 @@
 "F478": "Load balance needs no field: work in progress and total age come from the reads of S2, the limits from processBehaviour WORK_IN_PROGRESS and TOTAL_WORK_ITEM_AGE without items. The rating of total age over time takes the same read, so its extra from the old hook goes.",
 "F479": "Over time. percentilesOverTime(metric: OverTimePercentileMetric!, horizon: Int): [PercentilesOfDay!]!, processBehaviourOverTime(metric: ProcessBehaviourMetric!): [LimitsOfDay!], null for FEATURE_SIZE on a leaf unit if REST has none there and else as REST, withinSleOverTime(horizon: Int!): WithinSleOverTime!. IOverTimeHistory stays the owner; its refusal is translated with OverTimeAnswer.Match: what REST answers with 400 becomes invalid-request with the same text. Asking still may start the fill of missing days, as over REST.",
 "F48": "No new type, member, field, file or test is named after Team or Portfolio. The schema test refuses such names; existing ones are cited as they are.",
-"F480": "Charts: six process behaviour charts through one hook with the metric as a parameter, load balance, percentiles over time, limits over time, share within the SLE over time. The three over-time widgets keep their own selector state as settings from outside with a change callback; horizon and metric are part of the read's key. The estimation chart of the Portfolio view still uses workItemLookup until part B.",
 "F481": "E2E. PercentilesOverTime.spec and PredictabilityOverTime.spec count or await over-time answers over REST; they wait for the widget's status ready. A count of requests is made on posted questions by operation name.",
 "F482": "Slow tests: Slice03bDateRange goes to the port IOverTimeHistory and its line leaves the list of host users. What it proves about the address alone is the range refusal, which the schema's oracle and the REST controller's unit test hold.",
 "F483": "New in this feature: S1 creates the file, this slice extends that one and makes no second. Rows for the ids of a chart's points",
 "F484": "New in this feature: S2 creates the file, this slice extends that one and makes no second. Rating from the new read",
-"F485": "IOutlookForReader.Of(caller, features with their outlook, cancellation) answers per Feature the names the reader may see and the reasons with their counts. API implements it. The field takes the caller from RequestCaller of the request's services, because its own services do not know who asks, and hands the caller on; the port itself comes from the field's own services, so two lists asked in one request share no database context. RequestCaller is in Access's Contracts, which adds the edge Access to Forecasting to ADR-270 and ARCHITECTURE.md in this slice. A name the reader may not know is counted and not named, as today.",
 "F486": "For a unit on every level that has them, the throughput and arrivals charts and tiles moved in this part show the same numbers as before.",
 "F487": "Comparing a few units and ranges does not show every data shape or range; rendered text does not show how a chart looks on screen.",
 "F488": "For a unit on every level that has them, the moved charts and tiles for WIP over time, items in progress, Total Work Item Age and predictability show the same numbers as before.",
@@ -6840,14 +7611,88 @@
 "F616": "The filter works on the tab as before",
 "F617": "The items behind the filtered bars are the unfiltered ones",
 "F618": "A client that accepts Brotli asks marked fields and one without the mark: first on the query, on the unit, inside an inline fragment on an item, in a fragment that only another fragment of the chosen second operation uses, and as the last field of the chosen operation between two marked ones",
+"F619": "Frontend module src/modules/flow-metrics. reads: one file per question with its document, key and mapping. charts: one folder per chart or tile with a hook that returns { status, hasContentToDim, body, header, trend, viewData } and a body that gets plain data. dashboard: what only the Metrics tab needs. index.ts is the one entry other code may import. src/hooks may not import a module, and that list of exceptions only shrinks, so useMetricsData moves into dashboard in S1 before it asks the new reads.",
 "F62": "IUnitReader of Organisation set-up, IConnectionReader of Tracker integration, IBlockedItemService of Work Items, IRbacAdministrationService of Access through the UnitRead declaration",
+"F620": "Readable units. Two answers of part A name units a reader may not know: the forecast of a Feature in the items in progress (S2) and in the closed items (S3) says which leaf units have no forecast. Which unit names a reader may see is a rule of Access: UnitsOpenToReader in its Contracts, answered by UnitsOpenToReaderLookup in its Application and asked by other contexts through IUnitsOpenToReaderQuery in its Contracts. How reasons without a forecast are counted and worded is a rule of Forecasting: OutlookReason in its Application, which takes UnitsOpenToReader. API holds neither rule: its controllers ask Access, and OutlookReasonDto is only the REST shape filled from OutlookReason. Flow metrics itself names no unit but the owning unit REST gives today, so it needs only the declaration attributes of Access.",
+"F621": "Six keys and their REST calls leave; closed items come from the new read",
+"F622": "Blackout periods for a chart without the tab; today only useMetricsData asks for them",
+"F623": "The scatterplot outside the tab, as ThroughputChart",
+"F624": "cycleTimePercentiles, cycleTimePercentilesInfo, withinSleInfo, workItemAgePercentiles, ageInStatePercentiles and blackoutPeriods leave",
+"F625": "Rows of the keys that leave",
+"F626": "Sources: IUnitMetrics for items, percentiles, comparison and age per state; IWithinSleInfoQuery for the share; the outlier answer from the same calls both controllers make. The forecasts of closed Features, with the unit names their reader may see, come through FlowItem.forecasts of S2 and are asked only by the read whose item list shows them.",
+"F627": "Charts: Cycle Time scatterplot with percentiles, outliers and named Cycle Times (chosen definition and outlier view are settings from outside), Cycle Time percentiles tile, share within the SLE, Work Item Age percentiles tile; hooks, reads and rows in movedWidgets as in S1. CycleTimeScatterplot is the chart that stands outside the tab. S1 built no read of blackout periods, because its answers carry the blackout days; blackoutPeriodsRead asks the existing blackout period service, shared by every chart that needs it, and a failed read marks no day, as today. The aging chart now takes percentiles and age per state from the new reads; only SLE risk stays from outside. Work distribution stays on the old hook. Fetch keys. Gone with this slice, with their REST calls: cycleTimePercentiles, cycleTimePercentilesInfo, withinSleInfo, workItemAgePercentiles, ageInStatePercentiles, blackoutPeriods. cycleTimeData stays as bridge over the closed items read, for the item lookup of the process behaviour charts until S4 and for work distribution and the estimation chart until part B. In categoryMetadata aging keeps only sleRisk and the other moved widgets nothing.",
+"F628": "Slow tests: CycleTimeDefinitionValidityIntegrationTest no longer exists, and no other class that starts a host reads the answers of this slice, so none moves here.",
+"F629": "New in this feature: S1 creates the file, this slice extends that one and makes no second. Six keys and their REST calls leave; closed items come from the new read",
 "F63": "Adapters/GraphQl to Application to Domain and Contracts. API to Application. Forecasting to Flow metrics' Contracts, never back. Modules to Platform/Host for the compression mark. Frontend: pages to the module's entry; the module to components, hooks, models, services, utils and, until part B, the pages it came from.",
+"F630": "Six keys leave, four with their REST calls; four stay as bridge until part B",
+"F631": "One process behaviour chart outside the tab, as ThroughputChart",
+"F632": "pbcCore, pbcCharts, throughputPbc, featureSizePbc, totalWorkItemAge and arrivals leave",
+"F633": "Charts: six process behaviour charts through one hook with the metric as a parameter, load balance, percentiles over time, limits over time, share within the SLE over time; hooks, reads and rows in movedWidgets as in S1. ProcessBehaviourChart is the chart that stands outside the tab. The three over-time widgets keep their own selector state as settings from outside with a change callback; horizon and metric are part of the read's key. Fetch keys. Gone with this slice, with their REST calls: pbcCore, pbcCharts, throughputPbc, featureSizePbc; gone as bridge: totalWorkItemAge and arrivals. throughput, wipOverTime, cycleTimeData and inProgressItems stay as bridge until part B, for the item lookup of the Portfolio view's estimation chart and for work distribution. In categoryMetadata the moved widgets, totalWorkItemAgeOverTime included, keep nothing.",
+"F634": "New in this feature: S1 creates the file, this slice extends that one and makes no second. Six keys leave, four with their REST calls; four stay as bridge until part B",
+"F635": "The file existed when S1 was designed; S1 removed it and it is not created again. It moved to modules/flow-metrics/dashboard/useMetricsData.ts. CreateNew is the only word the tool accepts for a path that is gone.",
+"F636": "The file existed when S1 was designed; S1 removed it and it is not created again. It moved to modules/flow-metrics/dashboard/useMetricsData.test.ts. CreateNew is the only word the tool accepts for a path that is gone.",
+"F637": "The file existed when S1 was designed; S1 removed it and it is not created again. It moved to modules/flow-metrics/dashboard/metricsDataModules.test.tsx. CreateNew is the only word the tool accepts for a path that is gone.",
+"F638": "The file existed when S1 was designed; S1 removed it and it is not created again. It became modules/flow-metrics/charts/throughput/ThroughputBody.tsx. CreateNew is the only word the tool accepts for a path that is gone.",
+"F639": "The file existed when S1 was designed; S1 removed it and it is not created again. Its rows went to useThroughputChart.test.ts and ThroughputBody.test.tsx in modules/flow-metrics/charts/throughput. CreateNew is the only word the tool accepts for a path that is gone.",
 "F64": "The caller may not read the unit: code not-allowed, no numbers",
+"F640": "The file existed when S1 was designed; S1 removed it and it is not created again. It became modules/flow-metrics/charts/totalThroughput/TotalThroughputBody.tsx. CreateNew is the only word the tool accepts for a path that is gone.",
+"F641": "The file existed when S1 was designed; S1 removed it and it is not created again. Its rows went to modules/flow-metrics/charts/TotalBody.test.tsx and charts/arrivals/useArrivalsChart.test.ts. CreateNew is the only word the tool accepts for a path that is gone.",
+"F642": "The file existed when S1 was designed; S1 removed it and it is not created again. It became modules/flow-metrics/charts/totalArrivals/TotalArrivalsBody.tsx. CreateNew is the only word the tool accepts for a path that is gone.",
+"F643": "Staleness and the Feature key; blocked since, OnDay and InState are there since S1",
+"F644": "Work in progress per day for every level, over the InProgress it has since S1",
+"F645": "FlowItem.forecasts, loaded for all rows at once; asks Access who asks and which unit names they may see",
+"F646": "Joins Forecasting's schema part; no longer registers UnitsOpenToReaderLookup",
+"F647": "Takes the row for the common part; reasons filled from OutlookReason; import of UnitsOpenToReader",
+"F648": "Lists UnitFlowMetricsOnDayField, FlowItemForecastField and OutlookReason; the comment covers them",
+"F649": "IFlowItemKey, IUnitsOpenToReaderQuery and UnitsOpenToReader published in place; RequestCaller reached but not published",
 "F65": "O1",
+"F650": "Edge Access to Forecasting, Access owns which unit names a reader may see, Forecasting adds a field to the row through Flow metrics' Contracts",
+"F651": "Section 4: Forecasting's schema part and its edge to Access's Contracts",
+"F652": "Rows for the widgets of this slice; useChart takes the extras of the tab",
+"F653": "Four keys and their REST calls leave; three answers come from the new reads",
+"F654": "Rows from FlowItemReader; import of the lookup; answers unchanged",
+"F655": "Moved from API/DTO: the readable upper units and the names of the readable leaf units",
+"F656": "The one question another context asks; Access's IRbacAdministrationService answers ids and no names",
+"F657": "Moved from API; implements the query",
+"F658": "Registers the lookup and the query as one instance per scope",
+"F659": "Removed: moved to Access",
 "F66": "The unit, or the connection it is stored on, is not there: code not-found",
+"F660": "The rule of OutlookReasonDto: kind, count, readable names and level of a reason without a forecast",
+"F661": "Closed kinds: UnitHasNoForecast, ItemHasNoWorkItems, ItemHasNoChildren; NoForecastReason carries ids and is no enum",
+"F662": "Only the REST shape, filled from OutlookReason; keeps the words of the kind",
+"F663": "Reasons filled from OutlookReason; import of UnitsOpenToReader",
+"F664": "Reasons filled from OutlookReason",
+"F665": "Builds the EntityReferenceDto from the name; import of UnitsOpenToReader",
+"F666": "Import of UnitsOpenToReader",
+"F667": "Import of the lookup",
+"F668": "Moved from API beside its subject",
+"F669": "Removed: moved to Modules/Access",
 "F67": "from is after to: code invalid-request with the text REST gives",
+"F670": "The rows of OutlookReasonDtoTest on the type that holds the rule",
+"F671": "Removed: its rows go to OutlookReasonTest",
+"F672": "Import of the moved types",
+"F673": "Names the three types of Access",
+"F674": "The question for one day beside the one for a range",
+"F675": "Key and variables of the question for one day",
+"F676": "WIP over time outside the tab, as ThroughputChart",
+"F677": "Hands the extras of the tab to the chart hook",
+"F678": "wipOverviewInfo, totalWorkItemAgeInfo, predictability and predictabilityScoreInfo leave",
+"F679": "L3 to L4, commits 1 to 4 before the schema. No production file whose types move holds several types to split; Program.cs only loses a registration. The rule for readable unit names moves from API to Access and the wording of reasons without a forecast from OutlookReasonDto to Forecasting; staleness and the state on a day move from WorkItemDto and the controllers' wip answers into FlowItem and FlowItemReader; PredictabilityScoreDetailsWidget moves into the module.",
 "F68": "A read fails for any other reason: the chart shows could-not-load, the others show; the reader reloads or changes the range",
+"F680": "JSON of every REST answer that names units or reasons without a forecast, JSON of wip on every level, and what the tab shows",
+"F681": "Order of commits; 1 to 4 change no behaviour. (1) Access. UnitsOpenToReader.cs moves from API/DTO to Modules/Access/Contracts and UnitsOpenToReaderLookup.cs from API to Modules/Access/Application; IUnitsOpenToReaderQuery.cs is new; AccessModule registers what Program registered; the API files that name the types get the import, DtoExtensions and PortfolioSettingDto build the EntityReferenceDto; the lookup's test moves; AccessAndLicensingMembership names the three types. (2) Forecasting. OutlookReason.cs and OutlookReasonKind.cs in Modules/Forecasting/Application take over the rule of OutlookReasonDto.cs, which stays as the REST shape; FeatureDto, FeatureListRowDto, DeliveryWithLikelihoodDto and ArchivedDeliveryProjection fill it; OutlookReasonDtoTest becomes OutlookReasonTest; AccessModuleBoundariesArchUnitTest lists OutlookReason. (3) FlowItem.cs gets Staleness, FlowItemReader.cs gets InProgressOn(unit, day) for both kinds of unit; both controllers' wip answers read it, WorkItemDto.cs and FeatureDto.cs take the row for what they have in common. (4) Frontend: PredictabilityScoreDetailsWidget.tsx becomes PredictabilityBody.tsx. (5) Schema of Flow metrics, then Forecasting's field, with their rows in the rule files, ADR-270 and ARCHITECTURE.md. (6) Reads, charts, movedWidgets, bridge.",
+"F682": "InProgressOn: the items and whether each was blocked come from IBlockedHistoryQuery.InProgressAsOf on every level, handed to FlowItem.Blocked; the state on that day comes from IUpperUnitItems.StatesOn for an upper unit through FlowItem.InState, and stays today's for a leaf unit, as REST does; FlowItem.OnDay counts the age to that day, and staleness counts to it too, by StalenessPolicy.For(unit). Staleness is worked out once in FlowItem and WorkItemDto.CarryStaleness reads it. BlockedSince, OnDay, InState and Blocked exist since S1.",
+"F683": "Forecasts. IFlowItemKey { int? FeatureId } sits in Flow metrics' Contracts; FlowItem implements it: the Feature's id, or null for a Work Item. In Forecasting, FlowItemForecastField extends the type FlowItem by its name in text and adds forecasts: ItemForecastAnswer { dates [{ percentile, date, what WhenForecastDto gives }], unitsWithoutForecast [String!]!, outlookReasons [OutlookReason!]! { kind OutlookReasonKind!, count, names, level } }, nullable, null without a Feature. A batch resolver loads all rows of one list at once through IFeatureForecastContext. The resolver carries Cost(10) and SafeToCompress; everything below it is a plain property. Forecasting's schema part is joined in Program after Flow metrics.",
+"F684": "Charts: WIP over time, total Work Item Age over time, flow diagram (throughput and arrivals reads of S1 plus workInProgress), total Work Item Age tile, stale items tile, predictability tile and its large chart, WIP tile, aging chart. Each hook asks through useMetricRead and returns a ChartView; each is a row { useChart, reads } in movedWidgets. The total age tile draws TotalBody; useTotalTile is not for it, because that one rates started against closed. metricRead gains the question for one day: flowMetricsOn with the last day of the range, keyed by that day instead of from and to; lastAnswers and KeptReads serve it unchanged. WorkInProgressChart is the chart that stands outside the tab, as ThroughputChart is in S1. The rating of total age over time still takes the first and last points of its process behaviour chart from the old hook until S4. WIP tile and aging chart take SLE risk from the old hook until part B; the aging chart also takes percentiles and age per state from it until S3. The tab hands those to the hook as extras through MovedWidget; outside the tab they are absent and the chart cannot be placed, which promise 6 excepts.",
+"F685": "Items in progress is one read asked by five widgets. Work distribution and load balance do not move here and take it through the bridge, which rebuilds Feature rows with forecasts for the item list. Fetch keys. Gone with this slice, with their REST calls: wipOverviewInfo, totalWorkItemAgeInfo, predictability, predictabilityScoreInfo. Kept as bridge over the new reads: inProgressItems, wipOverTime and totalWorkItemAge, because load balance and the process behaviour charts ask them until S4 and the item lookup until part B; throughput and arrivals stay as S1 left them. In categoryMetadata the moved widgets keep only their extras: wipOverview sleRisk; aging sleRisk, cycleTimePercentiles, ageInStatePercentiles, workItemAgePercentiles; totalWorkItemAgeOverTime pbcCore; the others nothing.",
+"F686": "Words a reader may see. Access: UnitsOpenToReader (Contracts, public sealed class) holds the readable upper units and the names of the readable leaf units, so an answer built from it cannot name another; its members are UpperUnitIds, HoldsUpperUnit, NameOf(leafUnitId) in place of Team, NamesOf(leafUnitIds) and CountOfUnnamed(leafUnitIds). IUnitsOpenToReaderQuery (Contracts, public) has the one question another context asks, AmongTheUnitsOf(user, items, cancellation). UnitsOpenToReaderLookup (Application, public) implements it and keeps its other two questions, For and AmongStoredTeamNames, for API, which goes on asking the class. AccessModule registers the class per scope and the interface as that same instance. Forecasting: OutlookReason (Application, public record of kind, count, names, level) has Of(reasons or outlook, openToReader, levelOfItem), OfUnits and OfStoredUnitNames with today's counting; it is no contract, because only API and Forecasting's own schema field use it. OutlookReasonDto stays in API with its name and four properties, filled from OutlookReason; its kind keeps the words TeamHasNoForecast, ItemHasNoWorkItems, ItemHasNoChildren, so REST answers and openapi/v1.json stay the same. FlowItemForecastField takes the caller from RequestCaller of the request's services, because its own services do not know who asks; IUnitsOpenToReaderQuery and IFeatureForecastContext come from the field's own services, so two lists asked in one request share no database context. It asks AmongTheUnitsOf once per list. A name the reader may not know is counted and not named, as today. S3 asks the same field and adds nothing.",
+"F687": "Edge Access to Forecasting (choice X6) stands, in Contracts only: RequestCaller, IUnitsOpenToReaderQuery and UnitsOpenToReader. Forecasting depends on Access; Access names nothing of Forecasting. Rule files: OtherOutsideTypesReachingTheApplication in AccessModuleBoundariesArchUnitTest gains Forecasting.Application.OutlookReason, Forecasting.Adapters.GraphQl.FlowItemForecastField and FlowMetrics.Adapters.GraphQl.UnitFlowMetricsOnDayField, and its comment says that Forecasting asks who the caller is and which unit names they may see; AccessAndLicensingMembership gains UnitsOpenToReaderLookup under AccessApplication and IUnitsOpenToReaderQuery and UnitsOpenToReader under AccessContracts; ContextContractsMembership gains IUnitsOpenToReaderQuery and IFlowItemKey as Seed and UnitsOpenToReader as Closure in PublishedInPlace, and RequestCaller in ReachedButNotPublished, because it holds behaviour. FlowMetricsAndForecastingPublishTheirContractsArchUnitTest and LicensingAndAccessPublishTheirContractsArchUnitTest read only types that moved into Contracts from a listed old place and do not change. ADR-270: a line under the diagram, 'Access to Forecasting: who asks and which unit names they may see, Access's Contracts only (Story 6963)', and the same edge in the mermaid map; the row Access to every context says it too; the row of Access in the table of contexts owns which unit names a reader may see; the row R-A4 names the callers from Forecasting; Flow metrics to Forecasting gains the field on the row through IFlowItemKey. ARCHITECTURE.md section 4: Forecasting adds the forecast to a row of Flow metrics in the schema, asks Access's Contracts for the caller and the readable unit names, and the module graph gains Forecasting to RBAC.",
+"F688": "Reuse rows of removed files. At every close the tool checks that the file and symbol of each reuse row exist, also in finished slices, so a slice that deletes a file stops the next revision of the design. S1's ten rows of removed files are therefore CreateNew with the path and no line, and their reason says that the file is gone and where it went; a row whose symbol alone is gone names one that is there. S2, S3 and S4 remove files too: the next revision after each of them does the same to that slice's rows and changes nothing else of it.",
+"F689": "New in this feature: S1 creates the file, this slice extends that one and makes no second. Staleness and the Feature key; blocked since, OnDay and InState are there since S1",
 "F69": "O4",
+"F690": "New in this feature: S1 creates the file, this slice extends that one and makes no second. Work in progress per day for every level, over the InProgress it has since S1",
+"F691": "New in this feature: S1 creates the file, this slice extends that one and makes no second. Rows for the widgets of this slice; useChart takes the extras of the tab",
+"F692": "New in this feature: S1 creates the file, this slice extends that one and makes no second. Four keys and their REST calls leave; three answers come from the new reads",
 "F7": "When the unit or the range changes, a moved chart never shows the answer for the earlier one as if it were current",
 "F70": "The answer of the schema to a document and variables, for a named caller",
 "F71": "which services or how many database reads produced it",

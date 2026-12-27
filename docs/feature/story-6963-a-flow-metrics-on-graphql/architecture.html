@@ -209,7 +209,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>D10</h4>
 
-<pre><code>Frontend module src/modules/flow-metrics. reads: one file per question with its document, key and mapping. charts: one folder per chart or tile with a hook that returns { status, hasContentToDim, body, header, trend, footer, viewData } and a body that gets plain data. dashboard: what only the Metrics tab needs. index.ts is the one entry other code may import. src/hooks may not import a module, and that list of exceptions only shrinks, so useMetricsData moves into dashboard in S1 before it asks the new reads.
+<pre><code>Frontend module src/modules/flow-metrics. reads: one file per question with its document, key and mapping. charts: one folder per chart or tile with a hook that returns { status, hasContentToDim, body, header, trend, viewData } and a body that gets plain data. dashboard: what only the Metrics tab needs. index.ts is the one entry other code may import. src/hooks may not import a module, and that list of exceptions only shrinks, so useMetricsData moves into dashboard in S1 before it asks the new reads.
 </code></pre>
 
 <h4>D11</h4>
@@ -239,7 +239,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>D16</h4>
 
-<pre><code>Readable units. Two answers of part A name units a reader may not know: the forecast of a Feature in the items in progress (S2) and in the closed items (S3) says which leaf units have no forecast. The rule that hides such names stays where it is, in API&#x27;s UnitsOpenToReaderLookup and OutlookReasonDto, which REST of other contexts uses too. Forecasting asks for the finished words through a port in its Contracts, IOutlookForReader, that API implements over those two, as IReportNoteCallerSource does for reports. Flow metrics itself names no unit but the owning unit REST gives today, so it needs only the declaration attributes of Access.
+<pre><code>Readable units. Two answers of part A name units a reader may not know: the forecast of a Feature in the items in progress (S2) and in the closed items (S3) says which leaf units have no forecast. Which unit names a reader may see is a rule of Access: UnitsOpenToReader in its Contracts, answered by UnitsOpenToReaderLookup in its Application and asked by other contexts through IUnitsOpenToReaderQuery in its Contracts. How reasons without a forecast are counted and worded is a rule of Forecasting: OutlookReason in its Application, which takes UnitsOpenToReader. API holds neither rule: its controllers ask Access, and OutlookReasonDto is only the REST shape filled from OutlookReason. Flow metrics itself names no unit but the owning unit REST gives today, so it needs only the declaration attributes of Access.
 </code></pre>
 
 <h4>D17</h4>
@@ -2698,29 +2698,29 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ThroughputOutsideTh
 
 <p>useMetricsData</p>
 
-<p>Lighthouse.Frontend/src/hooks/useMetricsData.ts:145</p>
+<p>Lighthouse.Frontend/src/hooks/useMetricsData.ts</p>
 
-<p>Extend</p>
+<p>CreateNew</p>
 
-<pre><code>Removed: moved to the module
+<pre><code>The file existed when S1 was designed; S1 removed it and it is not created again. It moved to modules/flow-metrics/dashboard/useMetricsData.ts. CreateNew is the only word the tool accepts for a path that is gone.
 </code></pre>
 
 <p>mockBlackoutPeriodService</p>
 
-<p>Lighthouse.Frontend/src/hooks/useMetricsData.test.ts:25</p>
+<p>Lighthouse.Frontend/src/hooks/useMetricsData.test.ts</p>
 
-<p>Extend</p>
+<p>CreateNew</p>
 
-<pre><code>Removed: moved to the module
+<pre><code>The file existed when S1 was designed; S1 removed it and it is not created again. It moved to modules/flow-metrics/dashboard/useMetricsData.test.ts. CreateNew is the only word the tool accepts for a path that is gone.
 </code></pre>
 
 <p>serviceWith</p>
 
-<p>Lighthouse.Frontend/src/hooks/metricsDataModules.test.tsx:17</p>
+<p>Lighthouse.Frontend/src/hooks/metricsDataModules.test.tsx</p>
 
-<p>Extend</p>
+<p>CreateNew</p>
 
-<pre><code>Removed: moved to the module
+<pre><code>The file existed when S1 was designed; S1 removed it and it is not created again. It moved to modules/flow-metrics/dashboard/metricsDataModules.test.tsx. CreateNew is the only word the tool accepts for a path that is gone.
 </code></pre>
 
 <p>frontendRoot</p>
@@ -2788,65 +2788,65 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ThroughputOutsideTh
 
 <p>ThroughputRunChartCard</p>
 
-<p>Lighthouse.Frontend/src/pages/Common/MetricsView/ThroughputRunChartCard.tsx:23</p>
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/ThroughputRunChartCard.tsx</p>
 
-<p>Extend</p>
+<p>CreateNew</p>
 
-<pre><code>Removed: became ThroughputBody
+<pre><code>The file existed when S1 was designed; S1 removed it and it is not created again. It became modules/flow-metrics/charts/throughput/ThroughputBody.tsx. CreateNew is the only word the tool accepts for a path that is gone.
 </code></pre>
 
 <p>mockCanUsePremiumFeatures</p>
 
-<p>Lighthouse.Frontend/src/pages/Common/MetricsView/ThroughputRunChartCard.test.tsx:35</p>
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/ThroughputRunChartCard.test.tsx</p>
 
-<p>Extend</p>
+<p>CreateNew</p>
 
-<pre><code>Removed: rows go to the hook&#x27;s tests
+<pre><code>The file existed when S1 was designed; S1 removed it and it is not created again. Its rows went to useThroughputChart.test.ts and ThroughputBody.test.tsx in modules/flow-metrics/charts/throughput. CreateNew is the only word the tool accepts for a path that is gone.
 </code></pre>
 
 <p>LAST_30_DAYS</p>
 
-<p>Lighthouse.Frontend/src/pages/Common/MetricsView/ThroughputRunChartCard.loading.test.tsx:44</p>
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/ThroughputRunChartCard.loading.test.tsx</p>
 
-<p>Extend</p>
+<p>CreateNew</p>
 
-<pre><code>Removed: rows go to the hook&#x27;s tests
+<pre><code>The file existed when S1 was designed; S1 removed it and it is not created again. Its rows went to useThroughputChart.test.ts and ThroughputBody.test.tsx in modules/flow-metrics/charts/throughput. CreateNew is the only word the tool accepts for a path that is gone.
 </code></pre>
 
 <p>TotalThroughputWidget</p>
 
-<p>Lighthouse.Frontend/src/pages/Common/MetricsView/TotalThroughputWidget.tsx:10</p>
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/TotalThroughputWidget.tsx</p>
 
-<p>Extend</p>
+<p>CreateNew</p>
 
-<pre><code>Removed: became TotalThroughputBody
+<pre><code>The file existed when S1 was designed; S1 removed it and it is not created again. It became modules/flow-metrics/charts/totalThroughput/TotalThroughputBody.tsx. CreateNew is the only word the tool accepts for a path that is gone.
 </code></pre>
 
 <p>describe</p>
 
-<p>Lighthouse.Frontend/src/pages/Common/MetricsView/TotalThroughputWidget.test.tsx:6</p>
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/TotalThroughputWidget.test.tsx</p>
 
-<p>Extend</p>
+<p>CreateNew</p>
 
-<pre><code>Removed: rows go to the hook&#x27;s tests
+<pre><code>The file existed when S1 was designed; S1 removed it and it is not created again. Its rows went to modules/flow-metrics/charts/TotalBody.test.tsx and charts/arrivals/useArrivalsChart.test.ts. CreateNew is the only word the tool accepts for a path that is gone.
 </code></pre>
 
 <p>TotalArrivalsWidget</p>
 
-<p>Lighthouse.Frontend/src/pages/Common/MetricsView/TotalArrivalsWidget.tsx:10</p>
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/TotalArrivalsWidget.tsx</p>
 
-<p>Extend</p>
+<p>CreateNew</p>
 
-<pre><code>Removed: became TotalArrivalsBody
+<pre><code>The file existed when S1 was designed; S1 removed it and it is not created again. It became modules/flow-metrics/charts/totalArrivals/TotalArrivalsBody.tsx. CreateNew is the only word the tool accepts for a path that is gone.
 </code></pre>
 
 <p>describe</p>
 
-<p>Lighthouse.Frontend/src/pages/Common/MetricsView/TotalArrivalsWidget.test.tsx:6</p>
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/TotalArrivalsWidget.test.tsx</p>
 
-<p>Extend</p>
+<p>CreateNew</p>
 
-<pre><code>Removed: rows go to the hook&#x27;s tests
+<pre><code>The file existed when S1 was designed; S1 removed it and it is not created again. Its rows went to modules/flow-metrics/charts/TotalBody.test.tsx and charts/arrivals/useArrivalsChart.test.ts. CreateNew is the only word the tool accepts for a path that is gone.
 </code></pre>
 
 <p>render</p>
@@ -2858,9 +2858,9 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ThroughputOutsideTh
 <pre><code>Level property; rows of the four widgets leave
 </code></pre>
 
-<p>LAST_7_DAYS</p>
+<p>LAST_30_DAYS</p>
 
-<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.loading.test.tsx:327</p>
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.loading.test.tsx:309</p>
 
 <p>Extend</p>
 
@@ -3972,7 +3972,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ThroughputOutsideTh
 
 <p>Extend</p>
 
-<pre><code>Blocked since, staleness, state on a day, Feature key
+<pre><code>Staleness and the Feature key; blocked since, OnDay and InState are there since S1
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/FlowItemReader.cs</p>
@@ -3986,7 +3986,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ThroughputOutsideTh
 
 <p>Extend</p>
 
-<pre><code>Work in progress per day
+<pre><code>Work in progress per day for every level, over the InProgress it has since S1
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IFlowItemKey.cs</p>
@@ -4070,7 +4070,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ThroughputOutsideTh
 
 <p>Create</p>
 
-<pre><code>FlowItem.forecasts, loaded for all rows at once
+<pre><code>FlowItem.forecasts, loaded for all rows at once; asks Access who asks and which unit names they may see
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/ItemForecastAnswer.cs</p>
@@ -4078,20 +4078,6 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ThroughputOutsideTh
 <p>Create</p>
 
 <pre><code>Dates, units without forecast, reasons
-</code></pre>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IOutlookForReader.cs</p>
-
-<p>Create</p>
-
-<pre><code>Port for the words a reader may see
-</code></pre>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/OutlookShownToReader.cs</p>
-
-<p>Create</p>
-
-<pre><code>Names and reasons of one Feature
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs</p>
@@ -4105,14 +4091,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ThroughputOutsideTh
 
 <p>Extend</p>
 
-<pre><code>Joins Forecasting&#x27;s schema part; registers API&#x27;s implementation
-</code></pre>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/API/OutlookForReader.cs</p>
-
-<p>Create</p>
-
-<pre><code>Implements the port over UnitsOpenToReaderLookup and OutlookReasonDto
+<pre><code>Joins Forecasting&#x27;s schema part; no longer registers UnitsOpenToReaderLookup
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkItemDto.cs</p>
@@ -4126,7 +4105,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ThroughputOutsideTh
 
 <p>Extend</p>
 
-<pre><code>Takes the row for the common part
+<pre><code>Takes the row for the common part; reasons filled from OutlookReason; import of UnitsOpenToReader
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/FlowItemReaderTest.cs</p>
@@ -4168,21 +4147,14 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ThroughputOutsideTh
 
 <p>Extend</p>
 
-<pre><code>Lists UnitFlowMetricsOnDayField
+<pre><code>Lists UnitFlowMetricsOnDayField, FlowItemForecastField and OutlookReason; the comment covers them
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs</p>
 
 <p>Extend</p>
 
-<pre><code>IFlowItemKey, IOutlookForReader, OutlookShownToReader
-</code></pre>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs</p>
-
-<p>Extend</p>
-
-<pre><code>The same three types
+<pre><code>IFlowItemKey, IUnitsOpenToReaderQuery and UnitsOpenToReader published in place; RequestCaller reached but not published
 </code></pre>
 
 <p>Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts</p>
@@ -4357,14 +4329,14 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ThroughputOutsideTh
 
 <p>Extend</p>
 
-<pre><code>Forecasting adds a field to the row through Flow metrics&#x27; Contracts
+<pre><code>Edge Access to Forecasting, Access owns which unit names a reader may see, Forecasting adds a field to the row through Flow metrics&#x27; Contracts
 </code></pre>
 
 <p>ARCHITECTURE.md</p>
 
 <p>Extend</p>
 
-<pre><code>Section 4: Forecasting&#x27;s schema part
+<pre><code>Section 4: Forecasting&#x27;s schema part and its edge to Access&#x27;s Contracts
 </code></pre>
 
 <p>Lighthouse.Frontend/schema.graphql</p>
@@ -4385,14 +4357,14 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ThroughputOutsideTh
 
 <p>Extend</p>
 
-<pre><code>Rows for the widgets of this slice
+<pre><code>Rows for the widgets of this slice; useChart takes the extras of the tab
 </code></pre>
 
 <p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.ts</p>
 
 <p>Extend</p>
 
-<pre><code>Takes the moved answers from the new reads; their REST calls go
+<pre><code>Four keys and their REST calls leave; three answers come from the new reads
 </code></pre>
 
 <p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.test.ts</p>
@@ -4469,14 +4441,14 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ThroughputOutsideTh
 
 <p>Extend</p>
 
-<pre><code>Rows from FlowItemReader; answers unchanged
+<pre><code>Rows from FlowItemReader; import of the lookup; answers unchanged
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs</p>
 
 <p>Extend</p>
 
-<pre><code>Rows from FlowItemReader; answers unchanged
+<pre><code>Rows from FlowItemReader; import of the lookup; answers unchanged
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs</p>
@@ -4491,6 +4463,293 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ThroughputOutsideTh
 <p>Extend</p>
 
 <pre><code>Adds the fields of this slice to the schema
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitsOpenToReader.cs</p>
+
+<p>Create</p>
+
+<pre><code>Moved from API/DTO: the readable upper units and the names of the readable leaf units
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IUnitsOpenToReaderQuery.cs</p>
+
+<p>Create</p>
+
+<pre><code>The one question another context asks; Access&#x27;s IRbacAdministrationService answers ids and no names
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitsOpenToReaderLookup.cs</p>
+
+<p>Create</p>
+
+<pre><code>Moved from API; implements the query
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers the lookup and the query as one instance per scope
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Removed: moved to Access
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Removed: moved to Access
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/OutlookReason.cs</p>
+
+<p>Create</p>
+
+<pre><code>The rule of OutlookReasonDto: kind, count, readable names and level of a reason without a forecast
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/OutlookReasonKind.cs</p>
+
+<p>Create</p>
+
+<pre><code>Closed kinds: UnitHasNoForecast, ItemHasNoWorkItems, ItemHasNoChildren; NoForecastReason carries ids and is no enum
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Only the REST shape, filled from OutlookReason; keeps the words of the kind
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Reasons filled from OutlookReason; import of UnitsOpenToReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Reasons filled from OutlookReason; import of UnitsOpenToReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryProjection.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Reasons filled from OutlookReason
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Builds the EntityReferenceDto from the name; import of UnitsOpenToReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioSettingDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Builds the EntityReferenceDto from the name; import of UnitsOpenToReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureDtoReadings.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Import of the lookup
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Import of the lookup
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Import of the lookup
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitsOpenToReaderLookupTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>Moved from API beside its subject
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/UnitsOpenToReaderLookupTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Removed: moved to Modules/Access
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/OutlookReasonTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>The rows of OutlookReasonDtoTest on the type that holds the rule
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/OutlookReasonDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Removed: its rows go to OutlookReasonTest
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/OpenToTheReader.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Import of the moved types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitSettingsForms.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoStartForecastTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/PortfolioDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/UpperItemRowTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Names the three types of Access
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/metricRead.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The question for one day beside the one for a range
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/metricRead.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Key and variables of the question for one day
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/workInProgress/WorkInProgressChart.tsx</p>
+
+<p>Create</p>
+
+<pre><code>WIP over time outside the tab, as ThroughputChart
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/MovedWidget.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Hands the extras of the tab to the chart hook
+</code></pre>
+
+<p>Lighthouse.Frontend/src/hooks/metricsFetchKeys.ts</p>
+
+<p>Extend</p>
+
+<pre><code>wipOverviewInfo, totalWorkItemAgeInfo, predictability and predictabilityScoreInfo leave
+</code></pre>
+
+<p>Lighthouse.Frontend/src/hooks/metricsApplicability.ts</p>
+
+<p>Extend</p>
+
+<pre><code>wipOverviewInfo, totalWorkItemAgeInfo, predictability and predictabilityScoreInfo leave
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Rows of the keys that leave
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs</p>
@@ -4538,42 +4797,42 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <h4>Prefactoring</h4>
 
-<pre><code>L3 to L4, commits 1 to 3 before the schema. No touched production file holds several types to split. Staleness, blocked since and the state on a day move from WorkItemDto and the controllers&#x27; wip answers into FlowItem and FlowItemReader; the words a reader may see move behind IOutlookForReader; PredictabilityScoreDetailsWidget moves into the module.
+<pre><code>L3 to L4, commits 1 to 4 before the schema. No production file whose types move holds several types to split; Program.cs only loses a registration. The rule for readable unit names moves from API to Access and the wording of reasons without a forecast from OutlookReasonDto to Forecasting; staleness and the state on a day move from WorkItemDto and the controllers&#x27; wip answers into FlowItem and FlowItemReader; PredictabilityScoreDetailsWidget moves into the module.
 </code></pre>
 
-<pre><code>JSON of wip on every level and what the tab shows
+<pre><code>JSON of every REST answer that names units or reasons without a forecast, JSON of wip on every level, and what the tab shows
 </code></pre>
 
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/OutlookReasonDtoTest.cs</p>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/NamesTheReaderMayReadTest.cs</p>
 
 <h5>Verification</h5>
 
-<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~OutlookReasonDtoTest|FullyQualifiedName~WorkItemDtoTests)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~NamesTheReaderMayReadTest|FullyQualifiedName~UpperItemDatesAndProgressTest|FullyQualifiedName~WorkItemDtoTests)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
 </code></pre>
 
 <h4>Records</h4>
 
 <h5>Decisions</h5>
 
-<pre><code>Order of commits. (1) FlowItem gets BlockedSince, Staleness, and the state on a past day; FlowItemReader.InProgressOn(unit, day) answers the rows of the items in progress for both kinds of unit; both controllers&#x27; wip answers read it, FeatureDto takes the row for what it has in common. (2) IOutlookForReader is cut out of the two answers of FeatureDto. (3) Frontend views move with new imports. (4) Schema. (5) Reads, charts, bridge.
+<pre><code>Order of commits; 1 to 4 change no behaviour. (1) Access. UnitsOpenToReader.cs moves from API/DTO to Modules/Access/Contracts and UnitsOpenToReaderLookup.cs from API to Modules/Access/Application; IUnitsOpenToReaderQuery.cs is new; AccessModule registers what Program registered; the API files that name the types get the import, DtoExtensions and PortfolioSettingDto build the EntityReferenceDto; the lookup&#x27;s test moves; AccessAndLicensingMembership names the three types. (2) Forecasting. OutlookReason.cs and OutlookReasonKind.cs in Modules/Forecasting/Application take over the rule of OutlookReasonDto.cs, which stays as the REST shape; FeatureDto, FeatureListRowDto, DeliveryWithLikelihoodDto and ArchivedDeliveryProjection fill it; OutlookReasonDtoTest becomes OutlookReasonTest; AccessModuleBoundariesArchUnitTest lists OutlookReason. (3) FlowItem.cs gets Staleness, FlowItemReader.cs gets InProgressOn(unit, day) for both kinds of unit; both controllers&#x27; wip answers read it, WorkItemDto.cs and FeatureDto.cs take the row for what they have in common. (4) Frontend: PredictabilityScoreDetailsWidget.tsx becomes PredictabilityBody.tsx. (5) Schema of Flow metrics, then Forecasting&#x27;s field, with their rows in the rule files, ADR-270 and ARCHITECTURE.md. (6) Reads, charts, movedWidgets, bridge.
 </code></pre>
 
-<pre><code>InProgressOn: the items and whether each was blocked come from IBlockedHistoryQuery.InProgressAsOf on every level; the state on that day comes from IUpperUnitItems.StatesOn for an upper unit, and stays today&#x27;s for a leaf unit, as REST does; age and staleness count to that day, staleness by StalenessPolicy.For(unit). Staleness is worked out once in FlowItem and WorkItemDto.CarryStaleness reads it.
+<pre><code>InProgressOn: the items and whether each was blocked come from IBlockedHistoryQuery.InProgressAsOf on every level, handed to FlowItem.Blocked; the state on that day comes from IUpperUnitItems.StatesOn for an upper unit through FlowItem.InState, and stays today&#x27;s for a leaf unit, as REST does; FlowItem.OnDay counts the age to that day, and staleness counts to it too, by StalenessPolicy.For(unit). Staleness is worked out once in FlowItem and WorkItemDto.CarryStaleness reads it. BlockedSince, OnDay, InState and Blocked exist since S1.
 </code></pre>
 
 <pre><code>Schema. Unit.flowMetricsOn(day): FlowMetricsOnDay!, UnitRead, Cost(10), SafeToCompress; there is no range to refuse. On FlowMetricsOnDay: itemsInProgress: [FlowItem!]!, totalWorkItemAge: Int!. On FlowMetrics: workInProgress: ItemsPerDay!, wipComparison: MetricTotal-like SnapshotComparison { count Int!, comparison }, totalWorkItemAgeComparison: SnapshotComparison!, predictability(view): PredictabilityScore! { score Float!, percentiles [PercentileDays!]!, results [OccurrenceCount!]! }, predictabilityComparison { score Float!, comparison }. FlowItem gains blockedSince DateTime and staleness { reasons, since what REST gives }, reasons a closed enum. All exist on every level.
 </code></pre>
 
-<pre><code>Forecasts. IFlowItemKey { int? FeatureId } sits in Flow metrics&#x27; Contracts; FlowItem implements it: the Feature&#x27;s id, or null for a Work Item. In Forecasting, FlowItemForecastField extends the type FlowItem by its name in text and adds forecasts: ItemForecastAnswer { dates [{ percentile, date, what WhenForecastDto gives }], unitsWithoutForecast [String!]!, outlookReasons }, nullable, null without a Feature. A batch resolver loads all rows of one list at once through IFeatureForecastContext. It carries Cost(10) and SafeToCompress. Forecasting&#x27;s schema part is joined in Program after Flow metrics.
+<pre><code>Forecasts. IFlowItemKey { int? FeatureId } sits in Flow metrics&#x27; Contracts; FlowItem implements it: the Feature&#x27;s id, or null for a Work Item. In Forecasting, FlowItemForecastField extends the type FlowItem by its name in text and adds forecasts: ItemForecastAnswer { dates [{ percentile, date, what WhenForecastDto gives }], unitsWithoutForecast [String!]!, outlookReasons [OutlookReason!]! { kind OutlookReasonKind!, count, names, level } }, nullable, null without a Feature. A batch resolver loads all rows of one list at once through IFeatureForecastContext. The resolver carries Cost(10) and SafeToCompress; everything below it is a plain property. Forecasting&#x27;s schema part is joined in Program after Flow metrics.
 </code></pre>
 
 <pre><code>The view of predictability is the same enum as for throughput. A leaf unit is scored through IThroughputViewQuery, an upper one through IUnitMetrics, where the view changes nothing. useFilteredView goes with this slice.
 </code></pre>
 
-<pre><code>Charts: WIP over time, total Work Item Age over time, flow diagram (throughput and arrivals reads of S1 plus workInProgress), total Work Item Age tile, stale items tile, predictability tile and its large chart, WIP tile, aging chart. The rating of total age over time still takes the first and last points of its process behaviour chart from the old hook until S4. WIP tile and aging chart take SLE risk from the old hook until part B; the aging chart also takes percentiles and age per state from it until S3. The tab hands those to the hook as extras; outside the tab they are absent and the chart cannot be placed, which promise 6 excepts.
+<pre><code>Charts: WIP over time, total Work Item Age over time, flow diagram (throughput and arrivals reads of S1 plus workInProgress), total Work Item Age tile, stale items tile, predictability tile and its large chart, WIP tile, aging chart. Each hook asks through useMetricRead and returns a ChartView; each is a row { useChart, reads } in movedWidgets. The total age tile draws TotalBody; useTotalTile is not for it, because that one rates started against closed. metricRead gains the question for one day: flowMetricsOn with the last day of the range, keyed by that day instead of from and to; lastAnswers and KeptReads serve it unchanged. WorkInProgressChart is the chart that stands outside the tab, as ThroughputChart is in S1. The rating of total age over time still takes the first and last points of its process behaviour chart from the old hook until S4. WIP tile and aging chart take SLE risk from the old hook until part B; the aging chart also takes percentiles and age per state from it until S3. The tab hands those to the hook as extras through MovedWidget; outside the tab they are absent and the chart cannot be placed, which promise 6 excepts.
 </code></pre>
 
-<pre><code>Items in progress is one read asked by five widgets. Work distribution and load balance do not move here and take it through the bridge. The bridge rebuilds Feature rows with forecasts for the item list.
+<pre><code>Items in progress is one read asked by five widgets. Work distribution and load balance do not move here and take it through the bridge, which rebuilds Feature rows with forecasts for the item list. Fetch keys. Gone with this slice, with their REST calls: wipOverviewInfo, totalWorkItemAgeInfo, predictability, predictabilityScoreInfo. Kept as bridge over the new reads: inProgressItems, wipOverTime and totalWorkItemAge, because load balance and the process behaviour charts ask them until S4 and the item lookup until part B; throughput and arrivals stay as S1 left them. In categoryMetadata the moved widgets keep only their extras: wipOverview sleRisk; aging sleRisk, cycleTimePercentiles, ageInStatePercentiles, workItemAgePercentiles; totalWorkItemAgeOverTime pbcCore; the others nothing.
 </code></pre>
 
 <pre><code>Slow tests. Slice01ServerMarksStale: its rows go to the port on FlowItemReader and its two lines leave the list of host users. Slice01StaleSignal tests the signal a refresh raises and reads no metric, so FlowItemReader cannot carry it; it is not moved in this slice. StaleWorkItemsAcceptanceTest keeps what it asserts through the port.
@@ -4582,7 +4841,13 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 <pre><code>MetricsPage&#x27;s hold already covers posted questions by from; it also holds those whose variables carry the window&#x27;s end as day only where a scenario needs it. No spec waits for a REST address of this slice; PredictabilityOverTime.spec waits for the over-time address and changes in S4.
 </code></pre>
 
-<pre><code>IOutlookForReader.Of(caller, features with their outlook, cancellation) answers per Feature the names the reader may see and the reasons with their counts. API implements it. The field takes the caller from RequestCaller of the request&#x27;s services, because its own services do not know who asks, and hands the caller on; the port itself comes from the field&#x27;s own services, so two lists asked in one request share no database context. RequestCaller is in Access&#x27;s Contracts, which adds the edge Access to Forecasting to ADR-270 and ARCHITECTURE.md in this slice. A name the reader may not know is counted and not named, as today.
+<pre><code>Words a reader may see. Access: UnitsOpenToReader (Contracts, public sealed class) holds the readable upper units and the names of the readable leaf units, so an answer built from it cannot name another; its members are UpperUnitIds, HoldsUpperUnit, NameOf(leafUnitId) in place of Team, NamesOf(leafUnitIds) and CountOfUnnamed(leafUnitIds). IUnitsOpenToReaderQuery (Contracts, public) has the one question another context asks, AmongTheUnitsOf(user, items, cancellation). UnitsOpenToReaderLookup (Application, public) implements it and keeps its other two questions, For and AmongStoredTeamNames, for API, which goes on asking the class. AccessModule registers the class per scope and the interface as that same instance. Forecasting: OutlookReason (Application, public record of kind, count, names, level) has Of(reasons or outlook, openToReader, levelOfItem), OfUnits and OfStoredUnitNames with today&#x27;s counting; it is no contract, because only API and Forecasting&#x27;s own schema field use it. OutlookReasonDto stays in API with its name and four properties, filled from OutlookReason; its kind keeps the words TeamHasNoForecast, ItemHasNoWorkItems, ItemHasNoChildren, so REST answers and openapi/v1.json stay the same. FlowItemForecastField takes the caller from RequestCaller of the request&#x27;s services, because its own services do not know who asks; IUnitsOpenToReaderQuery and IFeatureForecastContext come from the field&#x27;s own services, so two lists asked in one request share no database context. It asks AmongTheUnitsOf once per list. A name the reader may not know is counted and not named, as today. S3 asks the same field and adds nothing.
+</code></pre>
+
+<pre><code>Edge Access to Forecasting (choice X6) stands, in Contracts only: RequestCaller, IUnitsOpenToReaderQuery and UnitsOpenToReader. Forecasting depends on Access; Access names nothing of Forecasting. Rule files: OtherOutsideTypesReachingTheApplication in AccessModuleBoundariesArchUnitTest gains Forecasting.Application.OutlookReason, Forecasting.Adapters.GraphQl.FlowItemForecastField and FlowMetrics.Adapters.GraphQl.UnitFlowMetricsOnDayField, and its comment says that Forecasting asks who the caller is and which unit names they may see; AccessAndLicensingMembership gains UnitsOpenToReaderLookup under AccessApplication and IUnitsOpenToReaderQuery and UnitsOpenToReader under AccessContracts; ContextContractsMembership gains IUnitsOpenToReaderQuery and IFlowItemKey as Seed and UnitsOpenToReader as Closure in PublishedInPlace, and RequestCaller in ReachedButNotPublished, because it holds behaviour. FlowMetricsAndForecastingPublishTheirContractsArchUnitTest and LicensingAndAccessPublishTheirContractsArchUnitTest read only types that moved into Contracts from a listed old place and do not change. ADR-270: a line under the diagram, &#x27;Access to Forecasting: who asks and which unit names they may see, Access&#x27;s Contracts only (Story 6963)&#x27;, and the same edge in the mermaid map; the row Access to every context says it too; the row of Access in the table of contexts owns which unit names a reader may see; the row R-A4 names the callers from Forecasting; Flow metrics to Forecasting gains the field on the row through IFlowItemKey. ARCHITECTURE.md section 4: Forecasting adds the forecast to a row of Flow metrics in the schema, asks Access&#x27;s Contracts for the caller and the readable unit names, and the module graph gains Forecasting to RBAC.
+</code></pre>
+
+<pre><code>Reuse rows of removed files. At every close the tool checks that the file and symbol of each reuse row exist, also in finished slices, so a slice that deletes a file stops the next revision of the design. S1&#x27;s ten rows of removed files are therefore CreateNew with the path and no line, and their reason says that the file is gone and where it went; a row whose symbol alone is gone names one that is there. S2, S3 and S4 remove files too: the next revision after each of them does the same to that slice&#x27;s rows and changes nothing else of it.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -4687,7 +4952,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>CreateNew</p>
 
-<pre><code>FlowItem.forecasts, loaded for all rows at once
+<pre><code>FlowItem.forecasts, loaded for all rows at once; asks Access who asks and which unit names they may see
 </code></pre>
 
 <p>ItemForecastAnswer</p>
@@ -4697,24 +4962,6 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 <p>CreateNew</p>
 
 <pre><code>Dates, units without forecast, reasons
-</code></pre>
-
-<p>IOutlookForReader</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IOutlookForReader.cs</p>
-
-<p>CreateNew</p>
-
-<pre><code>Port for the words a reader may see
-</code></pre>
-
-<p>OutlookShownToReader</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/OutlookShownToReader.cs</p>
-
-<p>CreateNew</p>
-
-<pre><code>Names and reasons of one Feature
 </code></pre>
 
 <p>ForecastingModule</p>
@@ -4732,16 +4979,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Extend</p>
 
-<pre><code>Joins Forecasting&#x27;s schema part; registers API&#x27;s implementation
-</code></pre>
-
-<p>OutlookForReader</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/API/OutlookForReader.cs</p>
-
-<p>CreateNew</p>
-
-<pre><code>Implements the port over UnitsOpenToReaderLookup and OutlookReasonDto
+<pre><code>Joins Forecasting&#x27;s schema part; no longer registers UnitsOpenToReaderLookup
 </code></pre>
 
 <p>WorkItemDto</p>
@@ -4759,7 +4997,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Extend</p>
 
-<pre><code>Takes the row for the common part
+<pre><code>Takes the row for the common part; reasons filled from OutlookReason; import of UnitsOpenToReader
 </code></pre>
 
 <p>FlowItemForecastFieldTest</p>
@@ -4804,7 +5042,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Extend</p>
 
-<pre><code>Lists UnitFlowMetricsOnDayField
+<pre><code>Lists UnitFlowMetricsOnDayField, FlowItemForecastField and OutlookReason; the comment covers them
 </code></pre>
 
 <p>ContextContractsMembership</p>
@@ -4813,16 +5051,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Extend</p>
 
-<pre><code>IFlowItemKey, IOutlookForReader, OutlookShownToReader
-</code></pre>
-
-<p>FlowMetricsAndForecastingPublishTheirContractsArchUnitTest</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs:15</p>
-
-<p>Extend</p>
-
-<pre><code>The same three types
+<pre><code>IFlowItemKey, IUnitsOpenToReaderQuery and UnitsOpenToReader published in place; RequestCaller reached but not published
 </code></pre>
 
 <p>itemsInProgressRead</p>
@@ -5029,7 +5258,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Extend</p>
 
-<pre><code>Forecasting adds a field to the row through Flow metrics&#x27; Contracts
+<pre><code>Edge Access to Forecasting, Access owns which unit names a reader may see, Forecasting adds a field to the row through Flow metrics&#x27; Contracts
 </code></pre>
 
 <p>Lighthouse</p>
@@ -5038,7 +5267,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Extend</p>
 
-<pre><code>Section 4: Forecasting&#x27;s schema part
+<pre><code>Section 4: Forecasting&#x27;s schema part and its edge to Access&#x27;s Contracts
 </code></pre>
 
 <p>schema</p>
@@ -5122,9 +5351,9 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 <pre><code>Rows of the moved widgets leave
 </code></pre>
 
-<p>LAST_7_DAYS</p>
+<p>LAST_30_DAYS</p>
 
-<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.loading.test.tsx:327</p>
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.loading.test.tsx:309</p>
 
 <p>Extend</p>
 
@@ -5137,7 +5366,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Extend</p>
 
-<pre><code>Rows from FlowItemReader; answers unchanged
+<pre><code>Rows from FlowItemReader; import of the lookup; answers unchanged
 </code></pre>
 
 <p>PortfolioMetricsController</p>
@@ -5146,7 +5375,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Extend</p>
 
-<pre><code>Rows from FlowItemReader; answers unchanged
+<pre><code>Rows from FlowItemReader; import of the lookup; answers unchanged
 </code></pre>
 
 <p>FlowMetricsModuleLayoutArchUnitTest</p>
@@ -5173,7 +5402,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>CreateNew</p>
 
-<pre><code>New in this feature: S1 creates the file, this slice extends that one and makes no second. Blocked since, staleness, state on a day, Feature key
+<pre><code>New in this feature: S1 creates the file, this slice extends that one and makes no second. Staleness and the Feature key; blocked since, OnDay and InState are there since S1
 </code></pre>
 
 <p>FlowItemReader</p>
@@ -5191,7 +5420,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>CreateNew</p>
 
-<pre><code>New in this feature: S1 creates the file, this slice extends that one and makes no second. Work in progress per day
+<pre><code>New in this feature: S1 creates the file, this slice extends that one and makes no second. Work in progress per day for every level, over the InProgress it has since S1
 </code></pre>
 
 <p>FlowItemType</p>
@@ -5245,7 +5474,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>CreateNew</p>
 
-<pre><code>New in this feature: S1 creates the file, this slice extends that one and makes no second. Rows for the widgets of this slice
+<pre><code>New in this feature: S1 creates the file, this slice extends that one and makes no second. Rows for the widgets of this slice; useChart takes the extras of the tab
 </code></pre>
 
 <p>useMetricsData</p>
@@ -5254,7 +5483,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>CreateNew</p>
 
-<pre><code>New in this feature: S1 creates the file, this slice extends that one and makes no second. Takes the moved answers from the new reads; their REST calls go
+<pre><code>New in this feature: S1 creates the file, this slice extends that one and makes no second. Four keys and their REST calls leave; three answers come from the new reads
 </code></pre>
 
 <p>useMetricsData.test</p>
@@ -5266,6 +5495,375 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 <pre><code>New in this feature: S1 creates the file, this slice extends that one and makes no second. Rows of the moved answers go to the charts&#x27; hooks
 </code></pre>
 
+<p>UnitsOpenToReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitsOpenToReader.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Moved from API/DTO: the readable upper units and the names of the readable leaf units
+</code></pre>
+
+<p>IUnitsOpenToReaderQuery</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IUnitsOpenToReaderQuery.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The one question another context asks; Access&#x27;s IRbacAdministrationService answers ids and no names
+</code></pre>
+
+<p>UnitsOpenToReaderLookup</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitsOpenToReaderLookup.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Moved from API; implements the query
+</code></pre>
+
+<p>AccessModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Registers the lookup and the query as one instance per scope
+</code></pre>
+
+<p>UnitsOpenToReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Removed: moved to Access
+</code></pre>
+
+<p>UnitsOpenToReaderLookup</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>Removed: moved to Access
+</code></pre>
+
+<p>OutlookReason</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/OutlookReason.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The rule of OutlookReasonDto: kind, count, readable names and level of a reason without a forecast
+</code></pre>
+
+<p>OutlookReasonKind</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/OutlookReasonKind.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Closed kinds: UnitHasNoForecast, ItemHasNoWorkItems, ItemHasNoChildren; NoForecastReason carries ids and is no enum
+</code></pre>
+
+<p>OutlookReasonDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Only the REST shape, filled from OutlookReason; keeps the words of the kind
+</code></pre>
+
+<p>DeliveryWithLikelihoodDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Reasons filled from OutlookReason; import of UnitsOpenToReader
+</code></pre>
+
+<p>FeatureListRowDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Reasons filled from OutlookReason; import of UnitsOpenToReader
+</code></pre>
+
+<p>ArchivedDeliveryProjection</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryProjection.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Reasons filled from OutlookReason
+</code></pre>
+
+<p>DtoExtensions</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs:6</p>
+
+<p>Extend</p>
+
+<pre><code>Builds the EntityReferenceDto from the name; import of UnitsOpenToReader
+</code></pre>
+
+<p>PortfolioSettingDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioSettingDto.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>Builds the EntityReferenceDto from the name; import of UnitsOpenToReader
+</code></pre>
+
+<p>PortfolioDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>TeamFeaturesDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>UpperItemFacts</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>FeatureDtoReadings</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureDtoReadings.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>FeatureListRows</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>PortfolioExtensions</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>DeliveryRulesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:24</p>
+
+<p>Extend</p>
+
+<pre><code>Import of the lookup
+</code></pre>
+
+<p>DeliverySourcesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs:24</p>
+
+<p>Extend</p>
+
+<pre><code>Import of the lookup
+</code></pre>
+
+<p>TeamFeatureSizeMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:27</p>
+
+<p>Extend</p>
+
+<pre><code>Import of the lookup
+</code></pre>
+
+<p>UnitsOpenToReaderLookupTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitsOpenToReaderLookupTest.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Moved from API beside its subject
+</code></pre>
+
+<p>UnitsOpenToReaderLookupTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/UnitsOpenToReaderLookupTest.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>Removed: moved to Modules/Access
+</code></pre>
+
+<p>OutlookReasonTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/OutlookReasonTest.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The rows of OutlookReasonDtoTest on the type that holds the rule
+</code></pre>
+
+<p>OutlookReasonDtoTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/OutlookReasonDtoTest.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Removed: its rows go to OutlookReasonTest
+</code></pre>
+
+<p>OpenToTheReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/OpenToTheReader.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Import of the moved types
+</code></pre>
+
+<p>UnitSettingsForms</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitSettingsForms.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>FeatureDtoStartForecastTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoStartForecastTest.cs:18</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>FeatureHasNoChildWorkItemsYetTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>PortfolioDtoTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/PortfolioDtoTest.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>UpperItemRowTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/UpperItemRowTest.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>AccessAndLicensingMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Names the three types of Access
+</code></pre>
+
+<p>metricRead</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/metricRead.ts:57</p>
+
+<p>Extend</p>
+
+<pre><code>The question for one day beside the one for a range
+</code></pre>
+
+<p>describe</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/metricRead.test.ts:1</p>
+
+<p>Extend</p>
+
+<pre><code>Key and variables of the question for one day
+</code></pre>
+
+<p>WorkInProgressChart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/workInProgress/WorkInProgressChart.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>WIP over time outside the tab, as ThroughputChart
+</code></pre>
+
+<p>MovedWidget</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/MovedWidget.tsx:19</p>
+
+<p>Extend</p>
+
+<pre><code>Hands the extras of the tab to the chart hook
+</code></pre>
+
+<p>metricsFetchKeys</p>
+
+<p>Lighthouse.Frontend/src/hooks/metricsFetchKeys.ts:8</p>
+
+<p>Extend</p>
+
+<pre><code>wipOverviewInfo, totalWorkItemAgeInfo, predictability and predictabilityScoreInfo leave
+</code></pre>
+
+<p>applicabilityFor</p>
+
+<p>Lighthouse.Frontend/src/hooks/metricsApplicability.ts:54</p>
+
+<p>Extend</p>
+
+<pre><code>wipOverviewInfo, totalWorkItemAgeInfo, predictability and predictabilityScoreInfo leave
+</code></pre>
+
+<p>describe</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.test.ts:1</p>
+
+<p>Extend</p>
+
+<pre><code>Rows of the keys that leave
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>implementation</p>
@@ -5274,7 +5872,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Changed</p>
 
-<pre><code>Blocked since, staleness, state on a day, Feature key
+<pre><code>Staleness and the Feature key; blocked since, OnDay and InState are there since S1
 </code></pre>
 
 <p>implementation</p>
@@ -5292,7 +5890,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Changed</p>
 
-<pre><code>Work in progress per day
+<pre><code>Work in progress per day for every level, over the InProgress it has since S1
 </code></pre>
 
 <p>implementation</p>
@@ -5400,7 +5998,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Changed</p>
 
-<pre><code>FlowItem.forecasts, loaded for all rows at once
+<pre><code>FlowItem.forecasts, loaded for all rows at once; asks Access who asks and which unit names they may see
 </code></pre>
 
 <p>implementation</p>
@@ -5410,24 +6008,6 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 <p>Changed</p>
 
 <pre><code>Dates, units without forecast, reasons
-</code></pre>
-
-<p>implementation</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IOutlookForReader.cs</p>
-
-<p>Changed</p>
-
-<pre><code>Port for the words a reader may see
-</code></pre>
-
-<p>implementation</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/OutlookShownToReader.cs</p>
-
-<p>Changed</p>
-
-<pre><code>Names and reasons of one Feature
 </code></pre>
 
 <p>implementation</p>
@@ -5445,16 +6025,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Changed</p>
 
-<pre><code>Joins Forecasting&#x27;s schema part; registers API&#x27;s implementation
-</code></pre>
-
-<p>implementation</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/API/OutlookForReader.cs</p>
-
-<p>Changed</p>
-
-<pre><code>Implements the port over UnitsOpenToReaderLookup and OutlookReasonDto
+<pre><code>Joins Forecasting&#x27;s schema part; no longer registers UnitsOpenToReaderLookup
 </code></pre>
 
 <p>implementation</p>
@@ -5472,7 +6043,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Changed</p>
 
-<pre><code>Takes the row for the common part
+<pre><code>Takes the row for the common part; reasons filled from OutlookReason; import of UnitsOpenToReader
 </code></pre>
 
 <p>test</p>
@@ -5526,7 +6097,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Changed</p>
 
-<pre><code>Lists UnitFlowMetricsOnDayField
+<pre><code>Lists UnitFlowMetricsOnDayField, FlowItemForecastField and OutlookReason; the comment covers them
 </code></pre>
 
 <p>test</p>
@@ -5535,16 +6106,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Changed</p>
 
-<pre><code>IFlowItemKey, IOutlookForReader, OutlookShownToReader
-</code></pre>
-
-<p>test</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs</p>
-
-<p>Changed</p>
-
-<pre><code>The same three types
+<pre><code>IFlowItemKey, IUnitsOpenToReaderQuery and UnitsOpenToReader published in place; RequestCaller reached but not published
 </code></pre>
 
 <p>implementation</p>
@@ -5769,7 +6331,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Changed</p>
 
-<pre><code>Forecasting adds a field to the row through Flow metrics&#x27; Contracts
+<pre><code>Edge Access to Forecasting, Access owns which unit names a reader may see, Forecasting adds a field to the row through Flow metrics&#x27; Contracts
 </code></pre>
 
 <p>document</p>
@@ -5778,7 +6340,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Changed</p>
 
-<pre><code>Section 4: Forecasting&#x27;s schema part
+<pre><code>Section 4: Forecasting&#x27;s schema part and its edge to Access&#x27;s Contracts
 </code></pre>
 
 <p>contract</p>
@@ -5805,7 +6367,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Changed</p>
 
-<pre><code>Rows for the widgets of this slice
+<pre><code>Rows for the widgets of this slice; useChart takes the extras of the tab
 </code></pre>
 
 <p>implementation</p>
@@ -5814,7 +6376,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Changed</p>
 
-<pre><code>Takes the moved answers from the new reads; their REST calls go
+<pre><code>Four keys and their REST calls leave; three answers come from the new reads
 </code></pre>
 
 <p>test</p>
@@ -5913,7 +6475,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Changed</p>
 
-<pre><code>Rows from FlowItemReader; answers unchanged
+<pre><code>Rows from FlowItemReader; import of the lookup; answers unchanged
 </code></pre>
 
 <p>implementation</p>
@@ -5922,7 +6484,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Changed</p>
 
-<pre><code>Rows from FlowItemReader; answers unchanged
+<pre><code>Rows from FlowItemReader; import of the lookup; answers unchanged
 </code></pre>
 
 <p>test</p>
@@ -5941,6 +6503,375 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 <p>Changed</p>
 
 <pre><code>Adds the fields of this slice to the schema
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitsOpenToReader.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Moved from API/DTO: the readable upper units and the names of the readable leaf units
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IUnitsOpenToReaderQuery.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The one question another context asks; Access&#x27;s IRbacAdministrationService answers ids and no names
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitsOpenToReaderLookup.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Moved from API; implements the query
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Registers the lookup and the query as one instance per scope
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UnitsOpenToReader.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Removed: moved to Access
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitsOpenToReaderLookup.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Removed: moved to Access
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/OutlookReason.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The rule of OutlookReasonDto: kind, count, readable names and level of a reason without a forecast
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/OutlookReasonKind.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Closed kinds: UnitHasNoForecast, ItemHasNoWorkItems, ItemHasNoChildren; NoForecastReason carries ids and is no enum
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/OutlookReasonDto.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Only the REST shape, filled from OutlookReason; keeps the words of the kind
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Reasons filled from OutlookReason; import of UnitsOpenToReader
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Reasons filled from OutlookReason; import of UnitsOpenToReader
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/Archived/ArchivedDeliveryProjection.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Reasons filled from OutlookReason
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Builds the EntityReferenceDto from the name; import of UnitsOpenToReader
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioSettingDto.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Builds the EntityReferenceDto from the name; import of UnitsOpenToReader
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpperItemFacts.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureDtoReadings.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Import of the lookup
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Import of the lookup
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Import of the lookup
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitsOpenToReaderLookupTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Moved from API beside its subject
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/UnitsOpenToReaderLookupTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Removed: moved to Modules/Access
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/OutlookReasonTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The rows of OutlookReasonDtoTest on the type that holds the rule
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/OutlookReasonDtoTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Removed: its rows go to OutlookReasonTest
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/OpenToTheReader.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Import of the moved types
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitSettingsForms.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoStartForecastTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/PortfolioDtoTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/UpperItemRowTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Import of UnitsOpenToReader
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Names the three types of Access
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/metricRead.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The question for one day beside the one for a range
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/metricRead.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Key and variables of the question for one day
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/workInProgress/WorkInProgressChart.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>WIP over time outside the tab, as ThroughputChart
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/MovedWidget.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Hands the extras of the tab to the chart hook
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/hooks/metricsFetchKeys.ts</p>
+
+<p>Changed</p>
+
+<pre><code>wipOverviewInfo, totalWorkItemAgeInfo, predictability and predictabilityScoreInfo leave
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/hooks/metricsApplicability.ts</p>
+
+<p>Changed</p>
+
+<pre><code>wipOverviewInfo, totalWorkItemAgeInfo, predictability and predictabilityScoreInfo leave
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Rows of the keys that leave
 </code></pre>
 
 <h5>Agreement</h5>
@@ -6242,7 +7173,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 
 <p>Extend</p>
 
-<pre><code>Takes the moved answers from the new reads; their REST calls go
+<pre><code>Six keys and their REST calls leave; closed items come from the new read
 </code></pre>
 
 <p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.test.ts</p>
@@ -6343,6 +7274,41 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/WorkInProgressOutsi
 <pre><code>Adds the fields of this slice to the schema
 </code></pre>
 
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/blackoutPeriodsRead.ts</p>
+
+<p>Create</p>
+
+<pre><code>Blackout periods for a chart without the tab; today only useMetricsData asks for them
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/cycleTimes/CycleTimeScatterplot.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The scatterplot outside the tab, as ThroughputChart
+</code></pre>
+
+<p>Lighthouse.Frontend/src/hooks/metricsFetchKeys.ts</p>
+
+<p>Extend</p>
+
+<pre><code>cycleTimePercentiles, cycleTimePercentilesInfo, withinSleInfo, workItemAgePercentiles, ageInStatePercentiles and blackoutPeriods leave
+</code></pre>
+
+<p>Lighthouse.Frontend/src/hooks/metricsApplicability.ts</p>
+
+<p>Extend</p>
+
+<pre><code>cycleTimePercentiles, cycleTimePercentilesInfo, withinSleInfo, workItemAgePercentiles, ageInStatePercentiles and blackoutPeriods leave
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Rows of the keys that leave
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/CycleTimesAndAgesOverGraphQlTest.cs</p>
 
 <h4>Verification</h4>
@@ -6414,16 +7380,16 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/CycleTimesOutsideTh
 <pre><code>A definition the unit does not have is refused as REST refuses it: the not-found answer of REST becomes not-found, a bad definition invalid-request; the field asks the same check, ICycleTimeOutlierDefinition and IUnitMetrics stay the owners.
 </code></pre>
 
-<pre><code>Sources: IUnitMetrics for items, percentiles, comparison and age per state; IWithinSleInfoQuery for the share; the outlier answer from the same calls both controllers make. The forecasts of closed Features come through FlowItem.forecasts of S2 and are asked only by the read whose item list shows them.
+<pre><code>Sources: IUnitMetrics for items, percentiles, comparison and age per state; IWithinSleInfoQuery for the share; the outlier answer from the same calls both controllers make. The forecasts of closed Features, with the unit names their reader may see, come through FlowItem.forecasts of S2 and are asked only by the read whose item list shows them.
 </code></pre>
 
-<pre><code>Charts: Cycle Time scatterplot with percentiles, outliers and named Cycle Times (chosen definition and outlier view are settings from outside), Cycle Time percentiles tile, share within the SLE, Work Item Age percentiles tile. The scatterplot reads blackout periods as a shared read of S1. The aging chart now takes percentiles and age per state from the new reads; only SLE risk stays from outside. Work distribution stays on the old hook, which takes the closed items from the new read.
+<pre><code>Charts: Cycle Time scatterplot with percentiles, outliers and named Cycle Times (chosen definition and outlier view are settings from outside), Cycle Time percentiles tile, share within the SLE, Work Item Age percentiles tile; hooks, reads and rows in movedWidgets as in S1. CycleTimeScatterplot is the chart that stands outside the tab. S1 built no read of blackout periods, because its answers carry the blackout days; blackoutPeriodsRead asks the existing blackout period service, shared by every chart that needs it, and a failed read marks no day, as today. The aging chart now takes percentiles and age per state from the new reads; only SLE risk stays from outside. Work distribution stays on the old hook. Fetch keys. Gone with this slice, with their REST calls: cycleTimePercentiles, cycleTimePercentilesInfo, withinSleInfo, workItemAgePercentiles, ageInStatePercentiles, blackoutPeriods. cycleTimeData stays as bridge over the closed items read, for the item lookup of the process behaviour charts until S4 and for work distribution and the estimation chart until part B. In categoryMetadata aging keeps only sleRisk and the other moved widgets nothing.
 </code></pre>
 
 <pre><code>E2E. MetricsPage waits for workItemAgePercentiles and cycleTimePercentiles over REST in two places; both wait for the widget&#x27;s status ready after the control changed, and the hold covers the posted question.
 </code></pre>
 
-<pre><code>Slow tests: CycleTimeDefinitionValidityIntegrationTest keeps its setting rows; a row that reads metrics moves to the port if the class has one; it is read first by the crafter.
+<pre><code>Slow tests: CycleTimeDefinitionValidityIntegrationTest no longer exists, and no other class that starts a host reads the answers of this slice, so none moves here.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -6720,9 +7686,9 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/CycleTimesOutsideTh
 <pre><code>Rows of the moved widgets leave
 </code></pre>
 
-<p>LAST_7_DAYS</p>
+<p>LAST_30_DAYS</p>
 
-<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.loading.test.tsx:327</p>
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.loading.test.tsx:309</p>
 
 <p>Extend</p>
 
@@ -6852,7 +7818,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/CycleTimesOutsideTh
 
 <p>CreateNew</p>
 
-<pre><code>New in this feature: S1 creates the file, this slice extends that one and makes no second. Takes the moved answers from the new reads; their REST calls go
+<pre><code>New in this feature: S1 creates the file, this slice extends that one and makes no second. Six keys and their REST calls leave; closed items come from the new read
 </code></pre>
 
 <p>useMetricsData.test</p>
@@ -6862,6 +7828,51 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/CycleTimesOutsideTh
 <p>CreateNew</p>
 
 <pre><code>New in this feature: S1 creates the file, this slice extends that one and makes no second. Rows of the moved answers go to the charts&#x27; hooks
+</code></pre>
+
+<p>blackoutPeriodsRead</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/blackoutPeriodsRead.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Blackout periods for a chart without the tab; today only useMetricsData asks for them
+</code></pre>
+
+<p>CycleTimeScatterplot</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/cycleTimes/CycleTimeScatterplot.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The scatterplot outside the tab, as ThroughputChart
+</code></pre>
+
+<p>metricsFetchKeys</p>
+
+<p>Lighthouse.Frontend/src/hooks/metricsFetchKeys.ts:8</p>
+
+<p>Extend</p>
+
+<pre><code>cycleTimePercentiles, cycleTimePercentilesInfo, withinSleInfo, workItemAgePercentiles, ageInStatePercentiles and blackoutPeriods leave
+</code></pre>
+
+<p>applicabilityFor</p>
+
+<p>Lighthouse.Frontend/src/hooks/metricsApplicability.ts:54</p>
+
+<p>Extend</p>
+
+<pre><code>cycleTimePercentiles, cycleTimePercentilesInfo, withinSleInfo, workItemAgePercentiles, ageInStatePercentiles and blackoutPeriods leave
+</code></pre>
+
+<p>describe</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.test.ts:1</p>
+
+<p>Extend</p>
+
+<pre><code>Rows of the keys that leave
 </code></pre>
 
 <h5>Impact</h5>
@@ -7169,7 +8180,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/CycleTimesOutsideTh
 
 <p>Changed</p>
 
-<pre><code>Takes the moved answers from the new reads; their REST calls go
+<pre><code>Six keys and their REST calls leave; closed items come from the new read
 </code></pre>
 
 <p>test</p>
@@ -7296,6 +8307,51 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/CycleTimesOutsideTh
 <p>Changed</p>
 
 <pre><code>Adds the fields of this slice to the schema
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/blackoutPeriodsRead.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Blackout periods for a chart without the tab; today only useMetricsData asks for them
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/cycleTimes/CycleTimeScatterplot.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The scatterplot outside the tab, as ThroughputChart
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/hooks/metricsFetchKeys.ts</p>
+
+<p>Changed</p>
+
+<pre><code>cycleTimePercentiles, cycleTimePercentilesInfo, withinSleInfo, workItemAgePercentiles, ageInStatePercentiles and blackoutPeriods leave
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/hooks/metricsApplicability.ts</p>
+
+<p>Changed</p>
+
+<pre><code>cycleTimePercentiles, cycleTimePercentilesInfo, withinSleInfo, workItemAgePercentiles, ageInStatePercentiles and blackoutPeriods leave
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Rows of the keys that leave
 </code></pre>
 
 <h5>Agreement</h5>
@@ -7709,7 +8765,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/CycleTimesOutsideTh
 
 <p>Extend</p>
 
-<pre><code>Takes the moved answers from the new reads; their REST calls go
+<pre><code>Six keys leave, four with their REST calls; four stay as bridge until part B
 </code></pre>
 
 <p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.test.ts</p>
@@ -7810,6 +8866,41 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/CycleTimesOutsideTh
 <pre><code>Adds the fields of this slice to the schema
 </code></pre>
 
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/processBehaviour/ProcessBehaviourChart.tsx</p>
+
+<p>Create</p>
+
+<pre><code>One process behaviour chart outside the tab, as ThroughputChart
+</code></pre>
+
+<p>Lighthouse.Frontend/src/hooks/metricsFetchKeys.ts</p>
+
+<p>Extend</p>
+
+<pre><code>pbcCore, pbcCharts, throughputPbc, featureSizePbc, totalWorkItemAge and arrivals leave
+</code></pre>
+
+<p>Lighthouse.Frontend/src/hooks/metricsApplicability.ts</p>
+
+<p>Extend</p>
+
+<pre><code>pbcCore, pbcCharts, throughputPbc, featureSizePbc, totalWorkItemAge and arrivals leave
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Rows of the keys that leave
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/metricsDataModules.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Rows of the keys that leave
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs</p>
 
 <h4>Verification</h4>
@@ -7889,7 +8980,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ProcessBehaviourOut
 <pre><code>Over time. percentilesOverTime(metric: OverTimePercentileMetric!, horizon: Int): [PercentilesOfDay!]!, processBehaviourOverTime(metric: ProcessBehaviourMetric!): [LimitsOfDay!], null for FEATURE_SIZE on a leaf unit if REST has none there and else as REST, withinSleOverTime(horizon: Int!): WithinSleOverTime!. IOverTimeHistory stays the owner; its refusal is translated with OverTimeAnswer.Match: what REST answers with 400 becomes invalid-request with the same text. Asking still may start the fill of missing days, as over REST.
 </code></pre>
 
-<pre><code>Charts: six process behaviour charts through one hook with the metric as a parameter, load balance, percentiles over time, limits over time, share within the SLE over time. The three over-time widgets keep their own selector state as settings from outside with a change callback; horizon and metric are part of the read&#x27;s key. The estimation chart of the Portfolio view still uses workItemLookup until part B.
+<pre><code>Charts: six process behaviour charts through one hook with the metric as a parameter, load balance, percentiles over time, limits over time, share within the SLE over time; hooks, reads and rows in movedWidgets as in S1. ProcessBehaviourChart is the chart that stands outside the tab. The three over-time widgets keep their own selector state as settings from outside with a change callback; horizon and metric are part of the read&#x27;s key. Fetch keys. Gone with this slice, with their REST calls: pbcCore, pbcCharts, throughputPbc, featureSizePbc; gone as bridge: totalWorkItemAge and arrivals. throughput, wipOverTime, cycleTimeData and inProgressItems stay as bridge until part B, for the item lookup of the Portfolio view&#x27;s estimation chart and for work distribution. In categoryMetadata the moved widgets, totalWorkItemAgeOverTime included, keep nothing.
 </code></pre>
 
 <pre><code>E2E. PercentilesOverTime.spec and PredictabilityOverTime.spec count or await over-time answers over REST; they wait for the widget&#x27;s status ready. A count of requests is made on posted questions by operation name.
@@ -8381,9 +9472,9 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ProcessBehaviourOut
 <pre><code>Rows of the moved widgets leave
 </code></pre>
 
-<p>LAST_7_DAYS</p>
+<p>LAST_30_DAYS</p>
 
-<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.loading.test.tsx:327</p>
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.loading.test.tsx:309</p>
 
 <p>Extend</p>
 
@@ -8468,7 +9559,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ProcessBehaviourOut
 
 <p>CreateNew</p>
 
-<pre><code>New in this feature: S1 creates the file, this slice extends that one and makes no second. Takes the moved answers from the new reads; their REST calls go
+<pre><code>New in this feature: S1 creates the file, this slice extends that one and makes no second. Six keys leave, four with their REST calls; four stay as bridge until part B
 </code></pre>
 
 <p>useMetricsData.test</p>
@@ -8478,6 +9569,51 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ProcessBehaviourOut
 <p>CreateNew</p>
 
 <pre><code>New in this feature: S1 creates the file, this slice extends that one and makes no second. Rows of the moved answers go to the charts&#x27; hooks
+</code></pre>
+
+<p>ProcessBehaviourChart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/processBehaviour/ProcessBehaviourChart.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>One process behaviour chart outside the tab, as ThroughputChart
+</code></pre>
+
+<p>metricsFetchKeys</p>
+
+<p>Lighthouse.Frontend/src/hooks/metricsFetchKeys.ts:8</p>
+
+<p>Extend</p>
+
+<pre><code>pbcCore, pbcCharts, throughputPbc, featureSizePbc, totalWorkItemAge and arrivals leave
+</code></pre>
+
+<p>applicabilityFor</p>
+
+<p>Lighthouse.Frontend/src/hooks/metricsApplicability.ts:54</p>
+
+<p>Extend</p>
+
+<pre><code>pbcCore, pbcCharts, throughputPbc, featureSizePbc, totalWorkItemAge and arrivals leave
+</code></pre>
+
+<p>describe</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.test.ts:1</p>
+
+<p>Extend</p>
+
+<pre><code>Rows of the keys that leave
+</code></pre>
+
+<p>describe</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/metricsDataModules.test.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Rows of the keys that leave
 </code></pre>
 
 <h5>Impact</h5>
@@ -8929,7 +10065,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ProcessBehaviourOut
 
 <p>Changed</p>
 
-<pre><code>Takes the moved answers from the new reads; their REST calls go
+<pre><code>Six keys leave, four with their REST calls; four stay as bridge until part B
 </code></pre>
 
 <p>test</p>
@@ -9056,6 +10192,51 @@ pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/ProcessBehaviourOut
 <p>Changed</p>
 
 <pre><code>Adds the fields of this slice to the schema
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/processBehaviour/ProcessBehaviourChart.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>One process behaviour chart outside the tab, as ThroughputChart
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/hooks/metricsFetchKeys.ts</p>
+
+<p>Changed</p>
+
+<pre><code>pbcCore, pbcCharts, throughputPbc, featureSizePbc, totalWorkItemAge and arrivals leave
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/hooks/metricsApplicability.ts</p>
+
+<p>Changed</p>
+
+<pre><code>pbcCore, pbcCharts, throughputPbc, featureSizePbc, totalWorkItemAge and arrivals leave
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Rows of the keys that leave
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/metricsDataModules.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Rows of the keys that leave
 </code></pre>
 
 <h5>Agreement</h5>
