@@ -42,7 +42,7 @@ export const COULD_NOT_LOAD_MESSAGE =
 
 type RagStatus = "red" | "amber" | "green" | "none";
 
-type WidgetFooter = {
+export type WidgetFooter = {
 	readonly ragStatus: RagStatus;
 	readonly tipText: string;
 };
