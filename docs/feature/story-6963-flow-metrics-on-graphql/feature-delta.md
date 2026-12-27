@@ -323,3 +323,21 @@ on mounting) were applied as the reviewer proposed and not reviewed again. One p
 
 The maintainer accepted the design, ADR-304, the compression rule and the rigor per slice on 2026-12-26. DELIVER starts when #6378 is
 merged and the maintainer says so. First a short check of the names and tests in this file against the merged code.
+
+## Wave: DELIVER / Decisions and corrections
+
+Wins over what stands above.
+
+| # | Decision of the maintainer | When |
+|---|---|---|
+| V1 | AFK mode. Each slice ends with refactor, review and its own mutation run, and is pushed on its own with CI watched | 2026-12-27 |
+| V2 | When `origin/main` moved before a push: merge it if possible, rebase if not. Both stacks are built again before the push. A conflict that is not trivial is a stop | 2026-12-27 |
+| V3 | The heavy runs of Epic #6707, which runs in parallel in the main checkout, go first | 2026-12-27 |
+
+**Check against the merged code of #6378 (2026-12-27).** The 79 reads and the services this design names are there under these names. Corrections:
+
+- `CycleTimeDefinitionValidityIntegrationTest` is gone; #6378 moved it. A3 has no slow backend test left on the list.
+- `MetricsEndpointIntegrationTest` (A1) checks the operations endpoint, not an answer of this module. It stays as it is.
+- The other slow backend classes of the list still start a host and stay planned for the slice named there.
+
+The two nwdes features are `story-6963-a-flow-metrics-on-graphql` (A1 to A4, there S1 to S4) and `story-6963-b-flow-metrics-on-graphql` (B1 to B3).
