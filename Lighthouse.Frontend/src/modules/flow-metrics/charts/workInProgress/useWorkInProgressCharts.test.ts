@@ -143,6 +143,11 @@ describe("The charts of what is in progress on the last day", () => {
 			expect(result.current.viewData?.context).toBe(context);
 			expect(result.current.viewData?.sleRiskColumn).toBeDefined();
 			expect(idsListed(result.current.viewData?.items)).toEqual([1, 2]);
+
+			const unanswered = await open(() =>
+				useChart({ ...leafUnit, sleRangeInDays: 10 }, january),
+			);
+			expect(unanswered.current.viewData?.sleRiskColumn).toBeUndefined();
 		},
 	);
 
@@ -228,4 +233,38 @@ describe("Each chart of work in progress rates itself", () => {
 
 		expect(result.current.header?.ragStatus).toBe("green");
 	});
+});
+
+describe("The health of the aging chart", () => {
+	const unitWithExpectation = {
+		...leafUnit,
+		sle: { percentile: 85, value: 14 },
+	};
+	const monthsAgo = new Date(2025, 9, 1);
+
+	// One of ten past the target is within the promise, so only its staleness can turn the chart red.
+	it.each([
+		["a stale one", true, "red"],
+		["one not stale, however long it has been in its state", false, "amber"],
+	])(
+		"counts an item past the target as %s only when Lighthouse marked it so",
+		async (_name, isStale, expected) => {
+			flowMetricsComeFrom({
+				getInProgressItems: async () =>
+					Array.from({ length: 10 }, (_, index) => ({
+						...item(index),
+						workItemAge: index === 0 ? 20 : 5,
+						isBlocked: false,
+						isStale: index === 0 && isStale,
+						currentStateEnteredAt: monthsAgo,
+					})),
+			});
+
+			const result = await open(() =>
+				useAgingChart(unitWithExpectation, january, { hasBlockedConfig: true }),
+			);
+
+			expect(result.current.header?.ragStatus).toBe(expected);
+		},
+	);
 });

@@ -159,6 +159,24 @@ describe("The predictability charts", () => {
 		expect(scoreShownBy(result.current.body)).toBe(0.7);
 	});
 
+	it("says on the tile that the score could not be loaded, and logs why", async () => {
+		const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+		flowMetricsComeFrom({
+			getMultiItemForecastPredictabilityScore: () =>
+				Promise.reject(new Error("gone")),
+			getPredictabilityScoreInfo: async () => null,
+		});
+
+		const result = await open(() => usePredictabilityTile(leafUnit, january));
+
+		expect(result.current.status).toBe("error");
+		expect(logged).toHaveBeenCalledWith(
+			"Error fetching predictability data:",
+			expect.any(Error),
+		);
+		logged.mockRestore();
+	});
+
 	it("shows the tile its score and how it compares", async () => {
 		const result = await open(() => usePredictabilityTile(leafUnit, january));
 
