@@ -36,6 +36,9 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { formatLocalDate } from "../../../utils/date/localDate";
 import RestoreQuestionDialog from "./RestoreQuestionDialog";
 
+const messageOf = (error: unknown, fallback: string) =>
+	error instanceof Error ? error.message : fallback;
+
 const DatabaseManagementSettings: React.FC = () => {
 	const [status, setStatus] = useState<IDatabaseCapabilityStatus | null>(null);
 	const [backupPassword, setBackupPassword] = useState("");
@@ -100,7 +103,7 @@ const DatabaseManagementSettings: React.FC = () => {
 			setSuccess("Backup created and downloaded successfully.");
 			setBackupPassword("");
 		} catch (error_) {
-			setError(error_ instanceof Error ? error_.message : "Backup failed.");
+			setError(messageOf(error_, "Backup failed."));
 		} finally {
 			setOperationLoading(null);
 			await fetchStatus();
@@ -165,7 +168,7 @@ const DatabaseManagementSettings: React.FC = () => {
 				fileInputRef.current.value = "";
 			}
 		} catch (error_) {
-			setError(error_ instanceof Error ? error_.message : "Restore failed.");
+			setError(messageOf(error_, "Restore failed."));
 		} finally {
 			if (removeUnreadableCredentials) {
 				setUnreadableCredentialsReason(null);
@@ -191,7 +194,7 @@ const DatabaseManagementSettings: React.FC = () => {
 
 			setSuccess("Database cleared and reset successfully.");
 		} catch (error_) {
-			setError(error_ instanceof Error ? error_.message : "Clear failed.");
+			setError(messageOf(error_, "Clear failed."));
 		} finally {
 			setOperationLoading(null);
 			await fetchStatus();

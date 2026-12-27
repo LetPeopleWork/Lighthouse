@@ -133,9 +133,7 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
 
                     if (nothingReadable && onUnreadable == UnreadableCredentials.StopRestore)
                     {
-                        logger.LogWarning("Restore operation {OperationId} stopped: this installation's key reads none of the backup's stored credentials", operationId);
-                        tracker.TransitionToFailed(operationId, CredentialsUnreadableReason, DatabaseOperationFailure.CredentialsUnreadable);
-                        return tracker.GetStatus(operationId)!;
+                        return Stop(operationId, DatabaseOperationFailure.CredentialsUnreadable, CredentialsUnreadableReason);
                     }
 
                     await provider.RestoreBackup(extractDir);
@@ -220,7 +218,12 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
                 _ => throw new ArgumentOutOfRangeException(nameof(opening), opening, "Only a backup that was not opened can be refused."),
             };
 
-            logger.LogWarning("Restore operation {OperationId} refused the backup: {FailureCode}", operationId, failureCode);
+            return Stop(operationId, failureCode, reason);
+        }
+
+        private DatabaseOperationStatus Stop(string operationId, DatabaseOperationFailure failureCode, string reason)
+        {
+            logger.LogWarning("Restore operation {OperationId} stopped before the database was touched: {FailureCode}", operationId, failureCode);
             tracker.TransitionToFailed(operationId, reason, failureCode);
             return tracker.GetStatus(operationId)!;
         }

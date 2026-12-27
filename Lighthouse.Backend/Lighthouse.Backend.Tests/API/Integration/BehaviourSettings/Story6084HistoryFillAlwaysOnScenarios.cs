@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestHelpers;
 using NUnit.Framework;
 
 namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings

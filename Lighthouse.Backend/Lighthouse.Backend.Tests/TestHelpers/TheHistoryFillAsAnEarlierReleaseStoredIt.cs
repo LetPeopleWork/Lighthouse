@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.OptionalFeatures;
 
@@ -30,5 +31,30 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
         public static AppSetting TheRecordOfTheOneTimeSwitchOnAsStored()
             => new() { Id = 0, Key = TheRecordOfTheOneTimeSwitchOn, Value = "true" };
+
+        public static void StoreTheFillAs(LighthouseAppContext context, HowTheLastReleaseLeftTheFill state)
+        {
+            context.OptionalFeatures.RemoveRange(context.OptionalFeatures.Where(feature => feature.Key == TheHistoryFillKey));
+            context.AppSettings.RemoveRange(context.AppSettings.Where(setting => setting.Key == TheRecordOfTheOneTimeSwitchOn));
+
+            if (state is HowTheLastReleaseLeftTheFill.SwitchedOnByDefault
+                or HowTheLastReleaseLeftTheFill.SwitchedOffByTheAdmin
+                or HowTheLastReleaseLeftTheFill.SwitchedOffBeforeItWasSwitchedOnByDefault)
+            {
+                context.OptionalFeatures.Add(TheFillAsTheLastReleaseStoredIt(state == HowTheLastReleaseLeftTheFill.SwitchedOnByDefault));
+            }
+
+            if (TheReleaseKeptTheRecordOfTheSwitchOn(state))
+            {
+                context.AppSettings.Add(TheRecordOfTheOneTimeSwitchOnAsStored());
+            }
+
+            context.SaveChanges();
+        }
+
+        public static bool TheReleaseKeptTheRecordOfTheSwitchOn(HowTheLastReleaseLeftTheFill state)
+            => state is HowTheLastReleaseLeftTheFill.SwitchedOnByDefault
+                or HowTheLastReleaseLeftTheFill.SwitchedOffByTheAdmin
+                or HowTheLastReleaseLeftTheFill.SettingRemovedButTheRecordKept;
     }
 }

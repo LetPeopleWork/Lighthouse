@@ -21,15 +21,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
     /// </summary>
     public partial class Story6084HistoryFillAlwaysOnTest : BehaviourSettingsAcceptanceTest
     {
-        public enum HowTheLastReleaseLeftTheFill
-        {
-            SwitchedOnByDefault,
-            SwitchedOffByTheAdmin,
-            SwitchedOffBeforeItWasSwitchedOnByDefault,
-            SettingRemovedButTheRecordKept,
-            NotYetOffered,
-        }
-
         private const string WhatTheAdminTypedToProtectTheBackup = "chosen by the admin";
 
         private HowTheLastReleaseLeftTheFill? whatTheBackupHeld;
@@ -247,33 +238,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
         private static void ThenTheScriptIsToldThereIsNoSuchSetting(HttpStatusCode answer, string what)
             => Assert.That(answer, Is.EqualTo(HttpStatusCode.NotFound),
                 $"A script {what} the history fill should be told there is no such setting.");
-
-        // --- The store as an earlier release left it ---
-
-        private static void StoreTheFillAs(LighthouseAppContext context, HowTheLastReleaseLeftTheFill state)
-        {
-            context.OptionalFeatures.RemoveRange(context.OptionalFeatures.Where(feature => feature.Key == TheHistoryFillKey));
-            context.AppSettings.RemoveRange(context.AppSettings.Where(setting => setting.Key == TheRecordOfTheOneTimeSwitchOn));
-
-            if (state is HowTheLastReleaseLeftTheFill.SwitchedOnByDefault
-                or HowTheLastReleaseLeftTheFill.SwitchedOffByTheAdmin
-                or HowTheLastReleaseLeftTheFill.SwitchedOffBeforeItWasSwitchedOnByDefault)
-            {
-                context.OptionalFeatures.Add(TheFillAsTheLastReleaseStoredIt(state == HowTheLastReleaseLeftTheFill.SwitchedOnByDefault));
-            }
-
-            if (TheReleaseKeptTheRecordOfTheSwitchOn(state))
-            {
-                context.AppSettings.Add(TheRecordOfTheOneTimeSwitchOnAsStored());
-            }
-
-            context.SaveChanges();
-        }
-
-        private static bool TheReleaseKeptTheRecordOfTheSwitchOn(HowTheLastReleaseLeftTheFill state)
-            => state is HowTheLastReleaseLeftTheFill.SwitchedOnByDefault
-                or HowTheLastReleaseLeftTheFill.SwitchedOffByTheAdmin
-                or HowTheLastReleaseLeftTheFill.SettingRemovedButTheRecordKept;
 
         /// <summary>Every stored app setting as key and value, in key order, so two readings compare line by line.</summary>
         private List<string> ReadEveryStoredValue()
