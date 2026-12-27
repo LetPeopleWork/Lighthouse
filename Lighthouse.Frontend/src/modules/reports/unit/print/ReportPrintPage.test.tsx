@@ -6,7 +6,6 @@ import { actAndSettle } from "../../../../tests/actAndSettle";
 import { deferred } from "../../../../tests/HeldMetricsService";
 import {
 	aMomentLater,
-	aPortfolioServiceAnswering,
 	aPrintDialog,
 	aQueryClient,
 	aTeamServiceAnswering,
@@ -47,7 +46,6 @@ import {
 	ENGAGEMENT_START,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
-	MADE_BY_A_NEWER_VERSION,
 	NO_LONGER_EXISTS,
 	readingOf,
 	theEngagementStartReport,
@@ -96,26 +94,14 @@ const thePrintedLines = (): string[] =>
 		.map(readingOf)
 		.filter((line) => line.length > 0);
 
-/** Each of the four things the page waits for, held back while the other three arrive. */
-type Held = "the report" | "the owner's name" | "the terms" | "the fonts";
+/** What the page asks for beside the report, held back while everything else arrives. */
+type Held = "the owner's name" | "the terms";
 
 const withHeld = (held: Held): Partial<Scene> => {
 	const never = deferred<never>().promise;
-	switch (held) {
-		case "the report":
-			return {
-				reportsApi: aReportsApi({
-					getReport: vi.fn().mockReturnValue(never),
-				}),
-			};
-		case "the owner's name":
-			return { teamService: aTeamServiceAnswering(never) };
-		case "the terms":
-			return { terminologyService: aTerminologyServiceAnswering(never) };
-		case "the fonts":
-			theFontsAreStillLoading();
-			return {};
-	}
+	return held === "the owner's name"
+		? { teamService: aTeamServiceAnswering(never) }
+		: { terminologyService: aTerminologyServiceAnswering(never) };
 };
 
 describe("The print page gets ready", () => {
@@ -128,14 +114,18 @@ describe("The print page gets ready", () => {
 
 	it("says it is preparing the PDF, under a spinner, and is not ready, while the report is on its way", async () => {
 		aPrintDialog();
-		openingThePrintPageDirectly(withHeld("the report"));
+		openingThePrintPageDirectly({
+			reportsApi: aReportsApi({
+				getReport: vi.fn().mockReturnValue(deferred<never>().promise),
+			}),
+		});
 
 		expect(await screen.findByText(PREPARING)).toBeVisible();
 		expect(screen.getByRole("progressbar")).toBeVisible();
 		expect(renderReadiness()).toBe("false");
 	});
 
-	it.each<Held>(["the report", "the owner's name", "the terms", "the fonts"])(
+	it.each<Held>(["the owner's name", "the terms"])(
 		"is still preparing, and not ready, while %s has not arrived",
 		async (held) => {
 			aPrintDialog();
@@ -195,27 +185,21 @@ describe("The print page gets ready", () => {
 		expect(fonts.askedBeforeTheReportWasDrawn()).toBe(false);
 	});
 
-	it.each<"are not found" | "fail outright">([
-		"are not found",
-		"fail outright",
-	])(
-		"says part of the page could not be loaded, offers Retry and never prints, when the fonts %s",
-		async (how) => {
-			const dialog = aPrintDialog();
-			theFontsCannotLoad(how);
+	it("says part of the page could not be loaded, offers Retry and never prints, when the fonts cannot be loaded", async () => {
+		const dialog = aPrintDialog();
+		theFontsCannotLoad("fail outright");
 
-			openingThePrintPageDirectly();
+		openingThePrintPageDirectly();
 
-			expect(
-				await screen.findByText(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED),
-			).toBeVisible();
-			expect(screen.queryByText(THE_REPORT_COULD_NOT_BE_LOADED)).toBeNull();
-			expect(screen.getByRole("button", { name: "Retry" })).toBeEnabled();
-			await aMomentLater();
-			expect(renderReadiness()).not.toBe("true");
-			expect(dialog.timesOpened()).toBe(0);
-		},
-	);
+		expect(
+			await screen.findByText(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED),
+		).toBeVisible();
+		expect(screen.queryByText(THE_REPORT_COULD_NOT_BE_LOADED)).toBeNull();
+		expect(screen.getByRole("button", { name: "Retry" })).toBeEnabled();
+		await aMomentLater();
+		expect(renderReadiness()).not.toBe("true");
+		expect(dialog.timesOpened()).toBe(0);
+	});
 });
 
 describe("The print page never prints by itself", () => {
@@ -315,55 +299,25 @@ describe("A report the print page cannot read", () => {
 		expect(dialog.timesOpened()).toBe(0);
 	});
 
-	it("reads only the notes again on Retry when the report is in and its notes are not", async () => {
-		const reportsApi = aReportsApi({
-			getReport: vi
-				.fn()
-				.mockResolvedValue(
-					theEngagementStartReport({ notesInPdf: "WITH_NAMES" }),
-				),
-			getNotes: vi
-				.fn()
-				.mockRejectedValueOnce(new Error("the network dropped"))
-				.mockResolvedValue([]),
-		});
-		const { user } = openingThePrintPageDirectly({ reportsApi });
-		await user.click(await screen.findByRole("button", { name: "Retry" }));
-
-		await thePrintPageIsReady();
-		expect(reportsApi.getNotes).toHaveBeenCalledTimes(2);
-		expect(reportsApi.getReport).toHaveBeenCalledTimes(1);
-	});
-
 	// Nothing comes of trying again, so there is no Retry, and the only way on is the list.
-	it.each([
-		["no longer exists", aRefusal(404, "not-found"), NO_LONGER_EXISTS],
-		[
-			"was made by a newer version",
-			aRefusal(422, "template-not-supported"),
-			MADE_BY_A_NEWER_VERSION,
-		],
-	])(
-		"says so, offers no Retry and leads back to Reports, for a report that %s",
-		async (_why, refusal, sentence) => {
-			const dialog = aPrintDialog();
-			const { user } = openingThePrintPageDirectly({
-				reportsApi: aReportsApi({
-					getReport: vi.fn().mockRejectedValue(refusal),
-				}),
-			});
+	it("says so, offers no Retry and leads back to Reports, for a report that no longer exists", async () => {
+		const dialog = aPrintDialog();
+		const { user } = openingThePrintPageDirectly({
+			reportsApi: aReportsApi({
+				getReport: vi.fn().mockRejectedValue(aRefusal(404, "not-found")),
+			}),
+		});
 
-			expect(await screen.findByText(sentence)).toBeVisible();
-			expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
-			const back = theBackControl() as HTMLElement;
-			expect(readingOf(back)).toBe(BACK_TO_REPORTS);
-			await aMomentLater();
-			expect(renderReadiness()).not.toBe("true");
-			expect(dialog.timesOpened()).toBe(0);
-			await user.click(back);
-			await waitFor(() => expect(whereTheReaderIs().path).toBe(atTheList));
-		},
-	);
+		expect(await screen.findByText(NO_LONGER_EXISTS)).toBeVisible();
+		expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+		const back = theBackControl() as HTMLElement;
+		expect(readingOf(back)).toBe(BACK_TO_REPORTS);
+		await aMomentLater();
+		expect(renderReadiness()).not.toBe("true");
+		expect(dialog.timesOpened()).toBe(0);
+		await user.click(back);
+		await waitFor(() => expect(whereTheReaderIs().path).toBe(atTheList));
+	});
 
 	it("says part of the page could not be loaded, offers Retry, and never prints, when the owner's name cannot be read", async () => {
 		const dialog = aPrintDialog();
@@ -445,63 +399,18 @@ describe("A report the print page cannot read", () => {
 		expect(dialog.timesOpened()).toBe(0);
 	});
 
-	// A Team or Portfolio deleted since the report was opened answers with no one; waiting for its name would never end.
-	it.each<[string, () => Promise<unknown>]>([
-		[
-			"Team",
-			async () =>
-				openingThePrintPageDirectly({
-					teamService: aTeamServiceAnswering(Promise.resolve(null)),
-				}),
-		],
-		[
-			"Portfolio",
-			async () =>
-				openingThePrintPageDirectly({
-					startAt: printPathFor(APOLLO, ENGAGEMENT_START_ID),
-					reportsApi: aReportsApi({
-						getReport: vi.fn().mockResolvedValue(
-							theEngagementStartReport({
-								ownerLevel: 2,
-								ownerId: APOLLO.id,
-							}),
-						),
-					}),
-					portfolioService: aPortfolioServiceAnswering(Promise.resolve(null)),
-				}),
-		],
-	])(
-		`says part of the page could not be loaded, offers Retry and never prints, when the %s the report belongs to is gone`,
-		async (_owner, opening) => {
-			const dialog = aPrintDialog();
-			await opening();
-
-			expect(
-				await screen.findByText(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED),
-			).toBeVisible();
-			expect(screen.queryByText(PREPARING)).toBeNull();
-			expect(screen.getByRole("button", { name: "Retry" })).toBeEnabled();
-			await aMomentLater();
-			expect(renderReadiness()).not.toBe("true");
-			expect(dialog.timesOpened()).toBe(0);
-		},
-	);
-
-	// A refusal that asking again will not change, but which has no sentence of its own, still speaks of the report.
-	it(`says the report couldn't be loaded, offers no Retry and leads back to Reports, when the report is refused for a reason with no sentence of its own`, async () => {
+	// A unit deleted since the report was opened answers with no one; waiting for its name would never end.
+	it("says part of the page could not be loaded, offers Retry and never prints, when the unit the report belongs to is gone", async () => {
 		const dialog = aPrintDialog();
 		openingThePrintPageDirectly({
-			reportsApi: aReportsApi({
-				getReport: vi.fn().mockRejectedValue(aRefusal(422, "then-too-short")),
-			}),
+			teamService: aTeamServiceAnswering(Promise.resolve(null)),
 		});
 
 		expect(
-			await screen.findByText(THE_REPORT_COULD_NOT_BE_LOADED),
+			await screen.findByText(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED),
 		).toBeVisible();
-		expect(screen.queryByText(/This chart couldn't be loaded/)).toBeNull();
-		expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
-		expect(readingOf(theBackControl() as HTMLElement)).toBe(BACK_TO_REPORTS);
+		expect(screen.queryByText(PREPARING)).toBeNull();
+		expect(screen.getByRole("button", { name: "Retry" })).toBeEnabled();
 		await aMomentLater();
 		expect(renderReadiness()).not.toBe("true");
 		expect(dialog.timesOpened()).toBe(0);

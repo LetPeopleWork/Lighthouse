@@ -105,8 +105,7 @@ interface ReportPrintDocumentProps {
 /**
  * The report as it goes on paper: a line on every page saying whose report it is, which windows it compares and when
  * it was made; the report's name as the first page's title; the screen's summary and panels; its notes when it
- * prints them; and room at the foot of
- * every page for the credit the document carries.
+ * prints them; and room at the foot of every page for the credit the document carries.
  */
 const ReportPrintDocument: React.FC<ReportPrintDocumentProps> = ({
 	report,

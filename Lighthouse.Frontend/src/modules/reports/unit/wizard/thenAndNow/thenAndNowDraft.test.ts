@@ -15,12 +15,10 @@ import {
 	defaultNameOf,
 	lengthOf,
 	nameOf,
-	newReportForOwnersOf,
 	newReportOf,
 	newThenAndNowDraft,
 	notesInPdfOf,
 	reportChangeOf,
-	resolvedThenDays,
 	type ThenAndNowDraft,
 	thenAndNowDraftOf,
 	thenEndOf,
@@ -106,19 +104,6 @@ describe("windowsRelationLineOf", () => {
 	});
 });
 
-describe("resolvedThenDays", () => {
-	it("names both days of a Then", () => {
-		expect(resolvedThenDays("2026-10-02", 90)).toBe("5 Jul – 2 Oct 2026");
-	});
-
-	it.each([
-		["2026-10-02", null],
-		["not a day", 90],
-	])("names nothing for an end of %j and %j days", (end, lengthDays) => {
-		expect(resolvedThenDays(end, lengthDays)).toBeNull();
-	});
-});
-
 describe("defaultNameOf", () => {
 	it("names the report after its Then, which by default ends the day before Now starts", () => {
 		expect(defaultNameOf(draftWith({}), templates)).toBe(
@@ -173,6 +158,12 @@ describe("thenAndNowDraftOf", () => {
 describe("windowDaysOf", () => {
 	it("names a window's first and last day", () => {
 		expect(windowDaysOf("2026-07-05", "2026-10-02")).toBe("5 Jul – 2 Oct 2026");
+	});
+
+	it("names both years when the window runs from one into the next", () => {
+		expect(windowDaysOf("2025-12-05", "2026-01-02")).toBe(
+			"5 Dec 2025 – 2 Jan 2026",
+		);
 	});
 
 	it.each([
@@ -347,16 +338,9 @@ describe("the window law: the overlap line shows exactly when Then and Now share
 });
 
 describe("the report the server is asked to create", () => {
-	it("carries no Now length for one owner", () => {
+	it("carries no Now length", () => {
 		expect(
 			newReportOf(draftWith({ thenLength: "30" }), midNovember).thenAndNow,
-		).toEqual({ thenEndDate: "2026-10-16", thenLengthDays: 30 });
-	});
-
-	it("carries no Now length for several owners", () => {
-		expect(
-			newReportForOwnersOf(draftWith({ thenLength: "30" }), midNovember)
-				.thenAndNow,
 		).toEqual({ thenEndDate: "2026-10-16", thenLengthDays: 30 });
 	});
 });
@@ -448,7 +432,7 @@ describe("the sections the server is asked for", () => {
 		const renamed = { ...editing(), name: "Renamed" };
 		const changes = [
 			newReportOf(newThenAndNowDraft(), offered),
-			newReportForOwnersOf(
+			newReportOf(
 				withMetricTicked(newThenAndNowDraft(), offered, "wip", false),
 				offered,
 			),
@@ -475,7 +459,6 @@ describe("the sections the server is asked for", () => {
 		];
 
 		expect(readingOf(newReportOf(draft, offered))).toEqual(sent);
-		expect(readingOf(newReportForOwnersOf(draft, offered))).toEqual(sent);
 	});
 
 	it("are all sent for an edit in the report's order, hidden ones too, a ticked number in the metric's own order", () => {

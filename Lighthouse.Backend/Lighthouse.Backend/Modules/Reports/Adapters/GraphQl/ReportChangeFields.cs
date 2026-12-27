@@ -54,13 +54,16 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         internal static ReportLayoutChoice LayoutChoiceOf(IReadOnlyList<ReportSectionInput>? sections, ReportNotesInPdf? notesInPdf)
             => new(
                 sections is null ? null : [.. sections.Select(section => new AskedSection(section.Id, section.MetricSettings?.Numbers))],
-                notesInPdf switch
-                {
-                    null => null,
-                    ReportNotesInPdf.WithNames => ReportNotesChoice.WithNames,
-                    ReportNotesInPdf.WithoutNames => ReportNotesChoice.WithoutNames,
-                    _ => ReportNotesChoice.None,
-                });
+                notesInPdf is { } asked ? NotesChoiceOf(asked) : null);
+
+#pragma warning disable CS8524 // Every named choice has an arm, so a new one fails the build; an int cast outside the enum is not a choice.
+        private static ReportNotesChoice NotesChoiceOf(ReportNotesInPdf asked) => asked switch
+        {
+            ReportNotesInPdf.WithNames => ReportNotesChoice.WithNames,
+            ReportNotesInPdf.WithoutNames => ReportNotesChoice.WithoutNames,
+            ReportNotesInPdf.None => ReportNotesChoice.None,
+        };
+#pragma warning restore CS8524
 
         internal static GraphQLException InvalidRequestSaying(string message)
             => new(ErrorBuilder.New().SetMessage(message).SetCode(InvalidRequest).Build());

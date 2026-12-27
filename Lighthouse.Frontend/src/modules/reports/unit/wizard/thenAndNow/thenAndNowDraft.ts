@@ -194,21 +194,7 @@ const daysFromTo = (startDay: Date, endDay: Date): string => {
 	return `${format(startDay, startFormat)} – ${format(endDay, LONG_DAY)}`;
 };
 
-/** "5 Jul – 2 Oct 2026", or with both years when the days fall in different years; null when no date can name the first day. */
-export const resolvedThenDays = (
-	end: string,
-	lengthDays: number | null,
-): string | null => {
-	const endDay = parseLocalDate(end);
-	if (endDay === null || lengthDays === null) return null;
-
-	const startDay = subDays(endDay, lengthDays - 1);
-	if (!isValid(startDay)) return null;
-
-	return daysFromTo(startDay, endDay);
-};
-
-/** A window's days as resolvedThenDays writes them, from its first and last day; null when either is not a day. */
+/** A window's days from its first and last, "5 Jul – 2 Oct 2026", with both years when they differ; null when either is not a day. */
 export const windowDaysOf = (start: string, end: string): string | null => {
 	const startDay = parseLocalDate(start);
 	const endDay = parseLocalDate(end);
@@ -260,7 +246,7 @@ const changedNotesOf = ({
 }: ThenAndNowDraft): { notesInPdf?: ReportNotesInPdf } =>
 	notesInPdf === null ? {} : { notesInPdf };
 
-/** The report as the server is asked to create it; only called once every step is complete. */
+/** The report as the server is asked to create it, for one owner or for several; only called once every step is complete. */
 export const newReportOf = (
 	draft: ThenAndNowDraft,
 	templates: IReportTemplates,
@@ -275,9 +261,6 @@ export const newReportOf = (
 		thenLengthDays: lengthOf(draft.thenLength) ?? 0,
 	},
 });
-
-/** The report as several owners get it: each owner's Now is as long as its Then, as for one owner. */
-export const newReportForOwnersOf = newReportOf;
 
 /**
  * What saving an edit changes: the name, the shown metrics, the sections and the notes in the PDF. Then stays as it was

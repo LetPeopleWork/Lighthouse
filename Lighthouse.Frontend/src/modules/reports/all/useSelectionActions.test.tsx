@@ -9,7 +9,9 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import {
 	aReportOn,
 	confirmLineOf,
+	exportButton,
 	GRAVITY,
+	NOTHING_SELECTED_TO_EXPORT,
 	notAdminOfSome,
 	type Owner,
 	PERMISSIONS_COULD_NOT_LOAD,
@@ -24,9 +26,12 @@ import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvid
 import { aReportsApi } from "../../../tests/ReportsTestKit";
 import type { IReportAcrossOwners } from "../models/ReportsAcrossOwners";
 import type { RowPicks } from "./useRowPicks";
-import { useSelectionRemoval } from "./useSelectionActions";
+import { useSelectionExport, useSelectionRemoval } from "./useSelectionActions";
 
-/** Remove on the Reports toolbar: when it is held back and why, and that pressing it asks before removing. */
+/**
+ * Remove on the Reports toolbar: when it is held back and why, and that pressing it asks before removing. Export PDF
+ * there: that it says why while nothing is picked.
+ */
 
 const zenithsQuarter = aReportOn(ZENITH, QUARTER, { id: 801 });
 const gravitysQuarter = aReportOn(GRAVITY, QUARTER, { id: 802 });
@@ -185,5 +190,28 @@ describe("Removing the picked reports from the toolbar", () => {
 		fireEvent.click(removeButtonFor(2));
 
 		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+	});
+});
+
+describe("Exporting the picked reports from the toolbar", () => {
+	const ExportButton: React.FC = () =>
+		useSelectionExport(picksOf([]), {
+			exportPdf: () => undefined,
+			exportOne: () => undefined,
+			preparing: false,
+			preparingId: undefined,
+			frame: null,
+		}).button;
+
+	it("with nothing picked, Export PDF is disabled and says why", async () => {
+		render(<ExportButton />);
+
+		const exportSeveral = screen.getByRole("button", { name: exportButton(0) });
+		expect(exportSeveral).toBeDisabled();
+		expect(
+			await theReasonOnHover(userEvent.setup(), exportSeveral),
+		).toHaveTextContent(
+			new RegExp(`^${NOTHING_SELECTED_TO_EXPORT.replaceAll(".", "\\.")}$`),
+		);
 	});
 });

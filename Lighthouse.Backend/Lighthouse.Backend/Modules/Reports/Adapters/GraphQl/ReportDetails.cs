@@ -20,12 +20,14 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         /// <summary>Every section in the report's order, hidden ones too.</summary>
         public IReadOnlyList<ReportSectionDetails> GetSections() => [.. Layout.Value.Sections.Select(ReportSectionDetails.Of)];
 
+#pragma warning disable CS8524 // Every named choice has an arm, so a new one fails the build; an int cast outside the enum is not a choice.
         public ReportNotesInPdf GetNotesInPdf() => Layout.Value.NotesInPdf switch
         {
             ReportNotesChoice.WithNames => ReportNotesInPdf.WithNames,
             ReportNotesChoice.WithoutNames => ReportNotesInPdf.WithoutNames,
-            _ => ReportNotesInPdf.None,
+            ReportNotesChoice.None => ReportNotesInPdf.None,
         };
+#pragma warning restore CS8524
 
         public static ReportDetails Of(ReportRead read, UnitId unit, Lazy<ReportLayout> layout)
             => new(

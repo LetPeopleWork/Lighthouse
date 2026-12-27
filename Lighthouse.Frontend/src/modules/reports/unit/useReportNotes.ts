@@ -1,24 +1,19 @@
-import {
-	type UseQueryResult,
-	useQuery,
-	useQueryClient,
-} from "@tanstack/react-query";
+import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { useContext } from "react";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IReportOwner } from "../models/Report";
 import type { IReportNote } from "../models/ReportNote";
 import { reportNotesQueryKeyOf } from "./reportOwner";
-import { retriesUnlessFinal } from "./reportReadFailures";
+import { useRetryUnlessFinal } from "./useRetryUnlessFinal";
 
 export const useReportNotes = (
 	owner: IReportOwner,
 	reportId: number,
 ): UseQueryResult<IReportNote[]> => {
 	const { reportsApi } = useContext(ApiServiceContext);
-	const usualRetry = useQueryClient().getDefaultOptions().queries?.retry;
 	return useQuery({
 		queryKey: reportNotesQueryKeyOf(owner, reportId),
 		queryFn: () => reportsApi.getNotes(owner, reportId),
-		retry: retriesUnlessFinal(usualRetry),
+		retry: useRetryUnlessFinal(),
 	});
 };

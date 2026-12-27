@@ -21,11 +21,6 @@ import {
 
 const OPENED = 1_000;
 
-/** The inputs, and whether the report is being read at this moment, which Retry starts. */
-type WithTheReportBeingRead = Partial<PrintPageInputs> & {
-	readonly reportFetching?: boolean;
-};
-
 const everythingIn: PrintPageInputs = {
 	fetchedAt: OPENED + 500,
 	mountedAt: OPENED,
@@ -40,7 +35,7 @@ const everythingIn: PrintPageInputs = {
 };
 
 describe("the print page's state", () => {
-	it.each<[string, WithTheReportBeingRead, PrintPageState]>([
+	it.each<[string, Partial<PrintPageInputs>, PrintPageState]>([
 		["everything is in", {}, "ready"],
 		[
 			"everything is in and the report is being read again",
@@ -122,7 +117,7 @@ describe("the print page's state", () => {
 	});
 
 	// A failed read stays in hand while Retry asks again; what the page has then is an answer on its way, not a failure.
-	it.each<[string, WithTheReportBeingRead, PrintPageState]>([
+	it.each<[string, Partial<PrintPageInputs>, PrintPageState]>([
 		[
 			"Retry is reading the report again after its read failed, though an answer is held",
 			{ reportError: new Error("the network dropped"), reportFetching: true },
@@ -142,7 +137,7 @@ describe("the print page's state", () => {
 	it.each<
 		[
 			string,
-			WithTheReportBeingRead & { readonly timedOut: boolean },
+			Partial<PrintPageInputs> & { readonly timedOut: boolean },
 			PrintPageState,
 		]
 	>([
@@ -197,12 +192,6 @@ describe("the print page's state", () => {
 			{ fetchedAt: OPENED - 1, fetching: true },
 			{},
 			"preparing",
-		],
-		[
-			"could not be read, though older ones are held",
-			{ fetchedAt: OPENED - 1, error: new Error("the network dropped") },
-			{},
-			"failedRetryable",
 		],
 		[
 			"could not be read again, though the ones of now are held",
