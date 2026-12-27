@@ -1,6 +1,7 @@
 import { graphql } from "../../../generated";
 import type {
 	TrendDirection as AnsweredDirection,
+	MetricComparisonFieldsFragment,
 	MetricTotalFieldsFragment,
 } from "../../../generated/graphql";
 import type {
@@ -13,6 +14,13 @@ graphql(`
 		total
 		dailyAverage
 		comparison {
+			...MetricComparisonFields
+		}
+	}
+`);
+
+graphql(`
+	fragment MetricComparisonFields on MetricComparison {
 			direction
 			metricLabel
 			currentLabel
@@ -25,7 +33,6 @@ graphql(`
 				currentValue
 				previousValue
 			}
-		}
 	}
 `);
 
@@ -42,6 +49,19 @@ const directions: Record<AnsweredDirection, TrendDirection> = {
 	FLAT: "flat",
 };
 
+export const trendOf = (
+	comparison: MetricComparisonFieldsFragment,
+): TrendPayload => ({
+	direction: directions[comparison.direction],
+	metricLabel: comparison.metricLabel,
+	currentLabel: comparison.currentLabel ?? undefined,
+	currentValue: comparison.currentValue ?? undefined,
+	previousLabel: comparison.previousLabel ?? undefined,
+	previousValue: comparison.previousValue ?? undefined,
+	percentageDelta: comparison.percentageDelta ?? undefined,
+	detailRows: comparison.detailRows ?? undefined,
+});
+
 export const metricTotalOf = ({
 	total,
 	dailyAverage,
@@ -49,14 +69,5 @@ export const metricTotalOf = ({
 }: MetricTotalFieldsFragment): MetricTotal => ({
 	total,
 	dailyAverage,
-	comparison: {
-		direction: directions[comparison.direction],
-		metricLabel: comparison.metricLabel,
-		currentLabel: comparison.currentLabel ?? undefined,
-		currentValue: comparison.currentValue ?? undefined,
-		previousLabel: comparison.previousLabel ?? undefined,
-		previousValue: comparison.previousValue ?? undefined,
-		percentageDelta: comparison.percentageDelta ?? undefined,
-		detailRows: comparison.detailRows ?? undefined,
-	},
+	comparison: trendOf(comparison),
 });

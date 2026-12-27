@@ -2,6 +2,7 @@ import type { WorkItemsDialogOwnerKind } from "../../../components/Common/WorkIt
 import { metricsOwnerKeyOf } from "../../../hooks/metricsOwnerKey";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
+import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { UnitAsked } from "../reads/metricRead";
 
 export type UnitKey = Pick<UnitAsked, "level" | "number">;
@@ -10,6 +11,10 @@ export type ChartUnitSettings = {
 	/** What the unit calls its items. */
 	readonly itemsWord: string;
 	readonly hasThroughputFilter: boolean;
+	/** The columns in which the unit's items are being worked on. */
+	readonly doingStates?: readonly string[];
+	/** Whether the unit says when an item counts as stale. */
+	readonly hasStaleConfig?: boolean;
 };
 
 /** What the charts know about the unit they are drawn for. */
@@ -17,20 +22,36 @@ export type ChartUnit = UnitAsked &
 	ChartUnitSettings & {
 		/** Undefined while the unit sets no limit, which the ratings ask for. */
 		readonly wipLimit: number | undefined;
+		/** The days of the unit's Service Level Expectation, whether or not it names a probability. */
+		readonly sleRangeInDays?: number;
+		/** Null unless the unit publishes both the days and the probability. */
+		readonly sle?: IPercentileValue | null;
 	};
 
 export const chartUnitOf = (
-	entity: Pick<IFeatureOwner, "id" | "lastUpdated" | "systemWIPLimit">,
+	entity: Pick<IFeatureOwner, "id" | "lastUpdated" | "systemWIPLimit"> &
+		Partial<
+			Pick<
+				IFeatureOwner,
+				"serviceLevelExpectationProbability" | "serviceLevelExpectationRange"
+			>
+		>,
 	level: number,
-	{ itemsWord, hasThroughputFilter }: ChartUnitSettings,
+	settings: ChartUnitSettings,
 ): ChartUnit => {
 	const { ownerId, ownerUpdatedAt } = metricsOwnerKeyOf(entity);
+	const days = entity.serviceLevelExpectationRange ?? 0;
+	const probability = entity.serviceLevelExpectationProbability ?? 0;
 	return {
+		...settings,
 		level,
 		number: ownerId,
 		updatedAt: ownerUpdatedAt,
-		itemsWord,
-		hasThroughputFilter,
+		sleRangeInDays: days > 0 ? days : undefined,
+		sle:
+			days > 0 && probability > 0
+				? { percentile: probability, value: days }
+				: null,
 		wipLimit: entity.systemWIPLimit > 0 ? entity.systemWIPLimit : undefined,
 	};
 };

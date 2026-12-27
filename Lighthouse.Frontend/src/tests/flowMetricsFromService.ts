@@ -1,14 +1,19 @@
 import type {
 	FlowItemFieldsFragment,
+	FlowItemProgressFieldsFragment,
 	ItemsPerDayFieldsFragment,
+	MetricComparisonFieldsFragment,
 	MetricTotalFieldsFragment,
+	StaleReasonKind,
 	StateCategory,
 	TrendDirection,
 } from "../generated/graphql";
 import { dayOf } from "../hooks/useMetricsQuery";
 import type { IFeature } from "../models/Feature";
+import type { IForecastPredictabilityScore } from "../models/Forecasts/ForecastPredictabilityScore";
 import type { IRunChartData } from "../models/Metrics/RunChartData";
 import type { IWorkItem } from "../models/WorkItem";
+import { outlookReasonKinds } from "../modules/flow-metrics/reads/flowItemFields";
 import type { MetricTotal } from "../modules/flow-metrics/reads/metricTotal";
 
 /**
@@ -27,12 +32,25 @@ type FlowMetricsService = {
 	getArrivals(unit: number, start: Date, end: Date): unknown;
 	getThroughputInfo(unit: number, start: Date, end: Date): unknown;
 	getArrivalsInfo(unit: number, start: Date, end: Date): unknown;
+	getWorkInProgressOverTime(unit: number, start: Date, end: Date): unknown;
+	getInProgressItems(unit: number, day: Date): unknown;
+	getTotalWorkItemAge(unit: number, day: Date): unknown;
+	getWipOverviewInfo(unit: number, start: Date, end: Date): unknown;
+	getTotalWorkItemAgeInfo(unit: number, start: Date, end: Date): unknown;
+	getMultiItemForecastPredictabilityScore(
+		unit: number,
+		start: Date,
+		end: Date,
+		view?: "filtered",
+	): unknown;
+	getPredictabilityScoreInfo(unit: number, start: Date, end: Date): unknown;
 };
 
 type Asked = {
 	readonly number: number;
 	readonly from: string;
 	readonly to: string;
+	readonly day: string;
 	readonly view?: string;
 };
 
@@ -43,41 +61,139 @@ export function flowMetricsComeFrom(service: unknown): void {
 	answering = service as FlowMetricsService;
 }
 
+const METRICS =
+	/\b(throughputComparison|throughput|arrivalsComparison|arrivals|workInProgress|wipComparison|totalWorkItemAgeComparison|totalWorkItemAge|itemsInProgress|predictabilityComparison|predictability(?=\s*\())\b/;
+
 export async function askGraphQl(
 	question: { toString(): string },
 	asked: Asked,
 ): Promise<unknown> {
-	const [metric] =
-		/\b(throughputComparison|throughput|arrivalsComparison|arrivals)\b/.exec(
-			question.toString(),
-		) ?? [];
+	const [metric] = METRICS.exec(question.toString()) ?? [];
 	if (!answering || !metric) {
 		throw new Error(`No service answers ${metric ?? question.toString()}.`);
 	}
-	const flowMetrics = { [metric]: await answerOf(answering, metric, asked) };
-	return { unit: { flowMetrics } };
+	const answered = { [metric]: await answerOf(answering, metric, asked) };
+	return {
+		unit: asked.day ? { flowMetricsOn: answered } : { flowMetrics: answered },
+	};
 }
 
 async function answerOf(
 	service: FlowMetricsService,
 	metric: string,
-	{ number, from, to, view }: Asked,
+	{ number, from, to, day, view }: Asked,
 ): Promise<unknown> {
+	if (day) {
+		const onThatDay = [number, dayOf(day)] as const;
+		return metric === "totalWorkItemAge"
+			? ((await service.getTotalWorkItemAge(...onThatDay)) ?? 0)
+			: (((await service.getInProgressItems(...onThatDay)) ?? []) as Row[]).map(
+					flowItemInProgressFrom,
+				);
+	}
 	const window = [number, dayOf(from), dayOf(to)] as const;
+	const filtered =
+		view === "FILTERED" ? (["filtered"] as const) : ([] as const);
 	switch (metric) {
 		case "throughput":
 			return itemsPerDayFrom(
-				await (view === "FILTERED"
-					? service.getThroughput(...window, "filtered")
-					: service.getThroughput(...window)),
+				await service.getThroughput(...window, ...filtered),
 			);
 		case "arrivals":
 			return itemsPerDayFrom(await service.getArrivals(...window));
+		case "workInProgress":
+			return itemsPerDayFrom(
+				await service.getWorkInProgressOverTime(...window),
+			);
 		case "throughputComparison":
 			return metricTotalFrom(await service.getThroughputInfo(...window));
-		default:
+		case "arrivalsComparison":
 			return metricTotalFrom(await service.getArrivalsInfo(...window));
+		case "wipComparison":
+			return comparisonFrom(await service.getWipOverviewInfo(...window));
+		case "totalWorkItemAgeComparison":
+			return comparisonFrom(await service.getTotalWorkItemAgeInfo(...window));
+		case "predictability":
+			return scoreFrom(
+				await service.getMultiItemForecastPredictabilityScore(
+					...window,
+					...filtered,
+				),
+			);
+		default:
+			return comparisonFrom(
+				await service.getPredictabilityScoreInfo(...window),
+			);
 	}
+}
+
+function scoreFrom(answer: unknown) {
+	const score = answer as IForecastPredictabilityScore | null;
+	// Nothing to score is an answer too; the server has no way to say it, so the question fails.
+	if (!score) throw new Error("No score.");
+	return {
+		score: score.predictabilityScore,
+		percentiles: score.percentiles,
+		results: [...score.forecastResults].map(([value, count]) => ({
+			value,
+			count,
+		})),
+	};
+}
+
+type Row = IWorkItem &
+	Partial<
+		Pick<
+			IFeature,
+			| "size"
+			| "owningTeam"
+			| "forecasts"
+			| "teamsWithoutForecast"
+			| "outlookReasons"
+		>
+	>;
+
+const staleKinds = {
+	TimeInState: "TIME_IN_STATE",
+	BlockedDuration: "BLOCKED_DURATION",
+	TimeInStateWhileBlocked: "TIME_IN_STATE_WHILE_BLOCKED",
+} satisfies Record<string, StaleReasonKind>;
+
+const answeredReasonKind = (word: string) =>
+	Object.entries(outlookReasonKinds).find(([, known]) => known === word)?.[0];
+
+function flowItemInProgressFrom(item: Row): FlowItemProgressFieldsFragment {
+	return {
+		...flowItemFrom(item),
+		blockedSince: item.blockedSince ?? null,
+		staleness: {
+			isStale: item.isStale === true,
+			reasons: (item.staleReasons ?? []).map(({ kind, days, stateName }) => ({
+				kind: staleKinds[kind],
+				days,
+				stateName: stateName ?? null,
+			})),
+		},
+		forecasts: item.forecasts
+			? {
+					dates: item.forecasts.map((forecast) => ({
+						percentile: forecast.probability,
+						expectedDate: new Date(forecast.expectedDate).toISOString(),
+						beyondHorizon: forecast.beyondHorizon ?? false,
+						horizonYears: forecast.horizonYears ?? 0,
+						filterApplied: forecast.filterApplied ?? false,
+						excludedSummary: forecast.excludedSummary ?? null,
+					})),
+					unitsWithoutForecast: item.teamsWithoutForecast ?? [],
+					outlookReasons: (item.outlookReasons ?? []).map((reason) => ({
+						kind: answeredReasonKind(reason.kind) as never,
+						count: reason.count,
+						names: reason.names,
+						level: reason.level ?? null,
+					})),
+				}
+			: null,
+	};
 }
 
 function itemsPerDayFrom(answer: unknown): ItemsPerDayFieldsFragment {
@@ -136,18 +252,26 @@ function metricTotalFrom(answer: unknown): MetricTotalFieldsFragment {
 		dailyAverage = 0,
 		comparison = { direction: "none", metricLabel: "" },
 	} = (answer ?? {}) as Partial<MetricTotal>;
+	return { total, dailyAverage, comparison: trendFrom(comparison) };
+}
+
+function comparisonFrom(answer: unknown) {
+	const { comparison = { direction: "none" as const, metricLabel: "" } } =
+		(answer ?? {}) as { comparison?: MetricTotal["comparison"] };
+	return { count: 0, comparison: trendFrom(comparison) };
+}
+
+function trendFrom(
+	comparison: MetricTotal["comparison"],
+): MetricComparisonFieldsFragment {
 	return {
-		total,
-		dailyAverage,
-		comparison: {
-			metricLabel: comparison.metricLabel,
-			direction: comparison.direction.toUpperCase() as TrendDirection,
-			currentLabel: comparison.currentLabel ?? null,
-			currentValue: comparison.currentValue ?? null,
-			previousLabel: comparison.previousLabel ?? null,
-			previousValue: comparison.previousValue ?? null,
-			percentageDelta: comparison.percentageDelta ?? null,
-			detailRows: comparison.detailRows?.map((row) => ({ ...row })) ?? null,
-		},
+		metricLabel: comparison.metricLabel,
+		direction: comparison.direction.toUpperCase() as TrendDirection,
+		currentLabel: comparison.currentLabel ?? null,
+		currentValue: comparison.currentValue ?? null,
+		previousLabel: comparison.previousLabel ?? null,
+		previousValue: comparison.previousValue ?? null,
+		percentageDelta: comparison.percentageDelta ?? null,
+		detailRows: comparison.detailRows?.map((row) => ({ ...row })) ?? null,
 	};
 }

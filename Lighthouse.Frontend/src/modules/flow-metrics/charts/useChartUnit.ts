@@ -29,7 +29,15 @@ const readUnit = async (
 	if (entity === null) {
 		throw new Error(`There is no unit ${number} on level ${level}.`);
 	}
-	return { entity, level, hasThroughputFilter: hasThroughputFilter(settings) };
+	return {
+		entity,
+		level,
+		hasThroughputFilter: hasThroughputFilter(settings),
+		doingStates: settings.doingStates,
+		hasStaleConfig:
+			(settings.stalenessThresholdDays ?? 0) > 0 ||
+			(settings.blockedStalenessThresholdDays ?? 0) > 0,
+	};
 };
 
 /** The unit a chart is drawn for, read from the server; the one before it until the new one has arrived. */
@@ -62,6 +70,8 @@ export function useChartUnit(unit: UnitKey): {
 			? chartUnitOf(query.data.entity, query.data.level, {
 					itemsWord: wordsOfLevel(query.data.level).itemPlural,
 					hasThroughputFilter: query.data.hasThroughputFilter,
+					doingStates: query.data.doingStates,
+					hasStaleConfig: query.data.hasStaleConfig,
 				})
 			: null,
 		status: fetchKeyStateOf([query], true).status,

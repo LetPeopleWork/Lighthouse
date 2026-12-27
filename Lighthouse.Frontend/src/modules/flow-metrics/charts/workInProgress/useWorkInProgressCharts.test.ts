@@ -1,0 +1,193 @@
+import { notifyManager } from "@tanstack/react-query";
+import { renderHook } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { RunChartData } from "../../../../models/Metrics/RunChartData";
+import type { IWorkItem } from "../../../../models/WorkItem";
+import { actAndSettle } from "../../../../tests/actAndSettle";
+import { flowMetricsComeFrom } from "../../../../tests/flowMetricsFromService";
+import {
+	january,
+	leafUnit,
+	surroundings,
+} from "../../../../tests/flowMetricsHarness";
+import { useAgingChart } from "../aging/useAgingChart";
+import { useFlowDiagram } from "./useFlowDiagram";
+import { useStaleTile } from "./useStaleTile";
+import { useTotalAgeOverTimeChart } from "./useTotalAgeOverTimeChart";
+import { useTotalAgeTile } from "./useTotalAgeTile";
+import { useWipTile } from "./useWipTile";
+import { useWorkInProgressChart } from "./useWorkInProgressChart";
+
+vi.mock(
+	"../../../../services/Api/askGraphQl",
+	() => import("../../../../tests/flowMetricsFromService"),
+);
+
+const item = (id: number, closedDate: Date | null = null) =>
+	({ id, name: `Item ${id}`, closedDate }) as IWorkItem;
+
+// Item 1 is in progress on every day, items 2 and 3 on one day each.
+const inProgress = new RunChartData(
+	{
+		0: [item(1), item(2)],
+		1: [item(1)],
+		2: [item(1)],
+		3: [item(1), item(3)],
+	},
+	4,
+	6,
+);
+const started = new RunChartData({ 0: [item(4), item(5, new Date())] }, 1, 2);
+const closed = new RunChartData({ 0: [item(6, new Date())] }, 1, 1);
+
+const itemsNow = [
+	{ ...item(1), workItemAge: 3, isStale: true },
+	{ ...item(2), workItemAge: 5, isStale: false },
+];
+const lastDay = new Date(2026, 0, 10);
+
+const idsListed = (items: readonly { id: number }[] | undefined) =>
+	(items ?? []).map(({ id }) => id).sort((a, b) => a - b);
+
+const open = async <T>(chart: () => T) => {
+	const { result } = renderHook(chart, { wrapper: surroundings() });
+	await actAndSettle(() => {});
+	return result;
+};
+
+beforeEach(() => {
+	// Tells the hook about an answer in the same tick, so that each step sees it.
+	notifyManager.setScheduler(queueMicrotask);
+	flowMetricsComeFrom({
+		getWorkInProgressOverTime: async () => inProgress,
+		getArrivals: async () => started,
+		getThroughput: async () => closed,
+		getInProgressItems: async () => itemsNow,
+		getTotalWorkItemAge: async () => 8,
+		getWipOverviewInfo: async () => ({
+			comparison: { direction: "up", metricLabel: "WIP" },
+		}),
+		getTotalWorkItemAgeInfo: async () => ({
+			comparison: { direction: "down", metricLabel: "Total Age" },
+		}),
+	});
+});
+
+describe("The charts of work in progress over a range", () => {
+	it.each([
+		["work in progress", useWorkInProgressChart, "Stories In Progress"],
+		[
+			"total age",
+			useTotalAgeOverTimeChart,
+			"Stories Contributing to Total Age",
+		],
+	] as const)(
+		"%s lists each item in progress during the range once, with ages read on the last day",
+		async (_name, useChart, title) => {
+			const result = await open(() => useChart(leafUnit, january));
+
+			expect(result.current.viewData).toMatchObject({
+				title,
+				context: "inProgress",
+				ownerKind: "team",
+				ageOn: new Date(2026, 0, 10),
+			});
+			expect(idsListed(result.current.viewData?.items)).toEqual([1, 2, 3]);
+		},
+	);
+
+	it("rates the total age by the ends the tab gives it", async () => {
+		const result = await open(() =>
+			useTotalAgeOverTimeChart(leafUnit, january, {
+				totalAgeStart: 1,
+				totalAgeEnd: 50,
+			}),
+		);
+		const unrated = await open(() =>
+			useTotalAgeOverTimeChart(leafUnit, january),
+		);
+
+		expect(result.current.header?.ragStatus).toBe("red");
+		expect(unrated.current.header?.ragStatus).not.toBe("red");
+	});
+
+	it("draws the flow diagram from where the range began, and lists what is still open and what finished", async () => {
+		const result = await open(() => useFlowDiagram(leafUnit, january));
+
+		expect(result.current.status).toBe("ready");
+		expect(result.current.body).toMatchObject({
+			props: { areas: [{ startOffset: 2 }, { title: "Done" }] },
+		});
+		expect(result.current.viewData).toMatchObject({
+			context: "startedAndClosed",
+		});
+		expect(idsListed(result.current.viewData?.items)).toEqual([4, 6]);
+	});
+});
+
+describe("The charts of what is in progress on the last day", () => {
+	it.each([
+		["the WIP tile", useWipTile, "inProgress"],
+		["the total age tile", useTotalAgeTile, "inProgress"],
+		["the aging chart", useAgingChart, "aging"],
+	] as const)(
+		"%s lists the items with their risk of missing the expectation",
+		async (_name, useChart, context) => {
+			const result = await open(() =>
+				useChart({ ...leafUnit, sleRangeInDays: 10 }, january, {
+					sleRiskValues: [{ referenceId: "ZEN-1" } as never],
+				}),
+			);
+
+			expect(result.current.status).toBe("ready");
+			expect(result.current.viewData?.context).toBe(context);
+			expect(result.current.viewData?.sleRiskColumn).toBeDefined();
+			expect(idsListed(result.current.viewData?.items)).toEqual([1, 2]);
+		},
+	);
+
+	it.each([
+		["the WIP tile", useWipTile, { wipCount: 2, systemWipLimit: 4 }, "up"],
+		["the total age tile", useTotalAgeTile, { totalAge: 8 }, "down"],
+	] as const)(
+		"%s shows its number and how it compares",
+		async (_name, useChart, props, direction) => {
+			const result = await open(() => useChart(leafUnit, january));
+
+			expect(result.current.body).toMatchObject({ props });
+			expect(result.current.trend?.direction).toBe(direction);
+		},
+	);
+
+	it("counts and lists only the stale items, with time in a state up to the last day", async () => {
+		const stale = await open(() => useStaleTile(leafUnit, january));
+		const wip = await open(() => useWipTile(leafUnit, january));
+
+		expect(stale.current.body).toMatchObject({ props: { staleCount: 1 } });
+		expect(idsListed(stale.current.viewData?.items)).toEqual([1]);
+		expect(stale.current.viewData?.timeInStateColumn?.now).toEqual(lastDay);
+		expect(wip.current.viewData?.timeInStateColumn?.now).toEqual(lastDay);
+	});
+
+	it.each([
+		["the WIP tile", useWipTile],
+		["the stale items tile", useStaleTile],
+		["the total age tile", useTotalAgeTile],
+		["the aging chart", useAgingChart],
+	] as const)(
+		"%s asks for the items in progress on the last day of the range",
+		async (_name, useChart) => {
+			const asked = vi.fn(async (_unit: number, _day: Date) => itemsNow);
+			flowMetricsComeFrom({
+				getInProgressItems: asked,
+				getTotalWorkItemAge: async () => 8,
+				getWipOverviewInfo: async () => null,
+				getTotalWorkItemAgeInfo: async () => null,
+			});
+
+			await open(() => useChart(leafUnit, january));
+
+			expect(asked.mock.calls.map(([, day]) => day)).toEqual([lastDay]);
+		},
+	);
+});

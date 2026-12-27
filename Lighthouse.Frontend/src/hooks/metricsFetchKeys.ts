@@ -7,7 +7,6 @@
  */
 export const metricsFetchKeys = [
 	"blackoutPeriods",
-	"predictability",
 	"totalWorkItemAge",
 	"throughput",
 	"inProgressItems",
@@ -28,9 +27,6 @@ export const metricsFetchKeys = [
 	"featureSizePercentilesInfo",
 	"estimationVsCycleTime",
 	"arrivals",
-	"wipOverviewInfo",
-	"totalWorkItemAgeInfo",
-	"predictabilityScoreInfo",
 	"cycleTimePercentilesInfo",
 	"withinSleInfo",
 	"blockedCountHistory",

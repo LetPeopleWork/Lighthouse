@@ -14,10 +14,9 @@ export type UnitAsked = {
 /** The first and the last day, both included, as yyyy-MM-dd. */
 export type DayRange = { readonly from: string; readonly to: string };
 
-type UnitAndRange = DayRange & {
-	readonly level: number;
-	readonly number: number;
-};
+type UnitKey = { readonly level: number; readonly number: number };
+
+type UnitAndRange = DayRange & UnitKey;
 
 type LiveQuestion<V> = Omit<typeof metricsQueryOptions, "staleTime"> & {
 	readonly staleTime: number;
@@ -54,37 +53,38 @@ type MetricQuestion<TMetrics, TChoices extends object, V> = {
 	readonly failureMessage: string;
 };
 
-export function metricRead<TMetrics, TChoices extends object, V>({
+function readOf<V, TAsked extends object>({
 	name,
-	document,
-	choices,
-	answerOf,
+	askedOf,
+	answer,
 	failureMessage,
-}: MetricQuestion<TMetrics, TChoices, V>): MetricRead<V> {
+}: {
+	readonly name: string;
+	/** What the question is about, which is also what its answer is kept under. */
+	readonly askedOf: (range: DayRange) => TAsked;
+	readonly answer: (unit: UnitKey, asked: TAsked) => Promise<V | undefined>;
+	readonly failureMessage: string;
+}): MetricRead<V> {
 	const ask = async (
 		{ level, number }: UnitAsked,
-		{ from, to }: DayRange,
+		range: DayRange,
 	): Promise<V> => {
 		try {
-			const { unit } = await askGraphQl(document, {
-				level,
-				number,
-				from,
-				to,
-				...choices,
-			});
-			if (!unit)
+			const answered = await answer({ level, number }, askedOf(range));
+			if (answered === undefined)
 				throw new Error(`There is no unit ${number} on level ${level}.`);
-			return answerOf(unit.flowMetrics);
+			return answered;
 		} catch (error) {
 			console.error(failureMessage, error);
 			throw error;
 		}
 	};
-	const keyOf = (
-		{ level, number, updatedAt }: UnitAsked,
-		{ from, to }: DayRange,
-	) => ({ level, number, unitUpdatedAt: updatedAt, from, to, ...choices });
+	const keyOf = ({ level, number, updatedAt }: UnitAsked, range: DayRange) => ({
+		level,
+		number,
+		unitUpdatedAt: updatedAt,
+		...askedOf(range),
+	});
 
 	return {
 		name,
@@ -106,4 +106,50 @@ export function metricRead<TMetrics, TChoices extends object, V>({
 			queryFn: () => ask(unit, range),
 		}),
 	};
+}
+
+export function metricRead<TMetrics, TChoices extends object, V>({
+	name,
+	document,
+	choices,
+	answerOf,
+	failureMessage,
+}: MetricQuestion<TMetrics, TChoices, V>): MetricRead<V> {
+	return readOf({
+		name,
+		askedOf: ({ from, to }) => ({ from, to, ...choices }),
+		answer: async (unitKey, asked) => {
+			const { unit } = await askGraphQl(document, { ...unitKey, ...asked });
+			return unit ? answerOf(unit.flowMetrics) : undefined;
+		},
+		failureMessage,
+	});
+}
+
+type DayQuestion<TMetrics, V> = {
+	readonly name: string;
+	readonly document: GraphQlOperation<
+		{ readonly unit?: { readonly flowMetricsOn: TMetrics } | null },
+		UnitKey & { readonly day: string }
+	>;
+	readonly answerOf: (metrics: TMetrics) => V;
+	readonly failureMessage: string;
+};
+
+/** A question about the last day of the range alone, so another range that ends on it asks nothing again. */
+export function dayRead<TMetrics, V>({
+	name,
+	document,
+	answerOf,
+	failureMessage,
+}: DayQuestion<TMetrics, V>): MetricRead<V> {
+	return readOf({
+		name,
+		askedOf: ({ to }) => ({ day: to }),
+		answer: async (unitKey, asked) => {
+			const { unit } = await askGraphQl(document, { ...unitKey, ...asked });
+			return unit ? answerOf(unit.flowMetricsOn) : undefined;
+		},
+		failureMessage,
+	});
 }

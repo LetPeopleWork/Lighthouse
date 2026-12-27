@@ -177,7 +177,6 @@ export const BaseMetricsView = <
 		sizePercentileValues,
 		allFeaturesForSizeChart,
 		hiddenFeaturesForSizeChart,
-		predictabilityData,
 		throughputPbcData,
 		wipPbcData,
 		totalWorkItemAgePbcData,
@@ -190,10 +189,7 @@ export const BaseMetricsView = <
 		arrivalsData,
 		arrivalsPbcData,
 		featureSizePercentilesInfo,
-		wipOverviewInfo,
 		featuresWorkedOnInfo,
-		totalWorkItemAgeInfo,
-		predictabilityScoreInfo,
 		cycleTimePercentilesInfo,
 		withinSleInfo,
 		cumulativeStateTime,
@@ -281,6 +277,15 @@ export const BaseMetricsView = <
 
 	// Absent for a team that published no target, exactly as the dialog column is - both read the
 	// same empty answer, so neither can appear without the other.
+	const movedWidgetExtras = {
+		hasBlockedConfig,
+		sleRiskValues,
+		percentileValues,
+		perStatePercentileValues,
+		workItemAgePercentilesValues,
+		totalAgeStart: totalWorkItemAgePbcData?.dataPoints[0]?.yValue,
+		totalAgeEnd: totalWorkItemAgePbcData?.dataPoints.at(-1)?.yValue,
+	};
 	const sleRiskAtRisk = useMemo(
 		() =>
 			sleRiskValues.length > 0
@@ -356,11 +361,6 @@ export const BaseMetricsView = <
 
 	const ragTerms = useRagTerms();
 
-	// blockedItems spans To Do + In Progress (from useMetricsData's blocked-eligible fetch), so the
-	// overview count/RAG include items blocked while still in To Do — not just the WIP (in-progress) set.
-	// The server judges staleness as of the range's end and an older server says nothing, which
-	// counts as not stale.
-	const staleItems = inProgressItems.filter((item) => item.isStale === true);
 	const hasStaleConfig =
 		(stalenessThresholdDays ?? 0) > 0 ||
 		(blockedStalenessThresholdDays ?? 0) > 0;
@@ -404,7 +404,6 @@ export const BaseMetricsView = <
 		endDate,
 		inProgressItems,
 		blockedItems,
-		staleItems,
 		blockedTerm,
 		featuresWorkedOnTotal,
 		featureWip,
@@ -412,12 +411,9 @@ export const BaseMetricsView = <
 		sizeTitle: sizeWords.title,
 		noneSizedText: sizeWords.noneSized,
 		featuresTerm,
-		predictabilityData,
 		percentileValues,
 		workItemAgePercentilesValues,
-		perStatePercentileValues,
 		serviceLevelExpectation,
-		sleRangeInDays,
 		cycleTimeData: cycleTimeData as unknown as IWorkItem[],
 		namedCycleTimeDefinitions,
 		onFetchNamedCycleTimePercentiles,
@@ -434,14 +430,12 @@ export const BaseMetricsView = <
 		featureSizeEstimationData,
 		estimationVsCycleTimeData,
 		blackoutPeriods,
-		doingStates,
 		workItemLookup,
 		metricsService,
 		throughputTerm,
 		workItemAgeTerm,
 		workInProgressTerm,
 		getTerm,
-		totalWorkItemAge,
 		throughputPbcData,
 		wipPbcData,
 		totalWorkItemAgePbcData,
@@ -476,24 +470,19 @@ export const BaseMetricsView = <
 		blockedCountHistory,
 		flowEfficiencyInfo,
 		sleRiskAtRisk,
-		sleRiskValues,
 		withinSleInfo,
 	});
 
 	const widgetFooters = buildWidgetFooters({
-		wipCount: inProgressItems.length,
 		systemWipLimit:
 			entity.systemWIPLimit > 0 ? entity.systemWIPLimit : undefined,
 		blockedCount: blockedItems.length,
 		maxBlockedAgeDays: computeMaxBlockedAgeDays(blockedItems, Date.now()),
 		blockedStalenessThresholdDays: blockedStalenessThresholdDays ?? 0,
 		hasBlockedConfig,
-		staleCount: staleItems.length,
-		hasStaleConfig,
 		terms: ragTerms,
 		featuresWorkedOnTotal,
 		featureWip,
-		predictabilityScore: predictabilityData?.predictabilityScore ?? null,
 		sle: serviceLevelExpectation,
 		// Declared once here and shared by the risk column, the aging chart's dialog and the RAG
 		// inputs below, which all have to name the same promise.
@@ -501,17 +490,11 @@ export const BaseMetricsView = <
 		percentilesScopeDefinitionId,
 		withinSleInfo,
 		percentileValues,
-		startedTotal: arrivalsData?.total ?? 0,
-		closedTotal: throughputData?.total ?? 0,
 		totalWorkItemAge,
 		currentWip: inProgressItems.length,
 		// Read off the same summary the widget renders, never counted a second time here. Two
 		// readings of one rule is how a count and the list behind it come to disagree.
 		atRiskCount: sleRiskAtRisk?.count ?? 0,
-		sleDays:
-			entity.serviceLevelExpectationRange > 0
-				? entity.serviceLevelExpectationRange
-				: undefined,
 		cycleTimes: (cycleTimeData as unknown as IWorkItem[]).map(
 			(item) => item.cycleTime,
 		),
@@ -527,16 +510,6 @@ export const BaseMetricsView = <
 			isBlocked: item.isBlocked,
 			isStale: item.isStale === true,
 		})),
-		wipOverTimeValues: wipOverTimeData
-			? Array.from({ length: wipOverTimeData.history }, (_, i) =>
-					wipOverTimeData.getValueOnDay(i),
-				)
-			: [],
-		totalAgeStart: totalWorkItemAgePbcData?.dataPoints[0]?.yValue ?? 0,
-		totalAgeEnd:
-			totalWorkItemAgePbcData?.dataPoints[
-				totalWorkItemAgePbcData.dataPoints.length - 1
-			]?.yValue ?? 0,
 		unlinkedCount: [
 			...(cycleTimeData as unknown as IWorkItem[]),
 			...inProgressItems,
@@ -575,7 +548,6 @@ export const BaseMetricsView = <
 		ownerKind: ownerType,
 		inProgressItems,
 		blockedItems,
-		staleItems,
 		featuresInProgress,
 		cycleTimeData: cycleTimeData as unknown as IWorkItem[],
 		throughputData,
@@ -592,9 +564,7 @@ export const BaseMetricsView = <
 		estimationVsCycleTimeData,
 		arrivalsData,
 		workItemLookup,
-		perStatePercentileValues,
 		sleRiskValues,
-		doingStates,
 		terms: {
 			workItem: ragTerms.workItem,
 			workItems: ragTerms.workItems,
@@ -621,15 +591,12 @@ export const BaseMetricsView = <
 			? FeatureSizePercentilesWidget.getTrendPayload(featureSizePercentilesInfo)
 					.trendPayload
 			: undefined,
-		wipOverview: wipOverviewInfo?.comparison,
 		blockedOverview: computeBlockedTrend(
 			blockedCountHistory,
 			startDate,
 			endDate,
 		),
 		featuresWorkedOnOverview: featuresWorkedOnInfo?.comparison,
-		totalWorkItemAge: totalWorkItemAgeInfo?.comparison,
-		predictabilityScore: predictabilityScoreInfo?.comparison,
 		withinSle: withinSleInfo?.comparison,
 		percentiles: (scopedPercentilesInfo ?? cycleTimePercentilesInfo)
 			?.comparison,
@@ -654,6 +621,8 @@ export const BaseMetricsView = <
 	const chartUnit = chartUnitOf(entity, level, {
 		itemsWord: title,
 		hasThroughputFilter: hasForecastFilter,
+		doingStates,
+		hasStaleConfig,
 	});
 	const selectedRange = {
 		from: formatLocalDate(startDate),
@@ -675,6 +644,13 @@ export const BaseMetricsView = <
 							isCommitPending={isCommitPending}
 							showTips={showTips}
 							info={getWidgetInfo(w.widgetKey, infoOwner)}
+							extras={movedWidgetExtras}
+							tabState={frameStateOf(
+								w.widgetKey,
+								fetchStates,
+								false,
+								columnsStatusOf(w.widgetKey, doingStatesStatus),
+							)}
 						/>
 					),
 				};

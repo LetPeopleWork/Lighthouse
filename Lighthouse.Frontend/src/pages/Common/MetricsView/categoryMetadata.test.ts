@@ -321,6 +321,12 @@ describe("categoryMetadata", () => {
 			"arrivals",
 			"totalThroughput",
 			"totalArrivals",
+			"wipOverTime",
+			"staleOverview",
+			"totalWorkItemAge",
+			"stacked",
+			"predictabilityScore",
+			"predictabilityScoreDetails",
 		];
 
 		function everyPlacement(): { widgetKey: string; where: string }[] {
@@ -385,15 +391,11 @@ describe("categoryMetadata", () => {
 			const keys = getFetchKeysForCategories(["flow-overview"], "team");
 			const required: MetricsFetchKey[] = [
 				"inProgressItems",
-				"wipOverviewInfo",
 				"blockedItems",
 				"blockedCountHistory",
 				"featuresWorkedOnInfo",
-				"totalWorkItemAge",
-				"totalWorkItemAgeInfo",
+
 				"flowEfficiency",
-				"predictability",
-				"predictabilityScoreInfo",
 				"cycleTimeData",
 				"cycleTimePercentiles",
 				"cycleTimePercentilesInfo",
@@ -409,7 +411,7 @@ describe("categoryMetadata", () => {
 				["flow-overview", "flow-metrics"],
 				"team",
 			);
-			expect(union.has("wipOverviewInfo")).toBe(true);
+			expect(union.has("blockedItems")).toBe(true);
 			expect(union.has("ageInStatePercentiles")).toBe(true);
 		});
 

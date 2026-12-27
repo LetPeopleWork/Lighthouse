@@ -7,29 +7,20 @@ import CycleTimePercentiles from "../../../components/Common/Charts/CycleTimePer
 import CycleTimeScatterPlotChart from "../../../components/Common/Charts/CycleTimeScatterPlotChart";
 import EstimationVsCycleTimeChart from "../../../components/Common/Charts/EstimationVsCycleTimeChart";
 import FeatureSizeScatterPlotChart from "../../../components/Common/Charts/FeatureSizeScatterPlotChart";
-import LineRunChart from "../../../components/Common/Charts/LineRunChart";
 import LoadBalanceMatrixChart from "../../../components/Common/Charts/LoadBalanceMatrixChart";
 import ProcessBehaviourChart, {
 	ProcessBehaviourChartType,
 } from "../../../components/Common/Charts/ProcessBehaviourChart";
-import StackedAreaChart from "../../../components/Common/Charts/StackedAreaChart";
 import type { ForecastFilterCondition } from "../../../components/Common/Charts/ThroughputChart/forecastFilterConditions";
 import ThroughputChartFilterToggle from "../../../components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle";
-import TotalWorkItemAgeRunChart from "../../../components/Common/Charts/TotalWorkItemAgeRunChart";
-import TotalWorkItemAgeWidget from "../../../components/Common/Charts/TotalWorkItemAgeWidget";
 import WorkDistributionChart from "../../../components/Common/Charts/WorkDistributionChart";
 import WorkItemAgePercentiles from "../../../components/Common/Charts/WorkItemAgePercentiles";
-import WorkItemAgingChart from "../../../components/Common/Charts/WorkItemAgingChart";
 import type { WorkItemsDialogOwnerKind } from "../../../components/Common/WorkItemsDialog/workItemsDialogContexts";
-import {
-	type MetricsOwnerRequest,
-	metricsOwnerKeyOf,
-} from "../../../hooks/metricsOwnerKey";
+import { metricsOwnerKeyOf } from "../../../hooks/metricsOwnerKey";
 import type { IBlackoutPeriod } from "../../../models/BlackoutPeriod";
 import type { BlockedCountSnapshot } from "../../../models/BlockedCountSnapshot";
 import type { IStateMapping } from "../../../models/Common/StateMapping";
 import type { IFeature } from "../../../models/Feature";
-import type { IForecastPredictabilityScore } from "../../../models/Forecasts/ForecastPredictabilityScore";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import type { ICumulativeStateTimeResponse } from "../../../models/Metrics/CumulativeStateTime";
 import type { ICumulativeStateTimeCandidateRow } from "../../../models/Metrics/CumulativeStateTimeCandidates";
@@ -41,16 +32,12 @@ import type { IFeatureSizePercentilesInfo } from "../../../models/Metrics/InfoWi
 import type { INamedCycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
 import type { ProcessBehaviourChartData } from "../../../models/Metrics/ProcessBehaviourChartData";
 import type { RunChartData } from "../../../models/Metrics/RunChartData";
-import type { ISleRisk } from "../../../models/Metrics/SleRisk";
 import type { IWithinSleInfo } from "../../../models/Metrics/WithinSleInfo";
 import type { IPercentileValue } from "../../../models/PercentileValue";
-import type { IPerStatePercentileValues } from "../../../models/PerStatePercentileValues";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
-import { PredictabilityBody } from "../../../modules/flow-metrics";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import type { SleRiskAtRiskSummary } from "../../../utils/charts/sleRisk";
-import { appColors } from "../../../utils/theme/colors";
 import BlockedOverviewWidget from "./BlockedOverviewWidget";
 import FeatureSizePercentilesWidget from "./FeatureSizePercentilesWidget";
 import FeaturesWorkedOnWidget from "./FeaturesWorkedOnWidget";
@@ -58,10 +45,7 @@ import FlowEfficiencyOverviewWidget from "./FlowEfficiencyOverviewWidget";
 import type { LoadBalanceMatrixData } from "./loadBalanceMatrix";
 import PbcOverTimeWidget from "./PbcOverTimeWidget";
 import PercentilesOverTimeWidget from "./PercentilesOverTimeWidget";
-import PredictabilityScoreOverviewWidget from "./PredictabilityScoreOverviewWidget";
 import SleRiskWidget from "./SleRiskWidget";
-import StaleOverviewWidget from "./StaleOverviewWidget";
-import WipOverviewWidget from "./WipOverviewWidget";
 import WithinSleOverTimeWidget from "./WithinSleOverTimeWidget";
 import WithinSleWidget from "./WithinSleWidget";
 
@@ -186,22 +170,11 @@ function buildPbcNodes(ctx: PbcNodesCtx): Record<string, ReactNode | null> {
 
 function buildOverviewScoreNodes(ctx: {
 	flowEfficiencyInfo: IFlowEfficiencyInfo | null;
-	predictabilityData: IForecastPredictabilityScore | null;
-	totalWorkItemAge: number | null;
 }): Record<string, ReactNode | null> {
 	return {
 		flowEfficiency: ctx.flowEfficiencyInfo ? (
 			<FlowEfficiencyOverviewWidget info={ctx.flowEfficiencyInfo} />
 		) : null,
-		predictabilityScore: ctx.predictabilityData ? (
-			<PredictabilityScoreOverviewWidget
-				score={ctx.predictabilityData.predictabilityScore}
-			/>
-		) : null,
-		totalWorkItemAge:
-			ctx.totalWorkItemAge === null ? null : (
-				<TotalWorkItemAgeWidget totalAge={ctx.totalWorkItemAge} />
-			),
 	};
 }
 
@@ -223,7 +196,6 @@ export function buildWidgetNodes(ctx: {
 	endDate: Date;
 	inProgressItems: IWorkItem[];
 	blockedItems: IWorkItem[];
-	staleItems: IWorkItem[];
 	blockedTerm: string;
 	/** How many Features the Team works on, those the reader may not open included. */
 	featuresWorkedOnTotal: number | undefined;
@@ -232,12 +204,9 @@ export function buildWidgetNodes(ctx: {
 	sizeTitle: string;
 	noneSizedText: string;
 	featuresTerm: string;
-	predictabilityData: IForecastPredictabilityScore | null;
 	percentileValues: IPercentileValue[];
 	workItemAgePercentilesValues: IPercentileValue[];
-	perStatePercentileValues: IPerStatePercentileValues[];
 	serviceLevelExpectation: IPercentileValue | null;
-	sleRangeInDays: number | undefined;
 	cycleTimeData: IWorkItem[];
 	namedCycleTimeDefinitions: INamedCycleTimeDefinition[];
 	onFetchNamedCycleTimePercentiles: (
@@ -259,14 +228,12 @@ export function buildWidgetNodes(ctx: {
 	featureSizeEstimationData: IFeatureSizeEstimationResponse | null;
 	estimationVsCycleTimeData: IEstimationVsCycleTimeResponse | null;
 	blackoutPeriods: IBlackoutPeriod[];
-	doingStates: string[];
 	workItemLookup: Map<number, IWorkItem>;
 	metricsService: IMetricsService<IWorkItem | IFeature>;
 	throughputTerm: string;
 	workItemAgeTerm: string;
 	workInProgressTerm: string;
 	getTerm: (key: string) => string;
-	totalWorkItemAge: number | null;
 	throughputPbcData: ProcessBehaviourChartData | null;
 	wipPbcData: ProcessBehaviourChartData | null;
 	totalWorkItemAgePbcData: ProcessBehaviourChartData | null;
@@ -295,23 +262,9 @@ export function buildWidgetNodes(ctx: {
 	blockedCountHistory: BlockedCountSnapshot[] | null;
 	flowEfficiencyInfo: IFlowEfficiencyInfo | null;
 	sleRiskAtRisk: SleRiskAtRiskSummary | undefined;
-	sleRiskValues: ISleRisk[];
 	withinSleInfo: IWithinSleInfo | null;
 }): Record<string, ReactNode | null> {
-	const filteredViewOwner: MetricsOwnerRequest = {
-		ownerType: ctx.ownerType,
-		...metricsOwnerKeyOf(ctx.entity),
-	};
 	const nodes: Record<string, ReactNode | null> = {
-		wipOverview: (
-			<WipOverviewWidget
-				wipCount={ctx.inProgressItems.length}
-				systemWipLimit={
-					ctx.entity.systemWIPLimit > 0 ? ctx.entity.systemWIPLimit : undefined
-				}
-				title={`${ctx.title} in Progress`}
-			/>
-		),
 		sleRisk: <SleRiskWidget atRisk={ctx.sleRiskAtRisk} />,
 		withinSle: ctx.withinSleInfo ? (
 			<WithinSleWidget info={ctx.withinSleInfo} />
@@ -322,7 +275,6 @@ export function buildWidgetNodes(ctx: {
 				title={ctx.blockedTerm}
 			/>
 		),
-		staleOverview: <StaleOverviewWidget staleCount={ctx.staleItems.length} />,
 		featuresWorkedOnOverview:
 			ctx.featuresWorkedOnTotal === undefined ? null : (
 				<FeaturesWorkedOnWidget
@@ -331,17 +283,6 @@ export function buildWidgetNodes(ctx: {
 					title={`${ctx.featuresTerm} being Worked On`}
 				/>
 			),
-		predictabilityScoreDetails: (
-			<PredictabilityBody
-				predictabilityData={ctx.predictabilityData}
-				owner={filteredViewOwner}
-				metricsService={ctx.metricsService}
-				startDate={ctx.startDate}
-				endDate={ctx.endDate}
-				isPremium={ctx.isPremium}
-				hasForecastFilter={ctx.hasForecastFilter}
-			/>
-		),
 		percentiles: (
 			<CycleTimePercentiles
 				percentileValues={ctx.cycleTimePercentileValues}
@@ -380,65 +321,7 @@ export function buildWidgetNodes(ctx: {
 				ownerKind={ctx.ownerType}
 			/>
 		),
-		aging: (
-			// The items are a snapshot as of endDate, and so is the currentStateEnteredAt they
-			// carry, so `now` must be endDate too. Measuring time-in-state against today would add
-			// every day since the range ended.
-			<WorkItemAgingChart
-				inProgressItems={ctx.inProgressItems}
-				sleRiskValues={ctx.sleRiskValues}
-				percentileValues={ctx.percentileValues}
-				serviceLevelExpectation={ctx.serviceLevelExpectation}
-				sleRangeInDays={ctx.sleRangeInDays}
-				doingStates={ctx.doingStates}
-				perStatePercentileValues={ctx.perStatePercentileValues}
-				workItemAgePercentileValues={ctx.workItemAgePercentilesValues}
-				now={ctx.endDate}
-				ownerKind={ctx.ownerType}
-			/>
-		),
 		loadBalanceMatrix: <LoadBalanceMatrixChart data={ctx.loadBalanceData} />,
-		wipOverTime: ctx.wipOverTimeData ? (
-			<LineRunChart
-				title={`${ctx.title} In Progress Over Time`}
-				startDate={ctx.startDate}
-				chartData={ctx.wipOverTimeData}
-				displayTotal={false}
-				wipLimit={ctx.entity.systemWIPLimit}
-				dialogContext="inProgress"
-				ownerKind={ctx.ownerType}
-			/>
-		) : null,
-		totalWorkItemAgeOverTime: ctx.wipOverTimeData ? (
-			<TotalWorkItemAgeRunChart
-				title={`${ctx.title} Total Work Item Age Over Time`}
-				startDate={ctx.startDate}
-				wipOverTimeData={ctx.wipOverTimeData}
-				ownerKind={ctx.ownerType}
-			/>
-		) : null,
-		stacked:
-			ctx.throughputData && ctx.arrivalsData ? (
-				<StackedAreaChart
-					title="Simplified Cumulative Flow Diagram"
-					startDate={ctx.startDate}
-					areas={[
-						{
-							index: 1,
-							title: "Doing",
-							area: ctx.arrivalsData,
-							color: appColors.primary.light,
-							startOffset: ctx.wipOverTimeData?.getValueOnDay(0) ?? 0,
-						},
-						{
-							index: 2,
-							title: "Done",
-							area: ctx.throughputData,
-							color: appColors.secondary.light,
-						},
-					]}
-				/>
-			) : null,
 		estimationVsCycleTime:
 			ctx.estimationVsCycleTimeData?.status !== "NotConfigured" &&
 			ctx.estimationVsCycleTimeData ? (

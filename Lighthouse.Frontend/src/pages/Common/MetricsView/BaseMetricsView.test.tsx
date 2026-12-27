@@ -1618,7 +1618,7 @@ describe("BaseMetricsView component", () => {
 				expect.any(Error),
 			);
 			expect(consoleSpy).toHaveBeenCalledWith(
-				"Error getting Work Items in progress:",
+				"Error fetching in progress items:",
 				expect.any(Error),
 			);
 			expect(consoleSpy).toHaveBeenCalledWith(

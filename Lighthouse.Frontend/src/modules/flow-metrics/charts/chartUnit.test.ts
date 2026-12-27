@@ -17,6 +17,7 @@ describe("The unit a chart is drawn for", () => {
 			itemsWord: "Stories",
 			hasThroughputFilter: true,
 			wipLimit: 4,
+			sle: null,
 		});
 	});
 });
