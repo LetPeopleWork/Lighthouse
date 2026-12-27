@@ -7,6 +7,7 @@ ADO Story #6993, tagged Continuous Improvement, no parent Epic. Size: M. Behavio
 | # | Decision | Date |
 |---|---|---|
 | M1 | When only tests changed, the command runs the changed test classes. When a shared test helper changed, it runs the whole fast set. This adds to the Story. | 2026-12-27 |
+| M2 | `Scripts/test-selection/dev-test.ps1` and `dev-test.sh` are removed. `path-classifier.sh` stays, because CI uses it. | 2026-12-27 |
 
 ## DISCUSS (2026-12-27)
 
@@ -54,7 +55,7 @@ The last 999 backend commits, as a stand-in for working changes:
 |---|---|---|
 | Q1 | A switch on the script people already use: `Test-Fast.ps1 -Changed`, and `-Since <commit>`. It mirrors `pnpm test:fast --changed` and keeps one filter. | Proposed |
 | Q2 | The proof adds deliberate breaks, at least one per module: run the whole fast set and compare what failed with what the command chooses. Of 15 failed backend CI jobs since 2026-12-04, only 6 logged failing tests, and at least 3 of those were outside the fast set. | Proposed |
-| Q3 | Remove `dev-test.ps1` and `dev-test.sh`; `path-classifier.sh` stays, because CI uses it. | Open, maintainer |
+| Q3 | Remove the two `dev-test` scripts. | Confirmed (M2) |
 | Q4 | Correct the sentence about #6302 in `ARCHITECTURE.md`. | Proposed |
 
 ### Slices (proposed; DESIGN settles them)
