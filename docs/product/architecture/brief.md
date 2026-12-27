@@ -266,7 +266,7 @@ This section is **additive** to the rbac-enhancements baseline above. The archit
 
 | Rule | Enforcement Mechanism |
 |---|---|
-| `OAuthController` depends only on `IOAuthSignIn` and `IStoredOAuthGrant` (never the concrete classes) | ArchUnitNET test (extend existing suite) |
+| `OAuthController` depends only on `IOAuthSignIn` and `IStoredOAuthGrant` (never the concrete classes) | Review only; no architecture test checks it |
 | `IOAuthProvider` implementations are registered in DI with unique `ProviderKey` strings matching `AuthenticationMethodKeys` constants | Startup self-check in `Program.cs` iterates `AuthenticationMethodSchema` and asserts every `*.oauth` key has a matching `IOAuthProvider`; app fails fast at boot on mismatch |
 | Outbound IdP HTTP calls only via `IOAuthProvider` implementations — connectors never call IdPs directly | ArchUnitNET test: classes outside `Services.Implementation.OAuth.Providers` must not import `auth.atlassian.com` / `login.microsoftonline.com` URL constants |
 | `OAuthCredential.AccessToken` / `RefreshToken` columns are stored encrypted | EF value-converter configured in `LighthouseAppContext`; integration test asserts encrypted bytes on disk differ from cleartext |

@@ -18,7 +18,7 @@
    "break": 0
   },
   "coverage-analysis": "perTest",
-  "test-case-filter": "(FullyQualifiedName~.OAuthServiceTest|FullyQualifiedName~.Bug5023JiraRefreshRotationTest|FullyQualifiedName~.OAuthCredentialConcurrentLoadTest|FullyQualifiedName~.OAuthRefreshSingleFlightTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+  "test-case-filter": "(FullyQualifiedName~.OAuthSignInTest|FullyQualifiedName~.StoredOAuthGrantTest|FullyQualifiedName~.FreshOAuthTokenTest|FullyQualifiedName~.Bug5023JiraRefreshRotationTest|FullyQualifiedName~.OAuthCredentialConcurrentLoadTest|FullyQualifiedName~.OAuthRefreshSingleFlightTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
   "reporters": [
    "json",
    "cleartext"
