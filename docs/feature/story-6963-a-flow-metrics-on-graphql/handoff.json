@@ -1,10 +1,350 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F83",
+"L1/F84",
+"L2/F89"
+],
+"still_passes_if": "F517",
+"test": "A_unit_is_answered_what_REST_answers_for_the_same_range",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ThroughputAndArrivalsOverGraphQlTest.cs"
+},
+"expected": "F515",
+"stimulus": "F514",
+"user_result": "F516"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F521",
+"test": "Several_units_with_every_answer_at_once_are_answered_completely",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ThroughputAndArrivalsOverGraphQlTest.cs"
+},
+"expected": "F519",
+"stimulus": "F518",
+"user_result": "F520"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F103",
+"L4/F104",
+"L4/F105"
+],
+"still_passes_if": "F525",
+"test": "Somebody_without_the_right_learns_neither_a_number_nor_whether_the_unit_exists",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ThroughputAndArrivalsOverGraphQlTest.cs"
+},
+"expected": "F523",
+"stimulus": "F522",
+"user_result": "F524"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F106"
+],
+"still_passes_if": "F529",
+"test": "A_reader_of_every_unit_is_told_that_a_unit_is_not_on_that_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ThroughputAndArrivalsOverGraphQlTest.cs"
+},
+"expected": "F527",
+"stimulus": "F526",
+"user_result": "F528"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F107"
+],
+"still_passes_if": "F533",
+"test": "A_range_that_starts_after_it_ends_is_refused_the_way_REST_refuses_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ThroughputAndArrivalsOverGraphQlTest.cs"
+},
+"expected": "F531",
+"stimulus": "F530",
+"user_result": "F532"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F93",
+"L3/F94",
+"L3/F95",
+"L3/F96"
+],
+"still_passes_if": "F537",
+"test": "One_field_without_the_mark_keeps_the_whole_answer_uncompressed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/OnlyMarkedAnswersAreCompressedTest.cs"
+},
+"expected": "F535",
+"stimulus": "F534",
+"user_result": "F536"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F92"
+],
+"still_passes_if": "F541",
+"test": "An_answer_of_marked_fields_only_is_sent_compressed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/OnlyMarkedAnswersAreCompressedTest.cs"
+},
+"expected": "F539",
+"stimulus": "F538",
+"user_result": "F540"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F97",
+"L3/F98"
+],
+"still_passes_if": "F545",
+"test": "A_change_or_a_question_that_cannot_be_read_is_answered_uncompressed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/OnlyMarkedAnswersAreCompressedTest.cs"
+},
+"expected": "F543",
+"stimulus": "F542",
+"user_result": "F544"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F99",
+"L3/F100"
+],
+"still_passes_if": "F549",
+"test": "Marked_fields_are_sent_as_they_are_when_compression_is_off_or_not_accepted",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/OnlyMarkedAnswersAreCompressedTest.cs"
+},
+"expected": "F547",
+"stimulus": "F546",
+"user_result": "F548"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F553",
+"test": "draws a bar per day for %s and opens the items behind a bar",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/ThroughputOutsideTheTab.test.tsx"
+},
+"expected": "F551",
+"stimulus": "F550",
+"user_result": "F552"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F111",
+"L5/F112"
+],
+"still_passes_if": "F557",
+"test": "never shows an answer that arrives for %s the reader has left",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/ThroughputOutsideTheTab.test.tsx"
+},
+"expected": "F555",
+"stimulus": "F554",
+"user_result": "F556"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F110"
+],
+"still_passes_if": "F561",
+"test": "keeps the older chart dimmed while the new range is on its way and never shows a late answer",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabThroughput.test.tsx"
+},
+"expected": "F559",
+"stimulus": "F558",
+"user_result": "F560"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F565",
+"test": "only the charts that need a failed answer say so, and coming back to them does not ask again",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabThroughput.test.tsx"
+},
+"expected": "F563",
+"stimulus": "F562",
+"user_result": "F564"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F569",
+"test": "asks each answer of %s once, however many charts need it and however often a category is opened",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabThroughput.test.tsx"
+},
+"expected": "F567",
+"stimulus": "F566",
+"user_result": "F568"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F573",
+"test": "WorkItemDtoTests",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/WorkItemDtoTests.cs"
+},
+"expected": "F571",
+"stimulus": "F570",
+"user_result": "F572"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F82",
+"L2/F88"
+],
+"still_passes_if": "F577",
+"test": "An_item_open_on_two_days_is_listed_once_and_counts_on_each_day",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ItemsPerDayReaderTest.cs"
+},
+"expected": "F575",
+"stimulus": "F574",
+"user_result": "F576"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F85"
+],
+"still_passes_if": "F581",
+"test": "The_answers_are_the_sample_the_charts_are_tested_with",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ThroughputAndArrivalsOverGraphQlTest.cs"
+},
+"expected": "F579",
+"stimulus": "F578",
+"user_result": "F580"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F585",
+"test": "EveryFieldOfTheProductionSchemaDeclaresItsAccess",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs"
+},
+"expected": "F583",
+"stimulus": "F582",
+"user_result": "F584"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F589",
+"test": "TheModuleApplication_DependsOnNoEntityFrameworkCoreDataAdaptersOrApiType",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsApplicationOutboundArchUnitTest.cs"
+},
+"expected": "F587",
+"stimulus": "F586",
+"user_result": "F588"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F593",
+"test": "The_committed_schema_is_the_schema_the_code_builds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs"
+},
+"expected": "F591",
+"stimulus": "F590",
+"user_result": "F592"
+}
+]
+},
 "counters": {
 "B": 4,
 "C": 2,
 "D": 17,
 "E": 14,
-"F": 513,
+"F": 593,
 "K": 12,
 "L": 5,
 "P": 9,
@@ -6347,14 +6687,94 @@
 "F511": "Only the changes that are tried are observed, and compression is visible in response headers, not on screen.",
 "F512": "The REST addresses of the metrics answer as before.",
 "F513": "Only the tried addresses, parameters, users and units are compared with earlier answers, not every one.",
+"F514": "Alex asks both views of throughput, arrivals and both comparisons of a leaf unit and of an upper unit in one request, for ten days, for one day and for days without items",
+"F515": "The same totals, days, items, blackout days and comparisons as the REST answers of the same unit and range, each item listed once, and the sample the charts are tested with",
+"F516": "The numbers and lists stay the same when the page asks GraphQL instead of REST",
+"F517": "REST and GraphQL are wrong in the same way; the committed sample then shows it for the ten days",
+"F518": "Alex asks everything of two leaf units and an upper unit in one request",
+"F519": "No refusal, and every unit gets the answer it has alone",
 "F52": "New code comments state a reason in plain words and cite no story, decision or ADR number.",
+"F520": "A page with several units loads completely",
+"F521": "Fields share state in a way that only fails under real parallel load",
+"F522": "Ines asks for a unit she may not read, before and after it is stored, with a good range and with a reversed one",
+"F523": "The same whole answer each time, refused as not allowed and without a number",
+"F524": "A stranger learns neither the numbers nor whether the unit exists",
+"F525": "The time an answer takes differs between a stored and a missing unit",
+"F526": "Alex, who may read every unit, asks for a number that only another level has",
+"F527": "Refused as not found",
+"F528": "A reader is told that the unit is not there instead of seeing the numbers of another",
+"F529": "The unit is stored but its connection is gone",
 "F53": "The code builds the schema; the committed file is rewritten from it in the same commit",
+"F530": "Alex asks a unit he may read for a range that starts after it ends",
+"F531": "Refused once as an invalid request, with the sentence REST answers",
+"F532": "A reversed range never reads as nothing finished",
+"F533": "The refusal is logged as an error of the server",
+"F534": "Questions of marked fields only, and the same with one field without the mark on the query, on the unit, on an item and inside a fragment, are posted by a client that accepts Brotli",
+"F535": "Only the fully marked answer is sent as Brotli and reads the same unpacked; every other one is sent as it is",
+"F536": "The metrics load faster and no secret can be guessed from the size of an answer",
+"F537": "The unmarked field stands in an operation of the document that is not run",
+"F538": "A question of marked fields only is posted by a client that accepts Brotli",
+"F539": "The answer is sent as Brotli and holds the metrics",
 "F54": "Types are generated from the file; the new scalar DateTime is mapped to string",
+"F540": "The metrics load faster on a slow connection",
+"F541": "Gzip is not offered to a client that accepts nothing else",
+"F542": "A change and a question that cannot be read are posted by a client that accepts Brotli",
+"F543": "Both are answered as they are",
+"F544": "The answer to a change never gives a secret away by its size",
+"F545": "A subscription is compressed; the schema has none",
+"F546": "A question of marked fields only is posted with compression switched off, and by a client that accepts no encoding",
+"F547": "The metrics are answered as they are",
+"F548": "The operator's switch and what the client can read keep counting",
+"F549": "The never-compress mark of an endpoint is overruled",
 "F55": "Fields are only added",
+"F550": "The throughput chart is given only a unit and a range, for a leaf unit and an upper unit, and a bar is opened",
+"F551": "A bar per day with the heights of the sample, and the list of that day with the columns it has on the tab",
+"F552": "The chart works in any place that knows a unit and a range",
+"F553": "A bar is drawn in the wrong place on the screen; the drawing library is stood in for",
+"F554": "The days, the unit or the filter change while an answer is still on its way",
+"F555": "The chart keeps waiting and never shows the late answer as the current one",
+"F556": "Nobody reads the numbers of another range or unit by mistake",
+"F557": "The unit is updated on the server while the chart is open",
+"F558": "On the Metrics tab the range changes twice and the first new answer arrives last, and a category is opened again after the range changed",
+"F559": "The older chart stays dimmed under a spinner until the answer for the range on screen arrives",
 "F56": "Same JSON, built from the shared rows",
+"F560": "The reader always sees which chart is still behind",
+"F561": "The dates typed by hand behave differently from the presets",
+"F562": "The read of arrivals fails on the Metrics tab, and the reader leaves the category and comes back",
+"F563": "Arrivals says it could not be loaded, throughput still shows, and nothing is asked again",
+"F564": "One failed answer does not take the other charts away",
+"F565": "Nothing is said when the server refuses instead of failing",
+"F566": "The Metrics tab of a leaf unit and of an upper unit is opened and both categories are visited twice",
+"F567": "Throughput, arrivals and both comparisons are each asked once over GraphQL for that unit and never over REST",
+"F568": "Moving the charts makes the tab no slower",
+"F569": "A chart outside these two categories asks again",
 "F57": "Keeps reading throughput over REST until part B",
+"F570": "The rows of the metrics addresses are read",
+"F571": "Every field as before",
+"F572": "Clients of the REST addresses notice nothing",
+"F573": "An address answers rows of other items; the tests of the controllers show that",
+"F574": "A leaf unit's items are read for a range in which one item is on two days",
+"F575": "The item is listed once and counted on each day",
+"F576": "The total counts days as it always did, and the list has no doubles",
+"F577": "The item is on three days or more",
+"F578": "Alex asks a unit that also holds an item closed before the range and one still open",
+"F579": "The answers are the committed sample, in which neither is listed among the finished items",
 "F58": "Asks REST itself; the address stays",
+"F580": "A list holds only what its bars count",
+"F581": "The sample and the server are changed together in the wrong way",
+"F582": "The schema the code builds is walked field by field",
+"F583": "Every field of the query, the unit and the changes says how access to it is checked",
+"F584": "No new field opens a unit by accident",
+"F585": "A field declares the wrong right",
+"F586": "The types of the metrics application are read",
+"F587": "None reaches an address, the database or an adapter type",
+"F588": "REST and GraphQL keep reading one answer",
+"F589": "A type outside the application crosses the boundary",
 "F59": "Takes moved widgets from the module's entry",
+"F590": "The committed schema is compared with the one the code builds",
+"F591": "They are the same",
+"F592": "The page is built against what the server answers",
+"F593": "Both miss a field that was promised",
 "F6": "A moved chart whose data cannot be loaded says so as it does today, and the other charts still show",
 "F60": "POST /api/graphql: Query.unit(level, number) { flowMetrics(from, to) flowMetricsOn(day) }. In tests the same schema is asked in process.",
 "F61": "IUnitMetrics, IUnitThroughput, IThroughputViewQuery, ILeafUnitItems, IUpperUnitItems, IUnitSizeMetrics, IOverTimeHistory, IWithinSleInfoQuery, IBlockedHistoryQuery, IChartBlackoutDays of Flow metrics, unchanged",

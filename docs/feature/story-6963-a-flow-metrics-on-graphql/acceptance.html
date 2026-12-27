@@ -156,7 +156,563 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Alex asks both views of throughput, arrivals and both comparisons of a leaf unit and of an upper unit in one request, for ten days, for one day and for days without items
+</code></pre>
+
+<pre><code>The same totals, days, items, blackout days and comparisons as the REST answers of the same unit and range, each item listed once, and the sample the charts are tested with
+</code></pre>
+
+<pre><code>The numbers and lists stay the same when the page asks GraphQL instead of REST
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ThroughputAndArrivalsOverGraphQlTest.cs</p>
+
+<p>A_unit_is_answered_what_REST_answers_for_the_same_range</p>
+
+<pre><code>REST and GraphQL are wrong in the same way; the committed sample then shows it for the ten days
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Alex asks everything of two leaf units and an upper unit in one request
+</code></pre>
+
+<pre><code>No refusal, and every unit gets the answer it has alone
+</code></pre>
+
+<pre><code>A page with several units loads completely
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ThroughputAndArrivalsOverGraphQlTest.cs</p>
+
+<p>Several_units_with_every_answer_at_once_are_answered_completely</p>
+
+<pre><code>Fields share state in a way that only fails under real parallel load
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Ines asks for a unit she may not read, before and after it is stored, with a good range and with a reversed one
+</code></pre>
+
+<pre><code>The same whole answer each time, refused as not allowed and without a number
+</code></pre>
+
+<pre><code>A stranger learns neither the numbers nor whether the unit exists
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ThroughputAndArrivalsOverGraphQlTest.cs</p>
+
+<p>Somebody_without_the_right_learns_neither_a_number_nor_whether_the_unit_exists</p>
+
+<pre><code>The time an answer takes differs between a stored and a missing unit
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Alex, who may read every unit, asks for a number that only another level has
+</code></pre>
+
+<pre><code>Refused as not found
+</code></pre>
+
+<pre><code>A reader is told that the unit is not there instead of seeing the numbers of another
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ThroughputAndArrivalsOverGraphQlTest.cs</p>
+
+<p>A_reader_of_every_unit_is_told_that_a_unit_is_not_on_that_level</p>
+
+<pre><code>The unit is stored but its connection is gone
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Alex asks a unit he may read for a range that starts after it ends
+</code></pre>
+
+<pre><code>Refused once as an invalid request, with the sentence REST answers
+</code></pre>
+
+<pre><code>A reversed range never reads as nothing finished
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ThroughputAndArrivalsOverGraphQlTest.cs</p>
+
+<p>A_range_that_starts_after_it_ends_is_refused_the_way_REST_refuses_it</p>
+
+<pre><code>The refusal is logged as an error of the server
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Questions of marked fields only, and the same with one field without the mark on the query, on the unit, on an item and inside a fragment, are posted by a client that accepts Brotli
+</code></pre>
+
+<pre><code>Only the fully marked answer is sent as Brotli and reads the same unpacked; every other one is sent as it is
+</code></pre>
+
+<pre><code>The metrics load faster and no secret can be guessed from the size of an answer
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/OnlyMarkedAnswersAreCompressedTest.cs</p>
+
+<p>One_field_without_the_mark_keeps_the_whole_answer_uncompressed</p>
+
+<pre><code>The unmarked field stands in an operation of the document that is not run
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A question of marked fields only is posted by a client that accepts Brotli
+</code></pre>
+
+<pre><code>The answer is sent as Brotli and holds the metrics
+</code></pre>
+
+<pre><code>The metrics load faster on a slow connection
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/OnlyMarkedAnswersAreCompressedTest.cs</p>
+
+<p>An_answer_of_marked_fields_only_is_sent_compressed</p>
+
+<pre><code>Gzip is not offered to a client that accepts nothing else
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A change and a question that cannot be read are posted by a client that accepts Brotli
+</code></pre>
+
+<pre><code>Both are answered as they are
+</code></pre>
+
+<pre><code>The answer to a change never gives a secret away by its size
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/OnlyMarkedAnswersAreCompressedTest.cs</p>
+
+<p>A_change_or_a_question_that_cannot_be_read_is_answered_uncompressed</p>
+
+<pre><code>A subscription is compressed; the schema has none
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A question of marked fields only is posted with compression switched off, and by a client that accepts no encoding
+</code></pre>
+
+<pre><code>The metrics are answered as they are
+</code></pre>
+
+<pre><code>The operator&#x27;s switch and what the client can read keep counting
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/OnlyMarkedAnswersAreCompressedTest.cs</p>
+
+<p>Marked_fields_are_sent_as_they_are_when_compression_is_off_or_not_accepted</p>
+
+<pre><code>The never-compress mark of an endpoint is overruled
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The throughput chart is given only a unit and a range, for a leaf unit and an upper unit, and a bar is opened
+</code></pre>
+
+<pre><code>A bar per day with the heights of the sample, and the list of that day with the columns it has on the tab
+</code></pre>
+
+<pre><code>The chart works in any place that knows a unit and a range
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/ThroughputOutsideTheTab.test.tsx</p>
+
+<p>draws a bar per day for %s and opens the items behind a bar</p>
+
+<pre><code>A bar is drawn in the wrong place on the screen; the drawing library is stood in for
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The days, the unit or the filter change while an answer is still on its way
+</code></pre>
+
+<pre><code>The chart keeps waiting and never shows the late answer as the current one
+</code></pre>
+
+<pre><code>Nobody reads the numbers of another range or unit by mistake
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/ThroughputOutsideTheTab.test.tsx</p>
+
+<p>never shows an answer that arrives for %s the reader has left</p>
+
+<pre><code>The unit is updated on the server while the chart is open
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>On the Metrics tab the range changes twice and the first new answer arrives last, and a category is opened again after the range changed
+</code></pre>
+
+<pre><code>The older chart stays dimmed under a spinner until the answer for the range on screen arrives
+</code></pre>
+
+<pre><code>The reader always sees which chart is still behind
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabThroughput.test.tsx</p>
+
+<p>keeps the older chart dimmed while the new range is on its way and never shows a late answer</p>
+
+<pre><code>The dates typed by hand behave differently from the presets
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The read of arrivals fails on the Metrics tab, and the reader leaves the category and comes back
+</code></pre>
+
+<pre><code>Arrivals says it could not be loaded, throughput still shows, and nothing is asked again
+</code></pre>
+
+<pre><code>One failed answer does not take the other charts away
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabThroughput.test.tsx</p>
+
+<p>only the charts that need a failed answer say so, and coming back to them does not ask again</p>
+
+<pre><code>Nothing is said when the server refuses instead of failing
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The Metrics tab of a leaf unit and of an upper unit is opened and both categories are visited twice
+</code></pre>
+
+<pre><code>Throughput, arrivals and both comparisons are each asked once over GraphQL for that unit and never over REST
+</code></pre>
+
+<pre><code>Moving the charts makes the tab no slower
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabThroughput.test.tsx</p>
+
+<p>asks each answer of %s once, however many charts need it and however often a category is opened</p>
+
+<pre><code>A chart outside these two categories asks again
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>The rows of the metrics addresses are read
+</code></pre>
+
+<pre><code>Every field as before
+</code></pre>
+
+<pre><code>Clients of the REST addresses notice nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/WorkItemDtoTests.cs</p>
+
+<p>WorkItemDtoTests</p>
+
+<pre><code>An address answers rows of other items; the tests of the controllers show that
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A leaf unit&#x27;s items are read for a range in which one item is on two days
+</code></pre>
+
+<pre><code>The item is listed once and counted on each day
+</code></pre>
+
+<pre><code>The total counts days as it always did, and the list has no doubles
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ItemsPerDayReaderTest.cs</p>
+
+<p>An_item_open_on_two_days_is_listed_once_and_counts_on_each_day</p>
+
+<pre><code>The item is on three days or more
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Alex asks a unit that also holds an item closed before the range and one still open
+</code></pre>
+
+<pre><code>The answers are the committed sample, in which neither is listed among the finished items
+</code></pre>
+
+<pre><code>A list holds only what its bars count
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ThroughputAndArrivalsOverGraphQlTest.cs</p>
+
+<p>The_answers_are_the_sample_the_charts_are_tested_with</p>
+
+<pre><code>The sample and the server are changed together in the wrong way
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The schema the code builds is walked field by field
+</code></pre>
+
+<pre><code>Every field of the query, the unit and the changes says how access to it is checked
+</code></pre>
+
+<pre><code>No new field opens a unit by accident
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs</p>
+
+<p>EveryFieldOfTheProductionSchemaDeclaresItsAccess</p>
+
+<pre><code>A field declares the wrong right
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>The types of the metrics application are read
+</code></pre>
+
+<pre><code>None reaches an address, the database or an adapter type
+</code></pre>
+
+<pre><code>REST and GraphQL keep reading one answer
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsApplicationOutboundArchUnitTest.cs</p>
+
+<p>TheModuleApplication_DependsOnNoEntityFrameworkCoreDataAdaptersOrApiType</p>
+
+<pre><code>A type outside the application crosses the boundary
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The committed schema is compared with the one the code builds
+</code></pre>
+
+<pre><code>They are the same
+</code></pre>
+
+<pre><code>The page is built against what the server answers
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs</p>
+
+<p>The_committed_schema_is_the_schema_the_code_builds</p>
+
+<pre><code>Both miss a field that was promised
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

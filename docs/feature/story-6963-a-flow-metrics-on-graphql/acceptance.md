@@ -2,7 +2,643 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+```text
+Alex asks both views of throughput, arrivals and both comparisons of a leaf unit and of an upper unit in one request, for ten days, for one day and for days without items
+```
+
+```text
+The same totals, days, items, blackout days and comparisons as the REST answers of the same unit and range, each item listed once, and the sample the charts are tested with
+```
+
+```text
+The numbers and lists stay the same when the page asks GraphQL instead of REST
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/ThroughputAndArrivalsOverGraphQlTest\.cs
+
+A\_unit\_is\_answered\_what\_REST\_answers\_for\_the\_same\_range
+
+```text
+REST and GraphQL are wrong in the same way; the committed sample then shows it for the ten days
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P1
+
+```text
+Alex asks everything of two leaf units and an upper unit in one request
+```
+
+```text
+No refusal, and every unit gets the answer it has alone
+```
+
+```text
+A page with several units loads completely
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/ThroughputAndArrivalsOverGraphQlTest\.cs
+
+Several\_units\_with\_every\_answer\_at\_once\_are\_answered\_completely
+
+```text
+Fields share state in a way that only fails under real parallel load
+```
+
+###### Obligations
+
 None.
+
+##### Covers
+
+P2
+
+```text
+Ines asks for a unit she may not read, before and after it is stored, with a good range and with a reversed one
+```
+
+```text
+The same whole answer each time, refused as not allowed and without a number
+```
+
+```text
+A stranger learns neither the numbers nor whether the unit exists
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/ThroughputAndArrivalsOverGraphQlTest\.cs
+
+Somebody\_without\_the\_right\_learns\_neither\_a\_number\_nor\_whether\_the\_unit\_exists
+
+```text
+The time an answer takes differs between a stored and a missing unit
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P2
+
+```text
+Alex, who may read every unit, asks for a number that only another level has
+```
+
+```text
+Refused as not found
+```
+
+```text
+A reader is told that the unit is not there instead of seeing the numbers of another
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/ThroughputAndArrivalsOverGraphQlTest\.cs
+
+A\_reader\_of\_every\_unit\_is\_told\_that\_a\_unit\_is\_not\_on\_that\_level
+
+```text
+The unit is stored but its connection is gone
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Alex asks a unit he may read for a range that starts after it ends
+```
+
+```text
+Refused once as an invalid request, with the sentence REST answers
+```
+
+```text
+A reversed range never reads as nothing finished
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/ThroughputAndArrivalsOverGraphQlTest\.cs
+
+A\_range\_that\_starts\_after\_it\_ends\_is\_refused\_the\_way\_REST\_refuses\_it
+
+```text
+The refusal is logged as an error of the server
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+Questions of marked fields only, and the same with one field without the mark on the query, on the unit, on an item and inside a fragment, are posted by a client that accepts Brotli
+```
+
+```text
+Only the fully marked answer is sent as Brotli and reads the same unpacked; every other one is sent as it is
+```
+
+```text
+The metrics load faster and no secret can be guessed from the size of an answer
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/OnlyMarkedAnswersAreCompressedTest\.cs
+
+One\_field\_without\_the\_mark\_keeps\_the\_whole\_answer\_uncompressed
+
+```text
+The unmarked field stands in an operation of the document that is not run
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P8
+
+```text
+A question of marked fields only is posted by a client that accepts Brotli
+```
+
+```text
+The answer is sent as Brotli and holds the metrics
+```
+
+```text
+The metrics load faster on a slow connection
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/OnlyMarkedAnswersAreCompressedTest\.cs
+
+An\_answer\_of\_marked\_fields\_only\_is\_sent\_compressed
+
+```text
+Gzip is not offered to a client that accepts nothing else
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+A change and a question that cannot be read are posted by a client that accepts Brotli
+```
+
+```text
+Both are answered as they are
+```
+
+```text
+The answer to a change never gives a secret away by its size
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/OnlyMarkedAnswersAreCompressedTest\.cs
+
+A\_change\_or\_a\_question\_that\_cannot\_be\_read\_is\_answered\_uncompressed
+
+```text
+A subscription is compressed; the schema has none
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P8
+
+```text
+A question of marked fields only is posted with compression switched off, and by a client that accepts no encoding
+```
+
+```text
+The metrics are answered as they are
+```
+
+```text
+The operator's switch and what the client can read keep counting
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/OnlyMarkedAnswersAreCompressedTest\.cs
+
+Marked\_fields\_are\_sent\_as\_they\_are\_when\_compression\_is\_off\_or\_not\_accepted
+
+```text
+The never-compress mark of an endpoint is overruled
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P6
+
+```text
+The throughput chart is given only a unit and a range, for a leaf unit and an upper unit, and a bar is opened
+```
+
+```text
+A bar per day with the heights of the sample, and the list of that day with the columns it has on the tab
+```
+
+```text
+The chart works in any place that knows a unit and a range
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/ThroughputOutsideTheTab\.test\.tsx
+
+draws a bar per day for \%s and opens the items behind a bar
+
+```text
+A bar is drawn in the wrong place on the screen; the drawing library is stood in for
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+The days, the unit or the filter change while an answer is still on its way
+```
+
+```text
+The chart keeps waiting and never shows the late answer as the current one
+```
+
+```text
+Nobody reads the numbers of another range or unit by mistake
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/ThroughputOutsideTheTab\.test\.tsx
+
+never shows an answer that arrives for \%s the reader has left
+
+```text
+The unit is updated on the server while the chart is open
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P5
+
+```text
+On the Metrics tab the range changes twice and the first new answer arrives last, and a category is opened again after the range changed
+```
+
+```text
+The older chart stays dimmed under a spinner until the answer for the range on screen arrives
+```
+
+```text
+The reader always sees which chart is still behind
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabThroughput\.test\.tsx
+
+keeps the older chart dimmed while the new range is on its way and never shows a late answer
+
+```text
+The dates typed by hand behave differently from the presets
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+The read of arrivals fails on the Metrics tab, and the reader leaves the category and comes back
+```
+
+```text
+Arrivals says it could not be loaded, throughput still shows, and nothing is asked again
+```
+
+```text
+One failed answer does not take the other charts away
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabThroughput\.test\.tsx
+
+only the charts that need a failed answer say so\, and coming back to them does not ask again
+
+```text
+Nothing is said when the server refuses instead of failing
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The Metrics tab of a leaf unit and of an upper unit is opened and both categories are visited twice
+```
+
+```text
+Throughput, arrivals and both comparisons are each asked once over GraphQL for that unit and never over REST
+```
+
+```text
+Moving the charts makes the tab no slower
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabThroughput\.test\.tsx
+
+asks each answer of \%s once\, however many charts need it and however often a category is opened
+
+```text
+A chart outside these two categories asks again
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The rows of the metrics addresses are read
+```
+
+```text
+Every field as before
+```
+
+```text
+Clients of the REST addresses notice nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/WorkItemDtoTests\.cs
+
+WorkItemDtoTests
+
+```text
+An address answers rows of other items; the tests of the controllers show that
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A leaf unit's items are read for a range in which one item is on two days
+```
+
+```text
+The item is listed once and counted on each day
+```
+
+```text
+The total counts days as it always did, and the list has no doubles
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ItemsPerDayReaderTest\.cs
+
+An\_item\_open\_on\_two\_days\_is\_listed\_once\_and\_counts\_on\_each\_day
+
+```text
+The item is on three days or more
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+Alex asks a unit that also holds an item closed before the range and one still open
+```
+
+```text
+The answers are the committed sample, in which neither is listed among the finished items
+```
+
+```text
+A list holds only what its bars count
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/ThroughputAndArrivalsOverGraphQlTest\.cs
+
+The\_answers\_are\_the\_sample\_the\_charts\_are\_tested\_with
+
+```text
+The sample and the server are changed together in the wrong way
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The schema the code builds is walked field by field
+```
+
+```text
+Every field of the query, the unit and the changes says how access to it is checked
+```
+
+```text
+No new field opens a unit by accident
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/EveryActionDeclaresItsAccessArchitectureTest\.cs
+
+EveryFieldOfTheProductionSchemaDeclaresItsAccess
+
+```text
+A field declares the wrong right
+```
+
+###### Obligations
+
+
+##### Covers
+
+P9
+
+```text
+The types of the metrics application are read
+```
+
+```text
+None reaches an address, the database or an adapter type
+```
+
+```text
+REST and GraphQL keep reading one answer
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FlowMetricsApplicationOutboundArchUnitTest\.cs
+
+TheModuleApplication\_DependsOnNoEntityFrameworkCoreDataAdaptersOrApiType
+
+```text
+A type outside the application crosses the boundary
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The committed schema is compared with the one the code builds
+```
+
+```text
+They are the same
+```
+
+```text
+The page is built against what the server answers
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/CommittedGraphQlSchemaTest\.cs
+
+The\_committed\_schema\_is\_the\_schema\_the\_code\_builds
+
+```text
+Both miss a field that was promised
+```
+
+###### Obligations
+
 
 ## Expectations
 
