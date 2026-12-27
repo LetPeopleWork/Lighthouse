@@ -3,7 +3,8 @@
 "B": 4,
 "C": 2,
 "D": 17,
-"F": 485,
+"E": 14,
+"F": 513,
 "K": 12,
 "L": 5,
 "P": 9,
@@ -5769,6 +5770,122 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F487",
+"promises": [
+"P1"
+],
+"text": "F486"
+},
+{
+"id": "E2",
+"lacuna": "F489",
+"promises": [
+"P1"
+],
+"text": "F488"
+},
+{
+"id": "E3",
+"lacuna": "F491",
+"promises": [
+"P1"
+],
+"text": "F490"
+},
+{
+"id": "E4",
+"lacuna": "F493",
+"promises": [
+"P1"
+],
+"text": "F492"
+},
+{
+"id": "E5",
+"lacuna": "F495",
+"promises": [
+"P2"
+],
+"text": "F494"
+},
+{
+"id": "E6",
+"lacuna": "F497",
+"promises": [
+"P2"
+],
+"text": "F496"
+},
+{
+"id": "E7",
+"lacuna": "F499",
+"promises": [
+"P3"
+],
+"text": "F498"
+},
+{
+"id": "E8",
+"lacuna": "F501",
+"promises": [
+"P4"
+],
+"text": "F500"
+},
+{
+"id": "E9",
+"lacuna": "F503",
+"promises": [
+"P5"
+],
+"text": "F502"
+},
+{
+"id": "E10",
+"lacuna": "F505",
+"promises": [
+"P6"
+],
+"text": "F504"
+},
+{
+"id": "E11",
+"lacuna": "F507",
+"promises": [
+"P7"
+],
+"text": "F506"
+},
+{
+"id": "E12",
+"lacuna": "F509",
+"promises": [
+"P8"
+],
+"text": "F508"
+},
+{
+"id": "E13",
+"lacuna": "F511",
+"promises": [
+"P8"
+],
+"text": "F510"
+},
+{
+"id": "E14",
+"lacuna": "F513",
+"promises": [
+"P9"
+],
+"text": "F512"
+}
+]
+},
 "facts": {
 "F1": "Flow metrics move to GraphQL. Dashboards and reports: each chart declares the fields it needs, so that a report can reuse it. The module's frontend code lives in its own folder and uses the generated types; its hand-written API models and REST service go away. Its queries and mutations, with its own schema types and real enums, live in the backend module. Its non-HTTP logic leaves the controllers and DTOs first. Its REST endpoints are marked deprecated. (Part A of two: the chart groups A1 to A4. Part B moves the remaining charts, removes the old service and marks the REST addresses deprecated.)",
 "F10": "A GraphQL answer is sent compressed only when every field asked for is marked as safe to compress. An answer with an unmarked field, and the answer of a change, is never compressed",
@@ -6198,10 +6315,38 @@
 "F483": "New in this feature: S1 creates the file, this slice extends that one and makes no second. Rows for the ids of a chart's points",
 "F484": "New in this feature: S2 creates the file, this slice extends that one and makes no second. Rating from the new read",
 "F485": "IOutlookForReader.Of(caller, features with their outlook, cancellation) answers per Feature the names the reader may see and the reasons with their counts. API implements it. The field takes the caller from RequestCaller of the request's services, because its own services do not know who asks, and hands the caller on; the port itself comes from the field's own services, so two lists asked in one request share no database context. RequestCaller is in Access's Contracts, which adds the edge Access to Forecasting to ADR-270 and ARCHITECTURE.md in this slice. A name the reader may not know is counted and not named, as today.",
+"F486": "For a unit on every level that has them, the throughput and arrivals charts and tiles moved in this part show the same numbers as before.",
+"F487": "Comparing a few units and ranges does not show every data shape or range; rendered text does not show how a chart looks on screen.",
+"F488": "For a unit on every level that has them, the moved charts and tiles for WIP over time, items in progress, Total Work Item Age and predictability show the same numbers as before.",
+"F489": "Only the observed units, ranges and days are compared; values shown only on hover or drill-in may not appear in rendered text.",
 "F49": "Flow metrics reaches no type of Forecasting and its Application reaches no API, EF Core, Data or adapter type. No new constructor or method suppresses the rule on too many parameters; a class is split instead and parameters are not bundled.",
+"F490": "For a unit on every level that has them, the moved charts and tiles for Cycle Time, Work Item Age and the share within the SLE show the same numbers as before.",
+"F491": "Only the observed units and ranges are compared; values shown only on hover or drill-in may not appear in rendered text.",
+"F492": "For a unit on every level that has them, the moved process behaviour charts and charts over time show the same numbers as before.",
+"F493": "Only the observed units and ranges are compared; limits and points drawn only as graphics may not appear in rendered text.",
+"F494": "Over GraphQL, someone who may not read a unit and asks for its flow metrics gets 'not allowed' and no numbers, the same whether or not the unit exists.",
+"F495": "Only the tried users, levels, unit numbers and metric fields are seen, not every combination.",
+"F496": "Over GraphQL, someone who may read and asks for flow metrics of a unit number that does not exist on the named level gets 'not found'.",
+"F497": "Only the tried levels, unit numbers and metric fields are seen.",
+"F498": "Over GraphQL, a flow metrics request with a range whose start is after its end is refused as an invalid request and returns no numbers.",
+"F499": "Only the tried metric fields and levels are seen, not every one.",
 "F5": "Over GraphQL a range whose start is after its end is refused as an invalid request, and no numbers are returned",
 "F50": "New backend tests start no web host and no container and select no connector category. No nWave scenario tag is written into code. Each test must fail for a real defect.",
+"F500": "When the data of one moved chart cannot be loaded, that chart says so as it does today and the other charts still show.",
+"F501": "A failure has to be provoked; if only the project's own tests can provoke it, a person at the screen has not been observed, and each chart is not failed in turn.",
+"F502": "When the unit or the range changes, a moved chart never shows the answer for the earlier unit or range as if it were current.",
+"F503": "Nobody changes the unit or range in a browser; the moment between change and answer on a slow connection is visible only to a person at the screen, and late answers are hard to provoke.",
+"F504": "A moved chart other than the aging chart and the WIP tile shows its data outside the Metrics tab when it is given only a unit and a range.",
+"F505": "There may be no screen outside the Metrics tab where an observer can place a chart; then only the project's own tests can show this, and not necessarily for every moved chart.",
+"F506": "A request for a metric that the unit's level does not have is answered as 'not available on this level', which differs from the empty list given for nothing in the range.",
+"F507": "Only the tried metrics and levels are seen; how a chart on screen presents the two answers is not part of this row.",
+"F508": "A GraphQL answer to a request that asks for at least one field not marked as safe to compress is not sent compressed, so an answer is compressed only when every field asked for is marked.",
+"F509": "A user cannot see which fields are marked; only tried field combinations are observed, and compression is visible in response headers, not on screen.",
 "F51": "A chart that moved has no switch back to REST. BacktestForecaster, the forecast inputs of the forecast view, SLE risk, blocked items, time per state and feature sizes stay on REST until part B. Reports read frozen numbers and read none of these addresses.",
+"F510": "The answer to a GraphQL change is never sent compressed.",
+"F511": "Only the changes that are tried are observed, and compression is visible in response headers, not on screen.",
+"F512": "The REST addresses of the metrics answer as before.",
+"F513": "Only the tried addresses, parameters, users and units are compared with earlier answers, not every one.",
 "F52": "New code comments state a reason in plain words and cite no story, decision or ADR number.",
 "F53": "The code builds the schema; the committed file is rewritten from it in the same commit",
 "F54": "Types are generated from the file; the new scalar DateTime is mapped to string",

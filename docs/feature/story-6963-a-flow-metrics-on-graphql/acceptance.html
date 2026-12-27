@@ -160,6 +160,262 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>For a unit on every level that has them, the throughput and arrivals charts and tiles moved in this part show the same numbers as before.
+</code></pre>
+
+<pre><code>Comparing a few units and ranges does not show every data shape or range; rendered text does not show how a chart looks on screen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>For a unit on every level that has them, the moved charts and tiles for WIP over time, items in progress, Total Work Item Age and predictability show the same numbers as before.
+</code></pre>
+
+<pre><code>Only the observed units, ranges and days are compared; values shown only on hover or drill-in may not appear in rendered text.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>For a unit on every level that has them, the moved charts and tiles for Cycle Time, Work Item Age and the share within the SLE show the same numbers as before.
+</code></pre>
+
+<pre><code>Only the observed units and ranges are compared; values shown only on hover or drill-in may not appear in rendered text.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>For a unit on every level that has them, the moved process behaviour charts and charts over time show the same numbers as before.
+</code></pre>
+
+<pre><code>Only the observed units and ranges are compared; limits and points drawn only as graphics may not appear in rendered text.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Over GraphQL, someone who may not read a unit and asks for its flow metrics gets &#x27;not allowed&#x27; and no numbers, the same whether or not the unit exists.
+</code></pre>
+
+<pre><code>Only the tried users, levels, unit numbers and metric fields are seen, not every combination.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Over GraphQL, someone who may read and asks for flow metrics of a unit number that does not exist on the named level gets &#x27;not found&#x27;.
+</code></pre>
+
+<pre><code>Only the tried levels, unit numbers and metric fields are seen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>Over GraphQL, a flow metrics request with a range whose start is after its end is refused as an invalid request and returns no numbers.
+</code></pre>
+
+<pre><code>Only the tried metric fields and levels are seen, not every one.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>When the data of one moved chart cannot be loaded, that chart says so as it does today and the other charts still show.
+</code></pre>
+
+<pre><code>A failure has to be provoked; if only the project&#x27;s own tests can provoke it, a person at the screen has not been observed, and each chart is not failed in turn.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>When the unit or the range changes, a moved chart never shows the answer for the earlier unit or range as if it were current.
+</code></pre>
+
+<pre><code>Nobody changes the unit or range in a browser; the moment between change and answer on a slow connection is visible only to a person at the screen, and late answers are hard to provoke.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E10</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>A moved chart other than the aging chart and the WIP tile shows its data outside the Metrics tab when it is given only a unit and a range.
+</code></pre>
+
+<pre><code>There may be no screen outside the Metrics tab where an observer can place a chart; then only the project&#x27;s own tests can show this, and not necessarily for every moved chart.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E11</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>A request for a metric that the unit&#x27;s level does not have is answered as &#x27;not available on this level&#x27;, which differs from the empty list given for nothing in the range.
+</code></pre>
+
+<pre><code>Only the tried metrics and levels are seen; how a chart on screen presents the two answers is not part of this row.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E12</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>A GraphQL answer to a request that asks for at least one field not marked as safe to compress is not sent compressed, so an answer is compressed only when every field asked for is marked.
+</code></pre>
+
+<pre><code>A user cannot see which fields are marked; only tried field combinations are observed, and compression is visible in response headers, not on screen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E13</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>The answer to a GraphQL change is never sent compressed.
+</code></pre>
+
+<pre><code>Only the changes that are tried are observed, and compression is visible in response headers, not on screen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E14</h4>
+
+<h5>Promises</h5>
+
+<p>P9</p>
+
+<pre><code>The REST addresses of the metrics answer as before.
+</code></pre>
+
+<pre><code>Only the tried addresses, parameters, users and units are compared with earlier answers, not every one.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
