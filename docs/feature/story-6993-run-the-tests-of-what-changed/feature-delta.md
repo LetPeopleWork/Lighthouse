@@ -12,6 +12,7 @@ ADO Story #6993, tagged Continuous Improvement, no parent Epic. Size: M. Behavio
 | M4 | The command does not choose tests by module. A changed production file runs the whole fast set. Choosing by module would save 1 to 1.5 minutes on one change in ten. If the modules become assemblies of their own later, that brings the separation of their tests, with the acceptance tests most likely in an assembly of their own. This replaces that part of the Story. | 2026-12-27 |
 | M5 | A test helper used only inside its own folder runs that folder. A helper used outside its folder runs the whole fast set. This makes M1 exact. | 2026-12-27 |
 | M6 | A filter that matches no test fails, for every `dotnet test` run of the project. | 2026-12-27 |
+| M7 | The design and its slices are approved. | 2026-12-27 |
 
 ## DISCUSS (2026-12-27)
 
@@ -51,8 +52,8 @@ The last 999 backend commits, as a stand-in for working changes:
 | P5 | Only tests changed: the changed test classes run; a shared helper runs the whole fast set (M1). | Confirmed |
 | P6 | It prints which tests it chose, and why. | Confirmed (Story, M4) |
 | P7 | It reaches no real tracker and starts no web host and no container. | Confirmed (Story) |
-| P8 | A changed test that is outside the fast set is named as not run, never left out silently. | Proposed |
-| P9 | A file the command cannot place, or a choice that matches no test, never looks like a pass. | Proposed |
+| P8 | A changed test that is outside the fast set is named as not run, never left out silently. | Confirmed (M7) |
+| P9 | A file the command cannot place, or a choice that matches no test, never looks like a pass. | Confirmed (M7) |
 | P10 | One repository variable set to `off` skips all test-time tracking in CI, and the tests still run. Unset, everything works as today (M3). | Confirmed |
 
 What P10 covers: in the backend and the frontend job, the steps that extract, upload and check the timings; the job
@@ -333,3 +334,16 @@ line for the switch.
 | New tests | No web host, no container, no slow test. |
 | Context map | N/A, as in DISCUSS. |
 | New external calls, production code | None |
+
+## DEVOPS (2026-12-27)
+
+| Question | Answer |
+|---|---|
+| Usage-data event | N/A, because users see nothing. |
+| Production, deployment, migration of data | None |
+| CI change 1 | The checks of the choice run in `ci_changes.yml`, and `Scripts/test-selection/**` starts CI. |
+| CI change 2 | The variable `LIGHTHOUSE_TEST_TIMINGS`. The maintainer sets it in the GitHub repository settings. Unset means on. |
+| CI change 3 | A `dotnet test` run that matches no test fails. |
+| Risk | A job that matched no test without anyone noticing turns red. That is wanted. |
+| Undo | Revert the commits, or remove the variable. |
+| What to watch | The first CI run after S1, and the first run with the switch set to `off`. |

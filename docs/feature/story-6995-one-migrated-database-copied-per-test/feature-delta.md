@@ -1,6 +1,6 @@
 # Story 6995: container tests copy one migrated database
 
-ADO Story #6995, tagged Continuous Improvement, no parent Epic. Size: M. Behaviour-free; test code only.
+ADO Story #6995, tagged Continuous Improvement, no parent Epic. Size: M. Test code only, with one small product fix (M4).
 
 ## Maintainer decisions
 
@@ -9,6 +9,10 @@ ADO Story #6995, tagged Continuous Improvement, no parent Epic. Size: M. Behavio
 | M1 | A database a test copies is built by running the migrations, not from the model. Enforcing the migrations matters. | 2026-12-27 |
 | M2 | There is one SQLite template, not two. `TestDatabaseTemplate` is built by the migrations, and every test that copies a template uses it, the fast tests included. The `EnsureCreated` build of the template goes away. | 2026-12-27 |
 | M3 | A last, separate slice looks at the tests with a web host that delete their copy of the template and rebuild the database from the model. They keep the copy, unless a test rebuilds on purpose. | 2026-12-27 |
+| M4 | The default data freshness is 240 minutes everywhere, on SQLite and on Postgres. It is fixed in this Story, without a Bug of its own. This is the answer to D1. | 2026-12-27 |
+| M5 | The nine classes that are named after a migration but only check the finished schema may copy. This is the answer to D2 and makes P3 exact. | 2026-12-27 |
+| M6 | No test is dropped in this Story, also where `CLAUDE.md` would allow it. This is the answer to D3. | 2026-12-27 |
+| M7 | The design and its slices are approved. | 2026-12-27 |
 
 ## DISCUSS (2026-12-27)
 
@@ -52,7 +56,8 @@ The counts differ from the Story because this one takes every test of such a cla
 | P4 | Tests that stop, restart or change the settings of the server keep a container of their own. | Confirmed (Story) |
 | P5 | Every copied database comes from the migrations (M1, M2). | Confirmed |
 | P6 | A changed migration never meets a template from an earlier build, also when the model stays the same. Today's file name carries a hash of the model only. | Proposed |
-| P7 | No production code changes. | Confirmed (Story) |
+| P7 | No production code changes, except the default data freshness (M4). | Confirmed (Story, M4) |
+| P8 | A new installation starts at 240 minutes of data freshness on each level, on both databases. A level added later starts at 240 too. Values that are already stored do not change. | Confirmed (M4) |
 
 ### Slices (proposed; DESIGN settles them)
 
@@ -111,6 +116,8 @@ Web host tests: empty file + build from model  Web host tests: a copy of the tem
 ```
 
 ### Decisions for the maintainer
+
+All three are answered: see M4, M5 and M6 at the top. D1 is fixed in this Story and not in a Bug.
 
 | # | Question | Recommendation |
 |---|---|---|
@@ -303,11 +310,14 @@ the others only which call sits in which set-up or tear-down. The gain is mostly
 
 | Slice | What it delivers | Fails first | Risk |
 |---|---|---|---|
-| S1 | One SQLite template, built by the migrations | A new test: nothing is pending in the template. A new test: another migrations file with the same model gives another name | The nine tests above; D1 |
+| S1 | First, in a commit of its own: the default data freshness is 240 (M4). Then one SQLite template, built by the migrations | `OneFreshnessValueTest` with 240 for a new installation. A new test: nothing is pending in the template. A new test: another migrations file with the same model gives another name | The nine tests above |
 | S2 | One Postgres server for the run | The guard with an empty list names every file that starts a server | A server that does not start fails all 291 tests, not one class. Connections |
 | S3 | Postgres copies, and SQLite copies in the container classes and in the nine tests without a container (below) | A new guard names every file that migrates without a reason | A test that needed an empty table. Low, because these tests ran on migrated databases before |
 | S4 | Tests with a web host start from the copy (M3) | The same guard: a file that uses the web host factory may not call `EnsureCreated` | Nine more rows in `AppSettings` and new defaults. Not tried yet |
 
+- The fix of M4 (read, not tried): `DataFreshness.NewInstallDefaultMinutes` goes from 300 to 240. The same value is the default of a level that
+  is added later. `OneFreshnessValueTest` names 300 in its comment, its check and its message. ADR-008 is checked for the old number.
+  `docs/settings/refresh.md` says 240 already. Values that are stored stay, so an existing Postgres installation keeps 300 until someone changes it.
 - Order: S2 now comes before the copies. Then there is one Postgres template, and not one for each class. S2 does not need S1. S3 needs S1 and S2. S4 needs S1.
 - Each slice is at most a day. Moves and edits are separate commits. In S2 and S3, one commit holds the helper and its tests, the next ones the classes.
 - S3 also covers these tests, which migrate a SQLite file but only need the newest schema: `PublishedKeySecretCountTests`,
@@ -385,3 +395,17 @@ shorter by less than the sum. Only the runs after S3 will tell.
 - Times on the CI machine, and its free disk space.
 - Windows: copying, deleting old templates.
 - Why one mixed batch of new databases took 17.7 s.
+
+## DEVOPS (2026-12-27)
+
+| Question | Answer |
+|---|---|
+| Usage-data event | N/A, because the test change is not visible to users, and the fix corrects a default and adds nothing to use. |
+| Production, deployment, migration of data | No migration and no new setting. The fix changes a default for new installations and for levels added later. |
+| Undo | Revert the commits. Installations created in between keep the value they stored. |
+| CI workflow files | No change planned. |
+| CI risk 1: one Postgres server for all container tests | A failed start fails all 291 tests. The message must name the start of the server as the cause. |
+| CI risk 2: connections | `max_connections=500` and a short idle time for pooled connections, as in DESIGN. |
+| CI risk 3: disk | About 3 GB of databases. The first CI run after S3 checks the free space; if it is short, each class drops its databases. |
+| What to watch | The CI step "Test Backend", three runs before and three after. The test-time tracking stays on until then. |
+| Order with Story 6993 | Independent. Only the switch of Story 6993 is set to `off` after this proof. |
