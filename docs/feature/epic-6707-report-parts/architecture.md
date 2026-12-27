@@ -112,6 +112,20 @@ The notes choice is off for existing and new reports; once it is on, author name
 The sketches of the step, the header's warning and the notes in the PDF are approved as drawn in feature-delta.md (maintainer, 2026-12-26)
 ```
 
+#### K10
+
+```text
+The Sections step has a line between sections and puts a section's numbers close beside its name, the move buttons at the right; no boxes and no chips (maintainer, 2026-12-26)
+```
+Governed slices: S2
+
+#### K11
+
+```text
+The warning about hidden numbers never names Arrivals: only its gap counts as better or worse, and the gap is always shown (maintainer, 2026-12-26)
+```
+Governed slices: S1, S2
+
 ### Reuse
 
 ReportSections
@@ -1724,7 +1738,7 @@ Backend: documents of the test's own sent to the in-process schema (reportTempla
 ```
 
 ```text
-Created and bulk-created reports hold the starting numbers 85th/50th, total/per day, median/max, median/max and Arrivals without settings; a chosen set is answered and drawn alone; an edit by name and shown list keeps sections, unknown metric, section, number and notes choice; an old report answers and draws every number in catalogue order; each of the four refusals gives its reason and changes nothing; an outdated save is refused. The step says 'Choose at least one number' at the group and cannot be completed; the header groups by shown numbers and says 'Not shown, but got worse: WIP (Average)' only when it is so.
+Created and bulk-created reports hold the starting numbers 85th/50th, total/per day, median/max, median/max and Arrivals without settings (until S2); a chosen set is answered and drawn alone; an edit by name and shown list keeps sections, unknown metric, section, number and notes choice; an old report answers and draws every number in catalogue order; each of the four refusals gives its reason and changes nothing; an outdated save is refused. The step says 'Choose at least one number' at the group and cannot be completed; the header groups by shown numbers and says 'Not shown, but got worse: WIP (Average)' only when it is so.
 ```
 
 ```text
@@ -1772,7 +1786,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "FullyQualified
 ##### Decisions
 
 ```text
-Schema, answers: Report.sections: [ReportSection!]!; ReportSection { id: String! metricSettings: ReportMetricSettings }; ReportMetricSettings { numbers: [String!]! }; metricSettings is null for Arrivals. ReportTemplateMetric gains numbers: [String!]! and startingNumbers: [String!]! (both empty for Arrivals). ReportCreationTemplate gains metrics: [ReportTemplateMetric!]!, one entry per known metric, beside metricKeys, which stays split by the old owner kind. Ids and numbers are text, so a later version's word passes. The stored member kind is not in the schema: nothing uses it yet.
+Schema, answers: Report.sections: [ReportSection!]!; ReportSection { id: String! metricSettings: ReportMetricSettings }; ReportMetricSettings { numbers: [String!]! }; until S2 metricSettings is null for Arrivals. ReportTemplateMetric gains numbers: [String!]! and startingNumbers: [String!]! (until S2 both empty for Arrivals). ReportCreationTemplate gains metrics: [ReportTemplateMetric!]!, one entry per known metric, beside metricKeys, which stays split by the old owner kind. Ids and numbers are text, so a later version's word passes. The stored member kind is not in the schema: nothing uses it yet.
 ```
 
 ```text
@@ -1784,7 +1798,7 @@ Cost: the limit per request is 1000 (HotChocolate's default; the module sets non
 ```
 
 ```text
-Rules at the edges, owned by ReportSections. A shown section that offers numbers and names none: no-number-shown. A hidden section may name none; it is stored so and reads as all. Arrivals named with numbers, or a number the metric does not offer: unknown-number. A section id this version does not know, asked by a caller: unknown-section. The same id twice: duplicate-section. The same number twice in one section counts once. Shown rules (no-metric-shown, unknown-metric, duplicate-metric, metric-not-captured) are checked first and unchanged.
+Rules at the edges, owned by ReportSections. A shown section that offers numbers and names none: no-number-shown. A hidden section may name none; it is stored so and reads as all. Until S2 Arrivals named with numbers is refused too. A number the metric does not offer: unknown-number. A section id this version does not know, asked by a caller: unknown-section. The same id twice: duplicate-section. The same number twice in one section counts once. Shown rules (no-metric-shown, unknown-metric, duplicate-metric, metric-not-captured) are checked first and unchanged.
 ```
 
 ```text
@@ -2133,22 +2147,6 @@ Extend
 One move.
 ```
 
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/thenAndNowDraft\.ts
-
-Extend
-
-```text
-moveSection.
-```
-
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/thenAndNowDraft\.test\.ts
-
-Extend
-
-```text
-Moves, edges, hidden sections.
-```
-
 docs\/reports\/thenandnow\.md
 
 Extend
@@ -2157,18 +2155,185 @@ Extend
 Order of sections.
 ```
 
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/sectionsDraft\.ts
+
+Extend
+
+```text
+moveSection and listedMetricsOf.
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/sectionsDraft\.test\.ts
+
+Extend
+
+```text
+Moves, edges, hidden sections.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/Metrics\/ArrivalsReportMetric\.cs
+
+Extend
+
+```text
+Offers total and perDay.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/OfferedSection\.cs
+
+Extend
+
+```text
+Drop HasAChoice and WithoutAChoice.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/ReportSection\.cs
+
+Extend
+
+```text
+Drop HasAChoice.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/ReportSections\.cs
+
+Extend
+
+```text
+Drop the two choiceless branches.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/ReportSectionDetails\.cs
+
+Extend
+
+```text
+Always fills metricSettings.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/ReportTemplatesDetails\.cs
+
+Extend
+
+```text
+Fallback offer with empty lists.
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/reportPanelRegistry\.ts
+
+Extend
+
+```text
+choices beside changeLines.
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/shownSections\.ts
+
+Extend
+
+```text
+Split by choices; chosen.
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/shownSections\.test\.ts
+
+Extend
+
+```text
+Arrivals rows.
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/ReportPanels\.tsx
+
+Extend
+
+```text
+Hands chosen to the panel.
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/ArrivalsPanel\.tsx
+
+Extend
+
+```text
+Choices, rows and notes.
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/ArrivalsPanel\.test\.tsx
+
+Extend
+
+```text
+Passes chosen.
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/ArrivalsPanel\.sides\.test\.tsx
+
+Extend
+
+```text
+Passes chosen.
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/reportPanelRegistry\.parity\.test\.tsx
+
+Extend
+
+```text
+Passes chosen.
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportTypes\.test\.ts
+
+Extend
+
+```text
+Not-shown-metric row.
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/thenAndNowDraft\.test\.ts
+
+Extend
+
+```text
+Arrivals rows.
+```
+
+Lighthouse\.Frontend\/src\/tests\/ReportsTestKit\.tsx
+
+Extend
+
+```text
+Arrivals numbers.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Reports\/Domain\/ReportSectionsTest\.cs
+
+Extend
+
+```text
+Arrivals offers numbers.
+```
+
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSectionOrder\.test\.tsx
 
 #### Verification
 
 ```text
 pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/ReportSectionOrder.test.tsx
+pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/ReportArrivalsNumbers.test.tsx
+pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/ReportSections.test.tsx
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "FullyQualifiedName~ReportSectionOrderTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "FullyQualifiedName~ReportSectionsOverGraphQlTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "FullyQualifiedName~ReportSectionsAreKeptTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "FullyQualifiedName~ReportSectionsTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
 ```
 
 #### Supports
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportSectionOrderTest\.cs
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportArrivalsNumbers\.test\.tsx
 
 None.
 
@@ -2177,15 +2342,15 @@ None.
 #### Public oracle
 
 ```text
-Browser: the Sections step reached through reportTypes['then-and-now'].steps, with a draft of five sections; the buttons 'Move WIP up' and 'Move WIP down' are used with mouse and keyboard, also with one section hidden, and the request the draft gives is read. ThenAndNowSummary and ReportPanels are drawn from a report whose sections come in another order. Service port: a report is moved, one section hidden, then shown again.
+Browser: the Sections step reached through reportTypes['then-and-now'].steps, with a draft of five sections; the buttons 'Move WIP up' and 'Move WIP down' are used with mouse and keyboard, also with one section hidden, and the request the draft gives is read. ThenAndNowSummary and ReportPanels are drawn from a report whose sections come in another order. Service port: a report is moved, one section hidden, then shown again. For Arrivals: the step offers its boxes and ReportPanels and ThenAndNowSummary are drawn with Total only, Per day only and both, from a sample answer. At the schema: templates, create and edit with Arrivals numbers, and an old report read back.
 ```
 
 ```text
-The moved section swaps with its neighbour, hidden ones included; the first has no way up and the last none down; focus stays on the pressed button, or goes to the other one at an end; a polite status says 'WIP is now 1 of 5'; the request names every section in the new order. Panels follow the sections' order; the header's groups use it inside each group. At the port the section shown again is back in its place. A report nobody moved keeps catalogue order.
+The moved section swaps with its neighbour, hidden ones included; the first has no way up and the last none down; focus stays on the pressed button, or goes to the other one at an end; a polite status says 'WIP is now 1 of 5'; the request names every section in the new order. Panels follow the sections' order; the header's groups use it inside each group. At the port the section shown again is back in its place. A report nobody moved keeps catalogue order. The step lists its rows in the draft's order. Each row has its numbers close beside its name, the buttons at the right and a line between rows (seen, not asserted in jsdom). Arrivals offers Total and Per day, both ticked on a new report and on a report from before; Total alone shows 'Total started N' and the gap sentence with its change mark; Per day alone shows both per-day lines and the gap; the header never says Arrivals is not shown; an Arrivals with no number says 'Choose at least one number'; a rename sends no sections.
 ```
 
 ```text
-Skip hidden sections when moving, lose focus when the button turns disabled, or announce the old place
+Skip hidden sections when moving, lose focus when the button turns disabled, announce the old place, list the rows in catalogue order, hide the gap or name Arrivals in the warning, keep Throughput per day when Per day is off, or leave three blank rows above the gap
 ```
 
 ##### Promises
@@ -2193,6 +2358,10 @@ Skip hidden sections when moving, lose focus when the button turns disabled, or 
 P7
 
 P2
+
+P1
+
+P3
 
 #### Prefactoring
 
@@ -2221,19 +2390,55 @@ Shared control: components/Common/MoveButtons/MoveButtons.tsx holds the two butt
 ```
 
 ```text
-Move is one function of the draft: moveSection(draft, id, direction) swaps with the neighbour in the full list, hidden sections included, and returns the draft unchanged at an end. After it the draft sends all sections. SectionRow places the buttons; the row's settings component is untouched.
-```
-
-```text
 Screen reader: SectionsStep holds one visually hidden element with role status (polite), empty until the first move, then '<name> is now <place> of <count>'. The count is all sections, hidden ones included, because all are listed in the step. The shared buttons do not announce: the parent-source list says nothing today and does not change.
 ```
 
 ```text
-The server already keeps the order since S1, so S2 changes no backend code. ReportSectionOrderTest is one row at the service port (move, hide, show, same place). It is green from its first run by design; its proof is a recorded deliberate break (write shown sections first), not a RED. The RED of S2 is the browser oracle.
+Move: moveSection(draft, id, direction) in wizard/thenAndNow/sectionsDraft.ts swaps with the neighbouring listed section, hidden ones included, returns the draft unchanged at an end, and from then on the draft sends all sections. The same file gains listedMetricsOf(draft, templates): the ids of sectionsOf(draft) (changed, else read, else template) that have a panel. SectionsStep lists its rows and counts places from it, not from offeredMetricsOf.
 ```
 
 ```text
-Tests moving down: the edge and swap cases are rows in thenAndNowDraft.test.ts; the step's component test keeps one move for the wiring. The focus cases move from ParentSourcesList.test.tsx to MoveButtons.test.tsx in the prefactoring; one stays as wiring.
+Arrivals offers numbers: ArrivalsReportMetric.Offered = new(MetricKey, [Total, PerDay], [Total, PerDay]). HasAChoice (OfferedSection, ReportSection) and OfferedSection.WithoutAChoice are removed with their three branches: no shipped section lacks numbers, and Epic 6299 has its own MetricsReportSections, so keeping them serves no one. ReportTemplatesDetails falls back to an offer with empty lists for a listed metric nothing offers (a mocked test does that). ReportSectionDetails always fills metricSettings; the schema keeps it nullable, so no schema change and the browser keeps reading null as all numbers. Captured values and the usage-data event are unchanged.
+```
+
+```text
+A stored Arrivals entry without settings reads as total and perDay, and stays without settings until its numbers are changed: no migration. A new report writes numbers [total, perDay]. A shown Arrivals asked with no number is refused as no-number-shown; an unknown word as unknown-number. A version without the choice reads the stored numbers as all and keeps them.
+```
+
+```text
+Panel registry: ReportPanelDefinition gains a required list choices {key, label}, what the creator chooses among; changeLines stays what is judged. The four other metrics give their changeLines as choices. Arrivals gives total 'total' and perDay 'per day' (exported by ArrivalsPanel beside ARRIVALS_CHANGE_LINES, which stays gapPerDay). numberNameOf reads choices, so the step shows 'Total' and 'Per day'.
+```
+
+```text
+shownSectionsOf is the one owner of the split: a judged line is hidden only when it is one of the choices and not chosen, so gapPerDay is always shown and never hidden. PanelSection gains chosen (the chosen keys of choices; all when metricSettings is null). summaryLines, changeSummary and the warning keep reading shown and hidden unchanged. ReportPanels hands chosen to the panel as a required prop; only ArrivalsPanel reads it.
+```
+
+```text
+ArrivalsPanel: total draws 'Total started N'; perDay draws the Arrivals per day and Throughput per day rows together; the gap sentence and its change mark are always drawn. The blank rows in the change column are counted from what is drawn (1 for total, 2 for per day), replacing ROWS_ABOVE_THE_GAP = 3. Absence notes look only at drawn values: total when chosen, perDay and throughputPerDay when chosen, gapPerDay always. Header closed count and the Throughput panel are unchanged.
+```
+
+```text
+SectionRow layout: a grid with areas name, numbers, buttons in that DOM order, so Tab goes box, numbers, up, down. From sm: one line, a fixed name column of 180px (longer words wrap inside it), column gap 8px, buttons at the right. On xs: name and buttons on the first line, numbers below across both. A 1px divider line between rows, none after the last; no boxes or chips. SectionRow keeps tick, name, place; its slots are children and the move buttons, nothing built for Epic 6299.
+```
+
+```text
+Tests of S1 the acceptance designer corrects, then renews S1's approval. ReportSectionsOverGraphQlTest.cs: the starting and all-numbers strings and every expected reading end 'arrivals[total perDay]'; the case 'A number chosen for Arrivals is refused' becomes an unknown number for Arrivals and a shown Arrivals with none (NO_NUMBER_SHOWN). ReportSectionsAreKeptTest.cs: StartingSections gives Arrivals both numbers. unit/ReportSections.test.tsx: 'arrivals: no numbers' rows and the comment that Arrivals reads as a whole. samples/report-sections-answers.json: offered and section numbers of Arrivals. ThenAndNowReportsAtThePortTest.cs: no change.
+```
+
+```text
+S2's own tests, the acceptance designer's: unit/ReportSectionOrder.test.tsx ('arrivals: no numbers' rows follow the sample); ReportSectionOrderTest.cs lists ids only and stays. New unit/ReportArrivalsNumbers.test.tsx is the oracle for the numbers of Arrivals in the browser; the backend rows are the corrected S1 rows. ReportArrivalsNumbers is a support because the slice has one oracle slot. Nothing is renamed.
+```
+
+```text
+The crafter's tests: tests/ReportsTestKit.tsx (NUMBERS_OF arrivals, everySection); ReportSectionsTest.cs (Arrivals offers numbers; drop A_shown_section_that_offers_no_numbers_may_name_none; line with HasAChoice); shownSections.test.ts; sectionsDraft.test.ts (moves, edges, hidden); thenAndNowDraft.test.ts ('arrivals: as a whole' rows); reportTypes.test.ts (its not-shown-metric row now needs an Arrivals section with a number); SectionsStep.test.tsx (names 'Total' and 'Per day' now occur twice); ArrivalsPanel.test.tsx, ArrivalsPanel.sides.test.tsx and reportPanelRegistry.parity.test.tsx (pass chosen). Run, expected unchanged: ReportReadOverGraphQlTest, ReportChangesOverGraphQlTest, ReportsWireContractTest, ArrivalsReportMetricTest, ReportsApiAcrossUnits.test.ts, the other samples.
+```
+
+```text
+Tests moving down: edge and swap cases are rows in sectionsDraft.test.ts; which Arrivals lines are shown or hidden are rows in shownSections.test.ts; component tests keep one wiring each. The focus cases move from ParentSourcesList.test.tsx to MoveButtons.test.tsx in the prefactoring; one stays as wiring.
+```
+
+```text
+docs/reports/thenandnow.md (crafter): line 33 adds moving sections; the numbers table gains an Arrivals row (Total, Per day; both selected); the sentence 'Arrivals has no choice' goes; line 63 keeps 'numbers' and adds order; the Arrivals panel row says which lines Total and Per day show and that the gap always stays.
 ```
 
 ##### Constraints
@@ -2250,15 +2455,55 @@ None.
 
 ##### Agreement
 
-None.
+Offered numbers and section settings of Arrivals
 
-##### Not applicable
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/Metrics\/ArrivalsReportMetric\.cs\:23
 
-agreement
+Producer
+
+Migrated
 
 ```text
-S2 changes no shared contract: the schema, the stored form and the server's rule are S1's.
+Offers total and perDay; sections answer them.
 ```
+
+Offered numbers and section settings of Arrivals
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/reportPanelRegistry\.ts\:71
+
+Consumer
+
+Migrated
+
+```text
+Words both numbers and keeps the gap judged.
+```
+
+Offered numbers and section settings of Arrivals
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/sectionsDraft\.ts\:1
+
+Consumer
+
+UnchangedCompatible
+
+```text
+Offers whatever the server offers that has a word.
+```
+
+Offered numbers and section settings of Arrivals
+
+Lighthouse\.Frontend\/src\/modules\/reports\/samples\/report\-sections\-answers\.json\:1
+
+Consumer
+
+Migrated
+
+```text
+Sample follows the server answer.
+```
+
+##### Not applicable
 
 architectural_tests
 
@@ -2269,7 +2514,7 @@ No new boundary: a presentational component in components/Common, which reports 
 contract_tests
 
 ```text
-The request with sections is covered by S1's contract; only the order of its entries differs.
+No new shape: the schema is unchanged and the corrected GraphQL rows and sample of S1 cover the Arrivals values.
 ```
 
 ##### Boundaries
@@ -2313,6 +2558,88 @@ None.
 None.
 
 ##### Laws
+
+###### L4
+
+```text
+A judged line is hidden only if the creator can choose it and did not: gapPerDay is shown for every choice of Arrivals numbers, and the warning never names Arrivals.
+```
+
+Invariant
+
+Application
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/shownSections\.ts
+
+###### Treatment
+
+Finite
+
+###### Cases
+
+```text
+total only: gapPerDay shown, hidden empty
+```
+
+```text
+perDay only: gapPerDay shown, hidden empty
+```
+
+```text
+gap got worse: group Got worse names Arrivals, no warning
+```
+
+```text
+Cycle Time and Throughput choices split as before
+```
+
+```text
+A closed set of choices: two numbers, four combinations.
+```
+
+###### Evidence
+
+None.
+
+###### L5
+
+```text
+The change mark of Arrivals stays level with the gap sentence, and a missing-value note speaks only of drawn values.
+```
+
+Invariant
+
+Application
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/ArrivalsPanel\.tsx
+
+###### Treatment
+
+Finite
+
+###### Cases
+
+```text
+total only: 1 row above the gap
+```
+
+```text
+perDay only: 2 rows above the gap
+```
+
+```text
+both: 3 rows above the gap
+```
+
+```text
+total absent but not chosen: no note
+```
+
+```text
+A closed set of choices: two numbers, four combinations.
+```
+
+###### Evidence
 
 None.
 
