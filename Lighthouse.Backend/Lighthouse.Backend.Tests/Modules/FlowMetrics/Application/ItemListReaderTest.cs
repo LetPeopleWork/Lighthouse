@@ -50,6 +50,17 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             }
         }
 
+        [Test]
+        public void An_upper_units_blocked_item_is_judged_by_the_blocked_threshold_of_that_unit()
+        {
+            var upperUnit = new Portfolio { Id = 2, StalenessThresholdDays = 30, BlockedStalenessThresholdDays = 3 };
+            var feature = new Feature { Id = 7, State = "Active", StateCategory = StateCategories.Doing, StartedDate = Entered };
+
+            var row = RowInProgressOn(upperUnit.OnAConnectionWithoutDefaults(), upperUnit, new BlockedItemReading(feature, true, Entered), Mock.Of<IUpperUnitItems>(items => items.StatesOn(PastDay, upperUnit, It.IsAny<IReadOnlyCollection<Feature>>()) == new Dictionary<int, StateAsOf>()));
+
+            Assert.That(row.Staleness?.Reasons, Is.EqualTo(new[] { new StaleReason(StaleReasonKind.BlockedDuration, 10, null) }));
+        }
+
         private static FlowItem RowInProgressOn(UnitOnItsConnection unit, Unit asked, BlockedItemReading reading, IUpperUnitItems upperUnitItems)
         {
             var blockedHistory = new Mock<IBlockedHistoryQuery>();

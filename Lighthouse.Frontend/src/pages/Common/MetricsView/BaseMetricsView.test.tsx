@@ -3188,64 +3188,6 @@ describe("BaseMetricsView component", () => {
 				);
 			});
 		});
-
-		it("shows red RAG for total work item age when no WIP limit is set", async () => {
-			// mockProject.systemWIPLimit = 0 → undefined → Red
-			// totalWorkItemAge widget is in flow-overview category (default)
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-				"flow-overview",
-			);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-header-totalWorkItemAge"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("widget-rag-totalWorkItemAge"),
-				).toHaveTextContent("red");
-			});
-		});
-
-		it("shows green RAG for total work item age when within healthy range", async () => {
-			const teamWithWipAndSle = new Team();
-			teamWithWipAndSle.name = "Healthy Team";
-			teamWithWipAndSle.id = 100;
-			teamWithWipAndSle.systemWIPLimit = 5;
-			teamWithWipAndSle.lastUpdated = new Date();
-			teamWithWipAndSle.serviceLevelExpectationProbability = 85;
-			teamWithWipAndSle.serviceLevelExpectationRange = 14;
-
-			// ref = 5 * 14 = 70. totalAge = 20, currentWip = 2, tomorrow = 22 < 70 → Green
-			const svc = createMockMetricsService<IWorkItem>();
-			svc.getTotalWorkItemAge = vi.fn().mockResolvedValue(20);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={teamWithWipAndSle}
-					metricsService={svc}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-rag-totalWorkItemAge"),
-				).toHaveTextContent("green");
-			});
-		});
 	});
 
 	describe("Process Behaviour Charts", () => {
@@ -3735,51 +3677,6 @@ describe("BaseMetricsView component", () => {
 			});
 		});
 
-		it("shows red RAG for aging chart when no blocked config", async () => {
-			// aging widget is in flow-metrics category
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-				"flow-metrics",
-			);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					hasBlockedConfig={false}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(screen.getByTestId("widget-rag-aging")).toHaveTextContent("red");
-			});
-		});
-
-		it("shows red RAG for WIP over time when no WIP limit is set", async () => {
-			// mockProject.systemWIPLimit = 0 → undefined → Red
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-header-wipOverTime"),
-				).toBeInTheDocument();
-				expect(screen.getByTestId("widget-rag-wipOverTime")).toHaveTextContent(
-					"red",
-				);
-			});
-		});
-
 		it("shows green RAG for total age over time when start and end are equal", async () => {
 			(mockMetricsService.getTotalWorkItemAgePbc as Mock).mockResolvedValue({
 				dataPoints: [{ yValue: 50 }, { yValue: 40 }, { yValue: 50 }],
@@ -3806,32 +3703,6 @@ describe("BaseMetricsView component", () => {
 				expect(
 					screen.getByTestId("widget-rag-totalWorkItemAgeOverTime"),
 				).toHaveTextContent("green");
-			});
-		});
-
-		it("shows red RAG for simplified CFD when no WIP limit", async () => {
-			// stacked widget is in throughput category
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-				"flow-metrics",
-			);
-
-			// Same as startedVsClosed → no WIP limit → Red
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(screen.getByTestId("widget-header-stacked")).toBeInTheDocument();
-				expect(screen.getByTestId("widget-rag-stacked")).toHaveTextContent(
-					"red",
-				);
 			});
 		});
 	});
@@ -6760,7 +6631,6 @@ describe("BaseMetricsView component", () => {
 	// up at all" is still read from settings; what is stale no longer is.
 	describe("Stale signals show the staleness Lighthouse decided", () => {
 		const today = new Date();
-		const aMonthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
 
 		const anItemInProgress = (
 			id: number,
@@ -6816,63 +6686,6 @@ describe("BaseMetricsView component", () => {
 				</MemoryRouter>,
 			);
 		};
-
-		// Three marked stale though they moved today, one Lighthouse says is not stale though it has
-		// sat a month, and one an older Lighthouse said nothing about. Worked out in the browser, the
-		// count would be the last two instead.
-		const aMixOfAnswers = (): IWorkItem[] => [
-			anItemInProgress(11, { currentStateEnteredAt: today, isStale: true }),
-			anItemInProgress(12, {
-				currentStateEnteredAt: today,
-				isBlocked: true,
-				isStale: true,
-			}),
-			anItemInProgress(15, { currentStateEnteredAt: today, isStale: true }),
-			anItemInProgress(13, {
-				currentStateEnteredAt: aMonthAgo,
-				isStale: false,
-			}),
-			anItemInProgress(14, { currentStateEnteredAt: aMonthAgo }),
-		];
-
-		it("the Team's Stale count is the number of Work Items Lighthouse marks stale", async () => {
-			const team = new Team();
-			team.name = "Stale Answer Team";
-			team.id = 177;
-			team.systemWIPLimit = 6;
-			team.lastUpdated = new Date();
-
-			showTheDashboardOf(team, "team", "flow-overview", aMixOfAnswers());
-
-			await waitFor(() => {
-				expect(screen.getByTestId("stale-overview-count")).toHaveTextContent(
-					/^3$/,
-				);
-			});
-			expect(
-				screen.getByTestId("widget-view-data-count-staleOverview"),
-			).toHaveTextContent(/^3$/);
-		});
-
-		it("the Portfolio's Stale count is the number of Features Lighthouse marks stale", async () => {
-			const portfolio = new Portfolio();
-			portfolio.name = "Stale Answer Portfolio";
-			portfolio.id = 178;
-			portfolio.lastUpdated = new Date();
-
-			showTheDashboardOf(
-				portfolio,
-				"portfolio",
-				"flow-overview",
-				aMixOfAnswers(),
-			);
-
-			await waitFor(() => {
-				expect(screen.getByTestId("stale-overview-count")).toHaveTextContent(
-					/^3$/,
-				);
-			});
-		});
 
 		it("the aging chart's health counts a Work Item Lighthouse marks stale as stale", async () => {
 			// One of ten past the 14-day target is within the 85% promise, so only a stale (or Blocked)

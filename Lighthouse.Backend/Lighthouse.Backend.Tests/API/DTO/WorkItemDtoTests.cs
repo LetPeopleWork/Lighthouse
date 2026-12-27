@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
@@ -169,6 +170,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
 
             using (Assert.EnterMultipleScope())
             {
+                Assert.That(JsonSerializer.Serialize(dto.StaleReasons![0], JsonSerializerOptions.Web), Does.Not.Contain("stateName"), "Blocked time belongs to no state, so the wire leaves the name off.");
                 Assert.That(dto.IsStale, Is.True);
                 Assert.That(dto.StaleReasons, Is.EqualTo(expectedReasons));
             }

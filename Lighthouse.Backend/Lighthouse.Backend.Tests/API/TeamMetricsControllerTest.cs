@@ -1551,6 +1551,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(items.Select(dto => dto.ReferenceId), Is.EqualTo(expectedReferences));
                 Assert.That(items.Single().IsBlocked, Is.True);
                 Assert.That(items.Single().BlockedSince, Is.EqualTo(blockedSince));
+                Assert.That(items.Single().IsStale, Is.Null, "The blocked list does not judge staleness: a 'false' would tell a client the item is not stale.");
             }
         }
 

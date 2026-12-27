@@ -191,3 +191,41 @@ describe("The charts of what is in progress on the last day", () => {
 		},
 	);
 });
+
+describe("Each chart of work in progress rates itself", () => {
+	const nothingSetUp = {
+		...leafUnit,
+		wipLimit: undefined,
+		hasStaleConfig: false,
+	};
+
+	it.each([
+		["WIP over time", () => useWorkInProgressChart(nothingSetUp, january)],
+		["the flow diagram", () => useFlowDiagram(nothingSetUp, january)],
+		["the WIP tile", () => useWipTile(nothingSetUp, january)],
+		["the stale items tile", () => useStaleTile(nothingSetUp, january)],
+		["the total age tile", () => useTotalAgeTile(nothingSetUp, january)],
+		[
+			"the aging chart",
+			() => useAgingChart(nothingSetUp, january, { hasBlockedConfig: false }),
+		],
+	])(
+		"%s is red while what it is rated against is not set up",
+		async (_name, chart) => {
+			const result = await open(chart);
+
+			expect(result.current.header?.ragStatus).toBe("red");
+		},
+	);
+
+	it("rates the total age green while it stays well inside the limit", async () => {
+		const result = await open(() =>
+			useTotalAgeTile(
+				{ ...leafUnit, wipLimit: 5, sleRangeInDays: 14 },
+				january,
+			),
+		);
+
+		expect(result.current.header?.ragStatus).toBe("green");
+	});
+});
