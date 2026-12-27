@@ -54,6 +54,8 @@ Replaces the current database with the contents of a previously created backup f
 2. Enter the password that was used when the backup was created.
 3. Click **Restore**.
 
+The file can be up to 512 MB. If Lighthouse runs behind a reverse proxy, the proxy has an upload limit of its own, which is often much lower. Raise it if a large backup is refused.
+
 All running forecasts and background updates are paused until the restart completes.
 
 **Lighthouse checks the whole backup before it changes anything.** If the check fails, the restore stops, your current data stays as it is, and the page shows one of these messages:
