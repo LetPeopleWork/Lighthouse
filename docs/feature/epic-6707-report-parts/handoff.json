@@ -423,8 +423,8 @@
 "counters": {
 "B": 8,
 "D": 8,
-"E": 14,
-"F": 509,
+"E": 18,
+"F": 517,
 "K": 11,
 "L": 5,
 "P": 9,
@@ -2374,6 +2374,42 @@
 "P9"
 ],
 "text": "F358"
+},
+{
+"blocking": "yes",
+"id": "E15",
+"lacuna": "F511",
+"promises": [
+"P1"
+],
+"text": "F510"
+},
+{
+"blocking": "yes",
+"id": "E16",
+"lacuna": "F513",
+"promises": [
+"P1"
+],
+"text": "F512"
+},
+{
+"blocking": "yes",
+"id": "E17",
+"lacuna": "F515",
+"promises": [
+"P1"
+],
+"text": "F514"
+},
+{
+"blocking": "yes",
+"id": "E18",
+"lacuna": "F517",
+"promises": [
+"P3"
+],
+"text": "F516"
 }
 ]
 },
@@ -2812,6 +2848,14 @@
 "F508": "both: 3 rows above the gap",
 "F509": "total absent but not chosen: no note",
 "F51": "which version wrote it",
+"F510": "For Arrivals in a Then and Now report, the Total number is shown on screen and in the PDF when the creator chooses Total, and is not shown when the creator does not choose it.",
+"F511": "Rendered page text shows whether the Total number appears, not how the choice looks or is clicked, and not how the printed PDF lays out the panel; only a person at the screen sees the control.",
+"F512": "For Arrivals, choosing Per day shows or hides Arrivals per day and Throughput per day together, on screen and in the PDF.",
+"F513": "Rendered page text shows which numbers appear, not how the choice looks or is clicked, and not how the printed PDF lays out the panel; only a person at the screen sees the control.",
+"F514": "The sentence about the gap between Arrivals per day and Throughput per day stays shown whatever numbers of Arrivals are chosen, on screen and in the PDF.",
+"F515": "Rendered page text shows that the sentence appears, not where it sits in the printed PDF file or how the panel looks; only a person at the screen or with the printed file sees the layout.",
+"F516": "A new Then and Now report starts with Arrivals total and Arrivals per day.",
+"F517": "The boxes ticked in the wizard before saving are seen only by a person at the screen or in a rendered wizard; the saved numbers show what was kept, not what was pre-ticked.",
 "F52": "O3: what the reader sees: panels, their lines, the header's groups and the warning, on screen and printed",
 "F53": "how the lines were sorted out",
 "F54": "Two layouts are equal when they answer the same section ids in the same order with the same set of numbers; numbers are always answered in the metric's own order.",

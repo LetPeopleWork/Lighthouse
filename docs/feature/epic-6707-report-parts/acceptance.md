@@ -1160,6 +1160,86 @@ None.
 
 None.
 
+#### E15
+
+##### Promises
+
+P1
+
+```text
+For Arrivals in a Then and Now report, the Total number is shown on screen and in the PDF when the creator chooses Total, and is not shown when the creator does not choose it.
+```
+
+```text
+Rendered page text shows whether the Total number appears, not how the choice looks or is clicked, and not how the printed PDF lays out the panel; only a person at the screen sees the control.
+```
+
+yes
+
+None.
+
+None.
+
+#### E16
+
+##### Promises
+
+P1
+
+```text
+For Arrivals, choosing Per day shows or hides Arrivals per day and Throughput per day together, on screen and in the PDF.
+```
+
+```text
+Rendered page text shows which numbers appear, not how the choice looks or is clicked, and not how the printed PDF lays out the panel; only a person at the screen sees the control.
+```
+
+yes
+
+None.
+
+None.
+
+#### E17
+
+##### Promises
+
+P1
+
+```text
+The sentence about the gap between Arrivals per day and Throughput per day stays shown whatever numbers of Arrivals are chosen, on screen and in the PDF.
+```
+
+```text
+Rendered page text shows that the sentence appears, not where it sits in the printed PDF file or how the panel looks; only a person at the screen or with the printed file sees the layout.
+```
+
+yes
+
+None.
+
+None.
+
+#### E18
+
+##### Promises
+
+P3
+
+```text
+A new Then and Now report starts with Arrivals total and Arrivals per day.
+```
+
+```text
+The boxes ticked in the wizard before saving are seen only by a person at the screen or in a rendered wizard; the saved numbers show what was kept, not what was pre-ticked.
+```
+
+yes
+
+None.
+
+None.
+
 ### Waivers
 
 None.
