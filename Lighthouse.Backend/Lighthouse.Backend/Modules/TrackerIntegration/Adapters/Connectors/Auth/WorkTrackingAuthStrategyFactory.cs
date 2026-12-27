@@ -3,9 +3,6 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 
 namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Auth
 {
-    // S107 (too many constructor parameters) is reported on the declaration itself, so the pragma
-    // has to wrap that declaration; placed anywhere else it silently does nothing.
-#pragma warning disable S107
     public class WorkTrackingAuthStrategyFactory(
         PatAuthStrategy patAuthStrategy,
         JiraCloudBasicAuthStrategy jiraCloudBasicAuthStrategy,
@@ -14,7 +11,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Auth
         NoOpAuthStrategy noOpAuthStrategy,
         OAuthBearerAuthStrategy oauthBearerAuthStrategy)
         : IWorkTrackingAuthStrategyFactory
-#pragma warning restore S107
     {
         private const string OAuthAuthenticationMethodKeySuffix = ".oauth";
 
