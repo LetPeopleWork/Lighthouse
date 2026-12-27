@@ -187,6 +187,37 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P5</p>
+
+<pre><code>The class that manages and checks API keys is taken off the list of files that silence the rule about too many constructor parameters, then the production files are read.
+</code></pre>
+
+<pre><code>Before the change the test fails and names exactly this one file. After it, the test passes, and the existing tests of creating, listing, deleting and using keys pass with unchanged assertions.
+</code></pre>
+
+<pre><code>Creating, listing, deleting and using an API key works as before, a key limited to some units never gets more than its limit, and no class behind it silences the rule any more.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile</p>
+
+<pre><code>The rule is silenced another way than a disabling line in the source, parameters are bundled into one object, or the file loses the line without a split between managing and checking keys; review checks these. A changed key behaviour, including a limited key stored without its permission rows, does not fail this test; the existing key tests run by the second command show that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

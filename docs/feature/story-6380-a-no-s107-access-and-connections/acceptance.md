@@ -37,6 +37,41 @@ The rule is silenced another way than a disabling line in the source, or paramet
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P1
+
+P5
+
+```text
+The class that manages and checks API keys is taken off the list of files that silence the rule about too many constructor parameters, then the production files are read.
+```
+
+```text
+Before the change the test fails and names exactly this one file. After it, the test passes, and the existing tests of creating, listing, deleting and using keys pass with unchanged assertions.
+```
+
+```text
+Creating, listing, deleting and using an API key works as before, a key limited to some units never gets more than its limit, and no class behind it silences the rule any more.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
+
+TheFilesSilencingTheParameterCountRule\_AreTheListedOnesAndNoWorkItemsFile
+
+```text
+The rule is silenced another way than a disabling line in the source, parameters are bundled into one object, or the file loses the line without a split between managing and checking keys; review checks these. A changed key behaviour, including a limited key stored without its permission rows, does not fail this test; the existing key tests run by the second command show that.
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
