@@ -66,8 +66,16 @@ try {
 	};
 
 	const open = async () => {
-		await page.goto(`${address}${pagePath}`);
-		await page.getByTestId("database-provider").waitFor({ timeout: 20000 });
+		// Lighthouse refuses database operations while it updates itself after a change; a person then opens the page again.
+		for (let attempt = 0; attempt < 30; attempt++) {
+			await page.goto(`${address}${pagePath}`);
+			await page.getByTestId("database-provider").waitFor({ timeout: 20000 });
+			if (await page.getByTestId("restore-password").isEnabled()) {
+				return;
+			}
+			await page.waitForTimeout(2000);
+		}
+		throw new Error("the page refused database operations for a minute");
 	};
 	const choose = async (file, typed) => {
 		await page.getByTestId("restore-file-input").setInputFiles(files[file]);

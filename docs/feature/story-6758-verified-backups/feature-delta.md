@@ -150,8 +150,8 @@ Backend cost from CI run 51947759418, frontend from 51948603564.
 
 ### Not verified
 
-Windows, macOS, a real Postgres restore, a file of the full 512 MB, and the real old backup files (their password is a CI secret).
-The browser test in S2 restores those files.
+Windows, macOS, and a file of the full 512 MB. The chart job of CI restores on a real Postgres. The real old backup files are
+restored by the tests of S2, here and in CI.
 
 ## DEVOPS (2026-12-26)
 
@@ -198,3 +198,12 @@ Next: DELIVER, when the maintainer starts it. It opens with the sketch review an
 - `RestoreBackup_EncryptedFileThatIsNotAZip` is deleted, although the design keeps it: a scenario of S2 proves the same thing, and
   also that the database is unchanged.
 - The dialog disappears at once when it closes, without fading out, because it exists only while a question is open.
+- `RestoreBackup_WrongPassword_FailsWithoutTouchingTheDatabase` is deleted too. Three scenarios prove it: a new backup changed in
+  its first byte, Restore anyway with a wrong password, and a new backup that lost its marker.
+
+### An older fault: a backup above 128 MiB cannot be restored
+
+Found by the whole-candidate review with an upload of 130 MiB: 400, `Multipart body length limit 134217728 exceeded`. The restore
+endpoint raises the limit of the request to 512 MiB, but not the one of the form, since it was written in March 2026. So the
+512 MiB named in ADR-019 and in this file is not reached today. This Story did not cause it and does not change it; the
+maintainer decides about a Bug.
