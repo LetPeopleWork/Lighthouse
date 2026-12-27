@@ -184,6 +184,7 @@ describe("The throughput chart after the reader picked another range", () => {
 		async (_when, arrivals, expected) => {
 			const { chart, choose } = await openTheAnsweredChart();
 			for (const range of [february, march, april]) choose({ range });
+			expect(calls.map((call) => call.month)).toEqual([1, 2, 3, 4]);
 			const [first, second, third] = arrivals.map((month) => () => {
 				const call = calls.find((asked) => asked.month === month);
 				return answer(call, month);

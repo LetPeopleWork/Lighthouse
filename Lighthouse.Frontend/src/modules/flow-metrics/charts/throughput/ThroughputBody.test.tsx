@@ -55,6 +55,8 @@ vi.mock("../../../../services/TerminologyContext", () => ({
 const rawData = new RunChartData({ 0: [], 1: [] }, 2, 5, []);
 const filteredData = new RunChartData({ 0: [], 1: [] }, 2, 3, []);
 
+const march = { from: "2026-03-01", to: "2026-03-10" };
+
 const service = { getThroughput: vi.fn() };
 
 type Drawn = Partial<
@@ -162,6 +164,34 @@ describe("The throughput chart in its frame", () => {
 			userEvent.setup().click(screen.getByLabelText("Use filtered Throughput")),
 		).rejects.toThrow(/pointer-events: none/);
 		expect(theFilteredCalls()).toEqual([]);
+	});
+
+	it("keeps the filter the reader turned on through a range that cannot be loaded", async () => {
+		const consoleError = vi
+			.spyOn(console, "error")
+			.mockImplementation(() => {});
+		const redraw = await openTheChart();
+		const filterSwitch = screen.getByLabelText("Use filtered Throughput");
+		fireEvent.click(filterSwitch);
+		await waitFor(() =>
+			expect(screen.getByTestId("chart-total")).toHaveTextContent("3"),
+		);
+
+		service.getThroughput.mockRejectedValue(new Error("the server is gone"));
+		redraw({ range: february });
+		await screen.findByText(COULD_NOT_LOAD_MESSAGE);
+		service.getThroughput.mockImplementation(async (_unit, _from, _to, view) =>
+			view ? new RunChartData({}, 2, 4) : new RunChartData({}, 2, 9),
+		);
+		redraw({ range: march });
+
+		await waitFor(() =>
+			expect(screen.getByTestId("chart-total")).toHaveTextContent("4"),
+		);
+		expect(screen.queryByText(COULD_NOT_LOAD_MESSAGE)).toBeNull();
+		expect(filterSwitch).toBeInTheDocument();
+		expect(filterSwitch).toBeChecked();
+		consoleError.mockRestore();
 	});
 
 	it("reads as loading, even after a failure, while the range the reader chose is not asked for yet", async () => {
