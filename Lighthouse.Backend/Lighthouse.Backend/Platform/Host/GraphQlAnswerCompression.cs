@@ -66,9 +66,10 @@ namespace Lighthouse.Backend.Platform.Host
         private static bool IsMarked(ObjectField field)
             => field.ResolverMember?.IsDefined(typeof(SafeToCompressAttribute), inherit: false) == true;
 
-        // It holds only what the field above it answered, so the mark up there counts for it. A field another class adds does not.
+        // It holds only what the field above it answered, so the mark up there counts for it. A field another class adds does not,
+        // and neither does a property with code in front of it: the library reads only an untouched one directly.
         private static bool IsAPropertyOfTheParent(ObjectField field, ObjectType type)
-            => field.ResolverMember is PropertyInfo { DeclaringType: { } declaredBy } && declaredBy.IsAssignableFrom(type.RuntimeType);
+            => field.PureResolver is not null && field.ResolverMember is PropertyInfo { DeclaringType: { } declaredBy } && declaredBy.IsAssignableFrom(type.RuntimeType);
 
         private static ObjectType? TypeNamed(NamedTypeNode name, ISchemaDefinition schema)
             => schema.Types.TryGetType<ObjectType>(name.Name.Value, out var type) ? type : null;

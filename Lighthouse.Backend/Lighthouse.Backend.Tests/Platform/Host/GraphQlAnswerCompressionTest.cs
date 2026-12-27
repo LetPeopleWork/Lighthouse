@@ -1,0 +1,83 @@
+using HotChocolate.Types;
+using Lighthouse.Backend.Modules.Access.Contracts;
+using Lighthouse.Backend.Platform.Host;
+using Lighthouse.Backend.Tests.Acceptance.GraphQl;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Lighthouse.Backend.Tests.Platform.Host
+{
+    /// <summary>Which questions are vouched for. How the decision reaches the answer is tested where the address is.</summary>
+    [TestFixture]
+    public class GraphQlAnswerCompressionTest
+    {
+        [TestCase("plain", true)]
+        [TestCase("answeredByHand", false)]
+        [TestCase("changedOnTheWay", false)]
+        public async Task A_property_is_vouched_for_by_its_parent_only_while_it_is_answered_as_it_is(string property, bool isVouchedFor)
+        {
+            var schema = await TheSchemaLighthouseBuilds.With(builder => builder.AddTypeExtension<QueryWithAMarkedField>().AddType<RowType>());
+
+            var answer = GraphQlAnswerCompression.VouchFor($"{{ row {{ {property} }} }}", schema);
+
+            Assert.That(answer is not null, Is.EqualTo(isVouchedFor), $"WHAT: the question for '{property}' was judged wrongly. WHY: the mark on the parent speaks for what the parent holds, and code put in front of a property can answer anything. HOW: let only a property that is answered as it is follow its parent; everything else needs a mark.");
+        }
+
+        [Test]
+        public async Task Every_field_below_the_flow_metrics_of_a_unit_is_vouched_for()
+        {
+            var schema = await TheSchemaLighthouseBuilds.With();
+            var fields = FieldsReachedFrom(schema.Types.GetType<ObjectType>("FlowMetrics"));
+
+            var notVouchedFor = fields.Where(field => GraphQlAnswerCompression.VouchFor(AskingOnly(field), schema) is null).Select(field => $"{field.DeclaringType.Name}.{field.Name}");
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(fields.Select(field => field.DeclaringType.Name).Distinct(), Does.Contain("FlowItem").And.Contain("ComparisonDetail"), "WHAT: the items or the comparisons were not looked at. WHY: this test then says nothing about them. HOW: follow every field to the type it answers.");
+                Assert.That(notVouchedFor, Is.Empty, "WHAT: these fields keep every answer they are in uncompressed. WHY: the charts ask lists of items that are slow on a poor connection. HOW: put [SafeToCompress] on the resolver, once you have checked that it answers no secret and no log text.");
+            }
+        }
+
+        private static string AskingOnly(ObjectField field)
+            => $"fragment asked on {field.DeclaringType.Name} {{ {field.Name} {(field.Type.NamedType() is ObjectType ? "{ __typename }" : string.Empty)} }}";
+
+        private static List<ObjectField> FieldsReachedFrom(ObjectType start)
+        {
+            var reached = new HashSet<ObjectType> { start };
+            var toFollow = new Queue<ObjectType>(reached);
+            var fields = new List<ObjectField>();
+            while (toFollow.TryDequeue(out var type))
+            {
+                fields.AddRange(type.Fields);
+                foreach (var answered in type.Fields.Select(field => field.Type.NamedType()).OfType<ObjectType>().Where(reached.Add))
+                {
+                    toFollow.Enqueue(answered);
+                }
+            }
+
+            return fields;
+        }
+
+        private sealed record Row(string Plain, string AnsweredByHand, string ChangedOnTheWay);
+
+        [ExtendObjectType("Query")]
+        private sealed class QueryWithAMarkedField
+        {
+            [SafeToCompress]
+            [ChecksAccessItself("Says the same to everybody.")]
+            public Row GetRow() => new("plain", "by hand", "on the way");
+        }
+
+        private sealed class RowType : ObjectType<Row>
+        {
+            protected override void Configure(IObjectTypeDescriptor<Row> descriptor)
+            {
+                descriptor.Field(row => row.AnsweredByHand).Resolve(_ => "something else");
+                descriptor.Field(row => row.ChangedOnTheWay).Use(next => async context =>
+                {
+                    await next(context);
+                    context.Result = "something else";
+                });
+            }
+        }
+    }
+}
