@@ -1,3 +1,4 @@
+import { ThemeProvider } from "@mui/material/styles";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
 	fireEvent,
@@ -27,6 +28,7 @@ import {
 	createMockApiServiceContext,
 	createMockBlackoutPeriodService,
 } from "../../../tests/MockApiServiceProvider";
+import { lightTheme } from "../../../utils/theme/appThemes";
 import { BaseMetricsView } from "./BaseMetricsView";
 import type { CategoryKey } from "./categoryMetadata";
 import type { DateWindowPreset } from "./dateWindow";
@@ -182,22 +184,24 @@ function openTheTab(category: CategoryKey, level = 1) {
 	// Handed over together, because the tab does not name the level among its properties until it asks by level.
 	const whichUnit = { entity, level };
 	render(
-		<MemoryRouter>
-			<QueryClientProvider client={new QueryClient()}>
-				<ApiServiceContext.Provider
-					value={createMockApiServiceContext({ blackoutPeriodService })}
-				>
-					<BaseMetricsView
-						{...whichUnit}
-						metricsService={rest.service as IMetricsService<IWorkItem>}
-						title="Work Items"
-						defaultDateRange={30}
-						doingStates={["In Progress"]}
-						hasForecastFilter={level === 1}
-					/>
-				</ApiServiceContext.Provider>
-			</QueryClientProvider>
-		</MemoryRouter>,
+		<ThemeProvider theme={lightTheme}>
+			<MemoryRouter>
+				<QueryClientProvider client={new QueryClient()}>
+					<ApiServiceContext.Provider
+						value={createMockApiServiceContext({ blackoutPeriodService })}
+					>
+						<BaseMetricsView
+							{...whichUnit}
+							metricsService={rest.service as IMetricsService<IWorkItem>}
+							title="Work Items"
+							defaultDateRange={30}
+							doingStates={["In Progress"]}
+							hasForecastFilter={level === 1}
+						/>
+					</ApiServiceContext.Provider>
+				</QueryClientProvider>
+			</MemoryRouter>
+		</ThemeProvider>,
 	);
 }
 
@@ -311,6 +315,6 @@ describe("Work in progress and predictability on the Metrics tab", () => {
 		expect(
 			await within(frameOf("aging")).findByText(COULD_NOT_LOAD_MESSAGE),
 		).toBeVisible();
-		expect(statusOf("wipOverTime")).toBe("ready");
+		await waitFor(() => expect(statusOf("wipOverTime")).toBe("ready"));
 	});
 });

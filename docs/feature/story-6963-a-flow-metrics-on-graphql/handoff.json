@@ -408,11 +408,12 @@
 ],
 "disposition": {
 "kind": "Tested",
+"still_passes_if": "F802",
 "test": "dims the older chart while a new range is on its way and never shows a late answer",
 "test_path": "Lighthouse.Frontend/src/modules/flow-metrics/WorkInProgressOutsideTheTab.test.tsx"
 },
-"expected": "F737",
-"stimulus": "F736",
+"expected": "F801",
+"stimulus": "F800",
 "user_result": "F738"
 },
 {
@@ -434,13 +435,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F752",
+"still_passes_if": "F805",
 "test": "Work_in_progress_and_predictability_of_a_range_are_what_REST_answers",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs"
 },
 "expected": "F750",
-"stimulus": "F749",
-"user_result": "F751"
+"stimulus": "F803",
+"user_result": "F804"
 },
 {
 "covers": [
@@ -617,7 +618,7 @@
 "C": 2,
 "D": 17,
 "E": 14,
-"F": 799,
+"F": 805,
 "K": 12,
 "L": 5,
 "P": 9,
@@ -8140,19 +8141,14 @@
 "F733": "The items in progress cannot be loaded",
 "F734": "Charts that need them say they could not be loaded; work in progress over time stays ready",
 "F735": "Only the affected charts report the failure",
-"F736": "The range changes while an answer is still on its way",
-"F737": "The older chart is dimmed under a spinner and a late answer is not shown",
 "F738": "An old answer never looks current",
 "F739": "The chart of work in progress is given a unit and a range only",
 "F74": "Whether the bytes of an answer are compressed, seen in Content-Encoding",
 "F740": "It draws the items per day with the limit and opens the items of a day",
 "F741": "The chart works outside the Metrics tab",
 "F744": "REST addresses answer as before",
-"F749": "A reader asks a leaf and an upper unit for work in progress, both comparisons and predictability of a range",
 "F75": "why an answer stayed uncompressed",
 "F750": "The same values in the same order as REST",
-"F751": "The charts show the same numbers as before",
-"F752": "Nearest wrong behaviour caught: simulation results in another order, or the filtered view ignored on a leaf unit",
 "F753": "A reader asks a leaf and an upper unit for the items in progress and total age of a past day",
 "F754": "The same two items and total age as REST, with staleness, blocked since and forecast dates as the same moments",
 "F755": "The past day looks as it did before",
@@ -8206,6 +8202,12 @@
 "F799": "Nearest wrong behaviour caught: GraphQL differing from the unchanged REST answer",
 "F8": "A moved chart shows its data outside the Metrics tab when it is given only a unit and a range. The two that still need data of part B, the aging chart and the WIP tile, are the exception until then",
 "F80": "A schema answer equals the REST answer of the same unit, range and choice when total, item ids per day in any order within a day, blackout days, and every field of each listed item agree; instants are compared as instants, days as calendar days. The place of an item in the list of items is not compared.",
+"F800": "The range changes twice and the answer for the range left behind arrives late",
+"F801": "Once that answer has arrived the older chart is still shown, dimmed; only the answer for the chosen range replaces it",
+"F802": "Nearest wrong behaviour caught: a late answer drawn over the chart",
+"F803": "A reader asks a leaf and an upper unit for work in progress with every field a list of items shows, both comparisons and predictability of a range",
+"F804": "The charts and their item lists show the same as before",
+"F805": "Nearest wrong behaviour caught: an item field, the order of simulation results or the filtered view differing from REST",
 "F81": "Rebuilding days from ItemsPerDay gives the items the REST answer lists on each day",
 "F82": "an item open on many days",
 "F83": "a day without items",

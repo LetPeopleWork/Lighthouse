@@ -1,5 +1,6 @@
+import { ThemeProvider } from "@mui/material/styles";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { InternalAxiosRequestConfig } from "axios";
 import type { ComponentType, ReactNode } from "react";
 import { MemoryRouter } from "react-router";
@@ -11,6 +12,7 @@ import {
 } from "../../services/Api/ApiServiceContext";
 import { actAndSettle } from "../../tests/actAndSettle";
 import { deferred } from "../../tests/HeldMetricsService";
+import { lightTheme } from "../../utils/theme/appThemes";
 import sample from "./samples/work-in-progress-answers.json";
 
 /**
@@ -124,11 +126,13 @@ const theServerAnswers = (reply: Reply) =>
 
 const place = (children: ReactNode) => (
 	<QueryClientProvider client={queryClient}>
-		<MemoryRouter>
-			<ApiServiceContext.Provider value={getApiServices()}>
-				{children}
-			</ApiServiceContext.Provider>
-		</MemoryRouter>
+		<ThemeProvider theme={lightTheme}>
+			<MemoryRouter>
+				<ApiServiceContext.Provider value={getApiServices()}>
+					{children}
+				</ApiServiceContext.Provider>
+			</MemoryRouter>
+		</ThemeProvider>
 	</QueryClientProvider>
 );
 
@@ -154,6 +158,26 @@ const askedAbout = () =>
 	theQuestionsAsked().map(([config]) => JSON.parse(config.data).variables);
 const theQuestions = () =>
 	theQuestionsAsked().map(([config]) => String(JSON.parse(config.data).query));
+
+/** The kept answer for the range that starts on that day, which stays readable after it is forgotten. */
+const answerKeptFor = ({ from }: Days) => {
+	const kept = queryClient
+		.getQueryCache()
+		.findAll()
+		.find(({ queryKey }) => {
+			const key = JSON.stringify(queryKey);
+			return key.includes("workInProgress") && key.includes(from);
+		});
+	expect(
+		kept,
+		"WHAT: no answer is kept for that range. WHY: a late answer can only be told from one that never came. HOW: keep each answer by its unit and range.",
+	).toBeDefined();
+	return kept as NonNullable<typeof kept>;
+};
+
+/** Lets whatever an arrived answer set off reach the screen. */
+const theScreenCatchesUp = () =>
+	act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
 
 let queryClient: QueryClient;
 
@@ -227,7 +251,10 @@ describe("The chart of work in progress outside the Metrics tab", () => {
 		expect(theFrame()).toHaveStyle({ opacity: "0.4" });
 		show(TEN_DAYS_EARLIER);
 		await vi.waitFor(() => expect(held).toHaveLength(2));
+		const late = answerKeptFor(TEN_DAYS_BEFORE);
 		await actAndSettle(() => held[0](nothing));
+		await vi.waitFor(() => expect(late.state.status).toBe("success"));
+		await theScreenCatchesUp();
 
 		expect(line()).toBe(lineOf(answer));
 		expect(screen.getByRole("progressbar")).toBeInTheDocument();
@@ -237,7 +264,7 @@ describe("The chart of work in progress outside the Metrics tab", () => {
 		]);
 		await actAndSettle(() => held[1](oneADay));
 
-		expect(line()).toBe(lineOf(oneADay));
+		await vi.waitFor(() => expect(line()).toBe(lineOf(oneADay)));
 		expect(screen.queryByRole("progressbar")).toBeNull();
 		expect(theFrame()).not.toHaveStyle({ opacity: "0.4" });
 	});

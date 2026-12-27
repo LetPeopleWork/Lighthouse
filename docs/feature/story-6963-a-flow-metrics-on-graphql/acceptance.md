@@ -774,11 +774,11 @@ None.
 P5
 
 ```text
-The range changes while an answer is still on its way
+The range changes twice and the answer for the range left behind arrives late
 ```
 
 ```text
-The older chart is dimmed under a spinner and a late answer is not shown
+Once that answer has arrived the older chart is still shown, dimmed; only the answer for the chosen range replaces it
 ```
 
 ```text
@@ -793,7 +793,9 @@ Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/WorkInProgressOutsideTheTab\.
 
 dims the older chart while a new range is on its way and never shows a late answer
 
-None.
+```text
+Nearest wrong behaviour caught: a late answer drawn over the chart
+```
 
 ###### Obligations
 
@@ -834,7 +836,7 @@ None.
 P1
 
 ```text
-A reader asks a leaf and an upper unit for work in progress, both comparisons and predictability of a range
+A reader asks a leaf and an upper unit for work in progress with every field a list of items shows, both comparisons and predictability of a range
 ```
 
 ```text
@@ -842,7 +844,7 @@ The same values in the same order as REST
 ```
 
 ```text
-The charts show the same numbers as before
+The charts and their item lists show the same as before
 ```
 
 ##### Disposition
@@ -854,7 +856,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGrap
 Work\_in\_progress\_and\_predictability\_of\_a\_range\_are\_what\_REST\_answers
 
 ```text
-Nearest wrong behaviour caught: simulation results in another order, or the filtered view ignored on a leaf unit
+Nearest wrong behaviour caught: an item field, the order of simulation results or the filtered view differing from REST
 ```
 
 ###### Obligations

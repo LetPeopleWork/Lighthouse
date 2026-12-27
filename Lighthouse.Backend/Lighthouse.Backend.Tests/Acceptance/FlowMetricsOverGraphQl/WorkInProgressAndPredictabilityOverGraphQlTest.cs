@@ -46,7 +46,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
 
         private const string RangeAnswers =
             """
-            workInProgress { total days { itemIds } blackoutDays items { id state workItemAge isFeature size } }
+            workInProgress {
+              total days { itemIds } blackoutDays
+              items {
+                id referenceId name type state stateCategory url parentReferenceId isFeature isBlocked
+                startedDate closedDate currentStateEnteredAt startedDay closedDay currentStateEnteredDay cycleTime workItemAge
+                estimate { value displayValue unit } size owningUnitName
+              }
+            }
             wipComparison { ...snapshot }
             totalWorkItemAgeComparison { ...snapshot }
             predictability { ...score }
@@ -425,38 +432,42 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
         private static JsonObject Row(WorkItemDto item)
         {
             var feature = item as FeatureDto;
-            return new JsonObject
+            var row = ListFields(item, feature is not null, feature?.Size, feature?.OwningTeam);
+            row["blockedSince"] = Instant(item.BlockedSince);
+            row["staleness"] = new JsonObject
             {
-                ["id"] = item.Id,
-                ["referenceId"] = item.ReferenceId,
-                ["name"] = item.Name,
-                ["type"] = item.Type,
-                ["state"] = item.State,
-                ["stateCategory"] = item.StateCategory.ToString().ToUpperInvariant(),
-                ["url"] = item.Url,
-                ["parentReferenceId"] = item.ParentWorkItemReference,
-                ["isFeature"] = feature is not null,
-                ["isBlocked"] = item.IsBlocked,
-                ["blockedSince"] = Instant(item.BlockedSince),
-                ["startedDate"] = Instant(item.StartedDate),
-                ["closedDate"] = Instant(item.ClosedDate),
-                ["currentStateEnteredAt"] = Instant(item.CurrentStateEnteredAt),
-                ["startedDay"] = DayText(item.StartedDay),
-                ["closedDay"] = DayText(item.ClosedDay),
-                ["currentStateEnteredDay"] = DayText(item.CurrentStateEnteredDay),
-                ["cycleTime"] = item.CycleTime,
-                ["workItemAge"] = item.WorkItemAge,
-                ["estimate"] = item.Estimate is { } estimate ? new JsonObject { ["value"] = estimate.Value, ["displayValue"] = estimate.DisplayValue, ["unit"] = estimate.Unit } : null,
-                ["size"] = feature?.Size,
-                ["owningUnitName"] = feature?.OwningTeam,
-                ["staleness"] = new JsonObject
-                {
-                    ["isStale"] = item.IsStale,
-                    ["reasons"] = new JsonArray([.. (item.StaleReasons ?? []).Select(reason => new JsonObject { ["kind"] = Word(reason.Kind.ToString()), ["days"] = reason.Days, ["stateName"] = reason.StateName })]),
-                },
-                ["forecasts"] = feature is null ? null : Forecasts(feature),
+                ["isStale"] = item.IsStale,
+                ["reasons"] = new JsonArray([.. (item.StaleReasons ?? []).Select(reason => new JsonObject { ["kind"] = Word(reason.Kind.ToString()), ["days"] = reason.Days, ["stateName"] = reason.StateName })]),
             };
+            row["forecasts"] = feature is null ? null : Forecasts(feature);
+            return row;
         }
+
+        /// <summary>What a list of items shows of each item.</summary>
+        private static JsonObject ListFields(WorkItemDto item, bool isFeature, int? size, string? owningUnitName) => new()
+        {
+            ["id"] = item.Id,
+            ["referenceId"] = item.ReferenceId,
+            ["name"] = item.Name,
+            ["type"] = item.Type,
+            ["state"] = item.State,
+            ["stateCategory"] = item.StateCategory.ToString().ToUpperInvariant(),
+            ["url"] = item.Url,
+            ["parentReferenceId"] = item.ParentWorkItemReference,
+            ["isFeature"] = isFeature,
+            ["isBlocked"] = item.IsBlocked,
+            ["startedDate"] = Instant(item.StartedDate),
+            ["closedDate"] = Instant(item.ClosedDate),
+            ["currentStateEnteredAt"] = Instant(item.CurrentStateEnteredAt),
+            ["startedDay"] = DayText(item.StartedDay),
+            ["closedDay"] = DayText(item.ClosedDay),
+            ["currentStateEnteredDay"] = DayText(item.CurrentStateEnteredDay),
+            ["cycleTime"] = item.CycleTime,
+            ["workItemAge"] = item.WorkItemAge,
+            ["estimate"] = item.Estimate is { } estimate ? new JsonObject { ["value"] = estimate.Value, ["displayValue"] = estimate.DisplayValue, ["unit"] = estimate.Unit } : null,
+            ["size"] = size,
+            ["owningUnitName"] = owningUnitName,
+        };
 
         private static JsonObject Forecasts(FeatureDto feature) => new()
         {
@@ -505,14 +516,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
                 ["total"] = data.Total,
                 ["days"] = new JsonArray([.. days.Select(items => new JsonObject { ["itemIds"] = new JsonArray([.. items.Select(item => JsonValue.Create(item.Id))]) })]),
                 ["blackoutDays"] = new JsonArray([.. data.BlackoutDayIndices.Select(day => JsonValue.Create(day))]),
-                ["items"] = new JsonArray([.. days.SelectMany(items => items).DistinctBy(item => item.Id).Select(item => new JsonObject
-                {
-                    ["id"] = item.Id,
-                    ["state"] = item.State,
-                    ["workItemAge"] = item.WorkItemAge,
-                    ["isFeature"] = item is PortfolioRunChartWorkItemDto,
-                    ["size"] = (item as PortfolioRunChartWorkItemDto)?.Size,
-                })]),
+                ["items"] = new JsonArray([.. days.SelectMany(items => items).DistinctBy(item => item.Id).Select(item => ListFields(item, item is PortfolioRunChartWorkItemDto, (item as PortfolioRunChartWorkItemDto)?.Size, (item as PortfolioRunChartWorkItemDto)?.OwningTeam))]),
             };
         }
 
