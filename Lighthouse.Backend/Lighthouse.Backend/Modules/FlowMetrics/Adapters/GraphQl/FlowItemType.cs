@@ -21,6 +21,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl
             descriptor.Field(item => item.ParentReferenceId);
             descriptor.Field(item => item.IsFeature);
             descriptor.Field(item => item.IsBlocked);
+            descriptor.Field("blockedSince").ResolveWith<FlowItemType>(_ => BlockedSinceOf(default!)).Cost(0);
+            descriptor.Field("staleness").ResolveWith<FlowItemType>(_ => StalenessOf(default!)).Cost(0);
             descriptor.Field("startedDate").ResolveWith<FlowItemType>(_ => StartedDateOf(default!)).Cost(0);
             descriptor.Field("closedDate").ResolveWith<FlowItemType>(_ => ClosedDateOf(default!)).Cost(0);
             descriptor.Field("currentStateEnteredAt").ResolveWith<FlowItemType>(_ => CurrentStateEnteredAtOf(default!)).Cost(0);
@@ -38,6 +40,12 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl
 
         [SafeToCompress]
         public static StateCategory StateCategoryOf([Parent] FlowItem item) => item.StateCategory.ToSchema();
+
+        [SafeToCompress]
+        public static DateTimeOffset? BlockedSinceOf([Parent] FlowItem item) => InstantOf(item.BlockedSince);
+
+        [SafeToCompress]
+        public static FlowItemStaleness StalenessOf([Parent] FlowItem item) => FlowItemStaleness.Of(item.Staleness);
 
         [SafeToCompress]
         public static DateTimeOffset? StartedDateOf([Parent] FlowItem item) => InstantOf(item.StartedDate);

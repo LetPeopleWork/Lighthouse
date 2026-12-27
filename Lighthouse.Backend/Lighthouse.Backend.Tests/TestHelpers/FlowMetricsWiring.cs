@@ -45,6 +45,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.TryAddScoped<IWorkOnFeatures, WorkOnFeatures>();
             services.TryAddScoped<ILeafUnitCreatedItems, LeafUnitCreatedItems>();
             services.TryAddScoped<ILeafUnitThroughputMetrics, LeafUnitThroughputMetrics>();
+            services.TryAddScoped<IThroughputViewQuery, ThroughputViewQuery>();
             services.TryAddScoped<IBlockedItemService, BlockedItemService>();
             services.AddTheItemsPerDayOfAUnit();
 
@@ -60,6 +61,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.TryAddScoped<FlowItemReader>();
             services.TryAddScoped<MeasuredUnits>();
             services.TryAddScoped<ItemsPerDayReader>();
+            services.TryAddScoped<ItemListReader>();
 
             return services;
         }

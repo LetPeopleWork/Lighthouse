@@ -1,5 +1,7 @@
+using System.Text.Json;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Models.Staleness;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Tests.TestDoubles;
@@ -156,7 +158,9 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var team = new Team { StalenessThresholdDays = 5, BlockedStalenessThresholdDays = 3 };
             var dto = new WorkItemDto(workItem, TestToday.Clock, isBlocked: true, [], enteredAndBlocked);
 
-            dto.CarryStaleness(StalenessPolicy.For(team), TestToday.Zone, new DateOnly(2026, 6, 10));
+            var row = FlowItem.Of(workItem, TestToday.Clock).Blocked(true, enteredAndBlocked).JudgedBy(StalenessPolicy.For(team)).OnDay(new DateOnly(2026, 6, 10));
+
+            dto.CarryStaleness(row);
 
             var expectedReasons = new List<StaleReasonDto>
             {
@@ -166,6 +170,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
 
             using (Assert.EnterMultipleScope())
             {
+                Assert.That(JsonSerializer.Serialize(dto.StaleReasons![0], JsonSerializerOptions.Web), Does.Not.Contain("stateName"), "Blocked time belongs to no state, so the wire leaves the name off.");
                 Assert.That(dto.IsStale, Is.True);
                 Assert.That(dto.StaleReasons, Is.EqualTo(expectedReasons));
             }

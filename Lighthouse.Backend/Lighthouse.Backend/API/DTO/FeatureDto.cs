@@ -1,6 +1,9 @@
 ﻿using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
+using Lighthouse.Backend.Modules.Access.Contracts;
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
+using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Platform.Host;
 
@@ -8,11 +11,6 @@ namespace Lighthouse.Backend.API.DTO
 {
     public class FeatureDto : WorkItemDto
     {
-        // The four the completion forecast has always reported. A start is read at the same confidence
-        // levels deliberately: a column showing one figure is where a forecast starts being read as a
-        // promise, and carrying all four costs nothing.
-        private static readonly int[] TheUsualPercentiles = [50, 70, 85, 95];
-
         /// <param name="asOf">
         /// The moment ages are measured at, handed down to the base so every aging surface measures from
         /// the same one. Left unthreaded, the portfolio aging chart stays anchored on today while the
@@ -22,7 +20,14 @@ namespace Lighthouse.Backend.API.DTO
 #pragma warning disable S107 // Bug #5567: the instance calendar has to arrive with the item, taking this one past the threshold. Grouping the projection flags into a record would hide which ones the aging surfaces depend on.
         public FeatureDto(Feature feature, ItemForecast forecast, ILighthouseClock clock, IReadOnlyList<BlackoutPeriod> blackoutPeriods, bool isBlocked, DateTime? blockedSince, UnitsOpenToReader openToReader, IReadOnlyList<NamedCycleTimeValue>? namedCycleTimes = null, DateTime? asOf = null, StateAsOf? stateAsOf = null, UpperItemFacts? upperItem = null)
 #pragma warning restore S107
-            : base(feature, clock, isBlocked, namedCycleTimes ?? [], blockedSince, asOf, stateAsOf)
+            : this(RowOf(feature, clock, asOf, stateAsOf).Blocked(isBlocked, blockedSince), feature, forecast, clock, blackoutPeriods, openToReader, upperItem)
+        {
+            NamedCycleTimes = namedCycleTimes ?? [];
+        }
+
+        /// <param name="row">What the answer shares with every item: its state, age and blocked reading.</param>
+        public FeatureDto(FlowItem row, Feature feature, ItemForecast forecast, ILighthouseClock clock, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitsOpenToReader openToReader, UpperItemFacts? upperItem = null)
+            : base(row, [])
         {
             LastUpdated = DateTime.SpecifyKind(forecast.Completion().CreationTime, DateTimeKind.Utc);
             IsUsingDefaultFeatureSize = feature.IsUsingDefaultFeatureSize;
@@ -35,18 +40,19 @@ namespace Lighthouse.Backend.API.DTO
 
             // A feature a contributing team cannot be forecast for reports no dates at all rather than
             // dates built from the teams that could be forecast - a partial forecast reads as a whole one.
+            var usualPercentiles = ForecastDate.UsualPercentiles.ToArray();
             var outlook = upperItem?.Outlook ?? ItemOutlook.Of(feature, forecast);
             var leafUnitsWithoutForecast = ItemOutlook.LeafUnitsWithoutForecastIn(outlook);
-            TeamsWithoutForecast.AddRange(openToReader.NamesOfTeams(leafUnitsWithoutForecast));
-            OutlookReasons.AddRange(OutlookReasonDto.Of(outlook, openToReader, upperItem?.LevelOfItems ?? Feature.LevelNumbersOf([feature])));
+            TeamsWithoutForecast.AddRange(openToReader.NamesOf(leafUnitsWithoutForecast));
+            OutlookReasons.AddRange(OutlookReasonDto.From(OutlookReason.Of(outlook, openToReader, upperItem?.LevelOfItems ?? Feature.LevelNumbersOf([feature]))));
 
             var dates = upperItem is null ? forecast.Completion() : upperItem.Dates;
             if (leafUnitsWithoutForecast.Count == 0 && dates is not null)
             {
-                Forecasts.AddRange(dates.CreateForecastDtos(clock.Today, blackoutPeriods, TheUsualPercentiles));
+                Forecasts.AddRange(dates.CreateForecastDtos(clock.Today, blackoutPeriods, usualPercentiles));
             }
 
-            StartForecast = new FeatureStartDto(forecast.StartOf(feature), clock.Today, blackoutPeriods, TheUsualPercentiles);
+            StartForecast = new FeatureStartDto(forecast.StartOf(feature), clock.Today, blackoutPeriods, usualPercentiles);
 
             foreach (var teamId in feature.FeatureWork.Select(work => work.TeamId).Distinct())
             {
@@ -56,7 +62,7 @@ namespace Lighthouse.Backend.API.DTO
                     forecast.CompletionForecastFor(teamId),
                     clock.Today,
                     blackoutPeriods,
-                    TheUsualPercentiles));
+                    usualPercentiles));
             }
 
             foreach (var work in feature.FeatureWork)

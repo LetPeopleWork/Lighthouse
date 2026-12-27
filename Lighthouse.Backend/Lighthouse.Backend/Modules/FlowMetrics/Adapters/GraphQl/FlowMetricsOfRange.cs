@@ -1,6 +1,4 @@
-using HotChocolate;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl
@@ -27,12 +25,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl
         public DateTime End { get; }
 
         public static FlowMetricsOfRange Of(UnitId unit, DateOnly from, DateOnly to)
-            => from <= to ? new FlowMetricsOfRange(unit, from, to) : throw Refused("Start date must be before end date.", InvalidRequest);
+            => from <= to ? new FlowMetricsOfRange(unit, from, to) : throw FlowMetricsRefusals.Of("Start date must be before end date.", InvalidRequest);
 
-        /// <summary>The unit was there when the request began, and may have been deleted since.</summary>
-        public UnitOnItsConnection UnitAmong(MeasuredUnits units) => units.Find(unit) ?? throw Refused("No such unit.", UnitRefusalCodes.NotFound);
-
-        private static GraphQLException Refused(string message, string code)
-            => new(ErrorBuilder.New().SetMessage(message).SetCode(code).Build());
+        public UnitOnItsConnection UnitAmong(MeasuredUnits units) => FlowMetricsRefusals.Found(units, unit);
     }
 }

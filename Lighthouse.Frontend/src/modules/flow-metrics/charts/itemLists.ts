@@ -1,6 +1,14 @@
 import type { RunChartData } from "../../../models/Metrics/RunChartData";
+import type { ISleRisk } from "../../../models/Metrics/SleRisk";
+import type { IWorkItem } from "../../../models/WorkItem";
+import type { RagTerms } from "../../../pages/Common/MetricsView/ragTypes";
 import type { ViewDataPayload } from "../../../pages/Common/MetricsView/WidgetShell";
 import { extractWorkItems } from "../../../pages/Common/MetricsView/workItemLookup";
+import {
+	buildSleRiskColumnDescriptor,
+	sleRiskColumnDescription,
+	sleRiskColumnHeaderName,
+} from "../../../utils/charts/sleRisk";
 import { type ChartUnit, ownerKindOf } from "./chartUnit";
 
 export const closedTitle = (unit: ChartUnit) => `${unit.itemsWord} Completed`;
@@ -26,4 +34,26 @@ export const startedItemsOf = (
 	items: extractWorkItems(started?.workItemsPerUnitOfTime),
 	context: "arrivals",
 	ownerKind: ownerKindOf(unit),
+});
+
+/** Every list of what is in flight today carries the risk of missing the Service Level Expectation. */
+export const inFlightItemsOf = (
+	unit: ChartUnit,
+	items: IWorkItem[] | null,
+	sleRiskValues: ISleRisk[],
+	terms: RagTerms,
+): ViewDataPayload => ({
+	title: `${unit.itemsWord} in Progress`,
+	items: items ?? [],
+	context: "inProgress",
+	ownerKind: ownerKindOf(unit),
+	sleRiskColumn: buildSleRiskColumnDescriptor({
+		answers: sleRiskValues,
+		headerName: sleRiskColumnHeaderName(terms.sle),
+		description: sleRiskColumnDescription(terms.workItem, terms.sle),
+		workItemTerm: terms.workItem,
+		workItemsTerm: terms.workItems,
+		sleTerm: terms.sle,
+		sleRangeInDays: unit.sleRangeInDays,
+	}),
 });

@@ -1,0 +1,54 @@
+import TotalWorkItemAgeWidget from "../../../../components/Common/Charts/TotalWorkItemAgeWidget";
+import type { ISleRisk } from "../../../../models/Metrics/SleRisk";
+import { computeTotalWorkItemAgeRag } from "../../../../pages/Common/MetricsView/ragRulesTimeAndAge";
+import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
+import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { itemsInProgressRead } from "../../reads/itemsInProgressRead";
+import type { DayRange } from "../../reads/metricRead";
+import { totalWorkItemAgeComparisonRead } from "../../reads/snapshotComparisonRead";
+import { totalWorkItemAgeRead } from "../../reads/totalWorkItemAgeRead";
+import { useMetricRead } from "../../reads/useMetricRead";
+import type { ChartUnit } from "../chartUnit";
+import { inFlightItemsOf } from "../itemLists";
+import type { ChartView } from "../standAloneChart";
+
+export const totalAgeTileReads = [
+	totalWorkItemAgeRead,
+	itemsInProgressRead,
+	totalWorkItemAgeComparisonRead,
+] as const;
+
+export function useTotalAgeTile(
+	unit: ChartUnit,
+	range: DayRange,
+	{ sleRiskValues = [] }: { readonly sleRiskValues?: ISleRisk[] } = {},
+): ChartView {
+	const terms = useRagTerms();
+	const total = useMetricRead(totalWorkItemAgeRead, unit, range);
+	const items = useMetricRead(itemsInProgressRead, unit, range);
+	const comparison = useMetricRead(totalWorkItemAgeComparisonRead, unit, range);
+	const { status, hasData } = fetchKeyStateOf(
+		[total.progress, items.progress],
+		true,
+	);
+
+	return {
+		status,
+		hasContentToDim: hasData,
+		body: hasData && total.answer !== null && (
+			<TotalWorkItemAgeWidget totalAge={total.answer} />
+		),
+		header:
+			total.answer === null
+				? undefined
+				: computeTotalWorkItemAgeRag(
+						total.answer,
+						items.answer?.length ?? 0,
+						unit.wipLimit,
+						unit.sleRangeInDays,
+						terms,
+					),
+		trend: comparison.answer ?? undefined,
+		viewData: inFlightItemsOf(unit, items.answer, sleRiskValues, terms),
+	};
+}

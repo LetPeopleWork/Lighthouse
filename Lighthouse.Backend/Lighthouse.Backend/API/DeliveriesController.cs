@@ -105,7 +105,7 @@ namespace Lighthouse.Backend.API
             var closureRecords = deliveryRepository.GetClosureRecordsByDelivery(deliveryIds);
             var snapshotCounts = deliveryMetricSnapshotRepository.GetSnapshotCountsByDelivery(deliveryIds);
             var storedTeamNames = closureRecords.Values.SelectMany(ArchivedDeliveryProjection.StoredTeamNamesIn).ToHashSet();
-            var teamNamesOpenToReader = await unitsOpenToReader.AmongStoredTeamNames(User, storedTeamNames, HttpContext?.RequestAborted ?? default);
+            var teamNamesOpenToReader = await unitsOpenToReader.AmongStoredLeafUnitNames(User, storedTeamNames, HttpContext?.RequestAborted ?? default);
 
             return [.. deliveries
                 .Where(delivery => closureRecords.ContainsKey(delivery.Id))

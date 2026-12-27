@@ -3,12 +3,7 @@ import { RunChartData } from "../../../models/Metrics/RunChartData";
 import type { IWorkItem, StateCategory } from "../../../models/WorkItem";
 import { buildViewData } from "./widgetViewData";
 
-const OVER_TIME_CHARTS = [
-	"wipOverTime",
-	"totalWorkItemAgeOverTime",
-	"wipPbc",
-	"totalWorkItemAgePbc",
-];
+const OVER_TIME_CHARTS = ["wipPbc", "totalWorkItemAgePbc"];
 
 const workItem = (id: number): IWorkItem => ({
 	id,
@@ -61,7 +56,6 @@ const viewDataFor = (ownerKind: "team" | "portfolio", range: RunChartData) =>
 		ownerKind,
 		inProgressItems: [NEVER_IN_PROGRESS_DURING_THE_RANGE[0]],
 		blockedItems: [],
-		staleItems: [],
 		featuresInProgress: undefined,
 		cycleTimeData: NEVER_IN_PROGRESS_DURING_THE_RANGE,
 		throughputData: null,
@@ -78,9 +72,7 @@ const viewDataFor = (ownerKind: "team" | "portfolio", range: RunChartData) =>
 		workItemLookup: new Map(
 			NEVER_IN_PROGRESS_DURING_THE_RANGE.map((item) => [item.id, item]),
 		),
-		perStatePercentileValues: [],
 		sleRiskValues: [],
-		doingStates: ["In Progress"],
 		terms: {
 			workItem: "Work Item",
 			workItems: "Work Items",

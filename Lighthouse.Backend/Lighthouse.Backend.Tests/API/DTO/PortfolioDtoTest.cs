@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.Tests.TestDoubles;
+﻿using Lighthouse.Backend.Modules.Access.Contracts;
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Tests.TestHelpers;

@@ -1,0 +1,85 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.6963-S2.mutation.ts"
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "concurrency": 4,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "incremental": true,
+  "disableTypeChecks": false,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "incrementalFile": "reports/mutation/stryker-incremental-6963-S2.json",
+  "mutate": [
+    "src/modules/flow-metrics/charts/StandAlone.tsx",
+    "src/modules/flow-metrics/charts/aging/useAgingChart.tsx",
+    "src/modules/flow-metrics/charts/chartUnit.ts",
+    "src/modules/flow-metrics/charts/itemLists.ts",
+    "src/modules/flow-metrics/charts/predictability/PredictabilityBody.tsx",
+    "src/modules/flow-metrics/charts/predictability/usePredictabilityChart.tsx",
+    "src/modules/flow-metrics/charts/predictability/usePredictabilityTile.tsx",
+    "src/modules/flow-metrics/charts/throughput/ThroughputChart.tsx",
+    "src/modules/flow-metrics/charts/workInProgress/WorkInProgressChart.tsx",
+    "src/modules/flow-metrics/charts/workInProgress/useFlowDiagram.tsx",
+    "src/modules/flow-metrics/charts/workInProgress/useStaleTile.tsx",
+    "src/modules/flow-metrics/charts/workInProgress/useTotalAgeOverTimeChart.tsx",
+    "src/modules/flow-metrics/charts/workInProgress/useTotalAgeTile.tsx",
+    "src/modules/flow-metrics/charts/workInProgress/useWipTile.tsx",
+    "src/modules/flow-metrics/charts/workInProgress/useWorkInProgressChart.tsx",
+    "src/modules/flow-metrics/dashboard/MovedWidget.tsx",
+    "src/modules/flow-metrics/dashboard/movedWidgets.ts",
+    "src/modules/flow-metrics/reads/metricRead.ts",
+    "src/modules/flow-metrics/reads/metricTotal.ts",
+    "src/modules/flow-metrics/reads/predictabilityRead.ts:25-49",
+    "src/modules/flow-metrics/charts/useChartUnit.ts:32-40",
+    "src/modules/flow-metrics/charts/useChartUnit.ts:73-74",
+    "src/modules/flow-metrics/dashboard/useMetricsData.ts:58-63",
+    "src/modules/flow-metrics/dashboard/useMetricsData.ts:213-216",
+    "src/modules/flow-metrics/dashboard/useMetricsData.ts:227-230",
+    "src/modules/flow-metrics/dashboard/useMetricsData.ts:246-248",
+    "src/modules/flow-metrics/reads/flowItemFields.ts:81-168",
+    "src/modules/flow-metrics/reads/itemsInProgressRead.ts:18-19",
+    "src/modules/flow-metrics/reads/predictabilityComparisonRead.ts:21-24",
+    "src/modules/flow-metrics/reads/snapshotComparisonRead.ts:21-23",
+    "src/modules/flow-metrics/reads/snapshotComparisonRead.ts:42-45",
+    "src/modules/flow-metrics/reads/totalWorkItemAgeRead.ts:15-16",
+    "src/modules/flow-metrics/reads/workInProgressRead.ts:18-20",
+    "src/pages/Common/MetricsView/BaseMetricsView.tsx:280-288",
+    "src/pages/Common/MetricsView/BaseMetricsView.tsx:624-625",
+    "src/pages/Common/MetricsView/BaseMetricsView.tsx:647-653",
+    "src/pages/Common/MetricsView/categoryMetadata.ts:221-221",
+    "src/pages/Common/MetricsView/categoryMetadata.ts:226-226",
+    "src/pages/Common/MetricsView/categoryMetadata.ts:230-230",
+    "src/pages/Common/MetricsView/categoryMetadata.ts:232-232",
+    "src/pages/Common/MetricsView/categoryMetadata.ts:252-252",
+    "src/pages/Common/MetricsView/categoryMetadata.ts:258-258",
+    "src/pages/Common/MetricsView/categoryMetadata.ts:260-260",
+    "src/pages/Common/MetricsView/categoryMetadata.ts:262-262",
+    "src/pages/Common/MetricsView/categoryMetadata.ts:274-274"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-6963-S2-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-6963"
+}

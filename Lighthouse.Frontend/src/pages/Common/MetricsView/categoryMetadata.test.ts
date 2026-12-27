@@ -321,6 +321,12 @@ describe("categoryMetadata", () => {
 			"arrivals",
 			"totalThroughput",
 			"totalArrivals",
+			"wipOverTime",
+			"staleOverview",
+			"totalWorkItemAge",
+			"stacked",
+			"predictabilityScore",
+			"predictabilityScoreDetails",
 		];
 
 		function everyPlacement(): { widgetKey: string; where: string }[] {
@@ -359,6 +365,35 @@ describe("categoryMetadata", () => {
 			}
 		});
 
+		it.each([
+			["wipOverview", ["sleRisk"]],
+			[
+				"aging",
+				[
+					"sleRisk",
+					"cycleTimePercentiles",
+					"ageInStatePercentiles",
+					"workItemAgePercentiles",
+				],
+			],
+			["totalWorkItemAgeOverTime", ["pbcCore"]],
+			["staleOverview", []],
+			["totalWorkItemAge", []],
+			["predictabilityScore", []],
+			["totalThroughput", []],
+			["totalArrivals", []],
+			["throughput", []],
+			["wipOverTime", []],
+			["arrivals", []],
+			["stacked", []],
+			["predictabilityScoreDetails", []],
+		])(
+			"the chart %s, which asks for its own data, waits for exactly the rest",
+			(widgetKey, rest) => {
+				expect(getFetchRequirementsForWidget(widgetKey)).toEqual(rest);
+			},
+		);
+
 		it("flow-overview does not pull data only other categories can render", () => {
 			const keys = getFetchKeysForCategories(["flow-overview"], "team");
 			const forbidden: MetricsFetchKey[] = [
@@ -385,15 +420,11 @@ describe("categoryMetadata", () => {
 			const keys = getFetchKeysForCategories(["flow-overview"], "team");
 			const required: MetricsFetchKey[] = [
 				"inProgressItems",
-				"wipOverviewInfo",
 				"blockedItems",
 				"blockedCountHistory",
 				"featuresWorkedOnInfo",
-				"totalWorkItemAge",
-				"totalWorkItemAgeInfo",
+
 				"flowEfficiency",
-				"predictability",
-				"predictabilityScoreInfo",
 				"cycleTimeData",
 				"cycleTimePercentiles",
 				"cycleTimePercentilesInfo",
@@ -409,7 +440,7 @@ describe("categoryMetadata", () => {
 				["flow-overview", "flow-metrics"],
 				"team",
 			);
-			expect(union.has("wipOverviewInfo")).toBe(true);
+			expect(union.has("blockedItems")).toBe(true);
 			expect(union.has("ageInStatePercentiles")).toBe(true);
 		});
 

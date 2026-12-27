@@ -9,19 +9,13 @@ import {
 	computeBlockedOverviewRag,
 	computeFeaturesWorkedOnRag,
 	computeFlowEfficiencyRag,
-	computePredictabilityScoreRag,
-	computeStaleOverviewRag,
-	computeWipOverviewRag,
 } from "./ragRulesOverview";
 import {
 	computeCumulativeStateTimeRag,
 	computeCycleTimePercentilesRag,
 	computeCycleTimeScatterplotRag,
 	computeSleRiskRag,
-	computeTotalWorkItemAgeOverTimeRag,
-	computeTotalWorkItemAgeRag,
 	computeWithinSleRag,
-	computeWorkItemAgeChartRag,
 	computeWorkItemAgePercentilesRag,
 } from "./ragRulesTimeAndAge";
 import {
@@ -29,8 +23,6 @@ import {
 	computeFeatureSizeRag,
 	computeLoadBalanceMatrixRag,
 	computePbcRag,
-	computeSimplifiedCfdRag,
-	computeWipOverTimeRag,
 	computeWorkDistributionRag,
 } from "./ragRulesVolumeAndFlow";
 import type { RagTerms } from "./ragTypes";
@@ -65,35 +57,25 @@ export function computeMaxBlockedAgeDays(
 }
 
 type RagInputs = {
-	readonly wipCount: number;
 	readonly systemWipLimit: number | undefined;
 	readonly blockedCount: number;
 	readonly maxBlockedAgeDays: number | null;
 	readonly blockedStalenessThresholdDays: number;
 	readonly hasBlockedConfig: boolean;
-	readonly staleCount: number;
-	readonly hasStaleConfig: boolean;
 	readonly featuresWorkedOnTotal: number | undefined;
 	readonly featureWip: number | undefined;
-	readonly predictabilityScore: number | null;
 	readonly sle: IPercentileValue | null;
 	readonly percentileValues: IPercentileValue[];
-	readonly startedTotal: number;
-	readonly closedTotal: number;
 	readonly totalWorkItemAge: number | null;
 	readonly currentWip: number;
 	/** How much of `currentWip` the risk answers put at seventy percent or worse. */
 	readonly atRiskCount: number;
-	readonly sleDays: number | undefined;
 	readonly cycleTimes: ReadonlyArray<number>;
 	readonly agingItems: ReadonlyArray<{
 		workItemAge: number;
 		isBlocked: boolean;
 		isStale: boolean;
 	}>;
-	readonly wipOverTimeValues: ReadonlyArray<number>;
-	readonly totalAgeStart: number;
-	readonly totalAgeEnd: number;
 	readonly unlinkedCount: number;
 	readonly workDistTotalCount: number;
 	readonly distributionRate: number;
@@ -154,11 +136,6 @@ export function buildWidgetFooters(
 	inputs: RagInputs,
 ): Record<string, RagFooter | undefined> {
 	return {
-		wipOverview: computeWipOverviewRag(
-			inputs.wipCount,
-			inputs.systemWipLimit,
-			inputs.terms,
-		),
 		blockedOverview: computeBlockedOverviewRag(
 			inputs.blockedCount,
 			inputs.hasBlockedConfig,
@@ -175,11 +152,6 @@ export function buildWidgetFooters(
 			inputs.blockedStalenessThresholdDays,
 			inputs.terms,
 		),
-		staleOverview: computeStaleOverviewRag(
-			inputs.staleCount,
-			inputs.hasStaleConfig,
-			inputs.terms,
-		),
 		featuresWorkedOnOverview:
 			inputs.featuresWorkedOnTotal === undefined
 				? undefined
@@ -188,14 +160,6 @@ export function buildWidgetFooters(
 						inputs.featureWip,
 						inputs.terms,
 					),
-		predictabilityScore: computePredictabilityScoreRag(
-			inputs.predictabilityScore,
-			inputs.terms,
-		),
-		predictabilityScoreDetails: computePredictabilityScoreRag(
-			inputs.predictabilityScore,
-			inputs.terms,
-		),
 		// Until the answer arrives the widget still needs its header, so the status stays neutral.
 		withinSle: inputs.withinSleInfo
 			? computeWithinSleRag(inputs.withinSleInfo, inputs.terms)
@@ -214,16 +178,6 @@ export function buildWidgetFooters(
 						ragStatus: "none",
 						tipText: `${inputs.terms.sle} applies to the Default ${inputs.terms.cycleTime}. Named ${inputs.terms.cycleTime}s have no ${inputs.terms.sle} target.`,
 					},
-		totalWorkItemAge:
-			inputs.totalWorkItemAge === null
-				? undefined
-				: computeTotalWorkItemAgeRag(
-						inputs.totalWorkItemAge,
-						inputs.currentWip,
-						inputs.systemWipLimit,
-						inputs.sleDays,
-						inputs.terms,
-					),
 		cycleScatter: computeCycleTimeScatterplotRag(
 			inputs.sle,
 			inputs.cycleTimes,
@@ -236,28 +190,6 @@ export function buildWidgetFooters(
 		workItemAgePercentiles: computeWorkItemAgePercentilesRag(
 			inputs.sle,
 			inputs.agingItems.map((item) => item.workItemAge),
-			inputs.terms,
-		),
-		aging: computeWorkItemAgeChartRag(
-			inputs.sle,
-			inputs.hasBlockedConfig,
-			inputs.agingItems,
-			inputs.terms,
-		),
-		wipOverTime: computeWipOverTimeRag(
-			inputs.wipOverTimeValues,
-			inputs.systemWipLimit,
-			inputs.terms,
-		),
-		totalWorkItemAgeOverTime: computeTotalWorkItemAgeOverTimeRag(
-			inputs.totalAgeStart,
-			inputs.totalAgeEnd,
-			inputs.terms,
-		),
-		stacked: computeSimplifiedCfdRag(
-			inputs.startedTotal,
-			inputs.closedTotal,
-			inputs.systemWipLimit,
 			inputs.terms,
 		),
 		workDistribution: computeWorkDistributionRag(

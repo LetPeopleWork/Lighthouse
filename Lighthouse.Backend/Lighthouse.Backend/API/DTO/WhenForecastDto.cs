@@ -1,5 +1,6 @@
 ﻿using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.Forecasting.Application;
 
 namespace Lighthouse.Backend.API.DTO
 {
@@ -9,26 +10,16 @@ namespace Lighthouse.Backend.API.DTO
         {
         }
 
-        /// <param name="forecast">
-        /// A completion distribution or a start one. Both are read the same way - a day off the
-        /// histogram, projected over working days - which is why the day-to-date translation stays in one
-        /// place. Only a completion carries the throughput-filter notice, so only a completion sets it.
-        /// </param>
         public WhenForecastDto(ForecastBase forecast, int probability, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
         {
-            var percentile = forecast.GetPercentile(probability);
+            var date = ForecastDate.Of(forecast, probability, today, blackoutPeriods);
 
-            Probability = probability;
-            BeyondHorizon = percentile.IsBeyondHorizon;
-            HorizonYears = ForecastHorizon.Years;
-
-            ExpectedDate = percentile.ExpectedDateFrom(today, blackoutPeriods);
-
-            if (forecast is WhenForecast completion)
-            {
-                FilterApplied = completion.FilterApplied;
-                ExcludedSummary = completion.ExcludedSummary;
-            }
+            Probability = date.Percentile;
+            BeyondHorizon = date.BeyondHorizon;
+            HorizonYears = date.HorizonYears;
+            ExpectedDate = date.ExpectedDate;
+            FilterApplied = date.FilterApplied;
+            ExcludedSummary = date.ExcludedSummary;
         }
 
         public int Probability { get; set; }

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Tests.TestDoubles;
 using System.Text.Json;
 using System.Text.Json.Nodes;

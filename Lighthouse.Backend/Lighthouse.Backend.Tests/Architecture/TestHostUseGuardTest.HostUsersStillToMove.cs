@@ -146,7 +146,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts.Slice01UserPressScenarios",
             "Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts.Slice02ConfirmedNowScenarios",
             "Lighthouse.Backend.Tests.API.Integration.SpaFallbackRoutingTests",
-            "Lighthouse.Backend.Tests.API.Integration.Staleness.Slice01ServerMarksStaleTest",
             "Lighthouse.Backend.Tests.API.Integration.Staleness.Slice01StaleSignalTest",
             "Lighthouse.Backend.Tests.API.Integration.SystemInfoAuthVisibilityCrossLayerTest",
             "Lighthouse.Backend.Tests.API.Integration.SystemInfoWireFormatRegressionTests",

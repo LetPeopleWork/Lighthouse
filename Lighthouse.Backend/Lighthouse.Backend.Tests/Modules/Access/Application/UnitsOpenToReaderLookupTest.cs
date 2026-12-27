@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
+using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Tests.TestDoubles;
@@ -9,7 +10,7 @@ using Moq;
 using static Lighthouse.Backend.Tests.Acceptance.SystemWideAccess.SystemWideAccessScenario;
 using SystemWideAccessScenario = Lighthouse.Backend.Tests.Acceptance.SystemWideAccess.SystemWideAccessScenario;
 
-namespace Lighthouse.Backend.Tests.API
+namespace Lighthouse.Backend.Tests.Modules.Access.Application
 {
     [TestFixture]
     public class UnitsOpenToReaderLookupTest
@@ -24,7 +25,7 @@ namespace Lighthouse.Backend.Tests.API
             var rulesAreOff = Mock.Of<IRbacAdministrationService>(rights =>
                 rights.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()) == Task.FromResult<IReadOnlyList<int>>(Array.Empty<int>()));
 
-            var shown = await new UnitsOpenToReaderLookup(rulesAreOff, TheTeamsStillStored()).AmongStoredTeamNames(new ClaimsPrincipal(), AtlasAndComet, CancellationToken.None);
+            var shown = await new UnitsOpenToReaderLookup(rulesAreOff, TheTeamsStillStored()).AmongStoredLeafUnitNames(new ClaimsPrincipal(), AtlasAndComet, CancellationToken.None);
 
             Assert.That(shown, Is.EquivalentTo(AtlasAndComet));
         }
@@ -66,7 +67,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var openToReader = await new UnitsOpenToReaderLookup(rights.Object, UnitsOfTheTeams.Of([])).For(new ClaimsPrincipal(), [], [], CancellationToken.None);
 
-            Assert.That(openToReader.NamesOfTeams([TeamZenith]), Is.Empty);
+            Assert.That(openToReader.NamesOf([TeamZenith]), Is.Empty);
         }
 
         [Test]
@@ -74,7 +75,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var rights = new Mock<IRbacAdministrationService>(MockBehavior.Strict);
 
-            var shown = await new UnitsOpenToReaderLookup(rights.Object, TheTeamsStillStored((TeamZenith, "Zenith"))).AmongStoredTeamNames(new ClaimsPrincipal(), [], CancellationToken.None);
+            var shown = await new UnitsOpenToReaderLookup(rights.Object, TheTeamsStillStored((TeamZenith, "Zenith"))).AmongStoredLeafUnitNames(new ClaimsPrincipal(), [], CancellationToken.None);
 
             Assert.That(shown, Is.Empty);
         }

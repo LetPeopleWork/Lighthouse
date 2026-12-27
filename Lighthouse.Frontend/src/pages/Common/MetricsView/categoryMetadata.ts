@@ -218,22 +218,18 @@ const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 	// --- flow-overview ---------------------------------------------------------------------
 	// The card says how many of these are at risk, and its View Data dialog lists them with the
 	// risk column.
-	wipOverview: ["inProgressItems", "wipOverviewInfo", "sleRisk"],
+	wipOverview: ["sleRisk"],
 	sleRisk: ["inProgressItems", "sleRisk"],
 	// trend: computeBlockedTrend(blockedCountHistory)
 	blockedOverview: ["blockedItems", "blockedCountHistory"],
 	// staleItems is derived from inProgressItems
-	staleOverview: ["inProgressItems"],
+	staleOverview: [],
 	// body + view-data come from the featuresInProgress prop, not from useMetricsData
 	featuresWorkedOnOverview: ["featuresWorkedOnInfo"],
 	// RAG reads totalWorkItemAge and currentWip
-	totalWorkItemAge: [
-		"totalWorkItemAge",
-		"inProgressItems",
-		"totalWorkItemAgeInfo",
-	],
+	totalWorkItemAge: [],
 	flowEfficiency: ["flowEfficiency"],
-	predictabilityScore: ["predictability", "predictabilityScoreInfo"],
+	predictabilityScore: [],
 	// RAG needs the raw cycle times; ICycleTimePercentilesInfo carries none
 	percentiles: [
 		"cycleTimePercentiles",
@@ -253,19 +249,17 @@ const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 	// --- flow-metrics ----------------------------------------------------------------------
 	cycleScatter: ["cycleTimeData", "cycleTimePercentiles", "blackoutPeriods"],
 	aging: [
-		"inProgressItems",
+		"sleRisk",
 		"cycleTimePercentiles",
 		"ageInStatePercentiles",
 		"workItemAgePercentiles",
-		// The View Data dialog behind this widget carries the risk column
-		"sleRisk",
 	],
 	throughput: [],
-	wipOverTime: ["wipOverTime"],
+	wipOverTime: [],
 	// RAG reads the total-age PBC's first and last points
-	totalWorkItemAgeOverTime: ["wipOverTime", "pbcCore"],
+	totalWorkItemAgeOverTime: ["pbcCore"],
 	arrivals: [],
-	stacked: ["throughput", "arrivals", "wipOverTime"],
+	stacked: [],
 	// deriveLoadBalanceMatrixData reads WIP + total age + both core PBCs
 	loadBalanceMatrix: ["inProgressItems", "totalWorkItemAge", "pbcCore"],
 	stateTimeCumulative: [
@@ -277,7 +271,7 @@ const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 	blockedCountHistory: ["blockedCountHistory", "blockedItems"],
 
 	// --- predictability --------------------------------------------------------------------
-	predictabilityScoreDetails: ["predictability"],
+	predictabilityScoreDetails: [],
 	// Both fetch lazily inside themselves and read nothing from useMetricsData.
 	percentilesOverTime: [],
 	pbcOverTime: [],
