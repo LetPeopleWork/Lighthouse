@@ -72,6 +72,38 @@ The rule is silenced another way than a disabling line in the source, parameters
 ###### Obligations
 
 
+##### Covers
+
+P1
+
+```text
+A key is stored that names its owner only by the number of their profile, with no owner subject and no creator name. The owner asks for their keys and then deletes this one.
+```
+
+```text
+The owner's list holds exactly this key, the delete succeeds, and no key is stored afterwards. This holds before and after the change.
+```
+
+```text
+The owner still sees such a key in their list and can end it.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ApiKeys\/KeysFindTheirOwnerByProfileTest\.cs
+
+A\_key\_that\_names\_its\_owner\_only\_by\_their\_profile\_is\_listed\_for\_them\_and\_can\_be\_deleted\_by\_them
+
+```text
+Such a key no longer signs in as its owner, or it also shows in another person's list; the existing tests of the key check and of keys belonging to one person cover those.
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

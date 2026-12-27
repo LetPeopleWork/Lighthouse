@@ -38,13 +38,27 @@
 "expected": "F238",
 "stimulus": "F237",
 "user_result": "F239"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F247",
+"test": "A_key_that_names_its_owner_only_by_their_profile_is_listed_for_them_and_can_be_deleted_by_them",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysFindTheirOwnerByProfileTest.cs"
+},
+"expected": "F245",
+"stimulus": "F244",
+"user_result": "F246"
 }
 ]
 },
 "counters": {
 "D": 11,
 "E": 10,
-"F": 243,
+"F": 247,
 "K": 9,
 "L": 4,
 "P": 5,
@@ -1348,6 +1362,10 @@
 "F241": "Tests after the split is green: ApiKeyServiceTest becomes ApiKeyManagementTest and ApiKeyCheckTest, ApiKeyServiceCreatesAllOrNothingTest becomes ApiKeyManagementCreatesAllOrNothingTest. ApiKeyOwnerTest covers only branches of the owner rule that neither KeysFindTheirOwnerByProfileTest nor another test catches when a break is tried on them; without such a branch it is not written.",
 "F242": "Trap, a key without an owner subject: the owner is then found by the profile id, and losing that fallback in TryResolveOwnerSubject takes the key out of its owner's list and makes it impossible to delete, while it still signs in. No test notices today. KeysFindTheirOwnerByProfileTest is written before the split: a key stored with a profile id, no owner subject and no creator name is listed for its owner and can be deleted by them. It stores the key through the database context of ServicePortHarness with AddAccess, and asks ApiKeyController, built with ActivatorUtilities.CreateInstance from the scope as LimitedKeyHandlesKeysTest does. It names neither IApiKeyService nor a successor and does not use the shared key scenarios, so it is never edited after approval. The deliberate break is a fallback that returns no owner.",
 "F243": "Traps no test notices today, found by reading: a disconnect of a connection that has no stored sign-in ends without an error; a renewal that is cancelled leaves the stored sign-in valid, and the next request renews it; a renewal hands the directory (tenant) of the connection to the provider. RenewingAndEndingASignInTest holds one row for each and is written before the split, with the module's own registrations and a stub provider. It disconnects through OAuthController and asks for tokens through OAuthBearerAuthStrategy, both built with ActivatorUtilities.CreateInstance from the scope, so it names neither IOAuthService nor a successor and is never edited after approval. Each row must fail when its branch is taken out: the early return, the exception for cancellation, the tenant in the renewal.",
+"F244": "A key is stored that names its owner only by the number of their profile, with no owner subject and no creator name. The owner asks for their keys and then deletes this one.",
+"F245": "The owner's list holds exactly this key, the delete succeeds, and no key is stored afterwards. This holds before and after the change.",
+"F246": "The owner still sees such a key in their list and can end it.",
+"F247": "Such a key no longer signs in as its owner, or it also shows in another person's list; the existing tests of the key check and of keys belonging to one person cover those.",
 "F25": "Each later slice changes the bytes of that shared oracle, so the earlier approvals go stale. Before the whole-candidate review the reviewer of each earlier slice renews its approval on the narrow difference (lines removed from the list, nothing else in the file). Taking all files off at the first slice was rejected: main would be red between the pushes.",
 "F26": "A test that proves a trap and does not exist today is written before the split, against types the split does not rename, in a support file of its own. It must pass on the unsplit code, and a deliberate break must make it fail. It is not edited after its approval; later moved rows go to other files.",
 "F27": "Commits of a slice, in order: (1) oracle and trap tests; (2) pure move of the code into the new classes, with callers, registrations and the re-keyed architecture lists, since the build and the architecture tests need them together; (3) edits that are not moves, such as comments and documents; (4) test files split and renamed to follow their class, content unchanged; (5) each slow-test move on its own. A pure move and an edit are never in one commit.",

@@ -218,6 +218,34 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A key is stored that names its owner only by the number of their profile, with no owner subject and no creator name. The owner asks for their keys and then deletes this one.
+</code></pre>
+
+<pre><code>The owner&#x27;s list holds exactly this key, the delete succeeds, and no key is stored afterwards. This holds before and after the change.
+</code></pre>
+
+<pre><code>The owner still sees such a key in their list and can end it.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysFindTheirOwnerByProfileTest.cs</p>
+
+<p>A_key_that_names_its_owner_only_by_their_profile_is_listed_for_them_and_can_be_deleted_by_them</p>
+
+<pre><code>Such a key no longer signs in as its owner, or it also shows in another person&#x27;s list; the existing tests of the key check and of keys belonging to one person cover those.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
