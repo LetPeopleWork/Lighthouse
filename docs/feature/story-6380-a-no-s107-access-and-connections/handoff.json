@@ -142,7 +142,7 @@
 "counters": {
 "D": 11,
 "E": 10,
-"F": 262,
+"F": 269,
 "K": 9,
 "L": 4,
 "P": 5,
@@ -889,6 +889,11 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs",
 "reason": "F59"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthScenario.cs",
+"reason": "F263"
 }
 ],
 "verification": [
@@ -938,12 +943,13 @@
 "F170",
 "F171",
 "F228",
-"F223",
+"F268",
 "F224",
 "F225",
 "F176",
 "F226",
-"F243"
+"F243",
+"F269"
 ],
 "laws": [
 {
@@ -1203,6 +1209,26 @@
 "change": "Extend",
 "path": "Scripts/test-selection/test-path-classifier.sh",
 "reason": "F217"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/OAuth/OAuthScenario.cs",
+"reason": "F264"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-010-oauth-single-flight-refresh.md",
+"reason": "F265"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-011-oauth-popup-flow.md",
+"reason": "F266"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-007-oauth-provider-registry.md",
+"reason": "F267"
 }
 ],
 "verification": [
@@ -1423,7 +1449,6 @@
 "F22": "Every successor is registered scoped, like the class it comes from, behind its own narrow interface. A class only one successor uses may be registered as itself.",
 "F220": "Trap, one renewal: FreshOAuthToken is scoped like OAuthService. One instance is proven by OAuthRefreshSingleFlightTest, OAuthCredentialConcurrentLoadTest and OAuthServiceTest. Nothing proves the lifetime. New row in OneRenewalForCallersAtTheSameTimeTest, with the module's own registrations: one scope, and two OAuthBearerAuthStrategy objects, each built with ActivatorUtilities.CreateInstance from that scope, so each resolves its token service for itself. Both ask while the provider holds the first renewal open; the provider is then released and was asked once, and both requests carry the same token.",
 "F221": "That row needs no new type name: the strategy takes IOAuthService today and IFreshOAuthToken after the split, and the test names neither. So it is written and approved before the split and never edited. Resolving the strategy from the scope, or through the factory for tracker sign-in, is wrong here: both hand out one scoped strategy with one token service, and a transient registration would go unnoticed. The deliberate break is a transient registration, of IOAuthService before the split and of IFreshOAuthToken after it. The lock covers one scope, today and after; callers in two scopes can each renew, and this Story does not change that.",
-"F223": "Tests after the split is green: OAuthServiceTest is split by class into OAuthSignInTest, StoredOAuthGrantTest and FreshOAuthTokenTest. The helper that builds OAuthSignIn gives it a real StoredOAuthGrant and a real OAuthCallbackAddress over the same mocks of the store, the configuration and the request, so the CompleteAsync rows still check the stored credential and no assertion changes.",
 "F224": "Slow tests, OAuthControllerIntegrationTest. One HTTP contract test, OAuthWireContractTest, with one host for the class, takes: connect with 200, 401, 403 without premium and 403 without admin right; the redirect after a completed callback, with its check that the stored credential is valid; the callback with a changed state, which answers 400 with \"invalid state\" and stores no credential; and disconnect with 204. The rows for an error from the provider and for neither code nor error become unit tests of OAuthController. The callback without a provider in the address is deleted, since the contract row sends exactly that. The unique-index row moves to in-process SQLite. The state after disconnect is deleted, OAuthServiceTest.DisconnectAsync proves it.",
 "F225": "Slow tests, OAuthCallbackCsrfIntegrationTest: its only row is the same as the changed-state row of OAuthControllerIntegrationTest. The contract row above keeps both, answer and nothing stored, with the real state issuer; the class is deleted. OAuthProviderAbstractionIntegrationTest moves to the port with a stub provider added to the registrations. Their lines leave the host lists.",
 "F226": "Callers outside the backend projects: Scripts/examine/address-change-show.cs starts its sign-in on the service and takes IOAuthSignIn instead. Scripts/test-selection/test-path-classifier.sh names the path of OAuthService.cs as a sample of shared code and names OAuthSignIn.cs instead. The whole of Scripts was searched for the five types; nothing else names the three that are removed.",
@@ -1467,6 +1492,13 @@
 "F260": "No tracker is asked, no warning is written, both read unknown",
 "F261": "A clean restart leaves no warning about a healthy connection",
 "F262": "only one of the two shutdown guards is removed; a stop arriving in the middle of a check is not observed",
+"F263": "Shared set-up of the three test classes split from ConnectionHealthServiceTest.",
+"F264": "Shared set-up of OAuthSignInTest, StoredOAuthGrantTest and FreshOAuthTokenTest, only when the three need the same set-up.",
+"F265": "Names FreshOAuthToken as entry point and owner of the lock.",
+"F266": "Names StoredOAuthGrant as the owner of the update in place.",
+"F267": "The rule for a third provider names the successor classes.",
+"F268": "Tests after the split is green: OAuthServiceTest is split by class into OAuthSignInTest, StoredOAuthGrantTest and FreshOAuthTokenTest. The helper that builds OAuthSignIn gives it a real StoredOAuthGrant and a real OAuthCallbackAddress over the same mocks of the store, the configuration and the request, so the CompleteAsync rows still check the stored credential and no assertion changes. The crafter makes OAuthScenario, one shared set-up for the three classes, only when they need the same set-up.",
+"F269": "ADRs that name OAuthService for a rule in force today are corrected with the split, by class name only; their reasoning stays. ADR-010: FreshOAuthToken, behind IFreshOAuthToken, is the single entry point for a token and owns the lock. ADR-011: StoredOAuthGrant keeps the update in place when someone signs in again. ADR-007: a third provider needs no change in the classes that take over from OAuthService. ADR-270 is already a target. ADR-147 and ADR-151 name OAuthService only to describe the code at the time they were decided, and stay.",
 "F27": "Commits of a slice, in order: (1) oracle and trap tests; (2) pure move of the code into the new classes, with callers, registrations and the re-keyed architecture lists, since the build and the architecture tests need them together; (3) edits that are not moves, such as comments and documents; (4) test files split and renamed to follow their class, content unchanged; (5) each slow-test move on its own. A pure move and an edit are never in one commit.",
 "F29": "The source name in the log line and in the recent-problems list is the last part of the logger category, so it shows the new class name. Texts, levels and order stay the same. Earlier splits did the same.",
 "F3": "Creating, listing, deleting and using an API key works exactly as before: the same answers and the same refusals, and a key limited to some units never gets more than its limit",

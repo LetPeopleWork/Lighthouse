@@ -1275,6 +1275,14 @@ Extend
 Names a type that is split; takes the successor it uses. Assertions unchanged.
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Application\/ConnectionHealth\/ConnectionHealthScenario\.cs
+
+Create
+
+```text
+Shared set-up of the three test classes split from ConnectionHealthServiceTest.
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
 
 #### Verification
@@ -1879,6 +1887,38 @@ Extend
 Its sample path follows the renamed file.
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Application\/OAuth\/OAuthScenario\.cs
+
+Create
+
+```text
+Shared set-up of OAuthSignInTest, StoredOAuthGrantTest and FreshOAuthTokenTest, only when the three need the same set-up.
+```
+
+docs\/product\/architecture\/adr\-010\-oauth\-single\-flight\-refresh\.md
+
+Extend
+
+```text
+Names FreshOAuthToken as entry point and owner of the lock.
+```
+
+docs\/product\/architecture\/adr\-011\-oauth\-popup\-flow\.md
+
+Extend
+
+```text
+Names StoredOAuthGrant as the owner of the update in place.
+```
+
+docs\/product\/architecture\/adr\-007\-oauth\-provider\-registry\.md
+
+Extend
+
+```text
+The rule for a third provider names the successor classes.
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
 
 #### Verification
@@ -1969,7 +2009,7 @@ Lists. Membership and layout name every successor and interface, and SignInConne
 ```
 
 ```text
-Tests after the split is green: OAuthServiceTest is split by class into OAuthSignInTest, StoredOAuthGrantTest and FreshOAuthTokenTest. The helper that builds OAuthSignIn gives it a real StoredOAuthGrant and a real OAuthCallbackAddress over the same mocks of the store, the configuration and the request, so the CompleteAsync rows still check the stored credential and no assertion changes.
+Tests after the split is green: OAuthServiceTest is split by class into OAuthSignInTest, StoredOAuthGrantTest and FreshOAuthTokenTest. The helper that builds OAuthSignIn gives it a real StoredOAuthGrant and a real OAuthCallbackAddress over the same mocks of the store, the configuration and the request, so the CompleteAsync rows still check the stored credential and no assertion changes. The crafter makes OAuthScenario, one shared set-up for the three classes, only when they need the same set-up.
 ```
 
 ```text
@@ -1990,6 +2030,10 @@ Callers outside the backend projects: Scripts/examine/address-change-show.cs sta
 
 ```text
 Traps no test notices today, found by reading: a disconnect of a connection that has no stored sign-in ends without an error; a renewal that is cancelled leaves the stored sign-in valid, and the next request renews it; a renewal hands the directory (tenant) of the connection to the provider. RenewingAndEndingASignInTest holds one row for each and is written before the split, with the module's own registrations and a stub provider. It disconnects through OAuthController and asks for tokens through OAuthBearerAuthStrategy, both built with ActivatorUtilities.CreateInstance from the scope, so it names neither IOAuthService nor a successor and is never edited after approval. Each row must fail when its branch is taken out: the early return, the exception for cancellation, the tenant in the renewal.
+```
+
+```text
+ADRs that name OAuthService for a rule in force today are corrected with the split, by class name only; their reasoning stays. ADR-010: FreshOAuthToken, behind IFreshOAuthToken, is the single entry point for a token and owns the lock. ADR-011: StoredOAuthGrant keeps the update in place when someone signs in again. ADR-007: a third provider needs no change in the classes that take over from OAuthService. ADR-270 is already a target. ADR-147 and ADR-151 name OAuthService only to describe the code at the time they were decided, and stay.
 ```
 
 ##### Constraints

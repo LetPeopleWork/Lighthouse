@@ -1286,6 +1286,13 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <pre><code>Names a type that is split; takes the successor it uses. Assertions unchanged.
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthScenario.cs</p>
+
+<p>Create</p>
+
+<pre><code>Shared set-up of the three test classes split from ConnectionHealthServiceTest.
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
 
 <h4>Verification</h4>
@@ -1817,6 +1824,34 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <pre><code>Its sample path follows the renamed file.
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/OAuth/OAuthScenario.cs</p>
+
+<p>Create</p>
+
+<pre><code>Shared set-up of OAuthSignInTest, StoredOAuthGrantTest and FreshOAuthTokenTest, only when the three need the same set-up.
+</code></pre>
+
+<p>docs/product/architecture/adr-010-oauth-single-flight-refresh.md</p>
+
+<p>Extend</p>
+
+<pre><code>Names FreshOAuthToken as entry point and owner of the lock.
+</code></pre>
+
+<p>docs/product/architecture/adr-011-oauth-popup-flow.md</p>
+
+<p>Extend</p>
+
+<pre><code>Names StoredOAuthGrant as the owner of the update in place.
+</code></pre>
+
+<p>docs/product/architecture/adr-007-oauth-provider-registry.md</p>
+
+<p>Extend</p>
+
+<pre><code>The rule for a third provider names the successor classes.
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
 
 <h4>Verification</h4>
@@ -1892,7 +1927,7 @@ Scripts/examine/examine-feature address-change-show
 <pre><code>Lists. Membership and layout name every successor and interface, and SignInConnections. The rule that connections are not read through a repository gets one case each for OAuthSignIn, OAuthCallbackAddress, StoredOAuthGrant, FreshOAuthToken and SignInConnections. Lists of exceptions name only what needs them: the ICryptoService edge names OAuthSignIn and FreshOAuthToken, and the UnreadableSecretException edge names FreshOAuthToken. OAuthService leaves the exemption in DependencySingleDecisionArchUnitTest and nothing takes its place, since no successor uses stored Features or a generic repository.
 </code></pre>
 
-<pre><code>Tests after the split is green: OAuthServiceTest is split by class into OAuthSignInTest, StoredOAuthGrantTest and FreshOAuthTokenTest. The helper that builds OAuthSignIn gives it a real StoredOAuthGrant and a real OAuthCallbackAddress over the same mocks of the store, the configuration and the request, so the CompleteAsync rows still check the stored credential and no assertion changes.
+<pre><code>Tests after the split is green: OAuthServiceTest is split by class into OAuthSignInTest, StoredOAuthGrantTest and FreshOAuthTokenTest. The helper that builds OAuthSignIn gives it a real StoredOAuthGrant and a real OAuthCallbackAddress over the same mocks of the store, the configuration and the request, so the CompleteAsync rows still check the stored credential and no assertion changes. The crafter makes OAuthScenario, one shared set-up for the three classes, only when they need the same set-up.
 </code></pre>
 
 <pre><code>Slow tests, OAuthControllerIntegrationTest. One HTTP contract test, OAuthWireContractTest, with one host for the class, takes: connect with 200, 401, 403 without premium and 403 without admin right; the redirect after a completed callback, with its check that the stored credential is valid; the callback with a changed state, which answers 400 with &quot;invalid state&quot; and stores no credential; and disconnect with 204. The rows for an error from the provider and for neither code nor error become unit tests of OAuthController. The callback without a provider in the address is deleted, since the contract row sends exactly that. The unique-index row moves to in-process SQLite. The state after disconnect is deleted, OAuthServiceTest.DisconnectAsync proves it.
@@ -1908,6 +1943,9 @@ Scripts/examine/examine-feature address-change-show
 </code></pre>
 
 <pre><code>Traps no test notices today, found by reading: a disconnect of a connection that has no stored sign-in ends without an error; a renewal that is cancelled leaves the stored sign-in valid, and the next request renews it; a renewal hands the directory (tenant) of the connection to the provider. RenewingAndEndingASignInTest holds one row for each and is written before the split, with the module&#x27;s own registrations and a stub provider. It disconnects through OAuthController and asks for tokens through OAuthBearerAuthStrategy, both built with ActivatorUtilities.CreateInstance from the scope, so it names neither IOAuthService nor a successor and is never edited after approval. Each row must fail when its branch is taken out: the early return, the exception for cancellation, the tenant in the renewal.
+</code></pre>
+
+<pre><code>ADRs that name OAuthService for a rule in force today are corrected with the split, by class name only; their reasoning stays. ADR-010: FreshOAuthToken, behind IFreshOAuthToken, is the single entry point for a token and owns the lock. ADR-011: StoredOAuthGrant keeps the update in place when someone signs in again. ADR-007: a third provider needs no change in the classes that take over from OAuthService. ADR-270 is already a target. ADR-147 and ADR-151 name OAuthService only to describe the code at the time they were decided, and stay.
 </code></pre>
 
 <h5>Constraints</h5>
