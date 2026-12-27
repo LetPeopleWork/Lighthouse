@@ -1,0 +1,33 @@
+{
+ "stryker-config": {
+  "project": "Lighthouse.Backend.csproj",
+  "solution": "../Lighthouse.sln",
+  "test-projects": [
+   "Lighthouse.Backend.Tests.csproj"
+  ],
+  "mutate": [
+   "**/Modules/TrackerIntegration/Application/OAuth/OAuthSignIn.cs",
+   "**/Modules/TrackerIntegration/Application/OAuth/OAuthCallbackAddress.cs",
+   "**/Modules/TrackerIntegration/Application/OAuth/StoredOAuthGrant.cs",
+   "**/Modules/TrackerIntegration/Application/OAuth/FreshOAuthToken.cs",
+   "**/Modules/TrackerIntegration/Application/OAuth/SignInConnections.cs"
+  ],
+  "thresholds": {
+   "high": 80,
+   "low": 70,
+   "break": 0
+  },
+  "coverage-analysis": "perTest",
+  "test-case-filter": "(FullyQualifiedName~.OAuthServiceTest|FullyQualifiedName~.Bug5023JiraRefreshRotationTest|FullyQualifiedName~.OAuthCredentialConcurrentLoadTest|FullyQualifiedName~.OAuthRefreshSingleFlightTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+  "reporters": [
+   "json",
+   "cleartext"
+  ],
+  "concurrency": 5,
+  "additional-timeout": 30000,
+  "verbosity": "info",
+  "ignore-methods": [
+   "*Log*"
+  ]
+ }
+}
