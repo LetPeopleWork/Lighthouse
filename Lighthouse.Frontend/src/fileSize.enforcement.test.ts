@@ -54,7 +54,8 @@ const isProductionSource = (path: string): boolean => {
 		!/\.test\.tsx?$/.test(name) &&
 		!name.endsWith(".d.ts") &&
 		!/TestKit|Fixture/.test(name) &&
-		!path.startsWith("src/tests/")
+		!path.startsWith("src/tests/") &&
+		!path.startsWith("src/generated/")
 	);
 };
 
@@ -250,13 +251,14 @@ describe("the frontend file size rule", () => {
 			).toEqual({ newcomers: [control.entry], stale: [] });
 		});
 
-		it("does not report test files, test kits, fixtures, declarations or anything under src/tests", () => {
+		it("does not report test files, test kits, fixtures, declarations or anything under src/tests or src/generated", () => {
 			const long = linesOf(1500);
 			const root = projectWith({
 				...control.files,
 				"src/pages/Big.test.tsx": long,
 				"src/pages/Big.test.ts": long,
 				"src/tests/Kit.tsx": long,
+				"src/generated/graphql.ts": long,
 				"src/pages/TestKitBuilder.tsx": long,
 				"src/pages/ModelFixture.ts": long,
 				"src/types/global.d.ts": long,
@@ -266,7 +268,7 @@ describe("the frontend file size rule", () => {
 
 			expect(
 				drift,
-				"Test code, test kits, fixtures, declarations and src/tests are not production files; only the control file may be reported.",
+				"Test code, test kits, fixtures, declarations, src/tests and src/generated are not written production code; only the control file may be reported.",
 			).toEqual({ newcomers: [control.entry], stale: [] });
 		});
 
