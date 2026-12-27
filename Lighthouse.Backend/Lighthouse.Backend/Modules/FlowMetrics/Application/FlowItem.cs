@@ -79,17 +79,12 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         public static FlowItem Of(WorkItemBase item, ILighthouseClock clock) => new(item, clock);
 
         /// <param name="day">The day the age counts to.</param>
-        /// <param name="stateOnThatDay">The state the item held on that day. Without one, its state of today stands.</param>
-        public FlowItem OnDay(DateOnly day, StateAsOf? stateOnThatDay = null)
-        {
-            return this with
-            {
-                WorkItemAge = item.AgeOnDay(zone, day),
-                State = stateOnThatDay?.State ?? State,
-                StateCategory = stateOnThatDay?.StateCategory ?? StateCategory,
-                CurrentStateEnteredAt = stateOnThatDay?.EnteredAt ?? CurrentStateEnteredAt,
-            };
-        }
+        public FlowItem OnDay(DateOnly day) => this with { WorkItemAge = item.AgeOnDay(zone, day) };
+
+        /// <param name="held">The state the item held on another day. Without one, its state of today stands.</param>
+        public FlowItem InState(StateAsOf? held) => held is null
+            ? this
+            : this with { State = held.State, StateCategory = held.StateCategory, CurrentStateEnteredAt = held.EnteredAt };
 
         public FlowItem Blocked(bool blocked, DateTime? since) => this with { IsBlocked = blocked, BlockedSince = since };
 

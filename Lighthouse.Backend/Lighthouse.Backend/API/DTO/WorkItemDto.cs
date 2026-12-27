@@ -69,8 +69,8 @@ namespace Lighthouse.Backend.API.DTO
 
         private static FlowItem RowOf(WorkItemBase workItem, ILighthouseClock clock, DateTime? asOf, StateAsOf? stateAsOf)
         {
-            var row = FlowItem.Of(workItem, clock);
-            return asOf.HasValue ? row.OnDay(DateOnly.FromDateTime(asOf.Value), stateAsOf) : row;
+            var row = FlowItem.Of(workItem, clock).InState(stateAsOf);
+            return asOf.HasValue ? row.OnDay(DateOnly.FromDateTime(asOf.Value)) : row;
         }
 
         public string Name { get; }
