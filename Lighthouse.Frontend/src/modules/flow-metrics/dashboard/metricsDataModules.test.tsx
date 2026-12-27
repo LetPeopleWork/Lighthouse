@@ -2,16 +2,22 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { IBlackoutPeriod } from "../models/BlackoutPeriod";
-import type { IFeatureOwner } from "../models/IFeatureOwner";
-import { getMetricsFetchKeys } from "../pages/Common/MetricsView/categoryMetadata";
-import { ApiServiceContext } from "../services/Api/ApiServiceContext";
-import type { IMetricsService } from "../services/Api/MetricsService";
-import { createMockApiServiceContext } from "../tests/MockApiServiceProvider";
-import { applicabilityFor } from "./metricsApplicability";
-import { type MetricsOwnerRequest, metricsOwnerKeyOf } from "./metricsOwnerKey";
+import { applicabilityFor } from "../../../hooks/metricsApplicability";
+import {
+	type MetricsOwnerRequest,
+	metricsOwnerKeyOf,
+} from "../../../hooks/metricsOwnerKey";
+import {
+	metricsQueryOptions,
+	useMetricsQuery,
+} from "../../../hooks/useMetricsQuery";
+import type { IBlackoutPeriod } from "../../../models/BlackoutPeriod";
+import type { IFeatureOwner } from "../../../models/IFeatureOwner";
+import { getMetricsFetchKeys } from "../../../pages/Common/MetricsView/categoryMetadata";
+import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
+import type { IMetricsService } from "../../../services/Api/MetricsService";
+import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { useMetricsData } from "./useMetricsData";
-import { metricsQueryOptions, useMetricsQuery } from "./useMetricsQuery";
 
 // A service is told apart by the methods it has, so a fake is just its method names.
 function serviceWith(...methods: string[]): object {

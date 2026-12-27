@@ -4,7 +4,6 @@ import type { EvaluatorCondition } from "../../../components/Common/Charts/Throu
 import WorkItemsDialog from "../../../components/Common/WorkItemsDialog/WorkItemsDialog";
 import { metricsOwnerKeyOf } from "../../../hooks/metricsOwnerKey";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
-import { useMetricsData } from "../../../hooks/useMetricsData";
 import type { IStateMapping } from "../../../models/Common/StateMapping";
 import type { IFeature } from "../../../models/Feature";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
@@ -15,6 +14,11 @@ import type {
 import type { OpenToReader } from "../../../models/OpenToReader";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
+import {
+	TotalArrivalsWidget,
+	TotalThroughputWidget,
+	useMetricsData,
+} from "../../../modules/flow-metrics";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -39,8 +43,6 @@ import FeatureSizePercentilesWidget from "./FeatureSizePercentilesWidget";
 import { ItemSizeWord, useSizeWords } from "./ItemSizeWord";
 import { deriveLoadBalanceMatrixData } from "./loadBalanceMatrix";
 import type { RagTerms } from "./ragTypes";
-import TotalArrivalsWidget from "./TotalArrivalsWidget";
-import TotalThroughputWidget from "./TotalThroughputWidget";
 import type { TrendPayload } from "./trendTypes";
 import {
 	useCategorySelection,

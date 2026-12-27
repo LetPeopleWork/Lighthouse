@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { IArrivalsInfo } from "../../../models/Metrics/InfoWidgetData";
-import TotalArrivalsWidget from "./TotalArrivalsWidget";
+import type { IArrivalsInfo } from "../../../../models/Metrics/InfoWidgetData";
+import TotalArrivalsWidget from "./TotalArrivalsBody";
 
 describe("TotalArrivalsWidget", () => {
 	const defaultData: IArrivalsInfo = {

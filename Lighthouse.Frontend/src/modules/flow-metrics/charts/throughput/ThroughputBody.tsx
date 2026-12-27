@@ -1,13 +1,13 @@
 import { Box } from "@mui/material";
 import { useState } from "react";
-import BarRunChart from "../../../components/Common/Charts/BarRunChart";
-import ThroughputChartFilterToggle from "../../../components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle";
-import type { MetricsOwnerRequest } from "../../../hooks/metricsOwnerKey";
-import type { RunChartData } from "../../../models/Metrics/RunChartData";
-import type { IWorkItem } from "../../../models/WorkItem";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
-import { useFilteredView } from "./useFilteredView";
-import { useReportWidgetStatus } from "./widgetStatus";
+import BarRunChart from "../../../../components/Common/Charts/BarRunChart";
+import ThroughputChartFilterToggle from "../../../../components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle";
+import type { MetricsOwnerRequest } from "../../../../hooks/metricsOwnerKey";
+import type { RunChartData } from "../../../../models/Metrics/RunChartData";
+import type { IWorkItem } from "../../../../models/WorkItem";
+import { useFilteredView } from "../../../../pages/Common/MetricsView/useFilteredView";
+import { useReportWidgetStatus } from "../../../../pages/Common/MetricsView/widgetStatus";
+import type { IMetricsService } from "../../../../services/Api/MetricsService";
 
 interface ThroughputRunChartCardProps<T extends IWorkItem> {
 	readonly owner: MetricsOwnerRequest;

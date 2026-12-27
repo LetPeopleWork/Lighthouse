@@ -7,20 +7,22 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { addDays } from "date-fns";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { MetricsOwnerRequest } from "../../../hooks/metricsOwnerKey";
-import { RunChartData } from "../../../models/Metrics/RunChartData";
-import type { IWorkItem } from "../../../models/WorkItem";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
+import type { MetricsOwnerRequest } from "../../../../hooks/metricsOwnerKey";
+import { RunChartData } from "../../../../models/Metrics/RunChartData";
+import type { IWorkItem } from "../../../../models/WorkItem";
+import WidgetShell, {
+	COULD_NOT_LOAD_MESSAGE,
+} from "../../../../pages/Common/MetricsView/WidgetShell";
+import type { WidgetStatus } from "../../../../pages/Common/MetricsView/widgetStatus";
+import type { IMetricsService } from "../../../../services/Api/MetricsService";
 import {
 	createHeldMetricsService,
 	type HeldMetricsService,
 	windowOf,
-} from "../../../tests/HeldMetricsService";
-import ThroughputRunChartCard from "./ThroughputRunChartCard";
-import WidgetShell, { COULD_NOT_LOAD_MESSAGE } from "./WidgetShell";
-import type { WidgetStatus } from "./widgetStatus";
+} from "../../../../tests/HeldMetricsService";
+import ThroughputRunChartCard from "./ThroughputBody";
 
-vi.mock("../../../components/Common/Charts/BarRunChart", () => ({
+vi.mock("../../../../components/Common/Charts/BarRunChart", () => ({
 	default: ({
 		chartData,
 		filterToggle,
@@ -35,7 +37,7 @@ vi.mock("../../../components/Common/Charts/BarRunChart", () => ({
 	),
 }));
 
-vi.mock("../../../services/TerminologyContext", () => ({
+vi.mock("../../../../services/TerminologyContext", () => ({
 	useTerminology: () => ({
 		getTerm: (key: string) => (key === "throughput" ? "Throughput" : key),
 	}),

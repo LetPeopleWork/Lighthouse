@@ -6,20 +6,20 @@ import {
 } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { IBlackoutPeriod } from "../models/BlackoutPeriod";
-import type { IFeatureOwner } from "../models/IFeatureOwner";
-import type { ICumulativeStateTimeResponse } from "../models/Metrics/CumulativeStateTime";
-import { RunChartData } from "../models/Metrics/RunChartData";
-import type { IPercentileValue } from "../models/PercentileValue";
-import type { IPerStatePercentileValues } from "../models/PerStatePercentileValues";
-import type { IUpperUnit } from "../models/Portfolio/Portfolio";
-import { getFetchKeysForCategories } from "../pages/Common/MetricsView/categoryMetadata";
+import type { MetricsFetchKey } from "../../../hooks/metricsFetchKeys";
+import type { IBlackoutPeriod } from "../../../models/BlackoutPeriod";
+import type { IFeatureOwner } from "../../../models/IFeatureOwner";
+import type { ICumulativeStateTimeResponse } from "../../../models/Metrics/CumulativeStateTime";
+import { RunChartData } from "../../../models/Metrics/RunChartData";
+import type { IPercentileValue } from "../../../models/PercentileValue";
+import type { IPerStatePercentileValues } from "../../../models/PerStatePercentileValues";
+import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
+import { getFetchKeysForCategories } from "../../../pages/Common/MetricsView/categoryMetadata";
 import type {
 	IProjectMetricsService,
 	ITeamMetricsService,
-} from "../services/Api/MetricsService";
-import { createMockApiServiceContext } from "../tests/MockApiServiceProvider";
-import type { MetricsFetchKey } from "./metricsFetchKeys";
+} from "../../../services/Api/MetricsService";
+import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { useMetricsData } from "./useMetricsData";
 
 const mockBlackoutPeriodService = {
@@ -41,7 +41,7 @@ vi.mock("react", async () => {
 	};
 });
 
-vi.mock("../services/TerminologyContext", () => ({
+vi.mock("../../../services/TerminologyContext", () => ({
 	useTerminology: () => ({
 		getTerm: (key: string) => key,
 		isLoading: false,

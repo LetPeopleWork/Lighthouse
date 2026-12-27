@@ -6,12 +6,12 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { RunChartData } from "../../../models/Metrics/RunChartData";
-import type { IWorkItem } from "../../../models/WorkItem";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
-import ThroughputRunChartCard from "./ThroughputRunChartCard";
+import { RunChartData } from "../../../../models/Metrics/RunChartData";
+import type { IWorkItem } from "../../../../models/WorkItem";
+import type { IMetricsService } from "../../../../services/Api/MetricsService";
+import ThroughputRunChartCard from "./ThroughputBody";
 
-vi.mock("../../../components/Common/Charts/BarRunChart", () => ({
+vi.mock("../../../../components/Common/Charts/BarRunChart", () => ({
 	default: ({
 		title,
 		chartData,
@@ -33,13 +33,13 @@ vi.mock("../../../components/Common/Charts/BarRunChart", () => ({
 }));
 
 const mockCanUsePremiumFeatures = vi.fn(() => true);
-vi.mock("../../../hooks/useLicenseRestrictions", () => ({
+vi.mock("../../../../hooks/useLicenseRestrictions", () => ({
 	useLicenseRestrictions: () => ({
 		licenseStatus: { canUsePremiumFeatures: mockCanUsePremiumFeatures() },
 	}),
 }));
 
-vi.mock("../../../services/TerminologyContext", () => ({
+vi.mock("../../../../services/TerminologyContext", () => ({
 	useTerminology: () => ({
 		getTerm: (key: string) => (key === "throughput" ? "Throughput" : key),
 	}),

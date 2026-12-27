@@ -1,13 +1,32 @@
 import { useContext, useEffect, useMemo, useState } from "react";
-import type { IBlackoutPeriod } from "../models/BlackoutPeriod";
-import type { BlockedCountSnapshot } from "../models/BlockedCountSnapshot";
-import type { IFeature } from "../models/Feature";
-import type { IForecastPredictabilityScore } from "../models/Forecasts/ForecastPredictabilityScore";
-import type { IFeatureOwner } from "../models/IFeatureOwner";
-import type { ICumulativeStateTimeResponse } from "../models/Metrics/CumulativeStateTime";
-import type { IEstimationVsCycleTimeResponse } from "../models/Metrics/EstimationVsCycleTimeData";
-import type { IFeatureSizeEstimationResponse } from "../models/Metrics/FeatureSizeEstimationData";
-import type { IFlowEfficiencyInfo } from "../models/Metrics/FlowEfficiencyInfo";
+import {
+	applicabilityFor,
+	isTeamOwnedMetricsService,
+	narrowsAChartAlreadyDrawn,
+} from "../../../hooks/metricsApplicability";
+import type { MetricsFetchKey } from "../../../hooks/metricsFetchKeys";
+import {
+	type AsOfRequest,
+	type MetricsOwnerRequest,
+	metricsOwnerKeyOf,
+	type OwnerType,
+	type WindowRequest,
+} from "../../../hooks/metricsOwnerKey";
+import {
+	dayOf,
+	listOf,
+	type QueryProgress,
+	useMetricsQuery,
+} from "../../../hooks/useMetricsQuery";
+import type { IBlackoutPeriod } from "../../../models/BlackoutPeriod";
+import type { BlockedCountSnapshot } from "../../../models/BlockedCountSnapshot";
+import type { IFeature } from "../../../models/Feature";
+import type { IForecastPredictabilityScore } from "../../../models/Forecasts/ForecastPredictabilityScore";
+import type { IFeatureOwner } from "../../../models/IFeatureOwner";
+import type { ICumulativeStateTimeResponse } from "../../../models/Metrics/CumulativeStateTime";
+import type { IEstimationVsCycleTimeResponse } from "../../../models/Metrics/EstimationVsCycleTimeData";
+import type { IFeatureSizeEstimationResponse } from "../../../models/Metrics/FeatureSizeEstimationData";
+import type { IFlowEfficiencyInfo } from "../../../models/Metrics/FlowEfficiencyInfo";
 import type {
 	IArrivalsInfo,
 	ICycleTimePercentilesInfo,
@@ -17,49 +36,30 @@ import type {
 	IThroughputInfo,
 	ITotalWorkItemAgeInfo,
 	IWipOverviewInfo,
-} from "../models/Metrics/InfoWidgetData";
-import type { ProcessBehaviourChartData } from "../models/Metrics/ProcessBehaviourChartData";
-import type { RunChartData } from "../models/Metrics/RunChartData";
-import type { ISleRisk } from "../models/Metrics/SleRisk";
-import type { IWithinSleInfo } from "../models/Metrics/WithinSleInfo";
-import type { IPercentileValue } from "../models/PercentileValue";
-import type { IPerStatePercentileValues } from "../models/PerStatePercentileValues";
-import type { IUpperUnit } from "../models/Portfolio/Portfolio";
-import { TERMINOLOGY_KEYS } from "../models/TerminologyKeys";
-import type { IWorkItem } from "../models/WorkItem";
-import { getMetricsFetchKeys } from "../pages/Common/MetricsView/categoryMetadata";
+} from "../../../models/Metrics/InfoWidgetData";
+import type { ProcessBehaviourChartData } from "../../../models/Metrics/ProcessBehaviourChartData";
+import type { RunChartData } from "../../../models/Metrics/RunChartData";
+import type { ISleRisk } from "../../../models/Metrics/SleRisk";
+import type { IWithinSleInfo } from "../../../models/Metrics/WithinSleInfo";
+import type { IPercentileValue } from "../../../models/PercentileValue";
+import type { IPerStatePercentileValues } from "../../../models/PerStatePercentileValues";
+import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
+import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import type { IWorkItem } from "../../../models/WorkItem";
+import { getMetricsFetchKeys } from "../../../pages/Common/MetricsView/categoryMetadata";
 import {
 	type FetchKeyStates,
 	fetchKeyStateOf,
-} from "../pages/Common/MetricsView/widgetStatus";
-import { ApiServiceContext } from "../services/Api/ApiServiceContext";
+} from "../../../pages/Common/MetricsView/widgetStatus";
+import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type {
 	IFeatureSizeMetricsService,
 	IMetricsService,
 	IProjectMetricsService,
 	ITeamMetricsService,
-} from "../services/Api/MetricsService";
-import { useTerminology } from "../services/TerminologyContext";
-import { formatLocalDate } from "../utils/date/localDate";
-import {
-	applicabilityFor,
-	isTeamOwnedMetricsService,
-	narrowsAChartAlreadyDrawn,
-} from "./metricsApplicability";
-import type { MetricsFetchKey } from "./metricsFetchKeys";
-import {
-	type AsOfRequest,
-	type MetricsOwnerRequest,
-	metricsOwnerKeyOf,
-	type OwnerType,
-	type WindowRequest,
-} from "./metricsOwnerKey";
-import {
-	dayOf,
-	listOf,
-	type QueryProgress,
-	useMetricsQuery,
-} from "./useMetricsQuery";
+} from "../../../services/Api/MetricsService";
+import { useTerminology } from "../../../services/TerminologyContext";
+import { formatLocalDate } from "../../../utils/date/localDate";
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 

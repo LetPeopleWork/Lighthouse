@@ -1,14 +1,14 @@
 import { Card, CardContent, Typography, useTheme } from "@mui/material";
 import type React from "react";
-import type { IArrivalsInfo } from "../../../models/Metrics/InfoWidgetData";
-import type { TrendPayload } from "./trendTypes";
+import type { IThroughputInfo } from "../../../../models/Metrics/InfoWidgetData";
+import type { TrendPayload } from "../../../../pages/Common/MetricsView/trendTypes";
 
-interface TotalArrivalsWidgetProps {
-	readonly data: IArrivalsInfo;
+interface TotalThroughputWidgetProps {
+	readonly data: IThroughputInfo;
 }
 
-const TotalArrivalsWidget: React.FC<TotalArrivalsWidgetProps> & {
-	getTrendPayload: (data: IArrivalsInfo) => { trendPayload: TrendPayload };
+const TotalThroughputWidget: React.FC<TotalThroughputWidgetProps> & {
+	getTrendPayload: (data: IThroughputInfo) => { trendPayload: TrendPayload };
 } = ({ data }) => {
 	const theme = useTheme();
 
@@ -25,12 +25,12 @@ const TotalArrivalsWidget: React.FC<TotalArrivalsWidgetProps> & {
 				}}
 			>
 				<Typography variant="h6" gutterBottom sx={{ textAlign: "center" }}>
-					Total Arrivals
+					Total Throughput
 				</Typography>
 
 				<Typography
 					variant="h3"
-					data-testid="arrivals-info-total"
+					data-testid="throughput-info-total"
 					sx={{ color: theme.palette.primary.main, fontWeight: "bold" }}
 				>
 					{data.total}
@@ -39,7 +39,7 @@ const TotalArrivalsWidget: React.FC<TotalArrivalsWidgetProps> & {
 				<Typography
 					variant="body2"
 					color="text.secondary"
-					data-testid="arrivals-info-average"
+					data-testid="throughput-info-average"
 					sx={{ mt: 0.5 }}
 				>
 					{data.dailyAverage.toFixed(1)} / day
@@ -49,10 +49,10 @@ const TotalArrivalsWidget: React.FC<TotalArrivalsWidgetProps> & {
 	);
 };
 
-TotalArrivalsWidget.getTrendPayload = (
-	data: IArrivalsInfo,
+TotalThroughputWidget.getTrendPayload = (
+	data: IThroughputInfo,
 ): { trendPayload: TrendPayload } => ({
 	trendPayload: data.comparison,
 });
 
-export default TotalArrivalsWidget;
+export default TotalThroughputWidget;

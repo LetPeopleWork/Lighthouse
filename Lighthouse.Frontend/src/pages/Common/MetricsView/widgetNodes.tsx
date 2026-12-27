@@ -52,6 +52,11 @@ import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { IPerStatePercentileValues } from "../../../models/PerStatePercentileValues";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
+import {
+	ThroughputRunChartCard,
+	TotalArrivalsWidget,
+	TotalThroughputWidget,
+} from "../../../modules/flow-metrics";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import type { SleRiskAtRiskSummary } from "../../../utils/charts/sleRisk";
 import { appColors } from "../../../utils/theme/colors";
@@ -66,9 +71,6 @@ import PredictabilityScoreDetailsWidget from "./PredictabilityScoreDetailsWidget
 import PredictabilityScoreOverviewWidget from "./PredictabilityScoreOverviewWidget";
 import SleRiskWidget from "./SleRiskWidget";
 import StaleOverviewWidget from "./StaleOverviewWidget";
-import ThroughputRunChartCard from "./ThroughputRunChartCard";
-import TotalArrivalsWidget from "./TotalArrivalsWidget";
-import TotalThroughputWidget from "./TotalThroughputWidget";
 import WipOverviewWidget from "./WipOverviewWidget";
 import WithinSleOverTimeWidget from "./WithinSleOverTimeWidget";
 import WithinSleWidget from "./WithinSleWidget";

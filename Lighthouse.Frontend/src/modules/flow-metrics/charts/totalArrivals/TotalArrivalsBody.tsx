@@ -1,14 +1,14 @@
 import { Card, CardContent, Typography, useTheme } from "@mui/material";
 import type React from "react";
-import type { IThroughputInfo } from "../../../models/Metrics/InfoWidgetData";
-import type { TrendPayload } from "./trendTypes";
+import type { IArrivalsInfo } from "../../../../models/Metrics/InfoWidgetData";
+import type { TrendPayload } from "../../../../pages/Common/MetricsView/trendTypes";
 
-interface TotalThroughputWidgetProps {
-	readonly data: IThroughputInfo;
+interface TotalArrivalsWidgetProps {
+	readonly data: IArrivalsInfo;
 }
 
-const TotalThroughputWidget: React.FC<TotalThroughputWidgetProps> & {
-	getTrendPayload: (data: IThroughputInfo) => { trendPayload: TrendPayload };
+const TotalArrivalsWidget: React.FC<TotalArrivalsWidgetProps> & {
+	getTrendPayload: (data: IArrivalsInfo) => { trendPayload: TrendPayload };
 } = ({ data }) => {
 	const theme = useTheme();
 
@@ -25,12 +25,12 @@ const TotalThroughputWidget: React.FC<TotalThroughputWidgetProps> & {
 				}}
 			>
 				<Typography variant="h6" gutterBottom sx={{ textAlign: "center" }}>
-					Total Throughput
+					Total Arrivals
 				</Typography>
 
 				<Typography
 					variant="h3"
-					data-testid="throughput-info-total"
+					data-testid="arrivals-info-total"
 					sx={{ color: theme.palette.primary.main, fontWeight: "bold" }}
 				>
 					{data.total}
@@ -39,7 +39,7 @@ const TotalThroughputWidget: React.FC<TotalThroughputWidgetProps> & {
 				<Typography
 					variant="body2"
 					color="text.secondary"
-					data-testid="throughput-info-average"
+					data-testid="arrivals-info-average"
 					sx={{ mt: 0.5 }}
 				>
 					{data.dailyAverage.toFixed(1)} / day
@@ -49,10 +49,10 @@ const TotalThroughputWidget: React.FC<TotalThroughputWidgetProps> & {
 	);
 };
 
-TotalThroughputWidget.getTrendPayload = (
-	data: IThroughputInfo,
+TotalArrivalsWidget.getTrendPayload = (
+	data: IArrivalsInfo,
 ): { trendPayload: TrendPayload } => ({
 	trendPayload: data.comparison,
 });
 
-export default TotalThroughputWidget;
+export default TotalArrivalsWidget;
