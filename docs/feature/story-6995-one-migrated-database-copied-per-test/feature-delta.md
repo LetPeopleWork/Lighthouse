@@ -8,6 +8,7 @@ ADO Story #6995, tagged Continuous Improvement, no parent Epic. Size: M. Behavio
 |---|---|---|
 | M1 | A database a test copies is built by running the migrations, not from the model. Enforcing the migrations matters. | 2026-12-27 |
 | M2 | There is one SQLite template, not two. `TestDatabaseTemplate` is built by the migrations, and every test that copies a template uses it, the fast tests included. The `EnsureCreated` build of the template goes away. | 2026-12-27 |
+| M3 | A last, separate slice looks at the tests with a web host that delete their copy of the template and rebuild the database from the model. They keep the copy, unless a test rebuilds on purpose. | 2026-12-27 |
 
 ## DISCUSS (2026-12-27)
 
@@ -37,6 +38,10 @@ The counts differ from the Story because this one takes every test of such a cla
   and `Portfolios` are missing. Other columns, indexes and foreign keys are the same. Compared with a local migrated
   development database at the newest migration.
 
+- About 65 files (250 tests, 84 s) with a web host call `EnsureCreated`. `WorkItemEstimateApiIntegrationTest` deletes the
+  copied template and rebuilds from the model; the other files are not read yet.
+- About 360 tests without a web host build an in-memory database from the model in 14 to 35 ms each. They stay as they are.
+
 ### Promises
 
 | # | Promise | Status |
@@ -56,6 +61,7 @@ The counts differ from the Story because this one takes every test of such a cla
 | S1 | One SQLite template, built by the migrations, for every test that copies one | – |
 | S2 | Store tests on Postgres copy one migrated database instead of migrating | S1 |
 | S3 | One Postgres container for the whole run; the guard names only the classes that need their own | S2 |
+| S4 | Tests with a web host keep their copy of the template (M3) | S1 |
 
 ### Questions for DESIGN
 

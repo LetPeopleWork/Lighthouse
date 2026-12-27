@@ -8,6 +8,7 @@ ADO Story #6993, tagged Continuous Improvement, no parent Epic. Size: M. Behavio
 |---|---|---|
 | M1 | When only tests changed, the command runs the changed test classes. When a shared test helper changed, it runs the whole fast set. This adds to the Story. | 2026-12-27 |
 | M2 | `Scripts/test-selection/dev-test.ps1` and `dev-test.sh` are removed. `path-classifier.sh` stays, because CI uses it. | 2026-12-27 |
+| M3 | One repository variable on GitHub switches all test-time tracking in CI off and on. It stays on for now. This is a slice of this Story, although it is about CI and not about choosing tests. | 2026-12-27 |
 
 ## DISCUSS (2026-12-27)
 
@@ -48,6 +49,15 @@ The last 999 backend commits, as a stand-in for working changes:
 | P7 | It reaches no real tracker and starts no web host and no container. | Confirmed (Story) |
 | P8 | A changed test that is outside the fast set is named as not run, never left out silently. | Proposed |
 | P9 | A file the command cannot place, or a choice that matches no test, never looks like a pass. | Proposed |
+| P10 | One repository variable set to `off` skips all test-time tracking in CI, and the tests still run. Unset, everything works as today (M3). | Confirmed |
+
+What P10 covers: in the backend and the frontend job, the steps that extract, upload and check the timings; the job
+"Test-time budget script"; and the frontend's limit per test (`LIGHTHOUSE_TIME_BUDGET`, which already knows `off`).
+Proposed name: `LIGHTHOUSE_TEST_TIMINGS`. `docs/ci-learnings.md` and ADR-237 get a line about it, and so do the places that
+read the timings files (`CLAUDE.md`, `/afk`, `/clean-ci`): while it is off, there are no new ones.
+
+Cost today, from CI runs 52131958339 and 52127462143: 14 to 17 s in the backend job, 1 to 2 s in the frontend job, and a job of
+its own of 51 to 61 s that runs beside the others. The switch saves runner time, but hardly shortens a run.
 
 ### Proposals
 
@@ -65,6 +75,7 @@ The last 999 backend commits, as a stand-in for working changes:
 | S1 | A change in modules runs those modules' tests, anything unplaced runs the whole fast set, and the choice is printed | – |
 | S2 | Changed `Contracts` add the modules that use them; changed test classes run themselves | S1 |
 | S3 | The proof: what the command would have missed, its time against the whole fast set, and `CLAUDE.md` names it | S2 |
+| S4 | One variable switches the test-time tracking in CI off and on (M3) | – |
 
 ### Questions for DESIGN
 
