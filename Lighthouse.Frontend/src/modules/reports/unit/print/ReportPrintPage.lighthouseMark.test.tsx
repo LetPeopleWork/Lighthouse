@@ -1,5 +1,5 @@
 import { screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
 	aMomentLater,
 	aPrintDialog,
@@ -13,6 +13,7 @@ import {
 	renderReadiness,
 	renderTheExportScene,
 	reportPathFor,
+	theCodeOfThePrintPagesIsLoaded,
 	theErrorSnackbar,
 	theExportButtonOnceItCanBePressed,
 	theFontsHaveLoaded,
@@ -45,6 +46,8 @@ const theMarksAddress = (): string | null =>
 
 describe("The Lighthouse mark is in the PDF", () => {
 	let printDialog: ReturnType<typeof aPrintDialog>;
+
+	beforeAll(theCodeOfThePrintPagesIsLoaded);
 
 	beforeEach(() => {
 		theFontsHaveLoaded();

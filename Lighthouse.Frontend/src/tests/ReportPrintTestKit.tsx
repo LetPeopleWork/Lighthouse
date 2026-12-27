@@ -855,6 +855,17 @@ export const theStylesOfThePage = () =>
 export const renderReadiness = (): string | undefined =>
 	thePrintPageIfDrawn()?.dataset.renderReady;
 
+/**
+ * Loads the code of the print pages, which the app fetches only when one is opened. Call it before the tests of a
+ * file, or its first test spends the time it waits for the page on loading that code.
+ */
+export const theCodeOfThePrintPagesIsLoaded = async (): Promise<void> => {
+	await Promise.all([
+		import("../modules/reports/unit/print/ReportPrintPage"),
+		import("../modules/reports/unit/print/ReportsPrintPage"),
+	]);
+};
+
 export const thePrintPageIsReady = () =>
 	waitFor(() => expect(renderReadiness()).toBe("true"));
 

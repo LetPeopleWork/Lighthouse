@@ -1,6 +1,6 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { MemoryRouter, Routes } from "react-router";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../../services/TerminologyContext";
 import { createMockApiServiceContext } from "../../../../tests/MockApiServiceProvider";
@@ -12,7 +12,9 @@ import {
 	BRANDING,
 	elementsPrintedAs,
 	lightspeed,
+	theCodeOfThePrintPagesIsLoaded,
 	theFooter,
+	thePrintPageIsReady,
 	theTermsAnswer,
 	whatPrintAsksOf,
 } from "../../../../tests/ReportPrintTestKit";
@@ -100,16 +102,14 @@ const theTitlesShown = () =>
 		.map((heading) => heading.textContent);
 
 describe("the print page of several reports", () => {
+	beforeAll(theCodeOfThePrintPagesIsLoaded);
+
 	it("draws every named report, in the order named, under one title, and never prints", async () => {
 		const { print, getReport } = openThePrintPageOf(
 			"/print/reports?reports=2-2-7,1-1-12",
 		);
 
-		await waitFor(() =>
-			expect(
-				document.querySelector("[data-render-ready='true']"),
-			).not.toBeNull(),
-		);
+		await thePrintPageIsReady();
 		expect(theTitlesShown()).toEqual([PORTFOLIOS_REPORT, TEAMS_REPORT]);
 		expect(getReport).toHaveBeenCalledWith({ level: 2, id: 2 }, 7);
 		expect(getReport).toHaveBeenCalledWith({ level: 1, id: 1 }, 12);
@@ -124,11 +124,7 @@ describe("the print page of several reports", () => {
 	it("gives each report its own running line and room for the credit, which prints once at the foot of every sheet", async () => {
 		openThePrintPageOf("/print/reports?reports=2-2-7,1-1-12");
 
-		await waitFor(() =>
-			expect(
-				document.querySelector("[data-render-ready='true']"),
-			).not.toBeNull(),
-		);
+		await thePrintPageIsReady();
 		expect(screen.getAllByText(BRANDING)).toHaveLength(1);
 		const credit = theFooter();
 		expect(whatPrintAsksOf(credit, "position")).toBe("fixed");
@@ -192,11 +188,7 @@ describe("the print page of several reports", () => {
 	it("starts every report after the first on a page of its own", async () => {
 		openThePrintPageOf("/print/reports?reports=1-1-12,2-2-7,1-1-13");
 
-		await waitFor(() =>
-			expect(
-				document.querySelector("[data-render-ready='true']"),
-			).not.toBeNull(),
-		);
+		await thePrintPageIsReady();
 		expect(
 			screen
 				.getAllByRole("heading", { level: 1 })
@@ -208,11 +200,7 @@ describe("the print page of several reports", () => {
 	it("draws a report named twice once", async () => {
 		openThePrintPageOf("/print/reports?reports=1-1-12,2-2-7,1-1-12");
 
-		await waitFor(() =>
-			expect(
-				document.querySelector("[data-render-ready='true']"),
-			).not.toBeNull(),
-		);
+		await thePrintPageIsReady();
 		expect(theTitlesShown()).toEqual([TEAMS_REPORT, PORTFOLIOS_REPORT]);
 		vi.unstubAllGlobals();
 	});
