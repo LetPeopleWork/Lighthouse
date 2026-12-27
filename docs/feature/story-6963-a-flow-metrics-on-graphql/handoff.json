@@ -391,19 +391,6 @@
 "S2": [
 {
 "covers": [
-"P1"
-],
-"disposition": {
-"kind": "Tested",
-"test": "Somebody_without_the_right_learns_nothing_about_a_day_of_a_unit",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs"
-},
-"expected": "F745",
-"stimulus": "F730",
-"user_result": "F732"
-},
-{
-"covers": [
 "P4"
 ],
 "disposition": {
@@ -443,16 +430,17 @@
 },
 {
 "covers": [
-"P9"
+"P1"
 ],
 "disposition": {
 "kind": "Tested",
-"test": "Items_in_progress_on_a_past_day_are_what_REST_answers",
+"still_passes_if": "F752",
+"test": "Work_in_progress_and_predictability_of_a_range_are_what_REST_answers",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs"
 },
-"expected": "F743",
-"stimulus": "F742",
-"user_result": "F744"
+"expected": "F750",
+"stimulus": "F749",
+"user_result": "F751"
 },
 {
 "covers": [
@@ -460,12 +448,167 @@
 ],
 "disposition": {
 "kind": "Tested",
+"still_passes_if": "F756",
+"test": "Items_in_progress_on_a_past_day_are_what_REST_answers",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs"
+},
+"expected": "F754",
+"stimulus": "F753",
+"user_result": "F755"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F760",
+"test": "An_item_that_has_moved_on_shows_the_state_it_had_on_the_day_on_an_upper_unit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs"
+},
+"expected": "F758",
+"stimulus": "F757",
+"user_result": "F759"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F764",
+"test": "A_Work_Item_numbered_like_a_Feature_has_no_forecasts",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs"
+},
+"expected": "F762",
+"stimulus": "F761",
+"user_result": "F763"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F768",
+"test": "A_unit_the_reader_may_not_know_is_counted_in_a_forecast_and_never_named",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs"
+},
+"expected": "F766",
+"stimulus": "F765",
+"user_result": "F767"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F772",
+"test": "The_Features_of_a_whole_list_are_read_at_once_even_when_two_lists_are_asked_in_one_request",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs"
+},
+"expected": "F770",
+"stimulus": "F769",
+"user_result": "F771"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F776",
+"test": "Somebody_who_may_only_read_is_answered_the_sample_the_charts_are_tested_with",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs"
+},
+"expected": "F774",
+"stimulus": "F773",
+"user_result": "F775"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F780",
+"test": "Somebody_without_the_right_learns_nothing_about_a_day_of_a_unit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs"
+},
+"expected": "F778",
+"stimulus": "F777",
+"user_result": "F779"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F784",
+"test": "asks the items in progress once for all charts that need them, and nothing over REST",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabWorkInProgress.test.tsx"
+},
+"expected": "F782",
+"stimulus": "F781",
+"user_result": "F783"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F788",
 "test": "does not ask about the last day again for a new range that ends on it, and dims the older chart meanwhile",
 "test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabWorkInProgress.test.tsx"
 },
-"expected": "F747",
-"stimulus": "F746",
-"user_result": "F748"
+"expected": "F786",
+"stimulus": "F785",
+"user_result": "F787"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F792",
+"test": "shows only a spinner until the first answer arrives",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/WorkInProgressOutsideTheTab.test.tsx"
+},
+"expected": "F790",
+"stimulus": "F789",
+"user_result": "F791"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F796",
+"test": "says that it could not be loaded, and asks again once the days change",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/WorkInProgressOutsideTheTab.test.tsx"
+},
+"expected": "F794",
+"stimulus": "F793",
+"user_result": "F795"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F799",
+"test": "Work_in_progress_and_predictability_of_a_range_are_what_REST_answers",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs"
+},
+"expected": "F798",
+"stimulus": "F797",
+"user_result": "F744"
 }
 ]
 },
@@ -474,7 +617,7 @@
 "C": 2,
 "D": 17,
 "E": 14,
-"F": 748,
+"F": 799,
 "K": 12,
 "L": 5,
 "P": 9,
@@ -7994,8 +8137,6 @@
 "F728": "Order of commits. (1) ProcessBehaviourReader in Application chooses the calculation for ProcessBehaviorMetricType, view and unit and marks blackout days; the six process behaviour answers of the two controllers read it. The controllers take it as one more constructor parameter: TeamMetricsControllerTest, PortfolioMetricsControllerTests and UnitMetricsRouteHandOnTest build them by hand and change with them; FlowMetricsWiring registers it, and AUnitKnowsItsConnectionByIdTest, which gives its container each port by itself, adds IUnitSizeMetrics. (2) Frontend views move. (3) Schema. (4) Reads, charts, bridge.",
 "F729": "Items behind the points. ProcessBehaviourReader returns the points with their ids and the items behind them from the metric's own population, and FlowItemReader.Rows turns those items into rows; no reader of S1 or S2 changes its constructor: throughput and Cycle Time from closed items, arrivals from started ones, work in progress and total age from the items open in the range, feature size from the sized Features. An id no longer stored gives no row and the point still draws. The ids and the items come from one answer, so workItemLookup and its other reads are no longer needed for these charts. items is a field of its own with Cost(10), because the load balance chart and the rating of total age over time need the points only.",
 "F73": "whether its rows were built in the controller or by FlowItemReader",
-"F730": "A reader asks a unit for work in progress, total Work Item Age, predictability and the items in progress on a past day",
-"F732": "The moved charts show the same numbers as before",
 "F733": "The items in progress cannot be loaded",
 "F734": "Charts that need them say they could not be loaded; work in progress over time stays ready",
 "F735": "Only the affected charts report the failure",
@@ -8006,18 +8147,63 @@
 "F74": "Whether the bytes of an answer are compressed, seen in Content-Encoding",
 "F740": "It draws the items per day with the limit and opens the items of a day",
 "F741": "The chart works outside the Metrics tab",
-"F742": "The same range and day are asked over REST and over GraphQL",
-"F743": "Both give equal answers; the REST side is the reference",
 "F744": "REST addresses answer as before",
-"F745": "The same values in the same order as the REST addresses, forecast dates as the same moments and staleness included; a unit the reader may not know is counted and never named; a stranger is refused and a reader with the right is told a missing unit is not found; a Work Item has no forecasts; the Features of a list are read at once",
-"F746": "The Metrics tab of a leaf unit is opened and its range changed",
-"F747": "Each answer is asked once, for the unit, the days of the range and its last day, and not over REST; a range with the same last day does not ask about that day again",
-"F748": "The charts show the days the reader chose",
+"F749": "A reader asks a leaf and an upper unit for work in progress, both comparisons and predictability of a range",
 "F75": "why an answer stayed uncompressed",
+"F750": "The same values in the same order as REST",
+"F751": "The charts show the same numbers as before",
+"F752": "Nearest wrong behaviour caught: simulation results in another order, or the filtered view ignored on a leaf unit",
+"F753": "A reader asks a leaf and an upper unit for the items in progress and total age of a past day",
+"F754": "The same two items and total age as REST, with staleness, blocked since and forecast dates as the same moments",
+"F755": "The past day looks as it did before",
+"F756": "Nearest wrong behaviour caught: ages or staleness counted to today",
+"F757": "An upper unit is asked about a day before an item finished",
+"F758": "State In Progress and three days in that state",
+"F759": "A past day shows that day",
 "F76": "What a chart or tile shows: status, numbers, trend, rating, items behind it",
+"F760": "Nearest wrong behaviour caught: today's state or today's day count",
+"F761": "A Work Item shares its number with a Feature that has work",
+"F762": "The Work Item has no forecasts",
+"F763": "No item shows another item's forecast",
+"F764": "Nearest wrong behaviour caught: the row number used as Feature number",
+"F765": "A reader may read only one of two units working on a Feature",
+"F766": "Both are counted, only the readable one is named, the other name is nowhere in the answer and no dates are given",
+"F767": "A hidden unit stays hidden",
+"F768": "Nearest wrong behaviour caught: the hidden unit named or left out of the count",
+"F769": "Two lists with forecasts are asked in one request",
 "F77": "which category or page placed it",
+"F770": "No error, and each read of Features asks for all rows of a list",
+"F771": "The lists load together",
+"F772": "Nearest wrong behaviour caught: one read per row, or two lists sharing one database context",
+"F773": "Somebody with read rights asks both units for everything of this slice",
+"F774": "Exactly the committed sample",
+"F775": "The charts are tested with real answers",
+"F776": "Nearest wrong behaviour caught: a name or format that differs from what the frontend tests read",
+"F777": "A day of a missing and of a stored unit is asked without and with the right",
+"F778": "Without the right the same not allowed answer; with the right a missing unit is not found",
+"F779": "Strangers learn nothing about which units exist",
 "F78": "Requests the page sends: address, operation name and variables",
+"F780": "Nearest wrong behaviour caught: the unit looked up before the right is checked",
+"F781": "The Metrics tab of a leaf unit is opened category by category",
+"F782": "Each answer asked once for the unit and the chosen days, none over REST",
+"F783": "The charts show the chosen days",
+"F784": "Nearest wrong behaviour caught: one request per chart, a wrong day, or a REST read left in place",
+"F785": "The range changes but ends on the same day",
+"F786": "The range is asked anew, the last day is not, and the older chart is dimmed meanwhile",
+"F787": "No needless reload, and no old chart shown as current",
+"F788": "Nearest wrong behaviour caught: the day answer keyed by the whole range",
+"F789": "The chart is opened and the answer is still on its way",
 "F79": "whether two charts wanted the answer or one",
+"F790": "A spinner only, no chart and no text saying there is no data",
+"F791": "Loading does not look like no data",
+"F792": "Nearest wrong behaviour caught: an empty chart shown while loading",
+"F793": "The answer fails and then the range changes",
+"F794": "The could not load message, then a new question for the new days and the chart",
+"F795": "A failure is said and can be left",
+"F796": "Nearest wrong behaviour caught: an empty chart, or a failure that sticks",
+"F797": "The same range is asked over REST and over GraphQL",
+"F798": "REST is the reference both answers agree with",
+"F799": "Nearest wrong behaviour caught: GraphQL differing from the unchanged REST answer",
 "F8": "A moved chart shows its data outside the Metrics tab when it is given only a unit and a range. The two that still need data of part B, the aging chart and the WIP tile, are the exception until then",
 "F80": "A schema answer equals the REST answer of the same unit, range and choice when total, item ids per day in any order within a day, blackout days, and every field of each listed item agree; instants are compared as instants, days as calendar days. The place of an item in the list of items is not compared.",
 "F81": "Rebuilding days from ItemsPerDay gives the items the REST answer lists on each day",

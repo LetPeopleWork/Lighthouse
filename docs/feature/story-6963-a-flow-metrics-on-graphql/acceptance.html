@@ -803,33 +803,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Covers</h5>
 
-<p>P1</p>
-
-<pre><code>A reader asks a unit for work in progress, total Work Item Age, predictability and the items in progress on a past day
-</code></pre>
-
-<pre><code>The same values in the same order as the REST addresses, forecast dates as the same moments and staleness included; a unit the reader may not know is counted and never named; a stranger is refused and a reader with the right is told a missing unit is not found; a Work Item has no forecasts; the Features of a list are read at once
-</code></pre>
-
-<pre><code>The moved charts show the same numbers as before
-</code></pre>
-
-<h5>Disposition</h5>
-
-<p>Tested</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs</p>
-
-<p>Somebody_without_the_right_learns_nothing_about_a_day_of_a_unit</p>
-
-<p>None.</p>
-
-<h6>Obligations</h6>
-
-<p>None.</p>
-
-<h5>Covers</h5>
-
 <p>P4</p>
 
 <pre><code>The items in progress cannot be loaded
@@ -911,12 +884,348 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Covers</h5>
 
-<p>P9</p>
+<p>P1</p>
 
-<pre><code>The same range and day are asked over REST and over GraphQL
+<pre><code>A reader asks a leaf and an upper unit for work in progress, both comparisons and predictability of a range
 </code></pre>
 
-<pre><code>Both give equal answers; the REST side is the reference
+<pre><code>The same values in the same order as REST
+</code></pre>
+
+<pre><code>The charts show the same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs</p>
+
+<p>Work_in_progress_and_predictability_of_a_range_are_what_REST_answers</p>
+
+<pre><code>Nearest wrong behaviour caught: simulation results in another order, or the filtered view ignored on a leaf unit
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A reader asks a leaf and an upper unit for the items in progress and total age of a past day
+</code></pre>
+
+<pre><code>The same two items and total age as REST, with staleness, blocked since and forecast dates as the same moments
+</code></pre>
+
+<pre><code>The past day looks as it did before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs</p>
+
+<p>Items_in_progress_on_a_past_day_are_what_REST_answers</p>
+
+<pre><code>Nearest wrong behaviour caught: ages or staleness counted to today
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An upper unit is asked about a day before an item finished
+</code></pre>
+
+<pre><code>State In Progress and three days in that state
+</code></pre>
+
+<pre><code>A past day shows that day
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs</p>
+
+<p>An_item_that_has_moved_on_shows_the_state_it_had_on_the_day_on_an_upper_unit</p>
+
+<pre><code>Nearest wrong behaviour caught: today&#x27;s state or today&#x27;s day count
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A Work Item shares its number with a Feature that has work
+</code></pre>
+
+<pre><code>The Work Item has no forecasts
+</code></pre>
+
+<pre><code>No item shows another item&#x27;s forecast
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs</p>
+
+<p>A_Work_Item_numbered_like_a_Feature_has_no_forecasts</p>
+
+<pre><code>Nearest wrong behaviour caught: the row number used as Feature number
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A reader may read only one of two units working on a Feature
+</code></pre>
+
+<pre><code>Both are counted, only the readable one is named, the other name is nowhere in the answer and no dates are given
+</code></pre>
+
+<pre><code>A hidden unit stays hidden
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs</p>
+
+<p>A_unit_the_reader_may_not_know_is_counted_in_a_forecast_and_never_named</p>
+
+<pre><code>Nearest wrong behaviour caught: the hidden unit named or left out of the count
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Two lists with forecasts are asked in one request
+</code></pre>
+
+<pre><code>No error, and each read of Features asks for all rows of a list
+</code></pre>
+
+<pre><code>The lists load together
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs</p>
+
+<p>The_Features_of_a_whole_list_are_read_at_once_even_when_two_lists_are_asked_in_one_request</p>
+
+<pre><code>Nearest wrong behaviour caught: one read per row, or two lists sharing one database context
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Somebody with read rights asks both units for everything of this slice
+</code></pre>
+
+<pre><code>Exactly the committed sample
+</code></pre>
+
+<pre><code>The charts are tested with real answers
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs</p>
+
+<p>Somebody_who_may_only_read_is_answered_the_sample_the_charts_are_tested_with</p>
+
+<pre><code>Nearest wrong behaviour caught: a name or format that differs from what the frontend tests read
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A day of a missing and of a stored unit is asked without and with the right
+</code></pre>
+
+<pre><code>Without the right the same not allowed answer; with the right a missing unit is not found
+</code></pre>
+
+<pre><code>Strangers learn nothing about which units exist
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs</p>
+
+<p>Somebody_without_the_right_learns_nothing_about_a_day_of_a_unit</p>
+
+<pre><code>Nearest wrong behaviour caught: the unit looked up before the right is checked
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The Metrics tab of a leaf unit is opened category by category
+</code></pre>
+
+<pre><code>Each answer asked once for the unit and the chosen days, none over REST
+</code></pre>
+
+<pre><code>The charts show the chosen days
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabWorkInProgress.test.tsx</p>
+
+<p>asks the items in progress once for all charts that need them, and nothing over REST</p>
+
+<pre><code>Nearest wrong behaviour caught: one request per chart, a wrong day, or a REST read left in place
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The range changes but ends on the same day
+</code></pre>
+
+<pre><code>The range is asked anew, the last day is not, and the older chart is dimmed meanwhile
+</code></pre>
+
+<pre><code>No needless reload, and no old chart shown as current
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabWorkInProgress.test.tsx</p>
+
+<p>does not ask about the last day again for a new range that ends on it, and dims the older chart meanwhile</p>
+
+<pre><code>Nearest wrong behaviour caught: the day answer keyed by the whole range
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The chart is opened and the answer is still on its way
+</code></pre>
+
+<pre><code>A spinner only, no chart and no text saying there is no data
+</code></pre>
+
+<pre><code>Loading does not look like no data
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/WorkInProgressOutsideTheTab.test.tsx</p>
+
+<p>shows only a spinner until the first answer arrives</p>
+
+<pre><code>Nearest wrong behaviour caught: an empty chart shown while loading
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The answer fails and then the range changes
+</code></pre>
+
+<pre><code>The could not load message, then a new question for the new days and the chart
+</code></pre>
+
+<pre><code>A failure is said and can be left
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/WorkInProgressOutsideTheTab.test.tsx</p>
+
+<p>says that it could not be loaded, and asks again once the days change</p>
+
+<pre><code>Nearest wrong behaviour caught: an empty chart, or a failure that sticks
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>The same range is asked over REST and over GraphQL
+</code></pre>
+
+<pre><code>REST is the reference both answers agree with
 </code></pre>
 
 <pre><code>REST addresses answer as before
@@ -928,36 +1237,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs</p>
 
-<p>Items_in_progress_on_a_past_day_are_what_REST_answers</p>
+<p>Work_in_progress_and_predictability_of_a_range_are_what_REST_answers</p>
 
-<p>None.</p>
-
-<h6>Obligations</h6>
-
-<p>None.</p>
-
-<h5>Covers</h5>
-
-<p>P1</p>
-
-<pre><code>The Metrics tab of a leaf unit is opened and its range changed
+<pre><code>Nearest wrong behaviour caught: GraphQL differing from the unchanged REST answer
 </code></pre>
-
-<pre><code>Each answer is asked once, for the unit, the days of the range and its last day, and not over REST; a range with the same last day does not ask about that day again
-</code></pre>
-
-<pre><code>The charts show the days the reader chose
-</code></pre>
-
-<h5>Disposition</h5>
-
-<p>Tested</p>
-
-<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabWorkInProgress.test.tsx</p>
-
-<p>does not ask about the last day again for a new range that ends on it, and dims the older chart meanwhile</p>
-
-<p>None.</p>
 
 <h6>Obligations</h6>
 
