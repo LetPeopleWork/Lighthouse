@@ -25,6 +25,7 @@ import {
 	UsageDataConsentProvider,
 	useUsageDataConsentIfKnown,
 } from "../hooks/useUsageDataConsent";
+import { TEAM_LEVEL } from "../models/Mapping/UnitLevel";
 import { Portfolio, PortfolioSchema } from "../models/Portfolio/Portfolio";
 import { Team, TeamSchema } from "../models/Team/Team";
 import type { ITerminology } from "../models/Terminology";
@@ -40,19 +41,17 @@ import {
 	reportsPathOf,
 } from "../modules/reports/unit/reportOwner";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
-import type { IPortfolioService } from "../services/Api/PortfolioService";
-import type { ITeamService } from "../services/Api/TeamService";
 import type { ITerminologyService } from "../services/Api/TerminologyService";
+import type { IUnitService } from "../services/Api/UnitService";
 import type { IUsageDataService } from "../services/Api/UsageDataService";
 import { TerminologyProvider } from "../services/TerminologyContext";
 import { deferred } from "./HeldMetricsService";
 import { inSequence } from "./inSequence";
 import {
 	createMockApiServiceContext,
-	createMockPortfolioService,
 	createMockRbacService,
-	createMockTeamService,
 	createMockTerminologyService,
+	createMockUnitService,
 	levelsFollowingTheTerms,
 } from "./MockApiServiceProvider";
 import {
@@ -146,23 +145,27 @@ export const lightspeed = (): Team =>
 		TeamSchema.parse({ id: LIGHTSPEED.id, name: LIGHTSPEEDS_NAME }),
 	);
 
-export const apollo = (): Portfolio =>
+const apollo = (): Portfolio =>
 	Portfolio.fromParsed(
 		PortfolioSchema.parse({ id: APOLLO.id, name: APOLLOS_NAME }),
 	);
 
-export const aTeamServiceAnswering = (
-	answer: Promise<Team | null>,
-): ITeamService => ({
-	...createMockTeamService(),
-	getTeam: vi.fn().mockReturnValue(answer),
+const theOwnerOn = (level: number): Promise<Team | Portfolio> =>
+	Promise.resolve(level === TEAM_LEVEL ? lightspeed() : apollo());
+
+export const aUnitServiceAnswering = (
+	unitOf: (
+		level: number,
+		unit: number,
+	) => Promise<Team | Portfolio | null> = theOwnerOn,
+): IUnitService => ({
+	...createMockUnitService(),
+	getUnit: vi.fn(unitOf) as IUnitService["getUnit"],
 });
 
 /** The owner's name cannot be read, every time it is asked for; each failure is made only when it is asked for. */
-export const aTeamServiceThatCannotReadTheName = (): ITeamService => ({
-	...createMockTeamService(),
-	getTeam: vi.fn(() => Promise.reject(new Error("the network dropped"))),
-});
+export const aUnitServiceThatCannotReadTheName = (): IUnitService =>
+	aUnitServiceAnswering(() => Promise.reject(new Error("the network dropped")));
 
 /** The instance's terms cannot be read until the given read, which answers them; each failure is made when asked. */
 export const aTerminologyServiceThatCannotReadTheTerms = ({
@@ -181,13 +184,6 @@ export const aTerminologyServiceThatCannotReadTheTerms = ({
 		}),
 	};
 };
-
-export const aPortfolioServiceAnswering = (
-	answer: Promise<Portfolio | null>,
-): IPortfolioService => ({
-	...createMockPortfolioService(),
-	getPortfolio: vi.fn().mockReturnValue(answer),
-});
 
 /**
  * Where the reader is: the address bar, what the current history entry carries, and how many history entries the
@@ -271,8 +267,7 @@ export interface ExportScene {
 	/** Renders the app in React's strict mode, which runs every effect twice on mount. */
 	readonly strict?: boolean;
 	readonly viewer?: Viewer;
-	readonly teamService?: ITeamService;
-	readonly portfolioService?: IPortfolioService;
+	readonly unitService?: IUnitService;
 	readonly terminologyService?: ITerminologyService;
 	/** With a usage data service the real consent is in place; without one the page sees no answer about this browser. */
 	readonly usageDataService?: IUsageDataService;
@@ -317,11 +312,7 @@ export const renderTheExportScene = (
 		levelService: levelsFollowingTheTerms(),
 		reportsApi: scene.reportsApi,
 		rbacService,
-		teamService:
-			scene.teamService ?? aTeamServiceAnswering(Promise.resolve(lightspeed())),
-		portfolioService:
-			scene.portfolioService ??
-			aPortfolioServiceAnswering(Promise.resolve(apollo())),
+		unitService: scene.unitService ?? aUnitServiceAnswering(),
 		terminologyService:
 			scene.terminologyService ??
 			aTerminologyServiceAnswering(Promise.resolve(theTermsAnswer())),

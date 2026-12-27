@@ -8,16 +8,15 @@ import {
 	aMomentLater,
 	aPrintDialog,
 	aQueryClient,
-	aTeamServiceAnswering,
-	aTeamServiceThatCannotReadTheName,
 	aTerminologyServiceAnswering,
 	aTerminologyServiceThatCannotReadTheTerms,
+	aUnitServiceAnswering,
+	aUnitServiceThatCannotReadTheName,
 	BACK_TO_REPORT,
 	BACK_TO_REPORTS,
 	BRANDING,
 	EXPORTED_AT,
 	forgetTheBrowser,
-	lightspeed,
 	openingThePrintPageDirectly,
 	PART_OF_THE_PAGE_COULD_NOT_BE_LOADED,
 	PREPARING,
@@ -100,7 +99,7 @@ type Held = "the owner's name" | "the terms";
 const withHeld = (held: Held): Partial<Scene> => {
 	const never = deferred<never>().promise;
 	return held === "the owner's name"
-		? { teamService: aTeamServiceAnswering(never) }
+		? { unitService: aUnitServiceAnswering(() => never) }
 		: { terminologyService: aTerminologyServiceAnswering(never) };
 };
 
@@ -321,8 +320,8 @@ describe("A report the print page cannot read", () => {
 
 	it("says part of the page could not be loaded, offers Retry, and never prints, when the owner's name cannot be read", async () => {
 		const dialog = aPrintDialog();
-		const teamService = aTeamServiceThatCannotReadTheName();
-		const { user } = openingThePrintPageDirectly({ teamService });
+		const unitService = aUnitServiceThatCannotReadTheName();
+		const { user } = openingThePrintPageDirectly({ unitService });
 
 		expect(
 			await screen.findByText(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED),
@@ -333,11 +332,11 @@ describe("A report the print page cannot read", () => {
 		expect(renderReadiness()).not.toBe("true");
 		expect(dialog.timesOpened()).toBe(0);
 
-		const readsBeforeRetry = vi.mocked(teamService.getTeam).mock.calls.length;
+		const readsBeforeRetry = vi.mocked(unitService.getUnit).mock.calls.length;
 		await user.click(screen.getByRole("button", { name: "Retry" }));
 
 		await waitFor(() =>
-			expect(vi.mocked(teamService.getTeam).mock.calls.length).toBeGreaterThan(
+			expect(vi.mocked(unitService.getUnit).mock.calls.length).toBeGreaterThan(
 				readsBeforeRetry,
 			),
 		);
@@ -403,7 +402,7 @@ describe("A report the print page cannot read", () => {
 	it("says part of the page could not be loaded, offers Retry and never prints, when the unit the report belongs to is gone", async () => {
 		const dialog = aPrintDialog();
 		openingThePrintPageDirectly({
-			teamService: aTeamServiceAnswering(Promise.resolve(null)),
+			unitService: aUnitServiceAnswering(() => Promise.resolve(null)),
 		});
 
 		expect(
@@ -548,18 +547,18 @@ describe("The print page prints the report as it is now", () => {
 		const theFreshRead =
 			deferred<ReturnType<typeof theEngagementStartReport>>();
 		const getReport = vi.fn().mockReturnValue(theFreshRead.promise);
-		const teamService = aTeamServiceAnswering(Promise.resolve(lightspeed()));
+		const unitService = aUnitServiceAnswering();
 
 		openingThePrintPageDirectly({
 			queryClient,
 			reportsApi: aReportsApi({ getReport }),
-			teamService,
+			unitService,
 		});
 		expect(renderReadiness()).not.toBe("true");
 		expect(screen.queryByText("An older name of the report")).toBeNull();
 
 		// Everything but the fresh read is in, so only the held answer could be drawn now.
-		await waitFor(() => expect(teamService.getTeam).toHaveBeenCalled());
+		await waitFor(() => expect(unitService.getUnit).toHaveBeenCalled());
 		await act(() => new Promise((settle) => setTimeout(settle, 50)));
 		expect(screen.queryByText("An older name of the report")).toBeNull();
 		expect(renderReadiness()).not.toBe("true");

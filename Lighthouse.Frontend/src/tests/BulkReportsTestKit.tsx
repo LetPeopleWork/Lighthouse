@@ -35,13 +35,12 @@ import { TerminologyProvider } from "../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
 	createMockLicensingService,
-	createMockPortfolioService,
 	createMockRbacService,
-	createMockTeamService,
 	levelsFollowingTheTerms,
 } from "./MockApiServiceProvider";
 import {
 	aTerminologyServiceAnswering,
+	aUnitServiceAnswering,
 	theTermsAnswer,
 } from "./ReportPrintTestKit";
 import {
@@ -501,24 +500,13 @@ export const renderTheReportsPage = (
 		reportsApi,
 		rbacService,
 		licensingService,
-		teamService: {
-			...createMockTeamService(),
-			getTeam: vi.fn((id: number) =>
-				Promise.resolve(
-					Team.fromParsed(TeamSchema.parse({ id, name: nameOf(true, id) })),
-				),
-			),
-		},
-		portfolioService: {
-			...createMockPortfolioService(),
-			getPortfolio: vi.fn((id: number) =>
-				Promise.resolve(
-					Portfolio.fromParsed(
+		unitService: aUnitServiceAnswering(async (level, id) =>
+			level === TEAM_LEVEL
+				? Team.fromParsed(TeamSchema.parse({ id, name: nameOf(true, id) }))
+				: Portfolio.fromParsed(
 						PortfolioSchema.parse({ id, name: nameOf(false, id) }),
 					),
-				),
-			),
-		},
+		),
 		terminologyService: aTerminologyServiceAnswering(
 			Promise.resolve(theTermsAnswer(scene.terms ?? defaultTerms)),
 		),
