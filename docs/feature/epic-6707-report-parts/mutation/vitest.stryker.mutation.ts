@@ -85,6 +85,7 @@ export default defineConfig({
 			"src/modules/reports/unit/print/printedRead.test.ts",
 			"src/modules/reports/unit/print/reportPrintRoutes.test.tsx",
 			"src/modules/reports/unit/print/useLoadedOnceDrawn.test.ts",
+			"src/modules/reports/unit/print/useNotesToPrint.test.ts",
 			"src/modules/reports/unit/print/usePrintOnce.test.tsx",
 			"src/modules/reports/all/useReportsPdfExport.test.tsx",
 		],
