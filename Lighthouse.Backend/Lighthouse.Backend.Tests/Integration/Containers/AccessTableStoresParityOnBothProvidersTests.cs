@@ -316,7 +316,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 Assert.That(
                     typeof(ApiKeyManagement).GetConstructors().Single().GetParameters().Select(parameter => parameter.ParameterType),
                     Has.Member(readerContract).And.Member(storeContract),
-                    $"The API-key service does not take {ReaderContract} and {StoreContract}. It must read profiles and keep permission rows through the named ports and no longer through the generic repository, with the store on the one context of its transaction.");
+                    $"ApiKeyManagement does not take {ReaderContract} and {StoreContract}. It must read profiles and keep permission rows through the named ports and no longer through the generic repository, with the store on the one context of its transaction.");
 
                 return request.ServiceProvider.GetRequiredService<IApiKeyManagement>();
             }
