@@ -458,6 +458,7 @@ have no settings at all? a bit strange no?"
 | V12 | Both are built **as part of S2**, decided after reading the design of Epic #6299, which reuses this step's order buttons and settings. No Story of their own. They improve S1's Story #6956, which stays Resolved until S2 is pushed and green; then #6956 and #6957 close together |
 | V13 | The row, sketch approved: name, its numbers close beside it, up and down at the right, a line between sections. On a narrow screen the numbers go below the name, between the same two lines. It is built as one row that #6299 can take over; a "settings" button like #6299's is not needed here |
 | V14 | Arrivals offers "Total" and "Per day", both on at first. "Per day" shows or hides Arrivals per day and Throughput per day together, because they are compared with each other. The gap always stays. Reports from before keep showing everything |
+| V15 | Replaces the second half of V8 for the rest of this Epic (2026-12-27): if `origin/main` has moved before a push, the run may merge or rebase. It merges, builds both stacks and tests what both sides touched before pushing. It never forces a push, and a real conflict still stops the run |
 
 ```
 [x] Cycle Time      [ ] 95th [x] 85th [ ] 70th [x] 50th    [^][v]

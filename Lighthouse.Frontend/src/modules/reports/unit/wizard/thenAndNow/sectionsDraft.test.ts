@@ -9,6 +9,7 @@ import type {
 	ReportMetricKey,
 } from "../../../models/Report";
 import {
+	everyShownMetricHasANumber,
 	listedMetricsOf,
 	moveSection,
 	offeredMetricsOf,
@@ -100,6 +101,27 @@ describe("offeredNumbersOf", () => {
 		],
 	])("offers no number for %s", (_, offered, key) => {
 		expect(offeredNumbersOf(untouched, offered, key)).toEqual([]);
+	});
+});
+
+describe("everyShownMetricHasANumber", () => {
+	it("asks for none of a metric that offers no number this version has a word for", () => {
+		const onlyLaterNumbers: IReportTemplates = {
+			...templates,
+			templates: [
+				{
+					templateKey: "then-and-now",
+					metrics: [{ key: "wip", numbers: ["p99"], startingNumbers: ["p99"] }],
+				},
+			],
+		};
+
+		expect(
+			everyShownMetricHasANumber(
+				{ shownMetricKeys: null, sections: null },
+				onlyLaterNumbers,
+			),
+		).toBe(true);
 	});
 });
 

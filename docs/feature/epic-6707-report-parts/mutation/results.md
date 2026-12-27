@@ -74,3 +74,61 @@ and a setting beside them stays. Three deliberate breaks of `ReportSections.cs`,
 | `reportRefusalCopy` 99 (2), 103 (2) | **Open gap:** no test reads the sentences for a refusal without a kept day or without a length |
 | `usageDataReporter` 130, 134 | **Open gap:** no report or reporter test notices when the reporter says wrongly whether an event went. A report opened before consent arrives could then be counted wrongly |
 | `reportAnswers` 126 and 164, `reportRefusalFailure` 61, `useBulkReportCreation` 54 | An empty code, text no screen shows, and reading more lists again than needed |
+
+## S2, order the sections and choose the numbers of Arrivals (Story 6957, 2026-12-27)
+
+First runs against `main` @ `6a8f5b4fc`; the kill rounds ran on the same production code.
+
+| Stack | Run | Score | Tested | Killed | Survived | No coverage | Wall clock |
+|---|---|---|---|---|---|---|---|
+| Backend (Stryker.NET 5.2.0) | First, 6 files | 98.04 % | 51 | 50 | 1 | 0 | 5 m 32 s |
+| Backend | After the kill round | **100 %** | 51 | 51 | 0 | 0 | 2 m 44 s |
+| Frontend (StrykerJS 10.2.0) | First, 9 files | 90.22 % | 501 | 452 | 49 | 0 | 19 m 1 s |
+| Frontend | After the kill round | **90.62 %** | 501 | 454 | 47 | 0 | 5 m 56 s |
+
+On the lines S2 changed (`git diff -U0 e261a9531 HEAD`):
+
+| Stack | First run | After the kill round |
+|---|---|---|
+| Backend | 87.50 % (7 of 8) | 100 % (8 of 8) |
+| Frontend | 85.06 % (131 of 154) | 85.06 % (131 of 154) |
+
+How to read the second rows:
+
+- Each is the first run plus what the narrowed round killed: `ReportTemplatesDetails.cs` in the backend (3 of 3) and
+  `sectionsDraft.ts` in the frontend (136 of 141, 96.45 %).
+- 17 of the 23 open mutants on changed frontend lines are the layout of `SectionRow`, which no test in jsdom can see.
+- Stryker.NET could not compile 31 mutants of `ReportSections.cs`. They were not tested and count for nothing.
+  `ReportSection.cs`, `OfferedSection.cs` and `ReportSectionDetails.cs` had no mutant to test.
+
+Configs: `stryker.6707-S2.backend.json`, `stryker.6707-S2.frontend.json`, the two `stryker.6707-S2.kill-round.*.json` and
+`vitest.stryker.mutation.ts`.
+
+### Closed by this pass
+
+| Test | What nothing noticed before |
+|---|---|
+| `ReportChangesOverGraphQlTest` (already there, now in the kill round's filter) | A listed metric that nothing offers must be answered with empty lists, not fail the whole read. No new test |
+| `sectionsDraft.test.ts`, `everyShownMetricHasANumber` | A metric offering only numbers an older browser tab has no word for would have asked for a number nobody can tick, and blocked the report. Arrivals was the metric without numbers that covered this until S2 |
+
+### Survivors that stay, on lines of S2
+
+| Where | Why |
+|---|---|
+| `SectionRow` (17) | The grid, the column width, the place of the buttons and the order on a narrow screen. Styling; it is checked by eye against the approved sketch, not by a test |
+| `MoveButtons` 40 | Differs only for a list that applies a move later than the press. Both lists that use the buttons apply it at once |
+| `MoveButtons` 44 | Equivalent: an unchanged place has already returned one line above |
+| `MoveButtons` 45 | Equivalent: both buttons exist whenever the effect runs |
+| `SectionsStep` 75 | Equivalent: every direction that is not `up` moves down |
+| `SectionsStep` 79 (2) | An empty, invisible group for a metric offering no number this browser has a word for. No shipped metric does that |
+
+### Survivors that stay, from before S2
+
+| Where | Why |
+|---|---|
+| `ParentSourcesList` 63 to 66, 82 to 86, 208 to 211 (13), `SectionRow` 34, 61 | Spacing, layout and colour |
+| `ParentSourcesList` 133, 143 | Equivalent: the field never hands on an empty choice, and a key only has to be unique |
+| `reportPanelRegistry` 63 | Equivalent: every direction that is not `lower` counts as higher |
+| `reportPanelRegistry` 106 | Equivalent: a title is only asked for a metric that has a panel |
+| `sectionsDraft` 43, 98, 106 | Equivalent: the filler word is no metric and no number, so it is dropped |
+| `sectionsDraft` 83, 105 | A metric offering no numbers, or a section answered without settings. The server does neither: every shipped metric has numbers and it always answers them |
