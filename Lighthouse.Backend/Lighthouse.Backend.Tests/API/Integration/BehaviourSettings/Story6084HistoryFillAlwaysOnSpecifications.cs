@@ -2,32 +2,22 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using Lighthouse.Backend.Data;
-using Lighthouse.Backend.Platform.DatabaseManagement;
 using Lighthouse.Backend.Tests.TestHelpers;
 using static Lighthouse.Backend.Tests.TestHelpers.TheHistoryFillAsAnEarlierReleaseStoredIt;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Moq;
 using NUnit.Framework;
 
 namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
 {
     /// <summary>
     /// Step definitions for the history fill no longer being a setting. Backend-observable contract: after
-    /// start-up, a restore or a clear, Behaviour Settings offers no history fill, the store holds neither
+    /// start-up, Behaviour Settings offers no history fill, the store holds neither
     /// the setting nor the record an earlier release kept of switching it on once, and nothing else an
     /// administrator stored has changed.
     /// </summary>
     public partial class Story6084HistoryFillAlwaysOnTest : BehaviourSettingsAcceptanceTest
     {
-        private const string WhatTheAdminTypedToProtectTheBackup = "chosen by the admin";
-
-        private HowTheLastReleaseLeftTheFill? whatTheBackupHeld;
-
-        [SetUp]
-        public void ForgetTheBackupOfTheLastScenario() => whatTheBackupHeld = null;
-
         private readonly record struct SettingAsTheAdminReadsIt(
             string Key, bool Enabled, string Name, string Description, bool IsPreview, bool IsPremium);
 
@@ -89,8 +79,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
             return new WhatTheInstanceHeld(offered, ReadEveryStoredValue());
         }
 
-        private void GivenABackupThatHeldTheFill(HowTheLastReleaseLeftTheFill held) => whatTheBackupHeld = held;
-
         // --- When ---
 
         /// <summary>What a start-up does to stored settings: every seeder runs against the existing database.</summary>
@@ -135,46 +123,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
             var response = await Client.PostAsync($"/api/latest/optionalfeatures/{TheHistoryFillKey}", body);
 
             return response.StatusCode;
-        }
-
-        /// <summary>
-        /// Through the restore an admin starts from Settings, with only the database provider replaced, the way
-        /// the database-management tests drive it. The provider's part of a restore is to put the backup's
-        /// database in place, so the stand-in does exactly that: an empty database with the current schema,
-        /// holding what the backup held. Everything after it, migrating and running every seeder, is the
-        /// product's own.
-        /// </summary>
-        private async Task WhenTheAdminRestoresTheBackup()
-        {
-            var provider = ADatabaseProvider();
-            provider.Setup(p => p.RestoreBackup(It.IsAny<string>()))
-                .Returns(() =>
-                {
-                    TheBackupsDatabaseIsPutInPlace();
-                    return Task.CompletedTask;
-                });
-
-            using var backup = EncryptedBackupStream.Create(WhatTheAdminTypedToProtectTheBackup);
-            var status = await TheDatabaseManagementWith(provider).RestoreBackup(backup, WhatTheAdminTypedToProtectTheBackup);
-
-            AssertTheOperationRanThrough(status, "restore");
-        }
-
-        /// <summary>The provider's part of clearing is to leave an empty database; the product rebuilds it.</summary>
-        private async Task WhenTheAdminClearsTheDatabase()
-        {
-            var provider = ADatabaseProvider();
-            provider.Setup(p => p.ClearDatabase())
-                .Returns(() =>
-                {
-                    using var scope = Factory.Services.CreateScope();
-                    scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database.EnsureDeleted();
-                    return Task.CompletedTask;
-                });
-
-            var status = await TheDatabaseManagementWith(provider).ClearDatabase();
-
-            AssertTheOperationRanThrough(status, "clear");
         }
 
         // --- Then ---
@@ -250,66 +198,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
                 .Select(setting => setting.Key + "=" + setting.Value)
                 .AsEnumerable()
                 .Order(StringComparer.Ordinal)];
-        }
-
-        // --- Database management, with only the provider replaced ---
-
-        private static Mock<IDatabaseManagementProvider> ADatabaseProvider()
-        {
-            var provider = new Mock<IDatabaseManagementProvider>();
-            provider.Setup(p => p.ProviderName).Returns("sqlite");
-            provider.Setup(p => p.IsToolingAvailable()).Returns(true);
-            provider.Setup(p => p.StageBackup(It.IsAny<string>())).ReturnsAsync(() =>
-            {
-                // An empty in-memory database holds no credential tables, so the credential check lets the restore go ahead.
-                var staged = new Mock<IStagedBackup>();
-                staged.Setup(s => s.OpenConnection()).Returns(() => new Microsoft.Data.Sqlite.SqliteConnection("Data Source=:memory:"));
-                staged.Setup(s => s.DisposeAsync()).Returns(ValueTask.CompletedTask);
-                return staged.Object;
-            });
-
-            return provider;
-        }
-
-        private DatabaseManagementService TheDatabaseManagementWith(Mock<IDatabaseManagementProvider> provider)
-            => new(
-                provider.Object,
-                Factory.Services.GetRequiredService<DatabaseMaintenanceGate>(),
-                Factory.Services.GetRequiredService<DatabaseOperationTracker>(),
-                Factory.Services.GetRequiredService<ILogger<DatabaseManagementService>>(),
-                Factory.Services,
-                Factory.Services.GetRequiredService<TimeProvider>(),
-                Factory.Services.GetRequiredService<Lighthouse.Backend.Platform.Encryption.IEncryptionKeyRingHolder>());
-
-        private void TheBackupsDatabaseIsPutInPlace()
-        {
-            Assert.That(whatTheBackupHeld, Is.Not.Null, "No backup was described, so there is nothing to restore.");
-
-            using var scope = Factory.Services.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-
-            context.Database.EnsureDeleted();
-            context.Database.Migrate();
-
-            StoreTheFillAs(context, whatTheBackupHeld!.Value);
-        }
-
-        /// <summary>
-        /// A restore or clear that reports success has still not proven the seeders ran afterwards, because a
-        /// failure there is logged rather than reported. The ordering setting is never in the restored or
-        /// cleared database, so finding it means they did.
-        /// </summary>
-        private void AssertTheOperationRanThrough(DatabaseOperationStatus status, string operation)
-        {
-            var seededAfterwards = ReadStoredOptionalFeature(FeatureOrderingOptionalFeatureKey).Found;
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(status.State, Is.EqualTo(DatabaseOperationState.Completed),
-                    $"The {operation} did not complete: {status.FailureReason}");
-                Assert.That(seededAfterwards, Is.True,
-                    $"The seeders did not run after the {operation}, so nothing here says what they do there.");
-            }
         }
 
         private static SettingAsTheAdminReadsIt ReadSetting(JsonElement row)

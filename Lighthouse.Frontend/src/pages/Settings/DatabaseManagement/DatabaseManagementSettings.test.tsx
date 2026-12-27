@@ -82,23 +82,43 @@ describe("DatabaseManagementSettings", () => {
 		).toBeInTheDocument();
 	});
 
-	const reasonTheRestoreStopped =
+	const reasonTheBackupCannotBeVerified =
+		"It was made by an older version of Lighthouse, which did not protect backups against changes. Nothing has been changed yet.";
+
+	const reasonNoCredentialCanBeRead =
 		"None of the stored credentials in this backup can be read with this installation's encryption key. Nothing has been changed.";
 
-	const restoreThatFailed = (failureCode: string | null) => ({
+	const restoreThatStopped = (
+		failureCode: IDatabaseOperationStatus["failureCode"],
+		failureReason: string,
+	): IDatabaseOperationStatus => ({
 		operationId: "op-restore",
 		operationType: "Restore",
 		state: "Failed",
-		failureReason: reasonTheRestoreStopped,
+		failureReason,
 		failureCode,
 	});
 
+	const askAboutTheOldBackup = restoreThatStopped(
+		"BackupNotVerifiable",
+		reasonTheBackupCannotBeVerified,
+	);
+
+	const askAboutTheCredentials = restoreThatStopped(
+		"CredentialsUnreadable",
+		reasonNoCredentialCanBeRead,
+	);
+
+	const completedRestore: IDatabaseOperationStatus = {
+		operationId: "op-restore",
+		operationType: "Restore",
+		state: "Completed",
+		failureReason: null,
+	};
+
 	const restoreTheBackup = async (user: ReturnType<typeof userEvent.setup>) => {
-		await waitFor(() => {
-			expect(screen.getByTestId("restore-button")).toBeInTheDocument();
-		});
 		await user.upload(
-			screen.getByTestId("restore-file-input"),
+			await screen.findByTestId("restore-file-input"),
 			new File(["backup"], "lighthouse-backup.zip", {
 				type: "application/zip",
 			}),
@@ -107,192 +127,206 @@ describe("DatabaseManagementSettings", () => {
 		await user.click(screen.getByTestId("restore-button"));
 	};
 
-	it("explains that the backup's credentials cannot be read, and Cancel closes the explanation keeping the chosen file and password", async () => {
-		const user = userEvent.setup();
-		mockDatabaseManagementService.restoreBackup.mockResolvedValue(
-			restoreThatFailed("CredentialsUnreadable"),
+	const answerTheNextRestoreLater = () => {
+		let answer: (status: IDatabaseOperationStatus) => void = () => {};
+		mockDatabaseManagementService.restoreBackup.mockReturnValueOnce(
+			new Promise<IDatabaseOperationStatus>((resolve) => {
+				answer = resolve;
+			}),
 		);
-		renderComponent();
+		return (status: IDatabaseOperationStatus) => answer(status);
+	};
 
-		await restoreTheBackup(user);
+	const clickOutside = (
+		user: ReturnType<typeof userEvent.setup>,
+		dialog: HTMLElement,
+	) => user.click(dialog.parentElement as HTMLElement);
 
-		const explanation = await screen.findByRole("dialog", {
-			name: "Stored credentials in this backup cannot be read",
+	const expectNoWayToCloseWhileItRestores = async (
+		user: ReturnType<typeof userEvent.setup>,
+		dialog: HTMLElement,
+		confirmLabel: string,
+	) => {
+		const confirm = within(dialog).getByRole("button", {
+			name: new RegExp(confirmLabel),
 		});
-		expect(explanation).toHaveTextContent(reasonTheRestoreStopped);
-		expect(explanation).toHaveTextContent(
-			"If you restore anyway, Lighthouse removes these credentials so it can start. You must then enter each token again in its Connection.",
-		);
+		expect(confirm).toBeDisabled();
+		expect(within(confirm).getByRole("progressbar")).toBeInTheDocument();
+		expect(
+			within(dialog).getByRole("button", { name: "Cancel" }),
+		).toBeDisabled();
 
-		await user.click(screen.getByRole("button", { name: "Cancel" }));
-
-		await waitFor(() => {
-			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-		});
-		expect(screen.getByText("lighthouse-backup.zip")).toBeInTheDocument();
-		expect(screen.getByTestId("restore-password")).toHaveValue("backupPw1");
-	});
-
-	it("closes the credentials explanation with Escape", async () => {
-		const user = userEvent.setup();
-		mockDatabaseManagementService.restoreBackup.mockResolvedValue(
-			restoreThatFailed("CredentialsUnreadable"),
-		);
-		renderComponent();
-
-		await restoreTheBackup(user);
-		await screen.findByRole("dialog", {
-			name: "Stored credentials in this backup cannot be read",
-		});
-
+		dialog.focus();
 		await user.keyboard("{Escape}");
+		await clickOutside(user, dialog);
+		expect(dialog).toBeInTheDocument();
+	};
 
-		await waitFor(() => {
-			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-		});
-	});
+	const confirmationsSent = () =>
+		mockDatabaseManagementService.restoreBackup.mock.calls.map(
+			([, , confirmations]) => confirmations,
+		);
 
-	it("still explains unreadable credentials when the restore gives no reason, without inventing one", async () => {
+	it("asks before it restores a backup that cannot be verified, stays open while it restores, and then shows why that failed", async () => {
 		const user = userEvent.setup();
-		mockDatabaseManagementService.restoreBackup.mockResolvedValue({
-			...restoreThatFailed("CredentialsUnreadable"),
-			failureReason: null,
-		});
+		mockDatabaseManagementService.restoreBackup.mockResolvedValueOnce(
+			askAboutTheOldBackup,
+		);
+		const answerTheConfirmedRestore = answerTheNextRestoreLater();
 		renderComponent();
 
 		await restoreTheBackup(user);
-
-		const explanation = await screen.findByRole("dialog", {
-			name: "Stored credentials in this backup cannot be read",
+		const question = await screen.findByRole("dialog", {
+			name: "This backup cannot be verified",
 		});
-		expect(explanation).toHaveAccessibleDescription("");
+		expect(question).toHaveAccessibleDescription(
+			reasonTheBackupCannotBeVerified,
+		);
+		expect(
+			within(question).getByText(
+				"Restore it only if you trust where the file comes from.",
+			),
+		).toBeInTheDocument();
+
+		await user.click(
+			within(question).getByRole("button", { name: "Restore anyway" }),
+		);
+		await expectNoWayToCloseWhileItRestores(user, question, "Restore anyway");
+		expect(confirmationsSent()).toEqual([
+			{},
+			{ restoreUnverifiableBackup: true },
+		]);
+
+		answerTheConfirmedRestore(restoreThatStopped(null, "The disk is full."));
+
+		expect(await screen.findByText("The disk is full.")).toBeInTheDocument();
+		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+		expect(
+			screen.queryByText(/Restore completed successfully/),
+		).not.toBeInTheDocument();
 	});
 
-	it("shows a failed restore without the unreadable-credentials code as an error, not as the credentials explanation", async () => {
+	it("asks before it restores without credentials, stays open while it restores, and then shows the error of a request that failed", async () => {
 		const user = userEvent.setup();
-		mockDatabaseManagementService.restoreBackup.mockResolvedValue(
-			restoreThatFailed(null),
+		mockDatabaseManagementService.restoreBackup.mockResolvedValueOnce(
+			askAboutTheCredentials,
+		);
+		let failTheConfirmedRestore: (reason: Error) => void = () => {};
+		mockDatabaseManagementService.restoreBackup.mockReturnValueOnce(
+			new Promise<IDatabaseOperationStatus>((_, reject) => {
+				failTheConfirmedRestore = reject;
+			}),
 		);
 		renderComponent();
 
 		await restoreTheBackup(user);
-
-		await waitFor(() => {
-			expect(screen.getByText(reasonTheRestoreStopped)).toBeInTheDocument();
+		const question = await screen.findByRole("dialog", {
+			name: "Stored credentials in this backup cannot be read",
 		});
+		expect(question).toHaveAccessibleDescription(reasonNoCredentialCanBeRead);
+		expect(
+			within(question).getByText(
+				"If you restore anyway, Lighthouse removes these credentials so it can start. You must then enter each token again in its Connection.",
+			),
+		).toBeInTheDocument();
+
+		await user.click(
+			within(question).getByRole("button", {
+				name: "Restore without credentials",
+			}),
+		);
+		await expectNoWayToCloseWhileItRestores(
+			user,
+			question,
+			"Restore without credentials",
+		);
+
+		failTheConfirmedRestore(new Error("The backup could not be restored."));
+
+		expect(
+			await screen.findByText("The backup could not be restored."),
+		).toBeInTheDocument();
 		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 	});
 
-	it("restores without credentials from the explanation, showing it is busy, then closes it and reports success", async () => {
+	it("asks one question after the other, sends both confirmations and reports success", async () => {
 		const user = userEvent.setup();
-		let finishTheRestore: (status: IDatabaseOperationStatus) => void = () => {};
 		mockDatabaseManagementService.restoreBackup
-			.mockResolvedValueOnce(restoreThatFailed("CredentialsUnreadable"))
-			.mockReturnValueOnce(
-				new Promise<IDatabaseOperationStatus>((resolve) => {
-					finishTheRestore = resolve;
-				}),
-			);
+			.mockResolvedValueOnce(askAboutTheOldBackup)
+			.mockResolvedValueOnce(askAboutTheCredentials)
+			.mockResolvedValueOnce(completedRestore);
 		renderComponent();
+
 		await restoreTheBackup(user);
-		const explanation = await screen.findByRole("dialog", {
-			name: "Stored credentials in this backup cannot be read",
-		});
-
 		await user.click(
-			within(explanation).getByRole("button", {
-				name: "Restore without credentials",
-			}),
+			await screen.findByRole("button", { name: "Restore anyway" }),
 		);
-
-		const [chosenFile] =
-			mockDatabaseManagementService.restoreBackup.mock.calls[0];
-		expect(mockDatabaseManagementService.restoreBackup).toHaveBeenNthCalledWith(
-			2,
-			chosenFile,
-			"backupPw1",
-			true,
-		);
-		expect(
-			within(explanation).getByRole("button", {
-				name: /Restore without credentials/,
-			}),
-		).toBeDisabled();
-
-		finishTheRestore({
-			operationId: "op-restore",
-			operationType: "Restore",
-			state: "Completed",
-			failureReason: null,
+		const confirmBoth = await screen.findByRole("button", {
+			name: "Restore without credentials",
 		});
+		expect(screen.getAllByRole("dialog")).toHaveLength(1);
+		await user.click(confirmBoth);
 
-		await waitFor(() => {
-			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-		});
 		expect(
-			screen.getByText(
+			await screen.findByText(
 				"Restore completed successfully. Your data has been restored.",
 			),
 		).toBeInTheDocument();
+		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+		expect(confirmationsSent()).toEqual([
+			{},
+			{ restoreUnverifiableBackup: true },
+			{ restoreUnverifiableBackup: true, removeUnreadableCredentials: true },
+		]);
 	});
 
-	it("shows a failed restore without credentials as an error", async () => {
-		const user = userEvent.setup();
-		mockDatabaseManagementService.restoreBackup
-			.mockResolvedValueOnce(restoreThatFailed("CredentialsUnreadable"))
-			.mockRejectedValueOnce(new Error("The backup could not be restored."));
-		renderComponent();
-		await restoreTheBackup(user);
-		const explanation = await screen.findByRole("dialog", {
-			name: "Stored credentials in this backup cannot be read",
-		});
+	it.each([
+		{
+			way: "Cancel",
+			close: (user: ReturnType<typeof userEvent.setup>, dialog: HTMLElement) =>
+				user.click(within(dialog).getByRole("button", { name: "Cancel" })),
+		},
+		{
+			way: "Escape",
+			close: (user: ReturnType<typeof userEvent.setup>) =>
+				user.keyboard("{Escape}"),
+		},
+		{ way: "a click outside", close: clickOutside },
+	])(
+		"closes a question with $way, keeps the file and password, and starts over with the first question",
+		async ({ close }) => {
+			const user = userEvent.setup();
+			mockDatabaseManagementService.restoreBackup
+				.mockResolvedValueOnce(askAboutTheOldBackup)
+				.mockResolvedValueOnce(askAboutTheCredentials)
+				.mockResolvedValueOnce(askAboutTheOldBackup);
+			renderComponent();
+			await restoreTheBackup(user);
+			await user.click(
+				await screen.findByRole("button", { name: "Restore anyway" }),
+			);
 
-		await user.click(
-			within(explanation).getByRole("button", {
-				name: "Restore without credentials",
-			}),
-		);
+			await close(
+				user,
+				await screen.findByRole("dialog", {
+					name: "Stored credentials in this backup cannot be read",
+				}),
+			);
 
-		await waitFor(() => {
-			expect(
-				screen.getByText("The backup could not be restored."),
-			).toBeInTheDocument();
-		});
-	});
-
-	it("shows the reason a failed restore without credentials gives, as an error", async () => {
-		const user = userEvent.setup();
-		mockDatabaseManagementService.restoreBackup
-			.mockResolvedValueOnce(restoreThatFailed("CredentialsUnreadable"))
-			.mockResolvedValueOnce({
-				operationId: "op-restore",
-				operationType: "Restore",
-				state: "Failed",
-				failureReason: "The backup file is damaged.",
+			await waitFor(() => {
+				expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 			});
-		renderComponent();
-		await restoreTheBackup(user);
-		const explanation = await screen.findByRole("dialog", {
-			name: "Stored credentials in this backup cannot be read",
-		});
+			expect(screen.getByText("lighthouse-backup.zip")).toBeInTheDocument();
+			expect(screen.getByTestId("restore-password")).toHaveValue("backupPw1");
 
-		await user.click(
-			within(explanation).getByRole("button", {
-				name: "Restore without credentials",
-			}),
-		);
+			await user.click(screen.getByTestId("restore-button"));
 
-		await waitFor(() => {
-			expect(
-				screen.getByText("The backup file is damaged."),
-			).toBeInTheDocument();
-		});
-		expect(
-			screen.queryByText(
-				"Restore completed successfully. Your data has been restored.",
-			),
-		).not.toBeInTheDocument();
-	});
+			await screen.findByRole("dialog", {
+				name: "This backup cannot be verified",
+			});
+			expect(confirmationsSent().at(-1)).toEqual({});
+		},
+	);
 
 	it("renders clear section", async () => {
 		renderComponent();

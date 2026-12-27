@@ -21,6 +21,7 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/run.sh"
 
 readonly BACKUP_PASSWORD="harness-backup-password"
+readonly BACKUP_MARKER="LighthouseBackup"
 readonly DATABASE_MANAGEMENT="api/latest/database-management"
 readonly OPERATION_SECONDS=300
 readonly AFTER_BACKUP_TABLE="written_after_backup"
@@ -113,10 +114,18 @@ take_backup() {
   return $?
 }
 
+# A backup that can be verified starts with the marker. Lighthouse asks before it restores any other one.
+can_be_verified() {
+  local file="$1"
+  cmp -s -n "${#BACKUP_MARKER}" "$file" <(printf '%s' "$BACKUP_MARKER")
+  return $?
+}
+
 restore_backup() {
   local file="$1" operation
-  operation="$(the_operation_started_by "the restore" -X POST -F "file=@$file;type=application/zip" \
-    -F "password=$BACKUP_PASSWORD" "$API_URL/$DATABASE_MANAGEMENT/restore")"
+  local form=(-F "file=@$file;type=application/zip" -F "password=$BACKUP_PASSWORD")
+  can_be_verified "$file" || form+=(-F "restoreUnverifiableBackup=true")
+  operation="$(the_operation_started_by "the restore" -X POST "${form[@]}" "$API_URL/$DATABASE_MANAGEMENT/restore")"
   wait_operation_completed "the restore" "$operation"
   return $?
 }

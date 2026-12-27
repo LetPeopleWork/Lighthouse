@@ -93,34 +93,44 @@ describe("DatabaseManagementService", () => {
 		);
 	});
 
-	it("sends the choice to restore without unreadable credentials only when it is made", async () => {
-		const mockOp: IDatabaseOperationStatus = {
-			operationId: "op-2",
-			operationType: "Restore",
-			state: "Executing",
-			failureReason: null,
-		};
-		mockedAxios.post.mockResolvedValue({ data: mockOp });
-		const file = new File(["backup-data"], "backup.zip", {
-			type: "application/zip",
-		});
-		const restoreBackup: (
-			file: File,
-			password: string,
-			removeUnreadableCredentials: boolean,
-		) => Promise<IDatabaseOperationStatus> =
-			service.restoreBackup.bind(service);
+	it.each([
+		{ confirmations: undefined, sent: [] },
+		{ confirmations: {}, sent: [] },
+		{
+			confirmations: { removeUnreadableCredentials: true },
+			sent: [["removeUnreadableCredentials", "true"]],
+		},
+		{
+			confirmations: { restoreUnverifiableBackup: true },
+			sent: [["restoreUnverifiableBackup", "true"]],
+		},
+		{
+			confirmations: {
+				removeUnreadableCredentials: true,
+				restoreUnverifiableBackup: true,
+			},
+			sent: [
+				["removeUnreadableCredentials", "true"],
+				["restoreUnverifiableBackup", "true"],
+			],
+		},
+	])(
+		"sends only the confirmations that were given: $confirmations",
+		async ({ confirmations, sent }) => {
+			mockedAxios.post.mockResolvedValue({ data: {} });
+			const file = new File(["backup-data"], "backup.zip", {
+				type: "application/zip",
+			});
 
-		await restoreBackup(file, "restorePw", true);
-		await service.restoreBackup(file, "restorePw");
+			await service.restoreBackup(file, "restorePw", confirmations);
 
-		const sentWithTheChoice = mockedAxios.post.mock.calls[0][1] as FormData;
-		const sentWithoutIt = mockedAxios.post.mock.calls[1][1] as FormData;
-		expect(sentWithTheChoice.get("removeUnreadableCredentials")).toBe("true");
-		expect(sentWithTheChoice.get("password")).toBe("restorePw");
-		expect(sentWithTheChoice.get("file")).toBeInstanceOf(File);
-		expect(sentWithoutIt.has("removeUnreadableCredentials")).toBe(false);
-	});
+			const form = mockedAxios.post.mock.calls[0][1] as FormData;
+			const [[fileField, sentFile], ...otherFields] = [...form.entries()];
+			expect(fileField).toBe("file");
+			expect(sentFile).toBeInstanceOf(File);
+			expect(otherFields).toEqual([["password", "restorePw"], ...sent]);
+		},
+	);
 
 	it("should clear database", async () => {
 		const mockOp: IDatabaseOperationStatus = {

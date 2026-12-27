@@ -1,6 +1,7 @@
 import type {
 	IDatabaseCapabilityStatus,
 	IDatabaseOperationStatus,
+	IRestoreConfirmations,
 } from "../../models/DatabaseManagement/DatabaseManagementTypes";
 import { BaseApiService } from "./BaseApiService";
 
@@ -11,7 +12,7 @@ export interface IDatabaseManagementService {
 	restoreBackup(
 		file: File,
 		password: string,
-		removeUnreadableCredentials?: boolean,
+		confirmations?: IRestoreConfirmations,
 	): Promise<IDatabaseOperationStatus>;
 	clearDatabase(): Promise<IDatabaseOperationStatus>;
 	getOperationStatus(
@@ -55,14 +56,17 @@ export class DatabaseManagementService
 	public restoreBackup(
 		file: File,
 		password: string,
-		removeUnreadableCredentials = false,
+		confirmations: IRestoreConfirmations = {},
 	): Promise<IDatabaseOperationStatus> {
 		return this.withErrorHandling(async () => {
 			const formData = new FormData();
 			formData.append("file", file);
 			formData.append("password", password);
-			if (removeUnreadableCredentials) {
+			if (confirmations.removeUnreadableCredentials) {
 				formData.append("removeUnreadableCredentials", "true");
+			}
+			if (confirmations.restoreUnverifiableBackup) {
+				formData.append("restoreUnverifiableBackup", "true");
 			}
 
 			const response = await this.apiService.post<IDatabaseOperationStatus>(

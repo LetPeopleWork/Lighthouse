@@ -24,6 +24,13 @@ export class DatabaseManagementPage {
 			.first();
 	}
 
+	private get oldBackupQuestion(): Locator {
+		return this.page.getByRole("dialog", {
+			name: "This backup cannot be verified",
+			exact: true,
+		});
+	}
+
 	async getProvider(): Promise<string> {
 		return (await this.page.getByTestId("database-provider").innerText())
 			.split(": ")[1]
@@ -46,11 +53,28 @@ export class DatabaseManagementPage {
 	}
 
 	async restoreBackup(filePath: string, password: string): Promise<void> {
+		await this.restoreOnceNothingFills(() =>
+			this.tryRestore(filePath, password),
+		);
+	}
+
+	async restoreBackupFromAnOlderVersion(
+		filePath: string,
+		password: string,
+	): Promise<void> {
+		await this.restoreOnceNothingFills(() =>
+			this.tryRestoreFromAnOlderVersion(filePath, password),
+		);
+	}
+
+	private async restoreOnceNothingFills(
+		tryOnce: () => Promise<boolean>,
+	): Promise<void> {
 		// A chart opened by an earlier test may still be filling in past days, and the app
 		// refuses database operations until that has finished, so a refused restore is tried again.
 		const giveUpAt = Date.now() + DatabaseManagementPage.restoreDeadlineMs;
 
-		while (!(await this.tryRestore(filePath, password))) {
+		while (!(await tryOnce())) {
 			if (Date.now() > giveUpAt) {
 				throw new Error(
 					"The restore was still refused after 60 s because a chart was filling in past days.",
@@ -67,6 +91,39 @@ export class DatabaseManagementPage {
 		filePath: string,
 		password: string,
 	): Promise<boolean> {
+		if (!(await this.startRestore(filePath, password))) {
+			return false;
+		}
+
+		return this.restoreRanThrough();
+	}
+
+	private async tryRestoreFromAnOlderVersion(
+		filePath: string,
+		password: string,
+	): Promise<boolean> {
+		if (!(await this.startRestore(filePath, password))) {
+			return false;
+		}
+
+		await expect(
+			this.oldBackupQuestion.or(this.refusedWhileHistoryFills).first(),
+		).toBeVisible();
+		if (!(await this.oldBackupQuestion.isVisible())) {
+			return false;
+		}
+
+		await this.oldBackupQuestion
+			.getByRole("button", { name: "Restore anyway", exact: true })
+			.click();
+
+		return this.restoreRanThrough();
+	}
+
+	private async startRestore(
+		filePath: string,
+		password: string,
+	): Promise<boolean> {
 		await this.page.getByTestId("database-provider").waitFor();
 		if (await this.refusedWhileHistoryFills.isVisible()) {
 			return false;
@@ -76,6 +133,10 @@ export class DatabaseManagementPage {
 		await this.page.getByTestId("restore-password").fill(password);
 		await this.page.getByTestId("restore-button").click();
 
+		return true;
+	}
+
+	private async restoreRanThrough(): Promise<boolean> {
 		await expect(
 			this.restoreCompleted.or(this.refusedWhileHistoryFills).first(),
 		).toBeVisible();

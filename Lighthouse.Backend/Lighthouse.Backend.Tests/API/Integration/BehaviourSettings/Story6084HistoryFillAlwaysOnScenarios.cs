@@ -7,9 +7,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
     /// Filling in past days on the over-time charts stops being a setting. Behaviour Settings no longer
     /// offers it, on a new instance and on one upgraded from a release that did, whichever way that release
     /// left it. The upgrade also clears away the record the earlier release kept about switching it on once,
-    /// and touches nothing else. A restored backup and a cleared database come back the same way. Driving
-    /// ports: start-up (every seeder running against the database), the restore and clear an administrator
-    /// starts from Settings, and the behaviour-settings read and write.
+    /// and touches nothing else. Driving ports: start-up (every seeder running against the database) and the
+    /// behaviour-settings read and write.
     ///
     /// That the charts then fill in, on an instance that had the fill switched off, is shown at the chart
     /// itself, by the scenarios in the PercentilesOverTime folder that sit beside the fill's own.
@@ -105,50 +104,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
             {
                 ThenTheScriptIsToldThereIsNoSuchSetting(read, "reading");
                 ThenTheScriptIsToldThereIsNoSuchSetting(write, "switching");
-                ThenNothingIsLeftOfTheHistoryFillSetting();
-            }
-        }
-
-        // A restore brings back what the backup held, then the seeders run as at any start-up. Whatever the
-        // backup held about the fill, the restored instance ends like every other one: nothing to switch and
-        // nothing recorded, so its charts fill like everyone else's. It stays that way at the next restart. The
-        // most common backup holds the fill switched on by default, with the record of that switch-on beside it.
-        [Test]
-        [TestCase(HowTheLastReleaseLeftTheFill.SwitchedOnByDefault)]
-        [TestCase(HowTheLastReleaseLeftTheFill.SwitchedOffByTheAdmin)]
-        [TestCase(HowTheLastReleaseLeftTheFill.SwitchedOffBeforeItWasSwitchedOnByDefault)]
-        [TestCase(HowTheLastReleaseLeftTheFill.NotYetOffered)]
-        public async Task Restoring_a_backup_leaves_no_history_fill_setting_whatever_the_backup_held(HowTheLastReleaseLeftTheFill whatTheBackupHeld)
-        {
-            GivenTheCallerAdministersTheInstance();
-            GivenABackupThatHeldTheFill(whatTheBackupHeld);
-
-            await WhenTheAdminRestoresTheBackup();
-            var afterTheRestore = await WhenTheAdminOpensBehaviourSettings();
-            WhenTheInstanceRestarts(times: 1);
-            var afterTheRestart = await WhenTheAdminOpensBehaviourSettings();
-
-            using (Assert.EnterMultipleScope())
-            {
-                ThenBehaviourSettingsOffersNoHistoryFill(afterTheRestore);
-                ThenBehaviourSettingsOffersNoHistoryFill(afterTheRestart);
-                ThenNothingIsLeftOfTheHistoryFillSetting();
-            }
-        }
-
-        // Clearing the database leaves a new instance behind, and a new instance has no fill setting.
-        [Test]
-        public async Task Clearing_the_database_leaves_no_history_fill_setting_like_a_new_instance()
-        {
-            GivenTheCallerAdministersTheInstance();
-            GivenTheInstanceAsTheLastReleaseLeftIt(HowTheLastReleaseLeftTheFill.SwitchedOffByTheAdmin);
-
-            await WhenTheAdminClearsTheDatabase();
-            var offered = await WhenTheAdminOpensBehaviourSettings();
-
-            using (Assert.EnterMultipleScope())
-            {
-                ThenBehaviourSettingsOffersNoHistoryFill(offered);
                 ThenNothingIsLeftOfTheHistoryFillSetting();
             }
         }

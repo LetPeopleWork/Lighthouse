@@ -15,7 +15,13 @@ export interface IDatabaseOperationStatus {
 		| "CredentialsUnreadable"
 		| "WrongPassword"
 		| "BackupChanged"
+		| "BackupNotVerifiable"
 		| null;
+}
+
+export interface IRestoreConfirmations {
+	readonly removeUnreadableCredentials?: boolean;
+	readonly restoreUnverifiableBackup?: boolean;
 }
 
 export interface IDatabaseCapabilityStatus {

@@ -25,6 +25,9 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
         private const string UnknownFormatReason =
             "This backup was changed, is damaged, or was made by a newer version of Lighthouse. Nothing has been changed.";
 
+        private const string BackupNotVerifiableReason =
+            "It was made by an older version of Lighthouse, which did not protect backups against changes. Nothing has been changed yet.";
+
         private readonly Dictionary<string, string> backupArtifacts = new();
 
         public DatabaseCapabilityStatus GetCapabilityStatus()
@@ -96,7 +99,11 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
             }
         }
 
-        public async Task<DatabaseOperationStatus> RestoreBackup(Stream backupFile, string password, UnreadableCredentials onUnreadable = UnreadableCredentials.StopRestore)
+        public async Task<DatabaseOperationStatus> RestoreBackup(
+            Stream backupFile,
+            string password,
+            UnreadableCredentials onUnreadable = UnreadableCredentials.StopRestore,
+            UnverifiableBackup onUnverifiable = UnverifiableBackup.StopRestore)
         {
             var operationId = GenerateOperationId();
 
@@ -120,14 +127,23 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
                 {
                     var uploadPath = await KeepUpload(backupFile, workingFolder);
                     var archivePath = Path.Combine(workingFolder, "opened.zip");
-                    var opening = OpenBackup(uploadPath, archivePath, password);
+                    var canBeVerified = SealedBackupFile.IsOne(uploadPath);
+                    var opening = canBeVerified
+                        ? SealedBackupFile.Open(uploadPath, archivePath, password)
+                        : OpenOldBackup(uploadPath, archivePath, password);
 
                     if (opening != BackupOpening.Opened)
                     {
                         return Refuse(operationId, opening);
                     }
 
+                    // Only a file that was decrypted and unpacked is known to be an old backup, so the question waits until here.
                     var extractDir = ExtractArchive(archivePath, workingFolder);
+
+                    if (!canBeVerified && onUnverifiable == UnverifiableBackup.StopRestore)
+                    {
+                        return Stop(operationId, DatabaseOperationFailure.BackupNotVerifiable, BackupNotVerifiableReason);
+                    }
 
                     var nothingReadable = await NoStoredCredentialCanBeRead(extractDir);
 
@@ -197,13 +213,8 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
             return uploadPath;
         }
 
-        private static BackupOpening OpenBackup(string uploadPath, string archivePath, string password)
+        private static BackupOpening OpenOldBackup(string uploadPath, string archivePath, string password)
         {
-            if (SealedBackupFile.IsOne(uploadPath))
-            {
-                return SealedBackupFile.Open(uploadPath, archivePath, password);
-            }
-
             OldBackupFile.Decrypt(uploadPath, archivePath, password);
             return BackupOpening.Opened;
         }

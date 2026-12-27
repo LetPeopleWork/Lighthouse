@@ -258,8 +258,8 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
         {
             providerMock.Setup(p => p.RestoreBackup(It.IsAny<string>())).Returns(Task.CompletedTask);
 
-            using var stream = EncryptedBackupStream.Create("password123");
-            var status = await subject.RestoreBackup(stream, "password123");
+            using var stream = ABackup();
+            var status = await subject.RestoreBackup(stream, Password);
 
             Assert.That(status.OperationType, Is.EqualTo(DatabaseOperationType.Restore));
         }
@@ -269,8 +269,8 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
         {
             providerMock.Setup(p => p.RestoreBackup(It.IsAny<string>())).Returns(Task.CompletedTask);
 
-            using var stream = EncryptedBackupStream.Create("password123");
-            var status = await subject.RestoreBackup(stream, "password123");
+            using var stream = ABackup();
+            var status = await subject.RestoreBackup(stream, Password);
 
             Assert.That(status.State, Is.EqualTo(DatabaseOperationState.Completed));
         }
@@ -280,8 +280,8 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
         {
             providerMock.Setup(p => p.RestoreBackup(It.IsAny<string>())).Returns(Task.CompletedTask);
 
-            using var stream = EncryptedBackupStream.Create("password123");
-            await subject.RestoreBackup(stream, "password123");
+            using var stream = ABackup();
+            await subject.RestoreBackup(stream, Password);
 
             providerMock.Verify(p => p.RecycleConnection(), Times.Once);
         }
@@ -303,8 +303,8 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
         {
             providerMock.Setup(p => p.RestoreBackup(It.IsAny<string>())).Returns(Task.CompletedTask);
 
-            using var stream = EncryptedBackupStream.Create("password123");
-            await subject.RestoreBackup(stream, "password123");
+            using var stream = ABackup();
+            await subject.RestoreBackup(stream, Password);
 
             Assert.That(gate.IsBlocked, Is.False);
         }
@@ -314,8 +314,8 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
         {
             providerMock.Setup(p => p.RestoreBackup(It.IsAny<string>())).ThrowsAsync(new Exception("fail"));
 
-            using var stream = EncryptedBackupStream.Create("password123");
-            await subject.RestoreBackup(stream, "password123");
+            using var stream = ABackup();
+            await subject.RestoreBackup(stream, Password);
 
             Assert.That(gate.IsBlocked, Is.False);
         }
@@ -325,8 +325,8 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
         {
             providerMock.Setup(p => p.RestoreBackup(It.IsAny<string>())).ThrowsAsync(new Exception("fail"));
 
-            using var stream = EncryptedBackupStream.Create("password123");
-            await subject.RestoreBackup(stream, "password123");
+            using var stream = ABackup();
+            await subject.RestoreBackup(stream, Password);
 
             providerMock.Verify(p => p.RecycleConnection(), Times.Never);
         }
@@ -579,7 +579,7 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
         {
             providerMock.Setup(p => p.RestoreBackup(It.IsAny<string>())).ThrowsAsync(new InvalidOperationException("Disk full"));
 
-            using var stream = EncryptedBackupStream.Create(Password);
+            using var stream = ABackup();
             var status = await subject.RestoreBackup(stream, Password);
 
             using (Assert.EnterMultipleScope())
@@ -606,7 +606,7 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
         [Test]
         public async Task RestoreBackup_WrongPassword_FailsWithoutTouchingTheDatabase()
         {
-            using var stream = EncryptedBackupStream.Create(Password);
+            using var stream = new MemoryStream(OldBackupFileWriter.Write(ZipWithEntry("lighthouse.db"), Password));
 
             var status = await subject.RestoreBackup(stream, "not the password");
 
@@ -615,6 +615,7 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
                 Assert.That(status.State, Is.EqualTo(DatabaseOperationState.Failed));
                 // A wrong key usually breaks the padding, but now and then the padding survives and the zip is what fails.
                 Assert.That(status.FailureReason, Is.AnyOf(WrongPasswordReason, NotABackupReason));
+                Assert.That(status.FailureCode, Is.Null, "Nobody could open this file, so nothing may be asked about it.");
                 providerMock.Verify(p => p.RestoreBackup(It.IsAny<string>()), Times.Never);
             }
         }
@@ -622,7 +623,7 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
         [Test]
         public async Task RestoreBackup_EncryptedFileThatIsNotAZip_FailsAsNotAValidBackup()
         {
-            using var stream = new MemoryStream(Encrypt(Encoding.UTF8.GetBytes("this is not a zip archive at all"), Password));
+            using var stream = new MemoryStream(OldBackupFileWriter.Write(Encoding.UTF8.GetBytes("this is not a zip archive at all"), Password));
 
             var status = await subject.RestoreBackup(stream, Password);
 
@@ -630,6 +631,7 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
             {
                 Assert.That(status.State, Is.EqualTo(DatabaseOperationState.Failed));
                 Assert.That(status.FailureReason, Is.EqualTo(NotABackupReason));
+                Assert.That(status.FailureCode, Is.Null, "This file is no backup, so nothing may be asked about it.");
                 providerMock.Verify(p => p.RestoreBackup(It.IsAny<string>()), Times.Never);
             }
         }
@@ -651,9 +653,9 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
         [Test]
         public async Task RestoreBackup_ArchiveWithAnEntryEscapingTheTargetDirectory_IsRefused()
         {
-            using var stream = new MemoryStream(Encrypt(ZipWithEntry("../escaped.txt"), Password));
+            using var stream = new MemoryStream(OldBackupFileWriter.Write(ZipWithEntry("../escaped.txt"), Password));
 
-            var status = await subject.RestoreBackup(stream, Password);
+            var status = await subject.RestoreBackup(stream, Password, onUnverifiable: UnverifiableBackup.Restore);
 
             using (Assert.EnterMultipleScope())
             {
@@ -821,6 +823,8 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
             return new RoundTrip(restore, files, backupDirectory, restoreDirectory, stateWhileBackingUp, stateWhileRestoring);
         }
 
+        private static MemoryStream ABackup() => new(ReferenceBackupFile.Write(ZipWithEntry("lighthouse.db"), Password));
+
         private static byte[] ZipWithEntry(string entryName)
         {
             using var buffer = new MemoryStream();
@@ -832,22 +836,6 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
             }
 
             return buffer.ToArray();
-        }
-
-        private static byte[] Encrypt(byte[] content, string password)
-        {
-            var key = Rfc2898DeriveBytes.Pbkdf2(password, Encoding.UTF8.GetBytes("LighthouseDbBackup"), 100_000, HashAlgorithmName.SHA256, 32);
-            using var aes = Aes.Create();
-            aes.Key = key;
-
-            using var output = new MemoryStream();
-            output.Write(aes.IV);
-            using (var crypto = new CryptoStream(output, aes.CreateEncryptor(), CryptoStreamMode.Write, leaveOpen: true))
-            {
-                crypto.Write(content);
-            }
-
-            return output.ToArray();
         }
     }
 }

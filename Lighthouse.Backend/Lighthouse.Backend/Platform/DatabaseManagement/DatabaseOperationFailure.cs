@@ -5,5 +5,6 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
         CredentialsUnreadable,
         WrongPassword,
         BackupChanged,
+        BackupNotVerifiable,
     }
 }
