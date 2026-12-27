@@ -2,7 +2,40 @@
 
 ## Slices
 
-None.
+### S1
+
+##### Covers
+
+P4
+
+P5
+
+```text
+The forecast run plan and the factory for tracker sign-in are taken off the list of files that silence the rule about too many constructor parameters, then the production files are read.
+```
+
+```text
+Before the change the test fails and names exactly these two files. After it, the test passes, and the existing forecast and sign-in tests pass unmodified.
+```
+
+```text
+Every tracker sign-in works as before, the same data gives the same forecast dates and probabilities, and neither class silences the rule any more.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
+
+TheFilesSilencingTheParameterCountRule\_AreTheListedOnesAndNoWorkItemsFile
+
+```text
+The rule is silenced another way than a disabling line in the source, or parameters are bundled into one object; review checks both. A changed forecast or sign-in does not fail this test; the existing tests run unmodified by the second command show that.
+```
+
+###### Obligations
+
 
 ## Expectations
 
