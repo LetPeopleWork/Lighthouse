@@ -35,7 +35,10 @@ The backup contains all database content plus a `manifest.json` with metadata (p
 The file name ends in `.zip`, but a zip program cannot open the file. Only Lighthouse can, with the password.
 
 {: .important }
-> **An older version of Lighthouse cannot open a new backup.** Versions from before this format was introduced answer that the password may be incorrect or the file may be corrupted. If you may need to go back to an older version, keep the backup you made with that version. Backups made by older versions still restore here.
+> **An older version of Lighthouse cannot open a new backup.** Versions from before this format was introduced answer that the password may be incorrect or the file may be corrupted. If you may need to go back to an older version, keep the backup you made with that version. Backups made by older versions still restore here, after you confirm it.
+
+{: .note }
+> **Create a new backup after you upgrade from such a version.** Lighthouse can verify the new one, but not the old ones.
 
 {: .note }
 > **The backup does not contain this installation's encryption key.** The credentials stored in your Connections (tokens, OAuth sign-ins) are encrypted with that key, so only an installation that uses the same key can read them after a restore. See [Encryption](encryption.html) for where the key lives and how to move it.
@@ -61,14 +64,21 @@ All running forecasts and background updates are paused until the restart comple
 | This backup was changed or is damaged. Nothing has been changed. | Use another copy of the file, or another backup. The password is not the problem. |
 | This backup was changed, is damaged, or was made by a newer version of Lighthouse. Nothing has been changed. | If the backup comes from a newer version, update Lighthouse and restore again. Otherwise use another copy or another backup. |
 
-A backup from an older version of Lighthouse cannot be checked like this, because its file does not show whether it was changed. If it cannot be read, one message covers a wrong password and a damaged file.
+**A backup from an older version of Lighthouse cannot be checked like this,** because its file does not show whether it was changed. If Lighthouse can open the file, the restore stops, nothing is changed, and a dialog tells you that this backup cannot be verified. You then have two choices:
+
+- **Cancel** — keep your current data.
+- **Restore anyway** — restore the backup. Choose this only if you trust where the file comes from.
+
+If Lighthouse cannot open the file, no dialog appears. One message covers a wrong password and a damaged file.
 
 **Before it changes anything, Lighthouse checks the backup's stored credentials.** If the backup holds credentials and this installation's encryption key can read none of them (typically a backup from another installation), the restore stops, nothing is changed, and a dialog explains why. You then have two choices:
 
 - **Cancel** — keep your current data. To restore with the credentials, give this installation the encryption key the backup was made with, then restore again.
 - **Restore without credentials** — the restore completes and the unreadable credentials are removed, so Lighthouse can start. Your Connections and their other settings are kept; enter each token again in its Connection.
 
-A backup whose credentials can be read, at least in part, restores as before.
+A backup whose credentials can be read, at least in part, restores without this question.
+
+For a backup from an older version, both dialogs can appear, one after the other. While a restore you confirmed runs, its dialog cannot be closed.
 
 ---
 

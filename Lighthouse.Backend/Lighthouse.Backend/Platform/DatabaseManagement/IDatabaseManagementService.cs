@@ -8,7 +8,11 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
 
         Task<DatabaseOperationStatus> CreateBackup(string password);
 
-        Task<DatabaseOperationStatus> RestoreBackup(Stream backupFile, string password, UnreadableCredentials onUnreadable = UnreadableCredentials.StopRestore);
+        Task<DatabaseOperationStatus> RestoreBackup(
+            Stream backupFile,
+            string password,
+            UnreadableCredentials onUnreadable = UnreadableCredentials.StopRestore,
+            UnverifiableBackup onUnverifiable = UnverifiableBackup.StopRestore);
 
         Task<DatabaseOperationStatus> ClearDatabase();
 

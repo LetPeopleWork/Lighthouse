@@ -13,7 +13,7 @@ Feature: A backup keeps working across the move of the bundled Postgres from 18 
     And I have taken a backup in Settings > Database Management and downloaded it
     And I have written one more table after the backup
     And I have upgraded the chart so the database runs Postgres 19
-    When I restore the downloaded backup
+    When I restore the downloaded backup, and confirm it when Lighthouse says that it cannot verify the backup
     Then the restore completes
     And my marker is present and every table has the rows it had when the backup was taken
     And the table written after the backup is gone

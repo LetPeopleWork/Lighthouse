@@ -220,6 +220,286 @@
 "stimulus": "F362",
 "user_result": "F364"
 }
+],
+"S2": [
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F227"
+],
+"still_passes_if": "F370",
+"test": "An_old_backup_is_not_restored_before_the_administrator_was_told_that_it_cannot_be_verified",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/OldBackupsAskBeforeARestoreTest.cs"
+},
+"expected": "F368",
+"stimulus": "F367",
+"user_result": "F369"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F228"
+],
+"test": "An_old_backup_brings_back_its_data_when_the_administrator_restores_it_anyway",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/OldBackupsAskBeforeARestoreTest.cs"
+},
+"expected": "F372",
+"stimulus": "F371",
+"user_result": "F373"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F229"
+],
+"test": "Restoring_an_old_backup_anyway_still_asks_about_credentials_that_cannot_be_read_here",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/OldBackupsAskBeforeARestoreTest.cs"
+},
+"expected": "F375",
+"stimulus": "F374",
+"user_result": "F376"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F230"
+],
+"test": "An_old_backup_is_restored_without_its_unreadable_credentials_once_both_questions_are_confirmed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/OldBackupsAskBeforeARestoreTest.cs"
+},
+"expected": "F378",
+"stimulus": "F377",
+"user_result": "F379"
+},
+{
+"covers": [
+"P6",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F231"
+],
+"test": "Agreeing_to_lose_unreadable_credentials_does_not_confirm_that_an_old_backup_cannot_be_verified",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/OldBackupsAskBeforeARestoreTest.cs"
+},
+"expected": "F381",
+"stimulus": "F380",
+"user_result": "F382"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F302"
+],
+"test": "A_file_with_the_right_password_that_holds_no_backup_is_refused_without_a_question",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/OldBackupsAskBeforeARestoreTest.cs"
+},
+"expected": "F384",
+"stimulus": "F383",
+"user_result": "F385"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F234"
+],
+"test": "Restoring_an_old_backup_anyway_does_not_help_with_a_wrong_password",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/OldBackupsAskBeforeARestoreTest.cs"
+},
+"expected": "F387",
+"stimulus": "F386",
+"user_result": "F388"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F232"
+],
+"test": "An_unchanged_new_backup_is_restored_also_when_restore_anyway_was_confirmed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/OldBackupsAskBeforeARestoreTest.cs"
+},
+"expected": "F390",
+"stimulus": "F389",
+"user_result": "F391"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F233"
+],
+"test": "A_changed_new_backup_is_refused_also_when_restore_anyway_was_confirmed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/OldBackupsAskBeforeARestoreTest.cs"
+},
+"expected": "F393",
+"stimulus": "F392",
+"user_result": "F394"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F221",
+"L4/F222",
+"L4/F223"
+],
+"still_passes_if": "F398",
+"test": "A_new_backup_that_lost_its_marker_is_refused_and_never_taken_for_an_old_one",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/OldBackupsAskBeforeARestoreTest.cs"
+},
+"expected": "F396",
+"stimulus": "F395",
+"user_result": "F397"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"test": "However_the_start_of_a_new_backup_is_changed_or_cut_it_is_refused_and_never_taken_for_an_old_one",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/OldBackupsAskBeforeARestoreTest.cs"
+},
+"expected": "F400",
+"stimulus": "F399",
+"user_result": "F401"
+},
+{
+"covers": [
+"P6",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"test": "BackupsFromMarch2026StillRestoreTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsFromMarch2026StillRestoreTest.cs"
+},
+"expected": "F403",
+"stimulus": "F402",
+"user_result": "F404"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "PlatformLaneMembershipArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneMembershipArchUnitTest.cs"
+},
+"expected": "F406",
+"stimulus": "F405",
+"user_result": "F407"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"test": "PlatformLaneBoundariesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneBoundariesArchUnitTest.cs"
+},
+"expected": "F409",
+"stimulus": "F408",
+"user_result": "F407"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"test": "SecretReadPathSourceStructureTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SecretReadPathSourceStructureTest.cs"
+},
+"expected": "F411",
+"stimulus": "F410",
+"user_result": "F407"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"test": "PlatformDatabaseAndSeedingLayoutArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformDatabaseAndSeedingLayoutArchUnitTest.cs"
+},
+"expected": "F412",
+"stimulus": "F410",
+"user_result": "F407"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"test": "The_question_about_an_old_backup_comes_before_the_one_about_its_unreadable_credentials",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/OldBackupsAskBeforeARestoreTest.cs"
+},
+"expected": "F414",
+"stimulus": "F413",
+"user_result": "F415"
+}
 ]
 },
 "counters": {
@@ -227,7 +507,7 @@
 "C": 1,
 "D": 20,
 "E": 10,
-"F": 366,
+"F": 415,
 "K": 13,
 "L": 5,
 "P": 8,
@@ -1644,10 +1924,59 @@
 "F364": "A backup made today still opens in every later version.",
 "F365": "Restore, with the right password, a backup with one change: a byte of the first segment changed, a byte of the last segment changed, the end cut off, the last segment removed, a middle segment removed, two segments exchanged, a segment repeated, a segment taken from another backup with the same password, bytes added at the end, a salt byte changed, or cut off inside the header.",
 "F366": "Failed, without a code, with the text any unknown file gets today, which names password and damage together. Nothing is written to the database and its rows are as before.",
+"F367": "An administrator restores a backup made by an older version with its right password and confirms nothing.",
+"F368": "The restore fails with code BackupNotVerifiable and the agreed text about the older version. The database is unchanged.",
+"F369": "The administrator reads that this backup cannot be verified before anything is replaced.",
 "F37": "An administrator creates a backup and restores it; the same file, changed in any place, is refused with nothing changed, and a wrong password is told apart from a changed file",
+"F370": "The page ignores the code and shows an error instead of the question; the page tests of this slice cover that.",
+"F371": "The same old backup, whose credential this installation can read, is restored with restore anyway.",
+"F372": "The restore completes and the database holds the rows of the backup, its credential included, and nothing added later.",
+"F373": "The data of the old backup is back.",
+"F374": "An old backup whose credentials this installation cannot read is restored with restore anyway only.",
+"F375": "The restore fails with code CredentialsUnreadable and its existing text. The database is unchanged.",
+"F376": "The administrator is still asked about the credentials and loses none of them unasked.",
+"F377": "The same backup is restored with both questions confirmed.",
+"F378": "The restore completes; the data and the connection are back and the unreadable credential is empty.",
+"F379": "The administrator gets the data back and enters the credential again.",
 "F38": "An administrator restores a backup from an older version: Lighthouse warns that it cannot be verified, and restores it after restore anyway",
+"F380": "The same backup is restored with only the question about the credentials confirmed.",
+"F381": "The restore fails with code BackupNotVerifiable and the agreed text. The database is unchanged.",
+"F382": "Agreeing to lose credentials never skips the warning about an old backup.",
+"F383": "A text that is no zip, encrypted the way old backups were and with the right password, is restored without a confirmation.",
+"F384": "The restore fails with the existing text that the file is not a valid backup and without a code. The database is unchanged.",
+"F385": "The administrator is not offered to restore a file that is no backup.",
+"F386": "An old backup is restored with a wrong password and restore anyway.",
+"F387": "The restore fails with one of the two existing texts for a file that cannot be opened and without a code. The database is unchanged.",
+"F388": "Restore anyway does not hide that the password does not fit.",
+"F389": "An unchanged new backup is restored with restore anyway.",
+"F390": "The restore completes as it does without that confirmation, and the database holds the rows of the backup.",
+"F391": "A confirmation that was not needed does no harm.",
+"F392": "A new backup with one changed content byte is restored with restore anyway.",
+"F393": "The restore fails with code BackupChanged and its existing text. The database is unchanged.",
+"F394": "Restore anyway never brings a changed new backup into the database.",
+"F395": "A new backup without its marker and one without its whole header are restored, each with and without restore anyway; one with its first byte changed is restored with it. The first byte without the confirmation is already covered by the scenario about the very first byte in the oracle of S1.",
+"F396": "Each restore fails with one of the two existing texts for a file that cannot be opened and without a code. The database is unchanged.",
+"F397": "The administrator is told that the file cannot be opened, and restore anyway is not offered.",
+"F398": "The question is asked after decrypting and before unpacking: noise fails at the padding first. The scenario with a text that is no zip catches that.",
+"F399": "100 altered copies of one new backup, drawn with a fixed seed: every marker byte after the first changed, with and without restore anyway, and 70 different cuts of 1 to 117 bytes at the start, with the two answers in turn.",
 "F4": "Two backups made with the same password use different random salts, so work spent on guessing the password of one cannot be reused for the other",
 "F40": "Keys. Password key = PBKDF2-HMAC-SHA-256(UTF-8 password, salt, iterations, 32 bytes): never more than 32 bytes, because longer output costs the server more and a guesser nothing. Header key = HKDF-Expand-SHA-256(password key, ASCII \"Lighthouse backup v1 header\", 32). Content key = the same with \"Lighthouse backup v1 content\". All keys are 256 bits, which keeps the quantum-safe decision. Because every file has its own salt, a content key encrypts one file only, so a counter as nonce never repeats under a key.",
+"F400": "Every restore fails without a code, and the database is unchanged after all of them.",
+"F401": "However the start of a new backup was damaged, it is refused and never called an old one.",
+"F402": "The real backup files of 2026-03-24 are restored without and then with restore anyway. Needs the password CI holds.",
+"F403": "First BackupNotVerifiable; then the provider receives the manifest and the database file or dump.",
+"F404": "Backups people already have still restore after the warning.",
+"F405": "The new choice about an unverifiable backup is added to the platform lane.",
+"F406": "The membership map lists it with its area; a type without a row fails the test.",
+"F407": "No visible change; the warning about an old backup arrives without weakening how backups are kept apart from the rest.",
+"F408": "The restore asks its new question inside the platform lane.",
+"F409": "The lane keeps its dependency directions; a new edge to a context fails the test.",
+"F410": "The restore reads old backups and asks about them.",
+"F411": "Only the named files catch a cryptographic failure, and each named file really does.",
+"F412": "Rules and lists name each moved type only in its new place.",
+"F413": "An old backup whose credentials this installation cannot read is restored with its right password and no confirmation.",
+"F414": "The restore fails with code BackupNotVerifiable and the agreed text, not with the question about the credentials. The database is unchanged.",
+"F415": "The administrator first reads that the backup cannot be verified, and only then is asked to give up credentials.",
 "F43": "Guessing cost: PBKDF2-HMAC-SHA-256 with 600000 iterations, six times today's 100000. Source: OWASP Password Storage Cheat Sheet, value for PBKDF2-HMAC-SHA256. .NET 11.0.1 has no memory-hard key derivation: its System.Security.Cryptography holds no Argon2, scrypt or balloon type, and the request for Argon2 (dotnet/runtime issue 19933) is still open. An Argon2 package is not taken: it would put a third-party implementation in the way of every restore for years. Byte 17 leaves room for one later without a new file layout. Accepted iterations on reading: 600000 to 10000000 inclusive. The lower bound keeps a prepared file from lowering the cost, the upper bound keeps it from holding the server.",
 "F45": "New or old is decided by the marker alone. A file that starts with the marker is read only as a new backup and never by the old reader, whatever the request confirms. Any other file goes to the old reader. An old backup starts with 16 random bytes, so taking one for a new backup has a chance of 1 in 2 to the power of 128. A new backup whose marker was changed or removed goes to the old reader and fails there, because the old key is another key: decryption gives noise, and noise is not a zip archive with a directory. It then gets the message old files get today, and no question.",
 "F47": "Working files. Each operation works in one folder made with Directory.CreateTempSubdirectory, which on Linux and macOS only the account of the server can read. Everything in plain form lives inside it: the provider's files, the zip before encryption, the zip after decryption, the unpacked files. The folder is deleted in a finally block on every path, and a deletion that fails is logged as a warning instead of being ignored. This closes a gap of today, where a failed encryption leaves the plain zip in the temp folder. A half-written encrypted file is deleted when writing it fails. The finished encrypted file stays in the temp folder for the download, as today. A server process that is killed can still leave a working folder behind, as today.",

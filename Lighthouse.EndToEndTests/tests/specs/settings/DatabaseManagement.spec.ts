@@ -18,7 +18,7 @@ test(`Should be able to restore and create a new backup`, async ({
 			fileName,
 		);
 
-		await databaseManagement.restoreBackup(
+		await databaseManagement.restoreBackupFromAnOlderVersion(
 			backupFilePath,
 			TestConfig.BackupPassword,
 		);

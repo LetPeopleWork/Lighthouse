@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { Suspense } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../../services/TerminologyContext";
 import {
@@ -30,6 +30,10 @@ vi.mock("./ReportPrintPage", () => {
 		return <p>the print page</p>;
 	};
 	return { default: ReportPrintPage, ReportPrintPage };
+});
+
+beforeEach(() => {
+	handed.length = 0;
 });
 
 /** The one prop the page was handed that holds the named member. */
@@ -102,7 +106,6 @@ describe("the print address of a report at its level and number", () => {
 	])(
 		"opens %s as the report of a unit on level %s",
 		async (address, ownerLevel) => {
-			handed.length = 0;
 			renderAt(address);
 
 			await screen.findByText("the print page");
@@ -111,7 +114,6 @@ describe("the print address of a report at its level and number", () => {
 	);
 
 	it("opens no print page for a level that does not exist", async () => {
-		handed.length = 0;
 		renderAt("/print/levels/0/units/7/reports/3");
 
 		await screen.findByText("the overview");

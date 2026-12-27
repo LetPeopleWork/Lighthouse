@@ -4801,6 +4801,10 @@
                   "removeUnreadableCredentials": {
                     "type": "boolean",
                     "default": false
+                  },
+                  "restoreUnverifiableBackup": {
+                    "type": "boolean",
+                    "default": false
                   }
                 }
               },
@@ -4812,6 +4816,9 @@
                   "style": "form"
                 },
                 "removeUnreadableCredentials": {
+                  "style": "form"
+                },
+                "restoreUnverifiableBackup": {
                   "style": "form"
                 }
               }
@@ -14272,7 +14279,8 @@
         "enum": [
           "CredentialsUnreadable",
           "WrongPassword",
-          "BackupChanged"
+          "BackupChanged",
+          "BackupNotVerifiable"
         ],
         "type": "string"
       },

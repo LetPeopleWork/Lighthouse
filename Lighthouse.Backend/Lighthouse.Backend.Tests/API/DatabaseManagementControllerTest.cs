@@ -244,23 +244,24 @@ namespace Lighthouse.Backend.Tests.API
             Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
         }
 
-        [TestCase(true, "Remove")]
-        [TestCase(false, "StopRestore")]
-        [TestCase(null, "StopRestore")]
-        public async Task RestoreBackup_PassesTheOperatorsChoiceAboutUnreadableCredentialsToTheService(bool? removeUnreadableCredentials, string expectedChoice)
+        [TestCase(null, null, UnreadableCredentials.StopRestore, UnverifiableBackup.StopRestore)]
+        [TestCase(false, false, UnreadableCredentials.StopRestore, UnverifiableBackup.StopRestore)]
+        [TestCase(true, false, UnreadableCredentials.Remove, UnverifiableBackup.StopRestore)]
+        [TestCase(false, true, UnreadableCredentials.StopRestore, UnverifiableBackup.Restore)]
+        public async Task RestoreBackup_PassesEachConfirmationOfTheOperatorToTheServiceAsItsOwnChoice(
+            bool? removeUnreadableCredentials, bool? restoreUnverifiableBackup, UnreadableCredentials onUnreadable, UnverifiableBackup onUnverifiable)
         {
             var opStatus = new DatabaseOperationStatus("op-2", DatabaseOperationType.Restore, DatabaseOperationState.Executing, null);
             ServiceRestoreFor("restorePw").ReturnsAsync(opStatus);
 
-            var result = await RestoreThroughTheController(ABackupFile(), "restorePw", removeUnreadableCredentials);
+            var result = await RestoreThroughTheController(ABackupFile(), "restorePw", removeUnreadableCredentials, restoreUnverifiableBackup);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(result, Is.InstanceOf<AcceptedResult>());
-                Assert.That(ChoiceTheServiceWasGiven(), Is.EqualTo(expectedChoice),
-                    $"The form field removeUnreadableCredentials was {removeUnreadableCredentials?.ToString() ?? "absent"}, but the service " +
-                    $"was not asked to {expectedChoice}. Only a field set to true may remove the credentials a key cannot read; an absent " +
-                    "or false field must stop the restore as before. Read the optional form field and map true to Remove, else StopRestore.");
+                Assert.That(ChoicesTheServiceWasGiven(), Is.EqualTo(new object[] { onUnreadable, onUnverifiable }),
+                    "The service was given other choices than the form carried. Each field answers one question only, and an absent or " +
+                    "false field stops the restore: map removeUnreadableCredentials to the credentials and restoreUnverifiableBackup to the old backup.");
             }
         }
 
@@ -341,22 +342,23 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         private ISetup<IDatabaseManagementService, Task<DatabaseOperationStatus>> ServiceRestoreFor(string password)
-            => serviceMock.Setup(service => service.RestoreBackup(It.IsAny<Stream>(), password, It.IsAny<UnreadableCredentials>()));
+            => serviceMock.Setup(service => service.RestoreBackup(It.IsAny<Stream>(), password, It.IsAny<UnreadableCredentials>(), It.IsAny<UnverifiableBackup>()));
 
-        // A form without the field binds as false, which is the default the controller declares.
-        private async Task<IActionResult> RestoreThroughTheController(IFormFile file, string password, bool? removeUnreadableCredentials = null)
+        // A form without the fields binds as false, which is the default the controller declares.
+        private async Task<IActionResult> RestoreThroughTheController(
+            IFormFile file, string password, bool? removeUnreadableCredentials = null, bool? restoreUnverifiableBackup = null)
         {
             subject.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
 
-            return removeUnreadableCredentials is bool remove
-                ? await subject.RestoreBackup(file, password, remove)
+            return removeUnreadableCredentials is bool remove && restoreUnverifiableBackup is bool restoreAnyway
+                ? await subject.RestoreBackup(file, password, remove, restoreAnyway)
                 : await subject.RestoreBackup(file, password);
         }
 
-        private string ChoiceTheServiceWasGiven()
+        private object?[] ChoicesTheServiceWasGiven()
         {
             var restore = serviceMock.Invocations.Single(invocation => invocation.Method.Name == nameof(IDatabaseManagementService.RestoreBackup));
-            return restore.Arguments[2]?.ToString() ?? "(none)";
+            return [restore.Arguments[2], restore.Arguments[3]];
         }
     }
 }

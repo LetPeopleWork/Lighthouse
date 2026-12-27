@@ -406,6 +406,511 @@ None.
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P6
+
+```text
+An administrator restores a backup made by an older version with its right password and confirms nothing.
+```
+
+```text
+The restore fails with code BackupNotVerifiable and the agreed text about the older version. The database is unchanged.
+```
+
+```text
+The administrator reads that this backup cannot be verified before anything is replaced.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/OldBackupsAskBeforeARestoreTest\.cs
+
+An\_old\_backup\_is\_not\_restored\_before\_the\_administrator\_was\_told\_that\_it\_cannot\_be\_verified
+
+```text
+The page ignores the code and shows an error instead of the question; the page tests of this slice cover that.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+The same old backup, whose credential this installation can read, is restored with restore anyway.
+```
+
+```text
+The restore completes and the database holds the rows of the backup, its credential included, and nothing added later.
+```
+
+```text
+The data of the old backup is back.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/OldBackupsAskBeforeARestoreTest\.cs
+
+An\_old\_backup\_brings\_back\_its\_data\_when\_the\_administrator\_restores\_it\_anyway
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+An old backup whose credentials this installation cannot read is restored with restore anyway only.
+```
+
+```text
+The restore fails with code CredentialsUnreadable and its existing text. The database is unchanged.
+```
+
+```text
+The administrator is still asked about the credentials and loses none of them unasked.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/OldBackupsAskBeforeARestoreTest\.cs
+
+Restoring\_an\_old\_backup\_anyway\_still\_asks\_about\_credentials\_that\_cannot\_be\_read\_here
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+The same backup is restored with both questions confirmed.
+```
+
+```text
+The restore completes; the data and the connection are back and the unreadable credential is empty.
+```
+
+```text
+The administrator gets the data back and enters the credential again.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/OldBackupsAskBeforeARestoreTest\.cs
+
+An\_old\_backup\_is\_restored\_without\_its\_unreadable\_credentials\_once\_both\_questions\_are\_confirmed
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+P7
+
+```text
+The same backup is restored with only the question about the credentials confirmed.
+```
+
+```text
+The restore fails with code BackupNotVerifiable and the agreed text. The database is unchanged.
+```
+
+```text
+Agreeing to lose credentials never skips the warning about an old backup.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/OldBackupsAskBeforeARestoreTest\.cs
+
+Agreeing\_to\_lose\_unreadable\_credentials\_does\_not\_confirm\_that\_an\_old\_backup\_cannot\_be\_verified
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+A text that is no zip, encrypted the way old backups were and with the right password, is restored without a confirmation.
+```
+
+```text
+The restore fails with the existing text that the file is not a valid backup and without a code. The database is unchanged.
+```
+
+```text
+The administrator is not offered to restore a file that is no backup.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/OldBackupsAskBeforeARestoreTest\.cs
+
+A\_file\_with\_the\_right\_password\_that\_holds\_no\_backup\_is\_refused\_without\_a\_question
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+An old backup is restored with a wrong password and restore anyway.
+```
+
+```text
+The restore fails with one of the two existing texts for a file that cannot be opened and without a code. The database is unchanged.
+```
+
+```text
+Restore anyway does not hide that the password does not fit.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/OldBackupsAskBeforeARestoreTest\.cs
+
+Restoring\_an\_old\_backup\_anyway\_does\_not\_help\_with\_a\_wrong\_password
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+An unchanged new backup is restored with restore anyway.
+```
+
+```text
+The restore completes as it does without that confirmation, and the database holds the rows of the backup.
+```
+
+```text
+A confirmation that was not needed does no harm.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/OldBackupsAskBeforeARestoreTest\.cs
+
+An\_unchanged\_new\_backup\_is\_restored\_also\_when\_restore\_anyway\_was\_confirmed
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+A new backup with one changed content byte is restored with restore anyway.
+```
+
+```text
+The restore fails with code BackupChanged and its existing text. The database is unchanged.
+```
+
+```text
+Restore anyway never brings a changed new backup into the database.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/OldBackupsAskBeforeARestoreTest\.cs
+
+A\_changed\_new\_backup\_is\_refused\_also\_when\_restore\_anyway\_was\_confirmed
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+A new backup without its marker and one without its whole header are restored, each with and without restore anyway; one with its first byte changed is restored with it. The first byte without the confirmation is already covered by the scenario about the very first byte in the oracle of S1.
+```
+
+```text
+Each restore fails with one of the two existing texts for a file that cannot be opened and without a code. The database is unchanged.
+```
+
+```text
+The administrator is told that the file cannot be opened, and restore anyway is not offered.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/OldBackupsAskBeforeARestoreTest\.cs
+
+A\_new\_backup\_that\_lost\_its\_marker\_is\_refused\_and\_never\_taken\_for\_an\_old\_one
+
+```text
+The question is asked after decrypting and before unpacking: noise fails at the padding first. The scenario with a text that is no zip catches that.
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P8
+
+```text
+100 altered copies of one new backup, drawn with a fixed seed: every marker byte after the first changed, with and without restore anyway, and 70 different cuts of 1 to 117 bytes at the start, with the two answers in turn.
+```
+
+```text
+Every restore fails without a code, and the database is unchanged after all of them.
+```
+
+```text
+However the start of a new backup was damaged, it is refused and never called an old one.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/OldBackupsAskBeforeARestoreTest\.cs
+
+However\_the\_start\_of\_a\_new\_backup\_is\_changed\_or\_cut\_it\_is\_refused\_and\_never\_taken\_for\_an\_old\_one
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+P7
+
+```text
+The real backup files of 2026-03-24 are restored without and then with restore anyway. Needs the password CI holds.
+```
+
+```text
+First BackupNotVerifiable; then the provider receives the manifest and the database file or dump.
+```
+
+```text
+Backups people already have still restore after the warning.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/BackupsFromMarch2026StillRestoreTest\.cs
+
+BackupsFromMarch2026StillRestoreTest
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+The new choice about an unverifiable backup is added to the platform lane.
+```
+
+```text
+The membership map lists it with its area; a type without a row fails the test.
+```
+
+```text
+No visible change; the warning about an old backup arrives without weakening how backups are kept apart from the rest.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PlatformLaneMembershipArchUnitTest\.cs
+
+PlatformLaneMembershipArchUnitTest
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+The restore asks its new question inside the platform lane.
+```
+
+```text
+The lane keeps its dependency directions; a new edge to a context fails the test.
+```
+
+```text
+No visible change; the warning about an old backup arrives without weakening how backups are kept apart from the rest.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PlatformLaneBoundariesArchUnitTest\.cs
+
+PlatformLaneBoundariesArchUnitTest
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+The restore reads old backups and asks about them.
+```
+
+```text
+Only the named files catch a cryptographic failure, and each named file really does.
+```
+
+```text
+No visible change; the warning about an old backup arrives without weakening how backups are kept apart from the rest.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/SecretReadPathSourceStructureTest\.cs
+
+SecretReadPathSourceStructureTest
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+The restore reads old backups and asks about them.
+```
+
+```text
+Rules and lists name each moved type only in its new place.
+```
+
+```text
+No visible change; the warning about an old backup arrives without weakening how backups are kept apart from the rest.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PlatformDatabaseAndSeedingLayoutArchUnitTest\.cs
+
+PlatformDatabaseAndSeedingLayoutArchUnitTest
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+An old backup whose credentials this installation cannot read is restored with its right password and no confirmation.
+```
+
+```text
+The restore fails with code BackupNotVerifiable and the agreed text, not with the question about the credentials. The database is unchanged.
+```
+
+```text
+The administrator first reads that the backup cannot be verified, and only then is asked to give up credentials.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/OldBackupsAskBeforeARestoreTest\.cs
+
+The\_question\_about\_an\_old\_backup\_comes\_before\_the\_one\_about\_its\_unreadable\_credentials
+
+None.
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

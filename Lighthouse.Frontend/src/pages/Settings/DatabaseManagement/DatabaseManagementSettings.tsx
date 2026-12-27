@@ -31,9 +31,15 @@ import {
 import type {
 	IDatabaseCapabilityStatus,
 	IDatabaseOperationStatus,
+	IRestoreConfirmations,
 } from "../../../models/DatabaseManagement/DatabaseManagementTypes";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { formatLocalDate } from "../../../utils/date/localDate";
+import RestoreQuestionDialog from "./RestoreQuestionDialog";
+import { questionAskedBy, type RestoreQuestion } from "./restoreQuestion";
+
+const messageOf = (error: unknown, fallback: string) =>
+	error instanceof Error ? error.message : fallback;
 
 const DatabaseManagementSettings: React.FC = () => {
 	const [status, setStatus] = useState<IDatabaseCapabilityStatus | null>(null);
@@ -44,8 +50,8 @@ const DatabaseManagementSettings: React.FC = () => {
 	const [error, setError] = useState<string | null>(null);
 	const [success, setSuccess] = useState<string | null>(null);
 	const [clearDialogOpen, setClearDialogOpen] = useState(false);
-	const [unreadableCredentialsReason, setUnreadableCredentialsReason] =
-		useState<string | null>(null);
+	const [restoreQuestion, setRestoreQuestion] =
+		useState<RestoreQuestion | null>(null);
 
 	const theme = useTheme();
 	const isMobile = useMediaQuery(theme.breakpoints.down("md"));
@@ -54,8 +60,6 @@ const DatabaseManagementSettings: React.FC = () => {
 
 	const dialogTitleId = useId();
 	const dialogDescriptionId = useId();
-	const credentialsDialogTitleId = useId();
-	const credentialsDialogDescriptionId = useId();
 
 	const fetchStatus = useCallback(async () => {
 		try {
@@ -101,7 +105,7 @@ const DatabaseManagementSettings: React.FC = () => {
 			setSuccess("Backup created and downloaded successfully.");
 			setBackupPassword("");
 		} catch (error_) {
-			setError(error_ instanceof Error ? error_.message : "Backup failed.");
+			setError(messageOf(error_, "Backup failed."));
 		} finally {
 			setOperationLoading(null);
 			await fetchStatus();
@@ -122,12 +126,8 @@ const DatabaseManagementSettings: React.FC = () => {
 		}
 	}, []);
 
-	const handleRestore = () => restoreTheChosenBackup(false);
-
-	const handleRestoreWithoutCredentials = () => restoreTheChosenBackup(true);
-
 	const restoreTheChosenBackup = async (
-		removeUnreadableCredentials: boolean,
+		confirmations: IRestoreConfirmations,
 	) => {
 		if (!restoreFile || !restorePassword) return;
 
@@ -135,20 +135,17 @@ const DatabaseManagementSettings: React.FC = () => {
 		setError(null);
 		setSuccess(null);
 
-		try {
-			const result = removeUnreadableCredentials
-				? await databaseManagementService.restoreBackup(
-						restoreFile,
-						restorePassword,
-						true,
-					)
-				: await databaseManagementService.restoreBackup(
-						restoreFile,
-						restorePassword,
-					);
+		let nextQuestion: RestoreQuestion | null = null;
 
-			if (result.failureCode === "CredentialsUnreadable") {
-				setUnreadableCredentialsReason(result.failureReason ?? "");
+		try {
+			const result = await databaseManagementService.restoreBackup(
+				restoreFile,
+				restorePassword,
+				confirmations,
+			);
+
+			nextQuestion = questionAskedBy(result, confirmations);
+			if (nextQuestion) {
 				return;
 			}
 
@@ -166,11 +163,9 @@ const DatabaseManagementSettings: React.FC = () => {
 				fileInputRef.current.value = "";
 			}
 		} catch (error_) {
-			setError(error_ instanceof Error ? error_.message : "Restore failed.");
+			setError(messageOf(error_, "Restore failed."));
 		} finally {
-			if (removeUnreadableCredentials) {
-				setUnreadableCredentialsReason(null);
-			}
+			setRestoreQuestion(nextQuestion);
 			setOperationLoading(null);
 			await fetchStatus();
 		}
@@ -192,7 +187,7 @@ const DatabaseManagementSettings: React.FC = () => {
 
 			setSuccess("Database cleared and reset successfully.");
 		} catch (error_) {
-			setError(error_ instanceof Error ? error_.message : "Clear failed.");
+			setError(messageOf(error_, "Clear failed."));
 		} finally {
 			setOperationLoading(null);
 			await fetchStatus();
@@ -403,7 +398,7 @@ const DatabaseManagementSettings: React.FC = () => {
 									!restoreFile ||
 									!restorePassword
 								}
-								onClick={handleRestore}
+								onClick={() => restoreTheChosenBackup({})}
 								data-testid="restore-button"
 							>
 								Restore Backup
@@ -474,43 +469,17 @@ const DatabaseManagementSettings: React.FC = () => {
 				</DialogActions>
 			</Dialog>
 
-			{/* Unreadable Credentials Dialog */}
-			<Dialog
-				open={unreadableCredentialsReason !== null}
-				onClose={() => setUnreadableCredentialsReason(null)}
-				aria-labelledby={credentialsDialogTitleId}
-				aria-describedby={credentialsDialogDescriptionId}
-			>
-				<DialogTitle id={credentialsDialogTitleId}>
-					Stored credentials in this backup cannot be read
-				</DialogTitle>
-				<DialogContent>
-					<Typography
-						id={credentialsDialogDescriptionId}
-						variant="body2"
-						sx={{ mb: 2 }}
-					>
-						{unreadableCredentialsReason}
-					</Typography>
-					<Typography variant="body2">
-						If you restore anyway, Lighthouse removes these credentials so it
-						can start. You must then enter each token again in its Connection.
-					</Typography>
-				</DialogContent>
-				<DialogActions>
-					<Button onClick={() => setUnreadableCredentialsReason(null)}>
-						Cancel
-					</Button>
-					<LoadingButton
-						onClick={handleRestoreWithoutCredentials}
-						loading={operationLoading === "restore"}
-						color="warning"
-						variant="contained"
-					>
-						Restore without credentials
-					</LoadingButton>
-				</DialogActions>
-			</Dialog>
+			{restoreQuestion && (
+				<RestoreQuestionDialog
+					key={restoreQuestion.title}
+					question={restoreQuestion}
+					loading={operationLoading === "restore"}
+					onConfirm={() =>
+						restoreTheChosenBackup(restoreQuestion.confirmationsOnceConfirmed)
+					}
+					onCancel={() => setRestoreQuestion(null)}
+				/>
+			)}
 		</Box>
 	);
 };

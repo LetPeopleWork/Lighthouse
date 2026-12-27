@@ -189,4 +189,4 @@ Next: DELIVER, when the maintainer starts it. It opens with the sketch review an
 - The scenarios keep comparing the failure code as text, although D15 lets the last refactor type it. Changing an approved test file
   needs a new approval, and the text comparison proves the same.
 - Checked on a running Lighthouse: unchanged backups bring the data back; 19 kinds of change are refused with nothing changed.
-- The browser test restores old files whose password only CI has, so it runs there and not on this machine.
+- The password of the two old backup files is set on this machine too, so the browser test and the tests on those files can run here.

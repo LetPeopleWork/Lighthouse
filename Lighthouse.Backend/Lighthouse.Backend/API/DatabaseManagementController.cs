@@ -55,7 +55,11 @@ namespace Lighthouse.Backend.API
 
         [HttpPost("restore")]
         [RequestSizeLimit(512 * 1024 * 1024)]
-        public async Task<IActionResult> RestoreBackup(IFormFile file, [FromForm] string password, [FromForm] bool removeUnreadableCredentials = false)
+        public async Task<IActionResult> RestoreBackup(
+            IFormFile file,
+            [FromForm] string password,
+            [FromForm] bool removeUnreadableCredentials = false,
+            [FromForm] bool restoreUnverifiableBackup = false)
         {
             if (file == null || file.Length == 0)
             {
@@ -71,7 +75,8 @@ namespace Lighthouse.Backend.API
             {
                 var stream = file.OpenReadStream();
                 var onUnreadable = removeUnreadableCredentials ? UnreadableCredentials.Remove : UnreadableCredentials.StopRestore;
-                var status = await databaseManagementService.RestoreBackup(stream, password, onUnreadable);
+                var onUnverifiable = restoreUnverifiableBackup ? UnverifiableBackup.Restore : UnverifiableBackup.StopRestore;
+                var status = await databaseManagementService.RestoreBackup(stream, password, onUnreadable, onUnverifiable);
                 return Accepted(status);
             }
             catch (InvalidOperationException ex)
