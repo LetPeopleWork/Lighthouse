@@ -814,7 +814,7 @@ ApiKeyOwner (static, Modules/Access/Domain) holds the pure owner rule both class
 ```
 
 ```text
-Trap, a limited key without its permission rows: the transaction and the forgetting of a failed create move as one piece into ApiKeyManagement. Proven today by both rows of ApiKeyServiceCreatesAllOrNothingTest without a container, and on Postgres by AccessTableStoresParityOnBothProvidersTests. No test is missing.
+Trap, a limited key without its permission rows: the transaction and the forgetting of a failed create move as one piece into ApiKeyManagement. Proven today by both rows of ApiKeyServiceCreatesAllOrNothingTest without a container, and on Postgres by AccessTableStoresParityOnBothProvidersTests. No test is missing. Shown on 2026-12-27 by two breaks: the key saved outside the transaction, and a failed create not forgotten.
 ```
 
 ```text
@@ -896,38 +896,6 @@ ApiKeyCheck
 \(IApiKeyRepository\, IUserProfileReader\, ILogger\<ApiKeyCheck\>\, TimeProvider\, SlowKeyCheckLimit\)
 
 ##### Laws
-
-###### L1
-
-```text
-A key limited to some units is stored together with its permission rows or not at all.
-```
-
-Invariant
-
-Application
-
-ApiKeyManagement
-
-###### Treatment
-
-Finite
-
-###### Cases
-
-```text
-The permission rows cannot be saved: no key is stored.
-```
-
-```text
-The next create in the same request stores only its own key.
-```
-
-```text
-Two ways to fail, each with one example in the all-or-nothing tests.
-```
-
-###### Evidence
 
 None.
 
@@ -1502,36 +1470,6 @@ Four distinct ways a check ends without a verdict.
 ###### Evidence
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionHealth\/OneConnectionThatFailsDoesNotStopTheOthersTest\.cs
-
-###### L3
-
-```text
-Only the check writes a verdict.
-```
-
-Invariant
-
-Application
-
-ConnectionHealthCheck
-
-###### Treatment
-
-Finite
-
-###### Cases
-
-```text
-The query calls no constructor, setter or writing repository method.
-```
-
-```text
-Read from the compiled code by the single-writer architecture test.
-```
-
-###### Evidence
-
-None.
 
 ##### Refuted
 

@@ -878,7 +878,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <pre><code>ApiKeyOwner (static, Modules/Access/Domain) holds the pure owner rule both classes need: TryResolveOwnerSubject, TryResolveOwnerProfile and ResolveOwnerProfileBySubject, moved as they are.
 </code></pre>
 
-<pre><code>Trap, a limited key without its permission rows: the transaction and the forgetting of a failed create move as one piece into ApiKeyManagement. Proven today by both rows of ApiKeyServiceCreatesAllOrNothingTest without a container, and on Postgres by AccessTableStoresParityOnBothProvidersTests. No test is missing.
+<pre><code>Trap, a limited key without its permission rows: the transaction and the forgetting of a failed create move as one piece into ApiKeyManagement. Proven today by both rows of ApiKeyServiceCreatesAllOrNothingTest without a container, and on Postgres by AccessTableStoresParityOnBothProvidersTests. No test is missing. Shown on 2026-12-27 by two breaks: the key saved outside the transaction, and a failed create not forgotten.
 </code></pre>
 
 <pre><code>Trap, the limit for slow key checks: SlowKeyCheckLimit stays a singleton and is taken only by ApiKeyCheck. Proven by the SlowKeyCheckScenario tests.
@@ -952,34 +952,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <p>(IApiKeyRepository, IUserProfileReader, ILogger&lt;ApiKeyCheck&gt;, TimeProvider, SlowKeyCheckLimit)</p>
 
 <h5>Laws</h5>
-
-<h6>L1</h6>
-
-<pre><code>A key limited to some units is stored together with its permission rows or not at all.
-</code></pre>
-
-<p>Invariant</p>
-
-<p>Application</p>
-
-<p>ApiKeyManagement</p>
-
-<h6>Treatment</h6>
-
-<p>Finite</p>
-
-<h6>Cases</h6>
-
-<pre><code>The permission rows cannot be saved: no key is stored.
-</code></pre>
-
-<pre><code>The next create in the same request stores only its own key.
-</code></pre>
-
-<pre><code>Two ways to fail, each with one example in the all-or-nothing tests.
-</code></pre>
-
-<h6>Evidence</h6>
 
 <p>None.</p>
 
@@ -1485,33 +1457,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <h6>Evidence</h6>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionHealth/OneConnectionThatFailsDoesNotStopTheOthersTest.cs</p>
-
-<h6>L3</h6>
-
-<pre><code>Only the check writes a verdict.
-</code></pre>
-
-<p>Invariant</p>
-
-<p>Application</p>
-
-<p>ConnectionHealthCheck</p>
-
-<h6>Treatment</h6>
-
-<p>Finite</p>
-
-<h6>Cases</h6>
-
-<pre><code>The query calls no constructor, setter or writing repository method.
-</code></pre>
-
-<pre><code>Read from the compiled code by the single-writer architecture test.
-</code></pre>
-
-<h6>Evidence</h6>
-
-<p>None.</p>
 
 <h5>Refuted</h5>
 

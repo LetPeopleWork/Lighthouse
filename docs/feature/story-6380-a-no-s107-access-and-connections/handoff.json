@@ -24,7 +24,7 @@
 "counters": {
 "D": 11,
 "E": 10,
-"F": 235,
+"F": 236,
 "K": 9,
 "L": 4,
 "P": 5,
@@ -211,30 +211,13 @@
 "F63",
 "F64",
 "F65",
-"F66",
+"F236",
 "F67",
 "F68",
 "F69",
 "F70",
 "F71",
 "F72"
-],
-"laws": [
-{
-"id": "L1",
-"kind": "Invariant",
-"layer": "Application",
-"owner": "ApiKeyManagement",
-"statement": "F75",
-"treatment": {
-"cases": [
-"F76",
-"F77"
-],
-"kind": "Finite",
-"reason": "F78"
-}
-}
 ],
 "not_applicable": [
 {
@@ -556,20 +539,6 @@
 ],
 "kind": "Finite",
 "reason": "F231"
-}
-},
-{
-"id": "L3",
-"kind": "Invariant",
-"layer": "Application",
-"owner": "ConnectionHealthCheck",
-"statement": "F124",
-"treatment": {
-"cases": [
-"F125"
-],
-"kind": "Finite",
-"reason": "F126"
 }
 }
 ],
@@ -1236,9 +1205,6 @@
 "F120": "The connector throws.",
 "F121": "The verdict cannot be saved.",
 "F122": "The host is stopping: nothing is asked and nothing is reported.",
-"F124": "Only the check writes a verdict.",
-"F125": "The query calls no constructor, setter or writing repository method.",
-"F126": "Read from the compiled code by the single-writer architecture test.",
 "F127": "Several connections are checked in one pass and one save fails.",
 "F128": "Every other connection gets its verdict.",
 "F129": "The failed one keeps its old state and one warning names it.",
@@ -1347,6 +1313,7 @@
 "F233": "Before the change the test fails and names exactly these two files. After it, the test passes, and the existing forecast and sign-in tests pass unmodified.",
 "F234": "Every tracker sign-in works as before, the same data gives the same forecast dates and probabilities, and neither class silences the rule any more.",
 "F235": "The rule is silenced another way than a disabling line in the source, or parameters are bundled into one object; review checks both. A changed forecast or sign-in does not fail this test; the existing tests run unmodified by the second command show that.",
+"F236": "Trap, a limited key without its permission rows: the transaction and the forgetting of a failed create move as one piece into ApiKeyManagement. Proven today by both rows of ApiKeyServiceCreatesAllOrNothingTest without a container, and on Postgres by AccessTableStoresParityOnBothProvidersTests. No test is missing. Shown on 2026-12-27 by two breaks: the key saved outside the transaction, and a failed create not forgotten.",
 "F24": "One oracle file serves all four slices: the list of files that silence the rule, which is checked both ways. Each slice first takes only its own files off the list, sees the test fail and name them, then splits. The list is edited only by the acceptance designer.",
 "F25": "Each later slice changes the bytes of that shared oracle, so the earlier approvals go stale. Before the whole-candidate review the reviewer of each earlier slice renews its approval on the narrow difference (lines removed from the list, nothing else in the file). Taking all files off at the first slice was rejected: main would be red between the pushes.",
 "F26": "A test that proves a trap and does not exist today is written before the split, against types the split does not rename, in a support file of its own. It must pass on the unsplit code, and a deliberate break must make it fail. It is not edited after its approval; later moved rows go to other files.",
@@ -1392,7 +1359,6 @@
 "F63": "ApiKeyManagement : IApiKeyManagement (Modules/Access/Application, scoped) holds ReadAskedEntryAsync, both CreateApiKeyAsync, GetApiKeysByOwnerSubject and DeleteApiKey, with UpperUnitNumbered, StoreKeyWithItsPermissionsAsync, ForgetWhatTheFailedCreateAdded and BuildScopeIndex. ApiKeyController takes it.",
 "F64": "ApiKeyCheck : IApiKeyCheck (same folder, scoped) holds ValidateApiKeyWithOwnerAsync, FindOpenedKeyAsync, FindByPublicIdAsync and FindWithoutPublicIdAsync. ApiKeyAuthenticationHandler takes only this one. The name follows the existing ConnectionCheck.",
 "F65": "ApiKeyOwner (static, Modules/Access/Domain) holds the pure owner rule both classes need: TryResolveOwnerSubject, TryResolveOwnerProfile and ResolveOwnerProfileBySubject, moved as they are.",
-"F66": "Trap, a limited key without its permission rows: the transaction and the forgetting of a failed create move as one piece into ApiKeyManagement. Proven today by both rows of ApiKeyServiceCreatesAllOrNothingTest without a container, and on Postgres by AccessTableStoresParityOnBothProvidersTests. No test is missing.",
 "F67": "Trap, the limit for slow key checks: SlowKeyCheckLimit stays a singleton and is taken only by ApiKeyCheck. Proven by the SlowKeyCheckScenario tests.",
 "F68": "Registration in AccessModule: AddScoped<IApiKeyManagement, ApiKeyManagement> and AddScoped<IApiKeyCheck, ApiKeyCheck> replace the one line. ApiKeyService and IApiKeyService are removed.",
 "F69": "Architecture lists: AccessDomain gains ApiKeyOwner; AccessApplication names the four successors; the ten edges of ApiKeyService in AccessModuleBoundariesArchUnitTest move to ApiKeyManagement, and ApiKeyCheck gets a row for IApiKeyRepository, a target already allowed. AccessAndLicensingUnitTestPlacementTest uses ApiKeyService as its sample subject and moves to ApiKeyManagement; ProgramNamesModulesOnlyArchUnitTest and PermissionRowsHaveOneHomeTest name the successor.",
@@ -1402,10 +1368,6 @@
 "F72": "Slow tests, AccessTableStoresParityOnBothProvidersTests: the rows for a key stored with its permissions, a refused save, and the next create after a failed one stay, since transactions and the Postgres retry differ between databases. The rows that only read profiles, read permission rows, or add one and read it back are deleted once an in-process SQLite row proves each of them.",
 "F73": "Similar rule, different answer: it ignores case in the display name. Merging it with ApiKeyOwner would change behaviour, so both stay.",
 "F74": "ApiKeyService.cs holds one type, and the pure move is the slice itself, in its own commit.",
-"F75": "A key limited to some units is stored together with its permission rows or not at all.",
-"F76": "The permission rows cannot be saved: no key is stored.",
-"F77": "The next create in the same request stores only its own key.",
-"F78": "Two ways to fail, each with one example in the all-or-nothing tests.",
 "F79": "The split separates the key insert from its permission rows.",
 "F8": "Part B: WriteBackTriggerService, ForecastService, DemoBlockedHistoryBackfillHandler, DemoDataService, RefinementViewQuery",
 "F80": "All or nothing for a limited key.",
