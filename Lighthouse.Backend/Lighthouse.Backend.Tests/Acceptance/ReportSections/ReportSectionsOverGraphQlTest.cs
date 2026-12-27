@@ -41,10 +41,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSections
             "mutation EditReport($unit: UnitKey!, $id: Int!, $edit: ReportEdit!) { editReport(unit: $unit, id: $id, edit: $edit) { report { " + Content + " } refusal { reason earliestStart } } }";
 
         private const string EveryNumber =
-            "cycle-time[p95 p85 p70 p50], throughput[total perDay], wip[average median min max], work-item-age[average median min max], arrivals";
+            "cycle-time[p95 p85 p70 p50], throughput[total perDay], wip[average median min max], work-item-age[average median min max], arrivals[total perDay]";
 
         private const string StartingNumbers =
-            "cycle-time[p85 p50], throughput[total perDay], wip[median max], work-item-age[median max], arrivals";
+            "cycle-time[p85 p50], throughput[total perDay], wip[median max], work-item-age[median max], arrivals[total perDay]";
 
         private const string StoredToken = "11111111-1111-1111-1111-111111111111";
 
@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSections
             {
                 // Throughput names no numbers, so it starts as offered. Work Item Age is hidden, so it may name none.
                 report["shownMetricKeys"] = WipAndCycleTime;
-                report["sections"] = Sections(ASection("wip", "max", "average", "max"), ASection("cycle-time", "p95"), ASection("throughput"), ASection("work-item-age", []), ASection("arrivals"));
+                report["sections"] = Sections(ASection("wip", "max", "average", "max"), ASection("cycle-time", "p95"), ASection("throughput"), ASection("work-item-age", []), ASection("arrivals", "perDay"));
             }
 
             var units = forSeveral ? TwoUnits : [(1, 7)];
@@ -97,7 +97,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSections
             }
 
             var expected = chosen
-                ? "wip[average max], cycle-time[p95], throughput[total perDay], work-item-age[average median min max], arrivals"
+                ? "wip[average max], cycle-time[p95], throughput[total perDay], work-item-age[average median min max], arrivals[perDay]"
                 : StartingNumbers;
             Assert.That(answers.Select(SectionsIn), Is.All.EqualTo(expected), $"WHAT: the creation was answered {created} and the reports read as {string.Join(" and ", answers.Select(SectionsIn))}. WHY: every unit gets the one choice, and what is not chosen starts with two numbers. HOW: hand the asked sections to each creation, in the order asked, their numbers in the metric's own order and each once.");
         }
@@ -121,7 +121,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSections
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(new[] { hidden, shownAgain }.Select(SectionsIn), Is.All.EqualTo("wip[average], cycle-time[p95], throughput[total perDay], work-item-age[median max], arrivals"), $"WHAT: hiding WIP was answered {SectionsIn(hidden)}, showing it again {SectionsIn(shownAgain)}. WHY: hiding a metric does not forget which of its numbers were chosen. HOW: leave the sections alone when an edit names none.");
+                Assert.That(new[] { hidden, shownAgain }.Select(SectionsIn), Is.All.EqualTo("wip[average], cycle-time[p95], throughput[total perDay], work-item-age[median max], arrivals[total perDay]"), $"WHAT: hiding WIP was answered {SectionsIn(hidden)}, showing it again {SectionsIn(shownAgain)}. WHY: hiding a metric does not forget which of its numbers were chosen. HOW: leave the sections alone when an edit names none.");
                 Assert.That(SectionsIn(allShown), Does.StartWith("wip[average median min max], cycle-time[p95]"), $"WHAT: showing every number of WIP was answered {SectionsIn(allShown)}. WHY: an edit changes only the sections it names. HOW: put the named sections first, then the others as stored.");
                 Assert.That(ThenOf(allShown, "wip"), Is.EqualTo(ThenOf(before, "wip")).And.Contain("median"), "WHAT: the Then values of WIP are not the ones the report was created with. WHY: hiding a number deletes nothing. HOW: change the choice only, never what Then captured.");
             }
@@ -145,7 +145,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSections
 
         [TestCase("wip", "wip[]", "NO_NUMBER_SHOWN", TestName = "A shown metric without a number is refused")]
         [TestCase("wip", "wip[median p85]", "UNKNOWN_NUMBER", TestName = "A number the metric does not have is refused")]
-        [TestCase("wip", "arrivals[total]", "UNKNOWN_NUMBER", TestName = "A number chosen for Arrivals is refused")]
+        [TestCase("wip", "arrivals[p85]", "UNKNOWN_NUMBER", TestName = "A number Arrivals does not have is refused")]
+        [TestCase("arrivals", "arrivals[]", "NO_NUMBER_SHOWN", TestName = "Arrivals shown without a number is refused")]
         [TestCase("wip", "wip[median],signals", "UNKNOWN_SECTION", TestName = "A section this version does not know is refused")]
         [TestCase("wip", "wip[median],wip[max]", "DUPLICATE_SECTION", TestName = "A section named twice is refused")]
         [TestCase("", "wip[median],wip[max]", "NO_METRIC_SHOWN", TestName = "A choice that shows no metric is refused as such before its sections are judged")]
@@ -157,7 +158,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSections
             var edit = AnEdit(Wip, StoredToken);
             foreach (var request in new[] { report, edit })
             {
-                request["shownMetricKeys"] = shown.Length == 0 ? NothingShown : Wip;
+                request["shownMetricKeys"] = shown.Length == 0 ? NothingShown : new[] { shown };
                 request["sections"] = SectionsWritten(asked);
             }
 
@@ -210,7 +211,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSections
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(SectionsIn(opened), Is.EqualTo("wip[average], cycle-time[p85], throughput[total perDay], work-item-age[average median min max], arrivals"), $"WHAT: the report opens as {SectionsIn(opened)}. WHY: it opens without the sections and numbers this version does not know. HOW: answer the known sections in their stored order, then the missing ones with every number.");
+                Assert.That(SectionsIn(opened), Is.EqualTo("wip[average], cycle-time[p85], throughput[total perDay], work-item-age[average median min max], arrivals[total perDay]"), $"WHAT: the report opens as {SectionsIn(opened)}. WHY: it opens without the sections and numbers this version does not know. HOW: answer the known sections in their stored order, then the missing ones with every number.");
                 Assert.That(SectionsIn(edited), Does.StartWith("wip[average], cycle-time[p50], throughput"), $"WHAT: the edit was answered {edited}. WHY: the new choice is what the reader sees. HOW: answer the sections as saved.");
                 Assert.That(JsonNode.DeepEquals(stored.GetValueOrDefault("chart-1"), JsonNode.Parse(LaterSection)), Is.True, $"WHAT: the row holds the sections {payload["sections"]?.ToJsonString()}. WHY: the later version's section was never shown to the caller, so leaving it out is no wish to remove it. HOW: keep every stored section the edit did not name.");
                 Assert.That(JsonNode.DeepEquals(stored.GetValueOrDefault("wip"), JsonNode.Parse(WipOfALaterVersion)), Is.True, "WHAT: the entry of WIP changed. WHY: it was asked for with the numbers it already shows. HOW: keep an unchanged entry as it is stored.");
@@ -279,7 +280,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSections
             await GivenAUnit(3, 12);
         }
 
-        /// <summary>A report without sections that shows WIP and Cycle Time, ticked in that order, and captured both.</summary>
+        /// <summary>A report without sections that shows WIP and Cycle Time, ticked in that order; it captured both and Arrivals.</summary>
         private static ReportToStore AReportFromBefore() => new(1, "Keep me")
         {
             ConcurrencyToken = Guid.Parse(StoredToken),
@@ -288,6 +289,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSections
             {
                 ["wip"] = Captured("average", 7),
                 ["cycle-time"] = Captured("p85", 21),
+                ["arrivals"] = Captured("total", 3),
             },
         };
 

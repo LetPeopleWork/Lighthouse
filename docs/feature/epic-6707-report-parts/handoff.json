@@ -11,7 +11,7 @@
 "test": "A_new_report_says_which_numbers_it_shows",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsOverGraphQlTest.cs"
 },
-"expected": "F361",
+"expected": "F518",
 "stimulus": "F360",
 "user_result": "F362"
 },
@@ -84,7 +84,7 @@
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsOverGraphQlTest.cs"
 },
 "expected": "F376",
-"stimulus": "F375",
+"stimulus": "F519",
 "user_result": "F377"
 },
 {
@@ -193,7 +193,7 @@
 "test": "the PDF of a report > draws the chosen numbers and no others, and the header's warning",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx"
 },
-"expected": "F398",
+"expected": "F520",
 "stimulus": "F397",
 "user_result": "F399"
 },
@@ -217,10 +217,10 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "the wizard's step for the sections of a report > starts a new report for %s with two numbers per metric and offers none for Arrivals",
+"test": "the wizard's step for the sections of a report > starts a new report for %s with two numbers per metric",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx"
 },
-"expected": "F404",
+"expected": "F521",
 "stimulus": "F403",
 "user_result": "F405"
 },
@@ -411,12 +411,96 @@
 "L3/F58",
 "L3/F59"
 ],
-"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Domain/ReportSectionsTest.cs",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Domain/ReportSectionsTest.cs"
+"test": "An_edit_of_name_and_shown_metrics_keeps_everything_a_later_version_stored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsAreKeptTest.cs"
 },
 "expected": "F446",
 "stimulus": "F445",
 "user_result": "F447"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F500",
+"L4/F501",
+"L4/F502",
+"L5",
+"L5/F506",
+"L5/F507",
+"L5/F508"
+],
+"test": "the numbers of Arrivals on a report and in its PDF > draws $chosen, keeps the gap and judges it, and warns of nothing in Arrivals",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportArrivalsNumbers.test.tsx"
+},
+"expected": "F523",
+"stimulus": "F522",
+"user_result": "F524"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F509"
+],
+"test": "the numbers of Arrivals on a report and in its PDF > says nothing about a missing total that was not chosen",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportArrivalsNumbers.test.tsx"
+},
+"expected": "F526",
+"stimulus": "F525",
+"user_result": "F527"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "the numbers of Arrivals in the wizard > sends the chosen number, and asks for one once neither is ticked",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportArrivalsNumbers.test.tsx"
+},
+"expected": "F529",
+"stimulus": "F528",
+"user_result": "F530"
+},
+{
+"covers": [
+"P1",
+"P3",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_answers_the_frontend_is_tested_with_are_the_answers_the_server_gives",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsOverGraphQlTest.cs"
+},
+"expected": "F532",
+"stimulus": "F531",
+"user_result": "F533"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F503"
+],
+"test": "the PDF of a report > draws the chosen numbers and no others, and the header's warning",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx"
+},
+"expected": "F535",
+"stimulus": "F534",
+"user_result": "F536"
 }
 ]
 },
@@ -424,7 +508,7 @@
 "B": 8,
 "D": 8,
 "E": 18,
-"F": 517,
+"F": 536,
 "K": 11,
 "L": 5,
 "P": 9,
@@ -2689,7 +2773,6 @@
 "F359": "A failing notes load has to be forced; without a browser, whether a PDF file is produced and what the user sees is only seen by a person at the screen.",
 "F36": "Nothing owns the order, starting numbers or keeping of unknown sections today; in the template it would be a domain rule in the application layer.",
 "F360": "A report is created for one unit and for several, once without a choice and once with chosen numbers, one of them named twice and a hidden metric naming none",
-"F361": "Without a choice: Cycle Time 85th and 50th, Throughput total and per day, WIP and Work Item Age median and max, Arrivals no choice. With a choice: the chosen numbers, once each, in the order of the sections asked, the same for every unit",
 "F362": "Each new report shows the numbers its creator chose, or two per metric",
 "F363": "A report is created by a caller that names no sections",
 "F364": "Every section is written out with its starting numbers, hidden ones too",
@@ -2704,7 +2787,6 @@
 "F372": "A report without sections is renamed at the service port",
 "F373": "Only the name changes; the stored content is the same text as before",
 "F374": "A rename changes nothing else",
-"F375": "One creation, a run for two units and an edit each ask for: no number of a shown metric; a number the metric lacks; a number for Arrivals; an unknown section; a section twice; no metric at all",
 "F376": "Each is refused with its own reason, for every unit of the run, and nothing is stored or changed; no metric shown is judged first",
 "F377": "The user learns why the choice is refused and the report stays as it was",
 "F378": "Two people save chosen numbers from the same version of a report",
@@ -2728,7 +2810,6 @@
 "F395": "The reader learns of a hidden number that got worse and of nothing else",
 "F396": "The warning names Work Item Age by a word other than its panel title; the sketches show no such line",
 "F397": "The printed report is drawn from the answered report",
-"F398": "Each panel shows the chosen numbers on all three sides and no others; Arrivals stays whole; the warning is there",
 "F399": "The PDF shows what was chosen and the same warning",
 "F4": "A report made before this change shows the same numbers in the same order as before and prints no notes, until someone changes its sections or its notes choice. Renaming it changes none of these",
 "F40": "The judgement of better and worse stays here; hidden numbers are judged by the same function.",
@@ -2736,7 +2817,6 @@
 "F401": "Every number in the usual order, no warning",
 "F402": "An old report prints as it did",
 "F403": "The step Sections is opened for a new report, for one unit and for several, and for an edit",
-"F404": "Each metric offers its numbers as a group named after it, the starting ones or those of the report ticked; Arrivals has none",
 "F405": "The creator sees and changes which numbers are shown",
 "F408": "The wizard does not save a shown metric without a number and says why",
 "F409": "The types of the reports module are checked",
@@ -2856,8 +2936,27 @@
 "F515": "Rendered page text shows that the sentence appears, not where it sits in the printed PDF file or how the panel looks; only a person at the screen or with the printed file sees the layout.",
 "F516": "A new Then and Now report starts with Arrivals total and Arrivals per day.",
 "F517": "The boxes ticked in the wizard before saving are seen only by a person at the screen or in a rendered wizard; the saved numbers show what was kept, not what was pre-ticked.",
+"F518": "Without a choice: Cycle Time 85th and 50th, Throughput total and per day, WIP and Work Item Age median and max, Arrivals total and per day. With a choice: the chosen numbers, once each, in the order of the sections asked, Arrivals per day alone, the same for every unit",
+"F519": "One creation, a run for two units and an edit each ask for: no number of a shown metric, Arrivals included; a number the metric or Arrivals lacks; an unknown section; a section twice; no metric at all",
 "F52": "O3: what the reader sees: panels, their lines, the header's groups and the warning, on screen and printed",
+"F520": "Each panel shows the chosen numbers on all three sides and no others; Arrivals keeps its own Throughput per day while the Throughput panel hides it; the warning is there",
+"F521": "Each metric, Arrivals included, offers its numbers as a group named after it, the starting ones or those of the report ticked",
+"F522": "Print a report whose Arrivals shows Total alone, Per day alone and both",
+"F523": "Arrivals draws the chosen lines and no others; the gap sentence always stays with its change mark on its row; the header judges the gap and the warning never names Arrivals",
+"F524": "The reader sees the chosen numbers of Arrivals and always the gap",
+"F525": "Print a report whose Arrivals shows Per day alone and has no total",
+"F526": "No note about a missing value",
+"F527": "The reader is not told about a number that was not chosen",
+"F528": "On a new report, untick Per day of Arrivals, then Total",
+"F529": "The request names Total alone; with neither ticked the step says to choose at least one number and cannot be completed",
 "F53": "how the lines were sorted out",
+"F530": "The creator chooses the numbers of Arrivals and keeps at least one",
+"F531": "Ask what is offered, create for one and several units with and without chosen Arrivals numbers, ask for a lacking number and for none, read a report stored without Arrivals numbers",
+"F532": "Total and per day are offered and started; a chosen one is kept; a lacking number and none are refused; the older report reads as both",
+"F533": "Arrivals has the same choice as the other metrics and older reports look the same",
+"F534": "Print a report with chosen Cycle Time, Throughput and WIP numbers",
+"F535": "The chosen numbers are drawn and a hidden one that got worse is named",
+"F536": "The other metrics show and warn as before",
 "F54": "Two layouts are equal when they answer the same section ids in the same order with the same set of numbers; numbers are always answered in the metric's own order.",
 "F55": "After an edit by this version every section, number and setting it does not know is still stored, whatever the edit asked for.",
 "F56": "Stored sections with known and unknown ids, unknown numbers, unknown settings and odd shapes, and edits that name none, some or all known sections in any order",

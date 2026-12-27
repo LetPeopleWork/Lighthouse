@@ -15,7 +15,7 @@ A report is created for one unit and for several, once without a choice and once
 ```
 
 ```text
-Without a choice: Cycle Time 85th and 50th, Throughput total and per day, WIP and Work Item Age median and max, Arrivals no choice. With a choice: the chosen numbers, once each, in the order of the sections asked, the same for every unit
+Without a choice: Cycle Time 85th and 50th, Throughput total and per day, WIP and Work Item Age median and max, Arrivals total and per day. With a choice: the chosen numbers, once each, in the order of the sections asked, Arrivals per day alone, the same for every unit
 ```
 
 ```text
@@ -161,7 +161,7 @@ P1
 P4
 
 ```text
-One creation, a run for two units and an edit each ask for: no number of a shown metric; a number the metric lacks; a number for Arrivals; an unknown section; a section twice; no metric at all
+One creation, a run for two units and an edit each ask for: no number of a shown metric, Arrivals included; a number the metric or Arrivals lacks; an unknown section; a section twice; no metric at all
 ```
 
 ```text
@@ -387,7 +387,7 @@ The printed report is drawn from the answered report
 ```
 
 ```text
-Each panel shows the chosen numbers on all three sides and no others; Arrivals stays whole; the warning is there
+Each panel shows the chosen numbers on all three sides and no others; Arrivals keeps its own Throughput per day while the Throughput panel hides it; the warning is there
 ```
 
 ```text
@@ -449,7 +449,7 @@ The step Sections is opened for a new report, for one unit and for several, and 
 ```
 
 ```text
-Each metric offers its numbers as a group named after it, the starting ones or those of the report ticked; Arrivals has none
+Each metric, Arrivals included, offers its numbers as a group named after it, the starting ones or those of the report ticked
 ```
 
 ```text
@@ -462,7 +462,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSections\.test\.tsx
 
-the wizard\'s step for the sections of a report \> starts a new report for \%s with two numbers per metric and offers none for Arrivals
+the wizard\'s step for the sections of a report \> starts a new report for \%s with two numbers per metric
 
 None.
 
@@ -856,9 +856,9 @@ Nothing a report stores is lost by reading or editing it
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Reports\/Domain\/ReportSectionsTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportSectionsAreKeptTest\.cs
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Reports\/Domain\/ReportSectionsTest\.cs
+An\_edit\_of\_name\_and\_shown\_metrics\_keeps\_everything\_a\_later\_version\_stored
 
 None.
 
@@ -874,6 +874,165 @@ None.
 
 
 
+
+
+##### Covers
+
+P1
+
+```text
+Print a report whose Arrivals shows Total alone, Per day alone and both
+```
+
+```text
+Arrivals draws the chosen lines and no others; the gap sentence always stays with its change mark on its row; the header judges the gap and the warning never names Arrivals
+```
+
+```text
+The reader sees the chosen numbers of Arrivals and always the gap
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportArrivalsNumbers\.test\.tsx
+
+the numbers of Arrivals on a report and in its PDF \> draws \$chosen\, keeps the gap and judges it\, and warns of nothing in Arrivals
+
+None.
+
+###### Obligations
+
+
+
+
+
+
+
+
+
+##### Covers
+
+P1
+
+```text
+Print a report whose Arrivals shows Per day alone and has no total
+```
+
+```text
+No note about a missing value
+```
+
+```text
+The reader is not told about a number that was not chosen
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportArrivalsNumbers\.test\.tsx
+
+the numbers of Arrivals on a report and in its PDF \> says nothing about a missing total that was not chosen
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+On a new report, untick Per day of Arrivals, then Total
+```
+
+```text
+The request names Total alone; with neither ticked the step says to choose at least one number and cannot be completed
+```
+
+```text
+The creator chooses the numbers of Arrivals and keeps at least one
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportArrivalsNumbers\.test\.tsx
+
+the numbers of Arrivals in the wizard \> sends the chosen number\, and asks for one once neither is ticked
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+P2
+
+```text
+Ask what is offered, create for one and several units with and without chosen Arrivals numbers, ask for a lacking number and for none, read a report stored without Arrivals numbers
+```
+
+```text
+Total and per day are offered and started; a chosen one is kept; a lacking number and none are refused; the older report reads as both
+```
+
+```text
+Arrivals has the same choice as the other metrics and older reports look the same
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportSectionsOverGraphQlTest\.cs
+
+The\_answers\_the\_frontend\_is\_tested\_with\_are\_the\_answers\_the\_server\_gives
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Print a report with chosen Cycle Time, Throughput and WIP numbers
+```
+
+```text
+The chosen numbers are drawn and a hidden one that got worse is named
+```
+
+```text
+The other metrics show and warn as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSections\.test\.tsx
+
+the PDF of a report \> draws the chosen numbers and no others\, and the header\'s warning
+
+None.
+
+###### Obligations
 
 
 ## Expectations

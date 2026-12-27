@@ -141,7 +141,7 @@ const A_NEW_REPORT_WITH_WIP_MOVED_UP = [
 	"wip: median max",
 	"throughput: total perDay",
 	"work-item-age: median max",
-	"arrivals: no numbers",
+	"arrivals: total perDay",
 ];
 
 describe("the order of the sections in the wizard", () => {
@@ -169,7 +169,7 @@ describe("the order of the sections in the wizard", () => {
 			"cycle-time: p85 p50",
 			"throughput: total perDay",
 			"work-item-age: median max",
-			"arrivals: no numbers",
+			"arrivals: total perDay",
 		]);
 		tick("Throughput");
 		expect(theRows()).toEqual([
@@ -226,7 +226,7 @@ describe("the order of the sections in the wizard", () => {
 			"wip: median max",
 			"throughput: total",
 			"work-item-age: median max",
-			"arrivals: no numbers",
+			"arrivals: total perDay",
 		]);
 	});
 

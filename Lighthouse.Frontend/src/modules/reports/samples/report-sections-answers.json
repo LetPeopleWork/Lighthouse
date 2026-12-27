@@ -62,8 +62,14 @@
 								},
 								{
 									"key": "arrivals",
-									"numbers": [],
-									"startingNumbers": []
+									"numbers": [
+										"total",
+										"perDay"
+									],
+									"startingNumbers": [
+										"total",
+										"perDay"
+									]
 								}
 							]
 						}
@@ -149,8 +155,14 @@
 							},
 							{
 								"key": "arrivals",
-								"numbers": [],
-								"startingNumbers": []
+								"numbers": [
+									"total",
+									"perDay"
+								],
+								"startingNumbers": [
+									"total",
+									"perDay"
+								]
 							}
 						]
 					}
@@ -226,7 +238,12 @@
 							},
 							{
 								"id": "arrivals",
-								"metricSettings": null
+								"metricSettings": {
+									"numbers": [
+										"total",
+										"perDay"
+									]
+								}
 							}
 						],
 						"thenAndNow": {
@@ -562,7 +579,12 @@
 							},
 							{
 								"id": "arrivals",
-								"metricSettings": null
+								"metricSettings": {
+									"numbers": [
+										"total",
+										"perDay"
+									]
+								}
 							}
 						],
 						"thenAndNow": {

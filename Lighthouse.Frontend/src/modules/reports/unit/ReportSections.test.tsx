@@ -216,7 +216,7 @@ describe("the PDF of a report", () => {
 				"Change Median: 1 (−25 %) Max: 1 (+17 %)",
 			],
 		});
-		// Arrivals reads as a whole, so it keeps the Throughput per day that the Throughput panel hides.
+		// Arrivals has a Per day of its own, so it keeps the Throughput per day that the Throughput panel hides.
 		expect(thePanel("Arrivals")[0]).toMatch(/Throughput.*0\.2/);
 		expect(theWarning()).toBe(
 			"Not shown, but got worse: Throughput (Per day), WIP (Average, Min)",
@@ -318,7 +318,7 @@ describe("the wizard's step for the sections of a report", () => {
 		["one unit", FOR_ONE_UNIT],
 		["several units", FOR_SEVERAL_UNITS],
 	])(
-		"starts a new report for %s with two numbers per metric and offers none for Arrivals",
+		"starts a new report for %s with two numbers per metric",
 		(_, templates) => {
 			renderTheStep(thenAndNow.newDraft(), templates);
 
@@ -327,7 +327,7 @@ describe("the wizard's step for the sections of a report", () => {
 				"Throughput: [x] Total [x] Per day",
 				"WIP: [ ] Average [x] Median [ ] Min [x] Max",
 				"Work Item Age: [ ] Average [x] Median [ ] Min [x] Max",
-				"Arrivals: no choice",
+				"Arrivals: [x] Total [x] Per day",
 			]);
 			expect(sectionsStep.label).toBe("Sections");
 			expect(screen.getByRole("checkbox", { name: "Arrivals" })).toBeChecked();
@@ -376,7 +376,7 @@ describe("the wizard's step for the sections of a report", () => {
 			"throughput: total perDay",
 			"wip: average",
 			"work-item-age: median max",
-			"arrivals: no numbers",
+			"arrivals: total perDay",
 		]);
 	});
 
@@ -407,7 +407,7 @@ describe("the wizard's step for the sections of a report", () => {
 			"throughput: total perDay",
 			"wip: median min max",
 			"work-item-age: average median min max",
-			"arrivals: no numbers",
+			"arrivals: total perDay",
 		]);
 	});
 
