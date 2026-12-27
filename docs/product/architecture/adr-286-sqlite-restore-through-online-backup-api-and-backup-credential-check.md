@@ -24,3 +24,9 @@ Close every SQLite handle (let EF own connections, clear pools, wait for finalis
 ```text
 Restore and clear work with open connections on every OS and journal_mode stays WAL. A restore needs a write lock for one transaction, so a long writer makes it fail after the busy timeout instead of corrupting data. Postgres restore creates and drops a scratch database and needs CREATEDB, which clear already needs. A crash between copy and credential removal leaves a database the next start refuses, with the existing start-anyway remedy.
 ```
+
+## Amendment (2026-12-27, Story 6758): backup too
+
+```text
+Backup still copied the live file and its -wal and -shm byte by byte. On Linux and macOS, closing any handle on a file drops every lock the process holds on it. The next program that opened the database took it for unused and removed its log, and the running server's next write failed with "database disk image is malformed". The files were also copied one after the other, so a write in between could spoil the backup. Backup now uses SqliteConnection.BackupDatabase as well and writes one database file. Nothing in Lighthouse may open the live file outside SQLite. Backups that carry a -wal beside the file still restore.
+```

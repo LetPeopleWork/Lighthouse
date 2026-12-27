@@ -107,7 +107,7 @@ The UI shows a warning banner when operations are blocked.
 
 | Provider | Backup format | Extra tooling required |
 |---|---|---|
-| **SQLite** | Raw database files (`.db`, `.db-wal`, `.db-shm`) | None — works out of the box; restore and clear write into the open database, so they work on Windows, macOS and Linux while Lighthouse is running |
+| **SQLite** | One database file (`.db`) | None — works out of the box; backup, restore and clear work while the database is open, so they work on Windows, macOS and Linux while Lighthouse is running |
 | **PostgreSQL** | Custom `pg_dump` archive (`lighthouse.pgdump`) | `pg_dump`, `pg_restore`, and `psql` must be installed |
 
 The active provider is shown on the page. You cannot change the provider from this screen — that is controlled by your Lighthouse configuration.

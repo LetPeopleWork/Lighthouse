@@ -8,7 +8,7 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
 {
     public class SqliteDatabaseManagementProvider : IDatabaseManagementProvider
     {
-        // The same wait every application connection gets, so writing a restore waits for a busy writer as long as the app does.
+        // The same wait every application connection gets, so a backup or a restore waits for a busy writer as long as the app does.
         private const string WaitForABusyWriter = "PRAGMA busy_timeout=10000;";
 
         private readonly string databasePath;
@@ -35,25 +35,24 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
 
         public string? GetServerVersion() => null;
 
-        public async Task<string> CreateBackup(string destinationPath)
+        public Task<string> CreateBackup(string destinationPath)
         {
             if (!File.Exists(databasePath))
             {
                 throw new FileNotFoundException($"Database file not found: {databasePath}");
             }
 
-            var fileName = Path.GetFileName(databasePath);
-            var destinationFile = Path.Combine(destinationPath, fileName);
+            var destinationFile = Path.Combine(destinationPath, Path.GetFileName(databasePath));
 
             logger.LogInformation("Creating SQLite backup from {Source} to {Destination}", databasePath, destinationFile);
 
-            await CopyFileAsync(databasePath, destinationFile);
+            // Never open the live file outside SQLite: on Linux and macOS, closing that handle drops the locks of the
+            // running server. The next program that opens the database then removes its log, and writing to it fails.
+            using var live = OpenLiveDatabase();
+            using var backup = OpenUnpooled(new SqliteConnectionStringBuilder { DataSource = destinationFile }.ToString());
+            live.BackupDatabase(backup);
 
-            // Copy WAL and SHM files if they exist
-            await CopyCompanionFileIfExists(databasePath + "-wal", Path.Combine(destinationPath, fileName + "-wal"));
-            await CopyCompanionFileIfExists(databasePath + "-shm", Path.Combine(destinationPath, fileName + "-shm"));
-
-            return destinationFile;
+            return Task.FromResult(destinationFile);
         }
 
         public Task<IStagedBackup> StageBackup(string backupContentPath)
@@ -103,14 +102,17 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
                 Directory.CreateDirectory(directory);
             }
 
-            using var live = OpenUnpooled(liveConnectionString);
-            using (var command = live.CreateCommand())
-            {
-                command.CommandText = WaitForABusyWriter;
-                command.ExecuteNonQuery();
-            }
-
+            using var live = OpenLiveDatabase();
             source.BackupDatabase(live);
+        }
+
+        private SqliteConnection OpenLiveDatabase()
+        {
+            var live = OpenUnpooled(liveConnectionString);
+            using var command = live.CreateCommand();
+            command.CommandText = WaitForABusyWriter;
+            command.ExecuteNonQuery();
+            return live;
         }
 
         private static string DatabaseFileIn(string backupContentPath)
@@ -121,21 +123,6 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
             var connection = new SqliteConnection(new SqliteConnectionStringBuilder(connectionString) { Pooling = false }.ToString());
             connection.Open();
             return connection;
-        }
-
-        private static async Task CopyFileAsync(string source, string destination)
-        {
-            using var sourceStream = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            using var destStream = new FileStream(destination, FileMode.Create, FileAccess.Write, FileShare.None);
-            await sourceStream.CopyToAsync(destStream);
-        }
-
-        private static async Task CopyCompanionFileIfExists(string source, string destination)
-        {
-            if (File.Exists(source))
-            {
-                await CopyFileAsync(source, destination);
-            }
         }
 
         // The extracted file already sits in a temporary directory the caller deletes, so disposing removes
