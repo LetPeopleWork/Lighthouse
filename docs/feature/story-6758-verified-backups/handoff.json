@@ -507,7 +507,7 @@
 "C": 1,
 "D": 20,
 "E": 10,
-"F": 415,
+"F": 428,
 "K": 13,
 "L": 5,
 "P": 8,
@@ -1570,6 +1570,74 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F416"
+],
+"verdict": "met"
+},
+"E10": {
+"observations": [
+"F424"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F417",
+"F416"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F418",
+"F419",
+"F420"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F416",
+"F420"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F418",
+"F420"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F419",
+"F420"
+],
+"verdict": "met"
+},
+"E7": {
+"observations": [
+"F421"
+],
+"verdict": "met"
+},
+"E8": {
+"observations": [
+"F422"
+],
+"verdict": "met"
+},
+"E9": {
+"observations": [
+"F423"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -1977,6 +2045,19 @@
 "F413": "An old backup whose credentials this installation cannot read is restored with its right password and no confirmation.",
 "F414": "The restore fails with code BackupNotVerifiable and the agreed text, not with the question about the credentials. The database is unchanged.",
 "F415": "The administrator first reads that the backup cannot be verified, and only then is asked to give up credentials.",
+"F416": "backups-show unchanged (SQLite, demo data, throwaway instance): two backups with one password; data changed (Connection added, unit Team Zenith removed); wrong password gave Failed/WrongPassword 'The password is wrong. Nothing has been changed.' with data unchanged; the right password then gave Completed, Team Zenith was back and the added Connection gone; data changed again and the second backup gave Completed with the same original data.",
+"F417": "backups-show unchanged: both downloaded files start with 'LighthouseBackup'; salt bytes 22-53 are c844f406...e1b7 and ef86b252...7262 (different); each file restored with the one password.",
+"F418": "backups-show changed: new backup of 9 parts, restored with right password after each change: one bit at first/middle/last content byte, last 10 bytes cut, last part cut, all after header cut, first two parts exchanged, second part removed, first part repeated, 10 bytes added. Every one Failed/BackupChanged 'This backup was changed or is damaged. Nothing has been changed.' and data (units, Connections) the same. Unchanged file for comparison: Completed.",
+"F419": "backups-show changed, header: salt bit and check-value bit gave 'changed or is damaged'; format version 2, unknown key derivation and 1-iteration cost gave 'This backup was changed, is damaged, or was made by a newer version of Lighthouse. Nothing has been changed.'; another salt with fitting checksum gave 'The password is wrong'; first byte changed, header removed, first 16 bytes removed (and first byte changed sent with the old-backup confirmation) gave Failed, no code, 'Failed to decrypt the backup file. The password may be incorrect or the file may be corrupted.' None gave Completed or BackupNotVerifiable; data the same every time.",
+"F420": "backups-show screen (real browser): wrong password, changed file and newer-version file each showed 'Restore operation is Failed' plus its own message ('The password is wrong. Nothing has been changed.' / 'This backup was changed or is damaged. Nothing has been changed.' / '...newer version...'); no dialog for any of them; data unchanged.",
+"F421": "backups-show screen: old backup with right password opened dialog 'This backup cannot be verified' with texts 'It was made by an older version of Lighthouse, which did not protect backups against changes. Nothing has been changed yet.' and 'Restore it only if you trust where the file comes from.', buttons Cancel and Restore anyway; data unchanged while open and after closing by Cancel, by Escape and by click outside.",
+"F422": "backups-show old and screen: Restore anyway restored the old backup's data (Team Zenith back). Old backup with credentials of another key: first the cannot-verify dialog, then 'Stored credentials in this backup cannot be read' (Cancel / Restore without credentials); cancelling it left data unchanged (no 'Tracker with a token' Connection); confirming both gave Completed with that Connection. Old build used: commit ee0a02d07. Wrong password on an old backup gave the generic decrypt message, no dialog.",
+"F423": "backups-show screen with the answer held back: Restore Backup button spinner and disabled; Restore anyway button and Restore without credentials button spinner and disabled, Cancel not pressable, dialog stayed open after click on Cancel, Escape and click outside; all then ended Completed.",
+"F424": "backups-show docs: databasemanagement.md says 'Use a long password' with the reason; says a backup from an older version cannot be checked, the restore stops with nothing changed and a dialog offers Cancel or Restore anyway; lists the three refusal messages with what to do.",
+"F425": "EXA-2: restore refusals in the product give no remedy; expected what failed, why and how to fix it",
+"F426": "The administrator has to find the remedy in the documentation table; the old generic message also omits that nothing was changed",
+"F427": "Observed (O10): 'This backup was changed or is damaged. Nothing has been changed.' and 'Failed to decrypt the backup file. The password may be incorrect or the file may be corrupted.' with no next step",
+"F428": "Settings > System > Database, restore result messages",
 "F43": "Guessing cost: PBKDF2-HMAC-SHA-256 with 600000 iterations, six times today's 100000. Source: OWASP Password Storage Cheat Sheet, value for PBKDF2-HMAC-SHA256. .NET 11.0.1 has no memory-hard key derivation: its System.Security.Cryptography holds no Argon2, scrypt or balloon type, and the request for Argon2 (dotnet/runtime issue 19933) is still open. An Argon2 package is not taken: it would put a third-party implementation in the way of every restore for years. Byte 17 leaves room for one later without a new file layout. Accepted iterations on reading: 600000 to 10000000 inclusive. The lower bound keeps a prepared file from lowering the cost, the upper bound keeps it from holding the server.",
 "F45": "New or old is decided by the marker alone. A file that starts with the marker is read only as a new backup and never by the old reader, whatever the request confirms. Any other file goes to the old reader. An old backup starts with 16 random bytes, so taking one for a new backup has a chance of 1 in 2 to the power of 128. A new backup whose marker was changed or removed goes to the old reader and fails there, because the old key is another key: decryption gives noise, and noise is not a zip archive with a directory. It then gets the message old files get today, and no question.",
 "F47": "Working files. Each operation works in one folder made with Directory.CreateTempSubdirectory, which on Linux and macOS only the account of the server can read. Everything in plain form lives inside it: the provider's files, the zip before encryption, the zip after decryption, the unpacked files. The folder is deleted in a finally block on every path, and a deletion that fails is logged as a warning instead of being ignored. This closes a gap of today, where a failed encryption leaves the plain zip in the temp folder. A half-written encrypted file is deleted when writing it fails. The finished encrypted file stays in the temp folder for the download, as today. A server process that is killed can still leave a working folder behind, as today.",
@@ -2026,6 +2107,16 @@
 "F93": "Regenerated.",
 "F98": "The kept version 1 file; its bytes come from the finished product.",
 "F99": "New format, check before restore, messages, password advice, older versions."
+},
+"outside": {
+"notes": [
+{
+"how": "F427",
+"locator": "F428",
+"what": "F425",
+"why": "F426"
+}
+]
 },
 "product": {
 "decisions": [

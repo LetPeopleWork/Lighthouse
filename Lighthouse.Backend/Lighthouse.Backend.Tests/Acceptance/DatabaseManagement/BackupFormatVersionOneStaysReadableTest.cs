@@ -1,16 +1,6 @@
-using System.Security.Cryptography;
-using Lighthouse.Backend.Models.Encryption;
-using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
+using System.Text;
 using Lighthouse.Backend.Platform.DatabaseManagement;
-using Lighthouse.Backend.Platform.Encryption;
-using Lighthouse.Backend.Platform.Host;
-using Lighthouse.Backend.Platform.Seeding;
-using Lighthouse.Backend.Platform.UpdateQueue;
 using Lighthouse.Backend.Tests.TestHelpers;
-using Microsoft.Data.Sqlite;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Time.Testing;
-using Moq;
 
 namespace Lighthouse.Backend.Tests.Acceptance.DatabaseManagement
 {
@@ -33,66 +23,19 @@ namespace Lighthouse.Backend.Tests.Acceptance.DatabaseManagement
             "HU9TXQ3IPieZN8VI+gxbyP49AFxt80VXa5WFct92rgmygvvt7aZxycWGRqAfByuIpEQlu/ARkwIgfwMO2NpI69X8FjiusCyYqcW3rwXT1NiVV6Cwu9wXe2N4" +
             "ORtirAOfcEwD9rWj6Afsk7JiiE1sOhWYk1lhdzhWVVuacvw=";
 
-        private string? restoredDatabase;
-
-        private ServicePortHarness harness = null!;
-
-        [SetUp]
-        public void GiveTheScenarioItsOwnInstallation()
-        {
-            restoredDatabase = null;
-            harness = new ServicePortHarness(RegisterDatabaseManagementWithAProviderThatShowsWhatItIsHanded);
-        }
-
-        [TearDown]
-        public void RemoveTheInstallation()
-        {
-            harness.Dispose();
-        }
-
         [Test]
         public async Task A_backup_kept_since_the_format_was_new_restores_with_its_password()
         {
-            using var upload = new MemoryStream(Convert.FromBase64String(KeptBackup));
+            using var installation = new InstallationThatShowsWhatARestoreHandsOver();
 
-            var outcome = await DatabaseManagement().RestoreBackup(upload, Password);
+            var outcome = await installation.Restore(Convert.FromBase64String(KeptBackup), Password);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(outcome.State, Is.EqualTo(DatabaseOperationState.Completed),
                     $"A backup of format version 1 no longer restores ({outcome.FailureReason}). Keep reading that format, whatever new backups look like.");
-                Assert.That(restoredDatabase, Is.EqualTo(DatabaseInTheBackup));
+                Assert.That(installation.HandedOver?["lighthouse.db"], Is.EqualTo(Encoding.UTF8.GetBytes(DatabaseInTheBackup)));
             }
-        }
-
-        private IDatabaseManagementService DatabaseManagement()
-            => harness.NewScope().ServiceProvider.GetRequiredService<IDatabaseManagementService>();
-
-        private void RegisterDatabaseManagementWithAProviderThatShowsWhatItIsHanded(IServiceCollection services)
-        {
-            services.AddSingleton<IEncryptionKeyRingHolder>(new EncryptionKeyRingHolder(new EncryptionKeyRing(
-                new EncryptionKey("key-test", RandomNumberGenerator.GetBytes(EncryptionKey.MaterialLength)))));
-            services.AddScoped<ISeeder, TerminologySeeder>();
-            services.AddSingleton<IUpdateStatusStore>(provider =>
-                new InProcessUpdateStatusStore(new(), provider.GetRequiredService<ILighthouseClock>()));
-            services.AddSingleton<DatabaseMaintenanceGate>();
-            services.AddSingleton<DatabaseOperationTracker>();
-            services.AddSingleton<TimeProvider>(new FakeTimeProvider(TestToday.FrozenNow));
-            services.AddSingleton(AProviderThatShowsWhatItIsHanded());
-            services.AddSingleton<IDatabaseManagementService, DatabaseManagementService>();
-        }
-
-        private IDatabaseManagementProvider AProviderThatShowsWhatItIsHanded()
-        {
-            var staged = new Mock<IStagedBackup>();
-            staged.Setup(backup => backup.OpenConnection()).Returns(() => new SqliteConnection("Data Source=:memory:"));
-
-            var provider = new Mock<IDatabaseManagementProvider>();
-            provider.Setup(database => database.StageBackup(It.IsAny<string>())).ReturnsAsync(staged.Object);
-            provider.Setup(database => database.RestoreBackup(It.IsAny<string>()))
-                .Returns<string>(async folder => restoredDatabase = await File.ReadAllTextAsync(Path.Combine(folder, "lighthouse.db")));
-
-            return provider.Object;
         }
     }
 }

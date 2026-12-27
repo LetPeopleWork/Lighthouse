@@ -2281,6 +2281,29 @@ python3 "$repo/Scripts/examine/refresh-history-show.py" "$repo" "\${1:-}" 2>&1
 EOF
 chmod +x "$out/refresh-history-show"
 
+cat > "$out/backups-show" <<EOF
+#!/usr/bin/env bash
+# Makes and restores database backups on a real, throwaway Lighthouse, and prints what an administrator gets back. It
+# judges nothing and leaves the checkout as it is.
+# Usage: backups-show <topic>   (one to four minutes)
+#   unchanged  two backups with one password, compared; the data is changed; a wrong password, then the right one
+#   changed    a new backup changed in many ways: changed bytes, a cut end, moved and removed parts, a changed header
+#   old        a backup made by the version before this change: without and with the confirmations, and with a wrong
+#              password; also one whose stored credentials this installation cannot read
+#   screen     the Database page in a real browser: the messages, the dialogs, closing them, and a slow restore
+#   docs       what the user documentation says about backups
+set -euo pipefail
+if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+export PATH="$node_bin:\$PATH"
+python3 "$repo/Scripts/examine/backups-show.py" "$repo" "\${1:-}" 2>&1
+EOF
+chmod +x "$out/backups-show"
+
 cat > "$out/graphql-schema-break-show" <<EOF
 #!/usr/bin/env bash
 # Removes or renames, in throwaway copies of the frontend, one field of the published GraphQL schema that the list of

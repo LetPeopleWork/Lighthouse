@@ -156,6 +156,11 @@
       "name": "graphql-schema-break-show",
       "path": "Scripts/examine/bin/graphql-schema-break-show",
       "timeout": 600
+    },
+    {
+      "name": "backups-show",
+      "path": "Scripts/examine/bin/backups-show",
+      "timeout": 1800
     }
   ],
   "build": "Scripts/examine/build-examine-commands"

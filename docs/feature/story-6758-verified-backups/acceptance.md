@@ -1133,4 +1133,126 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+backups-show unchanged (SQLite, demo data, throwaway instance): two backups with one password; data changed (Connection added, unit Team Zenith removed); wrong password gave Failed/WrongPassword 'The password is wrong. Nothing has been changed.' with data unchanged; the right password then gave Completed, Team Zenith was back and the added Connection gone; data changed again and the second backup gave Completed with the same original data.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+backups-show unchanged: both downloaded files start with 'LighthouseBackup'; salt bytes 22-53 are c844f406...e1b7 and ef86b252...7262 (different); each file restored with the one password.
+```
+
+```text
+backups-show unchanged (SQLite, demo data, throwaway instance): two backups with one password; data changed (Connection added, unit Team Zenith removed); wrong password gave Failed/WrongPassword 'The password is wrong. Nothing has been changed.' with data unchanged; the right password then gave Completed, Team Zenith was back and the added Connection gone; data changed again and the second backup gave Completed with the same original data.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+backups-show changed: new backup of 9 parts, restored with right password after each change: one bit at first/middle/last content byte, last 10 bytes cut, last part cut, all after header cut, first two parts exchanged, second part removed, first part repeated, 10 bytes added. Every one Failed/BackupChanged 'This backup was changed or is damaged. Nothing has been changed.' and data (units, Connections) the same. Unchanged file for comparison: Completed.
+```
+
+```text
+backups-show changed, header: salt bit and check-value bit gave 'changed or is damaged'; format version 2, unknown key derivation and 1-iteration cost gave 'This backup was changed, is damaged, or was made by a newer version of Lighthouse. Nothing has been changed.'; another salt with fitting checksum gave 'The password is wrong'; first byte changed, header removed, first 16 bytes removed (and first byte changed sent with the old-backup confirmation) gave Failed, no code, 'Failed to decrypt the backup file. The password may be incorrect or the file may be corrupted.' None gave Completed or BackupNotVerifiable; data the same every time.
+```
+
+```text
+backups-show screen (real browser): wrong password, changed file and newer-version file each showed 'Restore operation is Failed' plus its own message ('The password is wrong. Nothing has been changed.' / 'This backup was changed or is damaged. Nothing has been changed.' / '...newer version...'); no dialog for any of them; data unchanged.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+backups-show unchanged (SQLite, demo data, throwaway instance): two backups with one password; data changed (Connection added, unit Team Zenith removed); wrong password gave Failed/WrongPassword 'The password is wrong. Nothing has been changed.' with data unchanged; the right password then gave Completed, Team Zenith was back and the added Connection gone; data changed again and the second backup gave Completed with the same original data.
+```
+
+```text
+backups-show screen (real browser): wrong password, changed file and newer-version file each showed 'Restore operation is Failed' plus its own message ('The password is wrong. Nothing has been changed.' / 'This backup was changed or is damaged. Nothing has been changed.' / '...newer version...'); no dialog for any of them; data unchanged.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+backups-show changed: new backup of 9 parts, restored with right password after each change: one bit at first/middle/last content byte, last 10 bytes cut, last part cut, all after header cut, first two parts exchanged, second part removed, first part repeated, 10 bytes added. Every one Failed/BackupChanged 'This backup was changed or is damaged. Nothing has been changed.' and data (units, Connections) the same. Unchanged file for comparison: Completed.
+```
+
+```text
+backups-show screen (real browser): wrong password, changed file and newer-version file each showed 'Restore operation is Failed' plus its own message ('The password is wrong. Nothing has been changed.' / 'This backup was changed or is damaged. Nothing has been changed.' / '...newer version...'); no dialog for any of them; data unchanged.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+backups-show changed, header: salt bit and check-value bit gave 'changed or is damaged'; format version 2, unknown key derivation and 1-iteration cost gave 'This backup was changed, is damaged, or was made by a newer version of Lighthouse. Nothing has been changed.'; another salt with fitting checksum gave 'The password is wrong'; first byte changed, header removed, first 16 bytes removed (and first byte changed sent with the old-backup confirmation) gave Failed, no code, 'Failed to decrypt the backup file. The password may be incorrect or the file may be corrupted.' None gave Completed or BackupNotVerifiable; data the same every time.
+```
+
+```text
+backups-show screen (real browser): wrong password, changed file and newer-version file each showed 'Restore operation is Failed' plus its own message ('The password is wrong. Nothing has been changed.' / 'This backup was changed or is damaged. Nothing has been changed.' / '...newer version...'); no dialog for any of them; data unchanged.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+backups-show screen: old backup with right password opened dialog 'This backup cannot be verified' with texts 'It was made by an older version of Lighthouse, which did not protect backups against changes. Nothing has been changed yet.' and 'Restore it only if you trust where the file comes from.', buttons Cancel and Restore anyway; data unchanged while open and after closing by Cancel, by Escape and by click outside.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+backups-show old and screen: Restore anyway restored the old backup's data (Team Zenith back). Old backup with credentials of another key: first the cannot-verify dialog, then 'Stored credentials in this backup cannot be read' (Cancel / Restore without credentials); cancelling it left data unchanged (no 'Tracker with a token' Connection); confirming both gave Completed with that Connection. Old build used: commit ee0a02d07. Wrong password on an old backup gave the generic decrypt message, no dialog.
+```
+
+### E9
+
+met
+
+#### Observations
+
+```text
+backups-show screen with the answer held back: Restore Backup button spinner and disabled; Restore anyway button and Restore without credentials button spinner and disabled, Cancel not pressable, dialog stayed open after click on Cancel, Escape and click outside; all then ended Completed.
+```
+
+### E10
+
+met
+
+#### Observations
+
+```text
+backups-show docs: databasemanagement.md says 'Use a long password' with the reason; says a backup from an older version cannot be checked, the restore stops with nothing changed and a dialog offers Cancel or Restore anyway; lists the three refusal messages with what to do.
+```

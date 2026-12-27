@@ -1,0 +1,36 @@
+{
+  "allowed-slow-classes": [
+    "Tests.Acceptance.DatabaseManagement"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Platform/DatabaseManagement/BackupHeader.cs",
+      "**/Platform/DatabaseManagement/BackupKeys.cs",
+      "**/Platform/DatabaseManagement/SealedBackupFile.cs",
+      "**/Platform/DatabaseManagement/SealedSegments.cs",
+      "**/Platform/DatabaseManagement/OldBackupFile.cs",
+      "**/Platform/DatabaseManagement/DatabaseManagementService.cs",
+      "**/API/DatabaseManagementController.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Tests.Acceptance.DatabaseManagement|FullyQualifiedName~.BackupHeaderTest|FullyQualifiedName~.SealedSegmentsTest|FullyQualifiedName~.SealedBackupFileTest|FullyQualifiedName~.DatabaseManagementServiceTest|FullyQualifiedName~.DatabaseManagementControllerTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
