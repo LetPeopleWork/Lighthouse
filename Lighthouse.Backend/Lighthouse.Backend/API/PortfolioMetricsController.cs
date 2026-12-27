@@ -29,7 +29,6 @@ namespace Lighthouse.Backend.API
         IUnitReader unitReader,
         IUnitMetrics unitMetrics,
         IUpperUnitItems upperUnitItems,
-        IUnitThroughput unitThroughput,
         IUnitSizeMetrics sizeMetrics,
         IChartBlackoutDays chartBlackoutDays,
         IBlockedItemService blockedItemService,
@@ -42,7 +41,8 @@ namespace Lighthouse.Backend.API
         IConnectionReader connectionReader,
         ItemSizes itemSizes,
         UnitsOpenToReaderLookup unitsOpenToReader,
-        FlowItemReader flowItems)
+        MeasuredUnits measuredUnits,
+        ItemsPerDayReader itemsPerDay)
         : ControllerBase
 #pragma warning restore S107
 #pragma warning restore S6960
@@ -52,38 +52,11 @@ namespace Lighthouse.Backend.API
 
         [HttpGet("throughput")]
         public ActionResult<RunChartDataDto<PortfolioRunChartWorkItemDto>> GetThroughput(int portfolioId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate)
-        {
-            if (startDate.Date > endDate.Date)
-            {
-                return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
-            }
-
-            return this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, (portfolioOnItsConnection) =>
-            {
-                var portfolio = portfolioOnItsConnection.Portfolio;
-                var throughput = unitThroughput.Of(portfolio, startDate, endDate);
-                var rows = flowItems.Rows(portfolioOnItsConnection, throughput.ItemsPerDay.SelectMany(items => items));
-                return RunChartDataDto<PortfolioRunChartWorkItemDto>.Of(
-                    throughput.ItemsPerDay, rows, chartBlackoutDays.DayIndices(startDate, endDate), row => new PortfolioRunChartWorkItemDto(row));
-            });
-        }
+            => ItemsOfEveryDay(portfolioId, startDate, endDate, unit => itemsPerDay.Throughput(unit, startDate, endDate, ThroughputView.Named(null)));
 
         [HttpGet("started")]
         public ActionResult<RunChartDataDto<PortfolioRunChartWorkItemDto>> GetStartedItems(int portfolioId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate)
-        {
-            if (startDate.Date > endDate.Date)
-            {
-                return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
-            }
-
-            return this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, (portfolioOnItsConnection) =>
-            {
-                var portfolio = portfolioOnItsConnection.Portfolio;
-                var data = unitMetrics.StartedItems(portfolio, startDate, endDate);
-                data.BlackoutDayIndices = chartBlackoutDays.DayIndices(startDate, endDate);
-                return ToRunChartDataDto(data, flowItems.Rows(portfolioOnItsConnection, ItemsOf(data)));
-            });
-        }
+            => ItemsOfEveryDay(portfolioId, startDate, endDate, unit => itemsPerDay.Started(unit, startDate, endDate));
 
         [HttpGet("arrivals")]
         public ActionResult<RunChartDataDto<PortfolioRunChartWorkItemDto>> GetArrivals(int portfolioId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate)
@@ -94,29 +67,19 @@ namespace Lighthouse.Backend.API
 
         [HttpGet("wipOverTime")]
         public ActionResult<RunChartDataDto<PortfolioRunChartWorkItemDto>> GetFeaturesInProgressOverTime(int portfolioId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate)
+            => ItemsOfEveryDay(portfolioId, startDate, endDate, unit => itemsPerDay.InProgress(unit, startDate, endDate));
+
+        private ActionResult<RunChartDataDto<PortfolioRunChartWorkItemDto>> ItemsOfEveryDay(int portfolioId, DateTime startDate, DateTime endDate, Func<UnitOnItsConnection, ItemsPerDay> read)
         {
             if (startDate.Date > endDate.Date)
             {
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, (portfolioOnItsConnection) =>
-            {
-                var portfolio = portfolioOnItsConnection.Portfolio;
-                var data = unitMetrics.WorkInProgressOverTime(portfolio, startDate, endDate);
-                data.BlackoutDayIndices = chartBlackoutDays.DayIndices(startDate, endDate);
-
-                // A Feature still open at the end of the range is aged to that day rather than to today,
-                // the same anchor /wip and the aging chart use. Features that closed inside the range are
-                // also in this chart, on the days they were open, and age does not apply to them.
-                return ToRunChartDataDto(data, flowItems.RowsOnDay(portfolioOnItsConnection, ItemsOf(data), DateOnly.FromDateTime(endDate)));
-            });
+            return measuredUnits.FindUpperUnitOnAnyLevel(portfolioId) is { } unit
+                ? Ok(RunChartDataDto<PortfolioRunChartWorkItemDto>.Of(read(unit), row => new PortfolioRunChartWorkItemDto(row)))
+                : NotFound();
         }
-
-        private static IEnumerable<WorkItemBase> ItemsOf(RunChartData data) => data.WorkItemsPerUnitOfTime.Values.SelectMany(items => items);
-
-        private static RunChartDataDto<PortfolioRunChartWorkItemDto> ToRunChartDataDto(RunChartData data, IReadOnlyList<FlowItem> rows)
-            => RunChartDataDto<PortfolioRunChartWorkItemDto>.Of(data.WorkItemsPerUnitOfTime.OrderBy(day => day.Key).Select(day => day.Value), rows, data.BlackoutDayIndices, row => new PortfolioRunChartWorkItemDto(row));
 
         [HttpGet("wip")]
         public async Task<ActionResult<IEnumerable<FeatureDto>>> GetInProgressFeatures(int portfolioId, [FromQuery] DateTime asOfDate)

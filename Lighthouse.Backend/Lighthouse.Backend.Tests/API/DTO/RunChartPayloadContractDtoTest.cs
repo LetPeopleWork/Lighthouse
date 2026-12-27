@@ -101,7 +101,9 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var reader = new FlowItemReader(blockedItemService, new FakeLighthouseClock(new DateTimeOffset(2026, 3, 11, 9, 0, 0, TimeSpan.Zero)));
             var rows = reader.Rows(new Team { Id = 1 }.OnAConnectionWithoutDefaults(), itemsPerDay.SelectMany(items => items));
 
-            return RunChartDataDto<RunChartWorkItemDto>.Of(itemsPerDay, rows, [], row => new RunChartWorkItemDto(row));
+            return RunChartDataDto<RunChartWorkItemDto>.Of(
+                ItemsPerDay.Of(rows, [.. itemsPerDay.Select(items => items.Select(item => item.Id).ToList())], []),
+                row => new RunChartWorkItemDto(row));
         }
     }
 }

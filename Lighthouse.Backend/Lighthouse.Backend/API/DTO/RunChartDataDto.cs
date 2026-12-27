@@ -1,4 +1,3 @@
-using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 
@@ -32,14 +31,15 @@ namespace Lighthouse.Backend.API.DTO
 
         public int[] BlackoutDayIndices { get; }
 
-        public static RunChartDataDto<TWorkItem> Of(IEnumerable<IReadOnlyList<WorkItemBase>> itemsPerDay, IEnumerable<FlowItem> rows, int[] blackoutDayIndices, Func<FlowItem, TWorkItem> toDto)
+        /// <summary>Every item is turned into its DTO once, however many days it is on.</summary>
+        public static RunChartDataDto<TWorkItem> Of(ItemsPerDay itemsPerDay, Func<FlowItem, TWorkItem> toDto)
         {
-            var dtoOfItem = rows.ToDictionary(row => row.Id, toDto);
-            var itemsPerUnitOfTime = itemsPerDay
-                .Select((items, day) => (day, items))
-                .ToDictionary(bucket => bucket.day, bucket => bucket.items.Select(item => dtoOfItem[item.Id]).ToList());
+            var dtoOfItem = itemsPerDay.Items.ToDictionary(row => row.Id, toDto);
+            var itemsPerUnitOfTime = itemsPerDay.IdsPerDay
+                .Select((ids, day) => (day, ids))
+                .ToDictionary(bucket => bucket.day, bucket => bucket.ids.Select(id => dtoOfItem[id]).ToList());
 
-            return new RunChartDataDto<TWorkItem>(itemsPerUnitOfTime, blackoutDayIndices);
+            return new RunChartDataDto<TWorkItem>(itemsPerUnitOfTime, itemsPerDay.BlackoutDays);
         }
     }
 }

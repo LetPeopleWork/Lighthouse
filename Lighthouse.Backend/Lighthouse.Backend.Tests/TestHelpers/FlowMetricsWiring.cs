@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.TryAddScoped<ILeafUnitCreatedItems, LeafUnitCreatedItems>();
             services.TryAddScoped<ILeafUnitThroughputMetrics, LeafUnitThroughputMetrics>();
             services.TryAddScoped<IBlockedItemService, BlockedItemService>();
-            services.AddTheRowsOfAUnit();
+            services.AddTheItemsPerDayOfAUnit();
 
             AddTheItemsAndTheCalendar(services);
             AddTheAnswersOfForecasting(services);
@@ -54,10 +54,12 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return services;
         }
 
-        /// <summary>What builds the rows of a unit's items, for a scenario that asks a metrics controller.</summary>
-        public static IServiceCollection AddTheRowsOfAUnit(this IServiceCollection services)
+        /// <summary>What answers the items per day of a unit, for a scenario that asks a metrics controller.</summary>
+        public static IServiceCollection AddTheItemsPerDayOfAUnit(this IServiceCollection services)
         {
             services.TryAddScoped<FlowItemReader>();
+            services.TryAddScoped<MeasuredUnits>();
+            services.TryAddScoped<ItemsPerDayReader>();
 
             return services;
         }

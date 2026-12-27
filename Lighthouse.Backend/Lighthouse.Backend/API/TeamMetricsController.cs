@@ -46,16 +46,18 @@ namespace Lighthouse.Backend.API
         private readonly ILighthouseClock clock;
         private readonly IFeatureForecastContext featureForecastContext;
         private readonly UnitsOpenToReaderLookup unitsOpenToReader;
-        private readonly FlowItemReader flowItems;
+        private readonly MeasuredUnits measuredUnits;
+        private readonly ItemsPerDayReader itemsPerDay;
         private readonly ILogger<TeamMetricsController> logger;
 
 #pragma warning disable S107 // Each constructor parameter is one read capability this route family forwards to; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale, and a later item replaces this controller with the unit controller.
-        public TeamMetricsController(IUnitReader unitReader, IUnitMetrics unitMetrics, ILeafUnitItems leafUnitItems, ISleRisk sleRisk, IWorkOnFeatures workOnFeatures, IChartBlackoutDays chartBlackoutDays, IThroughputViewQuery throughputViewQuery, IBlockedItemService blockedItemService, IBlockedHistoryQuery blockedHistory, IOverTimeHistory overTimeHistory, IWithinSleInfoQuery withinSleInfoQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IFeatureForecastContext featureForecastContext, IConnectionReader connectionReader, UnitsOpenToReaderLookup unitsOpenToReader, FlowItemReader flowItems)
+        public TeamMetricsController(IUnitReader unitReader, IUnitMetrics unitMetrics, ILeafUnitItems leafUnitItems, ISleRisk sleRisk, IWorkOnFeatures workOnFeatures, IChartBlackoutDays chartBlackoutDays, IThroughputViewQuery throughputViewQuery, IBlockedItemService blockedItemService, IBlockedHistoryQuery blockedHistory, IOverTimeHistory overTimeHistory, IWithinSleInfoQuery withinSleInfoQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IFeatureForecastContext featureForecastContext, IConnectionReader connectionReader, UnitsOpenToReaderLookup unitsOpenToReader, MeasuredUnits measuredUnits, ItemsPerDayReader itemsPerDay)
 #pragma warning restore S107
         {
             this.unitReader = unitReader;
             this.unitsOpenToReader = unitsOpenToReader;
-            this.flowItems = flowItems;
+            this.measuredUnits = measuredUnits;
+            this.itemsPerDay = itemsPerDay;
             this.connectionReader = connectionReader;
             this.unitMetrics = unitMetrics;
             this.leafUnitItems = leafUnitItems;
@@ -74,64 +76,27 @@ namespace Lighthouse.Backend.API
 
         [HttpGet("throughput")]
         public ActionResult<RunChartDataDto<RunChartWorkItemDto>> GetThroughput(int teamId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate, [FromQuery] string? view = null)
-        {
-            if (startDate.Date > endDate.Date)
-            {
-                return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
-            }
-
-            return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, (teamOnItsConnection) =>
-            {
-                var team = teamOnItsConnection.Team;
-                var throughput = throughputViewQuery.Throughput(team, startDate, endDate, ThroughputView.Named(view));
-                var rows = flowItems.Rows(teamOnItsConnection, throughput.ItemsPerDay.SelectMany(items => items));
-                return RunChartDataDto<RunChartWorkItemDto>.Of(
-                    throughput.ItemsPerDay, rows, chartBlackoutDays.DayIndices(startDate, endDate), row => new RunChartWorkItemDto(row));
-            });
-        }
+            => ItemsOfEveryDay(teamId, startDate, endDate, unit => itemsPerDay.Throughput(unit, startDate, endDate, ThroughputView.Named(view)));
 
         [HttpGet("arrivals")]
         public ActionResult<RunChartDataDto<RunChartWorkItemDto>> GetArrivals(int teamId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate)
-        {
-            if (startDate.Date > endDate.Date)
-            {
-                return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
-            }
-
-            return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, (teamOnItsConnection) =>
-            {
-                var team = teamOnItsConnection.Team;
-                var data = unitMetrics.StartedItems(team, startDate, endDate);
-                data.BlackoutDayIndices = chartBlackoutDays.DayIndices(startDate, endDate);
-                return ToRunChartDataDto(data, flowItems.Rows(teamOnItsConnection, ItemsOf(data)));
-            });
-        }
+            => ItemsOfEveryDay(teamId, startDate, endDate, unit => itemsPerDay.Started(unit, startDate, endDate));
 
         [HttpGet("wipOverTime")]
         public ActionResult<RunChartDataDto<RunChartWorkItemDto>> GetWorkInProgressOverTime(int teamId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate)
+            => ItemsOfEveryDay(teamId, startDate, endDate, unit => itemsPerDay.InProgress(unit, startDate, endDate));
+
+        private ActionResult<RunChartDataDto<RunChartWorkItemDto>> ItemsOfEveryDay(int teamId, DateTime startDate, DateTime endDate, Func<UnitOnItsConnection, ItemsPerDay> read)
         {
             if (startDate.Date > endDate.Date)
             {
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, (teamOnItsConnection) =>
-            {
-                var team = teamOnItsConnection.Team;
-                var data = unitMetrics.WorkInProgressOverTime(team, startDate, endDate);
-                data.BlackoutDayIndices = chartBlackoutDays.DayIndices(startDate, endDate);
-
-                // An item still open at the end of the range is aged to that day rather than to today,
-                // the same anchor /wip and the aging chart use. Items that closed inside the range are
-                // also in this chart, on the days they were open, and age does not apply to them.
-                return ToRunChartDataDto(data, flowItems.RowsOnDay(teamOnItsConnection, ItemsOf(data), DateOnly.FromDateTime(endDate)));
-            });
+            return measuredUnits.Find(UnitId.ForTeam(teamId)) is { } unit
+                ? Ok(RunChartDataDto<RunChartWorkItemDto>.Of(read(unit), row => new RunChartWorkItemDto(row)))
+                : NotFound();
         }
-
-        private static IEnumerable<WorkItemBase> ItemsOf(RunChartData data) => data.WorkItemsPerUnitOfTime.Values.SelectMany(items => items);
-
-        private static RunChartDataDto<RunChartWorkItemDto> ToRunChartDataDto(RunChartData data, IReadOnlyList<FlowItem> rows)
-            => RunChartDataDto<RunChartWorkItemDto>.Of(data.WorkItemsPerUnitOfTime.OrderBy(day => day.Key).Select(day => day.Value), rows, data.BlackoutDayIndices, row => new RunChartWorkItemDto(row));
 
         [HttpGet("featuresInProgress")]
         public async Task<ActionResult<TeamFeaturesDto>> GetFeaturesInProgress(int teamId, [FromQuery] DateTime asOfDate)
