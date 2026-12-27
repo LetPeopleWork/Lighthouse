@@ -424,7 +424,7 @@
 "B": 8,
 "D": 8,
 "E": 14,
-"F": 452,
+"F": 459,
 "K": 9,
 "L": 3,
 "P": 9,
@@ -2315,7 +2315,6 @@
 "F207": "Members are only added; every released version edits the JSON tree and keeps them.",
 "F208": "New nullable inputs and new answer members; nothing removed.",
 "F209": "Selects sections; an open tab of the older version keeps working.",
-"F21": "Story 6957: the creator puts the sections of a report in the order they want",
 "F210": "Uses the unchanged forms of Create and Edit.",
 "F211": "One optional list; an event without it still counts.",
 "F212": "Unit.report, reportTemplates, reportCreationOptions, createReport, createReports, editReport; IReportCommands, IReportBulkCommands and IReportQueries at the service port; the wizard's Sections step, the open report and its print page; the usage-data event address",
@@ -2414,7 +2413,6 @@
 "F297": "Two commits: the print port reads the unit's name with getUnit(level, number) instead of getTeam and getPortfolio; reportNotesQueryKeyOf moves to unit/reportOwner.ts",
 "F298": "What the print pages show, including the failure for a missing unit, and the notes on screen",
 "F299": "Backend: enum ReportNotesChoice { None, WithNames, WithoutNames } in Modules/Reports/Domain owns the stored words none, with-names and without-names; anything else reads as None. ReportLayout gains NotesInPdf, ReportLayoutChoice an optional one (null = not named). Creating writes the member only when it was named; an edit that does not name it leaves the stored value, known or not.",
-"F3": "For Cycle Time, Throughput, WIP and Work Item Age the creator of a Then & Now report chooses which numbers are shown. The report on screen and its PDF show those numbers and no others in that metric's panel. Arrivals offers no choice",
 "F30": "Records match the per-module lists: every new backend type gets its row in ReportsMembership and in the layer list of ReportsModuleBoundariesArchUnitTest in the commit that adds it. No list of allowed dependencies grows.",
 "F300": "Schema: enum ReportNotesInPdf { NONE WITH_NAMES WITHOUT_NAMES }, Report.notesInPdf: ReportNotesInPdf!, and notesInPdf: ReportNotesInPdf, nullable, on NewReport and ReportEdit. A closed list is safe because an unknown stored value reads as none. Cost: one text field, 0, from the row already read for the sections. No new refusal: the schema refuses a wrong word.",
 "F301": "Wizard: 'Include notes in the PDF' and, only while it is on, 'With author names', under the sections. Turning notes on turns names on. The draft holds null until the user changes it, and is then sent, for one report, several units and an edit.",
@@ -2579,11 +2577,17 @@
 "F450": "Excluded on purpose: pressing a disabled end button is not exercised, because the browser swallows the press and such a check cannot fail; the disabled ends are the proof",
 "F451": "The panels (ReportPanels) follow that order; the header (ThenAndNowSummary) names metrics in that order within each group and in the warning",
 "F452": "Excluded on purpose: a PDF of several reports has no case of its own, because each of its reports is drawn through the same report document as this one",
+"F453": "For Cycle Time, Throughput, WIP, Work Item Age and Arrivals the creator of a Then & Now report chooses which numbers are shown. The report on screen and its PDF show those numbers and no others in that metric's panel. Arrivals offers Total and Per day: Per day shows or hides Arrivals per day and Throughput per day together, and the sentence about the gap between them always stays",
+"F454": "The maintainer, 2026-12-26 (feature-delta.md, decisions V10 and V14)",
+"F455": "arrivals have no settings at all? a bit strange no?",
+"F456": "A new report starts with two numbers per metric: Cycle Time 85th and 50th, Throughput total and per day, WIP and Work Item Age median and max, Arrivals total and per day. Whoever creates reports for several units makes the choice once and every report gets it",
+"F457": "The Sections step has a line between sections and puts a section's numbers close beside its name, the move buttons at the right; no boxes and no chips (maintainer, 2026-12-26)",
+"F458": "The warning about hidden numbers never names Arrivals: only its gap counts as better or worse, and the gap is always shown (maintainer, 2026-12-26)",
+"F459": "Story 6957: the creator puts the sections of a report in the order they want, chooses the numbers of Arrivals too, and sees which numbers belong to which section",
 "F46": "IReportMetric (each metric says which numbers it offers and starts with)",
 "F47": "Adapters/GraphQl to Application to Domain; Models/Reports holds the raw payload and names no Modules type; print code imports no wizard, note editor or navigation code",
 "F48": "O1: the sections of a report as answered: ids in order, each with its shown numbers",
 "F49": "a stored section from one filled in by reading, and any stored entry this version does not know",
-"F5": "A new report starts with two numbers per metric: Cycle Time 85th and 50th, Throughput total and per day, WIP and Work Item Age median and max. Whoever creates reports for several units makes the choice once and every report gets it",
 "F50": "O2: the stored row after a change: shown list and payload",
 "F51": "which version wrote it",
 "F52": "O3: what the reader sees: panels, their lines, the header's groups and the warning, on screen and printed",
@@ -2664,13 +2668,29 @@
 "kind": "Confirmed"
 },
 "text": "F19"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F457"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F458"
 }
 ],
 "promises": [
 {
+"amendment": {
+"authority": "F454",
+"reason": "F455"
+},
 "id": "P1",
 "kind": "Outcome",
-"text": "F3"
+"text": "F453"
 },
 {
 "id": "P2",
@@ -2678,9 +2698,13 @@
 "text": "F4"
 },
 {
+"amendment": {
+"authority": "F454",
+"reason": "F455"
+},
 "id": "P3",
 "kind": "Outcome",
-"text": "F5"
+"text": "F456"
 },
 {
 "id": "P4",
@@ -2743,10 +2767,12 @@
 "S1"
 ],
 "id": "S2",
-"observation": "F21",
+"observation": "F459",
 "promises": [
 "P7",
-"P2"
+"P2",
+"P1",
+"P3"
 ]
 },
 {

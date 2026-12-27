@@ -25,12 +25,18 @@ None.
 Outcome
 
 ```text
-For Cycle Time, Throughput, WIP and Work Item Age the creator of a Then & Now report chooses which numbers are shown. The report on screen and its PDF show those numbers and no others in that metric's panel. Arrivals offers no choice
+For Cycle Time, Throughput, WIP, Work Item Age and Arrivals the creator of a Then & Now report chooses which numbers are shown. The report on screen and its PDF show those numbers and no others in that metric's panel. Arrivals offers Total and Per day: Per day shows or hides Arrivals per day and Throughput per day together, and the sentence about the gap between them always stays
 ```
 
 #### Amendment
 
-None.
+```text
+The maintainer, 2026-12-26 (feature-delta.md, decisions V10 and V14)
+```
+
+```text
+arrivals have no settings at all? a bit strange no?
+```
 
 ### P2
 
@@ -49,12 +55,18 @@ None.
 Outcome
 
 ```text
-A new report starts with two numbers per metric: Cycle Time 85th and 50th, Throughput total and per day, WIP and Work Item Age median and max. Whoever creates reports for several units makes the choice once and every report gets it
+A new report starts with two numbers per metric: Cycle Time 85th and 50th, Throughput total and per day, WIP and Work Item Age median and max, Arrivals total and per day. Whoever creates reports for several units makes the choice once and every report gets it
 ```
 
 #### Amendment
 
-None.
+```text
+The maintainer, 2026-12-26 (feature-delta.md, decisions V10 and V14)
+```
+
+```text
+arrivals have no settings at all? a bit strange no?
+```
 
 ### P4
 
@@ -190,6 +202,24 @@ The sketches of the step, the header's warning and the notes in the PDF are appr
 Confirmed
 
 
+```text
+The Sections step has a line between sections and puts a section's numbers close beside its name, the move buttons at the right; no boxes and no chips (maintainer, 2026-12-26)
+```
+
+#### Status
+
+Confirmed
+
+
+```text
+The warning about hidden numbers never names Arrivals: only its gap counts as better or worse, and the gap is always shown (maintainer, 2026-12-26)
+```
+
+#### Status
+
+Confirmed
+
+
 ## Journey
 
 None.
@@ -227,7 +257,7 @@ None.
 ### S2
 
 ```text
-Story 6957: the creator puts the sections of a report in the order they want
+Story 6957: the creator puts the sections of a report in the order they want, chooses the numbers of Arrivals too, and sees which numbers belong to which section
 ```
 
 #### Promises
@@ -235,6 +265,10 @@ Story 6957: the creator puts the sections of a report in the order they want
 P7
 
 P2
+
+P1
+
+P3
 
 #### Depends on
 
