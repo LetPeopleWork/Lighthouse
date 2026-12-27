@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -103,10 +104,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
         {
             using var scope = harness.NewScope();
             var portfolio = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetById(portfolioId)!;
-            var metrics = scope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>();
+            var metrics = scope.ServiceProvider.GetRequiredService<IUpperUnitItems>();
 
             materialised.StartListening();
-            var shown = metrics.GetInProgressFeaturesForPortfolio(portfolio, Today).ToList();
+            var shown = metrics.InProgressOn(portfolio, Today).ToList();
             await AskTheForecastPortFor(scope, shown);
             materialised.StopListening();
 
@@ -118,10 +119,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
         {
             using var scope = harness.NewScope();
             var portfolio = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetById(portfolioId)!;
-            var metrics = scope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>();
+            var metrics = scope.ServiceProvider.GetRequiredService<IUnitSizeMetrics>();
 
             materialised.StartListening();
-            var shown = metrics.GetAllFeaturesForSizeChart(portfolio, TheStartOfTheChartRange, Today).ToList();
+            var shown = metrics.ForSizeChart(portfolio, TheStartOfTheChartRange, Today).ToList();
             await AskTheForecastPortFor(scope, shown);
             materialised.StopListening();
 
@@ -133,10 +134,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
         {
             using var scope = harness.NewScope();
             var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(teamId)!;
-            var metrics = scope.ServiceProvider.GetRequiredService<ITeamMetricsService>();
+            var metrics = scope.ServiceProvider.GetRequiredService<IWorkOnFeatures>();
 
             materialised.StartListening();
-            var shown = metrics.GetCurrentFeaturesInProgressForTeam(team, Today).ToList();
+            var shown = metrics.InProgress(team, Today).ToList();
             await AskTheForecastPortFor(scope, shown);
             materialised.StopListening();
 
@@ -148,10 +149,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
         {
             using var scope = harness.NewScope();
             var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(teamId)!;
-            var metrics = scope.ServiceProvider.GetRequiredService<ITeamMetricsService>();
+            var metrics = scope.ServiceProvider.GetRequiredService<IUnitSizeMetrics>();
 
             materialised.StartListening();
-            var shown = metrics.GetAllFeaturesForSizeChart(team, TheStartOfTheChartRange, Today).ToList();
+            var shown = metrics.ForSizeChart(team, TheStartOfTheChartRange, Today).ToList();
             await AskTheForecastPortFor(scope, shown);
             materialised.StopListening();
 

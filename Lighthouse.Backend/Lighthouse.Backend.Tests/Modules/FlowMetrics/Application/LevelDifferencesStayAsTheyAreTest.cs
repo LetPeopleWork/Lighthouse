@@ -38,12 +38,12 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             units.TheLeafUnitFiltersOut("Bug");
 
-            var leafUnitScore = units.LeafUnitMetrics.GetMultiItemForecastPredictabilityScoreForTeam(units.LeafUnit, units.FirstDay, units.LastDay).PredictabilityScore;
+            var leafUnitScore = units.Metrics.PredictabilityScore(units.LeafUnit, units.FirstDay, units.LastDay).PredictabilityScore;
             var leafUnitForecastFrom = units.LastForecastFrom;
-            var upperUnitScore = units.UpperUnitMetrics.GetMultiItemForecastPredictabilityScoreForPortfolio(units.UpperUnit, units.FirstDay, units.LastDay).PredictabilityScore;
+            var upperUnitScore = units.Metrics.PredictabilityScore(units.UpperUnit, units.FirstDay, units.LastDay).PredictabilityScore;
             var upperUnitForecastFrom = units.LastForecastFrom;
-            var leafUnitChart = units.LeafUnitMetrics.GetThroughputProcessBehaviourChart(units.LeafUnit, units.FirstDay, units.LastDay);
-            var upperUnitChart = units.UpperUnitMetrics.GetThroughputProcessBehaviourChart(units.UpperUnit, units.FirstDay, units.LastDay);
+            var leafUnitChart = units.Metrics.ThroughputProcessBehaviour(units.LeafUnit, units.FirstDay, units.LastDay);
+            var upperUnitChart = units.Metrics.ThroughputProcessBehaviour(units.UpperUnit, units.FirstDay, units.LastDay);
 
             using (Assert.EnterMultipleScope())
             {
@@ -62,8 +62,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             units.AnItemSharedWithAnotherLeafUnitWasFinished(ownShare: 3, shareOfTheOther: 5);
 
-            var ofTheLeafUnit = units.LeafUnitMetrics.GetSizePercentilesForTeam(units.LeafUnit, units.FirstDay, units.LastDay);
-            var ofTheUpperUnit = units.UpperUnitMetrics.GetSizePercentilesForPortfolio(units.UpperUnit, units.FirstDay, units.LastDay);
+            var ofTheLeafUnit = units.Sizes.Percentiles(units.LeafUnit, units.FirstDay, units.LastDay);
+            var ofTheUpperUnit = units.Sizes.Percentiles(units.UpperUnit, units.FirstDay, units.LastDay);
 
             using (Assert.EnterMultipleScope())
             {
@@ -82,7 +82,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             item.AddOrUpdateWorkForTeam(units.LeafUnit, 0, 6);
             var leafUnit = SizesOfTheLeafUnit();
             var upperUnit = SizesOfTheUpperUnit();
-            units.UpperUnitMetrics.InvalidateUnitMetrics(units.UpperUnit);
+            units.Metrics.DropRemembered(units.UpperUnit);
 
             using (Assert.EnterMultipleScope())
             {
@@ -95,9 +95,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [Test]
         public void On_a_past_day_an_item_of_a_leaf_unit_carries_its_state_of_that_day_and_an_upper_unit_answers_it_separately()
         {
-            var ofTheLeafUnit = units.LeafUnitMetrics.GetWipSnapshotForTeam(units.LeafUnit, FourthOfMarch).ToList();
-            var ofTheUpperUnit = units.UpperUnitMetrics.GetInProgressFeaturesForPortfolio(units.UpperUnit, FourthOfMarch).ToList();
-            var statesOnThatDay = units.UpperUnitMetrics.GetFeatureStatesAsOf(units.UpperUnit, ofTheUpperUnit, FourthOfMarch);
+            var ofTheLeafUnit = units.LeafUnitItems.InProgressOn(units.LeafUnit, FourthOfMarch).ToList();
+            var ofTheUpperUnit = units.UpperUnitItems.InProgressOn(units.UpperUnit, FourthOfMarch).ToList();
+            var statesOnThatDay = units.UpperUnitItems.StatesOn(FourthOfMarch, units.UpperUnit, ofTheUpperUnit);
 
             using (Assert.EnterMultipleScope())
             {
@@ -108,12 +108,12 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         private (int Median, int MedianOfTheComparison) SizesOfTheLeafUnit() => (
-            Median(units.LeafUnitMetrics.GetSizePercentilesForTeam(units.LeafUnit, units.FirstDay, units.LastDay)),
-            units.LeafUnitMetrics.GetFeatureSizePercentilesInfoForTeam(units.LeafUnit, units.FirstDay, units.LastDay).Percentiles.Single(size => size.Percentile == 50).Value);
+            Median(units.Sizes.Percentiles(units.LeafUnit, units.FirstDay, units.LastDay)),
+            units.Sizes.PercentilesComparison(units.LeafUnit, units.FirstDay, units.LastDay).Percentiles.Single(size => size.Percentile == 50).Value);
 
         private (int Median, int MedianOfTheComparison) SizesOfTheUpperUnit() => (
-            Median(units.UpperUnitMetrics.GetSizePercentilesForPortfolio(units.UpperUnit, units.FirstDay, units.LastDay)),
-            units.UpperUnitMetrics.GetFeatureSizePercentilesInfoForPortfolio(units.UpperUnit, units.FirstDay, units.LastDay).Percentiles.Single(size => size.Percentile == 50).Value);
+            Median(units.Sizes.Percentiles(units.UpperUnit, units.FirstDay, units.LastDay)),
+            units.Sizes.PercentilesComparison(units.UpperUnit, units.FirstDay, units.LastDay).Percentiles.Single(size => size.Percentile == 50).Value);
 
         private static int Median(IEnumerable<PercentileValue> percentiles) => percentiles.Single(value => value.Percentile == 50).Value;
 
@@ -128,7 +128,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
     /// <summary>
     /// A leaf unit 3 and an upper unit 3 with the same settings, whose items have the same numbers, dates, state changes
-    /// and estimates, and the metrics services built on them, all remembering in one cache. The instance is in Zurich,
+    /// and estimates, and the classes that answer metrics from them, all remembering in one cache. The instance is in Zurich,
     /// one hour ahead of UTC, and it is 20 March 2026. The metrics are asked for 1 to 15 March; the 15 days before
     /// are also the baseline of the process behaviour charts. 6 March is a blackout day.
     /// </summary>
@@ -195,11 +195,13 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
         public DateTime LastDay { get; } = At(3, 15, 0);
 
-        public ITeamMetricsService LeafUnitMetrics => services.GetRequiredService<ITeamMetricsService>();
-
-        public IUpperUnitMetricsService UpperUnitMetrics => services.GetRequiredService<IUpperUnitMetricsService>();
-
         public IUnitMetrics Metrics => services.GetRequiredService<IUnitMetrics>();
+
+        public IUnitSizeMetrics Sizes => services.GetRequiredService<IUnitSizeMetrics>();
+
+        public ILeafUnitItems LeafUnitItems => services.GetRequiredService<ILeafUnitItems>();
+
+        public IUpperUnitItems UpperUnitItems => services.GetRequiredService<IUpperUnitItems>();
 
         /// <summary>The finished items per day the last forecast was made from.</summary>
         public string LastForecastFrom => forecaster.LastAskedWith;

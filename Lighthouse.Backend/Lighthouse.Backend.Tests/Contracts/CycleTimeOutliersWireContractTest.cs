@@ -12,7 +12,7 @@ namespace Lighthouse.Backend.Tests.Contracts
     /// <summary>
     /// What the Cycle Time scatterplot reads on the wire when it asks a Team for its outliers: the route, the status and
     /// the JSON names of the answer, with the status as a word, the limit as an unrounded number and the outliers as
-    /// Work Item ids. Which Work Items are outliers is asserted at the metrics service instead.
+    /// Work Item ids. Which Work Items are outliers is asserted below the host instead.
     /// </summary>
     public class CycleTimeOutliersWireContractTest : WireContractTest
     {
@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Tests.Contracts
             }
         }
 
-        /// <summary>The metrics services read the refresh settings, which a fresh database only has once the start-up seeder ran.</summary>
+        /// <summary>The metrics read the refresh settings, which a fresh database only has once the start-up seeder ran.</summary>
         private void GivenTheAppSettingsAsSeeded()
         {
             using var scope = NewScope();

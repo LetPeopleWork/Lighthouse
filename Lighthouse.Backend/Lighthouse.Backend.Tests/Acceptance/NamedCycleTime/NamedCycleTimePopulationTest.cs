@@ -226,13 +226,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.NamedCycleTime
                 using var scope = harness.NewScope();
                 if (kind == OwnerKind.Team)
                 {
-                    var teamAnswer = scope.ServiceProvider.GetRequiredService<ITeamMetricsService>()
-                        .GetCycleTimeDataForTeam(TheTeam(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease);
+                    var teamAnswer = scope.ServiceProvider.GetRequiredService<ILeafUnitItems>()
+                        .CycleTimeData(TheTeam(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease);
                     return [.. teamAnswer.Select(entry => Seen(entry.WorkItem.ReferenceId, entry.NamedCycleTimes))];
                 }
 
-                var portfolioAnswer = scope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>()
-                    .GetNamedCycleTimeDataForPortfolio(ThePortfolio(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease);
+                var portfolioAnswer = scope.ServiceProvider.GetRequiredService<IUpperUnitItems>()
+                    .CycleTimeData(ThePortfolio(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease);
                 return [.. portfolioAnswer.Select(entry => Seen(entry.Feature.ReferenceId, entry.NamedCycleTimes))];
             }
 
@@ -241,13 +241,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.NamedCycleTime
                 using var scope = harness.NewScope();
                 if (kind == OwnerKind.Team)
                 {
-                    return [.. scope.ServiceProvider.GetRequiredService<ITeamMetricsService>()
-                        .GetCycleTimeDataForTeam(TheTeam(scope), FirstOfNovember, LastOfNovember)
+                    return [.. scope.ServiceProvider.GetRequiredService<ILeafUnitItems>()
+                        .CycleTimeData(TheTeam(scope), FirstOfNovember, LastOfNovember)
                         .Select(entry => entry.WorkItem.ReferenceId)];
                 }
 
-                return [.. scope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>()
-                    .GetNamedCycleTimeDataForPortfolio(ThePortfolio(scope), FirstOfNovember, LastOfNovember)
+                return [.. scope.ServiceProvider.GetRequiredService<IUpperUnitItems>()
+                    .CycleTimeData(ThePortfolio(scope), FirstOfNovember, LastOfNovember)
                     .Select(entry => entry.Feature.ReferenceId)];
             }
 
@@ -255,10 +255,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.NamedCycleTime
             {
                 using var scope = harness.NewScope();
                 var percentiles = kind == OwnerKind.Team
-                    ? scope.ServiceProvider.GetRequiredService<ITeamMetricsService>()
-                        .GetNamedCycleTimePercentilesForTeam(TheTeam(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease)
-                    : scope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>()
-                        .GetNamedCycleTimePercentilesForPortfolio(ThePortfolio(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease);
+                    ? scope.ServiceProvider.GetRequiredService<IUnitMetrics>()
+                        .NamedCycleTimePercentiles(TheTeam(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease)
+                    : scope.ServiceProvider.GetRequiredService<IUnitMetrics>()
+                        .NamedCycleTimePercentiles(ThePortfolio(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease);
 
                 return [.. percentiles.Select(entry => (entry.Percentile, entry.Value))];
             }
@@ -267,10 +267,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.NamedCycleTime
             {
                 using var scope = harness.NewScope();
                 var widget = kind == OwnerKind.Team
-                    ? scope.ServiceProvider.GetRequiredService<ITeamMetricsService>()
-                        .GetCycleTimePercentilesInfoForTeam(TheTeam(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease)
-                    : scope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>()
-                        .GetCycleTimePercentilesInfoForPortfolio(ThePortfolio(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease);
+                    ? scope.ServiceProvider.GetRequiredService<IUnitMetrics>()
+                        .CycleTimePercentilesComparison(TheTeam(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease)
+                    : scope.ServiceProvider.GetRequiredService<IUnitMetrics>()
+                        .CycleTimePercentilesComparison(ThePortfolio(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease);
 
                 return [.. widget.Percentiles.Select(entry => (entry.Percentile, entry.Value))];
             }
@@ -279,10 +279,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.NamedCycleTime
             {
                 using var scope = harness.NewScope();
                 return kind == OwnerKind.Team
-                    ? scope.ServiceProvider.GetRequiredService<ITeamMetricsService>()
-                        .GetCycleTimeOutliers(TheTeam(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease)
-                    : scope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>()
-                        .GetCycleTimeOutliers(ThePortfolio(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease);
+                    ? scope.ServiceProvider.GetRequiredService<IUnitMetrics>()
+                        .CycleTimeOutliers(TheTeam(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease)
+                    : scope.ServiceProvider.GetRequiredService<IUnitMetrics>()
+                        .CycleTimeOutliers(ThePortfolio(scope), FirstOfNovember, LastOfNovember, AnalysisToReadyForRelease);
             }
 
             public static void ThenTheNamedItemsAre(IReadOnlyList<NamedCycleTimeSeen> answer, params ExpectedNamedCycleTime[] expected)

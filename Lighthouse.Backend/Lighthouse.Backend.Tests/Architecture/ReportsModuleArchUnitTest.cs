@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using System.Reflection;
 using System.Security.Claims;
@@ -114,8 +115,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             Classes().That().ImplementInterface(typeof(IReportMetric))
                 .Should().DependOnAny(typeof(IReportMetricSeries))
-                .AndShould().NotDependOnAny(typeof(ITeamMetricsService), typeof(IUpperUnitMetricsService), typeof(IUnitMetrics), typeof(IUnitThroughput), typeof(ILeafUnitItems), typeof(IUpperUnitItems))
-                .Because("a metric that reads the metrics services directly could not be tested with a faked series, and would bypass the one place Team and Portfolio differ.")
+                .AndShould().NotDependOnAny(typeof(IUnitMetrics), typeof(IUnitThroughput), typeof(ILeafUnitItems), typeof(IUpperUnitItems), typeof(IUnitSizeMetrics), typeof(IWorkOnFeatures), typeof(ISleRisk), typeof(ILeafUnitCreatedItems), typeof(ILeafUnitThroughputMetrics))
+                .Because("a metric that reads the metrics directly could not be tested with a faked series, and would bypass the one place the levels differ.")
                 .Check(Architecture);
         }
 
@@ -132,8 +133,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(adapters, Is.Not.Empty, "the rule exempts the series adapters; without one it guards nothing");
-                others.Should().NotDependOnAny(typeof(ITeamMetricsService), typeof(IUpperUnitMetricsService), typeof(IUnitMetrics), typeof(IUnitThroughput), typeof(ILeafUnitItems), typeof(IUpperUnitItems))
-                    .Because("the series adapters are the one seam between reports and the metrics services.")
+                others.Should().NotDependOnAny(typeof(IUnitMetrics), typeof(IUnitThroughput), typeof(ILeafUnitItems), typeof(IUpperUnitItems), typeof(IUnitSizeMetrics), typeof(IWorkOnFeatures), typeof(ISleRisk), typeof(ILeafUnitCreatedItems), typeof(ILeafUnitThroughputMetrics))
+                    .Because("the series adapters are the one seam between reports and the metrics.")
                     .Check(Architecture);
             }
         }

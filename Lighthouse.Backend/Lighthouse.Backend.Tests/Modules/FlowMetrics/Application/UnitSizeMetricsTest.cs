@@ -155,6 +155,14 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         [Test]
+        public void The_size_chart_of_an_upper_unit_without_Features_is_empty()
+        {
+            var chart = Sizes.ForSizeChart(new Portfolio { Id = 9, Name = "Upper unit 9" }, At(3, 1), At(3, 15));
+
+            Assert.That(chart, Is.Empty);
+        }
+
+        [Test]
         public void The_size_process_behaviour_chart_judges_the_closed_items_against_the_baseline_in_closing_order()
         {
             world.BaselineFromFebruary(world.UpperUnit);

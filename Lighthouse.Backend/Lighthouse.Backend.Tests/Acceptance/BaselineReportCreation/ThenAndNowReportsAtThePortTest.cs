@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -179,7 +180,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
             }
 
             workItems.Save().GetAwaiter().GetResult();
-            scope.ServiceProvider.GetRequiredService<ITeamMetricsService>().InvalidateTeamMetrics(owner);
+            scope.ServiceProvider.GetRequiredService<IUnitMetrics>().DropRemembered(owner);
         }
 
         /// <summary>
@@ -218,7 +219,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
             }
 
             workItems.Save().GetAwaiter().GetResult();
-            scope.ServiceProvider.GetRequiredService<ITeamMetricsService>().InvalidateTeamMetrics(owner);
+            scope.ServiceProvider.GetRequiredService<IUnitMetrics>().DropRemembered(owner);
         }
 
         /// <summary>Finished Features of a Portfolio, one per entry, as <see cref="TheTeamFinished"/> does for Work Items.</summary>
@@ -303,12 +304,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
         {
             using var scope = harness.NewScope();
             var owner = TheTeam(scope, team);
-            var metrics = scope.ServiceProvider.GetRequiredService<ITeamMetricsService>();
+            var metrics = scope.ServiceProvider.GetRequiredService<IUnitMetrics>();
+            var items = scope.ServiceProvider.GetRequiredService<ILeafUnitItems>();
             var from = start.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
             var to = end.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
 
-            var shown = metrics.GetCycleTimePercentilesForTeam(owner, from, to).Single(entry => entry.Percentile == percentile).Value;
-            return (shown, metrics.GetCycleTimeDataForTeam(owner, from, to).Count);
+            var shown = metrics.CycleTimePercentiles(owner, from, to).Single(entry => entry.Percentile == percentile).Value;
+            return (shown, items.CycleTimeData(owner, from, to).Count);
         }
 
         /// <summary>The Metrics tab's total age of the Team's work in progress on a day, read from the service it calls with the day the route binds.</summary>
@@ -316,7 +318,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
         {
             using var scope = harness.NewScope();
             var owner = TheTeam(scope, team);
-            return scope.ServiceProvider.GetRequiredService<ITeamMetricsService>().GetTotalWorkItemAge(owner, asOf.ToDateTime(TimeOnly.MinValue));
+            return scope.ServiceProvider.GetRequiredService<IUnitMetrics>().TotalWorkItemAge(owner, asOf.ToDateTime(TimeOnly.MinValue));
         }
 
         private static Team TheTeam(IServiceScope scope, ReportOwner team)

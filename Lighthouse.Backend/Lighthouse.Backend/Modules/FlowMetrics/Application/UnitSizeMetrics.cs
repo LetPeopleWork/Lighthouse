@@ -156,12 +156,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         private FeatureSizePercentilesInfoDto ComparisonWithThePeriodBefore(Unit unit, DateTime startDate, DateTime endDate)
         {
             var currentPercentiles = Percentiles(unit, startDate, endDate).ToList();
-            var periodDays = (endDate.Date - startDate.Date).Days + 1;
-            var previousEnd = startDate.AddDays(-1);
-            var previousStart = startDate.AddDays(-periodDays);
-            var previousPercentiles = Percentiles(unit, previousStart, previousEnd).ToList();
+            var before = PeriodComparison.PeriodBefore(startDate, endDate);
+            var previousPercentiles = Percentiles(unit, before.Start, before.End).ToList();
 
-            return PeriodComparison.BuildFeatureSizePercentilesInfoDto(currentPercentiles, previousPercentiles, currentStart: startDate, currentEnd: endDate, previousStart: previousStart, previousEnd: previousEnd);
+            return PeriodComparison.BuildFeatureSizePercentilesInfoDto(currentPercentiles, previousPercentiles, currentStart: startDate, currentEnd: endDate, previousStart: before.Start, previousEnd: before.End);
         }
     }
 }

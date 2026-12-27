@@ -93,7 +93,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             TheRealityCheckBesideItsController()
                 .Should().NotDependOnAny(Types().That().HaveFullNameMatching(RepositoryRecognition.RepositoryContracts))
                 .Because(
-                    "the sweep is handed the Team it checks and reads everything else through the metrics service. " +
+                    "the sweep is handed the Team it checks and reads everything else through the throughput port. " +
                     "A repository is a Save away from writing a Team setting, which the check must never do.")
                 .Check(Architecture);
         }
@@ -126,7 +126,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             TheRealityCheck()
                 .Should().NotDependOnAny(Types().That().ResideInNamespaceMatching(PersistencePattern))
-                .Because("the check writes nothing, and reading around the metrics service would also skip its cache")
+                .Because("the check writes nothing, and reading around the throughput port would also skip its cache")
                 .Check(Architecture);
         }
 

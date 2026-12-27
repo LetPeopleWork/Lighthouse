@@ -214,7 +214,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 CycleTimeDefinitions = TwoMeasures(),
             };
 
-            private readonly TeamMetricsService subject;
+            private readonly UnitAnswers subject;
 
             public TeamWithReleaseWorkflow()
             {
@@ -231,7 +231,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                     WorkItemTransitions = transitionRepository.Object,
                     Features = featureRepository.Object,
                     Clock = FifthOfDecember,
-                }.ForLeafUnits();
+                }.OverOneMemory();
             }
 
             public void AnItemWent(int id, string reference, params (string State, DateTime On)[] journey)
@@ -241,16 +241,16 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             }
 
             public IReadOnlyList<string> NamedCycleTimeData(DateTime startDate, DateTime endDate)
-                => [.. subject.GetCycleTimeDataForTeam(team, startDate, endDate, AnalysisToReadyForRelease).Select(entry => entry.WorkItem.ReferenceId)];
+                => [.. subject.LeafUnitItems.CycleTimeData(team, startDate, endDate, AnalysisToReadyForRelease).Select(entry => entry.WorkItem.ReferenceId)];
 
             public IReadOnlyList<string> DefaultCycleTimeData(DateTime startDate, DateTime endDate)
-                => [.. subject.GetCycleTimeDataForTeam(team, startDate, endDate).Select(entry => entry.WorkItem.ReferenceId)];
+                => [.. subject.LeafUnitItems.CycleTimeData(team, startDate, endDate).Select(entry => entry.WorkItem.ReferenceId)];
 
             public CycleTimePercentilesInfoDto PercentilesWidget(DateTime startDate, DateTime endDate, int? definitionId)
-                => subject.GetCycleTimePercentilesInfoForTeam(team, startDate, endDate, definitionId);
+                => subject.Metrics.CycleTimePercentilesComparison(team, startDate, endDate, definitionId);
 
             public OutlierVerdict Outliers(DateTime startDate, DateTime endDate, int? definitionId)
-                => subject.GetCycleTimeOutliers(team, startDate, endDate, definitionId);
+                => subject.Metrics.CycleTimeOutliers(team, startDate, endDate, definitionId);
         }
 
         private sealed class PortfolioWithReleaseWorkflow
@@ -268,7 +268,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 CycleTimeDefinitions = TwoMeasures(),
             };
 
-            private readonly UpperUnitMetricsService subject;
+            private readonly UnitAnswers subject;
 
             public PortfolioWithReleaseWorkflow()
             {
@@ -282,7 +282,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                     Features = featureRepository.Object,
                     FeatureTransitions = transitionRepository.Object,
                     Clock = FifthOfDecember,
-                }.ForUpperUnits();
+                }.OverOneMemory();
             }
 
             public void AFeatureWent(int id, params (string State, DateTime On)[] journey)
@@ -294,10 +294,10 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             }
 
             public CycleTimePercentilesInfoDto PercentilesWidget(DateTime startDate, DateTime endDate, int? definitionId)
-                => subject.GetCycleTimePercentilesInfoForPortfolio(portfolio, startDate, endDate, definitionId);
+                => subject.Metrics.CycleTimePercentilesComparison(portfolio, startDate, endDate, definitionId);
 
             public OutlierVerdict Outliers(DateTime startDate, DateTime endDate, int? definitionId)
-                => subject.GetCycleTimeOutliers(portfolio, startDate, endDate, definitionId);
+                => subject.Metrics.CycleTimeOutliers(portfolio, startDate, endDate, definitionId);
         }
     }
 }

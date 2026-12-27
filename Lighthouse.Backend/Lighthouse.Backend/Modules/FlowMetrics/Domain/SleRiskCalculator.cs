@@ -19,7 +19,7 @@
         /// <paramref name="targetRangeInDays"/>.
         ///
         /// Both integers must be positive and the caller is expected to have established that: the
-        /// service returns early for a team with no target and filters out items that have not
+        /// caller returns early for a unit with no target and filters out items that have not
         /// started, exactly as the age-percentile read does.
         /// </summary>
         public static int For(int ageInDays, int targetRangeInDays, IReadOnlyList<int> closedCycleTimes)
@@ -38,7 +38,7 @@
 
             var comparableItems = FinishedItemsStillOpenAtThisAge(ageInDays, closedCycleTimes);
 
-            // Nothing the team finished ever ran this long, and the item is still inside its target.
+            // Nothing the unit finished ever ran this long, and the item is still inside its target.
             // A share of an empty set is undefined, so this is a choice rather than arithmetic: zero
             // is the least wrong total answer, because the item can still meet the target and a
             // hundred would say it cannot. The cost is that a thin history reads as a cliff - zero
@@ -57,7 +57,7 @@
         }
 
         /// <summary>
-        /// How much of the team's finished work was still open at <paramref name="ageInDays"/>. This is
+        /// How much of the unit's finished work was still open at <paramref name="ageInDays"/>. This is
         /// a fact about the history, not about how any risk was derived, which is what lets one number
         /// be true beside every answer <see cref="For"/> can give.
         ///

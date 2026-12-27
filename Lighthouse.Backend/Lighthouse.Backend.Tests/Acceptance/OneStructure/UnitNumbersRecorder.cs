@@ -186,25 +186,27 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             foreach (var team in services.GetRequiredService<IRepository<Team>>().GetAll().OrderBy(team => team.Id).ToList())
             {
                 var unit = $"Team {team.Id} {team.Name}";
-                var metrics = services.GetRequiredService<ITeamMetricsService>();
+                var metrics = services.GetRequiredService<IUnitMetrics>();
+                var throughputs = services.GetRequiredService<IUnitThroughput>();
                 var items = services.GetRequiredService<IWorkItemRepository>().ItemsOfTeam(team.Id).ToList();
 
                 CountsByType(lines, unit, items.Select(item => item.Type));
-                lines[$"{unit} | throughput over 90 days"] = $"{metrics.GetThroughputForTeam(team, windowStart, windowEnd).Total}";
-                lines[$"{unit} | total Work Item Age"] = $"{metrics.GetTotalWorkItemAge(team, windowEnd)}";
-                lines[$"{unit} | Work Item Age percentiles"] = Percentiles(metrics.GetWorkItemAgePercentilesForTeam(team, windowEnd));
+                lines[$"{unit} | throughput over 90 days"] = $"{throughputs.Of(team, windowStart, windowEnd).Total}";
+                lines[$"{unit} | total Work Item Age"] = $"{metrics.TotalWorkItemAge(team, windowEnd)}";
+                lines[$"{unit} | Work Item Age percentiles"] = Percentiles(metrics.WorkItemAgePercentiles(team, windowEnd));
             }
 
             foreach (var portfolio in services.GetRequiredService<IRepository<Portfolio>>().GetAll().OrderBy(portfolio => portfolio.Id).ToList())
             {
                 var unit = $"Portfolio {portfolio.Id} {portfolio.Name}";
-                var metrics = services.GetRequiredService<IUpperUnitMetricsService>();
+                var metrics = services.GetRequiredService<IUnitMetrics>();
+                var throughputs = services.GetRequiredService<IUnitThroughput>();
 
                 var features = services.GetRequiredService<IFeatureRepository>().EveryFeatureOfPortfolio(portfolio.Id);
                 CountsByType(lines, unit, features.Select(feature => feature.Type));
-                lines[$"{unit} | throughput over 90 days"] = $"{metrics.GetThroughputForPortfolio(portfolio, windowStart, windowEnd).Total}";
-                lines[$"{unit} | total Work Item Age"] = $"{metrics.GetTotalWorkItemAge(portfolio, windowEnd)}";
-                lines[$"{unit} | Work Item Age percentiles"] = Percentiles(metrics.GetWorkItemAgePercentilesForPortfolio(portfolio, windowEnd));
+                lines[$"{unit} | throughput over 90 days"] = $"{throughputs.Of(portfolio, windowStart, windowEnd).Total}";
+                lines[$"{unit} | total Work Item Age"] = $"{metrics.TotalWorkItemAge(portfolio, windowEnd)}";
+                lines[$"{unit} | Work Item Age percentiles"] = Percentiles(metrics.WorkItemAgePercentiles(portfolio, windowEnd));
 
                 var forecasts = services.GetRequiredService<IItemForecastReader>()
                     .ForecastsOf([.. features.Select(feature => feature.Id)], ForecastParts.Completion).GetAwaiter().GetResult();

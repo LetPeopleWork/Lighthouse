@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using System.Net;
 using System.Text.Json;
 using Lighthouse.Backend.Models;
@@ -115,10 +116,10 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 using (var teardownScope = factory.Services.CreateScope())
                 {
                     var dbContext = teardownScope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Data.LighthouseAppContext>();
-                    var upperUnitMetricsService = teardownScope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>();
+                    var unitMetrics = teardownScope.ServiceProvider.GetRequiredService<IUnitMetrics>();
                     foreach (var portfolio in dbContext.Portfolios.ToList())
                     {
-                        upperUnitMetricsService.InvalidateUnitMetrics(portfolio);
+                        unitMetrics.DropRemembered(portfolio);
                     }
 
                     await dbContext.Database.EnsureDeletedAsync();

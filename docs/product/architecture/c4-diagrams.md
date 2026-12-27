@@ -1,5 +1,11 @@
 # C4 Architecture Diagrams — rbac-enhancements
 
+> **Names in the feature sections below are those of their time.** `ITeamMetricsService`, `IUpperUnitMetricsService`
+> (earlier `IPortfolioMetricsService`) and their classes no longer exist. One set of classes serves a unit of any
+> level: `UnitMetrics`, `UnitThroughput`, `UnitSizeMetrics`, `LeafUnitItems` / `UpperUnitItems` and, for what only a
+> leaf unit has, `SleRisk`, `WorkOnFeatures`, `LeafUnitCreatedItems` and `LeafUnitThroughputMetrics`, each behind
+> the interface of the same name. See `adr-302-one-metrics-service-serves-every-unit.md`.
+
 Feature: rbac-enhancements
 Wave: DESIGN
 Date: 2026-05-10

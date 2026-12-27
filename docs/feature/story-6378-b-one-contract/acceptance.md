@@ -2075,6 +2075,456 @@ None.
 
 None.
 
+### S4
+
+##### Covers
+
+P2
+
+```text
+Read the types of the compiled production code
+```
+
+```text
+Neither of the two metrics services per level exists, nor its contract; fails before the deletion, passes after it
+```
+
+```text
+A maintainer finds one contract per subject that serves a unit of any level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsServicesAreComposedArchUnitTest\.cs
+
+TheMetricsBaseClassAndTheServicesPerLevel\_DoNotExist
+
+```text
+A service per level comes back under another name
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P1
+
+```text
+Ask a metric of a leaf unit and of an upper unit that have the same number
+```
+
+```text
+Each gets and keeps its own answer; green before and after the deletion
+```
+
+```text
+Nobody is shown the numbers of another unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitMetricsCachesTest\.cs
+
+Units\_on\_two\_levels\_with\_the\_same\_number\_each\_get\_their\_own\_answer
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Ask a metric just before and once the refresh interval of the unit's level is over
+```
+
+```text
+Remembered just before, calculated again once over, on each level; green before and after
+```
+
+```text
+A number is as fresh as the level of the unit promises
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitMetricsCachesTest\.cs
+
+An\_answer\_is\_remembered\_until\_the\_refresh\_interval\_of\_the\_unit\_s\_own\_level\_is\_over
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Ask a metric twice, then drop the metrics of the unit and ask again
+```
+
+```text
+The second answer is the remembered one and the one after dropping is new; green before and after
+```
+
+```text
+Asking again shows the same number until the unit is refreshed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitMetricsTest\.cs
+
+A\_metric\_is\_remembered\_until\_the\_metrics\_of\_its\_unit\_are\_dropped
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Ask a metric for one range of dates and then for a second one
+```
+
+```text
+The second range gets its own answer; green before and after
+```
+
+```text
+Changing the dates shows the numbers of the new dates
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitMetricsTest\.cs
+
+A\_metric\_asked\_for\_other\_dates\_is\_not\_the\_one\_remembered\_for\_the\_first\_dates
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Ask the default Cycle Time and a named one
+```
+
+```text
+Each is remembered apart from the other and from other dates; green before and after
+```
+
+```text
+A named Cycle Time never shows the default numbers
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/NamedCycleTimeAnswerTest\.cs
+
+A\_named\_answer\_is\_remembered\_apart\_from\_the\_default\_answer\_and\_from\_other\_dates
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+Ask the sizes of an upper unit, add items, ask again, drop the metrics of the unit and ask again
+```
+
+```text
+The same answer until dropped, then the new one; green before and after
+```
+
+```text
+Sizes of an upper unit change when it is refreshed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitSizeMetricsTest\.cs
+
+The\_sizes\_of\_an\_upper\_unit\_are\_remembered\_until\_the\_unit\_is\_dropped
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+Ask the sizes of a leaf unit, add items and ask again
+```
+
+```text
+The new items are in the second answer; green before and after
+```
+
+```text
+Sizes of a leaf unit are current on every question
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitSizeMetricsTest\.cs
+
+The\_sizes\_of\_a\_leaf\_unit\_are\_read\_anew\_on\_every\_question
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+Run a forecast backtest of a leaf unit with a filter, without saying whether to apply it
+```
+
+```text
+The throughput without blackout days is asked for with the filter setting of the unit; green before and after
+```
+
+```text
+A backtest follows the throughput filter of the unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastFilterBacktestIntegrationTest\.cs
+
+Backtest\_PremiumTenantTeamWithFilterApplyOverrideOmitted\_DefaultsToFilteredViaTeamSetting
+
+```text
+Another caller in Forecasting asks without the setting
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+Ask the throughput of a leaf unit with a filter, skipping, respecting and applying it
+```
+
+```text
+Each choice counts what it names, with and without blackout days; green before and after
+```
+
+```text
+The filter setting of a unit decides what is counted
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/UnitItemsTest\.cs
+
+The\_filter\_setting\_of\_a\_leaf\_unit\_is\_respected\_applied\_or\_skipped\_as\_asked
+
+```text
+A caller passes no choice at all, which applies no filter
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Ask the predictability score of a leaf unit with and without a filter, respecting the setting of the unit
+```
+
+```text
+Without a filter every item counts and with one the setting is followed; green before and after
+```
+
+```text
+A unit without a filter sees all its finished items
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/LeafUnitThroughputMetricsTest\.cs
+
+The\_predictability\_score\_leaves\_out\_blackout\_days\_and\_filters\_as\_the\_mode\_says
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+Ask which process behaviour charts of a leaf unit and of an upper unit are recorded
+```
+
+```text
+Five for a leaf unit, the same five and feature size for an upper unit; green before and after
+```
+
+```text
+The history over time keeps the same charts
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/PercentileFamiliesTest\.cs
+
+A\_unit\_records\_the\_process\_behaviour\_families\_of\_its\_level\_over\_its\_own\_lookback
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Record the percentiles of a unit of each level
+```
+
+```text
+Cycle Time and Work Item Age percentiles of its own items; green before and after
+```
+
+```text
+The history over time shows the percentiles of the unit itself
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/PercentileFamiliesTest\.cs
+
+A\_unit\_records\_the\_Cycle\_Time\_and\_Work\_Item\_Age\_percentiles\_of\_its\_own\_items
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Read the days behind within SLE for a unit of each level
+```
+
+```text
+The days each item of the unit took, in the time zone of the instance; green before and after
+```
+
+```text
+The share within SLE is counted as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/PercentileFamiliesTest\.cs
+
+Within\_SLE\_reads\_the\_days\_each\_item\_of\_the\_unit\_took\_in\_the\_instance\_time\_zone
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Record a day live and fill the same day in later
+```
+
+```text
+Both hold the same limits; green before and after
+```
+
+```text
+A day filled in later reads like a watched one
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ProcessBehaviorSnapshotWriterTest\.cs
+
+ADayFilledInAfterwards\_ReadsTheSameAsWhenItWasWatched
+
+None.
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
@@ -2199,26 +2649,6 @@ no
 
 None.
 
-#### E7
-
-##### Promises
-
-P4
-
-```text
-After a change of the blackout days, the remembered metrics of a unit are dropped and its history over time is recorded, for units on every level.
-```
-
-```text
-A named backend test selection asserts this; a passing test shows the assertion holds, not that a user sees the same result for every blackout change.
-```
-
-yes
-
-no
-
-None.
-
 #### E8
 
 ##### Promises
@@ -2249,4 +2679,100 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+metrics-answers-compare base d5b62805f vs candidate 56dfd8089 (probe): IDENTICAL 366 responses and 3 snapshot tables; teams 1,4,5 and portfolios 1,4,5; window 2026-07-20..2026-10-17; 3 rounds settled; same database source hashes both sides.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+forecast-answers-compare base d5b62805f vs candidate 56dfd8089 (probe): VERDICT IDENTICAL, all 147 forecast answers over 10 scenarios match (backtest 17, deliveries 9, feature-list 26, features 10, item-creation-prediction 17, manual-how-many 17, manual-when-and-how-many 17, manual-when-filtered 17, reality-check 17; 0 different).
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+E3 probe backend-tests MetricsServicesAreComposed (log scratchpad/exam2/E3-services-composed.log, exit=0): Total tests 6, Passed 6, Failed 0. Named passes: TheMetricsBaseClassAndTheServicesPerLevel_DoNotExist; OnlyUnitMetrics_CallsTheStateTimeCalculatorsAndTheForecastScore; OnlyTheMetricsCache_ReadsOrWritesTheProcessWideCacheInFlowMetrics; TheFlowMetricsApplication_IsHandedItsServices_InsteadOfFetchingThemFromTheServiceProvider; two TheRulePattern_KeepsItsDeclaredRole rows.
+```
+
+```text
+E3/E5 probe architecture-rules (log scratchpad/exam2/E3E5-architecture-rules.log, exit=0): Total tests 3098, Passed 3098. Totals only; no per-rule names printed. Rule rows named in the log include TrackerIntegration_ReachesNoOtherContext and TheRulePattern rows; no failing rule.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+backend-tests UnitSizeMetricsTest (probe): 17 of 17 passed. Named: leaf unit counts its own share, reads sizes anew each question; leaf never sees upper unit sizes with its number; upper unit sizes remembered until dropped; item-size chart and process behaviour chart cases.
+```
+
+```text
+backend-tests LeafUnitCreatedItemsTest 4/4, WorkOnFeaturesTest 9/9, LeafUnitThroughputMetricsTest 10/10 (score per filter mode from same memory; blackout days left out), SleRiskTest 8/8 (risk from forecast window; next day not answered from memory; no target gives no risks): all passed.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+E3 probe backend-tests MetricsServicesAreComposed (log scratchpad/exam2/E3-services-composed.log, exit=0): Total tests 6, Passed 6, Failed 0. Named passes: TheMetricsBaseClassAndTheServicesPerLevel_DoNotExist; OnlyUnitMetrics_CallsTheStateTimeCalculatorsAndTheForecastScore; OnlyTheMetricsCache_ReadsOrWritesTheProcessWideCacheInFlowMetrics; TheFlowMetricsApplication_IsHandedItsServices_InsteadOfFetchingThemFromTheServiceProvider; two TheRulePattern_KeepsItsDeclaredRole rows.
+```
+
+```text
+E3/E5 probe architecture-rules (log scratchpad/exam2/E3E5-architecture-rules.log, exit=0): Total tests 3098, Passed 3098. Totals only; no per-rule names printed. Rule rows named in the log include TrackerIntegration_ReachesNoOtherContext and TheRulePattern rows; no failing rule.
+```
+
+```text
+E5 probe backend-tests UnitMetricsTest (log scratchpad/exam2/E5a-unitmetrics.log, exit=0): Total tests 297, Passed 297, Failed 0. Every metric case runs on both levels: 144 case rows name Leaf and 144 name Upper, e.g. Items_with_the_same_dates_and_state_changes_give_the_same_numbers_on_both_levels(work item age percentiles, Leaf) and (..., Upper); A_metric_asked_for_other_dates_is_not_the_one_remembered_for_the_first_dates(throughput process behaviour chart, Leaf|Upper, ...). No case refuses a level.
+```
+
+```text
+E5 probe backend-tests MetricsControllersHoldOnlyHttpConcerns (log scratchpad/exam2/E5c-controllers.log, exit=0): Total tests 10, Passed 10, Failed 0. Named passes include EveryMetricsControllerGathersFeatureForecastsThroughTheFeatureForecastContext, NeitherMetricsControllerReadsStoredForecastsOrBlackoutDaysItself, TheTeamControllerChoosesNoThroughputFilterModeItself, OnlyTheOverTimeHistoryReadsTheOverTimeSeriesPorts.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+refresh-answers-compare base d5b62805f vs candidate 56dfd8089 (probe): VERDICT IDENTICAL, all 403 refresh answers over 10 scenarios match (blocked-count-history, in-progress, finished, work-items 211, parent-placement 2600; 0 different).
+```
+
+```text
+refresh-reactions-compare base vs candidate (probe): IDENTICAL for 3 observable reactions: team refresh runs and is recorded in refresh history; changed download refreshes connection Teams; deleted Team leaves no refresh history. Four blocked-period reactions (Work Item/Feature becomes or stops being blocked) NOT OBSERVABLE on either side.
+```
+
+```text
+backend-tests ReactionsFollowTheLevelOfTheirUnitTest (probe): 8 of 8 passed. Passed test A_change_of_the_blackout_days_drops_what_was_remembered_of_every_unit_and_records_nothing: after blackout change remembered metrics dropped for every unit and no history recorded. Refresh tests passed for leaf and upper: refresh drops remembered metrics of refreshed unit and units above; refresh records history of refreshed unit only.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+backend-tests ReactionsFollowTheLevelOfTheirUnitTest (probe): 8 of 8 passed. Passed test A_change_of_the_blackout_days_drops_what_was_remembered_of_every_unit_and_records_nothing: after blackout change remembered metrics dropped for every unit and no history recorded. Refresh tests passed for leaf and upper: refresh drops remembered metrics of refreshed unit and units above; refresh records history of refreshed unit only.
+```

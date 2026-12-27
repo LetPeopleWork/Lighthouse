@@ -26,7 +26,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                     "a Team's forecast filter is applied in one place, so every forecast and every metric that respects " +
                     "the filter counts the same work items: only UnitThroughput, ForecastThroughput and " +
                     "ForecastFilterRuleService may call " +
-                    "Filter on IThroughputFilter or IForecastFilterRuleService. Ask IUnitThroughput inside Flow metrics, ITeamMetricsService.GetThroughputForTeam " +
+                    "Filter on IThroughputFilter or IForecastFilterRuleService. Ask IUnitThroughput " +
                     "or IForecastThroughput.StatusOf for the filtered throughput instead of filtering work items yourself.")
                 .Check(Architecture);
         }

@@ -28,7 +28,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Domain
             double current, double previous, string direction, string currentText, string previousText, string delta)
         {
             var info = PeriodComparison.BuildPredictabilityScoreInfoDto(
-                current, previous, CurrentStart, CurrentEnd, PreviousStart, PreviousEnd);
+                new PeriodScore(current, HasThroughput: true), new PeriodScore(previous, HasThroughput: true),
+                CurrentStart, CurrentEnd, PreviousStart, PreviousEnd);
 
             using (Assert.EnterMultipleScope())
             {

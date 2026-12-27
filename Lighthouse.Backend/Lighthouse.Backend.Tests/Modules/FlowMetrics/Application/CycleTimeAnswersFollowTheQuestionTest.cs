@@ -40,8 +40,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private string ListOf(UnitLevel level, DateTime from, DateTime to, int? definition)
         {
             var items = level == UnitLevel.Leaf
-                ? units.LeafUnitMetrics.GetCycleTimeDataForTeam(units.LeafUnit, from, to, definition).Select(entry => entry.WorkItem.Id)
-                : units.UpperUnitMetrics.GetNamedCycleTimeDataForPortfolio(units.UpperUnit, from, to, definition).Select(entry => entry.Feature.Id);
+                ? units.LeafUnitItems.CycleTimeData(units.LeafUnit, from, to, definition).Select(entry => entry.WorkItem.Id)
+                : units.UpperUnitItems.CycleTimeData(units.UpperUnit, from, to, definition).Select(entry => entry.Feature.Id);
 
             return string.Join(", ", items.Order());
         }

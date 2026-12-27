@@ -552,7 +552,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 }
                 catch (InvalidOperationException problem)
                 {
-                    Assert.Fail($"WHAT: the capability could not be composed: {problem.Message} WHY: it may use only the blocked spell reads of both kinds, the captured counts, the blocked rule, the leaf and upper metrics services, the work items, the clock and logging. HOW: depend on nothing else.");
+                    Assert.Fail($"WHAT: the capability could not be composed: {problem.Message} WHY: it may use only the blocked spell reads of both kinds, the captured counts, the blocked rule, the leaf and upper unit items, the work items, the clock and logging. HOW: depend on nothing else.");
                     throw;
                 }
             }

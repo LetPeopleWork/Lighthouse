@@ -11,7 +11,7 @@ namespace Lighthouse.Backend.Tests.Contracts
     /// <summary>
     /// What the Cycle Time scatterplot reads on the wire when a Team's process behaviour chart has no limits for the
     /// range: the status as the word NoLimits, a null limit and an empty list of outlier ids. When there are no limits
-    /// is asserted at the metrics service instead.
+    /// is asserted below the host instead.
     /// </summary>
     public class CycleTimeOutliersNoLimitsWireContractTest : WireContractTest
     {

@@ -67,3 +67,26 @@ files: 83.13 %. On the lines B3 changed: 9 of 9 caught (100 %).
 proves it now and found none missing.
 
 **Answers:** `metrics-answers-compare e36b25396 dda0b51bf` is identical, 366 responses and 3 snapshot tables. Only tests and records changed after it.
+
+## B4: the two old services go
+
+B4 only deletes product code, so there is no changed line to mutate. The question here was another one: did 154 deleted test methods take a check
+with them? So the same 25 files of Flow metrics were mutated twice on 2026-12-26, with the same config apart from the test classes: at `c8bcfb037`
+with the old tests (`stryker.6378-b4-old.backend.json`, 96.57 %) and at `1b1ffec48` without them (`stryker.6378-b4-new.backend.json`, 96.39 %).
+581 mutants, 10 min 30 s each.
+
+- One mutant was caught by the old tests only: a Feature of size 0 counted towards the baseline of the size process behaviour chart.
+- The review found one more that no mutator makes: a leaf unit without work has no forecast candidates.
+- `d204be1f2` closed both, and two empty cases the review doubted. Each new test failed for a break made by hand.
+- Stryker was not run again for them.
+
+**Answers:** `metrics-answers-compare 7b28e4781 9cd601989` is identical, 366 responses and 3 snapshot tables. Only tests and records changed after it.
+
+## Test files outside the declared oracles
+
+These are unit tests of B1 that no slice declares as oracle or support, on purpose:
+
+- `UnitSizeMetricsPeriodBeforeTest`: rules of the size comparison, moved down from host-starting classes (`6378ef06b`).
+- `UnitSizeMetricsProcessBehaviourTest`, `WorkOnFeaturesSharedBetweenUnitsTest`: written to kill mutants of B1 (`72d7eef97`).
+
+`ProcessBehaviourChartsTest`, `EstimationChartsTest` and `ChartTestData` belong to part A, where they are declared.

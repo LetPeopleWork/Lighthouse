@@ -8,6 +8,14 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
     /// </summary>
     public static class PeriodComparison
     {
+        /// <summary>The period before: as many days as the given one, ending the day before it starts.</summary>
+        public static (DateTime Start, DateTime End, int Days) PeriodBefore(DateTime startDate, DateTime endDate)
+        {
+            var days = (endDate.Date - startDate.Date).Days + 1;
+
+            return (startDate.AddDays(-days), startDate.AddDays(-1), days);
+        }
+
         public static ThroughputInfoDto BuildThroughputInfoDto(
             int currentTotal,
             int previousTotal,
@@ -84,14 +92,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
                 "Total Work Item Age", currentAge, previousAge, $"{asOfDate:yyyy-MM-dd}", $"{previousDate:yyyy-MM-dd}");
             return new TotalWorkItemAgeInfoDto(currentAge, comparison);
         }
-
-        public static PredictabilityScoreInfoDto BuildPredictabilityScoreInfoDto(
-            double currentScore, double previousScore,
-            DateTime currentStart, DateTime currentEnd,
-            DateTime previousStart, DateTime previousEnd)
-            => BuildPredictabilityScoreInfoDto(
-                new PeriodScore(currentScore, HasThroughput: true), new PeriodScore(previousScore, HasThroughput: true),
-                currentStart, currentEnd, previousStart, previousEnd);
 
         public static PredictabilityScoreInfoDto BuildPredictabilityScoreInfoDto(
             PeriodScore current, PeriodScore previous,

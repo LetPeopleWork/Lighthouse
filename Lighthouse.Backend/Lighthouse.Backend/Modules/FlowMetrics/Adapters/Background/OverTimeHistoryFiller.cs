@@ -212,7 +212,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.Background
                 // Working a day out warms the shared metrics cache under the same (owner, window) keys
                 // the widgets read. Leaving those entries behind would serve the UI values computed for
                 // a day that is not the one it is asking about. Once per pass and for the whole owner:
-                // the metrics services evict by owner and nothing finer, so the live entries go with
+                // cached metrics are dropped per owner and nothing finer, so the live entries go with
                 // the historical ones, and the dashboard pays one recompute for a pass nobody asked it
                 // for. That is the accepted price of not adding a per-key eviction for this - and a pass
                 // that worked out no day read nothing, so it does not pay it.

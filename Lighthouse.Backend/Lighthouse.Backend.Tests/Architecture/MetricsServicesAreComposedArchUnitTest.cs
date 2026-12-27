@@ -7,9 +7,9 @@ using Mono.Cecil.Cil;
 namespace Lighthouse.Backend.Tests.Architecture
 {
     /// <summary>
-    /// The metrics services are handed the parts they need; the base class they once shared is gone. What a service
-    /// needs is named in its constructor, never fetched from the service provider, one class alone decides how metrics
-    /// are remembered, and one class alone computes a metric, for a unit on any level.
+    /// Metrics are answered by classes with one subject each, for a unit on any level. What a class needs is named in its
+    /// constructor, never fetched from the service provider, one class alone decides how metrics are remembered, and one
+    /// class alone computes a metric.
     /// </summary>
     [TestFixture]
     public class MetricsServicesAreComposedArchUnitTest
@@ -19,8 +19,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         private const string FlowMetrics = @"^Lighthouse\.Backend\.Modules\.FlowMetrics(\.|$)";
 
         private const string Everywhere = ".*";
-
-        private const string TheFormerBaseClass = "BaseMetricsService";
 
         // It runs long after the request that asked for it, in a scope of its own, and takes its services from there.
         private static readonly string[] TypesThatFetchTheirOwnServices = [typeof(OverTimeFillTarget).FullName!];
@@ -45,15 +43,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         ];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(UnitMetricsCaches).Assembly));
-
-        [Test]
-        public void TheMetricsBaseClass_DoesNotExist()
-        {
-            Assert.That(
-                ProductionModule.Value.GetTypes().Where(type => type.Name == TheFormerBaseClass).Select(type => type.FullName),
-                Is.Empty,
-                "Put what the metrics services share on a class of its own that they are handed, instead of on a base class.");
-        }
 
         [Test]
         public void TheFlowMetricsApplication_IsHandedItsServices_InsteadOfFetchingThemFromTheServiceProvider()

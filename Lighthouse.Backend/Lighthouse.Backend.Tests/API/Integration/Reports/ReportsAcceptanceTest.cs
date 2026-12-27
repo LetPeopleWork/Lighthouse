@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using System.Globalization;
 using System.Net;
 using System.Text;
@@ -298,7 +299,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             }
 
             workItems.Save().GetAwaiter().GetResult();
-            scope.ServiceProvider.GetRequiredService<ITeamMetricsService>().InvalidateTeamMetrics(owner);
+            scope.ServiceProvider.GetRequiredService<IUnitMetrics>().DropRemembered(owner);
         }
 
         /// <summary>

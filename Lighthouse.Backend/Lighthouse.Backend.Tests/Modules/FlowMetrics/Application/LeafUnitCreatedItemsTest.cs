@@ -40,6 +40,18 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         [Test]
+        public void Dates_in_which_nothing_was_created_still_have_every_day()
+        {
+            var stories = Created(["Story"], At(3, 2), At(3, 10));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(stories.Total, Is.Zero);
+                Assert.That(Written(stories), Is.EqualTo("0 0 0 0 0 0 0 0 0"), "One item was created the day before and one the day after.");
+            }
+        }
+
+        [Test]
         public void The_created_items_are_remembered_until_the_unit_is_dropped()
         {
             var before = Written(Created(["Story"], At(3, 1), At(3, 4)));

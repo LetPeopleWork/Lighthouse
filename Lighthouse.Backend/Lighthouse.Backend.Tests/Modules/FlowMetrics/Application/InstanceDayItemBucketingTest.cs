@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -32,8 +33,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private List<Feature> features;
         private Team team;
         private Portfolio portfolio;
-        private TeamMetricsService teamMetrics;
-        private UpperUnitMetricsService portfolioMetrics;
+        private UnitAnswers leafUnits;
+        private UnitAnswers upperUnits;
 
         [SetUp]
         public void Setup()
@@ -44,15 +45,15 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             team = new Team { Id = 1, Name = "Zurich Team", ThroughputHistory = 30 };
             portfolio = new Portfolio { Id = 1, Name = "Zurich Portfolio" };
 
-            teamMetrics = BuildTeamMetricsService();
-            portfolioMetrics = BuildPortfolioMetricsService();
+            leafUnits = BuildLeafUnitAnswers();
+            upperUnits = BuildUpperUnitAnswers();
         }
 
         [TearDown]
         public void TearDown()
         {
-            teamMetrics.InvalidateTeamMetrics(team);
-            portfolioMetrics.InvalidateUnitMetrics(portfolio);
+            leafUnits.Metrics.DropRemembered(team);
+            upperUnits.Metrics.DropRemembered(portfolio);
         }
 
         [Test]
@@ -60,7 +61,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             AddClosedWorkItem(LateEveningUtc);
 
-            var throughput = teamMetrics.GetThroughputForTeam(team, Jul27, Jul28);
+            var throughput = leafUnits.Throughput.Of(team, Jul27, Jul28);
 
             using (Assert.EnterMultipleScope())
             {
@@ -76,9 +77,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             AddClosedWorkItem(LateEveningUtc);
 
-            var earlierWindow = teamMetrics.GetThroughputForTeam(team, Jul21, Jul27);
-            teamMetrics.InvalidateTeamMetrics(team);
-            var laterWindow = teamMetrics.GetThroughputForTeam(team, Jul28, Aug03);
+            var earlierWindow = leafUnits.Throughput.Of(team, Jul21, Jul27);
+            leafUnits.Metrics.DropRemembered(team);
+            var laterWindow = leafUnits.Throughput.Of(team, Jul28, Aug03);
 
             var totalAcrossBothWindows = earlierWindow.Total + laterWindow.Total;
 
@@ -97,8 +98,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(teamMetrics.GetClosedItemsForTeam(team, Jul27, Jul27), Is.Empty);
-                Assert.That(teamMetrics.GetClosedItemsForTeam(team, Jul28, Jul28), Has.Exactly(1).Items);
+                Assert.That(leafUnits.LeafUnitItems.ClosedBetween(team, Jul27, Jul27), Is.Empty);
+                Assert.That(leafUnits.LeafUnitItems.ClosedBetween(team, Jul28, Jul28), Has.Exactly(1).Items);
             }
         }
 
@@ -108,7 +109,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var item = AddClosedWorkItem(LateEveningUtc);
             item.StartedDate = new DateTime(2026, 7, 20, 8, 0, 0, DateTimeKind.Utc);
 
-            var wipOverTime = teamMetrics.GetWorkInProgressOverTimeForTeam(team, Jul27, Jul28);
+            var wipOverTime = leafUnits.Metrics.WorkInProgressOverTime(team, Jul27, Jul28);
 
             using (Assert.EnterMultipleScope())
             {
@@ -126,8 +127,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(portfolioMetrics.GetCycleTimeDataForPortfolio(portfolio, Jul27, Jul27), Is.Empty);
-                Assert.That(portfolioMetrics.GetCycleTimeDataForPortfolio(portfolio, Jul28, Jul28), Has.Exactly(1).Items);
+                Assert.That(upperUnits.UpperUnitItems.ClosedBetween(portfolio, Jul27, Jul27), Is.Empty);
+                Assert.That(upperUnits.UpperUnitItems.ClosedBetween(portfolio, Jul28, Jul28), Has.Exactly(1).Items);
             }
         }
 
@@ -136,8 +137,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             AddClosedFeature(LateEveningUtc);
 
-            var earlier = portfolioMetrics.GetCycleTimeDataForPortfolio(portfolio, Jul21, Jul27).Count();
-            var later = portfolioMetrics.GetCycleTimeDataForPortfolio(portfolio, Jul28, Aug03).Count();
+            var earlier = upperUnits.UpperUnitItems.ClosedBetween(portfolio, Jul21, Jul27).Count();
+            var later = upperUnits.UpperUnitItems.ClosedBetween(portfolio, Jul28, Aug03).Count();
 
             using (Assert.EnterMultipleScope())
             {
@@ -154,8 +155,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(portfolioMetrics.GetAllFeaturesForSizeChart(portfolio, Jul27, Jul27), Is.Empty);
-                Assert.That(portfolioMetrics.GetAllFeaturesForSizeChart(portfolio, Jul28, Jul28), Has.Exactly(1).Items);
+                Assert.That(upperUnits.Sizes.ForSizeChart(portfolio, Jul27, Jul27), Is.Empty);
+                Assert.That(upperUnits.Sizes.ForSizeChart(portfolio, Jul28, Jul28), Has.Exactly(1).Items);
             }
         }
 
@@ -222,15 +223,15 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             return feature;
         }
 
-        private TeamMetricsService BuildTeamMetricsService()
+        private UnitAnswers BuildLeafUnitAnswers()
         {
             var workItemRepository = new Mock<IWorkItemRepository>();
             workItemRepository.AnswersTeamReadsFrom(workItems);
 
-            return new MetricsServiceBuilder { WorkItems = workItemRepository.Object, Clock = clock }.ForLeafUnits();
+            return new MetricsServiceBuilder { WorkItems = workItemRepository.Object, Clock = clock }.OverOneMemory();
         }
 
-        private UpperUnitMetricsService BuildPortfolioMetricsService()
+        private UnitAnswers BuildUpperUnitAnswers()
         {
             var featureRepository = new Mock<IFeatureRepository>();
             featureRepository.AnswersPortfolioReadsFrom(() => features);
@@ -242,7 +243,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Features = featureRepository.Object,
                 FeatureTransitions = featureTransitionRepository.Object,
                 Clock = clock,
-            }.ForUpperUnits();
+            }.OverOneMemory();
         }
     }
 }

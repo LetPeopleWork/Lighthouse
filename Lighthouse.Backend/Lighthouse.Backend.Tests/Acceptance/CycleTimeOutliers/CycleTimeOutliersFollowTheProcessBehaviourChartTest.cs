@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.CycleTimeOutliers
     /// taken from its configured baseline and compared without rounding. A named Cycle Time is judged the same way, over
     /// the named durations.
     ///
-    /// The Team and Portfolio metrics services are asked as the product builds them, over a database of the scenario's own, with no web
+    /// The metrics of a unit on either level are asked of the classes as the product builds them, over a database of the scenario's own, with no web
     /// host. Each baseline below was chosen so its limit is an exact number: 20.5 + 2.66 x 25/7 is 30 and
     /// 23 + 2.66 x 20/7 is 30.6, which the process behaviour chart shows rounded to 31.
     /// </summary>
@@ -234,7 +234,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.CycleTimeOutliers
         private OutlierVerdict WhenTheOutliersAreAskedFor(Team team, int? definitionId)
         {
             using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<ITeamMetricsService>().GetCycleTimeOutliers(team, RangeStart, RangeEnd, definitionId);
+            return scope.ServiceProvider.GetRequiredService<IUnitMetrics>().CycleTimeOutliers(team, RangeStart, RangeEnd, definitionId);
         }
 
         private Portfolio GivenAPortfolioWithItsBaselineAndClosedFeatures(int[] baselineCycleTimes, params int[] shownCycleTimes)
@@ -279,13 +279,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.CycleTimeOutliers
         private OutlierVerdict WhenThePortfoliosOutliersAreAskedFor(Portfolio portfolio)
         {
             using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>().GetCycleTimeOutliers(portfolio, RangeStart, RangeEnd, null);
+            return scope.ServiceProvider.GetRequiredService<IUnitMetrics>().CycleTimeOutliers(portfolio, RangeStart, RangeEnd, null);
         }
 
         private void ThenThePortfoliosProcessBehaviourChartShowsAboveItsLimit(Portfolio portfolio, int limit, params int[] expectedFeatureIds)
         {
             using var scope = harness.NewScope();
-            var chart = scope.ServiceProvider.GetRequiredService<IUpperUnitMetricsService>().GetCycleTimeProcessBehaviourChart(portfolio, RangeStart, RangeEnd);
+            var chart = scope.ServiceProvider.GetRequiredService<IUnitMetrics>().CycleTimeProcessBehaviour(portfolio, RangeStart, RangeEnd);
             ThenTheChartShowsAboveItsLimit(chart, limit, expectedFeatureIds);
         }
 
@@ -343,7 +343,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.CycleTimeOutliers
         private ProcessBehaviourChart TheCycleTimeProcessBehaviourChart(Team team)
         {
             using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<ITeamMetricsService>().GetCycleTimeProcessBehaviourChart(team, RangeStart, RangeEnd);
+            return scope.ServiceProvider.GetRequiredService<IUnitMetrics>().CycleTimeProcessBehaviour(team, RangeStart, RangeEnd);
         }
 
         private void RegisterTheMetricsAsTheProductBuildsThem(IServiceCollection services)

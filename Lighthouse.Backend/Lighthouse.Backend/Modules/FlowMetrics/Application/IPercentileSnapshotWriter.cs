@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     /// gap persists through SaveFilledDay instead, because a day that collides with another copy of
     /// the application has to be dropped on its own rather than take the rest of the walk with it.
     ///
-    /// The window reader is handed in because the owner kind decides which metrics service answers it.
+    /// The window reader is handed in, so this writer does not know which chart a family is read from.
     /// It is called with the window start and the window end, and returns that window's readings.
     /// </summary>
     public interface IPercentileSnapshotWriter

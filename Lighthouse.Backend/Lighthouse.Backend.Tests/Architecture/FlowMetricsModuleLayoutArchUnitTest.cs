@@ -109,8 +109,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         // What the other contexts may name, published in the module's Contracts.
         private static readonly string[] PublishedTypes =
         [
-            "ITeamMetricsService",
-            "IUpperUnitMetricsService",
             "ITeamForecastWindow",
             "IHowManyForecaster",
             "IThroughputFilter",
@@ -170,8 +168,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "LeafUnitCreatedItems",
             "LeafUnitThroughputMetrics",
             "PredictabilityForecast",
-            "TeamMetricsService",
-            "UpperUnitMetricsService",
             "MetricsCache",
             "MetricsCacheKey",
             "UnitMetricsCaches",

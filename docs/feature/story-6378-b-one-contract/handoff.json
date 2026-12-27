@@ -1124,13 +1124,265 @@
 "stimulus": "F439",
 "user_result": "F441"
 }
+],
+"S4": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"T4",
+"L5/F70"
+],
+"still_passes_if": "F446",
+"test": "TheMetricsBaseClassAndTheServicesPerLevel_DoNotExist",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsServicesAreComposedArchUnitTest.cs"
+},
+"expected": "F444",
+"stimulus": "F443",
+"user_result": "F445"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "Units_on_two_levels_with_the_same_number_each_get_their_own_answer",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsCachesTest.cs"
+},
+"expected": "F448",
+"stimulus": "F447",
+"user_result": "F449"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "An_answer_is_remembered_until_the_refresh_interval_of_the_unit_s_own_level_is_over",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsCachesTest.cs"
+},
+"expected": "F451",
+"stimulus": "F450",
+"user_result": "F452"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "A_metric_is_remembered_until_the_metrics_of_its_unit_are_dropped",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsTest.cs"
+},
+"expected": "F454",
+"stimulus": "F453",
+"user_result": "F455"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "A_metric_asked_for_other_dates_is_not_the_one_remembered_for_the_first_dates",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitMetricsTest.cs"
+},
+"expected": "F457",
+"stimulus": "F456",
+"user_result": "F458"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F57"
+],
+"test": "A_named_answer_is_remembered_apart_from_the_default_answer_and_from_other_dates",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/NamedCycleTimeAnswerTest.cs"
+},
+"expected": "F460",
+"stimulus": "F459",
+"user_result": "F461"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L2/F60"
+],
+"test": "The_sizes_of_an_upper_unit_are_remembered_until_the_unit_is_dropped",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs"
+},
+"expected": "F463",
+"stimulus": "F462",
+"user_result": "F464"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L2/F61"
+],
+"test": "The_sizes_of_a_leaf_unit_are_read_anew_on_every_question",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs"
+},
+"expected": "F466",
+"stimulus": "F465",
+"user_result": "F467"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F63"
+],
+"still_passes_if": "F471",
+"test": "Backtest_PremiumTenantTeamWithFilterApplyOverrideOmitted_DefaultsToFilteredViaTeamSetting",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterBacktestIntegrationTest.cs"
+},
+"expected": "F469",
+"stimulus": "F468",
+"user_result": "F470"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"still_passes_if": "F475",
+"test": "The_filter_setting_of_a_leaf_unit_is_respected_applied_or_skipped_as_asked",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitItemsTest.cs"
+},
+"expected": "F473",
+"stimulus": "F472",
+"user_result": "F474"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F64"
+],
+"test": "The_predictability_score_leaves_out_blackout_days_and_filters_as_the_mode_says",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/LeafUnitThroughputMetricsTest.cs"
+},
+"expected": "F477",
+"stimulus": "F476",
+"user_result": "F478"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"test": "A_unit_records_the_process_behaviour_families_of_its_level_over_its_own_lookback",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs"
+},
+"expected": "F480",
+"stimulus": "F479",
+"user_result": "F481"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"test": "A_unit_records_the_Cycle_Time_and_Work_Item_Age_percentiles_of_its_own_items",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs"
+},
+"expected": "F483",
+"stimulus": "F482",
+"user_result": "F484"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"test": "Within_SLE_reads_the_days_each_item_of_the_unit_took_in_the_instance_time_zone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileFamiliesTest.cs"
+},
+"expected": "F486",
+"stimulus": "F485",
+"user_result": "F487"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"test": "ADayFilledInAfterwards_ReadsTheSameAsWhenItWasWatched",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriterTest.cs"
+},
+"expected": "F489",
+"stimulus": "F488",
+"user_result": "F490"
+}
 ]
 },
 "counters": {
 "C": 2,
 "D": 8,
 "E": 8,
-"F": 442,
+"F": 504,
 "K": 18,
 "L": 5,
 "P": 4,
@@ -5697,6 +5949,57 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F491"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F492"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F501",
+"F502"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F495",
+"F496"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F501",
+"F502",
+"F503",
+"F504"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F498",
+"F499",
+"F500"
+],
+"verdict": "met"
+},
+"E8": {
+"observations": [
+"F500"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -5758,16 +6061,6 @@
 "P4"
 ],
 "text": "F249"
-},
-{
-"blocking": "yes",
-"id": "E7",
-"isolated": "no",
-"lacuna": "F252",
-"promises": [
-"P4"
-],
-"text": "F251"
 },
 {
 "id": "E8",
@@ -5949,8 +6242,6 @@
 "F249": "After a refresh, the remembered metrics of a unit are dropped and its history over time is recorded, for units on every level, with the same stored results as commit d5b62805f.",
 "F25": "Contracts gets only what another context reaches, because the membership rule compares that set both ways: IUnitMetrics, IUnitThroughput, ISleRisk, ILeafUnitItems, IUpperUnitItems and ILeafUnitCreatedItems move from Application to Contracts in S3, as a pure move in a commit of its own, when the first outside context asks them. IUnitSizeMetrics, IWorkOnFeatures and ILeafUnitThroughputMetrics stay in Application: only the API, the Feature list and Flow metrics ask them.",
 "F250": "Shows only the refresh answers and reactions the probe captured on the two revisions; not timing, concurrency or other refresh inputs.",
-"F251": "After a change of the blackout days, the remembered metrics of a unit are dropped and its history over time is recorded, for units on every level.",
-"F252": "A named backend test selection asserts this; a passing test shows the assertion holds, not that a user sees the same result for every blackout change.",
 "F253": "After a refresh the remembered metrics of a unit are dropped and its history over time is recorded, and after a change of the blackout days its remembered metrics are dropped, for units on every level, as before.",
 "F254": "Maintainer, 2026-12-26, asked \"May I narrow promise P4 of story-6378-b-one-contract so that a blackout-day change only drops the remembered metrics, and history is recorded by a refresh?\": \"yes you may.\"",
 "F255": "The promise was written too wide: a change of the blackout days never recorded the history over time, only a refresh does. The product does not change.",
@@ -6159,13 +6450,72 @@
 "F440": "A yardstick of one day at 85 percent. Red before the build",
 "F441": "The smallest real Cycle Time still counts",
 "F442": "The 85th percentile of the default Cycle Time over those 45 days ending on the day of the instance, which is already a day ahead of the UTC day. Red before the build",
+"F443": "Read the types of the compiled production code",
+"F444": "Neither of the two metrics services per level exists, nor its contract; fails before the deletion, passes after it",
+"F445": "A maintainer finds one contract per subject that serves a unit of any level",
+"F446": "A service per level comes back under another name",
+"F447": "Ask a metric of a leaf unit and of an upper unit that have the same number",
+"F448": "Each gets and keeps its own answer; green before and after the deletion",
+"F449": "Nobody is shown the numbers of another unit",
 "F45": "Callers reach Flow metrics through its interfaces; Application reaches Domain, Contracts and Models; Domain reaches Models, Contracts and the BCL; no Flow metrics type reaches Forecasting's Application.",
+"F450": "Ask a metric just before and once the refresh interval of the unit's level is over",
+"F451": "Remembered just before, calculated again once over, on each level; green before and after",
+"F452": "A number is as fresh as the level of the unit promises",
+"F453": "Ask a metric twice, then drop the metrics of the unit and ask again",
+"F454": "The second answer is the remembered one and the one after dropping is new; green before and after",
+"F455": "Asking again shows the same number until the unit is refreshed",
+"F456": "Ask a metric for one range of dates and then for a second one",
+"F457": "The second range gets its own answer; green before and after",
+"F458": "Changing the dates shows the numbers of the new dates",
+"F459": "Ask the default Cycle Time and a named one",
 "F46": "Every Flow metrics API answer, and the answers of other modules built from a Flow metric, captured from the same backup database on two revisions",
+"F460": "Each is remembered apart from the other and from other dates; green before and after",
+"F461": "A named Cycle Time never shows the default numbers",
+"F462": "Ask the sizes of an upper unit, add items, ask again, drop the metrics of the unit and ask again",
+"F463": "The same answer until dropped, then the new one; green before and after",
+"F464": "Sizes of an upper unit change when it is refreshed",
+"F465": "Ask the sizes of a leaf unit, add items and ask again",
+"F466": "The new items are in the second answer; green before and after",
+"F467": "Sizes of a leaf unit are current on every question",
+"F468": "Run a forecast backtest of a leaf unit with a filter, without saying whether to apply it",
+"F469": "The throughput without blackout days is asked for with the filter setting of the unit; green before and after",
 "F47": "Cases the backup database does not hold, which class computed an answer, and whether it was remembered or read anew",
+"F470": "A backtest follows the throughput filter of the unit",
+"F471": "Another caller in Forecasting asks without the setting",
+"F472": "Ask the throughput of a leaf unit with a filter, skipping, respecting and applying it",
+"F473": "Each choice counts what it names, with and without blackout days; green before and after",
+"F474": "The filter setting of a unit decides what is counted",
+"F475": "A caller passes no choice at all, which applies no filter",
+"F476": "Ask the predictability score of a leaf unit with and without a filter, respecting the setting of the unit",
+"F477": "Without a filter every item counts and with one the setting is followed; green before and after",
+"F478": "A unit without a filter sees all its finished items",
+"F479": "Ask which process behaviour charts of a leaf unit and of an upper unit are recorded",
 "F48": "What a class of Flow metrics answers when a test calls it directly over chosen items, clock and unit",
+"F480": "Five for a leaf unit, the same five and feature size for an upper unit; green before and after",
+"F481": "The history over time keeps the same charts",
+"F482": "Record the percentiles of a unit of each level",
+"F483": "Cycle Time and Work Item Age percentiles of its own items; green before and after",
+"F484": "The history over time shows the percentiles of the unit itself",
+"F485": "Read the days behind within SLE for a unit of each level",
+"F486": "The days each item of the unit took, in the time zone of the instance; green before and after",
+"F487": "The share within SLE is counted as before",
+"F488": "Record a day live and fill the same day in later",
+"F489": "Both hold the same limits; green before and after",
 "F49": "Which route or module asked, and the wiring of the container",
+"F490": "A day filled in later reads like a watched one",
+"F491": "metrics-answers-compare base d5b62805f vs candidate 56dfd8089 (probe): IDENTICAL 366 responses and 3 snapshot tables; teams 1,4,5 and portfolios 1,4,5; window 2026-07-20..2026-10-17; 3 rounds settled; same database source hashes both sides.",
+"F492": "forecast-answers-compare base d5b62805f vs candidate 56dfd8089 (probe): VERDICT IDENTICAL, all 147 forecast answers over 10 scenarios match (backtest 17, deliveries 9, feature-list 26, features 10, item-creation-prediction 17, manual-how-many 17, manual-when-and-how-many 17, manual-when-filtered 17, reality-check 17; 0 different).",
+"F495": "backend-tests UnitSizeMetricsTest (probe): 17 of 17 passed. Named: leaf unit counts its own share, reads sizes anew each question; leaf never sees upper unit sizes with its number; upper unit sizes remembered until dropped; item-size chart and process behaviour chart cases.",
+"F496": "backend-tests LeafUnitCreatedItemsTest 4/4, WorkOnFeaturesTest 9/9, LeafUnitThroughputMetricsTest 10/10 (score per filter mode from same memory; blackout days left out), SleRiskTest 8/8 (risk from forecast window; next day not answered from memory; no target gives no risks): all passed.",
+"F498": "refresh-answers-compare base d5b62805f vs candidate 56dfd8089 (probe): VERDICT IDENTICAL, all 403 refresh answers over 10 scenarios match (blocked-count-history, in-progress, finished, work-items 211, parent-placement 2600; 0 different).",
+"F499": "refresh-reactions-compare base vs candidate (probe): IDENTICAL for 3 observable reactions: team refresh runs and is recorded in refresh history; changed download refreshes connection Teams; deleted Team leaves no refresh history. Four blocked-period reactions (Work Item/Feature becomes or stops being blocked) NOT OBSERVABLE on either side.",
 "F5": "The sizes of a unit's items, and each answer only a leaf unit has, stand in a class of their own that a test calls directly; no metric rule stands in a forwarder, and no method refuses a level.",
 "F50": "The types and dependencies found in the compiled production code",
+"F500": "backend-tests ReactionsFollowTheLevelOfTheirUnitTest (probe): 8 of 8 passed. Passed test A_change_of_the_blackout_days_drops_what_was_remembered_of_every_unit_and_records_nothing: after blackout change remembered metrics dropped for every unit and no history recorded. Refresh tests passed for leaf and upper: refresh drops remembered metrics of refreshed unit and units above; refresh records history of refreshed unit only.",
+"F501": "E3 probe backend-tests MetricsServicesAreComposed (log scratchpad/exam2/E3-services-composed.log, exit=0): Total tests 6, Passed 6, Failed 0. Named passes: TheMetricsBaseClassAndTheServicesPerLevel_DoNotExist; OnlyUnitMetrics_CallsTheStateTimeCalculatorsAndTheForecastScore; OnlyTheMetricsCache_ReadsOrWritesTheProcessWideCacheInFlowMetrics; TheFlowMetricsApplication_IsHandedItsServices_InsteadOfFetchingThemFromTheServiceProvider; two TheRulePattern_KeepsItsDeclaredRole rows.",
+"F502": "E3/E5 probe architecture-rules (log scratchpad/exam2/E3E5-architecture-rules.log, exit=0): Total tests 3098, Passed 3098. Totals only; no per-rule names printed. Rule rows named in the log include TrackerIntegration_ReachesNoOtherContext and TheRulePattern rows; no failing rule.",
+"F503": "E5 probe backend-tests UnitMetricsTest (log scratchpad/exam2/E5a-unitmetrics.log, exit=0): Total tests 297, Passed 297, Failed 0. Every metric case runs on both levels: 144 case rows name Leaf and 144 name Upper, e.g. Items_with_the_same_dates_and_state_changes_give_the_same_numbers_on_both_levels(work item age percentiles, Leaf) and (..., Upper); A_metric_asked_for_other_dates_is_not_the_one_remembered_for_the_first_dates(throughput process behaviour chart, Leaf|Upper, ...). No case refuses a level.",
+"F504": "E5 probe backend-tests MetricsControllersHoldOnlyHttpConcerns (log scratchpad/exam2/E5c-controllers.log, exit=0): Total tests 10, Passed 10, Failed 0. Named passes include EveryMetricsControllerGathersFeatureForecastsThroughTheFeatureForecastContext, NeitherMetricsControllerReadsStoredForecastsOrBlackoutDaysItself, TheTeamControllerChoosesNoThroughputFilterModeItself, OnlyTheOverTimeHistoryReadsTheOverTimeSeriesPorts.",
 "F51": "Services looked up by name at run time, and what a method answers",
 "F52": "Two revisions are equal when every captured response and table is identical",
 "F53": "Two implementations are equal when each metric of each unit on each level answers the same values for the same items, dates and clock, and asks again or remembers at the same moments",

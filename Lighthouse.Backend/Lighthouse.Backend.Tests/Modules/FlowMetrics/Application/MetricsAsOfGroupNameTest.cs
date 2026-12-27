@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Services.Interfaces;
@@ -32,11 +33,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             workItemRepository.AnswersTeamReadsFrom(workItems);
             var transitionRepository = new Mock<IWorkItemStateTransitionRepository>();
             transitionRepository.AnswersTransitionReadsFrom(transitions);
-            var subject = new MetricsServiceBuilder { WorkItems = workItemRepository.Object, WorkItemTransitions = transitionRepository.Object }.ForLeafUnits();
+            var subject = new MetricsServiceBuilder { WorkItems = workItemRepository.Object, WorkItemTransitions = transitionRepository.Object }.OverOneMemory();
 
             try
             {
-                var snapshot = subject.GetWipSnapshotForTeam(team, Day19).Single();
+                var snapshot = subject.LeafUnitItems.InProgressOn(team, Day19).Single();
 
                 using (Assert.EnterMultipleScope())
                 {
@@ -46,7 +47,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             }
             finally
             {
-                subject.InvalidateTeamMetrics(team);
+                subject.Metrics.DropRemembered(team);
             }
         }
 
@@ -62,9 +63,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var transitionRepository = new Mock<IFeatureStateTransitionRepository>();
             transitionRepository.AnswersTransitionReadsFrom(transitions);
 
-            var subject = new MetricsServiceBuilder { FeatureTransitions = transitionRepository.Object }.ForUpperUnits();
+            var subject = new MetricsServiceBuilder { FeatureTransitions = transitionRepository.Object }.OverOneMemory();
 
-            var states = subject.GetFeatureStatesAsOf(portfolio, [feature], Day19);
+            var states = subject.UpperUnitItems.StatesOn(Day19, portfolio, [feature]);
 
             using (Assert.EnterMultipleScope())
             {

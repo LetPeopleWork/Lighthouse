@@ -46,20 +46,20 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures;
 namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
 {
     /// <summary>
-    /// After a Team refresh, the Team's metrics follow the refreshed Work Items: the metrics answers and the Team's update
+    /// After a leaf unit refresh, the leaf unit's metrics follow the refreshed Work Items: the metrics answers and the leaf unit's update
     /// time are what they were before Flow metrics took the update over from Work Items, its Feature WIP stays as stored, and the
     /// update runs before every other reaction to the refresh. When saving the update fails, the refresh still counts
-    /// as succeeded, the Team keeps its update time of before (so it is due again and the next refresh
+    /// as succeeded, the leaf unit keeps its update time of before (so it is due again and the next refresh
     /// retries), every other reaction still runs in its order, and nobody is answered from the metrics of before.
     ///
     /// The refresh is asked of the Team updater as the product builds it, over a database of the scenario's own, with
-    /// no web host, reading a CSV upload. The reactions to a Team refresh are the ones the start-up code registers, in
+    /// no web host, reading a CSV upload. The reactions to a leaf unit refresh are the ones the start-up code registers, in
     /// its order. The reactions this change leaves alone stand in by name, so the scenario sees that and when they run;
     /// any other reaction is the product's own. Every value is written out: a stale cached answer, an update that never
     /// ran, ran late or failed the refresh turns this red.
     /// </summary>
     [TestFixture]
-    public class TeamMetricsFollowTheTeamRefreshTest
+    public class LeafUnitMetricsFollowTheRefreshTest
     {
         private static readonly DateTimeOffset FirstRefreshAt = new(2026, 10, 18, 9, 30, 0, TimeSpan.Zero);
 
@@ -71,13 +71,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
 
         private static readonly DateTime FeaturesInProgressOn = new(2026, 10, 19, 0, 0, 0, DateTimeKind.Utc);
 
-        private const string MetricsSaved = "the Team's metrics were saved";
+        private const string MetricsSaved = "the leaf unit's metrics were saved";
 
-        private const string MetricsSaveFailed = "the Team's metrics save failed";
+        private const string MetricsSaveFailed = "the leaf unit's metrics save failed";
 
-        private const string TheTeamMetricsReaction = "LeafUnitRefreshedMetricsUpdateHandler";
+        private const string TheLeafUnitMetricsReaction = "LeafUnitRefreshedMetricsUpdateHandler";
 
-        /// <summary>The reactions to a Team refresh this change leaves as they are, in the order they run.</summary>
+        /// <summary>The reactions to a leaf unit refresh this change leaves as they are, in the order they run.</summary>
         private static readonly string[] TheOtherReactions =
         [
             "ReconstructionMemo",
@@ -107,7 +107,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             "WI-5,Add the audit trail,In Progress,User Story,2026-10-12,,2026-10-11,FEAT-3,",
             "WI-6,Tidy the importer,Done,Bug,2026-10-08,2026-10-15,2026-10-07,FEAT-1,");
 
-        private static IReadOnlyList<Type> startUpTeamRefreshReactions = [];
+        private static IReadOnlyList<Type> startUpRefreshReactions = [];
 
         private ServicePortHarness harness = null!;
         private FakeLighthouseClock clock = null!;
@@ -120,9 +120,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
         private TeamUpdater updater = null!;
 
         [OneTimeSetUp]
-        public void ReadTheTeamRefreshReactionsTheStartUpCodeRegisters()
+        public void ReadTheRefreshReactionsTheStartUpCodeRegisters()
         {
-            startUpTeamRefreshReactions = StartUpDomainEventHandlers.Read(typeof(TeamDataRefreshed)).Of<TeamDataRefreshed>();
+            startUpRefreshReactions = StartUpDomainEventHandlers.Read(typeof(TeamDataRefreshed)).Of<TeamDataRefreshed>();
         }
 
         [SetUp]
@@ -156,47 +156,47 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
         }
 
         [Test]
-        public async Task A_Teams_refresh_updates_its_metrics_before_any_other_reaction_and_answers_from_the_refreshed_Work_Items()
+        public async Task A_leaf_units_refresh_updates_its_metrics_before_any_other_reaction_and_answers_from_the_refreshed_Work_Items()
         {
-            var teamId = GivenATeamReading(FirstUpload);
-            await GivenTheTeamWasRefreshed(teamId);
-            GivenTheTeamsMetricsWereRead(teamId);
-            GivenADayLaterTheTeamReads(teamId, NextUpload);
+            var leafUnitId = GivenALeafUnitReading(FirstUpload);
+            await GivenTheLeafUnitWasRefreshed(leafUnitId);
+            GivenTheLeafUnitsMetricsWereRead(leafUnitId);
+            GivenADayLaterTheLeafUnitReads(leafUnitId, NextUpload);
 
-            var refresh = await WhenTheTeamIsRefreshed(teamId);
+            var refresh = await WhenTheLeafUnitIsRefreshed(leafUnitId);
 
-            ThenTheRefreshSucceeded(refresh, teamId);
+            ThenTheRefreshSucceeded(refresh, leafUnitId);
             ThenTheReactionsRanInThisOrder(MetricsSaved, TheOtherReactions);
             ThenNoReactionFailed();
-            ThenTheTeamIsStoredWith(teamId, updatedAt: "2026-10-19 09:30", featureWip: 1);
-            ThenTheMetricsAnswer(teamId, throughput: 2, featuresInProgress: ["FEAT-3"]);
+            ThenTheLeafUnitIsStoredWith(leafUnitId, updatedAt: "2026-10-19 09:30", featureWip: 1);
+            ThenTheMetricsAnswer(leafUnitId, throughput: 2, featuresInProgress: ["FEAT-3"]);
         }
 
         [Test]
-        public async Task A_failed_metrics_save_leaves_the_refresh_succeeded_the_Team_due_again_and_every_other_reaction_run()
+        public async Task A_failed_metrics_save_leaves_the_refresh_succeeded_the_leaf_unit_due_again_and_every_other_reaction_run()
         {
-            var teamId = GivenATeamReading(FirstUpload);
-            await GivenTheTeamWasRefreshed(teamId);
-            GivenTheTeamsMetricsWereRead(teamId);
-            GivenADayLaterTheTeamReads(teamId, NextUpload);
-            GivenSavingTheTeamsMetricsFailsOnce();
+            var leafUnitId = GivenALeafUnitReading(FirstUpload);
+            await GivenTheLeafUnitWasRefreshed(leafUnitId);
+            GivenTheLeafUnitsMetricsWereRead(leafUnitId);
+            GivenADayLaterTheLeafUnitReads(leafUnitId, NextUpload);
+            GivenSavingTheLeafUnitsMetricsFailsOnce();
 
-            var refresh = await WhenTheTeamIsRefreshed(teamId);
+            var refresh = await WhenTheLeafUnitIsRefreshed(leafUnitId);
 
-            ThenTheRefreshSucceeded(refresh, teamId);
+            ThenTheRefreshSucceeded(refresh, leafUnitId);
             ThenTheReactionsRanInThisOrder(MetricsSaveFailed, TheOtherReactions);
-            ThenOneReactionFailureWasLoggedNaming(TheTeamMetricsReaction);
-            ThenTheTeamIsStoredWith(teamId, updatedAt: "2026-10-18 09:30", featureWip: 1);
-            ThenTheMetricsAnswer(teamId, throughput: 2, featuresInProgress: ["FEAT-3"]);
+            ThenOneReactionFailureWasLoggedNaming(TheLeafUnitMetricsReaction);
+            ThenTheLeafUnitIsStoredWith(leafUnitId, updatedAt: "2026-10-18 09:30", featureWip: 1);
+            ThenTheMetricsAnswer(leafUnitId, throughput: 2, featuresInProgress: ["FEAT-3"]);
         }
 
         [Test]
-        public async Task A_refresh_announced_for_a_Team_that_was_deleted_updates_no_metrics_and_fails_no_reaction()
+        public async Task A_refresh_announced_for_a_leaf_unit_that_was_deleted_updates_no_metrics_and_fails_no_reaction()
         {
-            var teamId = GivenATeamReading(FirstUpload);
-            GivenTheTeamWasDeleted(teamId);
+            var leafUnitId = GivenALeafUnitReading(FirstUpload);
+            GivenTheLeafUnitWasDeleted(leafUnitId);
 
-            await WhenTheRefreshOfTheTeamIsAnnounced(teamId);
+            await WhenTheRefreshOfTheLeafUnitIsAnnounced(leafUnitId);
 
             ThenTheReactionsRanInThisOrder(null, TheOtherReactions);
             ThenNoReactionFailed();
@@ -204,12 +204,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
 
         // --- Given ---
 
-        private int GivenATeamReading(string upload)
+        private int GivenALeafUnitReading(string upload)
         {
             using var scope = harness.NewScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
 
-            var team = new Team
+            var leafUnit = new Team
             {
                 Name = "Metrics Team",
                 DataRetrievalValue = upload,
@@ -219,32 +219,32 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
                 DoingStates = ["In Progress"],
                 DoneStates = ["Done"],
             };
-            dbContext.Teams.Add(team);
+            dbContext.Teams.Add(leafUnit);
             dbContext.SaveChanges();
 
-            return team.Id;
+            return leafUnit.Id;
         }
 
-        private async Task GivenTheTeamWasRefreshed(int teamId)
+        private async Task GivenTheLeafUnitWasRefreshed(int leafUnitId)
         {
-            var refresh = await WhenTheTeamIsRefreshed(teamId);
-            Assert.That(refresh.Failure, Is.Null, $"The Team's first refresh, which only sets the scene, failed: {refresh.Failure}");
+            var refresh = await WhenTheLeafUnitIsRefreshed(leafUnitId);
+            Assert.That(refresh.Failure, Is.Null, $"The leaf unit's first refresh, which only sets the scene, failed: {refresh.Failure}");
         }
 
         /// <summary>Reading the answers keeps them in the metrics cache, so an answer that does not move after the refresh was served from it.</summary>
-        private void GivenTheTeamsMetricsWereRead(int teamId)
+        private void GivenTheLeafUnitsMetricsWereRead(int leafUnitId)
         {
-            var (throughput, featuresInProgress) = TheMetricsAnswersOf(teamId);
+            var (throughput, featuresInProgress) = TheMetricsAnswersOf(leafUnitId);
             Assert.That((throughput, string.Join(", ", featuresInProgress)), Is.EqualTo((1, "FEAT-1, FEAT-2")),
-                "Before the next refresh the Team has one Work Item done in the window and Work Items in progress under FEAT-1 and FEAT-2; the scene is not what the scenario expects.");
+                "Before the next refresh the leaf unit has one Work Item done in the window and Work Items in progress under FEAT-1 and FEAT-2; the scene is not what the scenario expects.");
         }
 
-        private void GivenADayLaterTheTeamReads(int teamId, string upload)
+        private void GivenADayLaterTheLeafUnitReads(int leafUnitId, string upload)
         {
             using (var scope = harness.NewScope())
             {
                 var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                dbContext.Teams.Single(team => team.Id == teamId).DataRetrievalValue = upload;
+                dbContext.Teams.Single(team => team.Id == leafUnitId).DataRetrievalValue = upload;
                 dbContext.SaveChanges();
             }
 
@@ -252,13 +252,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             timeProvider.SetUtcNow(NextRefreshAt);
         }
 
-        private void GivenSavingTheTeamsMetricsFailsOnce() => metricsSave.FailTheNextSave();
+        private void GivenSavingTheLeafUnitsMetricsFailsOnce() => metricsSave.FailTheNextSave();
 
-        private void GivenTheTeamWasDeleted(int teamId)
+        private void GivenTheLeafUnitWasDeleted(int leafUnitId)
         {
             using var scope = harness.NewScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            dbContext.Teams.Remove(dbContext.Teams.Single(team => team.Id == teamId));
+            dbContext.Teams.Remove(dbContext.Teams.Single(team => team.Id == leafUnitId));
             dbContext.SaveChanges();
         }
 
@@ -274,14 +274,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
 
         // --- When ---
 
-        private async Task<RefreshRun> WhenTheTeamIsRefreshed(int teamId)
+        private async Task<RefreshRun> WhenTheLeafUnitIsRefreshed(int leafUnitId)
         {
             journal.StartAfresh();
             failuresBeforeThisStep = reactionFailures.Written(LogLevel.Error).Count;
             queuedRefresh = null;
 
-            updater.TriggerUpdate(teamId);
-            Assert.That(queuedRefresh, Is.Not.Null, "The Team updater queued no refresh for the Team, so there is nothing to observe.");
+            updater.TriggerUpdate(leafUnitId);
+            Assert.That(queuedRefresh, Is.Not.Null, "The Team updater queued no refresh for the leaf unit, so there is nothing to observe.");
 
             using var scope = harness.NewScope();
             try
@@ -297,21 +297,21 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             }
         }
 
-        private async Task WhenTheRefreshOfTheTeamIsAnnounced(int teamId)
+        private async Task WhenTheRefreshOfTheLeafUnitIsAnnounced(int leafUnitId)
         {
             journal.StartAfresh();
             failuresBeforeThisStep = reactionFailures.Written(LogLevel.Error).Count;
 
             using var scope = harness.NewScope();
-            await scope.ServiceProvider.GetRequiredService<IDomainEventDispatcher>().PublishAsync(new TeamDataRefreshed(teamId));
+            await scope.ServiceProvider.GetRequiredService<IDomainEventDispatcher>().PublishAsync(new TeamDataRefreshed(leafUnitId));
         }
 
         // --- Then ---
 
-        private void ThenTheRefreshSucceeded(RefreshRun refresh, int teamId)
+        private void ThenTheRefreshSucceeded(RefreshRun refresh, int leafUnitId)
         {
             var logged = Read(dbContext => dbContext.RefreshLogs
-                .Where(log => log.EntityId == teamId && log.Type == RefreshType.Team)
+                .Where(log => log.EntityId == leafUnitId && log.Type == RefreshType.Team)
                 .OrderByDescending(log => log.Id)
                 .Select(log => (bool?)log.Success)
                 .FirstOrDefault());
@@ -319,11 +319,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(refresh.Failure, Is.Null,
-                    $"The Team refresh ended with {refresh.Failure?.GetType().Name}: {refresh.Failure?.Message}. Why it matters: the Work Items were " +
-                    "read and saved, so a failure of the metrics update must not fail the refresh. How to fix: update the Team's metrics in " +
+                    $"The leaf unit refresh ended with {refresh.Failure?.GetType().Name}: {refresh.Failure?.Message}. Why it matters: the Work Items were " +
+                    "read and saved, so a failure of the metrics update must not fail the refresh. How to fix: update the leaf unit's metrics in " +
                     "the Flow metrics reaction to the refresh announcement, where a failure is logged and the refresh goes on, not inside the refresh.");
                 Assert.That(logged, Is.True,
-                    $"The refresh history row of the Team says Success {logged?.ToString() ?? "(no row)"}, not True. Why it matters: Refresh History " +
+                    $"The refresh history row of the leaf unit says Success {logged?.ToString() ?? "(no row)"}, not True. Why it matters: Refresh History " +
                     "would show a refresh as failed whose Work Items were stored. How to fix: let the refresh return once its Work Items are saved and announced.");
             }
         }
@@ -335,9 +335,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
 
             Assert.That(read, Is.EqualTo(expected),
                 $"After the refresh these ran{Environment.NewLine}  {Lines(read)}{Environment.NewLine}not{Environment.NewLine}  {Lines(expected)}{Environment.NewLine}" +
-                "Why it matters: the Team's metrics must be updated, or at least their cache dropped, before any other reaction reads them, and " +
+                "Why it matters: the leaf unit's metrics must be updated, or at least their cache dropped, before any other reaction reads them, and " +
                 "one reaction failing must not keep the others from running. How to fix: register the Flow metrics reaction that updates " +
-                "the Team's metrics first among the Team refresh reactions, keep the others in their order, and let the dispatcher go on after a failure.");
+                "the leaf unit's metrics first among the leaf unit refresh reactions, keep the others in their order, and let the dispatcher go on after a failure.");
         }
 
         private IReadOnlyList<string> ReactionFailuresOfThisStep()
@@ -348,8 +348,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             var failures = ReactionFailuresOfThisStep();
 
             Assert.That(failures, Is.Empty,
-                $"A reaction to the Team refresh failed: {Lines(failures)}. Why it matters: a failing reaction leaves its fact unrecorded. " +
-                "How to fix: give the reaction what it needs, or let it return when the Team is gone.");
+                $"A reaction to the leaf unit refresh failed: {Lines(failures)}. Why it matters: a failing reaction leaves its fact unrecorded. " +
+                "How to fix: give the reaction what it needs, or let it return when the leaf unit is gone.");
         }
 
         private void ThenOneReactionFailureWasLoggedNaming(string reaction)
@@ -360,46 +360,48 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             {
                 Assert.That(failures, Has.Count.EqualTo(1),
                     $"The reaction failures logged were {Lines(failures)}, not exactly one for the failed metrics save. Why it matters: an operator " +
-                    "learns from this line alone that the Team's metrics were not saved. How to fix: let the metrics update fail inside its own reaction.");
+                    "learns from this line alone that the leaf unit's metrics were not saved. How to fix: let the metrics update fail inside its own reaction.");
                 Assert.That(failures, Has.Some.Contains(reaction),
                     $"No logged reaction failure names {reaction}: {Lines(failures)}. Why it matters: the operator must see which reaction failed. " +
                     $"How to fix: run the Team metrics update in the Flow metrics reaction {reaction}.");
             }
         }
 
-        private void ThenTheTeamIsStoredWith(int teamId, string updatedAt, int featureWip)
+        private void ThenTheLeafUnitIsStoredWith(int leafUnitId, string updatedAt, int featureWip)
         {
-            var read = Read(dbContext => dbContext.Teams.Where(team => team.Id == teamId)
+            var read = Read(dbContext => dbContext.Teams.Where(team => team.Id == leafUnitId)
                 .Select(team => new { team.UpdateTime, team.FeatureWIP }).Single());
             var stored = $"updated {read.UpdateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)}, Feature WIP {read.FeatureWIP}";
             var expected = $"updated {updatedAt}, Feature WIP {featureWip}";
 
             Assert.That(stored, Is.EqualTo(expected),
-                $"The Team is stored {stored}, not {expected}. Why it matters: the update time decides when the Team is refreshed next, and the " +
+                $"The leaf unit is stored {stored}, not {expected}. Why it matters: the update time decides when the leaf unit is refreshed next, and the " +
                 "Feature WIP feeds its forecasts; a saved update shows the refresh time, no refresh changes the Feature WIP, and a failed save keeps " +
                 "the update time of before so the next refresh retries. How to fix: update and save the update time in the Flow metrics reaction to the refresh, and leave the Feature WIP as stored.");
         }
 
-        private void ThenTheMetricsAnswer(int teamId, int throughput, string[] featuresInProgress)
+        private void ThenTheMetricsAnswer(int leafUnitId, int throughput, string[] featuresInProgress)
         {
-            var (readThroughput, readFeatures) = TheMetricsAnswersOf(teamId);
+            var (readThroughput, readFeatures) = TheMetricsAnswersOf(leafUnitId);
             var read = $"throughput {readThroughput}, Features in progress {string.Join(", ", readFeatures)}";
             var expected = $"throughput {throughput}, Features in progress {string.Join(", ", featuresInProgress)}";
 
             Assert.That(read, Is.EqualTo(expected),
-                $"The Team's metrics answer {read}, not {expected}. Why it matters: these answers come from the refreshed Work Items; the answers " +
-                "of before the refresh mean the metrics cache was not dropped. How to fix: drop the Team's metrics cache in the metrics update, before it saves.");
+                $"The leaf unit's metrics answer {read}, not {expected}. Why it matters: these answers come from the refreshed Work Items; the answers " +
+                "of before the refresh mean the metrics cache was not dropped. How to fix: drop the leaf unit's metrics cache in the metrics update, before it saves.");
         }
 
-        private (int Throughput, IReadOnlyList<string> FeaturesInProgress) TheMetricsAnswersOf(int teamId)
+        private (int Throughput, IReadOnlyList<string> FeaturesInProgress) TheMetricsAnswersOf(int leafUnitId)
         {
             using var scope = harness.NewScope();
-            var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(teamId)!;
-            var metrics = scope.ServiceProvider.GetRequiredService<ITeamMetricsService>();
+            var leafUnit = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(leafUnitId)!;
+            var metrics = scope.ServiceProvider.GetRequiredService<IUnitMetrics>();
+            var throughputs = scope.ServiceProvider.GetRequiredService<IUnitThroughput>();
+            var workOnFeatures = scope.ServiceProvider.GetRequiredService<IWorkOnFeatures>();
 
             return (
-                metrics.GetThroughputForTeam(team, ThroughputFrom, ThroughputUntil).Total,
-                [.. metrics.GetInProgressFeatureReferences(team, FeaturesInProgressOn).Select(reference => reference ?? "-").Order(StringComparer.Ordinal)]);
+                throughputs.Of(leafUnit, ThroughputFrom, ThroughputUntil).Total,
+                [.. workOnFeatures.InProgressReferences(leafUnit, FeaturesInProgressOn).Select(reference => reference ?? "-").Order(StringComparer.Ordinal)]);
         }
 
         private T Read<T>(Func<LighthouseAppContext, T> query)
@@ -470,12 +472,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             services.AddScoped(_ => NothingStagedToWriteBack());
             services.AddScoped(_ => Mock.Of<IConnectionHealthService>());
 
-            RegisterTheTeamRefreshReactionsInTheStartUpOrder(services);
+            RegisterTheRefreshReactionsInTheStartUpOrder(services);
         }
 
-        private void RegisterTheTeamRefreshReactionsInTheStartUpOrder(IServiceCollection services)
+        private void RegisterTheRefreshReactionsInTheStartUpOrder(IServiceCollection services)
         {
-            foreach (var reaction in startUpTeamRefreshReactions)
+            foreach (var reaction in startUpRefreshReactions)
             {
                 if (TheOtherReactions.Contains(reaction.Name, StringComparer.Ordinal))
                 {
@@ -488,7 +490,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             }
         }
 
-        /// <summary>The settings a newly seeded database holds for what a Team refresh reads.</summary>
+        /// <summary>The settings a newly seeded database holds for what a leaf unit refresh reads.</summary>
         private static IAppSettingService SettingsAsSeeded()
         {
             var settings = new Mock<IAppSettingService>(MockBehavior.Strict);
@@ -514,7 +516,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
 
         private sealed record RefreshRun(Exception? Failure);
 
-        /// <summary>What ran after a refresh, in the order it ran: the reactions standing in by name, and each save of the Team's metrics.</summary>
+        /// <summary>What ran after a refresh, in the order it ran: the reactions standing in by name, and each save of the leaf unit's metrics.</summary>
         private sealed class RefreshJournal
         {
             private readonly List<string> entries = [];
@@ -558,7 +560,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
         }
 
         /// <summary>
-        /// Sees each save that writes a Team's update time, which only the metrics update writes, and can make the next
+        /// Sees each save that writes a leaf unit's update time, which only the metrics update writes, and can make the next
         /// one fail, as a database that refuses the write would.
         /// </summary>
         private sealed class MetricsSaveWatch(RefreshJournal journal) : SaveChangesInterceptor
@@ -593,7 +595,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
                 {
                     failTheNextSave = false;
                     journal.Add(MetricsSaveFailed);
-                    throw new InvalidOperationException("The database refused to save the Team's metrics.");
+                    throw new InvalidOperationException("The database refused to save the leaf unit's metrics.");
                 }
 
                 journal.Add(MetricsSaved);

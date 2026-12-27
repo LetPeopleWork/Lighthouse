@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         private Mock<ILicenseService> licenseServiceMock;
         private List<WorkItem> workItems;
         private readonly Dictionary<int, Team> teams = [];
-        private TeamMetricsService subject;
+        private UnitMetrics subject;
         private ForecastThroughput forecastThroughput;
 
         [SetUp]
@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 BlackoutPeriods = blackoutPeriodServiceMock.Object,
                 ThroughputFilter = forecastFilterRuleService,
             };
-            subject = metrics.ForLeafUnits();
+            subject = metrics.ForAnyUnit();
 
             teams.Clear();
             forecastThroughput = new ForecastThroughput(metrics.ForThroughput(), forecastFilterRuleService, LeafCapacityFromTheTeam.OfTheTeams(teams), TestToday.Clock);
@@ -74,8 +74,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         [TearDown]
         public void TearDown()
         {
-            subject.InvalidateTeamMetrics(BuildTeam(teamId: 9001));
-            subject.InvalidateTeamMetrics(BuildTeam(teamId: 9002));
+            subject.DropRemembered(BuildTeam(teamId: 9001));
+            subject.DropRemembered(BuildTeam(teamId: 9002));
         }
 
         [Test]
@@ -216,7 +216,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             var firstRun = TheStatusOf(teamFirstRun);
 
-            subject.InvalidateTeamMetrics(teamFirstRun);
+            subject.DropRemembered(teamFirstRun);
             var teamSecondRun = BuildTeamWithBugExclusion(teamId: 9001);
             var secondRun = TheStatusOf(teamSecondRun);
 

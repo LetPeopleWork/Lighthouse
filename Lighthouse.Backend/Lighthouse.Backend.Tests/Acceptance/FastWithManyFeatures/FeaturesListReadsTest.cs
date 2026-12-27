@@ -38,7 +38,7 @@ using Serilog.Extensions.Logging;
 namespace Lighthouse.Backend.Tests.Acceptance.FastWithManyFeatures
 {
     /// <summary>
-    /// What the Features tab reads, asked of the Features list and the Team metrics services of the product with no web
+    /// What the Features tab reads, asked of the Features list and the leaf unit metrics of the product with no web
     /// host, over a database of the scenario's own. What the database hands back is counted by type, so "this read no
     /// longer loads every forecast of the instance" is an assertion that holds however the reads are rewritten; the
     /// approved bodies hold the answers, withheld blockers included, to what they are today.
@@ -279,7 +279,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FastWithManyFeatures
         private async Task<IReadOnlyList<FeatureDto>> WhenTheFeaturesInProgressAreRead(int teamId)
         {
             using var scope = harness.NewScope();
-            var answer = await TheTeamMetricsService(scope.ServiceProvider).GetFeaturesInProgress(teamId, Now.UtcDateTime.Date);
+            var answer = await TheTeamMetricsController(scope.ServiceProvider).GetFeaturesInProgress(teamId, Now.UtcDateTime.Date);
 
             return ((TeamFeaturesDto)((OkObjectResult)answer.Result!).Value!).Items;
         }
@@ -363,7 +363,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FastWithManyFeatures
             return controller;
         }
 
-        private static TeamMetricsController TheTeamMetricsService(IServiceProvider services)
+        private static TeamMetricsController TheTeamMetricsController(IServiceProvider services)
         {
             var controller = BuiltAsTheHostBuildsIt<TeamMetricsController>(services);
             controller.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal() } };

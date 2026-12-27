@@ -41,8 +41,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
             serviceCollection.AddScoped<IWorkOnFeatures, WorkOnFeatures>();
             serviceCollection.AddScoped<ILeafUnitCreatedItems, LeafUnitCreatedItems>();
             serviceCollection.AddScoped<ILeafUnitThroughputMetrics, LeafUnitThroughputMetrics>();
-            serviceCollection.AddScoped<ITeamMetricsService, TeamMetricsService>();
-            serviceCollection.AddScoped<IUpperUnitMetricsService, UpperUnitMetricsService>();
             serviceCollection.AddScoped<IWithinSleInfoQuery, WithinSleInfoQuery>();
             serviceCollection.AddScoped<IWithinSleSnapshotRepository, WithinSleSnapshotRepository>();
             serviceCollection.AddScoped<IWithinSleSnapshotWriter, WithinSleSnapshotWriter>();

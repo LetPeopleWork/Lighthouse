@@ -91,6 +91,21 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             }
         }
 
+        [Test]
+        public void An_item_without_a_size_does_not_count_towards_the_baseline()
+        {
+            world.AddUpperFeature(3, size: 0, StateCategories.Done, UnitWorld.At(2, 26));
+            world.AddUpperFeature(4, size: 6, StateCategories.Done, UnitWorld.At(3, 9));
+
+            var chart = ChartOfMarch();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(chart.Average, Is.EqualTo(3), "The baseline is the sizes 2 and 4.");
+                Assert.That(chart.UpperNaturalProcessLimit, Is.EqualTo(8.32).Within(0.5));
+            }
+        }
+
         private void WithoutABaseline()
         {
             world.UpperUnit.ProcessBehaviourChartBaselineStartDate = null;

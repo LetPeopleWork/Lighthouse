@@ -2,7 +2,7 @@ using Lighthouse.Backend.Models.Reports;
 
 namespace Lighthouse.Backend.Modules.Reports.Domain
 {
-    /// <summary>How every owner's series turns a report window into the days the metrics services read.</summary>
+    /// <summary>How every owner's series turns a report window into the days its metrics are read for.</summary>
     internal static class ReportSeriesReading
     {
         public static (DateTime Start, DateTime End) DaysOf(ReportWindow window)
