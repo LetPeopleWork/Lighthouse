@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {
 	IDatabaseCapabilityStatus,
 	IDatabaseOperationStatus,
+	IRestoreConfirmations,
 } from "../../../models/DatabaseManagement/DatabaseManagementTypes";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
@@ -116,14 +117,17 @@ describe("DatabaseManagementSettings", () => {
 		failureReason: null,
 	};
 
+	const chosenFile = new File(["backup"], "lighthouse-backup.zip", {
+		type: "application/zip",
+	});
+	const chosenPassword = "backupPw1";
+
 	const restoreTheBackup = async (user: ReturnType<typeof userEvent.setup>) => {
 		await user.upload(
 			await screen.findByTestId("restore-file-input"),
-			new File(["backup"], "lighthouse-backup.zip", {
-				type: "application/zip",
-			}),
+			chosenFile,
 		);
-		await user.type(screen.getByTestId("restore-password"), "backupPw1");
+		await user.type(screen.getByTestId("restore-password"), chosenPassword);
 		await user.click(screen.getByTestId("restore-button"));
 	};
 
@@ -162,10 +166,25 @@ describe("DatabaseManagementSettings", () => {
 		expect(dialog).toBeInTheDocument();
 	};
 
-	const confirmationsSent = () =>
-		mockDatabaseManagementService.restoreBackup.mock.calls.map(
-			([, , confirmations]) => confirmations,
+	const expectTheChosenBackupWasSentWith = (
+		...confirmationsPerRestore: IRestoreConfirmations[]
+	) => {
+		const restores = mockDatabaseManagementService.restoreBackup.mock.calls;
+		expect(
+			restores.map(
+				([, ...passwordAndConfirmations]) => passwordAndConfirmations,
+			),
+		).toEqual(
+			confirmationsPerRestore.map((confirmations) => [
+				chosenPassword,
+				confirmations,
+			]),
 		);
+		// Two different files can count as equal, so each one is compared by identity.
+		for (const [file] of restores) {
+			expect(file).toBe(chosenFile);
+		}
+	};
 
 	it("asks before it restores a backup that cannot be verified, stays open while it restores, and then shows why that failed", async () => {
 		const user = userEvent.setup();
@@ -192,10 +211,7 @@ describe("DatabaseManagementSettings", () => {
 			within(question).getByRole("button", { name: "Restore anyway" }),
 		);
 		await expectNoWayToCloseWhileItRestores(user, question, "Restore anyway");
-		expect(confirmationsSent()).toEqual([
-			{},
-			{ restoreUnverifiableBackup: true },
-		]);
+		expectTheChosenBackupWasSentWith({}, { restoreUnverifiableBackup: true });
 
 		answerTheConfirmedRestore(restoreThatStopped(null, "The disk is full."));
 
@@ -240,6 +256,7 @@ describe("DatabaseManagementSettings", () => {
 			question,
 			"Restore without credentials",
 		);
+		expectTheChosenBackupWasSentWith({}, { removeUnreadableCredentials: true });
 
 		failTheConfirmedRestore(new Error("The backup could not be restored."));
 
@@ -273,11 +290,11 @@ describe("DatabaseManagementSettings", () => {
 			),
 		).toBeInTheDocument();
 		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-		expect(confirmationsSent()).toEqual([
+		expectTheChosenBackupWasSentWith(
 			{},
 			{ restoreUnverifiableBackup: true },
 			{ restoreUnverifiableBackup: true, removeUnreadableCredentials: true },
-		]);
+		);
 	});
 
 	it.each([
@@ -317,14 +334,20 @@ describe("DatabaseManagementSettings", () => {
 				expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 			});
 			expect(screen.getByText("lighthouse-backup.zip")).toBeInTheDocument();
-			expect(screen.getByTestId("restore-password")).toHaveValue("backupPw1");
+			expect(screen.getByTestId("restore-password")).toHaveValue(
+				chosenPassword,
+			);
 
 			await user.click(screen.getByTestId("restore-button"));
 
 			await screen.findByRole("dialog", {
 				name: "This backup cannot be verified",
 			});
-			expect(confirmationsSent().at(-1)).toEqual({});
+			expectTheChosenBackupWasSentWith(
+				{},
+				{ restoreUnverifiableBackup: true },
+				{},
+			);
 		},
 	);
 
