@@ -104,9 +104,9 @@ test.describe("Slice 01 — Jira OAuth", () => {
 	);
 
 	// Re-layered on 2026-05-14 — "Provider-agnostic abstraction" + "Invalid state token
-	// rejected (CSRF)" are implementation invariants. Backend integration tests at:
-	//   Lighthouse.Backend.Tests/API/Integration/OAuthProviderAbstractionIntegrationTest.cs
-	//   Lighthouse.Backend.Tests/API/Integration/OAuthCallbackCsrfIntegrationTest.cs
+	// rejected (CSRF)" are implementation invariants. Backend tests at:
+	//   Lighthouse.Backend.Tests/Acceptance/OAuthTokens/SigningInAtThePortTest.cs
+	//   Lighthouse.Backend.Tests/Contracts/Connections/OAuthWireContractTest.cs
 });
 
 // Slice 02 — Token refresh (US-02) — re-layered 2026-05-15.
