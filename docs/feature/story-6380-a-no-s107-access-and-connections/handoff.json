@@ -1,7 +1,8 @@
 {
 "counters": {
 "D": 11,
-"F": 185,
+"E": 10,
+"F": 205,
 "K": 9,
 "L": 4,
 "P": 5,
@@ -1085,6 +1086,100 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"lacuna": "F187",
+"promises": [
+"P1"
+],
+"text": "F186"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"lacuna": "F189",
+"promises": [
+"P1"
+],
+"text": "F188"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"lacuna": "F191",
+"promises": [
+"P2"
+],
+"text": "F190"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"lacuna": "F193",
+"promises": [
+"P2"
+],
+"text": "F192"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"lacuna": "F195",
+"promises": [
+"P3"
+],
+"text": "F194"
+},
+{
+"blocking": "yes",
+"id": "E6",
+"lacuna": "F197",
+"promises": [
+"P3"
+],
+"text": "F196"
+},
+{
+"blocking": "yes",
+"id": "E7",
+"lacuna": "F199",
+"promises": [
+"P4"
+],
+"text": "F198"
+},
+{
+"blocking": "yes",
+"id": "E8",
+"lacuna": "F201",
+"promises": [
+"P4"
+],
+"text": "F200"
+},
+{
+"blocking": "yes",
+"id": "E9",
+"lacuna": "F203",
+"promises": [
+"P5"
+],
+"text": "F202"
+},
+{
+"blocking": "no",
+"id": "E10",
+"lacuna": "F205",
+"promises": [
+"P5"
+],
+"text": "F204"
+}
+]
+},
 "facts": {
 "F1": "S07d Remove the remaining S107 suppressions on services. No non-API production type suppresses S107 (too many constructor parameters). Each one is removed by splitting, never by bundling. (Part A of two: the factory for tracker sign-in, the forecast run plan, API keys, connection health and OAuth. Part B: write-back, the forecast service, the two demo data types and the refinement view.)",
 "F10": "Any change of a route, an answer, stored data or a log text",
@@ -1182,9 +1277,29 @@
 "F183": "A caller that waits longer than the timeout is refused, as today.",
 "F184": "Two renewals in one scope: the second uses a spent token and signs the connection out.",
 "F185": "Two scopes can still renew at the same time, as today.",
+"F186": "Creating, listing and deleting an API key gives the same answers and the same refusals as in the build before.",
+"F187": "It sees only the requests and callers that are tried; it does not show that a created key then works or stays within its limit.",
+"F188": "A request made with an API key is answered or refused as in the build before, and a key limited to some units never gets more than its limit.",
+"F189": "It sees only the keys, units and requests that are tried; an untried address could answer a limited key differently.",
 "F19": "The part that answers a screen stands apart from the checks",
+"F190": "The health of a connection is shown and checked on request with the same answers as in the build before.",
+"F191": "It sees only the health states that the tried connections produce; it says nothing about the refresh that runs without a request, or about live trackers.",
+"F192": "The health of connections is kept fresh as in the build before, and one connection that fails does not stop the others from being checked.",
+"F193": "It sees only the failures that can be caused in a test setup; other kinds of tracker failure and long running periods are not seen.",
+"F194": "Signing a connection in with OAuth, disconnecting it and using its token works as in the build before.",
+"F195": "It sees the behaviour against a stand-in provider only; a real OAuth provider and its own errors are not seen.",
+"F196": "Several callers inside one request or one refresh that need a new token at the same time cause one renewal, as in the build before.",
+"F197": "It sees only the overlaps that are tried; it says nothing about callers in separate requests or refreshes, and one passing run cannot exclude a rare timing fault.",
+"F198": "Every way a connection can sign in to its tracker still works as in the build before.",
+"F199": "Without live trackers it cannot see that a real tracker accepts the sign-in; it sees only what the tests exercise for each way.",
 "F2": "Access keys, connection health, sign-in with OAuth and the forecast plan are classes with one job each, and nothing a user sees changes",
 "F20": "A4: signing in with OAuth and handing out a fresh token are separate classes, and a renewal still happens once for callers at the same time",
+"F200": "A forecast for the same data gives the same dates and probabilities as in the build before.",
+"F201": "It sees only the data sets and forecast requests that are compared.",
+"F202": "None of the five types of this part, and no class that takes over their work, silences the rule about too many constructor parameters, and that rule passes.",
+"F203": "A user cannot see this in the running product; public runs of structure rules may not name every class that took over work, so candidate review must check it.",
+"F204": "No parameters were bundled into an object to satisfy the rule about too many constructor parameters.",
+"F205": "No public observation can show this; the candidate review judges it from the code.",
 "F21": "The lock for renewals sits with the only code that needs it",
 "F22": "Every successor is registered scoped, like the class it comes from, behind its own narrow interface. A class only one successor uses may be registered as itself.",
 "F23": "The limit is seven constructor parameters. The designed counts are: ApiKeyManagement 7, ApiKeyCheck 5, ConnectionHealthQuery 3, ConnectionHealthCheck 6, StaleConnectionHealthPass 5, OAuthSignIn 7, OAuthCallbackAddress 2, StoredOAuthGrant 3, FreshOAuthToken 7, WorkTrackingAuthStrategyFactory 6 (as today), ForecastRunPlan 4.",

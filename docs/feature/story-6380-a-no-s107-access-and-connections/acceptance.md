@@ -6,6 +6,210 @@ None.
 
 ## Expectations
 
+### Rows
+
+#### E1
+
+##### Promises
+
+P1
+
+```text
+Creating, listing and deleting an API key gives the same answers and the same refusals as in the build before.
+```
+
+```text
+It sees only the requests and callers that are tried; it does not show that a created key then works or stays within its limit.
+```
+
+yes
+
+None.
+
+None.
+
+#### E2
+
+##### Promises
+
+P1
+
+```text
+A request made with an API key is answered or refused as in the build before, and a key limited to some units never gets more than its limit.
+```
+
+```text
+It sees only the keys, units and requests that are tried; an untried address could answer a limited key differently.
+```
+
+yes
+
+None.
+
+None.
+
+#### E3
+
+##### Promises
+
+P2
+
+```text
+The health of a connection is shown and checked on request with the same answers as in the build before.
+```
+
+```text
+It sees only the health states that the tried connections produce; it says nothing about the refresh that runs without a request, or about live trackers.
+```
+
+yes
+
+None.
+
+None.
+
+#### E4
+
+##### Promises
+
+P2
+
+```text
+The health of connections is kept fresh as in the build before, and one connection that fails does not stop the others from being checked.
+```
+
+```text
+It sees only the failures that can be caused in a test setup; other kinds of tracker failure and long running periods are not seen.
+```
+
+yes
+
+None.
+
+None.
+
+#### E5
+
+##### Promises
+
+P3
+
+```text
+Signing a connection in with OAuth, disconnecting it and using its token works as in the build before.
+```
+
+```text
+It sees the behaviour against a stand-in provider only; a real OAuth provider and its own errors are not seen.
+```
+
+yes
+
+None.
+
+None.
+
+#### E6
+
+##### Promises
+
+P3
+
+```text
+Several callers inside one request or one refresh that need a new token at the same time cause one renewal, as in the build before.
+```
+
+```text
+It sees only the overlaps that are tried; it says nothing about callers in separate requests or refreshes, and one passing run cannot exclude a rare timing fault.
+```
+
+yes
+
+None.
+
+None.
+
+#### E7
+
+##### Promises
+
+P4
+
+```text
+Every way a connection can sign in to its tracker still works as in the build before.
+```
+
+```text
+Without live trackers it cannot see that a real tracker accepts the sign-in; it sees only what the tests exercise for each way.
+```
+
+yes
+
+None.
+
+None.
+
+#### E8
+
+##### Promises
+
+P4
+
+```text
+A forecast for the same data gives the same dates and probabilities as in the build before.
+```
+
+```text
+It sees only the data sets and forecast requests that are compared.
+```
+
+yes
+
+None.
+
+None.
+
+#### E9
+
+##### Promises
+
+P5
+
+```text
+None of the five types of this part, and no class that takes over their work, silences the rule about too many constructor parameters, and that rule passes.
+```
+
+```text
+A user cannot see this in the running product; public runs of structure rules may not name every class that took over work, so candidate review must check it.
+```
+
+yes
+
+None.
+
+None.
+
+#### E10
+
+##### Promises
+
+P5
+
+```text
+No parameters were bundled into an object to satisfy the rule about too many constructor parameters.
+```
+
+```text
+No public observation can show this; the candidate review judges it from the code.
+```
+
+no
+
+None.
+
+None.
+
+### Waivers
+
 None.
 
 ## Charter
