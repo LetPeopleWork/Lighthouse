@@ -1,3 +1,4 @@
+using HotChocolate.Execution.Configuration;
 using HotChocolate.Types;
 using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Platform.Host;
@@ -13,13 +14,25 @@ namespace Lighthouse.Backend.Tests.Platform.Host
         [TestCase("plain", true)]
         [TestCase("answeredByHand", false)]
         [TestCase("changedOnTheWay", false)]
+        [TestCase("addedByAnotherClass", false)]
         public async Task A_property_is_vouched_for_by_its_parent_only_while_it_is_answered_as_it_is(string property, bool isVouchedFor)
         {
-            var schema = await TheSchemaLighthouseBuilds.With(builder => builder.AddTypeExtension<QueryWithAMarkedField>().AddType<RowType>());
+            var schema = await TheSchemaLighthouseBuilds.With(AddTheRow);
 
             var answer = GraphQlAnswerCompression.VouchFor($"{{ row {{ {property} }} }}", schema);
 
             Assert.That(answer is not null, Is.EqualTo(isVouchedFor), $"WHAT: the question for '{property}' was judged wrongly. WHY: the mark on the parent speaks for what the parent holds, and code put in front of a property can answer anything. HOW: let only a property that is answered as it is follow its parent; everything else needs a mark.");
+        }
+
+        [TestCase("plain", true)]
+        [TestCase("answeredByHand", false)]
+        public async Task A_field_in_a_fragment_that_names_no_type_is_judged_on_the_type_around_it(string property, bool isVouchedFor)
+        {
+            var schema = await TheSchemaLighthouseBuilds.With(AddTheRow);
+
+            var answer = GraphQlAnswerCompression.VouchFor($"{{ row {{ ... @include(if: true) {{ {property} }} }} }}", schema);
+
+            Assert.That(answer is not null, Is.EqualTo(isVouchedFor), $"WHAT: the question for '{property}' in a fragment without a type was judged wrongly. WHY: such a fragment is answered like the fields around it, so it may neither hide a field without a mark nor keep a harmless answer uncompressed. HOW: judge its fields on the type the fragment stands in.");
         }
 
         [Test]
@@ -36,6 +49,9 @@ namespace Lighthouse.Backend.Tests.Platform.Host
                 Assert.That(notVouchedFor, Is.Empty, "WHAT: these fields keep every answer they are in uncompressed. WHY: the charts ask lists of items that are slow on a poor connection. HOW: put [SafeToCompress] on the resolver, once you have checked that it answers no secret and no log text.");
             }
         }
+
+        private static void AddTheRow(IRequestExecutorBuilder schema)
+            => schema.AddTypeExtension<QueryWithAMarkedField>().AddType<RowType>().AddTypeExtension<PropertyOfAnotherClass>();
 
         private static string AskingOnly(ObjectField field)
             => $"fragment asked on {field.DeclaringType.Name} {{ {field.Name} {(field.Type.NamedType() is ObjectType ? "{ __typename }" : string.Empty)} }}";
@@ -65,6 +81,12 @@ namespace Lighthouse.Backend.Tests.Platform.Host
             [SafeToCompress]
             [ChecksAccessItself("Says the same to everybody.")]
             public Row GetRow() => new("plain", "by hand", "on the way");
+        }
+
+        [ExtendObjectType("Row")]
+        private sealed class PropertyOfAnotherClass
+        {
+            public string AddedByAnotherClass { get; } = "nobody vouched for this";
         }
 
         private sealed class RowType : ObjectType<Row>

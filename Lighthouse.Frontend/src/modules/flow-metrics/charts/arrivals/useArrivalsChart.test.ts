@@ -70,6 +70,31 @@ beforeEach(() => {
 	});
 });
 
+describe("The arrivals chart", () => {
+	it.each([
+		["amber", "three days in a row pass without a start", []],
+		["green", "those days are blackout days", [0, 1, 2, 3, 4]],
+	])(
+		"is rated %s when %s, and says its total",
+		async (rating, _when, blackoutDays) => {
+			const result = open("arrivals");
+			const emptyDays = { 0: [], 1: [], 2: [], 3: [], 4: [] };
+
+			await actAndSettle(() => {
+				held.getArrivals.resolve(
+					new RunChartData(emptyDays, 5, 2, blackoutDays),
+				);
+				held.getThroughput.resolve(new RunChartData(emptyDays, 5, 2));
+			});
+
+			expect(result.current.header?.ragStatus).toBe(rating);
+			expect(result.current.body).toMatchObject({
+				props: { displayTotal: true },
+			});
+		},
+	);
+});
+
 describe("The charts that weigh what was started against what was closed", () => {
 	it.each([
 		["arrivals", ["getArrivals"], "getThroughput"],

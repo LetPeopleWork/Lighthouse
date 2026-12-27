@@ -21,10 +21,9 @@ vi.mock(
 	"../../../../services/Api/askGraphQl",
 	() => import("../../../../tests/flowMetricsFromService"),
 );
+let licenseStatus: { readonly canUsePremiumFeatures: boolean } | null;
 vi.mock("../../../../hooks/useLicenseRestrictions", () => ({
-	useLicenseRestrictions: () => ({
-		licenseStatus: { canUsePremiumFeatures: true },
-	}),
+	useLicenseRestrictions: () => ({ licenseStatus }),
 }));
 
 type Chosen = {
@@ -82,6 +81,7 @@ beforeEach(() => {
 	// Tells the hook about an answer in the same tick, so that each step sees it.
 	notifyManager.setScheduler(queueMicrotask);
 	queryClient = new QueryClient();
+	licenseStatus = { canUsePremiumFeatures: true };
 	calls = [];
 	flowMetricsComeFrom({
 		getThroughput: (_unit: number, start: Date, _end: Date, view = "all") => {
@@ -115,23 +115,32 @@ describe("The throughput chart", () => {
 	});
 
 	it.each([
-		["green", 1],
-		["red", 0],
-	])("is rated %s with %i items closed every day", async (rating, perDay) => {
-		const { chart } = openTheChart();
-		const days = [0, 1, 2, 3, 4].map((day) => [
-			day,
-			Array.from({ length: perDay }, () => ({ id: day }) as never),
-		]);
+		["green", 1, []],
+		["red", 0, []],
+		["green", 0, [0, 1, 2, 3, 4]],
+	])(
+		"is rated %s with %i items closed every day and the blackout days %j",
+		async (rating, perDay, blackoutDays) => {
+			const { chart } = openTheChart();
+			const days = [0, 1, 2, 3, 4].map((day) => [
+				day,
+				Array.from({ length: perDay }, () => ({ id: day }) as never),
+			]);
 
-		await actAndSettle(() =>
-			calls[0].answer.resolve(
-				new RunChartData(Object.fromEntries(days), 5, 5 * perDay),
-			),
-		);
+			await actAndSettle(() =>
+				calls[0].answer.resolve(
+					new RunChartData(
+						Object.fromEntries(days),
+						5,
+						5 * perDay,
+						blackoutDays,
+					),
+				),
+			);
 
-		expect(chart.current.header?.ragStatus).toBe(rating);
-	});
+			expect(chart.current.header?.ragStatus).toBe(rating);
+		},
+	);
 
 	it("lists what was closed", async () => {
 		const { chart } = openTheChart();
@@ -257,6 +266,19 @@ describe("The throughput chart when its data cannot be loaded", () => {
 });
 
 describe("The filtered view of the throughput chart", () => {
+	it("is not offered until the licence is known", async () => {
+		licenseStatus = null;
+
+		const { chart } = await openTheAnsweredChart();
+
+		const { filterToggle } = (
+			chart.current.body as ReactElement<{
+				filterToggle: ReactElement<{ isPremium: boolean }>;
+			}>
+		).props;
+		expect(filterToggle.props.isPremium).toBe(false);
+	});
+
 	it("is asked only once the reader wants it, and once", async () => {
 		const { chart, choose } = await openTheAnsweredChart();
 		expect(callsFor("filtered")).toHaveLength(0);

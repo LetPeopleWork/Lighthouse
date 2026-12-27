@@ -34,5 +34,17 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 rows.Select(row => (row.IsFeature, row.Size, row.OwningUnitName)),
                 Is.EqualTo(new (bool, int?, string?)[] { (true, 2, "Payments"), (false, null, null) }));
         }
+
+        [Test]
+        public void An_item_of_another_kind_than_the_unit_holds_is_never_called_blocked()
+        {
+            var everythingIsBlocked = new Mock<IBlockedItemService>();
+            everythingIsBlocked.Setup(service => service.IsBlocked(It.IsAny<Feature>(), It.IsAny<Portfolio>())).Returns(true);
+            var readerOfBlockedItems = new FlowItemReader(everythingIsBlocked.Object, new FakeLighthouseClock(new DateTimeOffset(2026, 3, 30, 9, 0, 0, TimeSpan.Zero)));
+
+            var rows = readerOfBlockedItems.Rows(new Portfolio { Id = 3 }.OnAConnectionWithoutDefaults(), [new Feature { Id = 7 }, new WorkItem { Id = 8 }]);
+
+            Assert.That(rows.Select(row => (row.Id, row.IsBlocked)), Is.EqualTo(new[] { (7, true), (8, false) }));
+        }
     }
 }

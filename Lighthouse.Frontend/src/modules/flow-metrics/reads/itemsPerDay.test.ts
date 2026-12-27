@@ -76,4 +76,10 @@ describe("The items of each day", () => {
 		expect(workItem).not.toHaveProperty("size");
 		expect(workItem).not.toHaveProperty("owningTeam");
 	});
+
+	it("still takes a Feature nobody owns for a Feature", () => {
+		expect(
+			itemAnsweredAs({ isFeature: true, size: null, owningUnitName: null }),
+		).toMatchObject({ size: 0, owningTeam: "" });
+	});
 });

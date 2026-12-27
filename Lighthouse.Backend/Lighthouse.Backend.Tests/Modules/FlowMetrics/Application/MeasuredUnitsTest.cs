@@ -17,11 +17,12 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private MeasuredUnits measuredUnits = null!;
 
         [SetUp]
-        public void StoreAUnitOnTheThirdLevel()
+        public void StoreAUnitOnTheLowestAndOneOnTheThirdLevel()
         {
             var upperUnit = new Portfolio { Id = 7, WorkTrackingSystemConnectionId = 4 };
             upperUnit.PlaceOnUpperLevel(ThirdLevel);
             units.Setup(reader => reader.FindUpperUnit(7)).Returns(upperUnit);
+            units.Setup(reader => reader.FindTeam(7)).Returns(new Team { Id = 7, WorkTrackingSystemConnectionId = 4 });
             connections.Setup(reader => reader.Find(4)).Returns(new WorkTrackingSystemConnection { Id = 4 });
             measuredUnits = new MeasuredUnits(units.Object, connections.Object);
         }
@@ -39,12 +40,13 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             Assert.That(measuredUnits.FindUpperUnitOnAnyLevel(7)?.Unit.Id, Is.EqualTo(7));
         }
 
-        [Test]
-        public void A_unit_whose_connection_is_gone_is_not_found()
+        [TestCase(1)]
+        [TestCase(3)]
+        public void A_unit_whose_connection_is_gone_is_not_found(int level)
         {
             connections.Setup(reader => reader.Find(4)).Returns((WorkTrackingSystemConnection?)null);
 
-            Assert.That(measuredUnits.Find(new UnitId(ThirdLevel, 7)), Is.Null);
+            Assert.That(measuredUnits.Find(new UnitId(LevelId.FromNumber(level), 7)), Is.Null);
         }
     }
 }
