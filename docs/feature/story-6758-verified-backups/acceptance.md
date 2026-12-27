@@ -2,7 +2,409 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+```text
+Restore an unchanged backup, holding more than four full segments, with its password into a database that has a row added later.
+```
+
+```text
+The restore completes; the database holds exactly the rows and the large data the backup was made from.
+```
+
+```text
+The administrator gets back what was backed up.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/BackupsAreVerifiedBeforeARestoreTest\.cs
+
+An\_unchanged\_backup\_restored\_with\_its\_password\_brings\_back\_the\_data\_it\_was\_made\_from
+
+```text
+The file format is still the old one; the test on the published format fails then.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Create two backups of one database with the same password and open both with a reader built only from the published format.
+```
+
+```text
+Both open, name 600000 iterations and hold the data; their salts differ.
+```
+
+```text
+Work spent on guessing the password of one backup is no use for another, and later versions can read both.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/BackupsAreVerifiedBeforeARestoreTest\.cs
+
+Two\_backups\_made\_with\_the\_same\_password\_have\_different\_salts\_and\_follow\_the\_published\_format
+
+```text
+The salts differ but come from a predictable source instead of a cryptographic one; that is left to code review.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Restore a file written by the independent writer whose archive fills its last segment exactly.
+```
+
+```text
+The restore completes and brings back the data.
+```
+
+```text
+Any file of the published format can be restored, whatever its length.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/BackupsAreVerifiedBeforeARestoreTest\.cs
+
+A\_file\_written\_after\_the\_published\_format\_restores\_even\_when\_its\_last\_segment\_is\_full
+
 None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Restore an unchanged backup with another password.
+```
+
+```text
+Failed, code WrongPassword, text "The password is wrong. Nothing has been changed." Nothing is written to the database and its rows are as before.
+```
+
+```text
+The administrator knows to look for the right password and that nothing was lost.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/BackupsAreVerifiedBeforeARestoreTest\.cs
+
+A\_wrong\_password\_is\_named\_as\_such\_and\_nothing\_is\_changed
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+P5
+
+```text
+Restore, with the right password, a backup with one change: a byte of the last segment changed, the end cut off, the last segment removed, a middle segment removed, two segments exchanged, a segment repeated, a segment taken from another backup with the same password, bytes added at the end, a salt byte changed, or cut off inside the header.
+```
+
+```text
+Each time Failed, code BackupChanged, text "This backup was changed or is damaged. Nothing has been changed." Nothing is written to the database and its rows are as before.
+```
+
+```text
+The administrator learns that the file is the problem, not the password, and that nothing was lost.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/BackupsAreVerifiedBeforeARestoreTest\.cs
+
+A\_backup\_changed\_after\_it\_was\_made\_is\_named\_as\_such\_and\_nothing\_is\_changed
+
+```text
+A header byte other than the first salt byte is left out of the checksum, or a cut at a segment border other than the last is let through. Every header byte, the 16-byte file and all borders are left to the header and segment tests the design names.
+```
+
+###### Obligations
+
+
+
+
+
+
+##### Covers
+
+P3
+
+P5
+
+```text
+Restore a file sealed with the right key that has an empty last segment after a full one.
+```
+
+```text
+Failed, code BackupChanged, with the text for a changed or damaged backup. Nothing is written to the database and its rows are as before.
+```
+
+```text
+A file no Lighthouse writes is refused.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/BackupsAreVerifiedBeforeARestoreTest\.cs
+
+A\_backup\_with\_an\_empty\_segment\_added\_after\_a\_full\_one\_is\_named\_as\_changed\_and\_nothing\_is\_changed
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Restore a file whose header names format version 2, key derivation 2, 599999 iterations or 10000001 iterations; the last three with a fitting checksum.
+```
+
+```text
+Failed, code BackupChanged, text "This backup was changed, is damaged, or was made by a newer version of Lighthouse. Nothing has been changed." Nothing is written to the database and its rows are as before.
+```
+
+```text
+The administrator learns that a newer version may be needed.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/BackupsAreVerifiedBeforeARestoreTest\.cs
+
+A\_backup\_whose\_header\_this\_version\_does\_not\_know\_may\_come\_from\_a\_newer\_one\_and\_nothing\_is\_changed
+
+```text
+Version 0, key derivation 0 or 4294967295 iterations are answered otherwise, or a key is derived before the refusal. Those values are left to the header test the design names, where reading takes no password.
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P3
+
+```text
+Restore a file whose salt, iterations (600001) or header tag was edited and whose checksum was computed again.
+```
+
+```text
+Failed, code WrongPassword, text "The password is wrong. Nothing has been changed." Nothing is written to the database and its rows are as before.
+```
+
+```text
+The edited file is refused; it reads as a wrong password because nobody can tell the two apart without the password.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/BackupsAreVerifiedBeforeARestoreTest\.cs
+
+A\_header\_edited\_together\_with\_its\_checksum\_reads\_as\_a\_wrong\_password\_and\_nothing\_is\_changed
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Restore a backup whose very first byte was changed.
+```
+
+```text
+Failed, without a code. Nothing is written to the database and its rows are as before.
+```
+
+```text
+The file is refused like any unknown file, and nothing was lost.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/BackupsAreVerifiedBeforeARestoreTest\.cs
+
+A\_backup\_changed\_in\_its\_very\_first\_byte\_is\_refused\_and\_nothing\_is\_changed
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Seal content of 0 and 1 bytes, of one byte under, exactly and one byte over a segment, of exactly two and three segments, and of generated sizes; exchange the result with the independent writer and reader.
+```
+
+```text
+Each side opens what the other sealed to the same bytes. Not written yet and not observed: this test is written together with the product type, as the design says.
+```
+
+```text
+A backup of any size comes back whole.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/DatabaseManagement\/SealedSegmentsTest\.cs
+
+SealedSegmentsTest
+
+None.
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P3
+
+```text
+Make one generated change of each kind, a cut at every segment border included, to sealed content of the same sizes, with the right key.
+```
+
+```text
+Every changed content is refused. Not written yet and not observed: this test is written together with the product type, as the design says.
+```
+
+```text
+No change to the content of a backup goes unnoticed, whatever its size.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/DatabaseManagement\/SealedSegmentsTest\.cs
+
+SealedSegmentsTest
+
+None.
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P3
+
+```text
+Read a header with each of the bytes 17 to 117 changed in turn and the checksum left as it was; read headers with 600000 and 10000000 iterations and a fitting checksum. The same test holds the values the service test leaves out: version 0, key derivation 0, 4294967295 iterations and a file of 16 bytes.
+```
+
+```text
+Every changed byte reads as changed; both numbers of iterations are accepted. Not written yet and not observed: this test is written together with the product type, as the design says.
+```
+
+```text
+Damage to the start of a backup is never blamed on the password.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/DatabaseManagement\/BackupHeaderTest\.cs
+
+BackupHeaderTest
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+Restore the kept version 1 file with its password.
+```
+
+```text
+The restore completes and hands over the known content. Not written yet and not observed: the kept file is made once by the finished product, as the design says.
+```
+
+```text
+A backup made today still opens in every later version.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DatabaseManagement\/BackupFormatVersionOneStaysReadableTest\.cs
+
+BackupFormatVersionOneStaysReadableTest
+
+None.
+
+###### Obligations
+
 
 ## Expectations
 
