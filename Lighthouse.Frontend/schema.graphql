@@ -85,6 +85,7 @@ type FlowItem {
   size: Int
   "Null for an item that is not a Feature."
   owningUnitName: String
+  forecasts: ItemForecastAnswer @cost(weight: "10")
 }
 
 type FlowItemStaleness {
@@ -113,10 +114,25 @@ type FlowMetricsOnDay {
   totalWorkItemAge: Int! @cost(weight: "10")
 }
 
+type ForecastDate {
+  percentile: Int!
+  expectedDate: DateTime!
+  beyondHorizon: Boolean!
+  horizonYears: Int!
+  filterApplied: Boolean!
+  excludedSummary: String
+}
+
 type ItemEstimate {
   value: Float
   displayValue: String
   unit: String
+}
+
+type ItemForecastAnswer {
+  dates: [ForecastDate!]!
+  unitsWithoutForecast: [String!]!
+  outlookReasons: [OutlookReason!]!
 }
 
 type ItemsPerDay {
@@ -149,6 +165,13 @@ type MetricTotal {
 type OccurrenceCount {
   value: Int!
   count: Int!
+}
+
+type OutlookReason {
+  kind: OutlookReasonKind!
+  count: Int!
+  names: [String!]!
+  level: Int
 }
 
 type PercentileValue {
@@ -379,6 +402,12 @@ input ReportSectionInput {
 input UnitKey {
   level: Int!
   number: Int!
+}
+
+enum OutlookReasonKind {
+  UNIT_HAS_NO_FORECAST
+  ITEM_HAS_NO_WORK_ITEMS
+  ITEM_HAS_NO_CHILDREN
 }
 
 enum ReportNotesInPdf {

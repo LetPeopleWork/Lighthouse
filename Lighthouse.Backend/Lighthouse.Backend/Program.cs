@@ -1274,6 +1274,7 @@ namespace Lighthouse.Backend
                 .AddAccessToSchema()
                 .AddOrganisationSetupToSchema()
                 .AddFlowMetricsToSchema()
+                .AddForecastingToSchema()
                 .AddReportsToSchema();
 
         private static void RegisterServices(WebApplicationBuilder builder)

@@ -121,6 +121,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             InPlace("IUnitReader", "OrganisationSetup", ContractAdmission.Seed),
             InPlace("UnitKey", "Access", ContractAdmission.Seed),
+            InPlace("IUnitsOpenToReaderQuery", "Access", ContractAdmission.Seed),
+            InPlace("UnitsOpenToReader", "Access", ContractAdmission.Closure),
+            InPlace("IFlowItemKey", "FlowMetrics", ContractAdmission.Seed),
             InPlace("LevelPosition", "OrganisationSetup", ContractAdmission.Seed),
             InPlace("LevelReach", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("IConnectionCheck", "TrackerIntegration", ContractAdmission.Seed),
@@ -159,8 +162,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             string.Join('.', TheModulesRoot, "Access.Application.CurrentUserProfileService"),
             string.Join('.', TheModulesRoot, "Access.Contracts.ChecksAccessItselfAttribute"),
+            string.Join('.', TheModulesRoot, "Access.Contracts.RequestCaller"),
             string.Join('.', TheModulesRoot, "Access.Contracts.UnitReadAttribute"),
-            string.Join('.', TheModulesRoot, "Access.Contracts.UnitsOpenToReader"),
             string.Join('.', TheModulesRoot, "Access.Contracts.UnitWriteAttribute"),
             string.Join('.', TheModulesRoot, "FlowMetrics.Domain.PercentileCalculator"),
             string.Join('.', TheModulesRoot, "Forecasting.Contracts.ItemOutlook"),

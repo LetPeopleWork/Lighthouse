@@ -1,4 +1,6 @@
+using HotChocolate.Execution.Configuration;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.Forecasting.Adapters.GraphQl;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Background;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence;
 using Lighthouse.Backend.Modules.Forecasting.Application;
@@ -42,6 +44,11 @@ namespace Lighthouse.Backend.Modules.Forecasting
 
             return serviceCollection;
         }
+
+        public static IRequestExecutorBuilder AddForecastingToSchema(this IRequestExecutorBuilder schema)
+            => schema
+                .AddDataLoader<FlowItemForecastLoader>()
+                .AddTypeExtension<FlowItemForecastField>();
 
         public static IServiceCollection AddLeafCapacity(this IServiceCollection services)
         {
