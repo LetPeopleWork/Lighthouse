@@ -24,6 +24,7 @@ DESIGN prepared 2026-12-26 at `7934adef2`, in a worktree, documents only. The ma
 | M2 | `ConnectionHealthService` is split here. Only one of its three jobs answers a screen |
 | M3 | `RefinementViewQuery` is split here too, not left to #6965: all suppressions on services go now. This replaces "Left to the GraphQL move" in the brief |
 | M4 | The slow tests of `SkipUnchangedForecasts` move in a test lane beside slice B2, not inside it |
+| M5 | The suppression of S6960 on `ConnectionHealthController` stays, because the GraphQL rework changes the controllers anyway (2026-12-27). "No suppression is kept" is about S107 |
 
 **No suppression is kept.** So no type needs the maintainer's yes for keeping one.
 
