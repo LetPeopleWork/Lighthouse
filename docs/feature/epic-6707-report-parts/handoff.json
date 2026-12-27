@@ -775,7 +775,7 @@
 "B": 8,
 "D": 8,
 "E": 19,
-"F": 627,
+"F": 628,
 "K": 11,
 "L": 5,
 "P": 9,
@@ -2667,6 +2667,12 @@
 ],
 "verdict": "met"
 },
+"E19": {
+"observations": [
+"F628"
+],
+"verdict": "met"
+},
 "E2": {
 "observations": [
 "F604"
@@ -3405,21 +3411,10 @@
 "F611": "notes.log sections 1-3: Include notes off in a new report; ticking it shows With author names ticked. Real PDF: with names, notes follow the last panel newest first with date and author, line breaks kept, the note with no known author dated only; without names no names, edited date kept; choice off with existing notes prints nothing about notes; choice on with no notes prints nothing about notes; one PDF of four reports follows each report's own choice.",
 "F612": "notes.log section 4: notes answer 500, broken connection, or never (30 s): print dialog asked 0 times, message 'This report couldn't be loaded, so no PDF was made.' with Retry; Retry after recovery prints with notes. 5 s delay prints with notes. Report with notes off prints even when notes fail. Four reports with one failing: 0 prints, dialog 'No PDF was made' naming Portfolio Project Apollo's report \"Notes without names\", with Cancel / Leave it out / Retry.",
 "F613": "numbers.log sections 3-5: reports with one, some and all numbers show on page and real PDF only the chosen numbers for Cycle Time, Throughput, WIP, Total Work Item Age. Arrivals: Total only shows Total started and no per-day lines; Per day only shows Arrivals per day and Throughput per day and no Total; both shows all; neither per-day line when Per day is off. The gap sentence (started than finished per day) appears in every case, page and PDF.",
-"F614": "When notes cannot be read, the message says only that the report couldn't be loaded",
-"F615": "EXA-2: the person learns what failed and can Retry, but not that the notes were the cause, nor that switching 'Include notes in the PDF' off would let the PDF be made",
-"F616": "Name the notes in the single-report message and in the 'No PDF was made' dialog",
-"F617": "scratch/notes.log section 4",
-"F618": "Order of reports in the combined PDF differed between two runs on the same four reports (all four: Zenith, Apollo, Artemis, Zenith; after Leave it out: Artemis, Zenith, Zenith)",
-"F619": "The docs say the PDF follows the order of the table; the table sorting was not shown in either run, so this is unexplained and outside the fixed expectations",
 "F62": "Write the sections from the known ones only",
-"F620": "Check by hand that both exports follow the visible table order",
-"F621": "scratch/notes.log sections 3 and 4",
-"F622": "Wording: 'Total started 1 Work Items'; the warning and panel say 'Total Work Item Age' while the wizard box says 'Work Item Age'; Arrivals counts as Improved when the gap goes from 0.07 to 0.10 fewer started than finished (the previous version did the same)",
-"F623": "Small surprises, none contradicts a promise of this feature",
-"F624": "Product owner decides whether to tidy them",
-"F625": "scratch/several.log, scratch/summary.log, scratch/before.log",
 "F626": "For Cycle Time, Throughput, WIP and Work Item Age the creator of a Then & Now report chooses which numbers are shown, and that metric's panel on screen and in the PDF shows the chosen numbers and no others.",
 "F627": "The command that shows it drives a real browser and reads a real PDF's text, but does not show how the choice or the panel looks, and only the combinations tried are seen.",
+"F628": "Probe report-sections-show numbers (2026-12-27, exit 0; log scratch/numbers.log), real browser, screen page and real PDF. Sec 3: wizard with boxes clicked, Cycle Time 95th, Throughput Per day, WIP Average, Work Item Age Min: screen and PDF panels show exactly '95th 15 days', '1.08/1.04 per day', 'Average 6', 'Min 6/4 days' and no other numbers. Sec 4 (request): p95+p70 / Total / Average+Min+Max / Median+Min: panels on screen and PDF show exactly those. Sec 5: all numbers chosen, all shown. Sec 6: Average of WIP hidden through the edit dialog, WIP panel shows Median, Min, Max only; shown again, Average returns. Print dialog text had no differing lines from the print page (sec 3).",
 "F63": "Reading gives every known metric once: stored known sections in their order, then the missing ones in catalogue order.",
 "F64": "Ids compared with the catalogue as a set, and with the filtered stored order",
 "F65": "Append missing sections without removing duplicates",
@@ -3460,28 +3455,6 @@
 "F97": "CreateForEach with the choice.",
 "F98": "One choice for every unit.",
 "F99": "Layout(owner, id); OfferedSections(templateKey)."
-},
-"outside": {
-"notes": [
-{
-"how": "F616",
-"locator": "F617",
-"what": "F614",
-"why": "F615"
-},
-{
-"how": "F620",
-"locator": "F621",
-"what": "F618",
-"why": "F619"
-},
-{
-"how": "F624",
-"locator": "F625",
-"what": "F622",
-"why": "F623"
-}
-]
 },
 "product": {
 "decisions": [

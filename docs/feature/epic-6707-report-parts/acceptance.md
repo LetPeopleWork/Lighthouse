@@ -2158,3 +2158,13 @@ met
 ```text
 numbers.log sections 1-2: new report pre-ticked Cycle Time 85th+50th, Throughput Total+Per day, WIP Median+Max, Work Item Age Median+Max, Arrivals Total+Per day. WIP or Arrivals with no box ticked says 'Choose at least one number' and Create is greyed out and cannot be pressed; unticking the metric itself allows Create.
 ```
+
+### E19
+
+met
+
+#### Observations
+
+```text
+Probe report-sections-show numbers (2026-12-27, exit 0; log scratch/numbers.log), real browser, screen page and real PDF. Sec 3: wizard with boxes clicked, Cycle Time 95th, Throughput Per day, WIP Average, Work Item Age Min: screen and PDF panels show exactly '95th 15 days', '1.08/1.04 per day', 'Average 6', 'Min 6/4 days' and no other numbers. Sec 4 (request): p95+p70 / Total / Average+Min+Max / Median+Min: panels on screen and PDF show exactly those. Sec 5: all numbers chosen, all shown. Sec 6: Average of WIP hidden through the edit dialog, WIP panel shows Median, Min, Max only; shown again, Average returns. Print dialog text had no differing lines from the print page (sec 3).
+```
