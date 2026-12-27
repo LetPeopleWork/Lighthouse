@@ -255,6 +255,191 @@ only one of the two shutdown guards is removed; a stop arriving in the middle of
 ###### Obligations
 
 
+### S4
+
+##### Covers
+
+P5
+
+```text
+The file of the OAuth sign-in is taken off the list of files that silence the rule about too many constructor parameters; the check then reads every production file.
+```
+
+```text
+No production file beyond the listed ones silences the rule, and every listed file still does. Before the split the check fails and names exactly the file of the OAuth sign-in.
+```
+
+```text
+The OAuth sign-in is split by job, and nobody can silence the rule again unseen.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
+
+TheFilesSilencingTheParameterCountRule\_AreTheListedOnesAndNoWorkItemsFile
+
+```text
+The parameters are bundled into one object instead of split. The design forbids it and the review of the split checks it.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The token of a connection has expired. Two requests in one scope, each with a sign-in object of its own, ask for a token; the provider holds the first renewal open until the second request has asked.
+```
+
+```text
+The provider was asked for a new token once, and both requests carry that token.
+```
+
+```text
+A refresh with many requests at once does not sign the connection out.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OAuthTokens\/OneRenewalForCallersAtTheSameTimeTest\.cs
+
+Two\_requests\_that\_need\_a\_new\_token\_at\_the\_same\_time\_share\_one\_renewal
+
+```text
+Two requests in different scopes each renew. That is so today and this Story does not change it.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Nobody configured how long a request waits for a running renewal. A second request asks for a token while the provider holds the first renewal open; then the provider finishes it.
+```
+
+```text
+The second request waits instead of being refused, and carries the renewed token.
+```
+
+```text
+A refresh goes on after a short wait instead of failing.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OAuthTokens\/OneRenewalForCallersAtTheSameTimeTest\.cs
+
+A\_request\_waits\_for\_a\_running\_renewal\_when\_nobody\_configured\_how\_long
+
+```text
+The default wait is shorter than today but not zero. The exact length would need a real wait to observe.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+An administrator disconnects a connection that was never signed in.
+```
+
+```text
+The usual answer without content comes back, and no sign-in is stored.
+```
+
+```text
+Disconnecting ends without an error.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OAuthTokens\/RenewingAndEndingASignInTest\.cs
+
+Disconnecting\_a\_connection\_that\_was\_never\_signed\_in\_ends\_without\_an\_error
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A renewal is stopped while the provider still works on it, and another request asks for a token afterwards.
+```
+
+```text
+The stop comes back as a stop, the stored sign-in stays valid, and the next request renews the token and carries it.
+```
+
+```text
+Nobody has to sign in again because a refresh was stopped.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OAuthTokens\/RenewingAndEndingASignInTest\.cs
+
+A\_renewal\_that\_is\_stopped\_keeps\_the\_sign\_in\_and\_the\_next\_request\_renews\_it
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+The token of a connection that names its directory has expired, and a request asks for a token.
+```
+
+```text
+The provider is asked once, for the directory of the connection.
+```
+
+```text
+The token of an Azure DevOps connection is renewed in the customer's own directory.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OAuthTokens\/RenewingAndEndingASignInTest\.cs
+
+A\_renewal\_asks\_the\_directory\_the\_connection\_belongs\_to
+
+None.
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

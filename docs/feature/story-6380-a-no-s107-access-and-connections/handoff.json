@@ -137,12 +137,104 @@
 "stimulus": "F259",
 "user_result": "F261"
 }
+],
+"S4": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F273",
+"test": "TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+"expected": "F271",
+"stimulus": "F270",
+"user_result": "F272"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F178"
+],
+"still_passes_if": "F277",
+"test": "Two_requests_that_need_a_new_token_at_the_same_time_share_one_renewal",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OAuthTokens/OneRenewalForCallersAtTheSameTimeTest.cs"
+},
+"expected": "F275",
+"stimulus": "F274",
+"user_result": "F276"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F179"
+],
+"still_passes_if": "F281",
+"test": "A_request_waits_for_a_running_renewal_when_nobody_configured_how_long",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OAuthTokens/OneRenewalForCallersAtTheSameTimeTest.cs"
+},
+"expected": "F279",
+"stimulus": "F278",
+"user_result": "F280"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Disconnecting_a_connection_that_was_never_signed_in_ends_without_an_error",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OAuthTokens/RenewingAndEndingASignInTest.cs"
+},
+"expected": "F283",
+"stimulus": "F282",
+"user_result": "F284"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_renewal_that_is_stopped_keeps_the_sign_in_and_the_next_request_renews_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OAuthTokens/RenewingAndEndingASignInTest.cs"
+},
+"expected": "F286",
+"stimulus": "F285",
+"user_result": "F287"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_renewal_asks_the_directory_the_connection_belongs_to",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OAuthTokens/RenewingAndEndingASignInTest.cs"
+},
+"expected": "F289",
+"stimulus": "F288",
+"user_result": "F290"
+}
 ]
 },
 "counters": {
 "D": 11,
 "E": 10,
-"F": 269,
+"F": 290,
 "K": 9,
 "L": 4,
 "P": 5,
@@ -1500,7 +1592,28 @@
 "F268": "Tests after the split is green: OAuthServiceTest is split by class into OAuthSignInTest, StoredOAuthGrantTest and FreshOAuthTokenTest. The helper that builds OAuthSignIn gives it a real StoredOAuthGrant and a real OAuthCallbackAddress over the same mocks of the store, the configuration and the request, so the CompleteAsync rows still check the stored credential and no assertion changes. The crafter makes OAuthScenario, one shared set-up for the three classes, only when they need the same set-up.",
 "F269": "ADRs that name OAuthService for a rule in force today are corrected with the split, by class name only; their reasoning stays. ADR-010: FreshOAuthToken, behind IFreshOAuthToken, is the single entry point for a token and owns the lock. ADR-011: StoredOAuthGrant keeps the update in place when someone signs in again. ADR-007: a third provider needs no change in the classes that take over from OAuthService. ADR-270 is already a target. ADR-147 and ADR-151 name OAuthService only to describe the code at the time they were decided, and stay.",
 "F27": "Commits of a slice, in order: (1) oracle and trap tests; (2) pure move of the code into the new classes, with callers, registrations and the re-keyed architecture lists, since the build and the architecture tests need them together; (3) edits that are not moves, such as comments and documents; (4) test files split and renamed to follow their class, content unchanged; (5) each slow-test move on its own. A pure move and an edit are never in one commit.",
+"F270": "The file of the OAuth sign-in is taken off the list of files that silence the rule about too many constructor parameters; the check then reads every production file.",
+"F271": "No production file beyond the listed ones silences the rule, and every listed file still does. Before the split the check fails and names exactly the file of the OAuth sign-in.",
+"F272": "The OAuth sign-in is split by job, and nobody can silence the rule again unseen.",
+"F273": "The parameters are bundled into one object instead of split. The design forbids it and the review of the split checks it.",
+"F274": "The token of a connection has expired. Two requests in one scope, each with a sign-in object of its own, ask for a token; the provider holds the first renewal open until the second request has asked.",
+"F275": "The provider was asked for a new token once, and both requests carry that token.",
+"F276": "A refresh with many requests at once does not sign the connection out.",
+"F277": "Two requests in different scopes each renew. That is so today and this Story does not change it.",
+"F278": "Nobody configured how long a request waits for a running renewal. A second request asks for a token while the provider holds the first renewal open; then the provider finishes it.",
+"F279": "The second request waits instead of being refused, and carries the renewed token.",
+"F280": "A refresh goes on after a short wait instead of failing.",
+"F281": "The default wait is shorter than today but not zero. The exact length would need a real wait to observe.",
+"F282": "An administrator disconnects a connection that was never signed in.",
+"F283": "The usual answer without content comes back, and no sign-in is stored.",
+"F284": "Disconnecting ends without an error.",
+"F285": "A renewal is stopped while the provider still works on it, and another request asks for a token afterwards.",
+"F286": "The stop comes back as a stop, the stored sign-in stays valid, and the next request renews the token and carries it.",
+"F287": "Nobody has to sign in again because a refresh was stopped.",
+"F288": "The token of a connection that names its directory has expired, and a request asks for a token.",
+"F289": "The provider is asked once, for the directory of the connection.",
 "F29": "The source name in the log line and in the recent-problems list is the last part of the logger category, so it shows the new class name. Texts, levels and order stay the same. Earlier splits did the same.",
+"F290": "The token of an Azure DevOps connection is renewed in the customer's own directory.",
 "F3": "Creating, listing, deleting and using an API key works exactly as before: the same answers and the same refusals, and a key limited to some units never gets more than its limit",
 "F30": "No formal model: the lock, the claim and the transaction move unchanged as whole methods, so there is no new protocol to check. The concurrency rules are held by executable tests on the real classes. Quint and Java are installed, Agda is not; none was run.",
 "F31": "No contract test for the splits: all callers are in the same deployable and change in the same commit. The one HTTP contract test in S4 replaces host tests that exist today.",
