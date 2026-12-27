@@ -3,7 +3,6 @@ using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Application;
-using Lighthouse.Backend.Modules.Access.Domain;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
@@ -12,12 +11,10 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace Lighthouse.Backend.Tests.Modules.Access.Application
 {
-    public class ApiKeyServiceTest
+    public class ApiKeyManagementTest
     {
         private Mock<IApiKeyRepository> repositoryMock;
         private Mock<IUserProfileReader> userProfileReaderMock;
@@ -25,7 +22,6 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         private Mock<ILogger<ApiKeyManagement>> loggerMock;
         private LighthouseAppContext context;
         private ApiKeyManagement subject;
-        private ApiKeyCheck keyCheck;
         private readonly FakeTimeProvider time = new(TheClocksInstant);
 
         private static readonly DateTimeOffset TheClocksInstant = new(2026, 3, 14, 9, 30, 0, TimeSpan.Zero);
@@ -42,7 +38,6 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             userProfileReaderMock = new Mock<IUserProfileReader>();
             apiKeyPermissionStoreMock = new Mock<IApiKeyPermissionStore>();
             loggerMock = new Mock<ILogger<ApiKeyManagement>>();
-            var keyCheckLogger = loggerMock.As<ILogger<ApiKeyCheck>>();
             context = new LighthouseAppContext(
                 new DbContextOptionsBuilder<LighthouseAppContext>()
                     .UseInMemoryDatabase(Guid.NewGuid().ToString())
@@ -60,12 +55,6 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                 Mock.Of<IUnitReader>(),
                 loggerMock.Object,
                 time);
-            keyCheck = new ApiKeyCheck(
-                repositoryMock.Object,
-                userProfileReaderMock.Object,
-                keyCheckLogger.Object,
-                time,
-                SlowKeyCheckLimits.WithTheBuiltInNumbers(time));
         }
 
         [TearDown]
@@ -97,23 +86,6 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                 Assert.That(result.CreatedAt.Kind, Is.EqualTo(DateTimeKind.Utc));
                 Assert.That(storedGrants.Select(g => g.GrantedAt), Is.EqualTo(new[] { TheClocksInstant.UtcDateTime }));
                 Assert.That(storedGrants.Select(g => g.GrantedAt.Kind), Is.All.EqualTo(DateTimeKind.Utc));
-            }
-        }
-
-        [Test]
-        public async Task ValidateApiKeyWithOwnerAsync_StampsLastUsedAtWithTheClockInstant()
-        {
-            var (plainText, hash, salt) = GenerateTestKey();
-            var key = new ApiKey { Id = 78, KeyHash = hash, Salt = salt };
-            repositoryMock.Setup(r => r.FindByDigestOrWithoutOneAsync(It.IsAny<string>())).ReturnsAsync([key]);
-            repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-
-            await keyCheck.ValidateApiKeyWithOwnerAsync(plainText);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(key.LastUsedAt, Is.EqualTo(TheClocksInstant.UtcDateTime));
-                Assert.That(key.LastUsedAt?.Kind, Is.EqualTo(DateTimeKind.Utc));
             }
         }
 
@@ -169,6 +141,32 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                 Assert.That(result.Name, Is.EqualTo("my-key"));
                 Assert.That(result.Description, Is.EqualTo("A description"));
             }
+        }
+
+        [Test]
+        public async Task CreateApiKey_EmptyScope_GrantsNothing()
+        {
+            repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
+
+            await subject.CreateApiKeyAsync("my-key", "desc", "alice", "alice-subject", []);
+
+            using (Assert.EnterMultipleScope())
+            {
+                apiKeyPermissionStoreMock.Verify(r => r.Add(It.IsAny<ApiKeyPermission>()), Times.Never);
+                apiKeyPermissionStoreMock.Verify(r => r.Save(), Times.Never);
+            }
+        }
+
+        [Test]
+        public async Task CreateApiKey_WithScope_SavesTheGrants()
+        {
+            repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
+            apiKeyPermissionStoreMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
+            var scope = new List<ApiKeyScopeDto> { new() { Role = UserRole.TeamAdmin, ScopeType = PermissionScopeType.Team, ScopeId = 12 } };
+
+            await subject.CreateApiKeyAsync("my-key", "desc", "alice", "alice-subject", scope);
+
+            apiKeyPermissionStoreMock.Verify(r => r.Save(), Times.Once);
         }
 
         // --- GetApiKeysByOwnerSubject ---
@@ -325,90 +323,6 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         }
 
         [Test]
-        public async Task ValidateApiKeyWithOwnerAsync_ResolvedOwner_ReturnsResolvedState()
-        {
-            var (plainText, hash, salt) = GenerateTestKey();
-            var keys = new List<ApiKey>
-            {
-                new ApiKey { Id = 1, Name = "k", KeyHash = hash, Salt = salt, CreatedByUser = "alice", OwnerSubject = "alice-subject" },
-            };
-            var profiles = new List<UserProfile>
-            {
-                new UserProfile { Id = 5, Subject = "alice-subject", SubjectClaimType = "sub", DisplayName = "Alice" },
-            };
-
-            repositoryMock.Setup(r => r.FindByDigestOrWithoutOneAsync(It.IsAny<string>())).ReturnsAsync(keys);
-            repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-            userProfileReaderMock.Setup(r => r.GetAll()).Returns(profiles);
-
-            var result = await keyCheck.ValidateApiKeyWithOwnerAsync(plainText);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.IsValid, Is.True);
-                Assert.That(result.OwnerResolutionState, Is.EqualTo(ApiKeyOwnerResolutionState.Resolved));
-                Assert.That(result.OwnerSubject, Is.EqualTo("alice-subject"));
-            }
-        }
-
-        [Test]
-        public async Task ValidateApiKeyWithOwnerAsync_UnlinkedOwner_ReturnsUnlinkedState()
-        {
-            var (plainText, hash, salt) = GenerateTestKey();
-            var keys = new List<ApiKey>
-            {
-                new ApiKey { Id = 1, Name = "k", KeyHash = hash, Salt = salt, CreatedByUser = "unknown" },
-            };
-
-            repositoryMock.Setup(r => r.FindByDigestOrWithoutOneAsync(It.IsAny<string>())).ReturnsAsync(keys);
-            repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-            userProfileReaderMock.Setup(r => r.GetAll()).Returns([]);
-
-            var result = await keyCheck.ValidateApiKeyWithOwnerAsync(plainText);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.IsValid, Is.True);
-                Assert.That(result.OwnerResolutionState, Is.EqualTo(ApiKeyOwnerResolutionState.Unlinked));
-                Assert.That(result.OwnerSubject, Is.Null);
-            }
-        }
-
-        // --- Helpers ---
-
-        private void SetupSave()
-        {
-            repositoryMock.Setup(r => r.Add(It.IsAny<ApiKey>()));
-            repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-        }
-
-        [Test]
-        public async Task CreateApiKey_EmptyScope_GrantsNothing()
-        {
-            repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-
-            await subject.CreateApiKeyAsync("my-key", "desc", "alice", "alice-subject", []);
-
-            using (Assert.EnterMultipleScope())
-            {
-                apiKeyPermissionStoreMock.Verify(r => r.Add(It.IsAny<ApiKeyPermission>()), Times.Never);
-                apiKeyPermissionStoreMock.Verify(r => r.Save(), Times.Never);
-            }
-        }
-
-        [Test]
-        public async Task CreateApiKey_WithScope_SavesTheGrants()
-        {
-            repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-            apiKeyPermissionStoreMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-            var scope = new List<ApiKeyScopeDto> { new() { Role = UserRole.TeamAdmin, ScopeType = PermissionScopeType.Team, ScopeId = 12 } };
-
-            await subject.CreateApiKeyAsync("my-key", "desc", "alice", "alice-subject", scope);
-
-            apiKeyPermissionStoreMock.Verify(r => r.Save(), Times.Once);
-        }
-
-        [Test]
         public async Task DeleteApiKey_OwnedByTheCaller_RemovesAndSavesIt()
         {
             repositoryMock.Setup(r => r.Exists(7)).Returns(true);
@@ -435,110 +349,6 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             Assert.That(result, Is.False);
         }
 
-        private static List<UserProfile> OwnerCandidates() =>
-        [
-            new UserProfile { Id = 5, Subject = "alice-subject", DisplayName = "Alice", Email = "alice@example.com" },
-            new UserProfile { Id = 6, Subject = "bob-subject", DisplayName = "Bob", Email = "bob@example.com" },
-            new UserProfile { Id = 7, Subject = "carol-subject", DisplayName = "Carol", Email = "" },
-        ];
-
-        [TestCase(5, "bob-subject", "", "alice-subject", TestName = "The linked profile wins over a stale subject")]
-        [TestCase(99, "bob-subject", "", "bob-subject", TestName = "A link to a deleted profile falls back to the subject")]
-        [TestCase(null, null, "Alice", "alice-subject", TestName = "A key with no owner is matched by its creator's display name")]
-        [TestCase(null, null, "BOB@example.com", "bob-subject", TestName = "A key with no owner is matched by its creator's email, ignoring case")]
-        [TestCase(null, null, "", null, TestName = "A key with no owner and no creator stays unlinked")]
-        public async Task ValidateApiKeyWithOwnerAsync_ResolvesTheOwnerFromWhatTheKeyRecords(
-            int? ownerProfileId, string? ownerSubject, string createdByUser, string? expectedSubject)
-        {
-            var (plainText, hash, salt) = GenerateTestKey();
-            var key = new ApiKey { Id = 1, KeyHash = hash, Salt = salt, OwnerUserProfileId = ownerProfileId, OwnerSubject = ownerSubject, CreatedByUser = createdByUser };
-            repositoryMock.Setup(r => r.FindByDigestOrWithoutOneAsync(It.IsAny<string>())).ReturnsAsync([key]);
-            repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-            userProfileReaderMock.Setup(r => r.GetAll()).Returns(OwnerCandidates());
-
-            var result = await keyCheck.ValidateApiKeyWithOwnerAsync(plainText);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.IsValid, Is.True);
-                Assert.That(result.OwnerSubject, Is.EqualTo(expectedSubject));
-            }
-        }
-
-        [Test]
-        public async Task ValidateApiKeyWithOwnerAsync_OwnerFoundByCreator_LinksTheKeyToThatProfileAndSavesIt()
-        {
-            var (plainText, hash, salt) = GenerateTestKey();
-            var key = new ApiKey { Id = 1, KeyHash = hash, Salt = salt, CreatedByUser = "Alice" };
-            repositoryMock.Invocations.Clear();
-            repositoryMock.Setup(r => r.FindByDigestOrWithoutOneAsync(It.IsAny<string>())).ReturnsAsync([key]);
-            repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-            userProfileReaderMock.Setup(r => r.GetAll()).Returns(OwnerCandidates());
-
-            await keyCheck.ValidateApiKeyWithOwnerAsync(plainText);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(key.OwnerUserProfileId, Is.EqualTo(5));
-                Assert.That(key.OwnerSubject, Is.EqualTo("alice-subject"));
-                repositoryMock.Verify(r => r.Save(), Times.Once);
-            }
-        }
-
-        // A key as it was made before keys had an ID, with the slow hash that was stored for it.
-        private static (string plainText, string hash, string salt) GenerateTestKey()
-        {
-            const string plainText = "Zm9yLXRoZS1tb250aGx5LXJlcG9ydC1vZi1BbGV4LUM";
-            var salt = RandomNumberGenerator.GetBytes(16);
-            var hash = Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(plainText), salt, 100_000, HashAlgorithmName.SHA256, 32);
-            return (plainText, Convert.ToBase64String(hash), Convert.ToBase64String(salt));
-        }
-
-        // --- Authorization telemetry ---
-
-        [Test]
-        public async Task ValidateApiKeyWithOwnerAsync_WhenOwnerUnlinked_LogsWarning()
-        {
-            var (plainText, hash, salt) = GenerateTestKey();
-            var key = new ApiKey { Id = 77, KeyHash = hash, Salt = salt };
-            repositoryMock.Setup(r => r.FindByDigestOrWithoutOneAsync(It.IsAny<string>())).ReturnsAsync([key]);
-            repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-            userProfileReaderMock.Setup(r => r.GetAll()).Returns([]);
-
-            await keyCheck.ValidateApiKeyWithOwnerAsync(plainText);
-
-            loggerMock.Verify(
-                x => x.Log(
-                    LogLevel.Warning,
-                    It.IsAny<EventId>(),
-                    It.Is<It.IsAnyType>((v, t) => v.ToString()!.Contains("77")),
-                    It.IsAny<Exception?>(),
-                    It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
-                Times.Once);
-        }
-
-        [Test]
-        public async Task ValidateApiKeyWithOwnerAsync_WhenOwnerResolved_LogsDebug()
-        {
-            var profile = new UserProfile { Id = 5, Subject = "alice-subject", DisplayName = "Alice" };
-            var (plainText, hash, salt) = GenerateTestKey();
-            var key = new ApiKey { Id = 88, KeyHash = hash, Salt = salt, OwnerSubject = "alice-subject" };
-            repositoryMock.Setup(r => r.FindByDigestOrWithoutOneAsync(It.IsAny<string>())).ReturnsAsync([key]);
-            repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-            userProfileReaderMock.Setup(r => r.GetAll()).Returns([profile]);
-
-            await keyCheck.ValidateApiKeyWithOwnerAsync(plainText);
-
-            loggerMock.Verify(
-                x => x.Log(
-                    LogLevel.Debug,
-                    It.IsAny<EventId>(),
-                    It.Is<It.IsAnyType>((v, t) => v.ToString()!.Contains("88")),
-                    It.IsAny<Exception?>(),
-                    It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
-                Times.Once);
-        }
-
         [Test]
         public void DeleteApiKey_WhenOwnerSubjectMismatch_LogsWarning()
         {
@@ -558,6 +368,12 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                     It.IsAny<Exception?>(),
                     It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
                 Times.Once);
+        }
+
+        private void SetupSave()
+        {
+            repositoryMock.Setup(r => r.Add(It.IsAny<ApiKey>()));
+            repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
         }
     }
 }

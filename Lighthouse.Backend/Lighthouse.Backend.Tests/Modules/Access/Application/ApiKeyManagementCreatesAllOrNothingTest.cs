@@ -25,7 +25,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
     /// SQLite database held in memory, so the key and its rows are written by the real repositories.
     /// </summary>
     [TestFixture]
-    public class ApiKeyServiceCreatesAllOrNothingTest
+    public class ApiKeyManagementCreatesAllOrNothingTest
     {
         private const string Owner = "ada-subject";
 
