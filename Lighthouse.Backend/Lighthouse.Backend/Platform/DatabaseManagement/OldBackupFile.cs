@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
             }
         }
 
-        public static byte[] DeriveKey(string password)
+        private static byte[] DeriveKey(string password)
         {
             var salt = Encoding.UTF8.GetBytes("LighthouseDbBackup");
             return Rfc2898DeriveBytes.Pbkdf2(password, salt, 100_000, HashAlgorithmName.SHA256, 32);

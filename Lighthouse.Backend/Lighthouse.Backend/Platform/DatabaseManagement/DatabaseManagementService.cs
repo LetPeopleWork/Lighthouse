@@ -1,8 +1,6 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Platform.Encryption;
-using Lighthouse.Backend.Platform.DatabaseManagement;
 using System.IO.Compression;
-using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace Lighthouse.Backend.Platform.DatabaseManagement
@@ -19,6 +17,13 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
     {
         private const string CredentialsUnreadableReason =
             "None of the stored credentials in this backup can be read with this installation's encryption key. Nothing has been changed.";
+
+        private const string WrongPasswordReason = "The password is wrong. Nothing has been changed.";
+
+        private const string BackupChangedReason = "This backup was changed or is damaged. Nothing has been changed.";
+
+        private const string UnknownFormatReason =
+            "This backup was changed, is damaged, or was made by a newer version of Lighthouse. Nothing has been changed.";
 
         private readonly Dictionary<string, string> backupArtifacts = new();
 
@@ -57,17 +62,17 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
                 tracker.TransitionTo(operationId, DatabaseOperationState.Executing);
                 logger.LogInformation("Starting backup operation {OperationId} for provider {Provider}", operationId, provider.ProviderName);
 
-                var tempDir = CreateTempDirectory();
+                var workingFolder = CreateWorkingFolder();
 
                 try
                 {
-                    _ = await provider.CreateBackup(tempDir);
+                    var contentFolder = Directory.CreateDirectory(Path.Combine(workingFolder, "content")).FullName;
+                    _ = await provider.CreateBackup(contentFolder);
                     var manifest = CreateManifest();
-                    var manifestPath = Path.Combine(tempDir, "manifest.json");
+                    var manifestPath = Path.Combine(contentFolder, "manifest.json");
                     await File.WriteAllTextAsync(manifestPath, JsonSerializer.Serialize(manifest));
 
-                    var zipPath = await CreateEncryptedZip(tempDir, password);
-                    backupArtifacts[operationId] = zipPath;
+                    backupArtifacts[operationId] = await SealBackup(contentFolder, workingFolder, password);
 
                     tracker.TransitionTo(operationId, DatabaseOperationState.Completed);
                     logger.LogInformation("Backup operation {OperationId} completed successfully", operationId);
@@ -76,7 +81,7 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
                 }
                 finally
                 {
-                    CleanupDirectory(tempDir);
+                    DeleteWorkingFolder(workingFolder);
                 }
             }
             catch (Exception ex)
@@ -109,11 +114,20 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
                 tracker.TransitionTo(operationId, DatabaseOperationState.Executing);
                 logger.LogInformation("Starting restore operation {OperationId} for provider {Provider}", operationId, provider.ProviderName);
 
-                var tempDir = CreateTempDirectory();
+                var workingFolder = CreateWorkingFolder();
 
                 try
                 {
-                    var extractDir = await UnzipBackup(backupFile, password, tempDir);
+                    var uploadPath = await KeepUpload(backupFile, workingFolder);
+                    var archivePath = Path.Combine(workingFolder, "opened.zip");
+                    var opening = OpenBackup(uploadPath, archivePath, password);
+
+                    if (opening != BackupOpening.Opened)
+                    {
+                        return Refuse(operationId, opening);
+                    }
+
+                    var extractDir = ExtractArchive(archivePath, workingFolder);
 
                     var nothingReadable = await NoStoredCredentialCanBeRead(extractDir);
 
@@ -140,7 +154,7 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
                 }
                 finally
                 {
-                    CleanupDirectory(tempDir);
+                    DeleteWorkingFolder(workingFolder);
                 }
             }
             catch (Exception ex)
@@ -177,18 +191,38 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
             new UnreadableStoredSecrets(keyRingHolder.Current).RemoveFrom(live);
         }
 
-        private static async Task<string> UnzipBackup(Stream backupFile, string password, string tempDir)
+        private static async Task<string> KeepUpload(Stream backupFile, string workingFolder)
         {
-            var zipPath = Path.Combine(tempDir, "restore.zip");
-            await using (var fileStream = File.Create(zipPath))
+            var uploadPath = Path.Combine(workingFolder, "upload");
+            await using var upload = File.Create(uploadPath);
+            await backupFile.CopyToAsync(upload);
+            return uploadPath;
+        }
+
+        private static BackupOpening OpenBackup(string uploadPath, string archivePath, string password)
+        {
+            if (SealedBackupFile.IsOne(uploadPath))
             {
-                await backupFile.CopyToAsync(fileStream);
+                return SealedBackupFile.Open(uploadPath, archivePath, password);
             }
 
-            var extractDir = Path.Combine(tempDir, "extracted");
-            Directory.CreateDirectory(extractDir);
-            ExtractEncryptedZip(zipPath, extractDir, password);
-            return extractDir;
+            OldBackupFile.Decrypt(uploadPath, archivePath, password);
+            return BackupOpening.Opened;
+        }
+
+        private DatabaseOperationStatus Refuse(string operationId, BackupOpening opening)
+        {
+            var (failureCode, reason) = opening switch
+            {
+                BackupOpening.WrongPassword => (DatabaseOperationFailure.WrongPassword, WrongPasswordReason),
+                BackupOpening.Changed => (DatabaseOperationFailure.BackupChanged, BackupChangedReason),
+                BackupOpening.UnknownFormat => (DatabaseOperationFailure.BackupChanged, UnknownFormatReason),
+                _ => throw new ArgumentOutOfRangeException(nameof(opening), opening, "Only a backup that was not opened can be refused."),
+            };
+
+            logger.LogWarning("Restore operation {OperationId} refused the backup: {FailureCode}", operationId, failureCode);
+            tracker.TransitionToFailed(operationId, reason, failureCode);
+            return tracker.GetStatus(operationId)!;
         }
 
         public async Task<DatabaseOperationStatus> ClearDatabase()
@@ -287,81 +321,48 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
             return typeof(DatabaseManagementService).Assembly.GetName().Version?.ToString() ?? "unknown";
         }
 
-        private static string CreateTempDirectory()
-        {
-            var tempDir = Path.Combine(Path.GetTempPath(), $"lighthouse-db-{Guid.NewGuid():N}");
-            Directory.CreateDirectory(tempDir);
-            return tempDir;
-        }
+        // Everything in plain form lives in here. On Linux and macOS only the account of the server can read it.
+        private static string CreateWorkingFolder() => Directory.CreateTempSubdirectory("lighthouse-db-").FullName;
 
-        private static void CleanupDirectory(string path)
+        private void DeleteWorkingFolder(string path)
         {
             try
             {
-                if (Directory.Exists(path))
-                {
-                    Directory.Delete(path, recursive: true);
-                }
+                Directory.Delete(path, recursive: true);
             }
-            catch
+            catch (Exception ex)
             {
-                // Best-effort cleanup
+                logger.LogWarning(ex, "Could not delete the working folder {WorkingFolder}. It can hold database content that is not encrypted, so delete it by hand", path);
             }
         }
 
-        private static async Task<string> CreateEncryptedZip(string sourceDir, string password)
+        private static async Task<string> SealBackup(string contentFolder, string workingFolder, string password)
         {
-            var zipPath = Path.Combine(Path.GetTempPath(), $"lighthouse-backup-{Guid.NewGuid():N}.zip");
+            var archivePath = Path.Combine(workingFolder, "content.zip");
+            await ZipFile.CreateFromDirectoryAsync(contentFolder, archivePath);
 
-            // Create unencrypted ZIP first
-            var tempZipPath = zipPath + ".tmp";
-            await ZipFile.CreateFromDirectoryAsync(sourceDir, tempZipPath);
-
-            // Encrypt with AES
-            var key = OldBackupFile.DeriveKey(password);
-            await EncryptFile(tempZipPath, zipPath, key);
-
-            // Clean up plaintext intermediate
-            File.Delete(tempZipPath);
-
-            return zipPath;
+            var sealedPath = Path.Combine(Path.GetTempPath(), $"lighthouse-backup-{Guid.NewGuid():N}.zip");
+            await using var archive = File.OpenRead(archivePath);
+            SealedBackupFile.Write(archive, sealedPath, password);
+            return sealedPath;
         }
 
-        private static void ExtractEncryptedZip(string encryptedZipPath, string extractDir, string password)
+        private static string ExtractArchive(string archivePath, string workingFolder)
         {
-            var decryptedPath = encryptedZipPath + ".dec";
+            var extractDir = Directory.CreateDirectory(Path.Combine(workingFolder, "extracted")).FullName;
 
             try
             {
-                OldBackupFile.Decrypt(encryptedZipPath, decryptedPath, password);
-                ExtractToDirectorySafely(decryptedPath, extractDir);
+                ExtractToDirectorySafely(archivePath, extractDir);
             }
             catch (InvalidDataException ex)
             {
                 throw new InvalidOperationException(
                     "Failed to extract the backup archive. The file may be corrupted or not a valid backup.", ex);
             }
-            finally
-            {
-                if (File.Exists(decryptedPath))
-                {
-                    File.Delete(decryptedPath);
-                }
-            }
-        }
 
-        private static async Task EncryptFile(string inputPath, string outputPath, byte[] key)
-        {
-            using var aes = Aes.Create();
-            aes.Key = key;
-            aes.GenerateIV();
-
-            await using var outputStream = File.Create(outputPath);
-            await outputStream.WriteAsync(aes.IV);
-
-            await using var cryptoStream = new CryptoStream(outputStream, aes.CreateEncryptor(), CryptoStreamMode.Write);
-            await using var inputStream = File.OpenRead(inputPath);
-            await inputStream.CopyToAsync(cryptoStream);
+            File.Delete(archivePath);
+            return extractDir;
         }
 
         private static void ExtractToDirectorySafely(string zipPath, string destinationDir)
