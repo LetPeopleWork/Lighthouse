@@ -334,6 +334,7 @@ Wins over what stands above.
 | V2 | When `origin/main` moved before a push: merge it if possible, rebase if not. Both stacks are built again before the push. A conflict that is not trivial is a stop | 2026-12-27 |
 | V3 | The heavy runs of Epic #6707, which runs in parallel in the main checkout, go first | 2026-12-27 |
 | V4 | The rule that hides the names of units a reader may not know (`UnitsOpenToReaderLookup`, `UnitsOpenToReader`, `OutlookReasonDto`) must belong to a module and does not stay in `API`. It moves in this Story. Answers O1 and replaces D16 of the design record, which left it in `API` | 2026-12-27 |
+| V5 | The review of the whole of part A runs on `sonnet`, not on `haiku`. Both reviews of A2 on `haiku` left many questions unjudged | 2026-12-27 |
 
 **Check against the merged code of #6378 (2026-12-27).** The 79 reads and the services this design names are there under these names. Corrections:
 
@@ -366,6 +367,11 @@ behaviour-free first commits of A2. The design of A2 is corrected before its tes
 | X6 | New edge Forecasting to Access, contracts only, in A2 | The forecast on a row names units, so it has to know who asks. Confirmed when the design of A2 followed V4 |
 | X7 | Archived Deliveries still word their stored names through the REST shape in API | Their read path may not depend on any module. Which names are shown is decided in Access all the same |
 | X8 | Three staleness types count as shared in the catalogue of the shared kernel | Flow metrics now judges staleness in its row; the catalogue has to say who uses a type |
+| X9 | Forecasting loads the forecasts of a list with a data loader, not with a batch resolver | The GraphQL library refuses a batch resolver on a field that another module adds at run time. The result is the same: one read for the whole list |
+| X10 | The schema of A2 uses the shared `PercentileValue`, and staleness carries no "since" | One type for a percentile is enough, and no chart shows the "since" |
+| X11 | The results of the predictability score come sorted by their value | A list in a GraphQL answer has an order; the REST answer was a set of pairs without one |
+| X12 | The tile for the total age keeps its own component | The shared one would add a number per day that the tile does not show today |
+| X13 | The REST methods in `MetricsService.ts` that nobody calls any more stay until B3 | They go together with the old services. Until then the test helper answers through them |
 
 **Corrections to the plan**
 

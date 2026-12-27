@@ -119,3 +119,85 @@ The printed page that takes an answer already there was shown by a break by hand
 - `widgetNodes`, `widgetFooters`, `widgetViewData`, `metricsApplicability`, `metricsFetchKeys`, `TeamMetricsView`,
   `PortfolioMetricsView`: code was removed, or one property is passed on.
 - Of `BaseMetricsView`, `useMetricsData`, `categoryMetadata`, `RunChartData` and `ThroughputChartFilterToggle` only the changed ranges.
+
+## S2, work in progress, total age, aging and predictability (2026-12-27)
+
+Run on 0f80a7c5f plus the tests named below.
+
+| Stack | First run | After the kill round |
+|---|---|---|
+| Backend (Stryker.NET), whole files | 75.43 % (396 of 525) | not run again, **under the gate** |
+| Backend, only the lines S2 changed | 97.78 % (44 of 45) | the one survivor is killed, shown by a break by hand |
+| Frontend (StrykerJS) | 72.44 % (326 of 450) | **92.00 % (414 of 450)** |
+
+Frontend kill round: 16 minutes, forced over the files with new tests, merged into the incremental file.
+
+Configs: `stryker.6963-S2.backend.json`, `stryker.6963-S2.frontend.json`, `vitest.stryker.6963-S2.mutation.ts`.
+
+**How the backend score is counted.** Killed over killed, survived and reached by no test; mutants that do not compile count for
+nothing. The second row counts only mutants that start on a line `git diff -M -U0 920667fca HEAD` adds. A first count by the host
+gave 49 of 50; the one survivor is the same.
+
+**Why the whole-file score is under the gate.** Stryker.NET mutates whole files. What survives is in lines S2 did not change: the
+date range checks and log texts of the two metrics controllers, the registrations in `FlowMetricsModule`, and older null fallbacks
+in the delivery and Feature answers.
+
+### Backend, per file
+
+| File | Killed, whole file |
+|---|---|
+| `PortfolioMetricsController` | 112 of 162 |
+| `TeamMetricsController` | 108 of 150 |
+| `FlowMetricsModule` | 27 of 49 |
+| `DeliveryWithLikelihoodDto` | 12 of 19 |
+| `FeatureDto` | 22 of 25 |
+| `FeatureListRowDto` | 20 of 22 |
+| `DtoExtensions` | 1 of 2 |
+| `PortfolioSettingDto` | 0 of 1 |
+| `UnitsOpenToReaderLookup` | 13 of 14 |
+| `FlowItemType` 37, `FlowItem` 8, `OutlookReason` 8, `FlowMetricsOfRange` 6, `FlowItemReader` 4, `WorkItemDto` 4, `FlowItemForecastLoader` 4, `FlowMetricsOnDayType` 2, `ForecastDate` 2, `WhenForecastDto`, `UnitsOpenToReader`, `FlowItemStaleness`, `FlowMetricsRefusals`, `PredictabilityScore`, `ItemListReader` 1 each | all |
+
+**No mutant that compiled:** `PredictabilityFields` and `FlowItemForecastField`. Their proof is
+`WorkInProgressAndPredictabilityOverGraphQlTest`: predictability against what REST answers, and the forecasts of a whole list read
+at once, with hidden units counted and not named.
+
+### Tests this led to
+
+| Test | What nothing noticed before |
+|---|---|
+| `FeatureDtoTest`, one assertion | A Feature without named Cycle Times answered no list at all |
+| `flowItemFields.test.ts` | A word of a stale or forecast reason, the blocked date, a forecast, or "none asked" read as "none" |
+| `useChartUnit.test.ts`, five rows | Which thresholds let a unit's items go stale. The only earlier cover was through the whole page |
+| `chartUnit.test.ts` | A Service Level Expectation with only its days or only its probability |
+| `firstAndOlderAnswers.test.ts` | A chart dimmed nothing on a first load, or did not keep the older answer |
+| `useWorkInProgressCharts.test.ts` | Ratings from counts and missing answers; aging chart lines outside the tab; WIP over time with a total |
+| `usePredictabilityChart.test.ts` | Filter switched off kept the filtered score; an unknown licence offered the Premium switch |
+| `categoryMetadata.test.ts` | A moved chart waited for something it does not need |
+| `PredictabilityBody.test.tsx` | The chart body drew nothing (shown by a break by hand, written after the last run) |
+| `BaseMetricsView.test.tsx`, one row changed | The total age rating took the wrong end of the range. The row passed before its data arrived |
+
+The `displayTotal` assertion was also written after the last run and shown by a break by hand.
+
+### Survivors that stay, frontend
+
+| Where | Why |
+|---|---|
+| `PredictabilityBody` 15 to 31 (13) | Look only: spacing, layout, and an empty inner title |
+| `PredictabilityBody` 11, `useWorkInProgressChart` 30 | Killed by hand after the run, see above |
+| `metricTotal` 12, 22 | Text of the query documents; the frontend tests answer from a mock service and never read it |
+| `predictabilityRead` 28, 41, 48, `snapshotComparisonRead` 23, 45, `predictabilityComparisonRead` 24 | Texts of queries and failure messages |
+| `metricRead` 96 | Equivalent: an answer never gets old, so mounting does not ask again |
+| `metricRead` 104, 105 | A printed answer is old at once; a name inside a key, and the keys still differ |
+| `MovedWidget` 39 | Equivalent: only "loading" and "error" change the combined status |
+| `useTotalAgeTile` 38 | Equivalent: once both answers are there the total is there |
+| `useStaleTile` 18 | Equivalent: the value put in the empty list is not stale and is filtered out |
+| `useAgingChart` 73, `useWorkInProgressChart` 37 | The empty list is read only before the first answer, to rate nothing |
+| `useFlowDiagram` 54 | Equivalent: the chart is only drawn once that answer is there |
+| `useFlowDiagram` 51, 72 | Titles of the chart and of its item list |
+| `BaseMetricsView` 287 | Not equivalent. The changed row in `BaseMetricsView.test.tsx` kills it (break by hand); the run used the row before the change |
+
+### Not mutated
+
+- `Program.cs`, `OutlookReasonKind`, `IFlowItemKey`, `IUnitsOpenToReaderQuery`, `FlowMetricsOfDay` (declarations).
+- `AccessModule` and `ForecastingModule` (registrations), `DeliveriesController` (one renamed call), files with only a new import.
+- The GraphQL documents of the new reads, and what `src/tests` holds.
