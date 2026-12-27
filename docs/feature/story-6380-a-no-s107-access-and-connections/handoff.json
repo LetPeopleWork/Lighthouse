@@ -1,31 +1,1276 @@
 {
 "counters": {
-"F": 21,
+"D": 11,
+"F": 185,
+"K": 9,
+"L": 4,
 "P": 5,
-"S": 4
+"S": 4,
+"T": 1,
+"Y": 3
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~WorkItemRefreshShapeArchUnitTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T1",
+"obligation": "F43",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F42",
+"driving_port": "F41"
+},
+"constraints": [
+{
+"id": "K1",
+"text": "F33"
+},
+{
+"id": "K2",
+"text": "F34"
+},
+{
+"id": "K3",
+"text": "F35"
+},
+{
+"id": "K4",
+"text": "F36"
+},
+{
+"id": "K5",
+"text": "F37"
+},
+{
+"id": "K6",
+"text": "F38"
+},
+{
+"id": "K7",
+"text": "F11"
+},
+{
+"id": "K8",
+"text": "F12"
+},
+{
+"id": "K9",
+"text": "F13"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F22"
+},
+{
+"id": "D2",
+"text": "F23"
+},
+{
+"id": "D3",
+"text": "F24"
+},
+{
+"id": "D4",
+"text": "F25"
+},
+{
+"id": "D5",
+"text": "F26"
+},
+{
+"id": "D6",
+"text": "F27"
+},
+{
+"id": "D7",
+"text": "F28"
+},
+{
+"id": "D8",
+"text": "F29"
+},
+{
+"id": "D9",
+"text": "F30"
+},
+{
+"id": "D10",
+"text": "F31"
+},
+{
+"id": "D11",
+"text": "F32"
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F39"
+},
+{
+"analysis": "agreement",
+"reason": "F40"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs",
+"public_oracle": {
+"expected": "F135",
+"falsifier": "F136",
+"promises": [
+"P4",
+"P5"
+],
+"stimulus": "F134"
+},
+"records": {
+"decisions": [
+"F137",
+"F138",
+"F139",
+"F140"
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F141"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Auth/WorkTrackingAuthStrategyFactory.cs",
+"reason": "F132"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/ForecastRunPlan.cs",
+"reason": "F133"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~WorkItemRefreshShapeArchUnitTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~ForecastRunPlanTest|FullyQualifiedName~ForecastRunThatCannotEndTest|FullyQualifiedName~SimulatedRunIsolationArchUnitTest|FullyQualifiedName~NumbersStayTheSameTest|FullyQualifiedName~WorkTrackingAuthStrategyTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs",
+"public_oracle": {
+"expected": "F61",
+"falsifier": "F62",
+"promises": [
+"P1",
+"P5"
+],
+"stimulus": "F60"
+},
+"records": {
+"constructors": [
+{
+"name": "ApiKeyManagement",
+"signature": "(IApiKeyRepository, IUserProfileReader, IApiKeyPermissionStore, LighthouseAppContext, IUnitReader, ILogger<ApiKeyManagement>, TimeProvider)"
+},
+{
+"name": "ApiKeyCheck",
+"signature": "(IApiKeyRepository, IUserProfileReader, ILogger<ApiKeyCheck>, TimeProvider, SlowKeyCheckLimit)"
+}
+],
+"decisions": [
+"F63",
+"F64",
+"F65",
+"F66",
+"F67",
+"F68",
+"F69",
+"F70",
+"F71",
+"F72"
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "ApiKeyManagement",
+"statement": "F75",
+"treatment": {
+"cases": [
+"F76",
+"F77"
+],
+"kind": "Finite",
+"reason": "F78"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F74"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Startup/ApiKeyOwnerReconciliationSeeder.cs",
+"reason": "F73",
+"symbol": "ApiKeyOwnerReconciliationSeeder.TryMatchProfile"
+}
+],
+"risks": [
+{
+"allowed": "F81",
+"forbidden": "F82",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "ApiKeyManagement",
+"preserved": "F80",
+"residue": "F83",
+"source": "F79"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyManagement.cs",
+"reason": "F44"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyManagement.cs",
+"reason": "F45"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyCheck.cs",
+"reason": "F46"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyCheck.cs",
+"reason": "F47"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/ApiKeyOwner.cs",
+"reason": "F48"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs",
+"reason": "F49"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyService.cs",
+"reason": "F50"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs",
+"reason": "F51"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyManagementTest.cs",
+"reason": "F52"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyCheckTest.cs",
+"reason": "F53"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceCreatesAllOrNothingTest.cs",
+"reason": "F54"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyManagementCreatesAllOrNothingTest.cs",
+"reason": "F55"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/ApiKeyOwnerTest.cs",
+"reason": "F56"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AccessTableStoresParityOnBothProvidersTests.cs",
+"reason": "F57"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
+"reason": "F58"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/brief.md",
+"reason": "F58"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ApiKeyControllerTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Refinement/SizingVotesAcceptanceTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Security/DeleteUnitRightsTests.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/PermissionRowsHaveOneHomeTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/ApiKeysAtThePortTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/EmergencyAdminKeyLimitsTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/GroupSnapshotInheritanceAtThePortTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/KeysAreFoundByTheirIdTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/LimitedKeyHandlesKeysTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/OldKeyScenario.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ApiKeys/SlowKeyCheckScenario.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitKeyedRows.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SystemWideAccess/AdminOnAllAtThePortTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SystemWideAccess/SystemWideAccessScenario.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingUnitTestPlacementTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ProgramNamesModulesOnlyArchUnitTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Authorization/ApiKeySignInWireContractTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Reports/GraphQlAddressWireContractTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Adapters/Http/ApiKeyAuthenticationHandlerTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyAlreadySwitchedIsFoundFirstTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyOfAPersonWithoutAProfileTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/AskedKeyEntry.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/ApiKeyAuthenticationHandler.cs",
+"reason": "F59"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~WorkItemRefreshShapeArchUnitTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~Tests.Modules.Access.|FullyQualifiedName~Tests.Acceptance.ApiKeys|FullyQualifiedName~ApiKeyControllerTest|FullyQualifiedName~ApiKeyAuthenticationHandlerTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~AccessModuleBoundariesArchUnitTest|FullyQualifiedName~AccessAndLicensing|FullyQualifiedName~ProgramNamesModulesOnlyArchUnitTest|FullyQualifiedName~PermissionRowsHaveOneHomeTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs",
+"public_oracle": {
+"expected": "F102",
+"falsifier": "F103",
+"promises": [
+"P2",
+"P5"
+],
+"stimulus": "F101"
+},
+"records": {
+"constructors": [
+{
+"name": "ConnectionHealthQuery",
+"signature": "(IConnectionReader, ConnectionHealthVerdictRepository, IOAuthCredentialReader)"
+},
+{
+"name": "ConnectionHealthCheck",
+"signature": "(IConnectionReader, ConnectionHealthVerdictRepository, IWorkTrackingConnectorFactory, ICryptoService, ILighthouseClock, IConnectionHealthQuery)"
+},
+{
+"name": "StaleConnectionHealthPass",
+"signature": "(IConnectionReader, ConnectionHealthCadence, ILighthouseClock, IServiceScopeFactory, ILogger<StaleConnectionHealthPass>)"
+}
+],
+"decisions": [
+"F104",
+"F105",
+"F106",
+"F107",
+"F108",
+"F109",
+"F110",
+"F111",
+"F112",
+"F113",
+"F114",
+"F115",
+"F116"
+],
+"laws": [
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionHealth/OneConnectionThatFailsDoesNotStopTheOthersTest.cs"
+],
+"id": "L2",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "StaleConnectionHealthPass",
+"statement": "F119",
+"treatment": {
+"cases": [
+"F120",
+"F121",
+"F122"
+],
+"kind": "Finite",
+"reason": "F123"
+}
+},
+{
+"id": "L3",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "ConnectionHealthCheck",
+"statement": "F124",
+"treatment": {
+"cases": [
+"F125"
+],
+"kind": "Finite",
+"reason": "F126"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F118"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionCheck.cs",
+"reason": "F117",
+"symbol": "ConnectionCheck"
+}
+],
+"risks": [
+{
+"allowed": "F129",
+"forbidden": "F130",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "StaleConnectionHealthPass",
+"preserved": "F128",
+"residue": "F131",
+"source": "F127"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionHealth/OneConnectionThatFailsDoesNotStopTheOthersTest.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthQuery.cs",
+"reason": "F84"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/IConnectionHealthQuery.cs",
+"reason": "F85"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthCheck.cs",
+"reason": "F86"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/IConnectionHealthCheck.cs",
+"reason": "F87"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/StaleConnectionHealthPass.cs",
+"reason": "F88"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/IStaleConnectionHealthPass.cs",
+"reason": "F89"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs",
+"reason": "F90"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/IConnectionHealthService.cs",
+"reason": "F50"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs",
+"reason": "F91"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthServiceTest.cs",
+"reason": "F92"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthQueryTest.cs",
+"reason": "F93"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthCheckTest.cs",
+"reason": "F94"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/StaleConnectionHealthPassTest.cs",
+"reason": "F95"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionHealth/ConnectionHealthAtThePortTest.cs",
+"reason": "F96"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TaskManager/Slice08HealthThatChecksItselfScenarios.cs",
+"reason": "F97"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TaskManager/Slice08HealthThatChecksItselfSpecifications.cs",
+"reason": "F98"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs",
+"reason": "F99"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/TeamUpdaterTest.cs",
+"reason": "F100"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
+"reason": "F58"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/brief.md",
+"reason": "F58"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/ConnectorsAreHandedAUnitOnItsConnectionTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CsvItemsOnEveryLevelTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/LeafUnitMetricsFollowTheRefreshTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionHealthSingleWriterArchUnitTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DependencySingleDecisionArchUnitTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationMembership.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationMembershipArchUnitTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationOAuthAndHealthLayoutArchUnitTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/TeamUpdaterLogsTheTrackedItemCountTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/UpperUnitUpdaterTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/ConnectionHealthController.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Background/ConnectionHealthProber.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs",
+"reason": "F59"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~WorkItemRefreshShapeArchUnitTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~Tests.Acceptance.ConnectionHealth|FullyQualifiedName~TrackerIntegration.Application.ConnectionHealth|FullyQualifiedName~TeamUpdaterTest|FullyQualifiedName~UpperUnitUpdaterTest|FullyQualifiedName~ChangedAddressSignsOutTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~ConnectionHealthSingleWriterArchUnitTest|FullyQualifiedName~Architecture.TrackerIntegration|FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest|FullyQualifiedName~DependencySingleDecisionArchUnitTest|FullyQualifiedName~ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+]
+},
+"S4": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs",
+"public_oracle": {
+"expected": "F161",
+"falsifier": "F162",
+"promises": [
+"P3",
+"P5"
+],
+"stimulus": "F160"
+},
+"records": {
+"constructors": [
+{
+"name": "OAuthSignIn",
+"signature": "(IOAuthProviderRegistry, IConnectionReader, ICryptoService, IOAuthStateTokenIssuer, OAuthCallbackAddress, IStoredOAuthGrant, ILogger<OAuthSignIn>)"
+},
+{
+"name": "OAuthCallbackAddress",
+"signature": "(IServiceConfig, IHttpContextAccessor)"
+},
+{
+"name": "StoredOAuthGrant",
+"signature": "(IOAuthCredentialStore, TimeProvider, ILogger<StoredOAuthGrant>)"
+},
+{
+"name": "FreshOAuthToken",
+"signature": "(IOAuthProviderRegistry, IConnectionReader, IOAuthCredentialStore, ICryptoService, TimeProvider, ILogger<FreshOAuthToken>, OAuthRefreshOptions); a second one without the options uses OAuthRefreshOptions.Default"
+}
+],
+"decisions": [
+"F163",
+"F164",
+"F165",
+"F166",
+"F167",
+"F168",
+"F169",
+"F170",
+"F171",
+"F172",
+"F173",
+"F174",
+"F175",
+"F176"
+],
+"laws": [
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OAuthTokens/OneRenewalForCallersAtTheSameTimeTest.cs"
+],
+"id": "L4",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "FreshOAuthToken",
+"statement": "F177",
+"treatment": {
+"cases": [
+"F178",
+"F179"
+],
+"kind": "Finite",
+"reason": "F180"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F118"
+}
+],
+"risks": [
+{
+"allowed": "F183",
+"forbidden": "F184",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "FreshOAuthToken",
+"preserved": "F182",
+"residue": "F185",
+"source": "F181"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OAuthTokens/OneRenewalForCallersAtTheSameTimeTest.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthSignIn.cs",
+"reason": "F142"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/IOAuthSignIn.cs",
+"reason": "F45"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthCallbackAddress.cs",
+"reason": "F143"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/StoredOAuthGrant.cs",
+"reason": "F144"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/IStoredOAuthGrant.cs",
+"reason": "F145"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/FreshOAuthToken.cs",
+"reason": "F146"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/IFreshOAuthToken.cs",
+"reason": "F147"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/SignInConnections.cs",
+"reason": "F148"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs",
+"reason": "F149"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/IOAuthService.cs",
+"reason": "F50"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/OAuth/OAuthServiceTest.cs",
+"reason": "F92"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/OAuth/OAuthSignInTest.cs",
+"reason": "F150"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/OAuth/StoredOAuthGrantTest.cs",
+"reason": "F151"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/OAuth/FreshOAuthTokenTest.cs",
+"reason": "F152"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OAuthTokens/SigningInAtThePortTest.cs",
+"reason": "F153"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Connections/OAuthWireContractTest.cs",
+"reason": "F154"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/OAuthControllerTest.cs",
+"reason": "F155"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OAuthControllerIntegrationTest.cs",
+"reason": "F97"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OAuthCallbackCsrfIntegrationTest.cs",
+"reason": "F156"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OAuthProviderAbstractionIntegrationTest.cs",
+"reason": "F97"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostPerFixtureGuardTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/OAuthCredentialReadsParityOnBothProvidersTests.cs",
+"reason": "F159"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
+"reason": "F58"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/brief.md",
+"reason": "F58"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AdoOAuthWriteConsent/AdoOAuthWriteConsentTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/JiraOAuthWriteConsent/JiraOAuthWriteConsentTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SecretOnAddressChange/ChangedAddressSignsOutTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DependencySingleDecisionArchUnitTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationMembership.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationOAuthAndHealthLayoutArchUnitTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Auth/WorkTrackingAuthStrategyTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/OAuth/Bug5023JiraRefreshRotationTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/OAuth/OAuthCredentialConcurrentLoadTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/OAuth/OAuthRefreshSingleFlightTest.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestAuthStrategyFactory.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/OAuthController.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Auth/OAuthBearerAuthStrategy.cs",
+"reason": "F59"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs",
+"reason": "F59"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~WorkItemRefreshShapeArchUnitTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~Tests.Acceptance.OAuthTokens|FullyQualifiedName~TrackerIntegration.Application.OAuth|FullyQualifiedName~WorkTrackingAuthStrategyTest|FullyQualifiedName~JiraOAuthWriteConsentTest|FullyQualifiedName~AdoOAuthWriteConsentTest|FullyQualifiedName~ChangedAddressSignsOutTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~OAuthWireContractTest|FullyQualifiedName~Architecture.TrackerIntegration|FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest|FullyQualifiedName~DependencySingleDecisionArchUnitTest|FullyQualifiedName~TestHostUseGuardTest|FullyQualifiedName~TestHostPerFixtureGuardTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+]
+}
+}
 },
 "facts": {
 "F1": "S07d Remove the remaining S107 suppressions on services. No non-API production type suppresses S107 (too many constructor parameters). Each one is removed by splitting, never by bundling. (Part A of two: the factory for tracker sign-in, the forecast run plan, API keys, connection health and OAuth. Part B: write-back, the forecast service, the two demo data types and the refinement view.)",
 "F10": "Any change of a route, an answer, stored data or a log text",
+"F100": "Successor named; one new row: health that cannot be recorded does not fail the refresh.",
+"F101": "ConnectionHealthService.cs is taken off the list, then TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile reads the production files. Beside it, ConnectionHealthProber runs one pass over two connections of which one fails.",
+"F102": "Before: the list test fails and names ConnectionHealthService.cs, and the pass tests succeed. After: both pass; the healthy connection reads Healthy.",
+"F103": "A pass that shares one database context between connections, or claims outside its guard: the second connection stays Unknown and the pass test fails.",
+"F104": "ConnectionHealthQuery : IConnectionHealthQuery (folder of today, scoped) holds GetHealthAsync, HealthOf(connection), LacksAWorkingSignIn and Describe. It only reads.",
+"F105": "ConnectionHealthCheck : IConnectionHealthCheck (scoped) holds TestConnectionAsync, RecordRefreshSucceededAsync, RecordRefreshFailedAsync, ClaimAndCheckAsync (today the private ClaimAndAsk), ClassifyAsync, RecordAsync and StateFor. It is the only class that writes a verdict.",
+"F106": "ConnectionHealthCheck has six parameters, two more than the plan listed: IConnectionReader, because the connection is read only after the claim is won and for a test on request, and IConnectionHealthQuery, because a test on request answers with the health as shown. Still three classes and under the limit. A controller that calls check and then query was rejected: the coming GraphQL field would have to repeat it.",
+"F107": "StaleConnectionHealthPass : IStaleConnectionHealthPass (scoped) holds RefreshStaleVerdictsAsync and AskHowItIs: one new scope per connection, IConnectionHealthCheck taken from it, claim and check inside the guard, nothing logged when the pass is cancelled.",
+"F108": "Callers: ConnectionHealthController takes IConnectionHealthQuery and IConnectionHealthCheck, UpdateServiceBase asks for IConnectionHealthCheck, ConnectionHealthProber for IStaleConnectionHealthPass. The double registration of the class and its interface becomes three plain scoped ones.",
+"F109": "Trap, one failed check must not end the pass: held by StaleConnectionHealthPass. Today only host tests prove it. OneConnectionThatFailsDoesNotStopTheOthersTest adds three rows without a host, driven through ConnectionHealthProber, whose name survives the split: a connector that throws, a verdict that cannot be saved (needs its own context), and a pass that starts while the host stops.",
 "F11": "Maintainer 2026-12-26: every type is split, no suppression is kept",
+"F110": "ConnectionHealthSingleWriterArchUnitTest today lets ConnectionHealthService depend on the verdict. Check and query both need that, so the exemption names both, and a new row in the same class proves from the compiled code that the query calls no verdict constructor or setter and no writing or claiming method of the repository. The rule gets no looser.",
+"F111": "Other lists: membership names the three classes and interfaces; the four boundary edges become six rows with the same targets (check: ConnectionSecrets, ICryptoService, the verdict repository and its base; query: the verdict repository and its base); the lists of services with their own records, of repository users and of connection readers name the successors that really use them.",
+"F112": "Tests after the split is green: ConnectionHealthServiceTest is split by class into ConnectionHealthQueryTest, ConnectionHealthCheckTest and StaleConnectionHealthPassTest, a file only for a class that has rows.",
+"F113": "Slow tests, Slice08HealthThatChecksItself, refresh rows. After a check, on a connection nobody checked, after a failure, same stored row, and broken sign-in: move to ConnectionHealthAtThePortTest. Stopped refresh: deleted, TeamUpdaterTest.TriggerUpdate_Cancelled_TellsConnectionHealthNothing proves it. Health that cannot be recorded: one new row in TeamUpdaterTest, none exists there.",
+"F114": "Slow tests, Slice08, pass rows: the three trap rows are deleted, the new support file proves them. The other eleven move to ConnectionHealthAtThePortTest through ConnectionHealthProber, on in-process SQLite. The row for two replicas keeps two scopes and the real claim.",
+"F115": "Slow tests, Slice08, the two Azure DevOps rows: both go to the port with the real connector. Without an address it needs no network. The other one calls dev.azure.com today; it uses a closed port on this machine instead, so no test leaves it. If the connector does not accept such an address, stop and report rather than keep the outside call.",
+"F116": "When its last row has left, Slice08 is deleted and its line leaves HostUsersStillToMove. The route itself stays covered by Slice05AnyBrokenCredential.",
+"F117": "Validates a proposed connection before it is saved; it keeps no verdict. The names stay apart as ConnectionCheck and ConnectionHealthCheck.",
+"F118": "The file holds one type, and the pure move is the slice itself, in its own commit.",
+"F119": "Within one pass, a connection that fails changes nothing for the connections after it.",
 "F12": "Maintainer 2026-12-26: ConnectionHealthService is split here, not in the GraphQL Story of its module",
+"F120": "The connector throws.",
+"F121": "The verdict cannot be saved.",
+"F122": "The host is stopping: nothing is asked and nothing is reported.",
+"F123": "Three distinct ways a check ends without a verdict.",
+"F124": "Only the check writes a verdict.",
+"F125": "The query calls no constructor, setter or writing repository method.",
+"F126": "Read from the compiled code by the single-writer architecture test.",
+"F127": "Several connections are checked in one pass and one save fails.",
+"F128": "Every other connection gets its verdict.",
+"F129": "The failed one keeps its old state and one warning names it.",
 "F13": "Maintainer 2026-12-26: rigor standard for S1 and S3, thorough for S2 and S4",
+"F130": "A shared context that carries the broken row into the next save.",
+"F131": "Checks still run one after another, as today.",
+"F132": "Loses the needless suppression.",
+"F133": "The constructor computes what it keeps; the suppression goes.",
+"F134": "WorkTrackingAuthStrategyFactory.cs and ForecastRunPlan.cs are taken off the list, then TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile reads the production files.",
+"F135": "Before: the test fails and names exactly the two files. After: it passes, and the forecast and sign-in tests pass unmodified.",
+"F136": "A suppression that stays, or one that moves to another file. For the forecast: any date or probability in NumbersStayTheSameTest that differs.",
+"F137": "WorkTrackingAuthStrategyFactory: delete both pragma lines and the comment that explains them. It has six parameters; nothing else changes.",
+"F138": "ForecastRunPlan: the private constructor takes the four inputs of For (allRows, sampleByTeam, featureWipByTeam, waits) and does the work For does today, in the same order; For returns a new plan. The ten array parameters go away. NobodyWaitsForAnything becomes get-only and is set in the constructor.",
+"F139": "The read of the Feature WIP stays the last step that can throw, so a missing Feature WIP gives the same exception at the same point. ForecastRunPlanTest proves it; NumbersStayTheSameTest proves equal answers; SimulatedRunIsolationArchUnitTest proves the plan stays read-only. No test is missing.",
 "F14": "A1: the factory for tracker sign-in and the forecast run plan are built without silencing the rule about too many constructor parameters",
+"F140": "No slow test belongs to this slice.",
+"F141": "Both files hold one type each and the change is itself the refactoring; nothing is to be moved first.",
+"F142": "Start and complete a sign-in.",
+"F143": "Callback address.",
+"F144": "Save and disconnect.",
+"F145": "Port for the controller and the sign-in.",
+"F146": "Renewal and its lock.",
+"F147": "Port for the tracker sign-in.",
+"F148": "Finds the connection or refuses, for both users.",
+"F149": "Removed: became the four classes.",
 "F15": "Two of the five suppressions go without a new type",
+"F150": "Rows of start and complete.",
+"F151": "Rows of disconnect; one credential per connection on in-process SQLite.",
+"F152": "Rows of the renewal.",
+"F153": "Changed state, and a provider added by registration.",
+"F154": "The HTTP answers of connect, callback and disconnect.",
+"F155": "Callback with an error or without a code.",
+"F156": "Removed when its row has moved.",
+"F157": "Loses the lines of the moved classes.",
+"F158": "Loses the moved classes.",
+"F159": "Rows equal on both databases go.",
 "F16": "A2: managing API keys and checking a key that was sent are two classes, and the sign-in with a key uses only the second",
+"F160": "OAuthService.cs is taken off the list, then TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile reads the production files. Beside it, two callers in one scope ask for a token that has expired, with the classes registered as the module registers them.",
+"F161": "Before: the list test fails and names OAuthService.cs, and the renewal tests succeed. After: both pass; the provider is asked for a new token once and both callers get it.",
+"F162": "FreshOAuthToken registered as transient: each caller has its own lock, the provider is asked twice and the renewal test fails.",
+"F163": "OAuthSignIn : IOAuthSignIn (folder of today, scoped) holds InitiateAsync, CompleteAsync and BuildFlowContext, which decrypts before it works out the callback address, as today.",
+"F164": "OAuthCallbackAddress (same folder, scoped, no interface) holds the base address rule and the callback path. Only OAuthSignIn uses it.",
+"F165": "StoredOAuthGrant : IStoredOAuthGrant (same folder, scoped) holds saving a completed sign-in and DisconnectAsync. OAuthController calls disconnect on it directly, so OAuthSignIn needs no method that only passes on.",
+"F166": "FreshOAuthToken : IFreshOAuthToken (same folder, scoped) holds the lock per connection, RefreshWindow, EnsureFreshTokenAsync, LoadValidCredentialOrThrow, IsTokenFresh, PerformRefreshAsync and MarkRefreshFailedAndThrowAsync. OAuthBearerAuthStrategy takes only this one.",
+"F167": "The refusal for an unknown connection is needed by OAuthSignIn and FreshOAuthToken. It moves once, as an internal static extension of IConnectionReader in SignInConnections.cs of the same folder, with the same exception type, text and parameter name.",
+"F168": "Trap, one renewal: FreshOAuthToken is scoped like OAuthService. One instance is proven by OAuthRefreshSingleFlightTest, OAuthCredentialConcurrentLoadTest and OAuthServiceTest. Nothing proves the lifetime. New row in OneRenewalForCallersAtTheSameTimeTest: with the module's own registrations, two callers in one scope cause one renewal, asked through the factory for tracker sign-in, whose name survives.",
+"F169": "The lock covers one scope, today and after. Callers in two scopes can each renew; this Story does not change that.",
 "F17": "The check of a key can be read and tested without the code that manages keys",
+"F170": "Trap, default options: no OAuthRefreshOptions is registered, so the container takes the constructor without them. New row in the same file: with nothing registered, a second caller waits for a running renewal, which the test releases, and gets the token instead of a refusal.",
+"F171": "Trap, tokens reach the store in plain text and are protected there once: StoredOAuthGrant and FreshOAuthToken hand plain text to IOAuthCredentialStore. Proven by Bug5023JiraRefreshRotationTest and two container rows. No test is missing.",
+"F172": "Lists: membership names the successors and SignInConnections; the ICryptoService edge names OAuthSignIn and FreshOAuthToken, the UnreadableSecretException edge FreshOAuthToken; the layout, connection-reader and own-records lists name the successors that use what is listed.",
+"F173": "Tests after the split is green: OAuthServiceTest is split by class into OAuthSignInTest, StoredOAuthGrantTest and FreshOAuthTokenTest. Its create helper goes with each part and builds only that class.",
+"F174": "Slow tests, OAuthControllerIntegrationTest: connect with 200, 401, 403 without premium and 403 without admin right, the redirect after a completed callback, and disconnect with 204 become one HTTP contract test, OAuthWireContractTest, with one host for the class. The rows for an error from the provider and for neither code nor error become unit tests of OAuthController. The callback without a provider in the address is deleted, since the contract row sends exactly that. The unique-index row moves to in-process SQLite. The state after disconnect is deleted, OAuthServiceTest.DisconnectAsync proves it.",
+"F175": "Slow tests, OAuthCallbackCsrfIntegrationTest: a changed state moves to the port with the real state issuer and proves that nothing is stored; the class is deleted. OAuthProviderAbstractionIntegrationTest moves to the port with a stub provider added to the registrations. Their lines leave the host lists.",
+"F176": "Slow tests, OAuthCredentialReadsParityOnBothProvidersTests: protected once and kept byte for byte stay, they are about the stored column. The rows that only find or list credentials are deleted once an in-process row proves each of them.",
+"F177": "Callers in one scope that need a new token for a connection at the same time cause one renewal and all get its token.",
+"F178": "Two callers with the module's registrations.",
+"F179": "A second caller while the renewal is held open, with no options registered.",
 "F18": "A3: showing the health of connections, checking one, and keeping them fresh are three classes, each used only by the callers that need it",
+"F180": "The lifetime and the default options are the two things the split can lose.",
+"F181": "Providers that replace the refresh token at each renewal.",
+"F182": "One renewal per scope and connection.",
+"F183": "A caller that waits longer than the timeout is refused, as today.",
+"F184": "Two renewals in one scope: the second uses a spent token and signs the connection out.",
+"F185": "Two scopes can still renew at the same time, as today.",
 "F19": "The part that answers a screen stands apart from the checks",
 "F2": "Access keys, connection health, sign-in with OAuth and the forecast plan are classes with one job each, and nothing a user sees changes",
 "F20": "A4: signing in with OAuth and handing out a fresh token are separate classes, and a renewal still happens once for callers at the same time",
 "F21": "The lock for renewals sits with the only code that needs it",
+"F22": "Every successor is registered scoped, like the class it comes from, behind its own narrow interface. A class only one successor uses may be registered as itself.",
+"F23": "The limit is seven constructor parameters. The designed counts are: ApiKeyManagement 7, ApiKeyCheck 5, ConnectionHealthQuery 3, ConnectionHealthCheck 6, StaleConnectionHealthPass 5, OAuthSignIn 7, OAuthCallbackAddress 2, StoredOAuthGrant 3, FreshOAuthToken 7, WorkTrackingAuthStrategyFactory 6 (as today), ForecastRunPlan 4.",
+"F24": "One oracle file serves all four slices: the list of files that silence the rule, which is checked both ways. Each slice first takes only its own files off the list, sees the test fail and name them, then splits. The list is edited only by the acceptance designer.",
+"F25": "Each later slice changes the bytes of that shared oracle, so the earlier approvals go stale. Before the whole-candidate review the reviewer of each earlier slice renews its approval on the narrow difference (lines removed from the list, nothing else in the file). Taking all files off at the first slice was rejected: main would be red between the pushes.",
+"F26": "A test that proves a trap and does not exist today is written before the split, against types the split does not rename, in a support file of its own. It must pass on the unsplit code, and a deliberate break must make it fail. It is not edited after its approval; later moved rows go to other files.",
+"F27": "Commits of a slice, in order: (1) oracle and trap tests; (2) pure move of the code into the new classes, with callers, registrations and the re-keyed architecture lists, since the build and the architecture tests need them together; (3) edits that are not moves, such as comments and documents; (4) test files split and renamed to follow their class, content unchanged; (5) each slow-test move on its own. A pure move and an edit are never in one commit.",
+"F28": "Architecture lists are re-keyed to the successor that really has the dependency. A row that splits into two names the same target as before; no successor is listed for something it does not use, and no rule loses a type it covered.",
+"F29": "The source name in the log line and in the recent-problems list is the last part of the logger category, so it shows the new class name. Texts, levels and order stay the same. Earlier splits did the same.",
 "F3": "Creating, listing, deleting and using an API key works exactly as before: the same answers and the same refusals, and a key limited to some units never gets more than its limit",
+"F30": "No formal model: the lock, the claim and the transaction move unchanged as whole methods, so there is no new protocol to check. The concurrency rules are held by executable tests on the real classes. Quint and Java are installed, Agda is not; none was run.",
+"F31": "No contract test for the splits: all callers are in the same deployable and change in the same commit. The one HTTP contract test in S4 replaces host tests that exist today.",
+"F32": "code-fact: not used, it exhausts the memory of this machine. typesafe: not used, Jev is unauthorized. Callers were found with git grep and by reading.",
+"F33": "Unchanged: routes, answers, stored data, log texts and levels, exception types and messages, service lifetimes, and the order of reads, writes and outside calls.",
+"F34": "Parameters are never bundled into an object to get under the limit; no FromServices; no service provider in place of a constructor parameter. StaleConnectionHealthPass keeps the scope factory it has today because every connection needs its own scope.",
+"F35": "Every type of the slice is split or repaired; no suppression is kept. If a split does not work as designed, stop and report it.",
+"F36": "Existing assertions never change. Until the split is green only construction wiring and the name of the type a test calls may change.",
+"F37": "New tests start no web host and no container. No live connector test is ever selected: every backend filter ends with the five exclusions.",
+"F38": "No new name after Team or Portfolio. Comments are rare and name no internal reference. Files use LF.",
+"F39": "Producers and consumers of the split classes ship together and change in one commit.",
 "F4": "The health of a connection is shown, checked on request and kept fresh exactly as before, and one connection that fails does not stop the others from being checked",
+"F40": "No schema, wire format or stored shape changes.",
+"F41": "The application-service ports the callers already use: the controllers, the sign-in handler for API keys, the background prober and the refresh. No route changes.",
+"F42": "Adapters call Application, Application calls Domain and its own ports. Every successor stays in the layer and folder of the class it comes from.",
+"F43": "No production type of this part silences the rule about too many constructor parameters, and no file joins the list.",
+"F44": "Create, list, delete.",
+"F45": "Port for the controller.",
+"F46": "Checks a key that was sent.",
+"F47": "Port for the sign-in handler.",
+"F48": "Pure owner rule.",
+"F49": "Removed: became ApiKeyManagement and ApiKeyCheck.",
 "F5": "Signing a connection in with OAuth, disconnecting it and using its token works exactly as before, and several callers that need a new token at the same time cause one renewal",
+"F50": "Removed with it.",
+"F51": "Removed: split into the two files below, assertions unchanged.",
+"F52": "Rows of create, list and delete.",
+"F53": "Rows of the check.",
+"F54": "Renamed to follow the class.",
+"F55": "The renamed file.",
+"F56": "Only branches no other test proves.",
+"F57": "Successor named; rows equal on both databases go.",
+"F58": "Names the successor classes.",
+"F59": "Names a type that is split; takes the successor it uses. Assertions unchanged.",
 "F6": "Every way a connection can sign in to its tracker still works as before, and a forecast for the same data gives the same dates and probabilities as before",
+"F60": "ApiKeyService.cs is taken off the list, then TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile reads the production files.",
+"F61": "Before: the test fails and names ApiKeyService.cs. After: it passes, and the tests of creating, listing, deleting and using keys pass with unchanged assertions.",
+"F62": "A key limited to some units that is stored although its permission rows were not: ApiKeyServiceCreatesAllOrNothingTest fails.",
+"F63": "ApiKeyManagement : IApiKeyManagement (Modules/Access/Application, scoped) holds ReadAskedEntryAsync, both CreateApiKeyAsync, GetApiKeysByOwnerSubject and DeleteApiKey, with UpperUnitNumbered, StoreKeyWithItsPermissionsAsync, ForgetWhatTheFailedCreateAdded and BuildScopeIndex. ApiKeyController takes it.",
+"F64": "ApiKeyCheck : IApiKeyCheck (same folder, scoped) holds ValidateApiKeyWithOwnerAsync, FindOpenedKeyAsync, FindByPublicIdAsync and FindWithoutPublicIdAsync. ApiKeyAuthenticationHandler takes only this one. The name follows the existing ConnectionCheck.",
+"F65": "ApiKeyOwner (static, Modules/Access/Domain) holds the pure owner rule both classes need: TryResolveOwnerSubject, TryResolveOwnerProfile and ResolveOwnerProfileBySubject, moved as they are.",
+"F66": "Trap, a limited key without its permission rows: the transaction and the forgetting of a failed create move as one piece into ApiKeyManagement. Proven today by both rows of ApiKeyServiceCreatesAllOrNothingTest without a container, and on Postgres by AccessTableStoresParityOnBothProvidersTests. No test is missing.",
+"F67": "Trap, the limit for slow key checks: SlowKeyCheckLimit stays a singleton and is taken only by ApiKeyCheck. Proven by the SlowKeyCheckScenario tests.",
+"F68": "Registration in AccessModule: AddScoped<IApiKeyManagement, ApiKeyManagement> and AddScoped<IApiKeyCheck, ApiKeyCheck> replace the one line. ApiKeyService and IApiKeyService are removed.",
+"F69": "Architecture lists: AccessDomain gains ApiKeyOwner; AccessApplication names the four successors; the ten edges of ApiKeyService in AccessModuleBoundariesArchUnitTest move to ApiKeyManagement, and ApiKeyCheck gets a row for IApiKeyRepository, a target already allowed. AccessAndLicensingUnitTestPlacementTest uses ApiKeyService as its sample subject and moves to ApiKeyManagement; ProgramNamesModulesOnlyArchUnitTest and PermissionRowsHaveOneHomeTest name the successor.",
 "F7": "None of the five types of this part silences the rule about too many constructor parameters any more, no class that takes over their work needs to, and no parameters were bundled into an object to get there",
+"F70": "Tests after the split is green: ApiKeyServiceTest becomes ApiKeyManagementTest and ApiKeyCheckTest, ApiKeyServiceCreatesAllOrNothingTest becomes ApiKeyManagementCreatesAllOrNothingTest. The owner rule gets ApiKeyOwnerTest only for branches no other test proves when a break is tried on them, such as a key without an owner subject in the list and in the delete.",
+"F71": "Slow tests, client votes and client need with an API key (Slice17, Slice09): stay. Their subject is Refinement; this slice changes only the type name in their base class.",
+"F72": "Slow tests, AccessTableStoresParityOnBothProvidersTests: the rows for a key stored with its permissions, a refused save, and the next create after a failed one stay, since transactions and the Postgres retry differ between databases. The rows that only read profiles, read permission rows, or add one and read it back are deleted once an in-process SQLite row proves each of them.",
+"F73": "Similar rule, different answer: it ignores case in the display name. Merging it with ApiKeyOwner would change behaviour, so both stay.",
+"F74": "ApiKeyService.cs holds one type, and the pure move is the slice itself, in its own commit.",
+"F75": "A key limited to some units is stored together with its permission rows or not at all.",
+"F76": "The permission rows cannot be saved: no key is stored.",
+"F77": "The next create in the same request stores only its own key.",
+"F78": "Two ways to fail, each with one example in the all-or-nothing tests.",
+"F79": "The split separates the key insert from its permission rows.",
 "F8": "Part B: WriteBackTriggerService, ForecastService, DemoBlockedHistoryBackfillHandler, DemoDataService, RefinementViewQuery",
-"F9": "API controllers, endpoints and DTOs that silence the rule: they go away with the move to GraphQL"
+"F80": "All or nothing for a limited key.",
+"F81": "The create is refused with the same error as today.",
+"F82": "A key without permission rows, which would count as unlimited.",
+"F83": "None beyond today; the whole method moves.",
+"F84": "Shows health.",
+"F85": "Port for showing health.",
+"F86": "Checks one connection and records the verdict.",
+"F87": "Port for the check on request, the refresh and the pass.",
+"F88": "Keeps connections fresh.",
+"F89": "Port for the prober.",
+"F9": "API controllers, endpoints and DTOs that silence the rule: they go away with the move to GraphQL",
+"F90": "Removed: became the three classes.",
+"F91": "Three scoped registrations.",
+"F92": "Removed: split by class, assertions unchanged.",
+"F93": "Rows of showing health.",
+"F94": "Rows of checking and recording.",
+"F95": "Rows of the pass.",
+"F96": "Takes the host rows that move.",
+"F97": "Removed when its rows have moved.",
+"F98": "Removed with it; until then wraps the successor.",
+"F99": "Loses the line of Slice08."
 },
 "product": {
 "decisions": [
