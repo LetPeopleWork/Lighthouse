@@ -142,6 +142,21 @@ describe("Exporting the picked reports", () => {
 		expect(shown("dialog")).toBe(0);
 	});
 
+	it("prints again from a fresh frame once the dialog of the last PDF has closed", () => {
+		const pdf = exporting();
+		pdf.exportPdf(gravitysMonth, zenithsQuarter);
+		theFrameTells({ kind: "printing" });
+		theFrameTells({ kind: "closed" });
+
+		pdf.exportPdf(zenithsQuarter, voyagersQuarter);
+
+		expect(shown("frame")).toBe(1);
+		expect(pdf.now().preparing).toBe(true);
+		expect(theReportsPrinted()).toEqual(
+			[zenithsQuarter, voyagersQuarter].map(printedAs),
+		);
+	});
+
 	it("starts no PDF of several while one report is prepared", () => {
 		const pdf = exporting();
 

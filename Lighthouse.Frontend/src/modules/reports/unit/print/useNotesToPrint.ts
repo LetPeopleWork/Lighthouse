@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { IReport, IReportOwner } from "../../models/Report";
 import type { IReportNote } from "../../models/ReportNote";
-import { reportNotesQueryKeyOf } from "../reportOwner";
+import { printedNotesQueryKeyOf } from "../reportOwner";
 import { useRetryUnlessFinal } from "../useRetryUnlessFinal";
 import { askAgainIfMissing, fetchedAtOf, freshAnswerOf } from "./printedRead";
 import type { PrintNotesRead } from "./printPageState";
@@ -18,8 +18,8 @@ interface NotesToPrint {
 }
 
 /**
- * The notes of a report that prints them, asked for once the report itself is in. They share the cache entry of the
- * notes on screen, so what the reader saw a minute ago is in hand at once and must be read again before it is printed.
+ * The notes of a report that prints them, asked for once the report itself is in, and apart from the notes on screen.
+ * What an earlier PDF read may still be in hand, so they are read again for each and an older answer is never printed.
  */
 export const useNotesToPrint = (
 	owner: IReportOwner,
@@ -30,7 +30,7 @@ export const useNotesToPrint = (
 ): NotesToPrint => {
 	const reportPrintsThem = report !== undefined && report.notesInPdf !== "NONE";
 	const notes = useQuery({
-		queryKey: reportNotesQueryKeyOf(owner, reportId),
+		queryKey: printedNotesQueryKeyOf(owner, reportId),
 		queryFn: () => reads.getNotes(owner, reportId),
 		enabled: reportPrintsThem,
 		staleTime: 0,

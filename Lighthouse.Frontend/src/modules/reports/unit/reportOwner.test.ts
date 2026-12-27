@@ -5,6 +5,7 @@ import {
 	ownerOfReport,
 	ownerPathOf,
 	ownerReportQueryKeysOf,
+	printedNotesQueryKeyOf,
 	reportNotesQueryKeyOf,
 	reportPathOf,
 	reportQueryKeyOf,
@@ -67,6 +68,16 @@ describe("the cache entry of a report's notes", () => {
 	])("is not shared with %s", (_, owner, reportId) => {
 		expect(reportNotesQueryKeyOf(owner, reportId)).not.toEqual(
 			reportNotesQueryKeyOf(team, 14),
+		);
+	});
+
+	it.each([
+		["another report", team, 15],
+		["the same number on another level", unitRightAboveTheTeams, 14],
+		["another unit", { level: 1, id: 8 }, 14],
+	])("is not shared with %s in a PDF either", (_, owner, reportId) => {
+		expect(printedNotesQueryKeyOf(owner, reportId)).not.toEqual(
+			printedNotesQueryKeyOf(team, 14),
 		);
 	});
 

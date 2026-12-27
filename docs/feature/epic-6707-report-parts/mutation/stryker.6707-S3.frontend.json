@@ -1,0 +1,54 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.mutation.ts"
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "concurrency": 4,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "incremental": true,
+  "disableTypeChecks": false,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "incrementalFile": "reports/mutation/stryker-incremental-6707-S3.json",
+  "mutate": [
+    "src/modules/reports/unit/print/ReportPrintContent.tsx",
+    "src/modules/reports/unit/print/ReportPrintDocument.tsx",
+    "src/modules/reports/unit/print/ReportPrintNotes.tsx",
+    "src/modules/reports/unit/print/printFailureLook.ts",
+    "src/modules/reports/unit/print/printPageState.ts",
+    "src/modules/reports/unit/print/printedRead.ts",
+    "src/modules/reports/unit/print/reportPrintRoutes.tsx",
+    "src/modules/reports/unit/print/useLoadedOnceDrawn.ts",
+    "src/modules/reports/unit/print/useNotesToPrint.ts",
+    "src/modules/reports/unit/print/useOwnerName.ts",
+    "src/modules/reports/unit/reportNoteByline.ts",
+    "src/modules/reports/unit/useRetryUnlessFinal.ts",
+    "src/modules/reports/unit/wizard/thenAndNow/NotesInPdfChoice.tsx",
+    "src/modules/reports/unit/wizard/thenAndNow/thenAndNowDraft.ts"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-6707-S3-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-6707"
+}
