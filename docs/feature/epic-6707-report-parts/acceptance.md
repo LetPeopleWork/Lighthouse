@@ -1037,6 +1037,584 @@ None.
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P8
+
+```text
+A report whose notes are printed without names is opened for its PDF
+```
+
+```text
+The same lines without the name, and the name nowhere on the page, not even hidden
+```
+
+```text
+The PDF shows the notes with their dates and nobody's name
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintedNotes\.test\.tsx
+
+leaves the author\'s name off the whole page when names are not wanted
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Notes are to be printed and the report has none
+```
+
+```text
+The notes are asked for once, the PDF is ready and says nothing about notes
+```
+
+```text
+No empty Notes heading in the PDF
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintedNotes\.test\.tsx
+
+says nothing about notes when the report has none
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Three reports on two levels in one PDF: with names, without names, not printed
+```
+
+```text
+Each report's own table holds its notes after its panels, by its own choice, under its own unit's line; notes are asked for twice
+```
+
+```text
+In a PDF of several reports each follows its own choice
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintedNotes\.test\.tsx
+
+follow each report\'s own choice and stay with their report
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+On the Sections step of a new report, for one unit and for several, notes are turned on, then names off
+```
+
+```text
+First box off and the second absent; both on after turning notes on; the boxes stand above Name; the request says nothing, then WITH_NAMES, then WITHOUT_NAMES
+```
+
+```text
+Notes are off until chosen, names are on until switched off, for one unit and several
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintedNotes\.test\.tsx
+
+is off for a new report for \%s\, and turning it on includes the names until they are switched off
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+In an edit the notes are turned off and on again
+```
+
+```text
+The second box goes; NONE is sent; turned on again both are on and WITH_NAMES is sent
+```
+
+```text
+Notes can be switched off again, and names come back with them
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintedNotes\.test\.tsx
+
+sends that an edited report no longer prints its notes\, and brings the names back with the notes
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+The server is asked for the three reports and the notes the browser tests read
+```
+
+```text
+Exactly the content of the shared sample
+```
+
+```text
+The app understands the server's real answer
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportNotesInPdfOverGraphQlTest\.cs
+
+The\_answers\_the\_frontend\_is\_tested\_with\_are\_the\_answers\_the\_server\_gives
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+A report is created with names, edited to without names, then switched off
+```
+
+```text
+The row holds with-names, without-names, none
+```
+
+```text
+Other versions of Lighthouse read the same choice
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportNotesInPdfAreKeptTest\.cs
+
+The\_choice\_is\_stored\_in\_words\_other\_versions\_read
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A row holding an unknown word or another shape for the notes is opened, renamed, then given a choice
+```
+
+```text
+Reads NONE, the stored value is untouched by the rename, and the new choice replaces it
+```
+
+```text
+A report saved by a later version opens, prints no notes and loses nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportNotesInPdfAreKeptTest\.cs
+
+A\_choice\_of\_a\_later\_version\_reads\_as\_no\_notes\_and\_stays
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+A report whose notes are printed with names is opened for its PDF while the cache still holds an older note, and the notes of now arrive later
+```
+
+```text
+Not ready and nothing of the older note on the page while waiting; then after the last panel the heading Notes and the notes, newest first, line breaks kept, each kept on one page, with '2026-12-20 · Ann Example · edited 2026-12-21', and only the date where no author is known
+```
+
+```text
+The PDF carries the notes as they are now, with who wrote them
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintedNotes\.test\.tsx
+
+waits for the notes as they are now\, never drawing older ones\, and prints them after the sections
+
+```text
+The older note were drawn for an instant before the fresh notes are asked for
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+P2
+
+```text
+A report that prints no notes is opened for its PDF while notes cannot be read
+```
+
+```text
+Ready, no notes asked for, nothing about notes. Green before the change; it guards that notes nobody wants never delay or stop a PDF
+```
+
+```text
+Reports without the choice print as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintedNotes\.test\.tsx
+
+does not ask for notes nobody wants printed\, so they cannot stop the PDF
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+Reading the notes fails once although an older note is in the cache, then Retry is pressed
+```
+
+```text
+This report couldn't be loaded, so no PDF was made.; not ready; after Retry the notes are asked for again and printed
+```
+
+```text
+No PDF without its notes, and a way to try again
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintedNotes\.test\.tsx
+
+make no PDF\, and Retry asks for them again and then prints them
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The notes never arrive and the time allowed runs out
+```
+
+```text
+This report couldn't be loaded, so no PDF was made., with Retry, and not ready
+```
+
+```text
+The user is told that no PDF was made
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintedNotes\.test\.tsx
+
+count as a report that could not be loaded when they are not there in time
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The notes are answered with not allowed (403), not found (404) or made by a newer version (422)
+```
+
+```text
+No PDF, the sentence that says why, and no Retry
+```
+
+```text
+The user learns why and is not invited to try in vain
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintedNotes\.test\.tsx
+
+say why and offer no Retry when \%s
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+In a PDF of three reports the notes of one cannot be read
+```
+
+```text
+No PDF; the failure offers Retry and names that report and no other
+```
+
+```text
+The user knows which report stopped the PDF
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintedNotes\.test\.tsx
+
+make no PDF when one report\'s notes cannot be read\, and that report is named
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P8
+
+```text
+A report printing its notes with names, without names or not at all is opened for editing and only renamed
+```
+
+```text
+The boxes show its choice; the change sent says nothing about notes
+```
+
+```text
+Renaming a report changes nothing about its notes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintedNotes\.test\.tsx
+
+opens an edit of a report that prints them \%s as it is\, and a new name alone sends nothing about notes
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+P2
+
+```text
+createReport without and with a choice, createReports with one choice for two units, each report read back
+```
+
+```text
+NONE without a choice; the choice given; the same choice for every unit
+```
+
+```text
+A new report prints notes only when asked, and every unit gets the choice
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportNotesInPdfOverGraphQlTest\.cs
+
+A\_new\_report\_says\_whether\_its\_notes\_are\_printed
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P8
+
+```text
+A report from before is opened, renamed, given a choice, renamed and switched off
+```
+
+```text
+NONE, NONE, WITH_NAMES, WITH_NAMES, NONE, and its sections stay as they were
+```
+
+```text
+Only choosing changes whether notes are printed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportNotesInPdfOverGraphQlTest\.cs
+
+A\_report\_from\_before\_prints\_no\_notes\_until\_chosen\_and\_an\_edit\_about\_something\_else\_keeps\_the\_choice
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Every source file the print pages reach is walked through its imports
+```
+
+```text
+None is the app's navigation, a write, or the notes area of the screen with its hook. Green before the change; it guards that printing notes does not pull the screen's notes in
+```
+
+```text
+Making a PDF never moves the reader and never changes a note
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/reportPrint\.enforcement\.test\.ts
+
+what the print pages leave out
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+The build checks what the print page may ask the server
+```
+
+```text
+Reads only; with this slice the list is the report, the unit and the notes. Green before the change; the design has the crafter add the notes read to the list
+```
+
+```text
+Making a PDF never changes anything on the server
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/printReadPort\.test\.ts
+
+what the print page may ask the server
+
+None.
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
