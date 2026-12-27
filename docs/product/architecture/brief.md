@@ -7087,7 +7087,7 @@ existing port.
   `WriteBackRound` and release work held behind the key. A round that never finishes silently drops
   everything it staged; held work behind a key that never released stays parked indefinitely.
 - **`ValidateConnection` is the only classifier of connection health**, and
-  `ConnectionHealthService` is the only writer of a verdict. Never-failed-and-never-tested reads
+  `ConnectionHealthCheck` is the only writer of a verdict. Never-failed-and-never-tested reads
   `Unknown`, never `Healthy`. A failure the connector cannot classify reads `Unreachable`, never
   `Authentication failed`.
 - **The connector port widens only where it pages.** A `CancellationToken` appears on the six paging
@@ -7122,7 +7122,7 @@ Full table in `docs/feature/epic-5511-task-manager/feature-delta.md`. Structural
 | Kind | Components |
 |---|---|
 | EXTEND (backend) | `IUpdateStatusStore`, `InProcessUpdateStatusStore`, `RedisUpdateStatusStore`, `UpdateStatus`, `UpdateProgress`, `IUpdateQueueService`, `UpdateQueueService`, `UpdateServiceBase`, `TeamUpdater`, `PortfolioUpdater`, `ForecastUpdater`, `UpdateController`, `IWorkTrackingConnector` (six paging methods), five connectors, `LoggingConfigurator`, `LogsController` |
-| NEW (backend) | `UpdateCancellationContext`, `IUpdateActivityService` + `UpdateActivityService`, `ConnectionHealthVerdict`, `IConnectionHealthService` + `ConnectionHealthService`, `ConnectionHealthController`, `IRecentProblems` + `RecentProblemsSink` |
+| NEW (backend) | `UpdateCancellationContext`, `IUpdateActivityService` + `UpdateActivityService`, `ConnectionHealthVerdict`, `IConnectionHealthQuery` + `ConnectionHealthQuery`, `IConnectionHealthCheck` + `ConnectionHealthCheck`, `IStaleConnectionHealthPass` + `StaleConnectionHealthPass`, `ConnectionHealthController`, `IRecentProblems` + `RecentProblemsSink` |
 | DELETE (backend) | `IOAuthHealthAggregator`, `OAuthHealthAggregator`, `OAuthHealthController` — absorbed by connection health in slice 05 |
 | NEW (frontend) | `TaskManagerIcon`, `TaskManagerPopover`, `ActivitySection`, `ConnectionsSection`, `RecentProblemsSection`, `SystemActivityService` |
 | EXTEND (frontend) | `Header.tsx` (both branches), `UpdateSubscriptionService.ts`, `ApiServiceContext.ts`, `OAuthService.ts` |
@@ -7175,7 +7175,7 @@ The three genuinely new backend units and why extending was rejected:
 | New unit | Rejected extension | Why |
 |---|---|---|
 | `UpdateCancellationContext` | `WriteBackRoundContext` | Its `WriteBackRound` has `Join`/`Leave`/`HasFinished` semantics a token has no use for; an execution with no write-back would have to carry a round to carry a token. Same shape, separate state. |
-| `ConnectionHealthService` + `ConnectionHealthVerdict` | `OAuthHealthAggregator` | Its whole shape is "count OAuth credential rows", and the connections that need covering have none. Generalising in place would leave a class named for OAuth as the authority on connections that do not use it. |
+| `ConnectionHealthCheck` + `ConnectionHealthVerdict` | `OAuthHealthAggregator` | Its whole shape is "count OAuth credential rows", and the connections that need covering have none. Generalising in place would leave a class named for OAuth as the authority on connections that do not use it. |
 | `RecentProblemsSink` | — | No in-memory log sink exists in any form; `SerilogLogConfiguration` reads a file. |
 
 ---
@@ -7193,8 +7193,8 @@ the SignalR terminal status and the `RefreshLog.Success` written by the same run
 resolved per read rather than stored (ADR-181), moments beside the ordinal rather than inside it
 (ADR-182). The read is a human opening a popover; the write is every admit and advance.
 
-**Testability**: every new unit sits behind a port. `IUpdateActivityService`, `IConnectionHealthService`
-and `IRecentProblems` are all mockable, so the controllers test without a store, a database or a logger.
+**Testability**: every new unit sits behind a port. `IUpdateActivityService`, `IConnectionHealthQuery`,
+`IConnectionHealthCheck` and `IRecentProblems` are all mockable, so the controllers test without a store, a database or a logger.
 
 ---
 
@@ -7223,7 +7223,7 @@ when Redis is configured. Chart unchanged.
 |---|---|
 | Nothing outside the update package injects `ConcurrentDictionary<UpdateKey, UpdateStatus>` | ArchUnit — `UpdateActivitySeamArchUnitTest` |
 | Only `UpdateQueueService` writes `UpdateCancellationContext` | ArchUnit |
-| Only `ConnectionHealthService` writes `ConnectionHealthVerdict` | ArchUnit |
+| Only `ConnectionHealthCheck` writes `ConnectionHealthVerdict`; `ConnectionHealthQuery` only reads it | ArchUnit |
 | The moments hash is never touched from inside a Lua script | Unit test asserting both scripts are byte-identical to their current text |
 | No component fetches connection health directly | Import rule, mirroring the existing `useRbac` constraint |
 | Every new admin route carries `RbacGuard(SystemAdmin)` | Integration test enumerating the new routes |
@@ -11625,7 +11625,7 @@ Root `Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/`, inside
 | `Domain` | 3 | `WorkItemStateTransitionMapper`, `ParentSourceSelector`, `DependencyFieldReferences`. The kernel and the .NET base library only |
 | `Application` | 25 | The connector port (`IWorkTrackingConnector`, the capability interfaces `IFeatureSource`, `IIncrementalSource`, `IWriteBackTarget`, the per-tracker interfaces, `IBoardInformationProvider`, `IDeliverySourceProvider`, `IDeliveryForecastPublisher`), the read refusals, the connector and system factories, `AuthenticationMethodSchema` and `AuthenticationMethodKeys`, `Board` and `BoardInformation`, `WorkItemCategoryCrossing`, `DependencySourceSelector` |
 | `Application.OAuth` | 19 | `OAuthService`, the provider registry, the state-token issuer, the refresh options, the exceptions, and the four OAuth value types (`OAuthFlowContext`, `OAuthRefreshContext`, `OAuthStateClaims`, `OAuthTokens`) |
-| `Application.ConnectionHealth` | 3 | `ConnectionHealthService`, `ConnectionHealthCadence`, `IConnectionHealthService` |
+| `Application.ConnectionHealth` | 7 | `ConnectionHealthQuery`, `ConnectionHealthCheck`, `StaleConnectionHealthPass`, their interfaces, `ConnectionHealthCadence` |
 | `Adapters.Connectors.<Tracker>` | 52 | The five connectors with their mappers, verdicts and helpers (`AzureDevOps` 6, `Csv` 2, `Jira` 17 with `IssueFactory`, `Linear` 3, `ServiceNow` 14), `Auth` 8 (the auth strategies and their factory), `OAuth` 2 (option names and schema extensions) |
 | `Adapters.OAuth` | 3 | The Jira, Azure DevOps and stub OAuth providers |
 | `Adapters.Background` | 1 | `ConnectionHealthProber` |
@@ -11677,7 +11677,7 @@ prove a newcomer and a stale entry fail and a compliant twin passes. Four layout
 | R-T3 Domain inbound | Outside → `Domain` only from the list | 1: `WorkItemService` (the design also expected `Program`) |
 | R-T4 Application inbound | Outside → `Application` only from `API`, `Program`, Work Items, or the list | 7: the two Promises callers, `WriteBackService`, `TeamUpdater`, `PortfolioUpdater`, `UpdateServiceBase`, `DemoDataFactory` |
 | R-T5 Adapters inbound | Outside → `Adapters` only from `Program` or the list | 2: the two connection controllers (they read `JiraSiteAddress`) |
-| R-T6 Application outbound | No EF Core, `Data`, `API`, module `Adapters`; stored records, the key ring and demo data only through the list | 11: five where the factories and the auth schema name a connector (S09a), four for `ConnectionHealthService`, two for `OAuthService` |
+| R-T6 Application outbound | No EF Core, `Data`, `API`, module `Adapters`; stored records, the key ring and demo data only through the list | 13: five where the factories and the auth schema name a connector (S09a), four for `ConnectionHealthCheck`, two for `ConnectionHealthQuery`, two for `OAuthService` |
 | R-T7 Leaf | The module reaches no other context | 1: the Jira renderer edge |
 | R-T8 Repositories | No module type reaches a repository except the R-T6 entries | 4, derived from R-T6 |
 | Test placement | Each unit-test file sits in its layer folder, its classes in the folder's namespace | the file list |

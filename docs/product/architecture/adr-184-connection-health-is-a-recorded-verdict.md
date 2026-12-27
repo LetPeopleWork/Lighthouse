@@ -71,7 +71,7 @@ whether Linear and CSV should gain an `authentication_failed` code is a separate
 unaffected by this Epic. Two sources for one question is a real smell and it is recorded as an open
 question — merging them touches a page this Epic does not otherwise open.
 
-**Enforced by**: an ArchUnit rule that `ConnectionHealthService` is the only writer of
+**Enforced by**: an ArchUnit rule that `ConnectionHealthCheck` is the only writer of
 `ConnectionHealthVerdict`.
 
 ## Alternatives considered
