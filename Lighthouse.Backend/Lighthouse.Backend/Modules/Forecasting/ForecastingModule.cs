@@ -1,7 +1,7 @@
 using HotChocolate.Execution.Configuration;
 using Lighthouse.Backend.Models.Forecast;
-using Lighthouse.Backend.Modules.Forecasting.Adapters.GraphQl;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Background;
+using Lighthouse.Backend.Modules.Forecasting.Adapters.GraphQl;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.Forecasting.Application.WriteBack;

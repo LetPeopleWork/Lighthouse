@@ -1,6 +1,6 @@
+using HotChocolate;
 using HotChocolate.CostAnalysis.Types;
 using HotChocolate.Types;
-using HotChocolate;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Platform.Host;

@@ -33,9 +33,9 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         /// </summary>
         public static List<OutlookReason> OfLeafUnits(IReadOnlyCollection<int> leafUnitIds, UnitsOpenToReader openToReader)
         {
-            var names = openToReader.NamesOfTeams(leafUnitIds);
+            var names = openToReader.NamesOf(leafUnitIds);
 
-            return OfUnitReason(names.Count + openToReader.CountOfUnnamedTeams(leafUnitIds), names);
+            return OfUnitReason(names.Count + openToReader.CountOfUnnamed(leafUnitIds), names);
         }
 
         /// <summary>The same reason from the unit names a Delivery stored when it was archived, of which the reader is shown some.</summary>

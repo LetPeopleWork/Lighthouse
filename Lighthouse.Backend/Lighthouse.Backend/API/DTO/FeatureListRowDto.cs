@@ -36,7 +36,7 @@ namespace Lighthouse.Backend.API.DTO
             var usualPercentiles = ForecastDate.UsualPercentiles.ToArray();
             var outlook = upperItem?.Outlook ?? ItemOutlook.Of(feature, forecast);
             var leafUnitsWithoutForecast = ItemOutlook.LeafUnitsWithoutForecastIn(outlook);
-            TeamsWithoutForecast.AddRange(openToReader.NamesOfTeams(leafUnitsWithoutForecast));
+            TeamsWithoutForecast.AddRange(openToReader.NamesOf(leafUnitsWithoutForecast));
             OutlookReasons.AddRange(OutlookReasonDto.From(OutlookReason.Of(outlook, openToReader, upperItem?.LevelOfItems ?? Feature.LevelNumbersOf([feature]))));
 
             var dates = upperItem is null ? forecast.Completion() : upperItem.Dates;

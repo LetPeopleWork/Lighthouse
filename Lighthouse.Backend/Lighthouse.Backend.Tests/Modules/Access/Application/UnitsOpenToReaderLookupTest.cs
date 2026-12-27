@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
 
             var openToReader = await new UnitsOpenToReaderLookup(rights.Object, UnitsOfTheTeams.Of([])).For(new ClaimsPrincipal(), [], [], CancellationToken.None);
 
-            Assert.That(openToReader.NamesOfTeams([TeamZenith]), Is.Empty);
+            Assert.That(openToReader.NamesOf([TeamZenith]), Is.Empty);
         }
 
         [Test]

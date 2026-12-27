@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.API.DTO
                 TotalWork = totalWork,
                 Features = contents.Features.Select(f => f.Id).ToList(),
                 FeatureLikelihoods = featureLikelihoods,
-                TeamsWithoutForecast = openToReader.NamesOfTeams(contents.LeafUnitsWithoutForecast()),
+                TeamsWithoutForecast = openToReader.NamesOf(contents.LeafUnitsWithoutForecast()),
                 OutlookReasons = OutlookReasonDto.From(OutlookReason.Of(contents.ReasonsWithoutForecast(), openToReader, Feature.LevelNumbersOf(contents.Features))),
                 HasSufficientData = metrics.HasSufficientData,
                 SelectionMode = delivery.SelectionMode,
@@ -153,7 +153,7 @@ namespace Lighthouse.Backend.API.DTO
                 {
                     FeatureId = feature.Id,
                     LikelihoodPercentage = contents.LikelihoodOf(feature, today, blackoutPeriods),
-                    TeamsWithoutForecast = openToReader.NamesOfTeams(teamsWithoutForecast),
+                    TeamsWithoutForecast = openToReader.NamesOf(teamsWithoutForecast),
                     OutlookReasons = OutlookReasonDto.From(OutlookReason.OfLeafUnits(teamsWithoutForecast, openToReader)),
                     CompletionDates = completionDates,
                     HasSufficientData = forecast.Completion().HasSufficientData,

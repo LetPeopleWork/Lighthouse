@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.GraphQl
 
             return new ItemForecastAnswer(
                 [.. dates],
-                openToReader.NamesOfTeams(leafUnitsWithoutForecast),
+                openToReader.NamesOf(leafUnitsWithoutForecast),
                 [.. reasons.Select(ItemOutlookReason.Of)]);
         }
     }
