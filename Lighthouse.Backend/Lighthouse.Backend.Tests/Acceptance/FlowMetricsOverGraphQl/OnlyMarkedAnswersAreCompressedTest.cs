@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
         private const string FromTo = "from: \"2026-09-21\", to: \"2026-09-30\"";
 
         private const string AllMarked =
-            $"query Marked {{ unit(level: 1, number: 7) {{ level __typename flowMetrics({FromTo}) {{ throughput {{ ...rows }} arrivals {{ total }} throughputComparison {{ total comparison {{ direction }} }} arrivalsComparison {{ dailyAverage }} }} }} }} fragment rows on ItemsPerDay {{ total days {{ itemIds }} items {{ name tags estimate {{ value }} }} }}";
+            $"query Marked {{ unit(level: 1, number: 7) {{ level number __typename flowMetrics({FromTo}) {{ throughput {{ ...rows }} arrivals {{ total }} throughputComparison {{ total comparison {{ direction }} }} arrivalsComparison {{ dailyAverage }} }} }} }} fragment rows on ItemsPerDay {{ total days {{ itemIds }} items {{ name tags estimate {{ value }} }} }}";
 
         private const string UnmarkedOnQuery =
             $"{{ unmarkedOnQuery unit(level: 1, number: 7) {{ flowMetrics({FromTo}) {{ throughput {{ total }} }} }} }}";
@@ -37,14 +37,21 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
         private const string UnmarkedInFragment =
             $"query Rows {{ unit(level: 1, number: 7) {{ flowMetrics({FromTo}) {{ throughput {{ ...rows }} }} }} }} fragment rows on ItemsPerDay {{ total items {{ name unmarkedOnItem }} }}";
 
+        private const string TwoMarkedQuestions =
+            $"query Totals {{ unit(level: 1, number: 7) {{ flowMetrics({FromTo}) {{ arrivals {{ total }} }} }} }} {AllMarked}";
+
+        private const string MarkedNextToUnmarked =
+            $"query Unmarked {{ unmarkedOnQuery unit(level: 1, number: 7) {{ flowMetrics({FromTo}) {{ throughput {{ total }} }} }} }} {AllMarked}";
+
         private IServiceCollection registrations = new ServiceCollection();
 
-        [Test]
-        public async Task An_answer_of_marked_fields_only_is_sent_compressed()
+        [TestCase(AllMarked, null)]
+        [TestCase(TwoMarkedQuestions, "Marked")]
+        public async Task An_answer_of_marked_fields_only_is_sent_compressed(string question, string? operationName)
         {
             await GivenTheAddressWithCompression(switchedOn: true);
 
-            var answer = await WhenPosted(AllMarked, accepts: "br");
+            var answer = await WhenPosted(question, accepts: "br", operationName);
 
             using (Assert.EnterMultipleScope())
             {
@@ -57,11 +64,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
         [TestCase(UnmarkedOnUnit)]
         [TestCase(UnmarkedOnItem)]
         [TestCase(UnmarkedInFragment)]
-        public async Task One_field_without_the_mark_keeps_the_whole_answer_uncompressed(string question)
+        [TestCase(MarkedNextToUnmarked, "Unmarked")]
+        public async Task One_field_without_the_mark_keeps_the_whole_answer_uncompressed(string question, string? operationName = null)
         {
             await GivenTheAddressWithCompression(switchedOn: true);
 
-            var answer = await WhenPosted(question, accepts: "br");
+            var answer = await WhenPosted(question, accepts: "br", operationName);
 
             using (Assert.EnterMultipleScope())
             {
@@ -115,7 +123,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             await GivenALeafUnitWithItems(7);
         }
 
-        private async Task<(string Encoding, string Text)> WhenPosted(string question, string? accepts)
+        private async Task<(string Encoding, string Text)> WhenPosted(string question, string? accepts, string? operationName = null)
         {
             await using var provider = registrations.BuildServiceProvider();
             await using var scope = provider.CreateAsyncScope();
@@ -126,7 +134,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             app.UseResponseCompression();
             app.Run(address.RequestDelegate!);
 
-            using var sent = new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(new { query = question }));
+            using var sent = new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(new { query = question, operationName }));
             using var received = new MemoryStream();
             var http = new DefaultHttpContext { RequestServices = scope.ServiceProvider, User = Alex };
             http.SetEndpoint(address);

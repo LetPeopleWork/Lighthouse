@@ -93,6 +93,7 @@ type Metric =
 	"throughput" | "arrivals" | `${"throughput" | "arrivals"}Comparison`;
 type Question = {
 	readonly metrics: { readonly name: Metric; readonly answeredAs: string }[];
+	readonly filtered: boolean;
 	readonly level: unknown;
 	readonly number: unknown;
 	/** How many days lie between the first and the last day asked about. */
@@ -117,6 +118,9 @@ const theServerTakesTheQuestion = async (
 			name: name as Metric,
 			answeredAs: alias ?? name,
 		})),
+		filtered:
+			/\bFILTERED\b/.test(fields) ||
+			Object.values(variables).includes("FILTERED"),
 		level: variables.level,
 		number: variables.number,
 		days: daysBetween(variables.from, variables.to),
@@ -143,7 +147,7 @@ const waiting = (metric?: Metric, days?: number) =>
 	);
 
 /** The sample, with the length of the range as its total, so that a chart shows which range it answers. */
-const answerTo = ({ metrics, days, level }: Question) => {
+const answerTo = ({ metrics, days, level, filtered }: Question) => {
 	const samples = level === 1 ? sample.leafUnit : sample.upperUnit;
 	return {
 		data: {
@@ -151,7 +155,9 @@ const answerTo = ({ metrics, days, level }: Question) => {
 				flowMetrics: Object.fromEntries(
 					metrics.map(({ name, answeredAs }) => [
 						answeredAs,
-						{ ...samples[name], total: days },
+						filtered
+							? samples.throughputFiltered
+							: { ...samples[name], total: days },
 					]),
 				),
 			},
@@ -175,7 +181,12 @@ const theServerFails = (metric: Metric) =>
 		}
 	});
 
-const leafUnit = () => Object.assign(new Team(), { id: 7, name: "Checkout" });
+const leafUnit = () =>
+	Object.assign(new Team(), {
+		id: 7,
+		name: "Checkout",
+		hasForecastFilter: true,
+	});
 const upperUnit = () =>
 	Object.assign(new Portfolio(), { id: 12, name: "Payments" });
 
@@ -203,6 +214,7 @@ function openTheTab(category: CategoryKey, level = 1) {
 						title="Work Items"
 						defaultDateRange={30}
 						doingStates={["In Progress"]}
+						hasForecastFilter={level === 1}
 					/>
 				</ApiServiceContext.Provider>
 			</QueryClientProvider>
@@ -278,6 +290,20 @@ describe("Throughput and arrivals on the Metrics tab", () => {
 			expect(askedOverRest()).toEqual([]);
 		},
 	);
+
+	it("shows the filtered answer once the reader chooses the filtered view", async () => {
+		await openTheChartsWithTheirAnswers();
+
+		fireEvent.click(
+			within(frameOf("throughput")).getByLabelText("Use filtered Throughput"),
+		);
+		await waitFor(() => expect(waiting("throughput", 30)).toHaveLength(1));
+		await theServerAnswers();
+
+		await waitFor(() => throughputReads(2));
+		expect(statusOf("throughput")).toBe("ready");
+		expect(askedOverRest()).toEqual([]);
+	});
 
 	it("only the charts that need a failed answer say so, and coming back to them does not ask again", async () => {
 		openTheTab("flow-metrics");

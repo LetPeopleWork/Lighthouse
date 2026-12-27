@@ -12,12 +12,12 @@
 "L1/F84",
 "L2/F89"
 ],
-"still_passes_if": "F517",
-"test": "A_unit_is_answered_what_REST_answers_for_the_same_range",
+"still_passes_if": "F596",
+"test": "One_day_and_days_without_items_are_answered_what_REST_answers",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ThroughputAndArrivalsOverGraphQlTest.cs"
 },
-"expected": "F515",
-"stimulus": "F514",
+"expected": "F595",
+"stimulus": "F594",
 "user_result": "F516"
 },
 {
@@ -26,11 +26,11 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F521",
+"still_passes_if": "F598",
 "test": "Several_units_with_every_answer_at_once_are_answered_completely",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ThroughputAndArrivalsOverGraphQlTest.cs"
 },
-"expected": "F519",
+"expected": "F597",
 "stimulus": "F518",
 "user_result": "F520"
 },
@@ -103,9 +103,9 @@
 "test": "One_field_without_the_mark_keeps_the_whole_answer_uncompressed",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/OnlyMarkedAnswersAreCompressedTest.cs"
 },
-"expected": "F535",
-"stimulus": "F534",
-"user_result": "F536"
+"expected": "F600",
+"stimulus": "F599",
+"user_result": "F601"
 },
 {
 "covers": [
@@ -121,7 +121,7 @@
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/OnlyMarkedAnswersAreCompressedTest.cs"
 },
 "expected": "F539",
-"stimulus": "F538",
+"stimulus": "F602",
 "user_result": "F540"
 },
 {
@@ -271,7 +271,8 @@
 },
 {
 "covers": [
-"P1"
+"P1",
+"P2"
 ],
 "disposition": {
 "kind": "Tested",
@@ -279,12 +280,12 @@
 "L1/F85"
 ],
 "still_passes_if": "F581",
-"test": "The_answers_are_the_sample_the_charts_are_tested_with",
+"test": "Somebody_who_may_only_read_is_answered_the_sample_the_charts_are_tested_with",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ThroughputAndArrivalsOverGraphQlTest.cs"
 },
-"expected": "F579",
-"stimulus": "F578",
-"user_result": "F580"
+"expected": "F604",
+"stimulus": "F603",
+"user_result": "F605"
 },
 {
 "covers": [
@@ -336,6 +337,55 @@
 "expected": "F591",
 "stimulus": "F590",
 "user_result": "F592"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F609",
+"test": "Two_metrics_of_one_unit_can_use_the_database_at_the_same_time",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ThroughputAndArrivalsOverGraphQlTest.cs"
+},
+"expected": "F607",
+"stimulus": "F606",
+"user_result": "F608"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F110",
+"L5/F111"
+],
+"still_passes_if": "F613",
+"test": "dims the chart it shows while the answer after a change of %s is on its way",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/ThroughputOutsideTheTab.test.tsx"
+},
+"expected": "F611",
+"stimulus": "F610",
+"user_result": "F612"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F112"
+],
+"still_passes_if": "F617",
+"test": "shows the filtered answer once the reader chooses the filtered view",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabThroughput.test.tsx"
+},
+"expected": "F615",
+"stimulus": "F614",
+"user_result": "F616"
 }
 ]
 },
@@ -344,7 +394,7 @@
 "C": 2,
 "D": 17,
 "E": 14,
-"F": 593,
+"F": 617,
 "K": 12,
 "L": 5,
 "P": 9,
@@ -6687,15 +6737,10 @@
 "F511": "Only the changes that are tried are observed, and compression is visible in response headers, not on screen.",
 "F512": "The REST addresses of the metrics answer as before.",
 "F513": "Only the tried addresses, parameters, users and units are compared with earlier answers, not every one.",
-"F514": "Alex asks both views of throughput, arrivals and both comparisons of a leaf unit and of an upper unit in one request, for ten days, for one day and for days without items",
-"F515": "The same totals, days, items, blackout days and comparisons as the REST answers of the same unit and range, each item listed once, and the sample the charts are tested with",
 "F516": "The numbers and lists stay the same when the page asks GraphQL instead of REST",
-"F517": "REST and GraphQL are wrong in the same way; the committed sample then shows it for the ten days",
 "F518": "Alex asks everything of two leaf units and an upper unit in one request",
-"F519": "No refusal, and every unit gets the answer it has alone",
 "F52": "New code comments state a reason in plain words and cite no story, decision or ADR number.",
 "F520": "A page with several units loads completely",
-"F521": "Fields share state in a way that only fails under real parallel load",
 "F522": "Ines asks for a unit she may not read, before and after it is stored, with a good range and with a reversed one",
 "F523": "The same whole answer each time, refused as not allowed and without a number",
 "F524": "A stranger learns neither the numbers nor whether the unit exists",
@@ -6709,11 +6754,7 @@
 "F531": "Refused once as an invalid request, with the sentence REST answers",
 "F532": "A reversed range never reads as nothing finished",
 "F533": "The refusal is logged as an error of the server",
-"F534": "Questions of marked fields only, and the same with one field without the mark on the query, on the unit, on an item and inside a fragment, are posted by a client that accepts Brotli",
-"F535": "Only the fully marked answer is sent as Brotli and reads the same unpacked; every other one is sent as it is",
-"F536": "The metrics load faster and no secret can be guessed from the size of an answer",
 "F537": "The unmarked field stands in an operation of the document that is not run",
-"F538": "A question of marked fields only is posted by a client that accepts Brotli",
 "F539": "The answer is sent as Brotli and holds the metrics",
 "F54": "Types are generated from the file; the new scalar DateTime is mapped to string",
 "F540": "The metrics load faster on a slow connection",
@@ -6757,10 +6798,7 @@
 "F575": "The item is listed once and counted on each day",
 "F576": "The total counts days as it always did, and the list has no doubles",
 "F577": "The item is on three days or more",
-"F578": "Alex asks a unit that also holds an item closed before the range and one still open",
-"F579": "The answers are the committed sample, in which neither is listed among the finished items",
 "F58": "Asks REST itself; the address stays",
-"F580": "A list holds only what its bars count",
 "F581": "The sample and the server are changed together in the wrong way",
 "F582": "The schema the code builds is walked field by field",
 "F583": "Every field of the query, the unit and the changes says how access to it is checked",
@@ -6775,9 +6813,33 @@
 "F591": "They are the same",
 "F592": "The page is built against what the server answers",
 "F593": "Both miss a field that was promised",
+"F594": "Alex asks both views of throughput, arrivals and both comparisons of a leaf unit in one request, for one day and for days without items",
+"F595": "The same totals, days, items, blackout days and comparisons as the REST answers of the same unit and range",
+"F596": "REST and GraphQL are wrong in the same way",
+"F597": "No refusal, and every unit gets the answer REST gives for it alone",
+"F598": "The units are read one after the other",
+"F599": "A client that accepts Brotli asks marked fields and one without the mark: on the query, on the unit, on an item, inside a fragment, and in the one of two operations that it names",
 "F6": "A moved chart whose data cannot be loaded says so as it does today, and the other charts still show",
 "F60": "POST /api/graphql: Query.unit(level, number) { flowMetrics(from, to) flowMetricsOn(day) }. In tests the same schema is asked in process.",
+"F600": "The answer is sent as it is",
+"F601": "No secret can be guessed from the size of an answer",
+"F602": "A client that accepts Brotli asks marked fields and the level and number of the unit, once alone and once as the named one of two marked operations",
+"F603": "Ines, who may only read, asks a leaf unit and an upper unit for ten days; each keeps estimates and also holds an item closed before the range and one still open",
+"F604": "The answers are the committed sample, in which neither is listed among the finished items and the items of both units carry their estimate",
+"F605": "Whoever may read a unit sees its numbers, and a list holds only what its bars count",
+"F606": "Two fields of the metrics of one unit each hold their database context until the other has started, then read",
+"F607": "Both answer, and each had a context of its own",
+"F608": "A page with many metrics waits for the slowest one, not for all in a row",
+"F609": "A real metric field shares something else than its database context",
 "F61": "IUnitMetrics, IUnitThroughput, IThroughputViewQuery, ILeafUnitItems, IUpperUnitItems, IUnitSizeMetrics, IOverTimeHistory, IWithinSleInfoQuery, IBlockedHistoryQuery, IChartBlackoutDays of Flow metrics, unchanged",
+"F610": "A chart outside the tab shows its answer; then its days or its unit change and the new answer is held",
+"F611": "The old picture stands dimmed under a spinner until the new answer arrives, then the new one stands undimmed",
+"F612": "Nobody takes the numbers of the earlier days or unit for the current ones",
+"F613": "The dimmed chart still names the earlier unit",
+"F614": "A reader of a leaf unit with a forecast filter chooses the filtered view on the tab",
+"F615": "The tab asks GraphQL for the filtered view and shows its total; REST is not asked",
+"F616": "The filter works on the tab as before",
+"F617": "The items behind the filtered bars are the unfiltered ones",
 "F62": "IUnitReader of Organisation set-up, IConnectionReader of Tracker integration, IBlockedItemService of Work Items, IRbacAdministrationService of Access through the UnitRead declaration",
 "F63": "Adapters/GraphQl to Application to Domain and Contracts. API to Application. Forecasting to Flow metrics' Contracts, never back. Modules to Platform/Host for the compression mark. Frontend: pages to the module's entry; the module to components, hooks, models, services, utils and, until part B, the pages it came from.",
 "F64": "The caller may not read the unit: code not-allowed, no numbers",

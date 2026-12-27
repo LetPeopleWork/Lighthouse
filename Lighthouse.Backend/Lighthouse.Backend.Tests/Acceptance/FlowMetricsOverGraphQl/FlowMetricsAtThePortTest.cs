@@ -230,15 +230,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             {
                 var connection = context.WorkTrackingSystemConnections.Single(stored => stored.Name == $"Connection of {NameOf(context, unit)}");
                 connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = field, DisplayName = "Story Points", Reference = "customfield_10016" });
-                var estimation = new EstimationBundle(field, "Points", false, []);
-                if (unit.Level.IsUpper)
-                {
-                    connection.EstimationForPortfolios = estimation;
-                }
-                else
-                {
-                    connection.EstimationForTeams = estimation;
-                }
+                connection.HoldDefaultsOn(unit.Level, Backend.Models.LevelDefaults.Empty with { Estimation = new EstimationBundle(field, "Points", false, []) });
             });
 
             return field;

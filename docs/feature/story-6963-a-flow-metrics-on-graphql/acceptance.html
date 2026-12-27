@@ -162,10 +162,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>Alex asks both views of throughput, arrivals and both comparisons of a leaf unit and of an upper unit in one request, for ten days, for one day and for days without items
+<pre><code>Alex asks both views of throughput, arrivals and both comparisons of a leaf unit in one request, for one day and for days without items
 </code></pre>
 
-<pre><code>The same totals, days, items, blackout days and comparisons as the REST answers of the same unit and range, each item listed once, and the sample the charts are tested with
+<pre><code>The same totals, days, items, blackout days and comparisons as the REST answers of the same unit and range
 </code></pre>
 
 <pre><code>The numbers and lists stay the same when the page asks GraphQL instead of REST
@@ -177,9 +177,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ThroughputAndArrivalsOverGraphQlTest.cs</p>
 
-<p>A_unit_is_answered_what_REST_answers_for_the_same_range</p>
+<p>One_day_and_days_without_items_are_answered_what_REST_answers</p>
 
-<pre><code>REST and GraphQL are wrong in the same way; the committed sample then shows it for the ten days
+<pre><code>REST and GraphQL are wrong in the same way
 </code></pre>
 
 <h6>Obligations</h6>
@@ -194,7 +194,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Alex asks everything of two leaf units and an upper unit in one request
 </code></pre>
 
-<pre><code>No refusal, and every unit gets the answer it has alone
+<pre><code>No refusal, and every unit gets the answer REST gives for it alone
 </code></pre>
 
 <pre><code>A page with several units loads completely
@@ -208,7 +208,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Several_units_with_every_answer_at_once_are_answered_completely</p>
 
-<pre><code>Fields share state in a way that only fails under real parallel load
+<pre><code>The units are read one after the other
 </code></pre>
 
 <h6>Obligations</h6>
@@ -302,13 +302,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P8</p>
 
-<pre><code>Questions of marked fields only, and the same with one field without the mark on the query, on the unit, on an item and inside a fragment, are posted by a client that accepts Brotli
+<pre><code>A client that accepts Brotli asks marked fields and one without the mark: on the query, on the unit, on an item, inside a fragment, and in the one of two operations that it names
 </code></pre>
 
-<pre><code>Only the fully marked answer is sent as Brotli and reads the same unpacked; every other one is sent as it is
+<pre><code>The answer is sent as it is
 </code></pre>
 
-<pre><code>The metrics load faster and no secret can be guessed from the size of an answer
+<pre><code>No secret can be guessed from the size of an answer
 </code></pre>
 
 <h5>Disposition</h5>
@@ -332,7 +332,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P8</p>
 
-<pre><code>A question of marked fields only is posted by a client that accepts Brotli
+<pre><code>A client that accepts Brotli asks marked fields and the level and number of the unit, once alone and once as the named one of two marked operations
 </code></pre>
 
 <pre><code>The answer is sent as Brotli and holds the metrics
@@ -610,13 +610,15 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>Alex asks a unit that also holds an item closed before the range and one still open
+<p>P2</p>
+
+<pre><code>Ines, who may only read, asks a leaf unit and an upper unit for ten days; each keeps estimates and also holds an item closed before the range and one still open
 </code></pre>
 
-<pre><code>The answers are the committed sample, in which neither is listed among the finished items
+<pre><code>The answers are the committed sample, in which neither is listed among the finished items and the items of both units carry their estimate
 </code></pre>
 
-<pre><code>A list holds only what its bars count
+<pre><code>Whoever may read a unit sees its numbers, and a list holds only what its bars count
 </code></pre>
 
 <h5>Disposition</h5>
@@ -625,7 +627,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ThroughputAndArrivalsOverGraphQlTest.cs</p>
 
-<p>The_answers_are_the_sample_the_charts_are_tested_with</p>
+<p>Somebody_who_may_only_read_is_answered_the_sample_the_charts_are_tested_with</p>
 
 <pre><code>The sample and the server are changed together in the wrong way
 </code></pre>
@@ -709,6 +711,89 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>The_committed_schema_is_the_schema_the_code_builds</p>
 
 <pre><code>Both miss a field that was promised
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Two fields of the metrics of one unit each hold their database context until the other has started, then read
+</code></pre>
+
+<pre><code>Both answer, and each had a context of its own
+</code></pre>
+
+<pre><code>A page with many metrics waits for the slowest one, not for all in a row
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ThroughputAndArrivalsOverGraphQlTest.cs</p>
+
+<p>Two_metrics_of_one_unit_can_use_the_database_at_the_same_time</p>
+
+<pre><code>A real metric field shares something else than its database context
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A chart outside the tab shows its answer; then its days or its unit change and the new answer is held
+</code></pre>
+
+<pre><code>The old picture stands dimmed under a spinner until the new answer arrives, then the new one stands undimmed
+</code></pre>
+
+<pre><code>Nobody takes the numbers of the earlier days or unit for the current ones
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/ThroughputOutsideTheTab.test.tsx</p>
+
+<p>dims the chart it shows while the answer after a change of %s is on its way</p>
+
+<pre><code>The dimmed chart still names the earlier unit
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A reader of a leaf unit with a forecast filter chooses the filtered view on the tab
+</code></pre>
+
+<pre><code>The tab asks GraphQL for the filtered view and shows its total; REST is not asked
+</code></pre>
+
+<pre><code>The filter works on the tab as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabThroughput.test.tsx</p>
+
+<p>shows the filtered answer once the reader chooses the filtered view</p>
+
+<pre><code>The items behind the filtered bars are the unfiltered ones
 </code></pre>
 
 <h6>Obligations</h6>

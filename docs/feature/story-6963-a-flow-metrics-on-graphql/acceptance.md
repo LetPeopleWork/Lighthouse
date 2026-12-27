@@ -9,11 +9,11 @@
 P1
 
 ```text
-Alex asks both views of throughput, arrivals and both comparisons of a leaf unit and of an upper unit in one request, for ten days, for one day and for days without items
+Alex asks both views of throughput, arrivals and both comparisons of a leaf unit in one request, for one day and for days without items
 ```
 
 ```text
-The same totals, days, items, blackout days and comparisons as the REST answers of the same unit and range, each item listed once, and the sample the charts are tested with
+The same totals, days, items, blackout days and comparisons as the REST answers of the same unit and range
 ```
 
 ```text
@@ -26,10 +26,10 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/ThroughputAndArrivalsOverGraphQlTest\.cs
 
-A\_unit\_is\_answered\_what\_REST\_answers\_for\_the\_same\_range
+One\_day\_and\_days\_without\_items\_are\_answered\_what\_REST\_answers
 
 ```text
-REST and GraphQL are wrong in the same way; the committed sample then shows it for the ten days
+REST and GraphQL are wrong in the same way
 ```
 
 ###### Obligations
@@ -46,7 +46,7 @@ Alex asks everything of two leaf units and an upper unit in one request
 ```
 
 ```text
-No refusal, and every unit gets the answer it has alone
+No refusal, and every unit gets the answer REST gives for it alone
 ```
 
 ```text
@@ -62,7 +62,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGrap
 Several\_units\_with\_every\_answer\_at\_once\_are\_answered\_completely
 
 ```text
-Fields share state in a way that only fails under real parallel load
+The units are read one after the other
 ```
 
 ###### Obligations
@@ -169,15 +169,15 @@ The refusal is logged as an error of the server
 P8
 
 ```text
-Questions of marked fields only, and the same with one field without the mark on the query, on the unit, on an item and inside a fragment, are posted by a client that accepts Brotli
+A client that accepts Brotli asks marked fields and one without the mark: on the query, on the unit, on an item, inside a fragment, and in the one of two operations that it names
 ```
 
 ```text
-Only the fully marked answer is sent as Brotli and reads the same unpacked; every other one is sent as it is
+The answer is sent as it is
 ```
 
 ```text
-The metrics load faster and no secret can be guessed from the size of an answer
+No secret can be guessed from the size of an answer
 ```
 
 ##### Disposition
@@ -203,7 +203,7 @@ The unmarked field stands in an operation of the document that is not run
 P8
 
 ```text
-A question of marked fields only is posted by a client that accepts Brotli
+A client that accepts Brotli asks marked fields and the level and number of the unit, once alone and once as the named one of two marked operations
 ```
 
 ```text
@@ -520,16 +520,18 @@ The item is on three days or more
 
 P1
 
+P2
+
 ```text
-Alex asks a unit that also holds an item closed before the range and one still open
+Ines, who may only read, asks a leaf unit and an upper unit for ten days; each keeps estimates and also holds an item closed before the range and one still open
 ```
 
 ```text
-The answers are the committed sample, in which neither is listed among the finished items
+The answers are the committed sample, in which neither is listed among the finished items and the items of both units carry their estimate
 ```
 
 ```text
-A list holds only what its bars count
+Whoever may read a unit sees its numbers, and a list holds only what its bars count
 ```
 
 ##### Disposition
@@ -538,7 +540,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/ThroughputAndArrivalsOverGraphQlTest\.cs
 
-The\_answers\_are\_the\_sample\_the\_charts\_are\_tested\_with
+Somebody\_who\_may\_only\_read\_is\_answered\_the\_sample\_the\_charts\_are\_tested\_with
 
 ```text
 The sample and the server are changed together in the wrong way
@@ -635,6 +637,101 @@ The\_committed\_schema\_is\_the\_schema\_the\_code\_builds
 
 ```text
 Both miss a field that was promised
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Two fields of the metrics of one unit each hold their database context until the other has started, then read
+```
+
+```text
+Both answer, and each had a context of its own
+```
+
+```text
+A page with many metrics waits for the slowest one, not for all in a row
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/ThroughputAndArrivalsOverGraphQlTest\.cs
+
+Two\_metrics\_of\_one\_unit\_can\_use\_the\_database\_at\_the\_same\_time
+
+```text
+A real metric field shares something else than its database context
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+A chart outside the tab shows its answer; then its days or its unit change and the new answer is held
+```
+
+```text
+The old picture stands dimmed under a spinner until the new answer arrives, then the new one stands undimmed
+```
+
+```text
+Nobody takes the numbers of the earlier days or unit for the current ones
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/ThroughputOutsideTheTab\.test\.tsx
+
+dims the chart it shows while the answer after a change of \%s is on its way
+
+```text
+The dimmed chart still names the earlier unit
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P5
+
+```text
+A reader of a leaf unit with a forecast filter chooses the filtered view on the tab
+```
+
+```text
+The tab asks GraphQL for the filtered view and shows its total; REST is not asked
+```
+
+```text
+The filter works on the tab as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabThroughput\.test\.tsx
+
+shows the filtered answer once the reader chooses the filtered view
+
+```text
+The items behind the filtered bars are the unfiltered ones
 ```
 
 ###### Obligations

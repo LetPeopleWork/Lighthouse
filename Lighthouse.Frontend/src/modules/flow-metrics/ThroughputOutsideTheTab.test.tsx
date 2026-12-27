@@ -156,6 +156,11 @@ const openTheChart = (of = LEAF_UNIT) => {
 const barsOnScreen = () =>
 	screen.getAllByTestId("bar").map((bar) => bar.textContent);
 
+const theFrameAround = (text: string) =>
+	screen
+		.getByText(text)
+		.closest<HTMLElement>("[data-testid^='widget-shell-body-']");
+
 const barsOf = (days: readonly { itemIds: number[] }[]) =>
 	days.map(
 		({ itemIds }, index) =>
@@ -264,6 +269,37 @@ describe("The throughput chart outside the Metrics tab", () => {
 		expect(await screen.findByText("Total: 3 Work Items")).toBeVisible();
 		expect(screen.queryByText(COULD_NOT_LOAD_MESSAGE)).toBeNull();
 	});
+
+	it.each([
+		["the days", { range: TEN_DAYS_BEFORE }],
+		["the unit", { unit: UPPER_UNIT }],
+	])(
+		"dims the chart it shows while the answer after a change of %s is on its way",
+		async (_changed, next) => {
+			theServerAnswers(fromTheSample);
+			const show = openTheChart();
+			await screen.findByText("Total: 3 Work Items");
+			expect(screen.queryByRole("progressbar")).toBeNull();
+			const held = deferred<Answer>();
+			theServerAnswers(() => held.promise);
+
+			show(next);
+			await vi.waitFor(() => expect(theQuestionsAsked()).toHaveLength(2));
+
+			expect(screen.getByRole("progressbar")).toBeInTheDocument();
+			expect(theFrameAround("Total: 3 Work Items")).toHaveStyle({
+				opacity: "0.4",
+			});
+			await actAndSettle(() =>
+				held.resolve(sample.leafUnit.throughputFiltered),
+			);
+			expect(await screen.findByText("Total: 2 Work Items")).toBeVisible();
+			expect(theFrameAround("Total: 2 Work Items")).not.toHaveStyle({
+				opacity: "0.4",
+			});
+			expect(screen.queryByRole("progressbar")).toBeNull();
+		},
+	);
 
 	it.each([
 		["days", { range: TEN_DAYS_BEFORE }],

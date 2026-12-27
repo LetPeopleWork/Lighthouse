@@ -1,7 +1,11 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text.Json.Nodes;
+using HotChocolate.Types;
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Tests.Acceptance.GraphQl;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
@@ -39,15 +43,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
 
         private const string TotalByAnotherWay = "query Total($from: LocalDate!, $to: LocalDate!) { unitByAnotherWay { flowMetrics(from: $from, to: $to) { throughput { total } } } }";
 
-        [TestCase(1, 7, "2026-09-21", "2026-09-30")]
-        [TestCase(3, 12, "2026-09-21", "2026-09-30")]
-        [TestCase(1, 7, "2026-09-23", "2026-09-23")]
-        [TestCase(1, 7, "2026-08-03", "2026-08-05")]
-        public async Task A_unit_is_answered_what_REST_answers_for_the_same_range(int level, int number, string from, string to)
+        [TestCase("2026-09-23", "2026-09-23")]
+        [TestCase("2026-08-03", "2026-08-05")]
+        public async Task One_day_and_days_without_items_are_answered_what_REST_answers(string from, string to)
         {
             await GivenAccessRulesAreOnAndMetricsCanBeAsked();
             await GivenABlackoutDay();
-            var unit = await GivenAUnitWithItems(level, number);
+            var unit = await GivenAUnitWithItems(1, 7);
             var (start, end) = (Day(from), Day(to));
 
             var metrics = MetricsIn(await WhenAsked(Alex, OneUnit(unit, start, end)));
@@ -56,17 +58,19 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
         }
 
         [Test]
-        public async Task The_answers_are_the_sample_the_charts_are_tested_with()
+        public async Task Somebody_who_may_only_read_is_answered_the_sample_the_charts_are_tested_with()
         {
             await GivenAccessRulesAreOnAndMetricsCanBeAsked();
             await GivenABlackoutDay();
             var leafUnit = await GivenAUnitWithItems(1, 7);
             var upperUnit = await GivenAUnitWithItems(3, 12);
+            await GivenInesMayRead(leafUnit);
+            await GivenInesMayRead(upperUnit);
 
             var answered = new JsonObject
             {
-                ["leafUnit"] = MetricsIn(await WhenAsked(Alex, OneUnit(leafUnit, FirstDay, LastDay))),
-                ["upperUnit"] = MetricsIn(await WhenAsked(Alex, OneUnit(upperUnit, FirstDay, LastDay))),
+                ["leafUnit"] = MetricsIn(await WhenAsked(Ines, OneUnit(leafUnit, FirstDay, LastDay))),
+                ["upperUnit"] = MetricsIn(await WhenAsked(Ines, OneUnit(upperUnit, FirstDay, LastDay))),
             };
 
             Assert.That(InOneForm(answered), Is.EqualTo(InOneForm(TheCommittedSample())), "WHAT: the answers differ from the sample the frontend's tests read. WHY: those tests prove nothing about an answer the server does not give. HOW: give the names, values and formats of the sample, or change the sample together with the frontend.");
@@ -82,12 +86,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
 
             var answer = await WhenAsked(Alex, $"{{ {asked} }}\n{Parts}");
 
-            Assert.That(CodesIn(answer), Is.Empty, $"WHAT: asking three units for everything at once was refused or broke: {Start(answer)}. WHY: one request may ask several units and several metrics, which are then read side by side. HOW: give each metric field a database context of its own and keep the cost of this request under the limit.");
+            Assert.That(CodesIn(answer), Is.Empty, $"WHAT: asking three units for everything at once was refused or broke: {Start(answer)}. WHY: one request may ask several units and several metrics. HOW: keep the cost of this request under the limit.");
             var data = JsonNode.Parse(answer)!["data"]!;
             Assert.That(
                 units.Select((_, place) => InOneForm(data[$"unit{place}"]!["flowMetrics"])),
                 Is.EqualTo(units.Select(unit => InOneForm(WhatRestAnswers(unit, FirstDay, LastDay)))),
-                "WHAT: a unit asked together with others got another answer than it has alone. WHY: the units are read side by side and must not mix. HOW: read every field for the unit it sits on.");
+                "WHAT: a unit asked together with others got another answer than it has alone. WHY: the units of one request must not mix. HOW: read every field for the unit it sits on.");
         }
 
         [Test]
@@ -136,6 +140,24 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             }
         }
 
+        [Test]
+        public async Task Two_metrics_of_one_unit_can_use_the_database_at_the_same_time()
+        {
+            var bothAtWork = new BothAtWork();
+            await GivenAccessRulesAreOnAndMetricsCanBeAsked(
+                services => services.AddSingleton(bothAtWork),
+                schema => schema.AddTypeExtension<TwoMetricsThatWaitForEachOther>());
+            var unit = await GivenAUnit(1, 7);
+
+            var answer = await WhenAsked(Alex, $"{{ unit(level: {unit.Level.ToNumber()}, number: {unit.Number}) {{ flowMetrics(from: \"2026-09-21\", to: \"2026-09-30\") {{ oneMetric anotherMetric }} }} }}");
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(answer, Does.Contain("\"oneMetric\":1").And.Contain("\"anotherMetric\":1"), $"WHAT: two metrics that read the database while the other is at work were answered {Start(answer)}. WHY: a page asks many metrics at once and waits for the slowest, not for all of them in a row. HOW: let the metric fields of a unit run at the same time.");
+                Assert.That(bothAtWork.Contexts.Distinct().Count(), Is.EqualTo(2), "WHAT: two metrics did not each work with a database context of their own. WHY: a context serves one read at a time, so metrics that share one fail at random under load. HOW: give every metric field its own scope of services.");
+            }
+        }
+
         private Task<UnitId> GivenAUnitWithItems(int level, int number)
             => level == 1 ? GivenALeafUnitWithItems(number) : GivenAnUpperUnitWithItems(level, number);
 
@@ -152,7 +174,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
         private static JsonNode MetricsIn(string answer)
         {
             var metrics = JsonNode.Parse(answer)?["data"]?["unit"]?["flowMetrics"];
-            Assert.That(metrics, Is.Not.Null, $"WHAT: the metrics of a unit Alex may read were answered {Start(answer)}. WHY: throughput and arrivals of every unit can be asked in one request. HOW: answer flowMetrics of the unit for the range, with both views of throughput, arrivals and both comparisons.");
+            Assert.That(metrics, Is.Not.Null, $"WHAT: the metrics of a unit the caller may read were answered {Start(answer)}. WHY: whoever may read a unit sees its throughput and arrivals, without a right to change anything. HOW: ask for the read right only and answer flowMetrics of the unit for the range, with both views of throughput, arrivals and both comparisons.");
             return metrics!.DeepClone();
         }
 
@@ -168,6 +190,39 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
 
             Assert.That(directory, Is.Not.Null, "The repository was not found above the test assembly.");
             return JsonNode.Parse(File.ReadAllText(Path.Combine(directory!.FullName, "Lighthouse.Frontend", "src", "modules", "flow-metrics", "samples", "throughput-and-arrivals-answers.json")));
+        }
+
+        /// <summary>Lets two fields go on only once both have started, each holding its database context.</summary>
+        private sealed class BothAtWork
+        {
+            private readonly TaskCompletionSource bothStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            private readonly ConcurrentQueue<LighthouseAppContext> contexts = new();
+
+            public IReadOnlyCollection<LighthouseAppContext> Contexts => contexts;
+
+            public async Task<int> ReadOnceTheOtherHasStarted(LighthouseAppContext context, CancellationToken cancellationToken)
+            {
+                contexts.Enqueue(context);
+                if (contexts.Count == 2)
+                {
+                    bothStarted.SetResult();
+                }
+
+                // Fields that run one after the other would wait for ever, so the wait ends in an error the answer shows.
+                await bothStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken);
+                return await context.Teams.CountAsync(cancellationToken);
+            }
+        }
+
+        [ExtendObjectType("FlowMetrics")]
+        private sealed class TwoMetricsThatWaitForEachOther
+        {
+            public Task<int> OneMetric(BothAtWork bothAtWork, LighthouseAppContext context, CancellationToken cancellationToken)
+                => bothAtWork.ReadOnceTheOtherHasStarted(context, cancellationToken);
+
+            public Task<int> AnotherMetric(BothAtWork bothAtWork, LighthouseAppContext context, CancellationToken cancellationToken)
+                => bothAtWork.ReadOnceTheOtherHasStarted(context, cancellationToken);
         }
     }
 }
