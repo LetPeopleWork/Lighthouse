@@ -28,7 +28,10 @@ The list of files that silence the rule went from 18 to 13: five services for pa
 
 - Full gates per slice on the pushed commit, CI green for each push.
 - Mutation per slice: `docs/feature/story-6380-a-no-s107-access-and-connections/mutation/results.md`.
-- One whole-candidate review and one source-blind examination: the `runs/` folder and `handoff.json`.
+- One whole-candidate review and one source-blind examination: the `runs/` folder and `handoff.json`. Both accepted.
+- Answers before and after are identical where a command compares them: 147 forecasts, 403 of the refresh, 12 of the platform, 10 of access.
+  Connection health, OAuth and the use of API keys were examined on the new build only. That no parameters are bundled cannot be seen from
+  outside (E10, advisory); the review confirmed it.
 
 ## Finalize checklist
 

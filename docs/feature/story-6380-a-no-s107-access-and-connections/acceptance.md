@@ -654,4 +654,132 @@ None.
 
 ## Examination
 
+### E1
+
+met
+
+#### Observations
+
+```text
+probe api-keys-show sign-in (candidate): two people create keys (lh_, ID 16, secret 43); each key lists only its owner's keys; secret never in the list; keyStart shown for new keys, None for older; unknown ID, wrong secret, another's secret, missing/extra/wrong characters all give the same empty 401; delete 204, deleted key 401, other key 200. Earlier blocker (O1, missing licence fixture) is resolved. No run of the build before.
+```
+
+```text
+probe backend-tests ApiKey 239/239 passed (candidate): created/listed/deleted 201 and 204; blank name BadRequest; unmappable scope BadRequest and nothing created; delete unknown or another's key NotFound/false; a key limited to viewer of one unit reads it, does not write it or read another; limited key cannot create a broader or unlimited key; scoped team delete 403; 429 beyond the limit on every route.
+```
+
+```text
+probe access-answers-compare ccdb8e9de: VERDICT IDENTICAL, all 10 Access/Licensing answers match between ccdb8e9de and 2b5940cac; API keys compared by 1 answer (the list) only; no create, delete or key-authenticated request.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+probe api-keys-show sign-in (candidate): two people create keys (lh_, ID 16, secret 43); each key lists only its owner's keys; secret never in the list; keyStart shown for new keys, None for older; unknown ID, wrong secret, another's secret, missing/extra/wrong characters all give the same empty 401; delete 204, deleted key 401, other key 200. Earlier blocker (O1, missing licence fixture) is resolved. No run of the build before.
+```
+
+```text
+probe api-keys-show limit (candidate): wrong older-form keys get 401 until 10 slow checks in 60 s, then 429 Retry-After 60; new keys and a used older key still 200; after the wait the unused older key signs in 200; matches docs/settings/apikeys.md.
+```
+
+```text
+probe backend-tests ApiKey 239/239 passed (candidate): created/listed/deleted 201 and 204; blank name BadRequest; unmappable scope BadRequest and nothing created; delete unknown or another's key NotFound/false; a key limited to viewer of one unit reads it, does not write it or read another; limited key cannot create a broader or unlimited key; scoped team delete 403; 429 beyond the limit on every route.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+probe backend-tests ConnectionHealthAtThePort 18/18 and ConnectionHealthQuery 4/4 passed (candidate): connections are Unknown until recorded, never-signed-in Jira and ADO show needs sign-in, a test on request answers a verdict also with no URL, refused and unreachable trackers are recorded as such, stale answers asked again and recent ones left alone. No health answer is compared with the build before; refresh-answers-compare ccdb8e9de is IDENTICAL 403/403 but lists no health answer; ConnectionsWireContract matched no test.
+```
+
+```text
+probe address-change-show (candidate only, stand-in tracker and provider): new name without secret 200; other address without secret 400 secret-required-for-address-change, stored address unchanged, new address asked 0 times; signed-in OAuth connection: test asked the stored address once, saving another address 200, list asks for sign-in and health shows AuthenticationFailed, nothing asked until a new sign-in, after which the test asked the new address once.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+probe backend-tests OneConnectionThatFails 4/4 passed: a claim that fails, a tracker that throws, an answer that cannot be stored each leave the next connection checked; a pass started while stopping asks nothing. ConnectionHealth run 54/54 passed, incl. A_connection_a_refresh_keeps_fresh_is_never_probed, An_instance_left_running_checks_a_connection_nobody_clicked, Two_replicas_that_both_find_a_connection_stale_ask_it_once.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+probe address-change-show (candidate only, stand-in tracker and provider): new name without secret 200; other address without secret 400 secret-required-for-address-change, stored address unchanged, new address asked 0 times; signed-in OAuth connection: test asked the stored address once, saving another address 200, list asks for sign-in and health shows AuthenticationFailed, nothing asked until a new sign-in, after which the test asked the new address once.
+```
+
+```text
+probe backend-tests OAuth: 221/221 passed, incl. Disconnecting_ends_the_sign_in_of_the_connection_that_was_named, Disconnecting_a_connection_that_was_never_signed_in_ends_without_an_error, A_code_the_provider_refuses_sends_the_popup_to_the_error_page_with_the_reason, OAuthBearer SetsBearerHeaderFromEnsureFreshTokenAsync, A_renewal_asks_the_directory_the_connection_belongs_to. Candidate only, no run of the build before.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+probe backend-tests OneRenewalForCallers 2/2 passed (Two_requests_that_need_a_new_token_at_the_same_time_share_one_renewal; A_request_waits_for_a_running_renewal_when_nobody_configured_how_long); OAuth run also passed EnsureFreshTokenAsync_NConcurrentCallers_RefreshInvokedExactlyOnce and ConcurrentCallers_DoubleCheckUnderLockSkipsRedundantRefresh.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+probe backend-tests WorkTrackingAuthStrategy 23/23 and ServiceNowBasicAuthStrategy 7/7 passed (candidate): ADO PAT, Jira cloud, data center, scoped token, Linear API key, ServiceNow basic, none and OAuth each select and set their Authorization header (none sets no header); unreadable stored secrets send no credential. backend-tests Github 5/5 are test-selection checks only, no GitHub sign-in way appears. No real tracker contacted, no run of the build before.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+probe forecast-answers-compare ccdb8e9de: VERDICT IDENTICAL, all 147 forecast answers over 10 scenarios match (backtest, manual when/how-many, filtered, features, deliveries, reality check, item creation); backend-tests NumbersStayTheSame 2/2 passed.
+```
+
+### E9
+
+met
+
+#### Observations
+
+```text
+probe architecture-rules WorkItemRefreshShape 9/9 passed incl. EveryApplicationClass_TakesAtMostSixConstructorParameters and TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile. The listed-file rows that the ApiKey, ConnectionHealth, OAuth and WorkTrackingAuthStrategy runs print name only ApiKeyRepository.cs, IApiKeyRepository.cs and ConnectionHealthVerdictRepository.cs: ApiKeyService.cs, ConnectionHealthService.cs, OAuthService.cs and the sign-in factory are not listed.
+```
+
+### E10
+
+unmet
+
+#### Observations
+
+```text
+No public command or response can show whether parameters were bundled into an object; only reading the code can.
+```
+
+observation_gap
+
+#### Waiver
+
 None.
