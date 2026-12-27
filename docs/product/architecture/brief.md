@@ -225,11 +225,11 @@ This section is **additive** to the rbac-enhancements baseline above. The archit
 ### Key invariants introduced
 
 - **`IRbacAdministrationService` is the single inbound port for RBAC business logic** — unchanged; OAuth uses `[RbacGuard(SystemAdmin)]` and `[LicenseGuard(RequirePremium = true)]` at the controller-action boundary. No new authorisation rules.
-- **`IOAuthService` is the single inbound port for the OAuth flow**. `OAuthController` and `OAuthBearerAuthStrategy` both depend on this interface, never on `OAuthService` (the concrete class).
-- **`IOAuthProvider` is the single outbound port for IdP-specific OAuth knowledge.** Resolved via `IOAuthProviderRegistry` keyed on `AuthenticationMethodKey` (a string). Adding a third provider requires zero changes to `OAuthController`, `OAuthService`, `OAuthCredential`, or the registry. See ADR-007.
+- **Three inbound ports serve the OAuth flow**: `IOAuthSignIn` starts and completes a sign-in, `IStoredOAuthGrant` ends one, and `IFreshOAuthToken` hands out a token. `OAuthController` depends on the first two and `OAuthBearerAuthStrategy` on the third, never on the concrete classes.
+- **`IOAuthProvider` is the single outbound port for IdP-specific OAuth knowledge.** Resolved via `IOAuthProviderRegistry` keyed on `AuthenticationMethodKey` (a string). Adding a third provider requires zero changes to `OAuthController`, `OAuthSignIn`, `StoredOAuthGrant`, `FreshOAuthToken`, `OAuthCredential`, or the registry. See ADR-007.
 - **`OAuthCredential` is the only new entity.** Static configuration (`clientId`, `clientSecret`) reuses the existing `WorkTrackingSystemConnectionOption` pattern with `IsSecret = true`. See ADR-008.
 - **`Lighthouse:BaseUrl` is the sole source of truth for the OAuth callback URL display.** Not derived from `Request.Host`. See ADR-009.
-- **Refresh is pre-request, single-flight, in-process** via a `ConcurrentDictionary<int, SemaphoreSlim>` keyed on `OAuthCredential.Id`. See ADR-010.
+- **Refresh is pre-request, single-flight, in-process** via a `ConcurrentDictionary<int, SemaphoreSlim>` in `FreshOAuthToken`, keyed on the connection id. See ADR-010.
 
 ### New driving ports (HTTP)
 
@@ -266,7 +266,7 @@ This section is **additive** to the rbac-enhancements baseline above. The archit
 
 | Rule | Enforcement Mechanism |
 |---|---|
-| `OAuthController` depends only on `IOAuthService` (never `OAuthService` concrete) | ArchUnitNET test (extend existing suite) |
+| `OAuthController` depends only on `IOAuthSignIn` and `IStoredOAuthGrant` (never the concrete classes) | ArchUnitNET test (extend existing suite) |
 | `IOAuthProvider` implementations are registered in DI with unique `ProviderKey` strings matching `AuthenticationMethodKeys` constants | Startup self-check in `Program.cs` iterates `AuthenticationMethodSchema` and asserts every `*.oauth` key has a matching `IOAuthProvider`; app fails fast at boot on mismatch |
 | Outbound IdP HTTP calls only via `IOAuthProvider` implementations — connectors never call IdPs directly | ArchUnitNET test: classes outside `Services.Implementation.OAuth.Providers` must not import `auth.atlassian.com` / `login.microsoftonline.com` URL constants |
 | `OAuthCredential.AccessToken` / `RefreshToken` columns are stored encrypted | EF value-converter configured in `LighthouseAppContext`; integration test asserts encrypted bytes on disk differ from cleartext |
@@ -286,7 +286,7 @@ This section is **additive** to the OAuth DESIGN delta above. The architectural 
 
 - **`IServiceConfig.BaseUrl` (ADR-009) is now also the `targetOrigin` for popup→opener postMessage** — the same configuration value that the IdP's `redirect_uri` is built from. A misconfigured BaseUrl that breaks one will break the other; the existing warning in `OAuthAuthForm` covers both.
 - **`OAuthCredential.WorkTrackingSystemConnectionId` is enforced 1:1 at the DB level**, not just at the C# level. An additive EF migration adds a UNIQUE index (the cardinality was already 1:1 per ADR-008; the index makes it enforced).
-- **The OAuth flow's transport (popup vs full-page) is a frontend orchestration concern** — `IOAuthService`, `IOAuthProvider`, `IOAuthStateTokenIssuer` are unaware of it. The popup mechanism cannot weaken any backend invariant.
+- **The OAuth flow's transport (popup vs full-page) is a frontend orchestration concern** — `IOAuthSignIn`, `IOAuthProvider`, `IOAuthStateTokenIssuer` are unaware of it. The popup mechanism cannot weaken any backend invariant.
 
 ### New frontend orchestration
 
@@ -5588,7 +5588,7 @@ apparently-obvious `EXTEND`:
 - **`WorkTrackingSystemConnectionsController` → separate controller.** Encryption is not connection
   CRUD, and the readability report spans `OAuthCredential` rows that controller does not own.
 
-And one deliberate non-reuse: `OAuthService`'s per-connection `SemaphoreSlim` is **not** extracted into a
+And one deliberate non-reuse: `FreshOAuthToken`'s per-connection `SemaphoreSlim` is **not** extracted into a
 shared gate. It is in-process only, so it cannot coordinate replicas, and the compare-and-swap makes it
 unnecessary. Recorded so "just take the existing lock" is answered before it is proposed.
 
@@ -11624,7 +11624,7 @@ Root `Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/`, inside
 |---|---:|---|
 | `Domain` | 3 | `WorkItemStateTransitionMapper`, `ParentSourceSelector`, `DependencyFieldReferences`. The kernel and the .NET base library only |
 | `Application` | 25 | The connector port (`IWorkTrackingConnector`, the capability interfaces `IFeatureSource`, `IIncrementalSource`, `IWriteBackTarget`, the per-tracker interfaces, `IBoardInformationProvider`, `IDeliverySourceProvider`, `IDeliveryForecastPublisher`), the read refusals, the connector and system factories, `AuthenticationMethodSchema` and `AuthenticationMethodKeys`, `Board` and `BoardInformation`, `WorkItemCategoryCrossing`, `DependencySourceSelector` |
-| `Application.OAuth` | 19 | `OAuthService`, the provider registry, the state-token issuer, the refresh options, the exceptions, and the four OAuth value types (`OAuthFlowContext`, `OAuthRefreshContext`, `OAuthStateClaims`, `OAuthTokens`) |
+| `Application.OAuth` | 26 | `OAuthSignIn`, `StoredOAuthGrant`, `FreshOAuthToken`, their interfaces, `OAuthCallbackAddress`, `SignInConnections`, the port for stored credentials, the provider registry, the state-token issuer, the refresh options, the exceptions, and the four OAuth value types (`OAuthFlowContext`, `OAuthRefreshContext`, `OAuthStateClaims`, `OAuthTokens`) |
 | `Application.ConnectionHealth` | 7 | `ConnectionHealthQuery`, `ConnectionHealthCheck`, `StaleConnectionHealthPass`, their interfaces, `ConnectionHealthCadence` |
 | `Adapters.Connectors.<Tracker>` | 52 | The five connectors with their mappers, verdicts and helpers (`AzureDevOps` 6, `Csv` 2, `Jira` 17 with `IssueFactory`, `Linear` 3, `ServiceNow` 14), `Auth` 8 (the auth strategies and their factory), `OAuth` 2 (option names and schema extensions) |
 | `Adapters.OAuth` | 3 | The Jira, Azure DevOps and stub OAuth providers |
@@ -11677,7 +11677,7 @@ prove a newcomer and a stale entry fail and a compliant twin passes. Four layout
 | R-T3 Domain inbound | Outside → `Domain` only from the list | 1: `WorkItemService` (the design also expected `Program`) |
 | R-T4 Application inbound | Outside → `Application` only from `API`, `Program`, Work Items, or the list | 7: the two Promises callers, `WriteBackService`, `TeamUpdater`, `PortfolioUpdater`, `UpdateServiceBase`, `DemoDataFactory` |
 | R-T5 Adapters inbound | Outside → `Adapters` only from `Program` or the list | 2: the two connection controllers (they read `JiraSiteAddress`) |
-| R-T6 Application outbound | No EF Core, `Data`, `API`, module `Adapters`; stored records, the key ring and demo data only through the list | 13: five where the factories and the auth schema name a connector (S09a), four for `ConnectionHealthCheck`, two for `ConnectionHealthQuery`, two for `OAuthService` |
+| R-T6 Application outbound | No EF Core, `Data`, `API`, module `Adapters`; stored records, the key ring and demo data only through the list | 14: five where the factories and the auth schema name a connector (S09a), four for `ConnectionHealthCheck`, two for `ConnectionHealthQuery`, two for `FreshOAuthToken`, one for `OAuthSignIn` |
 | R-T7 Leaf | The module reaches no other context | 1: the Jira renderer edge |
 | R-T8 Repositories | No module type reaches a repository except the R-T6 entries | 4, derived from R-T6 |
 | Test placement | Each unit-test file sits in its layer folder, its classes in the folder's namespace | the file list |

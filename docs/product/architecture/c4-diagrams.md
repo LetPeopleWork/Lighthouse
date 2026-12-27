@@ -145,7 +145,7 @@ C4Container
     System_Ext(wts, "Work-Tracking REST API", "Jira Cloud OR Azure DevOps. Receives bearer-authenticated requests.")
 
     Container(spa, "Frontend SPA", "React 18 + TypeScript + MUI", "Renders OAuth form (clientId/clientSecret + callback URL display), Reconnect banner. Reads server BaseUrl via system-info endpoint.")
-    Container(api, "Backend API", "C# .NET 8 ASP.NET Core", "OAuthController + OAuthService + IOAuthProvider implementations + OAuthBearerAuthStrategy + IWorkTrackingAuthStrategyFactory. Ports-and-adapters.")
+    Container(api, "Backend API", "C# .NET 8 ASP.NET Core", "OAuthController + OAuthSignIn + StoredOAuthGrant + FreshOAuthToken + IOAuthProvider implementations + OAuthBearerAuthStrategy + IWorkTrackingAuthStrategyFactory. Ports-and-adapters.")
     ContainerDb(db, "Database", "SQLite / PostgreSQL via EF Core", "Adds OAuthCredentials table (1:1 with WorkTrackingSystemConnections, cascade delete). clientId/clientSecret continue to live in WorkTrackingSystemConnectionOptions (existing pattern).")
 
     Rel(user, spa, "Configures OAuth via", "HTTPS")
@@ -167,13 +167,14 @@ C4Component
 
     Container_Boundary(api, "Backend API") {
         Component(oauthCtrl, "OAuthController", "ASP.NET Core ApiController", "Routes: POST /api/oauth/{providerKey}/connect (Auth+SystemAdmin+Premium), GET /api/oauth/callback (AllowAnonymous; state-token CSRF), POST /api/oauth/{providerKey}/disconnect (Auth+SystemAdmin+Premium).")
-        Component(oauthSvc, "OAuthService", "C# class implementing IOAuthService", "Owns the OAuth flow: Initiate, Complete, Disconnect, EnsureFreshToken. Holds the single-flight semaphore dictionary keyed on OAuthCredential.Id.")
-        Component(oauthPort, "IOAuthService", "C# interface (inbound port)", "OAuthController depends on this interface; OAuthBearerAuthStrategy depends on EnsureFreshTokenAsync via this interface.")
+        Component(oauthSignIn, "OAuthSignIn : IOAuthSignIn", "C# class behind an inbound port", "Starts and completes a sign-in. OAuthCallbackAddress works out where the provider sends the browser back to.")
+        Component(storedGrant, "StoredOAuthGrant : IStoredOAuthGrant", "C# class behind an inbound port", "Stores a completed sign-in, updating an existing one in place, and ends a sign-in.")
+        Component(freshToken, "FreshOAuthToken : IFreshOAuthToken", "C# class behind an inbound port", "Hands out a valid token and renews it shortly before it expires. Holds the single-flight semaphore dictionary keyed on the connection id.")
         Component(providerRegistry, "IOAuthProviderRegistry + OAuthProviderRegistry", "C# port + impl", "Resolves IOAuthProvider by string key (AuthenticationMethodKey). Throws OAuthProviderNotFoundException on miss; startup self-check fails the app boot if a registered method key has no provider.")
         Component(jiraProvider, "JiraOAuthProvider : IOAuthProvider", "C# class", "ProviderKey = jira.oauth. Atlassian 3LO endpoints. Builds auth URL, exchanges code, refreshes tokens.")
         Component(adoProvider, "AdoOAuthProvider : IOAuthProvider", "C# class", "ProviderKey = ado.oauth. Entra ID + Azure DevOps OAuth endpoints. Builds auth URL, exchanges code, refreshes tokens.")
         Component(stateIssuer, "IOAuthStateTokenIssuer + OAuthStateTokenIssuer", "C# port + impl", "HMAC-SHA256-signed self-verifying state token. No session store. CSRF protection on the OAuth dance per DDD-8.")
-        Component(authStrategy, "IWorkTrackingAuthStrategy (3 impls: PAT, JiraCloudBasic, OAuthBearer)", "C# strategy port + 3 adapters", "Resolved per-request from AuthenticationMethodKey. OAuthBearer calls IOAuthService.EnsureFreshTokenAsync and sets Authorization: Bearer on the outbound request.")
+        Component(authStrategy, "IWorkTrackingAuthStrategy (3 impls: PAT, JiraCloudBasic, OAuthBearer)", "C# strategy port + 3 adapters", "Resolved per-request from AuthenticationMethodKey. OAuthBearer calls IFreshOAuthToken.EnsureFreshTokenAsync and sets Authorization: Bearer on the outbound request.")
         Component(jiraConn, "JiraWorkTrackingConnector (existing, EXTENDED)", "C# class", "Now delegates auth-header construction to IWorkTrackingAuthStrategy resolved from connection.AuthenticationMethodKey.")
         Component(adoConn, "AzureDevOpsWorkTrackingConnector (existing, EXTENDED)", "C# class", "Same delegation as Jira.")
         Component(credRepo, "IRepository<OAuthCredential> via LighthouseAppContext", "EF Core DbSet", "Persists OAuthCredential with encrypted AccessToken/RefreshToken columns. Cascade delete with WorkTrackingSystemConnection.")
@@ -188,15 +189,18 @@ C4Component
         Component(reconnectBanner, "ReconnectBanner.tsx", "React component", "Visible when connection.requiresReconnect == true. Reconnect button re-invokes initiateConnect.")
     }
 
-    Rel(oauthCtrl, oauthPort, "invokes OAuth flow via")
-    Rel(oauthSvc, oauthPort, "implements")
-    Rel(oauthSvc, providerRegistry, "resolves provider for connection via")
+    Rel(oauthCtrl, oauthSignIn, "starts and completes a sign-in via")
+    Rel(oauthCtrl, storedGrant, "ends a sign-in via")
+    Rel(oauthSignIn, providerRegistry, "resolves provider for connection via")
+    Rel(freshToken, providerRegistry, "resolves provider for connection via")
     Rel(providerRegistry, jiraProvider, "returns")
     Rel(providerRegistry, adoProvider, "returns")
-    Rel(oauthSvc, stateIssuer, "issues/verifies state tokens via")
-    Rel(oauthSvc, credRepo, "persists tokens via")
+    Rel(oauthSignIn, stateIssuer, "issues/verifies state tokens via")
+    Rel(oauthSignIn, storedGrant, "stores the tokens via")
+    Rel(storedGrant, credRepo, "persists tokens via")
+    Rel(freshToken, credRepo, "reads and persists tokens via")
     Rel(oauthCtrl, licenseGuard, "enforced by")
-    Rel(authStrategy, oauthPort, "OAuthBearer impl calls EnsureFreshTokenAsync via")
+    Rel(authStrategy, freshToken, "OAuthBearer impl calls EnsureFreshTokenAsync via")
     Rel(jiraConn, authStrategy, "delegates auth-header construction to")
     Rel(adoConn, authStrategy, "delegates auth-header construction to")
     Rel(credRepo, crypto, "value-converted AccessToken/RefreshToken via")
@@ -214,7 +218,7 @@ sequenceDiagram
     autonumber
     actor Admin as Connector Admin (browser)
     participant FE as Frontend SPA
-    participant API as Backend API (OAuthController + OAuthService)
+    participant API as Backend API (OAuthController + OAuthSignIn + StoredOAuthGrant + FreshOAuthToken)
     participant IdP as External IdP (Atlassian / Entra ID)
     participant DB as DB (OAuthCredentials)
     participant Connector as JiraWorkTrackingConnector / ADO connector
@@ -242,7 +246,7 @@ sequenceDiagram
     alt expiresAt - now > 5 min
         API->>Connector: return cached accessToken
     else expiry imminent
-        API->>API: Acquire semaphore on OAuthCredential.Id (timeout 30s)
+        API->>API: Acquire semaphore on the connection id (timeout 30s)
         API->>DB: Re-read credential (double-check)
         alt now-fresh
             API->>Connector: return cached accessToken

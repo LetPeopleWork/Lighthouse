@@ -9,7 +9,7 @@
 
 ## Context
 
-Epic 2438 introduces OAuth as a new authentication method for work-tracking-system connectors, starting with Jira (Atlassian 3LO) and Azure DevOps (Entra ID / Azure DevOps OAuth). Story 4971 requires the abstraction to be honest end-to-end — a third provider (Linear, GitHub, etc.) must be addable without touching `OAuthController`, `OAuthService`, or `OAuthCredential` persistence.
+Epic 2438 introduces OAuth as a new authentication method for work-tracking-system connectors, starting with Jira (Atlassian 3LO) and Azure DevOps (Entra ID / Azure DevOps OAuth). Story 4971 requires the abstraction to be honest end-to-end — a third provider (Linear, GitHub, etc.) must be addable without touching `OAuthController`, `OAuthSignIn`, `StoredOAuthGrant`, `FreshOAuthToken`, or `OAuthCredential` persistence.
 
 The existing `AuthenticationMethodSchema` (`Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/WorkTrackingConnectors/AuthenticationMethodSchema.cs:32-150`) already keys authentication methods by string (`jira.cloud`, `jira.datacenter`, `jira.scopedtoken`, `ado.pat`, `linear.apikey`, `none`) and `WorkTrackingSystemConnection.AuthenticationMethodKey` (`Models/WorkTrackingSystemConnection.cs:15`) is a `string` column. Provider keying via this column is essentially free.
 
@@ -45,7 +45,7 @@ builder.Services.AddSingleton<IOAuthProvider, AdoOAuthProvider>();
 builder.Services.AddSingleton<IOAuthProviderRegistry, OAuthProviderRegistry>();
 ```
 
-The new `AuthenticationMethodKeys` constants (`Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/WorkTrackingConnectors/AuthenticationMethodKeys.cs`) — `JiraOAuth = "jira.oauth"`, `AzureDevOpsOAuth = "ado.oauth"` — match the `ProviderKey` strings exactly. Adding a third provider is three steps: (1) implement `IOAuthProvider`, (2) add a constant to `AuthenticationMethodKeys` and a row to `AuthenticationMethodSchema`, (3) register in `Program.cs`. Zero changes to `OAuthController`, `OAuthService`, `OAuthCredential`, or `OAuthProviderRegistry`.
+The new `AuthenticationMethodKeys` constants (`Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/WorkTrackingConnectors/AuthenticationMethodKeys.cs`) — `JiraOAuth = "jira.oauth"`, `AzureDevOpsOAuth = "ado.oauth"` — match the `ProviderKey` strings exactly. Adding a third provider is three steps: (1) implement `IOAuthProvider`, (2) add a constant to `AuthenticationMethodKeys` and a row to `AuthenticationMethodSchema`, (3) register in `Program.cs`. Zero changes to `OAuthController`, `OAuthSignIn`, `StoredOAuthGrant`, `FreshOAuthToken`, `OAuthCredential`, or `OAuthProviderRegistry`.
 
 ---
 
