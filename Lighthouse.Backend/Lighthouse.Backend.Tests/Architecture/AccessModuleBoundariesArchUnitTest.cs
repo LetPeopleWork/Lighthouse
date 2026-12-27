@@ -109,9 +109,11 @@ namespace Lighthouse.Backend.Tests.Architecture
         // The outside types, besides the API and the composition root, that reach Access's Application. Each of them
         // asks Access who the user is or what they may see, and that part of the list only shrinks. The GraphQL adapters only
         // carry Access's declaration of who may read a field, so every module that adds a field to the schema adds its type here.
+        // The reasons without a forecast are worded with the unit names Access says their reader may see.
         private static readonly string[] OtherOutsideTypesReachingTheApplication =
         [
             "Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl.UnitFlowMetricsField",
+            "Lighthouse.Backend.Modules.Forecasting.Application.OutlookReason",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.UnitQuery",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.UnitType",
             "Lighthouse.Backend.Modules.Reports.Adapters.GraphQl.BulkReportChangeFields",

@@ -2,6 +2,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.Access.Contracts;
+using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Platform.Host;
 
@@ -13,9 +14,6 @@ namespace Lighthouse.Backend.API.DTO
     /// </summary>
     public class FeatureListRowDto : WorkItemDto
     {
-        // The four the completion forecast has always reported, and the start is read at the same levels.
-        private static readonly int[] TheUsualPercentiles = [50, 70, 85, 95];
-
         public FeatureListRowDto(
             Feature feature,
             ItemForecast forecast,
@@ -35,18 +33,19 @@ namespace Lighthouse.Backend.API.DTO
             ProgressDone = upperItem?.ProgressDone ?? feature.WorkItemsDone;
             ProgressTotal = upperItem?.ProgressTotal ?? feature.WorkItemsTotal;
 
+            var usualPercentiles = ForecastDate.UsualPercentiles.ToArray();
             var outlook = upperItem?.Outlook ?? ItemOutlook.Of(feature, forecast);
             var leafUnitsWithoutForecast = ItemOutlook.LeafUnitsWithoutForecastIn(outlook);
             TeamsWithoutForecast.AddRange(openToReader.NamesOfTeams(leafUnitsWithoutForecast));
-            OutlookReasons.AddRange(OutlookReasonDto.Of(outlook, openToReader, upperItem?.LevelOfItems ?? Feature.LevelNumbersOf([feature])));
+            OutlookReasons.AddRange(OutlookReasonDto.From(OutlookReason.Of(outlook, openToReader, upperItem?.LevelOfItems ?? Feature.LevelNumbersOf([feature]))));
 
             var dates = upperItem is null ? forecast.Completion() : upperItem.Dates;
             if (leafUnitsWithoutForecast.Count == 0 && dates is not null)
             {
-                Forecasts.AddRange(dates.CreateForecastDtos(clock.Today, blackoutPeriods, TheUsualPercentiles));
+                Forecasts.AddRange(dates.CreateForecastDtos(clock.Today, blackoutPeriods, usualPercentiles));
             }
 
-            StartForecast = new FeatureStartDto(forecast.StartOf(feature), clock.Today, blackoutPeriods, TheUsualPercentiles);
+            StartForecast = new FeatureStartDto(forecast.StartOf(feature), clock.Today, blackoutPeriods, usualPercentiles);
 
             foreach (var work in feature.FeatureWork)
             {

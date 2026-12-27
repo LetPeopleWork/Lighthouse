@@ -160,6 +160,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             string.Join('.', TheModulesRoot, "Access.Application.CurrentUserProfileService"),
             string.Join('.', TheModulesRoot, "Access.Contracts.ChecksAccessItselfAttribute"),
             string.Join('.', TheModulesRoot, "Access.Contracts.UnitReadAttribute"),
+            string.Join('.', TheModulesRoot, "Access.Contracts.UnitsOpenToReader"),
             string.Join('.', TheModulesRoot, "Access.Contracts.UnitWriteAttribute"),
             string.Join('.', TheModulesRoot, "FlowMetrics.Domain.PercentileCalculator"),
             string.Join('.', TheModulesRoot, "Forecasting.Contracts.ItemOutlook"),
