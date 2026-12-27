@@ -363,7 +363,9 @@ behaviour-free first commits of A2. The design of A2 is corrected before its tes
 | X3 | Load balance gets no field of its own | It is built from the WIP, age and process behaviour reads |
 | X4 | An unknown named Cycle Time answers `not-found`, a wrong horizon of the history `invalid-request` | The same refusals as REST, in the words of D2 |
 | X5 | The oracle of A1 makes one edit to `GraphQlAtThePortTest.cs`: it registers the module and opens the seed to other fixtures | Later slices then leave that file alone |
-| X6 | New edge Access to Forecasting, contracts only, in A2 | The forecast on a row names units, so it has to know who asks. Checked again when the design of A2 follows V4 |
+| X6 | New edge Forecasting to Access, contracts only, in A2 | The forecast on a row names units, so it has to know who asks. Confirmed when the design of A2 followed V4 |
+| X7 | Archived Deliveries still word their stored names through the REST shape in API | Their read path may not depend on any module. Which names are shown is decided in Access all the same |
+| X8 | Three staleness types count as shared in the catalogue of the shared kernel | Flow metrics now judges staleness in its row; the catalogue has to say who uses a type |
 
 **Corrections to the plan**
 
