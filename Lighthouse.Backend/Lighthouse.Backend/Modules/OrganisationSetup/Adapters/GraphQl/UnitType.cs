@@ -2,6 +2,7 @@ using HotChocolate;
 using HotChocolate.Types;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Access.Contracts;
+using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
 {
@@ -18,9 +19,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
         }
 
         [ChecksAccessItself(OnlyTheKey)]
+        [SafeToCompress]
         public static int LevelOf([Parent] UnitId unit) => unit.Level.ToNumber();
 
         [ChecksAccessItself(OnlyTheKey)]
+        [SafeToCompress]
         public static int NumberOf([Parent] UnitId unit) => unit.Number;
     }
 }

@@ -35,6 +35,12 @@ namespace Lighthouse.Backend.Platform.Host
 
             var executor = await schema.GetExecutorAsync(cancellationToken: http.RequestAborted);
             await using var result = await executor.ExecuteAsync(RequestFrom(http, query, body), http.RequestAborted);
+            // Whether to compress is settled when the first byte is written, so this has to be known before.
+            if (GraphQlAnswerCompression.VouchFor(query, executor.Schema) is { } safe)
+            {
+                http.Features.Set(safe);
+            }
+
             http.Response.ContentType = "application/json";
             await Formatter.FormatAsync(result, http.Response.BodyWriter, ExecutionResultFormatFlags.None, http.RequestAborted);
         }
