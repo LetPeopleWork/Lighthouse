@@ -160,6 +160,198 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>An administrator creates a backup with a password, changes the data, and restores that backup unchanged with the same password. The restore succeeds and the data is again what it was when the backup was made: later changes are gone and removed items are back.
+</code></pre>
+
+<pre><code>The oracle sees the data it chose to put in and compare, on one instance and database type and at a small size. It does not show that every kind of data, stored credentials, or a large backup come back.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Two backups made with the same password, from the same data, do not share their salt: the two downloaded files differ where the salt is stored, and each one restores with that password.
+</code></pre>
+
+<pre><code>Two files cannot show that salts are random or never repeat over many backups, and a difference in the files does not by itself show what work an attacker can reuse.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>A new backup that was changed anywhere, cut off, had parts reordered or had content added is refused when restored with the right password. No success is reported, the data is the same afterwards as before, and Restore anyway is not offered.
+</code></pre>
+
+<pre><code>Only the alterations that were tried are seen, not every byte or every way to alter a file. Data that is not looked at before and after could have changed unnoticed.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>Restoring an unchanged new backup with a wrong password shows &#x27;The password is wrong. Nothing has been changed.&#x27; and the data stays as it was. The same file then restores with the right password.
+</code></pre>
+
+<pre><code>It does not show what an administrator is told for an empty or unusual password, or whether the page is left ready for a second try after other failures.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<p>P3</p>
+
+<pre><code>When the content of a new backup was changed or cut off and its header is intact, restoring it with the right password shows &#x27;This backup was changed or is damaged. Nothing has been changed.&#x27; It does not say that the password is wrong.
+</code></pre>
+
+<pre><code>Only the damage places that were tried are seen. Damage in a large file far from its start, or a file cut off during upload, may not be covered.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<p>P3</p>
+
+<pre><code>A new backup whose header was changed or removed never leads to the old-backup warning and never offers Restore anyway: the restore fails, the data stays as it was, and no success is reported. A header that this version does not accept, for example from a newer version, shows &#x27;This backup was changed, is damaged, or was made by a newer version of Lighthouse. Nothing has been changed.&#x27;
+</code></pre>
+
+<pre><code>The oracle tries some header alterations only. A header so damaged that the file no longer looks new gets the older, less precise message, and a header altered on purpose may read as a wrong password.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>Restoring a backup made by an older version with its right password stops with a dialog titled &#x27;This backup cannot be verified&#x27;. It says that an older version made it without protection against changes, that nothing has been changed yet, and to restore only from a trusted source, with the buttons Cancel and Restore anyway. The data is unchanged while the dialog is open and after Cancel.
+</code></pre>
+
+<pre><code>It sees old backup files that the test supplies, not every earlier release or database type. It does not show whether an administrator understands the risk from the text.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>After Restore anyway on the old-backup warning, the data of the old backup is restored. If its stored credentials cannot be read here, the existing question about them appears after this warning and before anything is changed, and cancelling it leaves the data as it was.
+</code></pre>
+
+<pre><code>An old backup cannot be checked for tampering, so a successful restore does not show that the file is what was backed up. Only the supplied old files and credential cases are seen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<p>P6</p>
+
+<pre><code>In the browser, while a backup is checked and restored, the pressed button (Restore or Restore anyway) shows the loading state, and Cancel, Escape and a click outside the dialog do not close the dialog.
+</code></pre>
+
+<pre><code>A capture of a slowed restore does not show behaviour on a lost connection, a very long restore, or a page reload while it runs.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E10</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<p>P6</p>
+
+<pre><code>The user documentation tells an administrator to choose a long backup password, and that a backup from an older version cannot be verified and asks before it is restored.
+</code></pre>
+
+<pre><code>Text in the documentation does not show that an administrator finds or follows it, or that the published page matches the released product.
+</code></pre>
+
+<p>no</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
