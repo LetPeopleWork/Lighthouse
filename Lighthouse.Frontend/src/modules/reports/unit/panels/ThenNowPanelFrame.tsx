@@ -7,8 +7,6 @@ interface ThenNowPanelFrameProps {
 	then: React.ReactNode;
 	now: React.ReactNode;
 	change: React.ReactNode;
-	/** A control placed beside the title, outside the heading so it does not become part of the panel's name. */
-	info?: React.ReactNode;
 }
 
 type DataAttributes = { readonly [attribute: `data-${string}`]: string };
@@ -98,19 +96,8 @@ const ThenNowPanelFrame: React.FC<Readonly<ThenNowPanelFrameProps>> = ({
 	then,
 	now,
 	change,
-	info,
 }) => {
 	const titleId = useId();
-	const heading = (
-		<Typography
-			id={titleId}
-			variant="h6"
-			component="h2"
-			gutterBottom={info === undefined}
-		>
-			{title}
-		</Typography>
-	);
 	return (
 		<Paper
 			component="section"
@@ -118,16 +105,9 @@ const ThenNowPanelFrame: React.FC<Readonly<ThenNowPanelFrameProps>> = ({
 			variant="outlined"
 			sx={{ p: 2, width: "100%", breakInside: "avoid" }}
 		>
-			{info === undefined ? (
-				heading
-			) : (
-				<Box
-					sx={{ display: "flex", alignItems: "center", gap: 0.5, mb: "0.35em" }}
-				>
-					{heading}
-					{info}
-				</Box>
-			)}
+			<Typography id={titleId} variant="h6" component="h2" gutterBottom>
+				{title}
+			</Typography>
 			<ThenNowColumns count={3}>
 				<ThenNowColumn data-segment="then" heading="Then" first>
 					{then}
