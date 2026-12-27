@@ -34,7 +34,7 @@ The list of files that silence the rule went from 18 to 13: five services for pa
 
 | Item | Answer |
 |---|---|
-| Maintainer decisions | M1: part A is one feature with four slices; part B is open. M2: every type of part A is split, none keeps a suppression of S107. M3 and M4 belong to part B. M5: the suppression of S6960 on `ConnectionHealthController` stays; `OAuthController` got one for the same reason, because it now asks two ports. D1 to D5 followed. |
+| Maintainer decisions | M1: part A is one feature with four slices; part B is open. M2: `ConnectionHealthService` is split here. No type of part A keeps a suppression of S107; the factory and the run plan needed no split for that. M3 and M4 belong to part B. M5: the suppression of S6960 on `ConnectionHealthController` stays; `OAuthController` got one too, because it now asks two ports; the maintainer has not seen that one yet. D1 to D5 followed. |
 | Docs prose | N/A, because nothing a user reads or does changed. |
 | Screenshots | N/A, because no page changed. |
 | Demo data | N/A, because nothing new is shown. |
