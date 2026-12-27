@@ -193,7 +193,7 @@ for shared_path in \
   "$module_tests/Adapters/Connectors/Auth/WorkTrackingAuthStrategyFactoryTest.cs" \
   "$module_tests/Adapters/Connectors/OAuth/OAuthSchemaExtensionsTest.cs" \
   "$module/Application/WorkTrackingConnectorFactory.cs" \
-  "$module/Application/OAuth/OAuthService.cs" \
+  "$module/Application/OAuth/OAuthSignIn.cs" \
   "$module/Domain/AuthenticationMethodSchema.cs" \
   "$module/Adapters/OAuth/OAuthCallbackStore.cs"
 do

@@ -47,7 +47,12 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration
 
             RegisterStubOAuthProviderIfEnabled(serviceCollection, configuration);
 
-            serviceCollection.AddScoped<IOAuthService, OAuthService>();
+            serviceCollection.AddScoped<OAuthCallbackAddress>();
+            serviceCollection.AddScoped<IStoredOAuthGrant, StoredOAuthGrant>();
+            serviceCollection.AddScoped<IOAuthSignIn, OAuthSignIn>();
+
+            // One instance per scope: its lock keeps callers off the one database context they share, and makes them share one renewal.
+            serviceCollection.AddScoped<IFreshOAuthToken, FreshOAuthToken>();
             serviceCollection.AddScoped<IOAuthCredentialReader, OAuthCredentialReader>();
             serviceCollection.AddScoped<IOAuthCredentialStore, OAuthCredentialStore>();
             serviceCollection.AddScoped<IConnectionReader, ConnectionReader>();

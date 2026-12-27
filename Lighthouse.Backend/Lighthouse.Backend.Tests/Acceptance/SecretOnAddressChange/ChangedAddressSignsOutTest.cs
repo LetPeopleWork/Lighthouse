@@ -336,14 +336,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
         private async Task StartARenewal(int connectionId)
         {
             using var scope = harness.NewScope();
-            await scope.ServiceProvider.GetRequiredService<IOAuthService>().EnsureFreshTokenAsync(connectionId, CancellationToken.None);
+            await scope.ServiceProvider.GetRequiredService<IFreshOAuthToken>().EnsureFreshTokenAsync(connectionId, CancellationToken.None);
         }
 
         private async Task SignInAtAtlassian(int connectionId, int tokenLifetimeInSeconds = AnHour)
         {
             atlassian.TokenLifetimeInSeconds = tokenLifetimeInSeconds;
             using var scope = harness.NewScope();
-            var signIn = scope.ServiceProvider.GetRequiredService<IOAuthService>();
+            var signIn = scope.ServiceProvider.GetRequiredService<IOAuthSignIn>();
             var page = await signIn.InitiateAsync(connectionId, CancellationToken.None);
             await signIn.CompleteAsync("code-from-atlassian", QueryHelpers.ParseQuery(page.Query)["state"].ToString(), CancellationToken.None);
         }

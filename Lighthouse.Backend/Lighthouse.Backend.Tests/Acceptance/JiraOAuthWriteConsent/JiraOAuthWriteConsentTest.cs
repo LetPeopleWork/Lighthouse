@@ -248,7 +248,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.JiraOAuthWriteConsent
             {
                 atlassian.Grants(grantedScope, AnHourInSeconds);
                 using var scope = harness.NewScope();
-                await scope.ServiceProvider.GetRequiredService<IOAuthService>().EnsureFreshTokenAsync(connectionId, CancellationToken.None);
+                await scope.ServiceProvider.GetRequiredService<IFreshOAuthToken>().EnsureFreshTokenAsync(connectionId, CancellationToken.None);
                 Assert.That(atlassian.RefreshesAnswered, Is.EqualTo(1),
                     "WHAT: the token was not refreshed. WHY: the scenario is about what a refresh does to the rights a sign-in holds. " +
                     "HOW: the stored token must expire within the refresh window so that asking for a fresh token refreshes it.");
@@ -257,7 +257,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.JiraOAuthWriteConsent
             public async Task<Uri> WhenTheAdminStartsTheSignIn()
             {
                 using var scope = harness.NewScope();
-                return await scope.ServiceProvider.GetRequiredService<IOAuthService>().InitiateAsync(connectionId, CancellationToken.None);
+                return await scope.ServiceProvider.GetRequiredService<IOAuthSignIn>().InitiateAsync(connectionId, CancellationToken.None);
             }
 
             public async Task<WriteBackResult> WhenAChangedValueIsWrittenBack()
@@ -415,7 +415,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.JiraOAuthWriteConsent
 
                 atlassian.Grants(grantedScope, tokenLifetimeSeconds);
                 using var scope = harness.NewScope();
-                await scope.ServiceProvider.GetRequiredService<IOAuthService>().CompleteAsync("code-from-atlassian", state, CancellationToken.None);
+                await scope.ServiceProvider.GetRequiredService<IOAuthSignIn>().CompleteAsync("code-from-atlassian", state, CancellationToken.None);
             }
 
             private void AnEarlierSignIn(DateTimeOffset expiresAt)
@@ -455,7 +455,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.JiraOAuthWriteConsent
                 services.AddScoped<IConnectionReader, ConnectionReader>();
                 services.AddScoped<IOAuthCredentialReader, OAuthCredentialReader>();
                 services.AddScoped<IOAuthCredentialStore, OAuthCredentialStore>();
-                services.AddScoped<IOAuthService, OAuthService>();
+                services.AddScoped<OAuthCallbackAddress>();
+                services.AddScoped<IStoredOAuthGrant, StoredOAuthGrant>();
+                services.AddScoped<IOAuthSignIn, OAuthSignIn>();
+                services.AddScoped<IFreshOAuthToken, FreshOAuthToken>();
 
                 services.AddSingleton<ILogger<WriteBackService>>(writeBackLog);
                 services.AddSingleton(JiraThatRecordsWhatItIsSent());

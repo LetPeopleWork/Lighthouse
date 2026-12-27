@@ -10,9 +10,12 @@ namespace Lighthouse.Backend.API
 {
     [Route("api/oauth")]
     [ApiController]
-    public class OAuthController(IOAuthService oauthService, ILogger<OAuthController> logger) : ControllerBase
+#pragma warning disable S6960 // Starting, completing and ending a sign-in are one flow under one route, and the callback address is registered with the providers; the rule reads the two ports as two jobs.
+    public class OAuthController(IOAuthSignIn signIn, IStoredOAuthGrant storedGrant, ILogger<OAuthController> logger) : ControllerBase
+#pragma warning restore S6960
     {
-        private readonly IOAuthService oauthService = oauthService ?? throw new ArgumentNullException(nameof(oauthService));
+        private readonly IOAuthSignIn signIn = signIn ?? throw new ArgumentNullException(nameof(signIn));
+        private readonly IStoredOAuthGrant storedGrant = storedGrant ?? throw new ArgumentNullException(nameof(storedGrant));
         private readonly ILogger<OAuthController> logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
         [HttpPost("{providerKey}/connect")]
@@ -21,7 +24,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<IActionResult> Connect(string providerKey, [FromBody] OAuthConnectRequest request, CancellationToken cancellationToken)
         {
-            var authorizationUrl = await oauthService.InitiateAsync(request.ConnectionId, cancellationToken);
+            var authorizationUrl = await signIn.InitiateAsync(request.ConnectionId, cancellationToken);
             return Ok(new { authorizationUrl = authorizationUrl.ToString() });
         }
 
@@ -50,7 +53,7 @@ namespace Lighthouse.Backend.API
 
             try
             {
-                var result = await oauthService.CompleteAsync(code, state ?? string.Empty, cancellationToken);
+                var result = await signIn.CompleteAsync(code, state ?? string.Empty, cancellationToken);
                 return Redirect($"/oauth/popup-complete?status=success&connectionId={result.ConnectionId}");
             }
             catch (OAuthStateTokenInvalidException ex)
@@ -76,7 +79,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<IActionResult> Disconnect(string providerKey, [FromBody] OAuthDisconnectRequest request, CancellationToken cancellationToken)
         {
-            await oauthService.DisconnectAsync(request.ConnectionId, cancellationToken);
+            await storedGrant.DisconnectAsync(request.ConnectionId, cancellationToken);
             return NoContent();
         }
     }

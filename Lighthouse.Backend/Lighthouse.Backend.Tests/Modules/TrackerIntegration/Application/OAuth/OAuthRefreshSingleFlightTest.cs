@@ -5,7 +5,6 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.OAuth;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Tests.TestDoubles;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
@@ -13,7 +12,7 @@ using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
 {
-    // Verifies the single-flight invariant on IOAuthService.EnsureFreshTokenAsync:
+    // Verifies the single-flight invariant on IFreshOAuthToken.EnsureFreshTokenAsync:
     // N concurrent callers observing an expired credential MUST trigger exactly one
     // refresh against the IOAuthProvider; all N callers receive the same fresh token.
     // Re-layered here from Playwright scenario #8 on 2026-05-14 because concurrency
@@ -83,18 +82,13 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
             var providerRegistryMock = new Mock<IOAuthProviderRegistry>();
             providerRegistryMock.Setup(r => r.GetByKey(ProviderKey)).Returns(countingProvider);
 
-            var stateTokenIssuerMock = new Mock<IOAuthStateTokenIssuer>();
-
-            var sut = new OAuthService(
+            var sut = new FreshOAuthToken(
                 providerRegistryMock.Object,
                 connectionReaderMock.Object,
                 credentialRepositoryMock.Object,
                 cryptoServiceMock.Object,
-                stateTokenIssuerMock.Object,
-                serviceConfigMock.Object,
                 timeProvider,
-                NullLogger<OAuthService>.Instance,
-                Mock.Of<IHttpContextAccessor>(),
+                NullLogger<FreshOAuthToken>.Instance,
                 OAuthRefreshOptions.Default);
 
             var tasks = Enumerable.Range(0, ConcurrentCallers)

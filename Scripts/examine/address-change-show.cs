@@ -179,7 +179,7 @@ Task<(HttpStatusCode Status, JsonObject? Body)> Save(int id, JsonObject connecti
 async Task SignIn(int id)
 {
     using var scope = factory.Services.CreateScope();
-    var page = await scope.ServiceProvider.GetRequiredService<IOAuthService>().InitiateAsync(id, CancellationToken.None);
+    var page = await scope.ServiceProvider.GetRequiredService<IOAuthSignIn>().InitiateAsync(id, CancellationToken.None);
     using var ended = await client.GetAsync(page.PathAndQuery);
     if (await ListAsksForASignIn(id))
     {

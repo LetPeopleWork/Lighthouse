@@ -163,8 +163,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth.ConnectionHealthQuery -> Lighthouse.Backend.Services.Implementation.Repositories.ConnectionHealthVerdictRepository",
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth.ConnectionHealthQuery -> Lighthouse.Backend.Services.Implementation.Repositories.RepositoryBase`1",
             // Existed before the move: ICryptoService was a loose platform interface the rule did not see.
-            "Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth.OAuthService -> Lighthouse.Backend.Platform.Encryption.ICryptoService",
-            "Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth.OAuthService -> Lighthouse.Backend.Platform.Encryption.UnreadableSecretException",
+            "Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth.FreshOAuthToken -> Lighthouse.Backend.Platform.Encryption.ICryptoService",
+            "Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth.FreshOAuthToken -> Lighthouse.Backend.Platform.Encryption.UnreadableSecretException",
+            "Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth.OAuthSignIn -> Lighthouse.Backend.Platform.Encryption.ICryptoService",
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.WorkTrackingConnectorFactory -> Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv.CsvWorkTrackingConnector",
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.WorkTrackingSystemFactory -> Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.AzureDevOps.AzureDevOpsWorkTrackingOptionNames",
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.WorkTrackingSystemFactory -> Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira.JiraWorkTrackingOptionNames",

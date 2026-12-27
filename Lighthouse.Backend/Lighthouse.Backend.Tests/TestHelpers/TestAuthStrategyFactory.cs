@@ -17,7 +17,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 new LinearApiKeyAuthStrategy(cryptoService),
                 new ServiceNowBasicAuthStrategy(cryptoService),
                 new NoOpAuthStrategy(),
-                new OAuthBearerAuthStrategy(Mock.Of<IOAuthService>()));
+                new OAuthBearerAuthStrategy(Mock.Of<IFreshOAuthToken>()));
         }
     }
 }

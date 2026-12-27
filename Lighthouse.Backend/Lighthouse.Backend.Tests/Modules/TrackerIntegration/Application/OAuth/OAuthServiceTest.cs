@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 .Callback<OAuthFlowContext>(ctx => capturedContext = ctx)
                 .Returns(expectedAuthorizationUrl);
 
-            var sut = CreateService();
+            var sut = CreateSignIn();
 
             var authorizationUrl = await sut.InitiateAsync(ConnectionId, CancellationToken.None);
 
@@ -139,7 +139,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 .Callback<OAuthFlowContext>(ctx => capturedContext = ctx)
                 .Returns(new Uri("https://login.microsoftonline.com/"));
 
-            var sut = CreateService();
+            var sut = CreateSignIn();
 
             await sut.InitiateAsync(ConnectionId, CancellationToken.None);
 
@@ -172,7 +172,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
             var accessorMock = new Mock<IHttpContextAccessor>();
             accessorMock.SetupGet(a => a.HttpContext).Returns(httpContext);
 
-            var sut = CreateService(accessorMock.Object);
+            var sut = CreateSignIn(accessorMock.Object);
 
             await sut.InitiateAsync(ConnectionId, CancellationToken.None);
 
@@ -185,7 +185,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         public async Task InitiateAsync_ConnectionNotFound_ThrowsArgumentException()
         {
             connectionReaderMock.Setup(r => r.Find(99)).Returns((WorkTrackingSystemConnection?)null);
-            var sut = CreateService();
+            var sut = CreateSignIn();
 
             var ex = await Assert.ThrowsAsync<ArgumentException>(
                 () => sut.InitiateAsync(99, CancellationToken.None));
@@ -203,7 +203,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 .Setup(r => r.GetByKey(unknownProviderKey))
                 .Throws(new OAuthProviderNotFoundException($"No IOAuthProvider for key '{unknownProviderKey}'."));
 
-            var sut = CreateService();
+            var sut = CreateSignIn();
 
             await Assert.ThrowsAsync<OAuthProviderNotFoundException>(
                 () => sut.InitiateAsync(ConnectionId, CancellationToken.None));
@@ -234,7 +234,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 .Setup(r => r.Add(It.IsAny<OAuthCredential>()))
                 .Callback<OAuthCredential>(c => persistedCredential = c);
 
-            var sut = CreateService();
+            var sut = CreateSignIn();
 
             var result = await sut.CompleteAsync("auth-code-123", ValidStateToken, CancellationToken.None);
 
@@ -286,7 +286,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 .Setup(p => p.ExchangeCodeAsync("auth-code-456", It.IsAny<OAuthFlowContext>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new OAuthTokens("new-at", "new-rt", newExpiresAt));
 
-            var sut = CreateService();
+            var sut = CreateSignIn();
 
             var result = await sut.CompleteAsync("auth-code-456", ValidStateToken, CancellationToken.None);
 
@@ -310,7 +310,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
             stateTokenIssuerMock
                 .Setup(i => i.Verify("tampered"))
                 .Throws(new OAuthStateTokenInvalidException("HMAC mismatch."));
-            var sut = CreateService();
+            var sut = CreateSignIn();
 
             await Assert.ThrowsAsync<OAuthStateTokenInvalidException>(
                 () => sut.CompleteAsync("auth-code-123", "tampered", CancellationToken.None));
@@ -337,7 +337,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 .Setup(r => r.FindForConnection(It.IsAny<int>()))
                 .Returns<int>(connectionId => connectionId == existing.WorkTrackingSystemConnectionId ? existing : null);
 
-            var sut = CreateService();
+            var sut = CreateStoredGrant();
 
             await sut.DisconnectAsync(ConnectionId, CancellationToken.None);
 
@@ -371,7 +371,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 .Setup(r => r.FindForConnection(It.IsAny<int>()))
                 .Returns<int>(connectionId => connectionId == credential.WorkTrackingSystemConnectionId ? credential : null);
 
-            var sut = CreateService();
+            var sut = CreateFreshToken();
 
             var token = await sut.EnsureFreshTokenAsync(ConnectionId, CancellationToken.None);
 
@@ -385,7 +385,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 .Setup(r => r.FindForConnection(It.IsAny<int>()))
                 .Returns((OAuthCredential?)null);
 
-            var sut = CreateService();
+            var sut = CreateFreshToken();
 
             await Assert.ThrowsAsync<InvalidOperationException>(
                 () => sut.EnsureFreshTokenAsync(ConnectionId, CancellationToken.None));
@@ -408,7 +408,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 .Setup(r => r.FindForConnection(It.IsAny<int>()))
                 .Returns<int>(connectionId => connectionId == credential.WorkTrackingSystemConnectionId ? credential : null);
 
-            var sut = CreateService();
+            var sut = CreateFreshToken();
 
             await Assert.ThrowsAsync<OAuthCredentialNotValidException>(
                 () => sut.EnsureFreshTokenAsync(ConnectionId, CancellationToken.None));
@@ -433,7 +433,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 .Setup(r => r.FindForConnection(It.IsAny<int>()))
                 .Returns<int>(connectionId => connectionId == credential.WorkTrackingSystemConnectionId ? credential : null);
 
-            var sut = CreateService();
+            var sut = CreateFreshToken();
 
             var token = await sut.EnsureFreshTokenAsync(ConnectionId, CancellationToken.None);
 
@@ -476,7 +476,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new OAuthTokens("plain-at-new", "plain-rt-new", newExpiry));
 
-            var sut = CreateService();
+            var sut = CreateFreshToken();
 
             var token = await sut.EnsureFreshTokenAsync(ConnectionId, CancellationToken.None);
 
@@ -524,7 +524,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 .Setup(p => p.RefreshTokenAsync(It.IsAny<OAuthRefreshContext>(), It.IsAny<CancellationToken>()))
                 .Returns(() => refreshGate.Task);
 
-            var sut = CreateService();
+            var sut = CreateFreshToken();
 
             var caller1 = sut.EnsureFreshTokenAsync(ConnectionId, CancellationToken.None);
             var caller2 = sut.EnsureFreshTokenAsync(ConnectionId, CancellationToken.None);
@@ -575,7 +575,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 .Returns(() => blocker.Task);
 
             var refreshOptions = new OAuthRefreshOptions(TimeSpan.FromMilliseconds(50));
-            var sut = CreateService(refreshOptions: refreshOptions);
+            var sut = CreateFreshToken(refreshOptions: refreshOptions);
 
             var holder = sut.EnsureFreshTokenAsync(ConnectionId, CancellationToken.None);
 
@@ -614,8 +614,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 .Setup(p => p.RefreshTokenAsync(It.IsAny<OAuthRefreshContext>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new OAuthTokens("plain-at-new", "plain-rt-new", timeProvider.GetUtcNow().AddHours(1)));
 
-            var loggerMock = new Mock<ILogger<OAuthService>>();
-            var sut = CreateService(logger: loggerMock.Object);
+            var loggerMock = new Mock<ILogger<FreshOAuthToken>>();
+            var sut = CreateFreshToken(logger: loggerMock.Object);
 
             await sut.EnsureFreshTokenAsync(ConnectionId, CancellationToken.None);
 
@@ -634,7 +634,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         {
             var credential = ArrangeRefreshFailureScenario(credentialId: 31, out _);
 
-            var sut = CreateService();
+            var sut = CreateFreshToken();
 
             await Assert.ThrowsAsync<OAuthRefreshFailedException>(
                 () => sut.EnsureFreshTokenAsync(ConnectionId, CancellationToken.None));
@@ -653,8 +653,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         {
             ArrangeRefreshFailureScenario(credentialId: 37, out _);
 
-            var loggerMock = new Mock<ILogger<OAuthService>>();
-            var sut = CreateService(logger: loggerMock.Object);
+            var loggerMock = new Mock<ILogger<FreshOAuthToken>>();
+            var sut = CreateFreshToken(logger: loggerMock.Object);
 
             await Assert.ThrowsAsync<OAuthRefreshFailedException>(
                 () => sut.EnsureFreshTokenAsync(ConnectionId, CancellationToken.None));
@@ -682,7 +682,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         {
             ArrangeRefreshFailureScenario(credentialId: 41, out var providerException);
 
-            var sut = CreateService();
+            var sut = CreateFreshToken();
 
             var thrown = await Assert.ThrowsAsync<OAuthRefreshFailedException>(
                 () => sut.EnsureFreshTokenAsync(ConnectionId, CancellationToken.None));
@@ -718,7 +718,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 .Setup(p => p.RefreshTokenAsync(It.IsAny<OAuthRefreshContext>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new OAuthTokens("plain-at-new", "plain-rt-new", timeProvider.GetUtcNow().AddHours(1)));
 
-            var token = await CreateService().EnsureFreshTokenAsync(ConnectionId, CancellationToken.None);
+            var token = await CreateFreshToken().EnsureFreshTokenAsync(ConnectionId, CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -739,7 +739,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 .ThrowsAsync(unreadable);
 
             var thrown = await Assert.ThrowsAsync<UnreadableSecretException>(
-                () => CreateService().EnsureFreshTokenAsync(ConnectionId, CancellationToken.None));
+                () => CreateFreshToken().EnsureFreshTokenAsync(ConnectionId, CancellationToken.None));
 
             using (Assert.EnterMultipleScope())
             {
@@ -759,7 +759,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
             accessorMock.SetupGet(a => a.HttpContext).Returns((HttpContext?)null);
 
             var thrown = await Assert.ThrowsAsync<InvalidOperationException>(
-                () => CreateService(accessorMock.Object).InitiateAsync(ConnectionId, CancellationToken.None));
+                () => CreateSignIn(accessorMock.Object).InitiateAsync(ConnectionId, CancellationToken.None));
 
             Assert.That(thrown!.Message, Does.Contain("Lighthouse:BaseUrl"));
         }
@@ -775,7 +775,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
             accessorMock.SetupGet(a => a.HttpContext).Returns(httpContext);
 
             var thrown = await Assert.ThrowsAsync<InvalidOperationException>(
-                () => CreateService(accessorMock.Object).InitiateAsync(ConnectionId, CancellationToken.None));
+                () => CreateSignIn(accessorMock.Object).InitiateAsync(ConnectionId, CancellationToken.None));
 
             Assert.That(thrown!.Message, Does.Contain("Lighthouse:BaseUrl"));
         }
@@ -820,7 +820,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         {
             using var identityProvider = new RequestCountingHandler();
             ArrangeRefreshThroughARealIdentityProvider(ARefreshTokenTheInstanceCannotRead(), identityProvider);
-            var sut = CreateService(cryptoService: ACryptoServiceHoldingOnlyTheActiveKey());
+            var sut = CreateFreshToken(cryptoService: ACryptoServiceHoldingOnlyTheActiveKey());
 
             await Assert.ThrowsAsync<UnreadableSecretException>(
                 () => sut.EnsureFreshTokenAsync(ConnectionId, CancellationToken.None));
@@ -833,7 +833,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         {
             using var identityProvider = new RequestCountingHandler();
             ArrangeRefreshThroughARealIdentityProvider(ARefreshTokenTheInstanceCannotRead(), identityProvider);
-            var sut = CreateService(cryptoService: ACryptoServiceHoldingOnlyTheActiveKey());
+            var sut = CreateFreshToken(cryptoService: ACryptoServiceHoldingOnlyTheActiveKey());
 
             var thrown = await Assert.ThrowsAsync<UnreadableSecretException>(
                 () => sut.EnsureFreshTokenAsync(ConnectionId, CancellationToken.None));
@@ -853,7 +853,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         {
             using var identityProvider = new RequestCountingHandler();
             var credential = ArrangeRefreshThroughARealIdentityProvider(ARefreshTokenTheInstanceCannotRead(), identityProvider);
-            var sut = CreateService(cryptoService: ACryptoServiceHoldingOnlyTheActiveKey());
+            var sut = CreateFreshToken(cryptoService: ACryptoServiceHoldingOnlyTheActiveKey());
 
             await Assert.ThrowsAsync<UnreadableSecretException>(
                 () => sut.EnsureFreshTokenAsync(ConnectionId, CancellationToken.None));
@@ -868,7 +868,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         {
             using var identityProvider = new RequestCountingHandler();
             var credential = ArrangeRefreshThroughARealIdentityProvider(AStoredValueTheInstanceCanRead("plain-rt-old"), identityProvider);
-            var sut = CreateService(cryptoService: ACryptoServiceHoldingOnlyTheActiveKey());
+            var sut = CreateFreshToken(cryptoService: ACryptoServiceHoldingOnlyTheActiveKey());
 
             var token = await sut.EnsureFreshTokenAsync(ConnectionId, CancellationToken.None);
 
@@ -962,22 +962,35 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
             }
         }
 
-        private OAuthService CreateService(
-            IHttpContextAccessor? httpContextAccessor = null,
+        private OAuthSignIn CreateSignIn(IHttpContextAccessor? httpContextAccessor = null)
+        {
+            return new OAuthSignIn(
+                providerRegistryMock.Object,
+                connectionReaderMock.Object,
+                cryptoServiceMock.Object,
+                stateTokenIssuerMock.Object,
+                new OAuthCallbackAddress(serviceConfigMock.Object, httpContextAccessor ?? Mock.Of<IHttpContextAccessor>()),
+                CreateStoredGrant(),
+                NullLogger<OAuthSignIn>.Instance);
+        }
+
+        private StoredOAuthGrant CreateStoredGrant()
+        {
+            return new StoredOAuthGrant(credentialRepositoryMock.Object, timeProvider, NullLogger<StoredOAuthGrant>.Instance);
+        }
+
+        private FreshOAuthToken CreateFreshToken(
             OAuthRefreshOptions? refreshOptions = null,
-            ILogger<OAuthService>? logger = null,
+            ILogger<FreshOAuthToken>? logger = null,
             ICryptoService? cryptoService = null)
         {
-            return new OAuthService(
+            return new FreshOAuthToken(
                 providerRegistryMock.Object,
                 connectionReaderMock.Object,
                 credentialRepositoryMock.Object,
                 cryptoService ?? cryptoServiceMock.Object,
-                stateTokenIssuerMock.Object,
-                serviceConfigMock.Object,
                 timeProvider,
-                logger ?? NullLogger<OAuthService>.Instance,
-                httpContextAccessor ?? Mock.Of<IHttpContextAccessor>(),
+                logger ?? NullLogger<FreshOAuthToken>.Instance,
                 refreshOptions ?? OAuthRefreshOptions.Default);
         }
 

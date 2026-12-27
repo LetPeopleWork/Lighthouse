@@ -6,12 +6,10 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.OAuth;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
-using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
 {
@@ -20,7 +18,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
     // Production wire-up: AzureDevOpsWorkTrackingConnector.ConvertAdoWorkItemToLighthouseWorkItemBase
     // fans out 8 concurrent ConvertAdoWorkItemToLighthouseWorkItem calls via SemaphoreSlim + Task.WhenAll;
     // each call walks GetClientAsync -> BuildVssCredentialsAsync -> OAuthBearerAuthStrategy.ApplyAsync ->
-    // OAuthService.EnsureFreshTokenAsync -> LoadValidCredentialOrThrow -> credentialRepository.GetByPredicate(...).
+    // FreshOAuthToken.EnsureFreshTokenAsync -> LoadValidCredentialOrThrow -> credentialRepository.GetByPredicate(...).
     // All N callers share the SAME scoped LighthouseAppContext, so EF Core's IConcurrencyDetector
     // fires on the second concurrent read. PAT auth never touches the DB at request time, hence works.
     // The single-flight refresh test passes because it uses Mock<IRepository<OAuthCredential>>
@@ -90,20 +88,14 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
             var credentialRepository = new OAuthCredentialStore(context);
 
             var providerRegistryMock = new Mock<IOAuthProviderRegistry>();
-            var stateTokenIssuerMock = new Mock<IOAuthStateTokenIssuer>();
-            var serviceConfigMock = new Mock<IServiceConfig>();
-            serviceConfigMock.SetupGet(c => c.BaseUrl).Returns("https://lighthouse.example.com");
 
-            var sut = new OAuthService(
+            var sut = new FreshOAuthToken(
                 providerRegistryMock.Object,
                 new ConnectionReader(connectionRepository),
                 credentialRepository,
                 cryptoServiceMock.Object,
-                stateTokenIssuerMock.Object,
-                serviceConfigMock.Object,
                 timeProvider,
-                NullLogger<OAuthService>.Instance,
-                Mock.Of<IHttpContextAccessor>(),
+                NullLogger<FreshOAuthToken>.Instance,
                 OAuthRefreshOptions.Default);
 
             var startGate = new ManualResetEventSlim(false);
@@ -129,7 +121,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
             catch (InvalidOperationException ex) when (ex.Message.Contains("second operation", StringComparison.OrdinalIgnoreCase))
             {
                 Assert.Fail(
-                    "OAuthService.EnsureFreshTokenAsync raced the shared LighthouseAppContext. " +
+                    "FreshOAuthToken.EnsureFreshTokenAsync raced the shared LighthouseAppContext. " +
                     "Concurrent callers must serialise their DB access (per-connection lock, " +
                     "DbContext factory, or pre-resolved auth header) before the parallel " +
                     "ConvertAdoWorkItemToLighthouseWorkItemBase fan-out can use OAuth credentials. " +
