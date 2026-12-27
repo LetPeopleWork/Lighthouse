@@ -20,6 +20,7 @@ import { Team } from "../../../models/Team/Team";
 import type { IWorkItem } from "../../../models/WorkItem";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
+import { BaseMetricsView } from "../../../tests/BaseMetricsViewOnService";
 import {
 	createHeldMetricsService,
 	type HeldMetricsService,
@@ -29,9 +30,13 @@ import {
 	createMockBlackoutPeriodService,
 	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
-import { BaseMetricsView } from "./BaseMetricsView";
 
 const { reportUsage } = vi.hoisted(() => ({ reportUsage: vi.fn() }));
+
+vi.mock(
+	"../../../services/Api/askGraphQl",
+	() => import("../../../tests/flowMetricsFromService"),
+);
 
 vi.mock("../../../services/UsageData/usageDataReporter", async (original) => ({
 	...(await original<

@@ -18,6 +18,11 @@ import type { ReactNode } from "react";
 import { MemoryRouter, useSearchParams } from "react-router";
 import { beforeEach, describe, expect, it, type Mock, vi } from "vitest";
 
+vi.mock(
+	"../../../services/Api/askGraphQl",
+	() => import("../../../tests/flowMetricsFromService"),
+);
+
 vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	useLicenseRestrictions: () => ({
 		canCreateTeam: true,
@@ -46,6 +51,7 @@ import type { IWorkItem, StateCategory } from "../../../models/WorkItem";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
+import { BaseMetricsView } from "../../../tests/BaseMetricsViewOnService";
 import {
 	createMockApiServiceContext,
 	createMockBlackoutPeriodService,
@@ -58,7 +64,6 @@ import type { AgeBandColumnDescriptor } from "../../../utils/charts/paceBands";
 import type { SleRiskColumnDescriptor } from "../../../utils/charts/sleRisk";
 import { formatLocalDate } from "../../../utils/date/localDate";
 import { fireAndForget } from "../../../utils/fireAndForget";
-import { BaseMetricsView } from "./BaseMetricsView";
 import { type CategoryKey, getWidgetsForCategory } from "./categoryMetadata";
 import { ItemSizeWord } from "./ItemSizeWord";
 

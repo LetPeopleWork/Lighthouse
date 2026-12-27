@@ -1,15 +1,19 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-	render as renderOnItsOwn,
-	screen,
-	waitFor,
-} from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { RunChartData } from "../../../../models/Metrics/RunChartData";
-import type { IWorkItem } from "../../../../models/WorkItem";
-import type { IMetricsService } from "../../../../services/Api/MetricsService";
-import ThroughputRunChartCard from "./ThroughputBody";
+import { COULD_NOT_LOAD_MESSAGE } from "../../../../pages/Common/MetricsView/WidgetShell";
+import { flowMetricsComeFrom } from "../../../../tests/flowMetricsFromService";
+import {
+	january,
+	leafUnit,
+	surroundings,
+} from "../../../../tests/flowMetricsHarness";
+import { MovedWidget } from "../../dashboard/MovedWidget";
+
+vi.mock(
+	"../../../../services/Api/askGraphQl",
+	() => import("../../../../tests/flowMetricsFromService"),
+);
 
 vi.mock("../../../../components/Common/Charts/BarRunChart", () => ({
 	default: ({
@@ -48,149 +52,88 @@ vi.mock("../../../../services/TerminologyContext", () => ({
 const rawData = new RunChartData({ 0: [], 1: [] }, 2, 5, []);
 const filteredData = new RunChartData({ 0: [], 1: [] }, 2, 3, []);
 
-const buildMockMetricsService = (): IMetricsService<IWorkItem> =>
-	({
-		getThroughput: vi.fn().mockResolvedValue(filteredData),
-	}) as unknown as IMetricsService<IWorkItem>;
+const service = { getThroughput: vi.fn() };
 
-let queryClient: QueryClient;
-
-const render = (ui: React.ReactElement) =>
-	renderOnItsOwn(
-		<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>,
+/** The chart as the Metrics tab draws it, once its first answer is there. */
+async function openTheChart(hasThroughputFilter = true) {
+	render(
+		<MovedWidget
+			widgetKey="throughput"
+			unit={{ ...leafUnit, itemsWord: "Work Items", hasThroughputFilter }}
+			range={january}
+			isCommitPending={false}
+			showTips
+			info={undefined}
+		/>,
+		{ wrapper: surroundings() },
 	);
+	await screen.findByTestId("bar-run-chart-Work Items Completed");
+}
 
-const buildProps = (
-	overrides: Partial<
-		React.ComponentProps<typeof ThroughputRunChartCard<IWorkItem>>
-	> = {},
-) => ({
-	owner: { ownerType: "team" as const, ownerId: 42, ownerUpdatedAt: 0 },
-	metricsService: buildMockMetricsService(),
-	startDate: new Date("2026-01-01"),
-	endDate: new Date("2026-01-31"),
-	rawData,
-	title: "Work Items Completed",
-	isPremium: true,
-	hasForecastFilter: true,
-	...overrides,
+const theFilteredCalls = () =>
+	service.getThroughput.mock.calls.filter(([, , , view]) => view);
+
+beforeEach(() => {
+	mockCanUsePremiumFeatures.mockReturnValue(true);
+	service.getThroughput.mockReset();
+	service.getThroughput.mockImplementation(async (_unit, _from, _to, view) =>
+		view ? filteredData : rawData,
+	);
+	flowMetricsComeFrom(service);
 });
 
-describe("ThroughputRunChartCard", () => {
-	beforeEach(() => {
-		mockCanUsePremiumFeatures.mockReturnValue(true);
-		queryClient = new QueryClient({
-			defaultOptions: { queries: { retry: false } },
-		});
-	});
+describe("The throughput chart in its frame", () => {
+	it("draws the unfiltered series and its total first", async () => {
+		await openTheChart();
 
-	it("renders BarRunChart with the raw data on first render", () => {
-		render(<ThroughputRunChartCard {...buildProps()} />);
-
-		expect(
-			screen.getByTestId("bar-run-chart-Work Items Completed"),
-		).toBeInTheDocument();
 		expect(screen.getByTestId("chart-total")).toHaveTextContent("5");
+		expect(screen.getByTestId("chart-shows-total")).toHaveTextContent("true");
 	});
 
-	it("renders the filter Switch when premium tenant has a forecast filter configured", () => {
-		render(<ThroughputRunChartCard {...buildProps()} />);
+	it("offers the filter where the unit has one and the license allows it", async () => {
+		await openTheChart();
+
 		expect(
-			screen.getByLabelText(/use filtered throughput/i),
+			screen.getByLabelText("Use filtered Throughput"),
 		).toBeInTheDocument();
 	});
 
-	it("hides the filter Switch when the team has no forecast filter", () => {
-		render(
-			<ThroughputRunChartCard {...buildProps({ hasForecastFilter: false })} />,
+	it.each([
+		["the unit has no filter", false, true],
+		["the license does not allow it", true, false],
+	])("offers no filter when %s", async (_why, hasFilter, isPremium) => {
+		mockCanUsePremiumFeatures.mockReturnValue(isPremium);
+
+		await openTheChart(hasFilter);
+
+		expect(screen.queryByLabelText("Use filtered Throughput")).toBeNull();
+	});
+
+	it("draws the filtered series once the reader turns the filter on", async () => {
+		await openTheChart();
+
+		fireEvent.click(screen.getByLabelText("Use filtered Throughput"));
+
+		await waitFor(() =>
+			expect(screen.getByTestId("chart-total")).toHaveTextContent("3"),
 		);
-		expect(
-			screen.queryByLabelText(/use filtered throughput/i),
-		).not.toBeInTheDocument();
+		expect(screen.getByLabelText("Use filtered Throughput")).toBeChecked();
+		expect(theFilteredCalls()).toEqual([
+			[7, new Date(2026, 0, 1), new Date(2026, 0, 10), "filtered"],
+		]);
 	});
 
-	it("fetches filtered throughput and switches display when toggle flips on", async () => {
-		const props = buildProps();
-		render(<ThroughputRunChartCard {...props} />);
-
-		await userEvent
-			.setup()
-			.click(screen.getByLabelText(/use filtered throughput/i));
-
-		await waitFor(() => {
-			expect(props.metricsService.getThroughput).toHaveBeenCalledWith(
-				42,
-				props.startDate,
-				props.endDate,
-				"filtered",
-			);
-		});
-
-		await waitFor(() => {
-			expect(screen.getByTestId("chart-total")).toHaveTextContent("3");
-		});
-	});
-
-	it("does not refetch filtered data when the user toggles back to raw and then on again", async () => {
-		const props = buildProps();
-		render(<ThroughputRunChartCard {...props} />);
-		const user = userEvent.setup();
-		const toggle = screen.getByLabelText(/use filtered throughput/i);
-
-		await user.click(toggle);
-		await waitFor(() => {
-			expect(props.metricsService.getThroughput).toHaveBeenCalledTimes(1);
-		});
-
-		await user.click(toggle);
-		await user.click(toggle);
-
-		expect(props.metricsService.getThroughput).toHaveBeenCalledTimes(1);
-	});
-});
-
-describe("ThroughputRunChartCard when the filtered series cannot be loaded", () => {
-	beforeEach(() => {
-		mockCanUsePremiumFeatures.mockReturnValue(true);
-		queryClient = new QueryClient({
-			defaultOptions: { queries: { retry: false } },
-		});
-	});
-
-	it("logs the failure and keeps showing the unfiltered series", async () => {
+	it("keeps the unfiltered series when the filtered one cannot be loaded", async () => {
 		const consoleError = vi
 			.spyOn(console, "error")
 			.mockImplementation(() => {});
-		const failure = new Error("filtered throughput failed");
-		const props = buildProps();
-		vi.mocked(props.metricsService.getThroughput).mockRejectedValue(failure);
-		render(<ThroughputRunChartCard {...props} />);
+		await openTheChart();
+		service.getThroughput.mockRejectedValue(new Error("filtered failed"));
 
-		await userEvent
-			.setup()
-			.click(screen.getByLabelText(/use filtered throughput/i));
+		fireEvent.click(screen.getByLabelText("Use filtered Throughput"));
 
-		await waitFor(() => {
-			expect(consoleError).toHaveBeenCalledWith(
-				"Error fetching filtered throughput:",
-				failure,
-			);
-		});
+		expect(await screen.findByText(COULD_NOT_LOAD_MESSAGE)).toBeVisible();
 		expect(screen.getByTestId("chart-total")).toHaveTextContent("5");
 		consoleError.mockRestore();
-	});
-});
-
-describe("ThroughputRunChartCard's total", () => {
-	beforeEach(() => {
-		queryClient = new QueryClient({
-			defaultOptions: { queries: { retry: false } },
-		});
-	});
-
-	it("asks the run chart to show the total it counts", () => {
-		render(<ThroughputRunChartCard {...buildProps()} />);
-
-		expect(screen.getByTestId("chart-shows-total")).toHaveTextContent("true");
 	});
 });

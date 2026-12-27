@@ -28,8 +28,6 @@ export const metricsFetchKeys = [
 	"featureSizePercentilesInfo",
 	"estimationVsCycleTime",
 	"arrivals",
-	"throughputInfo",
-	"arrivalsInfo",
 	"wipOverviewInfo",
 	"totalWorkItemAgeInfo",
 	"predictabilityScoreInfo",

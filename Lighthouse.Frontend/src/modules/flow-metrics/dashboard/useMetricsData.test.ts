@@ -15,12 +15,16 @@ import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { IPerStatePercentileValues } from "../../../models/PerStatePercentileValues";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import { getFetchKeysForCategories } from "../../../pages/Common/MetricsView/categoryMetadata";
+import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type {
 	IProjectMetricsService,
 	ITeamMetricsService,
 } from "../../../services/Api/MetricsService";
+import { flowMetricsComeFrom } from "../../../tests/flowMetricsFromService";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { useMetricsData } from "./useMetricsData";
+
+const LEAF_LEVEL = 1;
 
 const mockBlackoutPeriodService = {
 	getAll: vi.fn(),
@@ -33,13 +37,10 @@ const mockApiServiceContext = createMockApiServiceContext({
 	blackoutPeriodService: mockBlackoutPeriodService,
 });
 
-vi.mock("react", async () => {
-	const actual = await vi.importActual("react");
-	return {
-		...actual,
-		useContext: () => mockApiServiceContext,
-	};
-});
+vi.mock(
+	"../../../services/Api/askGraphQl",
+	() => import("../../../tests/flowMetricsFromService"),
+);
 
 vi.mock("../../../services/TerminologyContext", () => ({
 	useTerminology: () => ({
@@ -51,7 +52,7 @@ vi.mock("../../../services/TerminologyContext", () => ({
 }));
 
 function createMockTeamMetricsService(): ITeamMetricsService {
-	return {
+	const service = {
 		getThroughput: vi.fn().mockResolvedValue(new RunChartData({}, 30, 0)),
 		getWorkInProgressOverTime: vi
 			.fn()
@@ -145,6 +146,8 @@ function createMockTeamMetricsService(): ITeamMetricsService {
 		getPercentilesOverTime: vi.fn().mockResolvedValue([]),
 		getProcessBehaviorOverTime: vi.fn().mockResolvedValue([]),
 	};
+	flowMetricsComeFrom(service);
+	return service;
 }
 
 // A Portfolio's service shares most of its questions with a Team's, but never asks which Features
@@ -211,7 +214,11 @@ function renderHook<Result, Props>(
 ) {
 	return renderHookWithoutQueries(render, {
 		wrapper: ({ children }: { children: ReactNode }) =>
-			createElement(QueryClientProvider, { client: queryClient }, children),
+			createElement(
+				ApiServiceContext.Provider,
+				{ value: mockApiServiceContext },
+				createElement(QueryClientProvider, { client: queryClient }, children),
+			),
 		...options,
 	});
 }
@@ -261,7 +268,7 @@ describe("useMetricsData", () => {
 			const service = createMockTeamMetricsService();
 
 			const { rerender } = renderHook(
-				({ from, to }) => useMetricsData(entity, service, from, to),
+				({ from, to }) => useMetricsData(entity, LEAF_LEVEL, service, from, to),
 				{ initialProps: { from: startDate, to: endDate } },
 			);
 
@@ -283,7 +290,9 @@ describe("useMetricsData", () => {
 			const entity = createMockEntity();
 			const service = createMockTeamMetricsService();
 
-			renderHook(() => useMetricsData(entity, service, startDate, endDate));
+			renderHook(() =>
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
+			);
 
 			await waitFor(() => {
 				expect(service.getSleRisk).toHaveBeenCalledWith(entity.id);
@@ -300,7 +309,7 @@ describe("useMetricsData", () => {
 
 			const { rerender } = renderHook(
 				({ owner }: { owner: IFeatureOwner }) =>
-					useMetricsData(owner, service, startDate, endDate),
+					useMetricsData(owner, LEAF_LEVEL, service, startDate, endDate),
 				{
 					initialProps: { owner: createMockEntity({ lastUpdated: updatedAt }) },
 				},
@@ -331,7 +340,7 @@ describe("useMetricsData", () => {
 
 			const { rerender } = renderHook(
 				({ owner }: { owner: IFeatureOwner }) =>
-					useMetricsData(owner, service, startDate, endDate),
+					useMetricsData(owner, LEAF_LEVEL, service, startDate, endDate),
 				{
 					initialProps: { owner: createMockEntity({ lastUpdated: updatedAt }) },
 				},
@@ -355,7 +364,9 @@ describe("useMetricsData", () => {
 			const entity = createMockEntity();
 			const service = createMockTeamMetricsService();
 
-			renderHook(() => useMetricsData(entity, service, startDate, endDate));
+			renderHook(() =>
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
+			);
 
 			await waitFor(() => {
 				expect(service.getThroughput).toHaveBeenCalledWith(
@@ -407,7 +418,9 @@ describe("useMetricsData", () => {
 			const entity = createMockEntity();
 			const service = createMockTeamMetricsService();
 
-			renderHook(() => useMetricsData(entity, service, startDate, endDate));
+			renderHook(() =>
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
+			);
 
 			await waitFor(() => {
 				expect(service.getThroughputPbc).toHaveBeenCalledWith(
@@ -448,7 +461,7 @@ describe("useMetricsData", () => {
 			mockBlackoutPeriodService.getAll.mockResolvedValue(blackouts);
 
 			const { result } = renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate),
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			await waitFor(() => {
@@ -463,11 +476,14 @@ describe("useMetricsData", () => {
 			vi.mocked(service.getThroughput).mockResolvedValue(throughput);
 
 			const { result } = renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate),
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			await waitFor(() => {
-				expect(result.current.throughputData).toEqual(throughput);
+				expect(result.current.throughputData).toMatchObject({
+					history: 30,
+					total: 15,
+				});
 			});
 		});
 
@@ -477,7 +493,7 @@ describe("useMetricsData", () => {
 			vi.mocked(service.getTotalWorkItemAge).mockResolvedValue(99);
 
 			const { result } = renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate),
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			await waitFor(() => {
@@ -502,7 +518,7 @@ describe("useMetricsData", () => {
 			);
 
 			const { result } = renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate),
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			await waitFor(() => {
@@ -533,7 +549,9 @@ describe("useMetricsData", () => {
 			const entity = createMockEntity();
 			const service = createMockTeamMetricsService();
 
-			renderHook(() => useMetricsData(entity, service, startDate, endDate));
+			renderHook(() =>
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
+			);
 
 			await waitFor(() => {
 				expect(service.getWorkItemAgePercentiles).toHaveBeenCalledTimes(2);
@@ -568,7 +586,7 @@ describe("useMetricsData", () => {
 				.mockResolvedValueOnce(previous);
 
 			const { result } = renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate),
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			await waitFor(() => {
@@ -612,7 +630,7 @@ describe("useMetricsData", () => {
 			);
 
 			const { result } = renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate),
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			await waitFor(() => {
@@ -633,7 +651,9 @@ describe("useMetricsData", () => {
 			const entity = createMockEntity();
 			const service = createMockProjectMetricsService();
 
-			renderHook(() => useMetricsData(entity, service, startDate, endDate));
+			renderHook(() =>
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
+			);
 
 			await waitFor(() => {
 				expect(service.getSizePercentiles).toHaveBeenCalledWith(
@@ -681,7 +701,9 @@ describe("useMetricsData", () => {
 				]),
 			);
 
-			renderHook(() => useMetricsData(entity, service, startDate, endDate));
+			renderHook(() =>
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
+			);
 
 			await waitFor(() => {
 				expect(asked.getAllFeaturesForSizeChart).toHaveBeenCalled();
@@ -703,7 +725,7 @@ describe("useMetricsData", () => {
 			vi.mocked(service.getSizePercentiles).mockResolvedValue(sizePercentiles);
 
 			const { result } = renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate),
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			await waitFor(() => {
@@ -733,6 +755,7 @@ describe("useMetricsData", () => {
 			renderHook(() =>
 				useMetricsData(
 					entity,
+					LEAF_LEVEL,
 					incompleteService as unknown as IProjectMetricsService,
 					startDate,
 					endDate,
@@ -742,6 +765,7 @@ describe("useMetricsData", () => {
 			renderHook(() =>
 				useMetricsData(
 					entity,
+					LEAF_LEVEL,
 					completeService,
 					startDate,
 					endDate,
@@ -803,6 +827,7 @@ describe("useMetricsData", () => {
 				renderHook(() =>
 					useMetricsData(
 						entity,
+						LEAF_LEVEL,
 						incompleteService as unknown as IProjectMetricsService,
 						startDate,
 						endDate,
@@ -849,6 +874,7 @@ describe("useMetricsData", () => {
 			renderHook(() =>
 				useMetricsData(
 					entity,
+					LEAF_LEVEL,
 					serviceWithoutFeaturesWorkedOn as unknown as ITeamMetricsService,
 					startDate,
 					endDate,
@@ -858,6 +884,7 @@ describe("useMetricsData", () => {
 			renderHook(() =>
 				useMetricsData(
 					entity,
+					LEAF_LEVEL,
 					completeService,
 					startDate,
 					endDate,
@@ -885,7 +912,7 @@ describe("useMetricsData", () => {
 			const service = createMockTeamMetricsService();
 
 			const { result } = renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate),
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			await waitFor(() => {
@@ -904,7 +931,7 @@ describe("useMetricsData", () => {
 			const service = createMockTeamMetricsService();
 
 			const { result } = renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate),
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			await waitFor(() => {
@@ -922,7 +949,7 @@ describe("useMetricsData", () => {
 			const service = createMockTeamMetricsService();
 
 			const { result } = renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate),
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			await waitFor(() => {
@@ -942,7 +969,7 @@ describe("useMetricsData", () => {
 			const service = createMockProjectMetricsService();
 
 			const { result } = renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate),
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			await waitFor(() => {
@@ -961,7 +988,7 @@ describe("useMetricsData", () => {
 			const service = createMockProjectMetricsService();
 
 			const { result } = renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate),
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			await waitFor(() => {
@@ -976,7 +1003,7 @@ describe("useMetricsData", () => {
 			const service = createMockTeamMetricsService();
 
 			const { result } = renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate),
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			await waitFor(() => {
@@ -996,7 +1023,7 @@ describe("useMetricsData", () => {
 			);
 
 			const { result } = renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate),
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			await waitFor(() => {
@@ -1017,7 +1044,7 @@ describe("useMetricsData", () => {
 				.mockImplementation(() => {});
 
 			const { result } = renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate),
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			await waitFor(() => {
@@ -1039,7 +1066,7 @@ describe("useMetricsData", () => {
 				.mockImplementation(() => {});
 
 			const { result } = renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate),
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			await waitFor(() => {
@@ -1062,7 +1089,7 @@ describe("useMetricsData", () => {
 			);
 
 			const { result } = renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate),
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			await waitFor(() => {
@@ -1087,7 +1114,9 @@ describe("useMetricsData", () => {
 			const entity = createMockEntity();
 			const service = createMockTeamMetricsService();
 
-			renderHook(() => useMetricsData(entity, service, startDate, endDate));
+			renderHook(() =>
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
+			);
 
 			await waitFor(() => {
 				expect(service.getBlockedCountHistory).toHaveBeenCalled();
@@ -1120,7 +1149,7 @@ describe("useMetricsData", () => {
 				.mockImplementation(() => {});
 
 			const { result } = renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate),
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			await waitFor(() => {
@@ -1156,6 +1185,7 @@ describe("useMetricsData", () => {
 			renderHook(() =>
 				useMetricsData(
 					entity,
+					LEAF_LEVEL,
 					service,
 					startDate,
 					endDate,
@@ -1190,7 +1220,7 @@ describe("useMetricsData", () => {
 
 			const { rerender } = renderHook(
 				({ keys }: { keys: ReadonlySet<MetricsFetchKey> }) =>
-					useMetricsData(entity, service, startDate, endDate, keys),
+					useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate, keys),
 				{ initialProps: { keys: activeKeys("throughput", "arrivals") } },
 			);
 
@@ -1213,7 +1243,7 @@ describe("useMetricsData", () => {
 
 			const { rerender } = renderHook(
 				({ keys }: { keys: ReadonlySet<MetricsFetchKey> }) =>
-					useMetricsData(entity, service, startDate, endDate, keys),
+					useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate, keys),
 				{ initialProps: { keys: activeKeys("throughput") } },
 			);
 
@@ -1240,7 +1270,9 @@ describe("useMetricsData", () => {
 			const entity = createMockEntity();
 			const service = createMockTeamMetricsService();
 
-			renderHook(() => useMetricsData(entity, service, startDate, endDate));
+			renderHook(() =>
+				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
+			);
 
 			await waitFor(() => {
 				expect(service.getThroughput).toHaveBeenCalledTimes(1);
@@ -1261,6 +1293,7 @@ describe("useMetricsData", () => {
 			renderHook(() =>
 				useMetricsData(
 					entity,
+					LEAF_LEVEL,
 					service,
 					startDate,
 					endDate,
@@ -1286,6 +1319,7 @@ describe("useMetricsData", () => {
 			renderHook(() =>
 				useMetricsData(
 					entity,
+					LEAF_LEVEL,
 					service,
 					startDate,
 					endDate,
@@ -1308,6 +1342,7 @@ describe("useMetricsData", () => {
 			renderHook(() =>
 				useMetricsData(
 					entity,
+					LEAF_LEVEL,
 					service,
 					startDate,
 					endDate,
@@ -1339,6 +1374,7 @@ describe("useMetricsData", () => {
 			renderHook(() =>
 				useMetricsData(
 					entity,
+					LEAF_LEVEL,
 					service,
 					startDate,
 					endDate,
@@ -1363,6 +1399,7 @@ describe("useMetricsData", () => {
 			renderHook(() =>
 				useMetricsData(
 					entity,
+					LEAF_LEVEL,
 					service,
 					startDate,
 					endDate,
@@ -1387,6 +1424,7 @@ describe("useMetricsData", () => {
 			renderHook(() =>
 				useMetricsData(
 					entity,
+					LEAF_LEVEL,
 					service,
 					startDate,
 					endDate,
@@ -1409,6 +1447,7 @@ describe("useMetricsData", () => {
 			renderHook(() =>
 				useMetricsData(
 					entity,
+					LEAF_LEVEL,
 					service,
 					startDate,
 					endDate,
@@ -1433,6 +1472,7 @@ describe("useMetricsData", () => {
 			renderHook(() =>
 				useMetricsData(
 					entity,
+					LEAF_LEVEL,
 					service,
 					startDate,
 					endDate,
@@ -1458,6 +1498,7 @@ describe("useMetricsData", () => {
 				({ end }: { end: Date }) =>
 					useMetricsData(
 						entity,
+						LEAF_LEVEL,
 						service,
 						startDate,
 						end,
@@ -1489,6 +1530,7 @@ describe("useMetricsData", () => {
 			renderHook(() =>
 				useMetricsData(
 					entity,
+					LEAF_LEVEL,
 					service,
 					startDate,
 					endDate,
@@ -1497,7 +1539,7 @@ describe("useMetricsData", () => {
 			);
 
 			await waitFor(() => {
-				expect(service.getThroughput).toHaveBeenCalledTimes(1);
+				expect(service.getTotalWorkItemAge).toHaveBeenCalledTimes(1);
 			});
 
 			// Measured baseline before the gate: 29 calls from this hook alone (RCA §1.1). The
@@ -1508,9 +1550,9 @@ describe("useMetricsData", () => {
 				countServiceCalls(mockBlackoutPeriodService);
 			// The WIP card says how many of its items are at risk, and a Team's Flow Overview shows
 			// Feature Size Percentiles, which asks for the Team's Feature sizes, its size percentiles
-			// and its percentiles info, and the Within SLE share is one more read. The number only
-			// moves for a reason stated here.
-			expect(total).toBe(24);
+			// and its percentiles info, and the Within SLE share is one more read. The throughput and arrivals tiles ask for their own four
+			// answers. The number only moves for a reason stated here.
+			expect(total).toBe(20);
 		});
 
 		/**
@@ -1532,11 +1574,19 @@ describe("useMetricsData", () => {
 			const controlService = createMockTeamMetricsService();
 
 			renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate, activeKeys()),
+				useMetricsData(
+					entity,
+					LEAF_LEVEL,
+					service,
+					startDate,
+					endDate,
+					activeKeys(),
+				),
 			);
 			renderHook(() =>
 				useMetricsData(
 					entity,
+					LEAF_LEVEL,
 					controlService,
 					startDate,
 					endDate,
@@ -1578,6 +1628,7 @@ describe("useMetricsData", () => {
 				({ owner }: { owner: IFeatureOwner }) =>
 					useMetricsData(
 						owner,
+						LEAF_LEVEL,
 						service,
 						startDate,
 						endDate,
@@ -1586,7 +1637,7 @@ describe("useMetricsData", () => {
 				{ initialProps: { owner: firstTeam } },
 			);
 			await waitFor(() => {
-				expect(result.current.throughputData).toBe(firstTeamsThroughput);
+				expect(result.current.throughputData?.total).toBe(11);
 			});
 
 			rerender({ owner: secondTeam });
@@ -1640,8 +1691,6 @@ describe("useMetricsData while its requests are on their way", () => {
 		"flowEfficiency",
 		"estimationVsCycleTime",
 		"arrivals",
-		"throughputInfo",
-		"arrivalsInfo",
 		"wipOverviewInfo",
 		"totalWorkItemAgeInfo",
 		"predictabilityScoreInfo",
@@ -1661,7 +1710,7 @@ describe("useMetricsData while its requests are on their way", () => {
 			const team = createMockEntity();
 
 			const { result } = renderHook(() =>
-				useMetricsData(team, service, startDate, endDate),
+				useMetricsData(team, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			expect(result.current.fetchStates[fetchKey]).toEqual({
@@ -1678,7 +1727,7 @@ describe("useMetricsData while its requests are on their way", () => {
 			const portfolio = createMockPortfolioEntity();
 
 			const { result } = renderHook(() =>
-				useMetricsData(portfolio, service, startDate, endDate),
+				useMetricsData(portfolio, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			expect(result.current.fetchStates[fetchKey]).toEqual({
@@ -1701,7 +1750,7 @@ describe("useMetricsData when a request fails", () => {
 	type Failing = {
 		readonly method: string;
 		readonly owner: "team" | "portfolio";
-		readonly choices?: Parameters<typeof useMetricsData>[5];
+		readonly choices?: Parameters<typeof useMetricsData>[6];
 	};
 
 	// The terminology mock above answers every term with its own key.
@@ -1770,14 +1819,6 @@ describe("useMetricsData when a request fails", () => {
 			{ method: "getEstimationVsCycleTimeData", owner: "team" },
 		],
 		[
-			"Error fetching throughput info:",
-			{ method: "getThroughputInfo", owner: "team" },
-		],
-		[
-			"Error fetching arrivals info:",
-			{ method: "getArrivalsInfo", owner: "team" },
-		],
-		[
 			"Error fetching WIP overview info:",
 			{ method: "getWipOverviewInfo", owner: "team" },
 		],
@@ -1837,7 +1878,15 @@ describe("useMetricsData when a request fails", () => {
 				owner === "team" ? createMockEntity() : createMockPortfolioEntity();
 
 			renderHook(() =>
-				useMetricsData(entity, service, startDate, endDate, undefined, choices),
+				useMetricsData(
+					entity,
+					LEAF_LEVEL,
+					service,
+					startDate,
+					endDate,
+					undefined,
+					choices,
+				),
 			);
 
 			await waitFor(() => {
@@ -1859,7 +1908,7 @@ describe("useMetricsData when a request fails", () => {
 		const service = createMockTeamMetricsService();
 
 		const { result } = renderHook(() =>
-			useMetricsData(team, service, startDate, endDate),
+			useMetricsData(team, LEAF_LEVEL, service, startDate, endDate),
 		);
 
 		await waitFor(() => {

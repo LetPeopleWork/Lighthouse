@@ -24,6 +24,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { actAndSettle } from "../../../tests/actAndSettle";
+import { BaseMetricsView } from "../../../tests/BaseMetricsViewOnService";
 import {
 	createHeldMetricsService,
 	type HeldMetricsService,
@@ -36,7 +37,6 @@ import {
 	createMockBlackoutPeriodService,
 	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
-import { BaseMetricsView } from "./BaseMetricsView";
 import {
 	type CategoryKey,
 	getCategories,
@@ -47,6 +47,11 @@ import {
 import type { DateWindowPreset } from "./dateWindow";
 import { COULD_NOT_LOAD_MESSAGE } from "./WidgetShell";
 import type { WidgetStatus } from "./widgetStatus";
+
+vi.mock(
+	"../../../services/Api/askGraphQl",
+	() => import("../../../tests/flowMetricsFromService"),
+);
 
 vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	useLicenseRestrictions: () => ({
@@ -807,7 +812,9 @@ describe("a team's chart whose data cannot be loaded", () => {
 		await everythingAsked({ except: "getThroughput" });
 
 		const showsThroughput = (widgetKey: string) =>
-			(getFetchRequirementsForWidget(widgetKey) ?? []).includes("throughput");
+			(getFetchRequirementsForWidget(widgetKey) ?? []).includes("throughput") ||
+			widgetKey === "throughput" ||
+			widgetKey === "arrivals";
 		expectEveryChartToRead(
 			framedBeforeAnyData("flow-metrics", "team").filter(
 				(key) => !showsThroughput(key),
@@ -952,8 +959,12 @@ describe("every chart request on the dashboard", () => {
 			for (const query of queries) {
 				expect(query.options.retry).toBe(false);
 				expect(query.options.gcTime).toBe(0);
+				// Throughput and arrivals are asked again only for another unit or range, which is another key.
+				const staysFresh = query.queryKey[0] === "flowMetrics";
 				for (const observer of query.observers) {
-					expect(observer.options.staleTime).toBe(0);
+					expect(observer.options.staleTime).toBe(
+						staysFresh ? Number.POSITIVE_INFINITY : 0,
+					);
 					expect(observer.options.refetchOnWindowFocus).toBe(false);
 					expect(observer.options.refetchOnReconnect).toBe(false);
 				}
@@ -1159,7 +1170,7 @@ describe("filters inside a chart", () => {
 		);
 	});
 
-	it("the filtered Throughput request is filed under the owner's kind as well as its id and update moment", async () => {
+	it("the filtered Throughput request is filed under the unit's level as well as its number and update moment", async () => {
 		const queryClient = new QueryClient({
 			defaultOptions: { queries: { retry: false } },
 		});
@@ -1176,12 +1187,12 @@ describe("filters inside a chart", () => {
 			.map((query) => query.queryKey[2])
 			.find(
 				(request) =>
-					(request as { view?: string } | undefined)?.view === "filtered",
+					(request as { view?: string } | undefined)?.view === "FILTERED",
 			);
 		expect(filteredRequest).toMatchObject({
-			ownerType: "team",
-			ownerId: team.id,
-			ownerUpdatedAt: new Date(team.lastUpdated).getTime(),
+			level: 1,
+			number: team.id,
+			unitUpdatedAt: new Date(team.lastUpdated).getTime(),
 		});
 	});
 

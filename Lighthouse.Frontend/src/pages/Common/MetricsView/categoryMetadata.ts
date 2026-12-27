@@ -211,8 +211,8 @@ const workItemLookupSources: readonly MetricsFetchKey[] = [
  * Omitting one blanks a chip or empties a drill-in table on the default view,
  * which is why `categoryMetadata.test.ts` asserts every widget in every category has an entry.
  *
- * An empty entry is legitimate only for a widget that owns its own fetch lifecycle
- * (`percentilesOverTime`, `pbcOverTime`, `withinSleOverTime`); the test pins that exception list.
+ * An empty entry is legitimate only for a widget that asks for its own data: the charts over time of
+ * Predictability, and the throughput and arrivals widgets. The test pins that exception list.
  */
 const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 	// --- flow-overview ---------------------------------------------------------------------
@@ -245,9 +245,8 @@ const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 	withinSle: ["withinSleInfo"],
 	// RAG reads agingItems, derived from inProgressItems
 	workItemAgePercentiles: ["workItemAgePercentiles", "inProgressItems"],
-	// RAG reads startedTotal/closedTotal, sourced from throughput and arrivals
-	totalThroughput: ["throughputInfo", "throughput", "arrivals"],
-	totalArrivals: ["arrivalsInfo", "arrivals", "throughput"],
+	totalThroughput: [],
+	totalArrivals: [],
 	// RAG needs sizePercentileValues + active feature sizes
 	featureSizePercentiles: ["featureSizePercentilesInfo", "featureSizeData"],
 
@@ -261,11 +260,11 @@ const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 		// The View Data dialog behind this widget carries the risk column
 		"sleRisk",
 	],
-	throughput: ["throughput"],
+	throughput: [],
 	wipOverTime: ["wipOverTime"],
 	// RAG reads the total-age PBC's first and last points
 	totalWorkItemAgeOverTime: ["wipOverTime", "pbcCore"],
-	arrivals: ["arrivals", "throughput"],
+	arrivals: [],
 	stacked: ["throughput", "arrivals", "wipOverTime"],
 	// deriveLoadBalanceMatrixData reads WIP + total age + both core PBCs
 	loadBalanceMatrix: ["inProgressItems", "totalWorkItemAge", "pbcCore"],

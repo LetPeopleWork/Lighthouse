@@ -16,8 +16,14 @@ import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import { getMetricsFetchKeys } from "../../../pages/Common/MetricsView/categoryMetadata";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
+import { flowMetricsComeFrom } from "../../../tests/flowMetricsFromService";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { useMetricsData } from "./useMetricsData";
+
+vi.mock(
+	"../../../services/Api/askGraphQl",
+	() => import("../../../tests/flowMetricsFromService"),
+);
 
 // A service is told apart by the methods it has, so a fake is just its method names.
 function serviceWith(...methods: string[]): object {
@@ -415,8 +421,6 @@ describe("The metrics view's requests", () => {
 			"getSizePercentiles",
 			"getAllFeaturesForSizeChart",
 			"getEstimationVsCycleTimeData",
-			"getThroughputInfo",
-			"getArrivalsInfo",
 			"getWipOverviewInfo",
 			"getTotalWorkItemAgeInfo",
 			"getPredictabilityScoreInfo",
@@ -432,6 +436,7 @@ describe("The metrics view's requests", () => {
 		const service = Object.fromEntries(
 			methods.map((method) => [method, recording(method, [])]),
 		) as unknown as IMetricsService<never>;
+		flowMetricsComeFrom(service);
 		const blackoutPeriodService = {
 			getAll: recording<IBlackoutPeriod[]>("getAllBlackoutPeriods", []),
 			create: vi.fn(),
@@ -455,6 +460,7 @@ describe("The metrics view's requests", () => {
 						serviceLevelExpectationRange: 0,
 						systemWIPLimit: 0,
 					},
+					1,
 					service,
 					new Date(2024, 0, 1),
 					new Date(2024, 5, 30),
@@ -493,8 +499,6 @@ describe("The metrics view's requests", () => {
 			"getAllFeaturesForSizeChart",
 			"getFeatureSizePercentilesInfo",
 			"getEstimationVsCycleTimeData",
-			"getThroughputInfo",
-			"getArrivalsInfo",
 			"getWipOverviewInfo",
 			"getTotalWorkItemAgeInfo",
 			"getPredictabilityScoreInfo",

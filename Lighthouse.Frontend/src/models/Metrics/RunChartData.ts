@@ -33,4 +33,10 @@ export class RunChartData implements IRunChartData {
 
 		return this.workItemsPerUnitOfTime[day].length;
 	}
+
+	valuesPerDay(): number[] {
+		return Array.from({ length: this.history }, (_, day) =>
+			this.getValueOnDay(day),
+		);
+	}
 }

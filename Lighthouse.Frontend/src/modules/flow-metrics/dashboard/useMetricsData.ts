@@ -28,12 +28,10 @@ import type { IEstimationVsCycleTimeResponse } from "../../../models/Metrics/Est
 import type { IFeatureSizeEstimationResponse } from "../../../models/Metrics/FeatureSizeEstimationData";
 import type { IFlowEfficiencyInfo } from "../../../models/Metrics/FlowEfficiencyInfo";
 import type {
-	IArrivalsInfo,
 	ICycleTimePercentilesInfo,
 	IFeatureSizePercentilesInfo,
 	IFeaturesWorkedOnInfo,
 	IPredictabilityScoreInfo,
-	IThroughputInfo,
 	ITotalWorkItemAgeInfo,
 	IWipOverviewInfo,
 } from "../../../models/Metrics/InfoWidgetData";
@@ -60,6 +58,10 @@ import type {
 } from "../../../services/Api/MetricsService";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { formatLocalDate } from "../../../utils/date/localDate";
+import { arrivalsRead } from "../reads/arrivalsRead";
+import type { UnitAsked } from "../reads/metricRead";
+import { throughputRead } from "../reads/throughputRead";
+import { useMetricRead } from "../reads/useMetricRead";
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -114,8 +116,6 @@ export interface MetricsData<T> {
 	totalWorkItemAge: number | null;
 	arrivalsData: RunChartData | null;
 	arrivalsPbcData: ProcessBehaviourChartData | null;
-	throughputInfo: IThroughputInfo | null;
-	arrivalsInfo: IArrivalsInfo | null;
 	featureSizePercentilesInfo: IFeatureSizePercentilesInfo | null;
 	wipOverviewInfo: IWipOverviewInfo | null;
 	featuresWorkedOnInfo: IFeaturesWorkedOnInfo | null;
@@ -147,6 +147,7 @@ export function useMetricsData<
 	E extends IFeatureOwner,
 >(
 	entity: E,
+	level: number,
 	metricsService: IMetricsService<T>,
 	startDate: Date,
 	endDate: Date,
@@ -191,6 +192,11 @@ export function useMetricsData<
 		from: formatLocalDate(startDate),
 		to: formatLocalDate(endDate),
 	};
+	const unit: UnitAsked = {
+		level,
+		number: owner.ownerId,
+		updatedAt: owner.ownerUpdatedAt,
+	};
 	const asOfEnd: AsOfRequest = { ...owner, asOf: selectedWindow.to };
 
 	const blackoutPeriods = useMetricsQuery(
@@ -218,13 +224,11 @@ export function useMetricsData<
 		"Error fetching total work item age:",
 	);
 
-	const throughput = useMetricsQuery(
-		"getThroughput",
+	const throughput = useMetricRead(
+		throughputRead,
+		unit,
 		selectedWindow,
-		({ ownerId, from, to }) =>
-			metricsService.getThroughput(ownerId, dayOf(from), dayOf(to)),
 		isAsked("throughput"),
-		"Error getting throughput:",
 	);
 
 	const inProgressItems = useMetricsQuery(
@@ -393,13 +397,11 @@ export function useMetricsData<
 		"Error fetching cumulative state time for the chosen stretch:",
 	);
 
-	const arrivals = useMetricsQuery(
-		"getArrivals",
+	const arrivals = useMetricRead(
+		arrivalsRead,
+		unit,
 		selectedWindow,
-		({ ownerId, from, to }) =>
-			metricsService.getArrivals(ownerId, dayOf(from), dayOf(to)),
 		isAsked("arrivals"),
-		"Error fetching arrivals data:",
 	);
 
 	// The blocked trend looks for its baseline the day before the window starts, while the backend
@@ -556,24 +558,6 @@ export function useMetricsData<
 		"Error fetching estimation vs cycle time data:",
 	);
 
-	const throughputInfo = useMetricsQuery(
-		"getThroughputInfo",
-		selectedWindow,
-		({ ownerId, from, to }) =>
-			metricsService.getThroughputInfo(ownerId, dayOf(from), dayOf(to)),
-		isAsked("throughputInfo"),
-		"Error fetching throughput info:",
-	);
-
-	const arrivalsInfo = useMetricsQuery(
-		"getArrivalsInfo",
-		selectedWindow,
-		({ ownerId, from, to }) =>
-			metricsService.getArrivalsInfo(ownerId, dayOf(from), dayOf(to)),
-		isAsked("arrivalsInfo"),
-		"Error fetching arrivals info:",
-	);
-
 	const wipOverviewInfo = useMetricsQuery(
 		"getWipOverviewInfo",
 		selectedWindow,
@@ -704,8 +688,6 @@ export function useMetricsData<
 		featureSizeEstimation: [featureSizeEstimation.progress],
 		featureSizePercentilesInfo: [featureSizePercentilesInfo.progress],
 		estimationVsCycleTime: [estimationVsCycleTime.progress],
-		throughputInfo: [throughputInfo.progress],
-		arrivalsInfo: [arrivalsInfo.progress],
 		wipOverviewInfo: [wipOverviewInfo.progress],
 		totalWorkItemAgeInfo: [totalWorkItemAgeInfo.progress],
 		predictabilityScoreInfo: [predictabilityScoreInfo.progress],
@@ -768,8 +750,6 @@ export function useMetricsData<
 		totalWorkItemAge: totalWorkItemAge.answer,
 		arrivalsData: arrivals.answer,
 		arrivalsPbcData: arrivalsPbc.answer,
-		throughputInfo: throughputInfo.answer,
-		arrivalsInfo: arrivalsInfo.answer,
 		featureSizePercentilesInfo: featureSizePercentilesInfo.answer,
 		wipOverviewInfo: wipOverviewInfo.answer,
 		featuresWorkedOnInfo: featuresWorkedOnInfo.answer,

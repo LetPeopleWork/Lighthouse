@@ -8,6 +8,7 @@ import type { ITerminology } from "../../../models/Terminology";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
+import { flowMetricsComeFrom } from "../../../tests/flowMetricsFromService";
 import { createHeldMetricsService } from "../../../tests/HeldMetricsService";
 import {
 	createMockApiServiceContext,
@@ -16,6 +17,11 @@ import {
 	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
 import PortfolioMetricsView from "./PortfolioMetricsView";
+
+vi.mock(
+	"../../../services/Api/askGraphQl",
+	() => import("../../../tests/flowMetricsFromService"),
+);
 
 vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	useLicenseRestrictions: () => ({
@@ -98,6 +104,7 @@ const openTheMetricsTab = (
 	const blackoutPeriodService = createMockBlackoutPeriodService();
 	blackoutPeriodService.getAll = vi.fn().mockResolvedValue([]);
 	const held = createHeldMetricsService("portfolio");
+	flowMetricsComeFrom(held.service);
 
 	render(
 		<MemoryRouter>

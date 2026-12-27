@@ -222,11 +222,6 @@ export function buildViewData(
 		// asking what is behind the number, and the items just under the line are the ones worth
 		// seeing before they cross it.
 		sleRisk: inFlight,
-		throughput: {
-			title: `${inputs.title} Completed`,
-			items: throughputItems,
-			...closedItems,
-		},
 		cycleScatter: {
 			title: `Closed ${terms.workItems}`,
 			items: inputs.cycleTimeData,
@@ -305,22 +300,7 @@ export function buildViewData(
 			items: inputs.allFeaturesForSizeChart as unknown as IWorkItem[],
 			...opens("featureSize"),
 		},
-		arrivals: {
-			title: `${inputs.title} Started`,
-			items: arrivalsItems,
-			...arrivals,
-		},
 		arrivalsPbc: {
-			title: `${inputs.title} Started`,
-			items: arrivalsItems,
-			...arrivals,
-		},
-		totalThroughput: {
-			title: `${inputs.title} Completed`,
-			items: throughputItems,
-			...closedItems,
-		},
-		totalArrivals: {
 			title: `${inputs.title} Started`,
 			items: arrivalsItems,
 			...arrivals,

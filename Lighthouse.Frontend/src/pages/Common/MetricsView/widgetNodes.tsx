@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import BarRunChart from "../../../components/Common/Charts/BarRunChart";
 import BlockedItemsOverTimeChart from "../../../components/Common/Charts/BlockedItemsOverTimeChart";
 import CumulativeStateTimeChart from "../../../components/Common/Charts/CumulativeStateTimeChart";
 import CumulativeStateTimeItemPicker from "../../../components/Common/Charts/CumulativeStateTimeItemPicker";
@@ -38,11 +37,7 @@ import type { ICycleTimeOutliers } from "../../../models/Metrics/CycleTimeOutlie
 import type { IEstimationVsCycleTimeResponse } from "../../../models/Metrics/EstimationVsCycleTimeData";
 import type { IFeatureSizeEstimationResponse } from "../../../models/Metrics/FeatureSizeEstimationData";
 import type { IFlowEfficiencyInfo } from "../../../models/Metrics/FlowEfficiencyInfo";
-import type {
-	IArrivalsInfo,
-	IFeatureSizePercentilesInfo,
-	IThroughputInfo,
-} from "../../../models/Metrics/InfoWidgetData";
+import type { IFeatureSizePercentilesInfo } from "../../../models/Metrics/InfoWidgetData";
 import type { INamedCycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
 import type { ProcessBehaviourChartData } from "../../../models/Metrics/ProcessBehaviourChartData";
 import type { RunChartData } from "../../../models/Metrics/RunChartData";
@@ -52,11 +47,6 @@ import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { IPerStatePercentileValues } from "../../../models/PerStatePercentileValues";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
-import {
-	ThroughputRunChartCard,
-	TotalArrivalsWidget,
-	TotalThroughputWidget,
-} from "../../../modules/flow-metrics";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import type { SleRiskAtRiskSummary } from "../../../utils/charts/sleRisk";
 import { appColors } from "../../../utils/theme/colors";
@@ -216,17 +206,9 @@ function buildOverviewScoreNodes(ctx: {
 }
 
 function buildInfoNodes(ctx: {
-	throughputInfo: IThroughputInfo | null;
-	arrivalsInfo: IArrivalsInfo | null;
 	featureSizePercentilesInfo: IFeatureSizePercentilesInfo | null;
 }): Record<string, ReactNode | null> {
 	return {
-		totalThroughput: ctx.throughputInfo ? (
-			<TotalThroughputWidget data={ctx.throughputInfo} />
-		) : null,
-		totalArrivals: ctx.arrivalsInfo ? (
-			<TotalArrivalsWidget data={ctx.arrivalsInfo} />
-		) : null,
 		featureSizePercentiles: ctx.featureSizePercentilesInfo ? (
 			<FeatureSizePercentilesWidget data={ctx.featureSizePercentilesInfo} />
 		) : null,
@@ -292,8 +274,6 @@ export function buildWidgetNodes(ctx: {
 	featureSizePbcData: ProcessBehaviourChartData | null;
 	arrivalsData: RunChartData | null;
 	arrivalsPbcData: ProcessBehaviourChartData | null;
-	throughputInfo: IThroughputInfo | null;
-	arrivalsInfo: IArrivalsInfo | null;
 	featureSizePercentilesInfo: IFeatureSizePercentilesInfo | null;
 	loadBalanceData: LoadBalanceMatrixData;
 	isPremium: boolean;
@@ -375,18 +355,6 @@ export function buildWidgetNodes(ctx: {
 				percentileValues={ctx.workItemAgePercentilesValues}
 			/>
 		),
-		throughput: ctx.throughputData ? (
-			<ThroughputRunChartCard
-				owner={filteredViewOwner}
-				metricsService={ctx.metricsService}
-				startDate={ctx.startDate}
-				endDate={ctx.endDate}
-				rawData={ctx.throughputData}
-				title={`${ctx.title} Completed`}
-				isPremium={ctx.isPremium}
-				hasForecastFilter={ctx.hasForecastFilter}
-			/>
-		) : null,
 		cycleScatter: (
 			<CycleTimeScatterPlotChart
 				cycleTimeDataPoints={ctx.cycleTimeData}
@@ -489,16 +457,6 @@ export function buildWidgetNodes(ctx: {
 				ownerKind={ctx.ownerType}
 			/>
 		),
-		arrivals: ctx.arrivalsData ? (
-			<BarRunChart
-				title={`${ctx.title} Started`}
-				startDate={ctx.startDate}
-				chartData={ctx.arrivalsData}
-				displayTotal={true}
-				dialogContext="arrivals"
-				ownerKind={ctx.ownerType}
-			/>
-		) : null,
 		blockedCountHistory: (
 			<BlockedItemsOverTimeChart
 				snapshots={ctx.blockedCountHistory}

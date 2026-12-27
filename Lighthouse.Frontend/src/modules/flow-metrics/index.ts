@@ -1,4 +1,6 @@
-export { default as ThroughputRunChartCard } from "./charts/throughput/ThroughputBody";
-export { default as TotalArrivalsWidget } from "./charts/totalArrivals/TotalArrivalsBody";
-export { default as TotalThroughputWidget } from "./charts/totalThroughput/TotalThroughputBody";
+export { chartUnitOf } from "./charts/chartUnit";
+export { default as ThroughputChart } from "./charts/throughput/ThroughputChart";
+export { KeptReads } from "./dashboard/KeptReads";
+export { MovedWidget } from "./dashboard/MovedWidget";
+export { isMovedWidget } from "./dashboard/movedWidgets";
 export { useMetricsData } from "./dashboard/useMetricsData";
