@@ -132,3 +132,70 @@ Configs: `stryker.6707-S2.backend.json`, `stryker.6707-S2.frontend.json`, the tw
 | `reportPanelRegistry` 106 | Equivalent: a title is only asked for a metric that has a panel |
 | `sectionsDraft` 43, 98, 106 | Equivalent: the filler word is no metric and no number, so it is dropped |
 | `sectionsDraft` 83, 105 | A metric offering no numbers, or a section answered without settings. The server does neither: every shipped metric has numbers and it always answers them |
+
+## S3, print the notes of a report in its PDF (Story 6958, 2026-12-27)
+
+First runs against `main` @ `bd0134722`; the kill rounds ran on the same production code plus the tests below.
+
+| Stack | Run | Score | Tested | Killed | Survived | No coverage | Wall clock |
+|---|---|---|---|---|---|---|---|
+| Backend (Stryker.NET 5.2.0) | First, 4 files | 73.68 % | 57 | 42 | 8 | 7 | 5 m 24 s |
+| Backend | After the kill round | **91.23 %** | 57 | 52 | 0 | 5 | 4 m 2 s |
+| Frontend (StrykerJS 10.2.0) | First, 14 files | 90.15 % | 548 | 494 | 54 | 0 | 23 m 3 s |
+| Frontend | After the kill round | **92.52 %** | 548 | 507 | 41 | 0 | 4 m 31 s |
+
+On the lines S3 changed (`git diff -U0 924e2e004 HEAD`):
+
+| Stack | First run | After the kill round |
+|---|---|---|
+| Backend | 100 % (9 of 9) | 100 % (9 of 9) |
+| Frontend | 89.55 % (180 of 201) | 92.54 % (186 of 201) |
+
+How to read the second rows:
+
+- Each is the first run plus what the narrowed round killed: `ThenAndNowTemplate.cs` in the backend, `ReportPrintContent.tsx`
+  and `ReportPrintNotes.tsx` in the frontend (92 of 92 in the round).
+- **Backend.** The first filter left out the classes that read, list and log a stored report, so ten mutants from before S3
+  looked open. The round has them, and no new test was needed. The round's own score is 85.00 % (34 of 40): its filter leaves
+  out the class that kills the mutant on line 124, which the first run killed.
+- Stryker.NET could not compile 36 mutants of the four files. They were not tested and count for nothing. All three of
+  `ReportDetails.cs` are among them, so nothing here measures the answer `notesInPdf`; `ReportNotesInPdfOverGraphQlTest` checks it.
+- In the frontend, `printedRead.ts`, `useNotesToPrint.ts`, `printFailureLook.ts` and `reportNoteByline.ts` have no survivor.
+
+Configs: `stryker.6707-S3.backend.json`, `stryker.6707-S3.frontend.json`, the two `stryker.6707-S3.kill-round.*.json` and
+`vitest.stryker.mutation.ts`, to which the kill round added two test files.
+
+### Closed by this pass
+
+| Test | What nothing noticed before |
+|---|---|
+| `ReportPrintPage.loading.test.tsx`, no report before the name of its unit is in | A report headed "Team undefined" while the name is on its way, a tab called "undefined", and a flash of the report in a stand-in typeface |
+| `ReportPrintPage.loading.test.tsx`, Retry for the typeface | On a print page opened by its address, a Retry that never asks for the typeface again, or that also reads again what is already in |
+| `ReportPrintPage.pageBreaks.test.tsx`, the notes | The heading "Notes" alone at the foot of a page, and a long address in a note cut off at the edge of the paper |
+| `ReportView.exportPdf.failures.test.tsx` (already there, now in the config) | Retry offered for a report that no longer exists. No new test |
+| `ReportLoggingTest`, `ReportQueriesTest`, `UnitReportsOverGraphQlTest` (already there, now in the kill round's filter) | A listed report without its Then, and a stored metric this version does not know that is not logged. No new test |
+
+### Survivors that stay, on lines of S3
+
+| Where | Why |
+|---|---|
+| `useOwnerName` 12 (5) | Equivalent: without the check, reading the name of no unit fails as well, and the page says the same |
+| `useOwnerName` 14 | The text of an error no screen shows |
+| `useOwnerName` 8 | Equivalent: no other read has a key of that shape |
+| `useLoadedOnceDrawn` 24, 27, 30, 31 | Drops an answer that comes after the page is gone. React ignores it then anyway, and on an open page what is asked for never changes |
+| `ReportPrintDocument` 15 | The notes when none are handed over. The app always hands them over |
+| `reportPrintRoutes` 63 | The services never change while the app is open |
+| `useRetryUnlessFinal` 6 | Query defaults without a section for reads. The app always sets them |
+| `NotesInPdfChoice` 34 | The indent of the second box |
+
+### Survivors that stay, from before S3
+
+| Where | Why |
+|---|---|
+| `ThenAndNowTemplate` 103 to 133, 210 (5) | Wording of exceptions |
+| `ReportPrintDocument` 35 to 64, 136 (10), `reportPrintRoutes` 37 (3) | Spacing, layout and text size |
+| `reportPrintRoutes` 36 | The spinner while the code of the page loads |
+| `reportPrintRoutes` 90 | The app hands over no stand-ins, so they never change |
+| `printPageState` 49 | Equivalent: no answer counts as one from 1970, which is before every page opened |
+| `printPageState` 52 | Every read answers `null`, not `undefined`, when it has no error |
+| `thenAndNowDraft` (9) | The same nine as in S1: guards whose other path ends in the same answer, and a side only `then` can have |

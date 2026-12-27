@@ -1,5 +1,5 @@
 import { screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	aPrintDialog,
 	forgetTheBrowser,
@@ -16,6 +16,7 @@ import {
 	aReportsApi,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
+	theEngagementStartReport,
 } from "../../../../tests/ReportsTestKit";
 import { appColors } from "../../../../utils/theme/colors";
 
@@ -30,9 +31,9 @@ import { appColors } from "../../../../utils/theme/colors";
 /** The values that ask for no height of the element's own, so a short report ends where its content ends. */
 const NO_HEIGHT_OF_ITS_OWN = ["auto", "0", "0px", "none", "initial", "unset"];
 
-const thePrintedReport = async () => {
+const thePrintedReport = async (reportsApi = aReportsApi()) => {
 	renderTheExportScene({
-		reportsApi: aReportsApi(),
+		reportsApi,
 		startAt: printPathFor(LIGHTSPEED, ENGAGEMENT_START_ID),
 	});
 	await thePrintPageIsReady();
@@ -99,6 +100,37 @@ describe("The printed report is never cut in two", () => {
 		for (const panel of panels) {
 			expect(whatPrintAsksOf(panel, "break-inside")).toBe("avoid");
 		}
+	});
+
+	it("keeps the heading of the notes on the page of the first note, and breaks an address too long for the paper", async () => {
+		const address = `https://example.com/${"a".repeat(200)}`;
+		await thePrintedReport(
+			aReportsApi({
+				getReport: vi
+					.fn()
+					.mockResolvedValue(
+						theEngagementStartReport({ notesInPdf: "WITHOUT_NAMES" }),
+					),
+				getNotes: vi.fn().mockResolvedValue([
+					{
+						id: 1,
+						text: address,
+						createdOn: "2026-10-02",
+						lastEditedOn: null,
+						authorDisplayName: null,
+						canModify: false,
+					},
+				]),
+			}),
+		);
+
+		const heading = screen.getByRole("heading", { name: "Notes" })
+			.parentElement as HTMLElement;
+		expect(whatPrintAsksOf(heading, "break-inside")).toBe("avoid");
+		expect(whatPrintAsksOf(heading, "break-after")).toBe("avoid");
+		expect(whatPrintAsksOf(screen.getByText(address), "overflow-wrap")).toBe(
+			"anywhere",
+		);
 	});
 
 	// The screen stacks the three columns below its breakpoint, and A4 portrait is narrower than that breakpoint.
