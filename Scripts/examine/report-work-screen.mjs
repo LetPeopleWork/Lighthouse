@@ -3,138 +3,10 @@
 // Usage: node report-work-screen.mjs <repository> <address> <scenario>, with the key in the variable EXAMINE_KEY and the
 // details of the scenario as JSON in EXAMINE_DETAILS
 import { writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { DatabaseSync } from "node:sqlite";
-
-const [repository, address, scenario] = process.argv.slice(2);
-const require = createRequire(
-	`${repository}/Lighthouse.EndToEndTests/package.json`,
-);
-const { chromium } = require("@playwright/test");
-// A long run of one letter is written short, so that the rest of the line stays readable.
-const say = (text) =>
-	console.log(
-		text.replace(
-			/(.)\1{59,}/g,
-			(run, letter) =>
-				`${letter.repeat(10)}...(${run.length} times '${letter}')`,
-		),
-	);
-const key = process.env.EXAMINE_KEY;
-const details = JSON.parse(process.env.EXAMINE_DETAILS);
-const PATIENCE = 30000;
-
-const browser = await chromium.launch();
-
-const open = async () => {
-	const context = await browser.newContext({
-		viewport: { width: 1920, height: 1080 },
-		extraHTTPHeaders: key ? { "X-Api-Key": key } : {},
-	});
-	// The browser's print dialog cannot be read, so it is only counted.
-	await context.addInitScript(() => {
-		globalThis.print = () => {
-			const top = globalThis.top ?? globalThis;
-			top.__prints = (top.__prints ?? 0) + 1;
-		};
-	});
-	const page = await context.newPage();
-	// Otherwise a notice about a newer released version covers the page.
-	await page.route(/\/version\/hasupdate$/i, (route) =>
-		route.fulfill({ json: false }),
-	);
-	page.setDefaultTimeout(PATIENCE);
-	return page;
-};
-
-/** A text on one line, its own lines separated by " / ". */
-const oneLine = (text) =>
-	text
-		.split("\n")
-		.map((line) => line.trim())
-		.filter(Boolean)
-		.join(" / ");
-
-const settle = async (page) => {
-	await page
-		.waitForLoadState("networkidle", { timeout: 15000 })
-		.catch(() => {});
-	await page.waitForTimeout(700);
-};
-
-const goTo = async (page, path) => {
-	await page.goto(address + path);
-	await settle(page);
-};
-
-/** The page without the app's own bar and menu. */
-const pageText = async (page) => {
-	const main = page.locator("main");
-	const from = (await main.count()) ? main.first() : page.locator("#root");
-	return oneLine(await from.innerText());
-};
-
-const dialog = (page) => page.getByRole("dialog");
-
-const dialogText = async (page) =>
-	(await dialog(page).count())
-		? oneLine(await dialog(page).last().innerText())
-		: "(no dialog is open)";
-
-const buttons = async (page, within = page.locator("body")) => {
-	const names = [];
-	for (const button of await within.getByRole("button").all()) {
-		if (!(await button.isVisible())) continue;
-		const name =
-			(await button.getAttribute("aria-label")) ??
-			oneLine(await button.innerText());
-		if (name)
-			names.push(`${name}${(await button.isDisabled()) ? " (greyed out)" : ""}`);
-	}
-	return names;
-};
-
-/** Sends a request as somebody else would, while this page stays as it is. */
-const somebodyElse = async ({ what, key: theirs, method, path, body }) => {
-	if (method === "SQL") {
-		const database = new DatabaseSync(process.env.EXAMINE_DATABASE, {
-			timeout: 20000,
-		});
-		database.exec(path);
-		database.close();
-		say(`    ${what}, directly in the database: ${path}`);
-		return;
-	}
-	const answer = await fetch(address + path, {
-		method,
-		headers: { "X-Api-Key": theirs, "Content-Type": "application/json" },
-		body: body && JSON.stringify(body),
-	});
-	const text = await answer.text();
-	say(
-		`    ${what}: ${method} ${path} -> status ${answer.status}, ${text.slice(0, 300) || "(empty)"}`,
-	);
-};
-
-/** What the server answered to the changes this page sends. */
-const reportAnswers = (page) =>
-	page.on("response", async (answer) => {
-		const sent = answer.request().postData() ?? "";
-		if (/mutation \w+/.test(sent)) {
-			say(
-				`    the page sent ${sent.match(/mutation (\w+)/)[1]} and received status ${answer.status()}: ${(await answer.text()).slice(0, 1500)}`,
-			);
-		}
-	});
-
-const openWizard = async (page, buttonName) => {
-	await page.getByRole("button", { name: buttonName }).click();
-	await dialog(page)
-		.getByText(/Set today's flow against a window that stays as it was\./)
-		.waitFor();
-};
-const next = (page) =>
-	dialog(page).getByRole("button", { name: "Next", exact: true });
+import {
+	address, buttons, details, dialog, dialogText, goTo, next, oneLine, open, openWizard, pageText, press, reportAnswers,
+	reportShown, run, say, settle, somebodyElse,
+} from "./report-screen.mjs";
 
 /** From an open wizard on its first step through the dates and the name. Stops where Next is greyed out. */
 const fillWizard = async (page, { thenEndsOn, thenDays, name }) => {
@@ -163,17 +35,6 @@ const fillWizard = async (page, { thenEndsOn, thenDays, name }) => {
 	if (held !== name.length) {
 		say(`    a name of ${name.length} characters was put into the Name field, which holds ${held} of them`);
 	}
-	return true;
-};
-
-const press = async (page, name) => {
-	const button = dialog(page).getByRole("button", { name, exact: true });
-	if (await button.isDisabled()) {
-		say(`    "${name}" is greyed out and cannot be pressed`);
-		return false;
-	}
-	await button.click();
-	await settle(page);
 	return true;
 };
 
@@ -283,15 +144,6 @@ const watch = async (page, box, asked, quiet = 10000) => {
 		await page.waitForTimeout(150);
 	}
 	say(`      requests sent in all: ${asked.count}`);
-};
-
-/** The report is read, or nothing more is coming. */
-const reportShown = async (page) => {
-	await page
-		.locator('[data-report-status="ready"]')
-		.waitFor({ timeout: 10000 })
-		.catch(() => {});
-	await settle(page);
 };
 
 const scenarios = {
@@ -639,8 +491,4 @@ const scenarios = {
 	},
 };
 
-try {
-	await scenarios[scenario]();
-} finally {
-	await browser.close();
-}
+await run(scenarios);
