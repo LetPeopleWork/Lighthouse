@@ -3,7 +3,6 @@ using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Platform.DatabaseManagement;
 using System.IO.Compression;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 
 namespace Lighthouse.Backend.Platform.DatabaseManagement
@@ -319,7 +318,7 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
             await ZipFile.CreateFromDirectoryAsync(sourceDir, tempZipPath);
 
             // Encrypt with AES
-            var key = DeriveKey(password);
+            var key = OldBackupFile.DeriveKey(password);
             await EncryptFile(tempZipPath, zipPath, key);
 
             // Clean up plaintext intermediate
@@ -330,18 +329,12 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
 
         private static void ExtractEncryptedZip(string encryptedZipPath, string extractDir, string password)
         {
-            var key = DeriveKey(password);
             var decryptedPath = encryptedZipPath + ".dec";
 
             try
             {
-                DecryptFile(encryptedZipPath, decryptedPath, key);
+                OldBackupFile.Decrypt(encryptedZipPath, decryptedPath, password);
                 ExtractToDirectorySafely(decryptedPath, extractDir);
-            }
-            catch (CryptographicException ex)
-            {
-                throw new InvalidOperationException(
-                    "Failed to decrypt the backup file. The password may be incorrect or the file may be corrupted.", ex);
             }
             catch (InvalidDataException ex)
             {
@@ -357,12 +350,6 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
             }
         }
 
-        private static byte[] DeriveKey(string password)
-        {
-            var salt = Encoding.UTF8.GetBytes("LighthouseDbBackup");
-            return Rfc2898DeriveBytes.Pbkdf2(password, salt, 100_000, HashAlgorithmName.SHA256, 32);
-        }
-
         private static async Task EncryptFile(string inputPath, string outputPath, byte[] key)
         {
             using var aes = Aes.Create();
@@ -375,27 +362,6 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
             await using var cryptoStream = new CryptoStream(outputStream, aes.CreateEncryptor(), CryptoStreamMode.Write);
             await using var inputStream = File.OpenRead(inputPath);
             await inputStream.CopyToAsync(cryptoStream);
-        }
-
-        private static void DecryptFile(string inputPath, string outputPath, byte[] key)
-        {
-            using var aes = Aes.Create();
-            aes.Key = key;
-
-            using var inputStream = File.OpenRead(inputPath);
-
-            var iv = new byte[16];
-            var bytesRead = inputStream.Read(iv, 0, 16);
-            if (bytesRead < 16)
-            {
-                throw new InvalidOperationException("Invalid backup file: too short to contain encryption header.");
-            }
-
-            aes.IV = iv;
-
-            using var cryptoStream = new CryptoStream(inputStream, aes.CreateDecryptor(), CryptoStreamMode.Read);
-            using var outputStream = File.Create(outputPath);
-            cryptoStream.CopyTo(outputStream);
         }
 
         private static void ExtractToDirectorySafely(string zipPath, string destinationDir)
