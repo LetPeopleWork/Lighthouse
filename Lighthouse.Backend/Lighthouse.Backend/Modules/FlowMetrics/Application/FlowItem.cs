@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Models.Staleness;
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Application
@@ -9,7 +10,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     /// An item of a unit on any level as a reader sees it: today, or on a past day. Days are days of the instance, in
     /// its time zone.
     /// </summary>
-    public sealed record FlowItem
+    public sealed record FlowItem : IFlowItemKey
     {
         private readonly WorkItemBase item;
 
@@ -49,6 +50,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         public string ParentReferenceId => item.ParentReferenceId;
 
         public bool IsFeature => item is Feature;
+
+        public int? FeatureId => IsFeature ? Id : null;
 
         public bool IsBlocked { get; private init; }
 

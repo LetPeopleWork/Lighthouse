@@ -74,11 +74,16 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
         public static IRequestExecutorBuilder AddFlowMetricsToSchema(this IRequestExecutorBuilder schema)
             => schema
                 .AddType<FlowMetricsType>()
+                .AddType<FlowMetricsOnDayType>()
                 .AddType<ItemsPerDayType>()
                 .AddType<FlowItemType>()
                 .AddObjectType<FlowItemEstimate>(estimate => estimate.Name("ItemEstimate"))
                 .AddTypeExtension<UnitFlowMetricsField>()
                 .AddTypeExtension<ThroughputFields>()
-                .AddTypeExtension<ArrivalsFields>();
+                .AddTypeExtension<ArrivalsFields>()
+                .AddTypeExtension<WorkInProgressFields>()
+                .AddTypeExtension<PredictabilityFields>()
+                .AddTypeExtension<UnitFlowMetricsOnDayField>()
+                .AddTypeExtension<ItemsInProgressFields>();
     }
 }
