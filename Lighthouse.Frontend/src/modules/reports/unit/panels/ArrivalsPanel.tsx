@@ -2,7 +2,6 @@ import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import FunctionsIcon from "@mui/icons-material/Functions";
 import { Typography } from "@mui/material";
 import type React from "react";
-import InfoPopoverButton from "../../../../components/Common/InfoPopoverButton/InfoPopoverButton";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
 import { useTerminology } from "../../../../services/TerminologyContext";
 import type { ReportPanelProps } from "./reportPanelRegistry";
@@ -150,12 +149,6 @@ const ArrivalsPanel: React.FC<Readonly<ReportPanelProps>> = ({
 }) => (
 	<ThenNowPanelFrame
 		title={title}
-		info={
-			<InfoPopoverButton
-				label={`About ${title}`}
-				text={`Arrivals are ${workItems} started. The gap is started minus finished, per day. Lower is better.`}
-			/>
-		}
 		then={
 			<ArrivalsLines
 				side={metric.atThen}

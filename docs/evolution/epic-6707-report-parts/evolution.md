@@ -56,6 +56,10 @@ Tests that start a host:
 - Older than this Epic: no test notices a wrong "was it sent" answer in `usageDataReporter.ts`.
 - Older than this Epic: the wizard says "Work Item Age" and the report "Total Work Item Age"; one started item reads "1 Work Items".
 - When the notes cannot be loaded, the message names the report but not the notes, and does not say that switching them off would help.
-- Older than this Epic: Arrivals counts a gap that goes from 0.07 to 0.10 fewer started than finished as "Improved", because lower
-  is better there. The docs table says "a smaller gap", which reads differently for gaps below zero.
 - `ThroughputPanel` and `ArrivalsPanel` hold two small helpers that are almost the same.
+
+## After the Epic
+
+- The info icon beside Arrivals (Story 6535) is gone, on screen and in the PDF: paper cannot show what it says, and the report and
+  its PDF are to say the same (maintainer, 2026-12-27). `thenandnow.md` explains the gap, and now says which direction counts as
+  improved.
