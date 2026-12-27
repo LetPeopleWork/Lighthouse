@@ -309,6 +309,25 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
         }
 
         [Test]
+        public void TriggerUpdate_ConnectionHealthCannotBeRecorded_TheRefreshStillSucceeds()
+        {
+            var health = RegisterConnectionHealth();
+            health.Setup(x => x.RecordRefreshSucceededAsync(It.IsAny<WorkTrackingSystemConnection>()))
+                .ThrowsAsync(new InvalidOperationException("The verdict could not be written."));
+            var team = CreateTeam(Now.AddDays(-1));
+            SetupTeams([team]);
+
+            CreateSubject().TriggerUpdate(team.Id);
+
+            using (Assert.EnterMultipleScope())
+            {
+                health.Verify(x => x.RecordRefreshSucceededAsync(team.ItsConnection()), Times.Once);
+                Assert.That(recordedRefresh?.Success, Is.True);
+                Assert.That(WhatTheRefreshThrew, Is.Null, "A thrown refresh is what the queue tells the browser failed.");
+            }
+        }
+
+        [Test]
         public void TriggerUpdate_TeamNeedsItemTypes_LeavesItsRefreshLogRowSayingSoWithoutReadingTheTracker()
         {
             var team = CreateTeam(Now.AddDays(-1));
