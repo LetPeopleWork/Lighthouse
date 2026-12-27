@@ -2232,6 +2232,35 @@ python3 -B "$repo/Scripts/examine/report-work-show.py" "$repo" "\${1:-}" 2>&1
 EOF
 chmod +x "$out/report-work-show"
 
+cat > "$out/report-sections-show" <<EOF
+#!/usr/bin/env bash
+# Works with the sections of Then & Now reports on a real Lighthouse (the numbers each shows, their order, and the notes
+# in the PDF) and prints what a person does, what the page then shows, the text of a real PDF and what is stored. It
+# starts its own server with its own database and removes both at the end.
+# Usage: report-sections-show <topic>   (each topic takes one to three minutes)
+#   numbers     the boxes of a new report, a metric without a number, reports with one, some and all numbers of each
+#               metric on the page and in the PDF, and a number hidden and shown again
+#   summary     the header and its line about numbers that are not shown, on the page and in the PDF, for four reports
+#   order       moving sections with the mouse and with the keyboard alone, the order on the page and in the PDF, and a
+#               section hidden and shown again
+#   notes       the two boxes about notes, the PDF with and without notes and names, one PDF of several reports, and
+#               notes that cannot be read
+#   before      reports made by the version before this change, opened and renamed by this one, and a report whose row
+#               holds things this version does not know
+#   several     the wizard for several units gone through once, and each report it created
+#   two-people  two people change the sections, order and notes choice of one report at the same time
+set -euo pipefail
+if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+export PATH="$node_bin:\$PATH"
+python3 -B "$repo/Scripts/examine/report-sections-show.py" "$repo" "\${1:-}" 2>&1
+EOF
+chmod +x "$out/report-sections-show"
+
 cat > "$out/refresh-history-show" <<EOF
 #!/usr/bin/env bash
 # Shows Refresh History of a real Lighthouse whose three levels were renamed, and prints what a person sees there. It

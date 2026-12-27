@@ -1619,26 +1619,6 @@ None.
 
 ### Rows
 
-#### E1
-
-##### Promises
-
-P1
-
-```text
-For Cycle Time, Throughput, WIP and Work Item Age the creator of a Then & Now report chooses which numbers are shown, and that metric's panel on screen and in the PDF shows the chosen numbers and no others. Arrivals offers no choice of numbers.
-```
-
-```text
-Text of rendered pages does not show how the choice looks or is clicked, or how the printed PDF file lays the panel out; only the combinations tried are seen.
-```
-
-None.
-
-None.
-
-None.
-
 #### E2
 
 ##### Promises
@@ -1979,6 +1959,26 @@ None.
 
 None.
 
+#### E19
+
+##### Promises
+
+P1
+
+```text
+For Cycle Time, Throughput, WIP and Work Item Age the creator of a Then & Now report chooses which numbers are shown, and that metric's panel on screen and in the PDF shows the chosen numbers and no others.
+```
+
+```text
+The command that shows it drives a real browser and reads a real PDF's text, but does not show how the choice or the panel looks, and only the combinations tried are seen.
+```
+
+yes
+
+None.
+
+None.
+
 ### Waivers
 
 None.
@@ -1989,4 +1989,182 @@ None.
 
 ## Examination
 
-None.
+### E2
+
+met
+
+#### Observations
+
+```text
+before.log (report-sections-show before): two reports with a note each made by the previous version, then opened by the current one: page (97 and 50 lines) and real PDF (104 and 57 lines) do not differ, no notes printed. Renaming via Edit report changed only the name; metrics shown, then window, captures unchanged; sections and notes choice stay unstored. A hand-altered later-version row (number p99, setting chart, metric flow-efficiency, section of kind text, notes choice with-initials, extra member) opens on page and PDF without them; rename kept them stored unchanged.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+numbers.log sections 1-2: new report pre-ticked Cycle Time 85th+50th, Throughput Total+Per day, WIP Median+Max, Work Item Age Median+Max, Arrivals Total+Per day. WIP or Arrivals with no box ticked says 'Choose at least one number' and Create is greyed out and cannot be pressed; unticking the metric itself allows Create.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+several.log: Create reports for three units, Sections step passed once (numbers, order, notes without names); 3 reports created; each stored with the same numbers, order and notes choice, its Edit report boxes show them, and its page shows only the chosen numbers.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+numbers.log sections 1-2: new report pre-ticked Cycle Time 85th+50th, Throughput Total+Per day, WIP Median+Max, Work Item Age Median+Max, Arrivals Total+Per day. WIP or Arrivals with no box ticked says 'Choose at least one number' and Create is greyed out and cannot be pressed; unticking the metric itself allows Create.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+numbers.log section 6: Average of WIP hidden then shown again: stored Then values stayed Average 6.8, Median 6, Min 4, Max 10 throughout; page shows Then Average 7 again after re-ticking.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+summary.log: header groups follow shown numbers (Cycle Time Improved although hidden 95th and 70th got worse; WIP Got worse although hidden Average and Min improved). Line 'Not shown, but got worse: Cycle Time (95th, 70th)' on page and PDF; ticking them turns Cycle Time to Mixed and removes the line. No hidden number worse: no line. WIP switched off with all numbers worse: not mentioned. Nothing comparable (CHANGE shows a dash): line 'Not shown, but got worse: Cycle Time (95th)' still on page and PDF.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+summary.log: header groups follow shown numbers (Cycle Time Improved although hidden 95th and 70th got worse; WIP Got worse although hidden Average and Min improved). Line 'Not shown, but got worse: Cycle Time (95th, 70th)' on page and PDF; ticking them turns Cycle Time to Mixed and removes the line. No hidden number worse: no line. WIP switched off with all numbers worse: not mentioned. Nothing comparable (CHANGE shows a dash): line 'Not shown, but got worse: Cycle Time (95th)' still on page and PDF.
+```
+
+### E9
+
+met
+
+#### Observations
+
+```text
+two-people.log: Alex saved new numbers, order and notes choice. Sam, with the wizard opened before that, hid Throughput, moved Arrivals and saved: refused with 'This report was changed by someone else. Reload to see their changes.'; a second Save refused too; stored numbers, order and notes choice stayed exactly Alex's. After reload Sam saw Alex's choices and could save.
+```
+
+### E10
+
+met
+
+#### Observations
+
+```text
+before.log (report-sections-show before): two reports with a note each made by the previous version, then opened by the current one: page (97 and 50 lines) and real PDF (104 and 57 lines) do not differ, no notes printed. Renaming via Edit report changed only the name; metrics shown, then window, captures unchanged; sections and notes choice stay unstored. A hand-altered later-version row (number p99, setting chart, metric flow-efficiency, section of kind text, notes choice with-initials, extra member) opens on page and PDF without them; rename kept them stored unchanged.
+```
+
+### E11
+
+met
+
+#### Observations
+
+```text
+order.log: Move buttons by mouse and by keyboard alone (Tab, Enter, Space) reorder sections; focus stays on a move button; status region text reads e.g. 'WIP is now 2 of 5', 'Arrivals is now 1 of 5'; first section Move up and last Move down greyed out. Page and real PDF use the order; Arrivals hidden and shown again returned to second place. No screen reader and no human eye ran; the status region text is what was captured.
+```
+
+### E12
+
+met
+
+#### Observations
+
+```text
+order.log: Move buttons by mouse and by keyboard alone (Tab, Enter, Space) reorder sections; focus stays on a move button; status region text reads e.g. 'WIP is now 2 of 5', 'Arrivals is now 1 of 5'; first section Move up and last Move down greyed out. Page and real PDF use the order; Arrivals hidden and shown again returned to second place. No screen reader and no human eye ran; the status region text is what was captured.
+```
+
+### E13
+
+met
+
+#### Observations
+
+```text
+notes.log sections 1-3: Include notes off in a new report; ticking it shows With author names ticked. Real PDF: with names, notes follow the last panel newest first with date and author, line breaks kept, the note with no known author dated only; without names no names, edited date kept; choice off with existing notes prints nothing about notes; choice on with no notes prints nothing about notes; one PDF of four reports follows each report's own choice.
+```
+
+### E14
+
+met
+
+#### Observations
+
+```text
+notes.log section 4: notes answer 500, broken connection, or never (30 s): print dialog asked 0 times, message 'This report couldn't be loaded, so no PDF was made.' with Retry; Retry after recovery prints with notes. 5 s delay prints with notes. Report with notes off prints even when notes fail. Four reports with one failing: 0 prints, dialog 'No PDF was made' naming Portfolio Project Apollo's report "Notes without names", with Cancel / Leave it out / Retry.
+```
+
+### E15
+
+met
+
+#### Observations
+
+```text
+numbers.log sections 3-5: reports with one, some and all numbers show on page and real PDF only the chosen numbers for Cycle Time, Throughput, WIP, Total Work Item Age. Arrivals: Total only shows Total started and no per-day lines; Per day only shows Arrivals per day and Throughput per day and no Total; both shows all; neither per-day line when Per day is off. The gap sentence (started than finished per day) appears in every case, page and PDF.
+```
+
+### E16
+
+met
+
+#### Observations
+
+```text
+numbers.log sections 3-5: reports with one, some and all numbers show on page and real PDF only the chosen numbers for Cycle Time, Throughput, WIP, Total Work Item Age. Arrivals: Total only shows Total started and no per-day lines; Per day only shows Arrivals per day and Throughput per day and no Total; both shows all; neither per-day line when Per day is off. The gap sentence (started than finished per day) appears in every case, page and PDF.
+```
+
+### E17
+
+met
+
+#### Observations
+
+```text
+numbers.log sections 3-5: reports with one, some and all numbers show on page and real PDF only the chosen numbers for Cycle Time, Throughput, WIP, Total Work Item Age. Arrivals: Total only shows Total started and no per-day lines; Per day only shows Arrivals per day and Throughput per day and no Total; both shows all; neither per-day line when Per day is off. The gap sentence (started than finished per day) appears in every case, page and PDF.
+```
+
+### E18
+
+met
+
+#### Observations
+
+```text
+numbers.log sections 1-2: new report pre-ticked Cycle Time 85th+50th, Throughput Total+Per day, WIP Median+Max, Work Item Age Median+Max, Arrivals Total+Per day. WIP or Arrivals with no box ticked says 'Choose at least one number' and Create is greyed out and cannot be pressed; unticking the metric itself allows Create.
+```
+
+### E19
+
+met
+
+#### Observations
+
+```text
+Probe report-sections-show numbers (2026-12-27, exit 0; log scratch/numbers.log), real browser, screen page and real PDF. Sec 3: wizard with boxes clicked, Cycle Time 95th, Throughput Per day, WIP Average, Work Item Age Min: screen and PDF panels show exactly '95th 15 days', '1.08/1.04 per day', 'Average 6', 'Min 6/4 days' and no other numbers. Sec 4 (request): p95+p70 / Total / Average+Min+Max / Median+Min: panels on screen and PDF show exactly those. Sec 5: all numbers chosen, all shown. Sec 6: Average of WIP hidden through the edit dialog, WIP panel shows Median, Min, Max only; shown again, Average returns. Print dialog text had no differing lines from the print page (sec 3).
+```

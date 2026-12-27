@@ -5,13 +5,10 @@ import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../../services/TerminologyContext";
 import { createMockApiServiceContext } from "../../../../tests/MockApiServiceProvider";
 import {
-	aPortfolioServiceAnswering,
-	apollo,
-	aTeamServiceAnswering,
 	aTerminologyServiceAnswering,
+	aUnitServiceAnswering,
 	BRANDING,
 	elementsPrintedAs,
-	lightspeed,
 	theCodeOfThePrintPagesIsLoaded,
 	theFooter,
 	thePrintPageIsReady,
@@ -50,8 +47,7 @@ const openThePrintPageOf = (address: string) => {
 	);
 	const services = createMockApiServiceContext({
 		reportsApi: aReportsApi({ getReport }),
-		teamService: aTeamServiceAnswering(Promise.resolve(lightspeed())),
-		portfolioService: aPortfolioServiceAnswering(Promise.resolve(apollo())),
+		unitService: aUnitServiceAnswering(),
 		terminologyService: aTerminologyServiceAnswering(
 			Promise.resolve(theTermsAnswer()),
 		),

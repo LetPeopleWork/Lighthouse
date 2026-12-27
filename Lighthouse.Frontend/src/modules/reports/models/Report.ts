@@ -21,7 +21,7 @@ export interface IReportTemplateMetric {
 	startingNumbers: string[];
 }
 
-/** One block of a report: which it is, and the numbers it shows. Its place in the list is its place in the report. */
+/** One section of a report: which it is, and the numbers it shows. Its place in the list is its place in the report. */
 export interface IReportSection {
 	id: string;
 	/** Null reads as every number. */

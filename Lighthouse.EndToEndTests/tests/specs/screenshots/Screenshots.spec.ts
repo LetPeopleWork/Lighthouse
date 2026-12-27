@@ -1268,6 +1268,9 @@ testWithOldItems(
 		const wizard = await reports.goToThenStep();
 
 		await takeDialogScreenshot(wizard, "features/report_wizard.png");
+
+		await reports.goToSectionsStep();
+		await takeDialogScreenshot(wizard, "features/report_sections.png");
 	},
 );
 
