@@ -387,6 +387,73 @@
 "stimulus": "F614",
 "user_result": "F616"
 }
+],
+"S2": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Somebody_who_may_only_read_is_answered_the_sample_the_charts_are_tested_with",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs"
+},
+"expected": "F731",
+"stimulus": "F730",
+"user_result": "F732"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "only the charts that need a failed answer say so",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabWorkInProgress.test.tsx"
+},
+"expected": "F734",
+"stimulus": "F733",
+"user_result": "F735"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "dims the older chart while a new range is on its way and never shows a late answer",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/WorkInProgressOutsideTheTab.test.tsx"
+},
+"expected": "F737",
+"stimulus": "F736",
+"user_result": "F738"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "draws the items in progress per day with the limit, from a unit and a range alone",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/WorkInProgressOutsideTheTab.test.tsx"
+},
+"expected": "F740",
+"stimulus": "F739",
+"user_result": "F741"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Items_in_progress_on_a_past_day_are_what_REST_answers",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs"
+},
+"expected": "F743",
+"stimulus": "F742",
+"user_result": "F744"
+}
 ]
 },
 "counters": {
@@ -394,7 +461,7 @@
 "C": 2,
 "D": 17,
 "E": 14,
-"F": 729,
+"F": 744,
 "K": 12,
 "L": 5,
 "P": 9,
@@ -7914,7 +7981,22 @@
 "F728": "Order of commits. (1) ProcessBehaviourReader in Application chooses the calculation for ProcessBehaviorMetricType, view and unit and marks blackout days; the six process behaviour answers of the two controllers read it. The controllers take it as one more constructor parameter: TeamMetricsControllerTest, PortfolioMetricsControllerTests and UnitMetricsRouteHandOnTest build them by hand and change with them; FlowMetricsWiring registers it, and AUnitKnowsItsConnectionByIdTest, which gives its container each port by itself, adds IUnitSizeMetrics. (2) Frontend views move. (3) Schema. (4) Reads, charts, bridge.",
 "F729": "Items behind the points. ProcessBehaviourReader returns the points with their ids and the items behind them from the metric's own population, and FlowItemReader.Rows turns those items into rows; no reader of S1 or S2 changes its constructor: throughput and Cycle Time from closed items, arrivals from started ones, work in progress and total age from the items open in the range, feature size from the sized Features. An id no longer stored gives no row and the point still draws. The ids and the items come from one answer, so workItemLookup and its other reads are no longer needed for these charts. items is a field of its own with Cost(10), because the load balance chart and the rating of total age over time need the points only.",
 "F73": "whether its rows were built in the controller or by FlowItemReader",
+"F730": "A reader asks a unit for work in progress, total Work Item Age, predictability and the items in progress on a past day",
+"F731": "The same values as the REST addresses, forecasts and staleness included; a unit the reader may not know is counted and never named; strangers are refused",
+"F732": "The moved charts show the same numbers as before",
+"F733": "The items in progress cannot be loaded",
+"F734": "Charts that need them say they could not be loaded; work in progress over time stays ready",
+"F735": "Only the affected charts report the failure",
+"F736": "The range changes while an answer is still on its way",
+"F737": "The older chart is dimmed under a spinner and a late answer is not shown",
+"F738": "An old answer never looks current",
+"F739": "The chart of work in progress is given a unit and a range only",
 "F74": "Whether the bytes of an answer are compressed, seen in Content-Encoding",
+"F740": "It draws the items per day with the limit and opens the items of a day",
+"F741": "The chart works outside the Metrics tab",
+"F742": "The same range and day are asked over REST and over GraphQL",
+"F743": "Both give equal answers; the REST side is the reference",
+"F744": "REST addresses answer as before",
 "F75": "why an answer stayed uncompressed",
 "F76": "What a chart or tile shows: status, numbers, trend, rating, items behind it",
 "F77": "which category or page placed it",

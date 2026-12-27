@@ -737,6 +737,158 @@ The items behind the filtered bars are the unfiltered ones
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P1
+
+```text
+A reader asks a unit for work in progress, total Work Item Age, predictability and the items in progress on a past day
+```
+
+```text
+The same values as the REST addresses, forecasts and staleness included; a unit the reader may not know is counted and never named; strangers are refused
+```
+
+```text
+The moved charts show the same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/WorkInProgressAndPredictabilityOverGraphQlTest\.cs
+
+Somebody\_who\_may\_only\_read\_is\_answered\_the\_sample\_the\_charts\_are\_tested\_with
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+The items in progress cannot be loaded
+```
+
+```text
+Charts that need them say they could not be loaded; work in progress over time stays ready
+```
+
+```text
+Only the affected charts report the failure
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabWorkInProgress\.test\.tsx
+
+only the charts that need a failed answer say so
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+The range changes while an answer is still on its way
+```
+
+```text
+The older chart is dimmed under a spinner and a late answer is not shown
+```
+
+```text
+An old answer never looks current
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/WorkInProgressOutsideTheTab\.test\.tsx
+
+dims the older chart while a new range is on its way and never shows a late answer
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+The chart of work in progress is given a unit and a range only
+```
+
+```text
+It draws the items per day with the limit and opens the items of a day
+```
+
+```text
+The chart works outside the Metrics tab
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/WorkInProgressOutsideTheTab\.test\.tsx
+
+draws the items in progress per day with the limit\, from a unit and a range alone
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The same range and day are asked over REST and over GraphQL
+```
+
+```text
+Both give equal answers; the REST side is the reference
+```
+
+```text
+REST addresses answer as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/WorkInProgressAndPredictabilityOverGraphQlTest\.cs
+
+Items\_in\_progress\_on\_a\_past\_day\_are\_what\_REST\_answers
+
+None.
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

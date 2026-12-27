@@ -799,6 +799,143 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A reader asks a unit for work in progress, total Work Item Age, predictability and the items in progress on a past day
+</code></pre>
+
+<pre><code>The same values as the REST addresses, forecasts and staleness included; a unit the reader may not know is counted and never named; strangers are refused
+</code></pre>
+
+<pre><code>The moved charts show the same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs</p>
+
+<p>Somebody_who_may_only_read_is_answered_the_sample_the_charts_are_tested_with</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The items in progress cannot be loaded
+</code></pre>
+
+<pre><code>Charts that need them say they could not be loaded; work in progress over time stays ready
+</code></pre>
+
+<pre><code>Only the affected charts report the failure
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabWorkInProgress.test.tsx</p>
+
+<p>only the charts that need a failed answer say so</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The range changes while an answer is still on its way
+</code></pre>
+
+<pre><code>The older chart is dimmed under a spinner and a late answer is not shown
+</code></pre>
+
+<pre><code>An old answer never looks current
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/WorkInProgressOutsideTheTab.test.tsx</p>
+
+<p>dims the older chart while a new range is on its way and never shows a late answer</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The chart of work in progress is given a unit and a range only
+</code></pre>
+
+<pre><code>It draws the items per day with the limit and opens the items of a day
+</code></pre>
+
+<pre><code>The chart works outside the Metrics tab
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/WorkInProgressOutsideTheTab.test.tsx</p>
+
+<p>draws the items in progress per day with the limit, from a unit and a range alone</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>The same range and day are asked over REST and over GraphQL
+</code></pre>
+
+<pre><code>Both give equal answers; the REST side is the reference
+</code></pre>
+
+<pre><code>REST addresses answer as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs</p>
+
+<p>Items_in_progress_on_a_past_day_are_what_REST_answers</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
