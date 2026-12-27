@@ -104,6 +104,157 @@ Such a key no longer signs in as its owner, or it also shows in another person's
 
 None.
 
+### S3
+
+##### Covers
+
+P5
+
+```text
+The connection health file is taken off the list of files that silence the parameter-count rule
+```
+
+```text
+Before the split the list check fails and names exactly that file; after it, it passes
+```
+
+```text
+No part of connection health has too many constructor inputs silenced
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
+
+TheFilesSilencingTheParameterCountRule\_AreTheListedOnesAndNoWorkItemsFile
+
+```text
+parameters are bundled into one object to get under the limit
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+One pass over two connections where the tracker throws for the first
+```
+
+```text
+The second reads healthy, the first keeps unknown, one warning names the first
+```
+
+```text
+A broken tracker answer does not stop the other connections being checked
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionHealth\/OneConnectionThatFailsDoesNotStopTheOthersTest\.cs
+
+A\_tracker\_that\_throws\_for\_one\_connection\_leaves\_the\_next\_one\_checked
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+One pass over two connections where taking the first one's turn fails
+```
+
+```text
+The second reads healthy, the first keeps unknown, one warning names the first
+```
+
+```text
+A failure before the tracker is asked does not stop the other connections
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionHealth\/OneConnectionThatFailsDoesNotStopTheOthersTest\.cs
+
+A\_claim\_that\_fails\_for\_one\_connection\_leaves\_the\_next\_one\_checked
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+One pass over two connections where the first answer cannot be saved
+```
+
+```text
+The second reads healthy, the first keeps unknown, one warning names the first
+```
+
+```text
+A failed save for one connection does not stop the others
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionHealth\/OneConnectionThatFailsDoesNotStopTheOthersTest\.cs
+
+An\_answer\_that\_cannot\_be\_stored\_for\_one\_connection\_leaves\_the\_next\_one\_checked
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A pass that starts while the application is stopping
+```
+
+```text
+No tracker is asked, no warning is written, both read unknown
+```
+
+```text
+A clean restart leaves no warning about a healthy connection
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionHealth\/OneConnectionThatFailsDoesNotStopTheOthersTest\.cs
+
+A\_pass\_started\_while\_the\_application\_stops\_asks\_nothing\_and\_reports\_nothing
+
+```text
+only one of the two shutdown guards is removed; a stop arriving in the middle of a check is not observed
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

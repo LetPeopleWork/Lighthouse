@@ -53,12 +53,96 @@
 "stimulus": "F244",
 "user_result": "F246"
 }
+],
+"S3": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F251",
+"test": "TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+"expected": "F249",
+"stimulus": "F248",
+"user_result": "F250"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F120"
+],
+"test": "A_tracker_that_throws_for_one_connection_leaves_the_next_one_checked",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionHealth/OneConnectionThatFailsDoesNotStopTheOthersTest.cs"
+},
+"expected": "F253",
+"stimulus": "F252",
+"user_result": "F254"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F230"
+],
+"test": "A_claim_that_fails_for_one_connection_leaves_the_next_one_checked",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionHealth/OneConnectionThatFailsDoesNotStopTheOthersTest.cs"
+},
+"expected": "F253",
+"stimulus": "F255",
+"user_result": "F256"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F121"
+],
+"test": "An_answer_that_cannot_be_stored_for_one_connection_leaves_the_next_one_checked",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionHealth/OneConnectionThatFailsDoesNotStopTheOthersTest.cs"
+},
+"expected": "F253",
+"stimulus": "F257",
+"user_result": "F258"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F122"
+],
+"still_passes_if": "F262",
+"test": "A_pass_started_while_the_application_stops_asks_nothing_and_reports_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionHealth/OneConnectionThatFailsDoesNotStopTheOthersTest.cs"
+},
+"expected": "F260",
+"stimulus": "F259",
+"user_result": "F261"
+}
 ]
 },
 "counters": {
 "D": 11,
 "E": 10,
-"F": 247,
+"F": 262,
 "K": 9,
 "L": 4,
 "P": 5,
@@ -1366,8 +1450,23 @@
 "F245": "The owner's list holds exactly this key, the delete succeeds, and no key is stored afterwards. This holds before and after the change.",
 "F246": "The owner still sees such a key in their list and can end it.",
 "F247": "Such a key no longer signs in as its owner, or it also shows in another person's list; the existing tests of the key check and of keys belonging to one person cover those.",
+"F248": "The connection health file is taken off the list of files that silence the parameter-count rule",
+"F249": "Before the split the list check fails and names exactly that file; after it, it passes",
 "F25": "Each later slice changes the bytes of that shared oracle, so the earlier approvals go stale. Before the whole-candidate review the reviewer of each earlier slice renews its approval on the narrow difference (lines removed from the list, nothing else in the file). Taking all files off at the first slice was rejected: main would be red between the pushes.",
+"F250": "No part of connection health has too many constructor inputs silenced",
+"F251": "parameters are bundled into one object to get under the limit",
+"F252": "One pass over two connections where the tracker throws for the first",
+"F253": "The second reads healthy, the first keeps unknown, one warning names the first",
+"F254": "A broken tracker answer does not stop the other connections being checked",
+"F255": "One pass over two connections where taking the first one's turn fails",
+"F256": "A failure before the tracker is asked does not stop the other connections",
+"F257": "One pass over two connections where the first answer cannot be saved",
+"F258": "A failed save for one connection does not stop the others",
+"F259": "A pass that starts while the application is stopping",
 "F26": "A test that proves a trap and does not exist today is written before the split, against types the split does not rename, in a support file of its own. It must pass on the unsplit code, and a deliberate break must make it fail. It is not edited after its approval; later moved rows go to other files.",
+"F260": "No tracker is asked, no warning is written, both read unknown",
+"F261": "A clean restart leaves no warning about a healthy connection",
+"F262": "only one of the two shutdown guards is removed; a stop arriving in the middle of a check is not observed",
 "F27": "Commits of a slice, in order: (1) oracle and trap tests; (2) pure move of the code into the new classes, with callers, registrations and the re-keyed architecture lists, since the build and the architecture tests need them together; (3) edits that are not moves, such as comments and documents; (4) test files split and renamed to follow their class, content unchanged; (5) each slow-test move on its own. A pure move and an edit are never in one commit.",
 "F29": "The source name in the log line and in the recent-problems list is the last part of the logger category, so it shows the new class name. Texts, levels and order stay the same. Earlier splits did the same.",
 "F3": "Creating, listing, deleting and using an API key works exactly as before: the same answers and the same refusals, and a key limited to some units never gets more than its limit",

@@ -78,7 +78,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Modules/Forecasting/Application/ForecastService.cs",
             "Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs",
             "Modules/Refinement/Application/RefinementViewQuery.cs",
-            "Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs",
             "Modules/TrackerIntegration/Application/OAuth/OAuthService.cs",
             "Platform/DemoData/DemoDataService.cs",
         ];

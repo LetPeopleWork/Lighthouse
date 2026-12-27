@@ -246,6 +246,140 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The connection health file is taken off the list of files that silence the parameter-count rule
+</code></pre>
+
+<pre><code>Before the split the list check fails and names exactly that file; after it, it passes
+</code></pre>
+
+<pre><code>No part of connection health has too many constructor inputs silenced
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile</p>
+
+<pre><code>parameters are bundled into one object to get under the limit
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>One pass over two connections where the tracker throws for the first
+</code></pre>
+
+<pre><code>The second reads healthy, the first keeps unknown, one warning names the first
+</code></pre>
+
+<pre><code>A broken tracker answer does not stop the other connections being checked
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionHealth/OneConnectionThatFailsDoesNotStopTheOthersTest.cs</p>
+
+<p>A_tracker_that_throws_for_one_connection_leaves_the_next_one_checked</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>One pass over two connections where taking the first one&#x27;s turn fails
+</code></pre>
+
+<pre><code>The second reads healthy, the first keeps unknown, one warning names the first
+</code></pre>
+
+<pre><code>A failure before the tracker is asked does not stop the other connections
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionHealth/OneConnectionThatFailsDoesNotStopTheOthersTest.cs</p>
+
+<p>A_claim_that_fails_for_one_connection_leaves_the_next_one_checked</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>One pass over two connections where the first answer cannot be saved
+</code></pre>
+
+<pre><code>The second reads healthy, the first keeps unknown, one warning names the first
+</code></pre>
+
+<pre><code>A failed save for one connection does not stop the others
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionHealth/OneConnectionThatFailsDoesNotStopTheOthersTest.cs</p>
+
+<p>An_answer_that_cannot_be_stored_for_one_connection_leaves_the_next_one_checked</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A pass that starts while the application is stopping
+</code></pre>
+
+<pre><code>No tracker is asked, no warning is written, both read unknown
+</code></pre>
+
+<pre><code>A clean restart leaves no warning about a healthy connection
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionHealth/OneConnectionThatFailsDoesNotStopTheOthersTest.cs</p>
+
+<p>A_pass_started_while_the_application_stops_asks_nothing_and_reports_nothing</p>
+
+<pre><code>only one of the two shutdown guards is removed; a stop arriving in the middle of a check is not observed
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
