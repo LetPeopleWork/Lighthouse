@@ -1,0 +1,80 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.mutation.ts"
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "concurrency": 4,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "incremental": true,
+  "disableTypeChecks": false,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "incrementalFile": "reports/mutation/stryker-incremental-6963-S1.json",
+  "mutate": [
+    "src/components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle.tsx:15-44",
+    "src/components/Common/Charts/ThroughputChart/forecastFilterConditions.ts",
+    "src/models/Metrics/RunChartData.ts:36-41",
+    "src/modules/flow-metrics/charts/TotalBody.tsx",
+    "src/modules/flow-metrics/charts/arrivals/useArrivalsChart.tsx",
+    "src/modules/flow-metrics/charts/chartUnit.ts",
+    "src/modules/flow-metrics/charts/itemLists.ts",
+    "src/modules/flow-metrics/charts/throughput/ThroughputBody.tsx",
+    "src/modules/flow-metrics/charts/throughput/ThroughputChart.tsx",
+    "src/modules/flow-metrics/charts/throughput/useThroughputChart.tsx",
+    "src/modules/flow-metrics/charts/totalArrivals/TotalArrivalsBody.tsx",
+    "src/modules/flow-metrics/charts/totalArrivals/useTotalArrivalsTile.tsx",
+    "src/modules/flow-metrics/charts/totalThroughput/TotalThroughputBody.tsx",
+    "src/modules/flow-metrics/charts/totalThroughput/useTotalThroughputTile.tsx",
+    "src/modules/flow-metrics/charts/useChartUnit.ts",
+    "src/modules/flow-metrics/charts/useStartedAndClosed.ts",
+    "src/modules/flow-metrics/charts/useTotalTile.ts",
+    "src/modules/flow-metrics/dashboard/KeptReads.tsx",
+    "src/modules/flow-metrics/dashboard/MovedWidget.tsx",
+    "src/modules/flow-metrics/dashboard/movedWidgets.ts",
+    "src/modules/flow-metrics/dashboard/useMetricsData.ts:195-199",
+    "src/modules/flow-metrics/dashboard/useMetricsData.ts:227-232",
+    "src/modules/flow-metrics/dashboard/useMetricsData.ts:400-405",
+    "src/modules/flow-metrics/reads/flowItemFields.ts:39-67",
+    "src/modules/flow-metrics/reads/itemsPerDay.ts:19-41",
+    "src/modules/flow-metrics/reads/lastAnswers.ts",
+    "src/modules/flow-metrics/reads/metricRead.ts",
+    "src/modules/flow-metrics/reads/metricTotal.ts:31-62",
+    "src/modules/flow-metrics/reads/throughputRead.ts:23-42",
+    "src/modules/flow-metrics/reads/useMetricRead.ts",
+    "src/pages/Common/MetricsView/BaseMetricsView.tsx:654-661",
+    "src/pages/Common/MetricsView/BaseMetricsView.tsx:666-681",
+    "src/pages/Common/MetricsView/BaseMetricsView.tsx:734-740",
+    "src/pages/Common/MetricsView/categoryMetadata.ts:248-249",
+    "src/pages/Common/MetricsView/categoryMetadata.ts:263-263",
+    "src/pages/Common/MetricsView/categoryMetadata.ts:267-267",
+    "src/pages/Common/MetricsView/useRagTerms.ts",
+    "src/modules/flow-metrics/reads/arrivalsComparisonRead.ts:23-26",
+    "src/modules/flow-metrics/reads/arrivalsRead.ts:23-26",
+    "src/modules/flow-metrics/reads/throughputComparisonRead.ts:23-26"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-6963-S1-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-6963"
+}

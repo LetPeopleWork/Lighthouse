@@ -73,8 +73,6 @@ export function applicabilityFor(
 		flowEfficiency: true,
 		estimationVsCycleTime: true,
 		arrivals: true,
-		throughputInfo: true,
-		arrivalsInfo: true,
 		wipOverviewInfo: true,
 		totalWorkItemAgeInfo: true,
 		predictabilityScoreInfo: true,

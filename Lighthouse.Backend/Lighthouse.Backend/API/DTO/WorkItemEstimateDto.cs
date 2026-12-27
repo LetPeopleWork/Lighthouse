@@ -1,23 +1,14 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Models.Metrics;
-using Lighthouse.Backend.Services.Implementation;
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 
 namespace Lighthouse.Backend.API.DTO
 {
     public record WorkItemEstimateDto(double? Value, string? DisplayValue, string? Unit)
     {
         public static WorkItemEstimateDto? For(UnitOnItsConnection owner, WorkItemBase item)
-        {
-            var estimate = EstimateNormalizer.EstimateOf(owner, item);
-            if (estimate is null)
-            {
-                return null;
-            }
+            => Of(FlowItemEstimate.Of(owner, item));
 
-            // Only a value the Estimation chart can place is shown, so a row never claims more than the chart does.
-            return estimate.Status == EstimateNormalizationStatus.Mapped
-                ? new WorkItemEstimateDto(estimate.NumericValue, estimate.DisplayValue, owner.EstimationUnit)
-                : new WorkItemEstimateDto(null, null, owner.EstimationUnit);
-        }
+        public static WorkItemEstimateDto? Of(FlowItemEstimate? estimate)
+            => estimate is null ? null : new WorkItemEstimateDto(estimate.Value, estimate.DisplayValue, estimate.Unit);
     }
 }

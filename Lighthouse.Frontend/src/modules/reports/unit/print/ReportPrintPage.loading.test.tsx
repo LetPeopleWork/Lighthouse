@@ -5,8 +5,8 @@ import { deferred } from "../../../../tests/HeldMetricsService";
 import {
 	aMomentLater,
 	aPrintDialog,
-	aTeamServiceAnswering,
 	aTerminologyServiceAnswering,
+	aUnitServiceAnswering,
 	forgetTheBrowser,
 	lightspeed,
 	openingThePrintPageDirectly,
@@ -42,7 +42,7 @@ describe("What the print page draws while it is still loading", () => {
 		const getReport = vi.fn().mockResolvedValue(theEngagementStartReport());
 		openingThePrintPageDirectly({
 			reportsApi: aReportsApi({ getReport }),
-			teamService: aTeamServiceAnswering(theName.promise),
+			unitService: aUnitServiceAnswering(() => theName.promise),
 		});
 
 		await waitFor(() => thePrintPage());
@@ -65,25 +65,25 @@ describe("What the print page draws while it is still loading", () => {
 	it("asks again on Retry for the typeface that could not be loaded, and for nothing that is already in", async () => {
 		aPrintDialog();
 		theFontsCannotLoad("fail outright");
-		const teamService = aTeamServiceAnswering(Promise.resolve(lightspeed()));
+		const unitService = aUnitServiceAnswering();
 		const terminologyService = aTerminologyServiceAnswering(
 			Promise.resolve(theTermsAnswer(defaultTerms)),
 		);
 		const { user } = openingThePrintPageDirectly({
-			teamService,
+			unitService,
 			terminologyService,
 		});
 		await screen.findByText(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED);
-		const { getTeam } = vi.mocked(teamService);
+		const { getUnit } = vi.mocked(unitService);
 		const { getAllTerminology } = vi.mocked(terminologyService);
-		getTeam.mockClear();
+		getUnit.mockClear();
 		getAllTerminology.mockClear();
 
 		theFontsHaveLoaded();
 		await user.click(screen.getByRole("button", { name: "Retry" }));
 
 		await thePrintPageIsReady();
-		expect(getTeam).not.toHaveBeenCalled();
+		expect(getUnit).not.toHaveBeenCalled();
 		expect(getAllTerminology).not.toHaveBeenCalled();
 	});
 });

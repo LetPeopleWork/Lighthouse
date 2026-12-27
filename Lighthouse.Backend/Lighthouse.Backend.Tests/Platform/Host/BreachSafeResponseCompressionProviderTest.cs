@@ -67,6 +67,17 @@ namespace Lighthouse.Backend.Tests.Platform.Host
             Assert.That(compressed, Is.False, $"WHAT: a GET answering {contentType} to Accept-Encoding br from an endpoint '{endpoint}' with the never-compress marker is sent compressed. WHY: the hub, the logs and the embed handshake can hold secrets next to attacker text, and a renamed route must not drop their exclusion. HOW: answer no when the answering endpoint's metadata holds {nameof(NeverCompressResponseAttribute)}, whatever the request path is.");
         }
 
+        [TestCase(AnsweringEndpoint.Unmarked, true)]
+        [TestCase(AnsweringEndpoint.Marked, false)]
+        public void A_posted_answer_vouched_for_is_compressed_unless_its_endpoint_is_marked_never_compress(AnsweringEndpoint endpoint, bool expected)
+        {
+            var rule = TheRuleWithSettings([]);
+
+            var compressed = Compresses(rule, "POST", Json, "br", endpoint, vouchedFor: true);
+
+            Assert.That(compressed, Is.EqualTo(expected), $"WHAT: a posted answer whose every field is vouched for, from an endpoint '{endpoint}', is {(compressed ? "compressed" : "sent as it is")}. WHY: the lists behind the charts are posted for and slow on a poor connection, but a vouched field may not lift the protection of an endpoint that can hold a secret. HOW: let {nameof(SafeToCompressAnswer)} stand in for a safe method and nothing else.");
+        }
+
         [Test]
         public void Turning_compression_off_sends_a_safe_answer_as_it_is()
         {
@@ -96,7 +107,7 @@ namespace Lighthouse.Backend.Tests.Platform.Host
             return ActivatorUtilities.CreateInstance<BreachSafeResponseCompressionProvider>(provider);
         }
 
-        private static bool Compresses(BreachSafeResponseCompressionProvider rule, string method, string contentType, string? acceptEncoding, AnsweringEndpoint endpoint)
+        private static bool Compresses(BreachSafeResponseCompressionProvider rule, string method, string contentType, string? acceptEncoding, AnsweringEndpoint endpoint, bool vouchedFor = false)
         {
             var context = new DefaultHttpContext();
             context.Request.Method = method;
@@ -110,6 +121,11 @@ namespace Lighthouse.Backend.Tests.Platform.Host
             if (endpoint != AnsweringEndpoint.None)
             {
                 context.SetEndpoint(new Endpoint(null, new EndpointMetadataCollection(MetadataOf(endpoint)), endpoint.ToString()));
+            }
+
+            if (vouchedFor)
+            {
+                context.Features.Set(SafeToCompressAnswer.Vouched);
             }
 
             context.Response.ContentType = contentType;

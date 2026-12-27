@@ -1,0 +1,72 @@
+import { notifyManager, QueryClient } from "@tanstack/react-query";
+import { renderHook } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { actAndSettle } from "../../../tests/actAndSettle";
+import { surroundings } from "../../../tests/flowMetricsHarness";
+import { deferred } from "../../../tests/HeldMetricsService";
+import { useChartUnit } from "./useChartUnit";
+
+const entity = { id: 7, lastUpdated: new Date(5), systemWIPLimit: 0 };
+const withFilter = {
+	forecastFilterRuleSetJson: JSON.stringify({
+		conditions: [
+			{ fieldKey: "workitem.type", operator: "equals", value: "Bug" },
+		],
+	}),
+};
+
+let unitAnswer: ReturnType<typeof deferred<unknown>>;
+
+const readTheUnit = (settings: object = withFilter) =>
+	renderHook(() => useChartUnit({ level: 1, number: 7 }), {
+		wrapper: surroundings(new QueryClient(), {
+			unitService: {
+				getUnit: () => unitAnswer.promise,
+				getUnitSettings: async () => settings,
+			} as never,
+		}),
+	}).result;
+
+beforeEach(() => {
+	// Tells the hook about an answer in the same tick, so that each step sees it.
+	notifyManager.setScheduler(queueMicrotask);
+	unitAnswer = deferred();
+});
+
+describe("The unit of a chart that stands alone", () => {
+	it.each([
+		["a stored filter", withFilter, true],
+		["an emptied filter", { forecastFilterRuleSetJson: "" }, false],
+		["no filter setting", {}, false],
+	])(
+		"is read from the server, with %s",
+		async (_filter, settings, hasFilter) => {
+			const unit = readTheUnit(settings);
+			expect(unit.current).toEqual({ unit: null, status: "loading" });
+
+			await actAndSettle(() => unitAnswer.resolve(entity));
+
+			expect(unit.current.status).toBe("ready");
+			expect(unit.current.unit).toMatchObject({
+				level: 1,
+				number: 7,
+				updatedAt: 5,
+				hasThroughputFilter: hasFilter,
+				wipLimit: undefined,
+			});
+		},
+	);
+
+	it.each([
+		["cannot be read", () => unitAnswer.reject(new Error("gone"))],
+		["does not exist", () => unitAnswer.resolve(null)],
+	])("is a failure when it %s", async (_why, answer) => {
+		const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+		const unit = readTheUnit();
+
+		await actAndSettle(answer);
+
+		expect(unit.current).toEqual({ unit: null, status: "error" });
+		logged.mockRestore();
+	});
+});

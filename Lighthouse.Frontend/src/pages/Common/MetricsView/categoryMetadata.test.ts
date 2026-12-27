@@ -317,6 +317,10 @@ describe("categoryMetadata", () => {
 			"percentilesOverTime",
 			"pbcOverTime",
 			"withinSleOverTime",
+			"throughput",
+			"arrivals",
+			"totalThroughput",
+			"totalArrivals",
 		];
 
 		function everyPlacement(): { widgetKey: string; where: string }[] {
@@ -394,10 +398,6 @@ describe("categoryMetadata", () => {
 				"cycleTimePercentiles",
 				"cycleTimePercentilesInfo",
 				"workItemAgePercentiles",
-				"throughput",
-				"throughputInfo",
-				"arrivals",
-				"arrivalsInfo",
 			];
 			for (const key of required) {
 				expect(keys.has(key), `flow-overview needs ${key}`).toBe(true);

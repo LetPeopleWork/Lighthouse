@@ -25,14 +25,11 @@ import {
 	computeWorkItemAgePercentilesRag,
 } from "./ragRulesTimeAndAge";
 import {
-	computeArrivalsRunChartRag,
 	computeEstimationVsCycleTimeRag,
 	computeFeatureSizeRag,
 	computeLoadBalanceMatrixRag,
 	computePbcRag,
 	computeSimplifiedCfdRag,
-	computeStartedVsClosedRag,
-	computeThroughputRag,
 	computeWipOverTimeRag,
 	computeWorkDistributionRag,
 } from "./ragRulesVolumeAndFlow";
@@ -88,8 +85,6 @@ type RagInputs = {
 	/** How much of `currentWip` the risk answers put at seventy percent or worse. */
 	readonly atRiskCount: number;
 	readonly sleDays: number | undefined;
-	readonly throughputValues: ReadonlyArray<number>;
-	readonly blackoutDayIndices: ReadonlyArray<number>;
 	readonly cycleTimes: ReadonlyArray<number>;
 	readonly agingItems: ReadonlyArray<{
 		workItemAge: number;
@@ -115,8 +110,6 @@ type RagInputs = {
 	readonly cycleTimePbcData: ProcessBehaviourChartData | null;
 	readonly featureSizePbcData: ProcessBehaviourChartData | null;
 	readonly arrivalsPbcData: ProcessBehaviourChartData | null;
-	readonly arrivalsValues: ReadonlyArray<number>;
-	readonly arrivalsBlackoutDayIndices: ReadonlyArray<number>;
 	readonly loadBalanceBaselineAvailable: boolean;
 	readonly loadBalanceAverageWip: number | null;
 	readonly loadBalanceAverageTotalWorkItemAge: number | null;
@@ -231,11 +224,6 @@ export function buildWidgetFooters(
 						inputs.sleDays,
 						inputs.terms,
 					),
-		throughput: computeThroughputRag(
-			inputs.throughputValues,
-			inputs.blackoutDayIndices,
-			inputs.terms,
-		),
 		cycleScatter: computeCycleTimeScatterplotRag(
 			inputs.sle,
 			inputs.cycleTimes,
@@ -302,26 +290,6 @@ export function buildWidgetFooters(
 		featureSizePbc: inputs.featureSizePbcData
 			? computePbcRag(inputs.featureSizePbcData)
 			: undefined,
-		totalThroughput: computeStartedVsClosedRag(
-			inputs.startedTotal,
-			inputs.closedTotal,
-			inputs.systemWipLimit,
-			inputs.terms,
-		),
-		arrivals: computeArrivalsRunChartRag(
-			inputs.arrivalsValues,
-			inputs.arrivalsBlackoutDayIndices,
-			inputs.startedTotal,
-			inputs.closedTotal,
-			inputs.systemWipLimit,
-			inputs.terms,
-		),
-		totalArrivals: computeStartedVsClosedRag(
-			inputs.startedTotal,
-			inputs.closedTotal,
-			inputs.systemWipLimit,
-			inputs.terms,
-		),
 		arrivalsPbc: inputs.arrivalsPbcData
 			? computePbcRag(inputs.arrivalsPbcData)
 			: undefined,

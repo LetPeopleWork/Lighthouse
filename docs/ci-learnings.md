@@ -47,6 +47,8 @@ staged line matches). A worktree's git hooks are the main checkout's (`core.hook
 
 <!-- LEDGER-CHECKS:START -->
 typescript:S4782 ::: ts,tsx ::: \w\?\s*:\s*[^;=(){}]*\|\s*undefined\b ::: S4782 — an optional member (`name?:`) already includes `undefined`. Drop the `| undefined`, or drop the `?` if callers must pass it.
+typescript:S4782-indexed ::: ts,tsx ::: \w\?\s*:\s*\w+Props\["\w+"\] ::: S4782 — the type of an optional prop read as `XProps["name"]` includes `undefined`, so `name?:` says it twice. Name the prop's own type, or wrap it in `NonNullable<…>`.
+typescript:S7763 ::: ts,tsx ::: ^export const \w+ = (?!(?:true|false|null|undefined)\b)[a-z]\w*;\s*$ ::: S7763 — an imported value is given out again under another name. Write `export { a as b } from "…"`.
 vitest:storage-prototype-spy ::: ts,tsx ::: spyOn\(\s*Storage\.prototype ::: `vi.spyOn(Storage.prototype, …)` intercepts nothing in this jsdom setup, so the test passes against code without the guard. Spy on the storage object itself (`localStorage`), and restore it by hand in `afterEach`.
 mui-x:series-class ::: ts,tsx ::: MuiLineElement-series- ::: MUI-X 9 emits no per-series class. Target `& .MuiLineChart-line[data-series="<id>"]`, as `DeliveryBurnupChart.tsx` does.
 docker:S6506 ::: Dockerfile ::: \bcurl\s+(?!.*--proto)- ::: S6506 — curl may follow a redirect to plain HTTP. Drop `-L` when the URL does not redirect, and write `--proto "=https"` (double quotes; Sonar still flagged the single-quoted form) on the same line as `curl`.

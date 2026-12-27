@@ -38,6 +38,8 @@ Then needs at least 14 days. Lighthouse keeps finished Work Items only for a lim
 
 ## Choosing the Numbers
 
+![The Sections step of the wizard](../assets/features/report_sections.png)
+
 A new report starts with two numbers per metric:
 
 | Metric | Numbers to choose from | Selected in a new report |

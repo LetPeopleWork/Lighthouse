@@ -29,7 +29,6 @@ namespace Lighthouse.Backend.API
         IUnitReader unitReader,
         IUnitMetrics unitMetrics,
         IUpperUnitItems upperUnitItems,
-        IUnitThroughput unitThroughput,
         IUnitSizeMetrics sizeMetrics,
         IChartBlackoutDays chartBlackoutDays,
         IBlockedItemService blockedItemService,
@@ -41,7 +40,9 @@ namespace Lighthouse.Backend.API
         IFeatureForecastContext featureForecastContext,
         IConnectionReader connectionReader,
         ItemSizes itemSizes,
-        UnitsOpenToReaderLookup unitsOpenToReader)
+        UnitsOpenToReaderLookup unitsOpenToReader,
+        MeasuredUnits measuredUnits,
+        ItemsPerDayReader itemsPerDay)
         : ControllerBase
 #pragma warning restore S107
 #pragma warning restore S6960
@@ -51,37 +52,11 @@ namespace Lighthouse.Backend.API
 
         [HttpGet("throughput")]
         public ActionResult<RunChartDataDto<PortfolioRunChartWorkItemDto>> GetThroughput(int portfolioId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate)
-        {
-            if (startDate.Date > endDate.Date)
-            {
-                return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
-            }
-
-            return this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, (portfolioOnItsConnection) =>
-            {
-                var portfolio = portfolioOnItsConnection.Portfolio;
-                var throughput = unitThroughput.Of(portfolio, startDate, endDate);
-                return RunChartDataDto<PortfolioRunChartWorkItemDto>.From(
-                    throughput, chartBlackoutDays.DayIndices(startDate, endDate), IsBlockedIn(portfolio), RowsOf(portfolioOnItsConnection));
-            });
-        }
+            => ItemsOfEveryDay(portfolioId, startDate, endDate, unit => itemsPerDay.Throughput(unit, startDate, endDate, ThroughputView.Named(null)));
 
         [HttpGet("started")]
         public ActionResult<RunChartDataDto<PortfolioRunChartWorkItemDto>> GetStartedItems(int portfolioId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate)
-        {
-            if (startDate.Date > endDate.Date)
-            {
-                return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
-            }
-
-            return this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, (portfolioOnItsConnection) =>
-            {
-                var portfolio = portfolioOnItsConnection.Portfolio;
-                var data = unitMetrics.StartedItems(portfolio, startDate, endDate);
-                data.BlackoutDayIndices = chartBlackoutDays.DayIndices(startDate, endDate);
-                return ToRunChartDataDto(data, portfolioOnItsConnection);
-            });
-        }
+            => ItemsOfEveryDay(portfolioId, startDate, endDate, unit => itemsPerDay.Started(unit, startDate, endDate));
 
         [HttpGet("arrivals")]
         public ActionResult<RunChartDataDto<PortfolioRunChartWorkItemDto>> GetArrivals(int portfolioId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate)
@@ -92,35 +67,19 @@ namespace Lighthouse.Backend.API
 
         [HttpGet("wipOverTime")]
         public ActionResult<RunChartDataDto<PortfolioRunChartWorkItemDto>> GetFeaturesInProgressOverTime(int portfolioId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate)
+            => ItemsOfEveryDay(portfolioId, startDate, endDate, unit => itemsPerDay.InProgress(unit, startDate, endDate));
+
+        private ActionResult<RunChartDataDto<PortfolioRunChartWorkItemDto>> ItemsOfEveryDay(int portfolioId, DateTime startDate, DateTime endDate, Func<UnitOnItsConnection, ItemsPerDay> read)
         {
             if (startDate.Date > endDate.Date)
             {
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, (portfolioOnItsConnection) =>
-            {
-                var portfolio = portfolioOnItsConnection.Portfolio;
-                var data = unitMetrics.WorkInProgressOverTime(portfolio, startDate, endDate);
-                data.BlackoutDayIndices = chartBlackoutDays.DayIndices(startDate, endDate);
-
-                // A Feature still open at the end of the range is aged to that day rather than to today,
-                // the same anchor /wip and the aging chart use. Features that closed inside the range are
-                // also in this chart, on the days they were open, and age does not apply to them.
-                return ToRunChartDataDto(data, portfolioOnItsConnection, endDate);
-            });
+            return measuredUnits.FindUpperUnitOnAnyLevel(portfolioId) is { } unit
+                ? Ok(RunChartDataDto<PortfolioRunChartWorkItemDto>.Of(read(unit), row => new PortfolioRunChartWorkItemDto(row)))
+                : NotFound();
         }
-
-        private RunChartDataDto<PortfolioRunChartWorkItemDto> ToRunChartDataDto(RunChartData data, PortfolioOnItsConnection portfolioOnItsConnection, DateTime? asOf = null)
-            => RunChartDataDto<PortfolioRunChartWorkItemDto>.From(data, IsBlockedIn(portfolioOnItsConnection.Portfolio), RowsOf(portfolioOnItsConnection, asOf));
-
-        // The run chart is typed to the base entity, but a blocked rule set belongs to a portfolio
-        // and is evaluated against that portfolio's own Features.
-        private Func<WorkItemBase, bool> IsBlockedIn(Portfolio portfolio)
-            => item => item is Feature feature && blockedItemService.IsBlocked(feature, portfolio);
-
-        private Func<WorkItemBase, bool, PortfolioRunChartWorkItemDto> RowsOf(PortfolioOnItsConnection portfolioOnItsConnection, DateTime? asOf = null)
-            => (item, isBlocked) => new PortfolioRunChartWorkItemDto(item, clock, isBlocked, asOf) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, item) };
 
         [HttpGet("wip")]
         public async Task<ActionResult<IEnumerable<FeatureDto>>> GetInProgressFeatures(int portfolioId, [FromQuery] DateTime asOfDate)

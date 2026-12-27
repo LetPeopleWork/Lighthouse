@@ -5,8 +5,8 @@ import { deferred } from "../../../tests/HeldMetricsService";
 import {
 	aPrintDialog,
 	aPrintFrameBrowser,
-	aTeamServiceThatCannotReadTheName,
 	aTerminologyServiceThatCannotReadTheTerms,
+	aUnitServiceThatCannotReadTheName,
 	EXPORT_PDF,
 	everyPrintFrameIsGone,
 	forgetTheBrowser,
@@ -308,7 +308,7 @@ describe("When Export PDF cannot make the PDF", () => {
 	// Retry restarts the export on the report the reader left; the message goes with the page it belongs to.
 	it(`takes its message away when the reader leaves the report it offered Retry on`, async () => {
 		const { user } = await exportingFromTheReport({
-			teamService: aTeamServiceThatCannotReadTheName(),
+			unitService: aUnitServiceThatCannotReadTheName(),
 		});
 		await theErrorSnackbar();
 

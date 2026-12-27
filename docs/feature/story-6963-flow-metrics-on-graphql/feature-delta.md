@@ -323,3 +323,52 @@ on mounting) were applied as the reviewer proposed and not reviewed again. One p
 
 The maintainer accepted the design, ADR-304, the compression rule and the rigor per slice on 2026-12-26. DELIVER starts when #6378 is
 merged and the maintainer says so. First a short check of the names and tests in this file against the merged code.
+
+## Wave: DELIVER / Decisions and corrections
+
+Wins over what stands above.
+
+| # | Decision of the maintainer | When |
+|---|---|---|
+| V1 | AFK mode. Each slice ends with refactor, review and its own mutation run, and is pushed on its own with CI watched | 2026-12-27 |
+| V2 | When `origin/main` moved before a push: merge it if possible, rebase if not. Both stacks are built again before the push. A conflict that is not trivial is a stop | 2026-12-27 |
+| V3 | The heavy runs of Epic #6707, which runs in parallel in the main checkout, go first | 2026-12-27 |
+| V4 | The rule that hides the names of units a reader may not know (`UnitsOpenToReaderLookup`, `UnitsOpenToReader`, `OutlookReasonDto`) must belong to a module and does not stay in `API`. It moves in this Story. Answers O1 and replaces D16 of the design record, which left it in `API` | 2026-12-27 |
+
+**Check against the merged code of #6378 (2026-12-27).** The 79 reads and the services this design names are there under these names. Corrections:
+
+- `CycleTimeDefinitionValidityIntegrationTest` is gone; #6378 moved it. A3 has no slow backend test left on the list.
+- `MetricsEndpointIntegrationTest` (A1) checks the operations endpoint, not an answer of this module. It stays as it is.
+- The other slow backend classes of the list still start a host and stay planned for the slice named there.
+
+The two nwdes features are `story-6963-a-flow-metrics-on-graphql` (A1 to A4, there S1 to S4) and `story-6963-b-flow-metrics-on-graphql` (B1 to B3).
+
+### Design record of part A (2026-12-27)
+
+`architecture.md` of `story-6963-a-flow-metrics-on-graphql`. All of D1 to D11 are kept, apart from the open question below.
+
+**Answered by V4 (2026-12-27).** The host's reading of V4: the lookup and the names go to Access, the reason text to Forecasting, as
+behaviour-free first commits of A2. The design of A2 is corrected before its tests are written. The question was:
+
+| # | Question | Accepted design | Proposal of the design record |
+|---|---|---|---|
+| O1 | Where does the rule live that hides the names of units a reader may not know? | D8: it moves into Flow metrics, with the rest of the row logic | It stays in the API and is asked through a port of Forecasting, `IOutlookForReader`. About 40 files use the rule, and no row of Flow metrics needs it; only the forecast on a Feature does |
+
+**Choices of the design record** (engineering, open to revision)
+
+| # | Choice | Why |
+|---|---|---|
+| X1 | `flowMetricsOn(day)` starts in A2, not in A1 | A GraphQL type cannot be empty, and A1 has no metric of a single day |
+| X2 | The reads get `retryOnMount: false` beside `refetchOnMount: false` | Otherwise a failed read is asked again on every change of category |
+| X3 | Load balance gets no field of its own | It is built from the WIP, age and process behaviour reads |
+| X4 | An unknown named Cycle Time answers `not-found`, a wrong horizon of the history `invalid-request` | The same refusals as REST, in the words of D2 |
+| X5 | The oracle of A1 makes one edit to `GraphQlAtThePortTest.cs`: it registers the module and opens the seed to other fixtures | Later slices then leave that file alone |
+| X6 | New edge Access to Forecasting, contracts only, in A2 | The forecast on a row names units, so it has to know who asks. Checked again when the design of A2 follows V4 |
+
+**Corrections to the plan**
+
+- After a range change, a category somebody returns to must show the dimmed picture under a spinner, as today, never a lone spinner. The
+  design record names this as a risk; F1 forbids it, so A1 keeps today's look and a test pins it.
+- `Slice01StaleSignalTest` tests the refresh signal, not an answer. It stays.
+- The cost limit per request and the services per field are read from the library's documentation, not tried. A1's oracle asks the widest
+  request at once and so proves both.

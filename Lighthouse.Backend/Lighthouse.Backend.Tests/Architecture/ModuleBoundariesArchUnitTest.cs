@@ -30,6 +30,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             @"^Lighthouse\.Backend\.Modules\.FlowMetrics\.Application$",
             @"^Lighthouse\.Backend\.Modules\.FlowMetrics\.Application\.Policies$",
             @"^Lighthouse\.Backend\.Modules\.FlowMetrics\.Adapters\.Background$",
+            @"^Lighthouse\.Backend\.Modules\.FlowMetrics\.Adapters\.GraphQl$",
             @"^Lighthouse\.Backend\.Modules\.FlowMetrics\.Adapters\.Persistence$",
         ];
 

@@ -1,10 +1,9 @@
 import { Grid } from "@mui/material";
 import { useCallback, useContext, useMemo, useState } from "react";
-import type { EvaluatorCondition } from "../../../components/Common/Charts/ThroughputChart/evaluateCondition";
+import type { ForecastFilterCondition } from "../../../components/Common/Charts/ThroughputChart/forecastFilterConditions";
 import WorkItemsDialog from "../../../components/Common/WorkItemsDialog/WorkItemsDialog";
 import { metricsOwnerKeyOf } from "../../../hooks/metricsOwnerKey";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
-import { useMetricsData } from "../../../hooks/useMetricsData";
 import type { IStateMapping } from "../../../models/Common/StateMapping";
 import type { IFeature } from "../../../models/Feature";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
@@ -15,6 +14,13 @@ import type {
 import type { OpenToReader } from "../../../models/OpenToReader";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
+import {
+	chartUnitOf,
+	isMovedWidget,
+	KeptReads,
+	MovedWidget,
+	useMetricsData,
+} from "../../../modules/flow-metrics";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -38,9 +44,6 @@ import {
 import FeatureSizePercentilesWidget from "./FeatureSizePercentilesWidget";
 import { ItemSizeWord, useSizeWords } from "./ItemSizeWord";
 import { deriveLoadBalanceMatrixData } from "./loadBalanceMatrix";
-import type { RagTerms } from "./ragTypes";
-import TotalArrivalsWidget from "./TotalArrivalsWidget";
-import TotalThroughputWidget from "./TotalThroughputWidget";
 import type { TrendPayload } from "./trendTypes";
 import {
 	useCategorySelection,
@@ -52,6 +55,7 @@ import {
 } from "./useCumulativeStateTimeChoices";
 import { useDateRange } from "./useDateRange";
 import { useNamedPercentilesScope } from "./useNamedPercentilesScope";
+import { useRagTerms } from "./useRagTerms";
 import { useShowTips } from "./useShowTips";
 import { useStateDrillDown } from "./useStateDrillDown";
 import WidgetShell, { type ViewDataPayload } from "./WidgetShell";
@@ -68,6 +72,8 @@ export interface BaseMetricsViewProps<
 	E extends IFeatureOwner,
 > {
 	entity: E;
+	/** The level of the unit, the leaf units being the lowest. */
+	level: number;
 	metricsService: IMetricsService<T>;
 	title: string;
 	defaultDateRange?: number;
@@ -78,7 +84,7 @@ export interface BaseMetricsViewProps<
 	/** Whether the Doing columns have arrived; the aging chart never reads a pending or failed fetch as an empty Doing list. */
 	doingStatesStatus?: WidgetStatus;
 	hasForecastFilter?: boolean;
-	forecastFilterConditions?: readonly EvaluatorCondition[];
+	forecastFilterConditions?: readonly ForecastFilterCondition[];
 	stalenessThresholdDays?: number;
 	blockedStalenessThresholdDays?: number;
 	waitStates?: string[];
@@ -91,6 +97,7 @@ export const BaseMetricsView = <
 	E extends IFeatureOwner,
 >({
 	entity,
+	level,
 	metricsService,
 	title,
 	defaultDateRange = 30,
@@ -182,8 +189,6 @@ export const BaseMetricsView = <
 		totalWorkItemAge,
 		arrivalsData,
 		arrivalsPbcData,
-		throughputInfo,
-		arrivalsInfo,
 		featureSizePercentilesInfo,
 		wipOverviewInfo,
 		featuresWorkedOnInfo,
@@ -200,6 +205,7 @@ export const BaseMetricsView = <
 		fetchStates,
 	} = useMetricsData(
 		entity,
+		level,
 		metricsService,
 		startDate,
 		endDate,
@@ -348,18 +354,7 @@ export const BaseMetricsView = <
 		],
 	);
 
-	const ragTerms: RagTerms = {
-		workItem: getTerm(TERMINOLOGY_KEYS.WORK_ITEM),
-		workItems: getTerm(TERMINOLOGY_KEYS.WORK_ITEMS),
-		feature: getTerm(TERMINOLOGY_KEYS.FEATURE),
-		features: getTerm(TERMINOLOGY_KEYS.FEATURES),
-		cycleTime: getTerm(TERMINOLOGY_KEYS.CYCLE_TIME),
-		throughput: getTerm(TERMINOLOGY_KEYS.THROUGHPUT),
-		wip: getTerm(TERMINOLOGY_KEYS.WIP),
-		workItemAge: getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE),
-		blocked: getTerm(TERMINOLOGY_KEYS.BLOCKED),
-		sle: getTerm(TERMINOLOGY_KEYS.SLE),
-	};
+	const ragTerms = useRagTerms();
 
 	// blockedItems spans To Do + In Progress (from useMetricsData's blocked-eligible fetch), so the
 	// overview count/RAG include items blocked while still in To Do — not just the WIP (in-progress) set.
@@ -454,8 +449,6 @@ export const BaseMetricsView = <
 		featureSizePbcData,
 		arrivalsData,
 		arrivalsPbcData,
-		throughputInfo,
-		arrivalsInfo,
 		featureSizePercentilesInfo,
 		loadBalanceData,
 		isPremium,
@@ -519,12 +512,6 @@ export const BaseMetricsView = <
 			entity.serviceLevelExpectationRange > 0
 				? entity.serviceLevelExpectationRange
 				: undefined,
-		throughputValues: throughputData
-			? Array.from({ length: throughputData.history }, (_, i) =>
-					throughputData.getValueOnDay(i),
-				)
-			: [],
-		blackoutDayIndices: throughputData?.blackoutDayIndices ?? [],
 		cycleTimes: (cycleTimeData as unknown as IWorkItem[]).map(
 			(item) => item.cycleTime,
 		),
@@ -575,12 +562,6 @@ export const BaseMetricsView = <
 		cycleTimePbcData,
 		featureSizePbcData,
 		arrivalsPbcData,
-		arrivalsValues: arrivalsData
-			? Array.from({ length: arrivalsData.history }, (_, i) =>
-					arrivalsData.getValueOnDay(i),
-				)
-			: [],
-		arrivalsBlackoutDayIndices: arrivalsData?.blackoutDayIndices ?? [],
 		loadBalanceBaselineAvailable: loadBalanceData.baselineAvailable,
 		loadBalanceAverageWip: loadBalanceData.averageWip,
 		loadBalanceAverageTotalWorkItemAge: loadBalanceData.averageTotalWorkItemAge,
@@ -636,12 +617,6 @@ export const BaseMetricsView = <
 	};
 
 	const widgetTrends: Record<string, TrendPayload | undefined> = {
-		totalThroughput: throughputInfo
-			? TotalThroughputWidget.getTrendPayload(throughputInfo).trendPayload
-			: undefined,
-		totalArrivals: arrivalsInfo
-			? TotalArrivalsWidget.getTrendPayload(arrivalsInfo).trendPayload
-			: undefined,
 		featureSizePercentiles: featureSizePercentilesInfo
 			? FeatureSizePercentilesWidget.getTrendPayload(featureSizePercentilesInfo)
 					.trendPayload
@@ -676,10 +651,34 @@ export const BaseMetricsView = <
 			sizedBy: sizedBy?.plural ?? null,
 		},
 	};
+	const chartUnit = chartUnitOf(entity, level, {
+		itemsWord: title,
+		hasThroughputFilter: hasForecastFilter,
+	});
+	const selectedRange = {
+		from: formatLocalDate(startDate),
+		to: formatLocalDate(endDate),
+	};
 	const activeWidgets = getWidgetsForCategory(selectedCategory, ownerType);
 	const dashboardItems: DashboardItem[] = activeWidgets
 		.filter((w) => isPlaced(w.widgetKey, widgetNodes[w.widgetKey], fetchStates))
 		.map((w) => {
+			if (isMovedWidget(w.widgetKey)) {
+				return {
+					id: w.widgetKey,
+					size: w.size,
+					node: (
+						<MovedWidget
+							widgetKey={w.widgetKey}
+							unit={chartUnit}
+							range={selectedRange}
+							isCommitPending={isCommitPending}
+							showTips={showTips}
+							info={getWidgetInfo(w.widgetKey, infoOwner)}
+						/>
+					),
+				};
+			}
 			const columnsStatus = columnsStatusOf(w.widgetKey, doingStatesStatus);
 			return {
 				id: w.widgetKey,
@@ -732,7 +731,13 @@ export const BaseMetricsView = <
 				onToggleTips={toggleShowTips}
 			/>
 
-			<Dashboard items={dashboardItems} />
+			<KeptReads
+				unit={chartUnit}
+				range={selectedRange}
+				categories={visitedCategories}
+			>
+				<Dashboard items={dashboardItems} />
+			</KeptReads>
 
 			<WorkItemsDialog
 				open={drillDownOpen}

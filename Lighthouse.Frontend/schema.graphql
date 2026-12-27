@@ -27,6 +27,11 @@ type Mutation {
     @cost(weight: "10")
 }
 
+type AdditionalFieldAnswer {
+  definitionId: Int!
+  value: String
+}
+
 type BulkCreationPayload {
   outcomes: [ReportCreationOutcome!]!
   refusal: ReportRefusal
@@ -37,8 +42,89 @@ type BulkRemovalPayload {
   refusal: ReportRefusal
 }
 
+type ComparisonDetail {
+  label: String!
+  currentValue: String!
+  previousValue: String!
+}
+
+type DayOfItems {
+  itemIds: [Int!]!
+}
+
 type DeleteReportPayload {
   refusal: ReportRefusal
+}
+
+type FlowItem {
+  id: Int!
+  referenceId: String!
+  name: String!
+  type: String!
+  state: String!
+  stateCategory: StateCategory!
+  url: String
+  parentReferenceId: String!
+  isFeature: Boolean!
+  isBlocked: Boolean!
+  startedDate: DateTime
+  closedDate: DateTime
+  currentStateEnteredAt: DateTime
+  startedDay: LocalDate
+  closedDay: LocalDate
+  currentStateEnteredDay: LocalDate
+  cycleTime: Int!
+  workItemAge: Int!
+  "Null when the unit keeps no estimates."
+  estimate: ItemEstimate
+  tags: [String!]!
+  additionalFieldValues: [AdditionalFieldAnswer!]! @cost(weight: "0")
+  "Null for an item that is not a Feature."
+  size: Int
+  "Null for an item that is not a Feature."
+  owningUnitName: String
+}
+
+"The flow metrics of a unit from one day to another, both included. A metric that is null does not exist on the level of the unit. An empty list means there is nothing in the range."
+type FlowMetrics {
+  throughput(view: ThroughputView! = UNFILTERED): ItemsPerDay!
+    @cost(weight: "10")
+  throughputComparison: MetricTotal! @cost(weight: "10")
+  arrivals: ItemsPerDay! @cost(weight: "10")
+  arrivalsComparison: MetricTotal! @cost(weight: "10")
+}
+
+type ItemEstimate {
+  value: Float
+  displayValue: String
+  unit: String
+}
+
+type ItemsPerDay {
+  "Every item of every day, so an item on two days counts twice."
+  total: Int!
+  days: [DayOfItems!]! @cost(weight: "0")
+  "Each item once, however many days it is on."
+  items: [FlowItem!]!
+  "The days that are blackout days, counted from 0 for the first day of the range."
+  blackoutDays: [Int!]!
+}
+
+type MetricComparison {
+  direction: TrendDirection!
+  metricLabel: String!
+  currentLabel: String
+  currentValue: String
+  previousLabel: String
+  previousValue: String
+  percentageDelta: String
+  detailRows: [ComparisonDetail!]
+}
+
+type MetricTotal {
+  total: Int!
+  dailyAverage: Float!
+  comparison: MetricComparison!
 }
 
 type Report {
@@ -189,6 +275,8 @@ type ThenAndNow {
 type Unit {
   level: Int!
   number: Int!
+  flowMetrics(from: LocalDate!, to: LocalDate!): FlowMetrics!
+    @cost(weight: "10")
   reports: UnitReports! @cost(weight: "10")
   report(id: Int!): ReportPayload! @cost(weight: "10")
   reportCreation: ReportCreation! @cost(weight: "10")
@@ -281,6 +369,29 @@ enum ReportRefusalReason {
   NEEDS_PREMIUM
   TOO_MANY
 }
+
+enum StateCategory {
+  UNKNOWN
+  TODO
+  DOING
+  DONE
+}
+
+enum ThroughputView {
+  UNFILTERED
+  FILTERED
+}
+
+enum TrendDirection {
+  NONE
+  UP
+  DOWN
+  FLAT
+}
+
+"The `DateTime` scalar type represents a date and time with time zone offset information."
+scalar DateTime
+  @specifiedBy(url: "https://scalars.graphql.org/chillicream/date-time.html")
 
 "The `LocalDate` scalar type represents a date without time or time zone information."
 scalar LocalDate
