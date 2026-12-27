@@ -201,9 +201,9 @@ Next: DELIVER, when the maintainer starts it. It opens with the sketch review an
 - `RestoreBackup_WrongPassword_FailsWithoutTouchingTheDatabase` is deleted too. Three scenarios prove it: a new backup changed in
   its first byte, Restore anyway with a wrong password, and a new backup that lost its marker.
 
-### An older fault: a backup above 128 MiB cannot be restored
+### An older fault, fixed here: a backup above 128 MiB could not be restored
 
 Found by the whole-candidate review with an upload of 130 MiB: 400, `Multipart body length limit 134217728 exceeded`. The restore
-endpoint raises the limit of the request to 512 MiB, but not the one of the form, since it was written in March 2026. So the
-512 MiB named in ADR-019 and in this file is not reached today. This Story did not cause it and does not change it; the
-maintainer decides about a Bug.
+endpoint raised the limit of the request to 512 MiB, but not the one of the form, since it was written in March 2026. This Story
+did not cause it. The maintainer decided on 2026-12-27 to fix it here, without a Bug: both limits are now 512 MiB, and the user
+documentation names the limit and the one a reverse proxy adds.

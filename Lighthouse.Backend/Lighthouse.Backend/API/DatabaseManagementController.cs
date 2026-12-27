@@ -10,6 +10,8 @@ namespace Lighthouse.Backend.API
     [RbacGuard]
     public class DatabaseManagementController(IDatabaseManagementService databaseManagementService, TimeProvider timeProvider) : ControllerBase
     {
+        private const long LargestBackupUpload = 512 * 1024 * 1024;
+
         private readonly IDatabaseManagementService databaseManagementService = databaseManagementService ?? throw new ArgumentNullException(nameof(databaseManagementService));
 
         [HttpGet("status")]
@@ -54,7 +56,8 @@ namespace Lighthouse.Backend.API
         }
 
         [HttpPost("restore")]
-        [RequestSizeLimit(512 * 1024 * 1024)]
+        [RequestSizeLimit(LargestBackupUpload)]
+        [RequestFormLimits(MultipartBodyLengthLimit = LargestBackupUpload)]
         public async Task<IActionResult> RestoreBackup(
             IFormFile file,
             [FromForm] string password,
