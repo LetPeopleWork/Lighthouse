@@ -840,7 +840,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
 
             services.AddSingleton(Mock.Of<IBlockedItemService>());
             services.AddSingleton(Mock.Of<IBlockedCountSnapshotRepository>());
-            services.AddSingleton(Mock.Of<IConnectionHealthService>());
+            services.AddSingleton(Mock.Of<IConnectionHealthCheck>());
             services.AddSingleton(Mock.Of<IDeliveryRepository>());
             services.AddSingleton(Mock.Of<IDeliveryRuleService>());
             services.AddSingleton(Mock.Of<IDeliverySourceSyncService>());

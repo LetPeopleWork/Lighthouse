@@ -62,7 +62,9 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.Connec
                 services.AddSingleton(credentials.Object);
                 services.AddSingleton(new ConnectionHealthCadence(settings.Object));
                 services.AddScoped<ConnectionHealthVerdictRepository>();
-                services.AddScoped<ConnectionHealthService>();
+                services.AddScoped<IConnectionHealthQuery, ConnectionHealthQuery>();
+                services.AddScoped<IConnectionHealthCheck, ConnectionHealthCheck>();
+                services.AddScoped<IStaleConnectionHealthPass, StaleConnectionHealthPass>();
             });
         }
 
@@ -74,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.Connec
         {
             var connection = AConnectionStored("Jira Cloud");
 
-            var answer = await TheServiceOf(harness.NewScope()).TestConnectionAsync(connection.Id);
+            var answer = await TheCheckOf(harness.NewScope()).TestConnectionAsync(connection.Id);
 
             using (Assert.EnterMultipleScope())
             {
@@ -87,7 +89,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.Connec
         [Test]
         public async Task TestingAConnectionTheReaderDoesNotKnowAnswersNothingAndAsksNoTracker()
         {
-            var answer = await TheServiceOf(harness.NewScope()).TestConnectionAsync(12345);
+            var answer = await TheCheckOf(harness.NewScope()).TestConnectionAsync(12345);
 
             using (Assert.EnterMultipleScope())
             {
@@ -101,7 +103,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.Connec
         {
             var connection = AConnectionStored("Jira Cloud", secretValue: UnreadableSecret);
 
-            var answer = await TheServiceOf(harness.NewScope()).TestConnectionAsync(connection.Id);
+            var answer = await TheCheckOf(harness.NewScope()).TestConnectionAsync(connection.Id);
 
             using (Assert.EnterMultipleScope())
             {
@@ -118,7 +120,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.Connec
             AConnectionStored("First");
             AConnectionStored("Second");
 
-            var health = await TheServiceOf(harness.NewScope()).GetHealthAsync();
+            var health = await TheQueryOf(harness.NewScope()).GetHealthAsync();
 
             Assert.That(health.Select(row => (row.ConnectionName, row.State)),
                 Is.EqualTo(new[] { ("First", nameof(ConnectionHealthState.Unknown)), ("Second", nameof(ConnectionHealthState.Unknown)) }));
@@ -130,7 +132,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.Connec
             var first = AConnectionStored("First");
             var second = AConnectionStored("Second");
 
-            await TheServiceOf(harness.NewScope()).RefreshStaleVerdictsAsync(CancellationToken.None);
+            await ThePassOf(harness.NewScope()).RefreshStaleVerdictsAsync(CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -146,12 +148,16 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.Connec
         {
             var connection = AConnectionStored("Payments", method: method);
 
-            var shown = (await TheServiceOf(harness.NewScope()).GetHealthAsync()).Single(row => row.ConnectionId == connection.Id);
+            var shown = (await TheQueryOf(harness.NewScope()).GetHealthAsync()).Single(row => row.ConnectionId == connection.Id);
 
             Assert.That(shown.State, Is.EqualTo(nameof(ConnectionHealthState.AuthenticationFailed)), "WHAT: the health shows another state. WHY: a connection without its sign-in fetches nothing, and unknown says nobody has to act. HOW: show a missing sign-in like a lost one, for every method that signs in at the tracker.");
         }
 
-        private static ConnectionHealthService TheServiceOf(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<ConnectionHealthService>();
+        private static IConnectionHealthQuery TheQueryOf(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<IConnectionHealthQuery>();
+
+        private static IConnectionHealthCheck TheCheckOf(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<IConnectionHealthCheck>();
+
+        private static IStaleConnectionHealthPass ThePassOf(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<IStaleConnectionHealthPass>();
 
         private WorkTrackingSystemConnection AConnectionStored(string name, string? secretValue = null, string method = "")
         {

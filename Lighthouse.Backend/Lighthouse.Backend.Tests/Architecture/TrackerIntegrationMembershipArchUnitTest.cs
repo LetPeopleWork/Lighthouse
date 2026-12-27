@@ -193,10 +193,10 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [TestCase("JiraWorkTrackingConnector", "IDescriptionBlockMerger", true)]
-        [TestCase("ConnectionHealthService", "ConnectionHealthVerdictRepository", true)]
+        [TestCase("ConnectionHealthCheck", "ConnectionHealthVerdictRepository", true)]
         [TestCase("FetchShapeWatch", "FetchFingerprint", true)]
         [TestCase("ConnectionSaveService", "ConnectionFetchShapeChanged", true)]
-        [TestCase("ConnectionHealthService", "JiraWorkTrackingConnector", false)]
+        [TestCase("ConnectionHealthCheck", "JiraWorkTrackingConnector", false)]
         public void AnEdgeNamedAtDesign_IsInTheCompiledCode(string dependent, string target, bool expected)
         {
             var definition = GivenTheTypeIsInTheCompiledCode(ProductionModule.Value, dependent);

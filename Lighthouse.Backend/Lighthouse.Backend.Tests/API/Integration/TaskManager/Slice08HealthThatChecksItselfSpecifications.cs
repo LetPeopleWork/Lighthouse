@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
     ///
     /// The contract these steps fix, which is what DELIVER has to build:
     ///
-    /// <c>IConnectionHealthService.RefreshStaleVerdictsAsync(CancellationToken)</c> — asks the
+    /// <c>IStaleConnectionHealthPass.RefreshStaleVerdictsAsync(CancellationToken)</c> — asks the
     /// connections whose verdict is absent or older than the staleness threshold, and records what they
     /// answered. It claims a connection before asking it, so two instances that both find one stale ask
     /// it once between them (D26). It is the only new method on the port, and it is the only place that
@@ -92,13 +92,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
             services.RemoveAll<ILighthouseClock>();
             services.AddSingleton<ILighthouseClock>(theInstanceClock);
 
-            // Wraps the real service rather than replacing it: AC-08A.7 is about what a refresh does when
+            // Wraps the real check rather than replacing it: AC-08A.7 is about what a refresh does when
             // recording throws, and a wholesale fake would also stop every other scenario in this fixture
             // from exercising the code the slice is changing.
-            services.AddScoped<ConnectionHealthService>();
-            services.RemoveAll<IConnectionHealthService>();
-            services.AddScoped<IConnectionHealthService>(provider => new HealthServiceThatCanRefuseToRecord(
-                provider.GetRequiredService<ConnectionHealthService>(),
+            services.AddScoped<ConnectionHealthCheck>();
+            services.RemoveAll<IConnectionHealthCheck>();
+            services.AddScoped<IConnectionHealthCheck>(provider => new HealthCheckThatCanRefuseToRecord(
+                provider.GetRequiredService<ConnectionHealthCheck>(),
                 () => recordingHealthRefuses));
         }
 
@@ -463,8 +463,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
             using var theOther = Factory.Services.CreateScope();
 
             await Task.WhenAll(
-                oneReplica.ServiceProvider.GetRequiredService<IConnectionHealthService>().RefreshStaleVerdictsAsync(CancellationToken.None),
-                theOther.ServiceProvider.GetRequiredService<IConnectionHealthService>().RefreshStaleVerdictsAsync(CancellationToken.None));
+                oneReplica.ServiceProvider.GetRequiredService<IStaleConnectionHealthPass>().RefreshStaleVerdictsAsync(CancellationToken.None),
+                theOther.ServiceProvider.GetRequiredService<IStaleConnectionHealthPass>().RefreshStaleVerdictsAsync(CancellationToken.None));
         }
 
         // --- Then ---
@@ -711,21 +711,19 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
         }
 
         /// <summary>
-        /// The real service, with one seam: recording the outcome of a refresh can be made to throw. It is
+        /// The real check, with one seam: recording the outcome of a refresh can be made to throw. It is
         /// the only way to reach the non-fatal catch in <c>RecordConnectionHealth</c> from outside, and
         /// that catch is what stops a health verdict deciding whether the refresh that produced it
         /// succeeded.
         /// </summary>
-        private sealed class HealthServiceThatCanRefuseToRecord(
-            IConnectionHealthService real,
-            Func<bool> refuses) : IConnectionHealthService
+        private sealed class HealthCheckThatCanRefuseToRecord(
+            IConnectionHealthCheck real,
+            Func<bool> refuses) : IConnectionHealthCheck
         {
-            public Task<IReadOnlyList<ConnectionHealthDto>> GetHealthAsync() => real.GetHealthAsync();
-
             public Task<ConnectionHealthDto?> TestConnectionAsync(int connectionId) => real.TestConnectionAsync(connectionId);
 
-            public Task RefreshStaleVerdictsAsync(CancellationToken cancellationToken)
-                => real.RefreshStaleVerdictsAsync(cancellationToken);
+            public Task ClaimAndCheckAsync(int connectionId, DateTime cutoff, DateTime now, CancellationToken cancellationToken)
+                => real.ClaimAndCheckAsync(connectionId, cutoff, now, cancellationToken);
 
             public Task RecordRefreshSucceededAsync(WorkTrackingSystemConnection connection)
                 => refuses()

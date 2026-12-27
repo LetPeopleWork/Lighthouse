@@ -8,21 +8,13 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHe
     /// refresh for that connection ended, an administrator pressed Test connection, or nothing had
     /// heard from the connection in long enough that somebody had to ask.
     ///
-    /// That third one is not a loop that asks every tracker on a schedule. It asks only connections
-    /// whose last answer is missing or older than the staleness threshold — so a connection something
-    /// refreshes is never asked at all, and on an instance where every connection belongs to a team the
-    /// cost is nothing. What it is for is the connection no team and no portfolio uses, which nothing
-    /// else will ever ask about, and which used to read "not checked" for as long as the process lived.
-    ///
-    /// Only <see cref="RefreshStaleVerdictsAsync"/> takes a cancellation token, and only because it is
-    /// the one method a background service enters: it must stop when the host stops. The others cannot
-    /// honour one — their reads are synchronous and <c>ValidateConnection</c> deliberately does not
-    /// page — so a token there would be a parameter every implementation ignores.
+    /// Only <see cref="ClaimAndCheckAsync"/> takes a cancellation token, and only because a background
+    /// service enters through it: it must stop when the host stops. The others cannot honour one —
+    /// their reads are synchronous and <c>ValidateConnection</c> deliberately does not page — so a token
+    /// there would be a parameter every implementation ignores.
     /// </summary>
-    public interface IConnectionHealthService
+    public interface IConnectionHealthCheck
     {
-        Task<IReadOnlyList<ConnectionHealthDto>> GetHealthAsync();
-
         /// <summary>
         /// Asks the work tracking system, once, right now, and records what it answered.
         /// Null when no connection has that id.
@@ -46,14 +38,10 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHe
         Task RecordRefreshFailedAsync(WorkTrackingSystemConnection connection);
 
         /// <summary>
-        /// Asks the connections whose verdict is missing or older than the staleness threshold, and
-        /// records what they answered. Leaves every other connection alone — that is what keeps this
-        /// from being a recurring outbound call per connection, and it is the whole reason the rule is
-        /// expressed as an age rather than as a cadence.
-        ///
-        /// A connection is claimed before it is asked, so two instances that both find one stale ask it
-        /// once between them rather than once each.
+        /// Claims the connection if its verdict is missing or recorded before the cutoff, and only then
+        /// asks it and records the answer. Two instances that both find one stale ask it once between
+        /// them rather than once each.
         /// </summary>
-        Task RefreshStaleVerdictsAsync(CancellationToken cancellationToken);
+        Task ClaimAndCheckAsync(int connectionId, DateTime cutoff, DateTime now, CancellationToken cancellationToken);
     }
 }

@@ -440,7 +440,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             services.AddSingleton(Mock.Of<ITrackedWorkItemCount>());
             services.AddSingleton(Mock.Of<IWriteBackTriggerService>());
             services.AddSingleton(Mock.Of<IWriteBackCollector>());
-            services.AddSingleton(Mock.Of<IConnectionHealthService>());
+            services.AddSingleton(Mock.Of<IConnectionHealthCheck>());
         }
 
         private static IFeatureOrdering InTheOrderTheyCome()

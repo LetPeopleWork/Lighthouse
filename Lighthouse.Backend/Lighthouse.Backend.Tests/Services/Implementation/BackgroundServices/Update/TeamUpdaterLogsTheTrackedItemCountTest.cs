@@ -203,7 +203,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             services.AddScoped(_ => Mock.Of<IAppSettingService>(settings => settings.GetRefreshLogRetentionRuns() == 10));
             services.AddScoped(_ => Mock.Of<IWriteBackTriggerService>());
             services.AddScoped(_ => Mock.Of<IWriteBackCollector>());
-            services.AddScoped(_ => Mock.Of<IConnectionHealthService>());
+            services.AddScoped(_ => Mock.Of<IConnectionHealthCheck>());
             services.AddScoped<TeamRepository>();
             services.AddScoped<PortfolioRepository>();
             services.AddScoped<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader, Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence.FeatureWorkReader>();

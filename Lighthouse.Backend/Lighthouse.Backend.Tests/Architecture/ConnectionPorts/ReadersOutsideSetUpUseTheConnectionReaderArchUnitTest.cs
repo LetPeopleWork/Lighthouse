@@ -32,7 +32,9 @@ namespace Lighthouse.Backend.Tests.Architecture.ConnectionPorts
             }
         }
 
-        [TestCase(typeof(ConnectionHealthService))]
+        [TestCase(typeof(ConnectionHealthQuery))]
+        [TestCase(typeof(ConnectionHealthCheck))]
+        [TestCase(typeof(StaleConnectionHealthPass))]
         [TestCase(typeof(OAuthService))]
         [TestCase(typeof(ForecastUpdater))]
         [TestCase(typeof(DemoBlockedHistoryBackfillHandler))]

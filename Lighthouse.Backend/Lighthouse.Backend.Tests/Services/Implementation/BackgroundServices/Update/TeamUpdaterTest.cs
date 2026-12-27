@@ -335,9 +335,9 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             }
         }
 
-        private Mock<IConnectionHealthService> RegisterConnectionHealth()
+        private Mock<IConnectionHealthCheck> RegisterConnectionHealth()
         {
-            var health = new Mock<IConnectionHealthService>();
+            var health = new Mock<IConnectionHealthCheck>();
             health.Setup(x => x.RecordRefreshSucceededAsync(It.IsAny<WorkTrackingSystemConnection>())).Returns(Task.CompletedTask);
             health.Setup(x => x.RecordRefreshFailedAsync(It.IsAny<WorkTrackingSystemConnection>())).Returns(Task.CompletedTask);
             SetupServiceProviderMock(health.Object);

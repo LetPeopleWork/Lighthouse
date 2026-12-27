@@ -370,13 +370,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
         private async Task TestTheConnection(int connectionId)
         {
             using var scope = harness.NewScope();
-            await scope.ServiceProvider.GetRequiredService<IConnectionHealthService>().TestConnectionAsync(connectionId);
+            await scope.ServiceProvider.GetRequiredService<IConnectionHealthCheck>().TestConnectionAsync(connectionId);
         }
 
         private async Task<ConnectionHealthDto> TheHealthShown(int connectionId)
         {
             using var scope = harness.NewScope();
-            return (await scope.ServiceProvider.GetRequiredService<IConnectionHealthService>().GetHealthAsync()).Single(row => row.ConnectionId == connectionId);
+            return (await scope.ServiceProvider.GetRequiredService<IConnectionHealthQuery>().GetHealthAsync()).Single(row => row.ConnectionId == connectionId);
         }
 
         private WorkTrackingSystemConnectionDto TheConnectionAsListed(int connectionId)

@@ -8,9 +8,10 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Background
     /// lives and the only thing that can ever change that is an administrator remembering to press a
     /// button.
     ///
-    /// It owns when, and nothing else. What counts as stale, which connections that leaves, and what is
-    /// recorded about them all belong to <see cref="IConnectionHealthService"/> — the one writer of a
-    /// verdict, so that an administrator never meets two answers to whether a credential works.
+    /// It owns when, and nothing else. What counts as stale and which connections that leaves belong to
+    /// <see cref="IStaleConnectionHealthPass"/>. What is recorded about them belongs to
+    /// <see cref="IConnectionHealthCheck"/> — the one writer of a verdict, so that an administrator never
+    /// meets two answers to whether a credential works.
     ///
     /// It does not run through the update queue. That queue is a single lane which awaits each refresh
     /// to completion, so a connector wedged for forty minutes would stop health checking for forty
@@ -30,9 +31,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Background
         public async Task CheckWhatHasNotBeenHeardFromAsync(CancellationToken cancellationToken)
         {
             using var scope = serviceScopeFactory.CreateScope();
-            var health = scope.ServiceProvider.GetRequiredService<IConnectionHealthService>();
+            var pass = scope.ServiceProvider.GetRequiredService<IStaleConnectionHealthPass>();
 
-            await health.RefreshStaleVerdictsAsync(cancellationToken);
+            await pass.RefreshStaleVerdictsAsync(cancellationToken);
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)

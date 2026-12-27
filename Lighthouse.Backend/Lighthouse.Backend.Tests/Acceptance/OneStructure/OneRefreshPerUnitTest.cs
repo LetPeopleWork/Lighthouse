@@ -345,7 +345,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 services.AddScoped<IRuleEvaluator<Feature>, RuleEvaluator<Feature>>();
                 services.AddScoped<IRuleFieldProvider<Feature>, FeatureFieldProvider>();
                 services.AddScoped(_ => new Mock<IOAuthCredentialReader>().Object);
-                services.AddScoped(_ => new Mock<IConnectionHealthService>().Object);
+                services.AddScoped(_ => new Mock<IConnectionHealthCheck>().Object);
 
                 services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
                 services.AddSingleton<IDomainEventHandler<TeamDataRefreshed>>(seen);
