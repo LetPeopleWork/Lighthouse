@@ -6,7 +6,6 @@ import type { LevelWords } from "../../../../models/Levels/LevelWords";
 import { WidgetBody } from "../../../../pages/Common/MetricsView/WidgetShell";
 import type { WidgetStatus } from "../../../../pages/Common/MetricsView/widgetStatus";
 import type { IReport, IReportOwner } from "../../models/Report";
-import { roleOfOwner } from "../reportOwner";
 import { useReportRead } from "../useReportRead";
 import { failureLookOf } from "./printFailureLook";
 import {
@@ -71,10 +70,7 @@ const useOwnerName = (owner: IReportOwner, reads: PrintReadPort) =>
 	useQuery({
 		queryKey: ["reportPrintOwner", owner.level, owner.id],
 		queryFn: async () => {
-			const found =
-				roleOfOwner(owner) === "leaf"
-					? await reads.getTeam(owner.id)
-					: await reads.getPortfolio(owner.id);
+			const found = await reads.getUnit(owner.level, owner.id);
 			// An owner deleted since the report was opened answers with no one, and its name would never arrive.
 			if (found === null || found === undefined) {
 				throw new Error(

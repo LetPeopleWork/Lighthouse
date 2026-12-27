@@ -9,7 +9,7 @@ import type { PrintReadPort } from "./printReadPort";
 describe("what the print page may ask the server", () => {
 	it("is the report read and the owner's name, and nothing that changes anything", () => {
 		expectTypeOf<keyof PrintReadPort>().toEqualTypeOf<
-			"getReport" | "getTeam" | "getPortfolio"
+			"getReport" | "getUnit"
 		>();
 	});
 });

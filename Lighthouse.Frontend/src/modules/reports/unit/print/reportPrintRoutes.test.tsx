@@ -4,14 +4,18 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../../services/TerminologyContext";
-import { createMockApiServiceContext } from "../../../../tests/MockApiServiceProvider";
+import {
+	createMockApiServiceContext,
+	createMockUnitService,
+} from "../../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../../tests/renderWithQueryClient";
+import type { PrintReadPort } from "./printReadPort";
 import { reportPrintRoutes } from "./reportPrintRoutes";
 
 /**
  * What the print page is handed, as it is handed it at runtime. A type that names only the reads is erased when the
  * code runs, so the whole report service, with its create, edit and delete, could still reach the page; the routes
- * hand it new objects holding the three reads and what it needs about the instance's terms - reading a term,
+ * hand it new objects holding the two reads and what it needs about the instance's terms - reading a term,
  * whether they are still loading or failed, and asking for them again on Retry - and nothing else.
  */
 
@@ -38,9 +42,12 @@ const theInputHolding = (member: string): object | undefined =>
 
 describe("what the print routes hand the print page", () => {
 	it("is the report read and the owner's name, and the instance's terms, each holding exactly what the page reads", async () => {
+		const unitService = createMockUnitService();
 		renderWithQueryClient(
 			<MemoryRouter initialEntries={["/print/teams/1/reports/42"]}>
-				<ApiServiceContext.Provider value={createMockApiServiceContext({})}>
+				<ApiServiceContext.Provider
+					value={createMockApiServiceContext({ unitService })}
+				>
 					<TerminologyProvider>
 						<Suspense fallback={null}>
 							<Routes>{reportPrintRoutes()}</Routes>
@@ -51,11 +58,13 @@ describe("what the print routes hand the print page", () => {
 		);
 		await screen.findByText("the print page");
 
-		expect(
-			Object.keys(theInputHolding("getReport") ?? {}).sort((a, b) =>
-				a.localeCompare(b),
-			),
-		).toEqual(["getPortfolio", "getReport", "getTeam"]);
+		const reads = theInputHolding("getReport") as PrintReadPort;
+		expect(Object.keys(reads).sort((a, b) => a.localeCompare(b))).toEqual([
+			"getReport",
+			"getUnit",
+		]);
+		reads.getUnit(3, 8);
+		expect(unitService.getUnit).toHaveBeenCalledWith(3, 8);
 		expect(
 			Object.keys(theInputHolding("getTerm") ?? {}).sort((a, b) =>
 				a.localeCompare(b),
