@@ -6,12 +6,9 @@ import type { DayRange } from "../../reads/metricRead";
 import { type ChartUnit, ownerKindOf } from "../chartUnit";
 import { startedItemsOf, startedTitle } from "../itemLists";
 import type { ChartView } from "../standAloneChart";
-import {
-	startedAndClosedReads,
-	useStartedAndClosed,
-} from "../useStartedAndClosed";
+import { useStartedAndClosed } from "../useStartedAndClosed";
 
-export const arrivalsChartReads = startedAndClosedReads;
+export { startedAndClosedReads as arrivalsChartReads } from "../useStartedAndClosed";
 
 export function useArrivalsChart(unit: ChartUnit, range: DayRange): ChartView {
 	const { started, totals, terms, progress } = useStartedAndClosed(unit, range);

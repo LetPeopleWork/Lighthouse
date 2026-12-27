@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import type { TrendPayload } from "../../../pages/Common/MetricsView/trendTypes";
-import type { WidgetShellProps } from "../../../pages/Common/MetricsView/WidgetShell";
+import type {
+	ViewDataPayload,
+	WidgetFooter,
+} from "../../../pages/Common/MetricsView/WidgetShell";
 import type { WidgetStatus } from "../../../pages/Common/MetricsView/widgetStatus";
 import type { DayRange } from "../reads/metricRead";
 import type { UnitKey } from "./chartUnit";
@@ -11,9 +14,9 @@ export type ChartView = {
 	readonly hasContentToDim: boolean;
 	/** Null until there is something to draw. */
 	readonly body: ReactNode;
-	readonly header?: WidgetShellProps["header"];
+	readonly header?: WidgetFooter;
 	readonly trend?: TrendPayload;
-	readonly viewData?: WidgetShellProps["viewData"];
+	readonly viewData?: ViewDataPayload;
 };
 
 /** All a chart needs where no Metrics tab is around it. */

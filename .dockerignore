@@ -13,8 +13,6 @@
 **/*.jfm
 **/azds.yaml
 **/bin
-**/charts
-!Lighthouse.Frontend/src/utils/charts
 **/docker-compose*
 **/Dockerfile*
 **/node_modules
