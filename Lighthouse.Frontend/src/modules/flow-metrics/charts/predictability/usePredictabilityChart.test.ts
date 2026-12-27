@@ -19,12 +19,19 @@ vi.mock(
 	() => import("../../../../tests/flowMetricsFromService"),
 );
 const licence = { canUsePremiumFeatures: true };
+let isLicenceKnown = true;
 vi.mock("../../../../hooks/useLicenseRestrictions", () => ({
-	useLicenseRestrictions: () => ({ licenseStatus: licence }),
+	useLicenseRestrictions: () => ({
+		licenseStatus: isLicenceKnown ? licence : null,
+	}),
 }));
 
 const scoreOf = (score: number) =>
-	new ForecastPredictabilityScore([], score, new Map([[1, 3]]));
+	new ForecastPredictabilityScore(
+		[{ percentile: 85, value: 2 }],
+		score,
+		new Map([[1, 3]]),
+	);
 
 let filtered: ReturnType<typeof deferred<unknown>>;
 /** Each time the filtered score was asked for, with the way to answer it. */
@@ -54,6 +61,7 @@ beforeEach(() => {
 	// Tells the hook about an answer in the same tick, so that each step sees it.
 	notifyManager.setScheduler(queueMicrotask);
 	licence.canUsePremiumFeatures = true;
+	isLicenceKnown = true;
 	filtered = deferred();
 	filteredAsked = [];
 	flowMetricsComeFrom({
@@ -78,6 +86,10 @@ describe("The predictability charts", () => {
 	it("keeps the score of everything on screen until the filtered one is there", async () => {
 		const result = await open(() => usePredictabilityChart(leafUnit, january));
 		expect(scoreShownBy(result.current.body)).toBe(0.4);
+		expect(result.current.status).toBe("ready");
+		expect(result.current.body).toMatchObject({
+			props: { data: scoreOf(0.4) },
+		});
 
 		await actAndSettle(() => filterOf(result.current.body)(true));
 		expect(result.current).toMatchObject({
@@ -123,6 +135,16 @@ describe("The predictability charts", () => {
 		},
 	);
 
+	it("offers no Premium switch while the licence is not known", async () => {
+		isLicenceKnown = false;
+
+		const result = await open(() => usePredictabilityChart(leafUnit, january));
+
+		expect(result.current.body).toMatchObject({
+			props: { filterToggle: { props: { isPremium: false } } },
+		});
+	});
+
 	it("never asks for the filtered score while the filter is off", async () => {
 		await open(() => usePredictabilityChart(leafUnit, january));
 
@@ -135,6 +157,7 @@ describe("The predictability charts", () => {
 		await actAndSettle(() => filterOf(result.current.body)(true));
 		await actAndSettle(() => filtered.resolve(scoreOf(0.9)));
 		await actAndSettle(() => filterOf(result.current.body)(false));
+		expect(scoreShownBy(result.current.body)).toBe(0.4);
 		await actAndSettle(() => filterOf(result.current.body)(true));
 
 		expect(filteredAsked).toHaveLength(1);

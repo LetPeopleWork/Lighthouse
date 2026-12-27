@@ -3323,9 +3323,9 @@ describe("BaseMetricsView component", () => {
 			});
 		});
 
-		it("shows green RAG for total age over time when start and end are equal", async () => {
+		it("shows red RAG for total age over time when it grew from the first to the last point", async () => {
 			(mockMetricsService.getTotalWorkItemAgePbc as Mock).mockResolvedValue({
-				dataPoints: [{ yValue: 50 }, { yValue: 40 }, { yValue: 50 }],
+				dataPoints: [{ yValue: 50 }, { yValue: 50 }, { yValue: 70 }],
 
 				upperControlLimit: 100,
 				lowerControlLimit: 0,
@@ -3348,7 +3348,7 @@ describe("BaseMetricsView component", () => {
 				).toBeInTheDocument();
 				expect(
 					screen.getByTestId("widget-rag-totalWorkItemAgeOverTime"),
-				).toHaveTextContent("green");
+				).toHaveTextContent("red");
 			});
 		});
 	});

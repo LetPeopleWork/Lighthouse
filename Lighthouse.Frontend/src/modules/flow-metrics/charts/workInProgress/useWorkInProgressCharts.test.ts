@@ -235,6 +235,107 @@ describe("Each chart of work in progress rates itself", () => {
 	});
 });
 
+describe("What a chart says from what it has", () => {
+	const never = () => new Promise(() => {});
+
+	it.each([
+		["says nothing about staleness", undefined, "red"],
+		["says when an item is stale", true, "green"],
+	])(
+		"rates the stale items of a unit that %s, under their own title",
+		async (_unit, hasStaleConfig, rating) => {
+			flowMetricsComeFrom({ getInProgressItems: async () => [] });
+
+			const result = await open(() =>
+				useStaleTile({ ...leafUnit, hasStaleConfig }, january),
+			);
+
+			expect(result.current.header?.ragStatus).toBe(rating);
+			expect(result.current.viewData?.title).toBe("Stale Work Items");
+		},
+	);
+
+	it("draws WIP over time against the unit's limit, without a total", async () => {
+		const result = await open(() => useWorkInProgressChart(leafUnit, january));
+
+		expect(result.current.body).toMatchObject({
+			props: { wipLimit: 4, displayTotal: false },
+		});
+	});
+
+	it("counts the items in progress against the limit", async () => {
+		const result = await open(() =>
+			useWipTile({ ...leafUnit, wipLimit: 2 }, january),
+		);
+
+		expect(result.current.header?.ragStatus).toBe("green");
+		expect(result.current.body).toMatchObject({
+			props: { title: "Stories in Progress" },
+		});
+		expect(result.current.viewData?.title).toBe("Stories in Progress");
+	});
+
+	it("counts the items in progress into tomorrow's total age", async () => {
+		flowMetricsComeFrom({
+			getInProgressItems: async () => itemsNow,
+			getTotalWorkItemAge: async () => 9,
+			getTotalWorkItemAgeInfo: async () => null,
+		});
+
+		const result = await open(() =>
+			useTotalAgeTile({ ...leafUnit, wipLimit: 2, sleRangeInDays: 5 }, january),
+		);
+
+		expect(result.current.header?.ragStatus).toBe("amber");
+	});
+
+	it("draws no total age until its items are there too", async () => {
+		flowMetricsComeFrom({
+			getInProgressItems: never,
+			getTotalWorkItemAge: async () => 8,
+			getTotalWorkItemAgeInfo: async () => null,
+		});
+
+		const result = await open(() => useTotalAgeTile(leafUnit, january));
+
+		expect(result.current.body).toBe(false);
+		expect(result.current.header).toBeDefined();
+	});
+
+	it("does not rate a total age it does not have", async () => {
+		flowMetricsComeFrom({
+			getInProgressItems: async () => itemsNow,
+			getTotalWorkItemAge: never,
+			getTotalWorkItemAgeInfo: async () => null,
+		});
+
+		const result = await open(() => useTotalAgeTile(leafUnit, january));
+
+		expect(result.current.header).toBeUndefined();
+	});
+
+	it("draws the aging chart of a place without the tab's lines with none and no rating, and with the unit's expectation", async () => {
+		const sle = { percentile: 85, value: 14 };
+
+		const result = await open(() =>
+			useAgingChart({ ...leafUnit, sle }, january),
+		);
+
+		expect(result.current.body).toMatchObject({
+			props: {
+				sleRiskValues: [],
+				percentileValues: [],
+				perStatePercentileValues: [],
+				workItemAgePercentileValues: [],
+				doingStates: [],
+				serviceLevelExpectation: sle,
+			},
+		});
+		expect(result.current.header).toBeUndefined();
+		expect(result.current.viewData?.title).toBe("Work Items in Progress");
+	});
+});
+
 describe("The health of the aging chart", () => {
 	const unitWithExpectation = {
 		...leafUnit,

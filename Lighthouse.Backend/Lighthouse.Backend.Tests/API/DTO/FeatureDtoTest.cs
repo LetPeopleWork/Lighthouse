@@ -73,6 +73,8 @@ namespace Lighthouse.Backend.Tests.API.DTO
 
             var subject = new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, Array.Empty<BlackoutPeriod>(), false, null, OpenToTheReader.Teams(teamsOfTheTest));
 
+            Assert.That(subject.NamedCycleTimes, Is.Empty);
+
             var expectedDate = subject.Forecasts.Single(f => f.Probability == 85).ExpectedDate;
             Assert.That(expectedDate, Is.EqualTo(Today.AddDays(WorkingDaysToCompletion)));
         }
