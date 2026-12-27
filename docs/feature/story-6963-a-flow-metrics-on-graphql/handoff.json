@@ -395,10 +395,10 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "Somebody_who_may_only_read_is_answered_the_sample_the_charts_are_tested_with",
+"test": "Somebody_without_the_right_learns_nothing_about_a_day_of_a_unit",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs"
 },
-"expected": "F731",
+"expected": "F745",
 "stimulus": "F730",
 "user_result": "F732"
 },
@@ -453,6 +453,19 @@
 "expected": "F743",
 "stimulus": "F742",
 "user_result": "F744"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "does not ask about the last day again for a new range that ends on it, and dims the older chart meanwhile",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabWorkInProgress.test.tsx"
+},
+"expected": "F747",
+"stimulus": "F746",
+"user_result": "F748"
 }
 ]
 },
@@ -461,7 +474,7 @@
 "C": 2,
 "D": 17,
 "E": 14,
-"F": 744,
+"F": 748,
 "K": 12,
 "L": 5,
 "P": 9,
@@ -7982,7 +7995,6 @@
 "F729": "Items behind the points. ProcessBehaviourReader returns the points with their ids and the items behind them from the metric's own population, and FlowItemReader.Rows turns those items into rows; no reader of S1 or S2 changes its constructor: throughput and Cycle Time from closed items, arrivals from started ones, work in progress and total age from the items open in the range, feature size from the sized Features. An id no longer stored gives no row and the point still draws. The ids and the items come from one answer, so workItemLookup and its other reads are no longer needed for these charts. items is a field of its own with Cost(10), because the load balance chart and the rating of total age over time need the points only.",
 "F73": "whether its rows were built in the controller or by FlowItemReader",
 "F730": "A reader asks a unit for work in progress, total Work Item Age, predictability and the items in progress on a past day",
-"F731": "The same values as the REST addresses, forecasts and staleness included; a unit the reader may not know is counted and never named; strangers are refused",
 "F732": "The moved charts show the same numbers as before",
 "F733": "The items in progress cannot be loaded",
 "F734": "Charts that need them say they could not be loaded; work in progress over time stays ready",
@@ -7997,6 +8009,10 @@
 "F742": "The same range and day are asked over REST and over GraphQL",
 "F743": "Both give equal answers; the REST side is the reference",
 "F744": "REST addresses answer as before",
+"F745": "The same values in the same order as the REST addresses, forecast dates as the same moments and staleness included; a unit the reader may not know is counted and never named; a stranger is refused and a reader with the right is told a missing unit is not found; a Work Item has no forecasts; the Features of a list are read at once",
+"F746": "The Metrics tab of a leaf unit is opened and its range changed",
+"F747": "Each answer is asked once, for the unit, the days of the range and its last day, and not over REST; a range with the same last day does not ask about that day again",
+"F748": "The charts show the days the reader chose",
 "F75": "why an answer stayed uncompressed",
 "F76": "What a chart or tile shows: status, numbers, trend, rating, items behind it",
 "F77": "which category or page placed it",

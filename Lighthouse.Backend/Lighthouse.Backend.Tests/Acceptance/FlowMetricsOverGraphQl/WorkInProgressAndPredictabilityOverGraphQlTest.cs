@@ -9,6 +9,7 @@ using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
+using Lighthouse.Backend.Modules.WorkItems;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Tests.Acceptance.GraphQl;
 using Lighthouse.Backend.Tests.TestDoubles;
@@ -85,11 +86,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             var answer = await WhenAsked(Alex, $"{{ {UnitField(unit, RangeField(RangeAnswers))} }}\n{Parts}");
 
             var metrics = Answered(answer, "flowMetrics");
-            foreach (var score in new[] { "predictability", "predictabilityFiltered" })
-            {
-                metrics[score]!["results"] = new JsonArray([.. metrics[score]!["results"]!.AsArray().OrderBy(result => result!["value"]!.GetValue<int>()).Select(result => result!.DeepClone())]);
-            }
-
             Assert.That(InOneForm(metrics), Is.EqualTo(InOneForm(WhatRestAnswersForTheRange(unit))), "WHAT: GraphQL and REST answer the same unit and range differently. WHY: the page moves from one to the other and nobody may see another number. HOW: answer both from the same rows, comparisons and score.");
         }
 
@@ -104,7 +100,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             var day = Answered(answer, "flowMetricsOn");
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(InOneForm(WithDatesAsDays(day)), Is.EqualTo(InOneForm(WithDatesAsDays(await WhatRestAnswersForTheDay(unit)))), "WHAT: GraphQL and REST answer the items in progress on the same day differently. WHY: age, staleness, blocked since, state and forecasts must not change with the move. HOW: answer both from the same rows, counted to the day asked about.");
+                Assert.That(InOneForm(WithDatesAsMoments(day)), Is.EqualTo(InOneForm(WithDatesAsMoments(await WhatRestAnswersForTheDay(unit)))), "WHAT: GraphQL and REST answer the items in progress on the same day differently. WHY: age, staleness, blocked since, state and forecasts must not change with the move. HOW: answer both from the same rows, counted to the day asked about.");
                 Assert.That(day["itemsInProgress"]!.AsArray(), Has.Count.EqualTo(2), "WHAT: not the two items that were in progress that day. WHY: an empty list would agree with anything. HOW: list what was in progress on the day.");
             }
         }
@@ -128,7 +124,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
         public async Task A_Work_Item_numbered_like_a_Feature_has_no_forecasts()
         {
             var unit = await GivenTheUnitAskedAbout(1, LeafUnitNumber);
-            await Seed(context => context.Features.Add(new Feature { Id = WorkItemStillOpen, ReferenceId = "OTHER-1", Name = "Another thing with the same number", Order = "1" }));
+            await Seed(context =>
+            {
+                var sameNumber = new Feature { Id = WorkItemStillOpen, ReferenceId = "OTHER-1", Name = "Another thing with the same number", Order = "1" };
+                sameNumber.AddOrUpdateWorkForTeam(context.Teams.Single(stored => stored.Id == LeafUnitNumber), 2, 4);
+                context.Features.Add(sameNumber);
+            });
 
             var answer = await WhenAsked(Alex, $"{{ {UnitField(unit, $"flowMetricsOn(day: \"{PastDay:yyyy-MM-dd}\") {{ itemsInProgress {{ id isFeature forecasts {{ unitsWithoutForecast }} }} }}")} }}");
 
@@ -208,12 +209,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             var asked = $"{{ unitByAnotherWay {{ flowMetricsOn(day: \"{PastDay:yyyy-MM-dd}\") {{ totalWorkItemAge }} }} }}";
 
             var missing = await WhenAsked(Ines, asked);
+            var missingForSomebodyWithTheRight = await WhenAsked(Alex, asked);
             await GivenAnUpperUnitWithItems(2, LeafUnitNumber);
             var stored = await WhenAsked(Ines, asked);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(CodesIn(stored), Is.EqualTo("not-allowed"), $"WHAT: Ines asked for a day of a unit she may not read and was answered {Start(stored)}. WHY: its numbers are for its readers only. HOW: check the read right on the field.");
+                Assert.That(CodesIn(missingForSomebodyWithTheRight), Is.EqualTo("not-found"), $"WHAT: Alex asked for a day of a unit that is not stored and was answered {Start(missingForSomebodyWithTheRight)}. WHY: zeros would read as a unit with nothing in progress. HOW: answer not-found.");
                 Assert.That(missing, Is.EqualTo(stored), "WHAT: the refusal changes with whether the unit exists. WHY: a stranger could find out which units exist. HOW: check the right before the unit is looked for.");
             }
         }
@@ -291,10 +294,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
 
         private static void CountTheReadsOfFeatures(IServiceCollection services, ConcurrentQueue<int[]> reads)
         {
-            var real = typeof(IFeatureWorkReader).Assembly.GetTypes().Single(type => type is { IsClass: true, IsAbstract: false } && typeof(IFeatureWorkReader).IsAssignableFrom(type));
+            const string AsTheModuleRegistersIt = "as the module registers it";
+            var module = new ServiceCollection();
+            module.AddWorkItems();
+            var registered = module.Single(service => service.ServiceType == typeof(IFeatureWorkReader));
+            services.AddKeyedScoped(typeof(IFeatureWorkReader), AsTheModuleRegistersIt, registered.ImplementationType!);
             services.AddScoped<IFeatureWorkReader>(provider =>
             {
-                var reader = (IFeatureWorkReader)ActivatorUtilities.CreateInstance(provider, real);
+                var reader = provider.GetRequiredKeyedService<IFeatureWorkReader>(AsTheModuleRegistersIt);
                 var counting = new Mock<IFeatureWorkReader>();
                 counting.Setup(port => port.FeaturesWithTheirWork(It.IsAny<IReadOnlyCollection<int>>()))
                     .Returns((IReadOnlyCollection<int> ids) =>
@@ -328,18 +335,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
         private static JsonNode ItemIn(JsonNode day, int id)
             => day["itemsInProgress"]!.AsArray().Single(item => item!["id"]!.GetValue<int>() == id)!;
 
-        /// <summary>The sample's two units with their dates as days and their simulation results in one order.</summary>
+        /// <summary>The sample's two units, each date of a forecast as the moment it names.</summary>
         private static JsonNode AsCompared(JsonNode units)
         {
             var copy = units.DeepClone();
             foreach (var (_, unit) in copy.AsObject())
             {
-                unit!["flowMetricsOn"] = WithDatesAsDays(unit["flowMetricsOn"]!);
-                foreach (var score in new[] { "predictability", "predictabilityFiltered" })
-                {
-                    var results = unit["flowMetrics"]![score]!["results"]!.AsArray();
-                    unit["flowMetrics"]![score]!["results"] = new JsonArray([.. results.OrderBy(result => result!["value"]!.GetValue<int>()).Select(result => result!.DeepClone())]);
-                }
+                unit!["flowMetricsOn"] = WithDatesAsMoments(unit["flowMetricsOn"]!);
             }
 
             return copy;
@@ -357,14 +359,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             return JsonNode.Parse(File.ReadAllText(Path.Combine(directory!.FullName, "Lighthouse.Frontend", "src", "modules", "flow-metrics", "samples", "work-in-progress-answers.json")))!;
         }
 
-        private static JsonNode WithDatesAsDays(JsonNode answer)
+        private static JsonNode WithDatesAsMoments(JsonNode answer)
         {
             var copy = answer.DeepClone();
             foreach (var item in copy["itemsInProgress"]!.AsArray())
             {
                 foreach (var date in item!["forecasts"]?["dates"]?.AsArray() ?? [])
                 {
-                    date!["expectedDate"] = date["expectedDate"]!.GetValue<string>()[..10];
+                    var moment = DateTimeOffset.Parse(date!["expectedDate"]!.GetValue<string>(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);
+                    date["expectedDate"] = moment.UtcDateTime.ToString("O", CultureInfo.InvariantCulture);
                 }
             }
 

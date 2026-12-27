@@ -748,7 +748,7 @@ A reader asks a unit for work in progress, total Work Item Age, predictability a
 ```
 
 ```text
-The same values as the REST addresses, forecasts and staleness included; a unit the reader may not know is counted and never named; strangers are refused
+The same values in the same order as the REST addresses, forecast dates as the same moments and staleness included; a unit the reader may not know is counted and never named; a stranger is refused and a reader with the right is told a missing unit is not found; a Work Item has no forecasts; the Features of a list are read at once
 ```
 
 ```text
@@ -761,7 +761,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/WorkInProgressAndPredictabilityOverGraphQlTest\.cs
 
-Somebody\_who\_may\_only\_read\_is\_answered\_the\_sample\_the\_charts\_are\_tested\_with
+Somebody\_without\_the\_right\_learns\_nothing\_about\_a\_day\_of\_a\_unit
 
 None.
 
@@ -882,6 +882,36 @@ Tested
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/WorkInProgressAndPredictabilityOverGraphQlTest\.cs
 
 Items\_in\_progress\_on\_a\_past\_day\_are\_what\_REST\_answers
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The Metrics tab of a leaf unit is opened and its range changed
+```
+
+```text
+Each answer is asked once, for the unit, the days of the range and its last day, and not over REST; a range with the same last day does not ask about that day again
+```
+
+```text
+The charts show the days the reader chose
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabWorkInProgress\.test\.tsx
+
+does not ask about the last day again for a new range that ends on it\, and dims the older chart meanwhile
 
 None.
 

@@ -808,7 +808,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>A reader asks a unit for work in progress, total Work Item Age, predictability and the items in progress on a past day
 </code></pre>
 
-<pre><code>The same values as the REST addresses, forecasts and staleness included; a unit the reader may not know is counted and never named; strangers are refused
+<pre><code>The same values in the same order as the REST addresses, forecast dates as the same moments and staleness included; a unit the reader may not know is counted and never named; a stranger is refused and a reader with the right is told a missing unit is not found; a Work Item has no forecasts; the Features of a list are read at once
 </code></pre>
 
 <pre><code>The moved charts show the same numbers as before
@@ -820,7 +820,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs</p>
 
-<p>Somebody_who_may_only_read_is_answered_the_sample_the_charts_are_tested_with</p>
+<p>Somebody_without_the_right_learns_nothing_about_a_day_of_a_unit</p>
 
 <p>None.</p>
 
@@ -929,6 +929,33 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs</p>
 
 <p>Items_in_progress_on_a_past_day_are_what_REST_answers</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The Metrics tab of a leaf unit is opened and its range changed
+</code></pre>
+
+<pre><code>Each answer is asked once, for the unit, the days of the range and its last day, and not over REST; a range with the same last day does not ask about that day again
+</code></pre>
+
+<pre><code>The charts show the days the reader chose
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabWorkInProgress.test.tsx</p>
+
+<p>does not ask about the last day again for a new range that ends on it, and dims the older chart meanwhile</p>
 
 <p>None.</p>
 

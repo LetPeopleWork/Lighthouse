@@ -7,6 +7,7 @@ import {
 	within,
 } from "@testing-library/react";
 import type { InternalAxiosRequestConfig } from "axios";
+import { differenceInCalendarDays, format } from "date-fns";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -101,6 +102,7 @@ const REST_READS = [
 type Question = {
 	readonly fields: string[];
 	readonly day: unknown;
+	readonly variables: Record<string, string>;
 	readonly answer: ReturnType<typeof deferred<unknown>>;
 	settled: boolean;
 };
@@ -116,6 +118,7 @@ const theServerTakesTheQuestion = async (
 	const question: Question = {
 		fields: [...text.matchAll(FIELD)].map(([, name]) => name),
 		day: variables.day,
+		variables,
 		answer: deferred<unknown>(),
 		settled: false,
 	};
@@ -204,6 +207,20 @@ const press = (label: string) =>
 const timesAsked = (field: string) =>
 	questions.filter(({ fields }) => fields.includes(field)).length;
 
+const variablesOf = (field: string) =>
+	questions
+		.filter(({ fields }) => fields.includes(field))
+		.map(({ variables }) => variables);
+
+/** How many days each question about the range spans, and the day it ends on. */
+const rangesAskedFor = (field: string) =>
+	variablesOf(field).map(({ from, to }) => [
+		differenceInCalendarDays(new Date(to), new Date(from)),
+		to,
+	]);
+
+const today = () => format(new Date(), "yyyy-MM-dd");
+
 const askedOverRest = () =>
 	rest.calls
 		.map(({ method }) => method)
@@ -253,6 +270,12 @@ describe("Work in progress and predictability on the Metrics tab", () => {
 				"predictabilityComparison",
 			].map(timesAsked),
 		).toEqual([1, 1, 1, 1, 1, 1, 1]);
+		const unit = { level: 1, number: 7 };
+		expect(variablesOf("itemsInProgress")).toEqual([{ ...unit, day: today() }]);
+		expect(variablesOf("totalWorkItemAge")).toEqual([
+			{ ...unit, day: today() },
+		]);
+		expect(rangesAskedFor("workInProgress")).toEqual([[30, today()]]);
 		expect(askedOverRest()).toEqual([]);
 	});
 
@@ -266,6 +289,10 @@ describe("Work in progress and predictability on the Metrics tab", () => {
 		press("Last 90 days");
 		await isAsked("workInProgress", 2);
 
+		expect(rangesAskedFor("workInProgress")).toEqual([
+			[30, today()],
+			[90, today()],
+		]);
 		expect(statusOf("wipOverTime")).toBe("loading");
 		expect(
 			within(frameOf("wipOverTime")).getByTestId(

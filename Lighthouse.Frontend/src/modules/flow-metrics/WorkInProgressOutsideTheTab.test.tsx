@@ -84,6 +84,12 @@ const nothing: Answer = {
 	days: answer.days.map(() => ({ itemIds: [] })),
 	items: [],
 };
+/** An answer unlike both: one item on every day. */
+const oneADay: Answer = {
+	...answer,
+	days: answer.days.map(() => ({ itemIds: [10073] })),
+	items: answer.items.filter(({ id }) => id === 10073),
+};
 const lineOf = ({ days }: Answer) =>
 	days.map(({ itemIds }) => itemIds.length).join(",");
 
@@ -144,6 +150,11 @@ const theFrame = () =>
 const theQuestionsAsked = () =>
 	server.mock.calls.filter(([config]) => config.url?.endsWith("/graphql"));
 
+const askedAbout = () =>
+	theQuestionsAsked().map(([config]) => JSON.parse(config.data).variables);
+const theQuestions = () =>
+	theQuestionsAsked().map(([config]) => String(JSON.parse(config.data).query));
+
 let queryClient: QueryClient;
 
 beforeEach(() => {
@@ -162,6 +173,11 @@ describe("The chart of work in progress outside the Metrics tab", () => {
 			screen.getByText("Work Items In Progress Over Time"),
 		).toBeInTheDocument();
 		expect(screen.getByText("System WIP Limit")).toBeInTheDocument();
+		expect(askedAbout()).toEqual([{ ...LEAF_UNIT, ...TEN_DAYS }]);
+		expect(theQuestions().join()).toContain("workInProgress");
+		expect(theQuestions().join()).not.toMatch(
+			/forecasts|staleness|predictability|itemsInProgress/,
+		);
 		fireEvent.click(screen.getByTestId("line"));
 		const list = await screen.findByRole("dialog");
 		expect(within(list).getByText("Refund a payment")).toBeInTheDocument();
@@ -195,6 +211,7 @@ describe("The chart of work in progress outside the Metrics tab", () => {
 
 		expect(await screen.findByTestId("line")).toHaveTextContent(lineOf(answer));
 		expect(screen.queryByText(COULD_NOT_LOAD_MESSAGE)).toBeNull();
+		expect(askedAbout()[1]).toEqual({ ...LEAF_UNIT, ...TEN_DAYS_BEFORE });
 	});
 
 	it("dims the older chart while a new range is on its way and never shows a late answer", async () => {
@@ -214,7 +231,13 @@ describe("The chart of work in progress outside the Metrics tab", () => {
 
 		expect(line()).toBe(lineOf(answer));
 		expect(screen.getByRole("progressbar")).toBeInTheDocument();
-		await actAndSettle(() => held[1](answer));
+		expect(askedAbout().slice(1)).toEqual([
+			{ ...LEAF_UNIT, ...TEN_DAYS_BEFORE },
+			{ ...LEAF_UNIT, ...TEN_DAYS_EARLIER },
+		]);
+		await actAndSettle(() => held[1](oneADay));
+
+		expect(line()).toBe(lineOf(oneADay));
 		expect(screen.queryByRole("progressbar")).toBeNull();
 		expect(theFrame()).not.toHaveStyle({ opacity: "0.4" });
 	});
