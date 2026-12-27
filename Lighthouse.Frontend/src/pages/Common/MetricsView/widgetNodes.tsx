@@ -13,7 +13,7 @@ import ProcessBehaviourChart, {
 	ProcessBehaviourChartType,
 } from "../../../components/Common/Charts/ProcessBehaviourChart";
 import StackedAreaChart from "../../../components/Common/Charts/StackedAreaChart";
-import type { EvaluatorCondition } from "../../../components/Common/Charts/ThroughputChart/evaluateCondition";
+import type { ForecastFilterCondition } from "../../../components/Common/Charts/ThroughputChart/forecastFilterConditions";
 import ThroughputChartFilterToggle from "../../../components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle";
 import TotalWorkItemAgeRunChart from "../../../components/Common/Charts/TotalWorkItemAgeRunChart";
 import TotalWorkItemAgeWidget from "../../../components/Common/Charts/TotalWorkItemAgeWidget";
@@ -108,7 +108,7 @@ type PbcNodesCtx = {
 	getTerm: (key: string) => string;
 	isPremium: boolean;
 	hasForecastFilter: boolean;
-	forecastFilterConditions: readonly EvaluatorCondition[];
+	forecastFilterConditions: readonly ForecastFilterCondition[];
 	setThroughputPbcView: (view: "raw" | "filtered") => void;
 };
 
@@ -278,7 +278,7 @@ export function buildWidgetNodes(ctx: {
 	loadBalanceData: LoadBalanceMatrixData;
 	isPremium: boolean;
 	hasForecastFilter: boolean;
-	forecastFilterConditions: readonly EvaluatorCondition[];
+	forecastFilterConditions: readonly ForecastFilterCondition[];
 	cumulativeStateTime: ICumulativeStateTimeResponse | null;
 	displayedCumulativeStateTime: ICumulativeStateTimeResponse | null;
 	cumulativeScopeDefinitionId: number | null;

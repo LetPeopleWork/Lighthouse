@@ -1055,28 +1055,6 @@ describe("useMetricsData", () => {
 			consoleSpy.mockRestore();
 		});
 
-		it("should keep null for throughput on fetch error", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-			vi.mocked(service.getThroughput).mockRejectedValue(
-				new Error("Fetch error"),
-			);
-			const consoleSpy = vi
-				.spyOn(console, "error")
-				.mockImplementation(() => {});
-
-			const { result } = renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(consoleSpy).toHaveBeenCalled();
-			});
-
-			expect(result.current.throughputData).toBeNull();
-			consoleSpy.mockRestore();
-		});
-
 		it("fetches blockedCountHistory and populates the blockedCountHistory field", async () => {
 			const entity = createMockEntity();
 			const service = createMockTeamMetricsService();
@@ -1609,46 +1587,6 @@ describe("useMetricsData", () => {
 			expect(countServiceCalls(service)).toBe(0);
 		});
 	});
-	describe("A failed window after the owner changes", () => {
-		it("shows nothing rather than the previous owner's answer", async () => {
-			const firstTeam = createMockEntity({ id: 1 });
-			const secondTeam = createMockEntity({ id: 2 });
-			const service = createMockTeamMetricsService();
-			const firstTeamsThroughput = new RunChartData({}, 30, 11);
-			vi.mocked(service.getThroughput).mockImplementation((ownerId) =>
-				ownerId === firstTeam.id
-					? Promise.resolve(firstTeamsThroughput)
-					: Promise.reject(new Error("throughput failed")),
-			);
-			const consoleSpy = vi
-				.spyOn(console, "error")
-				.mockImplementation(() => {});
-
-			const { result, rerender } = renderHook(
-				({ owner }: { owner: IFeatureOwner }) =>
-					useMetricsData(
-						owner,
-						LEAF_LEVEL,
-						service,
-						startDate,
-						endDate,
-						new Set<MetricsFetchKey>(["throughput"]),
-					),
-				{ initialProps: { owner: firstTeam } },
-			);
-			await waitFor(() => {
-				expect(result.current.throughputData?.total).toBe(11);
-			});
-
-			rerender({ owner: secondTeam });
-
-			await waitFor(() => {
-				expect(result.current.fetchStates.throughput?.status).toBe("error");
-			});
-			expect(result.current.throughputData).toBeNull();
-			consoleSpy.mockRestore();
-		});
-	});
 });
 
 describe("useMetricsData while its requests are on their way", () => {
@@ -1759,7 +1697,6 @@ describe("useMetricsData when a request fails", () => {
 			"Error fetching total work item age:",
 			{ method: "getTotalWorkItemAge", owner: "team" },
 		],
-		["Error getting throughput:", { method: "getThroughput", owner: "team" }],
 		[
 			"Error getting workItems in progress:",
 			{ method: "getInProgressItems", owner: "team" },
@@ -1801,7 +1738,6 @@ describe("useMetricsData when a request fails", () => {
 				choices: { itemIds: [], scopeDefinitionId: 3 },
 			},
 		],
-		["Error fetching arrivals data:", { method: "getArrivals", owner: "team" }],
 		[
 			"Error fetching blocked count history:",
 			{ method: "getBlockedCountHistory", owner: "team" },

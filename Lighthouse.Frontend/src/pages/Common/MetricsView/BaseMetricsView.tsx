@@ -1,6 +1,6 @@
 import { Grid } from "@mui/material";
 import { useCallback, useContext, useMemo, useState } from "react";
-import type { EvaluatorCondition } from "../../../components/Common/Charts/ThroughputChart/evaluateCondition";
+import type { ForecastFilterCondition } from "../../../components/Common/Charts/ThroughputChart/forecastFilterConditions";
 import WorkItemsDialog from "../../../components/Common/WorkItemsDialog/WorkItemsDialog";
 import { metricsOwnerKeyOf } from "../../../hooks/metricsOwnerKey";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
@@ -84,7 +84,7 @@ export interface BaseMetricsViewProps<
 	/** Whether the Doing columns have arrived; the aging chart never reads a pending or failed fetch as an empty Doing list. */
 	doingStatesStatus?: WidgetStatus;
 	hasForecastFilter?: boolean;
-	forecastFilterConditions?: readonly EvaluatorCondition[];
+	forecastFilterConditions?: readonly ForecastFilterCondition[];
 	stalenessThresholdDays?: number;
 	blockedStalenessThresholdDays?: number;
 	waitStates?: string[];

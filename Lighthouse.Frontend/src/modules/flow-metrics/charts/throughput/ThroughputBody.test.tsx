@@ -1,9 +1,12 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { RunChartData } from "../../../../models/Metrics/RunChartData";
 import { COULD_NOT_LOAD_MESSAGE } from "../../../../pages/Common/MetricsView/WidgetShell";
 import { flowMetricsComeFrom } from "../../../../tests/flowMetricsFromService";
 import {
+	february,
 	january,
 	leafUnit,
 	surroundings,
@@ -54,9 +57,13 @@ const filteredData = new RunChartData({ 0: [], 1: [] }, 2, 3, []);
 
 const service = { getThroughput: vi.fn() };
 
-/** The chart as the Metrics tab draws it, once its first answer is there. */
-async function openTheChart(hasThroughputFilter = true) {
-	render(
+type Drawn = Partial<
+	Pick<ComponentProps<typeof MovedWidget>, "range" | "isCommitPending">
+>;
+
+/** The chart as the Metrics tab draws it. */
+function drawTheChart(hasThroughputFilter = true) {
+	const chart = (drawn: Drawn = {}) => (
 		<MovedWidget
 			widgetKey="throughput"
 			unit={{ ...leafUnit, itemsWord: "Work Items", hasThroughputFilter }}
@@ -64,10 +71,18 @@ async function openTheChart(hasThroughputFilter = true) {
 			isCommitPending={false}
 			showTips
 			info={undefined}
-		/>,
-		{ wrapper: surroundings() },
+			{...drawn}
+		/>
 	);
+	const { rerender } = render(chart(), { wrapper: surroundings() });
+	return (drawn: Drawn) => rerender(chart(drawn));
+}
+
+/** The chart once its first answer is there. */
+async function openTheChart(hasThroughputFilter = true) {
+	const redraw = drawTheChart(hasThroughputFilter);
 	await screen.findByTestId("bar-run-chart-Work Items Completed");
+	return redraw;
 }
 
 const theFilteredCalls = () =>
@@ -134,6 +149,33 @@ describe("The throughput chart in its frame", () => {
 
 		expect(await screen.findByText(COULD_NOT_LOAD_MESSAGE)).toBeVisible();
 		expect(screen.getByTestId("chart-total")).toHaveTextContent("5");
+		consoleError.mockRestore();
+	});
+
+	it("does not let the reader switch the filter while a new range is on its way", async () => {
+		const redraw = await openTheChart();
+		service.getThroughput.mockReturnValue(new Promise(() => {}));
+
+		redraw({ range: february });
+
+		await expect(
+			userEvent.setup().click(screen.getByLabelText("Use filtered Throughput")),
+		).rejects.toThrow(/pointer-events: none/);
+		expect(theFilteredCalls()).toEqual([]);
+	});
+
+	it("reads as loading, even after a failure, while the range the reader chose is not asked for yet", async () => {
+		const consoleError = vi
+			.spyOn(console, "error")
+			.mockImplementation(() => {});
+		service.getThroughput.mockRejectedValue(new Error("the server is gone"));
+		const redraw = drawTheChart();
+		await screen.findByText(COULD_NOT_LOAD_MESSAGE);
+
+		redraw({ isCommitPending: true });
+
+		expect(screen.queryByText(COULD_NOT_LOAD_MESSAGE)).toBeNull();
+		expect(screen.getByRole("progressbar")).toBeInTheDocument();
 		consoleError.mockRestore();
 	});
 });

@@ -138,6 +138,21 @@ describe("The charts that weigh what was started against what was closed", () =>
 		},
 	);
 
+	it.each(["arrivals", "totalArrivals", "totalThroughput"] as const)(
+		"%s offers an empty list when nothing was started or closed",
+		async (chart) => {
+			const result = open(chart);
+			const nothing = new RunChartData({}, 0, 0);
+
+			await actAndSettle(() => {
+				held.getArrivals.resolve(nothing);
+				held.getThroughput.resolve(nothing);
+			});
+
+			expect(result.current.viewData).toMatchObject({ items: [] });
+		},
+	);
+
 	it.each([
 		["totalArrivals", "Total Arrivals"],
 		["totalThroughput", "Total Throughput"],

@@ -3,8 +3,6 @@ import { type ChangeEvent, type ReactElement, useState } from "react";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
 import { useTerminology } from "../../../../services/TerminologyContext";
 
-export type ThroughputChartFilterToggleMode = "raw" | "filtered";
-
 export interface ThroughputChartFilterToggleProps {
 	readonly isPremium: boolean;
 	readonly hasFilter: boolean;

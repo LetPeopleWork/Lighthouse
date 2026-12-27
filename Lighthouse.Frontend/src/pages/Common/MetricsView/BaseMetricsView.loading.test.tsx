@@ -4,18 +4,10 @@ import {
 	QueryClient,
 	QueryClientProvider,
 } from "@tanstack/react-query";
-import {
-	act,
-	fireEvent,
-	render,
-	screen,
-	waitFor,
-	within,
-} from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
 import { MemoryRouter } from "react-router";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import { Team } from "../../../models/Team/Team";
@@ -31,7 +23,6 @@ import {
 	usualAnswer,
 	windowOf,
 } from "../../../tests/HeldMetricsService";
-import { inSequence } from "../../../tests/inSequence";
 import {
 	createMockApiServiceContext,
 	createMockBlackoutPeriodService,
@@ -67,8 +58,6 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 
 vi.mock("./DashboardHeader", () => ({
 	default: ({
-		startDate,
-		onStartDateChange,
 		presets,
 		onSelectPreset,
 		isCommitPending,
@@ -76,8 +65,6 @@ vi.mock("./DashboardHeader", () => ({
 		onStepWindow,
 		onSelectCategory,
 	}: {
-		startDate: Date;
-		onStartDateChange: (date: Date | null) => void;
 		presets?: readonly DateWindowPreset[];
 		onSelectPreset?: (days: number) => void;
 		isCommitPending?: boolean;
@@ -97,16 +84,6 @@ vi.mock("./DashboardHeader", () => ({
 			))}
 			<button type="button" onClick={() => onStepWindow?.(-1)}>
 				{`Previous ${stepDays} days`}
-			</button>
-			<button
-				type="button"
-				onClick={() => {
-					const earlier = new Date(startDate);
-					earlier.setDate(earlier.getDate() - 30);
-					onStartDateChange(earlier);
-				}}
-			>
-				Pick a start date a month earlier
 			</button>
 			{(
 				[
@@ -329,10 +306,7 @@ vi.mock(
 	}),
 );
 
-const LAST_7_DAYS = windowOf(7);
-const LAST_14_DAYS = windowOf(14);
 const LAST_30_DAYS = windowOf(30);
-const LAST_60_DAYS = windowOf(60);
 const LAST_90_DAYS = windowOf(90);
 const THE_30_DAYS_BEFORE_LAST_WEEK = windowOf(30, 7);
 
@@ -540,15 +514,6 @@ async function throughputFailsFor(window: string): Promise<void> {
 	await act(async () => held.fail({ method: "getThroughput", window }));
 }
 
-function permutationsOf<T>(items: readonly T[]): T[][] {
-	if (items.length <= 1) return [[...items]];
-	return items.flatMap((item, index) =>
-		permutationsOf([...items.slice(0, index), ...items.slice(index + 1)]).map(
-			(rest) => [item, ...rest],
-		),
-	);
-}
-
 // The query library tells components about an answer on a later timer tick, which act() does not
 // wait for. Telling them in the same tick lets each answered request show before the next step.
 notifyManager.setScheduler(queueMicrotask);
@@ -580,34 +545,19 @@ describe.each<[Owner, Theme]>([
 			expect(bodyOf("throughput")).toHaveStyle({ opacity: "0.4" });
 			expectThroughputToRead(30);
 		});
-
-		it("each chart comes back on its own, as soon as its own data for the new window arrives", async () => {
-			openTheDashboard(owner, "flow-metrics", { theme });
-			await everythingHasLoaded();
-			theReaderPicks("Last 90 days");
-
-			await throughputAnswersFor(LAST_90_DAYS);
-
-			expect(statusOf("throughput")).toBe("ready");
-			expectThroughputToRead(90);
-			expect(statusOf("arrivals")).toBe("loading");
-		});
 	},
 );
 
+/** The dashboard asks for a stepped window once the reader has paused for half a second. */
+const LONGER_THAN_A_STEP_WAITS = 600;
+
 describe("a team's charts while the window is changing", () => {
-	it("picking an earlier start date dims the charts until the new window arrives", async () => {
-		openTheDashboard("team", "flow-metrics");
-		await everythingHasLoaded();
-
-		fireEvent.click(theButton("Pick a start date a month earlier"));
-
-		expect(statusOf("throughput")).toBe("loading");
-		await act(async () => held.answer({ window: LAST_60_DAYS }));
-		expect(statusOf("throughput")).toBe("ready");
+	afterEach(() => {
+		vi.useRealTimers();
 	});
 
 	it("stepping the window back dims the charts at once, before the step is even asked for", async () => {
+		vi.useFakeTimers();
 		openTheDashboard("team", "flow-metrics");
 		await everythingHasLoaded();
 
@@ -622,16 +572,13 @@ describe("a team's charts while the window is changing", () => {
 			}),
 		).toHaveLength(0);
 
-		await waitFor(
-			() =>
-				expect(
-					held.pending({
-						method: "getThroughput",
-						window: THE_30_DAYS_BEFORE_LAST_WEEK,
-					}),
-				).toHaveLength(1),
-			{ timeout: 2000 },
-		);
+		await act(() => vi.advanceTimersByTimeAsync(LONGER_THAN_A_STEP_WAITS));
+		expect(
+			held.pending({
+				method: "getThroughput",
+				window: THE_30_DAYS_BEFORE_LAST_WEEK,
+			}),
+		).toHaveLength(1);
 		expect(statusOf("throughput")).toBe("loading");
 
 		await throughputAnswersFor(THE_30_DAYS_BEFORE_LAST_WEEK);
@@ -650,132 +597,6 @@ describe("a team's charts while the window is changing", () => {
 		);
 		expectThroughputToRead(30);
 	});
-
-	it("a chart behind the window cannot be pointed at or opened for its data", async () => {
-		openTheDashboard("team", "flow-metrics");
-		await everythingHasLoaded();
-
-		theReaderPicks("Last 90 days");
-
-		expect(
-			within(frameOf("throughput")).getByTestId("widget-view-data-throughput"),
-		).toBeDisabled();
-		await expect(
-			userEvent
-				.setup()
-				.click(within(frameOf("throughput")).getByTestId("run-chart")),
-		).rejects.toThrow(/pointer-events: none/);
-	});
-
-	it("the Throughput filter switch inside a chart behind the window does not respond", async () => {
-		openTheDashboard("team", "flow-metrics");
-		await everythingHasLoaded();
-		theReaderPicks("Last 90 days");
-
-		expect(bodyOf("throughput")).toHaveStyle({ pointerEvents: "none" });
-		await expect(
-			userEvent
-				.setup()
-				.click(
-					within(frameOf("throughput")).getByLabelText(
-						"Use filtered Throughput",
-					),
-				),
-		).rejects.toThrow(/pointer-events: none/);
-		expect(
-			held.pending({ method: "getThroughput", filtered: true }),
-		).toHaveLength(0);
-	});
-});
-
-describe("a team's chart when windows are picked in quick succession", () => {
-	it("shows the second window when the first window's answer arrives last", async () => {
-		openTheDashboard("team", "flow-metrics");
-		await everythingHasLoaded();
-		theReaderPicks("Last 90 days");
-		theReaderPicks("Last 7 days");
-
-		await throughputAnswersFor(LAST_7_DAYS);
-		await throughputAnswersFor(LAST_90_DAYS);
-
-		expectThroughputToRead(7);
-	});
-
-	async function answersArrivingInThisOrderSettleOnTheLastWindowPicked(
-		...arrivalOrder: string[]
-	) {
-		openTheDashboard("team", "flow-metrics");
-		await everythingHasLoaded();
-		theReaderPicks("Last 90 days");
-		theReaderPicks("Last 14 days");
-		theReaderPicks("Last 7 days");
-
-		for (const window of arrivalOrder) {
-			expect(held.pending({ method: "getThroughput", window })).toHaveLength(1);
-		}
-		await inSequence(arrivalOrder, async (window) => {
-			await throughputAnswersFor(window);
-		});
-
-		expectThroughputToRead(7);
-	}
-
-	const everyArrivalOrder = permutationsOf([
-		LAST_90_DAYS,
-		LAST_14_DAYS,
-		LAST_7_DAYS,
-	]);
-	const lastPickedAnswersLast = (order: readonly string[]) =>
-		order.at(-1) === LAST_7_DAYS;
-
-	it.each(everyArrivalOrder.filter((o) => !lastPickedAnswersLast(o)))(
-		"answers arriving as %s, then %s, then %s still settle on the last window picked",
-		answersArrivingInThisOrderSettleOnTheLastWindowPicked,
-	);
-
-	it.each(everyArrivalOrder.filter(lastPickedAnswersLast))(
-		"answers arriving as %s, then %s, then %s settle on the last window picked, which answered last",
-		answersArrivingInThisOrderSettleOnTheLastWindowPicked,
-	);
-
-	it("stays loading when the first window answers first, until the second window's answer arrives", async () => {
-		openTheDashboard("team", "flow-metrics");
-		await everythingHasLoaded();
-		theReaderPicks("Last 90 days");
-		theReaderPicks("Last 7 days");
-
-		await throughputAnswersFor(LAST_90_DAYS);
-		expect(statusOf("throughput")).toBe("loading");
-
-		await throughputAnswersFor(LAST_7_DAYS);
-		expect(statusOf("throughput")).toBe("ready");
-		expectThroughputToRead(7);
-	});
-
-	it.each<[string, string, string, WidgetStatus, WidgetStatus, WidgetStatus]>([
-		[LAST_90_DAYS, LAST_14_DAYS, LAST_7_DAYS, "loading", "loading", "ready"],
-		[LAST_90_DAYS, LAST_7_DAYS, LAST_14_DAYS, "loading", "ready", "ready"],
-		[LAST_14_DAYS, LAST_90_DAYS, LAST_7_DAYS, "loading", "loading", "ready"],
-		[LAST_14_DAYS, LAST_7_DAYS, LAST_90_DAYS, "loading", "ready", "ready"],
-		[LAST_7_DAYS, LAST_90_DAYS, LAST_14_DAYS, "ready", "ready", "ready"],
-		[LAST_7_DAYS, LAST_14_DAYS, LAST_90_DAYS, "ready", "ready", "ready"],
-	])(
-		"answers arriving as %s, then %s, then %s read %s, then %s, then %s",
-		async (first, second, third, afterFirst, afterSecond, afterThird) => {
-			openTheDashboard("team", "flow-metrics");
-			await everythingHasLoaded();
-			theReaderPicks("Last 90 days");
-			theReaderPicks("Last 14 days");
-			theReaderPicks("Last 7 days");
-
-			await throughputAnswersFor(first);
-			expect(statusOf("throughput")).toBe(afterFirst);
-			await throughputAnswersFor(second);
-			expect(statusOf("throughput")).toBe(afterSecond);
-			await throughputAnswersFor(third);
-			expect(statusOf("throughput")).toBe(afterThird);
-		},
-	);
 });
 
 describe("a team's chart whose data cannot be loaded", () => {
@@ -789,21 +610,6 @@ describe("a team's chart whose data cannot be loaded", () => {
 		await givenTheReaderPicked90DaysAfterEverythingLoaded();
 		await throughputFailsFor(LAST_90_DAYS);
 	}
-
-	it("stops its spinner, takes the older chart out of sight and says it couldn't be loaded", async () => {
-		await givenThe90DayThroughputFailed();
-
-		expect(statusOf("throughput")).toBe("error");
-		expect(
-			within(frameOf("throughput")).getByText(COULD_NOT_LOAD_MESSAGE),
-		).toBeVisible();
-		expect(
-			within(frameOf("throughput")).queryByRole("progressbar"),
-		).not.toBeInTheDocument();
-		expect(
-			within(frameOf("throughput")).getByText(/^Work Items Completed: 30$/),
-		).not.toBeVisible();
-	});
 
 	it("leaves every other chart to come back with its own data", async () => {
 		await givenThe90DayThroughputFailed();
@@ -822,42 +628,6 @@ describe("a team's chart whose data cannot be loaded", () => {
 			"ready",
 		);
 		expect(statusOf("throughput")).toBe("error");
-	});
-
-	it("comes back once the reader picks a window that loads", async () => {
-		await givenThe90DayThroughputFailed();
-
-		theReaderPicks("Last 7 days");
-		expect(statusOf("throughput")).toBe("loading");
-		expect(
-			within(frameOf("throughput")).queryByText(COULD_NOT_LOAD_MESSAGE),
-		).not.toBeInTheDocument();
-
-		await throughputAnswersFor(LAST_7_DAYS);
-		expect(statusOf("throughput")).toBe("ready");
-		expectThroughputToRead(7);
-	});
-
-	it("stepping the window after a failure shows the chart loading at once, before the step is asked for", async () => {
-		await givenThe90DayThroughputFailed();
-
-		fireEvent.click(theButton("Previous 7 days"));
-
-		expect(screen.getByTestId("step-waiting")).toHaveTextContent(/^true$/);
-		expect(statusOf("throughput")).toBe("loading");
-		expect(
-			within(frameOf("throughput")).queryByText(COULD_NOT_LOAD_MESSAGE),
-		).not.toBeInTheDocument();
-	});
-
-	it("does not report a failure for a window the reader has already left", async () => {
-		await givenTheReaderPicked90DaysAfterEverythingLoaded();
-		theReaderPicks("Last 7 days");
-
-		await throughputFailsFor(LAST_90_DAYS);
-
-		expect(statusOf("throughput")).toBe("loading");
-		expect(screen.queryByText(COULD_NOT_LOAD_MESSAGE)).not.toBeInTheDocument();
 	});
 
 	it("says it couldn't be loaded as soon as one of its requests fails, while its others are still on their way", async () => {
@@ -1169,55 +939,6 @@ describe("filters inside a chart", () => {
 			"ready",
 		);
 	});
-
-	it("the filtered Throughput request is filed under the unit's level as well as its number and update moment", async () => {
-		const queryClient = new QueryClient({
-			defaultOptions: { queries: { retry: false } },
-		});
-		openTheDashboard("team", "flow-metrics", { queryClient });
-		await everythingHasLoaded();
-
-		fireEvent.click(
-			within(frameOf("throughput")).getByLabelText("Use filtered Throughput"),
-		);
-
-		const filteredRequest = queryClient
-			.getQueryCache()
-			.getAll()
-			.map((query) => query.queryKey[2])
-			.find(
-				(request) =>
-					(request as { view?: string } | undefined)?.view === "FILTERED",
-			);
-		expect(filteredRequest).toMatchObject({
-			level: 1,
-			number: team.id,
-			unitUpdatedAt: new Date(team.lastUpdated).getTime(),
-		});
-	});
-
-	it("the Throughput run chart's filter is still on once the chart comes back from a window that could not be loaded", async () => {
-		openTheDashboard("team", "flow-metrics");
-		await everythingHasLoaded();
-		const filterSwitch = within(frameOf("throughput")).getByLabelText(
-			"Use filtered Throughput",
-		);
-		fireEvent.click(filterSwitch);
-		await everythingAsked();
-
-		theReaderPicks("Last 90 days");
-		await throughputFailsFor(LAST_90_DAYS);
-		expect(statusOf("throughput")).toBe("error");
-
-		theReaderPicks("Last 7 days");
-		await everythingHasLoaded();
-
-		expect(statusOf("throughput")).toBe("ready");
-		expect(filterSwitch).toBeInTheDocument();
-		expect(
-			within(frameOf("throughput")).getByLabelText("Use filtered Throughput"),
-		).toBeChecked();
-	});
 });
 
 const chartsThatFetchForThemselves = [
@@ -1397,18 +1118,6 @@ describe("a dashboard as it opens", () => {
 			"loading",
 		);
 		expect(statusOf("throughput")).toBe("ready");
-	});
-
-	it("a first visit whose data cannot be loaded says so in the chart's frame", async () => {
-		openTheDashboard("team", "flow-metrics");
-
-		await throughputFailsFor(LAST_30_DAYS);
-		await act(async () => held.answer({ except: "getThroughput" }));
-
-		expect(statusOf("throughput")).toBe("error");
-		expect(
-			within(frameOf("throughput")).getByText(COULD_NOT_LOAD_MESSAGE),
-		).toBeInTheDocument();
 	});
 });
 

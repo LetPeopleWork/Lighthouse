@@ -24,7 +24,6 @@ type LiveQuestion<V> = Omit<typeof metricsQueryOptions, "staleTime"> & {
 	readonly queryKey: readonly unknown[];
 	readonly queryFn: () => Promise<V>;
 	readonly refetchOnMount: false;
-	readonly retryOnMount: false;
 	readonly enabled: (query: {
 		readonly state: { readonly status: string };
 	}) => boolean;
@@ -32,7 +31,7 @@ type LiveQuestion<V> = Omit<typeof metricsQueryOptions, "staleTime"> & {
 
 type PrintQuestion<V> = Omit<
 	LiveQuestion<V>,
-	"refetchOnMount" | "retryOnMount" | "enabled" | "staleTime"
+	"refetchOnMount" | "enabled" | "staleTime"
 > & { readonly staleTime: 0; readonly refetchOnMount: "always" };
 
 /** One question to the server about a unit and a range, and how long its answer is kept. */
@@ -91,11 +90,11 @@ export function metricRead<TMetrics, TChoices extends object, V>({
 		name,
 		live: (unit, range) => ({
 			...metricsQueryOptions,
-			// A chart that joins later, or a reader who comes back, takes the answer that is there, a
-			// failure included; only another unit or range asks again.
+			// A chart that joins later, or a reader who comes back, takes the answer that is there; only
+			// another unit or range asks again.
 			staleTime: Number.POSITIVE_INFINITY,
 			refetchOnMount: false,
-			retryOnMount: false,
+			// A failure is an answer too, and is not asked again either.
 			enabled: (query) => query.state.status !== "error",
 			queryKey: ["flowMetrics", name, keyOf(unit, range)],
 			queryFn: () => ask(unit, range),

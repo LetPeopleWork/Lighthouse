@@ -1,7 +1,7 @@
 import { notifyManager, QueryClient } from "@tanstack/react-query";
 import { renderHook } from "@testing-library/react";
 import type { ReactElement } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RunChartData } from "../../../../models/Metrics/RunChartData";
 import { actAndSettle } from "../../../../tests/actAndSettle";
 import { flowMetricsComeFrom } from "../../../../tests/flowMetricsFromService";
@@ -48,6 +48,11 @@ const callsFor = (view: Call["view"]) =>
 	calls.filter((call) => call.view === view);
 const answer = (call: Call | undefined, total: number) =>
 	actAndSettle(() => call?.answer.resolve(totalling(total)));
+const march: DayRange = { from: "2026-03-01", to: "2026-03-10" };
+const april: DayRange = { from: "2026-04-01", to: "2026-04-10" };
+
+const cannotBeLoaded = (call: Call | undefined) =>
+	actAndSettle(() => call?.answer.reject(new Error("the server is gone")));
 const theFilteredSeriesAnswers = (month: number, total: number) =>
 	answer(
 		callsFor("filtered").findLast((call) => call.month === month),
@@ -109,7 +114,26 @@ describe("The throughput chart", () => {
 		expect(totalOf(chart)).toBe(30);
 	});
 
-	it("rates and lists what was closed", async () => {
+	it.each([
+		["green", 1],
+		["red", 0],
+	])("is rated %s with %i items closed every day", async (rating, perDay) => {
+		const { chart } = openTheChart();
+		const days = [0, 1, 2, 3, 4].map((day) => [
+			day,
+			Array.from({ length: perDay }, () => ({ id: day }) as never),
+		]);
+
+		await actAndSettle(() =>
+			calls[0].answer.resolve(
+				new RunChartData(Object.fromEntries(days), 5, 5 * perDay),
+			),
+		);
+
+		expect(chart.current.header?.ragStatus).toBe(rating);
+	});
+
+	it("lists what was closed", async () => {
 		const { chart } = openTheChart();
 		const item = { id: 1, name: "Pay by card" };
 		await actAndSettle(() =>
@@ -122,13 +146,112 @@ describe("The throughput chart", () => {
 			),
 		);
 
-		expect(chart.current.header?.ragStatus).toBe("red");
 		expect(chart.current.viewData).toMatchObject({
 			title: "Stories Completed",
 			context: "closedItems",
 			ownerKind: "team",
 			items: [{ name: "Pay by card" }],
 		});
+	});
+});
+
+describe("The throughput chart after the reader picked another range", () => {
+	it("dims the latest chart it had until the new answer arrives", async () => {
+		const { chart, choose } = await openTheAnsweredChart();
+
+		choose({ range: february });
+
+		expect(chart.current).toMatchObject({
+			status: "loading",
+			hasContentToDim: true,
+		});
+		expect(totalOf(chart)).toBe(30);
+		await answer(calls[1], 90);
+		expect(chart.current.status).toBe("ready");
+		expect(totalOf(chart)).toBe(90);
+
+		choose({ range: march });
+		expect(chart.current.status).toBe("loading");
+		expect(totalOf(chart)).toBe(90);
+	});
+
+	it.each([
+		["last", [2, 3, 4], ["loading 30", "loading 30", "ready 4"]],
+		["in between", [2, 4, 3], ["loading 30", "ready 4", "ready 4"]],
+		["first", [4, 2, 3], ["ready 4", "ready 4", "ready 4"]],
+	])(
+		"settles on the last range picked when its answer arrives %s",
+		async (_when, arrivals, expected) => {
+			const { chart, choose } = await openTheAnsweredChart();
+			for (const range of [february, march, april]) choose({ range });
+			const [first, second, third] = arrivals.map((month) => () => {
+				const call = calls.find((asked) => asked.month === month);
+				return answer(call, month);
+			});
+			const reads = () => `${chart.current.status} ${totalOf(chart)}`;
+
+			await first();
+			expect(reads()).toBe(expected[0]);
+			await second();
+			expect(reads()).toBe(expected[1]);
+			await third();
+			expect(reads()).toBe(expected[2]);
+		},
+	);
+});
+
+describe("The throughput chart when its data cannot be loaded", () => {
+	beforeEach(() => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+	});
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	it("has nothing to draw when there never was an answer", async () => {
+		const { chart } = openTheChart();
+
+		await cannotBeLoaded(calls[0]);
+
+		expect(chart.current).toMatchObject({
+			status: "error",
+			hasContentToDim: false,
+			body: null,
+		});
+	});
+
+	it("keeps the chart it had, and comes back with the next range that loads", async () => {
+		const { chart, choose } = await openTheAnsweredChart();
+		choose({ range: february });
+
+		await cannotBeLoaded(calls[1]);
+		expect(chart.current.status).toBe("error");
+		expect(totalOf(chart)).toBe(30);
+
+		choose({ range: march });
+		expect(chart.current.status).toBe("loading");
+		await answer(calls[2], 7);
+		expect(chart.current.status).toBe("ready");
+		expect(totalOf(chart)).toBe(7);
+	});
+
+	it("says nothing about a range the reader has left", async () => {
+		const { chart, choose } = await openTheAnsweredChart();
+		choose({ range: february });
+		choose({ range: march });
+
+		await cannotBeLoaded(calls[1]);
+
+		expect(chart.current.status).toBe("loading");
+	});
+
+	it("never keeps the chart of another unit", async () => {
+		const { chart, choose } = await openTheAnsweredChart();
+		choose({ unit: { ...leafUnit, number: 8 } });
+
+		await cannotBeLoaded(calls[1]);
+
+		expect(chart.current).toMatchObject({ status: "error", body: null });
 	});
 });
 
@@ -219,6 +342,22 @@ describe("The filtered view of the throughput chart", () => {
 		choose({ filtered: true });
 		expect(chart.current.status).toBe("error");
 		expect(callsFor("filtered")).toHaveLength(1);
+		logged.mockRestore();
+	});
+
+	it("is asked for the next range after it failed for this one", async () => {
+		const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+		const { chart, choose } = await openTheAnsweredChart();
+		choose({ filtered: true });
+		await cannotBeLoaded(callsFor("filtered")[0]);
+
+		choose({ filtered: true, range: february });
+		await answer(callsFor("all")[1], 90);
+
+		expect(chart.current.status).toBe("loading");
+		await theFilteredSeriesAnswers(2, 9);
+		expect(chart.current.status).toBe("ready");
+		expect(totalOf(chart)).toBe(9);
 		logged.mockRestore();
 	});
 });
