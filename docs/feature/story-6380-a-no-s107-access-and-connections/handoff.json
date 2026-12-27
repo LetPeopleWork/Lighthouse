@@ -1,0 +1,154 @@
+{
+"counters": {
+"F": 21,
+"P": 5,
+"S": 4
+},
+"facts": {
+"F1": "S07d Remove the remaining S107 suppressions on services. No non-API production type suppresses S107 (too many constructor parameters). Each one is removed by splitting, never by bundling. (Part A of two: the factory for tracker sign-in, the forecast run plan, API keys, connection health and OAuth. Part B: write-back, the forecast service, the two demo data types and the refinement view.)",
+"F10": "Any change of a route, an answer, stored data or a log text",
+"F11": "Maintainer 2026-12-26: every type is split, no suppression is kept",
+"F12": "Maintainer 2026-12-26: ConnectionHealthService is split here, not in the GraphQL Story of its module",
+"F13": "Maintainer 2026-12-26: rigor standard for S1 and S3, thorough for S2 and S4",
+"F14": "A1: the factory for tracker sign-in and the forecast run plan are built without silencing the rule about too many constructor parameters",
+"F15": "Two of the five suppressions go without a new type",
+"F16": "A2: managing API keys and checking a key that was sent are two classes, and the sign-in with a key uses only the second",
+"F17": "The check of a key can be read and tested without the code that manages keys",
+"F18": "A3: showing the health of connections, checking one, and keeping them fresh are three classes, each used only by the callers that need it",
+"F19": "The part that answers a screen stands apart from the checks",
+"F2": "Access keys, connection health, sign-in with OAuth and the forecast plan are classes with one job each, and nothing a user sees changes",
+"F20": "A4: signing in with OAuth and handing out a fresh token are separate classes, and a renewal still happens once for callers at the same time",
+"F21": "The lock for renewals sits with the only code that needs it",
+"F3": "Creating, listing, deleting and using an API key works exactly as before: the same answers and the same refusals, and a key limited to some units never gets more than its limit",
+"F4": "The health of a connection is shown, checked on request and kept fresh exactly as before, and one connection that fails does not stop the others from being checked",
+"F5": "Signing a connection in with OAuth, disconnecting it and using its token works exactly as before, and several callers that need a new token at the same time cause one renewal",
+"F6": "Every way a connection can sign in to its tracker still works as before, and a forecast for the same data gives the same dates and probabilities as before",
+"F7": "None of the five types of this part silences the rule about too many constructor parameters any more, no class that takes over their work needs to, and no parameters were bundled into an object to get there",
+"F8": "Part B: WriteBackTriggerService, ForecastService, DemoBlockedHistoryBackfillHandler, DemoDataService, RefinementViewQuery",
+"F9": "API controllers, endpoints and DTOs that silence the rule: they go away with the move to GraphQL"
+},
+"product": {
+"decisions": [
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F11"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F12"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F13"
+}
+],
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+}
+],
+"scope_out": [
+"F8",
+"F9",
+"F10"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F14",
+"promises": [
+"P4",
+"P5"
+],
+"work": {
+"size": "S",
+"value": "F15"
+}
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F16",
+"promises": [
+"P1",
+"P5"
+],
+"work": {
+"size": "M",
+"value": "F17"
+}
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S3",
+"observation": "F18",
+"promises": [
+"P2",
+"P5"
+],
+"work": {
+"size": "M",
+"value": "F19"
+}
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S4",
+"observation": "F20",
+"promises": [
+"P3",
+"P5"
+],
+"work": {
+"size": "M",
+"value": "F21"
+}
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6380-a-no-s107-access-and-connections",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}

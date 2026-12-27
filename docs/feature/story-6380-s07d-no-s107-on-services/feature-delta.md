@@ -200,6 +200,19 @@ moves follow in commits of their own. #6378 moves the metrics tests; they are no
 | Architecture documents | `ARCHITECTURE.md` and ADR-270 where they name a class that is split |
 | Mutation | Per slice, on the new classes; the score of the area does not drop |
 
+## Wave: DELIVER / Maintainer decisions (2026-12-27)
+
+| # | Decision |
+|---|---|
+| D1 | Start now, beside Story #6963 |
+| D2 | Each slice is pushed once its full gates are green. B3 and B4 go up together |
+| D3 | When `origin/main` moved before a push: merge it and build both stacks again. A conflict that is not trivial is a stop |
+| D4 | Heavy runs of Story #6963 go first while ours wait. A run that is going is never stopped |
+| D5 | Rigor as in "Slices", mutation testing after each slice |
+
+Baseline counted again on 2026-12-27 at `05fc18cc9`: the same 10 types and 18 files. Since the design, only imports and calls
+to the new metrics contract changed in `ForecastService` and `WriteBackTriggerService`.
+
 ## Wave: DEVOPS / [REF] Answers
 
 - Platform risk: none. No configuration, deployment or start-up change.
@@ -207,7 +220,7 @@ moves follow in commits of their own. #6378 moves the metrics tests; they are no
 
 ## Checklist
 
-- [ ] Baseline counted again at the start
+- [x] Baseline counted again at the start
 - [ ] No parameter object and no `[FromServices]`
 - [ ] The list in `WorkItemRefreshShapeArchUnitTest` is shorter by one or two files per slice and never longer
 - [ ] Existing tests unmodified until each split is green
