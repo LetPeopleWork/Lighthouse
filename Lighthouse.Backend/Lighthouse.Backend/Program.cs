@@ -1273,6 +1273,7 @@ namespace Lighthouse.Backend
                 .AddGraphQlApi()
                 .AddAccessToSchema()
                 .AddOrganisationSetupToSchema()
+                .AddFlowMetricsToSchema()
                 .AddReportsToSchema();
 
         private static void RegisterServices(WebApplicationBuilder builder)
