@@ -761,13 +761,13 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshSh
 
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "FullyQualifiedName~WorkItemRefreshShapeArchUnitTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
-dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "(FullyQualifiedName~Tests.Modules.Access.|FullyQualifiedName~Tests.Acceptance.ApiKeys|FullyQualifiedName~ApiKeyControllerTest|FullyQualifiedName~ApiKeyAuthenticationHandlerTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "(FullyQualifiedName~Tests.Modules.Access.|FullyQualifiedName~Tests.Acceptance.ApiKeys|FullyQualifiedName~ApiKeyControllerTest|FullyQualifiedName~ApiKeyAuthenticationHandlerTest|FullyQualifiedName~ApiKeySignInWireContractTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "(FullyQualifiedName~AccessModuleBoundariesArchUnitTest|FullyQualifiedName~AccessAndLicensing|FullyQualifiedName~ProgramNamesModulesOnlyArchUnitTest|FullyQualifiedName~PermissionRowsHaveOneHomeTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
 ```
 
 #### Supports
 
-None.
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ApiKeys\/KeysFindTheirOwnerByProfileTest\.cs
 
 None.
 
@@ -830,7 +830,7 @@ Architecture lists: AccessDomain gains ApiKeyOwner; AccessApplication names the 
 ```
 
 ```text
-Tests after the split is green: ApiKeyServiceTest becomes ApiKeyManagementTest and ApiKeyCheckTest, ApiKeyServiceCreatesAllOrNothingTest becomes ApiKeyManagementCreatesAllOrNothingTest. The owner rule gets ApiKeyOwnerTest only for branches no other test proves when a break is tried on them, such as a key without an owner subject in the list and in the delete.
+Tests after the split is green: ApiKeyServiceTest becomes ApiKeyManagementTest and ApiKeyCheckTest, ApiKeyServiceCreatesAllOrNothingTest becomes ApiKeyManagementCreatesAllOrNothingTest. ApiKeyOwnerTest covers only branches of the owner rule that neither KeysFindTheirOwnerByProfileTest nor another test catches when a break is tried on them; without such a branch it is not written.
 ```
 
 ```text
@@ -839,6 +839,10 @@ Slow tests, client votes and client need with an API key (Slice17, Slice09): sta
 
 ```text
 Slow tests, AccessTableStoresParityOnBothProvidersTests: the rows for a key stored with its permissions, a refused save, and the next create after a failed one stay, since transactions and the Postgres retry differ between databases. The rows that only read profiles, read permission rows, or add one and read it back are deleted once an in-process SQLite row proves each of them.
+```
+
+```text
+Trap, a key without an owner subject: the owner is then found by the profile id, and losing that fallback in TryResolveOwnerSubject takes the key out of its owner's list and makes it impossible to delete, while it still signs in. No test notices today. KeysFindTheirOwnerByProfileTest is written before the split: a key stored with a profile id, no owner subject and no creator name is listed for its owner and can be deleted by them. It stores the key through the database context of ServicePortHarness with AddAccess, and asks ApiKeyController, built with ActivatorUtilities.CreateInstance from the scope as LimitedKeyHandlesKeysTest does. It names neither IApiKeyService nor a successor and does not use the shared key scenarios, so it is never edited after approval. The deliberate break is a fallback that returns no owner.
 ```
 
 ##### Constraints
@@ -1890,6 +1894,8 @@ Scripts/examine/examine-feature address-change-show
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OAuthTokens\/OneRenewalForCallersAtTheSameTimeTest\.cs
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OAuthTokens\/RenewingAndEndingASignInTest\.cs
+
 None.
 
 None.
@@ -1980,6 +1986,10 @@ Slow tests, OAuthCredentialReadsParityOnBothProvidersTests: protected once and k
 
 ```text
 Callers outside the backend projects: Scripts/examine/address-change-show.cs starts its sign-in on the service and takes IOAuthSignIn instead. Scripts/test-selection/test-path-classifier.sh names the path of OAuthService.cs as a sample of shared code and names OAuthSignIn.cs instead. The whole of Scripts was searched for the five types; nothing else names the three that are removed.
+```
+
+```text
+Traps no test notices today, found by reading: a disconnect of a connection that has no stored sign-in ends without an error; a renewal that is cancelled leaves the stored sign-in valid, and the next request renews it; a renewal hands the directory (tenant) of the connection to the provider. RenewingAndEndingASignInTest holds one row for each and is written before the split, with the module's own registrations and a stub provider. It disconnects through OAuthController and asks for tokens through OAuthBearerAuthStrategy, both built with ActivatorUtilities.CreateInstance from the scope, so it names neither IOAuthService nor a successor and is never edited after approval. Each row must fail when its branch is taken out: the early return, the exception for cancellation, the tenant in the renewal.
 ```
 
 ##### Constraints
