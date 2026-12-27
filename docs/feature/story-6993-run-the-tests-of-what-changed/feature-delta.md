@@ -9,6 +9,9 @@ ADO Story #6993, tagged Continuous Improvement, no parent Epic. Size: M. Behavio
 | M1 | When only tests changed, the command runs the changed test classes. When a shared test helper changed, it runs the whole fast set. This adds to the Story. | 2026-12-27 |
 | M2 | `Scripts/test-selection/dev-test.ps1` and `dev-test.sh` are removed. `path-classifier.sh` stays, because CI uses it. | 2026-12-27 |
 | M3 | One repository variable on GitHub switches all test-time tracking in CI off and on. It stays on for now. This is a slice of this Story, although it is about CI and not about choosing tests. | 2026-12-27 |
+| M4 | The command does not choose tests by module. A changed production file runs the whole fast set. Choosing by module would save 1 to 1.5 minutes on one change in ten. If the modules become assemblies of their own later, that brings the separation of their tests, with the acceptance tests most likely in an assembly of their own. This replaces that part of the Story. | 2026-12-27 |
+| M5 | A test helper used only inside its own folder runs that folder. A helper used outside its folder runs the whole fast set. This makes M1 exact. | 2026-12-27 |
+| M6 | A filter that matches no test fails, for every `dotnet test` run of the project. | 2026-12-27 |
 
 ## DISCUSS (2026-12-27)
 
@@ -41,11 +44,11 @@ The last 999 backend commits, as a stand-in for working changes:
 | # | Promise | Status |
 |---|---|---|
 | P1 | Takes the uncommitted changes, or the changes since a given commit. | Confirmed (Story) |
-| P2 | A changed module runs its unit tests, its acceptance scenarios and the architecture rules that concern it. | Confirmed (Story) |
-| P3 | Changed `Contracts` also run the tests of the modules that use them. | Confirmed (Story) |
-| P4 | A changed production file that belongs to no module runs the whole fast set. | Confirmed (Story) |
+| P2 | A changed module runs its unit tests, its acceptance scenarios and the architecture rules that concern it. | Dropped (M4) |
+| P3 | Changed `Contracts` also run the tests of the modules that use them. | Dropped (M4) |
+| P4 | A changed production file runs the whole fast set, inside a module or outside. | Confirmed (Story, M4) |
 | P5 | Only tests changed: the changed test classes run; a shared helper runs the whole fast set (M1). | Confirmed |
-| P6 | It prints which modules and tests it chose, and why. | Confirmed (Story) |
+| P6 | It prints which tests it chose, and why. | Confirmed (Story, M4) |
 | P7 | It reaches no real tracker and starts no web host and no container. | Confirmed (Story) |
 | P8 | A changed test that is outside the fast set is named as not run, never left out silently. | Proposed |
 | P9 | A file the command cannot place, or a choice that matches no test, never looks like a pass. | Proposed |
