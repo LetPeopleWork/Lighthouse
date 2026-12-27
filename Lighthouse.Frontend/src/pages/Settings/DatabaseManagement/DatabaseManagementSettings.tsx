@@ -34,6 +34,7 @@ import type {
 } from "../../../models/DatabaseManagement/DatabaseManagementTypes";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { formatLocalDate } from "../../../utils/date/localDate";
+import RestoreQuestionDialog from "./RestoreQuestionDialog";
 
 const DatabaseManagementSettings: React.FC = () => {
 	const [status, setStatus] = useState<IDatabaseCapabilityStatus | null>(null);
@@ -54,8 +55,6 @@ const DatabaseManagementSettings: React.FC = () => {
 
 	const dialogTitleId = useId();
 	const dialogDescriptionId = useId();
-	const credentialsDialogTitleId = useId();
-	const credentialsDialogDescriptionId = useId();
 
 	const fetchStatus = useCallback(async () => {
 		try {
@@ -474,43 +473,16 @@ const DatabaseManagementSettings: React.FC = () => {
 				</DialogActions>
 			</Dialog>
 
-			{/* Unreadable Credentials Dialog */}
-			<Dialog
+			<RestoreQuestionDialog
 				open={unreadableCredentialsReason !== null}
-				onClose={() => setUnreadableCredentialsReason(null)}
-				aria-labelledby={credentialsDialogTitleId}
-				aria-describedby={credentialsDialogDescriptionId}
-			>
-				<DialogTitle id={credentialsDialogTitleId}>
-					Stored credentials in this backup cannot be read
-				</DialogTitle>
-				<DialogContent>
-					<Typography
-						id={credentialsDialogDescriptionId}
-						variant="body2"
-						sx={{ mb: 2 }}
-					>
-						{unreadableCredentialsReason}
-					</Typography>
-					<Typography variant="body2">
-						If you restore anyway, Lighthouse removes these credentials so it
-						can start. You must then enter each token again in its Connection.
-					</Typography>
-				</DialogContent>
-				<DialogActions>
-					<Button onClick={() => setUnreadableCredentialsReason(null)}>
-						Cancel
-					</Button>
-					<LoadingButton
-						onClick={handleRestoreWithoutCredentials}
-						loading={operationLoading === "restore"}
-						color="warning"
-						variant="contained"
-					>
-						Restore without credentials
-					</LoadingButton>
-				</DialogActions>
-			</Dialog>
+				title="Stored credentials in this backup cannot be read"
+				reason={unreadableCredentialsReason}
+				consequence="If you restore anyway, Lighthouse removes these credentials so it can start. You must then enter each token again in its Connection."
+				confirmLabel="Restore without credentials"
+				loading={operationLoading === "restore"}
+				onConfirm={handleRestoreWithoutCredentials}
+				onCancel={() => setUnreadableCredentialsReason(null)}
+			/>
 		</Box>
 	);
 };
