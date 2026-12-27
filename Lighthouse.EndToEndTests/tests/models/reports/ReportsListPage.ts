@@ -68,6 +68,13 @@ export class ReportsListPage {
 		return this.wizard;
 	}
 
+	/** From the Then step to the Sections step, which chooses what the report shows and holds its name. */
+	async goToSectionsStep(): Promise<Locator> {
+		await this.nextStep();
+		await this.wizard.getByLabel("Name", { exact: true }).waitFor();
+		return this.wizard;
+	}
+
 	async createTheDefaultReport(): Promise<ReportPage> {
 		return this.createReport({});
 	}
@@ -87,8 +94,7 @@ export class ReportsListPage {
 				.fill(String(choices.thenDays));
 		}
 
-		await this.nextStep();
-		await this.wizard.getByLabel("Name", { exact: true }).waitFor();
+		await this.goToSectionsStep();
 		if (choices.name !== undefined) {
 			await this.wizard.getByLabel("Name", { exact: true }).fill(choices.name);
 		}
