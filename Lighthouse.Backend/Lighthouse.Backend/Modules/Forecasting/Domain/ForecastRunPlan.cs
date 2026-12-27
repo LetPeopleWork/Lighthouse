@@ -37,31 +37,34 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
         private readonly FeatureWip[] featureWipOfTeam;
         private readonly int[] whereTeamDraws;
 
-#pragma warning disable S107 // One immutable plan built once per forecast, from parts computed once each. Grouping them into a record would hide which of them the run reads on its hot path.
         private ForecastRunPlan(
-            SimulationResult[] rows,
-            int[] teamOfRow,
-            int[] featureOfRow,
-            Feature[] features,
-            int[] initialRemainingOfRow,
-            int[][] blockersOfRow,
-            int[][] rowsOfTeam,
-            Team[] teams,
-            ForecastSample[] sampleOfTeam,
-            FeatureWip[] featureWipOfTeam)
-#pragma warning restore S107
+            IReadOnlyList<SimulationResult> allRows,
+            IReadOnlyDictionary<int, ForecastSample> sampleByTeam,
+            IReadOnlyDictionary<int, FeatureWip> featureWipByTeam,
+            ForecastWaits waits)
         {
-            this.rows = rows;
-            this.teamOfRow = teamOfRow;
-            this.featureOfRow = featureOfRow;
-            this.features = features;
-            this.initialRemainingOfRow = initialRemainingOfRow;
-            this.blockersOfRow = blockersOfRow;
-            this.rowsOfTeam = rowsOfTeam;
-            this.teams = teams;
-            this.sampleOfTeam = sampleOfTeam;
-            this.featureWipOfTeam = featureWipOfTeam;
+            rows = allRows.Where(row => row.Team is not null && sampleByTeam.ContainsKey(row.Team.Id)).ToArray();
+
+            teams = rows.Select(row => row.Team).Distinct().ToArray();
+            var placeOfTeam = teams
+                .Select((team, index) => (team, index))
+                .ToDictionary(entry => entry.team, entry => entry.index);
+
+            teamOfRow = rows.Select(row => placeOfTeam[row.Team]).ToArray();
+
+            features = rows.Select(row => row.Feature).Where(feature => feature is not null).Distinct().ToArray();
+            var placeOfFeature = features
+                .Select((feature, index) => (feature, index))
+                .ToDictionary(entry => entry.feature, entry => entry.index);
+
+            featureOfRow = rows.Select(row => row.Feature is null ? NoFeature : placeOfFeature[row.Feature]).ToArray();
+            initialRemainingOfRow = rows.Select(row => row.InitialRemainingItems).ToArray();
+            blockersOfRow = WhatEachRowWaitsFor(rows, waits);
+            rowsOfTeam = TheRowsOfEachTeam(teamOfRow, teams.Length);
+            sampleOfTeam = teams.Select(team => sampleByTeam[team.Id]).ToArray();
+            featureWipOfTeam = teams.Select(team => TheFeatureWipReadFor(team, featureWipByTeam)).ToArray();
             whereTeamDraws = [.. teams.Select(WhereATeamDraws)];
+            NobodyWaitsForAnything = waits.NobodyWaitsForAnything;
         }
 
         public int RowCount => rows.Length;
@@ -74,7 +77,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
         /// Whether anything in this forecast waits on anything at all. Almost every forecast answers no, and
         /// the run asks whether it is stuck often enough that being able to skip the question matters.
         /// </summary>
-        public bool NobodyWaitsForAnything { get; private init; }
+        public bool NobodyWaitsForAnything { get; }
 
         /// <summary>
         /// Only rows whose Team has measured delivery take part. A Team with nothing measured is left out of
@@ -85,36 +88,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
             IReadOnlyDictionary<int, ForecastSample> sampleByTeam,
             IReadOnlyDictionary<int, FeatureWip> featureWipByTeam,
             ForecastWaits waits)
-        {
-            var takingPart = allRows.Where(row => row.Team is not null && sampleByTeam.ContainsKey(row.Team.Id)).ToArray();
-
-            var teams = takingPart.Select(row => row.Team).Distinct().ToArray();
-            var placeOfTeam = teams
-                .Select((team, index) => (team, index))
-                .ToDictionary(entry => entry.team, entry => entry.index);
-
-            var teamOfRow = takingPart.Select(row => placeOfTeam[row.Team]).ToArray();
-
-            var features = takingPart.Select(row => row.Feature).Where(feature => feature is not null).Distinct().ToArray();
-            var placeOfFeature = features
-                .Select((feature, index) => (feature, index))
-                .ToDictionary(entry => entry.feature, entry => entry.index);
-
-            return new ForecastRunPlan(
-                takingPart,
-                teamOfRow,
-                takingPart.Select(row => row.Feature is null ? NoFeature : placeOfFeature[row.Feature]).ToArray(),
-                features,
-                takingPart.Select(row => row.InitialRemainingItems).ToArray(),
-                WhatEachRowWaitsFor(takingPart, waits),
-                TheRowsOfEachTeam(teamOfRow, teams.Length),
-                teams,
-                teams.Select(team => sampleByTeam[team.Id]).ToArray(),
-                teams.Select(team => TheFeatureWipReadFor(team, featureWipByTeam)).ToArray())
-            {
-                NobodyWaitsForAnything = waits.NobodyWaitsForAnything,
-            };
-        }
+            => new(allRows, sampleByTeam, featureWipByTeam, waits);
 
         /// <summary>
         /// Kept in the order the rows were handed in, because that order decides which Feature a Team works
