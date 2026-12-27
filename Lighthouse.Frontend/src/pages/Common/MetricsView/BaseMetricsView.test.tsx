@@ -361,13 +361,16 @@ vi.mock("./PredictabilityScoreOverviewWidget", () => ({
 	),
 }));
 
-vi.mock("./PredictabilityScoreDetailsWidget", () => ({
-	default: () => (
-		<div data-testid="predictability-score-details-widget">
-			Predictability Score Details
-		</div>
-	),
-}));
+vi.mock(
+	"../../../modules/flow-metrics/charts/predictability/PredictabilityBody",
+	() => ({
+		default: () => (
+			<div data-testid="predictability-score-details-widget">
+				Predictability Score Details
+			</div>
+		),
+	}),
+);
 
 // Stubbed to expose the scope the dashboard hands down: the widget — not the
 // widget's own guess at the metrics service's shape — decides which metric

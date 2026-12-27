@@ -6,12 +6,12 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ForecastPredictabilityScore } from "../../../models/Forecasts/ForecastPredictabilityScore";
-import type { IWorkItem } from "../../../models/WorkItem";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
-import PredictabilityScoreDetailsWidget from "./PredictabilityScoreDetailsWidget";
+import { ForecastPredictabilityScore } from "../../../../models/Forecasts/ForecastPredictabilityScore";
+import type { IWorkItem } from "../../../../models/WorkItem";
+import type { IMetricsService } from "../../../../services/Api/MetricsService";
+import PredictabilityBody from "./PredictabilityBody";
 
-vi.mock("../../../components/Common/Charts/PredictabilityScore", () => ({
+vi.mock("../../../../components/Common/Charts/PredictabilityScore", () => ({
 	default: ({ data }: { data: { predictabilityScore: number } }) => (
 		<div data-testid="predictability-score">
 			{(data.predictabilityScore * 100).toFixed(0)}%
@@ -20,13 +20,13 @@ vi.mock("../../../components/Common/Charts/PredictabilityScore", () => ({
 }));
 
 const mockCanUsePremiumFeatures = vi.fn(() => true);
-vi.mock("../../../hooks/useLicenseRestrictions", () => ({
+vi.mock("../../../../hooks/useLicenseRestrictions", () => ({
 	useLicenseRestrictions: () => ({
 		licenseStatus: { canUsePremiumFeatures: mockCanUsePremiumFeatures() },
 	}),
 }));
 
-vi.mock("../../../services/TerminologyContext", () => ({
+vi.mock("../../../../services/TerminologyContext", () => ({
 	useTerminology: () => ({
 		getTerm: (key: string) => (key === "throughput" ? "Throughput" : key),
 	}),
@@ -51,7 +51,7 @@ const render = (ui: React.ReactElement) =>
 
 const buildProps = (
 	overrides: Partial<
-		React.ComponentProps<typeof PredictabilityScoreDetailsWidget<IWorkItem>>
+		React.ComponentProps<typeof PredictabilityBody<IWorkItem>>
 	> = {},
 ) => ({
 	predictabilityData: rawScore,
@@ -64,7 +64,7 @@ const buildProps = (
 	...overrides,
 });
 
-describe("PredictabilityScoreDetailsWidget", () => {
+describe("PredictabilityBody", () => {
 	beforeEach(() => {
 		mockCanUsePremiumFeatures.mockReturnValue(true);
 		queryClient = new QueryClient({
@@ -73,12 +73,12 @@ describe("PredictabilityScoreDetailsWidget", () => {
 	});
 
 	it("renders the raw predictability score on first render", () => {
-		render(<PredictabilityScoreDetailsWidget {...buildProps()} />);
+		render(<PredictabilityBody {...buildProps()} />);
 		expect(screen.getByTestId("predictability-score")).toHaveTextContent("60%");
 	});
 
 	it("renders the filter Switch when premium tenant has a forecast filter configured", () => {
-		render(<PredictabilityScoreDetailsWidget {...buildProps()} />);
+		render(<PredictabilityBody {...buildProps()} />);
 		expect(
 			screen.getByLabelText(/use filtered throughput/i),
 		).toBeInTheDocument();
@@ -86,9 +86,7 @@ describe("PredictabilityScoreDetailsWidget", () => {
 
 	it("does not render the Switch when the team has no forecast filter", () => {
 		render(
-			<PredictabilityScoreDetailsWidget
-				{...buildProps({ hasForecastFilter: false })}
-			/>,
+			<PredictabilityBody {...buildProps({ hasForecastFilter: false })} />,
 		);
 		expect(
 			screen.queryByLabelText(/use filtered throughput/i),
@@ -97,7 +95,7 @@ describe("PredictabilityScoreDetailsWidget", () => {
 
 	it("does not render the Switch when refetch dependencies are missing", () => {
 		render(
-			<PredictabilityScoreDetailsWidget
+			<PredictabilityBody
 				predictabilityData={rawScore}
 				isPremium={true}
 				hasForecastFilter={true}
@@ -110,7 +108,7 @@ describe("PredictabilityScoreDetailsWidget", () => {
 
 	it("fetches the filtered score and swaps the displayed value when the toggle flips on", async () => {
 		const props = buildProps();
-		render(<PredictabilityScoreDetailsWidget {...props} />);
+		render(<PredictabilityBody {...props} />);
 
 		await userEvent
 			.setup()
@@ -131,7 +129,7 @@ describe("PredictabilityScoreDetailsWidget", () => {
 
 	it("reuses the cached filtered score instead of refetching when the toggle is flipped twice", async () => {
 		const props = buildProps();
-		render(<PredictabilityScoreDetailsWidget {...props} />);
+		render(<PredictabilityBody {...props} />);
 		const user = userEvent.setup();
 		const toggle = screen.getByLabelText(/use filtered throughput/i);
 
@@ -151,7 +149,7 @@ describe("PredictabilityScoreDetailsWidget", () => {
 	});
 });
 
-describe("PredictabilityScoreDetailsWidget without everything a filtered score needs", () => {
+describe("PredictabilityBody without everything a filtered score needs", () => {
 	beforeEach(() => {
 		mockCanUsePremiumFeatures.mockReturnValue(true);
 		queryClient = new QueryClient({
@@ -162,11 +160,7 @@ describe("PredictabilityScoreDetailsWidget without everything a filtered score n
 	it.each(["owner", "metricsService", "startDate", "endDate"] as const)(
 		"offers no filter when it has no %s to ask with",
 		(missing) => {
-			render(
-				<PredictabilityScoreDetailsWidget
-					{...buildProps({ [missing]: undefined })}
-				/>,
-			);
+			render(<PredictabilityBody {...buildProps({ [missing]: undefined })} />);
 
 			expect(
 				screen.queryByLabelText(/use filtered throughput/i),
@@ -184,9 +178,7 @@ describe("PredictabilityScoreDetailsWidget without everything a filtered score n
 			delete props[unsaid];
 
 			render(
-				<PredictabilityScoreDetailsWidget
-					{...(props as ReturnType<typeof buildProps>)}
-				/>,
+				<PredictabilityBody {...(props as ReturnType<typeof buildProps>)} />,
 			);
 
 			expect(
@@ -204,7 +196,7 @@ describe("PredictabilityScoreDetailsWidget without everything a filtered score n
 		vi.mocked(
 			props.metricsService.getMultiItemForecastPredictabilityScore,
 		).mockRejectedValue(failure);
-		render(<PredictabilityScoreDetailsWidget {...props} />);
+		render(<PredictabilityBody {...props} />);
 
 		await userEvent
 			.setup()

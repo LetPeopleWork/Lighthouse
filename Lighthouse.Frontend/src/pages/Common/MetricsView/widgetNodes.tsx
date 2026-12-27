@@ -47,6 +47,7 @@ import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { IPerStatePercentileValues } from "../../../models/PerStatePercentileValues";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
+import { PredictabilityBody } from "../../../modules/flow-metrics";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import type { SleRiskAtRiskSummary } from "../../../utils/charts/sleRisk";
 import { appColors } from "../../../utils/theme/colors";
@@ -57,7 +58,6 @@ import FlowEfficiencyOverviewWidget from "./FlowEfficiencyOverviewWidget";
 import type { LoadBalanceMatrixData } from "./loadBalanceMatrix";
 import PbcOverTimeWidget from "./PbcOverTimeWidget";
 import PercentilesOverTimeWidget from "./PercentilesOverTimeWidget";
-import PredictabilityScoreDetailsWidget from "./PredictabilityScoreDetailsWidget";
 import PredictabilityScoreOverviewWidget from "./PredictabilityScoreOverviewWidget";
 import SleRiskWidget from "./SleRiskWidget";
 import StaleOverviewWidget from "./StaleOverviewWidget";
@@ -332,7 +332,7 @@ export function buildWidgetNodes(ctx: {
 				/>
 			),
 		predictabilityScoreDetails: (
-			<PredictabilityScoreDetailsWidget
+			<PredictabilityBody
 				predictabilityData={ctx.predictabilityData}
 				owner={filteredViewOwner}
 				metricsService={ctx.metricsService}

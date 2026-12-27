@@ -1,15 +1,15 @@
 import { Box, Card, CardContent, Typography } from "@mui/material";
 import { useState } from "react";
-import PredictabilityScore from "../../../components/Common/Charts/PredictabilityScore";
-import ThroughputChartFilterToggle from "../../../components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle";
-import type { MetricsOwnerRequest } from "../../../hooks/metricsOwnerKey";
-import type { IForecastPredictabilityScore } from "../../../models/Forecasts/ForecastPredictabilityScore";
-import type { IWorkItem } from "../../../models/WorkItem";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
-import { useFilteredView } from "./useFilteredView";
-import { useReportWidgetStatus } from "./widgetStatus";
+import PredictabilityScore from "../../../../components/Common/Charts/PredictabilityScore";
+import ThroughputChartFilterToggle from "../../../../components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle";
+import type { MetricsOwnerRequest } from "../../../../hooks/metricsOwnerKey";
+import type { IForecastPredictabilityScore } from "../../../../models/Forecasts/ForecastPredictabilityScore";
+import type { IWorkItem } from "../../../../models/WorkItem";
+import { useFilteredView } from "../../../../pages/Common/MetricsView/useFilteredView";
+import { useReportWidgetStatus } from "../../../../pages/Common/MetricsView/widgetStatus";
+import type { IMetricsService } from "../../../../services/Api/MetricsService";
 
-interface PredictabilityScoreDetailsWidgetProps<T extends IWorkItem> {
+interface PredictabilityBodyProps<T extends IWorkItem> {
 	readonly predictabilityData: IForecastPredictabilityScore | null;
 	readonly owner?: MetricsOwnerRequest;
 	readonly metricsService?: IMetricsService<T>;
@@ -19,7 +19,7 @@ interface PredictabilityScoreDetailsWidgetProps<T extends IWorkItem> {
 	readonly hasForecastFilter?: boolean;
 }
 
-const PredictabilityScoreDetailsWidget = <T extends IWorkItem>({
+const PredictabilityBody = <T extends IWorkItem>({
 	predictabilityData,
 	owner,
 	metricsService,
@@ -27,7 +27,7 @@ const PredictabilityScoreDetailsWidget = <T extends IWorkItem>({
 	endDate,
 	isPremium = false,
 	hasForecastFilter = false,
-}: PredictabilityScoreDetailsWidgetProps<T>) => {
+}: PredictabilityBodyProps<T>) => {
 	const [filtered, setFiltered] = useState(false);
 
 	const canRefetch =
@@ -99,4 +99,4 @@ const PredictabilityScoreDetailsWidget = <T extends IWorkItem>({
 	);
 };
 
-export default PredictabilityScoreDetailsWidget;
+export default PredictabilityBody;

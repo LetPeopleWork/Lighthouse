@@ -10,25 +10,27 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	ForecastPredictabilityScore,
 	type IForecastPredictabilityScore,
-} from "../../../models/Forecasts/ForecastPredictabilityScore";
-import type { IWorkItem } from "../../../models/WorkItem";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
+} from "../../../../models/Forecasts/ForecastPredictabilityScore";
+import type { IWorkItem } from "../../../../models/WorkItem";
+import WidgetShell, {
+	COULD_NOT_LOAD_MESSAGE,
+} from "../../../../pages/Common/MetricsView/WidgetShell";
+import type { WidgetStatus } from "../../../../pages/Common/MetricsView/widgetStatus";
+import type { IMetricsService } from "../../../../services/Api/MetricsService";
 import {
 	createHeldMetricsService,
 	type HeldMetricsService,
 	windowOf,
-} from "../../../tests/HeldMetricsService";
-import PredictabilityScoreDetailsWidget from "./PredictabilityScoreDetailsWidget";
-import WidgetShell, { COULD_NOT_LOAD_MESSAGE } from "./WidgetShell";
-import type { WidgetStatus } from "./widgetStatus";
+} from "../../../../tests/HeldMetricsService";
+import PredictabilityBody from "./PredictabilityBody";
 
-vi.mock("../../../components/Common/Charts/PredictabilityScore", () => ({
+vi.mock("../../../../components/Common/Charts/PredictabilityScore", () => ({
 	default: ({ data }: { data: IForecastPredictabilityScore }) => (
 		<div data-testid="score-shown">{data.predictabilityScore}</div>
 	),
 }));
 
-vi.mock("../../../services/TerminologyContext", () => ({
+vi.mock("../../../../services/TerminologyContext", () => ({
 	useTerminology: () => ({
 		getTerm: (key: string) => (key === "throughput" ? "Throughput" : key),
 	}),
@@ -61,7 +63,7 @@ function detailsFor(
 				status={statusFromThePage}
 				hasContentToDim
 			>
-				<PredictabilityScoreDetailsWidget
+				<PredictabilityBody
 					predictabilityData={scoreOf(pageScore)}
 					owner={{ ownerType: "team", ownerId: 2, ownerUpdatedAt: 0 }}
 					metricsService={held.service as IMetricsService<IWorkItem>}
