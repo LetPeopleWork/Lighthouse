@@ -40,3 +40,23 @@ Run 2026-12-27 at `9b3115bb3`, config `stryker.6380-a2.backend.json`, 14 fast te
 **Compile errors, never tested by the run:** the largest group is the question to the limit on slow checks. Leaving it out by hand made three rows of
 `SlowKeyChecksAreLimitedTest` fail before the split. The others are the choice between "too many attempts" and "refused", two method bodies, the unit a number
 names, and the scopes of a listed key.
+
+## A3: showing the health of connections, checking one, keeping them fresh
+
+Run 2026-12-27 at `452675dd3`, config `stryker.6380-a3.backend.json`, 5 fast test classes, 2 min 37 s.
+
+| File | Killed | Not caught | Compile error |
+|---|---|---|---|
+| `ConnectionHealthCheck.cs` | 22 | 2 | 1 |
+| `ConnectionHealthQuery.cs` | 9 | 1 | 1 |
+| `StaleConnectionHealthPass.cs` | 5 | 2 | 1 |
+| **All** | **36 (87.8 %)** | **5** | **3** |
+
+**Closed after the run, by hand:** a stop in the middle of a check must log no warning. No test ran that line, before the split either.
+`StaleConnectionHealthPassTest` now has a row for it, and it fails when the line is taken out.
+
+**Accepted:**
+
+- `ConnectionHealthCheck`, two checks for a missing connection: the next line fails on it too, with another exception.
+- `ConnectionHealthQuery`, the sentence that asks for a new sign-in: `ChangedAddressSignsOutTest` checks it word for word; the class was not part of this run.
+- `StaleConnectionHealthPass`, the check for a stop at the head of the loop: without it the next claim ends on the same stop, and nothing is asked or logged.
