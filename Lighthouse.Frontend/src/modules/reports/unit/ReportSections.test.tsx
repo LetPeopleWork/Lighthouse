@@ -1,20 +1,29 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { useState } from "react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import {
+	FOR_ONE_UNIT,
+	FOR_SEVERAL_UNITS,
+	readingOf,
+	renderThePdfOf,
+	renderTheStep,
+	type Section,
+	sectionsStep,
+	theChange,
+	theNumbersOf,
+	thenAndNow,
+	theReport,
+	theSectionsSentBy,
+	theSectionsTerminology,
+	theWarning,
+	tick,
+	tickNumber,
+} from "../../../tests/ReportSectionsTestKit";
 import type {
 	IReport,
-	IReportOwner,
-	IReportTemplates,
 	ReportMetricKey,
 	ReportMetricSide,
 } from "../models/Report";
-import { creationOptionsOf, reportOf } from "../reportAnswers";
-import answers from "../samples/report-sections-answers.json";
-import ReportPrintDocument from "./print/ReportPrintDocument";
 import ThenAndNowSummary from "./ThenAndNowSummary";
-import { reportTypes, templatesForOwnersOf } from "./wizard/reportTypes";
-import type { ThenAndNowDraft } from "./wizard/thenAndNow/thenAndNowDraft";
 
 /**
  * A report shows the numbers its creator chose for each of its sections: the wizard's step offers them, the panels and
@@ -22,37 +31,11 @@ import type { ThenAndNowDraft } from "./wizard/thenAndNow/thenAndNowDraft";
  * are the server's own; a backend test fails when it stops giving them.
  */
 
-vi.mock("../../../services/TerminologyContext", () => {
-	const words: Record<string, string> = {
-		[TERMINOLOGY_KEYS.CYCLE_TIME]: "Lead Time",
-		[TERMINOLOGY_KEYS.THROUGHPUT]: "Throughput",
-		[TERMINOLOGY_KEYS.WIP]: "WIP",
-		[TERMINOLOGY_KEYS.WORK_ITEM_AGE]: "Work Item Age",
-		[TERMINOLOGY_KEYS.WORK_ITEM]: "Work Item",
-		[TERMINOLOGY_KEYS.WORK_ITEMS]: "Work Items",
-	};
-	return {
-		useTerminology: () => ({ getTerm: (key: string) => words[key] ?? key }),
-	};
-});
-
-const CHECKOUT: IReportOwner = { level: 1, id: 7 };
-
-interface Section {
-	id: string;
-	metricSettings?: { numbers: string[] } | null;
-}
+vi.mock("../../../services/TerminologyContext", () => ({
+	useTerminology: () => theSectionsTerminology(),
+}));
 
 type AnsweredReport = Omit<IReport, "sections"> & { sections: Section[] };
-
-/** The answered report as the app reads it, a copy of its own for each test. */
-const theReport = (answer: "report" | "reportFromBefore" = "report"): IReport =>
-	reportOf(
-		structuredClone(
-			answers[answer].data.unit.report.report,
-		) as unknown as Parameters<typeof reportOf>[0],
-		CHECKOUT,
-	);
 
 /** The answered report showing these metrics, each with the numbers named; another section keeps its numbers. */
 const aReportShowing = (
@@ -71,18 +54,7 @@ const aReportShowing = (
 	} as unknown as IReport;
 };
 
-const readingOf = (element: Element | null): string =>
-	(element?.textContent ?? "").replaceAll(/\s+/g, " ").trim();
-
 const theHeader = () => document.querySelector("[data-report-summary]");
-
-const theChange = () =>
-	readingOf(document.querySelector('[data-summary-side="change"]'));
-
-/** The whole warning, to the end of the header, so a metric too many shows as well as one too few. */
-const theWarning = (): string =>
-	/Not shown, but got worse.*$/.exec(readingOf(theHeader()))?.[0] ??
-	"no warning";
 
 describe("the header of a report with hidden numbers", () => {
 	it.each<[string, () => IReport, string, string]>([
@@ -182,15 +154,6 @@ const thePanel = (title: string): string[] =>
 		readingOf,
 	);
 
-const renderThePdfOf = (report: IReport) =>
-	render(
-		<ReportPrintDocument
-			report={report}
-			ownerLine="Team Checkout"
-			producedAt={new Date(2026, 9, 2, 9, 0).getTime()}
-		/>,
-	);
-
 describe("the PDF of a report", () => {
 	it("draws the chosen numbers and no others, and the header's warning", () => {
 		renderThePdfOf(theReport());
@@ -238,46 +201,6 @@ describe("the PDF of a report", () => {
 	});
 });
 
-const thenAndNow = reportTypes["then-and-now"];
-const sectionsStep = thenAndNow.steps[1];
-
-const FOR_ONE_UNIT = answers.templates.data.unit
-	.reportTemplates as unknown as IReportTemplates;
-const FOR_SEVERAL_UNITS = templatesForOwnersOf(
-	creationOptionsOf(
-		answers.options.data.reportCreationOptions as unknown as Parameters<
-			typeof creationOptionsOf
-		>[0],
-	),
-);
-
-/** The step as the wizard holds it; answers with the draft as it stands. */
-const renderTheStep = (
-	start: ThenAndNowDraft = thenAndNow.newDraft(),
-	templates: IReportTemplates = FOR_ONE_UNIT,
-) => {
-	let latest = start;
-	const Step = sectionsStep.component;
-	const Wizard = () => {
-		const [draft, setDraft] = useState(start);
-		latest = draft;
-		return (
-			<Step
-				owner={CHECKOUT}
-				templates={templates}
-				draft={draft}
-				onChange={setDraft}
-				disabled={false}
-			/>
-		);
-	};
-	render(<Wizard />);
-	return () => latest;
-};
-
-const theNumbersOf = (metric: string) =>
-	screen.queryByRole("group", { name: metric });
-
 /** The boxes of a metric as the step draws them: "[x] Total [ ] Per day". */
 const theChoiceOf = (metric: string): string => {
 	const group = theNumbersOf(metric);
@@ -295,23 +218,6 @@ const everyChoice = () =>
 	["Lead Time", "Throughput", "WIP", "Work Item Age", "Arrivals"].map(
 		(metric) => `${metric}: ${theChoiceOf(metric)}`,
 	);
-
-const tick = (box: string) =>
-	fireEvent.click(screen.getByRole("checkbox", { name: box }));
-
-const tickNumber = (metric: string, number: string) =>
-	fireEvent.click(
-		within(theNumbersOf(metric) as HTMLElement).getByRole("checkbox", {
-			name: number,
-		}),
-	);
-
-/** The sections a creation or an edit sends: "wip: median max", in the order sent, or that it names none. */
-const theSectionsSentBy = (request: object): string[] | string =>
-	(request as { sections?: Section[] }).sections?.map(
-		({ id, metricSettings }) =>
-			`${id}: ${metricSettings?.numbers.join(" ") ?? "no numbers"}`,
-	) ?? "no sections";
 
 describe("the wizard's step for the sections of a report", () => {
 	it.each([

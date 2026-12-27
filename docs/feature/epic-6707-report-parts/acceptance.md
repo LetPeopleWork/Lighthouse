@@ -647,7 +647,7 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSectionOrder\.test\.tsx
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSectionOrder\.test\.tsx
 
 ```text
-Excluded on purpose: pressing a disabled end button is not exercised, because the browser swallows the press and such a check cannot fail; the disabled ends are the proof
+Excluded on purpose: pressing a disabled end button is not exercised, because the press reaches no handler and such a check cannot fail; the disabled ends are the proof here, and that the draft is unchanged at an end is a case of the crafter's table of moves in sectionsDraft.test.ts
 ```
 
 ###### Obligations
@@ -800,7 +800,9 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/Rep
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ReportSectionOrderTest\.cs
 
-None.
+```text
+Passes before the change because the order is already kept. Seen failing under a deliberate break, then restored: an edit that reorders only the shown sections stored cycle-time, wip, throughput instead of throughput first
+```
 
 ###### Obligations
 
@@ -881,7 +883,7 @@ None.
 P1
 
 ```text
-Print a report whose Arrivals shows Total alone, Per day alone and both
+Draw a report whose Arrivals shows Total alone and both in its PDF, and Per day alone as the report page draws it
 ```
 
 ```text
@@ -889,7 +891,7 @@ Arrivals draws the chosen lines and no others; the gap sentence always stays wit
 ```
 
 ```text
-The reader sees the chosen numbers of Arrivals and always the gap
+The reader sees the chosen numbers of Arrivals and always the gap, on screen and in the PDF
 ```
 
 ##### Disposition
@@ -985,7 +987,7 @@ Ask what is offered, create for one and several units with and without chosen Ar
 ```
 
 ```text
-Total and per day are offered and started; a chosen one is kept; a lacking number and none are refused; the older report reads as both
+Total and per day are offered and started; a chosen one is kept, for one report and for every unit of a run of two, as the chosen case of A_new_report_says_which_numbers_it_shows asks with per day alone; a lacking number and none are refused; the older report reads as both
 ```
 
 ```text

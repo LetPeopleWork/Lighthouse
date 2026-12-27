@@ -304,7 +304,7 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F450",
+"still_passes_if": "F537",
 "test": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx"
 },
@@ -371,6 +371,7 @@
 ],
 "disposition": {
 "kind": "Tested",
+"still_passes_if": "F538",
 "test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionOrderTest.cs",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionOrderTest.cs"
 },
@@ -438,8 +439,8 @@
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/ReportArrivalsNumbers.test.tsx"
 },
 "expected": "F523",
-"stimulus": "F522",
-"user_result": "F524"
+"stimulus": "F539",
+"user_result": "F540"
 },
 {
 "covers": [
@@ -482,7 +483,7 @@
 "test": "The_answers_the_frontend_is_tested_with_are_the_answers_the_server_gives",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportSectionsOverGraphQlTest.cs"
 },
-"expected": "F532",
+"expected": "F541",
 "stimulus": "F531",
 "user_result": "F533"
 },
@@ -508,7 +509,7 @@
 "B": 8,
 "D": 8,
 "E": 18,
-"F": 536,
+"F": 541,
 "K": 11,
 "L": 5,
 "P": 9,
@@ -2862,7 +2863,6 @@
 "F448": "Open the wizard's step on a new report, hide one section and move another up twice with the mouse, read what would be saved, then show the hidden one",
 "F449": "Before any move the sections stand in the usual order and nothing is said; the moved one swaps with its neighbour, hidden ones included; a polite message names the new place of five; what is saved while one is hidden names all five in the new order; the first cannot go up and the last cannot go down; the shown section is back in its place",
 "F45": "IReportWriter and IReportReader (stored row, unchanged)",
-"F450": "Excluded on purpose: pressing a disabled end button is not exercised, because the browser swallows the press and such a check cannot fail; the disabled ends are the proof",
 "F451": "The panels (ReportPanels) follow that order; the header (ThenAndNowSummary) names metrics in that order within each group and in the warning",
 "F452": "Excluded on purpose: a PDF of several reports has no case of its own, because each of its reports is drawn through the same report document as this one",
 "F453": "For Cycle Time, Throughput, WIP, Work Item Age and Arrivals the creator of a Then & Now report chooses which numbers are shown. The report on screen and its PDF show those numbers and no others in that metric's panel. Arrivals offers Total and Per day: Per day shows or hides Arrivals per day and Throughput per day together, and the sentence about the gap between them always stays",
@@ -2941,9 +2941,7 @@
 "F52": "O3: what the reader sees: panels, their lines, the header's groups and the warning, on screen and printed",
 "F520": "Each panel shows the chosen numbers on all three sides and no others; Arrivals keeps its own Throughput per day while the Throughput panel hides it; the warning is there",
 "F521": "Each metric, Arrivals included, offers its numbers as a group named after it, the starting ones or those of the report ticked",
-"F522": "Print a report whose Arrivals shows Total alone, Per day alone and both",
 "F523": "Arrivals draws the chosen lines and no others; the gap sentence always stays with its change mark on its row; the header judges the gap and the warning never names Arrivals",
-"F524": "The reader sees the chosen numbers of Arrivals and always the gap",
 "F525": "Print a report whose Arrivals shows Per day alone and has no total",
 "F526": "No note about a missing value",
 "F527": "The reader is not told about a number that was not chosen",
@@ -2952,12 +2950,16 @@
 "F53": "how the lines were sorted out",
 "F530": "The creator chooses the numbers of Arrivals and keeps at least one",
 "F531": "Ask what is offered, create for one and several units with and without chosen Arrivals numbers, ask for a lacking number and for none, read a report stored without Arrivals numbers",
-"F532": "Total and per day are offered and started; a chosen one is kept; a lacking number and none are refused; the older report reads as both",
 "F533": "Arrivals has the same choice as the other metrics and older reports look the same",
 "F534": "Print a report with chosen Cycle Time, Throughput and WIP numbers",
 "F535": "The chosen numbers are drawn and a hidden one that got worse is named",
 "F536": "The other metrics show and warn as before",
+"F537": "Excluded on purpose: pressing a disabled end button is not exercised, because the press reaches no handler and such a check cannot fail; the disabled ends are the proof here, and that the draft is unchanged at an end is a case of the crafter's table of moves in sectionsDraft.test.ts",
+"F538": "Passes before the change because the order is already kept. Seen failing under a deliberate break, then restored: an edit that reorders only the shown sections stored cycle-time, wip, throughput instead of throughput first",
+"F539": "Draw a report whose Arrivals shows Total alone and both in its PDF, and Per day alone as the report page draws it",
 "F54": "Two layouts are equal when they answer the same section ids in the same order with the same set of numbers; numbers are always answered in the metric's own order.",
+"F540": "The reader sees the chosen numbers of Arrivals and always the gap, on screen and in the PDF",
+"F541": "Total and per day are offered and started; a chosen one is kept, for one report and for every unit of a run of two, as the chosen case of A_new_report_says_which_numbers_it_shows asks with per day alone; a lacking number and none are refused; the older report reads as both",
 "F55": "After an edit by this version every section, number and setting it does not know is still stored, whatever the edit asked for.",
 "F56": "Stored sections with known and unknown ids, unknown numbers, unknown settings and odd shapes, and edits that name none, some or all known sections in any order",
 "F57": "an edit without sections",
