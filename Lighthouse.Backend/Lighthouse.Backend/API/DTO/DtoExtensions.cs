@@ -1,5 +1,6 @@
 ﻿using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.Access.Contracts;
 
 namespace Lighthouse.Backend.API.DTO
 {
@@ -32,6 +33,10 @@ namespace Lighthouse.Backend.API.DTO
         }
 
         public static IEnumerable<EntityReferenceDto> CreateInvolvedTeamDtos(IEnumerable<int> leafUnitIds, UnitsOpenToReader openToReader)
-            => leafUnitIds.Select(openToReader.Team).OfType<EntityReferenceDto>();
+            => leafUnitIds.Select(leafUnitId => ReferenceToLeafUnit(leafUnitId, openToReader)).OfType<EntityReferenceDto>();
+
+        /// <summary>The leaf unit with its name, or null when the reader may not be told it.</summary>
+        public static EntityReferenceDto? ReferenceToLeafUnit(int leafUnitId, UnitsOpenToReader openToReader)
+            => openToReader.NameOfLeafUnit(leafUnitId) is { } name ? new EntityReferenceDto(leafUnitId, name) : null;
     }
 }

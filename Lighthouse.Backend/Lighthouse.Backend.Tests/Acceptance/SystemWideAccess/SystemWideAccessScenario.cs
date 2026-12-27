@@ -242,7 +242,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
 
         /// <summary>Of the Team names an archived Delivery stored, those this person is shown.</summary>
         public Task<IReadOnlySet<string>> StoredTeamNamesShownTo(ClaimsPrincipal person, IUnitReader teamsStillStored, string[] storedNames)
-            => Port(port => new UnitsOpenToReaderLookup(port, teamsStillStored).AmongStoredTeamNames(person, storedNames, CancellationToken.None));
+            => Port(port => new UnitsOpenToReaderLookup(port, teamsStillStored).AmongStoredLeafUnitNames(person, storedNames, CancellationToken.None));
 
         public Task<UserAuthorizationSummary> TheSummaryOf(ClaimsPrincipal person) => Port(port => port.GetAuthorizationSummaryAsync(person));
 

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;

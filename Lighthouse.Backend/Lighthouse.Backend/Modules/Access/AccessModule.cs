@@ -23,6 +23,8 @@ namespace Lighthouse.Backend.Modules.Access
             serviceCollection.AddScoped<IAuthModeResolver, AuthModeResolver>();
             serviceCollection.AddScoped<ICurrentUserProfileService, CurrentUserProfileService>();
             serviceCollection.AddScoped<RequestCaller>();
+            serviceCollection.AddScoped<UnitsOpenToReaderLookup>();
+            serviceCollection.AddScoped<IUnitsOpenToReaderQuery>(services => services.GetRequiredService<UnitsOpenToReaderLookup>());
             serviceCollection.AddScoped<IRbacAdministrationService, RbacAdministrationService>();
             serviceCollection.AddScoped<IOidcGroupSnapshotWriter, OidcGroupSnapshotWriter>();
 

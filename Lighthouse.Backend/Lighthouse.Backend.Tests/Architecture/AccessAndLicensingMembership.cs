@@ -53,6 +53,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "RbacAdministrationService",
             "SlowKeyCheckLimit",
             "UnitDeletedMembershipCleanupHandler",
+            "UnitsOpenToReaderLookup",
         ];
 
         public static IReadOnlyList<string> AccessContracts { get; } =
@@ -60,11 +61,13 @@ namespace Lighthouse.Backend.Tests.Architecture
             "ChecksAccessItselfAttribute",
             "IAuthModeResolver",
             "IRbacAdministrationService",
+            "IUnitsOpenToReaderQuery",
             "RequestCaller",
             "RightOnLevel",
             "UnitKey",
             "UnitReadAttribute",
             "UnitRefusalCodes",
+            "UnitsOpenToReader",
             "UnitWriteAttribute",
         ];
 
