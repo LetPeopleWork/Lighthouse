@@ -774,8 +774,8 @@
 "counters": {
 "B": 8,
 "D": 8,
-"E": 18,
-"F": 625,
+"E": 19,
+"F": 627,
 "K": 11,
 "L": 5,
 "P": 9,
@@ -2613,14 +2613,6 @@
 }
 },
 "examination": {
-"E1": {
-"class": "expectation_defect",
-"observations": [
-"F613",
-"F605"
-],
-"verdict": "unmet"
-},
 "E10": {
 "observations": [
 "F604"
@@ -2726,14 +2718,6 @@
 },
 "expectations": {
 "rows": [
-{
-"id": "E1",
-"lacuna": "F333",
-"promises": [
-"P1"
-],
-"text": "F332"
-},
 {
 "id": "E2",
 "lacuna": "F335",
@@ -2873,6 +2857,15 @@
 "P3"
 ],
 "text": "F516"
+},
+{
+"blocking": "yes",
+"id": "E19",
+"lacuna": "F627",
+"promises": [
+"P1"
+],
+"text": "F626"
 }
 ]
 },
@@ -3120,8 +3113,6 @@
 "F33": "Say section, unit and level. No new type, member, field, route or test is named after Team or Portfolio. A section's numbers sit inside a settings type, in the answer and in the input, never on the section itself, so another setting can join later.",
 "F330": "Story 6958 as agreed with the maintainer in DISCUSS (feature-delta.md, Story 3)",
 "F331": "The Story says: given a note without a known author, then it is printed with its date only. The host left that out when recording the promise",
-"F332": "For Cycle Time, Throughput, WIP and Work Item Age the creator of a Then & Now report chooses which numbers are shown, and that metric's panel on screen and in the PDF shows the chosen numbers and no others. Arrivals offers no choice of numbers.",
-"F333": "Text of rendered pages does not show how the choice looks or is clicked, or how the printed PDF file lays the panel out; only the combinations tried are seen.",
 "F334": "A report made before this change shows the same numbers in the same order as before and prints no notes until someone changes its sections or its notes choice; renaming it changes none of these.",
 "F335": "A report created for the test by the new version is not a report made before the change; only a report in the old stored form shows this.",
 "F336": "A new report starts with two numbers per metric: Cycle Time 85th and 50th percentile, Throughput total and per day, WIP median and max, Work Item Age median and max.",
@@ -3427,6 +3418,8 @@
 "F623": "Small surprises, none contradicts a promise of this feature",
 "F624": "Product owner decides whether to tidy them",
 "F625": "scratch/several.log, scratch/summary.log, scratch/before.log",
+"F626": "For Cycle Time, Throughput, WIP and Work Item Age the creator of a Then & Now report chooses which numbers are shown, and that metric's panel on screen and in the PDF shows the chosen numbers and no others.",
+"F627": "The command that shows it drives a real browser and reads a real PDF's text, but does not show how the choice or the panel looks, and only the combinations tried are seen.",
 "F63": "Reading gives every known metric once: stored known sections in their order, then the missing ones in catalogue order.",
 "F64": "Ids compared with the catalogue as a set, and with the filtered stored order",
 "F65": "Append missing sections without removing duplicates",

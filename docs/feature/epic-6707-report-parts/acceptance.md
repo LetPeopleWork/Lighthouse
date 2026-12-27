@@ -1619,26 +1619,6 @@ None.
 
 ### Rows
 
-#### E1
-
-##### Promises
-
-P1
-
-```text
-For Cycle Time, Throughput, WIP and Work Item Age the creator of a Then & Now report chooses which numbers are shown, and that metric's panel on screen and in the PDF shows the chosen numbers and no others. Arrivals offers no choice of numbers.
-```
-
-```text
-Text of rendered pages does not show how the choice looks or is clicked, or how the printed PDF file lays the panel out; only the combinations tried are seen.
-```
-
-None.
-
-None.
-
-None.
-
 #### E2
 
 ##### Promises
@@ -1979,6 +1959,26 @@ None.
 
 None.
 
+#### E19
+
+##### Promises
+
+P1
+
+```text
+For Cycle Time, Throughput, WIP and Work Item Age the creator of a Then & Now report chooses which numbers are shown, and that metric's panel on screen and in the PDF shows the chosen numbers and no others.
+```
+
+```text
+The command that shows it drives a real browser and reads a real PDF's text, but does not show how the choice or the panel looks, and only the combinations tried are seen.
+```
+
+yes
+
+None.
+
+None.
+
 ### Waivers
 
 None.
@@ -1988,26 +1988,6 @@ None.
 None.
 
 ## Examination
-
-### E1
-
-unmet
-
-#### Observations
-
-```text
-numbers.log sections 3-5: reports with one, some and all numbers show on page and real PDF only the chosen numbers for Cycle Time, Throughput, WIP, Total Work Item Age. Arrivals: Total only shows Total started and no per-day lines; Per day only shows Arrivals per day and Throughput per day and no Total; both shows all; neither per-day line when Per day is off. The gap sentence (started than finished per day) appears in every case, page and PDF.
-```
-
-```text
-numbers.log sections 1-2: new report pre-ticked Cycle Time 85th+50th, Throughput Total+Per day, WIP Median+Max, Work Item Age Median+Max, Arrivals Total+Per day. WIP or Arrivals with no box ticked says 'Choose at least one number' and Create is greyed out and cannot be pressed; unticking the metric itself allows Create.
-```
-
-expectation_defect
-
-#### Waiver
-
-None.
 
 ### E2
 
