@@ -4336,7 +4336,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/Flo
 Extend
 
 ```text
-InProgressOn for both kinds of unit
+Hands each row the staleness policy of its unit; constructor unchanged
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/ItemsPerDayReader\.cs
@@ -4440,7 +4440,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Adapters\/GraphQ
 Create
 
 ```text
-FlowItem.forecasts, loaded for all rows at once; asks Access who asks and which unit names they may see
+FlowItem.forecasts, loaded for all rows at once from the Features IFeatureWorkReader gives; asks Access who asks and which unit names they may see
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Adapters\/GraphQl\/ItemForecastAnswer\.cs
@@ -4480,7 +4480,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureDto\.cs
 Extend
 
 ```text
-Takes the row for the common part; reasons filled from OutlookReason; import of UnitsOpenToReader
+Takes the row for the common part; reasons filled from OutlookReason, percentiles from ForecastDate; import of UnitsOpenToReader
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/FlowItemReaderTest\.cs
@@ -4488,7 +4488,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Applicati
 Extend
 
 ```text
-Items in progress on a day; staleness rows from the host tests
+Staleness rows from the host tests; builds the reader as before
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/GraphQl\/FlowItemForecastFieldTest\.cs
@@ -4536,7 +4536,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsM
 Extend
 
 ```text
-IFlowItemKey, IUnitsOpenToReaderQuery and UnitsOpenToReader published in place; RequestCaller reached but not published
+UnitsOpenToReader reached but not published until the field; with the field IFlowItemKey, IUnitsOpenToReaderQuery and UnitsOpenToReader published in place and RequestCaller reached but not published
 ```
 
 Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/flowItemFields\.ts
@@ -4544,7 +4544,7 @@ Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/flowItemFields\.ts
 Extend
 
 ```text
-Staleness, blocked since, forecasts, as a second fragment so S1's reads stay as small
+Staleness, blocked since, forecasts, as a second fragment so S1's reads stay as small; the one place that turns a kind of the schema into the model's word
 ```
 
 Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/itemsInProgressRead\.ts
@@ -4864,7 +4864,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs
 Extend
 
 ```text
-Rows from FlowItemReader; import of the lookup; answers unchanged
+Items in progress from ItemListReader, one more constructor parameter; import of the lookup; answers unchanged
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs
@@ -4872,7 +4872,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs
 Extend
 
 ```text
-Rows from FlowItemReader; import of the lookup; answers unchanged
+Items in progress from ItemListReader, one more constructor parameter; import of the lookup; answers unchanged
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FlowMetricsModuleLayoutArchUnitTest\.cs
@@ -4888,7 +4888,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/FlowMetricsModul
 Extend
 
 ```text
-Adds the fields of this slice to the schema
+Registers ItemListReader; adds the fields of this slice to the schema
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Contracts\/UnitsOpenToReader\.cs
@@ -4976,7 +4976,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureListRowDto\.cs
 Extend
 
 ```text
-Reasons filled from OutlookReason; import of UnitsOpenToReader
+Reasons filled from OutlookReason, percentiles from ForecastDate; import of UnitsOpenToReader
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/Archived\/ArchivedDeliveryProjection\.cs
@@ -5219,6 +5219,78 @@ Extend
 Rows of the keys that leave
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/ItemListReader\.cs
+
+Create
+
+```text
+The items in progress of a unit on a day as rows; ItemsPerDayReader answers days and FlowItemReader has no ports to find items
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ItemListReaderTest\.cs
+
+Create
+
+```text
+Items in progress on a day for both kinds of unit: state, age and blocked on that day
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/ForecastDate\.cs
+
+Create
+
+```text
+A percentile of a forecast as a date, for REST and the schema; the rule sits in WhenForecastDto today, which Forecasting may not name
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/WhenForecastDto\.cs
+
+Extend
+
+```text
+Filled from ForecastDate; constructor and properties unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/FlowMetricsWiring\.cs
+
+Extend
+
+```text
+Registers ItemListReader beside ItemsPerDayReader
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamMetricsControllerTest\.cs
+
+Extend
+
+```text
+Builds the controller by hand: one more argument
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioMetricsControllerTests\.cs
+
+Extend
+
+```text
+Builds the controller by hand: one more argument
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/UnitMetricsRouteHandOnTest\.cs
+
+Extend
+
+```text
+Builds both controllers by hand at four places: one more argument each
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/flowItemFields\.test\.ts
+
+Create
+
+```text
+Each kind of the schema gives the word the forecast texts test for
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/WorkInProgressAndPredictabilityOverGraphQlTest\.cs
 
 #### Verification
@@ -5269,11 +5341,11 @@ P9
 #### Prefactoring
 
 ```text
-L3 to L4, commits 1 to 4 before the schema. No production file whose types move holds several types to split; Program.cs only loses a registration. The rule for readable unit names moves from API to Access and the wording of reasons without a forecast from OutlookReasonDto to Forecasting; staleness and the state on a day move from WorkItemDto and the controllers' wip answers into FlowItem and FlowItemReader; PredictabilityScoreDetailsWidget moves into the module.
+L3 to L4, commits 1 to 4 before the schema. No production file whose types move holds several types to split; Program.cs only loses a registration. The rule for readable unit names moves from API to Access; the wording of reasons without a forecast from OutlookReasonDto and the reading of a forecast as dates from WhenForecastDto to Forecasting; staleness and the state on a day move from WorkItemDto and the controllers' wip answers into FlowItem and ItemListReader; PredictabilityScoreDetailsWidget moves into the module.
 ```
 
 ```text
-JSON of every REST answer that names units or reasons without a forecast, JSON of wip on every level, and what the tab shows
+JSON of every REST answer that names units or reasons without a forecast or carries forecast dates, JSON of wip on every level, and what the tab shows
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/NamesTheReaderMayReadTest\.cs
@@ -5281,7 +5353,8 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/Na
 ##### Verification
 
 ```text
-dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "(FullyQualifiedName~NamesTheReaderMayReadTest|FullyQualifiedName~UpperItemDatesAndProgressTest|FullyQualifiedName~WorkItemDtoTests)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "(FullyQualifiedName~NamesTheReaderMayReadTest|FullyQualifiedName~UpperItemDatesAndProgressTest|FullyQualifiedName~ForecastBeyondTheHorizonTest|FullyQualifiedName~WorkItemDtoTests)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "(FullyQualifiedName~ContextContractsMembershipArchUnitTest|FullyQualifiedName~AccessModuleBoundariesArchUnitTest|FullyQualifiedName~AccessAndLicensingMembershipArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
 ```
 
 #### Records
@@ -5289,11 +5362,11 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "(FullyQualifie
 ##### Decisions
 
 ```text
-Order of commits; 1 to 4 change no behaviour. (1) Access. UnitsOpenToReader.cs moves from API/DTO to Modules/Access/Contracts and UnitsOpenToReaderLookup.cs from API to Modules/Access/Application; IUnitsOpenToReaderQuery.cs is new; AccessModule registers what Program registered; the API files that name the types get the import, DtoExtensions and PortfolioSettingDto build the EntityReferenceDto; the lookup's test moves; AccessAndLicensingMembership names the three types. (2) Forecasting. OutlookReason.cs and OutlookReasonKind.cs in Modules/Forecasting/Application take over the rule of OutlookReasonDto.cs, which stays as the REST shape; FeatureDto, FeatureListRowDto, DeliveryWithLikelihoodDto and ArchivedDeliveryProjection fill it; OutlookReasonDtoTest becomes OutlookReasonTest; AccessModuleBoundariesArchUnitTest lists OutlookReason. (3) FlowItem.cs gets Staleness, FlowItemReader.cs gets InProgressOn(unit, day) for both kinds of unit; both controllers' wip answers read it, WorkItemDto.cs and FeatureDto.cs take the row for what they have in common. (4) Frontend: PredictabilityScoreDetailsWidget.tsx becomes PredictabilityBody.tsx. (5) Schema of Flow metrics, then Forecasting's field, with their rows in the rule files, ADR-270 and ARCHITECTURE.md. (6) Reads, charts, movedWidgets, bridge.
+Order of commits. Every commit builds and passes the tests named with it; 1 to 4 change no behaviour. (1) Access. UnitsOpenToReader.cs moves from API/DTO to Modules/Access/Contracts and UnitsOpenToReaderLookup.cs from API to Modules/Access/Application; IUnitsOpenToReaderQuery.cs is new; AccessModule registers what Program registered; the API files that name the types get the import, DtoExtensions and PortfolioSettingDto build the EntityReferenceDto; the lookup's test moves and the six test files that name the types get the import; AccessAndLicensingMembership names the three types. Only API asks them, so ContextContractsMembership has no row for them yet. (2) Forecasting. OutlookReason.cs, OutlookReasonKind.cs and ForecastDate.cs in Modules/Forecasting/Application take over the rules of OutlookReasonDto.cs and WhenForecastDto.cs, which stay as the REST shapes; FeatureDto, FeatureListRowDto, DeliveryWithLikelihoodDto and ArchivedDeliveryProjection fill them; OutlookReasonDtoTest becomes OutlookReasonTest. AccessModuleBoundariesArchUnitTest lists OutlookReason, and ContextContractsMembership gets one row that stands until commit 6: Access.Contracts.UnitsOpenToReader in ReachedButNotPublished. (3) FlowItem.cs gets Staleness, ItemListReader.cs is new with InProgressOn(unit, day) for both kinds of unit; both controllers' wip answers read it, WorkItemDto.cs and FeatureDto.cs take the row for what they have in common. (4) Frontend: PredictabilityScoreDetailsWidget.tsx becomes PredictabilityBody.tsx. (5) Schema of Flow metrics with IFlowItemKey; AccessModuleBoundariesArchUnitTest lists UnitFlowMetricsOnDayField. (6) Forecasting's field with the remaining rows of the rule files, ADR-270 and ARCHITECTURE.md. (7) Reads, charts, movedWidgets, bridge. Commits 1, 2, 5 and 6 each run ContextContractsMembershipArchUnitTest, AccessModuleBoundariesArchUnitTest and AccessAndLicensingMembershipArchUnitTest before they are made.
 ```
 
 ```text
-InProgressOn: the items and whether each was blocked come from IBlockedHistoryQuery.InProgressAsOf on every level, handed to FlowItem.Blocked; the state on that day comes from IUpperUnitItems.StatesOn for an upper unit through FlowItem.InState, and stays today's for a leaf unit, as REST does; FlowItem.OnDay counts the age to that day, and staleness counts to it too, by StalenessPolicy.For(unit). Staleness is worked out once in FlowItem and WorkItemDto.CarryStaleness reads it. BlockedSince, OnDay, InState and Blocked exist since S1.
+InProgressOn sits in a class of its own, ItemListReader(FlowItemReader, IBlockedHistoryQuery, IUpperUnitItems) in Flow metrics' Application, as ItemsPerDayReader does for the days, so the constructors of FlowItemReader and ItemsPerDayReader do not change and nobody who builds them is touched. The items and whether and since when each was blocked come from IBlockedHistoryQuery.InProgressAsOf on every level, handed to FlowItem.Blocked; the state on that day comes from IUpperUnitItems.StatesOn for an upper unit through FlowItem.InState, and stays today's for a leaf unit, as REST does; FlowItem.OnDay counts the age to that day, and staleness counts to it too. FlowItemReader hands each row StalenessPolicy.For(unit); staleness is worked out once in FlowItem and WorkItemDto.CarryStaleness reads it. Who builds what in commit 3: FlowMetricsModule and FlowMetricsWiring.AddTheItemsPerDayOfAUnit register ItemListReader, the container builds it, and every test that asks for a controller through a container has its ports already. TeamMetricsController and PortfolioMetricsController take it as one more constructor parameter, the last; they are built by hand in TeamMetricsControllerTest, in PortfolioMetricsControllerTests and at four places of UnitMetricsRouteHandOnTest, which change with them. RunChartPayloadContractDtoTest, FlowItemReaderTest and ItemsPerDayReaderTest build FlowItemReader or ItemsPerDayReader and need no change for it. FlowMetricsModuleLayoutArchUnitTest names ItemListReader in the same commit.
 ```
 
 ```text
@@ -5301,7 +5374,7 @@ Schema. Unit.flowMetricsOn(day): FlowMetricsOnDay!, UnitRead, Cost(10), SafeToCo
 ```
 
 ```text
-Forecasts. IFlowItemKey { int? FeatureId } sits in Flow metrics' Contracts; FlowItem implements it: the Feature's id, or null for a Work Item. In Forecasting, FlowItemForecastField extends the type FlowItem by its name in text and adds forecasts: ItemForecastAnswer { dates [{ percentile, date, what WhenForecastDto gives }], unitsWithoutForecast [String!]!, outlookReasons [OutlookReason!]! { kind OutlookReasonKind!, count, names, level } }, nullable, null without a Feature. A batch resolver loads all rows of one list at once through IFeatureForecastContext. The resolver carries Cost(10) and SafeToCompress; everything below it is a plain property. Forecasting's schema part is joined in Program after Flow metrics.
+Forecasts. IFlowItemKey { int? FeatureId } sits in Flow metrics' Contracts; FlowItem implements it: the Feature's id, or null for a Work Item. In Forecasting, FlowItemForecastField extends the type FlowItem by its name in text and adds forecasts: ItemForecastAnswer { dates [ForecastDate!]!, unitsWithoutForecast [String!]!, outlookReasons [OutlookReason!]! { kind OutlookReasonKind!, count, names, level } }, nullable, null without a Feature or for one no longer stored. Its batch resolver answers all rows of one list at once and takes everything but the caller from the field's own services, one scope per batch: IFeatureWorkReader.FeaturesWithTheirWork (Work Items' Contracts, published already) gives the Features of the asked ids with their work and the units that hold them, read once; those Features go to IFeatureForecastContext.OfFeatures (completions only), to IUnitsOpenToReaderQuery.AmongTheUnitsOf and to ItemOutlook.Of; ILighthouseClock gives today. No Feature travels through FlowItem, and Flow metrics names nothing of Forecasting. ForecastDate (Forecasting's Application, public record: percentile, expectedDate, beyondHorizon, horizonYears, filterApplied, excludedSummary) has Of(forecast, percentile, today, blackoutPeriods) and the four usual percentiles 50, 70, 85 and 95. The API's WhenForecastDto keeps its constructor and its properties and fills them from ForecastDate; FeatureDto and FeatureListRowDto take the percentiles from it in place of their own two lists. As over REST, dates are empty when a leaf unit of the Feature has no forecast, never dates of the others alone. The resolver carries Cost(10) and SafeToCompress; everything below it is a plain property. Forecasting's schema part is joined in Program after Flow metrics. Words of the kinds: the schema says UNIT_HAS_NO_FORECAST, ITEM_HAS_NO_WORK_ITEMS and ITEM_HAS_NO_CHILDREN. The frontend's model keeps the words it has, and flowItemFields.ts alone translates, with one total record typed by the generated enum as stateCategories is there, so a new kind does not compile until it has a word; UNIT_HAS_NO_FORECAST becomes TeamHasNoForecast. OutlookReason.ts, cannotForecast.ts and outlookReasonLines.ts do not change. On the REST side OutlookReasonDto alone translates.
 ```
 
 ```text
@@ -5329,7 +5402,7 @@ Words a reader may see. Access: UnitsOpenToReader (Contracts, public sealed clas
 ```
 
 ```text
-Edge Access to Forecasting (choice X6) stands, in Contracts only: RequestCaller, IUnitsOpenToReaderQuery and UnitsOpenToReader. Forecasting depends on Access; Access names nothing of Forecasting. Rule files: OtherOutsideTypesReachingTheApplication in AccessModuleBoundariesArchUnitTest gains Forecasting.Application.OutlookReason, Forecasting.Adapters.GraphQl.FlowItemForecastField and FlowMetrics.Adapters.GraphQl.UnitFlowMetricsOnDayField, and its comment says that Forecasting asks who the caller is and which unit names they may see; AccessAndLicensingMembership gains UnitsOpenToReaderLookup under AccessApplication and IUnitsOpenToReaderQuery and UnitsOpenToReader under AccessContracts; ContextContractsMembership gains IUnitsOpenToReaderQuery and IFlowItemKey as Seed and UnitsOpenToReader as Closure in PublishedInPlace, and RequestCaller in ReachedButNotPublished, because it holds behaviour. FlowMetricsAndForecastingPublishTheirContractsArchUnitTest and LicensingAndAccessPublishTheirContractsArchUnitTest read only types that moved into Contracts from a listed old place and do not change. ADR-270: a line under the diagram, 'Access to Forecasting: who asks and which unit names they may see, Access's Contracts only (Story 6963)', and the same edge in the mermaid map; the row Access to every context says it too; the row of Access in the table of contexts owns which unit names a reader may see; the row R-A4 names the callers from Forecasting; Flow metrics to Forecasting gains the field on the row through IFlowItemKey. ARCHITECTURE.md section 4: Forecasting adds the forecast to a row of Flow metrics in the schema, asks Access's Contracts for the caller and the readable unit names, and the module graph gains Forecasting to RBAC.
+Edge Access to Forecasting (choice X6) stands, in Contracts only: RequestCaller, IUnitsOpenToReaderQuery and UnitsOpenToReader. Forecasting depends on Access; Access names nothing of Forecasting. Rule files: OtherOutsideTypesReachingTheApplication in AccessModuleBoundariesArchUnitTest gains Forecasting.Application.OutlookReason, Forecasting.Adapters.GraphQl.FlowItemForecastField and FlowMetrics.Adapters.GraphQl.UnitFlowMetricsOnDayField, and its comment says that Forecasting asks who the caller is and which unit names they may see; AccessAndLicensingMembership gains UnitsOpenToReaderLookup under AccessApplication and IUnitsOpenToReaderQuery and UnitsOpenToReader under AccessContracts; ContextContractsMembership gains, in the commit with the field and not before, IUnitsOpenToReaderQuery and IFlowItemKey as Seed and UnitsOpenToReader as Closure in PublishedInPlace, and RequestCaller in ReachedButNotPublished, because it holds behaviour. The rule counts a class as published only when a published signature names it, and IUnitsOpenToReaderQuery is reached by nobody before the field; from commit 2 to there UnitsOpenToReader therefore stands in ReachedButNotPublished, and the field's commit takes that row out. FlowMetricsAndForecastingPublishTheirContractsArchUnitTest and LicensingAndAccessPublishTheirContractsArchUnitTest read only types that moved into Contracts from a listed old place and do not change. ADR-270: a line under the diagram, 'Access to Forecasting: who asks and which unit names they may see, Access's Contracts only (Story 6963)', and the same edge in the mermaid map; the row Access to every context says it too; the row of Access in the table of contexts owns which unit names a reader may see; the row R-A4 names the callers from Forecasting; Flow metrics to Forecasting gains the field on the row through IFlowItemKey. ARCHITECTURE.md section 4: Forecasting adds the forecast to a row of Flow metrics in the schema, asks Access's Contracts for the caller and the readable unit names, and the module graph gains Forecasting to RBAC.
 ```
 
 ```text
@@ -5449,7 +5522,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Adapters\/GraphQ
 CreateNew
 
 ```text
-FlowItem.forecasts, loaded for all rows at once; asks Access who asks and which unit names they may see
+FlowItem.forecasts, loaded for all rows at once from the Features IFeatureWorkReader gives; asks Access who asks and which unit names they may see
 ```
 
 ItemForecastAnswer
@@ -5499,7 +5572,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureDto\.cs\:9
 Extend
 
 ```text
-Takes the row for the common part; reasons filled from OutlookReason; import of UnitsOpenToReader
+Takes the row for the common part; reasons filled from OutlookReason, percentiles from ForecastDate; import of UnitsOpenToReader
 ```
 
 FlowItemForecastFieldTest
@@ -5559,7 +5632,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsM
 Extend
 
 ```text
-IFlowItemKey, IUnitsOpenToReaderQuery and UnitsOpenToReader published in place; RequestCaller reached but not published
+UnitsOpenToReader reached but not published until the field; with the field IFlowItemKey, IUnitsOpenToReaderQuery and UnitsOpenToReader published in place and RequestCaller reached but not published
 ```
 
 itemsInProgressRead
@@ -5909,7 +5982,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs\:29
 Extend
 
 ```text
-Rows from FlowItemReader; import of the lookup; answers unchanged
+Items in progress from ItemListReader, one more constructor parameter; import of the lookup; answers unchanged
 ```
 
 PortfolioMetricsController
@@ -5919,7 +5992,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs\:2
 Extend
 
 ```text
-Rows from FlowItemReader; import of the lookup; answers unchanged
+Items in progress from ItemListReader, one more constructor parameter; import of the lookup; answers unchanged
 ```
 
 FlowMetricsModuleLayoutArchUnitTest
@@ -5939,7 +6012,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/FlowMetricsModul
 Extend
 
 ```text
-Adds the fields of this slice to the schema
+Registers ItemListReader; adds the fields of this slice to the schema
 ```
 
 FlowItem
@@ -5959,7 +6032,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/Flo
 CreateNew
 
 ```text
-New in this feature: S1 creates the file, this slice extends that one and makes no second. InProgressOn for both kinds of unit
+New in this feature: S1 creates the file, this slice extends that one and makes no second. Hands each row the staleness policy of its unit; constructor unchanged
 ```
 
 ItemsPerDayReader
@@ -5989,7 +6062,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Applicati
 CreateNew
 
 ```text
-New in this feature: S1 creates the file, this slice extends that one and makes no second. Items in progress on a day; staleness rows from the host tests
+New in this feature: S1 creates the file, this slice extends that one and makes no second. Staleness rows from the host tests; builds the reader as before
 ```
 
 flowItemFields
@@ -5999,7 +6072,7 @@ Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/flowItemFields\.ts
 CreateNew
 
 ```text
-New in this feature: S1 creates the file, this slice extends that one and makes no second. Staleness, blocked since, forecasts, as a second fragment so S1's reads stay as small
+New in this feature: S1 creates the file, this slice extends that one and makes no second. Staleness, blocked since, forecasts, as a second fragment so S1's reads stay as small; the one place that turns a kind of the schema into the model's word
 ```
 
 chartUnit
@@ -6159,7 +6232,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureListRowDto\.cs\:13
 Extend
 
 ```text
-Reasons filled from OutlookReason; import of UnitsOpenToReader
+Reasons filled from OutlookReason, percentiles from ForecastDate; import of UnitsOpenToReader
 ```
 
 ArchivedDeliveryProjection
@@ -6462,6 +6535,96 @@ Extend
 Rows of the keys that leave
 ```
 
+ItemListReader
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/ItemListReader\.cs
+
+CreateNew
+
+```text
+The items in progress of a unit on a day as rows; ItemsPerDayReader answers days and FlowItemReader has no ports to find items
+```
+
+ItemListReaderTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ItemListReaderTest\.cs
+
+CreateNew
+
+```text
+Items in progress on a day for both kinds of unit: state, age and blocked on that day
+```
+
+ForecastDate
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/ForecastDate\.cs
+
+CreateNew
+
+```text
+A percentile of a forecast as a date, for REST and the schema; the rule sits in WhenForecastDto today, which Forecasting may not name
+```
+
+WhenForecastDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/WhenForecastDto\.cs\:6
+
+Extend
+
+```text
+Filled from ForecastDate; constructor and properties unchanged
+```
+
+FlowMetricsWiring
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/FlowMetricsWiring\.cs\:29
+
+Extend
+
+```text
+Registers ItemListReader beside ItemsPerDayReader
+```
+
+TeamMetricsControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamMetricsControllerTest\.cs\:24
+
+Extend
+
+```text
+Builds the controller by hand: one more argument
+```
+
+PortfolioMetricsControllerTests
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioMetricsControllerTests\.cs\:25
+
+Extend
+
+```text
+Builds the controller by hand: one more argument
+```
+
+UnitMetricsRouteHandOnTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/UnitMetricsRouteHandOnTest\.cs\:20
+
+Extend
+
+```text
+Builds both controllers by hand at four places: one more argument each
+```
+
+flowItemFields
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/flowItemFields\.test\.ts
+
+CreateNew
+
+```text
+Each kind of the schema gives the word the forecast texts test for
+```
+
 ##### Impact
 
 implementation
@@ -6481,7 +6644,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/Flo
 Changed
 
 ```text
-InProgressOn for both kinds of unit
+Hands each row the staleness policy of its unit; constructor unchanged
 ```
 
 implementation
@@ -6611,7 +6774,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Adapters\/GraphQ
 Changed
 
 ```text
-FlowItem.forecasts, loaded for all rows at once; asks Access who asks and which unit names they may see
+FlowItem.forecasts, loaded for all rows at once from the Features IFeatureWorkReader gives; asks Access who asks and which unit names they may see
 ```
 
 implementation
@@ -6661,7 +6824,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureDto\.cs
 Changed
 
 ```text
-Takes the row for the common part; reasons filled from OutlookReason; import of UnitsOpenToReader
+Takes the row for the common part; reasons filled from OutlookReason, percentiles from ForecastDate; import of UnitsOpenToReader
 ```
 
 test
@@ -6671,7 +6834,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Applicati
 Changed
 
 ```text
-Items in progress on a day; staleness rows from the host tests
+Staleness rows from the host tests; builds the reader as before
 ```
 
 test
@@ -6731,7 +6894,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsM
 Changed
 
 ```text
-IFlowItemKey, IUnitsOpenToReaderQuery and UnitsOpenToReader published in place; RequestCaller reached but not published
+UnitsOpenToReader reached but not published until the field; with the field IFlowItemKey, IUnitsOpenToReaderQuery and UnitsOpenToReader published in place and RequestCaller reached but not published
 ```
 
 implementation
@@ -6741,7 +6904,7 @@ Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/flowItemFields\.ts
 Changed
 
 ```text
-Staleness, blocked since, forecasts, as a second fragment so S1's reads stay as small
+Staleness, blocked since, forecasts, as a second fragment so S1's reads stay as small; the one place that turns a kind of the schema into the model's word
 ```
 
 implementation
@@ -7141,7 +7304,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs
 Changed
 
 ```text
-Rows from FlowItemReader; import of the lookup; answers unchanged
+Items in progress from ItemListReader, one more constructor parameter; import of the lookup; answers unchanged
 ```
 
 implementation
@@ -7151,7 +7314,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs
 Changed
 
 ```text
-Rows from FlowItemReader; import of the lookup; answers unchanged
+Items in progress from ItemListReader, one more constructor parameter; import of the lookup; answers unchanged
 ```
 
 test
@@ -7171,7 +7334,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/FlowMetricsModul
 Changed
 
 ```text
-Adds the fields of this slice to the schema
+Registers ItemListReader; adds the fields of this slice to the schema
 ```
 
 implementation
@@ -7281,7 +7444,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureListRowDto\.cs
 Changed
 
 ```text
-Reasons filled from OutlookReason; import of UnitsOpenToReader
+Reasons filled from OutlookReason, percentiles from ForecastDate; import of UnitsOpenToReader
 ```
 
 implementation
@@ -7584,6 +7747,96 @@ Changed
 Rows of the keys that leave
 ```
 
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/ItemListReader\.cs
+
+Changed
+
+```text
+The items in progress of a unit on a day as rows; ItemsPerDayReader answers days and FlowItemReader has no ports to find items
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ItemListReaderTest\.cs
+
+Changed
+
+```text
+Items in progress on a day for both kinds of unit: state, age and blocked on that day
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/ForecastDate\.cs
+
+Changed
+
+```text
+A percentile of a forecast as a date, for REST and the schema; the rule sits in WhenForecastDto today, which Forecasting may not name
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/WhenForecastDto\.cs
+
+Changed
+
+```text
+Filled from ForecastDate; constructor and properties unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/FlowMetricsWiring\.cs
+
+Changed
+
+```text
+Registers ItemListReader beside ItemsPerDayReader
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamMetricsControllerTest\.cs
+
+Changed
+
+```text
+Builds the controller by hand: one more argument
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioMetricsControllerTests\.cs
+
+Changed
+
+```text
+Builds the controller by hand: one more argument
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/UnitMetricsRouteHandOnTest\.cs
+
+Changed
+
+```text
+Builds both controllers by hand at four places: one more argument each
+```
+
+test
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/flowItemFields\.test\.ts
+
+Changed
+
+```text
+Each kind of the schema gives the word the forecast texts test for
+```
+
 ##### Agreement
 
 None.
@@ -7654,14 +7907,6 @@ Extend
 
 ```text
 Named Cycle Times
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/FlowItemReader\.cs
-
-Extend
-
-```text
-Closed items with named Cycle Times
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Adapters\/GraphQl\/CycleTimeFields\.cs
@@ -7750,14 +7995,6 @@ Extend
 
 ```text
 Named Cycle Times from the row
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/FlowItemReaderTest\.cs
-
-Extend
-
-```text
-Closed items with named Cycle Times on both kinds of unit
 ```
 
 Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/flowItemFields\.ts
@@ -8005,7 +8242,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs
 Extend
 
 ```text
-Rows from FlowItemReader; answers unchanged
+Closed items from ItemListReader; answers unchanged
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs
@@ -8013,7 +8250,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs
 Extend
 
 ```text
-Rows from FlowItemReader; answers unchanged
+Closed items from ItemListReader; answers unchanged
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FlowMetricsModuleLayoutArchUnitTest\.cs
@@ -8072,6 +8309,38 @@ Extend
 Rows of the keys that leave
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/ItemListReader\.cs
+
+Extend
+
+```text
+Closed items with named Cycle Times; takes ILeafUnitItems in addition
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ItemListReaderTest\.cs
+
+Extend
+
+```text
+Closed items with named Cycle Times on both kinds of unit
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamMetricsControllerTest\.cs
+
+Extend
+
+```text
+Builds ItemListReader by hand: one more argument
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioMetricsControllerTests\.cs
+
+Extend
+
+```text
+Builds ItemListReader by hand: one more argument
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/CycleTimesAndAgesOverGraphQlTest\.cs
 
 #### Verification
@@ -8122,7 +8391,7 @@ P9
 #### Prefactoring
 
 ```text
-L3, commits 1 and 2 before the schema: the closed rows with named Cycle Times leave both controllers for FlowItemReader; no touched production file holds several types to split.
+L3, commits 1 and 2 before the schema: the closed rows with named Cycle Times leave both controllers for ItemListReader; no touched production file holds several types to split.
 ```
 
 ```text
@@ -8142,7 +8411,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "FullyQualified
 ##### Decisions
 
 ```text
-Order of commits. (1) FlowItemReader.Closed(unit, from, to) answers the closed items with their named Cycle Times on every level; both cycleTimeData answers read it. (2) Frontend views move. (3) Schema. (4) Reads, charts, bridge.
+Order of commits. (1) ItemListReader.Closed(unit, from, to) answers the closed items with their named Cycle Times on every level; both cycleTimeData answers read it. ItemListReader takes ILeafUnitItems in addition; it is built by hand in ItemListReaderTest, TeamMetricsControllerTest and PortfolioMetricsControllerTests, which change with it, and by the container elsewhere. The controllers have it since S2, so their constructors do not change. (2) Frontend views move. (3) Schema. (4) Reads, charts, bridge.
 ```
 
 ```text
@@ -8512,7 +8781,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs\:29
 Extend
 
 ```text
-Rows from FlowItemReader; answers unchanged
+Closed items from ItemListReader; answers unchanged
 ```
 
 PortfolioMetricsController
@@ -8522,7 +8791,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs\:2
 Extend
 
 ```text
-Rows from FlowItemReader; answers unchanged
+Closed items from ItemListReader; answers unchanged
 ```
 
 FlowMetricsModuleLayoutArchUnitTest
@@ -8555,16 +8824,6 @@ CreateNew
 New in this feature: S1 creates the file, this slice extends that one and makes no second. Named Cycle Times
 ```
 
-FlowItemReader
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/FlowItemReader\.cs
-
-CreateNew
-
-```text
-New in this feature: S1 creates the file, this slice extends that one and makes no second. Closed items with named Cycle Times
-```
-
 FlowItemType
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Adapters\/GraphQl\/FlowItemType\.cs
@@ -8573,16 +8832,6 @@ CreateNew
 
 ```text
 New in this feature: S1 creates the file, this slice extends that one and makes no second. namedCycleTimes
-```
-
-FlowItemReaderTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/FlowItemReaderTest\.cs
-
-CreateNew
-
-```text
-New in this feature: S1 creates the file, this slice extends that one and makes no second. Closed items with named Cycle Times on both kinds of unit
 ```
 
 flowItemFields
@@ -8705,6 +8954,46 @@ Extend
 Rows of the keys that leave
 ```
 
+ItemListReader
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/ItemListReader\.cs
+
+CreateNew
+
+```text
+New in this feature: S2 creates the file, this slice extends that one and makes no second. Closed items with named Cycle Times; takes ILeafUnitItems in addition
+```
+
+ItemListReaderTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ItemListReaderTest\.cs
+
+CreateNew
+
+```text
+New in this feature: S2 creates the file, this slice extends that one and makes no second. Closed items with named Cycle Times on both kinds of unit
+```
+
+TeamMetricsControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamMetricsControllerTest\.cs\:24
+
+Extend
+
+```text
+Builds ItemListReader by hand: one more argument
+```
+
+PortfolioMetricsControllerTests
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioMetricsControllerTests\.cs\:25
+
+Extend
+
+```text
+Builds ItemListReader by hand: one more argument
+```
+
 ##### Impact
 
 implementation
@@ -8715,16 +9004,6 @@ Changed
 
 ```text
 Named Cycle Times
-```
-
-implementation
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/FlowItemReader\.cs
-
-Changed
-
-```text
-Closed items with named Cycle Times
 ```
 
 implementation
@@ -8835,16 +9114,6 @@ Changed
 
 ```text
 Named Cycle Times from the row
-```
-
-test
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/FlowItemReaderTest\.cs
-
-Changed
-
-```text
-Closed items with named Cycle Times on both kinds of unit
 ```
 
 implementation
@@ -9154,7 +9423,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs
 Changed
 
 ```text
-Rows from FlowItemReader; answers unchanged
+Closed items from ItemListReader; answers unchanged
 ```
 
 implementation
@@ -9164,7 +9433,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs
 Changed
 
 ```text
-Rows from FlowItemReader; answers unchanged
+Closed items from ItemListReader; answers unchanged
 ```
 
 test
@@ -9235,6 +9504,46 @@ Changed
 
 ```text
 Rows of the keys that leave
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/ItemListReader\.cs
+
+Changed
+
+```text
+Closed items with named Cycle Times; takes ILeafUnitItems in addition
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/ItemListReaderTest\.cs
+
+Changed
+
+```text
+Closed items with named Cycle Times on both kinds of unit
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamMetricsControllerTest\.cs
+
+Changed
+
+```text
+Builds ItemListReader by hand: one more argument
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioMetricsControllerTests\.cs
+
+Changed
+
+```text
+Builds ItemListReader by hand: one more argument
 ```
 
 ##### Agreement
@@ -9315,14 +9624,6 @@ Create
 
 ```text
 Schema enum over the existing ProcessBehaviorMetricType, which names the same six; that type is stored as a number and stays as it is
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/FlowItemReader\.cs
-
-Extend
-
-```text
-Rows for the ids of a chart's points
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Adapters\/GraphQl\/ProcessBehaviourFields\.cs
@@ -9786,7 +10087,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs
 Extend
 
 ```text
-Rows from FlowItemReader; answers unchanged
+Process behaviour answers from ProcessBehaviourReader, one more constructor parameter; answers unchanged
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs
@@ -9794,7 +10095,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs
 Extend
 
 ```text
-Rows from FlowItemReader; answers unchanged
+Process behaviour answers from ProcessBehaviourReader, one more constructor parameter; answers unchanged
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FlowMetricsModuleLayoutArchUnitTest\.cs
@@ -9851,6 +10152,22 @@ Extend
 
 ```text
 Rows of the keys that leave
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/UnitMetricsRouteHandOnTest\.cs
+
+Extend
+
+```text
+Builds both controllers by hand at four places: one more argument each
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DataOwnership\/AUnitKnowsItsConnectionByIdTest\.cs
+
+Extend
+
+```text
+Its container gets IUnitSizeMetrics, which the new reader asks for
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/ProcessBehaviourAndHistoryOverGraphQlTest\.cs
@@ -9925,7 +10242,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "(FullyQualifie
 ##### Decisions
 
 ```text
-Order of commits. (1) ProcessBehaviourReader in Application chooses the calculation for ProcessBehaviorMetricType, view and unit and marks blackout days; the six process behaviour answers of the two controllers read it. (2) Frontend views move. (3) Schema. (4) Reads, charts, bridge.
+Order of commits. (1) ProcessBehaviourReader in Application chooses the calculation for ProcessBehaviorMetricType, view and unit and marks blackout days; the six process behaviour answers of the two controllers read it. The controllers take it as one more constructor parameter: TeamMetricsControllerTest, PortfolioMetricsControllerTests and UnitMetricsRouteHandOnTest build them by hand and change with them; FlowMetricsWiring registers it, and AUnitKnowsItsConnectionByIdTest, which gives its container each port by itself, adds IUnitSizeMetrics. (2) Frontend views move. (3) Schema. (4) Reads, charts, bridge.
 ```
 
 ```text
@@ -9933,7 +10250,7 @@ Schema on FlowMetrics. processBehaviour(metric: ProcessBehaviourMetric!, view: T
 ```
 
 ```text
-Items behind the points. ProcessBehaviourReader returns the ids of the points; FlowItemReader answers the rows of exactly those ids from the metric's own population: throughput and Cycle Time from closed items, arrivals from started ones, work in progress and total age from the items open in the range, feature size from the sized Features. An id no longer stored gives no row and the point still draws. The ids and the items come from one answer, so workItemLookup and its other reads are no longer needed for these charts. items is a field of its own with Cost(10), because the load balance chart and the rating of total age over time need the points only.
+Items behind the points. ProcessBehaviourReader returns the points with their ids and the items behind them from the metric's own population, and FlowItemReader.Rows turns those items into rows; no reader of S1 or S2 changes its constructor: throughput and Cycle Time from closed items, arrivals from started ones, work in progress and total age from the items open in the range, feature size from the sized Features. An id no longer stored gives no row and the point still draws. The ids and the items come from one answer, so workItemLookup and its other reads are no longer needed for these charts. items is a field of its own with Cost(10), because the load balance chart and the rating of total age over time need the points only.
 ```
 
 ```text
@@ -10509,7 +10826,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs\:29
 Extend
 
 ```text
-Rows from FlowItemReader; answers unchanged
+Process behaviour answers from ProcessBehaviourReader, one more constructor parameter; answers unchanged
 ```
 
 PortfolioMetricsController
@@ -10519,7 +10836,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs\:2
 Extend
 
 ```text
-Rows from FlowItemReader; answers unchanged
+Process behaviour answers from ProcessBehaviourReader, one more constructor parameter; answers unchanged
 ```
 
 FlowMetricsModuleLayoutArchUnitTest
@@ -10540,16 +10857,6 @@ Extend
 
 ```text
 Adds the fields of this slice to the schema
-```
-
-FlowItemReader
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/FlowItemReader\.cs
-
-CreateNew
-
-```text
-New in this feature: S1 creates the file, this slice extends that one and makes no second. Rows for the ids of a chart's points
 ```
 
 useTotalAgeOverTimeChart
@@ -10652,6 +10959,26 @@ Extend
 Rows of the keys that leave
 ```
 
+UnitMetricsRouteHandOnTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/UnitMetricsRouteHandOnTest\.cs\:20
+
+Extend
+
+```text
+Builds both controllers by hand at four places: one more argument each
+```
+
+AUnitKnowsItsConnectionByIdTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DataOwnership\/AUnitKnowsItsConnectionByIdTest\.cs\:69
+
+Extend
+
+```text
+Its container gets IUnitSizeMetrics, which the new reader asks for
+```
+
 ##### Impact
 
 implementation
@@ -10672,16 +10999,6 @@ Changed
 
 ```text
 Schema enum over the existing ProcessBehaviorMetricType, which names the same six; that type is stored as a number and stays as it is
-```
-
-implementation
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/FlowItemReader\.cs
-
-Changed
-
-```text
-Rows for the ids of a chart's points
 ```
 
 implementation
@@ -11261,7 +11578,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamMetricsController\.cs
 Changed
 
 ```text
-Rows from FlowItemReader; answers unchanged
+Process behaviour answers from ProcessBehaviourReader, one more constructor parameter; answers unchanged
 ```
 
 implementation
@@ -11271,7 +11588,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs
 Changed
 
 ```text
-Rows from FlowItemReader; answers unchanged
+Process behaviour answers from ProcessBehaviourReader, one more constructor parameter; answers unchanged
 ```
 
 test
@@ -11342,6 +11659,26 @@ Changed
 
 ```text
 Rows of the keys that leave
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/UnitMetricsRouteHandOnTest\.cs
+
+Changed
+
+```text
+Builds both controllers by hand at four places: one more argument each
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DataOwnership\/AUnitKnowsItsConnectionByIdTest\.cs
+
+Changed
+
+```text
+Its container gets IUnitSizeMetrics, which the new reader asks for
 ```
 
 ##### Agreement
