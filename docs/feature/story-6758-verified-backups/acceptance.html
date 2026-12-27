@@ -156,9 +156,560 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Restore an unchanged backup, holding more than four full segments, with its password into a database that has a row added later.
+</code></pre>
+
+<pre><code>The restore completes; the database holds exactly the rows and the large data the backup was made from.
+</code></pre>
+
+<pre><code>The administrator gets back what was backed up.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs</p>
+
+<p>An_unchanged_backup_restored_with_its_password_brings_back_the_data_it_was_made_from</p>
+
+<pre><code>The file format is still the old one; the test on the published format fails then.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Create two backups of one database with the same password and open both with a reader built only from the published format.
+</code></pre>
+
+<pre><code>Both open, name 600000 iterations and hold the data; their salts differ.
+</code></pre>
+
+<pre><code>Work spent on guessing the password of one backup is no use for another, and later versions can read both.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs</p>
+
+<p>Two_backups_made_with_the_same_password_have_different_salts_and_follow_the_published_format</p>
+
+<pre><code>The salts differ but come from a predictable source instead of a cryptographic one; that is left to code review.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Restore a file written by the independent writer whose archive fills its last segment exactly.
+</code></pre>
+
+<pre><code>The restore completes and brings back the data.
+</code></pre>
+
+<pre><code>Any file of the published format can be restored, whatever its length.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs</p>
+
+<p>A_file_written_after_the_published_format_restores_even_when_its_last_segment_is_full</p>
+
 <p>None.</p>
 
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Restore an unchanged backup with another password.
+</code></pre>
+
+<pre><code>Failed, code WrongPassword, text &quot;The password is wrong. Nothing has been changed.&quot; Nothing is written to the database and its rows are as before.
+</code></pre>
+
+<pre><code>The administrator knows to look for the right password and that nothing was lost.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs</p>
+
+<p>A_wrong_password_is_named_as_such_and_nothing_is_changed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<p>P5</p>
+
+<pre><code>Restore, with the right password, a backup with one change: a byte of the first segment changed, a byte of the last segment changed, the end cut off, the last segment removed, a middle segment removed, two segments exchanged, a segment repeated, a segment taken from another backup with the same password, bytes added at the end, a salt byte changed, or cut off inside the header.
+</code></pre>
+
+<pre><code>Each time Failed, code BackupChanged, text &quot;This backup was changed or is damaged. Nothing has been changed.&quot; Nothing is written to the database and its rows are as before.
+</code></pre>
+
+<pre><code>The administrator learns that the file is the problem, not the password, and that nothing was lost.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs</p>
+
+<p>A_backup_changed_after_it_was_made_is_named_as_such_and_nothing_is_changed</p>
+
+<pre><code>A header byte other than the first salt byte is left out of the checksum, or a cut at a segment border other than the last is let through. Every header byte, the 16-byte file and all borders are left to the header and segment tests the design names.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<p>P5</p>
+
+<pre><code>Restore a file sealed with the right key that has an empty last segment after a full one.
+</code></pre>
+
+<pre><code>Failed, code BackupChanged, with the text for a changed or damaged backup. Nothing is written to the database and its rows are as before.
+</code></pre>
+
+<pre><code>A file no Lighthouse writes is refused.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs</p>
+
+<p>A_backup_with_an_empty_segment_added_after_a_full_one_is_named_as_changed_and_nothing_is_changed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Restore a file whose header names format version 2, key derivation 2, 599999 iterations or 10000001 iterations; the last three with a fitting checksum.
+</code></pre>
+
+<pre><code>Failed, code BackupChanged, text &quot;This backup was changed, is damaged, or was made by a newer version of Lighthouse. Nothing has been changed.&quot; Nothing is written to the database and its rows are as before.
+</code></pre>
+
+<pre><code>The administrator learns that a newer version may be needed.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs</p>
+
+<p>A_backup_whose_header_this_version_does_not_know_may_come_from_a_newer_one_and_nothing_is_changed</p>
+
+<pre><code>Version 0, key derivation 0 or 4294967295 iterations are answered otherwise, or a key is derived before the refusal. Those values are left to the header test the design names, where reading takes no password.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Restore a file whose salt, iterations (600001) or header tag was edited and whose checksum was computed again.
+</code></pre>
+
+<pre><code>Failed, code WrongPassword, text &quot;The password is wrong. Nothing has been changed.&quot; Nothing is written to the database and its rows are as before.
+</code></pre>
+
+<pre><code>The edited file is refused; it reads as a wrong password because nobody can tell the two apart without the password.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs</p>
+
+<p>A_header_edited_together_with_its_checksum_reads_as_a_wrong_password_and_nothing_is_changed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Restore a backup whose very first byte was changed.
+</code></pre>
+
+<pre><code>Failed, without a code, with the text any unknown file gets today, which names password and damage together. Nothing is written to the database and its rows are as before.
+</code></pre>
+
+<pre><code>The file is refused like any unknown file, and nothing was lost.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs</p>
+
+<p>A_backup_changed_in_its_very_first_byte_is_refused_and_nothing_is_changed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Seal content of 0 and 1 bytes, of one byte under, exactly and one byte over a segment, of exactly two and three segments, and of generated sizes; exchange the result with the independent writer and reader.
+</code></pre>
+
+<pre><code>Each side opens what the other sealed to the same bytes. Not written yet and not observed: this test is written together with the product type, as the design says.
+</code></pre>
+
+<pre><code>A backup of any size comes back whole.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DatabaseManagement/SealedSegmentsTest.cs</p>
+
+<p>SealedSegmentsTest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Make one generated change of each kind, a cut at every segment border included, to sealed content of the same sizes, with the right key.
+</code></pre>
+
+<pre><code>Every changed content is refused. Not written yet and not observed: this test is written together with the product type, as the design says.
+</code></pre>
+
+<pre><code>No change to the content of a backup goes unnoticed, whatever its size.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DatabaseManagement/SealedSegmentsTest.cs</p>
+
+<p>SealedSegmentsTest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read a header with each of the bytes 17 to 117 changed in turn and the checksum left as it was; read headers with 600000 and 10000000 iterations and a fitting checksum. The same test holds the values the service test leaves out: version 0, key derivation 0, 4294967295 iterations and a file of 16 bytes.
+</code></pre>
+
+<pre><code>Every changed byte reads as changed; both numbers of iterations are accepted. Not written yet and not observed: this test is written together with the product type, as the design says.
+</code></pre>
+
+<pre><code>Damage to the start of a backup is never blamed on the password.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DatabaseManagement/BackupHeaderTest.cs</p>
+
+<p>BackupHeaderTest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Restore the kept version 1 file with its password.
+</code></pre>
+
+<pre><code>The restore completes and hands over the known content. Not written yet and not observed: the kept file is made once by the finished product, as the design says.
+</code></pre>
+
+<pre><code>A backup made today still opens in every later version.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupFormatVersionOneStaysReadableTest.cs</p>
+
+<p>BackupFormatVersionOneStaysReadableTest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
+
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>An administrator creates a backup with a password, changes the data, and restores that backup unchanged with the same password. The restore succeeds and the data is again what it was when the backup was made: later changes are gone and removed items are back.
+</code></pre>
+
+<pre><code>The oracle sees the data it chose to put in and compare, on one instance and database type and at a small size. It does not show that every kind of data, stored credentials, or a large backup come back.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Two backups made with the same password, from the same data, do not share their salt: the two downloaded files differ where the salt is stored, and each one restores with that password.
+</code></pre>
+
+<pre><code>Two files cannot show that salts are random or never repeat over many backups, and a difference in the files does not by itself show what work an attacker can reuse.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>A new backup that was changed anywhere, cut off, had parts reordered or had content added is refused when restored with the right password. No success is reported, the data is the same afterwards as before, and Restore anyway is not offered.
+</code></pre>
+
+<pre><code>Only the alterations that were tried are seen, not every byte or every way to alter a file. Data that is not looked at before and after could have changed unnoticed.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>Restoring an unchanged new backup with a wrong password shows &#x27;The password is wrong. Nothing has been changed.&#x27; and the data stays as it was. The same file then restores with the right password.
+</code></pre>
+
+<pre><code>It does not show what an administrator is told for an empty or unusual password, or whether the page is left ready for a second try after other failures.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<p>P3</p>
+
+<pre><code>When the content of a new backup was changed or cut off and its header is intact, restoring it with the right password shows &#x27;This backup was changed or is damaged. Nothing has been changed.&#x27; It does not say that the password is wrong.
+</code></pre>
+
+<pre><code>Only the damage places that were tried are seen. Damage in a large file far from its start, or a file cut off during upload, may not be covered.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<p>P3</p>
+
+<pre><code>A new backup whose header was changed or removed never leads to the old-backup warning and never offers Restore anyway: the restore fails, the data stays as it was, and no success is reported. A header that this version does not accept, for example from a newer version, shows &#x27;This backup was changed, is damaged, or was made by a newer version of Lighthouse. Nothing has been changed.&#x27;
+</code></pre>
+
+<pre><code>The oracle tries some header alterations only. A header so damaged that the file no longer looks new gets the older, less precise message, and a header altered on purpose may read as a wrong password.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>Restoring a backup made by an older version with its right password stops with a dialog titled &#x27;This backup cannot be verified&#x27;. It says that an older version made it without protection against changes, that nothing has been changed yet, and to restore only from a trusted source, with the buttons Cancel and Restore anyway. The data is unchanged while the dialog is open and after Cancel.
+</code></pre>
+
+<pre><code>It sees old backup files that the test supplies, not every earlier release or database type. It does not show whether an administrator understands the risk from the text.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>After Restore anyway on the old-backup warning, the data of the old backup is restored. If its stored credentials cannot be read here, the existing question about them appears after this warning and before anything is changed, and cancelling it leaves the data as it was.
+</code></pre>
+
+<pre><code>An old backup cannot be checked for tampering, so a successful restore does not show that the file is what was backed up. Only the supplied old files and credential cases are seen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<p>P6</p>
+
+<pre><code>In the browser, while a backup is checked and restored, the pressed button (Restore or Restore anyway) shows the loading state, and Cancel, Escape and a click outside the dialog do not close the dialog.
+</code></pre>
+
+<pre><code>A capture of a slowed restore does not show behaviour on a lost connection, a very long restore, or a page reload while it runs.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E10</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<p>P6</p>
+
+<pre><code>The user documentation tells an administrator to choose a long backup password, and that a backup from an older version cannot be verified and asks before it is restored.
+</code></pre>
+
+<pre><code>Text in the documentation does not show that an administrator finds or follows it, or that the published page matches the released product.
+</code></pre>
+
+<p>no</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
 
 <p>None.</p>
 

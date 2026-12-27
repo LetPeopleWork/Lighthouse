@@ -14270,7 +14270,9 @@
       },
       "DatabaseOperationFailure": {
         "enum": [
-          "CredentialsUnreadable"
+          "CredentialsUnreadable",
+          "WrongPassword",
+          "BackupChanged"
         ],
         "type": "string"
       },

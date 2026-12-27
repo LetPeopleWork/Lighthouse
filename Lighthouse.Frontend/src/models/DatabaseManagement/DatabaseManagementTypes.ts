@@ -11,7 +11,11 @@ export interface IDatabaseOperationStatus {
 		| "Completed"
 		| "Failed";
 	readonly failureReason: string | null;
-	readonly failureCode?: "CredentialsUnreadable" | null;
+	readonly failureCode?:
+		| "CredentialsUnreadable"
+		| "WrongPassword"
+		| "BackupChanged"
+		| null;
 }
 
 export interface IDatabaseCapabilityStatus {

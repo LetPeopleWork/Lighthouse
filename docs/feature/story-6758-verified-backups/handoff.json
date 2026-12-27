@@ -1,9 +1,233 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F326",
+"test": "An_unchanged_backup_restored_with_its_password_brings_back_the_data_it_was_made_from",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs"
+},
+"expected": "F324",
+"stimulus": "F323",
+"user_result": "F325"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F330",
+"test": "Two_backups_made_with_the_same_password_have_different_salts_and_follow_the_published_format",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs"
+},
+"expected": "F328",
+"stimulus": "F327",
+"user_result": "F329"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "A_file_written_after_the_published_format_restores_even_when_its_last_segment_is_full",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs"
+},
+"expected": "F332",
+"stimulus": "F331",
+"user_result": "F333"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_wrong_password_is_named_as_such_and_nothing_is_changed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs"
+},
+"expected": "F335",
+"stimulus": "F334",
+"user_result": "F336"
+},
+{
+"covers": [
+"P3",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L2/F141",
+"L2/F142",
+"L2/F143",
+"L3/F287"
+],
+"still_passes_if": "F340",
+"test": "A_backup_changed_after_it_was_made_is_named_as_such_and_nothing_is_changed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs"
+},
+"expected": "F338",
+"stimulus": "F365",
+"user_result": "F339"
+},
+{
+"covers": [
+"P3",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F279"
+],
+"test": "A_backup_with_an_empty_segment_added_after_a_full_one_is_named_as_changed_and_nothing_is_changed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs"
+},
+"expected": "F342",
+"stimulus": "F341",
+"user_result": "F343"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F147",
+"L3/F283",
+"L3/F284"
+],
+"still_passes_if": "F347",
+"test": "A_backup_whose_header_this_version_does_not_know_may_come_from_a_newer_one_and_nothing_is_changed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs"
+},
+"expected": "F345",
+"stimulus": "F344",
+"user_result": "F346"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F286"
+],
+"test": "A_header_edited_together_with_its_checksum_reads_as_a_wrong_password_and_nothing_is_changed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs"
+},
+"expected": "F335",
+"stimulus": "F348",
+"user_result": "F349"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_backup_changed_in_its_very_first_byte_is_refused_and_nothing_is_changed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupsAreVerifiedBeforeARestoreTest.cs"
+},
+"expected": "F366",
+"stimulus": "F350",
+"user_result": "F352"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F133",
+"L1/F134",
+"L1/F135"
+],
+"test": "SealedSegmentsTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DatabaseManagement/SealedSegmentsTest.cs"
+},
+"expected": "F354",
+"stimulus": "F353",
+"user_result": "F355"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F133",
+"L2/F134",
+"L2/F135"
+],
+"test": "SealedSegmentsTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DatabaseManagement/SealedSegmentsTest.cs"
+},
+"expected": "F357",
+"stimulus": "F356",
+"user_result": "F358"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F282",
+"L3/F285"
+],
+"test": "BackupHeaderTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DatabaseManagement/BackupHeaderTest.cs"
+},
+"expected": "F360",
+"stimulus": "F359",
+"user_result": "F361"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "BackupFormatVersionOneStaysReadableTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/BackupFormatVersionOneStaysReadableTest.cs"
+},
+"expected": "F363",
+"stimulus": "F362",
+"user_result": "F364"
+}
+]
+},
 "counters": {
 "B": 6,
 "C": 1,
 "D": 20,
-"F": 302,
+"E": 10,
+"F": 366,
 "K": 13,
 "L": 5,
 "P": 8,
@@ -15,7 +239,7 @@
 "adrs": [
 {
 "key": "019",
-"status": "Proposed",
+"status": "Accepted",
 "title": "Backups are sealed in a versioned format with a salt of their own and are verified in full before a restore"
 }
 ],
@@ -1066,6 +1290,95 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F304",
+"promises": [
+"P1"
+],
+"text": "F303"
+},
+{
+"id": "E2",
+"lacuna": "F306",
+"promises": [
+"P2"
+],
+"text": "F305"
+},
+{
+"id": "E3",
+"lacuna": "F308",
+"promises": [
+"P3"
+],
+"text": "F307"
+},
+{
+"id": "E4",
+"lacuna": "F310",
+"promises": [
+"P4"
+],
+"text": "F309"
+},
+{
+"id": "E5",
+"lacuna": "F312",
+"promises": [
+"P5",
+"P3"
+],
+"text": "F311"
+},
+{
+"id": "E6",
+"lacuna": "F314",
+"promises": [
+"P8",
+"P3"
+],
+"text": "F313"
+},
+{
+"id": "E7",
+"lacuna": "F316",
+"promises": [
+"P6"
+],
+"text": "F315"
+},
+{
+"id": "E8",
+"lacuna": "F318",
+"promises": [
+"P7"
+],
+"text": "F317"
+},
+{
+"id": "E9",
+"lacuna": "F320",
+"promises": [
+"P7",
+"P6"
+],
+"text": "F319"
+},
+{
+"blocking": "no",
+"id": "E10",
+"lacuna": "F322",
+"promises": [
+"P2",
+"P6"
+],
+"text": "F321"
+}
+]
+},
 "facts": {
 "F1": "Backups use a random salt and are verified before restore. Backups are encrypted with AES, with a key derived from the backup password. Two weaknesses: No integrity check: plain AES-CBC without a MAC. A changed file is only noticed if decryption or unzip happens to fail. Fixed salt: the key derivation uses the same salt for every backup and every instance. Fix: authenticated encryption (AES-GCM, or AES-CBC plus HMAC) and a random salt per backup, stored in the file header. Restore verifies the backup before it replaces the database. Old backups can still be restored.",
 "F10": "an unchanged new backup",
@@ -1263,12 +1576,74 @@
 "F300": "A new backup with one changed marker byte, or cut by 1 to 118 bytes at its start",
 "F301": "A reader that calls every file without the marker an old backup asks the question here. This law does not catch a reader that asks after decrypting and before unpacking: noise nearly always fails at the padding already (all but 44 of 20000 files in a trial). The case of L5 with content that is no zip catches that one.",
 "F302": "encrypted correctly the old way and the right password, but the content is no zip, none given: today's text that it is not a valid backup, no code",
+"F303": "An administrator creates a backup with a password, changes the data, and restores that backup unchanged with the same password. The restore succeeds and the data is again what it was when the backup was made: later changes are gone and removed items are back.",
+"F304": "The oracle sees the data it chose to put in and compare, on one instance and database type and at a small size. It does not show that every kind of data, stored credentials, or a large backup come back.",
+"F305": "Two backups made with the same password, from the same data, do not share their salt: the two downloaded files differ where the salt is stored, and each one restores with that password.",
+"F306": "Two files cannot show that salts are random or never repeat over many backups, and a difference in the files does not by itself show what work an attacker can reuse.",
+"F307": "A new backup that was changed anywhere, cut off, had parts reordered or had content added is refused when restored with the right password. No success is reported, the data is the same afterwards as before, and Restore anyway is not offered.",
+"F308": "Only the alterations that were tried are seen, not every byte or every way to alter a file. Data that is not looked at before and after could have changed unnoticed.",
+"F309": "Restoring an unchanged new backup with a wrong password shows 'The password is wrong. Nothing has been changed.' and the data stays as it was. The same file then restores with the right password.",
 "F31": "The encryption of stored credentials in the database",
+"F310": "It does not show what an administrator is told for an empty or unusual password, or whether the page is left ready for a second try after other failures.",
+"F311": "When the content of a new backup was changed or cut off and its header is intact, restoring it with the right password shows 'This backup was changed or is damaged. Nothing has been changed.' It does not say that the password is wrong.",
+"F312": "Only the damage places that were tried are seen. Damage in a large file far from its start, or a file cut off during upload, may not be covered.",
+"F313": "A new backup whose header was changed or removed never leads to the old-backup warning and never offers Restore anyway: the restore fails, the data stays as it was, and no success is reported. A header that this version does not accept, for example from a newer version, shows 'This backup was changed, is damaged, or was made by a newer version of Lighthouse. Nothing has been changed.'",
+"F314": "The oracle tries some header alterations only. A header so damaged that the file no longer looks new gets the older, less precise message, and a header altered on purpose may read as a wrong password.",
+"F315": "Restoring a backup made by an older version with its right password stops with a dialog titled 'This backup cannot be verified'. It says that an older version made it without protection against changes, that nothing has been changed yet, and to restore only from a trusted source, with the buttons Cancel and Restore anyway. The data is unchanged while the dialog is open and after Cancel.",
+"F316": "It sees old backup files that the test supplies, not every earlier release or database type. It does not show whether an administrator understands the risk from the text.",
+"F317": "After Restore anyway on the old-backup warning, the data of the old backup is restored. If its stored credentials cannot be read here, the existing question about them appears after this warning and before anything is changed, and cancelling it leaves the data as it was.",
+"F318": "An old backup cannot be checked for tampering, so a successful restore does not show that the file is what was backed up. Only the supplied old files and credential cases are seen.",
+"F319": "In the browser, while a backup is checked and restored, the pressed button (Restore or Restore anyway) shows the loading state, and Cancel, Escape and a click outside the dialog do not close the dialog.",
 "F32": "An old backup cannot be verified; restoring one warns first and needs an explicit restore anyway",
+"F320": "A capture of a slowed restore does not show behaviour on a lost connection, a very long restore, or a page reload while it runs.",
+"F321": "The user documentation tells an administrator to choose a long backup password, and that a backup from an older version cannot be verified and asks before it is restored.",
+"F322": "Text in the documentation does not show that an administrator finds or follows it, or that the published page matches the released product.",
+"F323": "Restore an unchanged backup, holding more than four full segments, with its password into a database that has a row added later.",
+"F324": "The restore completes; the database holds exactly the rows and the large data the backup was made from.",
+"F325": "The administrator gets back what was backed up.",
+"F326": "The file format is still the old one; the test on the published format fails then.",
+"F327": "Create two backups of one database with the same password and open both with a reader built only from the published format.",
+"F328": "Both open, name 600000 iterations and hold the data; their salts differ.",
+"F329": "Work spent on guessing the password of one backup is no use for another, and later versions can read both.",
 "F33": "For new backups a wrong password and a changed file get two separate messages",
+"F330": "The salts differ but come from a predictable source instead of a cryptographic one; that is left to code review.",
+"F331": "Restore a file written by the independent writer whose archive fills its last segment exactly.",
+"F332": "The restore completes and brings back the data.",
+"F333": "Any file of the published format can be restored, whatever its length.",
+"F334": "Restore an unchanged backup with another password.",
+"F335": "Failed, code WrongPassword, text \"The password is wrong. Nothing has been changed.\" Nothing is written to the database and its rows are as before.",
+"F336": "The administrator knows to look for the right password and that nothing was lost.",
+"F338": "Each time Failed, code BackupChanged, text \"This backup was changed or is damaged. Nothing has been changed.\" Nothing is written to the database and its rows are as before.",
+"F339": "The administrator learns that the file is the problem, not the password, and that nothing was lost.",
 "F34": "No rule for backup passwords; the key derivation cost is raised instead and the documentation advises a long password",
+"F340": "A header byte other than the first salt byte is left out of the checksum, or a cut at a segment border other than the last is let through. Every header byte, the 16-byte file and all borders are left to the header and segment tests the design names.",
+"F341": "Restore a file sealed with the right key that has an empty last segment after a full one.",
+"F342": "Failed, code BackupChanged, with the text for a changed or damaged backup. Nothing is written to the database and its rows are as before.",
+"F343": "A file no Lighthouse writes is refused.",
+"F344": "Restore a file whose header names format version 2, key derivation 2, 599999 iterations or 10000001 iterations; the last three with a fitting checksum.",
+"F345": "Failed, code BackupChanged, text \"This backup was changed, is damaged, or was made by a newer version of Lighthouse. Nothing has been changed.\" Nothing is written to the database and its rows are as before.",
+"F346": "The administrator learns that a newer version may be needed.",
+"F347": "Version 0, key derivation 0 or 4294967295 iterations are answered otherwise, or a key is derived before the refusal. Those values are left to the header test the design names, where reading takes no password.",
+"F348": "Restore a file whose salt, iterations (600001) or header tag was edited and whose checksum was computed again.",
+"F349": "The edited file is refused; it reads as a wrong password because nobody can tell the two apart without the password.",
 "F35": "Quantum-safe encryption where needed and possible: 256-bit symmetric keys. No public-key encryption is involved, so no post-quantum key exchange applies",
+"F350": "Restore a backup whose very first byte was changed.",
+"F352": "The file is refused like any unknown file, and nothing was lost.",
+"F353": "Seal content of 0 and 1 bytes, of one byte under, exactly and one byte over a segment, of exactly two and three segments, and of generated sizes; exchange the result with the independent writer and reader.",
+"F354": "Each side opens what the other sealed to the same bytes. Not written yet and not observed: this test is written together with the product type, as the design says.",
+"F355": "A backup of any size comes back whole.",
+"F356": "Make one generated change of each kind, a cut at every segment border included, to sealed content of the same sizes, with the right key.",
+"F357": "Every changed content is refused. Not written yet and not observed: this test is written together with the product type, as the design says.",
+"F358": "No change to the content of a backup goes unnoticed, whatever its size.",
+"F359": "Read a header with each of the bytes 17 to 117 changed in turn and the checksum left as it was; read headers with 600000 and 10000000 iterations and a fitting checksum. The same test holds the values the service test leaves out: version 0, key derivation 0, 4294967295 iterations and a file of 16 bytes.",
 "F36": "Older Lighthouse versions need not open new backups; new versions must open old ones",
+"F360": "Every changed byte reads as changed; both numbers of iterations are accepted. Not written yet and not observed: this test is written together with the product type, as the design says.",
+"F361": "Damage to the start of a backup is never blamed on the password.",
+"F362": "Restore the kept version 1 file with its password.",
+"F363": "The restore completes and hands over the known content. Not written yet and not observed: the kept file is made once by the finished product, as the design says.",
+"F364": "A backup made today still opens in every later version.",
+"F365": "Restore, with the right password, a backup with one change: a byte of the first segment changed, a byte of the last segment changed, the end cut off, the last segment removed, a middle segment removed, two segments exchanged, a segment repeated, a segment taken from another backup with the same password, bytes added at the end, a salt byte changed, or cut off inside the header.",
+"F366": "Failed, without a code, with the text any unknown file gets today, which names password and damage together. Nothing is written to the database and its rows are as before.",
 "F37": "An administrator creates a backup and restores it; the same file, changed in any place, is refused with nothing changed, and a wrong password is told apart from a changed file",
 "F38": "An administrator restores a backup from an older version: Lighthouse warns that it cannot be verified, and restores it after restore anyway",
 "F4": "Two backups made with the same password use different random salts, so work spent on guessing the password of one cannot be reused for the other",
