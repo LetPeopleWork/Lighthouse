@@ -51,7 +51,7 @@ const aFakeFrame = (print: () => void = () => undefined) => {
 		outcomes: () => [...outcomes],
 		prints: () => vi.mocked(port.print).mock.calls.length,
 		closeTheDialog: () => {
-			for (const listener of [...listeners]) listener();
+			for (const listener of listeners) listener();
 		},
 		listening: () => listeners.size,
 	};

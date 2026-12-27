@@ -696,7 +696,7 @@ const standInForTheFramesPrint = (
 		}
 		const print: FramePrint = { frame, stillThereWhenPrintReturned: undefined };
 		framePrints.push(print);
-		for (const hear of [...whoHearsAFramePrint]) hear();
+		for (const hear of whoHearsAFramePrint) hear();
 		if (dialog === "closes before print returns") {
 			frameWindow.dispatchEvent(new frameWindow.Event("afterprint"));
 		}
