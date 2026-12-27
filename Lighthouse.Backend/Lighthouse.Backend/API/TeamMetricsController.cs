@@ -49,16 +49,18 @@ namespace Lighthouse.Backend.API
         private readonly UnitsOpenToReaderLookup unitsOpenToReader;
         private readonly MeasuredUnits measuredUnits;
         private readonly ItemsPerDayReader itemsPerDay;
+        private readonly ItemListReader itemList;
         private readonly ILogger<TeamMetricsController> logger;
 
 #pragma warning disable S107 // Each constructor parameter is one read capability this route family forwards to; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale, and a later item replaces this controller with the unit controller.
-        public TeamMetricsController(IUnitReader unitReader, IUnitMetrics unitMetrics, ILeafUnitItems leafUnitItems, ISleRisk sleRisk, IWorkOnFeatures workOnFeatures, IChartBlackoutDays chartBlackoutDays, IThroughputViewQuery throughputViewQuery, IBlockedItemService blockedItemService, IBlockedHistoryQuery blockedHistory, IOverTimeHistory overTimeHistory, IWithinSleInfoQuery withinSleInfoQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IFeatureForecastContext featureForecastContext, IConnectionReader connectionReader, UnitsOpenToReaderLookup unitsOpenToReader, MeasuredUnits measuredUnits, ItemsPerDayReader itemsPerDay)
+        public TeamMetricsController(IUnitReader unitReader, IUnitMetrics unitMetrics, ILeafUnitItems leafUnitItems, ISleRisk sleRisk, IWorkOnFeatures workOnFeatures, IChartBlackoutDays chartBlackoutDays, IThroughputViewQuery throughputViewQuery, IBlockedItemService blockedItemService, IBlockedHistoryQuery blockedHistory, IOverTimeHistory overTimeHistory, IWithinSleInfoQuery withinSleInfoQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IFeatureForecastContext featureForecastContext, IConnectionReader connectionReader, UnitsOpenToReaderLookup unitsOpenToReader, MeasuredUnits measuredUnits, ItemsPerDayReader itemsPerDay, ItemListReader itemList)
 #pragma warning restore S107
         {
             this.unitReader = unitReader;
             this.unitsOpenToReader = unitsOpenToReader;
             this.measuredUnits = measuredUnits;
             this.itemsPerDay = itemsPerDay;
+            this.itemList = itemList;
             this.connectionReader = connectionReader;
             this.unitMetrics = unitMetrics;
             this.leafUnitItems = leafUnitItems;
@@ -116,22 +118,12 @@ namespace Lighthouse.Backend.API
         public ActionResult<IEnumerable<WorkItemDto>> GetCurrentWipForTeam(int teamId, [FromQuery] DateTime asOfDate)
         {
             return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, (teamOnItsConnection) =>
-            {
-                var team = teamOnItsConnection.Team;
-                var readings = blockedHistory.InProgressAsOf(team, asOfDate);
-                var asOfDay = DateOnly.FromDateTime(asOfDate);
-                var stalenessPolicy = StalenessPolicy.For(team);
-
-                return readings.Select(reading =>
+                itemList.InProgressOn(teamOnItsConnection, asOfDate).Select(inProgress =>
                 {
-                    var w = (WorkItem)reading.Item;
-
-                    // Anchor age on asOfDate, not today, so the aging chart's dot heights match the chosen range.
-                    var dto = new WorkItemDto(w, clock, reading.IsBlocked, [], reading.BlockedSince, asOfDate) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, w) };
-                    dto.CarryStaleness(stalenessPolicy, clock.Zone, asOfDay);
+                    var dto = WorkItemDto.Of(inProgress.Row);
+                    dto.CarryStaleness(inProgress.Row);
                     return dto;
-                });
-            });
+                }));
         }
 
         [HttpGet("forecastInputCandidates")]

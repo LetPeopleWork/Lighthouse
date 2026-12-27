@@ -153,6 +153,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "FlowItem",
             "FlowItemEstimate",
             "FlowItemReader",
+            "ItemListReader",
             "ItemsPerDay",
             "ItemsPerDayReader",
             "MeasuredUnits",

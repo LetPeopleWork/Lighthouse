@@ -42,6 +42,9 @@ namespace Lighthouse.Backend.API.DTO
         {
         }
 
+        /// <summary>The answer for a row, without named Cycle Times and without a verdict on staleness.</summary>
+        public static WorkItemDto Of(FlowItem row) => new(row, []);
+
         protected WorkItemDto(FlowItem row, IReadOnlyList<NamedCycleTimeValue> namedCycleTimes)
         {
             Name = row.Name;
@@ -67,7 +70,7 @@ namespace Lighthouse.Backend.API.DTO
             Estimate = WorkItemEstimateDto.Of(row.Estimate);
         }
 
-        private static FlowItem RowOf(WorkItemBase workItem, ILighthouseClock clock, DateTime? asOf, StateAsOf? stateAsOf)
+        protected static FlowItem RowOf(WorkItemBase workItem, ILighthouseClock clock, DateTime? asOf, StateAsOf? stateAsOf)
         {
             var row = FlowItem.Of(workItem, clock).InState(stateAsOf);
             return asOf.HasValue ? row.OnDay(DateOnly.FromDateTime(asOf.Value)) : row;
@@ -95,7 +98,7 @@ namespace Lighthouse.Backend.API.DTO
 
         public int CycleTime { get; }
 
-        public IReadOnlyList<NamedCycleTimeValue> NamedCycleTimes { get; }
+        public IReadOnlyList<NamedCycleTimeValue> NamedCycleTimes { get; protected init; }
 
         public int WorkItemAge { get; }
 
@@ -133,13 +136,15 @@ namespace Lighthouse.Backend.API.DTO
         public IReadOnlyList<StaleReasonDto>? StaleReasons { get; private set; }
 
         /// <summary>
-        /// Judges the item on the fields this DTO already resolved for the day asked about, so the verdict
-        /// and the badge beside it always read the same state, entry day and blocked start.
+        /// Carries the verdict of the row, judged on the state, entry day and blocked start the row holds for the day
+        /// asked about.
         /// </summary>
-        public void CarryStaleness(StalenessPolicy policy, TimeZoneInfo zone, DateOnly asOfDay)
+        public void CarryStaleness(FlowItem row)
         {
-            var candidate = new StalenessCandidate(StateCategory, State, CurrentStateEnteredAt, IsBlocked, BlockedSince);
-            var verdict = policy.Evaluate(candidate, zone, asOfDay);
+            if (row.Staleness is not { } verdict)
+            {
+                return;
+            }
 
             IsStale = verdict.IsStale;
             StaleReasons = [.. verdict.Reasons.Select(StaleReasonDto.From)];

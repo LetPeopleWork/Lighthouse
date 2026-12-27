@@ -43,7 +43,8 @@ namespace Lighthouse.Backend.API
         ItemSizes itemSizes,
         UnitsOpenToReaderLookup unitsOpenToReader,
         MeasuredUnits measuredUnits,
-        ItemsPerDayReader itemsPerDay)
+        ItemsPerDayReader itemsPerDay,
+        ItemListReader itemList)
         : ControllerBase
 #pragma warning restore S107
 #pragma warning restore S6960
@@ -87,28 +88,16 @@ namespace Lighthouse.Backend.API
         {
             return await this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, async (portfolioOnItsConnection) =>
             {
-                var portfolio = portfolioOnItsConnection.Portfolio;
-                var readings = blockedHistory.InProgressAsOf(portfolio, asOfDate);
-                var features = readings.Select(reading => (Feature)reading.Item).ToList();
+                var inProgress = itemList.InProgressOn(portfolioOnItsConnection, asOfDate);
+                var features = inProgress.Select(entry => (Feature)entry.Item).ToList();
                 var context = await featureForecastContext.OfFeatures(features, ForecastParts.CompletionAndStarts);
                 var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext.RequestAborted);
 
-                // The population and the age are already as of the chosen day, but the state would otherwise
-                // be today's — and the aging chart buckets by state, so features that have moved on to a Done
-                // state since would fall out of the chart entirely.
-                var statesAsOf = upperUnitItems.StatesOn(asOfDate, portfolio, features);
-
-                var asOfDay = DateOnly.FromDateTime(asOfDate);
-
-                var stalenessPolicy = StalenessPolicy.For(portfolio);
-
-                // Age is anchored on asOfDate, not today, so the portfolio aging chart and its percentile
-                // card agree for the same range.
-                return readings.Select(reading =>
+                return inProgress.Select(entry =>
                 {
-                    var f = (Feature)reading.Item;
-                    var dto = new FeatureDto(f, context.Forecasts[f.Id], clock, context.BlackoutPeriods, reading.IsBlocked, reading.BlockedSince, openToReader, asOf: asOfDate, stateAsOf: statesAsOf.GetValueOrDefault(f.Id)) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, f) };
-                    dto.CarryStaleness(stalenessPolicy, clock.Zone, asOfDay);
+                    var feature = (Feature)entry.Item;
+                    var dto = new FeatureDto(entry.Row, feature, context.Forecasts[feature.Id], clock, context.BlackoutPeriods, openToReader);
+                    dto.CarryStaleness(entry.Row);
                     return dto;
                 });
             });
