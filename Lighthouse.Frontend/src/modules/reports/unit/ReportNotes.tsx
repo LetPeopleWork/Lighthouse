@@ -20,7 +20,8 @@ import type { IReportOwner } from "../models/Report";
 import type { IReportNote } from "../models/ReportNote";
 import ReportNoteItem from "./ReportNoteItem";
 import { refusalCopyOf } from "./reportNoteRefusalCopy";
-import { reportNotesQueryKeyOf, useReportNotes } from "./useReportNotes";
+import { reportNotesQueryKeyOf } from "./reportOwner";
+import { useReportNotes } from "./useReportNotes";
 
 const ReportNotes: React.FC<
 	Readonly<{ owner: IReportOwner; reportId: number; mayWrite: boolean }>
