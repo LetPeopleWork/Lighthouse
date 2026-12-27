@@ -35,7 +35,7 @@ of what a changed backup does. They start no web host.
 
 | Where | Why |
 |---|---|
-| `DatabaseManagementService`, 30 on log lines | Wording or presence of a log entry. Two are on a line of this Story (237) |
+| `DatabaseManagementService`, 29 on log lines | Wording or presence of a log entry. Two are on a line of this Story (237) |
 | `DatabaseManagementService` 229, 312, 335, 339 | An exception for a case that cannot happen, the format of an operation id, a fallback version, the name of the working folder |
 | `DatabaseManagementService` 378 | The opened archive is deleted early. The whole working folder is deleted at the end anyway, and a test checks that |
 | `DatabaseManagementService` 400 | Differs only for an archive with the same entry twice. Lighthouse does not write one |
