@@ -1560,10 +1560,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P8</p>
 
-<pre><code>Every source file the print pages reach is walked through its imports
+<pre><code>The PDF page is drawn with no router and without the app&#x27;s services around it, only with the reads it is handed; the first read of the notes fails and the reader clicks Retry
 </code></pre>
 
-<pre><code>None is the app&#x27;s navigation, a write, or the notes area of the screen with its hook. Green before the change; it guards that printing notes does not pull the screen&#x27;s notes in
+<pre><code>The page asks its own read port for the notes, twice in all, and then prints them. A page that navigates throws without a router, and one that takes its notes from the on-screen notes never asks the port, so either fails here. Which modules the print code imports is checked by the crafter&#x27;s own reportPrint.enforcement.test.ts, which is not this row&#x27;s test
 </code></pre>
 
 <pre><code>Making a PDF never moves the reader and never changes a note
@@ -1573,9 +1573,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Tested</p>
 
-<p>Lighthouse.Frontend/src/modules/reports/unit/print/reportPrint.enforcement.test.ts</p>
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx</p>
 
-<p>what the print pages leave out</p>
+<p>make no PDF, and Retry asks for them again and then prints them</p>
 
 <p>None.</p>
 
@@ -1586,10 +1586,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P8</p>
 
-<pre><code>The build checks what the print page may ask the server
+<pre><code>The PDF page of a report with notes is drawn with a read port that answers three reads and nothing else: the report, the unit and the notes
 </code></pre>
 
-<pre><code>Reads only; with this slice the list is the report, the unit and the notes. Green before the change; the design has the crafter add the notes read to the list
+<pre><code>The page becomes ready and prints the notes with those three reads alone. A page that needs any other read, or a write, calls something the port does not have and does not become ready. The declared list of the port&#x27;s members is checked by the crafter&#x27;s own printReadPort.test.ts, which is not this row&#x27;s test
 </code></pre>
 
 <pre><code>Making a PDF never changes anything on the server
@@ -1599,9 +1599,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Tested</p>
 
-<p>Lighthouse.Frontend/src/modules/reports/unit/print/printReadPort.test.ts</p>
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintedNotes.test.tsx</p>
 
-<p>what the print page may ask the server</p>
+<p>waits for the notes as they are now, never drawing older ones, and prints them after the sections</p>
 
 <p>None.</p>
 

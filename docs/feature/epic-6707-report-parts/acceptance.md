@@ -1562,11 +1562,11 @@ None.
 P8
 
 ```text
-Every source file the print pages reach is walked through its imports
+The PDF page is drawn with no router and without the app's services around it, only with the reads it is handed; the first read of the notes fails and the reader clicks Retry
 ```
 
 ```text
-None is the app's navigation, a write, or the notes area of the screen with its hook. Green before the change; it guards that printing notes does not pull the screen's notes in
+The page asks its own read port for the notes, twice in all, and then prints them. A page that navigates throws without a router, and one that takes its notes from the on-screen notes never asks the port, so either fails here. Which modules the print code imports is checked by the crafter's own reportPrint.enforcement.test.ts, which is not this row's test
 ```
 
 ```text
@@ -1577,9 +1577,9 @@ Making a PDF never moves the reader and never changes a note
 
 Tested
 
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/reportPrint\.enforcement\.test\.ts
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintedNotes\.test\.tsx
 
-what the print pages leave out
+make no PDF\, and Retry asks for them again and then prints them
 
 None.
 
@@ -1591,11 +1591,11 @@ None.
 P8
 
 ```text
-The build checks what the print page may ask the server
+The PDF page of a report with notes is drawn with a read port that answers three reads and nothing else: the report, the unit and the notes
 ```
 
 ```text
-Reads only; with this slice the list is the report, the unit and the notes. Green before the change; the design has the crafter add the notes read to the list
+The page becomes ready and prints the notes with those three reads alone. A page that needs any other read, or a write, calls something the port does not have and does not become ready. The declared list of the port's members is checked by the crafter's own printReadPort.test.ts, which is not this row's test
 ```
 
 ```text
@@ -1606,9 +1606,9 @@ Making a PDF never changes anything on the server
 
 Tested
 
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/printReadPort\.test\.ts
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintedNotes\.test\.tsx
 
-what the print page may ask the server
+waits for the notes as they are now\, never drawing older ones\, and prints them after the sections
 
 None.
 

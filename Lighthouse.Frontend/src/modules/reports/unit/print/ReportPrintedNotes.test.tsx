@@ -1,5 +1,11 @@
 import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+	within,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { deferred } from "../../../../tests/HeldMetricsService";
 import {
@@ -214,15 +220,13 @@ const openOnePdfOf = (
 
 /** Every piece of text a printed report holds after its last panel, hidden or not, in reading order. */
 const whatFollowsThePanelsOf = (printedReport: HTMLElement): string[] => {
-	const lastPanel = Array.from(
-		printedReport.querySelectorAll('section, [role="region"]'),
-	).at(-1);
-	expect(lastPanel, "the report shows no panel").toBeDefined();
+	// Every answered report shows WIP alone, so its panel is the last one, however the notes after it are marked up.
+	const lastPanel = within(printedReport).getByRole("region", { name: "WIP" });
 	const texts = document.createTreeWalker(printedReport, NodeFilter.SHOW_TEXT);
 	const found: string[] = [];
 	while (texts.nextNode()) {
 		const text = texts.currentNode;
-		const place = lastPanel?.compareDocumentPosition(text) ?? 0;
+		const place = lastPanel.compareDocumentPosition(text);
 		const isAfter =
 			(place & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 &&
 			(place & Node.DOCUMENT_POSITION_CONTAINED_BY) === 0;
