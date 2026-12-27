@@ -395,7 +395,7 @@ describe("the sections the server is asked for", () => {
 			theEngagementStartReport({
 				shownMetricKeys: ["throughput"],
 				sections: [
-					{ id: "arrivals", metricSettings: null },
+					{ id: "arrivals", metricSettings: { numbers: ["total", "perDay"] } },
 					{ id: "throughput", metricSettings: { numbers: ["total"] } },
 					{ id: "wip", metricSettings: { numbers: ["min"] } },
 				],
@@ -429,7 +429,7 @@ describe("the sections the server is asked for", () => {
 		const sent = [
 			"wip: median max",
 			"throughput: total",
-			"arrivals: as a whole",
+			"arrivals: total perDay",
 		];
 
 		expect(readingOf(newReportOf(draft, offered))).toEqual(sent);
@@ -446,7 +446,7 @@ describe("the sections the server is asked for", () => {
 		);
 
 		expect(readingOf(reportChangeOf(draft, offered))).toEqual([
-			"arrivals: as a whole",
+			"arrivals: total perDay",
 			"throughput: total perDay",
 			"wip: average min",
 		]);

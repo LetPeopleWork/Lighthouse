@@ -29,6 +29,7 @@ const aPanel = (Panel: typeof WipPanel, metric: IReportMetric) => {
 			title="A panel"
 			metric={metric}
 			lines={SPREAD_LINES}
+			chosen={[]}
 			workItem="Work Item"
 			workItems="Work Items"
 			directionOfGood="lower"

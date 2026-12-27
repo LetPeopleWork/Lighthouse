@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Domain
 
         private static readonly OfferedSection Throughput = new("throughput", ["total", "perDay"], ["total", "perDay"]);
 
-        private static readonly OfferedSection Arrivals = OfferedSection.WithoutAChoice("arrivals");
+        private static readonly OfferedSection Arrivals = new("arrivals", ["total", "perDay"], ["total", "perDay"]);
 
         private static readonly OfferedSection[] Known = [CycleTime, Wip, Throughput, Arrivals];
 
@@ -57,7 +57,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Domain
                     {
                         var offered = Known.Single(candidate => candidate.Id == section.Id);
                         Assert.That(section.Numbers, Is.EqualTo(offered.Numbers.Where(section.Numbers.Contains)), $"the numbers of {section.Id} in the metric's order, in {made}");
-                        Assert.That(section.Numbers.Count > 0, Is.EqualTo(offered.HasAChoice), $"{section.Id} shows a number wherever it has some, in {made}");
+                        Assert.That(section.Numbers, Is.Not.Empty, $"{section.Id} shows a number, in {made}");
                     }
                 }
             }
@@ -160,14 +160,6 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Domain
                 Assert.That(TextOf(edited.Value), Is.EqualTo("""[{"id":"wip","kind":"metric","settings":{"numbers":[]}}]"""));
                 Assert.That(ReportSections.Read(edited.Value, Known).Sections[0].Numbers, Is.EqualTo(Wip.Numbers));
             }
-        }
-
-        [Test]
-        public void A_shown_section_that_offers_no_numbers_may_name_none()
-        {
-            var edited = ReportSections.Read(null, Known).Edited(new ReportLayoutChoice([new AskedSection("arrivals", [])]), ["arrivals"]);
-
-            Assert.That((edited.Code, TextOf(edited.Value)), Is.EqualTo(((string?)null, """[{"id":"arrivals","kind":"metric"}]""")));
         }
 
         [Test]

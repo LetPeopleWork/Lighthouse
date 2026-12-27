@@ -28,6 +28,7 @@ const aThroughputPanel = (metric: IReportMetric) =>
 			title="Throughput"
 			metric={metric}
 			lines={CHANGE_LINES}
+			chosen={[]}
 			workItem="Work Item"
 			workItems="Work Items"
 			directionOfGood="higher"
@@ -201,6 +202,7 @@ describe("the WIP and Total Work Item Age panels, which keep their look for a va
 					title={title}
 					metric={{ atThen: ZERO_SPREAD, atNow: ZERO_SPREAD }}
 					lines={SPREAD_LINES}
+					chosen={[]}
 					workItem="Work Item"
 					workItems="Work Items"
 					directionOfGood="lower"

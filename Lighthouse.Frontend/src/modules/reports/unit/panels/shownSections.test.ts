@@ -64,3 +64,26 @@ describe("the shown sections of a report", () => {
 		expect(readingOf(sections, shownMetricKeys)).toEqual(reading);
 	});
 });
+
+describe("the numbers of Arrivals that are shown", () => {
+	it.each<[string, IReportSection, string[]]>([
+		["total alone", section("arrivals", "total"), ["total"]],
+		["per day alone", section("arrivals", "perDay"), ["perDay"]],
+		["both", section("arrivals", "perDay", "total"), ["total", "perDay"]],
+		["no settings", ARRIVALS, ["total", "perDay"]],
+	])(
+		"keeps the gap judged, and hides nothing judged, with %s",
+		(_, arrivals, chosen) => {
+			const [shown] = shownSectionsOf({
+				sections: [arrivals],
+				shownMetricKeys: ["arrivals"],
+			});
+
+			expect(shown).toMatchObject({
+				chosen,
+				shown: [{ key: "gapPerDay" }],
+				hidden: [],
+			});
+		},
+	);
+});

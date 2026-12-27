@@ -72,6 +72,7 @@ describe("every panel in the registry", () => {
 					title="A panel"
 					metric={MIXED}
 					lines={definition.changeLines}
+					chosen={definition.choices.map((choice) => choice.key)}
 					workItem="Work Item"
 					workItems="Work Items"
 					directionOfGood={definition.directionOfGood}
@@ -122,6 +123,7 @@ describe("a panel handed one of its lines", () => {
 				title="A panel"
 				metric={MIXED}
 				lines={definition.changeLines.filter((line) => line.key === only)}
+				chosen={definition.choices.map((choice) => choice.key)}
 				workItem="Work Item"
 				workItems="Work Items"
 				directionOfGood={definition.directionOfGood}
@@ -148,6 +150,7 @@ describe("the Throughput panel for a read of 0 on both sides", () => {
 				title="A panel"
 				metric={ZERO}
 				lines={definition.changeLines}
+				chosen={definition.choices.map((choice) => choice.key)}
 				workItem="Work Item"
 				workItems="Work Items"
 				directionOfGood={definition.directionOfGood}

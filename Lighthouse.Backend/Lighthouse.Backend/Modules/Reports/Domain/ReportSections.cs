@@ -104,7 +104,7 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
                 return ReportRefusalCodes.UnknownNumber;
             }
 
-            return asked.Any(section => section.Numbers is { Count: 0 } && shown.Contains(section.Id) && Offered(section.Id)!.HasAChoice)
+            return asked.Any(section => section.Numbers is { Count: 0 } && shown.Contains(section.Id))
                 ? ReportRefusalCodes.NoNumberShown
                 : null;
         }
@@ -126,11 +126,6 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
 
         private static JsonObject WithNumbers(JsonObject entry, OfferedSection offered, IReadOnlyList<string> numbers)
         {
-            if (!offered.HasAChoice)
-            {
-                return entry;
-            }
-
             var unknown = UnknownNumbersOf(entry, offered).Select(number => number?.DeepClone()).ToList();
             if (AsObject(entry[SettingsMember]) is not JsonObject settings)
             {

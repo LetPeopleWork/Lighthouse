@@ -29,6 +29,11 @@ const [thenStep, sectionsStep] = thenAndNow.steps;
 
 const NO_NUMBER = { id: "cycle-time", metricSettings: { numbers: [] } };
 
+const ARRIVALS_WITH_A_NUMBER = {
+	id: "arrivals",
+	metricSettings: { numbers: ["total"] },
+};
+
 const draftWith = (changes: Partial<ThenAndNowDraft>): ThenAndNowDraft => ({
 	...newThenAndNowDraft(),
 	...changes,
@@ -61,7 +66,10 @@ describe("the Then & Now report type", () => {
 		["a shown metric without a number", { sections: [NO_NUMBER] }, false],
 		[
 			"a metric without a number that is not shown",
-			{ sections: [NO_NUMBER], shownMetricKeys: ["arrivals" as const] },
+			{
+				sections: [NO_NUMBER, ARRIVALS_WITH_A_NUMBER],
+				shownMetricKeys: ["arrivals" as const],
+			},
 			true,
 		],
 	])("completes Sections with %s: %j", (_, changes, expected) => {

@@ -19,6 +19,7 @@ const renderPanel = (metric: IReportMetric) =>
 			title="Arrivals"
 			metric={metric}
 			lines={ARRIVALS_CHANGE_LINES}
+			chosen={["total", "perDay"]}
 			workItem="Work Item"
 			workItems="Work Items"
 			directionOfGood="lower"
