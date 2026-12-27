@@ -12,16 +12,21 @@ import { Team } from "../../../models/Team/Team";
 import type { IWorkItem } from "../../../models/WorkItem";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
+import { BaseMetricsView } from "../../../tests/BaseMetricsViewOnService";
 import { createHeldMetricsService } from "../../../tests/HeldMetricsService";
 import {
 	createMockApiServiceContext,
 	createMockBlackoutPeriodService,
 	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
-import { BaseMetricsView } from "./BaseMetricsView";
 import { COULD_NOT_LOAD_MESSAGE } from "./WidgetShell";
 
 const { reportUsage } = vi.hoisted(() => ({ reportUsage: vi.fn() }));
+
+vi.mock(
+	"../../../services/Api/askGraphQl",
+	() => import("../../../tests/flowMetricsFromService"),
+);
 
 vi.mock("../../../services/UsageData/usageDataReporter", async (original) => ({
 	...(await original<

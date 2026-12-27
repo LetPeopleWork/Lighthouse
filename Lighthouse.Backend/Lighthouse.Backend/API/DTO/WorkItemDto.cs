@@ -2,6 +2,7 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Models.Staleness;
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.API.DTO
@@ -37,33 +38,40 @@ namespace Lighthouse.Backend.API.DTO
 #pragma warning disable S107 // Bug #5567: the instance calendar has to arrive with the item, taking this one past the threshold. Grouping the projection flags into a record would hide which ones the aging surfaces depend on.
         public WorkItemDto(WorkItemBase workItem, ILighthouseClock clock, bool isBlocked, IReadOnlyList<NamedCycleTimeValue> namedCycleTimes, DateTime? blockedSince, DateTime? asOf = null, StateAsOf? stateAsOf = null)
 #pragma warning restore S107
+            : this(RowOf(workItem, clock, asOf, stateAsOf).Blocked(isBlocked, blockedSince), namedCycleTimes)
         {
-            Name = workItem.Name;
-            Id = workItem.Id;
-            ReferenceId = workItem.ReferenceId;
-            ParentWorkItemReference = workItem.ParentReferenceId;
-            Url = workItem.Url;
-            Type = workItem.Type;
-            State = stateAsOf?.State ?? workItem.State;
-            StateCategory = stateAsOf?.StateCategory ?? workItem.StateCategory;
-            StartedDate = workItem.StartedDateFor(StateCategory);
-            ClosedDate = workItem.ClosedDate;
-            CycleTime = workItem.CycleTime(clock.Zone);
-            NamedCycleTimes = namedCycleTimes;
-            WorkItemAge = asOf.HasValue
-                ? workItem.AgeOnDay(clock.Zone, DateOnly.FromDateTime(asOf.Value))
-                : workItem.WorkItemAge(clock.Zone, clock.Today);
-            IsBlocked = isBlocked;
-            CurrentStateEnteredAt = stateAsOf?.EnteredAt ?? workItem.CurrentStateEnteredAt;
-            BlockedSince = blockedSince;
-            StartedDay = DayOf(StartedDate, clock);
-            ClosedDay = DayOf(ClosedDate, clock);
-            CurrentStateEnteredDay = DayOf(CurrentStateEnteredAt, clock);
-            Approximate = false;
         }
 
-        private static DateOnly? DayOf(DateTime? instant, ILighthouseClock clock)
-            => instant.HasValue ? InstanceCalendar.DayOf(instant.Value, clock.Zone) : null;
+        protected WorkItemDto(FlowItem row, IReadOnlyList<NamedCycleTimeValue> namedCycleTimes)
+        {
+            Name = row.Name;
+            Id = row.Id;
+            ReferenceId = row.ReferenceId;
+            ParentWorkItemReference = row.ParentReferenceId;
+            Url = row.Url;
+            Type = row.Type;
+            State = row.State;
+            StateCategory = row.StateCategory;
+            StartedDate = row.StartedDate;
+            ClosedDate = row.ClosedDate;
+            CycleTime = row.CycleTime;
+            NamedCycleTimes = namedCycleTimes;
+            WorkItemAge = row.WorkItemAge;
+            IsBlocked = row.IsBlocked;
+            CurrentStateEnteredAt = row.CurrentStateEnteredAt;
+            BlockedSince = row.BlockedSince;
+            StartedDay = row.StartedDay;
+            ClosedDay = row.ClosedDay;
+            CurrentStateEnteredDay = row.CurrentStateEnteredDay;
+            Approximate = false;
+            Estimate = WorkItemEstimateDto.Of(row.Estimate);
+        }
+
+        private static FlowItem RowOf(WorkItemBase workItem, ILighthouseClock clock, DateTime? asOf, StateAsOf? stateAsOf)
+        {
+            var row = FlowItem.Of(workItem, clock).InState(stateAsOf);
+            return asOf.HasValue ? row.OnDay(DateOnly.FromDateTime(asOf.Value)) : row;
+        }
 
         public string Name { get; }
 

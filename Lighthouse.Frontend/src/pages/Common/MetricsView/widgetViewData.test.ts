@@ -24,7 +24,6 @@ describe("which lists carry the risk column", () => {
 		"featuresWorkedOnOverview",
 		"percentiles",
 		"withinSle",
-		"throughput",
 		"cycleScatter",
 		"workDistribution",
 		"wipOverTime",
@@ -38,10 +37,7 @@ describe("which lists carry the risk column", () => {
 		"totalWorkItemAgePbc",
 		"cycleTimePbc",
 		"featureSizePbc",
-		"arrivals",
 		"arrivalsPbc",
-		"totalThroughput",
-		"totalArrivals",
 	];
 
 	const inFlightItem = (id: number, referenceId: string): IWorkItem => ({
@@ -187,7 +183,6 @@ describe("which lists carry the risk column", () => {
 		totalWorkItemAge: "inProgress",
 		workItemAgePercentiles: "inProgress",
 		sleRisk: "inProgress",
-		throughput: "closedItems",
 		cycleScatter: "closedItems",
 		workDistribution: "workDistribution",
 		aging: "aging",
@@ -202,10 +197,7 @@ describe("which lists carry the risk column", () => {
 		totalWorkItemAgePbc: "inProgress",
 		cycleTimePbc: "closedItems",
 		featureSizePbc: "featureSize",
-		arrivals: "arrivals",
 		arrivalsPbc: "arrivals",
-		totalThroughput: "closedItems",
-		totalArrivals: "arrivals",
 	};
 
 	it.each(["team", "portfolio"] as const)(
@@ -335,7 +327,6 @@ describe("which lists carry the risk column", () => {
 			totalWorkItemAge: "Zen Items in Progress",
 			workItemAgePercentiles: "Zen Items in Progress",
 			sleRisk: "Zen Items in Progress",
-			throughput: "Zen Items Completed",
 			cycleScatter: "Closed Tasks",
 			workDistribution: "Tasks Distribution",
 			aging: "Tasks in Progress",
@@ -350,10 +341,7 @@ describe("which lists carry the risk column", () => {
 			totalWorkItemAgePbc: "Zen Items Contributing to Total Age",
 			cycleTimePbc: "Closed Tasks",
 			featureSizePbc: "Goals",
-			arrivals: "Zen Items Started",
 			arrivalsPbc: "Zen Items Started",
-			totalThroughput: "Zen Items Completed",
-			totalArrivals: "Zen Items Started",
 		});
 	});
 
@@ -392,7 +380,6 @@ describe("which lists carry the risk column", () => {
 			totalWorkItemAge: [1, 2],
 			workItemAgePercentiles: [1, 2],
 			sleRisk: [1, 2],
-			throughput: [10, 11],
 			cycleScatter: [7],
 			workDistribution: [7, 1, 2],
 			aging: [1, 2],
@@ -407,10 +394,7 @@ describe("which lists carry the risk column", () => {
 			totalWorkItemAgePbc: [20],
 			cycleTimePbc: [7],
 			featureSizePbc: [],
-			arrivals: [30, 31],
 			arrivalsPbc: [30, 31],
-			totalThroughput: [10, 11],
-			totalArrivals: [30, 31],
 		});
 	});
 

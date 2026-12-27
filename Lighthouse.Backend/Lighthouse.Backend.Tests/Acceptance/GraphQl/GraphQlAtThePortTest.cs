@@ -16,6 +16,7 @@ using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Access;
 using Lighthouse.Backend.Modules.Access.Contracts;
+using Lighthouse.Backend.Modules.FlowMetrics;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup;
 using Lighthouse.Backend.Modules.Reports;
@@ -232,7 +233,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
 
         // --- Behind the steps ---
 
-        private ServicePortHarness TheHarness => harness ?? throw new InvalidOperationException("The scenario says first whether access rules are on.");
+        protected ServicePortHarness TheHarness => harness ?? throw new InvalidOperationException("The scenario says first whether access rules are on.");
 
         private void Compose(bool rulesOn, bool premium, Action<IServiceCollection>? standIns, Action<IRequestExecutorBuilder>? moreSchema)
             => harness = new ServicePortHarness(services =>
@@ -254,7 +255,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
                 whereTheSchemaRuns = services.BuildServiceProvider();
             });
 
-        private async Task Seed(Action<LighthouseAppContext> add)
+        protected async Task Seed(Action<LighthouseAppContext> add)
         {
             using var scope = TheHarness.NewScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
@@ -391,6 +392,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
             services.AddAccess();
             services.AddOrganisationSetup();
             services.AddReports();
+            services.AddFlowMetrics();
             var schema = Program.AddGraphQlSchema(services);
             moreSchema?.Invoke(schema);
             await using var provider = services.BuildServiceProvider();

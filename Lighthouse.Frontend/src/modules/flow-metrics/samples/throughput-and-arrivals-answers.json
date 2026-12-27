@@ -1,0 +1,923 @@
+{
+	"leafUnit": {
+		"throughput": {
+			"total": 3,
+			"days": [
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": [
+						10071,
+						10072
+					]
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": [
+						10073
+					]
+				},
+				{
+					"itemIds": []
+				}
+			],
+			"items": [
+				{
+					"id": 10071,
+					"referenceId": "PAY-10071",
+					"name": "Pay by card",
+					"type": "User Story",
+					"state": "Done",
+					"stateCategory": "DONE",
+					"url": "https://tracker.example/PAY-10071",
+					"parentReferenceId": "PAY-1",
+					"isFeature": false,
+					"isBlocked": false,
+					"startedDate": "2026-09-18T08:00:00.000Z",
+					"closedDate": "2026-09-23T09:00:00.000Z",
+					"currentStateEnteredAt": "2026-09-23T09:00:00.000Z",
+					"startedDay": "2026-09-18",
+					"closedDay": "2026-09-23",
+					"currentStateEnteredDay": "2026-09-23",
+					"cycleTime": 6,
+					"workItemAge": 0,
+					"estimate": {
+						"value": 5,
+						"displayValue": "5",
+						"unit": "Points"
+					},
+					"tags": [
+						"checkout"
+					],
+					"additionalFieldValues": [
+						{
+							"definitionId": 1007,
+							"value": "5"
+						}
+					],
+					"size": null,
+					"owningUnitName": null
+				},
+				{
+					"id": 10072,
+					"referenceId": "PAY-10072",
+					"name": "Card number is cut off",
+					"type": "Bug",
+					"state": "Done",
+					"stateCategory": "DONE",
+					"url": null,
+					"parentReferenceId": "PAY-1",
+					"isFeature": false,
+					"isBlocked": false,
+					"startedDate": "2026-09-22T08:00:00.000Z",
+					"closedDate": "2026-09-23T14:00:00.000Z",
+					"currentStateEnteredAt": "2026-09-23T14:00:00.000Z",
+					"startedDay": "2026-09-22",
+					"closedDay": "2026-09-23",
+					"currentStateEnteredDay": "2026-09-23",
+					"cycleTime": 2,
+					"workItemAge": 0,
+					"estimate": {
+						"value": null,
+						"displayValue": null,
+						"unit": "Points"
+					},
+					"tags": [],
+					"additionalFieldValues": [
+						{
+							"definitionId": 1007,
+							"value": null
+						}
+					],
+					"size": null,
+					"owningUnitName": null
+				},
+				{
+					"id": 10073,
+					"referenceId": "PAY-10073",
+					"name": "Refund a payment",
+					"type": "User Story",
+					"state": "Done",
+					"stateCategory": "DONE",
+					"url": "https://tracker.example/PAY-10073",
+					"parentReferenceId": "PAY-1",
+					"isFeature": false,
+					"isBlocked": false,
+					"startedDate": "2026-09-23T08:00:00.000Z",
+					"closedDate": "2026-09-28T22:30:00.000Z",
+					"currentStateEnteredAt": "2026-09-28T22:30:00.000Z",
+					"startedDay": "2026-09-23",
+					"closedDay": "2026-09-29",
+					"currentStateEnteredDay": "2026-09-29",
+					"cycleTime": 7,
+					"workItemAge": 0,
+					"estimate": {
+						"value": 8,
+						"displayValue": "8",
+						"unit": "Points"
+					},
+					"tags": [],
+					"additionalFieldValues": [
+						{
+							"definitionId": 1007,
+							"value": "8"
+						}
+					],
+					"size": null,
+					"owningUnitName": null
+				}
+			],
+			"blackoutDays": [
+				5
+			]
+		},
+		"throughputFiltered": {
+			"total": 2,
+			"days": [
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": [
+						10071
+					]
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": [
+						10073
+					]
+				},
+				{
+					"itemIds": []
+				}
+			],
+			"items": [
+				{
+					"id": 10071,
+					"referenceId": "PAY-10071",
+					"name": "Pay by card",
+					"type": "User Story",
+					"state": "Done",
+					"stateCategory": "DONE",
+					"url": "https://tracker.example/PAY-10071",
+					"parentReferenceId": "PAY-1",
+					"isFeature": false,
+					"isBlocked": false,
+					"startedDate": "2026-09-18T08:00:00.000Z",
+					"closedDate": "2026-09-23T09:00:00.000Z",
+					"currentStateEnteredAt": "2026-09-23T09:00:00.000Z",
+					"startedDay": "2026-09-18",
+					"closedDay": "2026-09-23",
+					"currentStateEnteredDay": "2026-09-23",
+					"cycleTime": 6,
+					"workItemAge": 0,
+					"estimate": {
+						"value": 5,
+						"displayValue": "5",
+						"unit": "Points"
+					},
+					"tags": [
+						"checkout"
+					],
+					"additionalFieldValues": [
+						{
+							"definitionId": 1007,
+							"value": "5"
+						}
+					],
+					"size": null,
+					"owningUnitName": null
+				},
+				{
+					"id": 10073,
+					"referenceId": "PAY-10073",
+					"name": "Refund a payment",
+					"type": "User Story",
+					"state": "Done",
+					"stateCategory": "DONE",
+					"url": "https://tracker.example/PAY-10073",
+					"parentReferenceId": "PAY-1",
+					"isFeature": false,
+					"isBlocked": false,
+					"startedDate": "2026-09-23T08:00:00.000Z",
+					"closedDate": "2026-09-28T22:30:00.000Z",
+					"currentStateEnteredAt": "2026-09-28T22:30:00.000Z",
+					"startedDay": "2026-09-23",
+					"closedDay": "2026-09-29",
+					"currentStateEnteredDay": "2026-09-29",
+					"cycleTime": 7,
+					"workItemAge": 0,
+					"estimate": {
+						"value": 8,
+						"displayValue": "8",
+						"unit": "Points"
+					},
+					"tags": [],
+					"additionalFieldValues": [
+						{
+							"definitionId": 1007,
+							"value": "8"
+						}
+					],
+					"size": null,
+					"owningUnitName": null
+				}
+			],
+			"blackoutDays": [
+				5
+			]
+		},
+		"throughputComparison": {
+			"total": 3,
+			"dailyAverage": 0.3,
+			"comparison": {
+				"direction": "UP",
+				"metricLabel": "Total Throughput",
+				"currentLabel": "2026-09-21 – 2026-09-30",
+				"currentValue": "3",
+				"previousLabel": "2026-09-11 – 2026-09-20",
+				"previousValue": "1",
+				"percentageDelta": "+200.0%",
+				"detailRows": null
+			}
+		},
+		"arrivals": {
+			"total": 3,
+			"days": [
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": [
+						10072
+					]
+				},
+				{
+					"itemIds": [
+						10073
+					]
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": [
+						10074
+					]
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				}
+			],
+			"items": [
+				{
+					"id": 10072,
+					"referenceId": "PAY-10072",
+					"name": "Card number is cut off",
+					"type": "Bug",
+					"state": "Done",
+					"stateCategory": "DONE",
+					"url": null,
+					"parentReferenceId": "PAY-1",
+					"isFeature": false,
+					"isBlocked": false,
+					"startedDate": "2026-09-22T08:00:00.000Z",
+					"closedDate": "2026-09-23T14:00:00.000Z",
+					"currentStateEnteredAt": "2026-09-23T14:00:00.000Z",
+					"startedDay": "2026-09-22",
+					"closedDay": "2026-09-23",
+					"currentStateEnteredDay": "2026-09-23",
+					"cycleTime": 2,
+					"workItemAge": 0,
+					"estimate": {
+						"value": null,
+						"displayValue": null,
+						"unit": "Points"
+					},
+					"tags": [],
+					"additionalFieldValues": [
+						{
+							"definitionId": 1007,
+							"value": null
+						}
+					],
+					"size": null,
+					"owningUnitName": null
+				},
+				{
+					"id": 10073,
+					"referenceId": "PAY-10073",
+					"name": "Refund a payment",
+					"type": "User Story",
+					"state": "Done",
+					"stateCategory": "DONE",
+					"url": "https://tracker.example/PAY-10073",
+					"parentReferenceId": "PAY-1",
+					"isFeature": false,
+					"isBlocked": false,
+					"startedDate": "2026-09-23T08:00:00.000Z",
+					"closedDate": "2026-09-28T22:30:00.000Z",
+					"currentStateEnteredAt": "2026-09-28T22:30:00.000Z",
+					"startedDay": "2026-09-23",
+					"closedDay": "2026-09-29",
+					"currentStateEnteredDay": "2026-09-29",
+					"cycleTime": 7,
+					"workItemAge": 0,
+					"estimate": {
+						"value": 8,
+						"displayValue": "8",
+						"unit": "Points"
+					},
+					"tags": [],
+					"additionalFieldValues": [
+						{
+							"definitionId": 1007,
+							"value": "8"
+						}
+					],
+					"size": null,
+					"owningUnitName": null
+				},
+				{
+					"id": 10074,
+					"referenceId": "PAY-10074",
+					"name": "Pay by invoice",
+					"type": "User Story",
+					"state": "In Progress",
+					"stateCategory": "DOING",
+					"url": "https://tracker.example/PAY-10074",
+					"parentReferenceId": "",
+					"isFeature": false,
+					"isBlocked": true,
+					"startedDate": "2026-09-25T07:00:00.000Z",
+					"closedDate": null,
+					"currentStateEnteredAt": "2026-09-25T07:00:00.000Z",
+					"startedDay": "2026-09-25",
+					"closedDay": null,
+					"currentStateEnteredDay": "2026-09-25",
+					"cycleTime": 0,
+					"workItemAge": 8,
+					"estimate": {
+						"value": 3,
+						"displayValue": "3",
+						"unit": "Points"
+					},
+					"tags": [
+						"blocked"
+					],
+					"additionalFieldValues": [
+						{
+							"definitionId": 1007,
+							"value": "3"
+						}
+					],
+					"size": null,
+					"owningUnitName": null
+				}
+			],
+			"blackoutDays": [
+				5
+			]
+		},
+		"arrivalsComparison": {
+			"total": 3,
+			"dailyAverage": 0.3,
+			"comparison": {
+				"direction": "UP",
+				"metricLabel": "Total Arrivals",
+				"currentLabel": "2026-09-21 – 2026-09-30",
+				"currentValue": "3",
+				"previousLabel": "2026-09-11 – 2026-09-20",
+				"previousValue": "2",
+				"percentageDelta": "+50.0%",
+				"detailRows": null
+			}
+		}
+	},
+	"upperUnit": {
+		"throughput": {
+			"total": 3,
+			"days": [
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": [
+						30121,
+						30122
+					]
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": [
+						30123
+					]
+				},
+				{
+					"itemIds": []
+				}
+			],
+			"items": [
+				{
+					"id": 30121,
+					"referenceId": "PAY-30121",
+					"name": "Pay by card",
+					"type": "Epic",
+					"state": "Done",
+					"stateCategory": "DONE",
+					"url": "https://tracker.example/PAY-30121",
+					"parentReferenceId": "PAY-1",
+					"isFeature": true,
+					"isBlocked": false,
+					"startedDate": "2026-09-18T08:00:00.000Z",
+					"closedDate": "2026-09-23T09:00:00.000Z",
+					"currentStateEnteredAt": "2026-09-23T09:00:00.000Z",
+					"startedDay": "2026-09-18",
+					"closedDay": "2026-09-23",
+					"currentStateEnteredDay": "2026-09-23",
+					"cycleTime": 6,
+					"workItemAge": 0,
+					"estimate": {
+						"value": 5,
+						"displayValue": "5",
+						"unit": "Points"
+					},
+					"tags": [
+						"checkout"
+					],
+					"additionalFieldValues": [
+						{
+							"definitionId": 3012,
+							"value": "5"
+						}
+					],
+					"size": 5,
+					"owningUnitName": "Payments"
+				},
+				{
+					"id": 30122,
+					"referenceId": "PAY-30122",
+					"name": "Card number is cut off",
+					"type": "Bug",
+					"state": "Done",
+					"stateCategory": "DONE",
+					"url": null,
+					"parentReferenceId": "PAY-1",
+					"isFeature": true,
+					"isBlocked": false,
+					"startedDate": "2026-09-22T08:00:00.000Z",
+					"closedDate": "2026-09-23T14:00:00.000Z",
+					"currentStateEnteredAt": "2026-09-23T14:00:00.000Z",
+					"startedDay": "2026-09-22",
+					"closedDay": "2026-09-23",
+					"currentStateEnteredDay": "2026-09-23",
+					"cycleTime": 2,
+					"workItemAge": 0,
+					"estimate": {
+						"value": null,
+						"displayValue": null,
+						"unit": "Points"
+					},
+					"tags": [],
+					"additionalFieldValues": [
+						{
+							"definitionId": 3012,
+							"value": null
+						}
+					],
+					"size": 6,
+					"owningUnitName": ""
+				},
+				{
+					"id": 30123,
+					"referenceId": "PAY-30123",
+					"name": "Refund a payment",
+					"type": "Epic",
+					"state": "Done",
+					"stateCategory": "DONE",
+					"url": "https://tracker.example/PAY-30123",
+					"parentReferenceId": "PAY-1",
+					"isFeature": true,
+					"isBlocked": false,
+					"startedDate": "2026-09-23T08:00:00.000Z",
+					"closedDate": "2026-09-28T22:30:00.000Z",
+					"currentStateEnteredAt": "2026-09-28T22:30:00.000Z",
+					"startedDay": "2026-09-23",
+					"closedDay": "2026-09-29",
+					"currentStateEnteredDay": "2026-09-29",
+					"cycleTime": 7,
+					"workItemAge": 0,
+					"estimate": {
+						"value": 8,
+						"displayValue": "8",
+						"unit": "Points"
+					},
+					"tags": [],
+					"additionalFieldValues": [
+						{
+							"definitionId": 3012,
+							"value": "8"
+						}
+					],
+					"size": 0,
+					"owningUnitName": ""
+				}
+			],
+			"blackoutDays": [
+				5
+			]
+		},
+		"throughputFiltered": {
+			"total": 3,
+			"days": [
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": [
+						30121,
+						30122
+					]
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": [
+						30123
+					]
+				},
+				{
+					"itemIds": []
+				}
+			],
+			"items": [
+				{
+					"id": 30121,
+					"referenceId": "PAY-30121",
+					"name": "Pay by card",
+					"type": "Epic",
+					"state": "Done",
+					"stateCategory": "DONE",
+					"url": "https://tracker.example/PAY-30121",
+					"parentReferenceId": "PAY-1",
+					"isFeature": true,
+					"isBlocked": false,
+					"startedDate": "2026-09-18T08:00:00.000Z",
+					"closedDate": "2026-09-23T09:00:00.000Z",
+					"currentStateEnteredAt": "2026-09-23T09:00:00.000Z",
+					"startedDay": "2026-09-18",
+					"closedDay": "2026-09-23",
+					"currentStateEnteredDay": "2026-09-23",
+					"cycleTime": 6,
+					"workItemAge": 0,
+					"estimate": {
+						"value": 5,
+						"displayValue": "5",
+						"unit": "Points"
+					},
+					"tags": [
+						"checkout"
+					],
+					"additionalFieldValues": [
+						{
+							"definitionId": 3012,
+							"value": "5"
+						}
+					],
+					"size": 5,
+					"owningUnitName": "Payments"
+				},
+				{
+					"id": 30122,
+					"referenceId": "PAY-30122",
+					"name": "Card number is cut off",
+					"type": "Bug",
+					"state": "Done",
+					"stateCategory": "DONE",
+					"url": null,
+					"parentReferenceId": "PAY-1",
+					"isFeature": true,
+					"isBlocked": false,
+					"startedDate": "2026-09-22T08:00:00.000Z",
+					"closedDate": "2026-09-23T14:00:00.000Z",
+					"currentStateEnteredAt": "2026-09-23T14:00:00.000Z",
+					"startedDay": "2026-09-22",
+					"closedDay": "2026-09-23",
+					"currentStateEnteredDay": "2026-09-23",
+					"cycleTime": 2,
+					"workItemAge": 0,
+					"estimate": {
+						"value": null,
+						"displayValue": null,
+						"unit": "Points"
+					},
+					"tags": [],
+					"additionalFieldValues": [
+						{
+							"definitionId": 3012,
+							"value": null
+						}
+					],
+					"size": 6,
+					"owningUnitName": ""
+				},
+				{
+					"id": 30123,
+					"referenceId": "PAY-30123",
+					"name": "Refund a payment",
+					"type": "Epic",
+					"state": "Done",
+					"stateCategory": "DONE",
+					"url": "https://tracker.example/PAY-30123",
+					"parentReferenceId": "PAY-1",
+					"isFeature": true,
+					"isBlocked": false,
+					"startedDate": "2026-09-23T08:00:00.000Z",
+					"closedDate": "2026-09-28T22:30:00.000Z",
+					"currentStateEnteredAt": "2026-09-28T22:30:00.000Z",
+					"startedDay": "2026-09-23",
+					"closedDay": "2026-09-29",
+					"currentStateEnteredDay": "2026-09-29",
+					"cycleTime": 7,
+					"workItemAge": 0,
+					"estimate": {
+						"value": 8,
+						"displayValue": "8",
+						"unit": "Points"
+					},
+					"tags": [],
+					"additionalFieldValues": [
+						{
+							"definitionId": 3012,
+							"value": "8"
+						}
+					],
+					"size": 0,
+					"owningUnitName": ""
+				}
+			],
+			"blackoutDays": [
+				5
+			]
+		},
+		"throughputComparison": {
+			"total": 3,
+			"dailyAverage": 0.3,
+			"comparison": {
+				"direction": "UP",
+				"metricLabel": "Total Throughput",
+				"currentLabel": "2026-09-21 – 2026-09-30",
+				"currentValue": "3",
+				"previousLabel": "2026-09-11 – 2026-09-20",
+				"previousValue": "1",
+				"percentageDelta": "+200.0%",
+				"detailRows": null
+			}
+		},
+		"arrivals": {
+			"total": 3,
+			"days": [
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": [
+						30122
+					]
+				},
+				{
+					"itemIds": [
+						30123
+					]
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": [
+						30124
+					]
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				},
+				{
+					"itemIds": []
+				}
+			],
+			"items": [
+				{
+					"id": 30122,
+					"referenceId": "PAY-30122",
+					"name": "Card number is cut off",
+					"type": "Bug",
+					"state": "Done",
+					"stateCategory": "DONE",
+					"url": null,
+					"parentReferenceId": "PAY-1",
+					"isFeature": true,
+					"isBlocked": false,
+					"startedDate": "2026-09-22T08:00:00.000Z",
+					"closedDate": "2026-09-23T14:00:00.000Z",
+					"currentStateEnteredAt": "2026-09-23T14:00:00.000Z",
+					"startedDay": "2026-09-22",
+					"closedDay": "2026-09-23",
+					"currentStateEnteredDay": "2026-09-23",
+					"cycleTime": 2,
+					"workItemAge": 0,
+					"estimate": {
+						"value": null,
+						"displayValue": null,
+						"unit": "Points"
+					},
+					"tags": [],
+					"additionalFieldValues": [
+						{
+							"definitionId": 3012,
+							"value": null
+						}
+					],
+					"size": 6,
+					"owningUnitName": ""
+				},
+				{
+					"id": 30123,
+					"referenceId": "PAY-30123",
+					"name": "Refund a payment",
+					"type": "Epic",
+					"state": "Done",
+					"stateCategory": "DONE",
+					"url": "https://tracker.example/PAY-30123",
+					"parentReferenceId": "PAY-1",
+					"isFeature": true,
+					"isBlocked": false,
+					"startedDate": "2026-09-23T08:00:00.000Z",
+					"closedDate": "2026-09-28T22:30:00.000Z",
+					"currentStateEnteredAt": "2026-09-28T22:30:00.000Z",
+					"startedDay": "2026-09-23",
+					"closedDay": "2026-09-29",
+					"currentStateEnteredDay": "2026-09-29",
+					"cycleTime": 7,
+					"workItemAge": 0,
+					"estimate": {
+						"value": 8,
+						"displayValue": "8",
+						"unit": "Points"
+					},
+					"tags": [],
+					"additionalFieldValues": [
+						{
+							"definitionId": 3012,
+							"value": "8"
+						}
+					],
+					"size": 0,
+					"owningUnitName": ""
+				},
+				{
+					"id": 30124,
+					"referenceId": "PAY-30124",
+					"name": "Pay by invoice",
+					"type": "Epic",
+					"state": "In Progress",
+					"stateCategory": "DOING",
+					"url": "https://tracker.example/PAY-30124",
+					"parentReferenceId": "",
+					"isFeature": true,
+					"isBlocked": true,
+					"startedDate": "2026-09-25T07:00:00.000Z",
+					"closedDate": null,
+					"currentStateEnteredAt": "2026-09-25T07:00:00.000Z",
+					"startedDay": "2026-09-25",
+					"closedDay": null,
+					"currentStateEnteredDay": "2026-09-25",
+					"cycleTime": 0,
+					"workItemAge": 8,
+					"estimate": {
+						"value": 3,
+						"displayValue": "3",
+						"unit": "Points"
+					},
+					"tags": [
+						"blocked"
+					],
+					"additionalFieldValues": [
+						{
+							"definitionId": 3012,
+							"value": "3"
+						}
+					],
+					"size": 0,
+					"owningUnitName": ""
+				}
+			],
+			"blackoutDays": [
+				5
+			]
+		},
+		"arrivalsComparison": {
+			"total": 3,
+			"dailyAverage": 0.3,
+			"comparison": {
+				"direction": "UP",
+				"metricLabel": "Total Arrivals",
+				"currentLabel": "2026-09-21 – 2026-09-30",
+				"currentValue": "3",
+				"previousLabel": "2026-09-11 – 2026-09-20",
+				"previousValue": "2",
+				"percentageDelta": "+50.0%",
+				"detailRows": null
+			}
+		}
+	}
+}

@@ -20,6 +20,7 @@ import { Team } from "../../../models/Team/Team";
 import type { IWorkItem } from "../../../models/WorkItem";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
+import { BaseMetricsView } from "../../../tests/BaseMetricsViewOnService";
 import {
 	createHeldMetricsService,
 	type HeldMetricsService,
@@ -35,7 +36,11 @@ import {
 	columnsShown,
 	rowOrder,
 } from "../../../tests/WorkItemsDialogTestKit";
-import { BaseMetricsView } from "./BaseMetricsView";
+
+vi.mock(
+	"../../../services/Api/askGraphQl",
+	() => import("../../../tests/flowMetricsFromService"),
+);
 
 vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	useLicenseRestrictions: () => ({

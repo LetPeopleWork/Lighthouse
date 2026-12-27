@@ -1,5 +1,7 @@
+using HotChocolate.Execution.Configuration;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Background;
+using Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
@@ -23,6 +25,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
             serviceCollection.AddSingleton(ICycleTimeOutlierDefinition.Default);
             serviceCollection.AddScoped<IChartBlackoutDays, ChartBlackoutDays>();
             serviceCollection.AddScoped<IThroughputViewQuery, ThroughputViewQuery>();
+            serviceCollection.AddScoped<FlowItemReader>();
+            serviceCollection.AddScoped<MeasuredUnits>();
+            serviceCollection.AddScoped<ItemsPerDayReader>();
             serviceCollection.AddScoped<IOverTimeHistory, OverTimeHistory>();
             serviceCollection.AddScoped<LeafUnitBlockedHistory>();
             serviceCollection.AddScoped<UpperUnitBlockedHistory>();
@@ -64,5 +69,15 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
 
             return serviceCollection;
         }
+
+        public static IRequestExecutorBuilder AddFlowMetricsToSchema(this IRequestExecutorBuilder schema)
+            => schema
+                .AddType<FlowMetricsType>()
+                .AddType<ItemsPerDayType>()
+                .AddType<FlowItemType>()
+                .AddObjectType<FlowItemEstimate>(estimate => estimate.Name("ItemEstimate"))
+                .AddTypeExtension<UnitFlowMetricsField>()
+                .AddTypeExtension<ThroughputFields>()
+                .AddTypeExtension<ArrivalsFields>();
     }
 }

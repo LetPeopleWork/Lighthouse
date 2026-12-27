@@ -1,6 +1,6 @@
 import type React from "react";
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
-import type { EvaluatorCondition } from "../../../components/Common/Charts/ThroughputChart/evaluateCondition";
+import { parseForecastFilterConditions } from "../../../components/Common/Charts/ThroughputChart/forecastFilterConditions";
 import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { OpenToReader } from "../../../models/OpenToReader";
 import type { Team } from "../../../models/Team/Team";
@@ -10,22 +10,6 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { BaseMetricsView } from "../../Common/MetricsView/BaseMetricsView";
 import { useOwnerMetricsSettings } from "../../Common/MetricsView/useOwnerMetricsSettings";
-
-const parseForecastFilterConditions = (
-	json: string | null | undefined,
-): readonly EvaluatorCondition[] => {
-	if (!json || json.trim() === "") {
-		return [];
-	}
-	try {
-		const parsed = JSON.parse(json) as {
-			conditions?: EvaluatorCondition[];
-		};
-		return parsed.conditions ?? [];
-	} catch {
-		return [];
-	}
-};
 
 interface TeamMetricsViewProps {
 	team: Team;
@@ -95,6 +79,7 @@ const TeamMetricsView: React.FC<TeamMetricsViewProps> = ({ team }) => {
 	return (
 		<BaseMetricsView
 			entity={team}
+			level={TEAM_LEVEL}
 			metricsService={teamMetricsService}
 			title={workItemsTerm}
 			defaultDateRange={dateRange}

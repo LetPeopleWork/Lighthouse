@@ -50,6 +50,23 @@ namespace Lighthouse.Backend.Tests.API.DTO
             }
         }
 
+        [Test]
+        public void A_state_handed_over_without_a_day_is_shown_while_the_age_stays_that_of_today()
+        {
+            var workItem = AnItem(StateCategories.Doing, new DateTime(2026, 6, 9, 11, 0, 0, DateTimeKind.Utc));
+            var entered = new DateTime(2026, 6, 10, 11, 0, 0, DateTimeKind.Utc);
+
+            var dto = new WorkItemDto(workItem, ClockFarAhead, false, [], null, asOf: null, new StateAsOf("Released", StateCategories.Done, entered));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(dto.State, Is.EqualTo("Released"));
+                Assert.That(dto.StateCategory, Is.EqualTo(StateCategories.Done));
+                Assert.That(dto.CurrentStateEnteredAt, Is.EqualTo(entered));
+                Assert.That(dto.WorkItemAge, Is.EqualTo(11));
+            }
+        }
+
         private static WorkItem AnItem(StateCategories category, DateTime startedAt) => new()
         {
             Name = "Night Item",

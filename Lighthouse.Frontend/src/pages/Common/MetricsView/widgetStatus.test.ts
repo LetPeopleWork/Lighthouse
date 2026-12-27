@@ -133,7 +133,7 @@ describe("which widgets are behind the selected window", () => {
 			throughput: behindWithOldData,
 		};
 
-		expect(widgetStatusFor("arrivals", states, false)).toBe("loading");
+		expect(widgetStatusFor("stacked", states, false)).toBe("loading");
 	});
 
 	// Written out rather than read from the requirements table, so a request dropped from a chart's
@@ -145,10 +145,6 @@ describe("which widgets are behind the selected window", () => {
 		["sleRisk", "sleRisk"],
 		["totalWorkItemAge", "inProgressItems"],
 		["workItemAgePercentiles", "inProgressItems"],
-		["totalThroughput", "throughput"],
-		["totalThroughput", "arrivals"],
-		["totalArrivals", "arrivals"],
-		["totalArrivals", "throughput"],
 		["aging", "inProgressItems"],
 		["aging", "cycleTimePercentiles"],
 		["aging", "workItemAgePercentiles"],
@@ -300,27 +296,30 @@ describe("every request a chart waits on", () => {
 describe("whether a chart has an older picture to dim", () => {
 	it("has none on a first visit, before anything it shows has answered", () => {
 		expect(
-			widgetHasData("arrivals", {
+			widgetHasData("stacked", {
 				arrivals: neverAnswered,
 				throughput: neverAnswered,
+				wipOverTime: neverAnswered,
 			}),
 		).toBe(false);
 	});
 
 	it("has one once everything it shows has answered some window, even while it is behind again", () => {
 		expect(
-			widgetHasData("arrivals", {
+			widgetHasData("stacked", {
 				arrivals: behindWithOldData,
 				throughput: answered,
+				wipOverTime: answered,
 			}),
 		).toBe(true);
 	});
 
 	it("has none while any one of its inputs has never answered", () => {
 		expect(
-			widgetHasData("arrivals", {
+			widgetHasData("stacked", {
 				arrivals: answered,
 				throughput: neverAnswered,
+				wipOverTime: answered,
 			}),
 		).toBe(false);
 	});

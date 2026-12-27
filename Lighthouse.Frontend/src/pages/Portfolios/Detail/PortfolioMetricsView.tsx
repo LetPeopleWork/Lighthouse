@@ -50,6 +50,7 @@ const PortfolioMetricsView: React.FC<PortfolioMetricsViewProps> = ({
 			<ItemSizeWord.Provider value={words.sizedBy}>
 				<BaseMetricsView
 					entity={portfolio}
+					level={level}
 					metricsService={portfolioMetricsService}
 					title={words.itemPlural}
 					defaultDateRange={90}

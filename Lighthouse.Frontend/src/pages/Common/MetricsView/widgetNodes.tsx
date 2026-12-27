@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import BarRunChart from "../../../components/Common/Charts/BarRunChart";
 import BlockedItemsOverTimeChart from "../../../components/Common/Charts/BlockedItemsOverTimeChart";
 import CumulativeStateTimeChart from "../../../components/Common/Charts/CumulativeStateTimeChart";
 import CumulativeStateTimeItemPicker from "../../../components/Common/Charts/CumulativeStateTimeItemPicker";
@@ -14,7 +13,7 @@ import ProcessBehaviourChart, {
 	ProcessBehaviourChartType,
 } from "../../../components/Common/Charts/ProcessBehaviourChart";
 import StackedAreaChart from "../../../components/Common/Charts/StackedAreaChart";
-import type { EvaluatorCondition } from "../../../components/Common/Charts/ThroughputChart/evaluateCondition";
+import type { ForecastFilterCondition } from "../../../components/Common/Charts/ThroughputChart/forecastFilterConditions";
 import ThroughputChartFilterToggle from "../../../components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle";
 import TotalWorkItemAgeRunChart from "../../../components/Common/Charts/TotalWorkItemAgeRunChart";
 import TotalWorkItemAgeWidget from "../../../components/Common/Charts/TotalWorkItemAgeWidget";
@@ -38,11 +37,7 @@ import type { ICycleTimeOutliers } from "../../../models/Metrics/CycleTimeOutlie
 import type { IEstimationVsCycleTimeResponse } from "../../../models/Metrics/EstimationVsCycleTimeData";
 import type { IFeatureSizeEstimationResponse } from "../../../models/Metrics/FeatureSizeEstimationData";
 import type { IFlowEfficiencyInfo } from "../../../models/Metrics/FlowEfficiencyInfo";
-import type {
-	IArrivalsInfo,
-	IFeatureSizePercentilesInfo,
-	IThroughputInfo,
-} from "../../../models/Metrics/InfoWidgetData";
+import type { IFeatureSizePercentilesInfo } from "../../../models/Metrics/InfoWidgetData";
 import type { INamedCycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
 import type { ProcessBehaviourChartData } from "../../../models/Metrics/ProcessBehaviourChartData";
 import type { RunChartData } from "../../../models/Metrics/RunChartData";
@@ -66,9 +61,6 @@ import PredictabilityScoreDetailsWidget from "./PredictabilityScoreDetailsWidget
 import PredictabilityScoreOverviewWidget from "./PredictabilityScoreOverviewWidget";
 import SleRiskWidget from "./SleRiskWidget";
 import StaleOverviewWidget from "./StaleOverviewWidget";
-import ThroughputRunChartCard from "./ThroughputRunChartCard";
-import TotalArrivalsWidget from "./TotalArrivalsWidget";
-import TotalThroughputWidget from "./TotalThroughputWidget";
 import WipOverviewWidget from "./WipOverviewWidget";
 import WithinSleOverTimeWidget from "./WithinSleOverTimeWidget";
 import WithinSleWidget from "./WithinSleWidget";
@@ -116,7 +108,7 @@ type PbcNodesCtx = {
 	getTerm: (key: string) => string;
 	isPremium: boolean;
 	hasForecastFilter: boolean;
-	forecastFilterConditions: readonly EvaluatorCondition[];
+	forecastFilterConditions: readonly ForecastFilterCondition[];
 	setThroughputPbcView: (view: "raw" | "filtered") => void;
 };
 
@@ -214,17 +206,9 @@ function buildOverviewScoreNodes(ctx: {
 }
 
 function buildInfoNodes(ctx: {
-	throughputInfo: IThroughputInfo | null;
-	arrivalsInfo: IArrivalsInfo | null;
 	featureSizePercentilesInfo: IFeatureSizePercentilesInfo | null;
 }): Record<string, ReactNode | null> {
 	return {
-		totalThroughput: ctx.throughputInfo ? (
-			<TotalThroughputWidget data={ctx.throughputInfo} />
-		) : null,
-		totalArrivals: ctx.arrivalsInfo ? (
-			<TotalArrivalsWidget data={ctx.arrivalsInfo} />
-		) : null,
 		featureSizePercentiles: ctx.featureSizePercentilesInfo ? (
 			<FeatureSizePercentilesWidget data={ctx.featureSizePercentilesInfo} />
 		) : null,
@@ -290,13 +274,11 @@ export function buildWidgetNodes(ctx: {
 	featureSizePbcData: ProcessBehaviourChartData | null;
 	arrivalsData: RunChartData | null;
 	arrivalsPbcData: ProcessBehaviourChartData | null;
-	throughputInfo: IThroughputInfo | null;
-	arrivalsInfo: IArrivalsInfo | null;
 	featureSizePercentilesInfo: IFeatureSizePercentilesInfo | null;
 	loadBalanceData: LoadBalanceMatrixData;
 	isPremium: boolean;
 	hasForecastFilter: boolean;
-	forecastFilterConditions: readonly EvaluatorCondition[];
+	forecastFilterConditions: readonly ForecastFilterCondition[];
 	cumulativeStateTime: ICumulativeStateTimeResponse | null;
 	displayedCumulativeStateTime: ICumulativeStateTimeResponse | null;
 	cumulativeScopeDefinitionId: number | null;
@@ -373,18 +355,6 @@ export function buildWidgetNodes(ctx: {
 				percentileValues={ctx.workItemAgePercentilesValues}
 			/>
 		),
-		throughput: ctx.throughputData ? (
-			<ThroughputRunChartCard
-				owner={filteredViewOwner}
-				metricsService={ctx.metricsService}
-				startDate={ctx.startDate}
-				endDate={ctx.endDate}
-				rawData={ctx.throughputData}
-				title={`${ctx.title} Completed`}
-				isPremium={ctx.isPremium}
-				hasForecastFilter={ctx.hasForecastFilter}
-			/>
-		) : null,
 		cycleScatter: (
 			<CycleTimeScatterPlotChart
 				cycleTimeDataPoints={ctx.cycleTimeData}
@@ -487,16 +457,6 @@ export function buildWidgetNodes(ctx: {
 				ownerKind={ctx.ownerType}
 			/>
 		),
-		arrivals: ctx.arrivalsData ? (
-			<BarRunChart
-				title={`${ctx.title} Started`}
-				startDate={ctx.startDate}
-				chartData={ctx.arrivalsData}
-				displayTotal={true}
-				dialogContext="arrivals"
-				ownerKind={ctx.ownerType}
-			/>
-		) : null,
 		blockedCountHistory: (
 			<BlockedItemsOverTimeChart
 				snapshots={ctx.blockedCountHistory}

@@ -150,6 +150,12 @@ namespace Lighthouse.Backend.Tests.Architecture
         // Each implementation file declares exactly one type, named like the file.
         private static readonly string[] Implementations =
         [
+            "FlowItem",
+            "FlowItemEstimate",
+            "FlowItemReader",
+            "ItemsPerDay",
+            "ItemsPerDayReader",
+            "MeasuredUnits",
             "NamedCycleTimeItem`1",
             "CycleTimeItemSource`1",
             "ResolvedBaseline",

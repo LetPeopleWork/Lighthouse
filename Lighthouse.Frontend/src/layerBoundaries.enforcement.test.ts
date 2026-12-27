@@ -27,8 +27,6 @@ const ALLOWED_LEAKS = [
 	"src/components/Common/Team/RefinementBandSettings.tsx → src/pages/Teams/Detail/Refinement/InfoTooltip.tsx",
 	"src/components/Common/Team/RefinementBandSettings.tsx → src/pages/Teams/Detail/Refinement/needWording.ts",
 	"src/hooks/useCreateWizard.ts → src/components/DataRetrievalWizards/index.ts",
-	"src/hooks/useMetricsData.ts → src/pages/Common/MetricsView/categoryMetadata.ts",
-	"src/hooks/useMetricsData.ts → src/pages/Common/MetricsView/widgetStatus.ts",
 	"src/hooks/useRuleRowDraft.ts → src/components/Common/DeliveryRuleBuilder/types.ts",
 	"src/hooks/useUsageDataConsent.tsx → src/components/UsageData/UsageDataIndicator.tsx",
 	"src/models/Metrics/InfoWidgetData.ts → src/pages/Common/MetricsView/trendTypes.ts",
@@ -220,7 +218,7 @@ describe("the frontend layers", () => {
 			});
 		});
 
-		it("lets the frontend cross its layers only in the eighteen listed places, and in all of them", () => {
+		it("lets the frontend cross its layers only in the sixteen listed places, and in all of them", () => {
 			const drift = compareWithAllowList(
 				leaksToday,
 				[...ALLOWED_LEAKS].sort(bySortOrder),

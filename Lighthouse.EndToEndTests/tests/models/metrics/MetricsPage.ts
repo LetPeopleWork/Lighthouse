@@ -573,12 +573,22 @@ export class MetricsDateRange {
 	async holdAnswersForWindowStarting(
 		start: Date,
 	): Promise<() => Promise<void>> {
-		const startParam = `startDate=${formatLocalDate(start)}`;
+		const startDay = formatLocalDate(start);
 		const heldBack: Route[] = [];
 		let released = false;
-		const isForThatWindow = (url: URL) =>
-			url.pathname.includes("/metrics/") && url.search.includes(startParam);
+		const asksForMetrics = (url: URL) =>
+			url.pathname.endsWith("/api/graphql") ||
+			(url.pathname.includes("/metrics/") &&
+				url.search.includes(`startDate=${startDay}`));
+		// Every GraphQL question goes to one address, so only what it carries names its window.
+		const isForThatWindow = (request: Request) =>
+			!request.url().endsWith("/api/graphql") ||
+			request.postDataJSON()?.variables?.from === startDay;
 		const holdBack = async (route: Route) => {
+			if (!isForThatWindow(route.request())) {
+				await route.fallback();
+				return;
+			}
 			if (released) {
 				await route.continue();
 				return;
@@ -586,12 +596,12 @@ export class MetricsDateRange {
 			heldBack.push(route);
 		};
 
-		await this.page.route(isForThatWindow, holdBack);
+		await this.page.route(asksForMetrics, holdBack);
 
 		return async () => {
 			released = true;
 			await Promise.all(heldBack.map((route) => route.continue()));
-			await this.page.unroute(isForThatWindow, holdBack);
+			await this.page.unroute(asksForMetrics, holdBack);
 		};
 	}
 

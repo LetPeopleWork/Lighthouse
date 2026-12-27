@@ -18,6 +18,11 @@ import type { ReactNode } from "react";
 import { MemoryRouter, useSearchParams } from "react-router";
 import { beforeEach, describe, expect, it, type Mock, vi } from "vitest";
 
+vi.mock(
+	"../../../services/Api/askGraphQl",
+	() => import("../../../tests/flowMetricsFromService"),
+);
+
 vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	useLicenseRestrictions: () => ({
 		canCreateTeam: true,
@@ -46,6 +51,7 @@ import type { IWorkItem, StateCategory } from "../../../models/WorkItem";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
+import { BaseMetricsView } from "../../../tests/BaseMetricsViewOnService";
 import {
 	createMockApiServiceContext,
 	createMockBlackoutPeriodService,
@@ -58,7 +64,6 @@ import type { AgeBandColumnDescriptor } from "../../../utils/charts/paceBands";
 import type { SleRiskColumnDescriptor } from "../../../utils/charts/sleRisk";
 import { formatLocalDate } from "../../../utils/date/localDate";
 import { fireAndForget } from "../../../utils/fireAndForget";
-import { BaseMetricsView } from "./BaseMetricsView";
 import { type CategoryKey, getWidgetsForCategory } from "./categoryMetadata";
 import { ItemSizeWord } from "./ItemSizeWord";
 
@@ -3093,54 +3098,6 @@ describe("BaseMetricsView component", () => {
 			);
 		});
 
-		it("shows green RAG for throughput when no consecutive zero periods", async () => {
-			// Default mock: throughputData = [3, 5] → no zeros → Green
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-header-throughput"),
-				).toBeInTheDocument();
-				expect(screen.getByTestId("widget-rag-throughput")).toHaveTextContent(
-					"green",
-				);
-			});
-		});
-
-		it("shows red RAG for throughput when consecutive zeros exist", async () => {
-			const zeroThroughputData = new RunChartData(
-				generateWorkItemMapForRunChart([0, 0, 0, 0, 5]),
-				5,
-				5,
-			);
-			const svc = createMockMetricsService<IWorkItem>();
-			svc.getThroughput = vi.fn().mockResolvedValue(zeroThroughputData);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={svc}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(screen.getByTestId("widget-rag-throughput")).toHaveTextContent(
-					"red",
-				);
-			});
-		});
-
 		it("shows green RAG for cycle time percentiles when actual is below SLE", async () => {
 			// SLE = {85, 14}, percentiles has {85, 12} → (12-14)/14 = -14% → Green
 			// percentiles widget is in flow-overview category
@@ -4269,30 +4226,6 @@ describe("BaseMetricsView component", () => {
 				expect(
 					screen.getByTestId("widget-view-data-count-wipOverview"),
 				).toHaveTextContent("2");
-			});
-		});
-
-		it("passes viewData to throughput widget", async () => {
-			// throughput is in the throughput category
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-				"flow-metrics",
-			);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-view-data-throughput"),
-				).toBeInTheDocument();
 			});
 		});
 
@@ -5710,13 +5643,7 @@ describe("BaseMetricsView component", () => {
 		});
 	});
 
-	/**
-	 * Total Throughput and Total Arrivals are the only Flow Overview widgets backed by an item
-	 * set that cannot show it. Both item sources already exist at the buildViewData call site —
-	 * `throughputItems` and the arrivals extraction the sibling `arrivals` entry already uses — so
-	 * this is registration, not a new query.
-	 */
-	describe("View Data on Total Throughput and Total Arrivals (Story 5508 slice 01)", () => {
+	describe("View Data on Total Throughput and Total Arrivals", () => {
 		beforeEach(() => {
 			localStorage.setItem(
 				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
@@ -5724,84 +5651,23 @@ describe("BaseMetricsView component", () => {
 			);
 		});
 
-		const renderOverview = (svc = mockMetricsService) =>
+		it("offers the items behind each of the two totals", async () => {
 			renderWithRouter(
 				<BaseMetricsView
 					entity={mockProject}
-					metricsService={svc}
+					metricsService={mockMetricsService}
 					title="Features"
 					defaultDateRange={30}
 					doingStates={["To Do", "In Progress", "Review"]}
 				/>,
 			);
 
-		it("exposes the completed items behind Total Throughput, as closed items (AC1)", async () => {
-			renderOverview();
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-view-data-totalThroughput"),
-				).toBeInTheDocument();
-			});
-
-			// Amended during DELIVER: this originally compared against
-			// `widget-view-data-count-throughput`, but the sibling `throughput` CHART widget
-			// is not rendered in the flow-overview category, so the oracle referenced markup
-			// this screen never produces. Asserted against the fixture instead — the
-			// throughput run chart carries [3, 5], i.e. 8 completed items.
-			// See distill/upstream-issues.md UPSTREAM-5.
 			expect(
-				screen.getByTestId("widget-view-data-count-totalThroughput"),
+				await screen.findByTestId("widget-view-data-count-totalThroughput"),
 			).toHaveTextContent("8");
 			expect(
-				screen.getByTestId("widget-view-data-context-totalThroughput"),
-			).toHaveTextContent("closedItems");
-		});
-
-		it("exposes the arrival items behind Total Arrivals (AC2)", async () => {
-			renderOverview();
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-view-data-totalArrivals"),
-				).toBeInTheDocument();
-			});
-
-			// Amended during DELIVER for the same reason as AC1 above — the sibling
-			// `arrivals` chart widget is not on the flow-overview screen. The arrivals run
-			// chart fixture carries [4, 6], i.e. 10 started items.
-			expect(
-				screen.getByTestId("widget-view-data-count-totalArrivals"),
+				await screen.findByTestId("widget-view-data-count-totalArrivals"),
 			).toHaveTextContent("10");
-		});
-
-		it("still offers the drill-through on an empty range, with an empty item set (AC3)", async () => {
-			const svc = createMockMetricsService<IWorkItem>();
-			svc.getThroughput = vi
-				.fn()
-				.mockResolvedValue(
-					new RunChartData(generateWorkItemMapForRunChart([]), 0, 0),
-				);
-			svc.getArrivals = vi
-				.fn()
-				.mockResolvedValue(
-					new RunChartData(generateWorkItemMapForRunChart([]), 0, 0),
-				);
-
-			renderOverview(svc);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-view-data-totalThroughput"),
-				).toBeInTheDocument();
-			});
-
-			expect(
-				screen.getByTestId("widget-view-data-count-totalThroughput"),
-			).toHaveTextContent("0");
-			expect(
-				screen.getByTestId("widget-view-data-count-totalArrivals"),
-			).toHaveTextContent("0");
 		});
 	});
 

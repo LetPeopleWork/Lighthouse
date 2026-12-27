@@ -1,0 +1,58 @@
+{
+  "allowed-slow-classes": [
+    "Tests.Acceptance.FlowMetricsOverGraphQl"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/FlowMetrics/Adapters/GraphQl/ArrivalsFields.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/FlowItemType.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/FlowMetricsOfRange.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/FlowMetricsType.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/ItemsPerDayType.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/MetricComparison.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/MetricTotal.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/StateCategory.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/ThroughputFields.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/ThroughputViewChoice.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/TrendDirection.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/UnitFlowMetricsField.cs",
+      "**/Modules/FlowMetrics/Application/FlowItem.cs",
+      "**/Modules/FlowMetrics/Application/FlowItemEstimate.cs",
+      "**/Modules/FlowMetrics/Application/FlowItemReader.cs",
+      "**/Modules/FlowMetrics/Application/ItemsPerDay.cs",
+      "**/Modules/FlowMetrics/Application/ItemsPerDayReader.cs",
+      "**/Modules/FlowMetrics/Application/MeasuredUnits.cs",
+      "**/Modules/FlowMetrics/FlowMetricsModule.cs",
+      "**/Platform/Host/BreachSafeResponseCompressionProvider.cs",
+      "**/Platform/Host/GraphQlAnswerCompression.cs",
+      "**/Platform/Host/GraphQlEndpoint.cs",
+      "**/API/DTO/PortfolioRunChartWorkItemDto.cs",
+      "**/API/DTO/RunChartDataDto.cs",
+      "**/API/DTO/RunChartWorkItemDto.cs",
+      "**/API/DTO/WorkItemDto.cs",
+      "**/API/DTO/WorkItemEstimateDto.cs",
+      "**/API/PortfolioMetricsController.cs",
+      "**/API/TeamMetricsController.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Tests.Acceptance.FlowMetricsOverGraphQl|FullyQualifiedName~.CommittedGraphQlSchemaTest|FullyQualifiedName~.FlowItemReaderTest|FullyQualifiedName~.ItemsPerDayReaderTest|FullyQualifiedName~.MeasuredUnitsTest|FullyQualifiedName~.WordsOfTheSchemaTest|FullyQualifiedName~.GraphQlAnswerCompressionTest|FullyQualifiedName~.BreachSafeResponseCompressionProviderTest|FullyQualifiedName~.RunChartPayloadContractDtoTest|FullyQualifiedName~.WorkItemDtoTests|FullyQualifiedName~.WorkItemEstimateDtoTest|FullyQualifiedName~.TeamMetricsControllerTest|FullyQualifiedName~.PortfolioMetricsControllerTests|FullyQualifiedName~.UnitMetricsRequestValidationTest|FullyQualifiedName~.UnitMetricsRouteHandOnTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

@@ -52,6 +52,14 @@ describe("ThroughputChartFilterToggle", () => {
 		expect(toggle).not.toBeChecked();
 	});
 
+	it("shows the choice of the chart that keeps it", () => {
+		render(
+			<ThroughputChartFilterToggle {...getToggleProps({ filtered: true })} />,
+		);
+
+		expect(screen.getByLabelText(/use filtered throughput/i)).toBeChecked();
+	});
+
 	it("emits onChange(true) the first time the user flips the Switch on", async () => {
 		const user = userEvent.setup();
 		const onChange = vi.fn();

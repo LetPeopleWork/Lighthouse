@@ -45,9 +45,21 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.TryAddScoped<IWorkOnFeatures, WorkOnFeatures>();
             services.TryAddScoped<ILeafUnitCreatedItems, LeafUnitCreatedItems>();
             services.TryAddScoped<ILeafUnitThroughputMetrics, LeafUnitThroughputMetrics>();
+            services.TryAddScoped<IBlockedItemService, BlockedItemService>();
+            services.AddTheItemsPerDayOfAUnit();
 
             AddTheItemsAndTheCalendar(services);
             AddTheAnswersOfForecasting(services);
+
+            return services;
+        }
+
+        /// <summary>What answers the items per day of a unit, for a scenario that asks a metrics controller.</summary>
+        public static IServiceCollection AddTheItemsPerDayOfAUnit(this IServiceCollection services)
+        {
+            services.TryAddScoped<FlowItemReader>();
+            services.TryAddScoped<MeasuredUnits>();
+            services.TryAddScoped<ItemsPerDayReader>();
 
             return services;
         }

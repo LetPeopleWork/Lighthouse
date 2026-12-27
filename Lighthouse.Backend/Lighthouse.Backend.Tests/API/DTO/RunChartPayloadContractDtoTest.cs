@@ -1,7 +1,10 @@
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Tests.TestHelpers;
+using Moq;
 
 namespace Lighthouse.Backend.Tests.API.DTO
 {
@@ -22,7 +25,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 StateCategory = StateCategories.Doing,
             };
 
-            var subject = new PortfolioRunChartWorkItemDto(workItem, new FakeLighthouseClock(DateTimeOffset.UtcNow), false);
+            var subject = new PortfolioRunChartWorkItemDto(FlowItem.Of(workItem, new FakeLighthouseClock(DateTimeOffset.UtcNow)));
 
             using (Assert.EnterMultipleScope())
             {
@@ -37,7 +40,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var team = new Team { Id = 1, Name = "Payments" };
             var feature = new Feature(team, 2) { Id = 7, Name = "A Feature", OwningTeam = "Payments" };
 
-            var subject = new PortfolioRunChartWorkItemDto(feature, new FakeLighthouseClock(DateTimeOffset.UtcNow), false);
+            var subject = new PortfolioRunChartWorkItemDto(FlowItem.Of(feature, new FakeLighthouseClock(DateTimeOffset.UtcNow)));
 
             using (Assert.EnterMultipleScope())
             {
@@ -51,7 +54,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var workItem = new WorkItem { Id = 5, Name = "Item", Tags = ["urgent"], AdditionalFieldValues = { [3] = "Yes" } };
 
-            var subject = new RunChartWorkItemDto(workItem, new FakeLighthouseClock(DateTimeOffset.UtcNow), false);
+            var subject = new RunChartWorkItemDto(FlowItem.Of(workItem, new FakeLighthouseClock(DateTimeOffset.UtcNow)));
 
             using (Assert.EnterMultipleScope())
             {
@@ -60,26 +63,10 @@ namespace Lighthouse.Backend.Tests.API.DTO
             }
         }
 
-        [TestCase(StateCategories.Doing, 11)]
-        [TestCase(StateCategories.Done, 0)]
-        public void Only_an_item_still_open_is_aged_as_of_the_day_asked_about(StateCategories category, int expectedAge)
-        {
-            var clock = new FakeLighthouseClock(new DateTimeOffset(2026, 3, 30, 9, 0, 0, TimeSpan.Zero));
-            var workItem = new WorkItem { Id = 5, Name = "Item", StateCategory = category, StartedDate = new DateTime(2026, 3, 1, 9, 0, 0, DateTimeKind.Utc) };
-
-            var subject = new RunChartWorkItemDto(workItem, clock, false, new DateTime(2026, 3, 11, 9, 0, 0, DateTimeKind.Utc));
-
-            Assert.That(subject.WorkItemAge, Is.EqualTo(expectedAge));
-        }
-
         [Test]
         public void Each_item_of_each_day_is_sent_with_its_type_so_the_reader_can_filter_it()
         {
-            var data = RunChartDataDto<RunChartWorkItemDto>.From(
-                new Throughput([[new WorkItemBase { Id = 1, Type = "Bug" }, new WorkItemBase { Id = 2, Type = "Story" }], [new WorkItemBase { Id = 3, Type = "Chore" }]]),
-                [],
-                _ => false,
-                (item, blocked) => new RunChartWorkItemDto(item, new FakeLighthouseClock(new DateTimeOffset(2026, 3, 11, 9, 0, 0, TimeSpan.Zero)), blocked));
+            var data = RunChartOf(Mock.Of<IBlockedItemService>(), [[new WorkItem { Id = 1, Type = "Bug" }, new WorkItem { Id = 2, Type = "Story" }], [new WorkItem { Id = 3, Type = "Chore" }]]);
 
             var days = System.Text.Json.JsonSerializer.SerializeToElement(data, System.Text.Json.JsonSerializerOptions.Web).GetProperty("workItemsPerUnitOfTime");
 
@@ -91,15 +78,14 @@ namespace Lighthouse.Backend.Tests.API.DTO
         [Test]
         public void An_item_open_on_several_days_is_asked_about_once_and_keeps_the_day_order_of_the_throughput()
         {
-            var first = new WorkItemBase { Id = 1 };
-            var second = new WorkItemBase { Id = 2 };
+            var first = new WorkItem { Id = 1 };
+            var second = new WorkItem { Id = 2 };
             var asked = new List<int>();
+            var blockedItemService = new Mock<IBlockedItemService>();
+            blockedItemService.Setup(service => service.IsBlocked(It.IsAny<WorkItem>(), It.IsAny<Team>()))
+                .Returns((WorkItem item, Team _) => { asked.Add(item.Id); return item.Id == 1; });
 
-            var data = RunChartDataDto<RunChartWorkItemDto>.From(
-                new Throughput([[first, second], [first]]),
-                [],
-                item => { asked.Add(item.Id); return item.Id == 1; },
-                (item, blocked) => new RunChartWorkItemDto(item, new FakeLighthouseClock(DateTimeOffset.UtcNow), blocked));
+            var data = RunChartOf(blockedItemService.Object, [[first, second], [first]]);
 
             using (Assert.EnterMultipleScope())
             {
@@ -108,6 +94,16 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 Assert.That(data.WorkItemsPerUnitOfTime[0].Select(item => (item.Id, item.IsBlocked)), Is.EqualTo(new[] { (1, true), (2, false) }));
                 Assert.That(data.WorkItemsPerUnitOfTime[1].Select(item => (item.Id, item.IsBlocked)), Is.EqualTo(new[] { (1, true) }));
             }
+        }
+
+        private static RunChartDataDto<RunChartWorkItemDto> RunChartOf(IBlockedItemService blockedItemService, WorkItemBase[][] itemsPerDay)
+        {
+            var reader = new FlowItemReader(blockedItemService, new FakeLighthouseClock(new DateTimeOffset(2026, 3, 11, 9, 0, 0, TimeSpan.Zero)));
+            var rows = reader.Rows(new Team { Id = 1 }.OnAConnectionWithoutDefaults(), itemsPerDay.SelectMany(items => items));
+
+            return RunChartDataDto<RunChartWorkItemDto>.Of(
+                ItemsPerDay.Of(rows, [.. itemsPerDay.Select(items => items.Select(item => item.Id).ToList())], []),
+                row => new RunChartWorkItemDto(row));
         }
     }
 }

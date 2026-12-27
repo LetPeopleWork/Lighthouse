@@ -111,6 +111,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         // carry Access's declaration of who may read a field, so every module that adds a field to the schema adds its type here.
         private static readonly string[] OtherOutsideTypesReachingTheApplication =
         [
+            "Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl.UnitFlowMetricsField",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.UnitQuery",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.UnitType",
             "Lighthouse.Backend.Modules.Reports.Adapters.GraphQl.BulkReportChangeFields",
