@@ -76,6 +76,33 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
             Assert.That(File.Exists(SealedPath), Is.False, "A file that is only half written would look like a backup.");
         }
 
+        [Test]
+        [Platform("Linux", Reason = "Only Linux has a device that refuses every write as a full disk does.")]
+        public void Write_DiskFullWhenTheLastBytesAreWritten_LeavesNoSealedFile()
+        {
+            GivenADiskThatIsFullAt(SealedPath);
+            using var content = new MemoryStream([1, 2, 3]);
+
+            Assert.Throws<IOException>(() => SealedBackupFile.Write(content, SealedPath, Password));
+
+            Assert.That(Path.Exists(SealedPath), Is.False, "The last bytes are written when the file is closed. If that fails, the file is only half written.");
+        }
+
+        [Test]
+        [Platform("Linux", Reason = "Only Linux has a device that refuses every write as a full disk does.")]
+        public void Open_DiskFullWhenTheLastBytesAreWritten_LeavesNoArchive()
+        {
+            File.WriteAllBytes(SealedPath, ReferenceBackupFile.Write([1, 2, 3], Password));
+            GivenADiskThatIsFullAt(ArchivePath);
+
+            Assert.Throws<IOException>(() => SealedBackupFile.Open(SealedPath, ArchivePath, Password));
+
+            Assert.That(Path.Exists(ArchivePath), Is.False, "The last bytes are written when the archive is closed. If that fails, the archive is not whole.");
+        }
+
+        // Deleting the path removes only the link, never the device.
+        private static void GivenADiskThatIsFullAt(string path) => File.CreateSymbolicLink(path, "/dev/full");
+
         private void ThenTheFileIsRefusedAndLeavesNoArchive(byte[] file, string password, BackupOpening expected)
         {
             File.WriteAllBytes(SealedPath, file);

@@ -688,6 +688,70 @@ namespace Lighthouse.Backend.Tests.Platform.DatabaseManagement
             Assert.That(thrown.Message, Is.EqualTo($"Backup artifact for operation {backup.OperationId} not found."));
         }
 
+        [Test]
+        public async Task CreateBackup_KeepsThePlainZipInTheWorkingFolder()
+        {
+            var contentFolder = GivenAProviderThatWritesItsFileAndThen(_ => { });
+            var zipsSeen = new List<string>();
+            loggerMock.Setup(logger => logger.Log(
+                    It.IsAny<LogLevel>(),
+                    It.IsAny<EventId>(),
+                    It.IsAny<It.IsAnyType>(),
+                    It.IsAny<Exception?>(),
+                    It.IsAny<Func<It.IsAnyType, Exception?, string>>()))
+                .Callback(() => zipsSeen.AddRange(ZipsBeside(contentFolder())));
+
+            await subject.CreateBackup(Password);
+
+            Assert.That(zipsSeen, Is.Not.Empty,
+                "The zip that is not encrypted yet was not in the working folder. Anywhere else other accounts can read it, and it stays behind when the backup fails.");
+        }
+
+        [Test]
+        public async Task RestoreBackup_KeepsTheOpenedZipInTheWorkingFolder()
+        {
+            using var upload = new UploadThatWatchesForAZip(ReferenceBackupFile.Write(ZipWithEntry("lighthouse.db"), Password));
+
+            var status = await subject.RestoreBackup(upload, Password);
+
+            Assert.That(status.State, Is.EqualTo(DatabaseOperationState.Completed), status.FailureReason);
+            Assert.That(async () => await upload.ZipCreatedInTheWorkingFolder.WaitAsync(TimeSpan.FromSeconds(10)), Throws.Nothing,
+                "The decrypted zip was not made in the working folder. Anywhere else other accounts can read it, and it stays behind when the restore fails.");
+        }
+
+        private static string[] ZipsBeside(string contentFolder)
+        {
+            var workingFolder = Path.GetDirectoryName(contentFolder);
+
+            return Directory.Exists(workingFolder) ? Directory.GetFiles(workingFolder, "*.zip") : [];
+        }
+
+        // The product deletes the opened zip before it calls anybody, so only watching the folder shows that it was there.
+        // The folder's name is known from the file the upload is copied into.
+        private sealed class UploadThatWatchesForAZip(byte[] file) : MemoryStream(file)
+        {
+            private readonly TaskCompletionSource zipCreated = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            private FileSystemWatcher? watcher;
+
+            public Task ZipCreatedInTheWorkingFolder => zipCreated.Task;
+
+            public override Task CopyToAsync(Stream destination, int bufferSize, CancellationToken cancellationToken)
+            {
+                watcher = new FileSystemWatcher(Path.GetDirectoryName(((FileStream)destination).Name)!, "*.zip");
+                watcher.Created += (_, _) => zipCreated.TrySetResult();
+                watcher.EnableRaisingEvents = true;
+
+                return base.CopyToAsync(destination, bufferSize, cancellationToken);
+            }
+
+            protected override void Dispose(bool disposing)
+            {
+                watcher?.Dispose();
+                base.Dispose(disposing);
+            }
+        }
+
         private Func<string> GivenAProviderThatWritesItsFileAndThen(Action<string> next)
         {
             var contentFolder = string.Empty;

@@ -8,13 +8,7 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
 
             try
             {
-                using var sealedFile = File.Create(sealedPath);
-                var header = BackupHeader.WithANewSalt();
-                var keys = BackupKeys.Derive(header, password);
-                sealedFile.Write(header.ClosedWith(keys.TagFor(header)));
-
-                using var segments = new SealedSegments(keys.ContentKey);
-                segments.Seal(content, sealedFile);
+                SealInto(sealedPath, content, password);
                 isComplete = true;
             }
             finally
@@ -53,9 +47,7 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
 
             try
             {
-                using var archive = File.Create(archivePath);
-                using var segments = new SealedSegments(keys.ContentKey);
-                opening = segments.Open(sealedContent, archive);
+                opening = OpenInto(archivePath, sealedContent, keys);
             }
             finally
             {
@@ -63,6 +55,27 @@ namespace Lighthouse.Backend.Platform.DatabaseManagement
             }
 
             return opening;
+        }
+
+        // Closing a file writes its last bytes and can still fail, so SealInto and OpenInto return only after it is closed.
+        private static void SealInto(string sealedPath, Stream content, string password)
+        {
+            var header = BackupHeader.WithANewSalt();
+            var keys = BackupKeys.Derive(header, password);
+
+            using var sealedFile = File.Create(sealedPath);
+            sealedFile.Write(header.ClosedWith(keys.TagFor(header)));
+
+            using var segments = new SealedSegments(keys.ContentKey);
+            segments.Seal(content, sealedFile);
+        }
+
+        private static BackupOpening OpenInto(string archivePath, FileStream sealedContent, BackupKeys keys)
+        {
+            using var archive = File.Create(archivePath);
+            using var segments = new SealedSegments(keys.ContentKey);
+
+            return segments.Open(sealedContent, archive);
         }
 
         private static byte[] StartOf(FileStream file)
