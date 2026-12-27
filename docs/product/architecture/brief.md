@@ -4385,7 +4385,7 @@ viewer, and the sign-out control would strand the frame. No frontend change ship
 ### Reuse Analysis
 
 Fourteen rows in the feature workspace; the headline is how much is REUSE AS-IS. The RBAC guard path,
-`IApiKeyService`, `AuthModeResolver`, ADR-004's per-key intersection and the expand-only migration
+`IApiKeyManagement`, `IApiKeyCheck`, `AuthModeResolver`, ADR-004's per-key intersection and the expand-only migration
 guard are all consumed unmodified. Three EXTENDs: `ApiKeyAuthenticationHandler` (extract the pure
 claims factory), `SmartAuthSchemeSelector` (one branch for the embed cookie), rate-limiting policies
 (one more named policy).
@@ -5551,7 +5551,7 @@ Component Decomposition*. The headline:
   Justified because the product has never had a wire format, a key ring, a custody concept, a key-state
   surface or a secret traversal — a search over the backend for `envelope`, `keyring`, `KeyId`,
   `custody` and `re-encrypt` returns nothing.
-- **NO CHANGE** — `ApiKeyService`, `EmbedSessionTokenService`. Hashed verifiers, correct as they are.
+- **NO CHANGE** — `ApiKeyManagement`, `ApiKeyCheck`, `EmbedSessionTokenService`. Hashed verifiers, correct as they are.
 
 ### Driving / Driven Ports
 
