@@ -341,3 +341,34 @@ Wins over what stands above.
 - The other slow backend classes of the list still start a host and stay planned for the slice named there.
 
 The two nwdes features are `story-6963-a-flow-metrics-on-graphql` (A1 to A4, there S1 to S4) and `story-6963-b-flow-metrics-on-graphql` (B1 to B3).
+
+### Design record of part A (2026-12-27)
+
+`architecture.md` of `story-6963-a-flow-metrics-on-graphql`. All of D1 to D11 are kept, apart from the open question below.
+
+**Open for the maintainer, needed before S2 (A2) is built:**
+
+| # | Question | Accepted design | Proposal of the design record |
+|---|---|---|---|
+| O1 | Where does the rule live that hides the names of units a reader may not know? | D8: it moves into Flow metrics, with the rest of the row logic | It stays in the API and is asked through a port of Forecasting, `IOutlookForReader`. About 40 files use the rule, and no row of Flow metrics needs it; only the forecast on a Feature does |
+
+Until the maintainer answers, D8 stands as accepted.
+
+**Choices of the design record** (engineering, open to revision)
+
+| # | Choice | Why |
+|---|---|---|
+| X1 | `flowMetricsOn(day)` starts in A2, not in A1 | A GraphQL type cannot be empty, and A1 has no metric of a single day |
+| X2 | The reads get `retryOnMount: false` beside `refetchOnMount: false` | Otherwise a failed read is asked again on every change of category |
+| X3 | Load balance gets no field of its own | It is built from the WIP, age and process behaviour reads |
+| X4 | An unknown named Cycle Time answers `not-found`, a wrong horizon of the history `invalid-request` | The same refusals as REST, in the words of D2 |
+| X5 | The oracle of A1 makes one edit to `GraphQlAtThePortTest.cs`: it registers the module and opens the seed to other fixtures | Later slices then leave that file alone |
+| X6 | New edge Access to Forecasting, contracts only, in A2 | The forecast on a row names units, so it has to know who asks. Depends on O1 |
+
+**Corrections to the plan**
+
+- After a range change, a category somebody returns to must show the dimmed picture under a spinner, as today, never a lone spinner. The
+  design record names this as a risk; F1 forbids it, so A1 keeps today's look and a test pins it.
+- `Slice01StaleSignalTest` tests the refresh signal, not an answer. It stays.
+- The cost limit per request and the services per field are read from the library's documentation, not tried. A1's oracle asks the widest
+  request at once and so proves both.
