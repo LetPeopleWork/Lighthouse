@@ -182,3 +182,11 @@ Next: DELIVER, when the maintainer starts it. It opens with the sketch review an
 | V3 | Each slice ends with a refactor and a review. Mutation testing runs once, at the end, on frozen code. |
 | V4 | Each slice is pushed when its gates are green. If `main` moved, it is merged and both stacks are built again before the push. A conflict that is not trivial stops the run. |
 | V5 | S1 and S2 are released together (K6 of the design). |
+
+### Slice S1 (built 2026-12-27)
+
+- Accepted by its review in round 2. Round 1 found that a backup whose very last write fails left a half-written file behind.
+- The scenarios keep comparing the failure code as text, although D15 lets the last refactor type it. Changing an approved test file
+  needs a new approval, and the text comparison proves the same.
+- Checked on a running Lighthouse: unchanged backups bring the data back; 19 kinds of change are refused with nothing changed.
+- The browser test restores old files whose password only CI has, so it runs there and not on this machine.
