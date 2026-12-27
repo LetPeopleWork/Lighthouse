@@ -229,3 +229,24 @@ to the new metrics contract changed in `ForecastService` and `WriteBackTriggerSe
 - [ ] Mutation recorded per slice
 - [ ] Architecture documents updated in the same change
 - [ ] Improvement log of the catalogue written at the close
+
+## Wave: DELIVER / Part A is done, how to go on with part B (2026-12-27)
+
+Part A (A1 to A4) is on `main`. The maintainer stopped before part B on 2026-12-27 ("only A"), so the Story stays Active.
+Record of part A: `docs/evolution/story-6380-a-no-s107-access-and-connections/evolution.md`.
+
+**Part B starts from here:**
+
+1. Decided already: the splits B1 to B5 above, M1 to M5, the rigor per slice, B3 and B4 pushed together. No question is open.
+2. The nwdes feature `story-6380-b-no-s107-forecast-and-demo` has its promises, five slices and ten fixed expectations. It lies in this
+   repository under `docs/feature/`. Its design is **not** recorded yet: the solution architect is the next role.
+3. Count the baseline again: the list `FilesSilencingTheParameterCountRule` holds 13 files, five of them services.
+
+**What part A taught, for the slices of part B:**
+
+- All slices change one line of the same list file, so each slice renews the approval of the earlier oracles before the candidate review.
+- A support file that is approved is never edited again: it names neither the old class nor a new one.
+- A law must not be proven by a test file that its own slice renames.
+- Name a shared test set-up file as a target in the design, or the slice review refuses it.
+- Record the craft runs on the commit, not on uncommitted changes.
+- Compare each moved method with the original line by line before the commit; it took minutes and showed every split to be a pure move.
