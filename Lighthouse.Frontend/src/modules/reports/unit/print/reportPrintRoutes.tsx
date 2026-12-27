@@ -57,6 +57,7 @@ export const usePrintPagePorts = (): PrintPagePorts => {
 	const reads: PrintReadPort = useMemo(
 		() => ({
 			getReport: (owner, reportId) => reportsApi.getReport(owner, reportId),
+			getNotes: (owner, reportId) => reportsApi.getNotes(owner, reportId),
 			getUnit: (level, unit) => unitService.getUnit(level, unit),
 		}),
 		[reportsApi, unitService],

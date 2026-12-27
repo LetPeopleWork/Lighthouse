@@ -86,7 +86,7 @@ describe("what the print pages are built from", () => {
 });
 
 describe("what the print pages leave out", () => {
-	// A report's notes are for the live report only; the print pages and the export frame must not reach them.
+	// The notes on screen can be written and deleted; a page drawn for paper reads its notes itself and changes none.
 	it.each([
 		"modules/reports/unit/ReportNotes.tsx",
 		"modules/reports/unit/useReportNotes.ts",

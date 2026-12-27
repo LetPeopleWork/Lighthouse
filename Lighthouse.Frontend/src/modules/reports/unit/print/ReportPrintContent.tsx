@@ -6,6 +6,7 @@ import type { LevelWords } from "../../../../models/Levels/LevelWords";
 import { WidgetBody } from "../../../../pages/Common/MetricsView/WidgetShell";
 import type { WidgetStatus } from "../../../../pages/Common/MetricsView/widgetStatus";
 import type { IReport, IReportOwner } from "../../models/Report";
+import type { IReportNote } from "../../models/ReportNote";
 import { useReportRead } from "../useReportRead";
 import { failureLookOf } from "./printFailureLook";
 import {
@@ -19,6 +20,7 @@ import ReportPrintDocument, {
 	ownerLineOf,
 	printTitleOf,
 } from "./ReportPrintDocument";
+import { useNotesToPrint } from "./useNotesToPrint";
 import type { PrintEffectPort, PrintFailureLook } from "./usePrintOnce";
 
 const PREPARING = "Preparing the PDF…";
@@ -122,18 +124,21 @@ const useLoadedOnceDrawn = <T,>(
 
 interface Printable {
 	readonly report: IReport;
+	readonly notes: readonly IReportNote[];
 	readonly ownerLine: string;
 }
 
-/** The report can go on paper once it has been read afresh and its owner's name is known. */
+/** The report can go on paper once it and the notes it prints have been read afresh and its owner's name is known. */
 const printableOf = (
 	report: IReport | undefined,
+	notes: readonly IReportNote[] | undefined,
 	owner: IReportOwner,
 	ownerName: string | null | undefined,
 	wordsOf: PrintTerms["wordsOf"],
 ): Printable | undefined => {
-	if (report === undefined || typeof ownerName !== "string") return undefined;
-	return { report, ownerLine: ownerLineOf(owner, ownerName, wordsOf) };
+	if (report === undefined || notes === undefined) return undefined;
+	if (typeof ownerName !== "string") return undefined;
+	return { report, notes, ownerLine: ownerLineOf(owner, ownerName, wordsOf) };
 };
 
 /** Names the printed document while the report is drawn, and gives the old name back when it goes. */
@@ -182,7 +187,14 @@ const ReportPrintContent: React.FC<ReportPrintContentProps> = ({
 
 	const fetchedAt = report.data === undefined ? null : report.dataUpdatedAt;
 	const fresh = isAFreshAnswer(fetchedAt, mountedAt) ? report.data : undefined;
-	const printable = printableOf(fresh, owner, ownerName.data, terms.wordsOf);
+	const notes = useNotesToPrint(owner, reportId, fresh, reads, mountedAt);
+	const printable = printableOf(
+		fresh,
+		notes.notes,
+		owner,
+		ownerName.data,
+		terms.wordsOf,
+	);
 	const drawn = printable !== undefined;
 	const fonts = useLoadedOnceDrawn(drawn, effects.loadFonts, THE_PRINTED_FACES);
 	const mark = useLoadedOnceDrawn(drawn, effects.loadPicture, LIGHTHOUSE_MARK);
@@ -198,6 +210,7 @@ const ReportPrintContent: React.FC<ReportPrintContentProps> = ({
 		mountedAt,
 		reportError: report.error,
 		reportFetching: report.isFetching,
+		notes: notes.read,
 		ownerName: ownerName.data ?? null,
 		ownerError: ownerName.error,
 		termsLoading: terms.isLoading,
@@ -206,8 +219,12 @@ const ReportPrintContent: React.FC<ReportPrintContentProps> = ({
 		mark: mark.state,
 		timedOut,
 	});
-	const failure = failureLookOf(state, report.error, {
-		forTheReport: () => askAgainFor(report),
+	const errors = { ofTheReport: report.error, ofTheNotes: notes.read.error };
+	const failure = failureLookOf(state, errors, {
+		forTheReport: () => {
+			if (report.isError || fresh === undefined) askAgainFor(report);
+			notes.askAgainIfMissing();
+		},
 		forTheFailedPart: () => {
 			if (ownerName.isError) askAgainFor(ownerName);
 			// biome-ignore lint/plugin/no-floating-refetch: this refetch is typed to return nothing, so there is no promise to handle
@@ -233,6 +250,7 @@ const ReportPrintContent: React.FC<ReportPrintContentProps> = ({
 			{printable !== undefined && (
 				<ReportPrintDocument
 					report={printable.report}
+					notes={printable.notes}
 					ownerLine={printable.ownerLine}
 					producedAt={report.dataUpdatedAt}
 				/>

@@ -59,6 +59,7 @@ const aReportWith = (
 		concurrencyToken: "token-1",
 		shownMetricKeys,
 		sections,
+		notesInPdf: "NONE",
 		thenAndNow: {
 			thenWindow: aWindow,
 			nowWindow: aWindow,

@@ -303,16 +303,36 @@ describe("A report the print page cannot read", () => {
 			.fn()
 			.mockRejectedValueOnce(new Error("the network dropped"))
 			.mockResolvedValue(theEngagementStartReport());
-		const { user } = openingThePrintPageDirectly({
-			reportsApi: aReportsApi({ getReport }),
-		});
+		const reportsApi = aReportsApi({ getReport });
+		const { user } = openingThePrintPageDirectly({ reportsApi });
 		await user.click(await screen.findByRole("button", { name: "Retry" }));
 
 		await thePrintPageIsReady();
 		await aMomentLater();
 		expect(getReport).toHaveBeenCalledTimes(2);
+		expect(reportsApi.getNotes).not.toHaveBeenCalled();
 		expect(screen.queryByText(THE_REPORT_COULD_NOT_BE_LOADED)).toBeNull();
 		expect(dialog.timesOpened()).toBe(0);
+	});
+
+	it("reads only the notes again on Retry when the report is in and its notes are not", async () => {
+		const reportsApi = aReportsApi({
+			getReport: vi
+				.fn()
+				.mockResolvedValue(
+					theEngagementStartReport({ notesInPdf: "WITH_NAMES" }),
+				),
+			getNotes: vi
+				.fn()
+				.mockRejectedValueOnce(new Error("the network dropped"))
+				.mockResolvedValue([]),
+		});
+		const { user } = openingThePrintPageDirectly({ reportsApi });
+		await user.click(await screen.findByRole("button", { name: "Retry" }));
+
+		await thePrintPageIsReady();
+		expect(reportsApi.getNotes).toHaveBeenCalledTimes(2);
+		expect(reportsApi.getReport).toHaveBeenCalledTimes(1);
 	});
 
 	// Nothing comes of trying again, so there is no Retry, and the only way on is the list.

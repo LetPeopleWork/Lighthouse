@@ -72,7 +72,7 @@ Click **Edit** on a note to change its text, then *Save*, or *Cancel* to leave i
 
 You can change and delete the notes you wrote. A note written while authentication was off has no author, and everyone who may change the report can change or delete it.
 
-Notes are not part of the [PDF](#export-pdf).
+The notes are printed in the [PDF](#what-the-pdf-holds) only when the report is set to include them.
 
 # Export PDF
 
@@ -90,7 +90,8 @@ While the PDF is being prepared, the button (or the row's icon) shows a small sp
 ## What the PDF Holds
 
 - **A line at the top of every page** with the Team or Portfolio, the report's name, its windows, and when the PDF was produced, for example "Produced 20 Oct 2026, 12:21". The time is your local time.
-- **The report itself**, with its name as the title on the first page, followed by its summary and panels, as on screen. The report's notes are not printed.
+- **The report itself**, with its name as the title on the first page, followed by its summary and panels, as on screen.
+- **The notes**, after the panels, when the report is set to print them. The newest comes first, each with the day it was written and, where it is known, the name of its author. Whether notes are printed, and with names, is [chosen in the wizard](./thenandnow.html#printing-the-notes). A report without notes prints nothing about them.
 - **A footer on every page** with the Lighthouse mark and "Made with Lighthouse by LetPeopleWork · letpeople.work".
 
 The PDF is always light, whatever theme you use in Lighthouse. Your browser usually suggests the report's name and its Team or Portfolio as the file name.
@@ -106,6 +107,8 @@ Nothing is stored. Lighthouse keeps no copy of the PDF and no record of what you
 ## When No PDF Can Be Made
 
 If the report or part of the page could not be loaded, no print dialog opens. A message at the bottom of the screen says why, for example "This report couldn't be loaded, so no PDF was made.", with a **Retry** button. Retry tries the export again. If the report itself could not be read and you exported from the report, the report on screen says so too. If preparing the PDF takes longer than 30 seconds, the export stops with the same message and Retry.
+
+Notes that should be printed are part of the report. If they cannot be loaded, no PDF is made, rather than one without them, and Retry reads them again.
 
 If the report no longer exists, was made by a newer version of Lighthouse, or is one you don't have access to, the message says so and offers no Retry.
 
@@ -203,6 +206,7 @@ Select two or more reports and click **Export PDF (n)** above the table. Lightho
 
 - **The reports follow the order of the table**, as sorted and filtered when you click.
 - **Every report starts on a page of its own**, with its own line at the top of each page: the Team or Portfolio, the report's name, its windows and when the PDF was produced.
+- **Each report prints its notes, or not, as it is set**, right after its own panels.
 - **There is one footer** with the Lighthouse mark and "Made with Lighthouse by LetPeopleWork · letpeople.work". It closes the whole document.
 - Your browser suggests the file name "Lighthouse reports", rather than the name of one report.
 
@@ -212,7 +216,7 @@ While the PDF is prepared, the button shows a small spinner, and the PDF icons i
 
 ## When No PDF Can Be Made
 
-If a report cannot be read, no print dialog opens. Instead, a dialog titled **No PDF was made** names each report that could not be read, for example: Team Zenith's report "Then & Now — 90 days to 15 Oct 2026" couldn't be loaded. If a part of the page failed rather than a report, it says "Part of the page couldn't be loaded, so no PDF was made." It offers:
+If a report cannot be read, no print dialog opens. Instead, a dialog titled **No PDF was made** names each report that could not be read, or whose notes could not, for example: Team Zenith's report "Then & Now — 90 days to 15 Oct 2026" couldn't be loaded. If a part of the page failed rather than a report, it says "Part of the page couldn't be loaded, so no PDF was made." It offers:
 
 - **Cancel**: close the dialog and change nothing.
 - **Leave it out**: unselect the reports that failed and print the rest. It is offered only when something is left to print.

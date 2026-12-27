@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] BuildOutputFolders = ["bin/", "obj/"];
 
-        private static readonly string[] DomainTests = ["ReportCapPolicyTest", "ReportSectionsTest", "ReportWindowPolicyTest"];
+        private static readonly string[] DomainTests = ["ReportCapPolicyTest", "ReportNotesChoiceTest", "ReportSectionsTest", "ReportWindowPolicyTest"];
 
         private static readonly string[] MetricsTests =
         [
@@ -88,8 +88,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(all, Has.Count.EqualTo(20).And.Unique, $"The list of Reports unit tests holds {all.Count} entries. Why it matters: the move is judged against the 20 unit tests that exist, and a shorter or doubled list lets one stay behind unseen. How to fix: list each of the 20 once.");
-                Assert.That(DomainTests, Has.Length.EqualTo(3), "Domain holds the two policy tests and the one of the sections. Why it matters: the layer split is part of what is promised. How to fix: list ReportCapPolicyTest, ReportSectionsTest and ReportWindowPolicyTest.");
+                Assert.That(all, Has.Count.EqualTo(21).And.Unique, $"The list of Reports unit tests holds {all.Count} entries. Why it matters: the move is judged against the 21 unit tests that exist, and a shorter or doubled list lets one stay behind unseen. How to fix: list each of the 21 once.");
+                Assert.That(DomainTests, Has.Length.EqualTo(4), "Domain holds the two policy tests and those of the notes choice and the sections. Why it matters: the layer split is part of what is promised. How to fix: list ReportCapPolicyTest, ReportNotesChoiceTest, ReportSectionsTest and ReportWindowPolicyTest.");
                 Assert.That(MetricsTests, Has.Length.EqualTo(5), "Application/Metrics holds the five metric and series-summary tests. Why it matters: the layer split is part of what is promised. How to fix: list the five.");
                 Assert.That(PersistenceTests, Has.Length.EqualTo(1), "Adapters/Persistence holds the repository test. Why it matters: the layer split is part of what is promised. How to fix: list ReportRepositoryTest.");
                 Assert.That(ApplicationTests, Has.Length.EqualTo(11), "Application holds the other eleven tests. Why it matters: the layer split is part of what is promised. How to fix: list the eleven.");
@@ -130,7 +130,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void TheReportsModuleTestFolder_HoldsTheNineteenUnitTestsAndNothingElse()
+        public void TheReportsModuleTestFolder_HoldsTheListedUnitTestsAndNothingElse()
         {
             var expected = EveryUnitTest().Select(test => $"{ModuleFolder}/{test.Layer}/{test.Name}.cs").ToList();
             var inTheModule = TestSourcePaths.Value.Where(path => path.StartsWith($"{ModuleFolder}/", StringComparison.Ordinal)).ToList();
@@ -138,7 +138,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(
                 inTheModule,
                 Is.EquivalentTo(expected),
-                $"The files under {ModuleFolder} are [{string.Join(", ", inTheModule)}], not the 19 unit tests in their layer folders. Why it matters: the port, host and wire-contract tests stay where they are, and a file in the module that is not one of the 19 is a move nobody asked for. How to fix: git mv each of the 19 into its layer folder, and any other file back to its old place.");
+                $"The files under {ModuleFolder} are [{string.Join(", ", inTheModule)}], not the listed unit tests in their layer folders. Why it matters: the port, host and wire-contract tests stay where they are, and a file in the module that is not one of the listed ones is a move nobody asked for. How to fix: git mv each listed one into its layer folder, and any other file back to its old place.");
         }
 
         [Test]
@@ -165,7 +165,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(TestSourcePaths.Value, Does.Contain(file), $"{file} is gone from its place. Why it matters: only the 19 unit tests move, and a staying test that is gone was moved or lost. How to fix: git mv it back to where it was.");
+                Assert.That(TestSourcePaths.Value, Does.Contain(file), $"{file} is gone from its place. Why it matters: only the listed unit tests move, and a staying test that is gone was moved or lost. How to fix: git mv it back to where it was.");
                 Assert.That(classesMoved, Is.Empty, $"These classes of {file} sit in the module's test namespace: [{string.Join(", ", classesMoved)}]. Why it matters: staying tests keep their namespaces; only their using lines change. How to fix: change the namespace line back to the one of the folder the file sits in.");
             }
         }

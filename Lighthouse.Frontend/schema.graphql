@@ -43,6 +43,7 @@ type DeleteReportPayload {
 
 type Report {
   sections: [ReportSection!]!
+  notesInPdf: ReportNotesInPdf!
   id: Int!
   name: String!
   templateKey: String!
@@ -204,6 +205,7 @@ input NewReport {
   shownMetricKeys: [String!]!
   thenAndNow: NewThenAndNow
   sections: [ReportSectionInput!]
+  notesInPdf: ReportNotesInPdf
 }
 
 input NewThenAndNow {
@@ -218,6 +220,7 @@ input ReportEdit {
   concurrencyToken: UUID!
   thenAndNow: ReportEditThenAndNow
   sections: [ReportSectionInput!]
+  notesInPdf: ReportNotesInPdf
 }
 
 input ReportEditThenAndNow {
@@ -236,6 +239,12 @@ input ReportSectionInput {
 input UnitKey {
   level: Int!
   number: Int!
+}
+
+enum ReportNotesInPdf {
+  NONE
+  WITH_NAMES
+  WITHOUT_NAMES
 }
 
 enum ReportRefusalReason {

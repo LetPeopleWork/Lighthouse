@@ -4,11 +4,15 @@ import type React from "react";
 import { memo } from "react";
 import type { LevelWords } from "../../../../models/Levels/LevelWords";
 import type { IReport, IReportOwner, IReportWindow } from "../../models/Report";
+import type { IReportNote } from "../../models/ReportNote";
 import ReportPanels from "../panels/ReportPanels";
 import { DASH } from "../panels/thenNowComparison";
 import ThenAndNowSummary from "../ThenAndNowSummary";
 import { windowDaysOf } from "../wizard/thenAndNow/thenAndNowDraft";
 import { FOOTER_HEIGHT, GAP_TO_THE_FOOTER } from "./CreditFooter";
+import ReportPrintNotes from "./ReportPrintNotes";
+
+const NO_NOTES: readonly IReportNote[] = [];
 
 const PRODUCED_AT = "d MMM yyyy, HH:mm";
 
@@ -91,6 +95,8 @@ const daysOf = (reportWindow: IReportWindow): string =>
 
 interface ReportPrintDocumentProps {
 	readonly report: IReport;
+	/** The notes to print after the panels; none when the report does not print them. */
+	readonly notes?: readonly IReportNote[];
 	readonly ownerLine: string;
 	/** When the report was read, in the reader's local time. */
 	readonly producedAt: number;
@@ -98,11 +104,13 @@ interface ReportPrintDocumentProps {
 
 /**
  * The report as it goes on paper: a line on every page saying whose report it is, which windows it compares and when
- * it was made; the report's name as the first page's title; the screen's summary and panels; and room at the foot of
+ * it was made; the report's name as the first page's title; the screen's summary and panels; its notes when it
+ * prints them; and room at the foot of
  * every page for the credit the document carries.
  */
 const ReportPrintDocument: React.FC<ReportPrintDocumentProps> = ({
 	report,
+	notes = NO_NOTES,
 	ownerLine,
 	producedAt,
 }) => {
@@ -135,6 +143,10 @@ const ReportPrintDocument: React.FC<ReportPrintDocumentProps> = ({
 				</Typography>
 				<ThenAndNowSummary report={report} />
 				<ReportPanels report={report} />
+				<ReportPrintNotes
+					notes={notes}
+					withNames={report.notesInPdf === "WITH_NAMES"}
+				/>
 			</Stack>
 			<Box sx={THE_ROOM_FOR_THE_CREDIT}>
 				<Box sx={ROOM_FOR_THE_CREDIT} />

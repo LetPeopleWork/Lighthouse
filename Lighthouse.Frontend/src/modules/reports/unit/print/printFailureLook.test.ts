@@ -7,18 +7,20 @@ import {
 	THE_REPORT_COULD_NOT_BE_LOADED,
 } from "./usePrintOnce";
 
+const NO_ERRORS = { ofTheReport: null, ofTheNotes: null };
+
 const askAgain = { forTheReport: vi.fn(), forTheFailedPart: vi.fn() };
 
 describe("What a page that cannot be printed says", () => {
 	it("says the report could not be loaded, and Retry reads the report again", () => {
-		expect(failureLookOf("failedRetryable", null, askAgain)).toEqual({
+		expect(failureLookOf("failedRetryable", NO_ERRORS, askAgain)).toEqual({
 			message: THE_REPORT_COULD_NOT_BE_LOADED,
 			retry: askAgain.forTheReport,
 		});
 	});
 
 	it("says part of the page could not be loaded, and Retry asks for that part again", () => {
-		expect(failureLookOf("failedPart", null, askAgain)).toEqual({
+		expect(failureLookOf("failedPart", NO_ERRORS, askAgain)).toEqual({
 			message: PART_OF_THE_PAGE_COULD_NOT_BE_LOADED,
 			retry: askAgain.forTheFailedPart,
 		});
@@ -37,13 +39,39 @@ describe("What a page that cannot be printed says", () => {
 			THE_REPORT_COULD_NOT_BE_LOADED,
 		],
 	])("offers no Retry when %s", (_why, error, message) => {
-		expect(failureLookOf("failedFinal", error, askAgain)).toEqual({ message });
+		expect(
+			failureLookOf(
+				"failedFinal",
+				{ ofTheReport: error, ofTheNotes: null },
+				askAgain,
+			),
+		).toEqual({ message });
+	});
+
+	it("gives the reason the notes could not be read, unless the report has one of its own", () => {
+		const gone = aRefusal(404, "not-found");
+		const madeByANewerVersion = aRefusal(422, "template-not-supported");
+
+		expect(
+			failureLookOf(
+				"failedFinal",
+				{ ofTheReport: null, ofTheNotes: gone },
+				askAgain,
+			),
+		).toEqual({ message: NO_LONGER_EXISTS });
+		expect(
+			failureLookOf(
+				"failedFinal",
+				{ ofTheReport: gone, ofTheNotes: madeByANewerVersion },
+				askAgain,
+			),
+		).toEqual({ message: NO_LONGER_EXISTS });
 	});
 
 	it.each(["preparing", "ready"] as const)(
 		"says nothing while the page is %s",
 		(state) => {
-			expect(failureLookOf(state, null, askAgain)).toEqual({});
+			expect(failureLookOf(state, NO_ERRORS, askAgain)).toEqual({});
 		},
 	);
 });

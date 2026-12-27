@@ -27,6 +27,12 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
 
         private static readonly string[] CycleTimeAndThroughput = [CycleTimeReportMetric.MetricKey, ThroughputReportMetric.MetricKey];
 
+        private const string ALaterNotesChoice = "with-initials";
+
+        private static readonly ReportLayoutChoice OnlyTheMedianOfCycleTime = new([new AskedSection(CycleTimeReportMetric.MetricKey, ["p50"])]);
+
+        private static readonly ReportLayoutChoice OnlyTheNotes = new(Sections: null, ReportNotesChoice.WithoutNames);
+
         private static readonly string[] NoMetric = [];
 
         private static readonly string[] NotInTheCatalog = ["velocity"];
@@ -51,6 +57,24 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
                     "WHAT: the Now length an older version stored changed. WHY: Now is derived and the stored member is left unread and unchanged. HOW: write no Now length on Edit.");
                 Assert.That(JsonNode.DeepEquals(after, before), Is.True,
                     $"WHAT: the edit changed the stored payload: {edited.Value?.PayloadJson}. WHY: only the name and shown metrics change, and those are not in the payload. HOW: return the payload as it was.");
+            }
+        }
+
+        [Test]
+        public void An_edit_changes_only_the_one_of_sections_and_notes_it_names()
+        {
+            var report = AReportWithALaterVersionsMember();
+            var before = JsonNode.Parse(report.TemplatePayloadJson)!.AsObject();
+
+            var sectionsNamed = ThePayloadAfter(report, OnlyTheMedianOfCycleTime);
+            var notesNamed = ThePayloadAfter(report, OnlyTheNotes);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(sectionsNamed["sections"]!.ToJsonString(), Is.Not.EqualTo(before["sections"]!.ToJsonString()));
+                Assert.That(sectionsNamed["notesInPdf"]!.GetValue<string>(), Is.EqualTo(ALaterNotesChoice));
+                Assert.That(notesNamed["sections"]!.ToJsonString(), Is.EqualTo(before["sections"]!.ToJsonString()));
+                Assert.That(notesNamed["notesInPdf"]!.GetValue<string>(), Is.EqualTo("without-names"));
             }
         }
 
@@ -148,6 +172,13 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             }
         }
 
+        private static JsonObject ThePayloadAfter(Report report, ReportLayoutChoice layout)
+        {
+            var edited = Subject().Edit(report, new ReportEdit(Name, CycleTimeShown, report.ConcurrencyToken, null) { Layout = layout }, Calendar);
+
+            return JsonNode.Parse(edited.Value!.PayloadJson)!.AsObject();
+        }
+
         private static Report AReportWithALaterVersionsMember()
         {
             var frozen = Subject().Freeze(
@@ -157,6 +188,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
                 Calendar);
             var payload = JsonNode.Parse(frozen.Value!)!.AsObject();
             payload["nowLengthDays"] = StoredByAnOlderVersion;
+            payload["notesInPdf"] = ALaterNotesChoice;
             payload["authorNotes"] = new JsonObject { [CycleTimeReportMetric.MetricKey] = "a note a later version wrote" };
 
             var report = Report.For(Lightspeed, ThenAndNowTemplate.TemplateKey, Name, new DateTime(2026, 10, 2, 7, 0, 0, DateTimeKind.Utc));

@@ -16,6 +16,7 @@ import { visuallyHidden } from "../../panels/ThenNowLineParts";
 import { NO_SECTION_SHOWN } from "../reportRefusalCopy";
 import type { ReportTypeStepProps } from "../reportTypes";
 import MetricNumbersChoice from "./MetricNumbersChoice";
+import NotesInPdfChoice from "./NotesInPdfChoice";
 import SectionRow from "./SectionRow";
 import {
 	isCaptured,
@@ -26,7 +27,13 @@ import {
 	withMetricTicked,
 	withNumberTicked,
 } from "./sectionsDraft";
-import { nameOf, type ThenAndNowDraft } from "./thenAndNowDraft";
+import {
+	nameOf,
+	notesInPdfOf,
+	type ThenAndNowDraft,
+	withAuthorNames,
+	withNotesIncluded,
+} from "./thenAndNowDraft";
 
 const NAME_MAX_LENGTH = 200;
 
@@ -99,6 +106,12 @@ const SectionsStep: React.FC<
 			<Box role="status" sx={visuallyHidden}>
 				{moveAnnouncement}
 			</Box>
+			<NotesInPdfChoice
+				choice={notesInPdfOf(draft)}
+				disabled={disabled}
+				onInclude={(included) => onChange(withNotesIncluded(draft, included))}
+				onNames={(named) => onChange(withAuthorNames(draft, named))}
+			/>
 			<TextField
 				label="Name"
 				value={nameOf(draft, templates)}

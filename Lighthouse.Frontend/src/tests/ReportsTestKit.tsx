@@ -222,6 +222,7 @@ export const theEngagementStartReport = (
 	concurrencyToken: "token-1",
 	shownMetricKeys: [...ALL_FOUR_METRICS],
 	sections: everySection(),
+	notesInPdf: "NONE",
 	thenAndNow: {
 		thenWindow: { start: "2026-05-03", end: "2026-07-31", lengthDays: 90 },
 		nowWindow: { start: "2026-07-05", end: "2026-10-02", lengthDays: 90 },

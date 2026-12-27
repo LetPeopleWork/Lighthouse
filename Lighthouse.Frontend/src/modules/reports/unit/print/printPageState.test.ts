@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { aRefusal } from "../../../../tests/ReportsTestKit";
 import {
 	type PrintLoadState,
+	type PrintNotesRead,
 	type PrintPageInputs,
 	type PrintPageState,
 	printPageStateOf,
@@ -29,6 +30,7 @@ const everythingIn: PrintPageInputs = {
 	fetchedAt: OPENED + 500,
 	mountedAt: OPENED,
 	reportError: null,
+	notes: { wanted: false, fetchedAt: null, error: null, fetching: false },
 	ownerName: "Lightspeed",
 	ownerError: null,
 	termsLoading: false,
@@ -182,6 +184,106 @@ describe("the print page's state", () => {
 	])(`decides the state when %s`, (_when, change, expected) => {
 		expect(printPageStateOf({ ...everythingIn, ...change })).toBe(expected);
 	});
+
+	// Notes that should be printed are part of the report: without the ones of now there is no PDF, and a report whose
+	// notes nobody wants printed takes no notice of them.
+	it.each<
+		[string, Partial<PrintNotesRead>, Partial<PrintPageInputs>, PrintPageState]
+	>([
+		["are in", {}, {}, "ready"],
+		["have not arrived", { fetchedAt: null, fetching: true }, {}, "preparing"],
+		[
+			"are only those from before the page opened",
+			{ fetchedAt: OPENED - 1, fetching: true },
+			{},
+			"preparing",
+		],
+		[
+			"could not be read, though older ones are held",
+			{ fetchedAt: OPENED - 1, error: new Error("the network dropped") },
+			{},
+			"failedRetryable",
+		],
+		[
+			"could not be read again, though the ones of now are held",
+			{ error: new Error("the network dropped") },
+			{},
+			"failedRetryable",
+		],
+		[
+			"are being read again after a failure",
+			{
+				fetchedAt: null,
+				error: new Error("the network dropped"),
+				fetching: true,
+			},
+			{},
+			"preparing",
+		],
+		[
+			"were still being read again when time ran out",
+			{ error: new Error("the network dropped"), fetching: true },
+			{ timedOut: true },
+			"failedRetryable",
+		],
+		[
+			"had not arrived when time ran out",
+			{ fetchedAt: null, fetching: true },
+			{ timedOut: true },
+			"failedRetryable",
+		],
+		[
+			"had not arrived when time ran out, and a font failed too",
+			{ fetchedAt: null, fetching: true },
+			{ timedOut: true, fonts: "failed" },
+			"failedRetryable",
+		],
+		[
+			"were in when time ran out and the fonts were not",
+			{},
+			{ timedOut: true, fonts: "pending" },
+			"failedPart",
+		],
+		[
+			"are gone with their report",
+			{ error: aRefusal(404, "not-found") },
+			{},
+			"failedFinal",
+		],
+		[
+			"are gone, but reading the report failed first",
+			{ error: aRefusal(404, "not-found") },
+			{ reportError: new Error("the network dropped") },
+			"failedRetryable",
+		],
+		[
+			"are not to be printed, whatever became of them",
+			{
+				wanted: false,
+				fetchedAt: null,
+				error: aRefusal(404, "not-found"),
+			},
+			{ timedOut: true },
+			"ready",
+		],
+	])(
+		"decides the state when the notes %s",
+		(_when, notes, change, expected) => {
+			expect(
+				printPageStateOf({
+					...everythingIn,
+					...change,
+					notes: {
+						wanted: true,
+						fetchedAt: OPENED + 800,
+						error: null,
+						fetching: false,
+						...notes,
+					},
+				}),
+			).toBe(expected);
+		},
+	);
 
 	// Every combination of the five inputs without a failure: ready exactly when all five are in, else preparing.
 	it("is ready exactly when all five inputs are in, and preparing otherwise", () => {

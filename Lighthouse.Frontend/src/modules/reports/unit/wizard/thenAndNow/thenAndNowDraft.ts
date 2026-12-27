@@ -8,6 +8,7 @@ import type {
 	IReport,
 	IReportTemplates,
 	ReportChange,
+	ReportNotesInPdf,
 } from "../../../models/Report";
 import { LONG_DAY } from "../longDay";
 import {
@@ -29,6 +30,10 @@ export interface ThenAndNowDraft extends SectionsDraft {
 	thenEnd: string | null;
 	thenLength: string;
 	name: string | null;
+	/** What the user chose for the notes in the PDF; null until then, and then not sent. */
+	notesInPdf: ReportNotesInPdf | null;
+	/** The choice of a report being edited as it was read; a new report prints no notes. */
+	readNotesInPdf?: ReportNotesInPdf;
 }
 
 export const newThenAndNowDraft = (): ThenAndNowDraft => ({
@@ -37,6 +42,7 @@ export const newThenAndNowDraft = (): ThenAndNowDraft => ({
 	name: null,
 	shownMetricKeys: null,
 	sections: null,
+	notesInPdf: null,
 });
 
 /** The report as it was read, with every field entered, so nothing follows a default that the server's today would move. */
@@ -44,6 +50,8 @@ export const thenAndNowDraftOf = (report: IReport): ThenAndNowDraft => ({
 	thenEnd: report.thenAndNow.thenWindow.end,
 	thenLength: String(report.thenAndNow.thenWindow.lengthDays),
 	name: report.name,
+	notesInPdf: null,
+	readNotesInPdf: report.notesInPdf,
 	...sectionsDraftOf(report),
 });
 
@@ -224,6 +232,34 @@ export const nameOf = (
 	templates: IReportTemplates,
 ): string => draft.name ?? defaultNameOf(draft, templates);
 
+/** The choice for the notes in the PDF as it stands: made by the user, read with the report, or none for a new one. */
+export const notesInPdfOf = (draft: ThenAndNowDraft): ReportNotesInPdf =>
+	draft.notesInPdf ?? draft.readNotesInPdf ?? "NONE";
+
+/** The draft with the notes in the PDF or not; turning them on includes the names, also when they were off before. */
+export const withNotesIncluded = (
+	draft: ThenAndNowDraft,
+	included: boolean,
+): ThenAndNowDraft => ({
+	...draft,
+	notesInPdf: included ? "WITH_NAMES" : "NONE",
+});
+
+/** The draft with the names of the notes' authors printed or left out. */
+export const withAuthorNames = (
+	draft: ThenAndNowDraft,
+	named: boolean,
+): ThenAndNowDraft => ({
+	...draft,
+	notesInPdf: named ? "WITH_NAMES" : "WITHOUT_NAMES",
+});
+
+/** Nothing while nobody changed the choice, so the server keeps its own. */
+const changedNotesOf = ({
+	notesInPdf,
+}: ThenAndNowDraft): { notesInPdf?: ReportNotesInPdf } =>
+	notesInPdf === null ? {} : { notesInPdf };
+
 /** The report as the server is asked to create it; only called once every step is complete. */
 export const newReportOf = (
 	draft: ThenAndNowDraft,
@@ -233,6 +269,7 @@ export const newReportOf = (
 	name: nameOf(draft, templates),
 	shownMetricKeys: shownMetricsOf(draft, templates),
 	...changedSectionsOf(draft),
+	...changedNotesOf(draft),
 	thenAndNow: {
 		thenEndDate: thenEndOf(draft, templates),
 		thenLengthDays: lengthOf(draft.thenLength) ?? 0,
@@ -243,8 +280,8 @@ export const newReportOf = (
 export const newReportForOwnersOf = newReportOf;
 
 /**
- * What saving an edit changes: the name, the shown metrics and the sections. Then stays as it was frozen and Now is always as long
- * as Then, so neither is sent. Only called once every step is complete.
+ * What saving an edit changes: the name, the shown metrics, the sections and the notes in the PDF. Then stays as it was
+ * frozen and Now is always as long as Then, so neither is sent. Only called once every step is complete.
  */
 export const reportChangeOf = (
 	draft: ThenAndNowDraft,
@@ -253,4 +290,5 @@ export const reportChangeOf = (
 	name: nameOf(draft, templates),
 	shownMetricKeys: shownMetricsOf(draft, templates),
 	...changedSectionsOf(draft),
+	...changedNotesOf(draft),
 });

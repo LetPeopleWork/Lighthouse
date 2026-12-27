@@ -20,6 +20,13 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         /// <summary>Every section in the report's order, hidden ones too.</summary>
         public IReadOnlyList<ReportSectionDetails> GetSections() => [.. Layout.Value.Sections.Select(ReportSectionDetails.Of)];
 
+        public ReportNotesInPdf GetNotesInPdf() => Layout.Value.NotesInPdf switch
+        {
+            ReportNotesChoice.WithNames => ReportNotesInPdf.WithNames,
+            ReportNotesChoice.WithoutNames => ReportNotesInPdf.WithoutNames,
+            _ => ReportNotesInPdf.None,
+        };
+
         public static ReportDetails Of(ReportRead read, UnitId unit, Lazy<ReportLayout> layout)
             => new(
                 read.Id,

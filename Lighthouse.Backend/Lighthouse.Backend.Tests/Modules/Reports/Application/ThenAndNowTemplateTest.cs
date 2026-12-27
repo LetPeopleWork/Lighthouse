@@ -47,6 +47,22 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         }
 
         [Test]
+        public void A_new_report_stores_a_notes_choice_only_when_one_was_named()
+        {
+            static string Frozen(ReportLayoutChoice layout) => Subject().Freeze(
+                Lightspeed,
+                new NewReport(ThenAndNowTemplate.TemplateKey, "Engagement start", CycleTimeShown, new NewThenAndNow(Today, 90, 90)),
+                layout,
+                new ReportCalendar(Today, 365)).Value!;
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(Frozen(ReportLayoutChoice.NotNamed), Does.Not.Contain("notesInPdf"));
+                Assert.That(Frozen(new ReportLayoutChoice(Sections: null, ReportNotesChoice.None)), Does.Contain("\"notesInPdf\":\"none\""));
+            }
+        }
+
+        [Test]
         public void A_stored_report_that_repeats_a_shown_metric_reads_it_back_once()
         {
             var calendar = new ReportCalendar(Today, 365);

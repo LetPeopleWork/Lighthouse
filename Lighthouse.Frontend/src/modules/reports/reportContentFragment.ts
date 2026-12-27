@@ -9,6 +9,7 @@ graphql(`
 		createdOn
 		concurrencyToken
 		shownMetricKeys
+		notesInPdf
 		sections {
 			id
 			metricSettings {

@@ -23,6 +23,15 @@ describe("The line under a note", () => {
 		expect(bylineOf(aNote())).toBe("2026-10-02");
 	});
 
+	it("leaves the author out when no name is wanted", () => {
+		expect(
+			bylineOf(
+				aNote({ authorDisplayName: "Ann", lastEditedOn: "2026-10-04" }),
+				false,
+			),
+		).toBe("2026-10-02 · edited 2026-10-04");
+	});
+
 	it("adds the day of the last edit to an edited note", () => {
 		expect(
 			bylineOf(aNote({ authorDisplayName: "Ann", lastEditedOn: "2026-10-04" })),
