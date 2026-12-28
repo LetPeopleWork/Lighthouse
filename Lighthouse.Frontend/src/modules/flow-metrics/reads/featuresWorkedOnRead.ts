@@ -1,6 +1,6 @@
 import { graphql } from "../../../generated";
 import { formatLocalDate } from "../../../utils/date/localDate";
-import { itemInProgressOf } from "./flowItemFields";
+import { featureColumnsOf, itemInProgressOf } from "./flowItemFields";
 import { dayRead, metricRead } from "./metricRead";
 import { trendOf } from "./metricTotal";
 
@@ -27,8 +27,7 @@ export const featuresInProgressRead = dayRead({
 			items: featuresInProgress.items.map((item) => ({
 				...itemInProgressOf(item),
 				// Every row here is a Feature, also one the tracker says too little about.
-				size: item.size ?? 0,
-				owningTeam: item.owningUnitName ?? "",
+				...featureColumnsOf(item),
 			})),
 			hiddenCount: featuresInProgress.hiddenCount,
 		},

@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import type { BacktestResult } from "../../../../models/Forecasts/BacktestResult";
 import type { IForecastInputCandidates } from "../../../../models/Forecasts/ForecastInputCandidates";
 import type { RunChartData } from "../../../../models/Metrics/RunChartData";
+import { formatLocalDate } from "../../../../utils/date/localDate";
 import { forecastInputCandidatesRead } from "../../reads/forecastInputCandidatesRead";
 import type { DayRange, UnitAsked } from "../../reads/metricRead";
 import {
@@ -23,7 +25,7 @@ export function useForecastInputCandidates(
 }
 
 /** The Throughput of a period, or nothing asked while there is no period. */
-export function useThroughputOfPeriod(
+function useThroughputOfPeriod(
 	unit: UnitAsked,
 	period: DayRange | null,
 	isFiltered: boolean,
@@ -35,4 +37,40 @@ export function useThroughputOfPeriod(
 		// Nothing is kept: a period somebody comes back to is asked for again.
 		gcTime: 0,
 	});
+}
+
+const periodOf = (from: Date, to: Date): DayRange => ({
+	from: formatLocalDate(from),
+	to: formatLocalDate(to),
+});
+
+/** The Throughput of both periods of a backtest. They are shown together, so one failure is the failure of both. */
+export function useThroughputOfBacktest(
+	unit: UnitAsked,
+	backtest: BacktestResult | null,
+	isFiltered: boolean,
+) {
+	const historical = useThroughputOfPeriod(
+		unit,
+		backtest &&
+			periodOf(backtest.historicalStartDate, backtest.historicalEndDate),
+		isFiltered,
+	);
+	const actual = useThroughputOfPeriod(
+		unit,
+		backtest && periodOf(backtest.startDate, backtest.endDate),
+		isFiltered,
+	);
+	const failure = historical.error ?? actual.error;
+	const isLoading =
+		backtest !== null &&
+		failure === null &&
+		(historical.isPending || actual.isPending);
+	const bothThere = failure === null && !isLoading;
+	return {
+		historical: bothThere ? (historical.data ?? null) : null,
+		actual: bothThere ? (actual.data ?? null) : null,
+		isLoading,
+		errorMessage: failure?.message ?? null,
+	};
 }

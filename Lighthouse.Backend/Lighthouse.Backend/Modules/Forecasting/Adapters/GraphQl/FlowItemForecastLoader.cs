@@ -32,7 +32,8 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.GraphQl
             return features.ToDictionary(feature => feature.Id, feature => (ItemForecastAnswer?)AnswerFor(feature, forecasts, openToReader, today));
         }
 
-        // The stand-in for a parent nothing holds is never stored, and is listed with the forecast of a Feature without work.
+        // A listed row can be the stand-in for a parent that nothing holds. It is never stored, so it is added here
+        // to be answered like any Feature without work.
         private static List<Feature> WithTheOneNothingHolds(IReadOnlyList<int> keys, IEnumerable<Feature> stored)
         {
             var standIn = Feature.NotTracked(null);

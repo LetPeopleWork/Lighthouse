@@ -17,15 +17,16 @@ import dayjs from "dayjs";
 import type React from "react";
 import { useState } from "react";
 import BarRunChart from "../../../components/Common/Charts/BarRunChart";
-import { metricsOwnerKeyOf } from "../../../hooks/metricsOwnerKey";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import type { BacktestResult } from "../../../models/Forecasts/BacktestResult";
 import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { ITeam } from "../../../models/Team/Team";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { useThroughputOfPeriod } from "../../../modules/flow-metrics";
+import {
+	unitAskedOf,
+	useThroughputOfBacktest,
+} from "../../../modules/flow-metrics";
 import { useTerminology } from "../../../services/TerminologyContext";
-import { formatLocalDate } from "../../../utils/date/localDate";
 import BacktestResultDisplay from "./BacktestResultDisplay";
 
 function getLocaleDateFormat(): string {
@@ -112,41 +113,16 @@ const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 
 	const isFiltered =
 		applyFilterOverride === true && hasForecastFilter && isPremium;
-	const { ownerId, ownerUpdatedAt } = metricsOwnerKeyOf(team);
-	const unit = {
-		level: TEAM_LEVEL,
-		number: ownerId,
-		updatedAt: ownerUpdatedAt,
-	};
-	const periodOf = (from: Date, to: Date) => ({
-		from: formatLocalDate(from),
-		to: formatLocalDate(to),
-	});
-	const historical = useThroughputOfPeriod(
-		unit,
-		backtestResult &&
-			periodOf(
-				backtestResult.historicalStartDate,
-				backtestResult.historicalEndDate,
-			),
+	const {
+		historical: historicalThroughput,
+		actual: actualPeriodThroughput,
+		isLoading: isLoadingThroughput,
+		errorMessage: throughputError,
+	} = useThroughputOfBacktest(
+		unitAskedOf(team, TEAM_LEVEL),
+		backtestResult,
 		isFiltered,
 	);
-	const actual = useThroughputOfPeriod(
-		unit,
-		backtestResult &&
-			periodOf(backtestResult.startDate, backtestResult.endDate),
-		isFiltered,
-	);
-	// The two are shown together: one failure is the failure of both.
-	const failure = historical.error ?? actual.error;
-	const throughputError = failure?.message ?? null;
-	const isLoadingThroughput =
-		backtestResult !== null &&
-		failure === null &&
-		(historical.isPending || actual.isPending);
-	const bothThere = failure === null && !isLoadingThroughput;
-	const historicalThroughput = bothThere ? (historical.data ?? null) : null;
-	const actualPeriodThroughput = bothThere ? (actual.data ?? null) : null;
 	const historicalStartDate = backtestResult?.historicalStartDate ?? null;
 
 	const reportInputChange = (

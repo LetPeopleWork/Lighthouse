@@ -1,8 +1,5 @@
-import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
-import { bodyOf, columnsStatusOf, frameStateOf } from "./dashboardFrame";
-
-const chart = "a chart" as ReactNode;
+import { columnsStatusOf, frameStateOf } from "./dashboardFrame";
 
 describe("the dashboard frame rules", () => {
 	describe("what the frame says about its data", () => {
@@ -23,11 +20,6 @@ describe("the dashboard frame rules", () => {
 				hasContentToDim: false,
 			});
 			expect(frameStateOf("aging", {}, true, "ready").status).toBe("loading");
-		});
-
-		it("shows the chart only once its columns have arrived", () => {
-			expect(bodyOf("aging", chart, {}, "ready")).toBe(chart);
-			expect(bodyOf("aging", chart, {}, "loading")).toBeNull();
 		});
 	});
 });

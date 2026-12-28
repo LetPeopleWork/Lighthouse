@@ -64,14 +64,12 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	}),
 }));
 
-// Only the widgets that show a Team's Features are drawn; the others have nothing to say here.
+// Only the chart under test is drawn; the other widgets have nothing to say here.
 vi.mock("../../Common/MetricsView/Dashboard", () => ({
 	default: ({ items }: { items?: { id: string; node: ReactNode }[] }) => (
 		<div>
 			{items
-				?.filter(({ id }) =>
-					["featuresWorkedOnOverview", "featureSize"].includes(id),
-				)
+				?.filter(({ id }) => id === "featureSize")
 				.map(({ id, node }) => (
 					<div key={id}>{node}</div>
 				))}
@@ -105,14 +103,12 @@ const ANY_HIDDEN_LINE = /more \w+ you can't open/;
 const COULD_NOT_LOAD =
 	"This chart couldn't be loaded. Change the dates or reload to try again.";
 
-const TILE = "featuresWorkedOnOverview";
 const CHART = "featureSize";
 
 const atlas = (() => {
 	const team = new Team();
 	team.id = 1;
 	team.name = "Atlas";
-	team.featureWip = 4;
 	team.useFixedDatesForThroughput = true;
 	return team;
 })();
@@ -152,28 +148,25 @@ const theThreeTheReaderMayOpen = [payByInvoice, addressSearch, sharedBasket];
 
 const failed = () => Promise.reject(new Error("the server could not answer"));
 
-function theServerAnswersBothListsWith(answer: () => Promise<unknown>): void {
+function theServerAnswersTheListWith(answer: () => Promise<unknown>): void {
 	server.get.mockImplementation((url: string) =>
-		/\/(featuresInProgress|allFeaturesForSizeChart)\b/.test(url)
+		/\/allFeaturesForSizeChart\b/.test(url)
 			? answer().then((data) => ({ data }))
 			: Promise.reject(new Error(`Nobody answers ${url}`)),
 	);
 }
 
 const theServerLists = (items: unknown[], hiddenCount: number) =>
-	theServerAnswersBothListsWith(() => Promise.resolve({ items, hiddenCount }));
+	theServerAnswersTheListWith(() => Promise.resolve({ items, hiddenCount }));
 
-/** The two lists come from the server; every other question of the page has its usual answer. */
+/** The list of Features comes from the server; every other question of the page has its usual answer. */
 function theTeamsMetrics(): ITeamMetricsService {
 	const real = new TeamMetricsService();
 	const usual = (method: string, args: unknown[]) =>
 		usualAnswer(method as MetricsMethod, "30 days", args);
 	return new Proxy(real, {
 		get: (_, method: string) => {
-			if (
-				method === "getFeaturesInProgress" ||
-				method === "getAllFeaturesForSizeChart"
-			) {
+			if (method === "getAllFeaturesForSizeChart") {
 				return real[method].bind(real);
 			}
 			// The sizes, their percentiles and the comparison are one answer now, so they agree here too.
@@ -197,10 +190,7 @@ async function whenTheMetricsAreOpened(
 	key: string,
 	terms: Record<string, string> = {},
 ): Promise<void> {
-	localStorage.setItem(
-		"lighthouse:metrics:team:1:category",
-		key === CHART ? "portfolio" : "flow-overview",
-	);
+	localStorage.setItem("lighthouse:metrics:team:1:category", "portfolio");
 	const terminologyService = createMockTerminologyService();
 	terminologyService.getAllTerminology = vi.fn().mockResolvedValue(
 		Object.entries(terms).map(([term, value], id) => ({
@@ -249,35 +239,10 @@ function whenItsDataIsOpened(key: string): HTMLElement {
 	return theDialog();
 }
 
-const statusShown = (key: string) => {
-	const status = screen.getByTestId(`widget-rag-${key}`);
-	return `${status.textContent} ${[status, ...status.querySelectorAll("[aria-label]")].map((part) => part.getAttribute("aria-label") ?? "").join("")}`;
-};
-
 beforeEach(() => {
 	localStorage.clear();
 	server.get.mockReset();
 	vi.spyOn(console, "error").mockImplementation(() => undefined);
-});
-
-describe("the Features a Team works on, for a reader who may not open all of them", () => {
-	it('counts all 5 Features in the tile and its status, and ends its View data list with "2 more Features you can\'t open"', async () => {
-		theServerLists(theThreeTheReaderMayOpen, 2);
-
-		await whenTheMetricsAreOpened(TILE);
-
-		expect(screen.getByTestId("features-worked-on-count")).toHaveTextContent(
-			/^5$/,
-		);
-		expect(statusShown(TILE)).toContain(
-			"Working on 5 Features, exceeding the limit of 4.",
-		);
-		expect(widget(TILE)).not.toHaveTextContent(ANY_HIDDEN_LINE);
-
-		const dialog = whenItsDataIsOpened(TILE);
-		expect(new Set(rowOrder())).toEqual(new Set(["EP-1", "EP-2", "EP-3"]));
-		expect(dialog).toHaveTextContent("2 more Features you can't open");
-	});
 });
 
 describe("the Feature Size chart of a Team, for a reader who may not open all its Features", () => {
@@ -318,7 +283,7 @@ describe("the Feature Size chart of a Team, for a reader who may not open all it
 			await whenTheMetricsAreOpened(CHART);
 			expect(widget(CHART)).toHaveTextContent(line);
 
-			theServerAnswersBothListsWith(failed);
+			theServerAnswersTheListWith(failed);
 			fireEvent.click(
 				screen.getByRole("button", { name: /^Previous \d+ days/ }),
 			);

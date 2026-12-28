@@ -3,12 +3,13 @@ export {
 	hasStaleConfigOf,
 	offeredCycleTimes,
 	ownerKindOf,
+	unitAskedOf,
 } from "./charts/chartUnit";
 export { default as CycleTimeScatterplot } from "./charts/cycleTimes/CycleTimeScatterplot";
 export { useIsEstimationChartPlaced } from "./charts/estimation/useEstimationChart";
 export {
 	useForecastInputCandidates,
-	useThroughputOfPeriod,
+	useThroughputOfBacktest,
 } from "./charts/forecast/useForecastReads";
 export {
 	AgingChart,

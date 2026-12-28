@@ -132,6 +132,15 @@ const stateCategories: Record<AnsweredCategory, StateCategory> = {
 const momentOf = (moment: string | null): Date | null =>
 	moment ? new Date(moment) : null;
 
+/** The two columns only a Feature has, filled also where the tracker says too little. */
+export const featureColumnsOf = ({
+	size,
+	owningUnitName,
+}: Pick<FlowItemFieldsFragment, "size" | "owningUnitName">) => ({
+	size: size ?? 0,
+	owningTeam: owningUnitName ?? "",
+});
+
 export const itemOf = ({
 	parentReferenceId,
 	isFeature,
@@ -148,7 +157,7 @@ export const itemOf = ({
 	closedDate: momentOf(item.closedDate) as Date,
 	currentStateEnteredAt: momentOf(item.currentStateEnteredAt),
 	// A list takes a row for a Feature when it names an owner at all, so a Work Item must not have the field.
-	...(isFeature && { size: size ?? 0, owningTeam: owningUnitName ?? "" }),
+	...(isFeature && featureColumnsOf({ size, owningUnitName })),
 });
 
 /** A list offers "Blocked since" only when no row names an owner, so this row names none, Feature or not. */
@@ -195,8 +204,7 @@ export const featureRowOf = (
 	item: FlowItemForecastedFieldsFragment,
 ): FeatureRow => ({
 	...forecastedItemOf(item),
-	size: item.size ?? 0,
-	owningTeam: item.owningUnitName ?? "",
+	...featureColumnsOf(item),
 });
 
 export const itemInProgressOf = ({
