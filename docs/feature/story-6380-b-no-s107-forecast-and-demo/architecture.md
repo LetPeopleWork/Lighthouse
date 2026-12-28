@@ -462,6 +462,46 @@ Extend
 The entry of Forecasting names WriteBackValueCalculator in the write-back round.
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WriteBackOnMapping\/RefreshesThatWriteBack\.cs
+
+Create
+
+```text
+Shared set-up of the two port test classes, without a web host.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WriteBackOnMapping\/UpperUnitThatWritesBack\.cs
+
+Create
+
+```text
+The ids of an upper unit in the shared set-up; one type per file.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WriteBackOnMapping\/LeafUnitThatWritesBack\.cs
+
+Create
+
+```text
+The ids of a leaf unit in the shared set-up; one type per file.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/WorkItemBaseTest\.cs
+
+Extend
+
+```text
+One row: a sync overwrites a stored field value with what the tracker reports.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackCollectorTest\.cs
+
+Extend
+
+```text
+A comment that named a removed test is corrected.
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
 
 #### Verification
@@ -521,10 +561,6 @@ Callers stay as they are: ForecastUpdater, TeamUpdater and UpperUnitUpdater take
 ```
 
 ```text
-Slow tests, Slice01WriteBackCollectionTest. To OneRefreshWritesBackOnceTest, on ServicePortHarness with AddForecasting, the real collector and WriteBackService and a faked connector: reaches the tracker once; not written again by the next execution; Azure DevOps through the same seam; a flush that throws leaves the round finished; a refresh of a leaf unit takes part; the next inbound sync overrides; a moved forecast is still written. Deleted: nothing changed never reaches the tracker (WriteBackServiceTest, NothingChanged_NeverReachesTheConnector) and a refused write never updates the local copy (TheTrackerRefusedEveryField_SavesNothing).
-```
-
-```text
 Slow tests, Slice04QuietWriteBackTest. Deleted, because WriteBackSuppressionWarningTest proves them: warns once (SomeWritesCouldNotBeSilenced_WarnsOnce), refused outright does not blame permissions (TheWritesFailedOutright_DoesNotWarnAboutNotifications), silenced says nothing (EveryWriteWasSilenced_DoesNotWarn). To QuietWriteBackAtThePortTest: the values are still written, and an Azure DevOps refresh never warns. A row is deleted only after a deliberate break shows that the named test fails.
 ```
 
@@ -534,6 +570,14 @@ Trap, one bad mapping: the catch around each mapping stays in WriteBackTriggerSe
 
 ```text
 Lists. Four rules forbid something to WriteBackTriggerService and name WriteBackValueCalculator as well: InnerCodeTakesTheConnectionAsAParameterArchUnitTest, ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest, QuietWriteBackSeamArchUnitTest and the pattern StrayLooseImplementation in WorkItemsModuleBoundariesArchUnitTest, which keeps Work Items away from the round; RecurringBlackoutEventsSeamArchUnitTest reuses that pattern and follows by itself. QuietWriteBackSeamArchUnitTest names both classes with typeof(...).FullName, because WriteBackRulesNameOnlyForecastingArchUnitTest forbids a rule file to keep its own list of round types as text; its test is renamed TheClassesThatResolveAWriteBack_DoNotDependOnTheWriteBackService. The exception for ILicenseService in LicensingModuleBoundariesArchUnitTest stays with WriteBackTriggerService alone. WriteBackMembership gains WriteBackValueCalculator, listed like the other four classes of the round, although it never stood in the old namespace: WriteBackRoundLivesInForecastingArchUnitTest refuses every type in the WriteBack namespace that is not on that list, and with the entry it also demands the class in the pattern of Work Items. The self-check in that test counts one name more (nine new names, ten findings), and the word eight in its names and texts changes with it; the summary of WriteBackRoundBoundariesArchUnitTest counts six classes instead of five, and the message of WriteBackRulesNameOnlyForecastingArchUnitTest nine types instead of eight. This adds a member to a complete list and loosens nothing. Rejected: the class outside the WriteBack folder, because the rules of the round would no longer see it. The role check still holds, by reading: WriteBackPatternRoles is keyed by the name of the pattern, StrayLooseImplementation stays a list of exact full names, and the namespace patterns already take in the new class, so WriteBackPatternRoles, ModuleRules and WriteBackStringsTheMoveRenames need no entry.
+```
+
+```text
+Slow tests, Slice01WriteBackCollectionTest. To OneRefreshWritesBackOnceTest, on ServicePortHarness with AddForecasting, the real collector and WriteBackService and a faked connector: reaches the tracker once; not written again by the next execution; Azure DevOps through the same seam; a refused write never updates the local copy; a flush that throws leaves the round finished; a refresh of a leaf unit takes part; a moved forecast is still written. Deleted: nothing changed never reaches the tracker (WriteBackServiceTest, NothingChanged_NeverReachesTheConnector). The row about the refused write is kept at the port, because storing by item instead of by item and field failed only this row. The next inbound sync overrides is not moved, because its assertion read what the test itself had written; its two real halves are proven by WorkItemBaseTest.Update_OverwritesAStoredAdditionalFieldValueWithWhatTheTrackerReports (new) and WriteBackServiceTest.WriteFieldsToWorkItems_TheTrackerAcceptedTheWrite_StoresTheWrittenValueLocally. Both port classes share their set-up in RefreshesThatWriteBack, without a web host.
+```
+
+```text
+Unit tests. WriteBackTriggerServiceTest gains ResolveForecastWriteBackForPortfolio_PercentileSource_WritesTheDayOfThatPercentile with four rows, one for each percentile source that had no test: the 70 and 95 percent dates of the end and of the start.
 ```
 
 ##### Constraints
@@ -1315,15 +1359,15 @@ Lists, continued. DependencySingleDecisionArchUnitTest: the forbidding rule name
 ```
 
 ```text
-Test lane beside S2 (M4), started from our own branch once S1 is committed there, not from main; one class per dispatch, its own worktree and commits. Its files are not targets of S2. It also edits SkipUnchangedForecastsAcceptanceTest.cs, so that class is taken only after S2 is committed on our branch, or with the slice's version of that file. The lane is merged into our branch before the push.
-```
-
-```text
 Lane, Slice00OneForecastPerBatchScenarios. To Acceptance/Forecasting/OneForecastPerRoundTest: one forecast for the upper unit and not one per leaf unit; the overlap that settles on one delivery date; a new delivery date announced once; and the rest of the refresh that is not about forecasting, unless UpperUnitUpdaterTest is shown to prove it. The three write-back rows go beside OneRefreshWritesBackOnceTest of S1, which is already on our branch. The lane removes the entries of all seven classes from HostUsersStillToMove except the skeleton, and the entry in TestHostPerFixtureGuardTest. A row is deleted only after a deliberate break shows that the named test fails.
 ```
 
 ```text
 Lists. ForecastingApplicationLayoutArchUnitTest gains the classes, their files and the published interface. ContextContractsMembership and FlowMetricsAndForecastingPublishTheirContractsArchUnitTest gain IHowManySimulation, because the published set must equal what other contexts reach; the message of the second counts six Forecasting types instead of five. FastWithManyFeaturesArchUnitTest keeps its constant for ForecastService.cs, which another test finds by reflection, and both text rules also read ForecastInputGatherer.cs, SimulationRuns.cs and HowManySimulation.cs; otherwise they would read a file without the code they guard.
+```
+
+```text
+Test lane beside S2 (M4), started from our own branch once S1 is committed there, not from main; one class per dispatch, its own worktree and commits. Its files are not targets of S2. If the port test needs a shared set-up, it goes in a file of its own beside the port test, one type per file and without a web host; that file is part of the lane (likely one for each of the two new port classes in Acceptance/Forecasting). It also edits SkipUnchangedForecastsAcceptanceTest.cs, so that class is taken only after S2 is committed on our branch, or with the slice's version of that file. The lane is merged into our branch before the push.
 ```
 
 ##### Constraints
@@ -1739,10 +1783,6 @@ Registration: FlowMetricsModule.AddFlowMetrics adds AddScoped<DemoBlockedHistory
 ```
 
 ```text
-Slow tests, Slice05DemoPortfolioBlockedHistoryTest. To DemoBlockedHistoryAtThePortTest: backdated spells for an upper unit; backfilling twice changes nothing; no spell before the item's start; a bar drills into real items, asked through the blocked-history query; a unit that is not demo gains nothing. Deleted: nothing in the leaf keyspace (DemoBlockedHistoryBackfillHandlerTests checks the leaf store stays empty for an upper unit) and the row over old snapshots, which the support test proves.
-```
-
-```text
 Slow tests, Slice01DemoBackfillTeamHistoryTest. To the same port class: a leaf item with the id of a blocked demo item reads not blocked; the drill-through of a past day leaves that id out; snapshots land when the id matches no leaf item (SQLite checks the foreign key); the trend still shows its history. Deleted: the refresh writes no spells into the leaf keyspace, same proof as above. The shared base class stays, other classes use it.
 ```
 
@@ -1756,6 +1796,10 @@ Trap, spells before the check for old snapshots: held by DemoBlockedHistory.Back
 
 ```text
 Lists. FlowMetricsModuleLayoutArchUnitTest and the two rules that make readers ask repositories by name gain DemoBlockedHistory. ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest gains a case for DemoBlockedHistory, and its pattern takes in FlowMetrics.Application as well as its Policies folder; without that the moved code could reach connections through a repository and no test would turn red. In FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest the general rule already takes in DemoBlockedHistory by its namespace; the class is not added to the set that rule leaves out, and the self-check stays. TrackerIntegrationMembershipArchUnitTest stays with the handler, because it asserts that the handler carries the name of the CSV option as text, and only the handler does. The names in CompositionRootNamesModulesOnlyThroughTheirModuleArchUnitTest, ProgramNamesModulesOnlyArchUnitTest, DomainEventHandlerOrderPinTest and the unit-test placement stay, because the handler keeps its name, place and registration. No list of exceptions changes.
+```
+
+```text
+Slow tests, Slice05DemoPortfolioBlockedHistoryTest. To DemoBlockedHistoryAtThePortTest: backdated spells for an upper unit; backfilling twice changes nothing; no spell before the item's start; a bar drills into real items, asked through the blocked-history query; a unit that is not demo gains nothing. Deleted: nothing in the leaf keyspace (DemoBlockedHistoryBackfillHandlerTests checks the leaf store stays empty for an upper unit) and the row over old snapshots, which the support test proves. If the port test needs a shared set-up, it goes in a file of its own beside the port test, one type per file and without a web host; such files beside DemoBlockedHistoryAtThePortTest in Acceptance/BlockedItems are part of this slice; their names are the crafter's choice.
 ```
 
 ##### Constraints
@@ -2157,10 +2201,6 @@ DemoDataClearance takes the removal of units, levels and connections, order as t
 ```
 
 ```text
-Slow test, DemoDataStateEnteredSeamIntegrationTest (2 rows). Its subject is the refresh of work items over the demo files, not DemoDataService. Both rows stay in their file and move onto ServicePortHarness: the entered state of items in progress, with the blocked and the stale one; and the pace band of the last Doing state against the Cycle Time. File and class keep their name, so WorkItemsUnitTestPlacementTest is unchanged.
-```
-
-```text
 Lists. WritesIntoAnotherContextsTable: Delivery and DeliveryMetricSnapshot go to DemoDeliveries; Unit goes to DemoDataClearance and DemoUnits, only where the compiled code writes one. PlatformLaneBoundariesArchUnitTest: the two delivery edges go to DemoDeliveries, the sizing-log edge to DemoVotes. The edge to the refinement settings goes to DemoUnits in both Refinement tests. PlatformLaneMembership must equal the compiled types, so every new class has an entry; DemoData stays one folder. The rule about reading units through the ports names every class of the split. A target is never added. Searched and not needed: the rules of Work Items, Refinement, Tracker integration and the blackout events name the namespace Platform.DemoData, so they cover every new class.
 ```
 
@@ -2174,6 +2214,10 @@ Trap, clear before load: held by DemoDataService.LoadScenarios; the order inside
 
 ```text
 Registration: DemoDataRegistration.AddDemoData() in Platform/DemoData registers IDemoDataService and its five parts, like the publishing of usage data registers itself. Program.cs calls it, and so do the tests that register the service by hand. This changes Program.cs, so the full integration suite must run; it does so with the full gates before the one push.
+```
+
+```text
+Slow test, DemoDataStateEnteredSeamIntegrationTest (2 rows). Its subject is the refresh of work items over the demo files, not DemoDataService. Both rows stay in their file and move onto ServicePortHarness: the entered state of items in progress, with the blocked and the stale one; and the pace band of the last Doing state against the Cycle Time. File and class keep their name, so WorkItemsUnitTestPlacementTest is unchanged. If the port test needs a shared set-up, it goes in a file of its own beside the port test, one type per file and without a web host; such a file is part of this slice. If it lies in Modules/WorkItems, that placement test is checked with it.
 ```
 
 ##### Constraints
@@ -2488,6 +2532,14 @@ Extend
 The entry of Refinement names the query for the log and counts four ports instead of three.
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/Refinement\/RefinementPortGivens\.cs
+
+Extend
+
+```text
+The shared set-up of the port scenarios; changes only if a moved row needs an input it does not have.
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
 
 #### Verification
@@ -2555,15 +2607,15 @@ Unit tests. RefinementViewQueryTest keeps its name. Its log rows move after the 
 ```
 
 ```text
-Slow tests, Slice02RefinementListTest. To RefinementListAtThePortTest, on the base RefinementAtThePortTest: backlog order; what each row names; a mapped state name; another case; an empty list; a unit nobody set up; items of another unit; a state taken out of Doing; opening changes nothing. Deleted: equal ranks by id and numeric ranks (RefinementListTest).
-```
-
-```text
 Lists. RefinementMembership must equal the code: a file entry for SizingLogQuery.cs, a port file ISizingLogQuery.cs with its three types, which leave the entry of the old port file. RefinementModuleBoundariesArchUnitTest: both types in the layer map, and the edge to ISizingLogRepository also for SizingLogQuery, same target as today. The rule about reading units through the ports names SizingLogQuery. RefinementUnitTestsBesideTheModuleArchUnitTest lists SizingLogQueryTest; its number and the word in its name and texts change from thirteen to fourteen, which adds a file to a complete list and loosens nothing. RefinementModuleArchUnitTest finds the read path by its namespace, without the commands, so its two rules against writing on a read cover SizingLogQuery without a change. The made-up names in RefinementMembershipArchUnitTest and in the Tracker integration rules stay.
 ```
 
 ```text
 Slow tests, the rest of that class. To a new unit test RefinementControllerTest: a unit that does not exist is not found; no row carries an age or a category, read from the serialized RefinementViewDto. Deleted: a caller without a role, because Somebody_without_a_role_on_the_Team_can_neither_open_the_tab_nor_vote in Slice15VotesWithAnAccountTest asks for the same tab. Three hundred items: the order moves to the port. The limit of two seconds is not copied, because Three_hundred_Work_Items_in_refinement_still_answer_with_a_verdict_within_two_seconds in Slice05NeedAndVerdictTest already proves it at the port, without a host, for a warm read of three hundred items (Slice05NeedAndVerdictSpecifications.cs, line 129); that test stays as it is, so nothing is lost. The log rows of Slice12CommentsTest already run at the port. A row is deleted only after a deliberate break shows that the named test fails.
+```
+
+```text
+Slow tests, Slice02RefinementListTest. To RefinementListAtThePortTest, on the base RefinementAtThePortTest with its set-up RefinementPortGivens; a further set-up file beside the port test is part of this slice if a row needs one: backlog order; what each row names; a mapped state name; another case; an empty list; a unit nobody set up; items of another unit; a state taken out of Doing; opening changes nothing. Deleted: equal ranks by id and numeric ranks (RefinementListTest).
 ```
 
 ##### Constraints
