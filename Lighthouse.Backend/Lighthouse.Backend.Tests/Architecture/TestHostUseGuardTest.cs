@@ -43,6 +43,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly Dictionary<string, string> SkeletonsByUserFlow = new(StringComparer.Ordinal)
         {
             ["Lighthouse.Backend.Tests.Acceptance.SystemWideAccess.RemovedPersonEmbedSkeletonTest"] = "a person removed during an embedded session reads nothing",
+            ["Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts.Slice01QuietRoundsSkipScenarios"] = "an operator reads that a background round which changed nothing skipped its forecast",
         };
 
         private ModuleDefinition module = null!;

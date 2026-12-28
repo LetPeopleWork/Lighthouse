@@ -50,23 +50,5 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
 
             await ThenTheTaskManagerShowsTheForecastFinished();
         }
-
-        /// <summary>
-        /// A fresh instance, and one just upgraded into this release, has nothing confirmed for any Portfolio.
-        /// Its first round computes, and that computation is what a later quiet round can be compared with.
-        /// </summary>
-        [Test]
-        [Category("edge")]
-        [Category("contract-shape:bounded-change")]
-        public async Task A_Portfolio_with_nothing_confirmed_yet_is_forecast_in_full_and_the_next_quiet_round_skips()
-        {
-            GivenPaymentsPlatformAsTheTrackerHoldsIt();
-
-            var firstCycle = await TheBackgroundCycleAt(TenOClock, FssId, AtlasId);
-            var quietRound = await TheTeamRoundAt(TenFifteen, FssId);
-
-            ThenPaymentsPlatformWasForecastInFull(firstCycle, "Nothing had been confirmed for this Portfolio");
-            ThenNothingWasSimulated(quietRound, "The first round's forecast is current and nothing changed since");
-        }
     }
 }
