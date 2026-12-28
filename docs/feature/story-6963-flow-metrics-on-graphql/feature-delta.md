@@ -335,6 +335,7 @@ Wins over what stands above.
 | V3 | The heavy runs of Epic #6707, which runs in parallel in the main checkout, go first | 2026-12-27 |
 | V4 | The rule that hides the names of units a reader may not know (`UnitsOpenToReaderLookup`, `UnitsOpenToReader`, `OutlookReasonDto`) must belong to a module and does not stay in `API`. It moves in this Story. Answers O1 and replaces D16 of the design record, which left it in `API` | 2026-12-27 |
 | V5 | The review of the whole of part A runs on `sonnet`, not on `haiku`. Both reviews of A2 on `haiku` left many questions unjudged | 2026-12-27 |
+| V6 | The AFK run goes on through part B: after part A is green, its own nwdes feature is created and B1 to B3 are delivered, then it holds | 2026-12-28 |
 
 **Check against the merged code of #6378 (2026-12-27).** The 79 reads and the services this design names are there under these names. Corrections:
 
