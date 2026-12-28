@@ -1,0 +1,138 @@
+{
+"counters": {
+"F": 16,
+"P": 8,
+"S": 4
+},
+"facts": {
+"F1": "As a developer, I want the container tests to stop building every database from scratch, so that the slowest group of backend tests takes a fraction of its time without losing a check. Also in this Story: one default for data freshness, 240 minutes on SQLite and on Postgres. (ADO Story 6995)",
+"F10": "A new installation starts at 240 minutes of data freshness on each level, on SQLite and on Postgres; a level added later starts at 240 too; values already stored do not change",
+"F11": "Backend test code, the test-writing skill, and the default data freshness of a new installation",
+"F12": "Dropping tests or rows; tests on an in-memory database; values already stored; the test files Story 6380 is moving or deleting at the same time",
+"F13": "A new installation starts at 240 minutes of data freshness on both databases, and there is one SQLite template, built by the migrations, for every test that copies one",
+"F14": "One Postgres server serves the whole test run, and a guard names every other file that starts a server",
+"F15": "Container tests that only need the finished schema copy one migrated database, and a guard names every file that migrates without a reason",
+"F16": "Tests with a web host start from a copy of the migrated template instead of a database built from the model",
+"F2": "A developer waits less for the slowest group of backend tests, no check is lost, and a new installation starts at the documented data freshness on both databases",
+"F3": "The same tests, by name, run before and after, and all are green; only tests of the new helpers and guards are added",
+"F4": "Each test has a database nobody else writes to",
+"F5": "Tests that go through an older schema, go down a migration or test the start-up still migrate by themselves",
+"F6": "A test that needs a database server of its own keeps one; every other test shares one Postgres server per run, which starts only when a test asks for it",
+"F7": "Every copied database comes from the migrations, never from the model",
+"F8": "A changed migration never meets a template from an earlier build, also when the model stays the same",
+"F9": "No production code changes, except the default data freshness"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F8"
+},
+{
+"id": "P7",
+"kind": "Outcome",
+"text": "F9"
+},
+{
+"id": "P8",
+"kind": "Outcome",
+"text": "F10"
+}
+],
+"scope_in": [
+"F11"
+],
+"scope_out": [
+"F12"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F13",
+"promises": [
+"P1",
+"P2",
+"P5",
+"P6",
+"P7",
+"P8"
+]
+},
+{
+"id": "S2",
+"observation": "F14",
+"promises": [
+"P1",
+"P2",
+"P4",
+"P7"
+]
+},
+{
+"depends_on": [
+"S1",
+"S2"
+],
+"id": "S3",
+"observation": "F15",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P5",
+"P7"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S4",
+"observation": "F16",
+"promises": [
+"P1",
+"P2",
+"P5",
+"P7"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6995-one-migrated-database-copied-per-test",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}

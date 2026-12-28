@@ -409,3 +409,28 @@ shorter by less than the sum. Only the runs after S3 will tell.
 | CI risk 3: disk | About 3 GB of databases. The first CI run after S3 checks the free space; if it is short, each class drops its databases. |
 | What to watch | The CI step "Test Backend", three runs before and three after. The test-time tracking stays on until then. |
 | Order with Story 6993 | Independent. Only the switch of Story 6993 is set to `off` after this proof. |
+
+## DELIVER (from 2026-12-28)
+
+### Maintainer decisions
+
+| # | Decision | Date |
+|---|---|---|
+| V1 | The Story runs in AFK mode in a worktree. Stories 6963 and 6380 run beside it and go first in the queue for heavy runs. | 2026-12-28 |
+| V2 | Each slice ends with a refactoring and a review. Mutation testing runs once at the end, on the freshness code only: the rest is test code. | 2026-12-28 |
+| V3 | Rigor: `standard` for the freshness fix, `thorough` for the template and container work. The answer was given for a plan of two slices; S4 is read as `thorough` too. | 2026-12-28 |
+| V4 | One push, after S4. | 2026-12-28 |
+
+### Files left to Story 6380
+
+Story 6380 moves or deletes these test files at the same time. This Story does not edit them. While they still build their
+database from the model, the guard of S4 names them with that reason; whoever pushes second merges and removes the entries that are no longer needed.
+
+- `API/Integration/DependencyAwareForecasting/Slice00OneForecastPerBatchScenarios.cs`
+- `API/Integration/SkipUnchangedForecasts/` (seven files)
+- `API/Integration/QuietWriteBack/` (five files, deleted there)
+- `API/Integration/BlockedItems/Slice01DemoBackfillTeamHistory*` and `Slice05DemoPortfolioBlockedHistory*` (four files; their base class is edited here)
+- `API/Integration/Refinement/Slice02RefinementList*` (two files)
+- `Modules/WorkItems/Application/DemoDataStateEnteredSeamIntegrationTest.cs`
+
+Both Stories change `TestHostUseGuardTest.HostUsersStillToMove.cs` and `TestHostPerFixtureGuardTest.cs`.
