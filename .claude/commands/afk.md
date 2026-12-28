@@ -118,7 +118,8 @@ are reviewed is complete.
       moving down the host-starting tests whose subject the slice changed (`HostUsersStillToMove`; cost per class
       from the last green CI run's `test-timings-backend` artifact), and on the frontend the rules the slice touched in
       the component test files on the feature's list, with their tests. Say so in every crafter brief: the general
-      CLAUDE.md rule alone was not applied. Do it without being asked. End it
+      CLAUDE.md rule alone was not applied. Do it without being asked. No new timings appear while the CI
+      variable `LIGHTHOUSE_TEST_TIMINGS` is `off`; use the last run that has them. End it
       with the static checks (`pnpm build` for the frontend and E2E projects, `dotnet build` for the
       backend) and fix what they report before the review.
    2. **Adversarial review** of the slice, with the same rules as the final review below (the rigor

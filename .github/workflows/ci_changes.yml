@@ -42,6 +42,10 @@ jobs:
         # Every job below is switched on or off by these rules, so a broken rule must stop the run here.
         run: bash Scripts/test-selection/test-path-classifier.sh
 
+      - name: Test the choice of backend tests
+        # A developer's Test-Fast.ps1 -Changed runs only what these rules choose, so a broken rule skips tests unseen.
+        run: pwsh -NoProfile -File Scripts/test-selection/test-choose-backend-tests.ps1
+
       - name: Find last successful workflow run
         id: last_success
         if: github.ref == 'refs/heads/main'

@@ -15,7 +15,7 @@ jobs:
       # What a single test that runs over its time limit does: LIGHTHOUSE_TIME_BUDGET unset fails the
       # test, "warn" reports it, "off" skips the check. Set the repository variable to switch.
       # The per-file budget below has its own switch, LIGHTHOUSE_BUDGET_WARN_ONLY.
-      LIGHTHOUSE_TIME_BUDGET: ${{ vars.LIGHTHOUSE_TIME_BUDGET }}
+      LIGHTHOUSE_TIME_BUDGET: ${{ vars.LIGHTHOUSE_TEST_TIMINGS == 'off' && 'off' || vars.LIGHTHOUSE_TIME_BUDGET }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,7 +28,7 @@ jobs:
           shuffle-seed: ${{ github.run_id }}
 
       - name: Extract frontend per-test timings
-        if: always()
+        if: always() && vars.LIGHTHOUSE_TEST_TIMINGS != 'off'
         run: |
           VITEST_JSON=./Lighthouse.Frontend/test-results.json
           if [ ! -f "$VITEST_JSON" ]; then
@@ -43,7 +43,7 @@ jobs:
           python3 Scripts/test-timings/summarise.py --top 20 "$VITEST_JSON"
 
       - name: Upload frontend per-test timings
-        if: always()
+        if: always() && vars.LIGHTHOUSE_TEST_TIMINGS != 'off'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-timings-frontend
@@ -55,6 +55,7 @@ jobs:
       # To report it as a warning instead, set the repository variable LIGHTHOUSE_BUDGET_WARN_ONLY
       # to true; empty, unset or false enforces. The script rejects any other value.
       - name: Check test-time budget
+        if: vars.LIGHTHOUSE_TEST_TIMINGS != 'off'
         env:
           LIGHTHOUSE_BUDGET_WARN_ONLY: ${{ vars.LIGHTHOUSE_BUDGET_WARN_ONLY }}
         run: python3 Scripts/test-timings/check_budget.py --stack frontend --csv test-timings-frontend.csv

@@ -13,6 +13,12 @@ ADO Story #6993, tagged Continuous Improvement, no parent Epic. Size: M. Behavio
 | M5 | A test helper used only inside its own folder runs that folder. A helper used outside its folder runs the whole fast set. This makes M1 exact. | 2026-12-27 |
 | M6 | A filter that matches no test fails, for every `dotnet test` run of the project. | 2026-12-27 |
 | M7 | The design and its slices are approved. | 2026-12-27 |
+| M8 | Rigor: S1 `thorough`, S2 and S3 `standard`. | 2026-12-28 |
+| M9 | The backend tests in CI are not split by what they need. After Story 6995 the backend job takes 13.6 min, while the path SBOM, Package App, SQLite end-to-end tests takes 15.5 min (one run, 52362056883), so a split would not shorten a green run. | 2026-12-28 |
+| M10 | New slice S4: Package App builds only what it ships. It no longer compiles the test project and no longer publishes `osx-arm64`, which it never uploads. Its short design needs approval before it is built. | 2026-12-28 |
+| M11 | The design of S4 is approved, for Package App and the macOS job, with rigor `thorough`. | 2026-12-28 |
+| M12 | Less test work, because CI still runs every test. The PowerShell check keeps one case per rule, about 15. S4 gets one small check and the comparison of the published files. Tests get no review of their own: one review per slice, after it is built, covers its tests as well. | 2026-12-28 |
+| M13 | The documents name only the rule of `-Changed` (the changed classes or their folder, the whole fast set when that is not enough, nothing when no backend file changed) and point to `-WhatIf`. They list no cases, because such a list becomes wrong when the rules change. | 2026-12-29 |
 
 ## DISCUSS (2026-12-27)
 
@@ -42,6 +48,8 @@ The last 999 backend commits, as a stand-in for working changes:
 - `ARCHITECTURE.md` says that choosing tests by module is the work of ADO #6302. That Story is closed and was about slow CI.
 
 ### Promises
+
+The handoff numbers them anew: the two dropped promises are gone, the switch is P8, "outside the fast set" is P9 and Package App is P10.
 
 | # | Promise | Status |
 |---|---|---|
@@ -145,7 +153,8 @@ modules become assemblies of their own.
 | Unknown commit, or no common history | Prints the commit, exit code 2, before the build |
 | `-Changed` with `-NoBuild` | Refused: the last build does not hold the edit, so a green answer would be about old code. |
 
-Exit code 0 always means: tests ran and passed. With `-WhatIf` it only means that the choice was printed.
+Exit code 0 means that tests ran and none failed; a chosen test marked `[Explicit]` is skipped. With `-WhatIf` it only means that the
+choice was printed.
 
 ### 2. From a file to its tests
 
@@ -215,7 +224,7 @@ Changed since HEAD: 1 file
 No test ran. Run it by name: dotnet test --filter "FullyQualifiedName~ReportsWireContractTest"
 
 Changed since HEAD: 1 file
-  docs/ci-learnings.md                                   no backend test needs it
+  docs/ci-learnings.md                                   not counted as backend
 No test ran.
 ```
 
@@ -287,6 +296,26 @@ the checks running.
   timings appear while it is off, and to use the last run that has them.
 - **When to switch it off:** after the proof of Story 6995, which needs the timings.
 
+### 9. Package App builds only what it ships (M10, M11)
+
+The action `build-backend` always builds the whole solution, test project included, and with `publish: true` it publishes for Windows, Linux
+and macOS. Package App ships only Windows and Linux, the macOS job only macOS.
+
+| Piece | Change |
+|---|---|
+| `.github/actions/build-backend/action.yml` | The switch `publish` becomes a list of targets, for example `win-x64 linux-x64`. An empty list builds the whole solution, as Verify Backend and Sonar need. An unknown target fails. |
+| A solution filter (`.slnf`), new | Names the app and the two migration projects. They are built before the publish, because the app takes their finished DLLs from `Lighthouse.Backend/Migrations`. |
+| `.github/actions/package-app/action.yml`, `ci_package-macos-standalone.yml` | Each names its own targets. |
+| `ci_backend.yml`, `ci_sonar_gates.yml` | No longer pass `publish: 'false'`, which would now be an unknown target. They still build the whole solution. |
+| A check in `.github/scripts`, new | Fails when a job publishes a target it does not use, or uses one it does not publish. |
+
+- **Measured** in CI run 52362056883: in Package App the test project takes 70 s of the build and the unused `osx-arm64` output 17 s. The path SBOM,
+  Package App, SQLite end-to-end tests then goes from 15.5 to about 14 min (estimate). The gain in the macOS job is not measured.
+- **Proof before the push:** publish all three targets the old and the new way on one machine, and compare the list of files and their contents.
+- **Only CI can show** that the macOS package works.
+- **What is given up:** a test project that does not compile no longer stops Package App. Verify Backend finds it, and the standalone packages wait
+  for that job.
+
 ### Slices
 
 | Slice | What it delivers | Fails first | Risk | Size |
@@ -294,8 +323,9 @@ the checks running.
 | S1 | Changed tests run on their own, everything else runs the whole fast set, the choice is printed, a run without a match fails. The two `dev-test` scripts are gone. | The new checks of the function; the two text checks; a filter without a match ends with 0 today | A helper is not seen as shared. Doubt runs everything, and section 6 checked the rule. | 1 day |
 | S2 | The four breaks and real run times. `CLAUDE.md` and the test-writing skill name the command, `ARCHITECTURE.md` is right. | A break the command does not find | Small | Half a day |
 | S3 | One variable switches the test-time tracking in CI off and on | The new workflow test | Hardly any; the default is as today | Half a day |
+| S4 | Package App and the macOS job build and publish only what they ship | The new check of the workflows | The shipped app changes unnoticed. The comparison of the published files shows it. | Half a day |
 
-S2 follows S1. S3 depends on none. `CLAUDE.md` says in S2: use `-Changed` while working, and `-WhatIf` first, because a run of the
+S2 follows S1. S3 and S4 depend on none. `CLAUDE.md` says in S2: use `-Changed` while working, and `-WhatIf` first, because a run of the
 whole set or of `Architecture` takes the heavy-run lock and a run of a few classes does not.
 
 ### What it saves
@@ -308,8 +338,19 @@ may be higher.
 | Tests only, less than the whole set | 312 | 31 % | Median 0.7 s; 288 of them at most 20 s |
 | Whole fast set, or no fast test | 687 | 69 % | 1,339 s |
 
-One class takes 4 s wall from start to end without the build (measured), against 4 to 6 minutes. Per 1,000 changes that is about 20
-hours of waiting (estimate). The build comes on top in both cases. S2 replaces the estimate with real run times.
+Real run times through `Test-Fast.ps1 -Changed`, recorded in `evidence/s2-breaks.json`. The machine was busy with other work (load 13 to 32 on
+12 cores), so these are on the slow side.
+
+| Run | Tests | Until the tests start (choosing and build) | Test run |
+|---|---|---|---|
+| Break in a base class, one folder | 8 | 48 s | 14 s |
+| Break in one part of a partial class, one folder | 111 | 39 s | 4 s |
+| One changed test class, no break | 28 | 40 s | 9 s |
+| Break in a helper used elsewhere, whole fast set | 18,320 | 43 s | 5 min 4 s |
+| Break in a csv file, whole fast set | 18,320 | 32 s | 4 min 51 s |
+
+A tests-only run took 43 to 62 s from start to end, most of it the build. The last whole runs before this Story took 4 min 16 s to 5 min 56 s
+(DESIGN). The estimate of 4 s for one class was without the build and did not hold on a busy machine.
 
 ### Patterns and alternatives
 

@@ -98,7 +98,8 @@
     },
     {
       "name": "feature-proof",
-      "path": "Scripts/examine/bin/feature-proof"
+      "path": "Scripts/examine/bin/feature-proof",
+      "timeout": 600
     },
     {
       "name": "linux-appimage",
@@ -191,6 +192,19 @@
       "name": "upgrade-test-show",
       "path": "Scripts/examine/bin/upgrade-test-show",
       "timeout": 1800
+    },
+    {
+      "name": "changed-tests-show",
+      "path": "Scripts/examine/bin/changed-tests-show",
+      "timeout": 600
+    },
+    {
+      "name": "ci-test-timings-switch-show",
+      "path": "Scripts/examine/bin/ci-test-timings-switch-show"
+    },
+    {
+      "name": "package-targets-show",
+      "path": "Scripts/examine/bin/package-targets-show"
     }
   ],
   "build": "Scripts/examine/build-examine-commands"

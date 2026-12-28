@@ -30,7 +30,7 @@ runs:
     - name: Build Backend (composite, publish outputs)
       uses: ./.github/actions/build-backend
       with:
-        publish: 'true'
+        publish: 'win-x64 linux-x64'
         fileversion: ${{ inputs.fileversion }}
 
     - name: Set linux executable permission

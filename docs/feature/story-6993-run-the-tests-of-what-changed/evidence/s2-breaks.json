@@ -1,0 +1,293 @@
+{
+  "runs": {
+    "BaseClass": {
+      "broke": "the base class of the connection health scenarios no longer hands the stored connection to the reader",
+      "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthScenario.cs",
+      "printed": [
+        "Changed since HEAD: 1 file",
+        "  Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthScenario.cs  used only in this folder",
+        "Runs: all fast tests in Modules/TrackerIntegration/Application/ConnectionHealth",
+        "Not run: the architecture rules, also those that check tests."
+      ],
+      "choice": "Runs: all fast tests in Modules/TrackerIntegration/Application/ConnectionHealth",
+      "exitCode": 1,
+      "mustTurnRed": "TheHealthReadListsEveryConnectionTheReaderReturnsAsUnknownUntilOneIsRecorded",
+      "red": [
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.ConnectionHealth.ConnectionHealthCheckTest.ASecretThisInstanceCannotReadIsNamedAndNeverReachesTheTracker",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthCheckTest.cs"
+        },
+        {
+          "test": "An Azure DevOps connection nobody signed in to yet is shown as needing a sign-in",
+          "file": null
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.ConnectionHealth.ConnectionHealthCheckTest.TestingAConnectionTheReaderFindsRecordsAndAnswersItsHealth",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthCheckTest.cs"
+        },
+        {
+          "test": "A Jira connection nobody signed in to yet is shown as needing a sign-in",
+          "file": null
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.ConnectionHealth.StaleConnectionHealthPassTest.APassAsksEveryConnectionTheReaderReturnsThatHasNoAnswerYet",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/StaleConnectionHealthPassTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.ConnectionHealth.StaleConnectionHealthPassTest.APassStoppedWhileAConnectionIsBeingAskedReportsNothingAndAsksNoFurtherOne",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/StaleConnectionHealthPassTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.ConnectionHealth.ConnectionHealthQueryTest.TheHealthReadListsEveryConnectionTheReaderReturnsAsUnknownUntilOneIsRecorded",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthQueryTest.cs"
+        }
+      ],
+      "summary": "Failed!  - Failed:     7, Passed:     1, Skipped:     0, Total:     8, Duration: 10 s - Lighthouse.Backend.Tests.dll (net11.0)",
+      "secondsUntilTestsStart": 48,
+      "secondsOfTestRun": 14,
+      "loadBefore": 31.8,
+      "cores": 12
+    },
+    "PartialClass": {
+      "broke": "the set-up in one part of a partial class takes the premium licence away",
+      "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs",
+      "printed": [
+        "Changed since HEAD: 1 file",
+        "  Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs  used only in this folder",
+        "Runs: all fast tests in Modules/Forecasting/Application/WriteBack",
+        "Not run: the architecture rules, also those that check tests."
+      ],
+      "choice": "Runs: all fast tests in Modules/Forecasting/Application/WriteBack",
+      "exitCode": 1,
+      "mustTurnRed": "ResolveForecastWriteBackForPortfolio_StartPercentile_WritesTheDayWorkIsExpectedToBegin",
+      "red": [
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveFeatureWriteBackForPortfolio_FeatureSize_WritesAllFeatures",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveFeatureWriteBackForPortfolio_MappingWhoseFieldNeverResolved_IsSkippedWithAWarning",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveFeatureWriteBackForPortfolio_OnlyWritesNonForecastMappings",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveFeatureWriteBackForPortfolio_SaysWhichPassItRan",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveFeatureWriteBackForPortfolio_WorkItemAge_WritesForDoingFeatures",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveFeatureWriteBackForPortfolio_WorkItemAgeCycleTime_WritesCycleTimeForDoneFeatures",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveForecastWriteBack_BrokenMappingBetweenTwoGoodOnes_WritesBothAndLogsTheSkippedOne",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveForecastWriteBack_PercentileSource_WritesTheDayOfThatPercentile(ForecastPercentile70,\"2026-03-30\")",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveForecastWriteBack_PercentileSource_WritesTheDayOfThatPercentile(ForecastPercentile95,\"2026-04-19\")",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveForecastWriteBack_PercentileSource_WritesTheDayOfThatPercentile(ForecastedStartPercentile70,\"2026-03-30\")",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveForecastWriteBack_PercentileSource_WritesTheDayOfThatPercentile(ForecastedStartPercentile95,\"2026-04-19\")",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveForecastWriteBackForPortfolio_ClosedFeatureThatHasStarted_WritesTheDayItBegan",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveForecastWriteBackForPortfolio_ClosedFeatureThatNeverRecordedAStart_WritesTheDayItWasCreated",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveForecastWriteBackForPortfolio_DateTargetCarryingAFormat_StillWritesTheIsoDate",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveForecastWriteBackForPortfolio_ForecastAsFormattedText_UsesDateFormat",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveForecastWriteBackForPortfolio_ForecastPercentile_WritesDateForOpenFeatures",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveForecastWriteBackForPortfolio_FormattedTextCarryingAFormat_WritesThatFormat",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveForecastWriteBackForPortfolio_NothingToSayAboutTheStart_WritesNothingRatherThanToday",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveForecastWriteBackForPortfolio_OnlyWritesForecastMappings",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveForecastWriteBackForPortfolio_PercentileBeyondTheHorizon_WritesNothingAndKeepsThePercentileThatHasADay",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.BeyondTheHorizon.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveForecastWriteBackForPortfolio_SaysWhichPassItRan",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveForecastWriteBackForPortfolio_StartAsFormattedText_UsesTheSameDateFormatCompletionDoes",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs"
+        },
+        {
+          "test": "AheadOfUtc_TheDayHasAlreadyTurnedLocally",
+          "file": null
+        },
+        {
+          "test": "BehindUtc_TheDayHasNotTurnedYetLocally",
+          "file": null
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveForecastWriteBackForPortfolio_StartedFeature_WritesTheDayItActuallyBegan",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveForecastWriteBackForPortfolio_StartPercentile_WritesTheDayWorkIsExpectedToBegin",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveWriteBackForTeam_ExceptionOccurs_LogsError",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveWriteBackForTeam_InFlightItemTheAnswerOmitted_IsNotWrittenAtAll",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveWriteBackForTeam_LogsStartAndCompletion",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveWriteBackForTeam_MappingWhoseFieldNeverResolved_IsSkippedWithAWarning",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveWriteBackForTeam_SleRisk_AsksForTheTeamAndChoosesNoWindowOfItsOwn",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveWriteBackForTeam_SleRiskBesideAnotherSource_ResolvesBothAndAsksOnce",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveWriteBackForTeam_SleRiskMapping_WritesTheBareNumberAndNotAPercentage",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveWriteBackForTeam_SleRiskMapping_WritesTheChanceTheScreensShow",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveWriteBackForTeam_WorkItemAgeCycleTime_StaysTodayAnchoredAfterTheAsOfDateFix",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveWriteBackForTeam_WorkItemAgeCycleTime_WritesAgeForDoingItems",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack.WriteBackTriggerServiceTest.ResolveWriteBackForTeam_WorKItemAgeCycleTime_WritesCycleTimeForDoneItems",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs"
+        }
+      ],
+      "summary": "Failed!  - Failed:    38, Passed:    73, Skipped:     0, Total:   111, Duration: 278 ms - Lighthouse.Backend.Tests.dll (net11.0)",
+      "secondsUntilTestsStart": 39,
+      "secondsOfTestRun": 4,
+      "loadBefore": 28.0,
+      "cores": 12
+    },
+    "Plain": {
+      "broke": "one changed test class and no break, for the time it takes",
+      "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/TimeInState/NamedMeasureByLevelTest.cs",
+      "printed": [
+        "Changed since HEAD: 1 file",
+        "  Acceptance/TimeInState/NamedMeasureByLevelTest.cs  test class, used by no other test",
+        "Runs: NamedMeasureByLevelTest",
+        "Not run: the architecture rules, also those that check tests."
+      ],
+      "choice": "Runs: NamedMeasureByLevelTest",
+      "exitCode": 0,
+      "mustTurnRed": null,
+      "red": [],
+      "summary": "Passed!  - Failed:     0, Passed:    28, Skipped:     0, Total:    28, Duration: 5 s - Lighthouse.Backend.Tests.dll (net11.0)",
+      "secondsUntilTestsStart": 40,
+      "secondsOfTestRun": 9,
+      "loadBefore": 26.1,
+      "cores": 12
+    },
+    "Helper": {
+      "broke": "a helper that another folder uses counts the forecasts of every other unit",
+      "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WriteBackOnMapping/RefreshesThatWriteBack.cs",
+      "printed": [
+        "Changed since HEAD: 1 file",
+        "  Acceptance/WriteBackOnMapping/RefreshesThatWriteBack.cs  used outside its folder",
+        "Runs: the whole fast set"
+      ],
+      "choice": "Runs: the whole fast set",
+      "exitCode": 1,
+      "mustTurnRed": "Refreshing_everything_draws_one_forecast_for_an_upper_unit_and_not_one_per_leaf_unit",
+      "red": [
+        {
+          "test": "Lighthouse.Backend.Tests.Acceptance.Forecasting.OneForecastPerRoundTest.An_upper_unit_refreshed_while_its_leaf_unit_still_waits_settles_on_one_delivery_date",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/OneForecastPerRoundTest.cs"
+        },
+        {
+          "test": "Lighthouse.Backend.Tests.Acceptance.Forecasting.OneForecastPerRoundTest.Refreshing_everything_draws_one_forecast_for_an_upper_unit_and_not_one_per_leaf_unit",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/OneForecastPerRoundTest.cs"
+        }
+      ],
+      "summary": "Failed!  - Failed:     2, Passed: 18318, Skipped:     0, Total: 18320, Duration: 4 m 59 s - Lighthouse.Backend.Tests.dll (net11.0)",
+      "secondsUntilTestsStart": 43,
+      "secondsOfTestRun": 304,
+      "loadBefore": 23.1,
+      "cores": 12
+    },
+    "Csv": {
+      "broke": "a csv file that tests read gets another name for one item",
+      "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Csv/team-valid-required-only.csv",
+      "printed": [
+        "Changed since HEAD: 1 file",
+        "  Modules/TrackerIntegration/Adapters/Connectors/Csv/team-valid-required-only.csv  backend file that is not C#",
+        "Runs: the whole fast set"
+      ],
+      "choice": "Runs: the whole fast set",
+      "exitCode": 1,
+      "mustTurnRed": "GetWorkItemsForTeam_NoOptionalRows_LoadsCorrect",
+      "red": [
+        {
+          "test": "Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connectors.Csv.CsvWorkTrackingConnectorTest.GetWorkItemsForTeam_NoOptionalRows_LoadsCorrect",
+          "file": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Csv/CsvWorkTrackingConnectorTest.cs"
+        }
+      ],
+      "summary": "Failed!  - Failed:     1, Passed: 18319, Skipped:     0, Total: 18320, Duration: 4 m 45 s - Lighthouse.Backend.Tests.dll (net11.0)",
+      "secondsUntilTestsStart": 32,
+      "secondsOfTestRun": 291,
+      "loadBefore": 12.9,
+      "cores": 12
+    }
+  }
+}

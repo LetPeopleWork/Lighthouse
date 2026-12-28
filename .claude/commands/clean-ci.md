@@ -102,7 +102,8 @@ warnings that never fail it. Read them, and report anything worth improving:
 - **Test-time budget:** the warn-only `Check test-time budget` step in `ci_backend.yml`, plus the
   frontend's equivalent. Check every unit it names over budget against an earlier main run's
   `test-timings-backend` / frontend artifact. Did our change make it slower, or was it already over?
-  Also compare the total integration time between the two runs.
+  Also compare the total integration time between the two runs. No new timings appear while the CI
+  variable `LIGHTHOUSE_TEST_TIMINGS` is `off`; use the last run that has them.
 - **Sonar on new code:** issues and hotspots that are not failing the gate yet.
 
 Report each finding in one line: what it is, whether this push caused it, and a suggested improvement.

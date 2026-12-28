@@ -1,0 +1,1447 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Architecture brief: story-6993-run-the-tests-of-what-changed</h1>
+
+<h2>Paradigm</h2>
+
+<p>object_oriented</p>
+
+<h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>One owner per fact. The fast filter stays one literal in Test-Fast.ps1. What counts as backend stays BACKEND_REGEX in path-classifier.sh; the command reads it from there and holds no copy.
+</code></pre>
+<p>Governed slices: S1</p>
+
+<h4>D2</h4>
+
+<pre><code>The PowerShell scripts, shell scripts and workflow files keep their script form; no classes are introduced for them. The project&#x27;s object-oriented paradigm applies to the C# tests that change.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>D3</h4>
+
+<pre><code>No model checking and no generated properties. The choice has no state, no order of steps and nothing that runs at the same time. Each rule is a closed row, shown by one made-up case.
+</code></pre>
+<p>Governed slices: S1</p>
+
+<h4>D4</h4>
+
+<pre><code>Each slice has an oracle file of its own. No later slice edits an earlier slice&#x27;s oracle or support.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>D5</h4>
+
+<pre><code>The final examination uses five commands: changed-tests-show (new, S1), feature-proof with this feature&#x27;s name (existing, its data comes with S2), ci-test-timings-switch-show (new, S3), package-targets-show (new, S4) and test-selection-show (existing, shows that the CI path rules still answer as before).
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>No production code changes. New tests start no web host and no container.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>K2</h4>
+
+<pre><code>The command never reaches a real tracker, a web host or a container: every dotnet test it starts carries the whole fast filter, whatever was chosen.
+</code></pre>
+<p>Governed slices: S1</p>
+
+<h4>K3</h4>
+
+<pre><code>Not chosen by module: a changed production file runs the whole fast set, inside a module or outside.
+</code></pre>
+<p>Governed slices: S1</p>
+
+<h4>K4</h4>
+
+<pre><code>More than 100 filter terms run the whole fast set. 100 terms or fewer keep the choice.
+</code></pre>
+<p>Governed slices: S1</p>
+
+<h4>K5</h4>
+
+<pre><code>Each check script prints one line per case with its name and passed or failed, then the totals, and ends with a code other than 0 when a case failed. A missing file or an error in the set-up is printed as set-up failed, apart from a failed case.
+</code></pre>
+<p>Governed slices: S1, S2</p>
+
+<h4>K6</h4>
+
+<pre><code>Code and scripts carry no story, decision or slice ids in comments.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>K7</h4>
+
+<pre><code>Examine commands run in a bare environment: they set HOME and the path to their tools themselves, change nothing in the checkout, and need well under five minutes.
+</code></pre>
+<p>Governed slices: S1, S3</p>
+
+<h4>K8</h4>
+
+<pre><code>Prose in CLAUDE.md, ARCHITECTURE.md, the skills, the commands and docs is checked by review. No test pins its wording.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<pre><code>For a developer or agent: Lighthouse.Backend/Test-Fast.ps1 -Changed [-Since &lt;commit&gt;] [-WhatIf]. For CI: the repository variable LIGHTHOUSE_TEST_TIMINGS, read by the workflows.
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>git, asked by Test-Fast.ps1 which files changed
+</code></pre>
+
+<pre><code>dotnet test, started by Test-Fast.ps1 with the joined filter
+</code></pre>
+
+<pre><code>Test-Fast.ps1 calls Choose-BackendTests.ps1 and never the other way round. The choice knows neither git nor dotnet. The workflows know the variable; the scripts in Scripts/test-timings do not.
+</code></pre>
+
+<h4>Failures</h4>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<p>None.</p>
+
+<h3>Equality</h3>
+
+<p>None.</p>
+
+<h3>Constructors</h3>
+
+<p>None.</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<p>None.</p>
+
+<h3>States</h3>
+
+<p>None.</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<p>None.</p>
+
+<h3>Architectural tests</h3>
+
+<p>None.</p>
+
+<h3>Contract tests</h3>
+
+<p>None.</p>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Scripts/test-selection/Choose-BackendTests.ps1</p>
+
+<p>Create</p>
+
+<pre><code>The choice: changed files and texts of test files in, the choice and its reasons out
+</code></pre>
+
+<p>Lighthouse.Backend/Test-Fast.ps1</p>
+
+<p>Extend</p>
+
+<pre><code>The switches, the questions to git, the joined filter, the printing, the exit codes
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/lighthouse.runsettings</p>
+
+<p>Extend</p>
+
+<pre><code>TreatNoTestsAsError under RunConfiguration
+</code></pre>
+
+<p>Scripts/test-selection/dev-test.ps1</p>
+
+<p>Extend</p>
+
+<pre><code>Deleted
+</code></pre>
+
+<p>Scripts/test-selection/dev-test.sh</p>
+
+<p>Extend</p>
+
+<pre><code>Deleted
+</code></pre>
+
+<p>Scripts/test-selection/path-classifier.sh</p>
+
+<p>Extend</p>
+
+<pre><code>The first comment no longer names dev-test.sh; the patterns stay as they are
+</code></pre>
+
+<p>Scripts/test-selection/test-path-classifier.sh</p>
+
+<p>Extend</p>
+
+<pre><code>The first comment no longer names dev-test.sh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>LiveSuiteSelection loses its row for dev-test.ps1
+</code></pre>
+
+<p>.github/workflows/ci_changes.yml</p>
+
+<p>Extend</p>
+
+<pre><code>One step runs the checks of the choice with pwsh, beside the test of the path classifier
+</code></pre>
+
+<p>.github/workflows/ci.yml</p>
+
+<p>Extend</p>
+
+<pre><code>Scripts/test-selection/** joins the paths that start CI
+</code></pre>
+
+<p>docs/ci-learnings.md</p>
+
+<p>Extend</p>
+
+<pre><code>The rule on a new real-API suite no longer asks to mirror it in dev-test
+</code></pre>
+
+<p>Scripts/examine/build-examine-commands</p>
+
+<p>Extend</p>
+
+<pre><code>Writes the command changed-tests-show
+</code></pre>
+
+<p>.nwave/examine.json</p>
+
+<p>Extend</p>
+
+<pre><code>Declares changed-tests-show
+</code></pre>
+
+<p>Scripts/test-selection/test-choose-backend-tests.ps1</p>
+
+<h4>Verification</h4>
+
+<pre><code>pwsh -NoProfile -File Scripts/test-selection/test-choose-backend-tests.ps1
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;(FullyQualifiedName~Architecture.TestSelectionClauseTest|FullyQualifiedName~LiveSuiteSelection_NoLongerKnowsTheOldConnectorFolders)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+bash Scripts/test-selection/test-path-classifier.sh
+Scripts/examine/examine-feature changed-tests-show Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestSelectionClauseTest.cs
+Scripts/examine/examine-feature changed-tests-show no-match
+Scripts/examine/examine-feature changed-tests-show old-scripts
+actionlint .github/workflows/ci.yml .github/workflows/ci_changes.yml
+Scripts/examine/examine-feature changed-tests-show mixed
+Scripts/examine/examine-feature changed-tests-show since
+Scripts/examine/examine-feature changed-tests-show no-build
+Scripts/examine/examine-feature changed-tests-show since-without-changed
+Scripts/examine/examine-feature changed-tests-show nothing-to-run
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestSelectionClauseTest.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Give Choose-BackendTests made-up changed files and made-up test sources, one case per rule and about 15 in all: a test class nobody else names, a file used only in its folder, a file used outside it, a partial class, a base class, a use that only a chain of names shows, a shared folder, an extension method, a deleted test file, a backend file that is no C# test file, a file elsewhere that counts as backend, a file not counted as backend, a file nobody can place, a class outside the fast set, several files together, and more than 100 terms.
+</code></pre>
+
+<pre><code>Each case answers with what its rule says: the terms of the changed classes, the term of the folder, the whole fast set, or nothing to run, with the reason per changed file. Beside it, the text checks pass: Test-Fast.ps1 joins the choice in brackets and with &amp; to the fast filter, the run settings turn a run without a match into a failure, and the places that hold the CI clause are the workflow and test-build-filter.sh alone.
+</code></pre>
+
+<pre><code>A helper used in another folder, directly or through a base class, runs only its own folder; an unknown file runs nothing; a chosen class is joined without brackets or with |, so it can leave the fast filter; or the settings line is missing, so a run without a match ends with 0.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<p>P9</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Choose-BackendTests.ps1 holds one function, Choose-BackendTests, without side effects. In: the changed paths relative to the repository root, the texts of the current test files by path, and the backend pattern. Out: one object with the reason per changed file, what runs (nothing, chosen terms, or the whole fast set), the filter terms, and the classes that are not run. A changed test path without a text is a deleted file.
+</code></pre>
+
+<pre><code>What a changed file runs. A file in Lighthouse.Backend that is no .cs file of the test project: whole fast set. A file elsewhere that matches BACKEND_REGEX: whole fast set. TestHelpers, TestDoubles, Factories, PlacementFixtures, a file without tests directly in the project folder, a file with an extension method: whole fast set. A test file used outside its folder: whole fast set. A test file used only in its folder or below: all tests of that folder. A file with tests that no other test file names: each class it declares. A deleted test file: nothing, printed. Docs, frontend and end-to-end files: nothing, printed. Any other file: whole fast set. Several files add up, and one that needs the whole set decides for all.
+</code></pre>
+
+<pre><code>Used means named in the text, along a chain: files that name an outermost type of the changed file, files that name a type of those files, and so on. Comment lines do not count. Names in Architecture do not count for files outside Architecture. Class and namespace come from the text, not from the path.
+</code></pre>
+
+<pre><code>A class term is FullyQualifiedName~&lt;namespace&gt;.&lt;class&gt; without a dot at the end, because a parametrised class is not found with it. A folder term ends with a dot.
+</code></pre>
+
+<pre><code>A changed class outside the fast set shows itself in the text by the base class IntegrationFixture or a category attribute. It is printed as NOT RUN with the command to run it by name; a live tracker test is printed as live tracker test, run it on purpose.
+</code></pre>
+
+<pre><code>-Changed compares the working tree with HEAD: staged, unstaged and untracked files, not ignored ones. With -Since &lt;commit&gt; it compares with git merge-base of that commit and HEAD. A renamed file is one deleted and one added file. The texts come from the test project&#x27;s source files, never from bin or obj.
+</code></pre>
+
+<pre><code>Exit codes of -Changed. 0: tests ran and passed. 2: nothing changed, or no changed file has a test to run, with the words No test ran; an unknown commit or no common history, named before the build; -Changed with -NoBuild; -Since without -Changed. Otherwise the code of a failed dotnet test, never 0. With -WhatIf, 0 means only that the choice was printed, also when it is empty. Code 2 must not go through Write-Error, which ends the script with 1.
+</code></pre>
+
+<pre><code>The choice is printed before the build: the number of changed files and what they are compared with, one line per file with its reason, Runs, and Not run. When a choice leaves the architecture rules out, the line says: Not run: the architecture rules, also those that check tests. Without -Changed the script behaves as today.
+</code></pre>
+
+<pre><code>TestSelectionClauseTest: EveryPlaceHoldsTheSameText loses its two dev-test rows, its comment and the parameter for the count of modes, which is 1 everywhere. Two text checks join: the joined filter, and the line in the run settings.
+</code></pre>
+
+<pre><code>Examine command changed-tests-show. It works in a throwaway copy of the committed state (git clone --shared into a temporary folder, about one second), runs the copy&#x27;s Test-Fast.ps1 there, prints its output and exit code, and removes the copy. Its asks: one or more paths: changes those files and shows the choice with -WhatIf. mixed: one staged, one unstaged and one untracked test file, with -WhatIf; succeeds only when all three are named. since: both sides moved on after the branch left; succeeds only when -Since names the branch&#x27;s changes and not the file the other side changed. no-build and since-without-changed: the two refused calls, without -WhatIf; succeed only when the code is 2, before any build. nothing-to-run: changes only a file under docs, without -WhatIf; succeeds only when it says No test ran and the code is 2. no-match: runs dotnet test on the project with a filter that matches nothing; succeeds only when that run failed for that reason. old-scripts: lists each file outside docs/feature and docs/evolution that names dev-test.sh or dev-test.ps1; succeeds only when there is none. The code of a real run with a failing test is seen in S2.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>Test-Fast.ps1</p>
+
+<p>Lighthouse.Backend/Test-Fast.ps1:36</p>
+
+<p>Extend</p>
+
+<pre><code>The script people use already owns the fast filter. A script beside it would be a second place for that filter.
+</code></pre>
+
+<p>BACKEND_REGEX</p>
+
+<p>Scripts/test-selection/path-classifier.sh:10</p>
+
+<p>Reuse</p>
+
+<pre><code>It already says what counts as backend for CI. A copy could drift, as the one in dev-test.ps1 did.
+</code></pre>
+
+<p>Choose-BackendTests</p>
+
+<p>Scripts/test-selection/Choose-BackendTests.ps1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Nothing maps a changed test file to its tests. dev-test chose by tracker connector, could select live tests, and is removed.
+</code></pre>
+
+<p>TestSelectionClauseTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestSelectionClauseTest.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>It already pins how the selection strings read, the fast filter included.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>None.</p>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y1</h6>
+
+<p>Stressor</p>
+
+<pre><code>A test uses the changed file and the text does not show it
+</code></pre>
+
+<pre><code>Doubt runs more, never less: used outside the folder, an extension method, a shared folder or a file nobody can place runs the whole fast set
+</code></pre>
+
+<pre><code>More tests run than needed
+</code></pre>
+
+<pre><code>A pass is shown while a test that uses the changed file was silently left out
+</code></pre>
+
+<pre><code>The architecture rules are not run for a choice outside Architecture; this is printed, and they run at the end of the slice
+</code></pre>
+
+<p>Choose-BackendTests</p>
+
+<h6>Y2</h6>
+
+<p>Bypass</p>
+
+<pre><code>dotnet test is started by hand or in CI with a filter that matches nothing
+</code></pre>
+
+<pre><code>The project&#x27;s run settings make that run fail
+</code></pre>
+
+<pre><code>A CI job that matched no test without anyone noticing turns red
+</code></pre>
+
+<pre><code>Exit code 0 without a test
+</code></pre>
+
+<pre><code>A tracker category that matches nothing beside other tests stays unnoticed, as today; an IDE that ignores the settings file
+</code></pre>
+
+<p>lighthouse.runsettings</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T1</h6>
+
+<pre><code>Whatever is chosen stays inside the fast filter, and a run without a match fails, for every dotnet test run of the project
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestSelectionClauseTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;(FullyQualifiedName~Architecture.TestSelectionClauseTest|FullyQualifiedName~LiveSuiteSelection_NoLongerKnowsTheOldConnectorFolders)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>docs/feature/story-6993-run-the-tests-of-what-changed/evidence/s2_breaks.py</p>
+
+<p>Create</p>
+
+<pre><code>Applies a named break, runs the command, records and prints the result, puts the file back
+</code></pre>
+
+<p>docs/feature/story-6993-run-the-tests-of-what-changed/evidence/s2-breaks.json</p>
+
+<p>Create</p>
+
+<pre><code>The recorded runs, written by s2_breaks.py and never by hand
+</code></pre>
+
+<p>CLAUDE.md</p>
+
+<p>Extend</p>
+
+<pre><code>Names -Changed for the work inside a slice, -WhatIf first, and when the run needs the heavy-run lock
+</code></pre>
+
+<p>.claude/skills/test-writing/SKILL.md</p>
+
+<p>Extend</p>
+
+<pre><code>The fast cycle names the command
+</code></pre>
+
+<p>ARCHITECTURE.md</p>
+
+<p>Extend</p>
+
+<pre><code>What the contracts buy CI: nothing chooses tests by module, why, and that #6302 did not build it
+</code></pre>
+
+<p>docs/feature/story-6993-run-the-tests-of-what-changed/feature-delta.md</p>
+
+<p>Extend</p>
+
+<pre><code>Real run times replace the estimate
+</code></pre>
+
+<p>Lighthouse.Backend/Test-Fast.ps1</p>
+
+<p>Extend</p>
+
+<pre><code>Two notes of the S1 review, and the ask that shows the run times and the three documents
+</code></pre>
+
+<p>Scripts/examine/changed-tests-show.sh</p>
+
+<p>Extend</p>
+
+<pre><code>Two notes of the S1 review, and the ask that shows the run times and the three documents
+</code></pre>
+
+<p>Scripts/examine/build-examine-commands</p>
+
+<p>Extend</p>
+
+<pre><code>Two notes of the S1 review, and the ask that shows the run times and the three documents
+</code></pre>
+
+<p>docs/feature/story-6993-run-the-tests-of-what-changed/evidence/s2-check-the-breaks.ps1</p>
+
+<h4>Verification</h4>
+
+<pre><code>pwsh -NoProfile -File docs/feature/story-6993-run-the-tests-of-what-changed/evidence/s2-check-the-breaks.ps1
+Scripts/examine/examine-feature feature-proof story-6993-run-the-tests-of-what-changed breaks 2
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Read the recorded runs of the four deliberate breaks, one each in a base class, in one part of a partial class, in a helper used outside its folder and in a csv file, and ask today&#x27;s Choose-BackendTests again for each changed file with the real test sources
+</code></pre>
+
+<pre><code>All four kinds are recorded once. Each run was made through Test-Fast.ps1 -Changed, ended with a failure, and names at least one red test that is declared in a file other than the changed one. The choice made today for the changed file is the recorded one and contains that red test. The exit code of the real run, which is not 0, and its seconds are recorded for each break.
+</code></pre>
+
+<pre><code>A break is not recorded; the only red test sits in the changed file itself; or the choice is too narrow to contain the red test
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Before the slice the oracle fails because no break is recorded. It runs no dotnet test itself, so it stays a matter of seconds; the real runs are made by s2_breaks.py. A choice rule that later becomes too narrow for one of the four breaks turns it red.
+</code></pre>
+
+<pre><code>s2_breaks.py keeps the form the existing examine command feature-proof reads: a list whose rows start with an id and a description in double quotes, ids as arguments. For each break it refuses when the tree holds other changes that would widen the choice, changes the file, runs Test-Fast.ps1 -Changed, prints the choice, the red tests and the seconds, writes the record, and puts the file back also after an error.
+</code></pre>
+
+<pre><code>The breaks in the helper used outside its folder and in the csv file run the whole fast set, so these two go through .claude/scripts/heavy-run.sh. The breaks in the base class and in the partial class are chosen so that they run a folder; an examiner can repeat them live with feature-proof break 2.
+</code></pre>
+
+<pre><code>The record also holds the seconds of one run of a single class and of one run of the whole fast set, each from start to end.
+</code></pre>
+
+<pre><code>The documents say: use -Changed while working and -WhatIf first, because a run of the whole set or of Architecture takes the heavy-run lock and a run of a few classes does not. -Changed is no gate.
+</code></pre>
+
+<pre><code>For each break the record states the exit code with which Test-Fast.ps1 -Changed really ended. This is where the code of a run with a failing test is seen.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>feature-proof</p>
+
+<p>Scripts/examine/build-examine-commands:2052</p>
+
+<p>Reuse</p>
+
+<pre><code>It already lists and repeats the deliberate breaks of a feature from its evidence folder
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>None.</p>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y3</h6>
+
+<p>Bypass</p>
+
+<pre><code>The record is written by hand instead of by a run
+</code></pre>
+
+<pre><code>The oracle asks today&#x27;s choice again and finds the red test in the sources
+</code></pre>
+
+<pre><code>The seconds are taken as recorded
+</code></pre>
+
+<pre><code>A break that turns nothing red is recorded as found
+</code></pre>
+
+<pre><code>The reviewer repeats at least one break with feature-proof
+</code></pre>
+
+<p>Reviewer of the slice</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>.github/workflows/ci_backend.yml</p>
+
+<p>Extend</p>
+
+<pre><code>Condition on the three steps for the timings
+</code></pre>
+
+<p>.github/workflows/ci_frontend.yml</p>
+
+<p>Extend</p>
+
+<pre><code>Condition on the three steps for the timings, and the limit per test
+</code></pre>
+
+<p>.github/workflows/ci_checks.yml</p>
+
+<p>Extend</p>
+
+<pre><code>Condition on the job Test-time budget script
+</code></pre>
+
+<p>Scripts/examine/ci-test-timings-switch-show.mjs</p>
+
+<p>Create</p>
+
+<pre><code>Reads the three workflows and shows what runs for a value of the variable
+</code></pre>
+
+<p>Scripts/examine/build-examine-commands</p>
+
+<p>Extend</p>
+
+<pre><code>Writes the command ci-test-timings-switch-show
+</code></pre>
+
+<p>.nwave/examine.json</p>
+
+<p>Extend</p>
+
+<pre><code>Declares ci-test-timings-switch-show
+</code></pre>
+
+<p>docs/ci-learnings.md</p>
+
+<p>Extend</p>
+
+<pre><code>What the switch does
+</code></pre>
+
+<p>docs/product/architecture/adr-237-test-time-budget-guard.md</p>
+
+<p>Extend</p>
+
+<pre><code>A line on what the switch does; the decision itself stays
+</code></pre>
+
+<p>CLAUDE.md</p>
+
+<p>Extend</p>
+
+<pre><code>No new timings while the switch is off; use the last run that has them
+</code></pre>
+
+<p>.claude/commands/afk.md</p>
+
+<p>Extend</p>
+
+<pre><code>The same line where it reads the timings file
+</code></pre>
+
+<p>.claude/commands/clean-ci.md</p>
+
+<p>Extend</p>
+
+<pre><code>The same line where it reads the timings file
+</code></pre>
+
+<p>.github/scripts/test-timings-switch.test.mjs</p>
+
+<h4>Verification</h4>
+
+<pre><code>node --test .github/scripts/test-timings-switch.test.mjs
+bash -c &#x27;node --test .github/scripts/*.test.mjs&#x27;
+actionlint .github/workflows/ci_backend.yml .github/workflows/ci_frontend.yml .github/workflows/ci_checks.yml
+Scripts/examine/examine-feature ci-test-timings-switch-show off
+Scripts/examine/examine-feature ci-test-timings-switch-show unset
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Read every workflow and action file of the repository, and find each step and job that runs a script of Scripts/test-timings or uploads a test-timings file; then do the same on made-up workflow texts with one such step or job without the switch
+</code></pre>
+
+<pre><code>Each one found is skipped when LIGHTHOUSE_TEST_TIMINGS is off, by a condition of its own or of its job, and keeps its present condition otherwise. The limit per frontend test is off when the switch is off and follows LIGHTHOUSE_TIME_BUDGET otherwise. No step that runs tests or uploads the results of a failed run depends on the switch. A made-up step or job without the switch is named by file and step.
+</code></pre>
+
+<pre><code>One of the six steps or the job lacks the condition, the condition is turned round, a step added later lacks it, a test step carries it, or the search finds nothing and still passes
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Extract and upload the timings, backend and frontend: if: always() &amp;&amp; vars.LIGHTHOUSE_TEST_TIMINGS != &#x27;off&#x27;. Check the budget: if: vars.LIGHTHOUSE_TEST_TIMINGS != &#x27;off&#x27;, which still skips it when the tests failed. The job Test-time budget script: its present condition in brackets, joined with &amp;&amp; to the same test.
+</code></pre>
+
+<pre><code>The frontend&#x27;s limit per test: LIGHTHOUSE_TIME_BUDGET is ${{ vars.LIGHTHOUSE_TEST_TIMINGS == &#x27;off&#x27; &amp;&amp; &#x27;off&#x27; || vars.LIGHTHOUSE_TIME_BUDGET }}. The frontend already knows the value off.
+</code></pre>
+
+<pre><code>Unset or any other value is on, so a typing error keeps the checks running. The maintainer sets the variable in the GitHub settings; nothing in the repository sets it. What stays on: the tests, the upload of the test results of a failed run, and the check of the budget file in the pre-push hook.
+</code></pre>
+
+<pre><code>The skipped job blocks nothing: the packaging jobs ask only that no needed job failed.
+</code></pre>
+
+<pre><code>Examine command ci-test-timings-switch-show &lt;value|unset&gt; reads the three workflows as they are, fills the value into their conditions, and prints one line per job and step: its name and runs or skipped, and what the limit per frontend test becomes. It assumes a green push that changed backend and frontend, says so, and says that GitHub itself is asked only by a real run.
+</code></pre>
+
+<pre><code>The switch is compared without regard to case, as GitHub compares strings: OFF and Off switch the tracking off too. ci-test-timings-switch-show compares the same way.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>checkScannedYamlFiles</p>
+
+<p>.github/scripts/scanned-yaml-files.mjs:17</p>
+
+<p>Reuse</p>
+
+<pre><code>It already lists and reads every workflow and action file, and fails when a folder is missing
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>None.</p>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y4</h6>
+
+<p>Stressor</p>
+
+<pre><code>GitHub reads the condition differently from the local check
+</code></pre>
+
+<pre><code>actionlint accepts the expression, and unset stays as today
+</code></pre>
+
+<pre><code>The first run with the variable set to off is watched
+</code></pre>
+
+<pre><code>The tests are skipped
+</code></pre>
+
+<pre><code>Only a real run with the switch off proves it; the maintainer sets the variable after the slice is on main
+</code></pre>
+
+<p>Maintainer</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S4</h3>
+
+<h4>Targets</h4>
+
+<p>.github/actions/build-backend/action.yml</p>
+
+<p>Extend</p>
+
+<pre><code>publish becomes a list of targets; restore, build, publish and the removal of the development settings follow it
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Shipped.slnf</p>
+
+<p>Create</p>
+
+<pre><code>Names the app and the two migration projects
+</code></pre>
+
+<p>.github/actions/package-app/action.yml</p>
+
+<p>Extend</p>
+
+<pre><code>Asks for win-x64 linux-x64
+</code></pre>
+
+<p>.github/workflows/ci_package-macos-standalone.yml</p>
+
+<p>Extend</p>
+
+<pre><code>Asks for osx-arm64
+</code></pre>
+
+<p>.github/workflows/ci_backend.yml</p>
+
+<p>Extend</p>
+
+<pre><code>No longer passes publish: &#x27;false&#x27;, which would be an unknown target
+</code></pre>
+
+<p>.github/workflows/ci_sonar_gates.yml</p>
+
+<p>Extend</p>
+
+<pre><code>No longer passes publish: &#x27;false&#x27;, which would be an unknown target
+</code></pre>
+
+<p>.github/actions/README.md</p>
+
+<p>Extend</p>
+
+<pre><code>Says what publish takes and what an empty list builds
+</code></pre>
+
+<p>docs/feature/story-6993-run-the-tests-of-what-changed/evidence/s4_compare_published_files.py</p>
+
+<p>Create</p>
+
+<pre><code>Publishes the old and the new way in throwaway copies and compares the files
+</code></pre>
+
+<p>docs/feature/story-6993-run-the-tests-of-what-changed/evidence/s4-published-files.json</p>
+
+<p>Create</p>
+
+<pre><code>The recorded result, written by the script and never by hand
+</code></pre>
+
+<p>Scripts/examine/package-targets-show.mjs</p>
+
+<p>Create</p>
+
+<pre><code>Shows what each caller asks for and uses, and the recorded comparison
+</code></pre>
+
+<p>Scripts/examine/build-examine-commands</p>
+
+<p>Extend</p>
+
+<pre><code>Writes the command package-targets-show
+</code></pre>
+
+<p>.nwave/examine.json</p>
+
+<p>Extend</p>
+
+<pre><code>Declares package-targets-show
+</code></pre>
+
+<p>.github/scripts/package-targets.test.mjs</p>
+
+<h4>Verification</h4>
+
+<pre><code>node --test .github/scripts/package-targets.test.mjs
+bash -c &#x27;node --test .github/scripts/*.test.mjs&#x27;
+actionlint .github/workflows/ci_backend.yml .github/workflows/ci_sonar_gates.yml .github/workflows/ci_package-macos-standalone.yml .github/workflows/ci_packageapp.yml
+dotnet build -c Release Lighthouse.Backend/Lighthouse.Shipped.slnf
+Scripts/examine/examine-feature package-targets-show
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Read the workflows, the actions and the solution filter as they are
+</code></pre>
+
+<pre><code>Each job publishes exactly the targets it uses. Package App and the macOS job build the filter, which names no test project; Verify Backend and Sonar build the whole solution.
+</code></pre>
+
+<pre><code>A job publishes a target it does not use or uses one it does not publish, Package App or the macOS job builds the test project, or Verify Backend or Sonar builds only the filter
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P10</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>The input keeps the name publish and holds targets separated by spaces: win-x64, linux-x64, osx-arm64. Empty is the default. Every other word fails before the restore and names the word and the known targets; so the old values true and false fail too, and every caller changes in the same commit.
+</code></pre>
+
+<pre><code>Empty list: restore and build ./Lighthouse.Backend, the whole solution, and publish nothing. With targets: restore and build the solution filter, then publish each target with the options it has today: a single file for win-x64, a single file with the native libraries inside for linux-x64, and today&#x27;s options for osx-arm64.
+</code></pre>
+
+<pre><code>Lighthouse.Shipped.slnf lies beside Lighthouse.sln. dotnet restore and build of the folder still take the whole solution when a filter lies there. It names Lighthouse.Backend, Lighthouse.Migrations.Sqlite and Lighthouse.Migrations.Postgres. The app takes the two migration DLLs from Lighthouse.Backend/Migrations, where the build of the migration projects copies them and git ignores them; so on a new checkout the filter must be built before the publish.
+</code></pre>
+
+<pre><code>The oracle is one small check. On today&#x27;s files it fails because Package App also publishes osx-arm64, the macOS job also win-x64 and linux-x64, and both build the test project. The comparison of the published files proves the rest.
+</code></pre>
+
+<pre><code>The comparison takes the restore, build and publish commands out of build-backend/action.yml and never holds a copy of them. Old and new use the same commit; for the old way only build-backend/action.yml and the callers&#x27; request come from the commit before the slice. Each publish starts in a new copy without build output, and all copies lie one after the other at the same path, so neither the path nor the commit id causes a difference. The new way runs as two copies, win-x64 linux-x64 and osx-arm64, because the two jobs share nothing. The frontend&#x27;s files are the same in all copies or left out of all, and the record says which.
+</code></pre>
+
+<pre><code>The comparison records for each target the number of files, the files only in the old and only in the new output, and each file whose content differs with both sizes and checksums. It ends with a failure when anything differs. Single-file bundles may differ for harmless reasons such as a path or a build id. The script ignores nothing by itself: a difference stays in the record, together with what differs inside the bundle and why it is harmless, and the reviewer judges it.
+</code></pre>
+
+<pre><code>The comparison is not among the verification commands: it builds and publishes several times and takes long. It runs once before the slice is reviewed, and again when build-backend or the filter changes after that.
+</code></pre>
+
+<pre><code>Examine command package-targets-show prints for each caller of build-backend what it asks for, what it uses and whether it builds the filter or the whole solution, then the projects in the filter, then the recorded comparison per target with every difference. It builds nothing. feature-proof does not fit: its actions show removed tests, id tables and deliberate breaks. The command says that only a real CI run shows that the macOS package works.
+</code></pre>
+
+<pre><code>Given up: a test project that does not compile no longer stops Package App. Verify Backend finds it, and the standalone packages wait for that job.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<pre><code>No production code and no project file changes. The published files stay the same. The publish output stays in artifacts/publish/&lt;target&gt; at the repository root.
+</code></pre>
+
+<pre><code>Code and scripts carry no story, decision or slice ids in comments. The examine command runs in a bare environment, sets HOME and the path to its tools itself, and changes nothing in the checkout.
+</code></pre>
+
+<h5>Reuse</h5>
+
+<p>build-backend</p>
+
+<p>.github/actions/build-backend/action.yml:1</p>
+
+<p>Extend</p>
+
+<pre><code>It already owns how the backend is built and published for all four callers. A second action would hold the publish options twice.
+</code></pre>
+
+<p>checkScannedYamlFiles</p>
+
+<p>.github/scripts/scanned-yaml-files.mjs:17</p>
+
+<p>Reuse</p>
+
+<pre><code>It already lists and reads every workflow and action file, and fails when a folder is missing
+</code></pre>
+
+<p>Lighthouse.Shipped.slnf</p>
+
+<p>Lighthouse.Backend/Lighthouse.Shipped.slnf</p>
+
+<p>CreateNew</p>
+
+<pre><code>The repository has no solution filter. Building the app project alone leaves out the migration projects, which nothing in it refers to.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>None.</p>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>The CI jobs Package App, Package macOS Standalone, Verify Backend and the Sonar analysis, each of which calls the composite action .github/actions/build-backend
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>dotnet restore, build and publish, started by build-backend
+</code></pre>
+
+<pre><code>Each caller names the targets it ships. build-backend knows how a target is published and never who asks for it.
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y5</h6>
+
+<p>Stressor</p>
+
+<pre><code>The shipped app changes unnoticed
+</code></pre>
+
+<pre><code>The same files with the same content for all three targets
+</code></pre>
+
+<pre><code>A difference inside a single-file bundle that is recorded and explained
+</code></pre>
+
+<pre><code>A file is missing or added, or a difference is left out of the record
+</code></pre>
+
+<pre><code>The comparison runs on Linux; only CI shows that the macOS job builds and that its package works
+</code></pre>
+
+<p>Host of the Story</p>
+
+<h6>Y6</h6>
+
+<p>Bypass</p>
+
+<pre><code>Migration DLLs of an earlier build lie in Lighthouse.Backend/Migrations
+</code></pre>
+
+<pre><code>The comparison starts each publish in a new copy without them
+</code></pre>
+
+<pre><code>A developer&#x27;s own checkout holds them
+</code></pre>
+
+<pre><code>The proof passes only because old DLLs were there
+</code></pre>
+
+<pre><code>None in CI on GitHub&#x27;s machines; the self-hosted Mac checks out anew, which removes ignored files
+</code></pre>
+
+<p>s4_compare_published_files.py</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h2>ADRs</h2>
+
+<p>None.</p>
+
+</body></html>

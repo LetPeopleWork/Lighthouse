@@ -3,9 +3,9 @@ description: "Composite action to build (and optionally publish) the backend wit
 
 inputs:
   publish:
-    description: "Whether to publish self-contained runtimes for common targets (true/false)"
+    description: "Targets to publish self-contained, separated by spaces: win-x64, linux-x64, osx-arm64. Empty builds the whole solution, tests included, and publishes nothing"
     required: false
-    default: 'false'
+    default: ''
 
   fileversion:
     description: "Version used to set assembly/package versions"
@@ -15,6 +15,24 @@ inputs:
 runs:
   using: "composite"
   steps:
+    - name: Choose what to build
+      id: choice
+      shell: bash
+      env:
+        TARGETS: ${{ inputs.publish }}
+      run: |
+        solution=./Lighthouse.Backend
+        for target in $TARGETS; do
+          case "$target" in
+            win-x64 | linux-x64 | osx-arm64) solution=./Lighthouse.Backend/Lighthouse.Shipped.slnf ;;
+            *)
+              echo "::error::build-backend cannot publish '$target'. Set its input publish to a list of win-x64, linux-x64 and osx-arm64, separated by spaces, or leave it out to publish nothing."
+              exit 1
+              ;;
+          esac
+        done
+        echo "solution=$solution" >> "$GITHUB_OUTPUT"
+
     - name: Setup .NET
       uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
@@ -22,7 +40,9 @@ runs:
 
     - name: Restore dependencies
       shell: bash
-      run: dotnet restore ./Lighthouse.Backend
+      env:
+        SOLUTION: ${{ steps.choice.outputs.solution }}
+      run: dotnet restore "$SOLUTION"
 
     - name: Remove MSBuild problem matchers
       shell: bash
@@ -32,30 +52,31 @@ runs:
 
     - name: Build Backend Solution
       shell: bash
+      env:
+        SOLUTION: ${{ steps.choice.outputs.solution }}
+        FILEVERSION: ${{ inputs.fileversion }}
       run: |
-        if [ -n "${{ inputs.fileversion }}" ]; then
-          echo "Building with Version=${{ inputs.fileversion }}"
-          dotnet build -c Release -p:Version=${{ inputs.fileversion }} ./Lighthouse.Backend
+        if [ -n "$FILEVERSION" ]; then
+          echo "Building with Version=$FILEVERSION"
+          dotnet build -c Release -p:Version="$FILEVERSION" "$SOLUTION"
         else
           echo "Building without explicit Version"
-          dotnet build -c Release ./Lighthouse.Backend
+          dotnet build -c Release "$SOLUTION"
         fi
 
     - name: Publish targets
-      if: ${{ inputs.publish == 'true' }}
+      if: inputs.publish != ''
       shell: bash
+      env:
+        TARGETS: ${{ inputs.publish }}
+        FILEVERSION: ${{ inputs.fileversion }}
       run: |
-        dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:Version=${{ inputs.fileversion }} -o ./artifacts/publish/win-x64 ./Lighthouse.Backend/Lighthouse.Backend
-        dotnet publish -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=${{ inputs.fileversion }} -o ./artifacts/publish/linux-x64 ./Lighthouse.Backend/Lighthouse.Backend
-        dotnet publish -c Release -r osx-arm64 --self-contained \
-          -p:Version=${{ inputs.fileversion }} \
-          -o ./artifacts/publish/osx-arm64 \
-          ./Lighthouse.Backend/Lighthouse.Backend
-
-    - name: Remove development settings from published outputs
-      if: ${{ inputs.publish == 'true' }}
-      shell: bash
-      run: |
-        rm -f ./artifacts/publish/win-x64/appsettings.Development.json || true
-        rm -f ./artifacts/publish/linux-x64/appsettings.Development.json || true
-        rm -f ./artifacts/publish/osx-arm64/appsettings.Development.json || true
+        for target in $TARGETS; do
+          options=()
+          case "$target" in
+            win-x64) options=(-p:PublishSingleFile=true) ;;
+            linux-x64) options=(-p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true) ;;
+          esac
+          dotnet publish -c Release -r "$target" --self-contained "${options[@]}" -p:Version="$FILEVERSION" -o "./artifacts/publish/$target" ./Lighthouse.Backend/Lighthouse.Backend
+          rm -f "./artifacts/publish/$target/appsettings.Development.json"
+        done

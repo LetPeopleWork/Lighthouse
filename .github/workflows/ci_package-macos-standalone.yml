@@ -74,7 +74,7 @@ jobs:
       - name: Build Backend (composite, publish osx-arm64 target)
         uses: ./.github/actions/build-backend
         with:
-          publish: 'true'
+          publish: 'osx-arm64'
           fileversion: ${{ inputs.fileversion }}
 
       - name: Place sidecar binary and resources for Tauri

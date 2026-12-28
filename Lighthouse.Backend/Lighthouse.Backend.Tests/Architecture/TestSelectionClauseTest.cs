@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 
 namespace Lighthouse.Backend.Tests.Architecture
 {
@@ -14,6 +15,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string FastScript = "Lighthouse.Backend/Test-Fast.ps1";
 
+        private const string RunSettings = "Lighthouse.Backend/Lighthouse.Backend.Tests/lighthouse.runsettings";
+
         private const string CoverageScript = "Lighthouse.Backend/Test-Coverage.ps1";
 
         private const string AlwaysOnClause = "Category!=Integration|(Category!=JiraIntegration&Category!=AdoIntegration&Category!=LinearIntegration&Category!=ServiceNowIntegration&Category!=GithubIntegration)";
@@ -22,7 +25,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         internal static readonly string[] Connectors = ["JiraIntegration", "AdoIntegration", "LinearIntegration", "ServiceNowIntegration", "GithubIntegration"];
 
-        [GeneratedRegex(@"parts\s*=\s*@?\(\s*[""']([^""']+)[""']\s*\)", RegexOptions.CultureInvariant)]
+        [GeneratedRegex(@"parts\s*=\s*\(\s*[""']([^""']+)[""']\s*\)", RegexOptions.CultureInvariant)]
         private static partial Regex FirstPartOfTheFilter();
 
         [GeneratedRegex(@"\(Category=Integration[^""')]*\)", RegexOptions.CultureInvariant)]
@@ -31,7 +34,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [GeneratedRegex(@"(?:Test)?Category=Integration\b(?!&Category!=UsageDataCanary&Category!=GithubIntegration\))", RegexOptions.CultureInvariant)]
         private static partial Regex BareIntegrationTerm();
 
-        [GeneratedRegex(@"parts\s*\+=\s*\(?""?(?:\$guarded_integration|\$guardedIntegration|\(Category=Integration&Category!=UsageDataCanary&Category!=GithubIntegration\))", RegexOptions.CultureInvariant)]
+        [GeneratedRegex(@"parts\s*\+=\s*\(?""?\(Category=Integration&Category!=UsageDataCanary&Category!=GithubIntegration\)", RegexOptions.CultureInvariant)]
         private static partial Regex AddsTheGuardedClause();
 
         [GeneratedRegex(@"parts\s*\+=\s*\(?[""']Category=(\w+)[""']", RegexOptions.CultureInvariant)]
@@ -136,12 +139,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             }
         }
 
-        // dev-test adds the guarded clause in two modes, a full run and a shared-path change; the others in one.
-        [TestCase(CiWorkflow, 1)]
-        [TestCase("Scripts/test-selection/dev-test.sh", 2)]
-        [TestCase("Scripts/test-selection/dev-test.ps1", 2)]
-        [TestCase("Scripts/test-selection/test-build-filter.sh", 1)]
-        public void EveryPlaceHoldsTheSameText(string place, int modesThatAddIntegrationTests)
+        [TestCase(CiWorkflow)]
+        [TestCase("Scripts/test-selection/test-build-filter.sh")]
+        public void EveryPlaceHoldsTheSameText(string place)
         {
             var text = ReadFromRepository(place);
             var alwaysOnClauses = FirstPartOfTheFilter().Matches(text).Select(match => match.Groups[1].Value);
@@ -152,7 +152,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             {
                 Assert.That(alwaysOnClauses, Is.Not.Empty.And.All.EqualTo(AlwaysOnClause));
                 Assert.That(integrationClauses, Is.Not.Empty.And.All.EqualTo(GuardedIntegrationClause));
-                Assert.That(AddsTheGuardedClause().Count(text), Is.EqualTo(modesThatAddIntegrationTests), "A mode that adds Integration tests has lost the guarded clause.");
+                Assert.That(AddsTheGuardedClause().Count(text), Is.EqualTo(1), "The full run is the one place that adds Integration tests, and it adds them guarded.");
                 Assert.That(connectorClauses, Is.EquivalentTo(Connectors));
                 Assert.That(BareIntegrationTerm().IsMatch(text), Is.False, "NUnit may run an explicit test a filter selects directly, so an unguarded Integration term may run the Explicit probes.");
             }
@@ -169,6 +169,28 @@ namespace Lighthouse.Backend.Tests.Architecture
                 Assert.That(Clause.Selects(filter, "Integration"), Is.False, "A hosted test carries Integration alone.");
                 Assert.That(Connectors.Where(connector => Clause.Selects(filter, connector)), Is.Empty, "Connectors the fast filter would still select.");
             }
+        }
+
+        [Test]
+        public void ChosenTestsStayInsideTheFastFilter()
+        {
+            Assert.That(
+                ReadFromRepository(FastScript),
+                Does.Match(@"""\(\$.+\)&\$fastFilter"""),
+                $"& binds tighter than |, so chosen terms without brackets reach hosted tests and real trackers. {FastScript} has to join them as \"(<chosen terms>)&$fastFilter\".");
+        }
+
+        [Test]
+        public void ARunThatMatchesNoTestFails()
+        {
+            var settings = XDocument.Parse(ReadFromRepository(RunSettings));
+
+            var treatNoTestsAsError = settings.Root?.Element("RunConfiguration")?.Element("TreatNoTestsAsError")?.Value;
+
+            Assert.That(
+                treatNoTestsAsError,
+                Is.EqualTo("true"),
+                $"Without this setting dotnet test ends with 0 when a filter matches nothing, which reads as a pass. Set TreatNoTestsAsError to true under RunConfiguration in {RunSettings}.");
         }
 
         [Test]

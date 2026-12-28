@@ -1,0 +1,1559 @@
+{
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F310",
+"test": "cases \"a test class nobody uses runs alone\", \"every class of a file runs, by the namespace in the text and without a dot at the end\", \"a comment line and a name in the architecture rules are no use\"",
+"test_path": "Scripts/test-selection/test-choose-backend-tests.ps1"
+},
+"expected": "F308",
+"stimulus": "F307",
+"user_result": "F309"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F313",
+"test": "case \"a file used only in its folder, here by the other part of its class, runs the folder\"",
+"test_path": "Scripts/test-selection/test-choose-backend-tests.ps1"
+},
+"expected": "F312",
+"stimulus": "F311",
+"user_result": "F203"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F316",
+"test": "case \"a file used outside its folder, here only through a base class, runs the whole fast set\"",
+"test_path": "Scripts/test-selection/test-choose-backend-tests.ps1"
+},
+"expected": "F275",
+"stimulus": "F314",
+"user_result": "F315"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F319",
+"test": "cases \"a shared folder and a helper directly in the project folder run the whole fast set\", \"an extension method runs the whole fast set, because its callers do not name its class\", \"a file without tests that nobody names runs the whole fast set\"",
+"test_path": "Scripts/test-selection/test-choose-backend-tests.ps1"
+},
+"expected": "F318",
+"stimulus": "F317",
+"user_result": "F279"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F322",
+"test": "cases \"production code runs the whole fast set\", \"a backend file that is not C#, inside or outside the backend folder, runs the whole fast set\", \"a file nobody can place runs the whole fast set\"",
+"test_path": "Scripts/test-selection/test-choose-backend-tests.ps1"
+},
+"expected": "F214",
+"stimulus": "F320",
+"user_result": "F321"
+},
+{
+"covers": [
+"P2",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F326",
+"test": "cases \"docs, frontend and end-to-end files run nothing\", \"a deleted test file, also a shared one, runs nothing\"",
+"test_path": "Scripts/test-selection/test-choose-backend-tests.ps1"
+},
+"expected": "F324",
+"stimulus": "F323",
+"user_result": "F325"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F330",
+"test": "case \"a class outside the fast set is named as not run\"",
+"test_path": "Scripts/test-selection/test-choose-backend-tests.ps1"
+},
+"expected": "F328",
+"stimulus": "F327",
+"user_result": "F329"
+},
+{
+"covers": [
+"P2",
+"P3",
+"P4",
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F334",
+"test": "cases \"several files add up\", \"one file that needs the whole fast set decides for all\", \"more than 100 terms run the whole fast set\"",
+"test_path": "Scripts/test-selection/test-choose-backend-tests.ps1"
+},
+"expected": "F332",
+"stimulus": "F331",
+"user_result": "F333"
+},
+{
+"covers": [
+"P9",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F337",
+"test": "ChosenTestsStayInsideTheFastFilter, TheFastScriptLeavesOutIntegrationAndEveryConnector",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestSelectionClauseTest.cs"
+},
+"expected": "F336",
+"stimulus": "F335",
+"user_result": "F231"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F236",
+"test": "ARunThatMatchesNoTestFails",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestSelectionClauseTest.cs"
+},
+"expected": "F234",
+"stimulus": "F233",
+"user_result": "F235"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F240",
+"test": "EveryPlaceHoldsTheSameText",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestSelectionClauseTest.cs"
+},
+"expected": "F238",
+"stimulus": "F237",
+"user_result": "F239"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-user-examiner",
+"reason": "F340"
+},
+"expected": "F339",
+"stimulus": "F338",
+"user_result": "F243"
+},
+{
+"covers": [
+"P4",
+"P5"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-user-examiner",
+"reason": "F344"
+},
+"expected": "F342",
+"stimulus": "F341",
+"user_result": "F343"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-user-examiner",
+"reason": "F296"
+},
+"expected": "F250",
+"stimulus": "F249",
+"user_result": "F251"
+}
+],
+"S3": [
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F256",
+"test": "each tracking step and job is skipped when the timing switch is off and otherwise runs as before",
+"test_path": ".github/scripts/test-timings-switch.test.mjs"
+},
+"expected": "F297",
+"stimulus": "F253",
+"user_result": "F255"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "the limit per frontend test is off with the timing switch and otherwise follows its own variable",
+"test_path": ".github/scripts/test-timings-switch.test.mjs"
+},
+"expected": "F258",
+"stimulus": "F257",
+"user_result": "F259"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F263",
+"test": "no test step, no upload of test results and no calling job depends on the timing switch",
+"test_path": ".github/scripts/test-timings-switch.test.mjs"
+},
+"expected": "F261",
+"stimulus": "F260",
+"user_result": "F262"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "a made-up step or job that breaks the switch is named by file and step",
+"test_path": ".github/scripts/test-timings-switch.test.mjs"
+},
+"expected": "F265",
+"stimulus": "F264",
+"user_result": "F266"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "maintainer",
+"reason": "F270"
+},
+"expected": "F268",
+"stimulus": "F267",
+"user_result": "F269"
+}
+]
+},
+"counters": {
+"D": 5,
+"E": 13,
+"F": 392,
+"K": 8,
+"P": 10,
+"S": 4,
+"T": 1,
+"Y": 6
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"boundaries": {
+"dependency_direction": "F37",
+"driven_ports": [
+"F35",
+"F36"
+],
+"driving_port": "F34"
+},
+"constraints": [
+{
+"id": "K1",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F26"
+},
+{
+"id": "K2",
+"slices": [
+"S1"
+],
+"text": "F27"
+},
+{
+"id": "K3",
+"slices": [
+"S1"
+],
+"text": "F28"
+},
+{
+"id": "K4",
+"slices": [
+"S1"
+],
+"text": "F29"
+},
+{
+"id": "K5",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F30"
+},
+{
+"id": "K6",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F31"
+},
+{
+"id": "K7",
+"slices": [
+"S1",
+"S3"
+],
+"text": "F32"
+},
+{
+"id": "K8",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F33"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"slices": [
+"S1"
+],
+"text": "F21"
+},
+{
+"id": "D2",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F22"
+},
+{
+"id": "D3",
+"slices": [
+"S1"
+],
+"text": "F23"
+},
+{
+"id": "D4",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F24"
+},
+{
+"id": "D5",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F125"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Scripts/test-selection/test-choose-backend-tests.ps1",
+"public_oracle": {
+"expected": "F299",
+"falsifier": "F52",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4",
+"P5",
+"P6",
+"P9"
+],
+"stimulus": "F298"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~Architecture.TestSelectionClauseTest|FullyQualifiedName~LiveSuiteSelection_NoLongerKnowsTheOldConnectorFolders)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T1",
+"obligation": "F77",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestSelectionClauseTest.cs"
+}
+],
+"decisions": [
+"F53",
+"F54",
+"F55",
+"F56",
+"F57",
+"F58",
+"F59",
+"F60",
+"F61",
+"F300"
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Test-Fast.ps1:36",
+"reason": "F63",
+"symbol": "Test-Fast.ps1"
+},
+{
+"decision": "Reuse",
+"locator": "Scripts/test-selection/path-classifier.sh:10",
+"reason": "F64",
+"symbol": "BACKEND_REGEX"
+},
+{
+"decision": "CreateNew",
+"locator": "Scripts/test-selection/Choose-BackendTests.ps1",
+"reason": "F65",
+"symbol": "Choose-BackendTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestSelectionClauseTest.cs:12",
+"reason": "F66",
+"symbol": "TestSelectionClauseTest"
+}
+],
+"risks": [
+{
+"allowed": "F69",
+"forbidden": "F70",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "Choose-BackendTests",
+"preserved": "F68",
+"residue": "F71",
+"source": "F67"
+},
+{
+"allowed": "F74",
+"forbidden": "F75",
+"id": "Y2",
+"kind": "Bypass",
+"owner": "lighthouse.runsettings",
+"preserved": "F73",
+"residue": "F76",
+"source": "F72"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestSelectionClauseTest.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Scripts/test-selection/Choose-BackendTests.ps1",
+"reason": "F38"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Test-Fast.ps1",
+"reason": "F39"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/lighthouse.runsettings",
+"reason": "F40"
+},
+{
+"change": "Extend",
+"path": "Scripts/test-selection/dev-test.ps1",
+"reason": "F41"
+},
+{
+"change": "Extend",
+"path": "Scripts/test-selection/dev-test.sh",
+"reason": "F41"
+},
+{
+"change": "Extend",
+"path": "Scripts/test-selection/path-classifier.sh",
+"reason": "F42"
+},
+{
+"change": "Extend",
+"path": "Scripts/test-selection/test-path-classifier.sh",
+"reason": "F43"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs",
+"reason": "F44"
+},
+{
+"change": "Extend",
+"path": ".github/workflows/ci_changes.yml",
+"reason": "F45"
+},
+{
+"change": "Extend",
+"path": ".github/workflows/ci.yml",
+"reason": "F46"
+},
+{
+"change": "Extend",
+"path": "docs/ci-learnings.md",
+"reason": "F47"
+},
+{
+"change": "Extend",
+"path": "Scripts/examine/build-examine-commands",
+"reason": "F48"
+},
+{
+"change": "Extend",
+"path": ".nwave/examine.json",
+"reason": "F49"
+}
+],
+"verification": [
+"pwsh -NoProfile -File Scripts/test-selection/test-choose-backend-tests.ps1",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~Architecture.TestSelectionClauseTest|FullyQualifiedName~LiveSuiteSelection_NoLongerKnowsTheOldConnectorFolders)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"bash Scripts/test-selection/test-path-classifier.sh",
+"Scripts/examine/examine-feature changed-tests-show Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestSelectionClauseTest.cs",
+"Scripts/examine/examine-feature changed-tests-show no-match",
+"Scripts/examine/examine-feature changed-tests-show old-scripts",
+"actionlint .github/workflows/ci.yml .github/workflows/ci_changes.yml",
+"Scripts/examine/examine-feature changed-tests-show mixed",
+"Scripts/examine/examine-feature changed-tests-show since",
+"Scripts/examine/examine-feature changed-tests-show no-build",
+"Scripts/examine/examine-feature changed-tests-show since-without-changed",
+"Scripts/examine/examine-feature changed-tests-show nothing-to-run"
+]
+},
+"S2": {
+"oracle": "docs/feature/story-6993-run-the-tests-of-what-changed/evidence/s2-check-the-breaks.ps1",
+"public_oracle": {
+"expected": "F301",
+"falsifier": "F86",
+"promises": [
+"P7"
+],
+"stimulus": "F84"
+},
+"records": {
+"decisions": [
+"F87",
+"F88",
+"F89",
+"F90",
+"F91",
+"F302"
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Scripts/examine/build-examine-commands:2052",
+"reason": "F92",
+"symbol": "feature-proof"
+}
+],
+"risks": [
+{
+"allowed": "F95",
+"forbidden": "F96",
+"id": "Y3",
+"kind": "Bypass",
+"owner": "Reviewer of the slice",
+"preserved": "F94",
+"residue": "F97",
+"source": "F93"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "docs/feature/story-6993-run-the-tests-of-what-changed/evidence/s2_breaks.py",
+"reason": "F78"
+},
+{
+"change": "Create",
+"path": "docs/feature/story-6993-run-the-tests-of-what-changed/evidence/s2-breaks.json",
+"reason": "F79"
+},
+{
+"change": "Extend",
+"path": "CLAUDE.md",
+"reason": "F80"
+},
+{
+"change": "Extend",
+"path": ".claude/skills/test-writing/SKILL.md",
+"reason": "F81"
+},
+{
+"change": "Extend",
+"path": "ARCHITECTURE.md",
+"reason": "F82"
+},
+{
+"change": "Extend",
+"path": "docs/feature/story-6993-run-the-tests-of-what-changed/feature-delta.md",
+"reason": "F83"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Test-Fast.ps1",
+"reason": "F345"
+},
+{
+"change": "Extend",
+"path": "Scripts/examine/changed-tests-show.sh",
+"reason": "F345"
+},
+{
+"change": "Extend",
+"path": "Scripts/examine/build-examine-commands",
+"reason": "F345"
+}
+],
+"verification": [
+"pwsh -NoProfile -File docs/feature/story-6993-run-the-tests-of-what-changed/evidence/s2-check-the-breaks.ps1",
+"Scripts/examine/examine-feature feature-proof story-6993-run-the-tests-of-what-changed breaks 2"
+]
+},
+"S3": {
+"oracle": ".github/scripts/test-timings-switch.test.mjs",
+"public_oracle": {
+"expected": "F109",
+"falsifier": "F110",
+"promises": [
+"P8"
+],
+"stimulus": "F108"
+},
+"records": {
+"decisions": [
+"F111",
+"F112",
+"F113",
+"F114",
+"F115",
+"F126"
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": ".github/scripts/scanned-yaml-files.mjs:17",
+"reason": "F116",
+"symbol": "checkScannedYamlFiles"
+}
+],
+"risks": [
+{
+"allowed": "F119",
+"forbidden": "F120",
+"id": "Y4",
+"kind": "Stressor",
+"owner": "Maintainer",
+"preserved": "F118",
+"residue": "F121",
+"source": "F117"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": ".github/workflows/ci_backend.yml",
+"reason": "F98"
+},
+{
+"change": "Extend",
+"path": ".github/workflows/ci_frontend.yml",
+"reason": "F99"
+},
+{
+"change": "Extend",
+"path": ".github/workflows/ci_checks.yml",
+"reason": "F100"
+},
+{
+"change": "Create",
+"path": "Scripts/examine/ci-test-timings-switch-show.mjs",
+"reason": "F101"
+},
+{
+"change": "Extend",
+"path": "Scripts/examine/build-examine-commands",
+"reason": "F102"
+},
+{
+"change": "Extend",
+"path": ".nwave/examine.json",
+"reason": "F103"
+},
+{
+"change": "Extend",
+"path": "docs/ci-learnings.md",
+"reason": "F104"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-237-test-time-budget-guard.md",
+"reason": "F105"
+},
+{
+"change": "Extend",
+"path": "CLAUDE.md",
+"reason": "F106"
+},
+{
+"change": "Extend",
+"path": ".claude/commands/afk.md",
+"reason": "F107"
+},
+{
+"change": "Extend",
+"path": ".claude/commands/clean-ci.md",
+"reason": "F107"
+}
+],
+"verification": [
+"node --test .github/scripts/test-timings-switch.test.mjs",
+"bash -c 'node --test .github/scripts/*.test.mjs'",
+"actionlint .github/workflows/ci_backend.yml .github/workflows/ci_frontend.yml .github/workflows/ci_checks.yml",
+"Scripts/examine/examine-feature ci-test-timings-switch-show off",
+"Scripts/examine/examine-feature ci-test-timings-switch-show unset"
+]
+},
+"S4": {
+"oracle": ".github/scripts/package-targets.test.mjs",
+"public_oracle": {
+"expected": "F304",
+"falsifier": "F305",
+"promises": [
+"P10"
+],
+"stimulus": "F303"
+},
+"records": {
+"boundaries": {
+"dependency_direction": "F156",
+"driven_ports": [
+"F155"
+],
+"driving_port": "F154"
+},
+"constraints": [
+"F150",
+"F151"
+],
+"decisions": [
+"F141",
+"F142",
+"F143",
+"F306",
+"F145",
+"F146",
+"F147",
+"F148",
+"F149"
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": ".github/actions/build-backend/action.yml:1",
+"reason": "F152",
+"symbol": "build-backend"
+},
+{
+"decision": "Reuse",
+"locator": ".github/scripts/scanned-yaml-files.mjs:17",
+"reason": "F116",
+"symbol": "checkScannedYamlFiles"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Shipped.slnf",
+"reason": "F153",
+"symbol": "Lighthouse.Shipped.slnf"
+}
+],
+"risks": [
+{
+"allowed": "F159",
+"forbidden": "F160",
+"id": "Y5",
+"kind": "Stressor",
+"owner": "Host of the Story",
+"preserved": "F158",
+"residue": "F161",
+"source": "F157"
+},
+{
+"allowed": "F164",
+"forbidden": "F165",
+"id": "Y6",
+"kind": "Bypass",
+"owner": "s4_compare_published_files.py",
+"preserved": "F163",
+"residue": "F166",
+"source": "F162"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": ".github/actions/build-backend/action.yml",
+"reason": "F127"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Shipped.slnf",
+"reason": "F128"
+},
+{
+"change": "Extend",
+"path": ".github/actions/package-app/action.yml",
+"reason": "F129"
+},
+{
+"change": "Extend",
+"path": ".github/workflows/ci_package-macos-standalone.yml",
+"reason": "F130"
+},
+{
+"change": "Extend",
+"path": ".github/workflows/ci_backend.yml",
+"reason": "F131"
+},
+{
+"change": "Extend",
+"path": ".github/workflows/ci_sonar_gates.yml",
+"reason": "F131"
+},
+{
+"change": "Extend",
+"path": ".github/actions/README.md",
+"reason": "F132"
+},
+{
+"change": "Create",
+"path": "docs/feature/story-6993-run-the-tests-of-what-changed/evidence/s4_compare_published_files.py",
+"reason": "F133"
+},
+{
+"change": "Create",
+"path": "docs/feature/story-6993-run-the-tests-of-what-changed/evidence/s4-published-files.json",
+"reason": "F134"
+},
+{
+"change": "Create",
+"path": "Scripts/examine/package-targets-show.mjs",
+"reason": "F135"
+},
+{
+"change": "Extend",
+"path": "Scripts/examine/build-examine-commands",
+"reason": "F136"
+},
+{
+"change": "Extend",
+"path": ".nwave/examine.json",
+"reason": "F137"
+}
+],
+"verification": [
+"node --test .github/scripts/package-targets.test.mjs",
+"bash -c 'node --test .github/scripts/*.test.mjs'",
+"actionlint .github/workflows/ci_backend.yml .github/workflows/ci_sonar_gates.yml .github/workflows/ci_package-macos-standalone.yml .github/workflows/ci_packageapp.yml",
+"dotnet build -c Release Lighthouse.Backend/Lighthouse.Shipped.slnf",
+"Scripts/examine/examine-feature package-targets-show"
+]
+}
+}
+},
+"examination": {
+"E1": {
+"observations": [
+"F371"
+],
+"verdict": "met"
+},
+"E10": {
+"observations": [
+"F378",
+"F379"
+],
+"verdict": "met"
+},
+"E11": {
+"observations": [
+"F380"
+],
+"verdict": "met"
+},
+"E12": {
+"observations": [
+"F381"
+],
+"verdict": "met"
+},
+"E13": {
+"observations": [
+"F382"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F372"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F373"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F373"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F373"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F374",
+"F375"
+],
+"verdict": "met"
+},
+"E7": {
+"observations": [
+"F375"
+],
+"verdict": "met"
+},
+"E8": {
+"observations": [
+"F376"
+],
+"verdict": "met"
+},
+"E9": {
+"observations": [
+"F377"
+],
+"verdict": "met"
+}
+},
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F168",
+"promises": [
+"P1"
+],
+"text": "F167"
+},
+{
+"id": "E2",
+"lacuna": "F170",
+"promises": [
+"P1"
+],
+"text": "F169"
+},
+{
+"id": "E3",
+"lacuna": "F172",
+"promises": [
+"P2"
+],
+"text": "F171"
+},
+{
+"id": "E4",
+"lacuna": "F174",
+"promises": [
+"P2"
+],
+"text": "F173"
+},
+{
+"id": "E5",
+"lacuna": "F176",
+"promises": [
+"P3"
+],
+"text": "F175"
+},
+{
+"id": "E6",
+"lacuna": "F178",
+"promises": [
+"P4"
+],
+"text": "F177"
+},
+{
+"id": "E7",
+"lacuna": "F180",
+"promises": [
+"P5"
+],
+"text": "F179"
+},
+{
+"id": "E8",
+"lacuna": "F182",
+"promises": [
+"P9"
+],
+"text": "F181"
+},
+{
+"id": "E9",
+"lacuna": "F184",
+"promises": [
+"P6"
+],
+"text": "F183"
+},
+{
+"id": "E10",
+"lacuna": "F186",
+"promises": [
+"P7"
+],
+"text": "F185"
+},
+{
+"id": "E11",
+"lacuna": "F188",
+"promises": [
+"P7"
+],
+"text": "F187"
+},
+{
+"id": "E12",
+"lacuna": "F190",
+"promises": [
+"P8"
+],
+"text": "F189"
+},
+{
+"id": "E13",
+"lacuna": "F192",
+"promises": [
+"P10"
+],
+"text": "F191"
+}
+]
+},
+"facts": {
+"F1": "As a developer or agent working on the backend, I want one command that runs only the tests I changed when only tests changed, so that I get an answer in seconds while working. Also: one repository variable switches all test-time tracking in CI off and on.",
+"F10": "The repository variable LIGHTHOUSE_TEST_TIMINGS set to off skips all test-time tracking in CI, and the tests still run. Unset or any other value keeps everything on.",
+"F100": "Condition on the job Test-time budget script",
+"F101": "Reads the three workflows and shows what runs for a value of the variable",
+"F102": "Writes the command ci-test-timings-switch-show",
+"F103": "Declares ci-test-timings-switch-show",
+"F104": "What the switch does",
+"F105": "A line on what the switch does; the decision itself stays",
+"F106": "No new timings while the switch is off; use the last run that has them",
+"F107": "The same line where it reads the timings file",
+"F108": "Read every workflow and action file of the repository, and find each step and job that runs a script of Scripts/test-timings or uploads a test-timings file; then do the same on made-up workflow texts with one such step or job without the switch",
+"F109": "Each one found is skipped when LIGHTHOUSE_TEST_TIMINGS is off, by a condition of its own or of its job, and keeps its present condition otherwise. The limit per frontend test is off when the switch is off and follows LIGHTHOUSE_TIME_BUDGET otherwise. No step that runs tests or uploads the results of a failed run depends on the switch. A made-up step or job without the switch is named by file and step.",
+"F11": "Whatever is chosen, the command reaches no real tracker and starts no web host and no container. A changed test outside the fast set is named as not run.",
+"F110": "One of the six steps or the job lacks the condition, the condition is turned round, a step added later lacks it, a test step carries it, or the search finds nothing and still passes",
+"F111": "Extract and upload the timings, backend and frontend: if: always() && vars.LIGHTHOUSE_TEST_TIMINGS != 'off'. Check the budget: if: vars.LIGHTHOUSE_TEST_TIMINGS != 'off', which still skips it when the tests failed. The job Test-time budget script: its present condition in brackets, joined with && to the same test.",
+"F112": "The frontend's limit per test: LIGHTHOUSE_TIME_BUDGET is ${{ vars.LIGHTHOUSE_TEST_TIMINGS == 'off' && 'off' || vars.LIGHTHOUSE_TIME_BUDGET }}. The frontend already knows the value off.",
+"F113": "Unset or any other value is on, so a typing error keeps the checks running. The maintainer sets the variable in the GitHub settings; nothing in the repository sets it. What stays on: the tests, the upload of the test results of a failed run, and the check of the budget file in the pre-push hook.",
+"F114": "The skipped job blocks nothing: the packaging jobs ask only that no needed job failed.",
+"F115": "Examine command ci-test-timings-switch-show <value|unset> reads the three workflows as they are, fills the value into their conditions, and prints one line per job and step: its name and runs or skipped, and what the limit per frontend test becomes. It assumes a green push that changed backend and frontend, says so, and says that GitHub itself is asked only by a real run.",
+"F116": "It already lists and reads every workflow and action file, and fails when a folder is missing",
+"F117": "GitHub reads the condition differently from the local check",
+"F118": "actionlint accepts the expression, and unset stays as today",
+"F119": "The first run with the variable set to off is watched",
+"F12": "Choosing tests by module (M4).",
+"F120": "The tests are skipped",
+"F121": "Only a real run with the switch off proves it; the maintainer sets the variable after the slice is on main",
+"F122": "Package App and the macOS packaging job build and publish only what they ship, and the published files are the same as before.",
+"F123": "Package App publishes only Windows and Linux, the macOS job only macOS, neither compiles the test project, and the published files are the same as before",
+"F124": "About a minute and a half less on the longest path of a CI run",
+"F125": "The final examination uses five commands: changed-tests-show (new, S1), feature-proof with this feature's name (existing, its data comes with S2), ci-test-timings-switch-show (new, S3), package-targets-show (new, S4) and test-selection-show (existing, shows that the CI path rules still answer as before).",
+"F126": "The switch is compared without regard to case, as GitHub compares strings: OFF and Off switch the tracking off too. ci-test-timings-switch-show compares the same way.",
+"F127": "publish becomes a list of targets; restore, build, publish and the removal of the development settings follow it",
+"F128": "Names the app and the two migration projects",
+"F129": "Asks for win-x64 linux-x64",
+"F13": "Splitting the backend tests in CI by what they need (M9).",
+"F130": "Asks for osx-arm64",
+"F131": "No longer passes publish: 'false', which would be an unknown target",
+"F132": "Says what publish takes and what an empty list builds",
+"F133": "Publishes the old and the new way in throwaway copies and compares the files",
+"F134": "The recorded result, written by the script and never by hand",
+"F135": "Shows what each caller asks for and uses, and the recorded comparison",
+"F136": "Writes the command package-targets-show",
+"F137": "Declares package-targets-show",
+"F14": "Any change of production code.",
+"F141": "The input keeps the name publish and holds targets separated by spaces: win-x64, linux-x64, osx-arm64. Empty is the default. Every other word fails before the restore and names the word and the known targets; so the old values true and false fail too, and every caller changes in the same commit.",
+"F142": "Empty list: restore and build ./Lighthouse.Backend, the whole solution, and publish nothing. With targets: restore and build the solution filter, then publish each target with the options it has today: a single file for win-x64, a single file with the native libraries inside for linux-x64, and today's options for osx-arm64.",
+"F143": "Lighthouse.Shipped.slnf lies beside Lighthouse.sln. dotnet restore and build of the folder still take the whole solution when a filter lies there. It names Lighthouse.Backend, Lighthouse.Migrations.Sqlite and Lighthouse.Migrations.Postgres. The app takes the two migration DLLs from Lighthouse.Backend/Migrations, where the build of the migration projects copies them and git ignores them; so on a new checkout the filter must be built before the publish.",
+"F145": "The comparison takes the restore, build and publish commands out of build-backend/action.yml and never holds a copy of them. Old and new use the same commit; for the old way only build-backend/action.yml and the callers' request come from the commit before the slice. Each publish starts in a new copy without build output, and all copies lie one after the other at the same path, so neither the path nor the commit id causes a difference. The new way runs as two copies, win-x64 linux-x64 and osx-arm64, because the two jobs share nothing. The frontend's files are the same in all copies or left out of all, and the record says which.",
+"F146": "The comparison records for each target the number of files, the files only in the old and only in the new output, and each file whose content differs with both sizes and checksums. It ends with a failure when anything differs. Single-file bundles may differ for harmless reasons such as a path or a build id. The script ignores nothing by itself: a difference stays in the record, together with what differs inside the bundle and why it is harmless, and the reviewer judges it.",
+"F147": "The comparison is not among the verification commands: it builds and publishes several times and takes long. It runs once before the slice is reviewed, and again when build-backend or the filter changes after that.",
+"F148": "Examine command package-targets-show prints for each caller of build-backend what it asks for, what it uses and whether it builds the filter or the whole solution, then the projects in the filter, then the recorded comparison per target with every difference. It builds nothing. feature-proof does not fit: its actions show removed tests, id tables and deliberate breaks. The command says that only a real CI run shows that the macOS package works.",
+"F149": "Given up: a test project that does not compile no longer stops Package App. Verify Backend finds it, and the standalone packages wait for that job.",
+"F15": "Test-Fast.ps1 -Changed runs the changed tests alone, or the whole fast set when anything else changed, prints the choice, and a run without a match fails; the two dev-test scripts are gone",
+"F150": "No production code and no project file changes. The published files stay the same. The publish output stays in artifacts/publish/<target> at the repository root.",
+"F151": "Code and scripts carry no story, decision or slice ids in comments. The examine command runs in a bare environment, sets HOME and the path to its tools itself, and changes nothing in the checkout.",
+"F152": "It already owns how the backend is built and published for all four callers. A second action would hold the publish options twice.",
+"F153": "The repository has no solution filter. Building the app project alone leaves out the migration projects, which nothing in it refers to.",
+"F154": "The CI jobs Package App, Package macOS Standalone, Verify Backend and the Sonar analysis, each of which calls the composite action .github/actions/build-backend",
+"F155": "dotnet restore, build and publish, started by build-backend",
+"F156": "Each caller names the targets it ships. build-backend knows how a target is published and never who asks for it.",
+"F157": "The shipped app changes unnoticed",
+"F158": "The same files with the same content for all three targets",
+"F159": "A difference inside a single-file bundle that is recorded and explained",
+"F16": "Seconds instead of minutes when only tests changed",
+"F160": "A file is missing or added, or a difference is left out of the record",
+"F161": "The comparison runs on Linux; only CI shows that the macOS job builds and that its package works",
+"F162": "Migration DLLs of an earlier build lie in Lighthouse.Backend/Migrations",
+"F163": "The comparison starts each publish in a new copy without them",
+"F164": "A developer's own checkout holds them",
+"F165": "The proof passes only because old DLLs were there",
+"F166": "None in CI on GitHub's machines; the self-hosted Mac checks out anew, which removes ignored files",
+"F167": "A developer who asks what to test after changing files, without having committed, gets a choice that accounts for staged, unstaged and new untracked files alike; none of these changes is silently left out.",
+"F168": "May not show the three states being told apart if the shown copy puts every change in the same state; renamed and deleted files may not be exercised.",
+"F169": "With -Since <commit>, the choice accounts for what changed since the developer's branch left that commit, including work already committed on the branch, and not for what only the other side gained afterwards.",
+"F17": "Four deliberate breaks are found by the command, the real run times are recorded, and the standing documents name the command",
+"F170": "The declared commands may not offer -Since at all, and a history where the other side moved on may never be set up; then only the uncommitted case is seen.",
+"F171": "When the only change is in test classes, the command chooses just the changed test classes, not the whole fast set.",
+"F172": "Sees only the sample files tried; does not show that the run executes every test of those classes, nor that no unchanged test depends on the changed one.",
+"F173": "When a changed shared test file is used only inside its own folder, the command chooses that folder's tests; when it is used outside its folder, it chooses the whole fast set.",
+"F174": "Judged from a few sample files; an indirect or unusual use from another folder that the command fails to notice would not be seen.",
+"F175": "When any production file, or any backend file that is not a C# test file, has changed, the command chooses the whole fast set, also when changed tests are part of the same change.",
+"F176": "Only a few kinds of file are tried; a backend file kind that the command wrongly counts as not backend would not be seen.",
+"F177": "Before any test runs, the developer can read which tests were chosen and why; with -WhatIf the same choice is printed and no test is executed.",
+"F178": "A preview shows the -WhatIf output only; that the choice is printed before the tests of a real run, and matches what then runs, is seen only where a real run is shown.",
+"F179": "When a run executes no test, the command ends with exit code 2 and does not look like a pass; a plain dotnet test run of the project with a filter that matches nothing also fails.",
+"F18": "Developers and agents know the command and can trust it",
+"F180": "Shows the staged no-match case, not every road to zero tests (for example nothing changed, or every match excluded), and not dotnet test on every platform or in CI.",
+"F181": "Whatever changed, the tests the command chooses start no web host and no container and reach no real tracker; a changed test that is outside the fast set is named to the developer as not run.",
+"F182": "A finite set of choices cannot prove that no chosen test anywhere reaches a tracker or starts a host or container; that global claim belongs to candidate review.",
+"F183": "The two unused developer test scripts, the PowerShell one and the shell one, are gone, and nothing in the project still refers to them.",
+"F184": "The search covers only what the command looks at; references outside the repository, such as personal aliases or external pipelines, are not seen.",
+"F185": "A developer can see that the command catches deliberate breaks: with a break in place the tests it chooses fail, and without the break they are not failing.",
+"F186": "Two chosen breaks do not show that every defect is found; a break reached only by tests outside the chosen set is not tried.",
+"F187": "The real run times of the command are recorded, and the project instructions, the test-writing guidance and the architecture overview describe the command as it behaves and no longer describe what was removed.",
+"F188": "The declared commands may show neither the recorded times nor the three documents; times hold for one machine at one moment, and a public capture cannot prove they were measured.",
+"F189": "When the repository's switch for test-time tracking is set to off, CI does no test-time tracking and the tests still run; when the switch is unset or has any other value, tracking stays fully on.",
+"F19": "With LIGHTHOUSE_TEST_TIMINGS set to off, CI skips every step and job that tracks test times and still runs all tests",
+"F190": "A local display cannot show how GitHub evaluates the switch, or that a real workflow run skips every tracking step and still runs the tests; spellings such as OFF may not be tried.",
+"F191": "The app packaging in CI, for macOS as well, builds and publishes only what it ships, and the set of published files is the same as before the change.",
+"F192": "Shows what would be built and published, not a real GitHub run: a working macOS package, unchanged file contents and saved CI time are not seen.",
+"F2": "An answer in seconds while working on backend tests, and never a run that silently tests too little",
+"F20": "The tracking can be switched off without a code change",
+"F203": "A change to a helper also runs the tests that depend on it.",
+"F21": "One owner per fact. The fast filter stays one literal in Test-Fast.ps1. What counts as backend stays BACKEND_REGEX in path-classifier.sh; the command reads it from there and holds no copy.",
+"F214": "The whole fast set runs, with production code, other backend files and unknown files told apart.",
+"F22": "The PowerShell scripts, shell scripts and workflow files keep their script form; no classes are introduced for them. The project's object-oriented paradigm applies to the C# tests that change.",
+"F23": "No model checking and no generated properties. The choice has no state, no order of steps and nothing that runs at the same time. Each rule is a closed row, shown by one made-up case.",
+"F231": "Whatever was changed, the command cannot reach a real tracker, a web host or a container.",
+"F233": "The settings every test run of the project uses.",
+"F234": "They turn a run that matches no test into a failure.",
+"F235": "A wrong filter shows as a failure and never as a pass, on a developer machine and in CI.",
+"F236": "The test tool ignores the setting, or a run is started without the settings file. A real run without a match is shown by the declared examination command. Catches: the line missing, commented out, set to false or in another section.",
+"F237": "The places that hold the selection text of CI.",
+"F238": "The workflow and its own check are the only two, both with the same text.",
+"F239": "The selection text of CI has no forgotten third copy to keep in step.",
+"F24": "Each slice has an oracle file of its own. No later slice edits an earlier slice's oracle or support.",
+"F240": "The two old scripts still exist or something still names them; that is shown by the declared examination command for old scripts. Catches: one of the two remaining places drifting from the other.",
+"F243": "The developer does not have to list the changed files.",
+"F249": "A search for the two old scripts and their names.",
+"F250": "Neither script exists, and nothing outside the old feature and evolution documents names them.",
+"F251": "Nobody starts an old script that can reach a real tracker.",
+"F253": "Read every workflow and action of the repository and take each step or job that runs a test-timing script or uploads a timings file, with the switch off, on, unset or another value",
+"F255": "Setting the variable to off stops all tracking of test times, and nothing else changes",
+"F256": "GitHub evaluates a condition differently from the reading done by the check",
+"F257": "Fill the switch and the frontend limit variable into the limit per frontend test",
+"F258": "With the switch off the limit is off; otherwise it is what the limit variable says, unset included",
+"F259": "With the tracking off no frontend test fails for being slow",
+"F26": "No production code changes. New tests start no web host and no container.",
+"F260": "Read each step that runs tests, each upload of the results of a run and each job that calls another workflow",
+"F261": "None of them depends on the switch",
+"F262": "With the tracking off all tests still run and a failed run keeps its results",
+"F263": "A step that runs tests through a command the check does not know as a test command depends on the switch",
+"F264": "Apply the same rules to made-up workflow texts holding steps and jobs that break them next to ones that keep them",
+"F265": "Exactly the breaking ones are named by file and step or job",
+"F266": "A tracking step added later without the switch is reported with its place",
+"F267": "Set the repository variable to off on GitHub and push",
+"F268": "GitHub skips the tracking steps and the script job and runs all tests",
+"F269": "A real run shows no timings and all tests",
+"F27": "The command never reaches a real tracker, a web host or a container: every dotnet test it starts carries the whole fast filter, whatever was chosen.",
+"F270": "Only a real CI run shows how GitHub evaluates the conditions; no local port observes it",
+"F275": "The whole fast set runs, and the file is given as used outside its folder.",
+"F279": "A change to something any test may depend on without naming it runs every fast test.",
+"F28": "Not chosen by module: a changed production file runs the whole fast set, inside a module or outside.",
+"F29": "More than 100 filter terms run the whole fast set. 100 terms or fewer keep the choice.",
+"F296": "The design gives this to the ask old-scripts of the examination command changed-tests-show, which is a production target of this slice. A test that pins missing file names would say where things live today.",
+"F297": "Off in any letter case skips it; any other value leaves its present condition: making and uploading timings also after failed tests, the budget check only after passed tests, the script job only for a backend or frontend change. A condition that names something the check cannot read is reported with its file, step and name",
+"F298": "Give Choose-BackendTests made-up changed files and made-up test sources, one case per rule and about 15 in all: a test class nobody else names, a file used only in its folder, a file used outside it, a partial class, a base class, a use that only a chain of names shows, a shared folder, an extension method, a deleted test file, a backend file that is no C# test file, a file elsewhere that counts as backend, a file not counted as backend, a file nobody can place, a class outside the fast set, several files together, and more than 100 terms.",
+"F299": "Each case answers with what its rule says: the terms of the changed classes, the term of the folder, the whole fast set, or nothing to run, with the reason per changed file. Beside it, the text checks pass: Test-Fast.ps1 joins the choice in brackets and with & to the fast filter, the run settings turn a run without a match into a failure, and the places that hold the CI clause are the workflow and test-build-filter.sh alone.",
+"F3": "Test-Fast.ps1 -Changed takes the uncommitted changes, staged, unstaged and untracked; with -Since <commit> it takes the changes since the point where the branch left that commit.",
+"F30": "Each check script prints one line per case with its name and passed or failed, then the totals, and ends with a code other than 0 when a case failed. A missing file or an error in the set-up is printed as set-up failed, apart from a failed case.",
+"F300": "Examine command changed-tests-show. It works in a throwaway copy of the committed state (git clone --shared into a temporary folder, about one second), runs the copy's Test-Fast.ps1 there, prints its output and exit code, and removes the copy. Its asks: one or more paths: changes those files and shows the choice with -WhatIf. mixed: one staged, one unstaged and one untracked test file, with -WhatIf; succeeds only when all three are named. since: both sides moved on after the branch left; succeeds only when -Since names the branch's changes and not the file the other side changed. no-build and since-without-changed: the two refused calls, without -WhatIf; succeed only when the code is 2, before any build. nothing-to-run: changes only a file under docs, without -WhatIf; succeeds only when it says No test ran and the code is 2. no-match: runs dotnet test on the project with a filter that matches nothing; succeeds only when that run failed for that reason. old-scripts: lists each file outside docs/feature and docs/evolution that names dev-test.sh or dev-test.ps1; succeeds only when there is none. The code of a real run with a failing test is seen in S2.",
+"F301": "All four kinds are recorded once. Each run was made through Test-Fast.ps1 -Changed, ended with a failure, and names at least one red test that is declared in a file other than the changed one. The choice made today for the changed file is the recorded one and contains that red test. The exit code of the real run, which is not 0, and its seconds are recorded for each break.",
+"F302": "For each break the record states the exit code with which Test-Fast.ps1 -Changed really ended. This is where the code of a run with a failing test is seen.",
+"F303": "Read the workflows, the actions and the solution filter as they are",
+"F304": "Each job publishes exactly the targets it uses. Package App and the macOS job build the filter, which names no test project; Verify Backend and Sonar build the whole solution.",
+"F305": "A job publishes a target it does not use or uses one it does not publish, Package App or the macOS job builds the test project, or Verify Backend or Sonar builds only the filter",
+"F306": "The oracle is one small check. On today's files it fails because Package App also publishes osx-arm64, the macOS job also win-x64 and linux-x64, and both build the test project. The comparison of the published files proves the rest.",
+"F307": "A changed test file that no other test uses: one class; two classes, one with parameters, in a namespace unlike the folder; a class named only in a comment line and in the architecture rules.",
+"F308": "Only the classes it declares run, found by namespace and class name without a dot at the end.",
+"F309": "A developer who changed one test gets its answer in seconds.",
+"F31": "Code and scripts carry no story, decision or slice ids in comments.",
+"F310": "A nested or generic class is named wrongly, or a longer name that starts the same counts as a use. Catches: a namespace taken from the folder; only the first class run; a dot that hides a class with parameters; mentions read as uses.",
+"F311": "A changed part of a split class whose other part is in the same folder.",
+"F312": "All tests of that folder run.",
+"F313": "A class of the folder with a namespace of its own, or a user in a folder below, is judged wrongly. Catches: the changed part run alone; a folder term that ends without a dot.",
+"F314": "A changed helper that another folder reaches only through a base class.",
+"F315": "A change that can break tests elsewhere is never answered by its own folder alone.",
+"F316": "A chain of more than two steps is cut, or a use of an enum or record is missed. Catches: only direct uses followed.",
+"F317": "Changed files in the four shared folders, a helper directly in the project folder, a file with an extension method, and a file without tests that nobody names.",
+"F318": "The whole fast set runs, and each file is given as a shared helper.",
+"F319": "An extension member in the newer block form is not seen; the test sources hold none today. Catches: a shared folder forgotten; an extension method judged by the name of its class; a set-up class that runs nothing.",
+"F32": "Examine commands run in a bare environment: they set HOME and the path to their tools themselves, change nothing in the checkout, and need well under five minutes.",
+"F320": "Changed production code, a data file of the test project, a frontend file that counts as backend, and a file nobody can place.",
+"F321": "A change outside the tests, or one the command does not understand, runs every fast test.",
+"F322": "The function holds a copy of the backend pattern instead of using the one it is given. Catches: a kind of file that runs nothing.",
+"F323": "Changed docs, a text file at the top of the repository, frontend and end-to-end files, and two deleted test files, one of them shared.",
+"F324": "Nothing runs, and each file has its reason.",
+"F325": "The developer reads that no test ran and why.",
+"F326": "An empty change is answered wrongly; the examination ask nothing-to-run shows a change without a test. Catches: such a file that runs everything or has no reason.",
+"F327": "A changed hosted class that reaches the hosted base class through another one, and a changed tracker class on the hosted base class.",
+"F328": "Nothing runs, and both are named as not run, the tracker test as live.",
+"F329": "A changed test that this command cannot run is named, so nobody believes it passed.",
+"F33": "Prose in CLAUDE.md, ARCHITECTURE.md, the skills, the commands and docs is checked by review. No test pins its wording.",
+"F330": "Another of the five tracker categories is not known, or one hosted test hides the fast tests of its class. The fixed filter still keeps every such test from running. Catches: only a direct base class seen; a tracker test not marked live.",
+"F331": "Several changed files together; the same with production code in the middle; and 101 changed classes.",
+"F332": "What they need adds up, one file that needs everything decides for all, and more than 100 classes run the whole fast set. Each file keeps its reason, and a tracker class stays named as not run.",
+"F333": "A larger change is answered as completely as each of its files alone.",
+"F334": "The limit is lower than 100. Catches: the first or last file deciding alone; no limit; a class outside the fast set forgotten when everything runs.",
+"F335": "The text with which the fast script joins the chosen tests to its fixed filter, and the fixed filter.",
+"F336": "The choice stands in brackets and is joined with \"and\" to the fixed filter, which leaves out hosted and tracker tests.",
+"F337": "The script holds two bracket groups joined with \"or\", or starts the tests with another filter than the joined one; the slice review reads that. Catches: a choice joined without brackets or with \"or\".",
+"F338": "Staged, unstaged and untracked changes in one call, and changes since the branch left another commit whose side changed a file too.",
+"F339": "The command takes the uncommitted changes, or those since the branch left the named commit.",
+"F34": "For a developer or agent: Lighthouse.Backend/Test-Fast.ps1 -Changed [-Since <commit>] [-WhatIf]. For CI: the repository variable LIGHTHOUSE_TEST_TIMINGS, read by the workflows.",
+"F340": "The oracle hands changed files to the function and asks no git, as the design decides. The design gives the questions to git to the asks mixed and since of the examination command changed-tests-show, a production target of this slice. No ask names an unknown commit; the slice review covers that refusal.",
+"F341": "The command asked to print its choice only; asked for the changed tests while skipping the build; given a starting commit without asking for the changed tests; and a change that leaves no test to run.",
+"F342": "The choice and its reasons are printed before the build, and printing only runs nothing. The two refusals and the empty choice end with code 2.",
+"F343": "The developer sees what will run and why, and never takes a refused or empty run for a pass.",
+"F344": "Printing and exit codes live in the fast script, outside the function the oracle calls. The design gives them to the examination command changed-tests-show: its form with paths for the printing, its asks no-build, since-without-changed and nothing-to-run for the codes, and no-match for a real run without a test. The code of a real run with a failing test is seen in the next slice, as the design says.",
+"F345": "Two notes of the S1 review, and the ask that shows the run times and the three documents",
+"F35": "git, asked by Test-Fast.ps1 which files changed",
+"F36": "dotnet test, started by Test-Fast.ps1 with the joined filter",
+"F365": "A real CI run of Package App and the macOS job confirms it",
+"F366": "package-targets-show output",
+"F37": "Test-Fast.ps1 calls Choose-BackendTests.ps1 and never the other way round. The choice knows neither git nor dotnet. The workflows know the variable; the scripts in Scripts/test-timings do not.",
+"F371": "mixed: staged, unstaged and untracked test files all listed (3 files) and their three classes chosen, -WhatIf, exit 0.",
+"F372": "since: -Changed -Since other-side lists only the branch's committed file, not the other side's later one.",
+"F373": "previews: CacheTest.cs runs only CacheTest; BlackoutForecastShiftTestBase.cs 'used only in this folder' runs API/Integration; RunChartDataGenerator.cs 'used outside its folder' with ForecastAsShown.cs 'used only in this folder' runs the whole fast set; CacheTest.cs + Program.cs (production code) and schema.graphql (backend file that is not C#) run the whole fast set.",
+"F374": "whatif: each -WhatIf preview prints the files with reasons, Runs: and the What if: dotnet test line; no test output; exit 0.",
+"F375": "zero: real run with only docs/ci-learnings.md changed: 'No test ran.' exit 2; -NoBuild with -Changed and -Since without -Changed refused with reason and remedy, exit 2; plain dotnet test with a filter matching nothing: 'No test matches', exit 1.",
+"F376": "excluded: ReportNotesTextBoundOnPostgresTest named outside the fast set NOT RUN with a by-name command; JiraWriteBackTest named live tracker test, run on purpose; only CacheTest chosen; the chosen filter carries TestCategory!=Integration and the five live-connector exclusions.",
+"F377": "old-scripts: no file names dev-test.sh or dev-test.ps1; both gone.",
+"F378": "Second examination, candidate 96b830a91. feature-proof break 2 BaseClass Plain, BaseClass: with the connection health base class broken, the command chose 'all fast tests in Modules/TrackerIntegration/Application/ConnectionHealth' (changed file ConnectionHealthScenario.cs used only in this folder); Failed 7, Passed 1 of 8, exit 1, red tests declared in other files (ConnectionHealthCheckTest.cs, StaleConnectionHealthPassTest.cs, ConnectionHealthQueryTest.cs, two scenario names).",
+"F379": "Same probe, Plain: one changed test class, no break: runs NamedMeasureByLevelTest, Passed 28 of 28, exit 0. It is a different selection than the broken one; an unbroken run of the 8 ConnectionHealth tests was not part of this probe.",
+"F38": "The choice: changed files and texts of test files in, the choice and its reasons out",
+"F380": "documents: recorded runs of BaseClass, PartialClass, Helper, Csv, Plain with counts, exit codes, seconds and load; CLAUDE.md, test-writing SKILL.md and ARCHITECTURE.md excerpts describe -Changed: changed classes or folder, whole fast set, no test when no backend file changed.",
+"F381": "ci switch: off: all timings extract, upload and budget steps and the budget script job skipped, frontend per-test limit off, build and test steps run; empty value: tracking steps run, limit on (upload of results skipped only because the push is assumed green). --help prints a usage. Local evaluation, not a GitHub run.",
+"F382": "pack: package-app asks and uses win-x64 linux-x64, macOS job osx-arm64, both build Lighthouse.Shipped.slnf without test project; verify and sonar build the whole backend folder; recorded old/new publish comparison: linux-x64 18/18, osx-arm64 19/19, win-x64 23/23 files, no difference; wwwroot not built.",
+"F383": "E10: the unbroken control is not the same test selection as the broken one",
+"F384": "I saw 7 of 8 ConnectionHealth tests red with the break and a different class (28 tests) green without one. That those 8 pass unbroken rests on the host's full suite run on the candidate, not on my observation",
+"F385": "Let the proof command run the break's selection once without the break",
+"F386": "feature-proof break 2 BaseClass Plain",
+"F387": "Two red acceptance scenarios show their file as None",
+"F388": "A reader cannot tell from the proof output which file declares them",
+"F389": "Print the declaring file for scenarios too",
+"F39": "The switches, the questions to git, the joined filter, the printing, the exit codes",
+"F390": "feature-proof break 2 BaseClass output",
+"F391": "E13 file-set equality rests on a recorded publish comparison",
+"F392": "I ran no publish; frontend files not covered; no real macOS run",
+"F4": "When only tests changed, only the changed test classes run. A test file used only inside its own folder runs that folder. A test file used outside its folder runs the whole fast set.",
+"F40": "TreatNoTestsAsError under RunConfiguration",
+"F41": "Deleted",
+"F42": "The first comment no longer names dev-test.sh; the patterns stay as they are",
+"F43": "The first comment no longer names dev-test.sh",
+"F44": "LiveSuiteSelection loses its row for dev-test.ps1",
+"F45": "One step runs the checks of the choice with pwsh, beside the test of the path classifier",
+"F46": "Scripts/test-selection/** joins the paths that start CI",
+"F47": "The rule on a new real-API suite no longer asks to mirror it in dev-test",
+"F48": "Writes the command changed-tests-show",
+"F49": "Declares changed-tests-show",
+"F5": "Any changed production file, and any changed file that counts as backend but is no C# test file, runs the whole fast set.",
+"F52": "A helper used in another folder, directly or through a base class, runs only its own folder; an unknown file runs nothing; a chosen class is joined without brackets or with |, so it can leave the fast filter; or the settings line is missing, so a run without a match ends with 0.",
+"F53": "Choose-BackendTests.ps1 holds one function, Choose-BackendTests, without side effects. In: the changed paths relative to the repository root, the texts of the current test files by path, and the backend pattern. Out: one object with the reason per changed file, what runs (nothing, chosen terms, or the whole fast set), the filter terms, and the classes that are not run. A changed test path without a text is a deleted file.",
+"F54": "What a changed file runs. A file in Lighthouse.Backend that is no .cs file of the test project: whole fast set. A file elsewhere that matches BACKEND_REGEX: whole fast set. TestHelpers, TestDoubles, Factories, PlacementFixtures, a file without tests directly in the project folder, a file with an extension method: whole fast set. A test file used outside its folder: whole fast set. A test file used only in its folder or below: all tests of that folder. A file with tests that no other test file names: each class it declares. A deleted test file: nothing, printed. Docs, frontend and end-to-end files: nothing, printed. Any other file: whole fast set. Several files add up, and one that needs the whole set decides for all.",
+"F55": "Used means named in the text, along a chain: files that name an outermost type of the changed file, files that name a type of those files, and so on. Comment lines do not count. Names in Architecture do not count for files outside Architecture. Class and namespace come from the text, not from the path.",
+"F56": "A class term is FullyQualifiedName~<namespace>.<class> without a dot at the end, because a parametrised class is not found with it. A folder term ends with a dot.",
+"F57": "A changed class outside the fast set shows itself in the text by the base class IntegrationFixture or a category attribute. It is printed as NOT RUN with the command to run it by name; a live tracker test is printed as live tracker test, run it on purpose.",
+"F58": "-Changed compares the working tree with HEAD: staged, unstaged and untracked files, not ignored ones. With -Since <commit> it compares with git merge-base of that commit and HEAD. A renamed file is one deleted and one added file. The texts come from the test project's source files, never from bin or obj.",
+"F59": "Exit codes of -Changed. 0: tests ran and passed. 2: nothing changed, or no changed file has a test to run, with the words No test ran; an unknown commit or no common history, named before the build; -Changed with -NoBuild; -Since without -Changed. Otherwise the code of a failed dotnet test, never 0. With -WhatIf, 0 means only that the choice was printed, also when it is empty. Code 2 must not go through Write-Error, which ends the script with 1.",
+"F6": "The command prints which tests it chose and why, before it runs them. With -WhatIf it prints the choice and runs nothing.",
+"F60": "The choice is printed before the build: the number of changed files and what they are compared with, one line per file with its reason, Runs, and Not run. When a choice leaves the architecture rules out, the line says: Not run: the architecture rules, also those that check tests. Without -Changed the script behaves as today.",
+"F61": "TestSelectionClauseTest: EveryPlaceHoldsTheSameText loses its two dev-test rows, its comment and the parameter for the count of modes, which is 1 everywhere. Two text checks join: the joined filter, and the line in the run settings.",
+"F63": "The script people use already owns the fast filter. A script beside it would be a second place for that filter.",
+"F64": "It already says what counts as backend for CI. A copy could drift, as the one in dev-test.ps1 did.",
+"F65": "Nothing maps a changed test file to its tests. dev-test chose by tracker connector, could select live tests, and is removed.",
+"F66": "It already pins how the selection strings read, the fast filter included.",
+"F67": "A test uses the changed file and the text does not show it",
+"F68": "Doubt runs more, never less: used outside the folder, an extension method, a shared folder or a file nobody can place runs the whole fast set",
+"F69": "More tests run than needed",
+"F7": "A run that executed no test never looks like a pass: the command ends with exit code 2, and any dotnet test run of the project whose filter matches no test fails.",
+"F70": "A pass is shown while a test that uses the changed file was silently left out",
+"F71": "The architecture rules are not run for a choice outside Architecture; this is printed, and they run at the end of the slice",
+"F72": "dotnet test is started by hand or in CI with a filter that matches nothing",
+"F73": "The project's run settings make that run fail",
+"F74": "A CI job that matched no test without anyone noticing turns red",
+"F75": "Exit code 0 without a test",
+"F76": "A tracker category that matches nothing beside other tests stays unnoticed, as today; an IDE that ignores the settings file",
+"F77": "Whatever is chosen stays inside the fast filter, and a run without a match fails, for every dotnet test run of the project",
+"F78": "Applies a named break, runs the command, records and prints the result, puts the file back",
+"F79": "The recorded runs, written by s2_breaks.py and never by hand",
+"F8": "The unused scripts dev-test.ps1 and dev-test.sh are gone, and nothing refers to them.",
+"F80": "Names -Changed for the work inside a slice, -WhatIf first, and when the run needs the heavy-run lock",
+"F81": "The fast cycle names the command",
+"F82": "What the contracts buy CI: nothing chooses tests by module, why, and that #6302 did not build it",
+"F83": "Real run times replace the estimate",
+"F84": "Read the recorded runs of the four deliberate breaks, one each in a base class, in one part of a partial class, in a helper used outside its folder and in a csv file, and ask today's Choose-BackendTests again for each changed file with the real test sources",
+"F86": "A break is not recorded; the only red test sits in the changed file itself; or the choice is too narrow to contain the red test",
+"F87": "Before the slice the oracle fails because no break is recorded. It runs no dotnet test itself, so it stays a matter of seconds; the real runs are made by s2_breaks.py. A choice rule that later becomes too narrow for one of the four breaks turns it red.",
+"F88": "s2_breaks.py keeps the form the existing examine command feature-proof reads: a list whose rows start with an id and a description in double quotes, ids as arguments. For each break it refuses when the tree holds other changes that would widen the choice, changes the file, runs Test-Fast.ps1 -Changed, prints the choice, the red tests and the seconds, writes the record, and puts the file back also after an error.",
+"F89": "The breaks in the helper used outside its folder and in the csv file run the whole fast set, so these two go through .claude/scripts/heavy-run.sh. The breaks in the base class and in the partial class are chosen so that they run a folder; an examiner can repeat them live with feature-proof break 2.",
+"F9": "Deliberate breaks show that the command finds what it must, and the real run times are recorded. CLAUDE.md, the test-writing skill and ARCHITECTURE.md say what is true.",
+"F90": "The record also holds the seconds of one run of a single class and of one run of the whole fast set, each from start to end.",
+"F91": "The documents say: use -Changed while working and -WhatIf first, because a run of the whole set or of Architecture takes the heavy-run lock and a run of a few classes does not. -Changed is no gate.",
+"F92": "It already lists and repeats the deliberate breaks of a feature from its evidence folder",
+"F93": "The record is written by hand instead of by a run",
+"F94": "The oracle asks today's choice again and finds the red test in the sources",
+"F95": "The seconds are taken as recorded",
+"F96": "A break that turns nothing red is recorded as found",
+"F97": "The reviewer repeats at least one break with feature-proof",
+"F98": "Condition on the three steps for the timings",
+"F99": "Condition on the three steps for the timings, and the limit per test"
+},
+"outside": {
+"notes": [
+{
+"how": "F385",
+"locator": "F386",
+"what": "F383",
+"why": "F384"
+},
+{
+"how": "F389",
+"locator": "F390",
+"what": "F387",
+"why": "F388"
+},
+{
+"how": "F365",
+"locator": "F366",
+"what": "F391",
+"why": "F392"
+}
+]
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F8"
+},
+{
+"id": "P7",
+"kind": "Outcome",
+"text": "F9"
+},
+{
+"id": "P8",
+"kind": "Outcome",
+"text": "F10"
+},
+{
+"id": "P9",
+"kind": "Outcome",
+"text": "F11"
+},
+{
+"id": "P10",
+"kind": "Outcome",
+"text": "F122"
+}
+],
+"scope_out": [
+"F12",
+"F13",
+"F14"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F15",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4",
+"P5",
+"P6",
+"P9"
+],
+"work": {
+"size": "M",
+"value": "F16"
+}
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F17",
+"promises": [
+"P7"
+],
+"work": {
+"size": "S",
+"value": "F18"
+}
+},
+{
+"id": "S3",
+"observation": "F19",
+"promises": [
+"P8"
+],
+"work": {
+"size": "S",
+"value": "F20"
+}
+},
+{
+"id": "S4",
+"observation": "F123",
+"promises": [
+"P10"
+],
+"work": {
+"size": "S",
+"value": "F124"
+}
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6993-run-the-tests-of-what-changed",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}
