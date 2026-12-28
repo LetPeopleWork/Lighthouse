@@ -40,15 +40,15 @@ The eight parameters are bundled into one object, so the suppression goes withou
 P1
 
 ```text
-The forecast write-back of an upper unit is resolved with a mapping whose date format cannot be used, followed by a good mapping.
+The forecast write-back of an upper unit is resolved with a mapping whose date format cannot be used, placed between two good mappings.
 ```
 
 ```text
-The bad mapping is skipped and the good mapping still gives its update with the same value. The existing write-back and blackout shift tests keep their assertions on the other fields and values.
+Both good mappings give their updates with their values, and the broken one is logged as an error that names it. The existing write-back and blackout shift tests keep their assertions on the other fields and values.
 ```
 
 ```text
-The same fields get the same values, and one broken mapping does not stop the others.
+The same fields get the same values, one broken mapping does not stop the others, and the log says which mapping was skipped.
 ```
 
 ##### Disposition
@@ -57,11 +57,9 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.StartDates\.cs
 
-ResolveForecastWriteBackForPortfolio\_OneMappingCannotBeResolved\_StillWritesTheOthers
+ResolveForecastWriteBack\_BrokenMappingBetweenTwoGoodOnes\_WritesBothAndLogsTheSkippedOne
 
-```text
-A failing mapping drops the updates already collected before it: the test puts the bad mapping first, with no good one ahead of it.
-```
+None.
 
 ###### Obligations
 

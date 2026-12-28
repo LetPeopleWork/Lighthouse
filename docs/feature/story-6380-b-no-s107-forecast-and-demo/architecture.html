@@ -551,7 +551,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 
 <h4>Supports</h4>
 
-<p>None.</p>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs</p>
 
 <p>None.</p>
 
@@ -591,9 +591,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <pre><code>Callers stay as they are: ForecastUpdater, TeamUpdater and UpperUnitUpdater take IWriteBackTriggerService. Registration: ForecastingModule.AddForecasting adds AddScoped&lt;WriteBackValueCalculator&gt;() beside the service.
 </code></pre>
 
-<pre><code>Trap, one bad mapping: the catch around each mapping stays in WriteBackTriggerService, which holds the trap. WriteBackTriggerServiceTest.StartDates.cs, ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers, drives a real bad date format and proves it. That partial file is not edited by the slice. No test is missing.
-</code></pre>
-
 <pre><code>Slow tests, Slice01WriteBackCollectionTest. To OneRefreshWritesBackOnceTest, on ServicePortHarness with AddForecasting, the real collector and WriteBackService and a faked connector: reaches the tracker once; not written again by the next execution; Azure DevOps through the same seam; a flush that throws leaves the round finished; a refresh of a leaf unit takes part; the next inbound sync overrides; a moved forecast is still written. Deleted: nothing changed never reaches the tracker (WriteBackServiceTest, NothingChanged_NeverReachesTheConnector) and a refused write never updates the local copy (TheTrackerRefusedEveryField_SavesNothing).
 </code></pre>
 
@@ -601,6 +598,9 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 </code></pre>
 
 <pre><code>Lists. Four rules forbid something to WriteBackTriggerService and name WriteBackValueCalculator as well: InnerCodeTakesTheConnectionAsAParameterArchUnitTest, ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest, QuietWriteBackSeamArchUnitTest and the pattern StrayLooseImplementation in WorkItemsModuleBoundariesArchUnitTest, which keeps Work Items away from the round; RecurringBlackoutEventsSeamArchUnitTest reuses that pattern and follows by itself. The exception for ILicenseService in LicensingModuleBoundariesArchUnitTest stays with WriteBackTriggerService alone. WriteBackMembership gains WriteBackValueCalculator, listed like the other four classes of the round, although it never stood in the old namespace: WriteBackRoundLivesInForecastingArchUnitTest refuses every type in the WriteBack namespace that is not on that list, and with the entry it also demands the class in the pattern of Work Items. The self-check in that test counts one name more (nine new names, ten findings), and the word eight in its names and texts changes with it; this adds a member to a complete list and loosens nothing. Rejected: the class outside the WriteBack folder, because the rules of the round would no longer see it. The role check still holds, by reading: WriteBackPatternRoles is keyed by the name of the pattern, StrayLooseImplementation stays a list of exact full names, and the namespace patterns already take in the new class, so WriteBackPatternRoles, ModuleRules and WriteBackStringsTheMoveRenames need no entry.
+</code></pre>
+
+<pre><code>Trap, one bad mapping: the catch around each mapping stays in WriteBackTriggerService, which holds the trap. WriteBackTriggerServiceTest.StartDates.cs, ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers, drives a real bad date format and proves that the mapping after it is still written. ResolveForecastWriteBack_BrokenMappingBetweenTwoGoodOnes_WritesBothAndLogsTheSkippedOne, added to the same file with the oracle, puts the bad mapping between two good ones and proves that both are written and that the skipped one is logged once as an error that names it. The file is a support of the oracle; the crafter does not edit it.
 </code></pre>
 
 <h5>Constraints</h5>

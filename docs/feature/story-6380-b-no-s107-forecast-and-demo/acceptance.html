@@ -189,13 +189,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>The forecast write-back of an upper unit is resolved with a mapping whose date format cannot be used, followed by a good mapping.
+<pre><code>The forecast write-back of an upper unit is resolved with a mapping whose date format cannot be used, placed between two good mappings.
 </code></pre>
 
-<pre><code>The bad mapping is skipped and the good mapping still gives its update with the same value. The existing write-back and blackout shift tests keep their assertions on the other fields and values.
+<pre><code>Both good mappings give their updates with their values, and the broken one is logged as an error that names it. The existing write-back and blackout shift tests keep their assertions on the other fields and values.
 </code></pre>
 
-<pre><code>The same fields get the same values, and one broken mapping does not stop the others.
+<pre><code>The same fields get the same values, one broken mapping does not stop the others, and the log says which mapping was skipped.
 </code></pre>
 
 <h5>Disposition</h5>
@@ -204,10 +204,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs</p>
 
-<p>ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers</p>
+<p>ResolveForecastWriteBack_BrokenMappingBetweenTwoGoodOnes_WritesBothAndLogsTheSkippedOne</p>
 
-<pre><code>A failing mapping drops the updates already collected before it: the test puts the bad mapping first, with no good one ahead of it.
-</code></pre>
+<p>None.</p>
 
 <h6>Obligations</h6>
 

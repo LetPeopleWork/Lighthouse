@@ -27,20 +27,19 @@
 "obligations": [
 "L1/F97"
 ],
-"still_passes_if": "F262",
-"test": "ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers",
+"test": "ResolveForecastWriteBack_BrokenMappingBetweenTwoGoodOnes_WritesBothAndLogsTheSkippedOne",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs"
 },
-"expected": "F260",
-"stimulus": "F259",
-"user_result": "F261"
+"expected": "F264",
+"stimulus": "F263",
+"user_result": "F265"
 }
 ]
 },
 "counters": {
 "D": 13,
 "E": 10,
-"F": 262,
+"F": 266,
 "K": 12,
 "L": 7,
 "P": 5,
@@ -201,10 +200,10 @@
 "F86",
 "F87",
 "F88",
-"F89",
 "F91",
 "F92",
-"F243"
+"F243",
+"F266"
 ],
 "laws": [
 {
@@ -246,6 +245,9 @@
 }
 ]
 },
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs"
+],
 "targets": [
 {
 "change": "Create",
@@ -1677,11 +1679,11 @@
 "F256": "Before the split the list test fails and names the write-back service file. After the split it passes. This slice covers one of the five types of the promise.",
 "F257": "No service of this slice silences the rule, and no file joins the list.",
 "F258": "The eight parameters are bundled into one object, so the suppression goes without a split by job. Review judges this.",
-"F259": "The forecast write-back of an upper unit is resolved with a mapping whose date format cannot be used, followed by a good mapping.",
 "F26": "No real tracker is contacted: what a tracker accepts or stores is not seen, and only the configurations and data that are exercised are covered.",
-"F260": "The bad mapping is skipped and the good mapping still gives its update with the same value. The existing write-back and blackout shift tests keep their assertions on the other fields and values.",
-"F261": "The same fields get the same values, and one broken mapping does not stop the others.",
-"F262": "A failing mapping drops the updates already collected before it: the test puts the bad mapping first, with no good one ahead of it.",
+"F263": "The forecast write-back of an upper unit is resolved with a mapping whose date format cannot be used, placed between two good mappings.",
+"F264": "Both good mappings give their updates with their values, and the broken one is logged as an error that names it. The existing write-back and blackout shift tests keep their assertions on the other fields and values.",
+"F265": "The same fields get the same values, one broken mapping does not stop the others, and the log says which mapping was skipped.",
+"F266": "Trap, one bad mapping: the catch around each mapping stays in WriteBackTriggerService, which holds the trap. WriteBackTriggerServiceTest.StartDates.cs, ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers, drives a real bad date format and proves that the mapping after it is still written. ResolveForecastWriteBack_BrokenMappingBetweenTwoGoodOnes_WritesBothAndLogsTheSkippedOne, added to the same file with the oracle, puts the bad mapping between two good ones and proves that both are written and that the skipped one is logged once as an error that names it. The file is a support of the oracle; the crafter does not edit it.",
 "F27": "When one write-back mapping fails, the other mappings are still written.",
 "F28": "Only the failures that are provoked are seen; a failure inside a real tracker's answer, or another kind of failure, is not.",
 "F29": "A forecast for the same data gives the same dates, numbers and probabilities as before.",
@@ -1746,7 +1748,6 @@
 "F86": "WriteBackTriggerService : IWriteBackTriggerService (same file, scoped) keeps the three Resolve methods of the port, ResolvePortfolioWriteBack, WritesBack, RiskByReferenceIdFor, ResolveTeamUpdates, ResolvePortfolioUpdates, TheUpdatesFor, LogUnresolvedMapping, ForecastSources and both catch blocks. Its file loses the pragma pair.",
 "F87": "WriteBackValueCalculator (same folder, scoped, no interface, because only WriteBackTriggerService asks it) takes ResolveWorkItemValue, RiskValueFor, ResolveFeatureValue, ResolveForecastValue, ResolveStartValue, ProjectFromToday, Format and GetPercentileFromSource. ResolveWorkItemValue and ResolveFeatureValue are its public methods; it has no logger and catches nothing.",
 "F88": "Callers stay as they are: ForecastUpdater, TeamUpdater and UpperUnitUpdater take IWriteBackTriggerService. Registration: ForecastingModule.AddForecasting adds AddScoped<WriteBackValueCalculator>() beside the service.",
-"F89": "Trap, one bad mapping: the catch around each mapping stays in WriteBackTriggerService, which holds the trap. WriteBackTriggerServiceTest.StartDates.cs, ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers, drives a real bad date format and proves it. That partial file is not edited by the slice. No test is missing.",
 "F9": "API controllers, endpoints and DTOs that silence the rule: they go away with the move to GraphQL",
 "F91": "Slow tests, Slice01WriteBackCollectionTest. To OneRefreshWritesBackOnceTest, on ServicePortHarness with AddForecasting, the real collector and WriteBackService and a faked connector: reaches the tracker once; not written again by the next execution; Azure DevOps through the same seam; a flush that throws leaves the round finished; a refresh of a leaf unit takes part; the next inbound sync overrides; a moved forecast is still written. Deleted: nothing changed never reaches the tracker (WriteBackServiceTest, NothingChanged_NeverReachesTheConnector) and a refused write never updates the local copy (TheTrackerRefusedEveryField_SavesNothing).",
 "F92": "Slow tests, Slice04QuietWriteBackTest. Deleted, because WriteBackSuppressionWarningTest proves them: warns once (SomeWritesCouldNotBeSilenced_WarnsOnce), refused outright does not blame permissions (TheWritesFailedOutright_DoesNotWarnAboutNotifications), silenced says nothing (EveryWriteWasSilenced_DoesNotWarn). To QuietWriteBackAtThePortTest: the values are still written, and an Azure DevOps refresh never warns. A row is deleted only after a deliberate break shows that the named test fails.",
