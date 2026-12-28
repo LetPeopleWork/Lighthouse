@@ -17,7 +17,7 @@ import type { IFeature } from "../models/Feature";
 import type { IForecastPredictabilityScore } from "../models/Forecasts/ForecastPredictabilityScore";
 import { TEAM_LEVEL } from "../models/Mapping/UnitLevel";
 import type { ICumulativeStateTimeResponse } from "../models/Metrics/CumulativeStateTime";
-import type { ICumulativeStateTimeCandidatesResponse } from "../models/Metrics/CumulativeStateTimeCandidates";
+import type { ICumulativeStateTimeCandidateRow } from "../models/Metrics/CumulativeStateTimeCandidates";
 import type { ICycleTimeOutliers } from "../models/Metrics/CycleTimeOutliers";
 import type { IEstimationVsCycleTimeResponse } from "../models/Metrics/EstimationVsCycleTimeData";
 import type { IFeatureSizeEstimationResponse } from "../models/Metrics/FeatureSizeEstimationData";
@@ -436,7 +436,7 @@ const timeAndBlockedAnswers: Partial<
 		const answer = (await (asked.level === TEAM_LEVEL
 			? service.getCumulativeStateTimeCandidatesForTeam(...range)
 			: service.getCumulativeStateTimeCandidatesForPortfolio(...range))) as
-			| ICumulativeStateTimeCandidatesResponse
+			| { items: ICumulativeStateTimeCandidateRow[] }
 			| undefined;
 		return answer?.items ?? [];
 	},

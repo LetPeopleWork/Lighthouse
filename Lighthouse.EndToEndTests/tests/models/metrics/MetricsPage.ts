@@ -467,18 +467,6 @@ export class MetricsDateRange {
 		return this.page.getByTestId("dashboard-date-range-toggle");
 	}
 
-	private waitForMetricsRound(
-		endpointFragment: string,
-		windowParam: string,
-	): Promise<Response> {
-		return this.page.waitForResponse(
-			(response) =>
-				response.url().includes(endpointFragment) &&
-				response.url().includes(windowParam),
-			{ timeout: 30_000 },
-		);
-	}
-
 	/** Waits for the answer to a question about a window, told by the first or the last day it asks for. */
 	private waitForAnswer(
 		question: string,
@@ -620,13 +608,9 @@ export class MetricsDateRange {
 		const startDay = formatLocalDate(start);
 		const heldBack: Route[] = [];
 		let released = false;
-		const asksForMetrics = (url: URL) =>
-			url.pathname.endsWith("/api/graphql") ||
-			(url.pathname.includes("/metrics/") &&
-				url.search.includes(`startDate=${startDay}`));
+		const asksForMetrics = (url: URL) => url.pathname.endsWith("/api/graphql");
 		// Every GraphQL question goes to one address, so only what it carries names its window.
 		const isForThatWindow = (request: Request) =>
-			!request.url().endsWith("/api/graphql") ||
 			request.postDataJSON()?.variables?.from === startDay;
 		const holdBack = async (route: Route) => {
 			if (!isForThatWindow(route.request())) {

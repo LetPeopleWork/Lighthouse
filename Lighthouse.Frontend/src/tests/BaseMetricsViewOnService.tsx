@@ -3,7 +3,6 @@ import {
 	LEVEL_ABOVE_THE_LEAF_UNITS,
 	TEAM_LEVEL,
 } from "../models/Mapping/UnitLevel";
-import type { OpenToReader } from "../models/OpenToReader";
 import type { IWorkItem } from "../models/WorkItem";
 import {
 	type BaseMetricsViewProps,
@@ -19,7 +18,7 @@ export function BaseMetricsView<E extends IFeatureOwner>(
 	props: Readonly<
 		Omit<BaseMetricsViewProps<E>, "level" | "featuresInProgress"> & {
 			metricsService: object;
-			featuresInProgress?: OpenToReader<IWorkItem>;
+			featuresInProgress?: { items: IWorkItem[]; hiddenCount: number };
 		}
 	>,
 ) {

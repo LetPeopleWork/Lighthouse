@@ -9,7 +9,6 @@ import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { flowMetricsComeFrom } from "../../../tests/flowMetricsFromService";
 import {
 	createMockApiServiceContext,
 	createMockTeamService,
@@ -24,12 +23,6 @@ import {
 } from "../../../tests/RealityCheckFixture";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import TeamForecastView from "./TeamForecastView";
-
-vi.mock("../../../services/Api/askGraphQl", async (importOriginal) => ({
-	...(await importOriginal<object>()),
-	askGraphQl: (await import("../../../tests/flowMetricsFromService"))
-		.askGraphQl,
-}));
 
 /**
  * Where the reality check is started. "Run reality check" moves under the Forecast
@@ -47,6 +40,12 @@ const THE_QUESTION = "What does the reality check do?";
 
 const { terms } = vi.hoisted(() => ({
 	terms: new Map<string, string>(),
+}));
+
+vi.mock("../../../services/Api/askGraphQl", async (importOriginal) => ({
+	...(await importOriginal<object>()),
+	// No check here depends on an answer of the server, and no test may ask a real one.
+	askGraphQl: () => new Promise(() => {}),
 }));
 
 vi.mock("../../../services/TerminologyContext", () => ({
@@ -128,13 +127,6 @@ const aTeamServiceWithoutAForecastFilter = () => {
 const renderTheForecastTabWithItsBacktestInputs = (
 	teamService = aTeamServiceWithoutAForecastFilter(),
 ): HTMLElement => {
-	flowMetricsComeFrom({
-		getForecastInputCandidates: vi.fn().mockResolvedValue({
-			currentWipCount: 3,
-			backlogCount: 12,
-			features: [],
-		}),
-	});
 	const forecastService = {
 		runManualForecast: vi.fn(),
 		runItemPrediction: vi.fn().mockResolvedValue({}),

@@ -1,11 +1,10 @@
 /**
- * One recorded process-behaviour day as served by
- * `GET .../metrics/process-behavior-over-time?type={metric}` (ADR-108).
+ * One recorded process-behaviour day of one metric.
  *
  * recordedAt: ISO date string (`yyyy-MM-dd`, DateOnly on the backend), one per
  * calendar day, ascending.
  * unpl / average / lnpl: the natural process limit triple recorded for that day.
- * The metric family is carried by the request's `type` parameter, not repeated
+ * The metric family is carried by the question's metric, not repeated
  * per row — deliberately NOT the percentile quartet's shape, because a limit
  * triple and a percentile quartet are different contracts that evolve apart.
  */

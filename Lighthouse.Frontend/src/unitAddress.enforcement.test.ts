@@ -152,3 +152,32 @@ describe("The address of a unit page", () => {
 		]);
 	});
 });
+
+/** A string that addresses one of the server's metrics, rather than the page that shows them. */
+const REST_METRIC_ADDRESS = /(["'`]\/[^"'`]*|\$\{[^}]*\})\/metrics\/[a-zA-Z$]/;
+
+const restMetricAsksIn = (root: string): string[] =>
+	productionFiles(root).flatMap((file) =>
+		file.text
+			.split("\n")
+			.map((line, index) => ({ line, number: index + 1 }))
+			.filter(
+				({ line }) => !isCommentLine(line) && REST_METRIC_ADDRESS.test(line),
+			)
+			.map(({ line, number }) => `${file.path}:${number}: ${line.trim()}`),
+	);
+
+describe("A flow metric", () => {
+	it("is asked over GraphQL only, so no source builds a REST address of the metrics", () => {
+		expect(
+			productionFiles(frontendRoot).length,
+			"WHAT: the scan read no source files. WHY: a scan of nothing finds nothing. HOW: point it at the frontend src folder.",
+		).toBeGreaterThan(100);
+		const asks = restMetricAsksIn(frontendRoot);
+
+		expect(
+			asks,
+			`WHAT: these sources build a REST address of the metrics:\n${asks.join("\n")}\nWHY: the web app reads every flow metric over GraphQL, and the REST addresses are deprecated.\nHOW: add or reuse a read under src/modules/flow-metrics/reads.`,
+		).toEqual([]);
+	});
+});

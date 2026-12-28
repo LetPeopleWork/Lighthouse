@@ -3,15 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import type { Team } from "../../../models/Team/Team";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { flowMetricsComeFrom } from "../../../tests/flowMetricsFromService";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import TeamForecastView from "./TeamForecastView";
 
 vi.mock("../../../services/Api/askGraphQl", async (importOriginal) => ({
 	...(await importOriginal<object>()),
-	askGraphQl: (await import("../../../tests/flowMetricsFromService"))
-		.askGraphQl,
+	// No check here depends on an answer of the server, and no test may ask a real one.
+	askGraphQl: () => new Promise(() => {}),
 }));
 
 vi.mock("../../../services/TerminologyContext", () => ({
@@ -115,16 +114,6 @@ const forecastService = {
 	runBacktest: vi.fn().mockResolvedValue({}),
 	runRealityCheck: vi.fn(),
 };
-
-const teamMetricsService = {
-	getForecastInputCandidates: vi.fn().mockResolvedValue({
-		currentWipCount: 3,
-		backlogCount: 12,
-		features: [],
-	}),
-};
-
-flowMetricsComeFrom(teamMetricsService);
 
 const apiServiceContext = createMockApiServiceContext({
 	forecastService,

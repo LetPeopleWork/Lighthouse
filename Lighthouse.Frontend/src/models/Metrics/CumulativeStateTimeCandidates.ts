@@ -4,7 +4,3 @@ export interface ICumulativeStateTimeCandidateRow {
 	title: string;
 	workItemType: string;
 }
-
-export interface ICumulativeStateTimeCandidatesResponse {
-	items: ICumulativeStateTimeCandidateRow[];
-}

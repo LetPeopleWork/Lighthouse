@@ -173,6 +173,28 @@ describe("An item in progress as the schema answers it", () => {
 	});
 });
 
+describe("The dates of an item", () => {
+	it("are real dates, and stay empty where the item has none", () => {
+		const dated = itemOf({
+			...bare,
+			startedDate: "2026-01-02T00:00:00.000Z",
+			closedDate: "2026-01-09T14:30:00.000Z",
+			currentStateEnteredAt: "2026-01-05T08:30:00.000Z",
+		});
+
+		expect(dated).toMatchObject({
+			startedDate: new Date("2026-01-02T00:00:00.000Z"),
+			closedDate: new Date("2026-01-09T14:30:00.000Z"),
+			currentStateEnteredAt: new Date("2026-01-05T08:30:00.000Z"),
+		});
+		expect(itemOf(bare)).toMatchObject({
+			startedDate: null,
+			closedDate: null,
+			currentStateEnteredAt: null,
+		});
+	});
+});
+
 describe("A closed item", () => {
 	const closed = (forecasts: unknown) =>
 		closedItemOf({

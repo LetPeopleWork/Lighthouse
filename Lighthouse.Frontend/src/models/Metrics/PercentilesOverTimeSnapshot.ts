@@ -1,8 +1,6 @@
 /**
- * A single persisted percentiles-over-time snapshot as returned by
- * `GET .../metrics/percentiles-over-time?horizon={30|60|90}` for cycle time and
- * `GET .../metrics/percentiles-over-time?metricType=WorkItemAge` for age
- * (epic-5427).
+ * A single recorded day of the percentiles over time, of the Cycle Time for one
+ * horizon or of the Work Item Age.
  * recordedAt: ISO date string (DateOnly on the backend), one per calendar day.
  * metricType: the metric the percentiles describe (e.g. "CycleTime").
  * p50/p70/p85/p95: the persisted percentile values for that day.
