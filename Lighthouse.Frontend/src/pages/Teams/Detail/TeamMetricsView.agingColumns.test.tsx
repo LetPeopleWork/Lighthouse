@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Team } from "../../../models/Team/Team";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -7,6 +7,7 @@ import {
 	createMockTeamMetricsService,
 	createMockTeamService,
 } from "../../../tests/MockApiServiceProvider";
+import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import { createMockTeamSettings } from "../../../tests/TestDataProvider";
 import { COULD_NOT_LOAD_MESSAGE } from "../../Common/MetricsView/WidgetShell";
 import TeamMetricsView from "./TeamMetricsView";
@@ -16,6 +17,12 @@ interface BaseMetricsViewProps {
 	doingStatesStatus?: "loading" | "error" | "ready";
 	waitStates: string[];
 }
+
+vi.mock("../../../services/Api/askGraphQl", async (importOriginal) => ({
+	...(await importOriginal<object>()),
+	askGraphQl: (await import("../../../tests/flowMetricsFromService"))
+		.askGraphQl,
+}));
 
 // The aging widget's frame is the real one, so the words on screen are the words a reader sees.
 vi.mock("../../Common/MetricsView/BaseMetricsView", async () => {

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Team } from "../../../models/Team/Team";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -8,6 +8,7 @@ import {
 	createMockTeamMetricsService,
 	createMockTeamService,
 } from "../../../tests/MockApiServiceProvider";
+import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import TeamMetricsView from "./TeamMetricsView";
 
 interface BaseMetricsViewProps {
@@ -19,6 +20,12 @@ interface BaseMetricsViewProps {
 	hasBlockedConfig?: boolean;
 	hasForecastFilter?: boolean;
 }
+
+vi.mock("../../../services/Api/askGraphQl", async (importOriginal) => ({
+	...(await importOriginal<object>()),
+	askGraphQl: (await import("../../../tests/flowMetricsFromService"))
+		.askGraphQl,
+}));
 
 vi.mock("../../Common/MetricsView/BaseMetricsView", () => ({
 	BaseMetricsView: ({
@@ -39,10 +46,10 @@ vi.mock("../../Common/MetricsView/BaseMetricsView", () => ({
 					<div data-testid="features-count">
 						{featuresInProgress.items.length}
 					</div>
-					{featureWip !== undefined && (
-						<div data-testid="feature-wip">{featureWip}</div>
-					)}
 				</div>
+			)}
+			{featureWip !== undefined && (
+				<div data-testid="feature-wip">{featureWip}</div>
 			)}
 			{hasBlockedConfig !== undefined && (
 				<div data-testid="has-blocked-config">{String(hasBlockedConfig)}</div>

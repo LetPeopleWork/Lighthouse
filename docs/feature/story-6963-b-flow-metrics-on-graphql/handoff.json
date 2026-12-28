@@ -765,123 +765,6 @@
 },
 {
 "covers": [
-"P6"
-],
-"disposition": {
-"kind": "Tested",
-"test": "shows a leaf unit its items at risk and its Features from a unit and a range alone; lists every Work Item in progress with its risk behind the SLE risk tile",
-"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
-},
-"expected": "F520",
-"stimulus": "F519",
-"user_result": "F521"
-},
-{
-"covers": [
-"P6"
-],
-"disposition": {
-"kind": "Tested",
-"test": "weighs the items of a leaf unit against their SLE risk, asked once for both; shows the items of an upper unit without a risk, never left loading",
-"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
-},
-"expected": "F523",
-"stimulus": "F522",
-"user_result": "F524"
-},
-{
-"covers": [
-"P4"
-],
-"disposition": {
-"kind": "Tested",
-"test": "shows its items without a risk when the SLE risk %s; %s shows a spinner, then says its items could not be loaded",
-"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
-},
-"expected": "F526",
-"stimulus": "F525",
-"user_result": "F527"
-},
-{
-"covers": [
-"P4"
-],
-"disposition": {
-"kind": "Tested",
-"test": "%s shows a spinner, then says %s could not be loaded, while the other tile shows; shows a dash for no risk and a zero for no Feature when there is nothing",
-"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
-},
-"expected": "F529",
-"stimulus": "F528",
-"user_result": "F530"
-},
-{
-"covers": [
-"P4"
-],
-"disposition": {
-"kind": "Tested",
-"test": "when %s cannot be loaded, %s says so and its neighbour shows; %s shows its items when the SLE risk cannot be loaded",
-"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabLeafUnitMetrics.test.tsx"
-},
-"expected": "F532",
-"stimulus": "F531",
-"user_result": "F533"
-},
-{
-"covers": [
-"P5"
-],
-"disposition": {
-"kind": "Tested",
-"test": "asks the Features of today only, and hides the comparison of the earlier range until that of the new one is there; never shows the Features or the risk of an earlier unit as those of the current one",
-"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabLeafUnitMetrics.test.tsx"
-},
-"expected": "F535",
-"stimulus": "F534",
-"user_result": "F536"
-},
-{
-"covers": [
-"P7"
-],
-"disposition": {
-"kind": "Tested",
-"test": "has neither tile on an upper unit and asks nothing about them; claims no risk and no Feature count for an upper unit (outside the tab file)",
-"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabLeafUnitMetrics.test.tsx"
-},
-"expected": "F538",
-"stimulus": "F537",
-"user_result": "F539"
-},
-{
-"covers": [
-"P9"
-],
-"disposition": {
-"kind": "Tested",
-"test": "hands the forecast form the Work Items in progress, the backlog and the Features, asked over GraphQL; offers no quick picks and says nothing when the candidates cannot be loaded",
-"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
-},
-"expected": "F541",
-"stimulus": "F540",
-"user_result": "F542"
-},
-{
-"covers": [
-"P9"
-],
-"disposition": {
-"kind": "Tested",
-"test": "shows the Throughput of both periods of the backtest, over GraphQL, counting %s; shows a spinner while the Throughput of the backtest is on its way, then says why it could not be loaded",
-"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
-},
-"expected": "F544",
-"stimulus": "F543",
-"user_result": "F545"
-},
-{
-"covers": [
 "P8"
 ],
 "disposition": {
@@ -896,6 +779,240 @@
 "expected": "F547",
 "stimulus": "F546",
 "user_result": "F548"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows a leaf unit its items at risk and its Features from a unit and a range alone",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F520",
+"stimulus": "F519",
+"user_result": "F521"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "lists every Work Item in progress with its risk behind the SLE risk tile",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F520",
+"stimulus": "F519",
+"user_result": "F521"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "weighs the items of a leaf unit against their SLE risk, asked once for both",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F523",
+"stimulus": "F522",
+"user_result": "F524"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows the items of an upper unit without a risk, never left loading",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F523",
+"stimulus": "F522",
+"user_result": "F524"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows its items without a risk when the SLE risk %s",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F526",
+"stimulus": "F525",
+"user_result": "F527"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "%s shows a spinner, then says its items could not be loaded",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F526",
+"stimulus": "F525",
+"user_result": "F527"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "%s shows a spinner, then says %s could not be loaded, while the other tile shows",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F529",
+"stimulus": "F528",
+"user_result": "F530"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows a dash for no risk and a zero for no Feature when there is nothing",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F529",
+"stimulus": "F528",
+"user_result": "F530"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "when %s cannot be loaded, %s says so and its neighbour shows",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabLeafUnitMetrics.test.tsx"
+},
+"expected": "F532",
+"stimulus": "F531",
+"user_result": "F533"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "%s shows its items when the SLE risk cannot be loaded",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabLeafUnitMetrics.test.tsx"
+},
+"expected": "F532",
+"stimulus": "F531",
+"user_result": "F533"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "asks the Features of today only, and hides the comparison of the earlier range until that of the new one is there",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabLeafUnitMetrics.test.tsx"
+},
+"expected": "F535",
+"stimulus": "F534",
+"user_result": "F536"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "never shows the Features or the risk of an earlier unit as those of the current one",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabLeafUnitMetrics.test.tsx"
+},
+"expected": "F535",
+"stimulus": "F534",
+"user_result": "F536"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "has neither tile on an upper unit and asks nothing about them",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabLeafUnitMetrics.test.tsx"
+},
+"expected": "F538",
+"stimulus": "F537",
+"user_result": "F539"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "claims no risk and no Feature count for an upper unit",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F538",
+"stimulus": "F537",
+"user_result": "F539"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "hands the forecast form the Work Items in progress, the backlog and the Features, asked over GraphQL",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F541",
+"stimulus": "F540",
+"user_result": "F542"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "offers no quick picks and says nothing when the candidates cannot be loaded",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F541",
+"stimulus": "F540",
+"user_result": "F542"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows the Throughput of both periods of the backtest, over GraphQL, counting %s",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F544",
+"stimulus": "F543",
+"user_result": "F545"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows a spinner while the Throughput of the backtest is on its way, then says why it could not be loaded",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F544",
+"stimulus": "F543",
+"user_result": "F545"
 }
 ]
 },

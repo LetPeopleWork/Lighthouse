@@ -4,11 +4,13 @@ import {
 	LEVEL_ABOVE_THE_LEAF_UNITS,
 	TEAM_LEVEL,
 } from "../models/Mapping/UnitLevel";
+import type { OpenToReader } from "../models/OpenToReader";
 import type { IWorkItem } from "../models/WorkItem";
 import {
 	type BaseMetricsViewProps,
 	BaseMetricsView as MetricsView,
 } from "../pages/Common/MetricsView/BaseMetricsView";
+import type { IMetricsService } from "../services/Api/MetricsService";
 import { flowMetricsComeFrom } from "./flowMetricsFromService";
 
 /**
@@ -18,7 +20,17 @@ import { flowMetricsComeFrom } from "./flowMetricsFromService";
 export function BaseMetricsView<
 	T extends IWorkItem | IFeature,
 	E extends IFeatureOwner,
->(props: Readonly<Omit<BaseMetricsViewProps<T, E>, "level">>) {
+>(
+	props: Readonly<
+		Omit<
+			BaseMetricsViewProps<T, E>,
+			"level" | "metricsService" | "featuresInProgress"
+		> & {
+			metricsService: IMetricsService<T>;
+			featuresInProgress?: OpenToReader<IWorkItem>;
+		}
+	>,
+) {
 	// The Features in progress a test hands the tab are what its server answers.
 	const { featuresInProgress } = props;
 	flowMetricsComeFrom(

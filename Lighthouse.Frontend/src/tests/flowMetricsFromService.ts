@@ -50,7 +50,7 @@ type FlowMetricsService = {
 	getInProgressItems(unit: number, day: Date): unknown;
 	getSleRisk?(unit: number): unknown;
 	getForecastInputCandidates?(unit: number): unknown;
-	getFeaturesInProgress?(unit: number): unknown;
+	getFeaturesInProgress?(unit: number, asOf: Date): unknown;
 	getFeaturesWorkedOnInfo?(unit: number, start: Date, end: Date): unknown;
 	getTotalWorkItemAge(unit: number, day: Date): unknown;
 	getWipOverviewInfo(unit: number, start: Date, end: Date): unknown;
@@ -357,10 +357,11 @@ const timeAndBlockedAnswers: Partial<
 		(service: FlowMetricsService, asked: Asked) => Promise<unknown>
 	>
 > = {
-	featuresInProgress: async (service, { number }) => {
-		const inProgress = (await service.getFeaturesInProgress?.(number)) as
-			| { items: Row[]; hiddenCount: number }
-			| undefined;
+	featuresInProgress: async (service, { number, day }) => {
+		const inProgress = (await service.getFeaturesInProgress?.(
+			number,
+			day ? new Date(day) : new Date(),
+		)) as { items: Row[]; hiddenCount: number } | undefined;
 		return {
 			items: (inProgress?.items ?? []).map((row) => ({
 				...flowItemInProgressFrom(row),
