@@ -63,6 +63,32 @@ not repeated, so the score above does not count them.
 and another option switched on), shown by hand with `All` instead of `Any` and without the check on the option's name; without the check on its value an
 older row fails. The other two are a count turned into a sum and that check without its body, which cannot compile.
 
+## B4: loading the demo data
+
+Two runs on 2026-12-28. The first, at `89d590f12` with `stryker.6380-b4.backend.json` (4 fast test classes, 8 min 30 s), caught 112 of 182 (61.5 %).
+The second, at `a6b35bff3` with `stryker.6380-b4-second.backend.json` (7 classes, 7 min 36 s), covered the three classes that had gaps. The other three
+did not change between the runs and keep their first result.
+
+| File | First run | Now | Compile error |
+|---|---|---|---|
+| `DemoDataService.cs` | 10 of 10 | 10 of 10 | 0 |
+| `DemoDataClearance.cs` | 11 of 11 | 11 of 11 | 1 |
+| `DemoScenarios.cs` | 39 of 67 | 67 of 67 | 0 |
+| `DemoUnits.cs` | 16 of 19 | 19 of 19 | 7 |
+| `DemoDeliveries.cs` | 21 of 57 | 56 of 57 | 0 |
+| `DemoVotes.cs` | 15 of 18 | 15 of 18 | 2 |
+| **All** | **112 of 182 (61.5 %)** | **178 of 182 (97.8 %)** | **10** |
+
+**The gaps were older than the split:** the made-up history of the demo delivery, which units each scenario brings, and what is staged for a new unit.
+`DemoDeliveriesTest`, `DemoScenariosTest` and `DemoUnitsTest` prove them now.
+
+**Accepted (read from the code):** the value of an "is not empty" condition, which that operator ignores; and the browser keys of the three demo voters
+(3), which are turned into a hash before they are stored. `DemoDataServiceTest` proves that the three names appear and that their keys differ.
+
+**Compile errors, never tested by the run:** five of them are the check that a load without a top level unit asks for no level. `DemoUnitsTest` has a row for
+it, shown to fail by hand. The others change code that cannot compile: a method or block without its body, a list method with another result, a turned
+pattern and a new entry without its fields.
+
 ## B5: the refinement view
 
 One run on 2026-12-28 at `d7e391b97` with `stryker.6380-b5.backend.json` (7 test classes without a web host, 4 min 25 s).

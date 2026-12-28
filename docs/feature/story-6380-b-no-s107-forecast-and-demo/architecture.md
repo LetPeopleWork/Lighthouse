@@ -2138,14 +2138,6 @@ Extend
 The entries of the service move to the classes that need them; membership lists name every new class.
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PlatformDatabaseAndSeedingLayoutArchUnitTest\.cs
-
-Extend
-
-```text
-The entries of the service move to the classes that need them; membership lists name every new class.
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RefinementModuleArchUnitTest\.cs
 
 Extend
@@ -2200,6 +2192,46 @@ Extend
 
 ```text
 The edges of the demo data name the classes that hold them.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/DemoData\/DemoDeliveriesTest\.cs
+
+Create
+
+```text
+The made-up history of the demo delivery, day by day; a gap the mutation run found.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/DemoData\/DemoScenariosTest\.cs
+
+Create
+
+```text
+The units each scenario brings; a gap the mutation run found.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/DemoData\/DemoUnitsTest\.cs
+
+Create
+
+```text
+What is staged when a new unit is saved; a gap the mutation run found.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceTest\.cs
+
+Extend
+
+```text
+One test on a fixed dataset uses pinned draws; found by the fast tests of this slice.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/HowManySimulationTest\.cs
+
+Extend
+
+```text
+Two tests on a fixed dataset use pinned draws; found by the fast tests of this slice.
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
@@ -2261,10 +2293,6 @@ DemoDataClearance takes the removal of units, levels and connections, order as t
 ```
 
 ```text
-Lists. WritesIntoAnotherContextsTable: Delivery and DeliveryMetricSnapshot go to DemoDeliveries; Unit goes to DemoDataClearance and DemoUnits, only where the compiled code writes one. PlatformLaneBoundariesArchUnitTest: the two delivery edges go to DemoDeliveries, the sizing-log edge to DemoVotes. The edge to the refinement settings goes to DemoUnits in both Refinement tests. PlatformLaneMembership must equal the compiled types, so every new class has an entry; DemoData stays one folder. The rule about reading units through the ports names every class of the split. A target is never added. Searched and not needed: the rules of Work Items, Refinement, Tracker integration and the blackout events name the namespace Platform.DemoData, so they cover every new class.
-```
-
-```text
 New support test DemoDataLoadsInItsOrderTest: loads twice at the port on SQLite, writes down the calls to IUnitStore, IDemoLevels, IConnectionStore, IDeliveryRepository and ISizingLogRepository through recording wrappers, and compares with the order: the upper units go, then the leaf units, then IDemoLevels.KeepOnlyTheTeamsAndTheLevelRightAboveThem, then the connections, and only then is anything added. It registers every class of the namespace Platform.DemoData found by reflection, so it names no class of the split and stays valid after it. Deliberate breaks, each makes it fail: clear after the units; keep the levels before the units are removed.
 ```
 
@@ -2277,7 +2305,19 @@ Registration: DemoDataRegistration.AddDemoData() in Platform/DemoData registers 
 ```
 
 ```text
-Slow test, DemoDataStateEnteredSeamIntegrationTest (2 rows). Its subject is the refresh of work items over the demo files, not DemoDataService. Both rows stay in their file and move onto ServicePortHarness: the entered state of items in progress, with the blocked and the stale one; and the pace band of the last Doing state against the Cycle Time. File and class keep their name, so WorkItemsUnitTestPlacementTest is unchanged. If the port test needs a shared set-up, it goes in a file of its own beside the port test, one type per file and without a web host; such a file is part of this slice. If it lies in Modules/WorkItems, that placement test is checked with it.
+Lists. WritesIntoAnotherContextsTable: Delivery and DeliveryMetricSnapshot go to DemoDeliveries; Unit goes to DemoDataClearance and DemoUnits, only where the compiled code writes one. PlatformLaneBoundariesArchUnitTest: the two delivery edges go to DemoDeliveries, the sizing-log edge to DemoVotes. The edge to the refinement settings goes to DemoUnits in both Refinement tests. PlatformLaneMembership must equal the compiled types, so every new class has an entry; DemoData stays one folder, so PlatformDatabaseAndSeedingLayoutArchUnitTest needs no change. The rule about reading units through the ports names every class of the split. A target is never added. Searched and not needed: the rules of Work Items, Refinement, Tracker integration and the blackout events name the namespace Platform.DemoData, so they cover every new class.
+```
+
+```text
+Slow test, DemoDataStateEnteredSeamIntegrationTest (2 rows). Its subject is the refresh of work items over the demo files, not DemoDataService. Both rows stay in their file and move onto ServicePortHarness: the entered state of items in progress, with the blocked and the stale one; and the pace band of the last Doing state against the Cycle Time. File and class keep their name, so WorkItemsUnitTestPlacementTest is unchanged. The test holds its own set-up; no shared file was needed.
+```
+
+```text
+Unit tests. The mutation run showed three gaps older than the split, closed by three new classes in Platform/DemoData: DemoDeliveriesTest (the stored history of the demo delivery on five of its days), DemoScenariosTest (the units of each scenario on every level, and whether it needs Premium) and DemoUnitsTest (a new unit is saved with its capacity, its refinement settings or its default size guess, and a load without a top-level unit asks for no level). Expected values are plain numbers, not the formula again.
+```
+
+```text
+Pinned draws. One test in ForecastServiceTest and two in HowManySimulationTest read a forecast of a fixed dataset with fresh random draws, and one missed its range by chance in the fast tests of this slice. They use pinned draws now; ranges and seed stay, and only test code changes. The fast tests are not repeated for this slice (maintainer, 2026-12-28, D11), an exception to D6 for S4 only.
 ```
 
 ##### Constraints

@@ -1,5 +1,14 @@
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.API.DTO;
+using Lighthouse.Backend.Modules.Licensing.Contracts;
+using Lighthouse.Backend.Platform.DomainEvents;
+using Lighthouse.Backend.Models.AppSettings;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Platform.Host;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Services.Interfaces;
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv;
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Factories;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
@@ -7,7 +16,6 @@ using Lighthouse.Backend.Models.OptionalFeatures;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Services.Implementation.Repositories;
-using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.Modules.WorkItems.Application;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,8 +25,27 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 
 namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 {
-    public class DemoDataStateEnteredSeamIntegrationTest : IntegrationTestBase
+    public class DemoDataStateEnteredSeamIntegrationTest
     {
+        private ServicePortHarness harness = null!;
+
+        private IServiceProvider ServiceProvider { get; set; } = null!;
+
+        private ILighthouseClock clock = null!;
+
+        private LighthouseAppContext DatabaseContext => ServiceProvider.GetRequiredService<LighthouseAppContext>();
+
+        [SetUp]
+        public void BuildThePort()
+        {
+            harness = new ServicePortHarness(RegisterWhatTheRefreshAndTheMetricsRead);
+            ServiceProvider = harness.NewScope().ServiceProvider;
+            clock = ServiceProvider.GetRequiredService<ILighthouseClock>();
+        }
+
+        [TearDown]
+        public void RemoveTheScenariosDatabase() => harness.Dispose();
+
         [Test]
         public async Task UpdateWorkItemsForTeam_TeamZenithDemoData_DerivesCurrentStateEnteredAtForInProgressItems_IncludingBlockedAndStale()
         {
@@ -39,7 +66,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     "Every in-progress demo item must carry a derived CurrentStateEnteredAt sourced from the StateEnteredDate column.");
                 Assert.That(blockedAndStale, Is.Not.Null,
                     "Team Zenith must contain a blocked in-progress demo item so the E2E can prove blocked-excludes-stale.");
-                Assert.That(blockedAndStale!.CurrentStateEnteredAt!.Value.Date, Is.LessThanOrEqualTo(DateTime.UtcNow.Date.AddDays(-7)),
+                Assert.That(blockedAndStale!.CurrentStateEnteredAt!.Value.Date, Is.LessThanOrEqualTo(clock.TodayAsUtcMidnight.AddDays(-7)),
                     "The blocked in-progress demo item must be clearly stale (entered its state well over a week ago).");
             }
         }
@@ -47,9 +74,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         [Test]
         public async Task DemoScenarioZero_EveryCompletedItem_HasInterpolatedJourney_SoLastDoingStatePaceBandEqualsCycleTimePercentiles()
         {
-            await SeedDatabase();
-
-            var demoFactory = new DemoDataFactory(GetWorkTrackingSystemFactory(), new FakeLighthouseClock(DateTimeOffset.UtcNow));
+            var demoFactory = new DemoDataFactory(GetWorkTrackingSystemFactory(), clock);
             var connection = await GivenPersistedDemoConnection(demoFactory);
             var team = await GivenPersistedDemoTeam(demoFactory, connection, "Team Zenith");
             var portfolio = await GivenPersistedDemoPortfolio(demoFactory, connection, "Project Apollo");
@@ -57,9 +82,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var refresh = CreateSubject(team);
             await refresh.BuildTeamRefresh().UpdateWorkItemsForTeam(team.OnItsConnection());
             await refresh.BuildPortfolioRefresh().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
+            await StoredItemHolders.GiveEachClaimedItemItsHolder(DatabaseContext);
 
-            var windowStart = DateTime.UtcNow.Date.AddDays(-90);
-            var windowEnd = DateTime.UtcNow.Date;
+            var windowStart = clock.TodayAsUtcMidnight.AddDays(-90);
+            var windowEnd = clock.TodayAsUtcMidnight;
 
             var teamBands = GetUnitMetrics().AgeInStatePercentiles(team, windowStart, windowEnd).ToList();
             var teamCycleTime = GetUnitMetrics().CycleTimePercentiles(team, windowStart, windowEnd).ToList();
@@ -122,7 +148,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
         private async Task<Team> GivenPersistedDemoTeam(string teamName)
         {
-            var demoFactory = new DemoDataFactory(GetWorkTrackingSystemFactory(), new FakeLighthouseClock(DateTimeOffset.UtcNow));
+            var demoFactory = new DemoDataFactory(GetWorkTrackingSystemFactory(), clock);
             var team = demoFactory.CreateDemoTeam(teamName);
             team.StoredOn = demoFactory.CreateDemoWorkTrackingSystemConnection();
 
@@ -178,23 +204,36 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .ToList();
         }
 
+        private static void RegisterWhatTheRefreshAndTheMetricsRead(IServiceCollection services)
+        {
+            services.AddSingleton<IWorkTrackingSystemFactory, WorkTrackingSystemFactory>();
+            services.AddScoped<IFeatureRepository>(provider => new FeatureRepository(
+                provider.GetRequiredService<LighthouseAppContext>(), FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>()));
+            services.AddScoped(_ => Mock.Of<IAppSettingService>(settings =>
+                settings.GetFeatureRefreshSettings() == new RefreshSettings { Interval = 60 }
+                && settings.GetTeamDataRefreshSettings() == new RefreshSettings { Interval = 60 }));
+            services.AddScoped(_ => Mock.Of<IDomainEventDispatcher>());
+            services.AddScoped(_ => Mock.Of<ILicenseService>());
+            services.AddMetricsServices();
+        }
+
         private IWorkTrackingSystemFactory GetWorkTrackingSystemFactory()
         {
-            return ServiceProvider.GetService<IWorkTrackingSystemFactory>() ?? throw new InvalidOperationException("Could not resolve Work Tracking System Factory");
+            return ServiceProvider.GetRequiredService<IWorkTrackingSystemFactory>();
         }
 
         private IUnitMetrics GetUnitMetrics()
         {
-            return ServiceProvider.GetService<IUnitMetrics>() ?? throw new InvalidOperationException("Could not resolve the unit metrics");
+            return ServiceProvider.GetRequiredService<IUnitMetrics>();
         }
 
         private WorkItemRefreshTestBuilder CreateSubject(IWorkItemQueryOwner owner)
         {
-            var realConnector = ServiceProvider.GetService<IWorkTrackingConnectorFactory>()!
-                .GetWorkTrackingConnector(WorkTrackingSystems.Csv);
+            var realConnector = new CsvWorkTrackingConnector(Mock.Of<ILogger<CsvWorkTrackingConnector>>());
 
             return new WorkItemRefreshTestBuilder()
                 .WithConnector(realConnector)
+                .WithClock(clock)
                 .WithFeatureRepository(new FeatureRepository(DatabaseContext, FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>()))
                 .WithWorkItemRepository(new WorkItemRepository(DatabaseContext, Mock.Of<ILogger<WorkItemRepository>>()))
                 .WithStateTransitionRepository(new WorkItemStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<WorkItemStateTransitionRepository>>()))

@@ -231,7 +231,7 @@
 "counters": {
 "D": 13,
 "E": 10,
-"F": 350,
+"F": 368,
 "K": 12,
 "L": 7,
 "P": 5,
@@ -1328,11 +1328,13 @@
 "F115",
 "F116",
 "F117",
-"F249",
 "F250",
 "F251",
 "F252",
-"F282"
+"F365",
+"F366",
+"F367",
+"F368"
 ],
 "laws": [
 {
@@ -1472,11 +1474,6 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformDatabaseAndSeedingLayoutArchUnitTest.cs",
-"reason": "F108"
-},
-{
-"change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RefinementModuleArchUnitTest.cs",
 "reason": "F108"
 },
@@ -1509,6 +1506,31 @@
 "change": "Extend",
 "path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
 "reason": "F111"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DemoData/DemoDeliveriesTest.cs",
+"reason": "F360"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DemoData/DemoScenariosTest.cs",
+"reason": "F361"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DemoData/DemoUnitsTest.cs",
+"reason": "F362"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs",
+"reason": "F363"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/HowManySimulationTest.cs",
+"reason": "F364"
 }
 ],
 "verification": [
@@ -1932,7 +1954,6 @@
 "F241": "The exact list of what lives in the WriteBack namespace: gains WriteBackValueCalculator.",
 "F242": "Its self-check counts the names on the list: one more; the word eight changes with it.",
 "F246": "Lists, continued. DependencySingleDecisionArchUnitTest: the forbidding rule names every successor, and the rule that the forecast must ask for the waits names ForecastInputGatherer. ThroughputIsAValueOfItsOwnArchUnitTest: the how-many rules point to HowManySimulation and IHowManySimulation. The rules that forbid IForecastService (dependency seam, item outlook, Forecasting and Flow metrics outbound) forbid IHowManySimulation as well. Searched and not needed: ContextContractsStringsTheMoveRenames is a list of old and new names of an earlier move; the made-up types in the Tracker integration, Refinement and Forecasting rules only prove a rule about a namespace; the read-only rule of the forecast simulation reads the whole Forecasting namespace, so it covers the new classes.",
-"F249": "Lists. WritesIntoAnotherContextsTable: Delivery and DeliveryMetricSnapshot go to DemoDeliveries; Unit goes to DemoDataClearance and DemoUnits, only where the compiled code writes one. PlatformLaneBoundariesArchUnitTest: the two delivery edges go to DemoDeliveries, the sizing-log edge to DemoVotes. The edge to the refinement settings goes to DemoUnits in both Refinement tests. PlatformLaneMembership must equal the compiled types, so every new class has an entry; DemoData stays one folder. The rule about reading units through the ports names every class of the split. A target is never added. Searched and not needed: the rules of Work Items, Refinement, Tracker integration and the blackout events name the namespace Platform.DemoData, so they cover every new class.",
 "F25": "Writing values back to the tracker writes the same fields with the same values as before, and writes nothing that was not written before.",
 "F250": "New support test DemoDataLoadsInItsOrderTest: loads twice at the port on SQLite, writes down the calls to IUnitStore, IDemoLevels, IConnectionStore, IDeliveryRepository and ISizingLogRepository through recording wrappers, and compares with the order: the upper units go, then the leaf units, then IDemoLevels.KeepOnlyTheTeamsAndTheLevelRightAboveThem, then the connections, and only then is anything added. It registers every class of the namespace Platform.DemoData found by reflection, so it names no class of the split and stays valid after it. Deliberate breaks, each makes it fail: clear after the units; keep the levels before the units are removed.",
 "F251": "Trap, clear before load: held by DemoDataService.LoadScenarios; the order inside the clearing is held by DemoDataClearance and the order of the levels by DemoUnits and its caller. LoadingDemoDataReplacesTheStoredConnectionsTest proves it for connections and LoadingTheThreeLevelDemoTest for the levels. Nothing today pins the whole order with leaf units, the clearing of the levels, deliveries and votes; DemoDataLoadsInItsOrderTest does.",
@@ -1960,7 +1981,6 @@
 "F277": "A comment that named a removed test is corrected.",
 "F278": "Slow tests, Slice01WriteBackCollectionTest. To OneRefreshWritesBackOnceTest, on ServicePortHarness with AddForecasting, the real collector and WriteBackService and a faked connector: reaches the tracker once; not written again by the next execution; Azure DevOps through the same seam; a refused write never updates the local copy; a flush that throws leaves the round finished; a refresh of a leaf unit takes part; a moved forecast is still written. Deleted: nothing changed never reaches the tracker (WriteBackServiceTest, NothingChanged_NeverReachesTheConnector). The row about the refused write is kept at the port, because storing by item instead of by item and field failed only this row. The next inbound sync overrides is not moved, because its assertion read what the test itself had written; its two real halves are proven by WorkItemBaseTest.Update_OverwritesAStoredAdditionalFieldValueWithWhatTheTrackerReports (new) and WriteBackServiceTest.WriteFieldsToWorkItems_TheTrackerAcceptedTheWrite_StoresTheWrittenValueLocally. Both port classes share their set-up in RefreshesThatWriteBack, without a web host.",
 "F28": "Only the failures that are provoked are seen; a failure inside a real tracker's answer, or another kind of failure, is not.",
-"F282": "Slow test, DemoDataStateEnteredSeamIntegrationTest (2 rows). Its subject is the refresh of work items over the demo files, not DemoDataService. Both rows stay in their file and move onto ServicePortHarness: the entered state of items in progress, with the blocked and the stale one; and the pace band of the last Doing state against the Cycle Time. File and class keep their name, so WorkItemsUnitTestPlacementTest is unchanged. If the port test needs a shared set-up, it goes in a file of its own beside the port test, one type per file and without a web host; such a file is part of this slice. If it lies in Modules/WorkItems, that placement test is checked with it.",
 "F285": "Unit tests. WriteBackTriggerServiceTest gains ResolveForecastWriteBack_PercentileSource_WritesTheDayOfThatPercentile with four rows, one for each percentile source that had no test: the 70 and 95 percent dates of the end and of the start.",
 "F286": "The forecast service is taken off the list of files that silence the rule about too many constructor parameters, and the production files are read.",
 "F287": "Exactly the listed files silence the rule. Before the split the check fails and names the forecast service; after it no forecast class silences the rule.",
@@ -2034,6 +2054,15 @@
 "F35": "Loading demo data removes the same things first as before.",
 "F350": "Slow tests, the rest of that class. To a new unit test RefinementControllerTest: a unit that does not exist is not found; no row carries an age or a category, read from the serialized RefinementViewDto. Deleted: a caller without a role, because Somebody_without_a_role_on_the_Team_can_neither_open_the_tab_nor_vote in Slice15VotesWithAnAccountTest asks for the same tab. The limit of two seconds on three hundred items is not copied, because Three_hundred_Work_Items_in_refinement_still_answer_with_a_verdict_within_two_seconds in Slice05NeedAndVerdictTest already proves it at the port, without a host, for a warm read of three hundred items (Slice05NeedAndVerdictSpecifications.cs, line 129); that test stays as it is, so nothing is lost. The log rows of Slice12CommentsTest already run at the port. A row is deleted only after a deliberate break shows that the named test fails.",
 "F36": "Only what existed before the load in the exercised starting state can be seen to be removed or kept; the order of removal is not seen from outside.",
+"F360": "The made-up history of the demo delivery, day by day; a gap the mutation run found.",
+"F361": "The units each scenario brings; a gap the mutation run found.",
+"F362": "What is staged when a new unit is saved; a gap the mutation run found.",
+"F363": "One test on a fixed dataset uses pinned draws; found by the fast tests of this slice.",
+"F364": "Two tests on a fixed dataset use pinned draws; found by the fast tests of this slice.",
+"F365": "Lists. WritesIntoAnotherContextsTable: Delivery and DeliveryMetricSnapshot go to DemoDeliveries; Unit goes to DemoDataClearance and DemoUnits, only where the compiled code writes one. PlatformLaneBoundariesArchUnitTest: the two delivery edges go to DemoDeliveries, the sizing-log edge to DemoVotes. The edge to the refinement settings goes to DemoUnits in both Refinement tests. PlatformLaneMembership must equal the compiled types, so every new class has an entry; DemoData stays one folder, so PlatformDatabaseAndSeedingLayoutArchUnitTest needs no change. The rule about reading units through the ports names every class of the split. A target is never added. Searched and not needed: the rules of Work Items, Refinement, Tracker integration and the blackout events name the namespace Platform.DemoData, so they cover every new class.",
+"F366": "Slow test, DemoDataStateEnteredSeamIntegrationTest (2 rows). Its subject is the refresh of work items over the demo files, not DemoDataService. Both rows stay in their file and move onto ServicePortHarness: the entered state of items in progress, with the blocked and the stale one; and the pace band of the last Doing state against the Cycle Time. File and class keep their name, so WorkItemsUnitTestPlacementTest is unchanged. The test holds its own set-up; no shared file was needed.",
+"F367": "Unit tests. The mutation run showed three gaps older than the split, closed by three new classes in Platform/DemoData: DemoDeliveriesTest (the stored history of the demo delivery on five of its days), DemoScenariosTest (the units of each scenario on every level, and whether it needs Premium) and DemoUnitsTest (a new unit is saved with its capacity, its refinement settings or its default size guess, and a load without a top-level unit asks for no level). Expected values are plain numbers, not the formula again.",
+"F368": "Pinned draws. One test in ForecastServiceTest and two in HowManySimulationTest read a forecast of a fixed dataset with fresh random draws, and one missed its range by chance in the fast tests of this slice. They use pinned draws now; ranges and seed stay, and only test code changes. The fast tests are not repeated for this slice (maintainer, 2026-12-28, D11), an exception to D6 for S4 only.",
 "F37": "The refinement view of a unit shows the same as before.",
 "F38": "Only the units, settings and users exercised are seen; other combinations of votes, stages and rights are not.",
 "F39": "The log of one item shows the same as before, and still answers nothing for an item that is not on the unit's list.",

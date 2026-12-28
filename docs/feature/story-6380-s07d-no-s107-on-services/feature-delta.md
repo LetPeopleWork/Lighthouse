@@ -223,6 +223,7 @@ to the new metrics contract changed in `ForecastService` and `WriteBackTriggerSe
 | D8 | Frontend tests that fail under load: only the failed files run again, never the full suite |
 | D9 | Slice B3 is merged although its review record says rejected. The maintainer waived the last open point on 2026-12-28: commit `a6c98b9a2` is typed `docs` and also changes one failure message in a test. The other open point, a missing command line, is in the craft record since. The whole-candidate review looks at B3 again |
 | D10 | Slice B5 adds a narrow suppression of S6960 on `RefinementController` (maintainer, 2026-12-28), for the reason of M5: the view and the log of one item are one resource, and the GraphQL rework changes the controllers anyway |
+| D11 | The fast tests are not run a second time for slice B4 (maintainer, 2026-12-28). On `6922c8e5d` 18133 of 18134 passed. The one failure was a forecast test with fresh random draws, missed by chance (about 1 run in 400); its draws are pinned since, and the classes concerned pass. An exception to D6 for B4 only |
 
 ## Wave: DEVOPS / [REF] Answers
 

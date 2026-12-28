@@ -1,0 +1,31 @@
+{
+ "stryker-config": {
+  "project": "Lighthouse.Backend.csproj",
+  "solution": "../Lighthouse.sln",
+  "test-projects": [
+   "Lighthouse.Backend.Tests.csproj"
+  ],
+  "mutate": [
+   "**/Platform/DemoData/DemoScenarios.cs",
+   "**/Platform/DemoData/DemoUnits.cs",
+   "**/Platform/DemoData/DemoDeliveries.cs"
+  ],
+  "thresholds": {
+   "high": 80,
+   "low": 70,
+   "break": 0
+  },
+  "coverage-analysis": "perTest",
+  "test-case-filter": "(FullyQualifiedName~.DemoDataServiceTest|FullyQualifiedName~.DemoDataLoadsInItsOrderTest|FullyQualifiedName~.LoadingDemoDataReplacesTheStoredConnectionsTest|FullyQualifiedName~.LoadingTheThreeLevelDemoTest|FullyQualifiedName~.DemoDeliveriesTest|FullyQualifiedName~.DemoScenariosTest|FullyQualifiedName~.DemoUnitsTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+  "reporters": [
+   "json",
+   "cleartext"
+  ],
+  "concurrency": 5,
+  "additional-timeout": 30000,
+  "verbosity": "info",
+  "ignore-methods": [
+   "*Log*"
+  ]
+ }
+}
