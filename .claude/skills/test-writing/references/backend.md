@@ -73,6 +73,16 @@ DatabasePath = Path.Combine(Path.GetTempPath(), $"service-port-{Guid.NewGuid():N
 TestDatabaseTemplate.CopyTo(DatabasePath);
 ```
 
+**A test with a web host.** `TestWebApplicationFactory` hands out the same copy by itself, so a set-up needs no line for the schema: no
+`EnsureCreated`, and no `EnsureDeleted` either, because a delete in the set-up throws the copy away and leaves that context without a file. A
+host that serves several tests asks for a new database before each one, and the tear-down deletes it:
+
+```cs
+factory.UseFreshDatabase();
+```
+
+`WebHostStartsFromTheTemplateGuardTest` names every other file with a web host that builds its database from the model.
+
 **A database file without the harness.** A test that opens SQLite itself takes the same copy, before the first connection to that path:
 
 ```cs
