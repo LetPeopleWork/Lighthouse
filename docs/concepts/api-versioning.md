@@ -15,7 +15,7 @@ This page defines the REST API versioning contract used by external Lighthouse c
 {: .important}
 Lighthouse is moving from REST to [GraphQL](#graphql-may-still-change), one part at a time. When all parts have moved, the REST API is removed, `/api/v1` included. No address has been removed because of this move yet.
 
-- **What happens first**: once a part of Lighthouse has moved, its REST addresses are marked as deprecated in the API description. They keep answering, but get nothing new. The addresses for [reports](../reports/reports.html) are the first ones.
+- **What happens first**: once a part of Lighthouse has moved, its REST addresses are marked as deprecated in the API description. They keep answering, but get nothing new. The addresses for [reports](../reports/reports.html) were the first ones, and the addresses for metrics followed.
 - **What it means for your scripts**: a script that uses REST has to move to GraphQL before REST is removed. The [release notes](../releasenotes/releasenotes.html) will say when. The GraphQL schema can still change, so you don't have to move today.
 - **The CLI and the MCP packages (stdio and HTTP)** use REST too. An MCP server over HTTP that is built into Lighthouse will replace them, see [AI and Automation](../aiintegration.html).
 
@@ -42,13 +42,13 @@ Examples:
 
 The unit routes under `/api/v1/levels/{level}/units` and the `/teams` and `/portfolios` routes answer alike for a unit of their level. The `/teams` and `/portfolios` routes are deprecated and stay until the Lighthouse clients move to the unit routes.
 
-The routes for reports are marked deprecated as well, on every level, because the web app now uses [GraphQL](#graphql-may-still-change) for them. They keep answering as before.
+The routes for reports are marked deprecated as well, on every level, because the web app now uses [GraphQL](#graphql-may-still-change) for them. So is every route below `/metrics`, on the `/teams` and the `/portfolios` routes. They all keep answering as before.
 
 `/api/latest` can change as Lighthouse evolves and is not the stable contract for external integrations.
 
 # GraphQL (May Still Change)
 
-Lighthouse also answers GraphQL at `/api/graphql`. The web app reads and changes [reports](../reports/reports.html) and their notes through it, and also reads most charts and tiles of the Metrics tab with it. More of the app follows step by step.
+Lighthouse also answers GraphQL at `/api/graphql`. The web app reads and changes [reports](../reports/reports.html) and their notes through it, and also reads the charts and tiles of the Metrics tab with it. More of the app follows step by step.
 
 {: .important}
 The GraphQL schema is not a stable contract yet: fields can change or go away with any release. Until it is, use `/api/v1` for scripts that must not break with an update, and plan to move them [before REST is retired](#rest-will-be-retired).

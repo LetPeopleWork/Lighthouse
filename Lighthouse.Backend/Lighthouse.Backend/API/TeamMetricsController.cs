@@ -1,3 +1,4 @@
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
@@ -25,6 +26,7 @@ namespace Lighthouse.Backend.API
     [Route("api/latest/teams/{teamId:int}/metrics")]
     [ApiController]
     [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
+    [ReplacedByGraphQl]
 #pragma warning disable S6960 // The over-time series now go through one port that no other route here uses, so the rule sees them as a second responsibility; the controller keeps one route family per unit and a later item replaces it with the unit controller.
     public class TeamMetricsController : ControllerBase
 #pragma warning restore S6960
