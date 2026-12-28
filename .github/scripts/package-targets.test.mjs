@@ -86,13 +86,15 @@ function buildBackend(publish) {
 		return {
 			commands,
 			failure,
-			built: [...new Set([...named('restore'), ...named('build')].map((command) => command.split(' ').at(-1)))],
+			built: ['restore', 'build'].flatMap((verb) => named(verb).map((command) => `${verb} ${command.split(' ').at(-1)}`)),
 			published: named('publish').map((command) => / -o \.\/artifacts\/publish\/(\S+)/.exec(command)[1]),
 		};
 	} finally {
 		rmSync(folder, { recursive: true });
 	}
 }
+
+const restoreAndBuild = (solution) => [`restore ${solution}`, `build ${solution}`];
 
 const jobs = await checkScannedYamlFiles(REPO_ROOT, (file, content) => {
 	if (file === ACTION) return [];
@@ -117,18 +119,18 @@ test('jobs that ship the app build the shipped projects only, the others the who
 	assert.deepEqual(
 		Object.fromEntries(jobs.map((job) => [job.file, job.failure || job.built])),
 		{
-			'.github/actions/package-app/action.yml': [SHIPPED_ONLY],
-			'.github/workflows/ci_backend.yml': [WHOLE_SOLUTION],
-			'.github/workflows/ci_package-macos-standalone.yml': [SHIPPED_ONLY],
-			'.github/workflows/ci_sonar_gates.yml': [WHOLE_SOLUTION],
+			'.github/actions/package-app/action.yml': restoreAndBuild(SHIPPED_ONLY),
+			'.github/workflows/ci_backend.yml': restoreAndBuild(WHOLE_SOLUTION),
+			'.github/workflows/ci_package-macos-standalone.yml': restoreAndBuild(SHIPPED_ONLY),
+			'.github/workflows/ci_sonar_gates.yml': restoreAndBuild(WHOLE_SOLUTION),
 		},
-		'WHAT: a job builds the wrong projects. WHY: packaging needs no test project, but the tests and the Sonar analysis do. HOW: only a job that ships the app passes "publish".',
+		'WHAT: a job builds the wrong projects. WHY: packaging needs no test project, but the tests and the Sonar analysis do. The app takes its migrations from the build. HOW: only a job that ships the app passes "publish".',
 	);
 });
 
 test('the shipped projects are the app and its migrations, without the tests', () => {
 	const path = join(REPO_ROOT, SHIPPED_ONLY);
-	assert.ok(existsSync(path), `WHAT: ${SHIPPED_ONLY} is missing.`);
+	assert.ok(existsSync(path), `WHAT: ${SHIPPED_ONLY} is missing. WHY: packaging builds it. HOW: restore it with the app and its migrations.`);
 
 	const { solution } = JSON.parse(readFileSync(path, 'utf8'));
 
