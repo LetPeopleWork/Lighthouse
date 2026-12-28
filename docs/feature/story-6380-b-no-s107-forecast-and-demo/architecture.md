@@ -438,6 +438,30 @@ Extend
 Its self-check counts the names on the list: one more; the word eight changes with it.
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WriteBackRoundBoundariesArchUnitTest\.cs
+
+Extend
+
+```text
+Its summary counts the classes of the round: six instead of five.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WriteBackRulesNameOnlyForecastingArchUnitTest\.cs
+
+Extend
+
+```text
+Its message counts the types of the round: nine instead of eight.
+```
+
+ARCHITECTURE\.md
+
+Extend
+
+```text
+The entry of Forecasting names WriteBackValueCalculator in the write-back round.
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
 
 #### Verification
@@ -505,11 +529,11 @@ Slow tests, Slice04QuietWriteBackTest. Deleted, because WriteBackSuppressionWarn
 ```
 
 ```text
-Lists. Four rules forbid something to WriteBackTriggerService and name WriteBackValueCalculator as well: InnerCodeTakesTheConnectionAsAParameterArchUnitTest, ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest, QuietWriteBackSeamArchUnitTest and the pattern StrayLooseImplementation in WorkItemsModuleBoundariesArchUnitTest, which keeps Work Items away from the round; RecurringBlackoutEventsSeamArchUnitTest reuses that pattern and follows by itself. The exception for ILicenseService in LicensingModuleBoundariesArchUnitTest stays with WriteBackTriggerService alone. WriteBackMembership gains WriteBackValueCalculator, listed like the other four classes of the round, although it never stood in the old namespace: WriteBackRoundLivesInForecastingArchUnitTest refuses every type in the WriteBack namespace that is not on that list, and with the entry it also demands the class in the pattern of Work Items. The self-check in that test counts one name more (nine new names, ten findings), and the word eight in its names and texts changes with it; this adds a member to a complete list and loosens nothing. Rejected: the class outside the WriteBack folder, because the rules of the round would no longer see it. The role check still holds, by reading: WriteBackPatternRoles is keyed by the name of the pattern, StrayLooseImplementation stays a list of exact full names, and the namespace patterns already take in the new class, so WriteBackPatternRoles, ModuleRules and WriteBackStringsTheMoveRenames need no entry.
+Trap, one bad mapping: the catch around each mapping stays in WriteBackTriggerService, which holds the trap. WriteBackTriggerServiceTest.StartDates.cs, ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers, drives a real bad date format and proves that the mapping after it is still written. ResolveForecastWriteBack_BrokenMappingBetweenTwoGoodOnes_WritesBothAndLogsTheSkippedOne, added to the same file with the oracle, puts the bad mapping between two good ones and proves that both are written and that the skipped one is logged once as an error that names it. The file is a support of the oracle; the crafter does not edit it.
 ```
 
 ```text
-Trap, one bad mapping: the catch around each mapping stays in WriteBackTriggerService, which holds the trap. WriteBackTriggerServiceTest.StartDates.cs, ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers, drives a real bad date format and proves that the mapping after it is still written. ResolveForecastWriteBack_BrokenMappingBetweenTwoGoodOnes_WritesBothAndLogsTheSkippedOne, added to the same file with the oracle, puts the bad mapping between two good ones and proves that both are written and that the skipped one is logged once as an error that names it. The file is a support of the oracle; the crafter does not edit it.
+Lists. Four rules forbid something to WriteBackTriggerService and name WriteBackValueCalculator as well: InnerCodeTakesTheConnectionAsAParameterArchUnitTest, ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest, QuietWriteBackSeamArchUnitTest and the pattern StrayLooseImplementation in WorkItemsModuleBoundariesArchUnitTest, which keeps Work Items away from the round; RecurringBlackoutEventsSeamArchUnitTest reuses that pattern and follows by itself. QuietWriteBackSeamArchUnitTest names both classes with typeof(...).FullName, because WriteBackRulesNameOnlyForecastingArchUnitTest forbids a rule file to keep its own list of round types as text; its test is renamed TheClassesThatResolveAWriteBack_DoNotDependOnTheWriteBackService. The exception for ILicenseService in LicensingModuleBoundariesArchUnitTest stays with WriteBackTriggerService alone. WriteBackMembership gains WriteBackValueCalculator, listed like the other four classes of the round, although it never stood in the old namespace: WriteBackRoundLivesInForecastingArchUnitTest refuses every type in the WriteBack namespace that is not on that list, and with the entry it also demands the class in the pattern of Work Items. The self-check in that test counts one name more (nine new names, ten findings), and the word eight in its names and texts changes with it; the summary of WriteBackRoundBoundariesArchUnitTest counts six classes instead of five, and the message of WriteBackRulesNameOnlyForecastingArchUnitTest nine types instead of eight. This adds a member to a complete list and loosens nothing. Rejected: the class outside the WriteBack folder, because the rules of the round would no longer see it. The role check still holds, by reading: WriteBackPatternRoles is keyed by the name of the pattern, StrayLooseImplementation stays a list of exact full names, and the namespace patterns already take in the new class, so WriteBackPatternRoles, ModuleRules and WriteBackStringsTheMoveRenames need no entry.
 ```
 
 ##### Constraints
@@ -1283,10 +1307,6 @@ Trap, the same draws: held by SimulationRuns for a round and by HowManySimulatio
 ```
 
 ```text
-Lists. ForecastingApplicationLayoutArchUnitTest gains the classes, their files and the published interface. ContextContractsMembership and FlowMetricsAndForecastingPublishTheirContractsArchUnitTest gain IHowManySimulation, because the published set must equal what other contexts reach. FastWithManyFeaturesArchUnitTest keeps its constant for ForecastService.cs, which another test finds by reflection, and both text rules also read ForecastInputGatherer.cs, SimulationRuns.cs and HowManySimulation.cs; otherwise they would read a file without the code they guard.
-```
-
-```text
 Lane, SkipUnchangedForecasts. Stays as the one skeleton: A_background_round_that_changed_nothing_skips_the_forecast_and_says_so. To Acceptance/Forecasting/UnchangedRoundsSkipAtThePortTest: nothing confirmed yet; an item left the query though nothing was downloaded; a Feature of another unit changed; the first round of a day; the announced skip whose snapshot is not doubled; restart; the four press scenarios with a queue double; the failed, stopped, other-unit and computed rows of Slice02ConfirmedNowScenarios. Deleted: the cases of A_background_round_after_an_input_changed (ForecastInputFingerprintTest, One_input_changed_on_its_own_changes_the_fingerprint), except one case at the port that shows a refresh reaches the fingerprint; after a failed or stopped forecast (ForecastUpdaterTest, ShouldForgetTheInputs...); the skipped forecast that reads as confirmed at its round (ForecastUpdaterTest, ShouldConfirmTheForecastsOfEveryFeatureItRead...).
 ```
 
@@ -1300,6 +1320,10 @@ Test lane beside S2 (M4), started from our own branch once S1 is committed there
 
 ```text
 Lane, Slice00OneForecastPerBatchScenarios. To Acceptance/Forecasting/OneForecastPerRoundTest: one forecast for the upper unit and not one per leaf unit; the overlap that settles on one delivery date; a new delivery date announced once; and the rest of the refresh that is not about forecasting, unless UpperUnitUpdaterTest is shown to prove it. The three write-back rows go beside OneRefreshWritesBackOnceTest of S1, which is already on our branch. The lane removes the entries of all seven classes from HostUsersStillToMove except the skeleton, and the entry in TestHostPerFixtureGuardTest. A row is deleted only after a deliberate break shows that the named test fails.
+```
+
+```text
+Lists. ForecastingApplicationLayoutArchUnitTest gains the classes, their files and the published interface. ContextContractsMembership and FlowMetricsAndForecastingPublishTheirContractsArchUnitTest gain IHowManySimulation, because the published set must equal what other contexts reach; the message of the second counts six Forecasting types instead of five. FastWithManyFeaturesArchUnitTest keeps its constant for ForecastService.cs, which another test finds by reflection, and both text rules also read ForecastInputGatherer.cs, SimulationRuns.cs and HowManySimulation.cs; otherwise they would read a file without the code they guard.
 ```
 
 ##### Constraints
@@ -2454,6 +2478,14 @@ Extend
 
 ```text
 Names the query for the log beside the one for the view.
+```
+
+ARCHITECTURE\.md
+
+Extend
+
+```text
+The entry of Refinement names the query for the log and counts four ports instead of three.
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
