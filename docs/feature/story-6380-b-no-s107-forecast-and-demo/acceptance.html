@@ -156,7 +156,61 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
-<p>None.</p>
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The write-back service is taken off the list of files that silence the parameter count rule, and the production files are read.
+</code></pre>
+
+<pre><code>Before the split the list test fails and names the write-back service file. After the split it passes. This slice covers one of the five types of the promise.
+</code></pre>
+
+<pre><code>No service of this slice silences the rule, and no file joins the list.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile</p>
+
+<pre><code>The eight parameters are bundled into one object, so the suppression goes without a split by job. Review judges this.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The forecast write-back of an upper unit is resolved with a mapping whose date format cannot be used, followed by a good mapping.
+</code></pre>
+
+<pre><code>The bad mapping is skipped and the good mapping still gives its update with the same value. The existing write-back and blackout shift tests keep their assertions on the other fields and values.
+</code></pre>
+
+<pre><code>The same fields get the same values, and one broken mapping does not stop the others.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs</p>
+
+<p>ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers</p>
+
+<pre><code>A failing mapping drops the updates already collected before it: the test puts the bad mapping first, with no good one ahead of it.
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

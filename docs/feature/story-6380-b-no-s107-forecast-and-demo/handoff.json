@@ -1,8 +1,46 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F258",
+"test": "TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+"expected": "F256",
+"stimulus": "F255",
+"user_result": "F257"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F97"
+],
+"still_passes_if": "F262",
+"test": "ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs"
+},
+"expected": "F260",
+"stimulus": "F259",
+"user_result": "F261"
+}
+]
+},
 "counters": {
 "D": 13,
 "E": 10,
-"F": 254,
+"F": 262,
 "K": 12,
 "L": 7,
 "P": 5,
@@ -1635,7 +1673,15 @@
 "F252": "Registration: DemoDataRegistration.AddDemoData() in Platform/DemoData registers IDemoDataService and its five parts, like the publishing of usage data registers itself. Program.cs calls it, and so do the tests that register the service by hand. This changes Program.cs, so the full integration suite must run; it does so with the full gates before the one push.",
 "F253": "Forbidding rule: a case for DemoBlockedHistory, and the pattern takes in its namespace.",
 "F254": "Lists. FlowMetricsModuleLayoutArchUnitTest and the two rules that make readers ask repositories by name gain DemoBlockedHistory. ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest gains a case for DemoBlockedHistory, and its pattern takes in FlowMetrics.Application as well as its Policies folder; without that the moved code could reach connections through a repository and no test would turn red. In FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest the general rule already takes in DemoBlockedHistory by its namespace; the class is not added to the set that rule leaves out, and the self-check stays. TrackerIntegrationMembershipArchUnitTest stays with the handler, because it asserts that the handler carries the name of the CSV option as text, and only the handler does. The names in CompositionRootNamesModulesOnlyThroughTheirModuleArchUnitTest, ProgramNamesModulesOnlyArchUnitTest, DomainEventHandlerOrderPinTest and the unit-test placement stay, because the handler keeps its name, place and registration. No list of exceptions changes.",
+"F255": "The write-back service is taken off the list of files that silence the parameter count rule, and the production files are read.",
+"F256": "Before the split the list test fails and names the write-back service file. After the split it passes. This slice covers one of the five types of the promise.",
+"F257": "No service of this slice silences the rule, and no file joins the list.",
+"F258": "The eight parameters are bundled into one object, so the suppression goes without a split by job. Review judges this.",
+"F259": "The forecast write-back of an upper unit is resolved with a mapping whose date format cannot be used, followed by a good mapping.",
 "F26": "No real tracker is contacted: what a tracker accepts or stores is not seen, and only the configurations and data that are exercised are covered.",
+"F260": "The bad mapping is skipped and the good mapping still gives its update with the same value. The existing write-back and blackout shift tests keep their assertions on the other fields and values.",
+"F261": "The same fields get the same values, and one broken mapping does not stop the others.",
+"F262": "A failing mapping drops the updates already collected before it: the test puts the bad mapping first, with no good one ahead of it.",
 "F27": "When one write-back mapping fails, the other mappings are still written.",
 "F28": "Only the failures that are provoked are seen; a failure inside a real tracker's answer, or another kind of failure, is not.",
 "F29": "A forecast for the same data gives the same dates, numbers and probabilities as before.",
