@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Lighthouse.Backend.API.DTO;
-using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Refinement.Application;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -58,8 +57,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
         [Test]
         public void A_state_chosen_by_its_mapped_name_lists_the_Work_Items_held_under_that_name()
         {
-            var orbit = ATeam("Team Orbit", new TeamStates([Backlog], [Refining, Implementation], [Done]),
-                new StateMapping { Name = Refining, States = [Analysing, Grooming] });
+            var orbit = Givens.AUnitWithAStateMapping("Team Orbit", new TeamStates([Backlog], [Refining, Implementation], [Done]),
+                ThroughputHistoryDays, Refining, Analysing, Grooming);
             TheTrackerHolds(orbit,
                 new Held("OR-003", "Telemetry pipeline", Implementation, StateCategories.Doing, "0"),
                 new Held("OR-001", "Orbit planner", Refining, StateCategories.Doing, "2"),
@@ -74,7 +73,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
         [Test]
         public void A_state_typed_in_other_case_than_the_trackers_still_lists_its_Work_Items()
         {
-            var nova = ATeam("Team Nova", new TeamStates(["backlog"], [Next, Implementation], [Done]));
+            var nova = Givens.ATeam("Team Nova", new TeamStates(["backlog"], [Next, Implementation], [Done]), ThroughputHistoryDays);
             TheTrackerHolds(nova,
                 new Held("NV-001", "Offline mode", Backlog, StateCategories.ToDo, "2"),
                 new Held("NV-002", "Bulk import", "BACKLOG", StateCategories.ToDo, "1"));
@@ -144,7 +143,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             TheAdminHasChosen(gravity, Backlog, Analysing);
             ThenTheRowsAre(WhenTheCoachOpensTheRefinementTab(gravity), "GR-051", "GR-052", "GR-073");
 
-            TheAdminSaves(gravity, [Next, Implementation], chosen: null);
+            Givens.TheUnitSavesItsRefinementStates(gravity, chosen: null, doingStates: [Next, Implementation]);
 
             var tab = WhenTheCoachOpensTheRefinementTab(gravity);
             using (Assert.EnterMultipleScope())
@@ -206,18 +205,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             return gravity;
         }
 
-        private int ATeamMappedLikeGravity(string name) => ATeam(name, RefinementPortGivens.GravitysStates);
-
-        private int ATeam(string name, TeamStates states, params StateMapping[] mappings)
-        {
-            var id = Givens.ATeam(name, states, ThroughputHistoryDays);
-
-            using var scope = NewScope();
-            var units = scope.ServiceProvider.GetRequiredService<IRepository<Team>>();
-            units.GetById(id)!.StateMappings = [.. mappings];
-            units.Save().GetAwaiter().GetResult();
-            return id;
-        }
+        private int ATeamMappedLikeGravity(string name) => Givens.ATeam(name, RefinementPortGivens.GravitysStates, ThroughputHistoryDays);
 
         private void TheTrackerHolds(int unitId, params Held[] held)
         {
@@ -245,33 +233,9 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             workItems.Save().GetAwaiter().GetResult();
         }
 
-        private void TheAdminHasChosen(int unitId, params string[] states) => TheAdminSaves(unitId, doingStates: null, chosen: states);
+        private void TheAdminHasChosen(int unitId, params string[] states) => Givens.TheUnitSavesItsRefinementStates(unitId, states);
 
-        /// <summary>The settings save as it treats refinement: the Doing states it is given, and only the states that can still be chosen.</summary>
-        private void TheAdminSaves(int unitId, List<string>? doingStates, string[]? chosen)
-        {
-            using var scope = NewScope();
-            var units = scope.ServiceProvider.GetRequiredService<IRepository<Team>>();
-            var store = scope.ServiceProvider.GetRequiredService<IRefinementSettingsStore>();
-            var unit = units.GetById(unitId)!;
-            unit.DoingStates = doingStates ?? unit.DoingStates;
-
-            var form = new TeamSettingDto
-            {
-                Refinement = chosen is null ? null : new RefinementSettingsDto { States = [.. chosen.Select(state => new RefinementStateSettingDto { State = state })] },
-            };
-            var saved = new TeamOnItsConnection(unit, new WorkTrackingSystemConnection { Id = unit.WorkTrackingSystemConnectionId }).RefinementSettingsAsSaved(form, store.Of(unitId))
-                ?? throw new InvalidOperationException($"the save of unit {unitId} chose no refinement states");
-
-            store.Stage(unit, saved);
-            units.Save().GetAwaiter().GetResult();
-        }
-
-        private List<string> StoredStatesOf(int unitId)
-        {
-            using var scope = NewScope();
-            return [.. scope.ServiceProvider.GetRequiredService<IRefinementSettingsStore>().Of(unitId)!.States.Select(setting => setting.State)];
-        }
+        private IReadOnlyList<string> StoredStatesOf(int unitId) => Givens.RefinementStatesStoredFor(unitId);
 
         private string StoredSettingsOf(int unitId)
         {
