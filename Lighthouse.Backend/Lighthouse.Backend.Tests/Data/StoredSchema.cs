@@ -90,7 +90,7 @@ namespace Lighthouse.Backend.Tests.StoredData
             var unknown = given.Keys.Except(columns.Select(column => column.Name)).ToList();
             if (unknown.Count > 0)
             {
-                throw new InvalidOperationException($"The seed names columns that {table} does not have in the previous release: {string.Join(", ", unknown)}.");
+                throw new InvalidOperationException($"The seed names columns that {table} does not have in the schema of this database: {string.Join(", ", unknown)}. Name only columns that exist at the point where the seed runs.");
             }
 
             using var scope = services.CreateScope();

@@ -25,10 +25,7 @@ namespace Lighthouse.Backend.Tests.StoredData
         public async Task RemoveTheDatabase()
         {
             await scenario.DisposeAsync();
-            foreach (var file in new[] { databaseFile, $"{databaseFile}-wal", $"{databaseFile}-shm", $"{databaseFile}-journal" })
-            {
-                File.Delete(file);
-            }
+            TestDatabaseTemplate.DeleteWithLogFiles(databaseFile);
         }
 
         [Test]

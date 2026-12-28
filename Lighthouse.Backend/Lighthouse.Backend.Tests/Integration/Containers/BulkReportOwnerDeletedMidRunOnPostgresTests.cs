@@ -1,12 +1,8 @@
-using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Tests.API.Integration.Reports;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Lighthouse.Backend.Tests.Integration.Containers
 {
@@ -29,16 +25,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             Client.Dispose();
             hostOnSqlite = Factory;
-            Factory = hostOnSqlite.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
-            {
-                services.RemoveAll<DbContextOptions<LighthouseAppContext>>();
-                services.RemoveAll<IDbContextOptionsConfiguration<LighthouseAppContext>>();
-                services.AddDbContext<LighthouseAppContext>(options => options.UseNpgsql(connectionString, npgsql =>
-                {
-                    npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
-                    npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres");
-                }).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
-            }));
+            Factory = hostOnSqlite.WithWebHostBuilder(builder => builder.ConfigureServices(
+                services => services.StoreInPostgres(connectionString, ConnectionsOfUnitsAreStoredFirst.Instance)));
             Client = Factory.CreateClient().AsSystemAdmin();
 
             using var scope = Factory.Services.CreateScope();

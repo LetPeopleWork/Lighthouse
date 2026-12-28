@@ -14,9 +14,7 @@ using Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Lighthouse.Backend.Tests.Integration.Containers
 {
@@ -69,13 +67,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             hostOnSqlite = Factory;
             Factory = hostOnSqlite.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
             {
-                services.RemoveAll<DbContextOptions<LighthouseAppContext>>();
-                services.RemoveAll<IDbContextOptionsConfiguration<LighthouseAppContext>>();
-                services.AddDbContext<LighthouseAppContext>(options => options.UseNpgsql(connectionString, npgsql =>
-                {
-                    npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
-                    npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres");
-                }).AddInterceptors(NewItemsTakeTheirHolder.Instance));
+                services.StoreInPostgres(connectionString, NewItemsTakeTheirHolder.Instance);
                 CapturedMaterialisations.CountInto(services, materialised);
             }));
 

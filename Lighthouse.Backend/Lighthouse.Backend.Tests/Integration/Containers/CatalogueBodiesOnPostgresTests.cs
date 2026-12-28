@@ -3,10 +3,7 @@ using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Lighthouse.Backend.Tests.Integration.Containers
 {
@@ -31,16 +28,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
 
             hostOnSqlite = Factory;
-            hostOnPostgres = Factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
-            {
-                services.RemoveAll<DbContextOptions<LighthouseAppContext>>();
-                services.RemoveAll<IDbContextOptionsConfiguration<LighthouseAppContext>>();
-                services.AddDbContext<LighthouseAppContext>(options => options.UseNpgsql(connectionString, npgsql =>
-                {
-                    npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
-                    npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres");
-                }).AddInterceptors(NewItemsTakeTheirHolder.Instance));
-            }));
+            hostOnPostgres = Factory.WithWebHostBuilder(builder => builder.ConfigureServices(
+                services => services.StoreInPostgres(connectionString, NewItemsTakeTheirHolder.Instance)));
         }
 
         [OneTimeTearDown]
