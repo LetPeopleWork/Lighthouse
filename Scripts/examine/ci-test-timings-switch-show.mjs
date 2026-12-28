@@ -8,7 +8,7 @@ import { structuralLines } from '../../.github/scripts/scanned-yaml-files.mjs';
 
 const value = process.argv[2];
 if (value === undefined) {
-	console.error('Usage: ci-test-timings-switch-show <value|unset>');
+	console.error('No value given, so there is nothing to show. Name the value the variable has, for example off, or unset.');
 	process.exit(2);
 }
 
