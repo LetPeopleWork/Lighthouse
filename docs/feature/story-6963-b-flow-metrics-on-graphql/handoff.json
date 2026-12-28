@@ -2,7 +2,8 @@
 "counters": {
 "C": 1,
 "D": 4,
-"F": 296,
+"E": 17,
+"F": 328,
 "K": 6,
 "L": 2,
 "P": 11,
@@ -2008,6 +2009,180 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"isolated": "no",
+"lacuna": "F298",
+"promises": [
+"P1"
+],
+"text": "F297"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"isolated": "no",
+"lacuna": "F300",
+"promises": [
+"P1"
+],
+"text": "F299"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"isolated": "no",
+"lacuna": "F300",
+"promises": [
+"P1"
+],
+"text": "F301"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"isolated": "no",
+"lacuna": "F300",
+"promises": [
+"P1"
+],
+"text": "F302"
+},
+{
+"blocking": "no",
+"id": "E5",
+"isolated": "no",
+"lacuna": "F304",
+"promises": [
+"P1"
+],
+"text": "F303"
+},
+{
+"blocking": "yes",
+"id": "E6",
+"isolated": "no",
+"lacuna": "F306",
+"promises": [
+"P2"
+],
+"text": "F305"
+},
+{
+"blocking": "yes",
+"id": "E7",
+"isolated": "no",
+"lacuna": "F308",
+"promises": [
+"P2"
+],
+"text": "F307"
+},
+{
+"blocking": "yes",
+"id": "E8",
+"isolated": "no",
+"lacuna": "F310",
+"promises": [
+"P3"
+],
+"text": "F309"
+},
+{
+"blocking": "yes",
+"id": "E9",
+"isolated": "yes",
+"lacuna": "F312",
+"promises": [
+"P4"
+],
+"text": "F311"
+},
+{
+"blocking": "yes",
+"id": "E10",
+"isolated": "yes",
+"lacuna": "F314",
+"promises": [
+"P5"
+],
+"text": "F313"
+},
+{
+"blocking": "yes",
+"id": "E11",
+"isolated": "no",
+"lacuna": "F316",
+"promises": [
+"P6"
+],
+"text": "F315"
+},
+{
+"blocking": "yes",
+"id": "E12",
+"isolated": "no",
+"lacuna": "F318",
+"promises": [
+"P7"
+],
+"text": "F317"
+},
+{
+"blocking": "yes",
+"id": "E13",
+"isolated": "no",
+"lacuna": "F320",
+"promises": [
+"P8"
+],
+"text": "F319"
+},
+{
+"blocking": "yes",
+"id": "E14",
+"isolated": "no",
+"lacuna": "F322",
+"promises": [
+"P9"
+],
+"text": "F321"
+},
+{
+"blocking": "yes",
+"id": "E15",
+"isolated": "no",
+"lacuna": "F324",
+"promises": [
+"P10"
+],
+"text": "F323"
+},
+{
+"blocking": "yes",
+"id": "E16",
+"isolated": "no",
+"lacuna": "F326",
+"promises": [
+"P10"
+],
+"text": "F325"
+},
+{
+"blocking": "yes",
+"id": "E17",
+"isolated": "no",
+"lacuna": "F328",
+"promises": [
+"P11"
+],
+"text": "F327"
+}
+]
+},
 "facts": {
 "F1": "Flow metrics move to GraphQL. Dashboards and reports: each chart declares the fields it needs, so that a report can reuse it. The module's frontend code lives in its own folder and uses the generated types; its hand-written API models and REST service go away. Its queries and mutations, with its own schema types and real enums, live in the backend module. Its non-HTTP logic leaves the controllers and DTOs first. Its REST endpoints are marked deprecated. (Part B of two: the remaining charts B1 to B3, the old frontend service goes, and the REST addresses are marked deprecated. Part A moved the first four groups.)",
 "F10": "A list that leaves out items the reader may not open still says how many were left out",
@@ -2203,8 +2378,40 @@
 "F294": "deleted, with IMetricsService",
 "F295": "set-up only, no check changes",
 "F296": "No move before behaviour: the slice deletes files and adds one attribute per action. Per file, BaseMetricsView.tsx: none, lines are only removed; useMetricsData.ts: none, it is deleted; ApiServiceContext.ts, PortfolioMetricsView.tsx, TeamMetricsView.tsx, index.ts, widgetNodes.tsx, categoryMetadata.ts, widgetStatus.ts, the three controllers and openapi/v1.json: removals, one attribute or a regenerated file.",
+"F297": "For a unit on a level that has them, the time per state with its drill-down and the flow efficiency answer the same numbers as before the change, for the same unit and range, on every such level.",
+"F298": "Compares answers of the seeded demo data only, not every unit and level. The numbers a chart draws are not seen here; only the project's own tests can compare them, and a person at the screen has not been observed.",
+"F299": "For a unit on a level that has them, the blocked items and their history answer the same numbers as before the change, for the same unit and range, on every such level.",
 "F3": "Every chart and tile moved in this part shows the same numbers as before for a unit on every level that has it: time per state with its drill-down and flow efficiency; blocked items and their history; Feature sizes, estimates and work distribution; Features in progress and worked on, SLE risk and forecast inputs",
+"F300": "Compares answers of the seeded demo data only. The numbers a chart draws are not seen here; only the project's own tests can compare them, and a person at the screen has not been observed.",
+"F301": "For a unit on a level that has them, the Feature sizes, the estimates and the work distribution answer the same numbers as before the change, for the same unit and range, on every such level.",
+"F302": "For a unit on a level that has them, the Features in progress and worked on, the SLE risk and the forecast inputs answer the same numbers as before the change, for the same unit and range, on every such level.",
+"F303": "Each moved chart draws the same words and the same look as before the change for a unit and range, on the Metrics tab.",
+"F304": "Not seen by any capture of answers; only the project's own tests can show the drawn picture, and a person at the screen has not been observed. The decided difference in the View Data list of the Feature size process behaviour chart is a new requirement and is not part of this claim.",
+"F305": "Over GraphQL, a reader who may not read a unit gets a 'not allowed' answer with no number for each of these metrics, the same answer whether the unit exists or not.",
+"F306": "Seen for one or two readers only, with the demo data. The time an answer takes is not seen here, and the project's own tests are the only check of that.",
+"F307": "Over GraphQL, a reader who may read a unit gets a 'not found' answer for a unit number that does not exist on the named level, and no number.",
+"F308": "Covers only the missing-number case for a reader with the right; a unit that exists on another level answered with numbers is not seen here.",
+"F309": "Over GraphQL, a range whose start is after its end, and a question for the time in one state that names no state, each return an error with the code invalid-request and no number.",
 "F31": "Checkers: no formal model (read-only answers, no new state, order or concurrency). Types: C# records and enums plus the committed schema and generated TypeScript types. Property testing: not used; the domains are the existing calculations, unchanged, so example comparisons of GraphQL against REST on one seeded unit per level falsify the laws.",
+"F310": "Only the tried metric fields and levels are seen, not every one; the refusal reason text is not part of this row.",
+"F311": "When the data of one moved chart cannot be loaded, that chart says so as it does today and the other moved charts still show their data.",
+"F312": "A failure has to be provoked; only the project's own tests can provoke it, a person at the screen has not been observed, and each chart is not failed in turn.",
+"F313": "When the unit, the range or a choice on a moved chart changes, that chart never shows the answer for the earlier unit, range or choice as if it were current.",
+"F314": "Nobody changes the unit, range or choice in a browser here; the moment between change and answer on a slow connection is visible only to a person at the screen, and late answers are hard to provoke. Only the project's own tests can do this.",
+"F315": "Every moved chart, the aging chart and the WIP tile of part A included, shows its data outside the Metrics tab when it is given only a unit and a range.",
+"F316": "There may be no screen outside the Metrics tab where an observer can place a chart; then only the project's own tests can show this, and not necessarily for every moved chart.",
+"F317": "A request for a metric that the unit's level does not have is answered with a null value, which differs from the empty list given for nothing in the range.",
+"F318": "Only the tried metrics and levels are seen; how a chart on screen presents the two answers is not part of this row.",
+"F319": "Over GraphQL, a list of flow items that leaves out items the reader may not open also states how many items were left out.",
+"F320": "Needs a reader without the right to some items; the demo data is answered for readers who may read everything. Only the project's own tests can set that up, and a person at the screen has not been observed.",
+"F321": "The forecast view and the backtest of a leaf unit give the same answers as before the change for the same unit and range, in the demo scenarios.",
+"F322": "Compares answers in the demo scenarios only, with the forecast's random numbers pinned; the look of the forecast view and units outside the demo data are not seen.",
+"F323": "The REST addresses of the flow metrics return the same answers as before the change for the same unit and range.",
+"F324": "Compares answers of valid requests in the demo scenarios; refused requests on these addresses and unusual units are not seen.",
+"F325": "The checked-in public API description marks every REST address of the flow metrics as deprecated.",
+"F326": "Read from the checked-in description only; it shows the mark, not what a running product returns for these addresses.",
+"F327": "The web app sends no request for a flow metric over the REST addresses when a page shows a flow chart or tile.",
+"F328": "Only the project's own tests can show which requests a page sends, and a person at the screen has not been observed. Whether old code is gone is not a user-observable claim and is left to candidate review; public observations cannot prove its absence.",
 "F33": "No change for the reader on any level. Read-only: no mutation, permission, migration, usage event or new dependency edge; Flow metrics uses Access Contracts only and never Forecasting. openapi/v1.json changes only in S3. No new S107 suppression; split a class instead. No new name says Team or Portfolio. Inputs are validated as REST validates them: start after end and a blank state are invalid-request; list sizes and name lengths have no bound, as today.",
 "F34": "Adds fields only.",
 "F35": "New reads name new fields; existing documents stay valid.",

@@ -160,6 +160,316 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>For a unit on a level that has them, the time per state with its drill-down and the flow efficiency answer the same numbers as before the change, for the same unit and range, on every such level.
+</code></pre>
+
+<pre><code>Compares answers of the seeded demo data only, not every unit and level. The numbers a chart draws are not seen here; only the project&#x27;s own tests can compare them, and a person at the screen has not been observed.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>For a unit on a level that has them, the blocked items and their history answer the same numbers as before the change, for the same unit and range, on every such level.
+</code></pre>
+
+<pre><code>Compares answers of the seeded demo data only. The numbers a chart draws are not seen here; only the project&#x27;s own tests can compare them, and a person at the screen has not been observed.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>For a unit on a level that has them, the Feature sizes, the estimates and the work distribution answer the same numbers as before the change, for the same unit and range, on every such level.
+</code></pre>
+
+<pre><code>Compares answers of the seeded demo data only. The numbers a chart draws are not seen here; only the project&#x27;s own tests can compare them, and a person at the screen has not been observed.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>For a unit on a level that has them, the Features in progress and worked on, the SLE risk and the forecast inputs answer the same numbers as before the change, for the same unit and range, on every such level.
+</code></pre>
+
+<pre><code>Compares answers of the seeded demo data only. The numbers a chart draws are not seen here; only the project&#x27;s own tests can compare them, and a person at the screen has not been observed.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Each moved chart draws the same words and the same look as before the change for a unit and range, on the Metrics tab.
+</code></pre>
+
+<pre><code>Not seen by any capture of answers; only the project&#x27;s own tests can show the drawn picture, and a person at the screen has not been observed. The decided difference in the View Data list of the Feature size process behaviour chart is a new requirement and is not part of this claim.
+</code></pre>
+
+<p>no</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Over GraphQL, a reader who may not read a unit gets a &#x27;not allowed&#x27; answer with no number for each of these metrics, the same answer whether the unit exists or not.
+</code></pre>
+
+<pre><code>Seen for one or two readers only, with the demo data. The time an answer takes is not seen here, and the project&#x27;s own tests are the only check of that.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Over GraphQL, a reader who may read a unit gets a &#x27;not found&#x27; answer for a unit number that does not exist on the named level, and no number.
+</code></pre>
+
+<pre><code>Covers only the missing-number case for a reader with the right; a unit that exists on another level answered with numbers is not seen here.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>Over GraphQL, a range whose start is after its end, and a question for the time in one state that names no state, each return an error with the code invalid-request and no number.
+</code></pre>
+
+<pre><code>Only the tried metric fields and levels are seen, not every one; the refusal reason text is not part of this row.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>When the data of one moved chart cannot be loaded, that chart says so as it does today and the other moved charts still show their data.
+</code></pre>
+
+<pre><code>A failure has to be provoked; only the project&#x27;s own tests can provoke it, a person at the screen has not been observed, and each chart is not failed in turn.
+</code></pre>
+
+<p>yes</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E10</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>When the unit, the range or a choice on a moved chart changes, that chart never shows the answer for the earlier unit, range or choice as if it were current.
+</code></pre>
+
+<pre><code>Nobody changes the unit, range or choice in a browser here; the moment between change and answer on a slow connection is visible only to a person at the screen, and late answers are hard to provoke. Only the project&#x27;s own tests can do this.
+</code></pre>
+
+<p>yes</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E11</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>Every moved chart, the aging chart and the WIP tile of part A included, shows its data outside the Metrics tab when it is given only a unit and a range.
+</code></pre>
+
+<pre><code>There may be no screen outside the Metrics tab where an observer can place a chart; then only the project&#x27;s own tests can show this, and not necessarily for every moved chart.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E12</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>A request for a metric that the unit&#x27;s level does not have is answered with a null value, which differs from the empty list given for nothing in the range.
+</code></pre>
+
+<pre><code>Only the tried metrics and levels are seen; how a chart on screen presents the two answers is not part of this row.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E13</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>Over GraphQL, a list of flow items that leaves out items the reader may not open also states how many items were left out.
+</code></pre>
+
+<pre><code>Needs a reader without the right to some items; the demo data is answered for readers who may read everything. Only the project&#x27;s own tests can set that up, and a person at the screen has not been observed.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E14</h4>
+
+<h5>Promises</h5>
+
+<p>P9</p>
+
+<pre><code>The forecast view and the backtest of a leaf unit give the same answers as before the change for the same unit and range, in the demo scenarios.
+</code></pre>
+
+<pre><code>Compares answers in the demo scenarios only, with the forecast&#x27;s random numbers pinned; the look of the forecast view and units outside the demo data are not seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E15</h4>
+
+<h5>Promises</h5>
+
+<p>P10</p>
+
+<pre><code>The REST addresses of the flow metrics return the same answers as before the change for the same unit and range.
+</code></pre>
+
+<pre><code>Compares answers of valid requests in the demo scenarios; refused requests on these addresses and unusual units are not seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E16</h4>
+
+<h5>Promises</h5>
+
+<p>P10</p>
+
+<pre><code>The checked-in public API description marks every REST address of the flow metrics as deprecated.
+</code></pre>
+
+<pre><code>Read from the checked-in description only; it shows the mark, not what a running product returns for these addresses.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E17</h4>
+
+<h5>Promises</h5>
+
+<p>P11</p>
+
+<pre><code>The web app sends no request for a flow metric over the REST addresses when a page shows a flow chart or tile.
+</code></pre>
+
+<pre><code>Only the project&#x27;s own tests can show which requests a page sends, and a person at the screen has not been observed. Whether old code is gone is not a user-observable claim and is left to candidate review; public observations cannot prove its absence.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
