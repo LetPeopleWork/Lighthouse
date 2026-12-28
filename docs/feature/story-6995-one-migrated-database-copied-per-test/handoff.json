@@ -301,13 +301,26 @@
 "expected": "F216",
 "stimulus": "F215",
 "user_result": "F217"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F222"
+},
+"expected": "F220",
+"stimulus": "F219",
+"user_result": "F221"
 }
 ]
 },
 "counters": {
 "D": 8,
 "E": 11,
-"F": 218,
+"F": 222,
 "K": 8,
 "P": 8,
 "S": 4,
@@ -1607,7 +1620,11 @@
 "F216": "This slice changes no production file; over the whole Story only the default data freshness differs",
 "F217": "Users see no change from the test work",
 "F218": "No single test can compare two revisions. The comparison command that the design creates in this slice prints the production files that differ.",
+"F219": "Run a container test that asks the shared server for a database while Docker cannot be reached (DOCKER_HOST=tcp://127.0.0.1:1)",
 "F22": "SharedPostgresContainer offers three things: a new migrated database, a new empty database, and the migrated database copied under a given name. The last one is for CatalogueBodiesOnPostgresTests only.",
+"F220": "The test fails; it is not skipped and not green. Its message names the start of the shared server as the cause",
+"F221": "A developer sees at once that the shared Postgres server did not start, and does not search in the test that failed",
+"F222": "The start happens once per run, so a test inside the run cannot make it fail without breaking the server for every other container test. The crafter runs one container test with the unreachable address and shows the output; the slice review checks it. It does not hold when only a bare Docker error is shown.",
 "F23": "Guards are source scans with an allowlist that gives a reason per file and fails on an entry that is no longer needed, as PostgresContainerSharingGuardTest does today. Each guard is written with its final allowlist, so its RED names every file still to change, and no later slice edits it. The web host rule therefore gets a guard file of its own.",
 "F24": "No formal model: the race between processes that build the SQLite template keeps its protocol and its test with eight callers; on Postgres the server enforces the closed template.",
 "F25": "No test is dropped or weakened and no assertion is removed or loosened. Expected values that change: 300 to 240 in OneFreshnessValueTest, 75 to 60 in LevelFreshnessServiceTest, 75 and 225 to 60 and 180 in AppSettingServiceTest. Any other changed assertion is reported before it is made.",

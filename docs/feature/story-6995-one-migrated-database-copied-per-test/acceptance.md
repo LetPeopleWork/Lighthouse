@@ -650,6 +650,32 @@ No single test can compare two revisions. The comparison command that the design
 
 nw\-software\-crafter
 
+##### Covers
+
+P4
+
+```text
+Run a container test that asks the shared server for a database while Docker cannot be reached (DOCKER_HOST=tcp://127.0.0.1:1)
+```
+
+```text
+The test fails; it is not skipped and not green. Its message names the start of the shared server as the cause
+```
+
+```text
+A developer sees at once that the shared Postgres server did not start, and does not search in the test that failed
+```
+
+##### Disposition
+
+NotTested
+
+```text
+The start happens once per run, so a test inside the run cannot make it fail without breaking the server for every other container test. The crafter runs one container test with the unreachable address and shows the output; the slice review checks it. It does not hold when only a bare Docker error is shown.
+```
+
+nw\-software\-crafter
+
 ## Expectations
 
 ### Rows
