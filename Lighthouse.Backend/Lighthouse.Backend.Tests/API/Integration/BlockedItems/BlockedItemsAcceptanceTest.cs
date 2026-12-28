@@ -294,19 +294,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             throw new AssertionException($"Work item {referenceId} not found in read surface. Body: {body}");
         }
 
-        protected static bool TryGetString(string body, string propertyName, out string? value)
-        {
-            value = null;
-            using var document = JsonDocument.Parse(body);
-            if (!document.RootElement.TryGetProperty(propertyName, out var prop))
-            {
-                return false;
-            }
-
-            value = prop.ValueKind == JsonValueKind.String ? prop.GetString() : prop.ToString();
-            return true;
-        }
-
         protected readonly record struct SeededTeam(int TeamId, int ConnectionId, int FlaggedFieldId);
     }
 }
