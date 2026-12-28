@@ -488,7 +488,8 @@ carries a `// biome-ignore lint/plugin: <reason>`.
   `LIGHTHOUSE_BUDGET_WARN_ONLY=true` turns them into warnings (set since 2026-11-25, after a class ran 38 s over
   a 34 s budget on a slow runner with every test green; a warning is still a class to look at), and the frontend per-test guard fails a single slow test, 2 s
   in a `.test.tsx` and 0.7 s in any other file, both times 3 on CI (switch:
-  `LIGHTHOUSE_TIME_BUDGET=warn|off`). The backend fast limit per test and the `Integration` mean and
+  `LIGHTHOUSE_TIME_BUDGET=warn|off`). The repository variable `LIGHTHOUSE_TEST_TIMINGS=off` skips all of it, the
+  timing artifacts included; the tests still run, and unset means on. The backend fast limit per test and the `Integration` mean and
   total ceilings are ledgers in `test-time-budget.json`. An entry read from fewer than five runs is
   provisional and only warns; all three are provisional today, and the commit that enforces them is
   owed. To write or lower an entry: read only eligible runs (one job in one attempt, test step green,

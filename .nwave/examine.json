@@ -196,6 +196,10 @@
       "name": "changed-tests-show",
       "path": "Scripts/examine/bin/changed-tests-show",
       "timeout": 600
+    },
+    {
+      "name": "ci-test-timings-switch-show",
+      "path": "Scripts/examine/bin/ci-test-timings-switch-show"
     }
   ],
   "build": "Scripts/examine/build-examine-commands"

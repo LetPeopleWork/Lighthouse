@@ -119,7 +119,7 @@ jobs:
         dotnet test -c Release --no-build --no-restore ./Lighthouse.Backend --filter "${{ steps.filter.outputs.filter }}" --logger trx --blame-hang --blame-hang-timeout 10m --blame-hang-dump-type none -- RunConfiguration.MaxCpuCount=0
 
     - name: Extract backend per-test timings
-      if: always()
+      if: always() && vars.LIGHTHOUSE_TEST_TIMINGS != 'off'
       run: |
         shopt -s globstar nullglob
         TRX_FILES=(Lighthouse.Backend/**/TestResults/*.trx)
@@ -149,7 +149,7 @@ jobs:
         retention-days: 14
 
     - name: Upload backend per-test timings
-      if: always()
+      if: always() && vars.LIGHTHOUSE_TEST_TIMINGS != 'off'
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: test-timings-backend
@@ -161,6 +161,7 @@ jobs:
     # To report it as a warning instead, set the repository variable LIGHTHOUSE_BUDGET_WARN_ONLY
     # to true; empty, unset or false enforces. The script rejects any other value.
     - name: Check test-time budget
+      if: vars.LIGHTHOUSE_TEST_TIMINGS != 'off'
       env:
         LIGHTHOUSE_BUDGET_WARN_ONLY: ${{ vars.LIGHTHOUSE_BUDGET_WARN_ONLY }}
       run: python3 Scripts/test-timings/check_budget.py --stack backend --csv test-timings-backend.csv --source-root Lighthouse.Backend/Lighthouse.Backend.Tests

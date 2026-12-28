@@ -2610,3 +2610,14 @@ export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TI
 bash "$repo/Scripts/examine/changed-tests-show.sh" "$repo" "\$@" 2>&1
 EOF
 chmod +x "$out/changed-tests-show"
+
+cat > "$out/ci-test-timings-switch-show" <<EOF
+#!/usr/bin/env bash
+# Shows which jobs and steps of CI's verify workflows run for one value of the repository variable that switches the
+# tracking of test times. It reads the workflow files; only a real run asks GitHub itself.
+# Usage: ci-test-timings-switch-show <value|unset>   for example off, or unset (takes a second)
+set -euo pipefail
+export HOME="$home" PATH="$node_bin:\$PATH"
+node "$repo/Scripts/examine/ci-test-timings-switch-show.mjs" "\$@"
+EOF
+chmod +x "$out/ci-test-timings-switch-show"

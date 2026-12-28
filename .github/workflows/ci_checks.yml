@@ -91,7 +91,7 @@ jobs:
 
   test-time-budget:
     name: Test-time budget script
-    if: inputs.backend == 'true' || inputs.frontend == 'true'
+    if: (inputs.backend == 'true' || inputs.frontend == 'true') && vars.LIGHTHOUSE_TEST_TIMINGS != 'off'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

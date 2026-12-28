@@ -221,6 +221,7 @@ Two standing principles worth keeping visible here because they're easy to skip 
   - **Backend:** the host-starting test classes, with their cost from the latest CI `test-timings-backend` artifact.
     They move inside the slice that changes the subject when it is cheap, otherwise in a test lane beside the next
     slice (one class per dispatch, in its own worktree, one writer).
+    No new timings appear while the repository variable `LIGHTHOUSE_TEST_TIMINGS` is `off`; use the last run that has them.
   - **Frontend:** the slowest component test files (`.test.tsx`) of the screens the feature changes, with their cost
     from the latest CI `test-timings-frontend` artifact. The rules a slice touches move onto a function or hook, their
     tests move with them into a `.test.ts`, and one or two component tests stay to prove the wiring. Only what the
