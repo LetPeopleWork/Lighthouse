@@ -49,28 +49,17 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         private static readonly string[] TheNewestTwoAndTheFindingsRow = ["w", "z", "findings-old"];
         private static readonly string[] TheNewEntryAndEveryOtherEntityAndType = ["team1-new", "team2-a", "team2-b", "team2-c", "portfolio1-a", "portfolio1-b", "portfolio1-c"];
 
-        private readonly Dictionary<Database, Instance> instances = [];
-
         public enum Database
         {
             Sqlite,
             Postgres,
         }
 
-        [OneTimeTearDown]
-        public async Task StopDatabases()
-        {
-            foreach (var instance in instances.Values)
-            {
-                await instance.DisposeAsync();
-            }
-        }
-
         /// <summary>L1/F154: the rows of one type and entity id, newest first, equal times told apart by the higher id; the unordered read gives the same rows as a set.</summary>
         [Test]
         public async Task The_history_of_one_entity_lists_its_rows_newest_first_and_the_unordered_read_gives_the_same_rows([Values] Database database)
         {
-            var instance = await Given(database, SeveralEntitiesAndTwoTypes());
+            await using var instance = await Given(database, SeveralEntitiesAndTwoTypes());
 
             var history = instance.Names(store => store.HistoryOf(RefreshType.Team, 1));
             var unordered = instance.Names(store => store.AllOf(RefreshType.Team, 1));
@@ -86,7 +75,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task A_type_and_entity_nobody_holds_has_an_empty_history_and_an_empty_unordered_read([Values] Database database)
         {
-            var instance = await Given(database, SeveralEntitiesAndTwoTypes());
+            await using var instance = await Given(database, SeveralEntitiesAndTwoTypes());
 
             var history = instance.Names(store => store.HistoryOf(RefreshType.Forecast, 99));
             var unordered = instance.Names(store => store.AllOf(RefreshType.Forecast, 99));
@@ -102,7 +91,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Each_read_of_one_entity_sends_its_type_and_entity_condition_and_the_history_its_order_to_the_database([Values] Database database)
         {
-            var instance = await Given(database, SeveralEntitiesAndTwoTypes());
+            await using var instance = await Given(database, SeveralEntitiesAndTwoTypes());
 
             instance.Names(store => store.HistoryOf(RefreshType.Team, 1));
             var sentForTheHistory = instance.TakeStatementsSent();
@@ -123,7 +112,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Reading_everything_gives_the_rows_of_every_entity_and_type([Values] Database database)
         {
-            var instance = await Given(database, SeveralEntitiesAndTwoTypes());
+            await using var instance = await Given(database, SeveralEntitiesAndTwoTypes());
 
             var everything = instance.Names(store => store.GetAll());
 
@@ -137,7 +126,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task One_save_also_saves_the_pending_change_of_another_table_in_the_same_unit_of_work([Values] Database database)
         {
-            var instance = await Given(database, SeveralEntitiesAndTwoTypes());
+            await using var instance = await Given(database, SeveralEntitiesAndTwoTypes());
 
             instance.SaveWithAnotherTablePending();
 
@@ -151,7 +140,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task An_added_entry_with_findings_is_read_back_equal_by_the_next_reader_once_saved([Values] Database database)
         {
-            var instance = await Given(database, []);
+            await using var instance = await Given(database, []);
 
             instance.AddAndSave(AnEntryWithFindings());
 
@@ -165,7 +154,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task A_removed_entry_is_gone_for_the_next_reader_once_saved_and_its_neighbours_remain([Values] Database database)
         {
-            var instance = await Given(database, SeveralEntitiesAndTwoTypes());
+            await using var instance = await Given(database, SeveralEntitiesAndTwoTypes());
 
             instance.RemoveAndSave(RefreshType.Team, 1, "team1-newest");
 
@@ -179,7 +168,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Logging_a_refresh_keeps_the_later_written_of_two_rows_with_equal_times_as_the_newer([Values] Database database)
         {
-            var instance = await Given(database, [Entry("oldest", RefreshType.Team, 1, Now.AddHours(-3)), Entry("tie-first", RefreshType.Team, 1, Now.AddHours(-1)), Entry("tie-second", RefreshType.Team, 1, Now.AddHours(-1))]);
+            await using var instance = await Given(database, [Entry("oldest", RefreshType.Team, 1, Now.AddHours(-3)), Entry("tie-first", RefreshType.Team, 1, Now.AddHours(-1)), Entry("tie-second", RefreshType.Team, 1, Now.AddHours(-1))]);
 
             await instance.LogThroughTheService(Entry("newest", RefreshType.Team, 1, Now), retention: 2);
 
@@ -193,7 +182,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Logging_a_refresh_keeps_the_newest_row_with_findings_even_beyond_the_retention([Values] Database database)
         {
-            var instance = await Given(database, [Entry("findings-old", RefreshType.Portfolio, 1, Now.AddHours(-10), AFinding()), Entry("x", RefreshType.Portfolio, 1, Now.AddHours(-5)), Entry("y", RefreshType.Portfolio, 1, Now.AddHours(-4)), Entry("z", RefreshType.Portfolio, 1, Now.AddHours(-3))]);
+            await using var instance = await Given(database, [Entry("findings-old", RefreshType.Portfolio, 1, Now.AddHours(-10), AFinding()), Entry("x", RefreshType.Portfolio, 1, Now.AddHours(-5)), Entry("y", RefreshType.Portfolio, 1, Now.AddHours(-4)), Entry("z", RefreshType.Portfolio, 1, Now.AddHours(-3))]);
 
             await instance.LogThroughTheService(Entry("w", RefreshType.Portfolio, 1, Now), retention: 2);
 
@@ -207,7 +196,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Logging_a_refresh_prunes_only_that_entity_and_type([Values] Database database)
         {
-            var instance = await Given(database, [
+            await using var instance = await Given(database, [
                 Entry("team1-a", RefreshType.Team, 1, Now.AddHours(-3)),
                 Entry("team1-b", RefreshType.Team, 1, Now.AddHours(-2)),
                 Entry("team1-c", RefreshType.Team, 1, Now.AddHours(-1)),
@@ -278,13 +267,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private async Task<Instance> Given(Database database, RefreshLog[] stored)
         {
-            if (!instances.TryGetValue(database, out var instance))
-            {
-                instance = await StartInstance(database);
-                instances[database] = instance;
-            }
-
-            await instance.Reset(stored);
+            var instance = await StartInstance(database);
+            await instance.Fill(stored);
 
             return instance;
         }
@@ -325,15 +309,11 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private sealed class Instance(ServiceProvider provider, StatementsSent statements, string databaseFile) : IAsyncDisposable
         {
-            public async Task Reset(RefreshLog[] stored)
+            public async Task Fill(RefreshLog[] stored)
             {
                 using (var scope = provider.CreateScope())
                 {
                     var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                    context.RefreshLogs.RemoveRange(context.RefreshLogs);
-                    context.OptionalFeatures.RemoveRange(context.OptionalFeatures);
-                    await context.SaveChangesAsync();
-
                     foreach (var entry in stored)
                     {
                         context.RefreshLogs.Add(entry);

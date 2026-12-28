@@ -41,8 +41,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
     /// <summary>
     /// A deleted unit never leaves an API key without a unit, because such a key would read with its owner's full
     /// access: not when a Team and a Portfolio that share a key are deleted at the same moment, and not when a key for
-    /// a Team is saved while that Team is being deleted. One migrated database serves the class; each scenario creates
-    /// units and keys of its own in it. The overlap of the two transactions is not forced,
+    /// a Team is saved while that Team is being deleted. The overlap of the two transactions is not forced,
     /// so a single green run is not proof that a race can never leave a key without a unit.
     /// </summary>
     [TestFixture]
@@ -54,8 +53,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
 
         private int connectionId;
 
-        [OneTimeSetUp]
-        public async Task OpenOnePostgresDatabase()
+        [SetUp]
+        public async Task GiveTheScenarioItsOwnDatabase()
         {
             var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
             queue = new QueueThatRunsAtOnce();
@@ -77,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
             connectionId = jira.Id;
         }
 
-        [OneTimeTearDown]
+        [TearDown]
         public async Task DisposeTheServices() => await services.DisposeAsync();
 
         [Test]
