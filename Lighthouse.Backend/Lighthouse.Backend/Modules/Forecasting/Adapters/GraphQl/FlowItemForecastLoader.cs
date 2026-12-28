@@ -24,12 +24,20 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.GraphQl
             await using var scope = scopes.CreateAsyncScope();
             var services = scope.ServiceProvider;
 
-            var features = await services.GetRequiredService<IFeatureWorkReader>().FeaturesWithTheirWork(keys);
+            var features = WithTheOneNothingHolds(keys, await services.GetRequiredService<IFeatureWorkReader>().FeaturesWithTheirWork(keys));
             var forecasts = await services.GetRequiredService<IFeatureForecastContext>().OfFeatures(features, ForecastParts.Completion);
             var openToReader = await services.GetRequiredService<IUnitsOpenToReaderQuery>().AmongTheUnitsOf(caller.Principal, features, cancellationToken);
             var today = services.GetRequiredService<ILighthouseClock>().Today;
 
             return features.ToDictionary(feature => feature.Id, feature => (ItemForecastAnswer?)AnswerFor(feature, forecasts, openToReader, today));
+        }
+
+        // The stand-in for a parent nothing holds is never stored, and is listed with the forecast of a Feature without work.
+        private static List<Feature> WithTheOneNothingHolds(IReadOnlyList<int> keys, IEnumerable<Feature> stored)
+        {
+            var standIn = Feature.NotTracked(null);
+
+            return keys.Contains(standIn.Id) ? [.. stored, standIn] : [.. stored];
         }
 
         private static ItemForecastAnswer AnswerFor(Feature feature, FeatureForecastContext forecasts, UnitsOpenToReader openToReader, DateOnly today)

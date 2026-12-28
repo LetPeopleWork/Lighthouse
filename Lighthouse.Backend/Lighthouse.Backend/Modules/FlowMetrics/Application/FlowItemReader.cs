@@ -33,6 +33,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         public IReadOnlyList<FlowItem> RowsOfSized(UnitOnItsConnection unit, IReadOnlyList<SizedFeature> features)
             => [.. features.Select(sized => RowOf(unit, sized.Feature, sized.IsBlocked, blockedSince: null).Sized(sized.Size).WithEstimate(sized.Estimate))];
 
+        /// <summary>One row per Feature a leaf unit works on, sized and blocked as read, and judged by no rule for staleness.</summary>
+        public IReadOnlyList<FlowItem> RowsOfWorkedOn(IReadOnlyList<SizedFeature> features)
+            => [.. features.Select(sized => FlowItem.Of(sized.Feature, clock).Blocked(sized.IsBlocked, since: null).Sized(sized.Size))];
+
         /// <summary>The row of one item, as it is today.</summary>
         public FlowItem RowOf(UnitOnItsConnection unit, WorkItemBase item)
             => RowOf(unit, item, IsBlocked(unit.Unit, item), blockedSince: null);

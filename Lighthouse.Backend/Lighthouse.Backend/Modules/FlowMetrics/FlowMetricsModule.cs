@@ -7,6 +7,8 @@ using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 
+using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Models.Metrics;
 namespace Lighthouse.Backend.Modules.FlowMetrics
 {
     public static class FlowMetricsModule
@@ -85,6 +87,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
                 .AddType<ProcessBehaviourType>()
                 .AddType<FeatureSizesType>()
                 .AddObjectType<FlowItemEstimate>(estimate => estimate.Name("ItemEstimate"))
+                .AddObjectType<SleRiskDto>(risk => risk.Name("SleRisk"))
+                .AddObjectType<ForecastInputCandidatesDto>(candidates => candidates.Name("ForecastInputCandidates"))
+                .AddObjectType<FeatureCandidateDto>(candidate => candidate.Name("FeatureCandidate"))
                 .AddTypeExtension<UnitFlowMetricsField>()
                 .AddTypeExtension<ThroughputFields>()
                 .AddTypeExtension<ArrivalsFields>()
@@ -105,6 +110,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
                 .AddTypeExtension<FeatureSizeFields>()
                 .AddTypeExtension<FeatureSizesFields>()
                 .AddTypeExtension<EstimationFields>()
-                .AddTypeExtension<EstimateItemsFields>();
+                .AddTypeExtension<EstimateItemsFields>()
+                .AddTypeExtension<FeaturesInProgressFields>()
+                .AddTypeExtension<FeaturesWorkedOnFields>()
+                .AddTypeExtension<UnitSleRiskField>()
+                .AddTypeExtension<UnitForecastInputField>();
     }
 }
