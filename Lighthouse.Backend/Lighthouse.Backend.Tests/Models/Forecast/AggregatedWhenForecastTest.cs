@@ -187,8 +187,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
         [Test]
         public void EveryContributorWithoutTrials_KeepsTheContributorHistogram()
         {
-            // A feature with no remaining work carries ForecastService's day-0 sentinel {0: 0}. It is a
-            // fact, not a forecast, and must not degrade to "no percentile date" (AC-02.3).
+            // The forecast of a finished Feature has no trials and says "day 0". It must keep that date and not turn into "no date".
             var noRemainingWork = CreateForecast(histogram: new Dictionary<int, int> { { 0, 0 } });
 
             var aggregate = new AggregatedWhenForecast([noRemainingWork]);

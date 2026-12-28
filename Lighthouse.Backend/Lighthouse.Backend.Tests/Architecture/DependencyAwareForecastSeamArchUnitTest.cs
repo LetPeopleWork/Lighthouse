@@ -31,7 +31,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .Because(
                     "Only the forecast updater may start a forecast among the update components. It is the one " +
                     "caller the admission check can see, and that check is what keeps a portfolio forecast once " +
-                    "per refresh round. A second component here reaching for the forecast service would forecast " +
+                    "per refresh round. A second component here reaching for the forecast service or the how-many simulation would forecast " +
                     "behind that check, and one refresh round would leave the same portfolio holding two " +
                     "different delivery dates.")
                 .Check(Architecture);

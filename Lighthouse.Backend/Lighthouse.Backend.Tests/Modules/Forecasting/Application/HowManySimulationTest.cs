@@ -27,16 +27,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         }
 
         [Test]
-        public void HowMany_ReturnsHowManyForecast()
-        {
-            var subject = CreateHowManyWithPersistentThroughput();
-
-            var forecast = subject.HowMany(new Throughput([]), TimeSpan.FromHours(0).Days);
-
-            Assert.That(forecast, Is.InstanceOf<HowManyForecast>());
-        }
-
-        [Test]
+        [TestCase(0)]
         [TestCase(7)]
         [TestCase(14)]
         [TestCase(30)]

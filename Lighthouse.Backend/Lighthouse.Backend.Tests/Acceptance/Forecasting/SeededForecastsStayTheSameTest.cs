@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
     /// as numbers: a changed draw, a changed percentile reading or a changed input turns them red, whatever the
     /// code is called and wherever it lives.
     ///
-    /// The forecasts are asked of the forecast service as the product builds it, over a database of the
+    /// The forecasts are asked of the forecast service and the how-many simulation as the product builds them, over a database of the
     /// scenario's own, with no web host. The runs are few on purpose: with many runs, neighbouring results are
     /// mostly equal, and a percentile read one run too early or too late would go unseen.
     /// </summary>
