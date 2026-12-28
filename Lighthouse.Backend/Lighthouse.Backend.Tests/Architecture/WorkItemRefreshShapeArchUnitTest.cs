@@ -74,7 +74,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "API/PortfolioMetricsController.cs",
             "API/UpperUnitCollectionEndpoints.cs",
             "API/TeamMetricsController.cs",
-            "Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs",
             "Modules/Refinement/Application/RefinementViewQuery.cs",
             "Platform/DemoData/DemoDataService.cs",
         ];

@@ -204,6 +204,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
                 .AddSingleton(EveryItemIsBlocked())
                 .AddSingleton(Mock.Of<IConnectionReader>())
                 .AddSingleton(Mock.Of<IBackdatedBlockedSpells>())
+                .AddScoped<DemoBlockedHistory>()
                 .AddScoped<IBlockedCountSnapshotRepository, BlockedCountSnapshotRepository>()
                 .AddScoped<IPercentilesOverTimeSnapshotRepository, PercentilesOverTimeSnapshotRepository>()
                 .AddScoped<IProcessBehaviorSnapshotRepository, ProcessBehaviorSnapshotRepository>()

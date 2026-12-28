@@ -7,7 +7,6 @@ using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Background;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
-using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -27,8 +26,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
     /// Shared harness for the portfolio blocked-history acceptance suite, the portfolio twin of
     /// <see cref="BlockedItemsAcceptanceTest"/>. Scenarios reach the system through the real ASP.NET host
     /// on real SQLite (<see cref="WebApplicationFactory{TEntryPoint}"/>), via the portfolio metrics reads,
-    /// the portfolio refresh (<see cref="IUpperUnitRefresh.UpdateFeaturesForPortfolio"/>) and the
-    /// domain-event dispatcher (<see cref="IDomainEventDispatcher"/>). Only the licence check
+    /// and the portfolio refresh (<see cref="IUpperUnitRefresh.UpdateFeaturesForPortfolio"/>). Only the licence check
     /// (<see cref="ILicenseService"/>) and the work-tracking connector are faked. SQLite rather than EF
     /// InMemory, because InMemory does not enforce foreign keys and the foreign-key assertions would pass
     /// on broken code too.
@@ -422,12 +420,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             await upperUnitRefresh.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
         }
 
-        protected async Task DispatchUnitItemsRefreshed(int portfolioId)
-        {
-            var dispatcher = Factory.Services.GetRequiredService<IDomainEventDispatcher>();
-            await dispatcher.PublishAsync(new UnitItemsRefreshed(portfolioId));
-        }
-
         protected static Feature ConnectorFeature(string referenceId, string state, StateCategories stateCategory = StateCategories.Doing, DateTime? startedDate = null)
         {
             return new Feature
@@ -461,56 +453,12 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             return (response.StatusCode, await response.Content.ReadAsStringAsync());
         }
 
-        protected async Task<(HttpStatusCode Status, string Body)> GetPortfolioBlockedCountHistory(int portfolioId, DateOnly startDate, DateOnly endDate)
-        {
-            Client.AsPortfolioAdmin(portfolioId);
-            var response = await Client.GetAsync($"/api/latest/portfolios/{portfolioId}/metrics/blockedCountHistory?startDate={startDate:yyyy-MM-dd}&endDate={endDate:yyyy-MM-dd}");
-            return (response.StatusCode, await response.Content.ReadAsStringAsync());
-        }
-
         protected async Task<(HttpStatusCode Status, string Body)> GetTeamWip(int teamId, DateTime asOfDate)
         {
             Client.AsTeamAdmin(teamId);
             var response = await Client.GetAsync($"/api/latest/teams/{teamId}/metrics/wip?asOfDate={asOfDate:yyyy-MM-dd}");
             return (response.StatusCode, await response.Content.ReadAsStringAsync());
         }
-
-        protected async Task<(HttpStatusCode Status, string Body)> GetTeamBlockedItemsAtDate(int teamId, DateOnly date)
-        {
-            Client.AsTeamAdmin(teamId);
-            var response = await Client.GetAsync($"/api/latest/teams/{teamId}/metrics/blockedItemsAtDate?date={date:yyyy-MM-dd}");
-            return (response.StatusCode, await response.Content.ReadAsStringAsync());
-        }
-
-        // --- Read-side row assertions (rows, never absence-of-throw: the dispatcher swallows handler errors) ---
-
-        protected List<FeatureBlockedTransition> ReadFeatureSpells(int portfolioId)
-        {
-            using var scope = Factory.Services.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            return context.FeatureBlockedTransitions
-                .Where(t => t.PortfolioId == portfolioId)
-                .OrderBy(t => t.EnteredAt)
-                .ToList();
-        }
-
-        protected List<WorkItemBlockedTransition> ReadAllWorkItemSpells()
-        {
-            using var scope = Factory.Services.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            return context.WorkItemBlockedTransitions.ToList();
-        }
-
-        protected List<BlockedCountSnapshot> ReadBlockedCountSnapshots(int ownerId, OwnerType ownerType)
-        {
-            using var scope = Factory.Services.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            return context.BlockedCountSnapshots
-                .Where(s => s.OwnerId == ownerId && s.OwnerType == ownerType)
-                .OrderBy(s => s.RecordedAt)
-                .ToList();
-        }
-
         // --- JSON assertion helpers ---
 
         protected static JsonElement ItemByReference(string body, string referenceId)
