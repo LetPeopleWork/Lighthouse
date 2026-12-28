@@ -287,7 +287,7 @@ covers the whole loop.
 | Source rules with their own folder root, such as `CategoryListOwnershipGuardTest`, `DependencySingleDecisionArchUnitTest`, `CalendarDayAnchorSeamArchUnitTest`, `FastWithManyFeaturesArchUnitTest`, `OverTimeReconstructionSeamArchUnitTest` and `JiraRouteLiteralsTest` | They scan only the backend folder and stay green. A3 checks each. |
 | `CalendarDayAnchorSeamArchUnitTest` finds snapshot tables through the context's properties | A later module-owned snapshot table is invisible to it. It reads the EF model instead (A2b). |
 | `test-path-classifier.sh` holds old `Models/` paths as text; the classifier knows only two project files | Its tests stay green with an outdated classifier, and a package change in the new project skips the connector tests |
-| Lockfile, `BannedSymbols.txt` and version for the new project | The CI restore fails, or a banned call is allowed in it |
+| Lockfile and `BannedSymbols.txt` for the new project | The CI restore fails (see DV1), or a banned call is allowed in it |
 | Stryker configuration and the mutation command | Changes in `Models` are no longer mutated |
 | `Dockerfile`, the CI build action, `Create-Migration.ps1`, `Start-DevServer.ps1`, `e2e-throwaway.sh`, the examine scripts | They keep working, but carry a build order nobody needs. It is removed in A4. |
 
@@ -338,8 +338,9 @@ longer depend on one assembly. X1 still leaves that to the maintainer.
   (`ConnectionMappingFirstWriteRaceTest`, `ConnectionMappingEditTest`, `CopyMappingTest`). How a refused save is reported
   differs by database, so A2b adds one Postgres row for each, green before the change. No host test is added.
 - **Test edits:** 123 test files set up the context's options themselves. A2a gives them one shared helper as a purely
-  mechanical commit, so A2b changes one place. Whether the rule "improve the tests you
-  touch" applies to all 123 files is open (Q4).
+  mechanical commit, so A2b changes one place. The rule "improve the tests you touch"
+  does not apply to that commit; it applies to the classes A2b and A3 really change (confirmed by the maintainer,
+  2026-12-28).
 - **Mutation:** per feature on the changed production code, after A4, on the frozen feature code and before the nwdes feature closes; none for the pure move.
 
 ## Wave: DESIGN / [REF] Outline for feature B (Reports)
@@ -357,8 +358,53 @@ Reports              backend (all other modules, API, start-up) --> Reports
 `Contracts` may name only `Models` and other `Contracts` (rule R-C2), so they can sit between the two. B's design
 checks this with the compiler in the same way. DD2 and DD3 already let a module in another assembly bring its tables.
 
-## Wave: DESIGN / [REF] Open question
+## Wave: DEVOPS / [REF] Decisions (feature A, 2026-12-28)
 
-| Id | Question | Owner | Proposal |
-|---|---|---|---|
-| Q4 | A2a changes one line of set-up in up to 123 test files. Must each of them also be improved, as "improve the tests you touch" says? | Maintainer | No, not for this mechanical commit. The rule holds for the classes A2b and A3 really change. |
+| Id | Decision | Why |
+|---|---|---|
+| DV1 | `Lighthouse.Persistence` and both migration projects declare the same `RuntimeIdentifiers` and `PublishSingleFile` as the backend, and their lockfiles are renewed in A4. | They become part of what is published. Without this, the Windows and macOS publishes **fail in CI and only there**, because CI restores in locked mode (`NU1004`). Tried both ways in the throwaway copy. |
+| DV2 | A4's local gate includes the three publish commands of `.github/actions/build-backend/action.yml` with `CI=true`, in a clean copy. | A normal local build cannot show the failure of DV1. |
+| DV3 | The path classifier learns the new folder in A4: the `Models` rules for Jira and for all connectors, and the new project file. Its own test gets the new paths. The backend rule already matches the new folder. | Otherwise connector tests are silently skipped. |
+| DV4 | A4 is pushed on its own, not together with other work. | It changes the solution and project files, so CI runs every live connector suite once. A tracker that is down would then be easy to tell apart from the move. |
+| DV5 | The order-only build steps go in A4: the two migration builds in the `Dockerfile`, and the same steps in `Create-Migration.ps1`, `Start-DevServer.ps1`, `e2e-throwaway.sh` and the examine scripts. The post-build copies and the `Lighthouse.Backend/Migrations/*.dll` line in `.gitignore` go too. | P3. |
+| DV6 | The mutation command names the project to mutate, `Lighthouse.Backend.csproj` today. Changes in `Models` or `Data` need `Lighthouse.Persistence.csproj`. `/mutation-testing` says so, in A4. | A run against the wrong project finds nothing to mutate. |
+| DV7 | No new environment, secret, setting, alert or service target. | The deployed application is the same, in one more file inside the same package. |
+
+### Tried in CI's own way (throwaway copy, 2026-12-28)
+
+| Publish | Result |
+|---|---|
+| win-x64 single file, locked restore | Builds. Not started, for lack of a Windows machine. |
+| osx-arm64, locked restore | Builds. Not started. |
+| The Dockerfile's restore and publish settings | Builds; `Lighthouse.Persistence.dll` lies beside `Lighthouse.dll`. The image itself was not built. |
+
+### Before the go or no-go (A5)
+
+All of these on the A4 commit or a later one on `main`:
+
+| Check | Where |
+|---|---|
+| Backend tests, live connectors, Sonar, SBOM | `backend`, `sonar-gates`, `sbom` |
+| Upgrade and use on SQLite and Postgres, and with sign-in | `verifysqlite`, `verifypostgres`, `verifyauth` |
+| Standalone on Linux, Windows and macOS | `package-linux-standalone`, `verifywindows`, `verifymacos`. A skipped macOS job does not count as green. |
+| Docker image starts | `docker` |
+| Helm | By hand in a local cluster, with `image.tag` set to the image CI built from `main`. The pod runs that tag and becomes ready. No tenant is used for this. |
+| The list of third-party packages is the same as before | Compare the backend SBOM of the A4 run with the one before it |
+
+### Going back
+
+- **No database step.** The model does not change, so an instance can move between a version with A4 and one without it
+  in both directions.
+- **How:** revert the A4 commits, renew the lockfiles, move back files added since, run the full gates, push.
+- **When at once, without waiting for A5:** an upgrade, a Standalone or the Docker image fails because of the move and
+  the fix is not clear quickly.
+- **A release in between** is allowed once the CI rows above are green. If one is planned before that, A4 waits for it.
+
+### Usage data
+
+N/A, because users see no change and there is no feature whose use could be counted.
+
+### Measuring (D7)
+
+A1's script runs alone on an idle machine and takes the shared heavy-run lock for the architecture tests and Stryker.
+It writes its table to this folder. No measuring is added to CI.
