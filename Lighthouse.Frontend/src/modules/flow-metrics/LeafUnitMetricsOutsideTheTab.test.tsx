@@ -235,7 +235,13 @@ const theServerAnswers = (
 						serviceLevelExpectationProbability: 85,
 						serviceLevelExpectationRange: 5,
 					}
-				: { id, name: "Checkout", features: [], involvedTeams: [] };
+				: {
+						id,
+						name: "Checkout",
+						featureWip: 3,
+						features: [],
+						involvedTeams: [],
+					};
 		};
 		return {
 			data: await answered(),
@@ -312,6 +318,7 @@ describe("SLE risk and Features in progress outside the Metrics tab", () => {
 
 		await says("SleRiskTile", "sle-risk-count", "2");
 		await says("FeaturesWorkedOnTile", "features-worked-on-count", "6");
+		await says("FeaturesWorkedOnTile", "features-worked-on-limit", "Limit: 3");
 		expect(questionsAbout("sleRisk")).toHaveLength(1);
 		expect(questionsAbout("featuresInProgress")).toHaveLength(1);
 		expect(
@@ -536,8 +543,8 @@ describe("The aging chart and the WIP tile outside the Metrics tab", () => {
 });
 
 describe("The forecast view and the backtest of a leaf unit", () => {
-	const aLeafUnit = () =>
-		Object.assign(new Team(), { id: 7, name: "Checkout", workItemTypes: [] });
+	const aLeafUnit = (id = 7) =>
+		Object.assign(new Team(), { id, name: "Checkout", workItemTypes: [] });
 	const BACKTEST = {
 		startDate: new Date(2026, 8, 1),
 		endDate: new Date(2026, 8, 30),
@@ -577,22 +584,22 @@ describe("The forecast view and the backtest of a leaf unit", () => {
 			};
 		});
 
-	const shownAlone = (page: ReactElement) =>
-		render(
-			<QueryClientProvider client={queryClient}>
-				<ThemeProvider theme={lightTheme}>
-					<MemoryRouter>
-						<SnackbarErrorHandler>
-							<LocalizationProvider dateAdapter={AdapterDayjs}>
-								<ApiServiceContext.Provider value={getApiServices()}>
-									{page}
-								</ApiServiceContext.Provider>
-							</LocalizationProvider>
-						</SnackbarErrorHandler>
-					</MemoryRouter>
-				</ThemeProvider>
-			</QueryClientProvider>,
-		);
+	const alone = (page: ReactElement) => (
+		<QueryClientProvider client={queryClient}>
+			<ThemeProvider theme={lightTheme}>
+				<MemoryRouter>
+					<SnackbarErrorHandler>
+						<LocalizationProvider dateAdapter={AdapterDayjs}>
+							<ApiServiceContext.Provider value={getApiServices()}>
+								{page}
+							</ApiServiceContext.Provider>
+						</LocalizationProvider>
+					</SnackbarErrorHandler>
+				</MemoryRouter>
+			</ThemeProvider>
+		</QueryClientProvider>
+	);
+	const shownAlone = (page: ReactElement) => render(alone(page));
 
 	const theBacktest = (filtered = false) => {
 		const nothing = () => {};
@@ -638,6 +645,29 @@ describe("The forecast view and the backtest of a leaf unit", () => {
 		expect(metricsAddressesAsked()).toEqual([]);
 		await getApiServices().teamMetricsService.getForecastInputCandidates(7);
 		expect(metricsAddressesAsked()).toHaveLength(1);
+	});
+
+	it("never offers the quick picks of an earlier unit while those of the next one are on their way", async () => {
+		theForecastServerAnswers((question) =>
+			question.variables.number === 8
+				? new Promise(() => {})
+				: Promise.resolve(),
+		);
+		const { rerender } = shownAlone(<TeamForecastView team={aLeafUnit()} />);
+		await vi.waitFor(() =>
+			expect(screen.getByTestId("candidates").textContent).toContain(
+				"Pay by invoice=3",
+			),
+		);
+
+		rerender(alone(<TeamForecastView team={aLeafUnit(8)} />));
+
+		await vi.waitFor(() =>
+			expect(
+				questionsAbout("forecastInputCandidates").at(-1)?.variables.number,
+			).toBe(8),
+		);
+		expect(screen.getByTestId("candidates").textContent).toBe("none");
 	});
 
 	it("offers no quick picks and says nothing when the candidates cannot be loaded", async () => {

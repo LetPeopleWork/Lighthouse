@@ -2293,6 +2293,36 @@ None.
 
 None.
 
+##### Covers
+
+P5
+
+```text
+A reader goes from the forecast view of one leaf unit to that of another while the forecast inputs of the second are on their way
+```
+
+```text
+The form is offered no quick picks until those of the second unit are there
+```
+
+```text
+The quick picks of one unit never appear under another
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/LeafUnitMetricsOutsideTheTab\.test\.tsx
+
+never offers the quick picks of an earlier unit while those of the next one are on their way
+
+None.
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

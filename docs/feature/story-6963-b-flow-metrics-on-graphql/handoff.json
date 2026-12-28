@@ -1013,6 +1013,19 @@
 "expected": "F544",
 "stimulus": "F543",
 "user_result": "F545"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "never offers the quick picks of an earlier unit while those of the next one are on their way",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F551",
+"stimulus": "F550",
+"user_result": "F552"
 }
 ]
 },
@@ -1020,7 +1033,7 @@
 "C": 1,
 "D": 4,
 "E": 17,
-"F": 549,
+"F": 552,
 "K": 6,
 "L": 2,
 "P": 11,
@@ -3663,6 +3676,9 @@
 "F548": "The two new unit fields are guarded",
 "F549": "the field is guarded but not added to the listed guarded fields the architecture test reads",
 "F55": "[UnitRead] refuses before existence; FlowMetricsOfRange.Of refuses an inverted range; a blank state is refused at the field.",
+"F550": "A reader goes from the forecast view of one leaf unit to that of another while the forecast inputs of the second are on their way",
+"F551": "The form is offered no quick picks until those of the second unit are there",
+"F552": "The quick picks of one unit never appear under another",
 "F56": "every new read",
 "F57": "Admitted unit and range reach an existing calculation through MeasuredUnits.",
 "F58": "Query.unit -> flowMetrics / flowMetricsOn / Unit field -> read -> hook -> widget on the Metrics tab and outside it.",
