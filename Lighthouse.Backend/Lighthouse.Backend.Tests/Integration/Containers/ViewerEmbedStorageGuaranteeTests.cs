@@ -196,6 +196,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-viewer-embed-{Guid.NewGuid():N}.db");
             try
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 await using var provider = BuildProvider(options =>
                     options.UseSqlite(
                         $"Data Source={databaseFile};Pooling=False",
@@ -214,7 +215,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private async Task<T> WithPostgresAsync<T>(Func<LighthouseAppContext, Task<T>> probe)
         {
-            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
             await using var provider = BuildProvider(options =>
                 options.UseNpgsql(
                     connectionString,
@@ -227,7 +228,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await context.Database.MigrateAsync();
 
             return await probe(context);
         }

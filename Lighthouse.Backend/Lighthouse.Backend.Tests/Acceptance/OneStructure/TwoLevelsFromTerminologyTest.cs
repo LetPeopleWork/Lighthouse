@@ -295,13 +295,14 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
             if (database == Database.Sqlite)
             {
                 var file = Path.Combine(Path.GetTempPath(), $"lighthouse-levels-{Guid.NewGuid():N}.db");
-                return await Installation.Migrated(database,
+                TestDatabaseTemplate.CopyTo(file);
+                return Installation.On(database,
                     options => options.UseSqlite($"Data Source={file};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")),
                     () => File.Delete(file));
             }
 
-            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
-            return await Installation.Migrated(database,
+            var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
+            return Installation.On(database,
                 options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")),
                 () => { });
         }
@@ -330,7 +331,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
 
             public ServiceProvider Services { get; }
 
-            public static async Task<Installation> Migrated(Database database, Action<DbContextOptionsBuilder> useDatabase, Action removeTheDatabase)
+            public static Installation On(Database database, Action<DbContextOptionsBuilder> useDatabase, Action removeTheDatabase)
             {
                 var services = new ServiceCollection();
                 services.AddLogging();
@@ -347,13 +348,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
                 services.AddOrganisationStructure();
                 services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
 
-                var provider = services.BuildServiceProvider();
-                using (var scope = provider.CreateScope())
-                {
-                    await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database.MigrateAsync();
-                }
-
-                return new Installation(database, provider, removeTheDatabase);
+                return new Installation(database, services.BuildServiceProvider(), removeTheDatabase);
             }
 
             public async ValueTask DisposeAsync()

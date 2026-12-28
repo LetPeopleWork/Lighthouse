@@ -25,8 +25,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-blocked-count-snapshot-{Guid.NewGuid():N}.db");
             try
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 await using var provider = BuildSqliteProvider($"Data Source={databaseFile};Pooling=False");
-                await MigrateAsync(provider);
+                await AssertNoMigrationIsPendingAsync(provider);
                 await AssertTableRoundTripsAsync(provider);
             }
             finally
@@ -41,8 +42,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Migration_OnPostgres_PersistsBlockedCountSnapshotTable()
         {
-            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewEmptyDatabaseAsync());
-            await MigrateAsync(provider);
+            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewMigratedDatabaseAsync());
+            await AssertNoMigrationIsPendingAsync(provider);
             await AssertTableRoundTripsAsync(provider);
         }
 
@@ -52,8 +53,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-blocked-count-snapshot-unique-{Guid.NewGuid():N}.db");
             try
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 await using var provider = BuildSqliteProvider($"Data Source={databaseFile};Pooling=False");
-                await MigrateAsync(provider);
+                await AssertNoMigrationIsPendingAsync(provider);
 
                 using var scope = provider.CreateScope();
                 var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
@@ -97,12 +99,10 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             }
         }
 
-        private static async Task MigrateAsync(ServiceProvider provider)
+        private static async Task AssertNoMigrationIsPendingAsync(ServiceProvider provider)
         {
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await context.Database.MigrateAsync();
-
             var pending = await context.Database.GetPendingMigrationsAsync();
             Assert.That(pending, Is.Empty,
                 "the generated AddBlockedCountSnapshot migration must apply cleanly on a real provider");

@@ -180,18 +180,18 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             if (database == Database.Sqlite)
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 provider = BuildProvider(statements, options => options.UseSqlite($"Data Source={databaseFile};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
             }
             else
             {
-                var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
+                var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
                 provider = BuildProvider(statements, options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
             }
 
             using (var scope = provider.CreateScope())
             {
                 var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                await context.Database.MigrateAsync();
                 SeedSnapshots(context);
                 var workItemIds = await SeedBlockedTransitions(context);
                 SeedFeatures(context);

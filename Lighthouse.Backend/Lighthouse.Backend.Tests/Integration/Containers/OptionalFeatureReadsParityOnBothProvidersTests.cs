@@ -119,18 +119,18 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             if (database == Database.Sqlite)
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 provider = BuildProvider(statements, options => options.UseSqlite($"Data Source={databaseFile};Pooling=False", DatabaseConfigurator.ConfigureSqlite));
             }
             else
             {
-                var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
+                var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
                 provider = BuildProvider(statements, options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
             }
 
             using (var scope = provider.CreateScope())
             {
                 var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                await context.Database.MigrateAsync();
                 context.OptionalFeatures.RemoveRange(context.OptionalFeatures);
                 context.OptionalFeatures.AddRange(
                     new OptionalFeature { Id = 0, Key = "dependency-view", Name = "Dependency view", Description = "Shows dependencies", Enabled = true },

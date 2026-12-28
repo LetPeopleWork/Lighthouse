@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private async Task<ServiceProvider> AFreshDatabase()
         {
-            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
 
             var services = new ServiceCollection();
             services.AddLogging();
@@ -76,9 +76,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
 
             var provider = services.BuildServiceProvider();
-
-            using var scope = provider.CreateScope();
-            await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database.MigrateAsync();
 
             return provider;
         }

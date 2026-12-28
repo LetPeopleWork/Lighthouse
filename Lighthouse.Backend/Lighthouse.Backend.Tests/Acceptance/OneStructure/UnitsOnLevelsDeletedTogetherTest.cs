@@ -55,9 +55,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
         private int connectionId;
 
         [OneTimeSetUp]
-        public async Task MigrateOnePostgresDatabase()
+        public async Task OpenOnePostgresDatabase()
         {
-            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
             queue = new QueueThatRunsAtOnce();
 
             var collection = new ServiceCollection();
@@ -71,7 +71,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
 
             using var scope = services.CreateScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await dbContext.Database.MigrateAsync();
             var jira = new WorkTrackingSystemConnection { Name = "letpeoplework.atlassian.net", WorkTrackingSystem = WorkTrackingSystems.Jira };
             dbContext.WorkTrackingSystemConnections.Add(jira);
             await dbContext.SaveChangesAsync();

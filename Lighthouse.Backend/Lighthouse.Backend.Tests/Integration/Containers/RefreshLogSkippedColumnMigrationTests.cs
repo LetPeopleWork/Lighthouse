@@ -28,6 +28,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-refreshlog-skipped-{Guid.NewGuid():N}.db");
             try
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 await using var provider = BuildSqliteProvider($"Data Source={databaseFile};Pooling=False");
 
                 await ThePreviousReleaseWritesAForecastRow(provider);
@@ -46,7 +47,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task On_Postgres_a_row_written_by_the_previous_release_reads_as_a_forecast_that_computed()
         {
-            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewEmptyDatabaseAsync());
+            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewMigratedDatabaseAsync());
 
             await ThePreviousReleaseWritesAForecastRow(provider);
 
@@ -57,7 +58,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await context.Database.MigrateAsync();
 
             var type = (int)RefreshType.Forecast;
             var mode = (int)SyncMode.Full;

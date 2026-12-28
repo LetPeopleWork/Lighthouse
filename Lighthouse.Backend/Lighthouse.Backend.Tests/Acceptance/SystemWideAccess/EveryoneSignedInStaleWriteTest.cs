@@ -94,8 +94,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 var databaseFile = Path.Combine(Path.GetTempPath(), $"everyone-signed-in-{Guid.NewGuid():N}.db");
                 try
                 {
+                    TestDatabaseTemplate.CopyTo(databaseFile);
                     await using var services = ThePortOn(options => options.UseSqlite($"Data Source={databaseFile};Pooling=False", DatabaseConfigurator.ConfigureSqlite));
-                    await MigratedWithThePeople(services);
+                    AddThePeople(services);
                     await body(services);
                 }
                 finally
@@ -106,9 +107,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 return;
             }
 
-            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
             await using var postgresServices = ThePortOn(options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
-            await MigratedWithThePeople(postgresServices);
+            AddThePeople(postgresServices);
             await body(postgresServices);
         }
 
@@ -123,11 +124,10 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             return services.BuildServiceProvider();
         }
 
-        private static async Task MigratedWithThePeople(ServiceProvider services)
+        private static void AddThePeople(ServiceProvider services)
         {
             using var scope = services.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await context.Database.MigrateAsync();
             ThePeopleAreKnown(context);
         }
     }

@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [SetUp]
         public async Task MoveTheInstanceToPostgres()
         {
-            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
 
             Client.Dispose();
             Factory = Factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
@@ -38,8 +38,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             Client = Factory.CreateClient().AsSystemAdmin();
 
             using var scope = Factory.Services.CreateScope();
-            await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database.MigrateAsync();
-
             foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
             {
                 await seeder.Seed();

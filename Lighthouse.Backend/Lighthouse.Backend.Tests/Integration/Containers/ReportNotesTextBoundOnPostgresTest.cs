@@ -22,10 +22,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         public async Task The_text_column_keeps_2000_characters_and_refuses_2001_on_PostgreSQL()
         {
             var postgresOptions = new DbContextOptionsBuilder<LighthouseAppContext>()
-                .UseNpgsql(await SharedPostgresContainer.NewEmptyDatabaseAsync(), npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres"))
+                .UseNpgsql(await SharedPostgresContainer.NewMigratedDatabaseAsync(), npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres"))
                 .Options;
             await using var context = ReportNoteRows.CreateContext(postgresOptions);
-            await context.Database.MigrateAsync();
             var report = await ReportNoteRows.SeedReport(context, (await ReportNoteRows.SeedTeam(context)).Id);
 
             await ReportNoteRows.InsertNote(context, report, new string('x', ReportNote.LongestText), null);

@@ -43,13 +43,13 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             try
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 // Opened here rather than inside the provider because Entity Framework closes only the
                 // connections it opened itself, never one it was handed. Left open, the file below cannot
                 // be deleted on Windows, while Linux deletes it and reports nothing.
                 using var connection = OpenProbeConnection(databaseFile);
 
                 await using var provider = BuildSqliteProvider(connection);
-                await MigrateAsync(provider);
                 await AssertCompareAndSwapAsync(provider);
             }
             finally
@@ -66,8 +66,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task CompareAndSwap_OnPostgres_MovesWhatItObserved_AndDeclinesWhatSomebodyElseRewrote()
         {
-            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewEmptyDatabaseAsync());
-            await MigrateAsync(provider);
+            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewMigratedDatabaseAsync());
             await AssertCompareAndSwapAsync(provider);
         }
 
@@ -176,13 +175,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             await context.SaveChangesAsync();
 
             return connection.Id;
-        }
-
-        private static async Task MigrateAsync(ServiceProvider provider)
-        {
-            using var scope = provider.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await context.Database.MigrateAsync();
         }
 
         // Built the way the product builds it: one connection, opened once, with the same journal mode and

@@ -297,17 +297,13 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             if (database == Database.Sqlite)
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 provider = BuildProvider(statements, options => options.UseSqlite($"Data Source={databaseFile};Pooling=False", DatabaseConfigurator.ConfigureSqlite));
             }
             else
             {
-                var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
+                var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
                 provider = BuildProvider(statements, options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
-            }
-
-            using (var scope = provider.CreateScope())
-            {
-                await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database.MigrateAsync();
             }
 
             return new Instance(provider, statements, databaseFile);

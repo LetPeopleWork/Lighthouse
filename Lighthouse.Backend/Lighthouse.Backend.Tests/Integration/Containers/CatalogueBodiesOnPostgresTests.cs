@@ -21,13 +21,14 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private WebApplicationFactory<Program>? hostOnSqlite;
         private WebApplicationFactory<Program>? hostOnPostgres;
+        private string connectionString = string.Empty;
 
         // The base class built its host in its own one-time set-up, which has run by now. The fixture keeps that
         // host for the base's per-test reset and builds one more, on a Postgres database, for the tests to use.
         [OneTimeSetUp]
         public async Task BuildTheHostOnPostgres()
         {
-            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
+            connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
 
             hostOnSqlite = Factory;
             hostOnPostgres = Factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
@@ -56,7 +57,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             using var scope = Factory.Services.CreateScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             await dbContext.Database.EnsureDeletedAsync();
-            await dbContext.Database.MigrateAsync();
+            await SharedPostgresContainer.CopyTheMigratedDatabaseToAsync(connectionString);
 
             foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
             {

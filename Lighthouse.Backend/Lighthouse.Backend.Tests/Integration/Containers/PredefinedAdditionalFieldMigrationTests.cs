@@ -30,8 +30,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-pf-5074-{Guid.NewGuid():N}.db");
             try
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 await using var provider = BuildSqliteProvider($"Data Source={databaseFile};Pooling=False");
-                await MigrateAsync(provider);
+                await AssertNoMigrationIsPendingAsync(provider);
                 await AssertIsPredefinedDefaultsToFalseAsync(provider);
             }
             finally
@@ -46,17 +47,15 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Migration_OnPostgres_PersistsColumnAndDefaultsToFalse()
         {
-            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewEmptyDatabaseAsync());
-            await MigrateAsync(provider);
+            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewMigratedDatabaseAsync());
+            await AssertNoMigrationIsPendingAsync(provider);
             await AssertIsPredefinedDefaultsToFalseAsync(provider);
         }
 
-        private static async Task MigrateAsync(ServiceProvider provider)
+        private static async Task AssertNoMigrationIsPendingAsync(ServiceProvider provider)
         {
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await context.Database.MigrateAsync();
-
             var pending = await context.Database.GetPendingMigrationsAsync();
             Assert.That(pending, Is.Empty, "the generated AddIsPredefinedToAdditionalFieldDefinition migration must apply cleanly on a real provider");
         }

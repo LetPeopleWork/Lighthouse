@@ -155,8 +155,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 var databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-lists-{Guid.NewGuid():N}.db");
                 try
                 {
+                    TestDatabaseTemplate.CopyTo(databaseFile);
                     await using var services = BuildProvider(options => options.UseSqlite($"Data Source={databaseFile};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
-                    await MigrateToTheLatestSchema(services);
                     await body(services);
                 }
                 finally
@@ -170,9 +170,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 return;
             }
 
-            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
             await using var postgresServices = BuildProvider(options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
-            await MigrateToTheLatestSchema(postgresServices);
             await body(postgresServices);
         }
 
@@ -183,12 +182,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             services.AddSingleton<ICryptoService, FakeCryptoService>();
             services.AddDbContext<LighthouseAppContext>(useDatabase);
             return services.BuildServiceProvider();
-        }
-
-        private static async Task MigrateToTheLatestSchema(ServiceProvider services)
-        {
-            using var scope = services.CreateScope();
-            await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database.MigrateAsync();
         }
 
         private static async Task<Owners> SeedATeamAndAPortfolio(ServiceProvider services, Shape shape)

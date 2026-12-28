@@ -29,6 +29,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-list-parity-{Guid.NewGuid():N}.db");
             try
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 await using var provider = BuildProvider(options =>
                     options.UseSqlite($"Data Source={databaseFile};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance, NewItemsTakeTheirHolder.Instance));
 
@@ -48,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task The_list_of_a_Portfolio_and_the_list_of_a_Team_read_each_Feature_as_the_plain_read_does_on_Postgres()
         {
-            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
             await using var provider = BuildProvider(options =>
                 options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance, NewItemsTakeTheirHolder.Instance));
 
@@ -63,11 +64,12 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-list-parity-{Guid.NewGuid():N}.db");
             try
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 await using var sqliteProvider = BuildProvider(options =>
                     options.UseSqlite($"Data Source={databaseFile};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance, NewItemsTakeTheirHolder.Instance));
                 var onSqlite = await TheListsAgainstThePlainRead(sqliteProvider);
 
-                var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
+                var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
                 await using var postgresProvider = BuildProvider(options =>
                     options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance, NewItemsTakeTheirHolder.Instance));
                 var onPostgres = await TheListsAgainstThePlainRead(postgresProvider);
@@ -116,7 +118,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await context.Database.MigrateAsync();
 
             var atlas = new Team { Name = "Atlas", StoredOn = AConnection("Atlas") };
             var borealis = new Team { Name = "Borealis", StoredOn = AConnection("Borealis") };
