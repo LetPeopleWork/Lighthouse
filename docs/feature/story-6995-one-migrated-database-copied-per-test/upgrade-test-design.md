@@ -107,10 +107,10 @@ N9 keeps the "colliding population" case, on both databases and through the real
 | Everything still names the same unit | General, N6 |
 | Two units created at once take new numbers | As on SQLite; **stays**, because two writers wait for each other differently on Postgres |
 | **ItemHolderUpgradeOnPostgresTests** | |
-| Item belongs to the lower number | N8 |
+| Item belongs to the lower number | N8, and the new row in `OrganisationStructureQueryTest` for how it reaches the reader |
 | **OneHolderPerItemTest** | |
 | Eight methods: first to refresh holds; stays and moves on; holder deleted; no access; leaves active Deliveries; two leaf units; no warning; any order (4 seeds) | **Stay unchanged** |
-| After the upgrade the item belongs to the lower number | N8. The feature list after an upgrade is no longer read through the service; the other eight methods read it |
+| After the upgrade the item belongs to the lower number | N8, and the new row in `OrganisationStructureQueryTest` for how it reaches the reader. The feature list after an upgrade is no longer read through the service; the other eight methods read it |
 | **RowsSayTheLevelOfTheirUnitTest** | |
 | Rows stored before the upgrade say the level | N7, now on Postgres too. `UnitTypeLossNotices` goes: empty in every real upgrade |
 | Rows written after the upgrade; one history row a day (4 cases) (2 methods) | **Stay unchanged** |
@@ -129,6 +129,44 @@ Count: 17 replaced (some in part), 3 dropped (additive only, legacy index, and t
 - **Settings that could only be made between two stops** (October's connection default, "own, but none", a broken dependency field). A third stop at 26.11.1.2 would bring back the first two for a few lines. Not recommended: these migrations have shipped.
 - **A working dependency field set between August and October.** A unit that set one between release 26.8.31.7 and the migration of October (`AddPortfoliosDependencyFieldDefault`) keeps its own setting; no check covers this step. The maintainer accepted this on 2026-12-28; no third stop is added.
 - **Precision of a failure.** One seed serves everything. A failing general rule names table, row and column, not the migration.
+
+### What is gone, by name
+
+Written after the removal, 2026-12-28. 23 test methods (37 cases with their rows) are gone, and three new ones joined. Every other test
+method of section 4 keeps its name, its steps and its checks. "General" is the rule of section 3, and N1 to N9 are its named checks. Both run
+on SQLite in `UpgradeFromAnOlderReleaseTest` and on Postgres in `UpgradeFromAnOlderReleaseOnPostgresTests`. What else is lost stands above.
+
+| Class | Removed name | Replaced by |
+|---|---|---|
+| `BlockedRuleSetMigrationTests` | `Migration_OnSqlite_BackfillsLegacyBlockedConfiguration_AndIsIdempotent` | N1 |
+|  | `Migration_OnPostgres_BackfillsLegacyBlockedConfiguration_AndIsIdempotent` | N1 |
+| `ConnectionDefaultsUpgradeMigrationTests` | `On_SQLite_owners_that_named_nothing_or_a_missing_field_follow_and_owners_keep_their_field` (7 cases) | N4; the case `PortfoliosDependencyField` is dropped |
+|  | `On_Postgres_owners_that_named_nothing_or_a_missing_field_follow_and_owners_keep_their_field` (7 cases) | N4; the case `PortfoliosDependencyField` is dropped |
+| `DeliveryMetricSnapshotDayKeyMigrationTests` | `ExistingRows_BackfillToTheirOriginalDay` (2 cases) | N3, General |
+|  | `Migration_IsAdditiveOnly_AndDropsNothing` | dropped |
+|  | `Migration_KeepsTheLegacyColumnAndIndex_OnSqlite` | dropped |
+|  | `CollidingRows_AbortTheMigrationWithADiagnosticNamingThem` (2 cases) | N9 |
+| `ParentSourcesUpgradeMigrationTests` | `On_SQLite_the_upgrade_lists_each_override_with_the_own_parent_and_going_down_keeps_the_old_columns` | N4; going down is dropped |
+|  | `On_Postgres_the_upgrade_lists_each_override_with_the_own_parent_and_going_down_keeps_the_old_columns` | N4; going down is dropped |
+| `FeatureWipUpgradeMigrationTests` | `On_Sqlite_the_upgrade_makes_every_Feature_WIP_at_least_1_and_switches_the_auto_adjust_off` | N5 |
+|  | `On_Postgres_the_upgrade_makes_every_Feature_WIP_at_least_1_and_switches_the_auto_adjust_off` | N5 |
+| `UnitsTableUpgradeTest` | `After_the_upgrade_every_Team_and_Portfolio_and_everything_that_named_one_still_names_the_same_unit` | General, N6 |
+|  | `A_Team_and_a_Portfolio_created_at_once_after_the_upgrade_take_two_numbers_no_row_ever_named` | N6, and `NewUnitNumbersTest.Two_units_created_at_once_on_two_levels_take_two_different_numbers` |
+|  | `On_an_installation_that_never_had_a_unit_the_first_Team_and_Portfolio_created_at_once_take_two_different_numbers` | The same test in `NewUnitNumbersTest`: it starts without units |
+| `UnitsTableUpgradeOnPostgresTests` | `After_the_upgrade_on_Postgres_every_Team_and_Portfolio_and_everything_that_named_one_still_names_the_same_unit` | General, N6 |
+|  | `A_Team_and_a_Portfolio_created_at_once_after_the_upgrade_on_Postgres_take_two_numbers_no_row_ever_named` | N6, and `NewUnitNumbersOnPostgresTests.Two_units_created_at_once_on_two_levels_take_two_different_numbers_on_Postgres` |
+| `ItemHolderUpgradeOnPostgresTests` | `After_the_upgrade_on_Postgres_an_item_two_upper_units_read_belongs_to_the_lower_number_and_leaves_the_others_active_Delivery` | N8, and the new row in `OrganisationStructureQueryTest` |
+| `OneHolderPerItemTest` | `After_the_upgrade_an_item_two_upper_units_read_belongs_to_the_lower_number_and_leaves_the_others_active_Delivery` | N8, and the new row in `OrganisationStructureQueryTest` |
+| `RowsSayTheLevelOfTheirUnitTest` | `Rows_stored_before_the_upgrade_say_the_level_of_their_unit_once_upgraded` | N7 |
+| `RolesAndReportsOnAnyLevelTest` | `Reports_stored_before_the_upgrade_name_their_owner_by_level_and_unit_once_upgraded` | N7 |
+|  | `Roles_stored_before_the_upgrade_name_their_unit_on_its_own_level_and_an_old_admin_role_reads_as_Admin` | N7, and `Admin_given_on_a_Program_is_stored_on_its_level_and_listed_as_Admin`; the role on level 3 is dropped |
+| `DefaultSizeGuessMigrationTest` | `AGuessThatAlreadyExistsTakesWhetherItsPortfolioGuessesTheSize` | dropped |
+
+The new row is `The_notes_name_every_item_the_upgrade_moved_with_the_unit_that_lost_it_its_holder_and_the_Deliveries_it_left`. N8 reads the
+table and `UpgradeNoteSourcesTest` reads the adapter, so without it no test noticed a query that leaves the moved items out.
+
+Two classes have a new name and keep their other tests by name: `BlockedRuleSetMigrationTests` is `BlockedRuleSetColumnTests` (2 tests) and
+`DeliveryMetricSnapshotDayKeyMigrationTests` is `DeliveryMetricSnapshotDayKeyTests` (3 tests).
 
 ## 5. Where it goes, how it runs, what it costs
 

@@ -173,6 +173,6 @@ async edges from what ArchUnitNET sees. Rows 6 to 9 are tests.
 | 4 | Connectors never use stored Features or the feature repository | `ConnectorsNeverUseStoredFeatures` |
 | 5 | Nothing but the owner types reads the old members | `NobodyReadsTheLegacyParentColumns` |
 | 6 | Fingerprint stable for legacy shapes, new forms never collide with them | `FetchFingerprintParentSourcesTest` (golden values); `FetchShapingPropertyGuardTest` records the registered property |
-| 7 | The migration keeps every parent and its text round-trips | `ParentSourcesUpgradeMigrationTests` and `ParentSourcesColumnConversionTests` on SQLite and Postgres, including `Down` |
+| 7 | The migration keeps every parent and its text round-trips | `UpgradeFromAnOlderReleaseTest` on SQLite and `UpgradeFromAnOlderReleaseOnPostgresTests`, which upgrade a filled older installation; `ParentSourcesColumnConversionTests` on both. Going back down is not tested |
 | 8 | Write-through and rollback limit | `ParentSourcesOwnerWriteThroughTest` and `ParentSourcesBridgeTest`: golden table list to legacy value, with literal expectations of what the list and the old column read for each shape (no test against the previous build) |
 | 9 | List rules | Table tests in `ParentSourcesTest`; `parentSources.test.ts` mirrors them for the frontend reducer (mutation-tested) |

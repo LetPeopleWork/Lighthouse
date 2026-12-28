@@ -107,6 +107,12 @@ a test that needs no table. `MigratingInATestGuardTest` names every other file t
 schema takes a copy, also when it is about what one migration made. Never replace the migrations by `EnsureCreated` there: a
 database built from the model misses the defaults, tables and rows that only the migrations make.
 
+**A migration that changes stored data.** A migration that changes, moves or drops stored data extends the general upgrade test in the
+same change; it gets no upgrade test of its own. Edit two files in `Lighthouse.Backend.Tests/Data/`: `InstallationOfAnOlderRelease.cs`
+gets rows the migration touches, and a line for each stored value it changes on purpose; `ChecksAfterTheUpgrade.cs` gets a check for each
+new column or table it fills. Add a stop at a later release only when the newest stop cannot hold the data.
+`MigrationsThatChangeDataExtendTheUpgradeTest` fails until that is done and says what to edit.
+
 ### 5. Use a fake clock, never the ambient clock
 
 **Finding.** A reading rather than a timing: a test that asks the real clock for today passes on most hours and fails on the one where
