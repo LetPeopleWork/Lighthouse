@@ -1768,6 +1768,22 @@ Extend
 The sentence on the demo data names DemoBlockedHistory beside its handler.
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/Policies\/ReactionsFollowTheLevelOfTheirUnitTest\.cs
+
+Extend
+
+```text
+Wires the handlers itself, so it registers DemoBlockedHistory, which the handler now takes.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsPatternRoles\.cs
+
+Extend
+
+```text
+Declares the role of the pattern in ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest, which now covers FlowMetrics.Application.
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
 
 #### Verification
