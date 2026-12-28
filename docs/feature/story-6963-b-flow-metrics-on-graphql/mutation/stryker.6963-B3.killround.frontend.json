@@ -1,0 +1,43 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6963-B3.killround.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 4,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": false,
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/components/Common/WorkItemsDialog/WorkItemsDialog.tsx:124-129",
+		"src/modules/flow-metrics/charts/featuresWorkedOn/useFeaturesWorkedOnTile.tsx",
+		"src/modules/flow-metrics/charts/forecast/useForecastReads.ts",
+		"src/modules/flow-metrics/charts/sleRisk/useSleRiskTile.tsx"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6963-B3-killround-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6963-B3"
+}
