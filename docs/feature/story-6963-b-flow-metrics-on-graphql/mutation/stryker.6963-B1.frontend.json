@@ -1,0 +1,82 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.6963-B1.mutation.ts"
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "concurrency": 4,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "incremental": true,
+  "disableTypeChecks": false,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "incrementalFile": "reports/mutation/stryker-incremental-6963-B1.json",
+  "mutate": [
+    "src/components/Common/Charts/BlockedItemsOverTimeChart.tsx:4-4",
+    "src/components/Common/Charts/BlockedItemsOverTimeChart.tsx:14-15",
+    "src/components/Common/Charts/BlockedItemsOverTimeChart.tsx:23-23",
+    "src/components/Common/Charts/BlockedItemsOverTimeChart.tsx:26-26",
+    "src/components/Common/Charts/BlockedItemsOverTimeChart.tsx:35-36",
+    "src/components/Common/Charts/BlockedItemsOverTimeChart.tsx:73-76",
+    "src/modules/flow-metrics/charts/answerBeside.ts:7-13",
+    "src/modules/flow-metrics/charts/answerBeside.ts:20-20",
+    "src/modules/flow-metrics/charts/answerBeside.ts:22-22",
+    "src/modules/flow-metrics/charts/blocked/useBlockedCharts.tsx",
+    "src/modules/flow-metrics/charts/chartUnit.ts:3-3",
+    "src/modules/flow-metrics/charts/chartUnit.ts:22-27",
+    "src/modules/flow-metrics/charts/cycleTimes/useChosenCycleTime.ts:7-7",
+    "src/modules/flow-metrics/charts/cycleTimes/useChosenCycleTime.ts:50-50",
+    "src/modules/flow-metrics/charts/flowEfficiency/useFlowEfficiencyTile.tsx",
+    "src/modules/flow-metrics/charts/timePerState/useTimePerState.ts",
+    "src/modules/flow-metrics/charts/timePerState/useTimePerStateChart.tsx",
+    "src/modules/flow-metrics/charts/useChartUnit.ts:7-7",
+    "src/modules/flow-metrics/charts/useChartUnit.ts:47-51",
+    "src/modules/flow-metrics/charts/useChartUnit.ts:88-92",
+    "src/modules/flow-metrics/charts/useScopeChoice.ts",
+    "src/modules/flow-metrics/charts/whereTimeGoes.tsx",
+    "src/modules/flow-metrics/dashboard/movedWidgets.ts:19-24",
+    "src/modules/flow-metrics/dashboard/movedWidgets.ts:37-40",
+    "src/modules/flow-metrics/dashboard/movedWidgets.ts:69-72",
+    "src/modules/flow-metrics/dashboard/movedWidgets.ts:188-203",
+    "src/modules/flow-metrics/dashboard/useMetricsData.ts:103-104",
+    "src/modules/flow-metrics/dashboard/useMetricsData.ts:287-287",
+    "src/modules/flow-metrics/reads/blockedRead.ts",
+    "src/modules/flow-metrics/reads/flowEfficiencyRead.ts",
+    "src/modules/flow-metrics/reads/metricRead.ts:19-24",
+    "src/modules/flow-metrics/reads/timePerStateRead.ts",
+    "src/modules/flow-metrics/reads/useMetricRead.ts:6-22",
+    "src/modules/flow-metrics/reads/useMetricRead.ts:31-31",
+    "src/pages/Common/MetricsView/BaseMetricsView.tsx:2-2",
+    "src/pages/Common/MetricsView/BaseMetricsView.tsx:20-20",
+    "src/pages/Common/MetricsView/BaseMetricsView.tsx:49-49",
+    "src/pages/Common/MetricsView/BaseMetricsView.tsx:233-236",
+    "src/pages/Common/MetricsView/categoryMetadata.ts:217-220",
+    "src/pages/Common/MetricsView/widgetFooters.ts:8-8",
+    "src/pages/Common/MetricsView/widgetFooters.ts:68-68",
+    "src/pages/Common/MetricsView/widgetNodes.tsx:85-85"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-6963-B1-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-6963-B1"
+}

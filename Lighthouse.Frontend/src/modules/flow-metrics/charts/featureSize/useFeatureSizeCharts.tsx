@@ -1,5 +1,4 @@
 import FeatureSizeScatterPlotChart from "../../../../components/Common/Charts/FeatureSizeScatterPlotChart";
-import type { IFeature } from "../../../../models/Feature";
 import type { IPercentileValue } from "../../../../models/PercentileValue";
 import FeatureSizePercentilesWidget from "../../../../pages/Common/MetricsView/FeatureSizePercentilesWidget";
 import { computeFeatureSizeRag } from "../../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
@@ -8,6 +7,7 @@ import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
 import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { sizeAgainstEstimateRead } from "../../reads/estimationRead";
 import { featureSizesRead } from "../../reads/featureSizesRead";
+import type { FeatureRow } from "../../reads/flowItemFields";
 import type { DayRange } from "../../reads/metricRead";
 import { useMetricRead } from "../../reads/useMetricRead";
 import { type ChartUnit, hasSizedItems, ownerKindOf } from "../chartUnit";
@@ -23,15 +23,15 @@ export const featureSizeChartReads = (unit: Pick<ChartUnit, "level">) =>
 
 /** What stands in while no answer has come yet. */
 const NO_SIZES: {
-	readonly features: IFeature[];
+	readonly features: FeatureRow[];
 	readonly percentiles: IPercentileValue[];
 	readonly hiddenCount: number;
 } = { features: [], percentiles: [], hiddenCount: 0 };
 
 /** Only the Features still to be finished are rated against the percentiles. */
 const ratingOf = (
-	features: readonly IFeature[],
-	percentiles: Parameters<typeof computeFeatureSizeRag>[0],
+	features: readonly FeatureRow[],
+	percentiles: IPercentileValue[],
 	terms: RagTerms,
 ) =>
 	computeFeatureSizeRag(

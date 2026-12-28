@@ -100,6 +100,18 @@ describe("The unit of a chart that stands alone", () => {
 		},
 	);
 
+	it.each<[string, string | null, boolean]>([
+		["a rule with a condition", withFilter.forecastFilterRuleSetJson, true],
+		["a rule without conditions", JSON.stringify({ conditions: [] }), false],
+		["no rule", null, false],
+	])("knows whether blocked work is set up: %s", async (_, rule, isSetUp) => {
+		const unit = readTheUnit({ blockedRuleSetJson: rule });
+
+		await actAndSettle(() => unitAnswer.resolve(entity));
+
+		expect(unit.current.unit?.hasBlockedConfig).toBe(isSetUp);
+	});
+
 	it("knows the Cycle Times of its own that a reader may choose", async () => {
 		const cycleTimeDefinitions = [{ id: 4, name: "To Review" }];
 		const unit = readTheUnit({ cycleTimeDefinitions });

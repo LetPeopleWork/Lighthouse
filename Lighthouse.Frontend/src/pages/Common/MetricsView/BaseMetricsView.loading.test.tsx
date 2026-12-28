@@ -853,12 +853,6 @@ describe("charts that appear only once their data says to show them", () => {
 	const isFramed = (widgetKey: string) =>
 		screen.queryByTestId(`widget-shell-${widgetKey}`) !== null;
 
-	it("Estimation vs. Cycle Time is not framed while its first answer is on its way", () => {
-		openTheDashboard("portfolio", "portfolio");
-
-		expect(isFramed("estimationVsCycleTime")).toBe(false);
-	});
-
 	it("Estimation vs. Cycle Time stays away once its answer says estimation is not set up", async () => {
 		openTheDashboard("portfolio", "portfolio");
 
@@ -953,9 +947,6 @@ describe("Feature Size on a Team's and a Portfolio's dashboard", () => {
 	const owners = ["team", "portfolio"] as const;
 	const isFramed = (widgetKey: string) =>
 		screen.queryByTestId(`widget-shell-${widgetKey}`) !== null;
-	const methodsAsked = () => held.calls.map((call) => call.method);
-	const theChartIsHanded = () =>
-		within(frameOf("featureSize")).getByTestId("feature-size-chart");
 
 	it.each(owners)(
 		"a %s's Feature Size is framed from the first render, under a lone spinner",
@@ -969,107 +960,6 @@ describe("Feature Size on a Team's and a Portfolio's dashboard", () => {
 			).toHaveLength(1);
 		},
 	);
-
-	it.each(owners)(
-		"a %s's Feature Size keeps its place, ready, and hands the chart an empty list when the window holds no Features",
-		async (owner) => {
-			openTheDashboard(owner, "portfolio");
-
-			await act(async () =>
-				held.answer(
-					{ method: "getAllFeaturesForSizeChart" },
-					{ items: [], hiddenCount: 0 },
-				),
-			);
-			await everythingHasLoaded();
-
-			expect(isFramed("featureSize")).toBe(true);
-			expect(statusOf("featureSize")).toBe("ready");
-			expect(theChartIsHanded()).toHaveAttribute("data-features-handed", "0");
-		},
-	);
-
-	it.each([
-		{ owner: "team", leftOut: "unknown" },
-		{ owner: "portfolio", leftOut: "0" },
-	] as const)(
-		"while a new window loads, the number of Features left out of a $owner's Feature Size is $leftOut",
-		async ({ owner, leftOut }) => {
-			openTheDashboard(owner, "portfolio");
-			await everythingHasLoaded();
-
-			theReaderPicks("Last 90 days");
-
-			expect(statusOf("featureSize")).toBe("loading");
-			expect(theChartIsHanded()).toHaveAttribute(
-				"data-left-out-handed",
-				leftOut,
-			);
-		},
-	);
-
-	it("a Team's Feature Size says it couldn't be loaded when its Features cannot be loaded", async () => {
-		openTheDashboard("team", "portfolio");
-
-		await act(async () => held.fail({ method: "getAllFeaturesForSizeChart" }));
-		await everythingHasLoaded();
-
-		expect(statusOf("featureSize")).toBe("error");
-		expect(
-			within(frameOf("featureSize")).getByText(COULD_NOT_LOAD_MESSAGE),
-		).toBeInTheDocument();
-		expect(
-			within(frameOf("featureSize")).queryByRole("progressbar"),
-		).not.toBeInTheDocument();
-	});
-
-	it("a Team's Feature Size plots the Features the Team itself answers with, and asks for its size percentiles", async () => {
-		openTheDashboard("team", "portfolio");
-		const { items: anyOwnersFeatures } = usualAnswer(
-			"getAllFeaturesForSizeChart",
-			LAST_30_DAYS,
-			[],
-		) as { items: { id: number; size: number }[] };
-		const theTeamsOwnFeatures = [
-			...anyOwnersFeatures,
-			{ ...anyOwnersFeatures[0], id: 99, size: 2 },
-		];
-
-		await act(async () =>
-			held.answer(
-				{ method: "getAllFeaturesForSizeChart" },
-				{ items: theTeamsOwnFeatures, hiddenCount: 0 },
-			),
-		);
-		await everythingHasLoaded();
-
-		expect(theChartIsHanded()).toHaveAttribute(
-			"data-features-handed",
-			String(theTeamsOwnFeatures.length),
-		);
-		const askedForFeatures = held.calls.filter(
-			(call) => call.method === "getAllFeaturesForSizeChart",
-		);
-		expect(askedForFeatures.length).toBeGreaterThan(0);
-		expect(askedForFeatures.map((call) => call.args[0])).toEqual(
-			askedForFeatures.map(() => team.id),
-		);
-		expect(methodsAsked()).toEqual(
-			expect.arrayContaining([
-				"getAllFeaturesForSizeChart",
-				"getFeatureSizePercentilesInfo",
-			]),
-		);
-	});
-
-	it("a Team's Feature Size is handed no estimate, so it offers no Estimation mode, and no estimate is ever asked of the Team", async () => {
-		openTheDashboard("team", "portfolio");
-
-		await everythingHasLoaded();
-
-		expect(theChartIsHanded()).toHaveAttribute("data-estimate-handed", "false");
-		expect(methodsAsked()).not.toContain("getFeatureSizeEstimation");
-	});
 
 	it("a Team's Feature Size explains that it counts only this Team's Work Items", () => {
 		openTheDashboard("team", "portfolio");
@@ -1310,22 +1200,6 @@ describe("Feature Size Percentiles on a Team's Flow Overview", () => {
 			),
 		).toBeInTheDocument();
 	});
-
-	it("on an upper unit explains itself in its own item words", () => {
-		openTheDashboard("portfolio", "flow-overview");
-
-		fireEvent.click(
-			within(frameOf("featureSizePercentiles")).getByTestId(
-				"widget-info-featureSizePercentiles",
-			),
-		);
-
-		expect(
-			screen.getByText(
-				/^Size distribution percentiles for completed Features with trend comparison to the previous period\.$/,
-			),
-		).toBeInTheDocument();
-	});
 });
 
 // Feature Size Percentiles offers its data as a table on both owners, the same Features
@@ -1409,17 +1283,6 @@ describe("Feature Size Percentiles' data, on a Team's and a Portfolio's Flow Ove
 	);
 
 	it.each(owners)(
-		"a %s's Feature Size Percentiles table is titled Closed Features, in the instance's words",
-		async (owner) => {
-			await openTheFlowOverviewAnsweredWith(owner, finishedAndOpenFeatures, {
-				features: "Epics",
-			});
-
-			expect(openTheTable()).toHaveAttribute("data-title", "Closed Epics");
-		},
-	);
-
-	it.each(owners)(
 		"a %s's Feature Size Percentiles table lists only the Features finished in the window, none still open",
 		async (owner) => {
 			await openTheFlowOverviewAnsweredWith(owner, finishedAndOpenFeatures);
@@ -1427,25 +1290,6 @@ describe("Feature Size Percentiles' data, on a Team's and a Portfolio's Flow Ove
 			expect(rowsOf(openTheTable()).sort()).toEqual(["OE-001 17", "OE-011 4"]);
 		},
 	);
-
-	it("a Portfolio's Feature Size Percentiles table leaves out a finished Feature sized by the Portfolio's default, as its percentiles do", async () => {
-		await openTheFlowOverviewAnsweredWith("portfolio", [
-			aFeature("OE-011", "Done", 4),
-			aFeature("OE-013", "Done", 0, true),
-		]);
-
-		expect(rowsOf(openTheTable())).toEqual(["OE-011 4"]);
-	});
-
-	// OE-001 holds 17 Work Items on the Portfolio; this Team's answer carries its part, 4.
-	it("a Team's Feature Size Percentiles table shows each Feature at the Team's own part of it", async () => {
-		await openTheFlowOverviewAnsweredWith("team", [
-			aFeature("OE-001", "Done", 4),
-			aFeature("OE-011", "Done", 4),
-		]);
-
-		expect(rowsOf(openTheTable()).sort()).toEqual(["OE-001 4", "OE-011 4"]);
-	});
 });
 
 describe("a team's aging chart while its Doing columns are on their way", () => {

@@ -2,13 +2,21 @@ import EstimationVsCycleTimeChart from "../../../../components/Common/Charts/Est
 import { computeEstimationVsCycleTimeRag } from "../../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
 import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
-import { estimateAgainstCycleTimeRead } from "../../reads/estimationRead";
+import {
+	type EstimateAgainstCycleTime,
+	estimateAgainstCycleTimeRead,
+} from "../../reads/estimationRead";
 import type { DayRange } from "../../reads/metricRead";
 import { useMetricRead } from "../../reads/useMetricRead";
 import { type ChartUnit, ownerKindOf } from "../chartUnit";
 import type { ChartView } from "../standAloneChart";
 
 export const estimationChartReads = [estimateAgainstCycleTimeRead] as const;
+
+const keepsEstimates = (
+	answer: EstimateAgainstCycleTime | null,
+): answer is EstimateAgainstCycleTime =>
+	answer !== null && answer.status !== "NotConfigured";
 
 export function useEstimationChart(
 	unit: ChartUnit,
@@ -26,7 +34,7 @@ export function useEstimationChart(
 	return {
 		status: fetchKeyStateOf([progress], true).status,
 		hasContentToDim: answer !== null,
-		body: answer && answer.status !== "NotConfigured" && (
+		body: keepsEstimates(answer) && (
 			<EstimationVsCycleTimeChart
 				data={answer}
 				workItemLookup={itemsById}
@@ -67,7 +75,5 @@ export function useIsEstimationChartPlaced(
 		range,
 		isWanted,
 	);
-	return (
-		progress.isError || (answer !== null && answer.status !== "NotConfigured")
-	);
+	return progress.isError || keepsEstimates(answer);
 }

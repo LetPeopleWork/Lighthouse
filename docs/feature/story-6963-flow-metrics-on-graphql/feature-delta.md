@@ -385,6 +385,7 @@ behaviour-free first commits of A2. The design of A2 is corrected before its tes
 | X19 | The history of the limits answers nothing (null) for the size of the items on a leaf unit, where REST answers an empty list | The decision that a metric a level does not have is null wins. The tab of a leaf unit never asks for it, so no reader sees a difference |
 | X20 | Only the share within the SLE over time refuses a horizon. The percentiles over time refuse nothing but a range that starts after its end | That is what REST does; the design assumed a refused horizon for both |
 | X21 | View Data of the process behaviour chart of the Feature size lists only the Features the chart draws, like the other five charts. Until now it listed all Features of the size chart, also open ones and ones without a size | The maintainer, 2026-12-28: "keep like this, makes sense". A wanted difference from REST; the size chart keeps its own list |
+| X22 | Time per state combines picked items and a named Cycle Time. Until now the picked items were ignored once a Cycle Time was chosen | The maintainer, 2026-12-28: "make it work properly". A wanted difference a user can see |
 
 **Corrections to the plan**
 

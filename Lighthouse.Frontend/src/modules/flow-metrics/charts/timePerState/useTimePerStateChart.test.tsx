@@ -234,6 +234,20 @@ describe("Time per state as a chart of its own", () => {
 		expect(cellText("daysContributed", "PAY-10074")).toBe("2.5");
 	});
 
+	it("titles the list of a bar by its state and closes it again", async () => {
+		openTheChart();
+
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Open the In Progress bar" }),
+		);
+		expect(screen.getByRole("dialog")).toHaveTextContent(
+			"Work Items contributing to In Progress",
+		);
+		fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+
+		await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+	});
+
 	it("keeps the rating of every item while chosen items narrow what is drawn", async () => {
 		openTheChart();
 		await isReady();
@@ -246,6 +260,23 @@ describe("Time per state as a chart of its own", () => {
 		await vi.waitFor(() => expect(textOf("drawn")).not.toBe(drawnForEveryItem));
 		expect(textOf("rating")).toBe(ratingOfEveryItem);
 		expect(textOf("completion-filter")).toBe("false");
+	});
+
+	it("narrows by the picked items and the chosen Cycle Time at once", async () => {
+		openTheChart();
+		await isReady();
+
+		press("Narrow to one item");
+		press("Count up to review");
+
+		await vi.waitFor(() =>
+			expect(asked("timePerState", range.from)).toContainEqual(
+				expect.objectContaining({
+					itemIds: [10071],
+					definitionId: expect.any(Number),
+				}),
+			),
+		);
 	});
 
 	it("draws with the waiting states and state mappings of the unit", async () => {

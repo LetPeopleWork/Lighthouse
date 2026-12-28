@@ -13,6 +13,8 @@ import { useWorkDistributionChart } from "./workDistribution/useWorkDistribution
 
 const answers = new Map<string, unknown>();
 const failed = new Set<string>();
+/** The reads whose answer is still the one of the range before. */
+const earlier = new Set<string>();
 
 vi.mock("../reads/useMetricRead", () => ({
 	useMetricRead: ({ name }: { name: string }) => ({
@@ -20,7 +22,7 @@ vi.mock("../reads/useMetricRead", () => ({
 		progress: {
 			isPending: false,
 			isError: failed.has(name),
-			isPlaceholderData: false,
+			isPlaceholderData: earlier.has(name),
 			data: answers.get(name),
 		},
 	}),
@@ -50,6 +52,7 @@ const listOf = (chart: typeof useFeatureSizeChart) =>
 beforeEach(() => {
 	answers.clear();
 	failed.clear();
+	earlier.clear();
 });
 
 describe("The lists behind the charts of size and estimates", () => {
@@ -106,6 +109,52 @@ describe("The lists behind the charts of size and estimates", () => {
 		expect(list).toMatchObject({
 			title: "Tasks Distribution",
 			context: "workDistribution",
+		});
+	});
+});
+
+describe("The rating of the work distribution", () => {
+	it.each([
+		["green when every item is linked to a parent", ["F-1", "F-1"], "green"],
+		["red when one of four items is not", ["F-1", ""], "red"],
+		["green when there are no items", null, "green"],
+	])("is %s", (_when, parents, rating) => {
+		const linkedTo = (ids: number[], references: string[]) =>
+			ids.map((id, index) => ({
+				...item(id),
+				parentWorkItemReference: references[index],
+			}));
+		answers.set("closedItems", parents ? linkedTo([1, 2], ["F-1", "F-1"]) : []);
+		answers.set("itemsInProgress", parents ? linkedTo([3, 4], parents) : []);
+
+		const { result } = renderHook(() =>
+			useWorkDistributionChart({ ...unit, featureWip: 2 }, range),
+		);
+
+		expect(result.current.header?.ragStatus).toBe(rating);
+	});
+});
+
+describe("The Features left out of the size chart", () => {
+	it.each([
+		["are unknown on the lowest level while a new range is loading", 1, null],
+		["stay at the number answered on a level above", 3, 2],
+	])("%s", (_name, level, leftOut) => {
+		answers.set("featureSizes", {
+			features: [],
+			percentiles: [],
+			hiddenCount: 2,
+			comparison: { percentiles: [], comparison: undefined },
+		});
+		answers.set("sizeAgainstEstimate", { status: "NotConfigured" });
+		earlier.add("featureSizes");
+
+		const { result } = renderHook(() =>
+			useFeatureSizeChart({ ...unit, level }, range),
+		);
+
+		expect(result.current.body).toMatchObject({
+			props: { hiddenCount: leftOut },
 		});
 	});
 });

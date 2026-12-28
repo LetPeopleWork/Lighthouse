@@ -134,6 +134,10 @@ describe("Time per state narrowed to chosen items", () => {
 		const forEveryItem = result.current.every;
 		expect(server).toHaveBeenCalledTimes(1);
 
+		expect(forEveryItem?.states.map(({ medianDays }) => medianDays)).toContain(
+			1,
+		);
+
 		rerender(chosen);
 
 		expect(result.current.status).toBe("loading");
@@ -147,6 +151,36 @@ describe("Time per state narrowed to chosen items", () => {
 		await waitFor(() => expect(result.current.status).toBe("ready"));
 		expect(result.current.displayed?.states[0].totalDays).toBeCloseTo(5.04, 2);
 		expect(result.current.every).toEqual(forEveryItem);
+	});
+});
+
+describe("Time per state narrowed to a Cycle Time of the unit's own", () => {
+	it("asks for the chosen items and the Cycle Time together and draws that answer", async () => {
+		const chosen = [10071];
+		const ofBoth = { states: [] };
+		theServerAnswers((question) => {
+			const { itemIds, definitionId } = askedIn(question)[0].choices;
+			return Promise.resolve(
+				itemIds && definitionId
+					? { data: { unit: { flowMetrics: { timePerState: ofBoth } } } }
+					: answerTo(question),
+			);
+		});
+		const { result } = renderHook(
+			() => useNarrowedTimePerState(unit, range, chosen, 4),
+			{ wrapper: withAClient() },
+		);
+
+		await waitFor(() => expect(result.current.status).toBe("ready"));
+
+		const narrowing = asked().filter(
+			({ choices }) => choices.itemIds || choices.definitionId,
+		);
+		expect(narrowing.map(({ choices }) => choices)).toEqual([
+			expect.objectContaining({ itemIds: chosen, definitionId: 4 }),
+		]);
+		expect(result.current.displayed).toEqual(ofBoth);
+		expect(result.current.every?.states.length).toBeGreaterThan(0);
 	});
 });
 
