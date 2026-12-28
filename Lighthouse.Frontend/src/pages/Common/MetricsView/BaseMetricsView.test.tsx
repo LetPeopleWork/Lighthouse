@@ -3217,6 +3217,7 @@ describe("BaseMetricsView component", () => {
 				headers: [
 					"blockedOverview",
 					"featureSizePercentiles",
+					"featuresWorkedOnOverview",
 					"flowEfficiency",
 					"percentiles",
 					"predictabilityScore",
@@ -3232,6 +3233,7 @@ describe("BaseMetricsView component", () => {
 				viewData: [
 					"blockedOverview",
 					"featureSizePercentiles",
+					"featuresWorkedOnOverview",
 					"percentiles",
 					"sleRisk",
 					"staleOverview",

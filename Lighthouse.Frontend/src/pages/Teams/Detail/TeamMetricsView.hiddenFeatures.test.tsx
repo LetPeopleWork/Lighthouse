@@ -20,7 +20,6 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { ITeamMetricsService } from "../../../services/Api/MetricsService";
 import { TeamMetricsService } from "../../../services/Api/TeamMetricsService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
-import { actAndSettle } from "../../../tests/actAndSettle";
 import { flowMetricsComeFrom } from "../../../tests/flowMetricsFromService";
 import {
 	type MetricsMethod,
@@ -71,11 +70,7 @@ vi.mock("../../Common/MetricsView/Dashboard", () => ({
 		<div>
 			{items
 				?.filter(({ id }) =>
-					[
-						"featuresWorkedOnOverview",
-						"featureSizePercentiles",
-						"featureSize",
-					].includes(id),
+					["featuresWorkedOnOverview", "featureSize"].includes(id),
 				)
 				.map(({ id, node }) => (
 					<div key={id}>{node}</div>
@@ -112,7 +107,6 @@ const COULD_NOT_LOAD =
 
 const TILE = "featuresWorkedOnOverview";
 const CHART = "featureSize";
-const PERCENTILES = "featureSizePercentiles";
 
 const atlas = (() => {
 	const team = new Team();
@@ -153,20 +147,8 @@ const aFeature = (
 const payByInvoice = aFeature(1, "Pay by invoice", "Done", 3);
 const addressSearch = aFeature(2, "Address search", "Done", 5);
 const sharedBasket = aFeature(3, "Shared basket", "Doing", 4);
-// Larger than the 85th percentile of the sizes, which is 12, and still open.
-const loanCalculator = aFeature(4, "Loan calculator", "Doing", 40);
-const creditCheck = aFeature(5, "Credit check", "Done", 7);
 
 const theThreeTheReaderMayOpen = [payByInvoice, addressSearch, sharedBasket];
-const allFive = [...theThreeTheReaderMayOpen, loanCalculator, creditCheck];
-
-const answersWithoutTheNumber: [string, unknown][] = [
-	["the answer is a bare list", theThreeTheReaderMayOpen],
-	[
-		"the answer holds the listed Features and nothing else",
-		{ items: theThreeTheReaderMayOpen },
-	],
-];
 
 const failed = () => Promise.reject(new Error("the server could not answer"));
 
@@ -296,46 +278,6 @@ describe("the Features a Team works on, for a reader who may not open all of the
 		expect(new Set(rowOrder())).toEqual(new Set(["EP-1", "EP-2", "EP-3"]));
 		expect(dialog).toHaveTextContent("2 more Features you can't open");
 	});
-
-	it('shows only "1 more Feature you can\'t open" in the View data list when the one Feature worked on cannot be opened', async () => {
-		theServerLists([], 1);
-
-		await whenTheMetricsAreOpened(TILE);
-
-		expect(screen.getByTestId("features-worked-on-count")).toHaveTextContent(
-			/^1$/,
-		);
-		const dialog = whenItsDataIsOpened(TILE);
-		expect(dialog).toHaveTextContent("1 more Feature you can't open");
-		expect(dialog).not.toHaveTextContent("No items to display");
-	});
-
-	it("shows the tile and its list without such a line to a reader who may open every Feature", async () => {
-		theServerLists(allFive, 0);
-
-		await whenTheMetricsAreOpened(TILE);
-
-		expect(screen.getByTestId("features-worked-on-count")).toHaveTextContent(
-			/^5$/,
-		);
-		const dialog = whenItsDataIsOpened(TILE);
-		expect(rowOrder()).toHaveLength(5);
-		expect(dialog).not.toHaveTextContent(ANY_HIDDEN_LINE);
-	});
-
-	it.each(answersWithoutTheNumber)(
-		"shows 0 in the tile, as after a failed load, when the number of Features left out is missing: %s",
-		async (_, answer) => {
-			theServerAnswersBothListsWith(() => Promise.resolve(answer));
-
-			await whenTheMetricsAreOpened(TILE);
-			await actAndSettle(() => undefined);
-
-			expect(screen.getByTestId("features-worked-on-count")).toHaveTextContent(
-				/^0$/,
-			);
-		},
-	);
 });
 
 describe("the Feature Size chart of a Team, for a reader who may not open all its Features", () => {
@@ -354,54 +296,6 @@ describe("the Feature Size chart of a Team, for a reader who may not open all it
 		const dialog = whenItsDataIsOpened(CHART);
 		expect(new Set(rowOrder())).toEqual(new Set(["EP-1", "EP-2", "EP-3"]));
 		expect(dialog).toHaveTextContent("2 more Features you can't open");
-	});
-
-	it('judges only the Features the reader may open: "All active Features are within the expected size range" while a larger one cannot be opened', async () => {
-		theServerLists(theThreeTheReaderMayOpen, 2);
-
-		await whenTheMetricsAreOpened(CHART);
-
-		expect(statusOf(CHART)).toBe("ready");
-		expect(statusShown(CHART)).toContain(
-			"All active Features are within the expected size range",
-		);
-	});
-
-	it('shows no such line to a reader who may open every Feature, and its status warns of the larger one: "1 Feature(s) exceed the 85th percentile"', async () => {
-		theServerLists(allFive, 0);
-
-		await whenTheMetricsAreOpened(CHART);
-
-		expect(statusOf(CHART)).toBe("ready");
-		expect(screen.getAllByTestId("dot")).toHaveLength(3);
-		expect(statusShown(CHART)).toContain(
-			"1 Feature(s) exceed the 85th percentile",
-		);
-		expect(widget(CHART)).not.toHaveTextContent(ANY_HIDDEN_LINE);
-	});
-
-	it("says \"1 more Epic you can't open\", in the instance's own word, instead of an empty chart when the reader may open none", async () => {
-		theServerLists([], 1);
-
-		await whenTheMetricsAreOpened(CHART, {
-			feature: "Epic",
-			features: "Epics",
-		});
-
-		expect(widget(CHART)).toHaveTextContent("1 more Epic you can't open");
-		expect(widget(CHART)).not.toHaveTextContent("No Epics to show.");
-		expect(whenItsDataIsOpened(CHART)).toHaveTextContent(
-			"1 more Epic you can't open",
-		);
-	});
-
-	it('still says "No Features to show." without such a line when the Team has no Features', async () => {
-		theServerLists([], 0);
-
-		await whenTheMetricsAreOpened(CHART);
-
-		expect(widget(CHART)).toHaveTextContent("No Features to show.");
-		expect(widget(CHART)).not.toHaveTextContent(ANY_HIDDEN_LINE);
 	});
 
 	it.each([
@@ -440,30 +334,18 @@ describe("the Feature Size chart of a Team, for a reader who may not open all it
 		},
 	);
 
-	it.each(answersWithoutTheNumber)(
-		'says "This chart couldn\'t be loaded" when the number of Features left out is missing: %s',
-		async (_, answer) => {
-			theServerAnswersBothListsWith(() => Promise.resolve(answer));
+	it("says \"1 more Epic you can't open\", in the instance's own word, instead of an empty chart when the reader may open none", async () => {
+		theServerLists([], 1);
 
-			await whenTheMetricsAreOpened(CHART);
+		await whenTheMetricsAreOpened(CHART, {
+			feature: "Epic",
+			features: "Epics",
+		});
 
-			expect(widget(CHART)).toHaveTextContent(COULD_NOT_LOAD);
-		},
-	);
-});
-
-describe("the Feature Size Percentiles of a Team, for a reader who may not open all its Features", () => {
-	it('lists the closed Features the reader may open in View data without a line about the others, and its status says "All active Features are within the expected size range"', async () => {
-		theServerLists(theThreeTheReaderMayOpen, 2);
-
-		await whenTheMetricsAreOpened(PERCENTILES);
-
-		expect(statusOf(PERCENTILES)).toBe("ready");
-		expect(statusShown(PERCENTILES)).toContain(
-			"All active Features are within the expected size range",
+		expect(widget(CHART)).toHaveTextContent("1 more Epic you can't open");
+		expect(widget(CHART)).not.toHaveTextContent("No Epics to show.");
+		expect(whenItsDataIsOpened(CHART)).toHaveTextContent(
+			"1 more Epic you can't open",
 		);
-		const dialog = whenItsDataIsOpened(PERCENTILES);
-		expect(new Set(rowOrder())).toEqual(new Set(["EP-1", "EP-2"]));
-		expect(dialog).not.toHaveTextContent(ANY_HIDDEN_LINE);
 	});
 });

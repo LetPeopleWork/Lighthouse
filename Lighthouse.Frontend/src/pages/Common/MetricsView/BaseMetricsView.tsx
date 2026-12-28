@@ -5,23 +5,21 @@ import type { IStateMapping } from "../../../models/Common/StateMapping";
 import type { IFeature } from "../../../models/Feature";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import type { ICycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
-import type { OpenToReader } from "../../../models/OpenToReader";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
 import {
 	chartUnitOf,
 	hasStaleConfigOf,
-	isMovedWidget,
 	KeptReads,
 	MovedWidget,
 	offeredCycleTimes,
+	ownerKindOf,
 	useIsEstimationChartPlaced,
 	useMetricsData,
 } from "../../../modules/flow-metrics";
 import { useScopeChoice } from "../../../modules/flow-metrics/charts/useScopeChoice";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { useTerminology } from "../../../services/TerminologyContext";
-import { sleRiskAtRiskSummary } from "../../../utils/charts/sleRisk";
 import { formatLocalDate } from "../../../utils/date/localDate";
 import {
 	getFetchKeysForCategories,
@@ -30,22 +28,16 @@ import {
 import type { DashboardItem } from "./Dashboard";
 import Dashboard from "./Dashboard";
 import DashboardHeader from "./DashboardHeader";
-import { bodyOf, columnsStatusOf, frameStateOf } from "./dashboardFrame";
+import { columnsStatusOf, frameStateOf } from "./dashboardFrame";
 import { ItemSizeWord } from "./ItemSizeWord";
-import type { TrendPayload } from "./trendTypes";
 import {
 	useCategorySelection,
 	useVisitedCategories,
 } from "./useCategorySelection";
 import { useDateRange } from "./useDateRange";
-import { useRagTerms } from "./useRagTerms";
 import { useShowTips } from "./useShowTips";
-import WidgetShell from "./WidgetShell";
-import { buildWidgetFooters } from "./widgetFooters";
 import { getWidgetInfo, type WidgetInfoOwner } from "./widgetInfoMetadata";
-import { buildWidgetNodes } from "./widgetNodes";
 import type { WidgetStatus } from "./widgetStatus";
-import { buildViewData } from "./widgetViewData";
 
 export interface BaseMetricsViewProps<
 	T extends IWorkItem | IFeature,
@@ -57,7 +49,6 @@ export interface BaseMetricsViewProps<
 	metricsService: IMetricsService<T>;
 	title: string;
 	defaultDateRange?: number;
-	featuresInProgress?: OpenToReader<IWorkItem>;
 	featureWip?: number;
 	hasBlockedConfig?: boolean;
 	doingStates: string[];
@@ -80,7 +71,6 @@ export const BaseMetricsView = <
 	metricsService,
 	title,
 	defaultDateRange = 30,
-	featuresInProgress,
 	featureWip,
 	hasBlockedConfig = false,
 	doingStates,
@@ -92,8 +82,7 @@ export const BaseMetricsView = <
 	stateMappings = [],
 	cycleTimeDefinitions = [],
 }: BaseMetricsViewProps<T, E>) => {
-	const ownerType: "team" | "portfolio" =
-		"getFeaturesInProgress" in metricsService ? "team" : "portfolio";
+	const ownerType = ownerKindOf({ level, number: entity.id });
 
 	const {
 		startDate,
@@ -139,13 +128,7 @@ export const BaseMetricsView = <
 		chooseScope: choosePercentilesOf,
 	} = useScopeChoice(selectedQuestion);
 
-	const {
-		inProgressItems,
-		sleRiskValues,
-		serviceLevelExpectation,
-		featuresWorkedOnInfo,
-		fetchStates,
-	} = useMetricsData(
+	const { fetchStates } = useMetricsData(
 		entity,
 		level,
 		metricsService,
@@ -159,32 +142,19 @@ export const BaseMetricsView = <
 		isPremium,
 	);
 
-	// Absent for a team that published no target, exactly as the dialog column is - both read the
-	// same empty answer, so neither can appear without the other.
 	const movedWidgetExtras = {
 		hasBlockedConfig,
-		sleRiskValues,
 		percentilesOf: {
 			definitionId: percentilesDefinitionId,
 			onDefinitionChange: choosePercentilesOf,
 		},
 	};
-	const sleRiskAtRisk = useMemo(
-		() =>
-			sleRiskValues.length > 0
-				? sleRiskAtRiskSummary(sleRiskValues)
-				: undefined,
-		[sleRiskValues],
-	);
-
 	const { getTerm } = useTerminology();
 	const sizedBy = useContext(ItemSizeWord);
 	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
 	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
 
 	const { showTips, toggleShowTips } = useShowTips(ownerType, entity.id);
-
-	const ragTerms = useRagTerms();
 
 	const chartUnit = chartUnitOf(entity, level, {
 		itemsWord: title,
@@ -201,51 +171,6 @@ export const BaseMetricsView = <
 		hasBlockedConfig,
 		blockedStalenessThresholdDays,
 	});
-
-	// The Team's own number, the same for every reader.
-	const featuresWorkedOnTotal =
-		featuresInProgress &&
-		featuresInProgress.items.length + featuresInProgress.hiddenCount;
-
-	const widgetNodes = buildWidgetNodes({
-		ownerType,
-		inProgressItems,
-		featuresWorkedOnTotal,
-		featureWip,
-		featuresTerm,
-		namedCycleTimeDefinitions,
-		sleRiskAtRisk,
-	});
-
-	const widgetFooters = buildWidgetFooters({
-		terms: ragTerms,
-		featuresWorkedOnTotal,
-		featureWip,
-		sle: serviceLevelExpectation,
-		currentWip: inProgressItems.length,
-		// Read off the same summary the widget renders, never counted a second time here. Two
-		// readings of one rule is how a count and the list behind it come to disagree.
-		atRiskCount: sleRiskAtRisk?.count ?? 0,
-	});
-
-	const widgetViewData = buildViewData({
-		title,
-		ownerKind: ownerType,
-		inProgressItems,
-		featuresInProgress,
-		sleRangeInDays: chartUnit.sleRangeInDays,
-		sleRiskValues,
-		terms: {
-			workItem: ragTerms.workItem,
-			workItems: ragTerms.workItems,
-			features: ragTerms.features,
-			sle: ragTerms.sle,
-		},
-	});
-
-	const widgetTrends: Record<string, TrendPayload | undefined> = {
-		featuresWorkedOnOverview: featuresWorkedOnInfo?.comparison,
-	};
 
 	const infoOwner: WidgetInfoOwner = {
 		kind: ownerType,
@@ -275,54 +200,25 @@ export const BaseMetricsView = <
 		)
 		.map((w) => {
 			const columnsStatus = columnsStatusOf(w.widgetKey, doingStatesStatus);
-			if (isMovedWidget(w.widgetKey)) {
-				return {
-					id: w.widgetKey,
-					size: w.size,
-					node: (
-						<MovedWidget
-							widgetKey={w.widgetKey}
-							unit={chartUnit}
-							range={selectedRange}
-							isCommitPending={isCommitPending}
-							showTips={showTips}
-							info={getWidgetInfo(w.widgetKey, infoOwner)}
-							extras={movedWidgetExtras}
-							tabState={frameStateOf(
-								w.widgetKey,
-								fetchStates,
-								false,
-								columnsStatus,
-							)}
-						/>
-					),
-				};
-			}
 			return {
 				id: w.widgetKey,
 				size: w.size,
 				node: (
-					<WidgetShell
+					<MovedWidget
 						widgetKey={w.widgetKey}
+						unit={chartUnit}
+						range={selectedRange}
+						isCommitPending={isCommitPending}
 						showTips={showTips}
-						header={widgetFooters[w.widgetKey]}
 						info={getWidgetInfo(w.widgetKey, infoOwner)}
-						viewData={widgetViewData[w.widgetKey]}
-						trend={widgetTrends[w.widgetKey]}
-						{...frameStateOf(
+						extras={movedWidgetExtras}
+						tabState={frameStateOf(
 							w.widgetKey,
 							fetchStates,
-							isCommitPending,
+							false,
 							columnsStatus,
 						)}
-					>
-						{bodyOf(
-							w.widgetKey,
-							widgetNodes[w.widgetKey],
-							fetchStates,
-							columnsStatus,
-						)}
-					</WidgetShell>
+					/>
 				),
 			};
 		});

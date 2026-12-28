@@ -193,6 +193,7 @@ type FlowMetrics {
   featureSizes: FeatureSizes @cost(weight: "10")
   sizeAgainstEstimate: SizeAgainstEstimate @cost(weight: "10")
   estimateAgainstCycleTime: EstimateAgainstCycleTime! @cost(weight: "10")
+  featuresWorkedOnComparison: SnapshotComparison @cost(weight: "10")
 }
 
 "The flow metrics of a unit on one day. A metric that is null does not exist on the level of the unit. An empty list means there was nothing on that day."
@@ -201,6 +202,7 @@ type FlowMetricsOnDay {
   totalWorkItemAge: Int! @cost(weight: "10")
   workItemAgePercentiles: [PercentileValue!]! @cost(weight: "10")
   blockedItems: [FlowItem!]! @cost(weight: "10")
+  featuresInProgress: FeaturesInProgress @cost(weight: "10")
 }
 
 type ForecastDate {
@@ -539,6 +541,8 @@ type Unit {
   report(id: Int!): ReportPayload! @cost(weight: "10")
   reportCreation: ReportCreation! @cost(weight: "10")
   reportTemplates: ReportTemplates! @cost(weight: "10")
+  sleRisk: [SleRisk!] @cost(weight: "10")
+  forecastInputCandidates: ForecastInputCandidates @cost(weight: "10")
 }
 
 type UnitReports {
@@ -765,3 +769,27 @@ directive @cost(
   | ARGUMENT_DEFINITION
   | ENUM
   | INPUT_FIELD_DEFINITION
+
+type FeaturesInProgress {
+  items: [FlowItem!]! @cost(weight: "10")
+  hiddenCount: Int! @cost(weight: "10")
+}
+
+type SleRisk {
+  referenceId: String!
+  risk: Int!
+  finishedItemsStillOpenAtThisAge: Int!
+  finishedItemsThatWentOnToMiss: Int
+}
+
+type ForecastInputCandidates {
+  currentWipCount: Int!
+  backlogCount: Int!
+  features: [FeatureCandidate!]!
+}
+
+type FeatureCandidate {
+  id: Int!
+  name: String!
+  remainingWork: Int!
+}

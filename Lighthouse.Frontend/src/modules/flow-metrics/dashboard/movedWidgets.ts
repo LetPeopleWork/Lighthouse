@@ -46,6 +46,10 @@ import {
 	useFeatureSizePercentilesTile,
 } from "../charts/featureSize/useFeatureSizeCharts";
 import {
+	featuresWorkedOnTileReads,
+	useFeaturesWorkedOnTile,
+} from "../charts/featuresWorkedOn/useFeaturesWorkedOnTile";
+import {
 	flowEfficiencyTileReads,
 	useFlowEfficiencyTile,
 } from "../charts/flowEfficiency/useFlowEfficiencyTile";
@@ -74,6 +78,10 @@ import {
 	usePredictabilityTile,
 } from "../charts/predictability/usePredictabilityTile";
 import { processBehaviourWidgets } from "../charts/processBehaviour/useProcessBehaviourChart";
+import {
+	sleRiskTileReads,
+	useSleRiskTile,
+} from "../charts/sleRisk/useSleRiskTile";
 import type { ChartView } from "../charts/standAloneChart";
 import { useThroughputWithFilter } from "../charts/throughput/ThroughputChart";
 import { throughputChartReads } from "../charts/throughput/useThroughputChart";
@@ -157,13 +165,13 @@ export const movedWidgets = {
 		reads: () => totalAgeOverTimeChartReads,
 	},
 	stacked: { useChart: useFlowDiagram, reads: () => flowDiagramReads },
-	wipOverview: { useChart: useWipTile, reads: () => wipTileReads },
+	wipOverview: { useChart: useWipTile, reads: (_, unit) => wipTileReads(unit) },
 	staleOverview: { useChart: useStaleTile, reads: () => staleTileReads },
 	totalWorkItemAge: {
 		useChart: useTotalAgeTile,
-		reads: () => totalAgeTileReads,
+		reads: (_, unit) => totalAgeTileReads(unit),
 	},
-	aging: { useChart: useAgingChart, reads: () => agingChartReads },
+	aging: { useChart: useAgingChart, reads: (_, unit) => agingChartReads(unit) },
 	predictabilityScore: {
 		useChart: usePredictabilityTile,
 		reads: () => predictabilityTileReads,
@@ -193,7 +201,7 @@ export const movedWidgets = {
 	withinSle: { useChart: useWithinSleTile, reads: () => withinSleTileReads },
 	workItemAgePercentiles: {
 		useChart: useWorkItemAgePercentilesTile,
-		reads: () => workItemAgePercentilesTileReads,
+		reads: (_, unit) => workItemAgePercentilesTileReads(unit),
 	},
 	throughputPbc: processBehaviourWidgets.THROUGHPUT,
 	arrivalsPbc: processBehaviourWidgets.ARRIVALS,
@@ -245,6 +253,11 @@ export const movedWidgets = {
 		useChart: useEstimationChart,
 		reads: () => estimationChartReads,
 	},
+	sleRisk: { useChart: useSleRiskTile, reads: () => sleRiskTileReads },
+	featuresWorkedOnOverview: {
+		useChart: useFeaturesWorkedOnTile,
+		reads: () => featuresWorkedOnTileReads,
+	},
 	workDistribution: {
 		useChart: useWorkDistributionChart,
 		reads: workDistributionChartReads,
@@ -252,11 +265,6 @@ export const movedWidgets = {
 } satisfies Record<string, MovedWidgetDefinition>;
 
 export type MovedWidgetKey = keyof typeof movedWidgets;
-
-const movedWidgetKeys: ReadonlySet<string> = new Set(Object.keys(movedWidgets));
-
-export const isMovedWidget = (widgetKey: string): widgetKey is MovedWidgetKey =>
-	movedWidgetKeys.has(widgetKey);
 
 /** Every answer the moved widgets of these categories need, each once. */
 export function readsOfCategories(
@@ -267,7 +275,6 @@ export function readsOfCategories(
 	const reads = categories
 		.flatMap((category) => getWidgetsForCategory(category, ownerKindOf(unit)))
 		.map(({ widgetKey }) => widgetKey)
-		.filter(isMovedWidget)
 		.flatMap((widgetKey): readonly MetricRead<unknown>[] => {
 			const { reads }: MovedWidgetDefinition = movedWidgets[widgetKey];
 			return reads(asking, unit);

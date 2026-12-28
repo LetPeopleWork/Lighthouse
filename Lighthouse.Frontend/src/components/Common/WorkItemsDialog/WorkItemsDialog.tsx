@@ -121,6 +121,12 @@ const layoutStorageKey = (
 	ownerKind: WorkItemsDialogOwnerKind,
 ): string => `work-items-dialog:${context}:${ownerKind}`;
 
+/** The stand-ins for items the tracker does not know share one id, and the grid keeps one row per id. */
+const withDistinctIds = <T extends { id: number }>(items: readonly T[]): T[] =>
+	items.map((item, index) =>
+		item.id < 0 ? { ...item, id: -(index + 1) } : item,
+	);
+
 const WorkItemsDialog: React.FC<WorkItemsDialogProps> = ({
 	title,
 	items,
@@ -313,7 +319,10 @@ const WorkItemsDialog: React.FC<WorkItemsDialogProps> = ({
 								// The grid reads its saved layout only when it mounts, so a dialog switched to
 								// another context while open needs a fresh grid to pick up that context's layout.
 								key={storageKey}
-								rows={sortedItems as (IWorkItem & GridValidRowModel)[]}
+								rows={
+									withDistinctIds(sortedItems) as (IWorkItem &
+										GridValidRowModel)[]
+								}
 								columns={columns}
 								storageKey={storageKey}
 								defaultColumnVisibilityModel={contextLayout.visibilityModel}

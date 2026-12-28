@@ -2,10 +2,8 @@ import type React from "react";
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { parseForecastFilterConditions } from "../../../components/Common/Charts/ThroughputChart/forecastFilterConditions";
 import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
-import type { OpenToReader } from "../../../models/OpenToReader";
 import type { Team } from "../../../models/Team/Team";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import type { IWorkItem } from "../../../models/WorkItem";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { BaseMetricsView } from "../../Common/MetricsView/BaseMetricsView";
@@ -16,9 +14,6 @@ interface TeamMetricsViewProps {
 }
 
 const TeamMetricsView: React.FC<TeamMetricsViewProps> = ({ team }) => {
-	const [inProgressFeatures, setInProgressFeatures] = useState<
-		OpenToReader<IWorkItem>
-	>({ items: [], hiddenCount: 0 });
 	const { teamMetricsService, unitService } = useContext(ApiServiceContext);
 	const [dateRange, setDateRange] = useState<number | undefined>(undefined);
 	const getTeamSettings = useCallback(
@@ -45,25 +40,6 @@ const TeamMetricsView: React.FC<TeamMetricsViewProps> = ({ team }) => {
 
 	const { getTerm } = useTerminology();
 	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
-	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
-
-	useEffect(() => {
-		const fetchFeatures = async () => {
-			try {
-				const featuresData = await teamMetricsService.getFeaturesInProgress(
-					team.id,
-					new Date(),
-				);
-				setInProgressFeatures(featuresData);
-			} catch (error) {
-				console.error(`Error fetching ${featuresTerm} in progress:`, error);
-			}
-		};
-
-		fetchFeatures().catch((error) => {
-			console.error(`Error fetching ${featuresTerm} in progress:`, error);
-		});
-	}, [team.id, teamMetricsService, featuresTerm]);
 
 	useEffect(() => {
 		if (team.useFixedDatesForThroughput) {
@@ -85,7 +61,6 @@ const TeamMetricsView: React.FC<TeamMetricsViewProps> = ({ team }) => {
 			metricsService={teamMetricsService}
 			title={workItemsTerm}
 			defaultDateRange={dateRange}
-			featuresInProgress={inProgressFeatures}
 			featureWip={team.featureWip}
 			hasBlockedConfig={hasBlockedConfig}
 			doingStates={doingStates}

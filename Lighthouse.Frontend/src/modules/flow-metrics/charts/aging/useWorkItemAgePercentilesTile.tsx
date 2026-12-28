@@ -1,5 +1,4 @@
 import WorkItemAgePercentiles from "../../../../components/Common/Charts/WorkItemAgePercentiles";
-import type { ISleRisk } from "../../../../models/Metrics/SleRisk";
 import { computeWorkItemAgePercentilesRag } from "../../../../pages/Common/MetricsView/ragRulesTimeAndAge";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
 import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
@@ -13,19 +12,21 @@ import {
 } from "../../reads/workItemAgePercentilesRead";
 import type { ChartUnit } from "../chartUnit";
 import { inFlightItemsOf } from "../itemLists";
+import { useSleRiskOfItems, withSleRiskOf } from "../sleRisk/sleRiskOfUnit";
 import type { ChartView } from "../standAloneChart";
 
-export const workItemAgePercentilesTileReads = [
-	workItemAgePercentilesRead,
-	earlierWorkItemAgePercentilesRead,
-	itemsInProgressRead,
-] as const;
+export const workItemAgePercentilesTileReads = (unit: ChartUnit) =>
+	withSleRiskOf(unit, [
+		workItemAgePercentilesRead,
+		earlierWorkItemAgePercentilesRead,
+		itemsInProgressRead,
+	]);
 
 export function useWorkItemAgePercentilesTile(
 	unit: ChartUnit,
 	range: DayRange,
-	{ sleRiskValues = [] }: { readonly sleRiskValues?: ISleRisk[] } = {},
 ): ChartView {
+	const sleRiskValues = useSleRiskOfItems(unit, range);
 	const terms = useRagTerms();
 	const percentiles = useMetricRead(workItemAgePercentilesRead, unit, range);
 	const earlier = useMetricRead(earlierWorkItemAgePercentilesRead, unit, range);

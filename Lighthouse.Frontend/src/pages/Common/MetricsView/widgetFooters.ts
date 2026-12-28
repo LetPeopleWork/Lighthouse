@@ -1,11 +1,6 @@
 import type { IFlowEfficiencyInfo } from "../../../models/Metrics/FlowEfficiencyInfo";
-import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { IWorkItem } from "../../../models/WorkItem";
-import {
-	computeFeaturesWorkedOnRag,
-	computeFlowEfficiencyRag,
-} from "./ragRulesOverview";
-import { computeSleRiskRag } from "./ragRulesTimeAndAge";
+import { computeFlowEfficiencyRag } from "./ragRulesOverview";
 import type { RagTerms } from "./ragTypes";
 
 type RagFooter = {
@@ -37,16 +32,6 @@ export function computeMaxBlockedAgeDays(
 	return max;
 }
 
-type RagInputs = {
-	readonly featuresWorkedOnTotal: number | undefined;
-	readonly featureWip: number | undefined;
-	readonly sle: IPercentileValue | null;
-	readonly currentWip: number;
-	/** How much of `currentWip` the risk answers put at seventy percent or worse. */
-	readonly atRiskCount: number;
-	readonly terms: RagTerms;
-};
-
 // A status is only honest once wait states are configured AND there is work in scope; in the two
 // degraded states the widget shows an explanatory body instead, and emitting a footer here would
 // paint a misleading colour on top of it.
@@ -75,25 +60,4 @@ export function computeFlowEfficiencyFooter(
 	}
 
 	return computeFlowEfficiencyRag(info.efficiencyPercent, terms);
-}
-
-export function buildWidgetFooters(
-	inputs: RagInputs,
-): Record<string, RagFooter | undefined> {
-	return {
-		sleRisk: computeSleRiskRag(
-			inputs.atRiskCount,
-			inputs.currentWip,
-			inputs.sle,
-			inputs.terms,
-		),
-		featuresWorkedOnOverview:
-			inputs.featuresWorkedOnTotal === undefined
-				? undefined
-				: computeFeaturesWorkedOnRag(
-						inputs.featuresWorkedOnTotal,
-						inputs.featureWip,
-						inputs.terms,
-					),
-	};
 }

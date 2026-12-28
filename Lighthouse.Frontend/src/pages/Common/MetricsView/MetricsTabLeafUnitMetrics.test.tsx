@@ -375,10 +375,14 @@ describe("SLE risk and Features in progress on the Metrics tab", () => {
 			expect(
 				within(list).getByText("Unknown (Item not tracked by Lighthouse)"),
 			).toBeInTheDocument();
-			await waitFor(() => expect(cellText("sleRisk", "EP-1")).toContain("100"));
 			if (widgetKey === "featuresWorkedOnOverview") {
 				expect(list).toHaveTextContent(/1 more .+ you can't open/);
+				expect(
+					within(list).queryByRole("columnheader", { name: /Risk$/ }),
+				).toBeNull();
+				return;
 			}
+			await waitFor(() => expect(cellText("sleRisk", "EP-1")).toContain("100"));
 		},
 	);
 
