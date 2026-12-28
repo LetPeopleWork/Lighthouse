@@ -73,9 +73,9 @@
 "P8"
 ],
 "disposition": {
-"kind": "NotTested",
-"owner": "The examiner, through new-installation-freshness-show",
-"reason": "F159"
+"kind": "Tested",
+"test": "A_level_added_later_starts_at_240_minutes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs"
 },
 "expected": "F157",
 "stimulus": "F156",
@@ -173,13 +173,26 @@
 "expected": "F181",
 "stimulus": "F180",
 "user_result": "F182"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_level_that_is_removed_and_added_back_starts_at_240_minutes_again",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs"
+},
+"expected": "F186",
+"stimulus": "F185",
+"user_result": "F187"
 }
 ]
 },
 "counters": {
 "D": 8,
 "E": 11,
-"F": 183,
+"F": 187,
 "K": 8,
 "P": 8,
 "S": 4,
@@ -1414,7 +1427,6 @@
 "F156": "Add a level on top of a new installation",
 "F157": "The added level holds 240 minutes",
 "F158": "A level added later starts at 240 minutes",
-"F159": "No test of this slice asks for the value of an added level. The design gives this observation to the command new-installation-freshness-show, which prints it on SQLite and on Postgres. Adding a level reads the same default and its code does not change.",
 "F16": "Tests with a web host start from a copy of the migrated template instead of a database built from the model",
 "F160": "Copy the prepared database as a test does and ask which migrations are pending",
 "F161": "No migration is pending",
@@ -1442,6 +1454,9 @@
 "F181": "Only the default data freshness",
 "F182": "Users see no change except the default of a new installation",
 "F183": "This is a statement about the change itself, not about behaviour a test can start. The diff shows it.",
+"F185": "Save 90 minutes for the top level, remove the level and add it back",
+"F186": "The level holds 240 minutes, not 90",
+"F187": "A level that comes back starts at 240 minutes like a new one",
 "F19": "One Postgres server per test run: SharedPostgresContainer is the only owner. It starts at the first request (Lazy of Task) with max_connections=500. A SetUpFixture in the namespace Lighthouse.Backend.Tests.Integration.Containers disposes it only if it was started. A failed start names the start of the shared server as the cause.",
 "F2": "A developer waits less for the slowest group of backend tests, no check is lost, and a new installation starts at the documented data freshness on both databases",
 "F20": "Postgres connection strings come from SharedPostgresContainer only and carry Connection Idle Lifetime=2 and Connection Pruning Interval=1. No test clears a pool. Databases are not dropped; they go with the server.",

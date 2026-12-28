@@ -176,13 +176,17 @@ A level added later starts at 240 minutes
 
 ##### Disposition
 
-NotTested
+Tested
 
-```text
-No test of this slice asks for the value of an added level. The design gives this observation to the command new-installation-freshness-show, which prints it on SQLite and on Postgres. Adding a level reads the same default and its code does not change.
-```
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneFreshnessValueTest\.cs
 
-The examiner\, through new\-installation\-freshness\-show
+A\_level\_added\_later\_starts\_at\_240\_minutes
+
+None.
+
+###### Obligations
+
+None.
 
 ##### Covers
 
@@ -389,6 +393,36 @@ This is a statement about the change itself, not about behaviour a test can star
 ```
 
 The reviewer\, from the diff
+
+##### Covers
+
+P8
+
+```text
+Save 90 minutes for the top level, remove the level and add it back
+```
+
+```text
+The level holds 240 minutes, not 90
+```
+
+```text
+A level that comes back starts at 240 minutes like a new one
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneFreshnessValueTest\.cs
+
+A\_level\_that\_is\_removed\_and\_added\_back\_starts\_at\_240\_minutes\_again
+
+None.
+
+###### Obligations
+
+None.
 
 ## Expectations
 

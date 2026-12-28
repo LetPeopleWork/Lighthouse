@@ -310,12 +310,17 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Disposition</h5>
 
-<p>NotTested</p>
+<p>Tested</p>
 
-<pre><code>No test of this slice asks for the value of an added level. The design gives this observation to the command new-installation-freshness-show, which prints it on SQLite and on Postgres. Adding a level reads the same default and its code does not change.
-</code></pre>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs</p>
 
-<p>The examiner, through new-installation-freshness-show</p>
+<p>A_level_added_later_starts_at_240_minutes</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h5>Covers</h5>
 
@@ -497,6 +502,33 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 </code></pre>
 
 <p>The reviewer, from the diff</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Save 90 minutes for the top level, remove the level and add it back
+</code></pre>
+
+<pre><code>The level holds 240 minutes, not 90
+</code></pre>
+
+<pre><code>A level that comes back starts at 240 minutes like a new one
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs</p>
+
+<p>A_level_that_is_removed_and_added_back_starts_at_240_minutes_again</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h2>Expectations</h2>
 
