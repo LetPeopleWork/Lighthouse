@@ -27,7 +27,7 @@ configuration="\${2:-Debug}"
 echo "configuration: \$configuration, filter: \$filter"
 dotnet test "$repo/Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj" -c "\$configuration" \\
   --filter "\$filter" --logger "console;verbosity=normal" 2>&1 \\
-  | grep -E "^  (Passed|Failed) |^    (Error Message|  )|^Test Run|^Total tests|^ +(Passed|Failed|Skipped):|: error " || true
+  | { grep -E "^  (Passed|Failed) |^    (Error Message|  )|^Test Run|^Total tests|^ +(Passed|Failed|Skipped):|: error " || true; }
 EOF
 chmod +x "$out/architecture-rules"
 
@@ -1832,7 +1832,7 @@ if [ \$# -gt 0 ] && [ -n "\$1" ]; then
   lines="\${lines}|^  Passed "
 fi
 dotnet test "$repo/Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj" --filter "\$filter" \\
-  --logger "console;verbosity=normal" 2>&1 | grep -E "\$lines" || true
+  --logger "console;verbosity=normal" 2>&1 | { grep -E "\$lines" || true; }
 EOF
 chmod +x "$out/backend-tests"
 
@@ -1880,7 +1880,7 @@ cd "$repo/Lighthouse.Frontend"
 args=(run --reporter=verbose)
 if [ \$# -gt 0 ] && [ -n "\$1" ]; then IFS=, read -r -a paths <<< "\$1"; args+=("\${paths[@]}"); fi
 if [ \$# -gt 1 ] && [ -n "\$2" ]; then args+=(-t "\$2"); fi
-pnpm exec vitest "\${args[@]}" 2>&1 | grep -E "^ +(✓|×|↓) |^ +(Test Files|Tests) |FAIL " || true
+pnpm exec vitest "\${args[@]}" 2>&1 | { grep -E "^ +(✓|×|↓) |^ +(Test Files|Tests) |FAIL " || true; }
 EOF
 chmod +x "$out/frontend-tests"
 
@@ -2383,3 +2383,40 @@ export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TI
 bash "$repo/Scripts/examine/test-suite-compare.sh" "$repo" "\$@" 2>&1
 EOF
 chmod +x "$out/test-suite-compare"
+
+cat > "$out/test-databases-show" <<EOF
+#!/usr/bin/env bash
+# Shows which databases the backend tests get, by running a few classes in a throwaway worktree of the committed revision:
+# how many Postgres servers a run starts and leaves, the database of each test, a copy compared with a database that was
+# migrated just now, the tests that run the migrations themselves, and a copy after a migration inserts other data.
+# Most parts also show a case made for comparison that comes out differently. It judges nothing, needs Docker and leaves
+# the checkout as it is.
+# Usage: test-databases-show   (takes about 5 to 9 minutes)
+set -euo pipefail
+if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+bash "$repo/Scripts/examine/test-databases-show.sh" "$repo" 2>&1
+EOF
+chmod +x "$out/test-databases-show"
+
+cat > "$out/upgrade-test-show" <<EOF
+#!/usr/bin/env bash
+# Shows the general upgrade test, in a throwaway worktree of the committed revision: the older release it starts from, the
+# rows in each table, the newest migration it reaches, and rows before and after, on SQLite and on Postgres. Then it adds
+# migrations as a developer would, and prints what the check that reminds the developer says, and what the upgrade test
+# says when a migration loses data. It judges nothing, needs Docker and leaves the checkout as it is.
+# Usage: upgrade-test-show   (takes about 3 to 5 minutes)
+set -euo pipefail
+if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+bash "$repo/Scripts/examine/upgrade-test-show.sh" "$repo" 2>&1
+EOF
+chmod +x "$out/upgrade-test-show"

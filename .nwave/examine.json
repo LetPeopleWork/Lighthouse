@@ -176,6 +176,16 @@
       "name": "test-suite-compare",
       "path": "Scripts/examine/bin/test-suite-compare",
       "timeout": 1800
+    },
+    {
+      "name": "test-databases-show",
+      "path": "Scripts/examine/bin/test-databases-show",
+      "timeout": 1800
+    },
+    {
+      "name": "upgrade-test-show",
+      "path": "Scripts/examine/bin/upgrade-test-show",
+      "timeout": 1800
     }
   ],
   "build": "Scripts/examine/build-examine-commands"
