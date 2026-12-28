@@ -214,6 +214,14 @@ moves follow in commits of their own. #6378 moves the metrics tests; they are no
 Baseline counted again on 2026-12-27 at `05fc18cc9`: the same 10 types and 18 files. Since the design, only imports and calls
 to the new metrics contract changed in `ForecastService` and `WriteBackTriggerService`.
 
+## Wave: DELIVER / Maintainer decisions for part B (2026-12-28)
+
+| # | Decision |
+|---|---|
+| D6 | Part B is pushed once, after its last slice, instead of per slice (replaces D2 for part B). The full gates run once, beside EXAMINE. A slice ends with the build, the fast and architecture tests, its declared commands, the review and mutation testing |
+| D7 | After each slice, look whether `origin/main` changed a file we split. It is merged once, before the push (D3) |
+| D8 | Frontend tests that fail under load: only the failed files run again, never the full suite |
+
 ## Wave: DEVOPS / [REF] Answers
 
 - Platform risk: none. No configuration, deployment or start-up change.
