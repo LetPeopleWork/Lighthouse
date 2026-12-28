@@ -56,9 +56,10 @@ formats are right is asserted once, on the wire contract's host. Changing the li
 
 ### 4. No shared state across fixtures
 
-**Finding.** The port harness gives each scenario a database file of its own, copied from a schema template (`service-port-<guid>.db`
+**Finding.** The port harness gives each scenario a database file of its own, copied from a template (`service-port-<guid>.db`
 under the temp folder), and deletes it afterwards; a scenario still got its set-up for 22 ms, so nothing was gained by sharing a
-database. A host fixture that keeps one host for several tests resets what differs per test in its per-test set-up.
+database. The template is built by the migrations, never from the model, so a copy has the tables, the column defaults and the rows the
+migrations make. A host fixture that keeps one host for several tests resets what differs per test in its per-test set-up.
 
 **A scenario's Given is stated in full.** It never refers to another scenario's set-up or outcome ("given scenario 2's start" is not a
 Given): a reader, and the test that follows, must get the whole starting state from that one scenario. Where several scenarios start

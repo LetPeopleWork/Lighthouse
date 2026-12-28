@@ -6,8 +6,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace Lighthouse.Backend.Tests.TestHelpers
 {
@@ -267,7 +265,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(path, Is.Not.EqualTo(stale));
-                Assert.That(Path.GetFileName(path), Is.EqualTo($"template_{HashOfTheCurrentSchema()}.db"));
+                Assert.That(Path.GetFileName(path), Is.EqualTo(TestDatabaseTemplate.FileName()));
                 Assert.That(SchemaOf(path), Is.EqualTo(SchemaBuiltDirectly(directory)));
             }
         }
@@ -276,7 +274,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         public void ATemplateAnotherProcessMovesIntoPlaceDuringTheBuildIsKeptAndOursIsDiscarded()
         {
             using var directory = new TemporaryDirectory();
-            var theirs = Path.Combine(directory.Path, $"template_{HashOfTheCurrentSchema()}.db");
+            var theirs = Path.Combine(directory.Path, TestDatabaseTemplate.FileName());
 
             var path = TestDatabaseTemplate.EnsureBuilt(directory.Path, (_, _) =>
             {
@@ -349,25 +347,16 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             }
         }
 
-        private static string HashOfTheCurrentSchema()
-        {
-            var options = new DbContextOptionsBuilder<LighthouseAppContext>()
-                .UseSqlite("DataSource=:memory:", DatabaseConfigurator.ConfigureSqlite)
-                .Options;
-            using var context = new LighthouseAppContext(options, new FakeCryptoService(), NullLogger<LighthouseAppContext>.Instance);
-            var script = context.Database.GenerateCreateScript();
-            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(script)))[..16].ToLowerInvariant();
-        }
-
         private static List<string> SchemaBuiltDirectly(TemporaryDirectory directory)
         {
             var path = Path.Combine(directory.Path, $"direct_{Guid.NewGuid():N}.db");
             var options = new DbContextOptionsBuilder<LighthouseAppContext>()
                 .UseSqlite($"DataSource={path};Pooling=False", DatabaseConfigurator.ConfigureSqlite)
+                .AddInterceptors(NoWaitingForTheDisk.Instance)
                 .Options;
             using (var context = new LighthouseAppContext(options, new FakeCryptoService(), NullLogger<LighthouseAppContext>.Instance))
             {
-                context.Database.EnsureCreated();
+                context.Database.Migrate();
             }
 
             return SchemaOf(path);

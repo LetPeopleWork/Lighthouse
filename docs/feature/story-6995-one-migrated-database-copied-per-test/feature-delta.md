@@ -448,3 +448,11 @@ Both Stories change `TestHostUseGuardTest.HostUsersStillToMove.cs` and `TestHost
 - S4 has a guard of its own, because the oracle of S3 is frozen by then. `EncryptionControllerTests` and `TelemetryTestHost` move from S4 to S3.
 - Two public commands are added for EXAMINE: `new-installation-freshness-show` (S1) and `test-suite-compare` (S2).
 - ADR-008 still says 300 for a new installation. It is corrected with S1.
+
+### S1 as built (2026-12-28)
+
+- The first build of the SQLite template costs about 5 s, not the 1.8 to 3.3 s of the design: 5.1 to 5.6 s in four measurements, on a busy
+  machine. It is paid once for each changed migrations file, so also once after a commit that rebuilds that assembly.
+- On the migrated template: `Test-Fast.ps1` 18,080 of 18,080, architecture tests 3,094 of 3,094. No test had to change for a reason the design did not name.
+- A template built from the model with a filled-in history passes `TestDatabaseTemplateTest`; the schema comparison in
+  `TestWebApplicationFactoryTest` is what catches it.
