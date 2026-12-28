@@ -13,15 +13,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly Dictionary<string, string> AllowedFileReasons = new Dictionary<string, string>
         {
-            ["BlockedRuleSetMigrationTests.cs"] = OlderSchema,
-            ["ConnectionDefaultsUpgradeMigrationTests.cs"] = OlderSchema,
-            ["DeliveryMetricSnapshotDayKeyMigrationTests.cs"] = OlderSchema,
-            ["FeatureWipUpgradeMigrationTests.cs"] = OlderSchema,
-            ["OneHolderPerItemTest.cs"] = OlderSchema,
-            ["ParentSourcesUpgradeMigrationTests.cs"] = OlderSchema,
-            ["RolesAndReportsOnAnyLevelTest.cs"] = OlderSchema,
-            ["RowsSayTheLevelOfTheirUnitTest.cs"] = OlderSchema,
-            ["UnitsTableUpgradeTest.cs"] = OlderSchema,
+            ["InstallationOfAnOlderRelease.cs"] = OlderSchema,
             ["ConcurrentStartupMigrationTests.cs"] = StartUp,
             ["HealthCheckTestHost.cs"] = PendingMigrations,
             ["MigrationsAppliedHealthCheckTest.cs"] = PendingMigrations,

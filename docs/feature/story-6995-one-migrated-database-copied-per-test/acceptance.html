@@ -1246,6 +1246,142 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>whole-candidate reviewer</p>
 
+<h3>S5</h3>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>A filled installation of release 26.7.11.4 on SQLite is upgraded to release 26.11.28.7, gets the data only that release could store, and starts with the newest version
+</code></pre>
+
+<pre><code>Every stored row and value is the same, except the listed changes on purpose; every reference names the same row; the Lighthouse of today reads every table; and what single migrations fill in is right
+</code></pre>
+
+<pre><code>Somebody who upgrades an older Lighthouse on SQLite finds all data again
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UpgradeFromAnOlderReleaseTest.cs</p>
+
+<p>After_the_upgrade_on_SQLite</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>The same filled installation of release 26.7.11.4 is upgraded through the same two steps on Postgres
+</code></pre>
+
+<pre><code>The same checks hold, although the Postgres migrations move data with SQL of their own
+</code></pre>
+
+<pre><code>Somebody who upgrades an older Lighthouse on Postgres finds all data again
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/UpgradeFromAnOlderReleaseOnPostgresTests.cs</p>
+
+<p>After_the_upgrade_on_Postgres</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>The test sources are searched for files that migrate a database themselves
+</code></pre>
+
+<pre><code>Of the files that go through an older schema only the general upgrade test is left; today the check names the nine files whose upgrade tests are still there
+</code></pre>
+
+<pre><code>A developer finds one upgrade test to extend, and the upgrade tests of shipped migrations are gone
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs</p>
+
+<p>NoTestFileMigratesADatabaseWithoutAReason</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>A migration newer than the noted time stamp changes, moves or drops stored data
+</code></pre>
+
+<pre><code>The check fails, names the migration and says which file to extend and which time stamp to raise afterwards; a migration that only adds a column is left alone
+</code></pre>
+
+<pre><code>Somebody who adds such a migration is told to extend the upgrade test
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigrationsThatChangeDataExtendTheUpgradeTest.cs</p>
+
+<p>EveryNewMigrationThatChangesStoredDataIsCoveredByTheUpgradeTest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>Sources of made-up migrations, each with one way to change stored data, and one that only adds a column
+</code></pre>
+
+<pre><code>Each way to change, move or drop stored data is found, and the migration that only adds a column is not
+</code></pre>
+
+<pre><code>The reminder comes for each kind of change to stored data, and only then
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigrationsThatChangeDataExtendTheUpgradeTest.cs</p>
+
+<p>AMigrationThatChangesStoredDataIsFound</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
