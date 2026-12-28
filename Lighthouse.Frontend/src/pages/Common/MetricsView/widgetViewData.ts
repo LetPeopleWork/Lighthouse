@@ -47,8 +47,6 @@ type ViewDataInputs = {
 		workItem: string;
 		workItems: string;
 		features: string;
-		cycleTime: string;
-		workItemAge: string;
 		blocked: string;
 		sle: string;
 	};

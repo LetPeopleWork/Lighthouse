@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.API.DTO
         /// Omitted means "no history for that day" — the item's current state stands.
         /// </param>
         /// <param name="clock">
-        /// Bug #5567: the instance calendar. The entity no longer reads an ambient clock, so this
+        /// The instance calendar. The entity no longer reads an ambient clock, so this
         /// mapper hands it the day and the zone together and the two can never disagree.
         /// </param>
         public WorkItemDto(WorkItemBase workItem, ILighthouseClock clock, bool isBlocked, DateTime? blockedSince, DateTime? asOf = null, StateAsOf? stateAsOf = null)

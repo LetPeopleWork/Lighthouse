@@ -2,10 +2,8 @@ import { Card, CardContent, Typography, useTheme } from "@mui/material";
 import type React from "react";
 import type { IWithinSleInfo } from "../../../../models/Metrics/WithinSleInfo";
 import { minimumClosedOf } from "../../../../models/Metrics/WithinSleMinimumClosed";
-import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
 import { computeWithinSleRag } from "../../../../pages/Common/MetricsView/ragRulesTimeAndAge";
-import type { RagTerms } from "../../../../pages/Common/MetricsView/ragTypes";
-import { useTerminology } from "../../../../services/TerminologyContext";
+import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
 
 interface WithinSleBodyProps {
 	readonly info: IWithinSleInfo;
@@ -13,22 +11,8 @@ interface WithinSleBodyProps {
 
 const WithinSleBody: React.FC<WithinSleBodyProps> = ({ info }) => {
 	const theme = useTheme();
-	const { getTerm } = useTerminology();
-	const workItems = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
-	const sle = getTerm(TERMINOLOGY_KEYS.SLE);
-
-	const terms: RagTerms = {
-		workItem: getTerm(TERMINOLOGY_KEYS.WORK_ITEM),
-		workItems,
-		feature: getTerm(TERMINOLOGY_KEYS.FEATURE),
-		features: getTerm(TERMINOLOGY_KEYS.FEATURES),
-		cycleTime: getTerm(TERMINOLOGY_KEYS.CYCLE_TIME),
-		throughput: getTerm(TERMINOLOGY_KEYS.THROUGHPUT),
-		wip: getTerm(TERMINOLOGY_KEYS.WIP),
-		workItemAge: getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE),
-		blocked: getTerm(TERMINOLOGY_KEYS.BLOCKED),
-		sle: getTerm(TERMINOLOGY_KEYS.SLE),
-	};
+	const terms = useRagTerms();
+	const { workItems, sle } = terms;
 	const status =
 		info.verdict === "Measured"
 			? computeWithinSleRag(info, terms).ragStatus

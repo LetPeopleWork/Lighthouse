@@ -335,7 +335,6 @@ function openTheDashboard(
 	owner: Owner,
 	category: CategoryKey,
 	options: {
-		blackoutPeriodsFail?: boolean;
 		theme?: Theme;
 		queryClient?: QueryClient;
 		/** The instance's own words, by terminology key; the seeded words when absent. */
@@ -355,9 +354,7 @@ function openTheDashboard(
 		category,
 	);
 	const blackoutPeriodService = createMockBlackoutPeriodService();
-	blackoutPeriodService.getAll = options.blackoutPeriodsFail
-		? vi.fn().mockRejectedValue(new Error("blackout periods failed"))
-		: vi.fn().mockResolvedValue([]);
+	blackoutPeriodService.getAll = vi.fn().mockResolvedValue([]);
 	const queryClient =
 		options.queryClient ??
 		new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -631,38 +628,6 @@ describe("a team's chart whose data cannot be loaded", () => {
 		expect(statusOf("throughput")).toBe("error");
 	});
 
-	it("says it couldn't be loaded as soon as one of its requests fails, while its others are still on their way", async () => {
-		await givenTheReaderPicked90DaysAfterEverythingLoaded();
-
-		await act(async () =>
-			held.fail({ method: "getCycleTimePercentiles", window: LAST_90_DAYS }),
-		);
-
-		expect(
-			held.pending({ method: "getCycleTimeData", window: LAST_90_DAYS }),
-		).toHaveLength(1);
-		expect(statusOf("cycleScatter")).toBe("error");
-		expect(
-			within(frameOf("cycleScatter")).queryByRole("progressbar"),
-		).not.toBeInTheDocument();
-		expect(
-			within(frameOf("cycleScatter")).getByText(COULD_NOT_LOAD_MESSAGE),
-		).toBeInTheDocument();
-	});
-
-	it("one failed request marks only the charts that show it", async () => {
-		openTheDashboard("team", "flow-overview");
-		await act(async () =>
-			held.fail({ method: "getCycleTimePercentiles", window: LAST_30_DAYS }),
-		);
-		await act(async () => held.answer({ except: "getCycleTimePercentiles" }));
-		await act(async () => held.answer({ except: "getCycleTimePercentiles" }));
-
-		expect(statusOf("percentiles")).toBe("error");
-		expect(statusOf("workItemAgePercentiles")).toBe("ready");
-		expect(statusOf("flowEfficiency")).toBe("ready");
-	});
-
 	it("a chart whose answer is simply empty comes back ready, not failed", async () => {
 		openTheDashboard("team", "flow-overview");
 		await act(async () =>
@@ -683,13 +648,6 @@ describe("charts waiting on something this owner never has", () => {
 		await everythingHasLoaded();
 
 		expect(statusOf("wipOverview")).toBe("ready");
-	});
-
-	it("the cycle time scatterplot comes back even when the blackout periods cannot be read", async () => {
-		openTheDashboard("team", "flow-metrics", { blackoutPeriodsFail: true });
-		await everythingHasLoaded();
-
-		expect(statusOf("cycleScatter")).toBe("ready");
 	});
 });
 

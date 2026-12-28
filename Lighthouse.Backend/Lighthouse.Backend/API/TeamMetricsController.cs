@@ -148,8 +148,8 @@ namespace Lighthouse.Backend.API
 
             LogDateBoundaries("cycleTimePercentiles", teamId, startDate, endDate);
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
-                IsNamedRequest(definitionId)
-                    ? unitMetrics.NamedCycleTimePercentiles(team, startDate, endDate, definitionId!.Value)
+                CycleTimeDefinition.NumberAskedFor(definitionId) is { } named
+                    ? unitMetrics.NamedCycleTimePercentiles(team, startDate, endDate, named)
                     : unitMetrics.CycleTimePercentiles(team, startDate, endDate));
         }
 
@@ -243,11 +243,9 @@ namespace Lighthouse.Backend.API
 
             LogDateBoundaries("cycleTimeData", teamId, startDate, endDate);
             return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, (teamOnItsConnection) =>
-                itemList.Closed(teamOnItsConnection, startDate, endDate, IsNamedRequest(definitionId) ? definitionId : null)
+                itemList.Closed(teamOnItsConnection, startDate, endDate, CycleTimeDefinition.NumberAskedFor(definitionId))
                     .Select(closed => WorkItemDto.Of(closed.Row)));
         }
-
-        private static bool IsNamedRequest(int? definitionId) => definitionId is > 0;
 
         [HttpGet("multiitemforecastpredictabilityscore")]
         public ActionResult<ForecastPredictabilityScore> GetMultiItemForecastPredictabilityScore(int teamId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate, [FromQuery] string? view = null)

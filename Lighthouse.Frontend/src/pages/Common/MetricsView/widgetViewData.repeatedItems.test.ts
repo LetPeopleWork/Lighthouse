@@ -74,8 +74,6 @@ const viewDataFor = (ownerKind: "team" | "portfolio", range: RunChartData) =>
 			workItem: "Work Item",
 			workItems: "Work Items",
 			features: "Features",
-			cycleTime: "Cycle Time",
-			workItemAge: "Work Item Age",
 			blocked: "Blocked",
 			sle: "SLE",
 		},

@@ -16,6 +16,7 @@ import type {
 import {
 	type ChartUnit,
 	chartUnitOf,
+	hasStaleConfigOf,
 	offeredCycleTimes,
 	type UnitKey,
 } from "./chartUnit";
@@ -40,9 +41,7 @@ const readUnit = async (
 		level,
 		hasThroughputFilter: hasThroughputFilter(settings),
 		doingStates: settings.doingStates,
-		hasStaleConfig:
-			(settings.stalenessThresholdDays ?? 0) > 0 ||
-			(settings.blockedStalenessThresholdDays ?? 0) > 0,
+		hasStaleConfig: hasStaleConfigOf(settings),
 		cycleTimeDefinitions: settings.cycleTimeDefinitions,
 	};
 };

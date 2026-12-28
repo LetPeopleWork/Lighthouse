@@ -222,11 +222,9 @@ const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 	sleRisk: ["inProgressItems", "sleRisk"],
 	// trend: computeBlockedTrend(blockedCountHistory)
 	blockedOverview: ["blockedItems", "blockedCountHistory"],
-	// staleItems is derived from inProgressItems
 	staleOverview: [],
 	// body + view-data come from the featuresInProgress prop, not from useMetricsData
 	featuresWorkedOnOverview: ["featuresWorkedOnInfo"],
-	// RAG reads totalWorkItemAge and currentWip
 	totalWorkItemAge: [],
 	flowEfficiency: ["flowEfficiency"],
 	predictabilityScore: [],

@@ -1,6 +1,5 @@
 import { Grid } from "@mui/material";
 import { useContext, useMemo, useState } from "react";
-import type { ForecastFilterCondition } from "../../../components/Common/Charts/ThroughputChart/forecastFilterConditions";
 import WorkItemsDialog from "../../../components/Common/WorkItemsDialog/WorkItemsDialog";
 import { metricsOwnerKeyOf } from "../../../hooks/metricsOwnerKey";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
@@ -13,6 +12,7 @@ import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
 import {
 	chartUnitOf,
+	hasStaleConfigOf,
 	isMovedWidget,
 	KeptReads,
 	MovedWidget,
@@ -78,7 +78,6 @@ export interface BaseMetricsViewProps<
 	/** Whether the Doing columns have arrived; the aging chart never reads a pending or failed fetch as an empty Doing list. */
 	doingStatesStatus?: WidgetStatus;
 	hasForecastFilter?: boolean;
-	forecastFilterConditions?: readonly ForecastFilterCondition[];
 	stalenessThresholdDays?: number;
 	blockedStalenessThresholdDays?: number;
 	waitStates?: string[];
@@ -101,7 +100,6 @@ export const BaseMetricsView = <
 	doingStates,
 	doingStatesStatus = "ready",
 	hasForecastFilter = false,
-	forecastFilterConditions = [],
 	stalenessThresholdDays,
 	blockedStalenessThresholdDays,
 	waitStates = [],
@@ -203,11 +201,6 @@ export const BaseMetricsView = <
 		},
 	);
 
-	const sleRangeInDays =
-		entity.serviceLevelExpectationRange > 0
-			? entity.serviceLevelExpectationRange
-			: undefined;
-
 	const namedCycleTimeDefinitions = offeredCycleTimes(
 		cycleTimeDefinitions,
 		isPremium,
@@ -299,9 +292,16 @@ export const BaseMetricsView = <
 
 	const ragTerms = useRagTerms();
 
-	const hasStaleConfig =
-		(stalenessThresholdDays ?? 0) > 0 ||
-		(blockedStalenessThresholdDays ?? 0) > 0;
+	const chartUnit = chartUnitOf(entity, level, {
+		itemsWord: title,
+		hasThroughputFilter: hasForecastFilter,
+		doingStates,
+		hasStaleConfig: hasStaleConfigOf({
+			stalenessThresholdDays,
+			blockedStalenessThresholdDays,
+		}),
+		cycleTimeDefinitions: namedCycleTimeDefinitions,
+	});
 
 	const loadBalanceData = useMemo(
 		() =>
@@ -336,7 +336,6 @@ export const BaseMetricsView = <
 
 	const widgetNodes = buildWidgetNodes({
 		entity,
-		title,
 		ownerType,
 		startDate,
 		endDate,
@@ -345,14 +344,11 @@ export const BaseMetricsView = <
 		blockedTerm,
 		featuresWorkedOnTotal,
 		featureWip,
-		featureTerm,
 		sizeTitle: sizeWords.title,
 		noneSizedText: sizeWords.noneSized,
 		featuresTerm,
 		cycleTimeData,
 		namedCycleTimeDefinitions,
-		throughputData,
-		wipOverTimeData,
 		allFeaturesForSizeChart,
 		hiddenFeaturesForSizeChart: hiddenFeaturesInSizeChart,
 		sizePercentileValues,
@@ -369,14 +365,11 @@ export const BaseMetricsView = <
 		totalWorkItemAgePbcData,
 		cycleTimePbcData,
 		featureSizePbcData,
-		arrivalsData,
 		arrivalsPbcData,
 		featureSizePercentilesInfo,
 		loadBalanceData,
 		isPremium,
 		hasForecastFilter,
-		forecastFilterConditions,
-		cumulativeStateTime,
 		displayedCumulativeStateTime:
 			cumulativeStateTimeForScope ??
 			cumulativeStateTimeForSelection ??
@@ -401,8 +394,6 @@ export const BaseMetricsView = <
 	});
 
 	const widgetFooters = buildWidgetFooters({
-		systemWipLimit:
-			entity.systemWIPLimit > 0 ? entity.systemWIPLimit : undefined,
 		blockedCount: blockedItems.length,
 		maxBlockedAgeDays: computeMaxBlockedAgeDays(blockedItems, Date.now()),
 		blockedStalenessThresholdDays: blockedStalenessThresholdDays ?? 0,
@@ -466,7 +457,7 @@ export const BaseMetricsView = <
 		allFeaturesForSizeChart,
 		hiddenFeaturesForSizeChart: hiddenFeaturesInSizeChart,
 		serviceLevelExpectation,
-		sleRangeInDays,
+		sleRangeInDays: chartUnit.sleRangeInDays,
 		estimationVsCycleTimeData,
 		arrivalsData,
 		workItemLookup,
@@ -475,8 +466,6 @@ export const BaseMetricsView = <
 			workItem: ragTerms.workItem,
 			workItems: ragTerms.workItems,
 			features: ragTerms.features,
-			cycleTime: ragTerms.cycleTime,
-			workItemAge: ragTerms.workItemAge,
 			blocked: ragTerms.blocked,
 			sle: ragTerms.sle,
 		},
@@ -507,13 +496,6 @@ export const BaseMetricsView = <
 			sizedBy: sizedBy?.plural ?? null,
 		},
 	};
-	const chartUnit = chartUnitOf(entity, level, {
-		itemsWord: title,
-		hasThroughputFilter: hasForecastFilter,
-		doingStates,
-		hasStaleConfig,
-		cycleTimeDefinitions: namedCycleTimeDefinitions,
-	});
 	const selectedRange = {
 		from: formatLocalDate(startDate),
 		to: formatLocalDate(endDate),
@@ -522,6 +504,7 @@ export const BaseMetricsView = <
 	const dashboardItems: DashboardItem[] = activeWidgets
 		.filter((w) => isPlaced(w.widgetKey, widgetNodes[w.widgetKey], fetchStates))
 		.map((w) => {
+			const columnsStatus = columnsStatusOf(w.widgetKey, doingStatesStatus);
 			if (isMovedWidget(w.widgetKey)) {
 				return {
 					id: w.widgetKey,
@@ -539,13 +522,12 @@ export const BaseMetricsView = <
 								w.widgetKey,
 								fetchStates,
 								false,
-								columnsStatusOf(w.widgetKey, doingStatesStatus),
+								columnsStatus,
 							)}
 						/>
 					),
 				};
 			}
-			const columnsStatus = columnsStatusOf(w.widgetKey, doingStatesStatus);
 			return {
 				id: w.widgetKey,
 				size: w.size,

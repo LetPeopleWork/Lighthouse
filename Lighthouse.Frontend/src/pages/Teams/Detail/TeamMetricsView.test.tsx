@@ -18,11 +18,6 @@ interface BaseMetricsViewProps {
 	featureWip?: number;
 	hasBlockedConfig?: boolean;
 	hasForecastFilter?: boolean;
-	forecastFilterConditions?: ReadonlyArray<{
-		fieldKey: string;
-		operator: string;
-		value: string;
-	}>;
 }
 
 vi.mock("../../Common/MetricsView/BaseMetricsView", () => ({
@@ -34,7 +29,6 @@ vi.mock("../../Common/MetricsView/BaseMetricsView", () => ({
 		featureWip,
 		hasBlockedConfig,
 		hasForecastFilter,
-		forecastFilterConditions,
 	}: BaseMetricsViewProps) => (
 		<div data-testid="base-metrics-view">
 			<div data-testid="entity-name">{entity.name}</div>
@@ -55,9 +49,6 @@ vi.mock("../../Common/MetricsView/BaseMetricsView", () => ({
 			)}
 			<div data-testid="has-forecast-filter">
 				{String(hasForecastFilter ?? false)}
-			</div>
-			<div data-testid="forecast-filter-condition-count">
-				{forecastFilterConditions?.length ?? 0}
 			</div>
 		</div>
 	),
@@ -302,13 +293,10 @@ describe("TeamMetricsView component", () => {
 				expect(screen.getByTestId("has-forecast-filter")).toHaveTextContent(
 					"false",
 				);
-				expect(
-					screen.getByTestId("forecast-filter-condition-count"),
-				).toHaveTextContent("0");
 			});
 		});
 
-		it("propagates parsed forecastFilter conditions when the team has rules", async () => {
+		it("says that there is a forecast filter when the team has rules", async () => {
 			const ruleSet = JSON.stringify({
 				version: 1,
 				conditions: [
@@ -323,9 +311,6 @@ describe("TeamMetricsView component", () => {
 				expect(screen.getByTestId("has-forecast-filter")).toHaveTextContent(
 					"true",
 				);
-				expect(
-					screen.getByTestId("forecast-filter-condition-count"),
-				).toHaveTextContent("2");
 			});
 		});
 	});

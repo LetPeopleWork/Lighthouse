@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chartUnitOf, offeredCycleTimes } from "./chartUnit";
+import { chartUnitOf, hasStaleConfigOf, offeredCycleTimes } from "./chartUnit";
 
 describe("The unit a chart is drawn for", () => {
 	it("is told apart by level, number and its last update, and carries what the charts show of it", () => {
@@ -44,6 +44,17 @@ describe("The unit a chart is drawn for", () => {
 			expect(unit.sleRangeInDays).toBe(sleRangeInDays);
 		},
 	);
+});
+
+describe("Whether a unit says when an item is stale", () => {
+	it.each([
+		[{}, false],
+		[{ stalenessThresholdDays: 0, blockedStalenessThresholdDays: 0 }, false],
+		[{ stalenessThresholdDays: 1 }, true],
+		[{ blockedStalenessThresholdDays: 1 }, true],
+	])("reads it off the days it sets: %o", (settings, hasStaleConfig) => {
+		expect(hasStaleConfigOf(settings)).toBe(hasStaleConfig);
+	});
 });
 
 describe("The Cycle Times of a unit's own", () => {

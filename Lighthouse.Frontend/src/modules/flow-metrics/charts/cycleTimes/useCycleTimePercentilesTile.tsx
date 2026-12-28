@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import CycleTimePercentiles from "../../../../components/Common/Charts/CycleTimePercentiles";
 import { computeCycleTimePercentilesRag } from "../../../../pages/Common/MetricsView/ragRulesTimeAndAge";
+import type { RagTerms } from "../../../../pages/Common/MetricsView/ragTypes";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
 import {
 	combineWidgetStatuses,
@@ -35,6 +36,59 @@ export type CycleTimePercentilesSettings = {
 	};
 };
 
+/** What the tile shows of the chosen Cycle Time; it goes back to the default one when any of that fails. */
+function useAnswersOfChosen(
+	unit: ChartUnit,
+	range: DayRange,
+	definitionId: number | null,
+	onDefinitionChange?: (definitionId: number | null) => void,
+) {
+	const percentiles = useChosenCycleTime(
+		cycleTimePercentilesRead,
+		unit,
+		range,
+		definitionId,
+	);
+	const items = useChosenCycleTime(closedItemsRead, unit, range, definitionId);
+	const comparison = useChosenCycleTime(
+		cycleTimeComparisonRead,
+		unit,
+		range,
+		definitionId,
+	);
+
+	// The default numbers must never stand under the name of a Cycle Time that could not be loaded.
+	const failed =
+		combineWidgetStatuses([
+			percentiles.status,
+			items.status,
+			comparison.status,
+		]) === "error";
+	useEffect(() => {
+		if (failed) onDefinitionChange?.(null);
+	}, [failed, onDefinitionChange]);
+
+	return { percentiles, items, comparison };
+}
+
+/** The unit's expectation is about the default Cycle Time, so only that one is rated. */
+const headerOf = (
+	definitionId: number | null,
+	unit: ChartUnit,
+	closedItems: readonly { readonly cycleTime: number }[],
+	terms: RagTerms,
+) =>
+	definitionId === null
+		? computeCycleTimePercentilesRag(
+				unit.sle ?? null,
+				closedItems.map(({ cycleTime }) => cycleTime),
+				terms,
+			)
+		: {
+				ragStatus: "none" as const,
+				tipText: `${terms.sle} applies to the Default ${terms.cycleTime}. Named ${terms.cycleTime}s have no ${terms.sle} target.`,
+			};
+
 export function useCycleTimePercentilesTile(
 	unit: ChartUnit,
 	range: DayRange,
@@ -48,35 +102,12 @@ export function useCycleTimePercentilesTile(
 	const percentiles = useMetricRead(percentilesOfDefault, unit, range);
 	const closed = useMetricRead(closedByDefault, unit, range);
 	const comparison = useMetricRead(comparisonOfDefault, unit, range);
-	const chosenPercentiles = useChosenCycleTime(
-		cycleTimePercentilesRead,
+	const chosen = useAnswersOfChosen(
 		unit,
 		range,
 		definitionId,
+		onDefinitionChange,
 	);
-	const chosenItems = useChosenCycleTime(
-		closedItemsRead,
-		unit,
-		range,
-		definitionId,
-	);
-	const chosenComparison = useChosenCycleTime(
-		cycleTimeComparisonRead,
-		unit,
-		range,
-		definitionId,
-	);
-
-	// The default numbers must never stand under the name of a Cycle Time that could not be loaded.
-	const chosenFailed =
-		combineWidgetStatuses([
-			chosenPercentiles.status,
-			chosenItems.status,
-			chosenComparison.status,
-		]) === "error";
-	useEffect(() => {
-		if (chosenFailed) onDefinitionChange?.(null);
-	}, [chosenFailed, onDefinitionChange]);
 
 	const definitions = percentilesOf && unit.cycleTimeDefinitions;
 	const definition = definitions?.find(({ id }) => id === definitionId);
@@ -92,30 +123,20 @@ export function useCycleTimePercentilesTile(
 		body: state.hasData && (
 			<CycleTimePercentiles
 				percentileValues={
-					chosenPercentiles.shown?.answer ?? percentiles.answer ?? []
+					chosen.percentiles.shown?.answer ?? percentiles.answer ?? []
 				}
 				namedCycleTimeDefinitions={definitions}
 				scopeDefinitionId={definitionId}
 				onScopeChange={onDefinitionChange}
 			/>
 		),
-		header:
-			definitionId === null
-				? computeCycleTimePercentilesRag(
-						unit.sle ?? null,
-						closedItems.items.map(({ cycleTime }) => cycleTime),
-						terms,
-					)
-				: {
-						ragStatus: "none",
-						tipText: `${terms.sle} applies to the Default ${terms.cycleTime}. Named ${terms.cycleTime}s have no ${terms.sle} target.`,
-					},
-		trend: chosenComparison.shown?.answer ?? comparison.answer ?? undefined,
+		header: headerOf(definitionId, unit, closedItems.items, terms),
+		trend: chosen.comparison.shown?.answer ?? comparison.answer ?? undefined,
 		viewData: definition
 			? {
 					title: `${terms.workItems} that reached ${definition.endState}`,
 					// Other items must not be listed under this title while its own are on their way.
-					items: chosenItems.current ?? [],
+					items: chosen.items.current ?? [],
 					context: closedItems.context,
 					ownerKind: closedItems.ownerKind,
 					cycleTimeScope: definition.id,

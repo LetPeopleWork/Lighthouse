@@ -9,7 +9,6 @@ import LoadBalanceMatrixChart from "../../../components/Common/Charts/LoadBalanc
 import ProcessBehaviourChart, {
 	ProcessBehaviourChartType,
 } from "../../../components/Common/Charts/ProcessBehaviourChart";
-import type { ForecastFilterCondition } from "../../../components/Common/Charts/ThroughputChart/forecastFilterConditions";
 import ThroughputChartFilterToggle from "../../../components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle";
 import WorkDistributionChart from "../../../components/Common/Charts/WorkDistributionChart";
 import type { WorkItemsDialogOwnerKind } from "../../../components/Common/WorkItemsDialog/workItemsDialogContexts";
@@ -26,7 +25,6 @@ import type { IFlowEfficiencyInfo } from "../../../models/Metrics/FlowEfficiency
 import type { IFeatureSizePercentilesInfo } from "../../../models/Metrics/InfoWidgetData";
 import type { INamedCycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
 import type { ProcessBehaviourChartData } from "../../../models/Metrics/ProcessBehaviourChartData";
-import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import type { IPercentileValue } from "../../../models/PercentileValue";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
@@ -77,7 +75,6 @@ type PbcNodesCtx = {
 	throughputTerm: string;
 	workItemAgeTerm: string;
 	workInProgressTerm: string;
-	featureTerm: string;
 	/** The title of the size of the unit's items, "Epics Size". */
 	sizeTitle: string;
 	/** What the size charts say when none of the unit's closed items has a size. */
@@ -85,7 +82,6 @@ type PbcNodesCtx = {
 	getTerm: (key: string) => string;
 	isPremium: boolean;
 	hasForecastFilter: boolean;
-	forecastFilterConditions: readonly ForecastFilterCondition[];
 	setThroughputPbcView: (view: "raw" | "filtered") => void;
 };
 
@@ -183,7 +179,6 @@ function buildInfoNodes(ctx: {
 
 export function buildWidgetNodes(ctx: {
 	entity: IFeatureOwner;
-	title: string;
 	ownerType: "team" | "portfolio";
 	startDate: Date;
 	endDate: Date;
@@ -193,14 +188,11 @@ export function buildWidgetNodes(ctx: {
 	/** How many Features the Team works on, those the reader may not open included. */
 	featuresWorkedOnTotal: number | undefined;
 	featureWip: number | undefined;
-	featureTerm: string;
 	sizeTitle: string;
 	noneSizedText: string;
 	featuresTerm: string;
 	cycleTimeData: IWorkItem[];
 	namedCycleTimeDefinitions: INamedCycleTimeDefinition[];
-	throughputData: RunChartData | null;
-	wipOverTimeData: RunChartData | null;
 	allFeaturesForSizeChart: IFeature[];
 	/** Null while nobody knows. */
 	hiddenFeaturesForSizeChart: number | null;
@@ -218,14 +210,11 @@ export function buildWidgetNodes(ctx: {
 	totalWorkItemAgePbcData: ProcessBehaviourChartData | null;
 	cycleTimePbcData: ProcessBehaviourChartData | null;
 	featureSizePbcData: ProcessBehaviourChartData | null;
-	arrivalsData: RunChartData | null;
 	arrivalsPbcData: ProcessBehaviourChartData | null;
 	featureSizePercentilesInfo: IFeatureSizePercentilesInfo | null;
 	loadBalanceData: LoadBalanceMatrixData;
 	isPremium: boolean;
 	hasForecastFilter: boolean;
-	forecastFilterConditions: readonly ForecastFilterCondition[];
-	cumulativeStateTime: ICumulativeStateTimeResponse | null;
 	displayedCumulativeStateTime: ICumulativeStateTimeResponse | null;
 	cumulativeScopeDefinitionId: number | null;
 	onCumulativeScopeChange: (definitionId: number | null) => void;

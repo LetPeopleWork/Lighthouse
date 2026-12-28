@@ -70,3 +70,11 @@ export const chartUnitOf = (
 
 export const ownerKindOf = ({ level }: UnitKey): WorkItemsDialogOwnerKind =>
 	level === TEAM_LEVEL ? "team" : "portfolio";
+
+/** Whether the unit says after how long an item is stale; without that none is. */
+export const hasStaleConfigOf = (settings: {
+	readonly stalenessThresholdDays?: number;
+	readonly blockedStalenessThresholdDays?: number;
+}): boolean =>
+	(settings.stalenessThresholdDays ?? 0) > 0 ||
+	(settings.blockedStalenessThresholdDays ?? 0) > 0;

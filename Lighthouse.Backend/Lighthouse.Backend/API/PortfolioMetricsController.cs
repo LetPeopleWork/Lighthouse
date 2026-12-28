@@ -112,8 +112,8 @@ namespace Lighthouse.Backend.API
 
             LogDateBoundaries("cycleTimePercentiles", portfolioId, startDate, endDate);
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                IsNamedRequest(definitionId)
-                    ? unitMetrics.NamedCycleTimePercentiles(portfolio, startDate, endDate, definitionId!.Value)
+                CycleTimeDefinition.NumberAskedFor(definitionId) is { } named
+                    ? unitMetrics.NamedCycleTimePercentiles(portfolio, startDate, endDate, named)
                     : unitMetrics.CycleTimePercentiles(portfolio, startDate, endDate));
         }
 
@@ -198,7 +198,7 @@ namespace Lighthouse.Backend.API
             LogDateBoundaries("cycleTimeData", portfolioId, startDate, endDate);
             return await this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, async (portfolioOnItsConnection) =>
             {
-                var closed = itemList.Closed(portfolioOnItsConnection, startDate, endDate, IsNamedRequest(definitionId) ? definitionId : null);
+                var closed = itemList.Closed(portfolioOnItsConnection, startDate, endDate, CycleTimeDefinition.NumberAskedFor(definitionId));
                 var features = closed.Select(entry => (Feature)entry.Item).ToList();
                 var context = await featureForecastContext.OfFeatures(features, ForecastParts.CompletionAndStarts);
                 var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext.RequestAborted);
@@ -563,7 +563,5 @@ namespace Lighthouse.Backend.API
             logger.LogDebug("Metrics request {Endpoint} for portfolio {PortfolioId}: startDate={StartDate:yyyy-MM-dd} endDate={EndDate:yyyy-MM-dd} (Kind={StartKind}/{EndKind})",
                 endpoint, portfolioId, startDate, endDate, startDate.Kind, endDate.Kind);
         }
-
-        private static bool IsNamedRequest(int? definitionId) => definitionId is > 0;
     }
 }

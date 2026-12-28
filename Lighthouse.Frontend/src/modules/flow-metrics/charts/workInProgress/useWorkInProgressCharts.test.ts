@@ -326,7 +326,7 @@ describe("What a chart says from what it has", () => {
 		const sle = { percentile: 85, value: 14 };
 
 		const result = await open(() =>
-			useAgingChart({ ...leafUnit, sle }, january),
+			useAgingChart({ ...leafUnit, sle, doingStates: ["Review"] }, january),
 		);
 
 		expect(result.current.body).toMatchObject({
@@ -335,12 +335,19 @@ describe("What a chart says from what it has", () => {
 				percentileValues: cycleTimes,
 				perStatePercentileValues: paces,
 				workItemAgePercentileValues: ages,
-				doingStates: [],
+				doingStates: ["Review"],
 				serviceLevelExpectation: sle,
 			},
 		});
 		expect(result.current.header).toBeUndefined();
-		expect(result.current.viewData?.title).toBe("Work Items in Progress");
+		expect(result.current.viewData).toMatchObject({
+			title: "Work Items in Progress",
+			ageBandColumn: { headerName: "Work Item Age Band" },
+		});
+		const older = { ...item(1), state: "Review", workItemAge: 3 };
+		expect(result.current.viewData?.ageBandColumn?.bandFor(older)).toBe(
+			"Above 50th",
+		);
 	});
 });
 

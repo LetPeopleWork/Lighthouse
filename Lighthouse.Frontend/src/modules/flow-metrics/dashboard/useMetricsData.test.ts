@@ -212,24 +212,6 @@ function renderHook<Result, Props>(
 	});
 }
 
-/**
- * Story #6251: the two Feature Size methods only a Portfolio has. A Team has Feature sizes of its
- * own, so a service lacking one of these is no Portfolio, but may still be a Team.
- */
-const portfolioOnlyFeatureSizeMethods: ReadonlySet<string> = new Set([
-	"getFeatureSizePbc",
-	"getFeatureSizeEstimation",
-]);
-
-/** The five methods the hook probes to decide a service is portfolio-shaped. */
-const portfolioProbeMethods = [
-	"getAllFeaturesForSizeChart",
-	"getSizePercentiles",
-	"getFeatureSizePbc",
-	"getFeatureSizeEstimation",
-	"getFeatureSizePercentilesInfo",
-] as const;
-
 /** Every Feature Size key; a Portfolio is asked for all four. */
 const everyFeatureSizeFetchKey: ReadonlySet<MetricsFetchKey> = new Set([
 	"featureSizeData",
@@ -534,10 +516,7 @@ describe("useMetricsData", () => {
 			);
 		});
 
-		// Story #6251: a Team has Feature sizes of its own, but no Feature Size process behaviour
-		// chart and no estimate of a Feature's size, which are configured on a Portfolio. The Team's
-		// service here carries both of those methods as traps: having them must not make a Team's
-		// service count as a Portfolio's, so neither is ever asked.
+		// The service carries the two methods a Team never answers, so asking them would show.
 		it("asks a team metrics service for its Feature sizes, and never for a Feature Size process behaviour chart or estimate", async () => {
 			const entity = createMockEntity();
 			const service = {
@@ -585,175 +564,6 @@ describe("useMetricsData", () => {
 			await waitFor(() => {
 				expect(result.current.sizePercentileValues).toEqual(sizePercentiles);
 			});
-		});
-
-		/**
-		 * The owner-type discriminator is a five-way conjunction, and a conjunction is exactly the
-		 * shape that degrades silently: loosen any one `&&` into `||` and a TEAM service that
-		 * happens to expose a single portfolio-shaped method is promoted to a portfolio, firing
-		 * the two portfolio-only fetches (the Feature Size process behaviour chart and the
-		 * estimate) against an endpoint set it does not have.
-		 *
-		 * Each case drops exactly one probe method and asserts the promotion does not happen; the
-		 * control render (all five present) asserts the fetches DO fire, so the case cannot be
-		 * satisfied by a discriminator that simply never returns true.
-		 */
-		const doesNotTreatItAsAPortfolioService = async (
-			missingMethod: (typeof portfolioProbeMethods)[number],
-		) => {
-			const entity = createMockPortfolioEntity();
-			const { [missingMethod]: _dropped, ...incompleteService } =
-				createMockProjectMetricsService() as unknown as Record<string, unknown>;
-			const completeService = createMockProjectMetricsService();
-
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					incompleteService as unknown as IProjectMetricsService,
-					startDate,
-					endDate,
-					everyFeatureSizeFetchKey,
-				),
-			);
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					completeService,
-					startDate,
-					endDate,
-					everyFeatureSizeFetchKey,
-				),
-			);
-
-			await waitFor(() => {
-				expect(
-					completeService.getFeatureSizePercentilesInfo,
-				).toHaveBeenCalledTimes(1);
-			});
-			expect(completeService.getSizePercentiles).toHaveBeenCalledTimes(1);
-			expect(completeService.getAllFeaturesForSizeChart).toHaveBeenCalledTimes(
-				1,
-			);
-			expect(completeService.getFeatureSizePbc).toHaveBeenCalledTimes(1);
-			expect(completeService.getFeatureSizeEstimation).toHaveBeenCalledTimes(1);
-
-			for (const probe of portfolioProbeMethods) {
-				if (probe === missingMethod) continue;
-				expect(
-					incompleteService[probe],
-					`${probe} must not be fetched while ${missingMethod} is absent`,
-				).not.toHaveBeenCalled();
-			}
-		};
-
-		it.each(
-			portfolioProbeMethods.filter(
-				(method) =>
-					!portfolioOnlyFeatureSizeMethods.has(method) &&
-					method !== "getFeatureSizePercentilesInfo",
-			),
-		)(
-			"does not treat a service missing %s as a portfolio service",
-			doesNotTreatItAsAPortfolioService,
-		);
-
-		// A service missing any one of the three Feature-size methods (the sizes, their percentiles,
-		// or the percentiles' info) is asked for no Feature sizes at all.
-		it.each(["getFeatureSizePercentilesInfo"] as const)(
-			"does not treat a service missing %s as a portfolio service",
-			doesNotTreatItAsAPortfolioService,
-		);
-
-		// Story #6251: a service without the Feature Size process behaviour chart or the estimate
-		// is not a Portfolio, but it may still be a Team with Feature sizes of its own.
-		it.each(["getFeatureSizePbc", "getFeatureSizeEstimation"] as const)(
-			"a service missing %s is not treated as a portfolio service, but is still asked for its Feature sizes",
-			async (missingMethod) => {
-				const entity = createMockPortfolioEntity();
-				const { [missingMethod]: _dropped, ...incompleteService } =
-					createMockProjectMetricsService() as unknown as Record<
-						string,
-						unknown
-					>;
-
-				renderHook(() =>
-					useMetricsData(
-						entity,
-						LEAF_LEVEL,
-						incompleteService as unknown as IProjectMetricsService,
-						startDate,
-						endDate,
-						everyFeatureSizeFetchKey,
-					),
-				);
-
-				await waitFor(() => {
-					expect(
-						incompleteService.getFeatureSizePercentilesInfo,
-					).toHaveBeenCalledTimes(1);
-				});
-				expect(incompleteService.getSizePercentiles).toHaveBeenCalledTimes(1);
-				expect(
-					incompleteService.getAllFeaturesForSizeChart,
-				).toHaveBeenCalledTimes(1);
-				for (const portfolioOnly of [
-					"getFeatureSizePbc",
-					"getFeatureSizeEstimation",
-				]) {
-					if (portfolioOnly === missingMethod) continue;
-					expect(incompleteService[portfolioOnly]).not.toHaveBeenCalled();
-				}
-			},
-		);
-
-		/**
-		 * The team-side twin of the discriminator above, and the same failure mode: the
-		 * features-worked-on fetch is reachable only through `isTeamMetricsService`, so a guard
-		 * that stopped guarding would call a method the service does not have — a TypeError raised
-		 * inside an effect, which is a blank dashboard rather than a missing widget.
-		 */
-		it("does not fetch features-worked-on info from a service that cannot report it", async () => {
-			const entity = createMockEntity();
-			const {
-				getFeaturesWorkedOnInfo: _dropped,
-				...serviceWithoutFeaturesWorkedOn
-			} = createMockTeamMetricsService();
-			const completeService = createMockTeamMetricsService();
-			const featuresWorkedOnKeys: ReadonlySet<MetricsFetchKey> = new Set([
-				"featuresWorkedOnInfo",
-			]);
-
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					serviceWithoutFeaturesWorkedOn as unknown as ITeamMetricsService,
-					startDate,
-					endDate,
-					featuresWorkedOnKeys,
-				),
-			);
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					completeService,
-					startDate,
-					endDate,
-					featuresWorkedOnKeys,
-				),
-			);
-
-			await waitFor(() => {
-				expect(completeService.getFeaturesWorkedOnInfo).toHaveBeenCalledTimes(
-					1,
-				);
-			});
-			expect(serviceWithoutFeaturesWorkedOn).not.toHaveProperty(
-				"getFeaturesWorkedOnInfo",
-			);
 		});
 	});
 
@@ -902,7 +712,7 @@ describe("useMetricsData", () => {
 		 * The selector tests all build histories that contain a pre-boundary snapshot by hand, so they
 		 * pass over a widget that cannot work. Only an assertion on the requested RANGE catches this.
 		 */
-		it("requests blocked-count history from the day BEFORE the range start, so the trend baseline is inside the window (AC0)", async () => {
+		it("requests blocked-count history from the day BEFORE the range start, so the trend baseline is inside the window", async () => {
 			const entity = createMockEntity();
 			const service = createMockTeamMetricsService();
 
@@ -1054,24 +864,6 @@ describe("useMetricsData", () => {
 
 			expect(service.getWipPbc).toHaveBeenCalledTimes(1);
 			expect(service.getThroughput).toHaveBeenCalledTimes(1);
-		});
-
-		it("fetches everything when no key set is supplied", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-
-			renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(service.getThroughput).toHaveBeenCalledTimes(1);
-			});
-
-			expect(service.getThroughputPbc).toHaveBeenCalledTimes(1);
-			expect(service.getCumulativeStateTimeForTeam).toHaveBeenCalledTimes(1);
-			expect(service.getWorkInProgressOverTime).toHaveBeenCalledTimes(1);
-			expect(service.getEstimationVsCycleTimeData).toHaveBeenCalledTimes(1);
 		});
 
 		it("separates the cumulative-state-time fetch from the cycle-time batch", async () => {

@@ -2,6 +2,8 @@ import type { IBlackoutPeriod } from "../../../models/BlackoutPeriod";
 import type { IBlackoutPeriodService } from "../../../services/Api/BlackoutPeriodService";
 import { type MetricRead, readOf } from "./metricRead";
 
+const failureMessage = "Error fetching blackout periods:";
+
 const reads = new WeakMap<
 	IBlackoutPeriodService,
 	MetricRead<IBlackoutPeriod[]>
@@ -21,11 +23,11 @@ export function blackoutPeriodsRead(
 			try {
 				return await service.getAll();
 			} catch (error) {
-				console.error("Error fetching blackout periods:", error);
+				console.error(failureMessage, error);
 				return [];
 			}
 		},
-		failureMessage: "Error fetching blackout periods:",
+		failureMessage,
 	});
 	reads.set(service, read);
 	return read;

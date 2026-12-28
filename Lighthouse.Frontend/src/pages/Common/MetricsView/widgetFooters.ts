@@ -52,7 +52,6 @@ export function computeMaxBlockedAgeDays(
 }
 
 type RagInputs = {
-	readonly systemWipLimit: number | undefined;
 	readonly blockedCount: number;
 	readonly maxBlockedAgeDays: number | null;
 	readonly blockedStalenessThresholdDays: number;

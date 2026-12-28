@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Models;
+
 namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl
 {
     /// <summary>
@@ -17,7 +19,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl
         public int? DefinitionId { get; }
 
         /// <param name="range">The unit and the days asked about.</param>
-        /// <param name="definitionId">Definitions are numbered from 1, so anything below names none.</param>
-        public static CycleTimesOfDefinition Of(FlowMetricsOfRange range, int? definitionId) => new(range, definitionId is > 0 ? definitionId : null);
+        /// <param name="definitionId">The number of a named Cycle Time, or none.</param>
+        public static CycleTimesOfDefinition Of(FlowMetricsOfRange range, int? definitionId) => new(range, CycleTimeDefinition.NumberAskedFor(definitionId));
     }
 }
