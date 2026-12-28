@@ -491,3 +491,24 @@ Both Stories change `TestHostUseGuardTest.HostUsersStillToMove.cs` and `TestHost
 
 `upgrade-test-design.md` is the approved design (M8 to M12). S5 comes after S4. It edits the list in `MigratingInATestGuardTest`, so the
 approval of that file is renewed then. The proof that no test name is missing lists the tests S5 removes, each with what replaces it.
+
+### S4 as built (2026-12-28)
+
+- The web host tests start from the migrated copy; the files that built the schema from the model no longer do. A rule names the two files that still may.
+- The full backend run found what the focused runs did not: `LighterRoundsOnPostgresTests` relied on its set-up recreating a deleted
+  database without saying so. It and `BulkReportOwnerDeletedMidRunOnPostgresTests` now put their SQLite host back after each test.
+- Four classes shared one database between tests that write to it. Each test has a copy of its own now.
+- Some classes still build one web host with one database for all their tests, on purpose, for example `ForecastControllerCalendarDayAnchorTest`.
+
+### S5 as built (2026-12-28)
+
+- 23 old test methods are gone, each listed in `upgrade-test-design.md` with what replaces it. Three new tests joined.
+- One of them, in `OrganisationStructureQueryTest`, proves that moved items reach the upgrade notes. Only an old upgrade test did.
+- The review found that the general test did not see rows a migration adds. It does now.
+- The time is about 8.5 s on SQLite and 14 s on Postgres with the server start, more than the estimate of 3 to 6 and 3 to 8 s.
+
+### The full backend run (2026-12-28)
+
+One run on the merged state replaces the separate runs of S4 and S5 (maintainer's decision): 20,685 passed, 3 failed, 10 min 52 s on this
+machine. The three were fixed; then all container classes, the guards and the failed tests ran again: 575 of 575 in 46 s. The full run was
+not repeated.
