@@ -17,7 +17,7 @@ Lighthouse is moving from REST to [GraphQL](#graphql-may-still-change), one part
 
 - **What happens first**: once a part of Lighthouse has moved, its REST addresses are marked as deprecated in the API description. They keep answering, but get nothing new. The addresses for [reports](../reports/reports.html) are the first ones.
 - **What it means for your scripts**: a script that uses REST has to move to GraphQL before REST is removed. The [release notes](../releasenotes/releasenotes.html) will say when. The GraphQL schema can still change, so you don't have to move today.
-- **The CLI and the MCP stdio server** use REST too. An MCP server over HTTP that is built into Lighthouse will replace them, see [AI and Automation](../aiintegration.html).
+- **The CLI and the MCP packages (stdio and HTTP)** use REST too. An MCP server over HTTP that is built into Lighthouse will replace them, see [AI and Automation](../aiintegration.html).
 
 {: .note}
 Versions after v26.12.23.1 no longer have `POST /api/v1/teams/update-all` and `POST /api/v1/portfolios/refresh-all`. Use `POST /api/v1/levels/refresh` instead: it updates every unit on every level, from the lowest level up.

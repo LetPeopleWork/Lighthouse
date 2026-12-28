@@ -8,7 +8,7 @@ nav_order: 95
 
 > **Check your HTTPS set-up before you update.** Lighthouse no longer comes with a certificate. Anyone could download the private key of the one we shipped, so it never protected your connection. **If you use HTTPS without a certificate of your own, that address stops answering after the update** on Docker, and wherever you replace the files by hand. Signing in from another machine needs HTTPS, so set up your own certificate or a reverse proxy first. If you already have one of them, or use our Helm chart, nothing changes: [What changes for you](https://docs.lighthouse.letpeople.work/Installation/server.html#updating-from-a-version-with-a-built-in-certificate).
 
-> **Do you have scripts that use our REST API, the CLI or the MCP stdio server?** They keep running with this release, with [one exception](#we-are-moving-away-from-rest) for scripts, but all three will be replaced. See [We Are Moving Away From REST](#we-are-moving-away-from-rest).
+> **Do you have scripts that use our REST API, the CLI or one of our MCP packages?** They keep running with this release, with [one exception](#we-are-moving-away-from-rest) for scripts, but all of them will be replaced. See [We Are Moving Away From REST](#we-are-moving-away-from-rest).
 
 ## Choose What a Report Shows
 
@@ -42,9 +42,9 @@ We started to replace our REST API with [GraphQL](https://graphql.org/). Reports
 If you use Lighthouse from the outside, this will affect you:
 
 - **REST API**: once a part has moved, we mark its REST addresses as deprecated, starting with those for reports. They keep working for now, and we will remove them eventually.
-- **CLI and MCP stdio server**: in the coming weeks, an MCP server over HTTP that is built into Lighthouse will replace them. You will then have nothing extra to install.
+- **CLI and MCP packages (stdio and HTTP)**: in the coming weeks, an MCP server over HTTP that is built into Lighthouse will replace them. You will then have nothing extra to install. We will share more details later.
 
-**Almost nothing changes today.** The CLI and the MCP stdio server work with this release as before, and so do your scripts, with one exception: if a script updates everything at once with `POST /api/v1/teams/update-all` or `POST /api/v1/portfolios/refresh-all`, change it to `POST /api/v1/levels/refresh`, which updates all levels.
+**Almost nothing changes today.** The CLI and the MCP packages work with this release as before, and so do your scripts, with one exception: if a script updates everything at once with `POST /api/v1/teams/update-all` or `POST /api/v1/portfolios/refresh-all`, change it to `POST /api/v1/levels/refresh`, which updates all levels.
 
 If you plan something new on top of REST, keep in mind that it will have to move. GraphQL is there to try, but it can still change with every release. If you depend on something we should know about, please [tell us](https://docs.lighthouse.letpeople.work/contributions/contributions.html).
 
