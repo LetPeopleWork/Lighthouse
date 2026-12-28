@@ -1,6 +1,7 @@
 import {
 	type CategoryKey,
 	getWidgetsForCategory,
+	type WidgetKey,
 } from "../../../pages/Common/MetricsView/categoryMetadata";
 import type { IBlackoutPeriodService } from "../../../services/Api/BlackoutPeriodService";
 import {
@@ -262,9 +263,7 @@ export const movedWidgets = {
 		useChart: useWorkDistributionChart,
 		reads: workDistributionChartReads,
 	},
-} satisfies Record<string, MovedWidgetDefinition>;
-
-export type MovedWidgetKey = keyof typeof movedWidgets;
+} satisfies Record<WidgetKey, MovedWidgetDefinition>;
 
 /** Every answer the moved widgets of these categories need, each once. */
 export function readsOfCategories(

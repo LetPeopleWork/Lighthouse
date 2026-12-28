@@ -1,3 +1,4 @@
+import type { WidgetKey } from "../../../pages/Common/MetricsView/categoryMetadata";
 import WidgetShell, {
 	type WidgetShellProps,
 } from "../../../pages/Common/MetricsView/WidgetShell";
@@ -10,12 +11,11 @@ import type { DayRange } from "../reads/metricRead";
 import {
 	type MovedWidgetDefinition,
 	type MovedWidgetExtras,
-	type MovedWidgetKey,
 	movedWidgets,
 } from "./movedWidgets";
 
 type MovedWidgetProps = {
-	readonly widgetKey: MovedWidgetKey;
+	readonly widgetKey: WidgetKey;
 	readonly unit: ChartUnit;
 	readonly range: DayRange;
 	/** Whether the reader has chosen a range that is not asked for yet, so what is on screen is on its way out. */

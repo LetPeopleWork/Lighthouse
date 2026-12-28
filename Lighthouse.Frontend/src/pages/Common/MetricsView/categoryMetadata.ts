@@ -2,7 +2,6 @@ import {
 	type MetricsFetchKey,
 	metricsFetchKeys,
 } from "../../../hooks/metricsFetchKeys";
-import type { MovedWidgetKey } from "../../../modules/flow-metrics";
 export type CategoryKey =
 	"flow-overview" | "flow-metrics" | "predictability" | "portfolio";
 
@@ -13,8 +12,8 @@ export type CategoryDefinition = {
 	readonly hoverText: string;
 };
 
-export type WidgetPlacement = {
-	readonly widgetKey: MovedWidgetKey;
+type Placement = {
+	readonly widgetKey: string;
 	readonly size: "small" | "medium" | "large" | "xlarge";
 	readonly ownerFilter?: "portfolio-only" | "team-only";
 };
@@ -49,7 +48,7 @@ const categories: readonly CategoryDefinition[] = [
 	},
 ];
 
-const categoryWidgets: Record<CategoryKey, readonly WidgetPlacement[]> = {
+const categoryWidgets = {
 	"flow-overview": [
 		{ widgetKey: "wipOverview", size: "small" },
 		// Beside the WIP count it was split out of. It was a subtitle on that card, and putting its
@@ -109,7 +108,12 @@ const categoryWidgets: Record<CategoryKey, readonly WidgetPlacement[]> = {
 		{ widgetKey: "featureSize", size: "large" },
 		{ widgetKey: "estimationVsCycleTime", size: "large" },
 	],
-};
+} as const satisfies Record<CategoryKey, readonly Placement[]>;
+
+export type WidgetKey =
+	(typeof categoryWidgets)[CategoryKey][number]["widgetKey"];
+
+export type WidgetPlacement = Placement & { readonly widgetKey: WidgetKey };
 
 const trendPolicies: Record<string, TrendPolicy> = {
 	wipOverview: "snapshot-compare",
@@ -170,7 +174,7 @@ export function getWidgetsForCategory(
 	categoryKey: CategoryKey,
 	ownerType: "team" | "portfolio",
 ): readonly WidgetPlacement[] {
-	const widgets = categoryWidgets[categoryKey];
+	const widgets: readonly WidgetPlacement[] = categoryWidgets[categoryKey];
 	return widgets.filter((w) => {
 		if (w.ownerFilter === "portfolio-only" && ownerType !== "portfolio") {
 			return false;
