@@ -20,6 +20,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl
             End = to.ToDateTime(TimeOnly.MinValue);
         }
 
+        public UnitId Unit => unit;
+
         public DateTime Start { get; }
 
         public DateTime End { get; }

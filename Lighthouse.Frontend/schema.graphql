@@ -125,6 +125,15 @@ type FlowMetrics {
   cycleTimes(definitionId: Int): CycleTimes! @cost(weight: "0")
   withinSle: WithinSleShare! @cost(weight: "10")
   ageInStatePercentiles: [StateAgePercentiles!]! @cost(weight: "10")
+  processBehaviour(
+    metric: ProcessBehaviourMetric!
+    view: ThroughputView! = UNFILTERED
+  ): ProcessBehaviour @cost(weight: "10")
+  percentilesOverTime(metric: OverTimePercentileMetric!, horizon: Int): [PercentilesOfDay!]!
+    @cost(weight: "10")
+  processBehaviourOverTime(metric: ProcessBehaviourMetric!): [LimitsOfDay!]
+    @cost(weight: "10")
+  withinSleOverTime(horizon: Int!): WithinSleOverTime! @cost(weight: "10")
 }
 
 "The flow metrics of a unit on one day. A metric that is null does not exist on the level of the unit. An empty list means there was nothing on that day."
@@ -163,6 +172,13 @@ type ItemsPerDay {
   items: [FlowItem!]!
   "The days that are blackout days, counted from 0 for the first day of the range."
   blackoutDays: [Int!]!
+}
+
+type LimitsOfDay {
+  recordedAt: LocalDate!
+  unpl: Int!
+  average: Int!
+  lnpl: Int!
 }
 
 type MetricComparison {
@@ -205,6 +221,14 @@ type PercentileComparison {
   comparison: MetricComparison!
 }
 
+type PercentilesOfDay {
+  recordedAt: LocalDate!
+  p50: Int!
+  p70: Int!
+  p85: Int!
+  p95: Int!
+}
+
 type PercentileValue {
   percentile: Int!
   value: Int!
@@ -219,6 +243,27 @@ type PredictabilityScore {
   score: Float!
   percentiles: [PercentileValue!]!
   results: [OccurrenceCount!]!
+}
+
+type ProcessBehaviour {
+  status: BaselineStatus!
+  statusReason: String!
+  xAxisKind: XAxisKind!
+  average: Int!
+  upperNaturalProcessLimit: Int!
+  lowerNaturalProcessLimit: Int!
+  baselineConfigured: Boolean!
+  points: [ProcessBehaviourPoint!]! @cost(weight: "0")
+  "One row for each stored item the points name."
+  items: [FlowItem!]! @cost(weight: "10")
+}
+
+type ProcessBehaviourPoint {
+  xValue: String!
+  yValue: Float!
+  specialCauses: [SpecialCauseType!]!
+  itemIds: [Int!]!
+  isBlackout: Boolean!
 }
 
 type Report {
@@ -398,6 +443,25 @@ type UnitReports {
   reports: [ReportSummary!]!
 }
 
+type WithinSleOfDay {
+  recordedAt: LocalDate!
+  horizon: Int!
+  closedCount: Int!
+  withinCount: Int!
+  slePercentile: Int!
+  sleDays: Int!
+  origin: WithinSleOrigin!
+  verdict: WithinSleVerdict!
+  sharePercent: Float
+}
+
+type WithinSleOverTime {
+  currentSlePercentile: Int
+  currentSleDays: Int
+  minimumClosed: Int!
+  days: [WithinSleOfDay!]!
+}
+
 type WithinSleShare {
   verdict: WithinSleVerdict!
   closedCount: Int!
@@ -453,10 +517,31 @@ input UnitKey {
   number: Int!
 }
 
+enum BaselineStatus {
+  BASELINE_MISSING
+  BASELINE_INVALID
+  INSUFFICIENT_DATA
+  READY
+}
+
 enum OutlookReasonKind {
   UNIT_HAS_NO_FORECAST
   ITEM_HAS_NO_WORK_ITEMS
   ITEM_HAS_NO_CHILDREN
+}
+
+enum OverTimePercentileMetric {
+  CYCLE_TIME
+  WORK_ITEM_AGE
+}
+
+enum ProcessBehaviourMetric {
+  THROUGHPUT
+  ARRIVALS
+  WORK_IN_PROGRESS
+  TOTAL_WORK_ITEM_AGE
+  CYCLE_TIME
+  FEATURE_SIZE
 }
 
 enum ReportNotesInPdf {
@@ -500,6 +585,14 @@ enum ReportRefusalReason {
   TOO_MANY
 }
 
+enum SpecialCauseType {
+  NONE
+  LARGE_CHANGE
+  MODERATE_CHANGE
+  MODERATE_SHIFT
+  SMALL_SHIFT
+}
+
 enum StaleReasonKind {
   TIME_IN_STATE
   BLOCKED_DURATION
@@ -525,10 +618,20 @@ enum TrendDirection {
   FLAT
 }
 
+enum WithinSleOrigin {
+  RECORDED
+  FILLED_IN
+}
+
 enum WithinSleVerdict {
   NO_SLE
   TOO_FEW
   MEASURED
+}
+
+enum XAxisKind {
+  DATE
+  DATE_TIME
 }
 
 "The `DateTime` scalar type represents a date and time with time zone offset information."

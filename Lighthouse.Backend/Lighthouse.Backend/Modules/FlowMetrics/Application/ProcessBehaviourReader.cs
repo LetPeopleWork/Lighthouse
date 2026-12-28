@@ -11,14 +11,18 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         IUnitSizeMetrics sizeMetrics,
         IChartBlackoutDays blackoutDays,
         ItemListReader itemList,
-        FlowItemReader flowItems)
+        FlowItemReader flowItems,
+        ItemSizes itemSizes)
     {
+        public static bool IsMissingOnTheLevel(ProcessBehaviorMetricType metric, bool onALeafUnit)
+            => onALeafUnit && metric == ProcessBehaviorMetricType.FeatureSize;
+
         /// <summary>
         /// The chart with its blackout days marked. Null when the level of the unit does not have the metric. Only a
         /// leaf unit has a forecast filter, so the view changes nothing but the Throughput of a leaf unit.
         /// </summary>
         public ProcessBehaviourChart? Chart(Unit unit, ProcessBehaviorMetricType metric, ThroughputView view, DateTime from, DateTime to)
-            => Calculated(unit, metric, view, from, to) is { } chart ? blackoutDays.Annotate(chart, from, to) : null;
+            => IsMissingOnTheLevel(metric, unit is Team) ? null : blackoutDays.Annotate(Calculated(unit, metric, view, from, to), from, to);
 
         /// <summary>The chart of how big the items are, which only an upper unit has, with its blackout days marked.</summary>
         public ProcessBehaviourChart FeatureSizeChart(Portfolio upperUnit, DateTime from, DateTime to)
@@ -45,12 +49,18 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 ProcessBehaviorMetricType.Wip or ProcessBehaviorMetricType.WorkItemAge
                     => flowItems.RowsOnDay(unit, Named(unitMetrics.WorkInProgressOverTime(unit.Unit, from, to), named), DateOnly.FromDateTime(to)),
                 ProcessBehaviorMetricType.FeatureSize
-                    => flowItems.Rows(unit, sizeMetrics.ForSizeChart(unit.Unit, from, to).Where(feature => named.Contains(feature.Id))),
+                    => SizedRows(unit, [.. sizeMetrics.ForSizeChart(unit.Unit, from, to).Where(feature => named.Contains(feature.Id))]),
                 _ => throw Unknown(metric),
             };
         }
 
-        private ProcessBehaviourChart? Calculated(Unit unit, ProcessBehaviorMetricType metric, ThroughputView view, DateTime from, DateTime to)
+        private List<FlowItem> SizedRows(UnitOnItsConnection unit, List<Feature> features)
+        {
+            var sizes = itemSizes.OfNow(features).ToDictionary(size => size.Key.Id, size => size.Value);
+            return [.. flowItems.Rows(unit, features).Select(row => row.Sized(sizes[row.Id]))];
+        }
+
+        private ProcessBehaviourChart Calculated(Unit unit, ProcessBehaviorMetricType metric, ThroughputView view, DateTime from, DateTime to)
             => metric switch
             {
                 ProcessBehaviorMetricType.Throughput => unit is Team leafUnit
@@ -60,9 +70,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 ProcessBehaviorMetricType.Wip => unitMetrics.WipProcessBehaviour(unit, from, to),
                 ProcessBehaviorMetricType.WorkItemAge => unitMetrics.TotalWorkItemAgeProcessBehaviour(unit, from, to),
                 ProcessBehaviorMetricType.CycleTime => unitMetrics.CycleTimeProcessBehaviour(unit, from, to),
-                ProcessBehaviorMetricType.FeatureSize => unit is Portfolio upperUnit
-                    ? sizeMetrics.ProcessBehaviour(upperUnit, from, to)
-                    : null,
+                ProcessBehaviorMetricType.FeatureSize => sizeMetrics.ProcessBehaviour((Portfolio)unit, from, to),
                 _ => throw Unknown(metric),
             };
 

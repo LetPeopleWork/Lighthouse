@@ -75,7 +75,10 @@ namespace Lighthouse.Backend.Tests.Architecture
         /// </summary>
         private const string TheProcessBehaviourChartChoice = "Modules/FlowMetrics/Application/ProcessBehaviourReader.cs";
 
-        private static readonly string[] FilesAllowedToDeclareTheProcessBehaviorFamilies = [TheProcessBehaviorWriter, TheProcessBehaviourChartChoice];
+        // Names each metric of the schema after the stored one, one to one. It picks no set of metrics.
+        private const string TheSchemaWordsForTheProcessBehaviourMetrics = "Modules/FlowMetrics/Adapters/GraphQl/ProcessBehaviourMetric.cs";
+
+        private static readonly string[] FilesAllowedToDeclareTheProcessBehaviorFamilies = [TheProcessBehaviorWriter, TheSchemaWordsForTheProcessBehaviourMetrics, TheProcessBehaviourChartChoice];
 
         /// <summary>
         /// Feature Size is the one process-behaviour family a portfolio has and a team does not, so

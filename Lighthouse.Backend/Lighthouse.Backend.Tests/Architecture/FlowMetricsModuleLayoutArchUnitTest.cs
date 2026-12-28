@@ -155,6 +155,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "FlowItemEstimate",
             "FlowItemReader",
             "ItemListReader",
+            "OverTimeRefusalSentences",
+            "ProcessBehaviourReader",
             "ItemsPerDay",
             "ItemsPerDayReader",
             "MeasuredUnits",

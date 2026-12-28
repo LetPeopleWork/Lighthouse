@@ -26,7 +26,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl
             MetricComparison.Of(share.Comparison));
 
 #pragma warning disable CS8524 // Every named verdict has an arm, so a new one stops the build; an int cast outside the enum is no verdict.
-        private static WithinSleAnswerVerdict VerdictOf(WithinSleVerdict verdict) => verdict switch
+        internal static WithinSleAnswerVerdict VerdictOf(WithinSleVerdict verdict) => verdict switch
         {
             WithinSleVerdict.NoSle => WithinSleAnswerVerdict.NoSle,
             WithinSleVerdict.TooFew => WithinSleAnswerVerdict.TooFew,

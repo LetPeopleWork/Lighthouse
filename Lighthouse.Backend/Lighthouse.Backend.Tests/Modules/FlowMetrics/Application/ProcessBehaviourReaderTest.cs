@@ -2,6 +2,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Moq;
@@ -35,6 +36,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
         private ProcessBehaviourReader subject = null!;
 
+        private Mock<IFeatureWorkReader> featureWork = null!;
+
         [SetUp]
         public void SetUp()
         {
@@ -52,7 +55,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             var flowItems = new FlowItemReader(Mock.Of<IBlockedItemService>(), new FakeLighthouseClock(TestToday.FrozenNow));
             var itemList = new ItemListReader(flowItems, Mock.Of<IBlockedHistoryQuery>(), leafUnitItems.Object, upperUnitItems.Object);
-            subject = new ProcessBehaviourReader(unitMetrics.Object, throughputView.Object, sizeMetrics.Object, blackoutDays.Object, itemList, flowItems);
+            featureWork = new Mock<IFeatureWorkReader>();
+            var itemSizes = new ItemSizes(featureWork.Object, ThreeLevels());
+            subject = new ProcessBehaviourReader(unitMetrics.Object, throughputView.Object, sizeMetrics.Object, blackoutDays.Object, itemList, flowItems, itemSizes);
         }
 
         [TestCase(ProcessBehaviorMetricType.Throughput, false)]
@@ -80,6 +85,32 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Assert.That(chart, Is.SameAs(calculated));
                 Assert.That(items.Select(item => item.Id), Is.EqualTo(new[] { Stored }));
             }
+        }
+
+        [Test]
+        public void AnItemSizedByTheItemsBelowItCarriesTheirNumberAsItsSize()
+        {
+            var feature = new Feature { Id = Stored };
+            upperUnit.PlaceOnUpperLevel(LevelId.FromNumber(3));
+            feature.UpperUnits.Add(upperUnit);
+            sizeMetrics.Setup(metrics => metrics.ForSizeChart(upperUnit, From, To)).Returns([feature]);
+            featureWork.Setup(work => work.ChildrenOf(It.IsAny<IReadOnlyCollection<int>>()))
+                .ReturnsAsync(new Dictionary<int, IReadOnlyList<Feature>> { [Stored] = [new Feature { Id = 10 }, new Feature { Id = 11 }] });
+
+            var items = subject.ItemsBehind(OnItsConnection(upperUnit), ProcessBehaviorMetricType.FeatureSize, ChartNaming(Stored), From, To);
+
+            Assert.That(items.Select(item => item.Size), Is.EqualTo(new int?[] { 2 }));
+        }
+
+        private static IOrganisationStructureQuery ThreeLevels()
+        {
+            var structure = new Mock<IOrganisationStructureQuery>();
+            structure.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.Migrated(new OrganisationStructureView([
+                new LevelView(LevelId.Team, 1, "Team", "Teams", "Work Item", "Work Items"),
+                new LevelView(LevelId.Portfolio, 2, "Initiative", "Initiatives", "Epic", "Epics"),
+                new LevelView(LevelId.FromNumber(3), 3, "Program", "Programs", "Change", "Changes"),
+            ])));
+            return structure.Object;
         }
 
         [Test]
