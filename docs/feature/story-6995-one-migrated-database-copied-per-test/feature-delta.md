@@ -466,3 +466,10 @@ Both Stories change `TestHostUseGuardTest.HostUsersStillToMove.cs` and `TestHost
 - The failed start was shown with an unreachable endpoint in the owner itself, restored after the run: each test that asks for a database fails and
   names the start of the shared server.
 - The fixture that stops the server is marked as parallel. Without the mark, all other classes waited for the container classes.
+
+### S3: the list of files that may migrate (2026-12-28)
+
+- `TestWebApplicationFactoryTest` is on the list, beyond the 14 entries of the design. Since S1 it compares the template with a schema the
+  migrations build without it; a copy would compare the template with itself.
+- `HealthCheckTestHost` and `MigrationsAppliedHealthCheckTest` stay on the list, as designed. Only their migrated case calls `Migrate()`, and a
+  copy could serve it too. That is a possible later saving, not part of this Story.

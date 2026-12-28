@@ -314,12 +314,166 @@
 "stimulus": "F228",
 "user_result": "F221"
 }
+],
+"S3": [
+{
+"covers": [
+"P5",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F235",
+"test": "NoTestFileMigratesADatabaseWithoutAReason",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs"
+},
+"expected": "F233",
+"stimulus": "F232",
+"user_result": "F234"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F239",
+"test": "EveryFileWithAReasonToMigrateStillMigrates",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs"
+},
+"expected": "F237",
+"stimulus": "F236",
+"user_result": "F238"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F243",
+"test": "ACallThatMigratesIsFound",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs"
+},
+"expected": "F241",
+"stimulus": "F240",
+"user_result": "F242"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F247",
+"test": "AMentionOrAnUnrelatedNameIsNotTakenForACall",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs"
+},
+"expected": "F245",
+"stimulus": "F244",
+"user_result": "F246"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F251"
+},
+"expected": "F249",
+"stimulus": "F248",
+"user_result": "F250"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F254"
+},
+"expected": "F253",
+"stimulus": "F252",
+"user_result": "F202"
+},
+{
+"covers": [
+"P2",
+"P5"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F258"
+},
+"expected": "F256",
+"stimulus": "F255",
+"user_result": "F257"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F262"
+},
+"expected": "F260",
+"stimulus": "F259",
+"user_result": "F261"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F266"
+},
+"expected": "F264",
+"stimulus": "F263",
+"user_result": "F265"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F269"
+},
+"expected": "F268",
+"stimulus": "F267",
+"user_result": "F178"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F271"
+},
+"expected": "F270",
+"stimulus": "F215",
+"user_result": "F217"
+}
 ]
 },
 "counters": {
 "D": 8,
 "E": 11,
-"F": 231,
+"F": 271,
 "K": 8,
 "P": 8,
 "S": 4,
@@ -1625,10 +1779,50 @@
 "F229": "Each test that asks for a database fails; none is skipped or green. The message names the start of the shared server as the cause",
 "F23": "Guards are source scans with an allowlist that gives a reason per file and fails on an entry that is no longer needed, as PostgresContainerSharingGuardTest does today. Each guard is written with its final allowlist, so its RED names every file still to change, and no later slice edits it. The web host rule therefore gets a guard file of its own.",
 "F231": "The start happens once per run, so a test inside the run cannot make it fail without breaking the server for every other container test. The crafter showed it with an unreachable endpoint in the owner itself, restored after the run. craft.S2.json records the result: all 4 tests that asked failed with the message, and the 11 that did not ask stayed green. It does not quote the message, so the slice review checks the wording in the owner. It does not hold when only a bare Docker error is shown. An unreachable DOCKER_HOST does not show it, because Testcontainers falls back to the local Docker socket.",
+"F232": "Read every test file of the backend and look for code that runs the migrations: on the database, through the start-up helper, or through the migrator for one migration",
+"F233": "No file is named that has no reason on the list. Before the change 46 files are named, and they are exactly the files this slice moves to a copy",
+"F234": "A developer who migrates a database in a test is told which file does it and how to get a migrated copy on SQLite and on Postgres",
+"F235": "A class swaps the migrations for a schema built from the model (EnsureCreated), or migrates through a helper in another file or through the restore of a backup. This guard does not look for that; the slice review checks that each of the 46 files takes a copy and that none gained EnsureCreated",
+"F236": "Look for each file on the list of reasons among the files that migrate",
+"F237": "Every file on the list still migrates by itself. Before the change the owner of the shared server is named, because it does not build a template yet",
+"F238": "Tests that go through an older schema or test the start-up still run the migrations, and the list keeps no entry that is not needed",
+"F239": "A listed file still migrates somewhere, but one of its older-schema tests was given a migrated copy. The slice review checks that no listed test file changed",
 "F24": "No formal model: the race between processes that build the SQLite template keeps its protocol and its test with eight callers; on Postgres the server enforces the closed template.",
+"F240": "Give the search one line of code for each way to migrate, one call split over two lines, and one call after a text with a web address",
+"F241": "Each is found",
+"F242": "No way to migrate that the design names slips past the search",
+"F243": "The database is first put into a variable whose name does not contain the word database",
+"F244": "Give the search a comment and a text that mention migrating, and calls of the same name on something else",
+"F245": "None is taken for a migration",
+"F246": "A developer is not stopped by a word in a comment, a message or an unrelated name",
+"F247": "A text over several lines mentions a migration call: it is still named, which is a false alarm and not a miss",
+"F248": "Ask the shared server for a migrated copy and read its pending migrations, its migration history, a row the migrations insert and a column default only the migrations make",
+"F249": "Nothing is pending, the history holds every Postgres migration, and the row and the default are there",
 "F25": "No test is dropped or weakened and no assertion is removed or loosened. Expected values that change: 300 to 240 in OneFreshnessValueTest, 75 to 60 in LevelFreshnessServiceTest, 75 and 225 to 60 and 180 in AppSettingServiceTest. Any other changed assertion is reported before it is made.",
+"F250": "A copied Postgres database is what the migrations make",
+"F251": "Only a running server can prove this, and the test needs the new call of the shared server, which does not exist yet, so it could not compile now. The crafter writes it in SharedPostgresContainerTests. It has to fail when the template is built from the model, when it stops at an earlier migration, and when the copy comes from an empty database.",
+"F252": "Ask for two migrated copies and write a row in the first",
+"F253": "The two have different names, and the second does not hold the row",
+"F254": "Only a running server can prove this, and the test needs the new call of the shared server, which does not exist yet, so it could not compile now. The crafter writes it in SharedPostgresContainerTests. It has to fail when both requests get the same database, and when a request hands out the template itself.",
+"F255": "Open a connection to the template after a copy was made",
+"F256": "The server refuses the connection because the database does not accept connections, and another copy still succeeds",
+"F257": "No test can change the database that all others are copied from",
+"F258": "Only a running server can prove this, and the test needs the new call of the shared server, which does not exist yet, so it could not compile now. The crafter writes it in SharedPostgresContainerTests. It has to fail when the step that closes the template to connections is removed. It must check the reason of the refusal: a wrong template name is refused too.",
+"F259": "Ask for several migrated copies at the same moment, and for one more later",
 "F26": "The comparison of test names before and after expects exactly one rename, Every_level_holds_300_minutes_when_the_installation_is_new to the same name with 240, beside the added tests of helpers and guards.",
+"F260": "All succeed, each with a name of its own and nothing pending",
+"F261": "Container tests can run side by side",
+"F262": "Only a running server can prove this, and the test needs the new call of the shared server, which does not exist yet, so it could not compile now. The crafter writes it in SharedPostgresContainerTests. It has to fail when each request builds the template itself, and when a copy can start before the template is ready and closed. If the class is not the first to ask, the template exists already, so the crafter shows the first moment once by running this test alone.",
+"F263": "Change a default or an inserted row in one migration for each database, build, and run a store or schema test that takes a copy",
+"F264": "At least one test on a copy fails and names the wrong value; after the change is undone all are green",
+"F265": "A wrong migration is still caught by the tests that no longer migrate",
+"F266": "A test cannot change a compiled migration. The crafter shows it once as the deliberate break of the slice, on SQLite and on Postgres, restores the migration, rebuilds, and records the command, the red test and its message. RefreshLogSkippedColumnMigrationTests asserts a default that only the migrations make.",
+"F267": "Run all container tests and the SQLite classes that used to migrate, and compare the test names of the revision before the change with those after it",
+"F268": "All are green, no name is gone, and only tests of the shared server and of the new guard are added",
+"F269": "No single test can compare two revisions. The declared second and third commands and the comparison command of the second slice show it; the slice review checks that no assertion was removed or loosened.",
 "F27": "The only production change is DataFreshness.NewInstallDefaultMinutes. No migration, no setting; stored values stay.",
+"F270": "This slice changes no production file",
+"F271": "No single test can compare two revisions. The comparison command of the second slice prints the production files that differ.",
 "F28": "The files under Files left to Story 6380 in feature-delta.md are not edited. If Story 6380 is merged first, the entries for Slice00OneForecastPerBatchScenarios.cs and QuietWriteBackAcceptanceTest.cs leave the web host guard and its approval is renewed.",
 "F29": "Commands that start a container, and the wide web host command of S4, run through .claude/scripts/heavy-run.sh. Test-Fast.ps1 runs once at the end of each slice.",
 "F3": "The same tests, by name, run before and after, and all are green; only tests of the new helpers and guards are added",

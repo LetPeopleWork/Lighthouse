@@ -670,6 +670,321 @@ The start happens once per run, so a test inside the run cannot make it fail wit
 
 nw\-software\-crafter
 
+### S3
+
+##### Covers
+
+P5
+
+P3
+
+```text
+Read every test file of the backend and look for code that runs the migrations: on the database, through the start-up helper, or through the migrator for one migration
+```
+
+```text
+No file is named that has no reason on the list. Before the change 46 files are named, and they are exactly the files this slice moves to a copy
+```
+
+```text
+A developer who migrates a database in a test is told which file does it and how to get a migrated copy on SQLite and on Postgres
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MigratingInATestGuardTest\.cs
+
+NoTestFileMigratesADatabaseWithoutAReason
+
+```text
+A class swaps the migrations for a schema built from the model (EnsureCreated), or migrates through a helper in another file or through the restore of a backup. This guard does not look for that; the slice review checks that each of the 46 files takes a copy and that none gained EnsureCreated
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Look for each file on the list of reasons among the files that migrate
+```
+
+```text
+Every file on the list still migrates by itself. Before the change the owner of the shared server is named, because it does not build a template yet
+```
+
+```text
+Tests that go through an older schema or test the start-up still run the migrations, and the list keeps no entry that is not needed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MigratingInATestGuardTest\.cs
+
+EveryFileWithAReasonToMigrateStillMigrates
+
+```text
+A listed file still migrates somewhere, but one of its older-schema tests was given a migrated copy. The slice review checks that no listed test file changed
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Give the search one line of code for each way to migrate, one call split over two lines, and one call after a text with a web address
+```
+
+```text
+Each is found
+```
+
+```text
+No way to migrate that the design names slips past the search
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MigratingInATestGuardTest\.cs
+
+ACallThatMigratesIsFound
+
+```text
+The database is first put into a variable whose name does not contain the word database
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Give the search a comment and a text that mention migrating, and calls of the same name on something else
+```
+
+```text
+None is taken for a migration
+```
+
+```text
+A developer is not stopped by a word in a comment, a message or an unrelated name
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MigratingInATestGuardTest\.cs
+
+AMentionOrAnUnrelatedNameIsNotTakenForACall
+
+```text
+A text over several lines mentions a migration call: it is still named, which is a false alarm and not a miss
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Ask the shared server for a migrated copy and read its pending migrations, its migration history, a row the migrations insert and a column default only the migrations make
+```
+
+```text
+Nothing is pending, the history holds every Postgres migration, and the row and the default are there
+```
+
+```text
+A copied Postgres database is what the migrations make
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Only a running server can prove this, and the test needs the new call of the shared server, which does not exist yet, so it could not compile now. The crafter writes it in SharedPostgresContainerTests. It has to fail when the template is built from the model, when it stops at an earlier migration, and when the copy comes from an empty database.
+```
+
+nw\-software\-crafter
+
+##### Covers
+
+P2
+
+```text
+Ask for two migrated copies and write a row in the first
+```
+
+```text
+The two have different names, and the second does not hold the row
+```
+
+```text
+What one test writes never reaches another test
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Only a running server can prove this, and the test needs the new call of the shared server, which does not exist yet, so it could not compile now. The crafter writes it in SharedPostgresContainerTests. It has to fail when both requests get the same database, and when a request hands out the template itself.
+```
+
+nw\-software\-crafter
+
+##### Covers
+
+P2
+
+P5
+
+```text
+Open a connection to the template after a copy was made
+```
+
+```text
+The server refuses the connection because the database does not accept connections, and another copy still succeeds
+```
+
+```text
+No test can change the database that all others are copied from
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Only a running server can prove this, and the test needs the new call of the shared server, which does not exist yet, so it could not compile now. The crafter writes it in SharedPostgresContainerTests. It has to fail when the step that closes the template to connections is removed. It must check the reason of the refusal: a wrong template name is refused too.
+```
+
+nw\-software\-crafter
+
+##### Covers
+
+P2
+
+```text
+Ask for several migrated copies at the same moment, and for one more later
+```
+
+```text
+All succeed, each with a name of its own and nothing pending
+```
+
+```text
+Container tests can run side by side
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Only a running server can prove this, and the test needs the new call of the shared server, which does not exist yet, so it could not compile now. The crafter writes it in SharedPostgresContainerTests. It has to fail when each request builds the template itself, and when a copy can start before the template is ready and closed. If the class is not the first to ask, the template exists already, so the crafter shows the first moment once by running this test alone.
+```
+
+nw\-software\-crafter
+
+##### Covers
+
+P5
+
+```text
+Change a default or an inserted row in one migration for each database, build, and run a store or schema test that takes a copy
+```
+
+```text
+At least one test on a copy fails and names the wrong value; after the change is undone all are green
+```
+
+```text
+A wrong migration is still caught by the tests that no longer migrate
+```
+
+##### Disposition
+
+NotTested
+
+```text
+A test cannot change a compiled migration. The crafter shows it once as the deliberate break of the slice, on SQLite and on Postgres, restores the migration, rebuilds, and records the command, the red test and its message. RefreshLogSkippedColumnMigrationTests asserts a default that only the migrations make.
+```
+
+nw\-software\-crafter
+
+##### Covers
+
+P1
+
+```text
+Run all container tests and the SQLite classes that used to migrate, and compare the test names of the revision before the change with those after it
+```
+
+```text
+All are green, no name is gone, and only tests of the shared server and of the new guard are added
+```
+
+```text
+No check is lost
+```
+
+##### Disposition
+
+NotTested
+
+```text
+No single test can compare two revisions. The declared second and third commands and the comparison command of the second slice show it; the slice review checks that no assertion was removed or loosened.
+```
+
+nw\-software\-crafter
+
+##### Covers
+
+P7
+
+```text
+List the production files that differ between the revision before the change and the one after it
+```
+
+```text
+This slice changes no production file
+```
+
+```text
+Users see no change from the test work
+```
+
+##### Disposition
+
+NotTested
+
+```text
+No single test can compare two revisions. The comparison command of the second slice prints the production files that differ.
+```
+
+nw\-software\-crafter
+
 ## Expectations
 
 ### Rows
