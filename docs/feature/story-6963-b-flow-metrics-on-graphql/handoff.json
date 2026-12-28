@@ -1,9 +1,292 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Time_per_state_flow_efficiency_and_blocked_counts_are_what_REST_answers",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs"
+},
+"expected": "F330",
+"stimulus": "F329",
+"user_result": "F331"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_Cycle_Time_the_unit_does_not_have_measures_every_state_as_no_choice_does",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs"
+},
+"expected": "F333",
+"stimulus": "F332",
+"user_result": "F334"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_unit_without_waiting_states_says_that_flow_efficiency_is_not_set_up",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs"
+},
+"expected": "F336",
+"stimulus": "F335",
+"user_result": "F337"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_blocked_items_of_a_day_are_what_REST_answers_with_ages_as_of_today",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs"
+},
+"expected": "F339",
+"stimulus": "F338",
+"user_result": "F340"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_day_before_anything_was_blocked_lists_no_item_although_one_is_blocked_now",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs"
+},
+"expected": "F342",
+"stimulus": "F341",
+"user_result": "F343"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Somebody_who_may_only_read_is_answered_the_sample_the_charts_are_tested_with",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs"
+},
+"expected": "F345",
+"stimulus": "F344",
+"user_result": "F346"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Somebody_without_the_right_learns_no_time_and_no_blocked_item",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs"
+},
+"expected": "F348",
+"stimulus": "F347",
+"user_result": "F349"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_time_in_a_state_without_a_name_is_an_invalid_request",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs"
+},
+"expected": "F351",
+"stimulus": "F350",
+"user_result": "F352"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_range_that_starts_after_its_end_is_an_invalid_request_for_time_and_blocked_counts",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs"
+},
+"expected": "F351",
+"stimulus": "F353",
+"user_result": "F354"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_blocked_items_of_a_day_are_what_REST_answers_with_ages_as_of_today",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs"
+},
+"expected": "F356",
+"stimulus": "F355",
+"user_result": "F357"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F361",
+"test": "shows the four of %s from a unit and a range alone, asking each answer once and no list yet",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/TimeAndBlockedOutsideTheTab.test.tsx"
+},
+"expected": "F359",
+"stimulus": "F358",
+"user_result": "F360"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F364",
+"test": "asks for the blocked items of a clicked day of %s only on the click",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/TimeAndBlockedOutsideTheTab.test.tsx"
+},
+"expected": "F363",
+"stimulus": "F362",
+"user_result": "F340"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F368",
+"test": "lists the items of a state of %s with their days only once its bar is opened",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/TimeAndBlockedOutsideTheTab.test.tsx"
+},
+"expected": "F366",
+"stimulus": "F365",
+"user_result": "F367"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "%s shows a spinner, then says it could not be loaded, while the other charts show",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/TimeAndBlockedOutsideTheTab.test.tsx"
+},
+"expected": "F370",
+"stimulus": "F369",
+"user_result": "F371"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F375",
+"test": "asks a unit on level %i once for each answer, no list before it is opened, and nothing over REST",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx"
+},
+"expected": "F373",
+"stimulus": "F372",
+"user_result": "F374"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "asks for the candidates when the picker is opened, and the list of a state for the chosen items only",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx"
+},
+"expected": "F377",
+"stimulus": "F376",
+"user_result": "F378"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "says in the list of a state that its items could not be loaded",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx"
+},
+"expected": "F380",
+"stimulus": "F379",
+"user_result": "F381"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "when %s cannot be loaded on %s, %s says so and %s still shows",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx"
+},
+"expected": "F383",
+"stimulus": "F382",
+"user_result": "F371"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F387",
+"test": "never shows an earlier choice of Cycle Time as ready while the chosen one is on its way",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx"
+},
+"expected": "F385",
+"stimulus": "F384",
+"user_result": "F386"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F391",
+"test": "never shows an answer of an earlier range under the current one",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx"
+},
+"expected": "F389",
+"stimulus": "F388",
+"user_result": "F390"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "architect",
+"reason": "F395"
+},
+"expected": "F393",
+"stimulus": "F392",
+"user_result": "F394"
+}
+]
+},
 "counters": {
 "C": 1,
 "D": 4,
 "E": 17,
-"F": 328,
+"F": 395,
 "K": 6,
 "L": 2,
 "P": 11,
@@ -2412,13 +2695,80 @@
 "F326": "Read from the checked-in description only; it shows the mark, not what a running product returns for these addresses.",
 "F327": "The web app sends no request for a flow metric over the REST addresses when a page shows a flow chart or tile.",
 "F328": "Only the project's own tests can show which requests a page sends, and a person at the screen has not been observed. Whether old code is gone is not a user-observable claim and is left to candidate review; public observations cannot prove its absence.",
+"F329": "Ask a leaf and an upper unit for time per state (all, chosen items, a named Cycle Time), time in a state, candidates, flow efficiency and blocked counts, for a full and an empty range",
 "F33": "No change for the reader on any level. Read-only: no mutation, permission, migration, usage event or new dependency edge; Flow metrics uses Access Contracts only and never Forecasting. openapi/v1.json changes only in S3. No new S107 suppression; split a class instead. No new name says Team or Portfolio. Inputs are validated as REST validates them: start after end and a blank state are invalid-request; list sizes and name lengths have no bound, as today.",
+"F330": "The same numbers, states and items as REST",
+"F331": "Charts show the numbers as before",
+"F332": "Ask time per state for a Cycle Time the unit does not have",
+"F333": "Every state is measured, as with no choice",
+"F334": "The chart shows all states as before",
+"F335": "Ask flow efficiency of a unit with no waiting states",
+"F336": "Not set up, as REST says",
+"F337": "The tile asks to be set up",
+"F338": "Ask the blocked items of a past day",
+"F339": "The items blocked then, blocked since as REST says, ages as of today",
 "F34": "Adds fields only.",
+"F340": "The list behind a bar is as before",
+"F341": "Ask the blocked items of a day before anything was blocked",
+"F342": "No item",
+"F343": "Today's blocked items never show under an earlier day",
+"F344": "Ask everything as a reader",
+"F345": "The committed sample",
+"F346": "A reader gets the answers the charts are tested with",
+"F347": "Ask a unit one may not read",
+"F348": "Not allowed and no item or number",
+"F349": "No numbers without the right",
 "F35": "New reads name new fields; existing documents stay valid.",
+"F350": "Ask time in a blank state",
+"F351": "Invalid request",
+"F352": "No numbers for no state",
+"F353": "Ask with a start after the end",
+"F354": "No numbers for an inverted range",
+"F355": "Ask the blocked items of today on a leaf and an upper unit",
+"F356": "The items blocked now with blocked since and age as REST says",
+"F357": "The blocked tile shows the same list as before",
+"F358": "Draw the four charts of a leaf and an upper unit from a unit and a range",
+"F359": "Each shows its numbers, each answer asked once, no list and no REST metrics request",
 "F36": "Schema answer of a unit for one range or day, and the refusal code",
+"F360": "A page shows the charts without the Metrics tab",
+"F361": "a chart borrows a setting the tab hands it and only the default look is checked",
+"F362": "Click a past blocked day outside the tab",
+"F363": "Its items are asked on the click and listed; a short list says what is missing",
+"F364": "the age column of the list shows another age",
+"F365": "Open the bar of a state outside the tab",
+"F366": "The items are asked for that state and range only then, with their days",
+"F367": "The list of a state is as before",
+"F368": "a column other than name and days is left empty",
+"F369": "Fail the read of each chart alone outside the tab, then change the range",
 "F37": "how often the server calculated or read the database",
+"F370": "Spinner, then could not be loaded; a neighbour shows; a new range loads",
+"F371": "One failed chart never takes the others with it",
+"F372": "Open the Metrics tab of a leaf and an upper unit",
+"F373": "Numbers come over GraphQL, each answer once, for the chosen range and today; no list before opening; nothing over REST",
+"F374": "Same numbers as before",
+"F375": "a footer or trend beside a number is computed from another answer",
+"F376": "Open the picker, pick an item, open a state bar",
+"F377": "Candidates asked on opening; chart and list are of the chosen item",
+"F378": "Choosing items works as before",
+"F379": "Fail the list of a state",
 "F38": "What a chart shows and which queries it posts",
+"F380": "The dialog says the items could not be loaded",
+"F381": "No empty list that looks like no items",
+"F382": "Fail the read of each widget of the tab alone",
+"F383": "That widget says it could not be loaded and a neighbour shows",
+"F384": "Choose a named Cycle Time while the answer is held",
+"F385": "The old picture stays under loading and is never ready; the chosen answer replaces it",
+"F386": "The earlier choice is never shown as current",
+"F387": "an answer to a first choice arrives after a second choice was made and is drawn",
+"F388": "Change the range twice and answer the earlier one late",
+"F389": "The widget stays loading and never shows the late number",
 "F39": "answers that render alike",
+"F390": "An earlier range never appears under the current one",
+"F391": "the trend beside the blocked count is of the earlier range",
+"F392": "Read the API description",
+"F393": "The metrics addresses are marked deprecated",
+"F394": "Readers of the API see the addresses are on their way out",
+"F395": "The marks come with the last slice of part B; in this slice the unchanged REST answers are compared with GraphQL by the parity rows",
 "F4": "Someone who may not read a unit gets 'not allowed' and no numbers for these metrics over GraphQL, whether or not the unit exists. Someone who may read gets 'not found' for a unit number that does not exist on the named level",
 "F40": "Same numbers, same item ids in the same order where REST orders them, same null or empty; field names and date spelling may differ.",
 "F41": "For one unit, range and choice a new GraphQL answer equals the REST answer field by field.",

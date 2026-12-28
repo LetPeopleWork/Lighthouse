@@ -1,0 +1,551 @@
+{
+  "leafUnit": {
+    "flowMetrics": {
+      "timePerState": {
+        "states": [
+          {
+            "state": "In Progress",
+            "workflowOrder": 0,
+            "totalDays": 7.041666666666667,
+            "completedContributionDays": 7.041666666666667,
+            "ongoingContributionDays": 0,
+            "itemCount": 4,
+            "completedItemCount": 4,
+            "ongoingItemCount": 0,
+            "meanDays": 1.7604166666666667,
+            "medianDays": 1
+          },
+          {
+            "state": "Review",
+            "workflowOrder": 1,
+            "totalDays": 9.5625,
+            "completedContributionDays": 8.895833333333334,
+            "ongoingContributionDays": 0.6666666666666666,
+            "itemCount": 4,
+            "completedItemCount": 3,
+            "ongoingItemCount": 1,
+            "meanDays": 2.965277777777778,
+            "medianDays": 0
+          }
+        ]
+      },
+      "timePerStateChosen": {
+        "states": [
+          {
+            "state": "In Progress",
+            "workflowOrder": 0,
+            "totalDays": 5.041666666666667,
+            "completedContributionDays": 5.041666666666667,
+            "ongoingContributionDays": 0,
+            "itemCount": 2,
+            "completedItemCount": 2,
+            "ongoingItemCount": 0,
+            "meanDays": 2.5208333333333335,
+            "medianDays": 1
+          },
+          {
+            "state": "Review",
+            "workflowOrder": 1,
+            "totalDays": 4.708333333333334,
+            "completedContributionDays": 4.041666666666667,
+            "ongoingContributionDays": 0.6666666666666666,
+            "itemCount": 2,
+            "completedItemCount": 1,
+            "ongoingItemCount": 1,
+            "meanDays": 4.041666666666667,
+            "medianDays": 4
+          }
+        ]
+      },
+      "timePerStateToReview": {
+        "states": [
+          {
+            "state": "In Progress",
+            "workflowOrder": 0,
+            "totalDays": 7.041666666666667,
+            "completedContributionDays": 7.041666666666667,
+            "ongoingContributionDays": 0,
+            "itemCount": 4,
+            "completedItemCount": 4,
+            "ongoingItemCount": 0,
+            "meanDays": 1.7604166666666667,
+            "medianDays": 1
+          }
+        ]
+      },
+      "timeInState": {
+        "state": "In Progress",
+        "items": [
+          {
+            "item": {
+              "id": 10074,
+              "referenceId": "PAY-10074",
+              "name": "Pay by invoice",
+              "type": "User Story",
+              "state": "Review",
+              "stateCategory": "DOING",
+              "url": "https://tracker.example/PAY-10074"
+            },
+            "days": 4.041666666666667
+          },
+          {
+            "item": {
+              "id": 10071,
+              "referenceId": "PAY-10071",
+              "name": "Pay by card",
+              "type": "User Story",
+              "state": "Done",
+              "stateCategory": "DONE",
+              "url": "https://tracker.example/PAY-10071"
+            },
+            "days": 1
+          },
+          {
+            "item": {
+              "id": 10072,
+              "referenceId": "PAY-10072",
+              "name": "Card number is cut off",
+              "type": "Bug",
+              "state": "Done",
+              "stateCategory": "DONE",
+              "url": null
+            },
+            "days": 1
+          },
+          {
+            "item": {
+              "id": 10073,
+              "referenceId": "PAY-10073",
+              "name": "Refund a payment",
+              "type": "User Story",
+              "state": "Done",
+              "stateCategory": "DONE",
+              "url": "https://tracker.example/PAY-10073"
+            },
+            "days": 1
+          }
+        ]
+      },
+      "timeInStateChosen": {
+        "state": "In Progress",
+        "items": [
+          {
+            "item": {
+              "id": 10074,
+              "referenceId": "PAY-10074",
+              "name": "Pay by invoice",
+              "type": "User Story",
+              "state": "Review",
+              "stateCategory": "DOING",
+              "url": "https://tracker.example/PAY-10074"
+            },
+            "days": 4.041666666666667
+          },
+          {
+            "item": {
+              "id": 10071,
+              "referenceId": "PAY-10071",
+              "name": "Pay by card",
+              "type": "User Story",
+              "state": "Done",
+              "stateCategory": "DONE",
+              "url": "https://tracker.example/PAY-10071"
+            },
+            "days": 1
+          }
+        ]
+      },
+      "timePerStateCandidates": [
+        {
+          "workItemId": 10071,
+          "referenceId": "PAY-10071",
+          "title": "Pay by card",
+          "workItemType": "User Story"
+        },
+        {
+          "workItemId": 10072,
+          "referenceId": "PAY-10072",
+          "title": "Card number is cut off",
+          "workItemType": "Bug"
+        },
+        {
+          "workItemId": 10073,
+          "referenceId": "PAY-10073",
+          "title": "Refund a payment",
+          "workItemType": "User Story"
+        },
+        {
+          "workItemId": 10074,
+          "referenceId": "PAY-10074",
+          "title": "Pay by invoice",
+          "workItemType": "User Story"
+        }
+      ],
+      "flowEfficiency": {
+        "isConfigured": true,
+        "hasDataInScope": true,
+        "efficiencyPercent": 42.4090338770389,
+        "totalDoingDays": 16.604166666666668,
+        "waitDays": 9.5625
+      },
+      "blockedCounts": [
+        {
+          "recordedAt": "2026-09-21",
+          "blockedCount": 1
+        },
+        {
+          "recordedAt": "2026-09-22",
+          "blockedCount": 1
+        },
+        {
+          "recordedAt": "2026-09-23",
+          "blockedCount": 1
+        },
+        {
+          "recordedAt": "2026-09-24",
+          "blockedCount": 2
+        },
+        {
+          "recordedAt": "2026-09-25",
+          "blockedCount": 2
+        },
+        {
+          "recordedAt": "2026-09-26",
+          "blockedCount": 2
+        },
+        {
+          "recordedAt": "2026-09-27",
+          "blockedCount": 2
+        },
+        {
+          "recordedAt": "2026-09-28",
+          "blockedCount": 2
+        },
+        {
+          "recordedAt": "2026-09-29",
+          "blockedCount": 1
+        },
+        {
+          "recordedAt": "2026-09-30",
+          "blockedCount": 1
+        }
+      ]
+    },
+    "flowMetricsOn": {
+      "blockedItems": [
+        {
+          "id": 10073,
+          "referenceId": "PAY-10073",
+          "name": "Refund a payment",
+          "type": "User Story",
+          "state": "Done",
+          "stateCategory": "DONE",
+          "url": "https://tracker.example/PAY-10073",
+          "parentReferenceId": "PAY-1",
+          "isBlocked": true,
+          "blockedSince": null,
+          "startedDate": "2026-09-23T08:00:00.000Z",
+          "closedDate": "2026-09-28T22:30:00.000Z",
+          "currentStateEnteredAt": "2026-09-28T22:30:00.000Z",
+          "startedDay": "2026-09-23",
+          "closedDay": "2026-09-29",
+          "currentStateEnteredDay": "2026-09-29",
+          "cycleTime": 7,
+          "workItemAge": 0,
+          "estimate": {
+            "value": 8,
+            "displayValue": "8",
+            "unit": "Points"
+          }
+        },
+        {
+          "id": 10074,
+          "referenceId": "PAY-10074",
+          "name": "Pay by invoice",
+          "type": "User Story",
+          "state": "Review",
+          "stateCategory": "DOING",
+          "url": "https://tracker.example/PAY-10074",
+          "parentReferenceId": "",
+          "isBlocked": true,
+          "blockedSince": null,
+          "startedDate": "2026-09-25T07:00:00.000Z",
+          "closedDate": null,
+          "currentStateEnteredAt": "2026-09-29T08:00:00.000Z",
+          "startedDay": "2026-09-25",
+          "closedDay": null,
+          "currentStateEnteredDay": "2026-09-29",
+          "cycleTime": 0,
+          "workItemAge": 8,
+          "estimate": {
+            "value": 3,
+            "displayValue": "3",
+            "unit": "Points"
+          }
+        }
+      ]
+    }
+  },
+  "upperUnit": {
+    "flowMetrics": {
+      "timePerState": {
+        "states": [
+          {
+            "state": "In Progress",
+            "workflowOrder": 0,
+            "totalDays": 7.041666666666667,
+            "completedContributionDays": 7.041666666666667,
+            "ongoingContributionDays": 0,
+            "itemCount": 4,
+            "completedItemCount": 4,
+            "ongoingItemCount": 0,
+            "meanDays": 1.7604166666666667,
+            "medianDays": 1
+          },
+          {
+            "state": "Review",
+            "workflowOrder": 1,
+            "totalDays": 9.5625,
+            "completedContributionDays": 8.895833333333334,
+            "ongoingContributionDays": 0.6666666666666666,
+            "itemCount": 4,
+            "completedItemCount": 3,
+            "ongoingItemCount": 1,
+            "meanDays": 2.965277777777778,
+            "medianDays": 0
+          }
+        ]
+      },
+      "timePerStateChosen": {
+        "states": [
+          {
+            "state": "In Progress",
+            "workflowOrder": 0,
+            "totalDays": 5.041666666666667,
+            "completedContributionDays": 5.041666666666667,
+            "ongoingContributionDays": 0,
+            "itemCount": 2,
+            "completedItemCount": 2,
+            "ongoingItemCount": 0,
+            "meanDays": 2.5208333333333335,
+            "medianDays": 1
+          },
+          {
+            "state": "Review",
+            "workflowOrder": 1,
+            "totalDays": 4.708333333333334,
+            "completedContributionDays": 4.041666666666667,
+            "ongoingContributionDays": 0.6666666666666666,
+            "itemCount": 2,
+            "completedItemCount": 1,
+            "ongoingItemCount": 1,
+            "meanDays": 4.041666666666667,
+            "medianDays": 4
+          }
+        ]
+      },
+      "timePerStateToReview": {
+        "states": [
+          {
+            "state": "In Progress",
+            "workflowOrder": 0,
+            "totalDays": 7.041666666666667,
+            "completedContributionDays": 7.041666666666667,
+            "ongoingContributionDays": 0,
+            "itemCount": 4,
+            "completedItemCount": 4,
+            "ongoingItemCount": 0,
+            "meanDays": 1.7604166666666667,
+            "medianDays": 1
+          }
+        ]
+      },
+      "timeInState": {
+        "state": "In Progress",
+        "items": [
+          {
+            "item": {
+              "id": 30124,
+              "referenceId": "PAY-30124",
+              "name": "Pay by invoice",
+              "type": "Epic",
+              "state": "Review",
+              "stateCategory": "DOING",
+              "url": "https://tracker.example/PAY-30124"
+            },
+            "days": 4.041666666666667
+          },
+          {
+            "item": {
+              "id": 30121,
+              "referenceId": "PAY-30121",
+              "name": "Pay by card",
+              "type": "Epic",
+              "state": "Done",
+              "stateCategory": "DONE",
+              "url": "https://tracker.example/PAY-30121"
+            },
+            "days": 1
+          },
+          {
+            "item": {
+              "id": 30122,
+              "referenceId": "PAY-30122",
+              "name": "Card number is cut off",
+              "type": "Bug",
+              "state": "Done",
+              "stateCategory": "DONE",
+              "url": null
+            },
+            "days": 1
+          },
+          {
+            "item": {
+              "id": 30123,
+              "referenceId": "PAY-30123",
+              "name": "Refund a payment",
+              "type": "Epic",
+              "state": "Done",
+              "stateCategory": "DONE",
+              "url": "https://tracker.example/PAY-30123"
+            },
+            "days": 1
+          }
+        ]
+      },
+      "timeInStateChosen": {
+        "state": "In Progress",
+        "items": [
+          {
+            "item": {
+              "id": 30124,
+              "referenceId": "PAY-30124",
+              "name": "Pay by invoice",
+              "type": "Epic",
+              "state": "Review",
+              "stateCategory": "DOING",
+              "url": "https://tracker.example/PAY-30124"
+            },
+            "days": 4.041666666666667
+          },
+          {
+            "item": {
+              "id": 30121,
+              "referenceId": "PAY-30121",
+              "name": "Pay by card",
+              "type": "Epic",
+              "state": "Done",
+              "stateCategory": "DONE",
+              "url": "https://tracker.example/PAY-30121"
+            },
+            "days": 1
+          }
+        ]
+      },
+      "timePerStateCandidates": [
+        {
+          "workItemId": 30121,
+          "referenceId": "PAY-30121",
+          "title": "Pay by card",
+          "workItemType": "Epic"
+        },
+        {
+          "workItemId": 30122,
+          "referenceId": "PAY-30122",
+          "title": "Card number is cut off",
+          "workItemType": "Bug"
+        },
+        {
+          "workItemId": 30123,
+          "referenceId": "PAY-30123",
+          "title": "Refund a payment",
+          "workItemType": "Epic"
+        },
+        {
+          "workItemId": 30124,
+          "referenceId": "PAY-30124",
+          "title": "Pay by invoice",
+          "workItemType": "Epic"
+        }
+      ],
+      "flowEfficiency": {
+        "isConfigured": true,
+        "hasDataInScope": true,
+        "efficiencyPercent": 42.4090338770389,
+        "totalDoingDays": 16.604166666666668,
+        "waitDays": 9.5625
+      },
+      "blockedCounts": [
+        {
+          "recordedAt": "2026-09-21",
+          "blockedCount": 1
+        },
+        {
+          "recordedAt": "2026-09-22",
+          "blockedCount": 1
+        },
+        {
+          "recordedAt": "2026-09-23",
+          "blockedCount": 1
+        },
+        {
+          "recordedAt": "2026-09-24",
+          "blockedCount": 2
+        },
+        {
+          "recordedAt": "2026-09-25",
+          "blockedCount": 2
+        },
+        {
+          "recordedAt": "2026-09-26",
+          "blockedCount": 2
+        },
+        {
+          "recordedAt": "2026-09-27",
+          "blockedCount": 2
+        },
+        {
+          "recordedAt": "2026-09-28",
+          "blockedCount": 2
+        },
+        {
+          "recordedAt": "2026-09-29",
+          "blockedCount": 1
+        },
+        {
+          "recordedAt": "2026-09-30",
+          "blockedCount": 1
+        }
+      ]
+    },
+    "flowMetricsOn": {
+      "blockedItems": [
+        {
+          "id": 30124,
+          "referenceId": "PAY-30124",
+          "name": "Pay by invoice",
+          "type": "Epic",
+          "state": "Review",
+          "stateCategory": "DOING",
+          "url": "https://tracker.example/PAY-30124",
+          "parentReferenceId": "",
+          "isBlocked": true,
+          "blockedSince": "2026-09-29T08:00:00.000Z",
+          "startedDate": "2026-09-25T07:00:00.000Z",
+          "closedDate": null,
+          "currentStateEnteredAt": "2026-09-29T08:00:00.000Z",
+          "startedDay": "2026-09-25",
+          "closedDay": null,
+          "currentStateEnteredDay": "2026-09-29",
+          "cycleTime": 0,
+          "workItemAge": 8,
+          "estimate": {
+            "value": 3,
+            "displayValue": "3",
+            "unit": "Points"
+          }
+        }
+      ]
+    }
+  }
+}

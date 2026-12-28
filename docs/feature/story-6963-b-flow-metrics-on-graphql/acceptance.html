@@ -156,7 +156,575 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask a leaf and an upper unit for time per state (all, chosen items, a named Cycle Time), time in a state, candidates, flow efficiency and blocked counts, for a full and an empty range
+</code></pre>
+
+<pre><code>The same numbers, states and items as REST
+</code></pre>
+
+<pre><code>Charts show the numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs</p>
+
+<p>Time_per_state_flow_efficiency_and_blocked_counts_are_what_REST_answers</p>
+
 <p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask time per state for a Cycle Time the unit does not have
+</code></pre>
+
+<pre><code>Every state is measured, as with no choice
+</code></pre>
+
+<pre><code>The chart shows all states as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs</p>
+
+<p>A_Cycle_Time_the_unit_does_not_have_measures_every_state_as_no_choice_does</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask flow efficiency of a unit with no waiting states
+</code></pre>
+
+<pre><code>Not set up, as REST says
+</code></pre>
+
+<pre><code>The tile asks to be set up
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs</p>
+
+<p>A_unit_without_waiting_states_says_that_flow_efficiency_is_not_set_up</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask the blocked items of a past day
+</code></pre>
+
+<pre><code>The items blocked then, blocked since as REST says, ages as of today
+</code></pre>
+
+<pre><code>The list behind a bar is as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs</p>
+
+<p>The_blocked_items_of_a_day_are_what_REST_answers_with_ages_as_of_today</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask the blocked items of a day before anything was blocked
+</code></pre>
+
+<pre><code>No item
+</code></pre>
+
+<pre><code>Today&#x27;s blocked items never show under an earlier day
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs</p>
+
+<p>A_day_before_anything_was_blocked_lists_no_item_although_one_is_blocked_now</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask everything as a reader
+</code></pre>
+
+<pre><code>The committed sample
+</code></pre>
+
+<pre><code>A reader gets the answers the charts are tested with
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs</p>
+
+<p>Somebody_who_may_only_read_is_answered_the_sample_the_charts_are_tested_with</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Ask a unit one may not read
+</code></pre>
+
+<pre><code>Not allowed and no item or number
+</code></pre>
+
+<pre><code>No numbers without the right
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs</p>
+
+<p>Somebody_without_the_right_learns_no_time_and_no_blocked_item</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Ask time in a blank state
+</code></pre>
+
+<pre><code>Invalid request
+</code></pre>
+
+<pre><code>No numbers for no state
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs</p>
+
+<p>The_time_in_a_state_without_a_name_is_an_invalid_request</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Ask with a start after the end
+</code></pre>
+
+<pre><code>Invalid request
+</code></pre>
+
+<pre><code>No numbers for an inverted range
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs</p>
+
+<p>A_range_that_starts_after_its_end_is_an_invalid_request_for_time_and_blocked_counts</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask the blocked items of today on a leaf and an upper unit
+</code></pre>
+
+<pre><code>The items blocked now with blocked since and age as REST says
+</code></pre>
+
+<pre><code>The blocked tile shows the same list as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs</p>
+
+<p>The_blocked_items_of_a_day_are_what_REST_answers_with_ages_as_of_today</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Draw the four charts of a leaf and an upper unit from a unit and a range
+</code></pre>
+
+<pre><code>Each shows its numbers, each answer asked once, no list and no REST metrics request
+</code></pre>
+
+<pre><code>A page shows the charts without the Metrics tab
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/TimeAndBlockedOutsideTheTab.test.tsx</p>
+
+<p>shows the four of %s from a unit and a range alone, asking each answer once and no list yet</p>
+
+<pre><code>a chart borrows a setting the tab hands it and only the default look is checked
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Click a past blocked day outside the tab
+</code></pre>
+
+<pre><code>Its items are asked on the click and listed; a short list says what is missing
+</code></pre>
+
+<pre><code>The list behind a bar is as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/TimeAndBlockedOutsideTheTab.test.tsx</p>
+
+<p>asks for the blocked items of a clicked day of %s only on the click</p>
+
+<pre><code>the age column of the list shows another age
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open the bar of a state outside the tab
+</code></pre>
+
+<pre><code>The items are asked for that state and range only then, with their days
+</code></pre>
+
+<pre><code>The list of a state is as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/TimeAndBlockedOutsideTheTab.test.tsx</p>
+
+<p>lists the items of a state of %s with their days only once its bar is opened</p>
+
+<pre><code>a column other than name and days is left empty
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Fail the read of each chart alone outside the tab, then change the range
+</code></pre>
+
+<pre><code>Spinner, then could not be loaded; a neighbour shows; a new range loads
+</code></pre>
+
+<pre><code>One failed chart never takes the others with it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/TimeAndBlockedOutsideTheTab.test.tsx</p>
+
+<p>%s shows a spinner, then says it could not be loaded, while the other charts show</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open the Metrics tab of a leaf and an upper unit
+</code></pre>
+
+<pre><code>Numbers come over GraphQL, each answer once, for the chosen range and today; no list before opening; nothing over REST
+</code></pre>
+
+<pre><code>Same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx</p>
+
+<p>asks a unit on level %i once for each answer, no list before it is opened, and nothing over REST</p>
+
+<pre><code>a footer or trend beside a number is computed from another answer
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open the picker, pick an item, open a state bar
+</code></pre>
+
+<pre><code>Candidates asked on opening; chart and list are of the chosen item
+</code></pre>
+
+<pre><code>Choosing items works as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx</p>
+
+<p>asks for the candidates when the picker is opened, and the list of a state for the chosen items only</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Fail the list of a state
+</code></pre>
+
+<pre><code>The dialog says the items could not be loaded
+</code></pre>
+
+<pre><code>No empty list that looks like no items
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx</p>
+
+<p>says in the list of a state that its items could not be loaded</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Fail the read of each widget of the tab alone
+</code></pre>
+
+<pre><code>That widget says it could not be loaded and a neighbour shows
+</code></pre>
+
+<pre><code>One failed chart never takes the others with it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx</p>
+
+<p>when %s cannot be loaded on %s, %s says so and %s still shows</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Choose a named Cycle Time while the answer is held
+</code></pre>
+
+<pre><code>The old picture stays under loading and is never ready; the chosen answer replaces it
+</code></pre>
+
+<pre><code>The earlier choice is never shown as current
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx</p>
+
+<p>never shows an earlier choice of Cycle Time as ready while the chosen one is on its way</p>
+
+<pre><code>an answer to a first choice arrives after a second choice was made and is drawn
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Change the range twice and answer the earlier one late
+</code></pre>
+
+<pre><code>The widget stays loading and never shows the late number
+</code></pre>
+
+<pre><code>An earlier range never appears under the current one
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx</p>
+
+<p>never shows an answer of an earlier range under the current one</p>
+
+<pre><code>the trend beside the blocked count is of the earlier range
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Read the API description
+</code></pre>
+
+<pre><code>The metrics addresses are marked deprecated
+</code></pre>
+
+<pre><code>Readers of the API see the addresses are on their way out
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>The marks come with the last slice of part B; in this slice the unchanged REST answers are compared with GraphQL by the parity rows
+</code></pre>
+
+<p>architect</p>
 
 <h2>Expectations</h2>
 
