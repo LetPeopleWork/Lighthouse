@@ -12,7 +12,6 @@ import type { IWorkItem } from "../../../models/WorkItem";
 import { DeliverySelectionMode } from "../../../models/WorkItemRules";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IFeatureService } from "../../../services/Api/FeatureService";
-import type { ITeamMetricsService } from "../../../services/Api/MetricsService";
 import {
 	aFeatureServiceAnswering,
 	aList,
@@ -20,10 +19,7 @@ import {
 	RenamedTerms,
 	renderAFeatureList,
 } from "../../../tests/FeatureListTestKit";
-import {
-	createMockApiServiceContext,
-	createMockTeamMetricsService,
-} from "../../../tests/MockApiServiceProvider";
+import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import { featureWarningSentences } from "../../../utils/features/featureWarningSentences";
 import { buildDeliveryExportTable } from "../../Portfolios/Detail/Components/DeliveryGrid/deliveryExportTable";
@@ -93,13 +89,6 @@ beforeEach(() => {
 	localStorage.clear();
 });
 
-const mockTeamMetricsService: ITeamMetricsService = {
-	...createMockTeamMetricsService(),
-	getFeaturesInProgress: vi
-		.fn()
-		.mockResolvedValue({ items: [], hiddenCount: 0 }),
-};
-
 // Create mock features for the service
 const mockFeature1 = new Feature();
 mockFeature1.id = 1;
@@ -167,7 +156,6 @@ const MockApiServiceProvider = ({
 	};
 
 	const mockContext = createMockApiServiceContext({
-		teamMetricsService: mockTeamMetricsService,
 		featureService: mockFeatureService as IFeatureService,
 	});
 

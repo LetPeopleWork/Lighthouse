@@ -2,8 +2,8 @@ import { act, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import type { Team } from "../../../models/Team/Team";
-import type { IApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
+import { flowMetricsComeFrom } from "../../../tests/flowMetricsFromService";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import TeamForecastView from "./TeamForecastView";
@@ -124,10 +124,10 @@ const teamMetricsService = {
 	}),
 };
 
+flowMetricsComeFrom(teamMetricsService);
+
 const apiServiceContext = createMockApiServiceContext({
 	forecastService,
-	teamMetricsService:
-		teamMetricsService as unknown as IApiServiceContext["teamMetricsService"],
 });
 
 const renderForecastView = () =>

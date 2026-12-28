@@ -4,7 +4,6 @@ import { Team } from "../../../models/Team/Team";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import {
 	createMockApiServiceContext,
-	createMockTeamMetricsService,
 	createMockTeamService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
@@ -60,14 +59,10 @@ const statusOfTheFrame = () =>
 	screen.getByTestId("widget-shell-aging").dataset.widgetStatus;
 
 describe("TeamMetricsView aging columns", () => {
-	const teamMetricsService = createMockTeamMetricsService();
 	const getTeamSettings = vi.fn();
 
 	beforeEach(() => {
 		vi.clearAllMocks();
-		teamMetricsService.getFeaturesInProgress = vi
-			.fn()
-			.mockResolvedValue({ items: [], hiddenCount: 0 });
 	});
 
 	const view = (team: Team) => {
@@ -75,7 +70,7 @@ describe("TeamMetricsView aging columns", () => {
 		teamService.getTeamSettings = getTeamSettings;
 		return (
 			<ApiServiceContext.Provider
-				value={createMockApiServiceContext({ teamMetricsService, teamService })}
+				value={createMockApiServiceContext({ teamService })}
 			>
 				<TeamMetricsView team={team} />
 			</ApiServiceContext.Provider>

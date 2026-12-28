@@ -7,10 +7,7 @@ import {
 	within,
 } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { IFeature } from "../../../models/Feature";
 import type { PercentilesOverTimeSnapshot } from "../../../models/Metrics/PercentilesOverTimeSnapshot";
-import type { IWorkItem } from "../../../models/WorkItem";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { OptionalFeatureService } from "../../../services/Api/OptionalFeatureService";
 import { PercentilesOverTimeOnService as PercentilesOverTimeWidget } from "../../../tests/overTimeWidgetsOnService";
 import { certainColor, riskyColor } from "../../../utils/theme/colors";
@@ -144,10 +141,10 @@ const AGE_SERIES: PercentilesOverTimeSnapshot[] = [
 
 function createMetricsService(
 	getPercentilesOverTime: ReturnType<typeof vi.fn>,
-): IMetricsService<IWorkItem | IFeature> {
+) {
 	return {
 		getPercentilesOverTime,
-	} as unknown as IMetricsService<IWorkItem | IFeature>;
+	};
 }
 
 describe("PercentilesOverTimeWidget", () => {

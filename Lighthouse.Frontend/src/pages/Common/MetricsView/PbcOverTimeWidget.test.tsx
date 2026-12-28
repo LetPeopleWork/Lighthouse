@@ -2,10 +2,7 @@ import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { LineChart } from "@mui/x-charts";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { IFeature } from "../../../models/Feature";
 import type { ProcessBehaviorSnapshot } from "../../../models/Metrics/ProcessBehaviorSnapshot";
-import type { IWorkItem } from "../../../models/WorkItem";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { OptionalFeatureService } from "../../../services/Api/OptionalFeatureService";
 import { inSequence } from "../../../tests/inSequence";
 import { PbcOverTimeOnService as PbcOverTimeWidget } from "../../../tests/overTimeWidgetsOnService";
@@ -108,10 +105,10 @@ type SeriesInfo = {
 
 function createMetricsService(
 	getProcessBehaviorOverTime: ReturnType<typeof vi.fn>,
-): IMetricsService<IWorkItem | IFeature> {
+) {
 	return {
 		getProcessBehaviorOverTime,
-	} as unknown as IMetricsService<IWorkItem | IFeature>;
+	};
 }
 
 // Colour is now the only channel that separates the three limits, so the specs

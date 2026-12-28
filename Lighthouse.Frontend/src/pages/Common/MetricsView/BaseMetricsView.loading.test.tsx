@@ -11,9 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import { Team } from "../../../models/Team/Team";
-import type { IWorkItem } from "../../../models/WorkItem";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { actAndSettle } from "../../../tests/actAndSettle";
 import { BaseMetricsView } from "../../../tests/BaseMetricsViewOnService";
@@ -336,7 +334,7 @@ function openTheDashboard(
 	const dashboard = (
 		<BaseMetricsView
 			entity={entity}
-			metricsService={held.service as IMetricsService<IWorkItem>}
+			metricsService={held.service}
 			title="Work Items"
 			defaultDateRange={30}
 			doingStates={["In Progress"]}

@@ -1,12 +1,10 @@
 import { Grid } from "@mui/material";
-import { useContext, useMemo } from "react";
+import { useContext } from "react";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import type { IStateMapping } from "../../../models/Common/StateMapping";
-import type { IFeature } from "../../../models/Feature";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import type { ICycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import type { IWorkItem } from "../../../models/WorkItem";
 import {
 	chartUnitOf,
 	hasStaleConfigOf,
@@ -15,20 +13,15 @@ import {
 	offeredCycleTimes,
 	ownerKindOf,
 	useIsEstimationChartPlaced,
-	useMetricsData,
 } from "../../../modules/flow-metrics";
 import { useScopeChoice } from "../../../modules/flow-metrics/charts/useScopeChoice";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { formatLocalDate } from "../../../utils/date/localDate";
-import {
-	getFetchKeysForCategories,
-	getWidgetsForCategory,
-} from "./categoryMetadata";
+import { getWidgetsForCategory } from "./categoryMetadata";
 import type { DashboardItem } from "./Dashboard";
 import Dashboard from "./Dashboard";
 import DashboardHeader from "./DashboardHeader";
-import { columnsStatusOf, frameStateOf } from "./dashboardFrame";
+import { frameStateOf } from "./dashboardFrame";
 import { ItemSizeWord } from "./ItemSizeWord";
 import {
 	useCategorySelection,
@@ -39,14 +32,10 @@ import { useShowTips } from "./useShowTips";
 import { getWidgetInfo, type WidgetInfoOwner } from "./widgetInfoMetadata";
 import type { WidgetStatus } from "./widgetStatus";
 
-export interface BaseMetricsViewProps<
-	T extends IWorkItem | IFeature,
-	E extends IFeatureOwner,
-> {
+export interface BaseMetricsViewProps<E extends IFeatureOwner> {
 	entity: E;
 	/** The level of the unit, the leaf units being the lowest. */
 	level: number;
-	metricsService: IMetricsService<T>;
 	title: string;
 	defaultDateRange?: number;
 	featureWip?: number;
@@ -62,13 +51,9 @@ export interface BaseMetricsViewProps<
 	cycleTimeDefinitions?: ICycleTimeDefinition[];
 }
 
-export const BaseMetricsView = <
-	T extends IWorkItem | IFeature,
-	E extends IFeatureOwner,
->({
+export const BaseMetricsView = <E extends IFeatureOwner>({
 	entity,
 	level,
-	metricsService,
 	title,
 	defaultDateRange = 30,
 	featureWip,
@@ -81,7 +66,7 @@ export const BaseMetricsView = <
 	waitStates = [],
 	stateMappings = [],
 	cycleTimeDefinitions = [],
-}: BaseMetricsViewProps<T, E>) => {
+}: BaseMetricsViewProps<E>) => {
 	const ownerType = ownerKindOf({ level, number: entity.id });
 
 	const {
@@ -118,24 +103,10 @@ export const BaseMetricsView = <
 		selectedCategory,
 		selectedQuestion,
 	);
-	const activeFetchKeys = useMemo(
-		() => getFetchKeysForCategories(visitedCategories, ownerType),
-		[visitedCategories, ownerType],
-	);
-
 	const {
 		scopeDefinitionId: percentilesDefinitionId,
 		chooseScope: choosePercentilesOf,
 	} = useScopeChoice(selectedQuestion);
-
-	const { fetchStates } = useMetricsData(
-		entity,
-		level,
-		metricsService,
-		startDate,
-		endDate,
-		activeFetchKeys,
-	);
 
 	const namedCycleTimeDefinitions = offeredCycleTimes(
 		cycleTimeDefinitions,
@@ -198,30 +169,22 @@ export const BaseMetricsView = <
 		.filter(
 			(w) => w.widgetKey !== "estimationVsCycleTime" || isEstimationPlaced,
 		)
-		.map((w) => {
-			const columnsStatus = columnsStatusOf(w.widgetKey, doingStatesStatus);
-			return {
-				id: w.widgetKey,
-				size: w.size,
-				node: (
-					<MovedWidget
-						widgetKey={w.widgetKey}
-						unit={chartUnit}
-						range={selectedRange}
-						isCommitPending={isCommitPending}
-						showTips={showTips}
-						info={getWidgetInfo(w.widgetKey, infoOwner)}
-						extras={movedWidgetExtras}
-						tabState={frameStateOf(
-							w.widgetKey,
-							fetchStates,
-							false,
-							columnsStatus,
-						)}
-					/>
-				),
-			};
-		});
+		.map((w) => ({
+			id: w.widgetKey,
+			size: w.size,
+			node: (
+				<MovedWidget
+					widgetKey={w.widgetKey}
+					unit={chartUnit}
+					range={selectedRange}
+					isCommitPending={isCommitPending}
+					showTips={showTips}
+					info={getWidgetInfo(w.widgetKey, infoOwner)}
+					extras={movedWidgetExtras}
+					tabState={frameStateOf(w.widgetKey, doingStatesStatus)}
+				/>
+			),
+		}));
 
 	return (
 		<Grid container spacing={2}>

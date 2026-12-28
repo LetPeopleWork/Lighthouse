@@ -5,9 +5,7 @@ import {
 	BlockedCountHistoryResponseSchema,
 	type BlockedCountSnapshot,
 } from "../../../models/BlockedCountSnapshot";
-import type { IFeature } from "../../../models/Feature";
 import type { IWorkItem } from "../../../models/WorkItem";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { actAndSettle } from "../../../tests/actAndSettle";
 import { errorColor } from "../../../utils/theme/colors";
 import BlockedItemsOverTimeChart from "./BlockedItemsOverTimeChart";
@@ -86,12 +84,9 @@ vi.mock("../WorkItemsDialog/WorkItemsDialog", () => ({
 const EMPTY_MESSAGE =
 	"blocked trend builds forward from today — no snapshots yet";
 
-const createMockMetricsService = (
-	items: IWorkItem[] = [],
-): IMetricsService<IWorkItem | IFeature> =>
-	({
-		getBlockedItemsAtDate: vi.fn().mockResolvedValue(items),
-	}) as unknown as IMetricsService<IWorkItem | IFeature>;
+const createMockMetricsService = (items: IWorkItem[] = []) => ({
+	getBlockedItemsAtDate: vi.fn().mockResolvedValue(items),
+});
 
 const workItem = (id: number, name: string): IWorkItem =>
 	({ id, name, referenceId: `WI-${id}` }) as unknown as IWorkItem;

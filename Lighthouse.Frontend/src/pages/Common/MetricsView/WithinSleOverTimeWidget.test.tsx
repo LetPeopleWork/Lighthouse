@@ -9,9 +9,7 @@ import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Team } from "../../../models/Team/Team";
-import type { IWorkItem } from "../../../models/WorkItem";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { BaseMetricsView } from "../../../tests/BaseMetricsViewOnService";
 import { createHeldMetricsService } from "../../../tests/HeldMetricsService";
 import {
@@ -232,9 +230,7 @@ function openPredictability(): void {
 					>
 						<BaseMetricsView
 							entity={team}
-							metricsService={
-								metricsService as unknown as IMetricsService<IWorkItem>
-							}
+							metricsService={metricsService}
 							title="Work Items"
 							defaultDateRange={30}
 							doingStates={["In Progress"]}

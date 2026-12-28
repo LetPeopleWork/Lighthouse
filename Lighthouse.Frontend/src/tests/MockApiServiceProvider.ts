@@ -98,8 +98,6 @@ export const createMockApiServiceContext = (
 		settingsService: null as unknown as IApiServiceContext["settingsService"],
 		teamService: null as unknown as IApiServiceContext["teamService"],
 		unitService: unitServiceOverTheOldOnes(overrides),
-		teamMetricsService:
-			null as unknown as IApiServiceContext["teamMetricsService"],
 		versionService: null as unknown as IApiServiceContext["versionService"],
 		workTrackingSystemService:
 			null as unknown as IApiServiceContext["workTrackingSystemService"],
@@ -107,8 +105,6 @@ export const createMockApiServiceContext = (
 			null as unknown as IApiServiceContext["optionalFeatureService"],
 		updateSubscriptionService:
 			null as unknown as IApiServiceContext["updateSubscriptionService"],
-		portfolioMetricsService:
-			null as unknown as IApiServiceContext["portfolioMetricsService"],
 		suggestionService:
 			null as unknown as IApiServiceContext["suggestionService"],
 		featureService: null as unknown as IApiServiceContext["featureService"],
@@ -382,122 +378,6 @@ export const createMockFeatureService = (): IFeatureService => {
 		getFeatureList: vi.fn(),
 	};
 };
-
-export const createMockTeamMetricsService =
-	(): IApiServiceContext["teamMetricsService"] => {
-		return {
-			getThroughput: vi.fn(),
-			getWorkInProgressOverTime: vi.fn(),
-			getFeaturesInProgress: vi.fn(),
-			getInProgressItems: vi.fn(),
-			getCycleTimeData: vi.fn(),
-			getCycleTimePercentiles: vi.fn(),
-			getWorkItemAgePercentiles: vi.fn(),
-			getAgeInStatePercentiles: vi.fn(),
-			getSleRisk: vi.fn().mockResolvedValue([]),
-			getMultiItemForecastPredictabilityScore: vi.fn(),
-			getTotalWorkItemAge: vi.fn(),
-			getThroughputPbc: vi.fn(),
-			getWipPbc: vi.fn(),
-			getTotalWorkItemAgePbc: vi.fn(),
-			getCycleTimePbc: vi.fn(),
-			getEstimationVsCycleTimeData: vi.fn(),
-			getArrivals: vi.fn(),
-			getArrivalsPbc: vi.fn(),
-			getForecastInputCandidates: vi.fn(),
-			getThroughputInfo: vi.fn(),
-			getArrivalsInfo: vi.fn(),
-			getFeaturesWorkedOnInfo: vi.fn(),
-			getSizePercentiles: vi.fn().mockResolvedValue([]),
-			getAllFeaturesForSizeChart: vi
-				.fn()
-				.mockResolvedValue({ items: [], hiddenCount: 0 }),
-			getFeatureSizePercentilesInfo: vi.fn(),
-			getWipOverviewInfo: vi.fn(),
-			getTotalWorkItemAgeInfo: vi.fn(),
-			getPredictabilityScoreInfo: vi.fn(),
-			getCycleTimePercentilesInfo: vi.fn(),
-			getWithinSleInfo: vi.fn(),
-			getWithinSleOverTime: vi.fn(),
-			getCumulativeStateTimeForTeam: vi.fn().mockResolvedValue({ states: [] }),
-			getCumulativeStateTimeItemsForTeam: vi
-				.fn()
-				.mockResolvedValue({ state: "", items: [] }),
-			getCumulativeStateTimeItemsForPortfolio: vi
-				.fn()
-				.mockResolvedValue({ state: "", items: [] }),
-			getCumulativeStateTimeCandidatesForTeam: vi
-				.fn()
-				.mockResolvedValue({ items: [] }),
-			getCumulativeStateTimeCandidatesForPortfolio: vi
-				.fn()
-				.mockResolvedValue({ items: [] }),
-			getFlowEfficiencyInfoForTeam: vi.fn(),
-			getFlowEfficiencyInfoForPortfolio: vi.fn(),
-			getBlockedCountHistory: vi.fn().mockResolvedValue([]),
-			getBlockedItemsAtDate: vi.fn().mockResolvedValue([]),
-			getPercentilesOverTime: vi.fn().mockResolvedValue([]),
-			getProcessBehaviorOverTime: vi.fn().mockResolvedValue([]),
-		};
-	};
-
-export const createMockProjectMetricsService =
-	(): IApiServiceContext["portfolioMetricsService"] => {
-		return {
-			getThroughput: vi.fn().mockResolvedValue({ data: [], total: 0 }),
-			getWorkInProgressOverTime: vi
-				.fn()
-				.mockResolvedValue({ data: [], total: 0 }),
-			getInProgressItems: vi.fn().mockResolvedValue([]),
-			getCycleTimeData: vi.fn().mockResolvedValue([]),
-			getCycleTimePercentiles: vi.fn().mockResolvedValue([]),
-			getWorkItemAgePercentiles: vi.fn().mockResolvedValue([]),
-			getAgeInStatePercentiles: vi.fn().mockResolvedValue([]),
-			getMultiItemForecastPredictabilityScore: vi.fn(),
-			getSizePercentiles: vi.fn(),
-			getTotalWorkItemAge: vi.fn(),
-			getAllFeaturesForSizeChart: vi
-				.fn()
-				.mockResolvedValue({ items: [], hiddenCount: 0 }),
-			getThroughputPbc: vi.fn(),
-			getWipPbc: vi.fn(),
-			getTotalWorkItemAgePbc: vi.fn(),
-			getCycleTimePbc: vi.fn(),
-			getFeatureSizePbc: vi.fn(),
-			getEstimationVsCycleTimeData: vi.fn(),
-			getFeatureSizeEstimation: vi.fn(),
-			getArrivals: vi.fn(),
-			getArrivalsPbc: vi.fn(),
-			getThroughputInfo: vi.fn(),
-			getArrivalsInfo: vi.fn(),
-			getFeatureSizePercentilesInfo: vi.fn(),
-			getWipOverviewInfo: vi.fn(),
-			getTotalWorkItemAgeInfo: vi.fn(),
-			getPredictabilityScoreInfo: vi.fn(),
-			getCycleTimePercentilesInfo: vi.fn(),
-			getWithinSleInfo: vi.fn(),
-			getWithinSleOverTime: vi.fn(),
-			getCumulativeStateTimeForTeam: vi.fn().mockResolvedValue({ states: [] }),
-			getCumulativeStateTimeItemsForTeam: vi
-				.fn()
-				.mockResolvedValue({ state: "", items: [] }),
-			getCumulativeStateTimeItemsForPortfolio: vi
-				.fn()
-				.mockResolvedValue({ state: "", items: [] }),
-			getCumulativeStateTimeCandidatesForTeam: vi
-				.fn()
-				.mockResolvedValue({ items: [] }),
-			getCumulativeStateTimeCandidatesForPortfolio: vi
-				.fn()
-				.mockResolvedValue({ items: [] }),
-			getFlowEfficiencyInfoForTeam: vi.fn(),
-			getFlowEfficiencyInfoForPortfolio: vi.fn(),
-			getBlockedCountHistory: vi.fn().mockResolvedValue([]),
-			getBlockedItemsAtDate: vi.fn().mockResolvedValue([]),
-			getPercentilesOverTime: vi.fn().mockResolvedValue([]),
-			getProcessBehaviorOverTime: vi.fn().mockResolvedValue([]),
-		};
-	};
 
 export const createMockWorkTrackingSystemService =
 	(): IWorkTrackingSystemService => {

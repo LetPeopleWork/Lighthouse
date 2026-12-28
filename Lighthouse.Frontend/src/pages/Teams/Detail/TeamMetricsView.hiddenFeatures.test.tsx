@@ -17,8 +17,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Team } from "../../../models/Team/Team";
 import type { StateCategory } from "../../../models/WorkItem";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { ITeamMetricsService } from "../../../services/Api/MetricsService";
-import { TeamMetricsService } from "../../../services/Api/TeamMetricsService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { flowMetricsComeFrom } from "../../../tests/flowMetricsFromService";
 import {
@@ -38,18 +36,7 @@ import {
 import { lightTheme } from "../../../utils/theme/appThemes";
 import TeamMetricsView from "./TeamMetricsView";
 
-// The server's answers are given as they travel, so the page, its requests and what it reads from
-// the answers are tested together.
-const server = vi.hoisted(() => ({ get: vi.fn() }));
-vi.mock("axios", async (importOriginal) => {
-	const { default: axios } = await importOriginal<typeof import("axios")>();
-	return {
-		default: {
-			...axios,
-			create: () => ({ ...axios.create(), get: server.get }),
-		},
-	};
-});
+const server = vi.hoisted(() => ({ featuresForTheChart: vi.fn() }));
 
 vi.mock("../../../services/Api/askGraphQl", async (importOriginal) => ({
 	...(await importOriginal<object>()),
@@ -149,36 +136,43 @@ const theThreeTheReaderMayOpen = [payByInvoice, addressSearch, sharedBasket];
 const failed = () => Promise.reject(new Error("the server could not answer"));
 
 function theServerAnswersTheListWith(answer: () => Promise<unknown>): void {
-	server.get.mockImplementation((url: string) =>
-		/\/allFeaturesForSizeChart\b/.test(url)
-			? answer().then((data) => ({ data }))
-			: Promise.reject(new Error(`Nobody answers ${url}`)),
-	);
+	server.featuresForTheChart.mockImplementation(answer);
 }
 
 const theServerLists = (items: unknown[], hiddenCount: number) =>
-	theServerAnswersTheListWith(() => Promise.resolve({ items, hiddenCount }));
+	theServerAnswersTheListWith(() =>
+		Promise.resolve({
+			items: (items as ReturnType<typeof aFeature>[]).map((item) => ({
+				...item,
+				startedDate: new Date(item.startedDate),
+				closedDate: new Date(item.closedDate),
+			})),
+			hiddenCount,
+		}),
+	);
 
 /** The list of Features comes from the server; every other question of the page has its usual answer. */
-function theTeamsMetrics(): ITeamMetricsService {
-	const real = new TeamMetricsService();
+function theTeamsMetrics(): object {
 	const usual = (method: string, args: unknown[]) =>
 		usualAnswer(method as MetricsMethod, "30 days", args);
-	return new Proxy(real, {
-		get: (_, method: string) => {
-			if (method === "getAllFeaturesForSizeChart") {
-				return real[method].bind(real);
-			}
-			// The sizes, their percentiles and the comparison are one answer now, so they agree here too.
-			if (method === "getFeatureSizePercentilesInfo") {
-				return async (...args: unknown[]) => ({
-					...(usual(method, args) as object),
-					percentiles: usual("getSizePercentiles", args),
-				});
-			}
-			return (...args: unknown[]) => Promise.resolve(usual(method, args));
+	return new Proxy(
+		{},
+		{
+			get: (_, method: string) => {
+				if (method === "getAllFeaturesForSizeChart") {
+					return () => server.featuresForTheChart();
+				}
+				// The sizes, their percentiles and the comparison are one answer now, so they agree here too.
+				if (method === "getFeatureSizePercentilesInfo") {
+					return async (...args: unknown[]) => ({
+						...(usual(method, args) as object),
+						percentiles: usual("getSizePercentiles", args),
+					});
+				}
+				return (...args: unknown[]) => Promise.resolve(usual(method, args));
+			},
 		},
-	});
+	);
 }
 
 const widget = (key: string) => screen.getByTestId(`widget-shell-${key}`);
@@ -213,7 +207,6 @@ async function whenTheMetricsAreOpened(
 		>
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
-					teamMetricsService,
 					terminologyService,
 					blackoutPeriodService,
 				})}
@@ -241,7 +234,7 @@ function whenItsDataIsOpened(key: string): HTMLElement {
 
 beforeEach(() => {
 	localStorage.clear();
-	server.get.mockReset();
+	server.featuresForTheChart.mockReset();
 	vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 

@@ -13,7 +13,6 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { flowMetricsComeFrom } from "../../../tests/flowMetricsFromService";
 import {
 	createMockApiServiceContext,
-	createMockTeamMetricsService,
 	createMockTeamService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
@@ -62,12 +61,13 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	}),
 }));
 
-const mockTeamMetricsService = createMockTeamMetricsService();
+const mockTeamMetricsService = {
+	getThroughput: vi.fn().mockResolvedValue({ data: [], total: 0 }),
+};
 const mockTeamService = createMockTeamService();
 flowMetricsComeFrom(mockTeamMetricsService);
 const mockApiServiceContext = {
 	...createMockApiServiceContext({}),
-	teamMetricsService: mockTeamMetricsService,
 	teamService: mockTeamService,
 };
 

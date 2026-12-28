@@ -2,11 +2,11 @@ import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { IFeatureList } from "../../../models/FeatureList";
+import { askGraphQl } from "../../../services/Api/askGraphQl";
 import {
 	aFeatureServiceAnswering,
 	aList,
 	aRow,
-	aTeamMetricsService,
 	Borealis,
 	RenamedTerms,
 	renderAFeatureList,
@@ -17,6 +17,8 @@ import {
 } from "../../../tests/FeatureListTestKit";
 import { deferred } from "../../../tests/HeldMetricsService";
 import LeafUnitFeatureList from "./LeafUnitFeatureList";
+
+vi.mock("../../../services/Api/askGraphQl", () => ({ askGraphQl: vi.fn() }));
 
 const WhatBorealisWorksOn = aList(
 	[
@@ -49,11 +51,10 @@ describe("Story 6408 (slice 04): Aisha opens Team Borealis's Features and one an
 		const featureService = aFeatureServiceAnswering(
 			Promise.resolve(WhatBorealisWorksOn),
 		);
-		const teamMetricsService = aTeamMetricsService();
 
 		const { container } = await renderAFeatureList(
 			<LeafUnitFeatureList leafUnit={TeamBorealis} />,
-			{ featureService, teamMetricsService },
+			{ featureService },
 		);
 
 		expect(
@@ -67,7 +68,7 @@ describe("Story 6408 (slice 04): Aisha opens Team Borealis's Features and one an
 			id: TeamBorealis.id,
 		});
 		expect(featureService.getFeaturesByIds).not.toHaveBeenCalled();
-		expect(teamMetricsService.getFeaturesInProgress).not.toHaveBeenCalled();
+		expect(askGraphQl).not.toHaveBeenCalled();
 	});
 
 	it("a Team that works on no Features yet says so, as an answer that has arrived", async () => {

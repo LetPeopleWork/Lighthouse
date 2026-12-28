@@ -37,10 +37,8 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 import type { WorkItemsDialogContextId } from "../../../components/Common/WorkItemsDialog/workItemsDialogContexts";
 import type { IFeature } from "../../../models/Feature";
 import { ForecastPredictabilityScore } from "../../../models/Forecasts/ForecastPredictabilityScore";
-import type { IFeatureSizeEstimationResponse } from "../../../models/Metrics/FeatureSizeEstimationData";
 import type { ProcessBehaviourChartData } from "../../../models/Metrics/ProcessBehaviourChartData";
 import { RunChartData } from "../../../models/Metrics/RunChartData";
-import type { OpenToReader } from "../../../models/OpenToReader";
 import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { IPerStatePercentileValues } from "../../../models/PerStatePercentileValues";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
@@ -48,13 +46,11 @@ import { Team } from "../../../models/Team/Team";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem, StateCategory } from "../../../models/WorkItem";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { BaseMetricsView } from "../../../tests/BaseMetricsViewOnService";
 import {
 	createMockApiServiceContext,
 	createMockBlackoutPeriodService,
-	createMockProjectMetricsService,
 	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
 import { generateWorkItemMapForRunChart } from "../../../tests/TestDataProvider";
@@ -794,9 +790,7 @@ describe("BaseMetricsView component", () => {
 		dataPoints: [],
 	};
 
-	function createMockMetricsService<
-		T extends IWorkItem | IFeature = IWorkItem,
-	>() {
+	function createMockMetricsService() {
 		return {
 			getThroughput: vi.fn().mockResolvedValue(mockItemsCompletedData),
 			getArrivals: vi.fn().mockResolvedValue(mockStartedItemsData),
@@ -930,36 +924,10 @@ describe("BaseMetricsView component", () => {
 			getBlockedItemsAtDate: vi.fn().mockResolvedValue([]),
 			getPercentilesOverTime: vi.fn().mockResolvedValue([]),
 			getProcessBehaviorOverTime: vi.fn().mockResolvedValue([]),
-		} as IMetricsService<T> & {
-			getSizePercentiles?: (
-				id: number,
-				startDate: Date,
-				endDate: Date,
-			) => Promise<IPercentileValue[]>;
-			getAllFeaturesForSizeChart?: (
-				id: number,
-				startDate: Date,
-				endDate: Date,
-			) => Promise<OpenToReader<IFeature>>;
-			getFeatureSizePbc?: (
-				id: number,
-				startDate: Date,
-				endDate: Date,
-			) => Promise<ProcessBehaviourChartData>;
-			getFeatureSizeEstimation?: (
-				id: number,
-				startDate: Date,
-				endDate: Date,
-			) => Promise<IFeatureSizeEstimationResponse>;
-			getFeatureSizePercentilesInfo?: (
-				id: number,
-				startDate: Date,
-				endDate: Date,
-			) => Promise<unknown>;
 		};
 	}
 
-	const mockMetricsService = createMockMetricsService<IWorkItem>();
+	const mockMetricsService = createMockMetricsService();
 
 	// Create two types of entities to test with
 	const mockProject = (() => {
@@ -989,7 +957,7 @@ describe("BaseMetricsView component", () => {
 	});
 
 	it("renders all components correctly with Project entity", async () => {
-		const projectMetricsService = createMockMetricsService<IFeature>();
+		const projectMetricsService = createMockMetricsService();
 
 		const mockFeatureData = mockCycleTimeData.map((item) => ({
 			...item,
@@ -1149,7 +1117,7 @@ describe("BaseMetricsView component", () => {
 		);
 
 		const teamMetricsService = {
-			...createMockMetricsService<IWorkItem>(),
+			...createMockMetricsService(),
 			getFeaturesInProgress: vi
 				.fn()
 				.mockResolvedValue({ items: [], hiddenCount: 0 }),
@@ -1304,7 +1272,7 @@ describe("BaseMetricsView component", () => {
 	});
 
 	it("handles API errors gracefully", async () => {
-		const errorMetricsService: IMetricsService<IWorkItem> = {
+		const errorMetricsService = {
 			getThroughput: vi.fn().mockRejectedValue(new Error("API error")),
 			getWorkInProgressOverTime: vi
 				.fn()
@@ -1410,7 +1378,7 @@ describe("BaseMetricsView component", () => {
 
 	it("renders split overview widgets when features are provided (team context)", async () => {
 		const teamMetricsService = {
-			...createMockMetricsService<IWorkItem>(),
+			...createMockMetricsService(),
 			getFeaturesInProgress: vi
 				.fn()
 				.mockResolvedValue({ items: mockInProgressItems, hiddenCount: 0 }),
@@ -1478,7 +1446,7 @@ describe("BaseMetricsView component", () => {
 		team.lastUpdated = new Date();
 
 		const teamMetricsService = {
-			...createMockMetricsService<IWorkItem>(),
+			...createMockMetricsService(),
 			getFeaturesInProgress: vi
 				.fn()
 				.mockResolvedValue({ items: [], hiddenCount: 0 }),
@@ -1524,7 +1492,7 @@ describe("BaseMetricsView component", () => {
 		team.serviceLevelExpectationRange = 10;
 
 		const teamMetricsService = {
-			...createMockMetricsService<IWorkItem>(),
+			...createMockMetricsService(),
 			getFeaturesInProgress: vi
 				.fn()
 				.mockResolvedValue({ items: mockInProgressItems, hiddenCount: 0 }),
@@ -1622,7 +1590,7 @@ describe("BaseMetricsView component", () => {
 		renderWithRouter(
 			<BaseMetricsView
 				entity={team}
-				metricsService={createMockMetricsService<IWorkItem>()}
+				metricsService={createMockMetricsService()}
 				title="Work Items"
 				hasBlockedConfig={true}
 				doingStates={["To Do", "In Progress", "Review"]}
@@ -1996,7 +1964,7 @@ describe("BaseMetricsView component", () => {
 		it("shows red RAG for estimation vs cycle time when not configured", async () => {
 			// Default mock returns status "NotConfigured" → widget node is null → won't render in dashboard
 			// Use "Ready" status with no correlation data to get a red RAG for different reason
-			const svc = createMockMetricsService<IWorkItem>();
+			const svc = createMockMetricsService();
 			svc.getEstimationVsCycleTimeData = vi.fn().mockResolvedValue({
 				status: "Ready",
 				diagnostics: {
@@ -2207,7 +2175,7 @@ describe("BaseMetricsView component", () => {
 				"flow-metrics",
 			);
 
-			const service = createMockMetricsService<IWorkItem>();
+			const service = createMockMetricsService();
 			service.getInProgressItems = vi
 				.fn()
 				.mockResolvedValue([
@@ -2302,7 +2270,7 @@ describe("BaseMetricsView component", () => {
 				category,
 			);
 
-			const service = createMockMetricsService<IWorkItem>();
+			const service = createMockMetricsService();
 			service.getInProgressItems = vi
 				.fn()
 				.mockResolvedValue([
@@ -2407,8 +2375,6 @@ describe("BaseMetricsView component", () => {
 			// so it would have several risks and no way to pick one. The portfolio service therefore
 			// cannot answer the question at all, and this fails the moment the method moves onto the
 			// shared service — the one-line change that scope decision has to survive.
-			expect("getSleRisk" in createMockProjectMetricsService()).toBe(false);
-
 			localStorage.setItem(
 				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
 				"flow-metrics",
@@ -2417,7 +2383,7 @@ describe("BaseMetricsView component", () => {
 			renderWithRouter(
 				<BaseMetricsView
 					entity={mockProject}
-					metricsService={createMockMetricsService<IFeature>()}
+					metricsService={createMockMetricsService()}
 					title="Features"
 					defaultDateRange={30}
 					doingStates={["In Progress"]}
@@ -2479,7 +2445,7 @@ describe("BaseMetricsView component", () => {
 		};
 
 		const serviceWithStates = () => ({
-			...createMockMetricsService<IWorkItem>(),
+			...createMockMetricsService(),
 			getCumulativeStateTimeForTeam: vi
 				.fn()
 				.mockResolvedValue(balancedSystemicStates),
@@ -2531,7 +2497,7 @@ describe("BaseMetricsView component", () => {
 
 		function renderPercentilesWidget() {
 			const service = {
-				...createMockMetricsService<IWorkItem>(),
+				...createMockMetricsService(),
 				getFeaturesInProgress: vi
 					.fn()
 					.mockResolvedValue({ items: [], hiddenCount: 0 }),
@@ -2630,7 +2596,7 @@ describe("BaseMetricsView component", () => {
 		});
 
 		const configuredFlowEfficiencyService = () => {
-			const svc = createMockMetricsService<IWorkItem>();
+			const svc = createMockMetricsService();
 			svc.getFlowEfficiencyInfoForPortfolio = vi.fn().mockResolvedValue({
 				isConfigured: true,
 				hasDataInScope: true,
@@ -2639,7 +2605,7 @@ describe("BaseMetricsView component", () => {
 			return svc;
 		};
 
-		const renderOverview = (svc: IMetricsService<IWorkItem>) =>
+		const renderOverview = (svc: ReturnType<typeof createMockMetricsService>) =>
 			renderWithRouter(
 				<BaseMetricsView
 					entity={mockProject}
@@ -2680,7 +2646,7 @@ describe("BaseMetricsView component", () => {
 				"predictability",
 			);
 			const teamMetricsService = {
-				...createMockMetricsService<IWorkItem>(),
+				...createMockMetricsService(),
 				getFeaturesInProgress: vi
 					.fn()
 					.mockResolvedValue({ items: [], hiddenCount: 0 }),
@@ -2710,7 +2676,7 @@ describe("BaseMetricsView component", () => {
 			renderWithRouter(
 				<BaseMetricsView
 					entity={mockProject}
-					metricsService={createMockMetricsService<IFeature>()}
+					metricsService={createMockMetricsService()}
 					title="Features"
 					defaultDateRange={90}
 					doingStates={["To Do", "In Progress", "Review"]}
@@ -2900,13 +2866,13 @@ describe("BaseMetricsView component", () => {
 	 * Flow Metrics and Portfolio as well. The fix gates each fetch on the categories the user has
 	 * actually visited.
 	 *
-	 * The spies sit on the IMetricsService / IBlackoutPeriodService ports — the hexagonal
+	 * The spies sit on the metrics fake and the blackout period port — the hexagonal
 	 * boundary — not on the HTTP client, so these tests describe the contract between the view
 	 * and its driven ports rather than a transport detail.
 	 */
 	describe("category-scoped fetching (Bug #5571)", () => {
-		type TeamMock = ReturnType<typeof createMockMetricsService<IWorkItem>>;
-		type PortfolioMock = ReturnType<typeof createMockMetricsService<IFeature>>;
+		type TeamMock = ReturnType<typeof createMockMetricsService>;
+		type PortfolioMock = ReturnType<typeof createMockMetricsService>;
 		type BlackoutMock = ReturnType<typeof createMockBlackoutPeriodService>;
 
 		const createBlackoutService = (): BlackoutMock => {
@@ -2930,7 +2896,7 @@ describe("BaseMetricsView component", () => {
 			});
 
 		const createTeamService = () => ({
-			...createMockMetricsService<IWorkItem>(),
+			...createMockMetricsService(),
 			getProcessBehaviour: emptyBehaviourChart(),
 			getFeaturesInProgress: vi
 				.fn()
@@ -2938,7 +2904,7 @@ describe("BaseMetricsView component", () => {
 		});
 
 		const createPortfolioService = () => ({
-			...createMockMetricsService<IFeature>(),
+			...createMockMetricsService(),
 			getProcessBehaviour: emptyBehaviourChart(),
 		});
 
@@ -2966,7 +2932,7 @@ describe("BaseMetricsView component", () => {
 					>
 						<BaseMetricsView
 							entity={ownerType === "team" ? mockTeam : mockProject}
-							metricsService={svc as IMetricsService<IWorkItem>}
+							metricsService={svc}
 							title="Work Items"
 							defaultDateRange={30}
 							doingStates={["To Do", "In Progress", "Review"]}

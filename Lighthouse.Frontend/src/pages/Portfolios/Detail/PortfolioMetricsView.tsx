@@ -19,8 +19,7 @@ const PortfolioMetricsView: React.FC<PortfolioMetricsViewProps> = ({
 	portfolio,
 	level,
 }) => {
-	const { portfolioMetricsService, unitService } =
-		useContext(ApiServiceContext);
+	const { unitService } = useContext(ApiServiceContext);
 	const getSettingsOfUnit = useCallback(
 		(unitId: number) => unitService.getUnitSettings(level, unitId),
 		[unitService, level],
@@ -51,7 +50,6 @@ const PortfolioMetricsView: React.FC<PortfolioMetricsViewProps> = ({
 				<BaseMetricsView
 					entity={portfolio}
 					level={level}
-					metricsService={portfolioMetricsService}
 					title={words.itemPlural}
 					defaultDateRange={90}
 					hasBlockedConfig={hasBlockedConfig}

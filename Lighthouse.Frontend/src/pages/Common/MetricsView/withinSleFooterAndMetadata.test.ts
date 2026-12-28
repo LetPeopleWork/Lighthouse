@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { IWithinSleInfo } from "../../../models/Metrics/WithinSleInfo";
-import {
-	getFetchRequirementsForWidget,
-	getTrendPolicy,
-} from "./categoryMetadata";
+import { getTrendPolicy } from "./categoryMetadata";
 import { computeWithinSleRag } from "./ragRulesTimeAndAge";
 import type { RagTerms } from "./ragTypes";
 
@@ -51,8 +48,7 @@ describe("Within SLE tip once the answer is in", () => {
 });
 
 describe("Within SLE Over Time metadata", () => {
-	it("draws no trend arrow and fetches nothing through the shared metrics data", () => {
+	it("draws no trend arrow", () => {
 		expect(getTrendPolicy("withinSleOverTime")).toBe("none");
-		expect(getFetchRequirementsForWidget("withinSleOverTime")).toEqual([]);
 	});
 });

@@ -14,7 +14,7 @@ interface TeamMetricsViewProps {
 }
 
 const TeamMetricsView: React.FC<TeamMetricsViewProps> = ({ team }) => {
-	const { teamMetricsService, unitService } = useContext(ApiServiceContext);
+	const { unitService } = useContext(ApiServiceContext);
 	const [dateRange, setDateRange] = useState<number | undefined>(undefined);
 	const getTeamSettings = useCallback(
 		(teamId: number) => unitService.getUnitSettings(TEAM_LEVEL, teamId),
@@ -58,7 +58,6 @@ const TeamMetricsView: React.FC<TeamMetricsViewProps> = ({ team }) => {
 		<BaseMetricsView
 			entity={team}
 			level={TEAM_LEVEL}
-			metricsService={teamMetricsService}
 			title={workItemsTerm}
 			defaultDateRange={dateRange}
 			featureWip={team.featureWip}

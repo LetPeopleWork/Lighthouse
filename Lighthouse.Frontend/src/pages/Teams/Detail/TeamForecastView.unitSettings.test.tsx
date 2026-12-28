@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import type { Team } from "../../../models/Team/Team";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
+import { flowMetricsComeFrom } from "../../../tests/flowMetricsFromService";
 import {
 	createMockApiServiceContext,
-	createMockTeamMetricsService,
 	createMockUnitService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
@@ -41,13 +41,13 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 
 const viewOf = (team: Team, unitService = createMockUnitService()) => {
 	unitService.getUnitSettings = vi.fn().mockResolvedValue({});
-	const teamMetricsService = createMockTeamMetricsService();
-	teamMetricsService.getForecastInputCandidates = vi
-		.fn()
-		.mockResolvedValue({ currentWipCount: 0, backlogCount: 0, features: [] });
+	flowMetricsComeFrom({
+		getForecastInputCandidates: vi
+			.fn()
+			.mockResolvedValue({ currentWipCount: 0, backlogCount: 0, features: [] }),
+	});
 	const context = createMockApiServiceContext({
 		unitService,
-		teamMetricsService,
 		forecastService: {
 			runManualForecast: vi.fn(),
 			runItemPrediction: vi.fn(),

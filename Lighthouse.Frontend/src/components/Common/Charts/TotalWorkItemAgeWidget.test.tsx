@@ -1,7 +1,6 @@
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BaseMetricsService } from "../../../services/Api/MetricsService";
 import TotalWorkItemAgeWidget from "./TotalWorkItemAgeWidget";
 
 const theme = createTheme();
@@ -39,20 +38,6 @@ describe("TotalWorkItemAgeWidget", () => {
 
 		expect(screen.getByText("0")).toBeInTheDocument();
 		expect(screen.getByText("days")).toBeInTheDocument();
-	});
-
-	it("makes no metrics-service call of its own (Bug #5571 AC2)", () => {
-		const getTotalWorkItemAge = vi
-			.spyOn(BaseMetricsService.prototype, "getTotalWorkItemAge")
-			.mockResolvedValue(0);
-
-		render(
-			<TestWrapper>
-				<TotalWorkItemAgeWidget totalAge={120} />
-			</TestWrapper>,
-		);
-
-		expect(getTotalWorkItemAge).not.toHaveBeenCalled();
 	});
 
 	it("renders the title with work item age terminology", () => {

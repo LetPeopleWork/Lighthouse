@@ -7,11 +7,9 @@ import { Team } from "../../../models/Team/Team";
 import type { IWorkItem } from "../../../models/WorkItem";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IFeatureService } from "../../../services/Api/FeatureService";
-import type { ITeamMetricsService } from "../../../services/Api/MetricsService";
 import {
 	createMockApiServiceContext,
 	createMockFeatureService,
-	createMockTeamMetricsService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import LeafUnitFeatureList from "./LeafUnitFeatureList";
@@ -28,9 +26,6 @@ vi.mock("../../../services/TerminologyContext", () => ({
 	}),
 }));
 
-const mockTeamMetricsService: ITeamMetricsService =
-	createMockTeamMetricsService();
-
 const mockFeatureService: IFeatureService = createMockFeatureService();
 
 const mockGetFeatureList = vi.fn();
@@ -45,7 +40,6 @@ const MockApiServiceProvider = ({
 	children: React.ReactNode;
 }) => {
 	const mockContext = createMockApiServiceContext({
-		teamMetricsService: mockTeamMetricsService,
 		featureService: mockFeatureService,
 	});
 

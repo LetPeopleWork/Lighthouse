@@ -9,9 +9,9 @@ import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
+import { flowMetricsComeFrom } from "../../../tests/flowMetricsFromService";
 import {
 	createMockApiServiceContext,
-	createMockTeamMetricsService,
 	createMockTeamService,
 } from "../../../tests/MockApiServiceProvider";
 import {
@@ -128,11 +128,12 @@ const aTeamServiceWithoutAForecastFilter = () => {
 const renderTheForecastTabWithItsBacktestInputs = (
 	teamService = aTeamServiceWithoutAForecastFilter(),
 ): HTMLElement => {
-	const teamMetricsService = createMockTeamMetricsService();
-	vi.mocked(teamMetricsService.getForecastInputCandidates).mockResolvedValue({
-		currentWipCount: 3,
-		backlogCount: 12,
-		features: [],
+	flowMetricsComeFrom({
+		getForecastInputCandidates: vi.fn().mockResolvedValue({
+			currentWipCount: 3,
+			backlogCount: 12,
+			features: [],
+		}),
 	});
 	const forecastService = {
 		runManualForecast: vi.fn(),
@@ -147,7 +148,6 @@ const renderTheForecastTabWithItsBacktestInputs = (
 				value={createMockApiServiceContext({
 					forecastService:
 						forecastService as unknown as IApiServiceContext["forecastService"],
-					teamMetricsService,
 					teamService,
 				})}
 			>

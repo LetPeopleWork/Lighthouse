@@ -1,20 +1,13 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { MetricsFetchKey } from "../../../hooks/metricsFetchKeys";
 import type { QueryProgress } from "../../../hooks/useMetricsQuery";
-import { type CategoryKey, getWidgetsForCategory } from "./categoryMetadata";
 import {
 	combineWidgetStatuses,
 	type FetchKeyState,
-	type FetchKeyStates,
 	fetchKeyStateOf,
 	useReportWidgetStatus,
 	type WidgetStatus,
-	widgetStatusFor,
 } from "./widgetStatus";
-
-const answered: FetchKeyState = { status: "ready", hasData: true };
-const failed: FetchKeyState = { status: "error", hasData: false };
 
 const onItsWay: QueryProgress = {
 	isPending: true,
@@ -45,10 +38,6 @@ const answeredQuery: QueryProgress = {
 	data: null,
 };
 
-function allAnswered(keys: readonly MetricsFetchKey[]): FetchKeyStates {
-	return Object.fromEntries(keys.map((key) => [key, answered]));
-}
-
 function permutationsOf<T>(items: readonly T[]): T[][] {
 	if (items.length <= 1) return [[...items]];
 	return items.flatMap((item, index) =>
@@ -57,23 +46,6 @@ function permutationsOf<T>(items: readonly T[]): T[][] {
 		),
 	);
 }
-
-const everyCategory: readonly CategoryKey[] = [
-	"flow-overview",
-	"flow-metrics",
-	"predictability",
-	"portfolio",
-];
-
-const everyPlacedWidget = [
-	...new Set(
-		everyCategory.flatMap((category) =>
-			(["team", "portfolio"] as const).flatMap((owner) =>
-				getWidgetsForCategory(category, owner).map((w) => w.widgetKey),
-			),
-		),
-	),
-];
 
 describe("a widget's status, from the things it waits on", () => {
 	it.each<[readonly WidgetStatus[], WidgetStatus]>([
@@ -97,39 +69,6 @@ describe("a widget's status, from the things it waits on", () => {
 			for (const order of permutationsOf(statuses)) {
 				expect(combineWidgetStatuses(order)).toBe(expected);
 			}
-		},
-	);
-});
-
-describe("which widgets are behind the selected window", () => {
-	it.each(everyPlacedWidget)(
-		"the chart placed as %s is loading while a stepped window is still waiting to be committed",
-		(widgetKey) => {
-			const everythingAnswered = allAnswered(["inProgressItems", "sleRisk"]);
-
-			expect(widgetStatusFor(widgetKey, everythingAnswered, true)).toBe(
-				"loading",
-			);
-		},
-	);
-
-	it("a chart whose input failed is loading again while a stepped window waits to be committed", () => {
-		const oneFailed: FetchKeyStates = {
-			sleRisk: failed,
-			inProgressItems: answered,
-		};
-
-		expect(widgetStatusFor("sleRisk", oneFailed, true)).toBe("loading");
-	});
-
-	it.each([
-		["Percentiles Over Time", "percentilesOverTime"],
-		["PBC Over Time", "pbcOverTime"],
-	])(
-		"%s fetches for itself, so the page alone holds it back only while a step is pending",
-		(_name, widgetKey) => {
-			expect(widgetStatusFor(widgetKey, {}, false)).toBe("ready");
-			expect(widgetStatusFor(widgetKey, {}, true)).toBe("loading");
 		},
 	);
 });

@@ -1,7 +1,3 @@
-import {
-	type MetricsFetchKey,
-	metricsFetchKeys,
-} from "../../../hooks/metricsFetchKeys";
 export type CategoryKey =
 	"flow-overview" | "flow-metrics" | "predictability" | "portfolio";
 
@@ -188,89 +184,6 @@ export function getWidgetsForCategory(
 
 export function getTrendPolicy(widgetKey: string): TrendPolicy {
 	return trendPolicies[widgetKey] ?? "none";
-}
-
-/**
- * What a widget needs to render *completely* — body AND RAG footer AND trend AND view-data.
- *
- * The footer/trend/view-data entries are the load-bearing ones: several Flow Overview chips are
- * computed in `BaseMetricsView` from data whose primary consumer sits in another category.
- * Omitting one blanks a chip or empties a drill-in table on the default view,
- * which is why `categoryMetadata.test.ts` asserts every widget in every category has an entry.
- *
- * An empty entry is legitimate only for a widget that asks for its own data. The test pins that
- * exception list.
- */
-const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
-	// --- flow-overview ---------------------------------------------------------------------
-	wipOverview: [],
-	sleRisk: [],
-	staleOverview: [],
-	blockedOverview: [],
-	blockedCountHistory: [],
-	stateTimeCumulative: [],
-	flowEfficiency: [],
-	featuresWorkedOnOverview: [],
-	totalWorkItemAge: [],
-	predictabilityScore: [],
-	percentiles: [],
-	withinSle: [],
-	workItemAgePercentiles: [],
-	totalThroughput: [],
-	totalArrivals: [],
-	featureSizePercentiles: [],
-
-	// --- flow-metrics ----------------------------------------------------------------------
-	cycleScatter: [],
-	aging: [],
-	throughput: [],
-	wipOverTime: [],
-	totalWorkItemAgeOverTime: [],
-	arrivals: [],
-	stacked: [],
-	loadBalanceMatrix: [],
-
-	// --- predictability --------------------------------------------------------------------
-	predictabilityScoreDetails: [],
-	percentilesOverTime: [],
-	pbcOverTime: [],
-	withinSleOverTime: [],
-	throughputPbc: [],
-	arrivalsPbc: [],
-	cycleTimePbc: [],
-	wipPbc: [],
-	totalWorkItemAgePbc: [],
-	featureSizePbc: [],
-
-	// --- portfolio -------------------------------------------------------------------------
-	workDistribution: [],
-	featureSize: [],
-	estimationVsCycleTime: [],
-};
-
-export function getMetricsFetchKeys(): readonly MetricsFetchKey[] {
-	return metricsFetchKeys;
-}
-
-export function getFetchRequirementsForWidget(
-	widgetKey: string,
-): readonly MetricsFetchKey[] | undefined {
-	return widgetFetchRequirements[widgetKey];
-}
-
-export function getFetchKeysForCategories(
-	categoryKeys: readonly CategoryKey[],
-	ownerType: "team" | "portfolio",
-): ReadonlySet<MetricsFetchKey> {
-	const fetchKeys = new Set<MetricsFetchKey>();
-	for (const categoryKey of categoryKeys) {
-		for (const widget of getWidgetsForCategory(categoryKey, ownerType)) {
-			for (const fetchKey of widgetFetchRequirements[widget.widgetKey] ?? []) {
-				fetchKeys.add(fetchKey);
-			}
-		}
-	}
-	return fetchKeys;
 }
 
 /** The hover of a category, naming the unit's items in its own words where it speaks of them. */

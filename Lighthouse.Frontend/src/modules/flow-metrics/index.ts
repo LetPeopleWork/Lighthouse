@@ -34,4 +34,3 @@ export {
 export { default as WorkInProgressChart } from "./charts/workInProgress/WorkInProgressChart";
 export { KeptReads } from "./dashboard/KeptReads";
 export { MovedWidget } from "./dashboard/MovedWidget";
-export { useMetricsData } from "./dashboard/useMetricsData";

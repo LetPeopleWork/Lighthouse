@@ -21,7 +21,6 @@ import { deferred } from "../../../tests/HeldMetricsService";
 import {
 	createMockApiServiceContext,
 	createMockFeatureService,
-	createMockTeamMetricsService,
 } from "../../../tests/MockApiServiceProvider";
 import {
 	day,
@@ -164,10 +163,6 @@ function showWithin(list: ReactElement): void {
 	featureService.getFeaturesByReferences = vi.fn().mockResolvedValue([]);
 	featureService.getFeatureWorkItems = (featureId) =>
 		overTheWire.getFeatureWorkItems(featureId);
-	const teamMetricsService = createMockTeamMetricsService();
-	teamMetricsService.getFeaturesInProgress = vi
-		.fn()
-		.mockResolvedValue([checkoutRevamp]);
 	render(
 		<QueryClientProvider
 			client={
@@ -177,7 +172,6 @@ function showWithin(list: ReactElement): void {
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
 					featureService,
-					teamMetricsService,
 				})}
 			>
 				<MemoryRouter>{list}</MemoryRouter>

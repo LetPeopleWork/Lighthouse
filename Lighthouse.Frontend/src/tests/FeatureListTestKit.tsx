@@ -13,7 +13,6 @@ import { TerminologyProvider } from "../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
 	createMockFeatureService,
-	createMockTeamMetricsService,
 	createMockTerminologyService,
 } from "./MockApiServiceProvider";
 
@@ -157,15 +156,6 @@ export const aFeatureServiceAnswering = (
 	};
 };
 
-export const aTeamMetricsService = (): ReturnType<
-	typeof createMockTeamMetricsService
-> => ({
-	...createMockTeamMetricsService(),
-	getFeaturesInProgress: vi
-		.fn()
-		.mockResolvedValue({ items: [], hiddenCount: 0 }),
-});
-
 const theTermsAnswer = (terms: Record<string, string>) =>
 	Object.entries(terms).map(([key, value], index) => ({
 		id: index + 1,
@@ -210,12 +200,10 @@ export const renderAFeatureList = async (
 	ui: ReactElement,
 	{
 		featureService,
-		teamMetricsService = aTeamMetricsService(),
 		terms = DefaultTerms,
 		levels = theLevelsSpeaking(terms.feature, terms.features),
 	}: {
 		featureService: IFeatureService;
-		teamMetricsService?: ReturnType<typeof createMockTeamMetricsService>;
 		terms?: Record<string, string>;
 		/** The levels the instance answers with; a fresh install's two when left out. */
 		levels?: ReturnType<typeof theLevelsSpeaking>;
@@ -226,7 +214,6 @@ export const renderAFeatureList = async (
 	});
 	const services = createMockApiServiceContext({
 		featureService,
-		teamMetricsService,
 		terminologyService: {
 			...createMockTerminologyService(),
 			getAllTerminology: vi.fn().mockResolvedValue(theTermsAnswer(terms)),

@@ -1,9 +1,8 @@
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { render, screen } from "@testing-library/react";
 import type React from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { IFlowEfficiencyInfo } from "../../../models/Metrics/FlowEfficiencyInfo";
-import { createMockTeamMetricsService } from "../../../tests/MockApiServiceProvider";
 import FlowEfficiencyOverviewWidget from "./FlowEfficiencyOverviewWidget";
 
 const theme = createTheme();
@@ -82,25 +81,5 @@ describe("FlowEfficiencyOverviewWidget", () => {
 		expect(screen.getByTestId("flow-efficiency-no-data")).toBeInTheDocument();
 		expect(screen.queryByTestId("flow-efficiency-not-configured")).toBeNull();
 		expect(screen.queryByTestId("flow-efficiency-percent")).toBeNull();
-	});
-
-	it("renders from its props alone, without reaching for the metrics service", () => {
-		// Story 5508 slice 05 / D7: the widget used to self-fetch in its own effect, which is
-		// precisely why it had no RAG footer — buildWidgetFooters never saw its data. The fetch now
-		// lives in useMetricsData, so the widget must be purely presentational.
-		//
-		// Superseded here: "fetches whole-set efficiency through the portfolio port when owned by a
-		// portfolio". That routing is no longer the widget's job; it moved to useMetricsData and is
-		// covered by BaseMetricsView.test.tsx scenario 46 ("fetches flow efficiency exactly once,
-		// through the shared data layer"). Deleted rather than contorted — the coverage moved, it
-		// was not lost.
-		const service = createMockTeamMetricsService();
-		service.getFlowEfficiencyInfoForTeam = vi.fn();
-		service.getFlowEfficiencyInfoForPortfolio = vi.fn();
-
-		renderWidget(getMockFlowEfficiencyInfo());
-
-		expect(service.getFlowEfficiencyInfoForTeam).not.toHaveBeenCalled();
-		expect(service.getFlowEfficiencyInfoForPortfolio).not.toHaveBeenCalled();
 	});
 });

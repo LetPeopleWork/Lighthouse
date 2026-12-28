@@ -131,14 +131,11 @@ const openTheMetricsTab = (
 				}
 			>
 				<ApiServiceContext.Provider
-					value={{
-						...createMockApiServiceContext({
-							blackoutPeriodService,
-							levelService,
-							terminologyService,
-						}),
-						portfolioMetricsService: held.service as never,
-					}}
+					value={createMockApiServiceContext({
+						blackoutPeriodService,
+						levelService,
+						terminologyService,
+					})}
 				>
 					<TerminologyProvider>
 						<PortfolioMetricsView portfolio={unit} level={level} />

@@ -2,10 +2,8 @@ import { screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Team } from "../../../models/Team/Team";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { ITeamMetricsService } from "../../../services/Api/MetricsService";
 import {
 	createMockApiServiceContext,
-	createMockTeamMetricsService,
 	createMockTeamService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
@@ -62,20 +60,8 @@ vi.mock("../../Common/MetricsView/BaseMetricsView", () => ({
 }));
 
 describe("TeamMetricsView component", () => {
-	const mockTeamMetricsService: ITeamMetricsService =
-		createMockTeamMetricsService();
-	const mockGetFeaturesInProgress = vi.fn();
-
 	beforeEach(() => {
 		vi.clearAllMocks();
-		mockTeamMetricsService.getFeaturesInProgress = mockGetFeaturesInProgress;
-		mockGetFeaturesInProgress.mockResolvedValue({
-			items: [
-				{ id: 1, name: "Feature 1" },
-				{ id: 2, name: "Feature 2" },
-			],
-			hiddenCount: 0,
-		});
 	});
 
 	afterEach(() => {
@@ -89,7 +75,6 @@ describe("TeamMetricsView component", () => {
 		});
 
 		const mockContext = createMockApiServiceContext({
-			teamMetricsService: mockTeamMetricsService,
 			teamService: mockTeamService,
 		});
 
@@ -139,7 +124,6 @@ describe("TeamMetricsView component", () => {
 			render(
 				<ApiServiceContext.Provider
 					value={createMockApiServiceContext({
-						teamMetricsService: mockTeamMetricsService,
 						teamService: mockTeamService,
 					})}
 				>
@@ -210,7 +194,6 @@ describe("TeamMetricsView component", () => {
 			});
 
 			const mockContext = createMockApiServiceContext({
-				teamMetricsService: mockTeamMetricsService,
 				teamService: mockTeamService,
 			});
 
@@ -264,7 +247,6 @@ describe("TeamMetricsView component", () => {
 			});
 
 			const mockContext = createMockApiServiceContext({
-				teamMetricsService: mockTeamMetricsService,
 				teamService: mockTeamService,
 			});
 

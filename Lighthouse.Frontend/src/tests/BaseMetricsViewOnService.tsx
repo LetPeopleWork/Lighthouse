@@ -1,4 +1,3 @@
-import type { IFeature } from "../models/Feature";
 import type { IFeatureOwner } from "../models/IFeatureOwner";
 import {
 	LEVEL_ABOVE_THE_LEAF_UNITS,
@@ -16,15 +15,9 @@ import { flowMetricsComeFrom } from "./flowMetricsFromService";
  * The Metrics tab with every answer taken from the metrics service it is given, those it asks over GraphQL included.
  * The test file also stands `flowMetricsFromService` in for `askGraphQl`.
  */
-export function BaseMetricsView<
-	T extends IWorkItem | IFeature,
-	E extends IFeatureOwner,
->(
+export function BaseMetricsView<E extends IFeatureOwner>(
 	props: Readonly<
-		Omit<
-			BaseMetricsViewProps<T, E>,
-			"level" | "metricsService" | "featuresInProgress"
-		> & {
+		Omit<BaseMetricsViewProps<E>, "level" | "featuresInProgress"> & {
 			metricsService: object;
 			featuresInProgress?: OpenToReader<IWorkItem>;
 		}
@@ -46,13 +39,5 @@ export function BaseMetricsView<
 		"getFeaturesInProgress" in metricsService
 			? TEAM_LEVEL
 			: LEVEL_ABOVE_THE_LEAF_UNITS;
-	return (
-		<MetricsView
-			{...viewProps}
-			level={level}
-			metricsService={
-				metricsService as BaseMetricsViewProps<T, E>["metricsService"]
-			}
-		/>
-	);
+	return <MetricsView {...viewProps} level={level} />;
 }

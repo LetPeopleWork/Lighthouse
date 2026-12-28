@@ -5,8 +5,6 @@ import {
 	categoryHoverText,
 	getCategories,
 	getDefaultCategoryKey,
-	getFetchKeysForCategories,
-	getFetchRequirementsForWidget,
 	getTrendPolicy,
 	getWidgetsForCategory,
 } from "./categoryMetadata";
@@ -305,163 +303,6 @@ describe("categoryMetadata", () => {
 			expect(getTrendPolicy("nonexistent-widget")).toBe("none");
 		});
 	});
-
-	describe("Bug #5571 — widget fetch requirements", () => {
-		const ownerTypes = ["team", "portfolio"] as const;
-
-		// The only widgets allowed to declare nothing: they fetch for themselves, read nothing from
-		// useMetricsData, and report their own loading and failure.
-		const selfFetchingWidgets = [
-			"featureSize",
-			"featureSizePercentiles",
-			"estimationVsCycleTime",
-			"workDistribution",
-			"percentilesOverTime",
-			"pbcOverTime",
-			"withinSleOverTime",
-			"throughput",
-			"arrivals",
-			"totalThroughput",
-			"totalArrivals",
-			"wipOverTime",
-			"staleOverview",
-			"totalWorkItemAge",
-			"stacked",
-			"predictabilityScore",
-			"predictabilityScoreDetails",
-			"cycleScatter",
-			"percentiles",
-			"withinSle",
-			"workItemAgePercentiles",
-			"totalWorkItemAgeOverTime",
-			"loadBalanceMatrix",
-			"throughputPbc",
-			"arrivalsPbc",
-			"cycleTimePbc",
-			"wipPbc",
-			"totalWorkItemAgePbc",
-			"featureSizePbc",
-			"blockedOverview",
-			"blockedCountHistory",
-			"stateTimeCumulative",
-			"flowEfficiency",
-			"wipOverview",
-			"sleRisk",
-			"aging",
-			"featuresWorkedOnOverview",
-		];
-
-		function everyPlacement(): { widgetKey: string; where: string }[] {
-			const placements: { widgetKey: string; where: string }[] = [];
-			for (const cat of getCategories()) {
-				for (const ownerType of ownerTypes) {
-					for (const w of getWidgetsForCategory(cat.key, ownerType)) {
-						placements.push({
-							widgetKey: w.widgetKey,
-							where: `${cat.key}/${ownerType}`,
-						});
-					}
-				}
-			}
-			return placements;
-		}
-
-		it("gives every widget a declared data requirement, so none can ship eagerly", () => {
-			for (const { widgetKey, where } of everyPlacement()) {
-				expect(
-					getFetchRequirementsForWidget(widgetKey),
-					`widget "${widgetKey}" (${where}) has no widgetFetchRequirements entry — it would render without data`,
-				).toBeDefined();
-			}
-		});
-
-		it("only self-fetching widgets are allowed to require nothing", () => {
-			for (const { widgetKey, where } of everyPlacement()) {
-				if (selfFetchingWidgets.includes(widgetKey)) {
-					continue;
-				}
-				expect(
-					getFetchRequirementsForWidget(widgetKey) ?? [],
-					`widget "${widgetKey}" (${where}) declares an empty requirement set`,
-				).not.toHaveLength(0);
-			}
-		});
-
-		it.each([
-			["wipOverview", []],
-			["aging", []],
-			["sleRisk", []],
-			["featuresWorkedOnOverview", []],
-			["totalWorkItemAgeOverTime", []],
-			["loadBalanceMatrix", []],
-			["throughputPbc", []],
-			["arrivalsPbc", []],
-			["cycleTimePbc", []],
-			["wipPbc", []],
-			["totalWorkItemAgePbc", []],
-			["featureSizePbc", []],
-			["staleOverview", []],
-			["totalWorkItemAge", []],
-			["predictabilityScore", []],
-			["totalThroughput", []],
-			["totalArrivals", []],
-			["throughput", []],
-			["wipOverTime", []],
-			["arrivals", []],
-			["stacked", []],
-			["predictabilityScoreDetails", []],
-			["cycleScatter", []],
-			["percentiles", []],
-			["withinSle", []],
-			["workItemAgePercentiles", []],
-			["blockedOverview", []],
-			["blockedCountHistory", []],
-			["stateTimeCumulative", []],
-			["flowEfficiency", []],
-		])(
-			"the chart %s, which asks for its own data, waits for exactly the rest",
-			(widgetKey, rest) => {
-				expect(getFetchRequirementsForWidget(widgetKey)).toEqual(rest);
-			},
-		);
-
-		// A Feature's size process behaviour chart and its size estimate are configured on a
-		// Portfolio only, so a Team is never asked for them, even by a widget it shares.
-		const onlyAPortfolioHas: ReadonlySet<string> = new Set([
-			"featureSizeEstimation",
-		]);
-		const requiredOf = (widgetKey: string, ownerType: "team" | "portfolio") =>
-			(getFetchRequirementsForWidget(widgetKey) ?? []).filter(
-				(key) => ownerType === "portfolio" || !onlyAPortfolioHas.has(key),
-			);
-
-		it("asks, for each category on its own, for everything any of its widgets requires", () => {
-			for (const cat of getCategories()) {
-				for (const ownerType of ownerTypes) {
-					const asked = getFetchKeysForCategories([cat.key], ownerType);
-					for (const w of getWidgetsForCategory(cat.key, ownerType)) {
-						for (const key of requiredOf(w.widgetKey, ownerType)) {
-							expect(
-								asked.has(key),
-								`${w.widgetKey} on a ${ownerType}'s ${cat.key} requires ${key}, which is never asked for`,
-							).toBe(true);
-						}
-					}
-				}
-			}
-		});
-
-		it("returns undefined for unknown widget keys", () => {
-			expect(
-				getFetchRequirementsForWidget("nonexistent-widget"),
-			).toBeUndefined();
-		});
-
-		it("returns an empty set for no categories", () => {
-			const keys = getFetchKeysForCategories([] as CategoryKey[], "team");
-			expect(keys.size).toBe(0);
-		});
-	});
 });
 
 // Story #6251: a Team gets the Feature Size scatter and the Feature Size Percentiles widget, in
@@ -495,14 +336,6 @@ describe("Feature Size on a Team", () => {
 			"totalArrivals",
 			"featureSizePercentiles",
 		]);
-	});
-
-	it("a Team is never asked for an estimate of a Feature's size", () => {
-		const everyCategory = getCategories().map((category) => category.key);
-
-		expect([...getFetchKeysForCategories(everyCategory, "team")]).not.toContain(
-			"featureSizeEstimation",
-		);
 	});
 
 	it("the Feature Size process behaviour chart stays on a Portfolio only", () => {

@@ -1,15 +1,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { IFeature } from "../../../models/Feature";
 import type {
 	IWithinSleDay,
 	IWithinSleOverTime,
 	WithinSleDayOrigin,
 } from "../../../models/Metrics/WithinSleOverTime";
-import type { IWorkItem } from "../../../models/WorkItem";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
 import type { ITerminologyService } from "../../../services/Api/TerminologyService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
@@ -68,7 +65,7 @@ const renamedSle: ITerminologyService = {
 function drawTheChart(answer: IWithinSleOverTime): void {
 	const metricsService = {
 		getWithinSleOverTime: vi.fn().mockResolvedValue(answer),
-	} as unknown as IMetricsService<IWorkItem | IFeature>;
+	};
 
 	render(
 		<QueryClientProvider

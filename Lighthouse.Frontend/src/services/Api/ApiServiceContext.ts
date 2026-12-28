@@ -34,17 +34,12 @@ import { ForecastService, type IForecastService } from "./ForecastService";
 import { type ILevelService, LevelService } from "./LevelService";
 import { type ILicensingService, LicensingService } from "./LicensingService";
 import { type ILogService, LogService } from "./LogService";
-import type {
-	IProjectMetricsService,
-	ITeamMetricsService,
-} from "./MetricsService";
 import { type IOAuthService, OAuthService } from "./OAuthService";
 import {
 	type IOptionalFeatureService,
 	OptionalFeatureService,
 } from "./OptionalFeatureService";
 import { type IPortfolioService, PortfolioService } from "./PortfolioService";
-import { ProjectMetricsService } from "./ProjectMetricsService";
 import { type IRbacService, RbacService } from "./RbacService";
 import {
 	type IRecurringBlackoutRuleService,
@@ -68,7 +63,6 @@ import {
 	type ISystemInfoService,
 	SystemInfoService,
 } from "./SystemInfoService";
-import { TeamMetricsService } from "./TeamMetricsService";
 import { type ITeamService, TeamService } from "./TeamService";
 import {
 	type ITerminologyService,
@@ -92,8 +86,6 @@ export interface IApiServiceContext {
 	settingsService: ISettingsService;
 	teamService: ITeamService;
 	unitService: IUnitService;
-	teamMetricsService: ITeamMetricsService;
-	portfolioMetricsService: IProjectMetricsService;
 	versionService: IVersionService;
 	workTrackingSystemService: IWorkTrackingSystemService;
 	optionalFeatureService: IOptionalFeatureService;
@@ -131,8 +123,6 @@ const defaultServices: IApiServiceContext = {
 	settingsService: new SettingsService(),
 	teamService: new TeamService(),
 	unitService: new UnitService(),
-	teamMetricsService: new TeamMetricsService(),
-	portfolioMetricsService: new ProjectMetricsService(),
 	versionService: new VersionService(),
 	workTrackingSystemService: new WorkTrackingSystemService(),
 	optionalFeatureService: new OptionalFeatureService(),

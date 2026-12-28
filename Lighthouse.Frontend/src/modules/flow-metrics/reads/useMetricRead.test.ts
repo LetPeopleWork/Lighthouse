@@ -1,6 +1,8 @@
 import { notifyManager } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { metricsOwnerKeyOf } from "../../../hooks/metricsOwnerKey";
+import { metricsQueryOptions } from "../../../hooks/useMetricsQuery";
 import { RunChartData } from "../../../models/Metrics/RunChartData";
 import { actAndSettle } from "../../../tests/actAndSettle";
 import { flowMetricsComeFrom } from "../../../tests/flowMetricsFromService";
@@ -11,7 +13,8 @@ import {
 	surroundings,
 } from "../../../tests/flowMetricsHarness";
 import { itemsInProgressRead } from "./itemsInProgressRead";
-import type { DayRange, MetricRead } from "./metricRead";
+import type { DayRange, MetricRead, UnitAsked } from "./metricRead";
+import { sleRiskRead } from "./sleRiskRead";
 import { useMetricRead } from "./useMetricRead";
 import { workInProgressRead } from "./workInProgressRead";
 
@@ -83,4 +86,55 @@ describe("an answer of an earlier range while the next one is on its way", () =>
 			expect(result.current.answer).toEqual(older);
 		},
 	);
+});
+
+describe("when a read asks the server", () => {
+	it("asks fresh, never retries and keeps no cache, as every metrics request does", () => {
+		expect(metricsQueryOptions).toStrictEqual({
+			staleTime: 0,
+			gcTime: 0,
+			retry: false,
+			refetchOnWindowFocus: false,
+			refetchOnReconnect: false,
+		});
+	});
+
+	it("names a unit by its number and the moment of its last update, and nothing else", () => {
+		const unit = { id: 7, lastUpdated: new Date(Date.UTC(2024, 2, 1, 8, 30)) };
+
+		expect(
+			metricsOwnerKeyOf({ ...unit, name: "Renamed" } as never),
+		).toStrictEqual({
+			ownerId: 7,
+			ownerUpdatedAt: Date.UTC(2024, 2, 1, 8, 30),
+		});
+		expect(
+			metricsOwnerKeyOf({ ...unit, lastUpdated: new Date(0) }).ownerUpdatedAt,
+		).toBe(0);
+	});
+
+	it("asks for the SLE risk once whatever the range, and again only for an updated unit", async () => {
+		const getSleRisk = vi.fn().mockResolvedValue([]);
+		flowMetricsComeFrom({ getSleRisk });
+		const { rerender } = renderHook(
+			({ unit, range }: { unit: UnitAsked; range: DayRange }) =>
+				useMetricRead(sleRiskRead, unit, range),
+			{
+				wrapper: surroundings(),
+				initialProps: { unit: leafUnit, range: january },
+			},
+		);
+		await actAndSettle(() => {});
+
+		await actAndSettle(() => rerender({ unit: leafUnit, range: february }));
+		await actAndSettle(() =>
+			rerender({ unit: { ...leafUnit }, range: february }),
+		);
+		expect(getSleRisk).toHaveBeenCalledTimes(1);
+
+		await actAndSettle(() =>
+			rerender({ unit: { ...leafUnit, updatedAt: 2 }, range: february }),
+		);
+		expect(getSleRisk).toHaveBeenCalledTimes(2);
+	});
 });

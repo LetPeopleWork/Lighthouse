@@ -10,9 +10,7 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import { Team } from "../../../models/Team/Team";
-import type { IWorkItem } from "../../../models/WorkItem";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { BaseMetricsView } from "../../../tests/BaseMetricsViewOnService";
 import {
 	createHeldMetricsService,
@@ -110,7 +108,7 @@ function openTheFlowOverview(owner: Owner): void {
 					>
 						<BaseMetricsView
 							entity={entity}
-							metricsService={held.service as IMetricsService<IWorkItem>}
+							metricsService={held.service}
 							title="Work Items"
 							defaultDateRange={30}
 							doingStates={["In Progress"]}

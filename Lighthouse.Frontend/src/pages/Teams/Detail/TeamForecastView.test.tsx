@@ -8,7 +8,6 @@ import type {
 } from "../../../models/Forecasts/ForecastInputCandidates";
 import type { Team } from "../../../models/Team/Team";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import type { IApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { actAndSettle } from "../../../tests/actAndSettle";
 import { flowMetricsComeFrom } from "../../../tests/flowMetricsFromService";
@@ -268,8 +267,6 @@ describe("TeamForecastView component", () => {
 
 	const mockApiServiceContext = createMockApiServiceContext({
 		forecastService: mockForecastService,
-		teamMetricsService:
-			mockTeamMetricsService as unknown as IApiServiceContext["teamMetricsService"],
 	});
 
 	const renderWithProviders = (component: React.ReactElement) => {

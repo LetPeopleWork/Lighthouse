@@ -17,9 +17,7 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { IWithinSleInfo } from "../../../models/Metrics/WithinSleInfo";
 import { Team } from "../../../models/Team/Team";
-import type { IWorkItem } from "../../../models/WorkItem";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { BaseMetricsView } from "../../../tests/BaseMetricsViewOnService";
 import {
 	createHeldMetricsService,
@@ -135,7 +133,7 @@ async function openTheFlowOverviewAnswering(info: IWithinSleInfo) {
 					>
 						<BaseMetricsView
 							entity={team}
-							metricsService={held.service as IMetricsService<IWorkItem>}
+							metricsService={held.service}
 							title="Work Items"
 							defaultDateRange={30}
 							doingStates={["In Progress"]}

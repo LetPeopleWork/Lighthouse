@@ -3,11 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { PAGE_SIZE } from "../../../components/Common/DataGrid/RowRangeFooter";
 import type { IFeatureList } from "../../../models/FeatureList";
+import { askGraphQl } from "../../../services/Api/askGraphQl";
 import {
 	aFeatureServiceAnswering,
 	aList,
 	aRow,
-	aTeamMetricsService,
 	NorthwindMobile,
 	NorthwindPlatform,
 	NorthwindPlatformsList,
@@ -20,6 +20,8 @@ import {
 import { deferred } from "../../../tests/HeldMetricsService";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import UpperUnitFeatureList from "./UpperUnitFeatureList";
+
+vi.mock("../../../services/Api/askGraphQl", () => ({ askGraphQl: vi.fn() }));
 
 const COULD_NOT_LOAD = "The Features couldn't be loaded.";
 
@@ -47,11 +49,10 @@ describe("Story 6408 (slice 04): Martin opens Northwind Platform's Features and 
 		const featureService = aFeatureServiceAnswering(
 			Promise.resolve(NorthwindPlatformsList),
 		);
-		const teamMetricsService = aTeamMetricsService();
 
 		await renderAFeatureList(
 			<UpperUnitFeatureList upperUnit={NorthwindPlatform} unitLevel={2} />,
-			{ featureService, teamMetricsService },
+			{ featureService },
 		);
 
 		expect(await screen.findByText(CHECKOUT_REDESIGN)).toBeInTheDocument();
@@ -63,7 +64,7 @@ describe("Story 6408 (slice 04): Martin opens Northwind Platform's Features and 
 		});
 		expect(featureService.getFeaturesByIds).not.toHaveBeenCalled();
 		expect(featureService.getFeaturesByReferences).not.toHaveBeenCalled();
-		expect(teamMetricsService.getFeaturesInProgress).not.toHaveBeenCalled();
+		expect(askGraphQl).not.toHaveBeenCalled();
 	});
 
 	it("while the first answer is on its way the list shows a spinner and no rows, and once it lands it says it is ready", async () => {
