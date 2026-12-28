@@ -62,3 +62,15 @@ not repeated, so the score above does not count them.
 **Compile errors, never tested by the run:** four of them are the check that a unit is a demo unit. Two rows cover it now (the demo option beside others,
 and another option switched on), shown by hand with `All` instead of `Any` and without the check on the option's name; without the check on its value an
 older row fails. The other two are a count turned into a sum and that check without its body, which cannot compile.
+
+## B5: the refinement view
+
+One run on 2026-12-28 at `d7e391b97` with `stryker.6380-b5.backend.json` (7 test classes without a web host, 4 min 25 s).
+
+| File | Caught | Ignored |
+|---|---|---|
+| `RefinementViewQuery.cs` | 8 of 8 | 2 |
+| `SizingLogQuery.cs` | 10 of 10 | 1 |
+| **All** | **18 of 18 (100 %)** | **3** |
+
+One gap was found by reading the code before the run and closed with a row: a unit that refines and gets no connection has no view.
