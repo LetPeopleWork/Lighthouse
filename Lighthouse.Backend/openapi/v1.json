@@ -6693,7 +6693,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/allFeaturesForSizeChart": {
@@ -6742,7 +6743,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/arrivals": {
@@ -6788,7 +6790,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/arrivals/pbc": {
@@ -6834,7 +6837,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/arrivalsInfo": {
@@ -6880,7 +6884,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/blockedCountHistory": {
@@ -6929,7 +6934,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/blockedItemsAtDate": {
@@ -6970,7 +6976,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/cumulativeStateTime": {
@@ -7035,7 +7042,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/cumulativeStateTime/candidates": {
@@ -7081,7 +7089,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/cumulativeStateTime/items": {
@@ -7145,7 +7154,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/cycleTime/outliers": {
@@ -7199,7 +7209,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/cycleTime/pbc": {
@@ -7245,7 +7256,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/cycleTimeData": {
@@ -7302,7 +7314,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/cycleTimePercentiles": {
@@ -7359,7 +7372,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/cycleTimePercentilesInfo": {
@@ -7413,7 +7427,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/estimationVsCycleTime": {
@@ -7459,7 +7474,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/featureSize/pbc": {
@@ -7505,7 +7521,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/featureSizeEstimation": {
@@ -7551,7 +7568,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/featureSizePercentilesInfo": {
@@ -7597,7 +7615,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/flowEfficiencyInfo": {
@@ -7643,7 +7662,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/multiitemforecastpredictabilityscore": {
@@ -7689,7 +7709,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/percentiles-over-time": {
@@ -7758,7 +7779,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/predictabilityScoreInfo": {
@@ -7804,7 +7826,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/process-behavior-over-time": {
@@ -7865,7 +7888,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/sizePercentiles": {
@@ -7914,7 +7938,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/started": {
@@ -7960,7 +7985,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/throughput": {
@@ -8006,7 +8032,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/throughput/pbc": {
@@ -8052,7 +8079,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/throughputInfo": {
@@ -8098,7 +8126,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/totalWorkItemAge": {
@@ -8137,7 +8166,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/totalWorkItemAge/pbc": {
@@ -8183,7 +8213,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/totalWorkItemAgeInfo": {
@@ -8229,7 +8260,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/wip": {
@@ -8270,7 +8302,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/wipOverTime": {
@@ -8316,7 +8349,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/wipOverTime/pbc": {
@@ -8362,7 +8396,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/wipOverviewInfo": {
@@ -8408,7 +8443,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/within-sle-over-time": {
@@ -8463,7 +8499,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/withinSleInfo": {
@@ -8509,7 +8546,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/metrics/workItemAgePercentiles": {
@@ -8558,7 +8596,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/portfolios/{portfolioId}/refresh": {
@@ -9662,7 +9701,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/allFeaturesForSizeChart": {
@@ -9708,7 +9748,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/arrivals": {
@@ -9754,7 +9795,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/arrivals/pbc": {
@@ -9800,7 +9842,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/arrivalsInfo": {
@@ -9846,7 +9889,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/blockedCountHistory": {
@@ -9895,7 +9939,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/blockedItemsAtDate": {
@@ -9936,7 +9981,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/cumulativeStateTime": {
@@ -10001,7 +10047,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/cumulativeStateTime/candidates": {
@@ -10047,7 +10094,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/cumulativeStateTime/items": {
@@ -10111,7 +10159,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/cycleTime/outliers": {
@@ -10165,7 +10214,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/cycleTime/pbc": {
@@ -10211,7 +10261,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/cycleTimeData": {
@@ -10268,7 +10319,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/cycleTimePercentiles": {
@@ -10325,7 +10377,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/cycleTimePercentilesInfo": {
@@ -10379,7 +10432,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/estimationVsCycleTime": {
@@ -10425,7 +10479,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/featureSizePercentilesInfo": {
@@ -10471,7 +10526,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/featuresInProgress": {
@@ -10509,7 +10565,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/featuresWorkedOnInfo": {
@@ -10555,7 +10612,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/flowEfficiencyInfo": {
@@ -10601,7 +10659,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/forecastInputCandidates": {
@@ -10631,7 +10690,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/multiitemforecastpredictabilityscore": {
@@ -10684,7 +10744,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/percentiles-over-time": {
@@ -10753,7 +10814,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/predictabilityScoreInfo": {
@@ -10799,7 +10861,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/process-behavior-over-time": {
@@ -10860,7 +10923,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/sizePercentiles": {
@@ -10909,7 +10973,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/sleRisk": {
@@ -10942,7 +11007,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/throughput": {
@@ -10995,7 +11061,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/throughput/pbc": {
@@ -11048,7 +11115,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/throughputInfo": {
@@ -11094,7 +11162,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/totalWorkItemAge": {
@@ -11133,7 +11202,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/totalWorkItemAge/pbc": {
@@ -11179,7 +11249,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/totalWorkItemAgeInfo": {
@@ -11225,7 +11296,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/wip": {
@@ -11266,7 +11338,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/wipOverTime": {
@@ -11312,7 +11385,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/wipOverTime/pbc": {
@@ -11358,7 +11432,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/wipOverviewInfo": {
@@ -11404,7 +11479,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/within-sle-over-time": {
@@ -11459,7 +11535,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/withinSleInfo": {
@@ -11505,7 +11582,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/metrics/workItemAgePercentiles": {
@@ -11554,7 +11632,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/teams/{teamId}/refinement": {

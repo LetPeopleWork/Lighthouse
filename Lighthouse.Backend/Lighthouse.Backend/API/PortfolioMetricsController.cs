@@ -1,3 +1,4 @@
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
@@ -24,6 +25,7 @@ namespace Lighthouse.Backend.API
     [Route("api/latest/portfolios/{portfolioId:int}/metrics")]
     [ApiController]
     [RbacGuard(RbacGuardRequirement.PortfolioRead, ScopeIdRouteKey = "portfolioId")]
+    [ReplacedByGraphQl]
 #pragma warning disable S6960 // The over-time series now go through one port that no other route here uses, so the rule sees them as a second responsibility; the controller keeps one route family per unit and a later item replaces it with the unit controller.
 #pragma warning disable S107 // Each constructor parameter is one read capability this route family forwards to; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale, and a later item replaces this controller with the unit controller.
     public class PortfolioMetricsController(

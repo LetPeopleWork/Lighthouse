@@ -1,3 +1,4 @@
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
@@ -23,6 +24,7 @@ namespace Lighthouse.Backend.API
     [Route("api/latest/teams/{teamId:int}/metrics")]
     [ApiController]
     [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
+    [ReplacedByGraphQl]
     public class TeamFeatureSizeMetricsController(
         IUnitReader unitReader,
         IUnitSizeMetrics sizeMetrics,

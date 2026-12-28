@@ -8,7 +8,8 @@ namespace Lighthouse.Backend.API.Swagger
     {
         private static bool IsReplaced(MethodInfo action)
             => Attribute.IsDefined(action, typeof(ReplacedByUnitRouteAttribute))
-                || Attribute.IsDefined(action, typeof(ReplacedByGraphQlAttribute));
+                || Attribute.IsDefined(action, typeof(ReplacedByGraphQlAttribute))
+                || Attribute.IsDefined(action.DeclaringType!, typeof(ReplacedByGraphQlAttribute));
 
         public void Apply(OpenApiOperation operation, OperationFilterContext context)
         {
