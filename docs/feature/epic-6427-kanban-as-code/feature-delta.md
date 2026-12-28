@@ -11,7 +11,7 @@ This repo is public. Do not write customer, partner or reporter names into this 
 ## Where we stand (2026-12-24)
 
 DISCUSS, DESIGN and DEVOPS are done for F1 to F3; F4 is an outline until F3 is delivered. The documents are on `main`.
-DELIVER of F1 (Story #6979) was approved on 2026-12-28 with the `standard` profile (D34); it has no UI to sketch. The fixes after the design review have not been reviewed again.
+DELIVER has not started; it starts when the maintainer says so. First is F1 (Story #6979), with the `standard` profile (D34). It has no UI to sketch. The fixes after the design review have not been reviewed again.
 
 ## The request, unchanged
 
@@ -90,7 +90,7 @@ Added by the maintainer on the same day:
 | D31 | The keys follow the flight levels: `LH1` Features and bugs, `LH2` Epics, `LH3` Initiatives. |
 | D32 | The checker also runs as a pre-commit hook in `lighthouse-backlog`, and a skill lets agents check cards and repair them. |
 | D33 | (2026-12-28) Kanban as Code stays **hidden in Lighthouse** until v1 of the standard is settled: we test and extend it internally first. A server setting, `Preview__KanbanAsCode`, switches it on. It is off in every published build, `dev-latest` included, and on in a local development run. Our own instances set it in their docker command. No docs, screenshots, release notes, website line or usage-data event until then. |
-| D34 | (2026-12-28) F1 is delivered with the `standard` rigor profile for all five slices. Its tools stay in the public `kanban-as-code` repo. |
+| D34 | (2026-12-28) F1 will be delivered with the `standard` rigor profile for all five slices. Its tools stay in the public `kanban-as-code` repo. Work there happens on `main`, as in Lighthouse, without a branch. |
 
 Carried over from today's rules: **only the maintainer moves an Epic.** Nothing in this Epic changes that.
 
