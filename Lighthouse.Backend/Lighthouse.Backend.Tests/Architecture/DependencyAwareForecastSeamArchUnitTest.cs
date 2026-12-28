@@ -30,10 +30,11 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .Should().NotDependOnAny(Types().That().Are(typeof(IForecastService), typeof(IHowManySimulation)))
                 .Because(
                     "Only the forecast updater may start a forecast among the update components. It is the one " +
-                    "caller the admission check can see, and that check is what keeps a portfolio forecast once " +
-                    "per refresh round. A second component here reaching for the forecast service or the how-many simulation would forecast " +
-                    "behind that check, and one refresh round would leave the same portfolio holding two " +
-                    "different delivery dates.")
+                    "caller the admission check can see, and that check is what keeps a unit forecast once " +
+                    "per refresh round. A second component here reaching for the forecast service would forecast " +
+                    "behind that check, and one refresh round would leave the same unit holding two " +
+                    "different delivery dates. The how-many simulation saves nothing, so it cannot do that, but " +
+                    "a component here reaching for it would still run a forecast that no admission check sees.")
                 .Check(Architecture);
         }
 

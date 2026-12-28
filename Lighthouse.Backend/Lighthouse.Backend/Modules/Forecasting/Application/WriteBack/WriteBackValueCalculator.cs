@@ -4,7 +4,6 @@ using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.WriteBack;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.Host;
-using Lighthouse.Backend.Modules.Forecasting.Contracts;
 
 namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
 {
@@ -77,7 +76,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
 
         /// <summary>
         /// When work on the Feature begins. Which of the two answers that is - the day it actually began,
-        /// or the day the simulation expects it to - is decided by the forecast of the item, not this service. The
+        /// or the day the simulation expects it to - is decided by the forecast of the item, not this calculator. The
         /// table shows the same verdict from the same place, so a roadmap bar cannot end up starting on a
         /// forecast while the screen beside it shows the real day.
         /// </summary>

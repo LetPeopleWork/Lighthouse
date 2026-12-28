@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
             var scenario = new DemoDataScenario();
             scenario.Projects.Add("an upper unit");
 
-            await subject.AddProjectsForSceanrios([scenario], Connection);
+            await subject.AddProjectsForScenarios([scenario], Connection);
 
             Assert.That(savedWith, Is.EqualTo(new[] { upperUnit }));
         }
