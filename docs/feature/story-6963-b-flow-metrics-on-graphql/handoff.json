@@ -320,13 +320,255 @@
 "stimulus": "F409",
 "user_result": "F411"
 }
+],
+"S2": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L2"
+],
+"still_passes_if": "F417",
+"test": "Feature_sizes_and_both_estimate_comparisons_are_what_REST_answers",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs"
+},
+"expected": "F415",
+"stimulus": "F414",
+"user_result": "F416"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Features_the_reader_may_not_open_are_left_out_counted_and_not_named",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs"
+},
+"expected": "F419",
+"stimulus": "F418",
+"user_result": "F420"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"test": "A_unit_with_nothing_in_it_answers_empty_lists",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs"
+},
+"expected": "F422",
+"stimulus": "F421",
+"user_result": "F423"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Somebody_without_the_right_learns_no_size_and_no_estimate",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs"
+},
+"expected": "F425",
+"stimulus": "F424",
+"user_result": "F426"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_unit_number_that_is_not_on_the_named_level_has_no_size_and_is_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs"
+},
+"expected": "F428",
+"stimulus": "F427",
+"user_result": "F429"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_range_that_starts_after_its_end_is_an_invalid_request_for_sizes_and_estimates",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs"
+},
+"expected": "F431",
+"stimulus": "F430",
+"user_result": "F432"
+},
+{
+"covers": [
+"P1",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"test": "A_unit_without_estimates_says_that_none_are_configured",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs"
+},
+"expected": "F434",
+"stimulus": "F433",
+"user_result": "F435"
+},
+{
+"covers": [
+"P1",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Somebody_who_may_only_read_is_answered_the_sample_the_size_and_estimate_charts_are_tested_with",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs"
+},
+"expected": "F437",
+"stimulus": "F436",
+"user_result": "F438"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F442",
+"test": "shows the four of %s from a unit and a range alone, asking each answer once",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/SizeAndEstimatesOutsideTheTab.test.tsx"
+},
+"expected": "F440",
+"stimulus": "F439",
+"user_result": "F441"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "lists the items of the clicked parent of the work distribution of %s",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/SizeAndEstimatesOutsideTheTab.test.tsx"
+},
+"expected": "F444",
+"stimulus": "F443",
+"user_result": "F445"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F449",
+"test": "shows each chart of %s as empty when the range holds nothing",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/SizeAndEstimatesOutsideTheTab.test.tsx"
+},
+"expected": "F447",
+"stimulus": "F446",
+"user_result": "F448"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F453",
+"test": "%s shows a spinner, then says %s could not be loaded, while another chart shows",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/SizeAndEstimatesOutsideTheTab.test.tsx"
+},
+"expected": "F451",
+"stimulus": "F450",
+"user_result": "F452"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F457",
+"test": "asks a new range and then shows its answer instead of the earlier one",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/SizeAndEstimatesOutsideTheTab.test.tsx"
+},
+"expected": "F455",
+"stimulus": "F454",
+"user_result": "F456"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F461",
+"test": "asks a unit on level %i once for each answer, shares one for the size tile and chart, and asks nothing over REST",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabSizeAndEstimates.test.tsx"
+},
+"expected": "F459",
+"stimulus": "F458",
+"user_result": "F460"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "asks a unit on level %i once for each answer, shares one for the size tile and chart, and asks nothing over REST",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabSizeAndEstimates.test.tsx"
+},
+"expected": "F463",
+"stimulus": "F462",
+"user_result": "F464"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F468",
+"test": "never shows an answer of an earlier range under the current one",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabSizeAndEstimates.test.tsx"
+},
+"expected": "F466",
+"stimulus": "F465",
+"user_result": "F467"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "when %s cannot be loaded on %s, %s says so",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabSizeAndEstimates.test.tsx"
+},
+"expected": "F470",
+"stimulus": "F469",
+"user_result": "F471"
+}
 ]
 },
 "counters": {
 "C": 1,
 "D": 4,
 "E": 17,
-"F": 413,
+"F": 471,
 "K": 6,
 "L": 2,
 "P": 11,
@@ -2823,12 +3065,70 @@
 "F411": "A trend of an earlier range never stands beside a current number",
 "F412": "The blocked history chart says Act",
 "F413": "The age rating of the blocked history chart is as before",
+"F414": "Ask a leaf and an upper unit over GraphQL for Feature sizes and both estimate comparisons, for a range with work and an earlier one",
+"F415": "Items, size, hidden count, percentiles, comparison and both comparisons equal what REST answers; sizes against estimates are null on the leaf unit without an error",
+"F416": "The size and estimate charts show the same numbers and items as before",
+"F417": "The percentiles of the comparison and of the list are swapped: both come from the same data here",
+"F418": "A reader who may not open two of five Features of a leaf unit asks for sizes and estimates",
+"F419": "Three Features are listed, two are counted as left out, and no hidden Feature or unit is named",
 "F42": "a leaf unit",
+"F420": "Hidden Features stay hidden and the chart still says how many were left out",
+"F421": "Ask a unit with no items on each level for sizes and estimates",
+"F422": "Empty lists and a hidden count of zero; only sizes against estimates on the leaf unit are null",
+"F423": "Nothing to show reads differently from a metric the level does not have",
+"F424": "A reader without the right asks a unit on each level for sizes and estimates",
+"F425": "The question is refused as not allowed and no item is named",
+"F426": "Only readers of a unit learn about its Features",
+"F427": "Ask for sizes of a unit number that only the other level has",
+"F428": "The answer is not found and names no item",
+"F429": "No chart shows another unit's Features",
 "F43": "an upper unit",
+"F430": "Ask for sizes and estimates of a range that starts after its end",
+"F431": "The request is refused as invalid and no flow metrics are answered",
+"F432": "A wrong range never reads as nothing to show",
+"F433": "Ask a unit without estimates for both estimate comparisons",
+"F434": "Both answer as REST does, saying none are configured; sizes against estimates are null on the leaf unit",
+"F435": "The charts ask to be set up as they do today",
+"F436": "A reader asks both units for everything the size, estimate and work distribution charts read",
+"F437": "The answers equal the committed sample, including the closed items and the items in progress on the last day",
+"F438": "The charts are tested with answers the server really gives",
+"F439": "Show the four charts of a leaf and an upper unit given only the unit and nine days",
 "F44": "a range with no items",
+"F440": "Each shows its sizes, left-out number, percentile lines, estimates, points and parents; each answer is asked once and nothing over the old addresses",
+"F441": "The charts show outside the Metrics tab",
+"F442": "Both estimate answers are asked in one request",
+"F443": "Click the parent with most items in the work distribution outside the tab",
+"F444": "The list holds the four items of that parent and not the item without a parent",
+"F445": "The list behind a slice holds the right items",
+"F446": "Show the four charts for a range with no Feature and no Work Item",
+"F447": "Each shows its empty look, none a failure or a spinner; no estimate comparison is asked for a leaf unit",
+"F448": "Nothing in this range reads as empty, not as broken",
+"F449": "The size chart shows its empty look because it was handed no data at all",
 "F45": "The calculations are unchanged; the cases are the levels and the empty range.",
+"F450": "One read of a chart outside the tab fails",
+"F451": "The chart shows a spinner and then the could-not-load message; another chart shows",
+"F452": "One failed chart does not take the others down",
+"F453": "A chart other than the named neighbour also fails",
+"F454": "Change the range of the size chart outside the tab",
+"F455": "The new range is asked and its answer replaces the earlier one",
+"F456": "The chart shows the chosen range",
+"F457": "The earlier sizes stay on screen until the new answer arrives; the tab test holds that",
+"F458": "Open the Metrics tab of a leaf and an upper unit, visit the overview and then size and estimates",
+"F459": "The same sizes, numbers and lists; the size tile and chart share one request; no moved read goes to the old addresses",
 "F46": "A metric a level does not have answers null; a range with nothing in it answers an empty list.",
+"F460": "Nothing changes for the user on the tab",
+"F461": "Work distribution asks its lists a second time under another name",
+"F462": "Open the size chart of a leaf unit with two Features the reader may not open",
+"F463": "The chart is handed three Features and the number two",
+"F464": "The reader still sees how many were left out",
+"F465": "Change the range twice and let the middle answer arrive late",
+"F466": "The charts load, never show the earlier left-out number, and show the last range's answer",
+"F467": "An earlier answer is never shown as current",
+"F468": "The percentile tile or the estimate chart keeps its earlier answer while loading",
+"F469": "One read of a widget on the tab fails",
 "F47": "each level-only field on the other level",
+"F470": "That widget says it could not be loaded and, where the view has one, a neighbour shows",
+"F471": "The other charts still show",
 "F48": "an empty range",
 "F49": "Every chart choice can be answered by one query per chart that holds all its reads.",
 "F5": "Over GraphQL a range whose start is after its end is refused as an invalid request, and so is a question for the time in one state that names no state. No numbers are returned",
