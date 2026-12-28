@@ -13,6 +13,9 @@ ADO Story #6993, tagged Continuous Improvement, no parent Epic. Size: M. Behavio
 | M5 | A test helper used only inside its own folder runs that folder. A helper used outside its folder runs the whole fast set. This makes M1 exact. | 2026-12-27 |
 | M6 | A filter that matches no test fails, for every `dotnet test` run of the project. | 2026-12-27 |
 | M7 | The design and its slices are approved. | 2026-12-27 |
+| M8 | Rigor: S1 `thorough`, S2 and S3 `standard`. | 2026-12-28 |
+| M9 | The backend tests in CI are not split by what they need. After Story 6995 the backend job takes 13.6 min, while the path SBOM, Package App, SQLite end-to-end tests takes 15.5 min (one run, 52362056883), so a split would not shorten a green run. | 2026-12-28 |
+| M10 | New slice S4: Package App builds only what it ships. It no longer compiles the test project and no longer publishes `osx-arm64`, which it never uploads. Its short design needs approval before it is built. | 2026-12-28 |
 
 ## DISCUSS (2026-12-27)
 

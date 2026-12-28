@@ -1,0 +1,138 @@
+{
+"counters": {
+"F": 20,
+"P": 9,
+"S": 3
+},
+"facts": {
+"F1": "As a developer or agent working on the backend, I want one command that runs only the tests I changed when only tests changed, so that I get an answer in seconds while working. Also: one repository variable switches all test-time tracking in CI off and on.",
+"F10": "The repository variable LIGHTHOUSE_TEST_TIMINGS set to off skips all test-time tracking in CI, and the tests still run. Unset or any other value keeps everything on.",
+"F11": "Whatever is chosen, the command reaches no real tracker and starts no web host and no container. A changed test outside the fast set is named as not run.",
+"F12": "Choosing tests by module (M4).",
+"F13": "Splitting the backend tests in CI by what they need (M9).",
+"F14": "Any change of production code.",
+"F15": "Test-Fast.ps1 -Changed runs the changed tests alone, or the whole fast set when anything else changed, prints the choice, and a run without a match fails; the two dev-test scripts are gone",
+"F16": "Seconds instead of minutes when only tests changed",
+"F17": "Four deliberate breaks are found by the command, the real run times are recorded, and the standing documents name the command",
+"F18": "Developers and agents know the command and can trust it",
+"F19": "With LIGHTHOUSE_TEST_TIMINGS set to off, CI skips every step and job that tracks test times and still runs all tests",
+"F2": "An answer in seconds while working on backend tests, and never a run that silently tests too little",
+"F20": "The tracking can be switched off without a code change",
+"F3": "Test-Fast.ps1 -Changed takes the uncommitted changes, staged, unstaged and untracked; with -Since <commit> it takes the changes since the point where the branch left that commit.",
+"F4": "When only tests changed, only the changed test classes run. A test file used only inside its own folder runs that folder. A test file used outside its folder runs the whole fast set.",
+"F5": "Any changed production file, and any changed file that counts as backend but is no C# test file, runs the whole fast set.",
+"F6": "The command prints which tests it chose and why, before it runs them. With -WhatIf it prints the choice and runs nothing.",
+"F7": "A run that executed no test never looks like a pass: the command ends with exit code 2, and any dotnet test run of the project whose filter matches no test fails.",
+"F8": "The unused scripts dev-test.ps1 and dev-test.sh are gone, and nothing refers to them.",
+"F9": "Deliberate breaks show that the command finds what it must, and the real run times are recorded. CLAUDE.md, the test-writing skill and ARCHITECTURE.md say what is true."
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F8"
+},
+{
+"id": "P7",
+"kind": "Outcome",
+"text": "F9"
+},
+{
+"id": "P8",
+"kind": "Outcome",
+"text": "F10"
+},
+{
+"id": "P9",
+"kind": "Outcome",
+"text": "F11"
+}
+],
+"scope_out": [
+"F12",
+"F13",
+"F14"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F15",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4",
+"P5",
+"P6",
+"P9"
+],
+"work": {
+"size": "M",
+"value": "F16"
+}
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F17",
+"promises": [
+"P7"
+],
+"work": {
+"size": "S",
+"value": "F18"
+}
+},
+{
+"id": "S3",
+"observation": "F19",
+"promises": [
+"P8"
+],
+"work": {
+"size": "S",
+"value": "F20"
+}
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6993-run-the-tests-of-what-changed",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}
