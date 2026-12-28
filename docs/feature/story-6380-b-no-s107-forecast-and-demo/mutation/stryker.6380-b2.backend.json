@@ -1,0 +1,32 @@
+{
+ "stryker-config": {
+  "project": "Lighthouse.Backend.csproj",
+  "solution": "../Lighthouse.sln",
+  "test-projects": [
+   "Lighthouse.Backend.Tests.csproj"
+  ],
+  "mutate": [
+   "**/Modules/Forecasting/Application/ForecastService.cs",
+   "**/Modules/Forecasting/Application/ForecastInputGatherer.cs",
+   "**/Modules/Forecasting/Application/HowManySimulation.cs",
+   "**/Modules/Forecasting/Application/SimulationRuns.cs"
+  ],
+  "thresholds": {
+   "high": 80,
+   "low": 70,
+   "break": 0
+  },
+  "coverage-analysis": "perTest",
+  "test-case-filter": "(FullyQualifiedName~.ForecastServiceTest|FullyQualifiedName~.ForecastServiceSchedulerTest|FullyQualifiedName~.ForecastServiceDependencyTest|FullyQualifiedName~.ForecastServiceCrossTeamDependencyTest|FullyQualifiedName~.ForecastServiceStartDayTest|FullyQualifiedName~.ForecastRoundWritesThroughTheStoreRelationalTest|FullyQualifiedName~.ForecastRoundReadsTheTeamsOnceTest|FullyQualifiedName~.ForecastRoundStaysOnTheForecastThreadsTest|FullyQualifiedName~.ForecastDrawCoordinatesTest|FullyQualifiedName~.MultiTeamJointForecastTest|FullyQualifiedName~.ForecastRunThatCannotEndTest|FullyQualifiedName~.HowManySimulationTest|FullyQualifiedName~.SeededForecastsStayTheSameTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+  "reporters": [
+   "json",
+   "cleartext"
+  ],
+  "concurrency": 5,
+  "additional-timeout": 30000,
+  "verbosity": "info",
+  "ignore-methods": [
+   "*Log*"
+  ]
+ }
+}
