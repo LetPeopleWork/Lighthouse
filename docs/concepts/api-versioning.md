@@ -10,8 +10,20 @@ This page defines the REST API versioning contract used by external Lighthouse c
 - TOC
 {:toc}
 
+# REST Will Be Retired
+
+{: .important}
+Lighthouse is moving from REST to [GraphQL](#graphql-may-still-change), one part at a time. When all parts have moved, the REST API is removed, `/api/v1` included. No address has been removed because of this move yet.
+
+- **What happens first**: once a part of Lighthouse has moved, its REST addresses are marked as deprecated in the API description. They keep answering, but get nothing new. The addresses for [reports](../reports/reports.html) are the first ones.
+- **What it means for your scripts**: a script that uses REST has to move to GraphQL before REST is removed. The [release notes](../releasenotes/releasenotes.html) will say when. The GraphQL schema can still change, so you don't have to move today.
+- **The CLI and the MCP packages (stdio and HTTP)** use REST too. An MCP server over HTTP that is built into Lighthouse will replace them, see [AI and Automation](../aiintegration.html).
+
+{: .note}
+Versions after v26.12.23.1 no longer have `POST /api/v1/teams/update-all` and `POST /api/v1/portfolios/refresh-all`. Use `POST /api/v1/levels/refresh` instead: it updates every unit on every level, from the lowest level up.
+
 # Stable External Contract
-External clients must use `/api/v1`.
+Until then, external clients must use `/api/v1`.
 
 Examples:
 - `/api/v1/version/updateSupported`
@@ -39,7 +51,7 @@ The routes for reports are marked deprecated as well, on every level, because th
 Lighthouse also answers GraphQL at `/api/graphql`. The web app reads and changes [reports](../reports/reports.html) and their notes through it, and also reads most charts and tiles of the Metrics tab with it. More of the app follows step by step.
 
 {: .important}
-The GraphQL schema is not a stable contract yet: fields can change or go away with any release. Use `/api/v1` for anything that has to keep working.
+The GraphQL schema is not a stable contract yet: fields can change or go away with any release. Until it is, use `/api/v1` for scripts that must not break with an update, and plan to move them [before REST is retired](#rest-will-be-retired).
 
 You can already try it with an [API key](../settings/apikeys.html), sent in the `X-Api-Key` header. Send one `POST` request with the content type `application/json`:
 
