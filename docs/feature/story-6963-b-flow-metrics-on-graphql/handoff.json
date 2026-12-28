@@ -349,7 +349,7 @@
 "test": "Features_the_reader_may_not_open_are_left_out_counted_and_not_named",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs"
 },
-"expected": "F419",
+"expected": "F472",
 "stimulus": "F418",
 "user_result": "F420"
 },
@@ -500,13 +500,12 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F457",
-"test": "asks a new range and then shows its answer instead of the earlier one",
+"test": "dims the earlier chart under a spinner while a new range is on its way, then shows its answer",
 "test_path": "Lighthouse.Frontend/src/modules/flow-metrics/SizeAndEstimatesOutsideTheTab.test.tsx"
 },
-"expected": "F455",
-"stimulus": "F454",
-"user_result": "F456"
+"expected": "F474",
+"stimulus": "F473",
+"user_result": "F475"
 },
 {
 "covers": [
@@ -568,7 +567,7 @@
 "C": 1,
 "D": 4,
 "E": 17,
-"F": 471,
+"F": 475,
 "K": 6,
 "L": 2,
 "P": 11,
@@ -3070,7 +3069,6 @@
 "F416": "The size and estimate charts show the same numbers and items as before",
 "F417": "The percentiles of the comparison and of the list are swapped: both come from the same data here",
 "F418": "A reader who may not open two of five Features of a leaf unit asks for sizes and estimates",
-"F419": "Three Features are listed, two are counted as left out, and no hidden Feature or unit is named",
 "F42": "a leaf unit",
 "F420": "Hidden Features stay hidden and the chart still says how many were left out",
 "F421": "Ask a unit with no items on each level for sizes and estimates",
@@ -3109,10 +3107,6 @@
 "F451": "The chart shows a spinner and then the could-not-load message; another chart shows",
 "F452": "One failed chart does not take the others down",
 "F453": "A chart other than the named neighbour also fails",
-"F454": "Change the range of the size chart outside the tab",
-"F455": "The new range is asked and its answer replaces the earlier one",
-"F456": "The chart shows the chosen range",
-"F457": "The earlier sizes stay on screen until the new answer arrives; the tab test holds that",
 "F458": "Open the Metrics tab of a leaf and an upper unit, visit the overview and then size and estimates",
 "F459": "The same sizes, numbers and lists; the size tile and chart share one request; no moved read goes to the old addresses",
 "F46": "A metric a level does not have answers null; a range with nothing in it answers an empty list.",
@@ -3129,6 +3123,10 @@
 "F47": "each level-only field on the other level",
 "F470": "That widget says it could not be loaded and, where the view has one, a neighbour shows",
 "F471": "The other charts still show",
+"F472": "Three Features are listed, two are counted as left out, no hidden Feature or unit is named, and the estimate points and their items are only the closed Work Items of the leaf unit",
+"F473": "Change the range of the size chart outside the tab while the answer is slow",
+"F474": "The earlier chart is dimmed under a spinner until the new answer arrives, then the new answer replaces it",
+"F475": "An earlier range never passes for the chosen one",
 "F48": "an empty range",
 "F49": "Every chart choice can be answered by one query per chart that holds all its reads.",
 "F5": "Over GraphQL a range whose start is after its end is refused as an invalid request, and so is a question for the time in one state that names no state. No numbers are returned",

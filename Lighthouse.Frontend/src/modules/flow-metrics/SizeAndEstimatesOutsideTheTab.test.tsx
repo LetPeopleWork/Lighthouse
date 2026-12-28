@@ -415,15 +415,42 @@ describe("The charts of size and estimates outside the Metrics tab", () => {
 		},
 	);
 
-	it("asks a new range and then shows its answer instead of the earlier one", async () => {
+	it("dims the earlier chart under a spinner while a new range is on its way, then shows its answer", async () => {
 		theServerAnswers();
 		const show = openTheCharts(LEAF_UNIT, ["FeatureSizeChart"]);
-		await says("FeatureSizeChart", "left-out", "2");
+		const earlier = "Pay by invoice=3,Address search=2,Shared basket=5";
+		await says("FeatureSizeChart", "sizes", earlier);
+		const frame = () =>
+			theChart("FeatureSizeChart").getByTestId("widget-shell-body-featureSize");
+		const held: (() => void)[] = [];
+		theServerAnswers(
+			() => new Promise((answered) => held.push(answered)),
+			nothingIn,
+		);
 
-		theServerAnswers(undefined, nothingIn);
 		show(NINE_DAYS_BEFORE);
+		await vi.waitFor(() =>
+			expect(asked("featureSizes").at(-1)).toMatchObject(NINE_DAYS_BEFORE),
+		);
+
+		expect(
+			theChart("FeatureSizeChart").getByRole("progressbar"),
+		).toBeInTheDocument();
+		expect(frame()).toHaveStyle({ opacity: "0.4" });
+		expect(theChart("FeatureSizeChart").getByTestId("sizes").textContent).toBe(
+			earlier,
+		);
+		theServerAnswers(undefined, nothingIn);
+		await actAndSettle(() => {
+			for (const answered of held) answered();
+		});
 
 		await says("FeatureSizeChart", "sizes", "");
-		expect(asked("featureSizes").at(-1)).toMatchObject(NINE_DAYS_BEFORE);
+		await vi.waitFor(() =>
+			expect(
+				theChart("FeatureSizeChart").queryByRole("progressbar"),
+			).toBeNull(),
+		);
+		expect(frame()).not.toHaveStyle({ opacity: "0.4" });
 	});
 });

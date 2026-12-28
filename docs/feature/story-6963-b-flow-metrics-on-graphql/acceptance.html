@@ -845,7 +845,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>A reader who may not open two of five Features of a leaf unit asks for sizes and estimates
 </code></pre>
 
-<pre><code>Three Features are listed, two are counted as left out, and no hidden Feature or unit is named
+<pre><code>Three Features are listed, two are counted as left out, no hidden Feature or unit is named, and the estimate points and their items are only the closed Work Items of the leaf unit
 </code></pre>
 
 <pre><code>Hidden Features stay hidden and the chart still says how many were left out
@@ -1144,13 +1144,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P5</p>
 
-<pre><code>Change the range of the size chart outside the tab
+<pre><code>Change the range of the size chart outside the tab while the answer is slow
 </code></pre>
 
-<pre><code>The new range is asked and its answer replaces the earlier one
+<pre><code>The earlier chart is dimmed under a spinner until the new answer arrives, then the new answer replaces it
 </code></pre>
 
-<pre><code>The chart shows the chosen range
+<pre><code>An earlier range never passes for the chosen one
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1159,10 +1159,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/modules/flow-metrics/SizeAndEstimatesOutsideTheTab.test.tsx</p>
 
-<p>asks a new range and then shows its answer instead of the earlier one</p>
+<p>dims the earlier chart under a spinner while a new range is on its way, then shows its answer</p>
 
-<pre><code>The earlier sizes stay on screen until the new answer arrives; the tab test holds that
-</code></pre>
+<p>None.</p>
 
 <h6>Obligations</h6>
 

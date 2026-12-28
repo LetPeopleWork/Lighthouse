@@ -107,7 +107,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
 
             var answer = await WhenAsked(Ines, RangeQuestion(unit, FirstDay, LastDay));
 
-            var sizes = Answered(answer, "flowMetrics")["featureSizes"]!;
+            var flowMetrics = Answered(answer, "flowMetrics");
+            var sizes = flowMetrics["featureSizes"]!;
+            var againstCycleTime = flowMetrics["estimateAgainstCycleTime"]!;
+            var closedWorkItemsWithAnEstimate = new[] { 10071, 10073 };
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(CodesIn(answer), Is.Empty);
@@ -115,6 +118,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
                 Assert.That(sizes["hiddenCount"]!.GetValue<int>(), Is.EqualTo(2), "WHAT: the number of Features left out is wrong. WHY: a shortened list must never pass for the whole. HOW: count what was left out.");
                 Assert.That(answer, Does.Not.Contain("LOAN-").And.Not.Contain("Loan calculator").And.Not.Contain("Credit check"), "WHAT: the answer names a hidden Feature. WHY: Ines may not open it. HOW: leave it out of every list.");
                 Assert.That(answer, Does.Not.Contain($"Checkout 2-{HiddenHolder}").And.Not.Contain($"Checkout 1-{OtherLeafUnit}"), "WHAT: the answer names a unit Ines may not read. WHY: unit names are for their readers. HOW: name only units open to her.");
+                Assert.That(againstCycleTime["dataPoints"]!.AsArray().SelectMany(point => point!["workItemIds"]!.AsArray()).Select(id => id!.GetValue<int>()).Order(), Is.EqualTo(closedWorkItemsWithAnEstimate), "WHAT: the points do not stand for exactly the closed Work Items of the leaf unit. WHY: a hidden Feature in a point would disclose it. HOW: keep the points to the unit's own Work Items.");
+                Assert.That(againstCycleTime["items"]!.AsArray().Select(item => item!["id"]!.GetValue<int>()).Order(), Is.EqualTo(closedWorkItemsWithAnEstimate), "WHAT: the items behind the points are not exactly the closed Work Items of the leaf unit. WHY: a hidden Feature among them would disclose it. HOW: list only the items the points name.");
             }
         }
 

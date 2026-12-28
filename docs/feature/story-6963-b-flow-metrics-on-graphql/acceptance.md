@@ -777,7 +777,7 @@ A reader who may not open two of five Features of a leaf unit asks for sizes and
 ```
 
 ```text
-Three Features are listed, two are counted as left out, and no hidden Feature or unit is named
+Three Features are listed, two are counted as left out, no hidden Feature or unit is named, and the estimate points and their items are only the closed Work Items of the leaf unit
 ```
 
 ```text
@@ -1111,15 +1111,15 @@ None.
 P5
 
 ```text
-Change the range of the size chart outside the tab
+Change the range of the size chart outside the tab while the answer is slow
 ```
 
 ```text
-The new range is asked and its answer replaces the earlier one
+The earlier chart is dimmed under a spinner until the new answer arrives, then the new answer replaces it
 ```
 
 ```text
-The chart shows the chosen range
+An earlier range never passes for the chosen one
 ```
 
 ##### Disposition
@@ -1128,11 +1128,9 @@ Tested
 
 Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/SizeAndEstimatesOutsideTheTab\.test\.tsx
 
-asks a new range and then shows its answer instead of the earlier one
+dims the earlier chart under a spinner while a new range is on its way\, then shows its answer
 
-```text
-The earlier sizes stay on screen until the new answer arrives; the tab test holds that
-```
+None.
 
 ###### Obligations
 
