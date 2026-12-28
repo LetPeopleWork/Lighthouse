@@ -158,7 +158,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                     readingARunChart.Except(OnlyTheHowManySimulationForCreatedItems),
                     Is.Empty,
                     "A run chart can be changed by anyone who holds it and is not only throughput. Make a ForecastSample from the Throughput; " +
-                    "only the forecast service may name a run chart, for the created items it predicts from.");
+                    "only the how-many simulation may name a run chart, for the created items it predicts from.");
             }
         }
 

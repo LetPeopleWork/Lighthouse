@@ -5,9 +5,8 @@ using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.Models
 {
-    // Story #5570 (ADR-112). A feature whose contributing team has no usable throughput has no honest
-    // completion distribution. The hazard is not the missing dates - it is ForecastBase.GetLikelihood
-    // returning 100 on an empty histogram, i.e. maximum confidence on the one feature nobody can forecast.
+    // A Feature whose Team has no usable throughput has no completion forecast. An empty histogram still
+    // answers with a number when it is asked for a likelihood, so a check of its own has to say that there is none.
     public class FeatureUnknownForecastTest
     {
         private readonly List<Team> teamsOfTheTest = [];
@@ -34,8 +33,6 @@ namespace Lighthouse.Backend.Tests.Models
         [Test]
         public void GetLikelhoodForDate_ContributingTeamHasNoThroughput_IsNotHundred()
         {
-            // AC-02.2, the sharp edge: falling through to ForecastBase.GetLikelihood's `return 100`
-            // reports total confidence in a feature that cannot be forecast at all.
             var subject = FeatureWithUnforecastableTeam();
 
             var likelihood = ForecastsArrangedForTheFeatures.Of(subject).LikelihoodOn(TargetDate, Today, [], subject.FeatureWork);
@@ -65,8 +62,8 @@ namespace Lighthouse.Backend.Tests.Models
         [Test]
         public void CanBeForecast_NoRemainingWork_IsTrueEvenThoughNothingWasSimulated()
         {
-            // AC-02.3: a finished feature is a fact, not a forecast. It carries ForecastService's day-0
-            // sentinel, which also has no trials, and must not be mistaken for "cannot be forecast".
+            // A finished Feature has no trials either: its forecast only says "day 0". That is a fact and must not be mistaken for
+            // "cannot be forecast".
             var done = new Team { Id = 1, Name = "Done" };
             teamsOfTheTest.Add(done);
             var subject = new Feature([(done, 0, 3)]);
@@ -82,8 +79,7 @@ namespace Lighthouse.Backend.Tests.Models
         [Test]
         public void HasSufficientData_ContributingTeamHasNoThroughput_StaysFalse()
         {
-            // AC-02.4: the two signals compose. Unknown says no distribution exists; insufficient data
-            // says the distribution rests on thin history.
+            // The two signals are separate: one says there is no forecast, the other that it rests on little history.
             var subject = FeatureWithUnforecastableTeam();
 
             using (Assert.EnterMultipleScope())
@@ -127,10 +123,8 @@ namespace Lighthouse.Backend.Tests.Models
         [Test]
         public void TeamsWithoutForecast_ForecastMatchesNoTeamOnTheFeature_LeavesTheContributingTeamUnforecast()
         {
-            // Inverted for ADR-113 DDD-8. The row names nobody on this feature, so it is still ignored
-            // as a zero-trial signal - but the contributing team then has no row at all, which is worse
-            // than a zero-trial one. Reporting the feature as forecastable here was the silent
-            // certainty the delivery-grain rollup exists to remove.
+            // The row names nobody on this Feature, so the Team that has the work has no row at all. Reading the Feature as
+            // forecastable would be a certainty nothing supports.
             var contributing = new Team { Id = 1, Name = "Contributing" };
             teamsOfTheTest.Add(contributing);
             var subject = new Feature([(contributing, 2, 2)]);

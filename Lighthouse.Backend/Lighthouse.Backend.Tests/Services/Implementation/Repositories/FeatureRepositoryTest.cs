@@ -10,7 +10,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 {
     public class FeatureRepositoryTest : RepositoryAdapterFixture
     {
-        // ForecastService consumes this sequence to decide which Features a team's simulated throughput lands on.
+        // The simulation gives a Team's throughput to its Features in this order.
         private static readonly string[] LadderOrder = ["0", "1", "2", "2", "3", "", "", "abc"];
         private static readonly string[] LadderReferenceIds = ["F-3", "F-empty-a", "F-1", "F-2a", "F-2b", "F-abc", "F-empty-b", "F-0"];
         private static readonly string[] JustAtlas = ["Atlas"];

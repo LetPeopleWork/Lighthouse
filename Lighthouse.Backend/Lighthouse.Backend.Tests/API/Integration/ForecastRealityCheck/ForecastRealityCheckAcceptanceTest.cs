@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
         private TestWebApplicationFactory<Program> rootFactory = null!;
 
         /// <summary>
-        /// The host's forecast service reads this one script for the life of the host, so each scenario
+        /// The host's how-many simulation reads this one script for the life of the host, so each scenario
         /// starts by putting it back to what a new one says.
         /// </summary>
         private RealityCheckForecastScript Forecasts { get; } = new();
