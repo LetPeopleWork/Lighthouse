@@ -549,12 +549,9 @@ namespace Lighthouse.Backend.API
         {
             return this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, (portfolioOnItsConnection) =>
             {
-                var portfolio = portfolioOnItsConnection.Portfolio;
                 var targetDate = DateOnly.FromDateTime(date.Date);
 
-                return blockedHistory
-                    .BlockedItemsAt(portfolio, targetDate)
-                    .Select(reading => new WorkItemDto(reading.Item, clock, isBlocked: true, reading.BlockedSince) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, reading.Item) });
+                return itemList.BlockedOn(portfolioOnItsConnection, targetDate).Select(WorkItemDto.Of);
             });
         }
 

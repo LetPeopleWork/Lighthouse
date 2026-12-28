@@ -27,6 +27,12 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         }
 
         /// <summary>
+        /// The items blocked on the day, each blocked since what was recorded for it and as old as it is today.
+        /// </summary>
+        public IReadOnlyList<FlowItem> BlockedOn(UnitOnItsConnection unit, DateOnly day)
+            => flowItems.RowsAsRead(unit, blockedHistory.BlockedItemsAt(unit.Unit, day).Select(reading => reading with { IsBlocked = true }));
+
+        /// <summary>
         /// The items closed between two days, each with every named Cycle Time it has a value for. With a definition,
         /// the items that reached the end state of that named Cycle Time in the range instead, closed or not. Each row
         /// comes with its item, for a caller that answers more about it than a row holds.

@@ -539,12 +539,9 @@ namespace Lighthouse.Backend.API
         {
             return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, (teamOnItsConnection) =>
             {
-                var team = teamOnItsConnection.Team;
                 var targetDate = DateOnly.FromDateTime(date.Date);
 
-                return blockedHistory
-                    .BlockedItemsAt(team, targetDate)
-                    .Select(reading => new WorkItemDto((WorkItem)reading.Item, clock, isBlocked: true, reading.BlockedSince) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, reading.Item) });
+                return itemList.BlockedOn(teamOnItsConnection, targetDate).Select(WorkItemDto.Of);
             });
         }
 
