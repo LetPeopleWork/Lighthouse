@@ -8,5 +8,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl
         public static PercentileComparison Of(CycleTimePercentilesInfoDto percentiles) => new(
             [.. percentiles.Percentiles.Select(percentile => new PercentileAnswer(percentile.Percentile, percentile.Value))],
             MetricComparison.Of(percentiles.Comparison));
+
+        public static PercentileComparison Of(FeatureSizePercentilesInfoDto percentiles) => new(
+            [.. percentiles.Percentiles.Select(percentile => new PercentileAnswer(percentile.Percentile, percentile.Value))],
+            MetricComparison.Of(percentiles.Comparison));
     }
 }

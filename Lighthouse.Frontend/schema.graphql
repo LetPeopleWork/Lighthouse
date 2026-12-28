@@ -75,6 +75,43 @@ type DeleteReportPayload {
   refusal: ReportRefusal
 }
 
+type EstimateAgainstCycleTime {
+  status: EstimationStatus!
+  diagnostics: EstimationDiagnostics!
+  estimationUnit: String
+  useNonNumericEstimation: Boolean!
+  categoryValues: [String!]!
+  dataPoints: [EstimateDataPoint!]!
+  items: [FlowItem!]! @cost(weight: "10")
+}
+
+type EstimateDataPoint {
+  workItemIds: [Int!]!
+  estimationNumericValue: Float!
+  estimationDisplayValue: String!
+  cycleTime: Int!
+}
+
+type EstimationDiagnostics {
+  totalCount: Int!
+  mappedCount: Int!
+  unmappedCount: Int!
+  invalidCount: Int!
+}
+
+type FeatureEstimation {
+  featureId: Int!
+  estimationNumericValue: Float!
+  estimationDisplayValue: String!
+}
+
+type FeatureSizes {
+  items: [FlowItem!]! @cost(weight: "10")
+  hiddenCount: Int! @cost(weight: "10")
+  percentiles: [PercentileValue!]! @cost(weight: "10")
+  comparison: PercentileComparison! @cost(weight: "10")
+}
+
 type FlowEfficiency {
   isConfigured: Boolean!
   hasDataInScope: Boolean!
@@ -427,6 +464,14 @@ type ReportWindow {
   lengthDays: Int!
 }
 
+type SizeAgainstEstimate {
+  status: EstimationStatus!
+  estimationUnit: String
+  useNonNumericEstimation: Boolean!
+  categoryValues: [String!]!
+  featureEstimations: [FeatureEstimation!]!
+}
+
 type SnapshotComparison {
   count: Int!
   comparison: MetricComparison!
@@ -581,6 +626,12 @@ enum BaselineStatus {
   READY
 }
 
+enum EstimationStatus {
+  NOT_CONFIGURED
+  NO_DATA
+  READY
+}
+
 enum OutlookReasonKind {
   UNIT_HAS_NO_FORECAST
   ITEM_HAS_NO_WORK_ITEMS
@@ -714,54 +765,3 @@ directive @cost(
   | ARGUMENT_DEFINITION
   | ENUM
   | INPUT_FIELD_DEFINITION
-
-type FeatureSizes {
-  items: [FlowItem!]!
-  hiddenCount: Int!
-  percentiles: [PercentileValue!]!
-  comparison: PercentileComparison!
-}
-
-type SizeAgainstEstimate {
-  status: EstimationStatus!
-  estimationUnit: String
-  useNonNumericEstimation: Boolean!
-  categoryValues: [String!]!
-  featureEstimations: [FeatureEstimation!]!
-}
-
-type FeatureEstimation {
-  featureId: Int!
-  estimationNumericValue: Float!
-  estimationDisplayValue: String!
-}
-
-type EstimateAgainstCycleTime {
-  status: EstimationStatus!
-  diagnostics: EstimationDiagnostics!
-  estimationUnit: String
-  useNonNumericEstimation: Boolean!
-  categoryValues: [String!]!
-  dataPoints: [EstimateDataPoint!]!
-  items: [FlowItem!]!
-}
-
-type EstimationDiagnostics {
-  totalCount: Int!
-  mappedCount: Int!
-  unmappedCount: Int!
-  invalidCount: Int!
-}
-
-type EstimateDataPoint {
-  workItemIds: [Int!]!
-  estimationNumericValue: Float!
-  estimationDisplayValue: String!
-  cycleTime: Int!
-}
-
-enum EstimationStatus {
-  NOT_CONFIGURED
-  NO_DATA
-  READY
-}
