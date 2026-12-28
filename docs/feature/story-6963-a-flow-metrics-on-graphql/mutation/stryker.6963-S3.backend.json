@@ -1,0 +1,56 @@
+{
+  "allowed-slow-classes": [
+    "Tests.Acceptance.FlowMetricsOverGraphQl"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/DTO/FeatureDto.cs",
+      "**/API/DTO/FeatureListRowDto.cs",
+      "**/API/DTO/RunChartWorkItemDto.cs",
+      "**/API/DTO/WorkItemDto.cs",
+      "**/API/PortfolioMetricsController.cs",
+      "**/API/TeamMetricsController.cs",
+      "**/Models/CycleTimeDefinition.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/AgePercentileFields.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/CycleTimeFields.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/CycleTimeOutliers.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/CycleTimesOfDefinition.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/CycleTimesOfDefinitionFields.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/CycleTimesType.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/FlowItemType.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/ItemsInProgressFields.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/NamedCycleTimeAnswer.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/PercentileAnswer.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/PercentileComparison.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/PredictabilityScore.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/StateAgePercentiles.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/WithinSleAnswer.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/WithinSleFields.cs",
+      "**/Modules/FlowMetrics/Application/FlowItem.cs",
+      "**/Modules/FlowMetrics/Application/FlowItemReader.cs",
+      "**/Modules/FlowMetrics/Application/ItemListReader.cs",
+      "**/Modules/FlowMetrics/Application/UnitMetrics.cs",
+      "**/Modules/FlowMetrics/FlowMetricsModule.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Tests.Acceptance.FlowMetricsOverGraphQl|FullyQualifiedName~.CommittedGraphQlSchemaTest|FullyQualifiedName~.CycleTimeDefinitionsTest|FullyQualifiedName~.FlowItemReaderTest|FullyQualifiedName~.ItemListReaderTest|FullyQualifiedName~.ItemsPerDayReaderTest|FullyQualifiedName~.StaleWorkInProgressTest|FullyQualifiedName~.FlowItemStalenessTest|FullyQualifiedName~.FeatureDtoTest|FullyQualifiedName~.FeatureDtoStartForecastTest|FullyQualifiedName~.FeatureHasNoChildWorkItemsYetTest|FullyQualifiedName~.FeatureStartDtoTest|FullyQualifiedName~.UpperItemRowTest|FullyQualifiedName~.RunChartPayloadContractDtoTest|FullyQualifiedName~.WorkItemDtoTests|FullyQualifiedName~.FeatureListRowsUnitsBelowTest|FullyQualifiedName~.TeamMetricsControllerTest|FullyQualifiedName~.PortfolioMetricsControllerTests|FullyQualifiedName~.UnitMetricsRequestValidationTest|FullyQualifiedName~.UnitMetricsRouteHandOnTest|FullyQualifiedName~.UnitMetricsTest|FullyQualifiedName~.UnitMetricsCachesTest|FullyQualifiedName~.NamedCycleTimeAnswerTest|FullyQualifiedName~.CycleTimeAnswersFollowTheQuestionTest|FullyQualifiedName~.LevelDifferencesStayAsTheyAreTest|FullyQualifiedName~.PercentileFamiliesTest|FullyQualifiedName~.CountsAndChartsTest|FullyQualifiedName~.DailyCountsTest|FullyQualifiedName~.WorkItemAgeAsOfDateTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

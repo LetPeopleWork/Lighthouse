@@ -64,6 +64,12 @@ describe("widgetInfoMetadata", () => {
 		}
 	});
 
+	it("sends a reader of the Work Item Age percentiles to their own section of the docs", () => {
+		expect(getWidgetInfo("workItemAgePercentiles")?.learnMoreUrl).toBe(
+			`${DOCS_BASE}/flow-overview.html#work-item-age-percentiles`,
+		);
+	});
+
 	it("getWidgetInfo returns the entry for a known widget key", () => {
 		const info = getWidgetInfo("throughput");
 		expect(info).toBeDefined();

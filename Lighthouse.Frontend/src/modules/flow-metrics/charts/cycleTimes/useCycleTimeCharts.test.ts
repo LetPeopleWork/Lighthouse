@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type CycleTimeScatterPlotChart from "../../../../components/Common/Charts/CycleTimeScatterPlotChart";
 import type { IWorkItem } from "../../../../models/WorkItem";
+import { useScopeChoice } from "../../../../pages/Common/MetricsView/useCumulativeStateTimeChoices";
 import { actAndSettle } from "../../../../tests/actAndSettle";
 import { flowMetricsComeFrom } from "../../../../tests/flowMetricsFromService";
 import {
@@ -160,6 +161,15 @@ describe("The scatterplot of Cycle Times", () => {
 			items: [{ id: 1 }],
 			sle: 14,
 		});
+	});
+
+	it("draws nothing before every answer it is made of is there", async () => {
+		theServerAnswers({ getCycleTimePercentiles: never });
+
+		const { now } = await open<Shown>(scatterplot, {});
+
+		expect(now().status).toBe("loading");
+		expect(now().body).toBeFalsy();
 	});
 
 	it("opens on the default Cycle Time with outliers hidden, whatever was set when it was last open", async () => {
@@ -342,6 +352,55 @@ describe("The tile of the Cycle Time percentiles", () => {
 		expect(onDefinitionChange).not.toHaveBeenCalled();
 	});
 
+	it.each([
+		["once the reader goes back to it", null],
+		["when those of the next choice cannot be loaded", TO_RELEASE],
+	])(
+		"shows the numbers of the default Cycle Time, not those of the one chosen before, %s",
+		async (_when, next) => {
+			theServerAnswers({
+				getCycleTimePercentiles: except(
+					TO_RELEASE,
+					theServerIsGone,
+					percentilesOf,
+				),
+				getCycleTimePercentilesInfo: except(
+					TO_RELEASE,
+					theServerIsGone,
+					trendOfOne,
+				),
+			});
+			const { now, show } = await open<number | null>(tile, TO_REVIEW);
+			expect(now().trend?.metricLabel).toBe("Trend 4");
+
+			await show(next);
+
+			expect(now().body).toMatchObject({
+				props: { percentileValues: days(1) },
+			});
+			expect(now().trend?.metricLabel).toBe("Trend 1");
+		},
+	);
+
+	it("lists nothing of the range before while the chosen Cycle Time has not answered for the new one", async () => {
+		theServerAnswers({
+			getCycleTimeData: async (...asked: Asked) =>
+				asked[1].getMonth() === 0 ? itemsOf(...asked) : never(),
+		});
+		const { now, show } = await open(
+			(range: typeof january) =>
+				useCycleTimePercentilesTile(unit, range, {
+					percentilesOf: { definitionId: TO_REVIEW, onDefinitionChange },
+				}),
+			january,
+		);
+		expect(now().viewData?.items).toMatchObject([{ id: TO_REVIEW }]);
+
+		await show(february);
+
+		expect(now().viewData?.items).toEqual([]);
+	});
+
 	it("keeps the numbers on screen, but lists nothing, until the chosen Cycle Time answers", async () => {
 		theServerAnswers({
 			getCycleTimeData: except(TO_RELEASE, never, itemsOf),
@@ -428,6 +487,35 @@ describe("The tile of the Cycle Time percentiles", () => {
 		},
 	);
 
+	it("goes back to the default Cycle Time once the days change, and stays there when they change back", async () => {
+		const { now, show } = await open((range: typeof january) => {
+			const { scopeDefinitionId, chooseScope } = useScopeChoice(range.from);
+			return useCycleTimePercentilesTile(unit, range, {
+				percentilesOf: {
+					definitionId: scopeDefinitionId,
+					onDefinitionChange: chooseScope,
+				},
+			});
+		}, january);
+		const shown = () => (now().body as ReactElement<object>).props;
+		const ofDefault = { percentileValues: days(1), scopeDefinitionId: null };
+		await actAndSettle(() =>
+			(
+				now().body as ReactElement<{ onScopeChange: (id: number) => void }>
+			).props.onScopeChange(TO_REVIEW),
+		);
+		expect(shown()).toMatchObject({
+			percentileValues: days(TO_REVIEW),
+			scopeDefinitionId: TO_REVIEW,
+		});
+
+		await show(february);
+		expect(shown()).toMatchObject(ofDefault);
+
+		await show(january);
+		expect(shown()).toMatchObject(ofDefault);
+	});
+
 	it("lists every closed item when the unit no longer has the chosen Cycle Time", async () => {
 		const { now } = await open(tile, 9);
 
@@ -448,6 +536,22 @@ describe("The tile of the Cycle Time percentiles", () => {
 		});
 	});
 });
+
+it.each([
+	["percentiles", () => useCycleTimePercentilesTile(unit, january)],
+	["scatterplot", () => useCycleTimeScatterplotWithChoices(unit, january)],
+])(
+	"The %s are rated green when every item kept to the expectation",
+	async (_chart, chart) => {
+		theServerAnswers({
+			getCycleTimeData: async () => [{ id: 1, cycleTime: 3 }],
+		});
+
+		const { now } = await open(chart, undefined);
+
+		expect(now().header?.ragStatus).toBe("green");
+	},
+);
 
 describe("The tile of the share within the expectation", () => {
 	const tile = () => useWithinSleTile(unit, january);

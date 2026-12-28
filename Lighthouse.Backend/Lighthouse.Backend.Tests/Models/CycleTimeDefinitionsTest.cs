@@ -30,6 +30,15 @@ namespace Lighthouse.Backend.Tests.Models
                 Is.EqualTo(new List<string> { "7:Held:Backlog>Done", "8:New:Backlog>Done", "9:Unknown:Backlog>Done" }));
         }
 
+        [TestCase(1, 1)]
+        [TestCase(0, null)]
+        [TestCase(-1, null)]
+        [TestCase(null, null)]
+        public void NumberAskedFor_OnlyANumberADefinitionCanHave_AsksForOne(int? asked, int? expected)
+        {
+            Assert.That(CycleTimeDefinition.NumberAskedFor(asked), Is.EqualTo(expected));
+        }
+
         private static TakingAnswer Taking(SettingsOwnerDtoBase settings, IReadOnlyCollection<CycleTimeDefinition>? held = null)
         {
             try

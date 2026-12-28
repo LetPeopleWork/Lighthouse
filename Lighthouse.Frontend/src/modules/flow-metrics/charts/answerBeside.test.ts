@@ -108,4 +108,28 @@ describe("What a tile shows beside the number it waits for", () => {
 			expect(besideOf(result.current)).toBeUndefined();
 		},
 	);
+
+	it("stays the older one while the tile itself is on its way, dimmed with it", async () => {
+		let answers = true;
+		const whileItAnswers = <V>(answer: V) =>
+			answers ? Promise.resolve(answer) : new Promise<never>(() => {});
+		flowMetricsComeFrom({
+			getInProgressItems: () => whileItAnswers([]),
+			getWipOverviewInfo: () => whileItAnswers(comparison),
+		});
+		const { result, rerender } = renderHook(
+			(range: DayRange) => useWipTile(leafUnit, range),
+			{ wrapper: surroundings(), initialProps: january },
+		);
+		await actAndSettle(() => {});
+
+		answers = false;
+		await actAndSettle(() => rerender(february));
+
+		expect(result.current).toMatchObject({
+			status: "loading",
+			hasContentToDim: true,
+			trend: { metricLabel: "Before" },
+		});
+	});
 });
