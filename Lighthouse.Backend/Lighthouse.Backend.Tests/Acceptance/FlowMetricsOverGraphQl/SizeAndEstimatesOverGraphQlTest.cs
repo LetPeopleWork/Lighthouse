@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Http;
@@ -45,13 +46,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
         private const string Percentiles = "percentiles { percentile value }";
 
         private const string SizeFields =
-            $"featureSizes {{ items {{ {ItemFields} }} hiddenCount {Percentiles} comparison {{ {Percentiles} comparison {{ direction metricLabel currentLabel currentValue previousLabel previousValue percentageDelta detailRows {{ label currentValue previousValue }} }} }} }}";
+            $"featureSizes {{ items {{ {ItemFields} {ForecastFields} }} hiddenCount {Percentiles} comparison {{ {Percentiles} comparison {{ direction metricLabel currentLabel currentValue previousLabel previousValue percentageDelta detailRows {{ label currentValue previousValue }} }} }} }}";
 
         private const string SizeAgainstEstimateFields =
             "sizeAgainstEstimate { status estimationUnit useNonNumericEstimation categoryValues featureEstimations { featureId estimationNumericValue estimationDisplayValue } }";
 
         private const string EstimateAgainstCycleTimeFields =
-            $"estimateAgainstCycleTime {{ status diagnostics {{ totalCount mappedCount unmappedCount invalidCount }} estimationUnit useNonNumericEstimation categoryValues dataPoints {{ workItemIds estimationNumericValue estimationDisplayValue cycleTime }} items {{ {ItemFields} }} }}";
+            $"estimateAgainstCycleTime {{ status diagnostics {{ totalCount mappedCount unmappedCount invalidCount }} estimationUnit useNonNumericEstimation categoryValues dataPoints {{ workItemIds estimationNumericValue estimationDisplayValue cycleTime }} items {{ {ItemFields} {ForecastFields} }} }}";
 
         [TestCase(1, LeafUnitNumber, "2026-09-21", "2026-09-30")]
         [TestCase(2, UpperUnitNumber, "2026-09-21", "2026-09-30")]
@@ -228,14 +229,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             {
                 var leafUnit = await GivenALeafUnitWithItems(number);
                 await GivenFiveFeaturesWorkedOn(leafUnit);
+                await GivenAForecast(FirstFeature + 1, number);
                 return leafUnit;
             }
 
             var upperUnit = await GivenAnUpperUnitWithItems(level, number);
+            var place = (level * 10000) + (number * 10);
+            await GivenAForecast(place + 4, 900 + number);
             await Seed(context =>
             {
                 var worksOnThem = context.Teams.Single(stored => stored.Id == 900 + number);
-                var place = (level * 10000) + (number * 10);
                 foreach (var (item, items) in new[] { (place + 3, 11), (place + 5, 2) })
                 {
                     context.Features.Single(feature => feature.Id == item).AddOrUpdateWorkForTeam(worksOnThem, 0, items);
@@ -243,6 +246,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             });
             return upperUnit;
         }
+
+        /// <summary>The open Feature is forecast to be done in ten days.</summary>
+        private Task GivenAForecast(int featureId, int leafUnitId)
+            => Seed(context => context.Set<WhenForecast>().Add(new WhenForecast(new Dictionary<int, int> { [10] = 100 })
+            {
+                FeatureId = featureId,
+                TeamId = leafUnitId,
+                NumberOfItems = 3,
+                HasSufficientData = true,
+                CreationTime = At(30),
+            }));
 
         private async Task GivenFiveFeaturesWorkedOn(UnitId leafUnit)
         {
@@ -498,6 +512,28 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             ["estimate"] = item.Estimate is { } estimate ? new JsonObject { ["value"] = estimate.Value, ["displayValue"] = estimate.DisplayValue, ["unit"] = estimate.Unit } : null,
             ["size"] = (item as FeatureDto)?.Size,
             ["owningUnitName"] = (item as FeatureDto)?.OwningTeam,
+            ["forecasts"] = item is FeatureDto feature ? Forecasts(feature) : null,
+        };
+
+        private static JsonObject Forecasts(FeatureDto feature) => new()
+        {
+            ["dates"] = new JsonArray([.. feature.Forecasts.Select(date => new JsonObject
+            {
+                ["percentile"] = date.Probability,
+                ["expectedDate"] = Instant(date.ExpectedDate),
+                ["beyondHorizon"] = date.BeyondHorizon,
+                ["horizonYears"] = date.HorizonYears,
+                ["filterApplied"] = date.FilterApplied,
+                ["excludedSummary"] = date.ExcludedSummary,
+            })]),
+            ["unitsWithoutForecast"] = Texts(feature.TeamsWithoutForecast),
+            ["outlookReasons"] = new JsonArray([.. feature.OutlookReasons.Select(reason => new JsonObject
+            {
+                ["kind"] = reason.Kind switch { "TeamHasNoForecast" => "UNIT_HAS_NO_FORECAST", "ItemHasNoWorkItems" => "ITEM_HAS_NO_WORK_ITEMS", _ => "ITEM_HAS_NO_CHILDREN" },
+                ["count"] = reason.Count,
+                ["names"] = Texts(reason.Names),
+                ["level"] = reason.Level,
+            })]),
         };
 
         private static string? DayText(DateOnly? day) => day?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);

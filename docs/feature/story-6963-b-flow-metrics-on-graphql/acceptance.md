@@ -1290,6 +1290,96 @@ None.
 
 None.
 
+##### Covers
+
+P1
+
+```text
+Open the list behind the size chart of an upper unit and turn on Forecasted Completion
+```
+
+```text
+The row of a Feature shows its forecast
+```
+
+```text
+The column the list offers stays filled
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/SizeAndEstimatesOutsideTheTab\.test\.tsx
+
+offers the forecast of a Feature of an upper unit in the list behind the size chart
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Open the list behind a point of the Feature size behaviour chart of an upper unit and turn on Forecasted Completion
+```
+
+```text
+The row of a Feature shows its forecast
+```
+
+```text
+The column the list offers stays filled
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/ProcessBehaviourOutsideTheTab\.test\.tsx
+
+offers the forecast of a Feature of an upper unit in the list behind a point
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A reader opens the list of blocked items of an upper unit
+```
+
+```text
+The column Blocked since is shown and no size column
+```
+
+```text
+The reader sees how long each item has been blocked
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/blockedItemsRead\.test\.tsx
+
+are listed with since when they are blocked\, and without a size
+
+None.
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

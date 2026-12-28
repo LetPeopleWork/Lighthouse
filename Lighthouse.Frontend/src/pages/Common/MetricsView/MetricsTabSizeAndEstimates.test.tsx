@@ -135,7 +135,7 @@ vi.mock("./DashboardHeader", () => ({
 					{label}
 				</button>
 			))}
-			{(["flow-overview", "portfolio"] as const).map((key) => (
+			{(["flow-overview", "flow-metrics", "portfolio"] as const).map((key) => (
 				<button type="button" key={key} onClick={() => onSelectCategory(key)}>
 					{`Open ${key}`}
 				</button>
@@ -462,7 +462,7 @@ describe("The charts of size and estimates on the Metrics tab", () => {
 				"cycleTimes",
 			]) {
 				expect(
-					asked(name).filter((choices) => !("definitionId" in choices)),
+					asked(name).filter((choices) => choices.definitionId === undefined),
 					name,
 				).toContainEqual(expect.objectContaining(range));
 			}

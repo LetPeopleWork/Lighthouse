@@ -24,7 +24,45 @@
             "workItemAge": 0,
             "estimate": null,
             "size": 3,
-            "owningUnitName": ""
+            "owningUnitName": "",
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
           },
           {
             "id": 501,
@@ -47,7 +85,45 @@
             "workItemAge": 17,
             "estimate": null,
             "size": 2,
-            "owningUnitName": ""
+            "owningUnitName": "",
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-12T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-12T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-12T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-12T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
           },
           {
             "id": 502,
@@ -70,7 +146,45 @@
             "workItemAge": 0,
             "estimate": null,
             "size": 5,
-            "owningUnitName": ""
+            "owningUnitName": "",
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
           }
         ],
         "hiddenCount": 2,
@@ -200,7 +314,8 @@
               "unit": "Points"
             },
             "size": null,
-            "owningUnitName": null
+            "owningUnitName": null,
+            "forecasts": null
           },
           {
             "id": 10073,
@@ -227,7 +342,8 @@
               "unit": "Points"
             },
             "size": null,
-            "owningUnitName": null
+            "owningUnitName": null,
+            "forecasts": null
           }
         ]
       },
@@ -423,7 +539,45 @@
               "unit": "Points"
             },
             "size": 5,
-            "owningUnitName": "Payments"
+            "owningUnitName": "Payments",
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
           },
           {
             "id": 20122,
@@ -450,7 +604,45 @@
               "unit": "Points"
             },
             "size": 6,
-            "owningUnitName": ""
+            "owningUnitName": "",
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
           },
           {
             "id": 20123,
@@ -477,7 +669,45 @@
               "unit": "Points"
             },
             "size": 11,
-            "owningUnitName": ""
+            "owningUnitName": "",
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
           },
           {
             "id": 20124,
@@ -504,7 +734,52 @@
               "unit": "Points"
             },
             "size": 0,
-            "owningUnitName": ""
+            "owningUnitName": "",
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-12T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-12T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-12T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-12T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": [
+                {
+                  "kind": "ITEM_HAS_NO_WORK_ITEMS",
+                  "count": 1,
+                  "names": [],
+                  "level": 2
+                }
+              ]
+            }
           }
         ],
         "hiddenCount": 0,
@@ -656,7 +931,45 @@
               "unit": "Points"
             },
             "size": 5,
-            "owningUnitName": "Payments"
+            "owningUnitName": "Payments",
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
           },
           {
             "id": 20123,
@@ -683,7 +996,45 @@
               "unit": "Points"
             },
             "size": 11,
-            "owningUnitName": ""
+            "owningUnitName": "",
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
           }
         ]
       },
@@ -997,7 +1348,7 @@
             "dates": [
               {
                 "percentile": 50,
-                "expectedDate": "2026-10-02T00:00:00Z",
+                "expectedDate": "2026-10-12T00:00:00Z",
                 "beyondHorizon": false,
                 "horizonYears": 5,
                 "filterApplied": false,
@@ -1005,7 +1356,7 @@
               },
               {
                 "percentile": 70,
-                "expectedDate": "2026-10-02T00:00:00Z",
+                "expectedDate": "2026-10-12T00:00:00Z",
                 "beyondHorizon": false,
                 "horizonYears": 5,
                 "filterApplied": false,
@@ -1013,7 +1364,7 @@
               },
               {
                 "percentile": 85,
-                "expectedDate": "2026-10-02T00:00:00Z",
+                "expectedDate": "2026-10-12T00:00:00Z",
                 "beyondHorizon": false,
                 "horizonYears": 5,
                 "filterApplied": false,
@@ -1021,7 +1372,7 @@
               },
               {
                 "percentile": 95,
-                "expectedDate": "2026-10-02T00:00:00Z",
+                "expectedDate": "2026-10-12T00:00:00Z",
                 "beyondHorizon": false,
                 "horizonYears": 5,
                 "filterApplied": false,

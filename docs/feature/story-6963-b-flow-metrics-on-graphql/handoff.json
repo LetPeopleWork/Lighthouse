@@ -573,6 +573,45 @@
 "expected": "F477",
 "stimulus": "F476",
 "user_result": "F478"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "offers the forecast of a Feature of an upper unit in the list behind the size chart",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/SizeAndEstimatesOutsideTheTab.test.tsx"
+},
+"expected": "F480",
+"stimulus": "F479",
+"user_result": "F481"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "offers the forecast of a Feature of an upper unit in the list behind a point",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx"
+},
+"expected": "F480",
+"stimulus": "F482",
+"user_result": "F481"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "are listed with since when they are blocked, and without a size",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/blockedItemsRead.test.tsx"
+},
+"expected": "F484",
+"stimulus": "F483",
+"user_result": "F485"
 }
 ]
 },
@@ -580,7 +619,7 @@
 "C": 1,
 "D": 4,
 "E": 17,
-"F": 478,
+"F": 485,
 "K": 6,
 "L": 2,
 "P": 11,
@@ -3143,7 +3182,14 @@
 "F476": "Leave the size chart's category, choose another range there and come back while the answer is slow",
 "F477": "The chart is loading with the earlier picture dimmed until the new answer arrives, then shows the new sizes",
 "F478": "An earlier range never passes for the chosen one after coming back",
+"F479": "Open the list behind the size chart of an upper unit and turn on Forecasted Completion",
 "F48": "an empty range",
+"F480": "The row of a Feature shows its forecast",
+"F481": "The column the list offers stays filled",
+"F482": "Open the list behind a point of the Feature size behaviour chart of an upper unit and turn on Forecasted Completion",
+"F483": "A reader opens the list of blocked items of an upper unit",
+"F484": "The column Blocked since is shown and no size column",
+"F485": "The reader sees how long each item has been blocked",
 "F49": "Every chart choice can be answered by one query per chart that holds all its reads.",
 "F5": "Over GraphQL a range whose start is after its end is refused as an invalid request, and so is a question for the time in one state that names no state. No numbers are returned",
 "F50": "Lists asked only on opening and answers shared between charts need separate keys.",

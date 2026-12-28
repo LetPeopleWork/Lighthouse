@@ -1,6 +1,7 @@
 import { ThemeProvider } from "@mui/material/styles";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { InternalAxiosRequestConfig } from "axios";
 import type { ComponentType } from "react";
 import { MemoryRouter } from "react-router";
@@ -18,6 +19,7 @@ import {
 	type Question,
 	questionIn,
 } from "../../tests/timeAndBlockedServer";
+import { turnColumn } from "../../tests/WorkItemsDialogTestKit";
 import { lightTheme } from "../../utils/theme/appThemes";
 import sample from "./samples/size-and-estimates-answers.json";
 
@@ -414,6 +416,31 @@ describe("The charts of size and estimates outside the Metrics tab", () => {
 			).toBeNull();
 		},
 	);
+
+	it("offers the forecast of a Feature of an upper unit in the list behind the size chart", async () => {
+		const user = userEvent.setup();
+		theServerAnswers();
+		openTheCharts(UPPER_UNIT, ["FeatureSizeChart"]);
+		await says("FeatureSizeChart", "left-out", "0");
+		const feature = sample.upperUnit.flowMetrics.featureSizes.items.find(
+			({ name }) => name === "Pay by card",
+		);
+		const expected = new Date(feature?.forecasts.dates[0].expectedDate ?? "");
+
+		await user.click(
+			theChart("FeatureSizeChart").getByTestId("widget-view-data-featureSize"),
+		);
+		await screen.findByRole("dialog");
+		await turnColumn(user, "forecasts", true);
+
+		const row = within(screen.getByRole("dialog"))
+			.getByText("Pay by card")
+			.closest<HTMLElement>("[role='row']") as HTMLElement;
+		expect(
+			within(row).getByTestId("feature-forecast-cell"),
+			"WHAT: the list behind the size chart holds no forecast for a Feature. WHY: the reader can turn the column on and would find it empty. HOW: ask for the forecasts of the items.",
+		).toHaveTextContent(expected.toLocaleDateString());
+	});
 
 	it("dims the earlier chart under a spinner while a new range is on its way, then shows its answer", async () => {
 		theServerAnswers();
