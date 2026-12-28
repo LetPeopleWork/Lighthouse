@@ -204,6 +204,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
                 services.AddScoped<IItemForecastReader>(_ => ForecastsArrangedForTheFeatures.AnsweringFrom(() => [item]));
                 services.AddSingleton(log.Object);
                 services.AddScoped<IWriteBackTriggerService, WriteBackTriggerService>();
+                services.AddScoped<WriteBackValueCalculator>();
 
                 services.AddScoped(_ => Mock.Of<IWorkTrackingConnectorFactory>(factory => factory.GetWorkTrackingConnector(It.IsAny<WorkTrackingSystems>()) == connector));
                 services.AddScoped(_ => Mock.Of<IDeliveryForecastBlockRenderer>(renderer => renderer.Render(It.IsAny<DeliveryForecastBlock>()) == RenderedForecast));

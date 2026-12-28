@@ -28,6 +28,7 @@ namespace Lighthouse.Backend.Modules.Forecasting
             serviceCollection.AddScoped<ForecastingAnswersToFlowMetrics>();
             serviceCollection.AddScoped<IWriteBackService, WriteBackService>();
             serviceCollection.AddScoped<IWriteBackTriggerService, WriteBackTriggerService>();
+            serviceCollection.AddScoped<WriteBackValueCalculator>();
             // One instance for the whole application: it is how the update queue tells the collector in a
             // scope which refresh round that scope is working for, and the queue itself lives that long.
             serviceCollection.AddSingleton<WriteBackRoundContext>();

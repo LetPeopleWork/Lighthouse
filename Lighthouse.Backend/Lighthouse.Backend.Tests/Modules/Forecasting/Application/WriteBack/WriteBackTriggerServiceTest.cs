@@ -957,11 +957,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             return new WriteBackTriggerService(
                 licenseServiceMock.Object,
                 workItemRepositoryMock.Object,
-                blackoutPeriodServiceMock.Object,
-                new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(FixedInstant, zone),
                 sleRiskMock.Object,
                 forecastsTheReaderIsShown,
-                loggerMock.Object);
+                loggerMock.Object,
+                new WriteBackValueCalculator(
+                    blackoutPeriodServiceMock.Object,
+                    new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(FixedInstant, zone)));
         }
 
         private static Team CreateTeamWithWorkItems()

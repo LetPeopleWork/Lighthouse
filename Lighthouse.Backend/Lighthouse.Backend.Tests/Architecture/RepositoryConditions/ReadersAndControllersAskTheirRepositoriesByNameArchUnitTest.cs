@@ -9,7 +9,7 @@ using static Lighthouse.Backend.Tests.Architecture.RepositoryConditions.Reposito
 namespace Lighthouse.Backend.Tests.Architecture.RepositoryConditions
 {
     /// <summary>
-    /// The refinement list, the write-back trigger, the connection health check and the feature, team metrics and
+    /// The refinement list, the write-back trigger, the write-back value calculator, the connection health check and the feature, team metrics and
     /// portfolio metrics controllers read through reads their repositories name, such as the work items of a team
     /// or the health verdict of a connection. None of them hands a repository a condition to run, so each query on
     /// a table has one owner: the repository of that table.
@@ -21,6 +21,7 @@ namespace Lighthouse.Backend.Tests.Architecture.RepositoryConditions
         [
             typeof(RefinementList).FullName!,
             typeof(WriteBackTriggerService).FullName!,
+            typeof(WriteBackValueCalculator).FullName!,
             typeof(ConnectionHealthQuery).FullName!,
             typeof(ConnectionHealthCheck).FullName!,
             typeof(StaleConnectionHealthPass).FullName!,
