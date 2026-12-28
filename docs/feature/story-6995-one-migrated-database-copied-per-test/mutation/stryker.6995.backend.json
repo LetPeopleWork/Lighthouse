@@ -1,0 +1,15 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": ["**/Modules/OrganisationSetup/Domain/DataFreshness.cs"],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "FullyQualifiedName~.AppSettingsControllerDataFreshnessTest|FullyQualifiedName~.LevelFreshnessServiceTest|FullyQualifiedName~.LevelFreshnessSeederTest|FullyQualifiedName~.AppSettingStoreTest|FullyQualifiedName~.OrganisationStructureTest|FullyQualifiedName~.OrganisationStructureAddAnywhereTest|FullyQualifiedName~.UnitUpdaterTest|FullyQualifiedName~.OneFreshnessValueTest",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
