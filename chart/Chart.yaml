@@ -61,9 +61,12 @@ type: application
 #         minutes to start, so a slow database upgrade can finish. An existing install needs the one
 #         kubectl patch the Kubernetes docs give before its first upgrade to this chart. No chart
 #         values changed.
-version: 0.1.27
+# 0.1.28: track the v26.12.28.6 release. Lighthouse ships no TLS certificate any more, which changes
+#         nothing here: the Ingress provides HTTPS. Backups are verified before a restore, and one
+#         made by an earlier release asks for a confirmation. No chart values changed.
+version: 0.1.28
 # appVersion — the default Lighthouse image tag the chart ships (mirrors values.image.tag).
-appVersion: "26.12.23.1"
+appVersion: "26.12.28.6"
 home: https://docs.lighthouse.letpeople.work
 sources:
   - https://github.com/LetPeopleWork/Lighthouse
