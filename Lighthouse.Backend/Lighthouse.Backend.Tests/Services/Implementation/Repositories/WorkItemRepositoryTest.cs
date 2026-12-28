@@ -161,6 +161,24 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             }
         }
 
+        [Test]
+        public async Task ItemsOfLeafUnitWithIds_ReadsNeitherAnotherUnitsItemNorOneNotAskedFor()
+        {
+            var platform = ATeam("Platform");
+            var asked = new WorkItem(AnItem("WI-1", string.Empty), platform);
+            var notAsked = new WorkItem(AnItem("WI-2", string.Empty), platform);
+            var ofAnotherUnit = new WorkItem(AnItem("WI-3", string.Empty), ATeam("Checkout"));
+            var writer = CreateSubject();
+            writer.Add(asked);
+            writer.Add(notAsked);
+            writer.Add(ofAnotherUnit);
+            await writer.Save();
+
+            var read = CreateSubject().ItemsOfLeafUnitWithIds(platform.Id, [asked.Id, ofAnotherUnit.Id]);
+
+            Assert.That(read.Select(item => item.ReferenceId).Single(), Is.EqualTo("WI-1"));
+        }
+
         private static Team ATeam(string name)
         {
             var connection = new WorkTrackingSystemConnection { Name = name, WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
