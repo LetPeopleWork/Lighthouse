@@ -96,6 +96,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "IRefinementSettingsStore",
                 "IRefinementViewQuery",
                 "ISizingLogCommands",
+                "ISizingLogQuery",
                 "NeedRange",
                 "ReadySource",
                 "RefinementCadenceCalendar",
@@ -117,6 +118,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "SizingLog",
                 "SizingLogCommands",
                 "SizingLogLine",
+                "SizingLogQuery",
                 "SizingOutcome",
                 "SizingRefusal",
                 "SizingVote",
@@ -165,6 +167,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.Refinement.Application.RefinementViewQuery -> Lighthouse.Backend.Services.Interfaces.Repositories.ISizingLogRepository",
             "Lighthouse.Backend.Modules.Refinement.Application.SizingLogCommands -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
             "Lighthouse.Backend.Modules.Refinement.Application.SizingLogCommands -> Lighthouse.Backend.Services.Interfaces.Repositories.ISizingLogRepository",
+            "Lighthouse.Backend.Modules.Refinement.Application.SizingLogQuery -> Lighthouse.Backend.Services.Interfaces.Repositories.ISizingLogRepository",
             "Lighthouse.Backend.Modules.Refinement.Application.SleYardstickResolver -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
         ];
 

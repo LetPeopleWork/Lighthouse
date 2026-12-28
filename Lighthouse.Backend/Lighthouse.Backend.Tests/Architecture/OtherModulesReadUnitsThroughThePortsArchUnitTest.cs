@@ -28,6 +28,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             typeof(UpperUnitReportMetricSeries),
             typeof(RefinementViewQuery),
             typeof(SizingLogCommands),
+            typeof(SizingLogQuery),
             typeof(DeliveryForecastPublishingHandler),
             typeof(UpdateTaskNaming),
             typeof(DemoDataService),

@@ -88,3 +88,15 @@ did not change between the runs and keep their first result.
 **Compile errors, never tested by the run:** five of them are the check that a load without a top level unit asks for no level. `DemoUnitsTest` has a row for
 it, shown to fail by hand. The others change code that cannot compile: a method or block without its body, a list method with another result, a turned
 pattern and a new entry without its fields.
+
+## B5: the refinement view
+
+One run on 2026-12-28 at `d7e391b97` with `stryker.6380-b5.backend.json` (7 test classes without a web host, 4 min 25 s).
+
+| File | Caught | Ignored |
+|---|---|---|
+| `RefinementViewQuery.cs` | 8 of 8 | 2 |
+| `SizingLogQuery.cs` | 10 of 10 | 1 |
+| **All** | **18 of 18 (100 %)** | **3** |
+
+One gap was found by reading the code before the run and closed with a row: a unit that refines and gets no connection has no view.

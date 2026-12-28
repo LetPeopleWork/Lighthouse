@@ -28,10 +28,6 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
 
         private static readonly string[] BothWorkItems = ["GR-1", "GR-2"];
 
-        private static readonly string[] OnlyGr1 = ["GR-1"];
-
-        private static readonly bool[] OnlyMosLatestCommentIsOpen = [false, true, false, false];
-
         private static readonly string[] Nobody = [];
 
         private static readonly string[] OnlyAna = ["Ana Lima"];
@@ -54,6 +50,8 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         private List<WorkItem> workItems;
         private Mock<ISizingLogRepository> sizingLogMock;
         private RefinementViewQuery subject;
+
+        private SizingLogQuery logQuery;
 
         private Lighthouse.Backend.Tests.TestDoubles.RefinementSettingsHeldInMemory refinementSettings = new();
 
@@ -83,12 +81,15 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             var blackoutPeriodService = Mock.Of<IBlackoutPeriodService>(service =>
                 service.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()) == new List<BlackoutPeriod>());
 
+            var voterIdentityResolver = new VoterIdentityResolver(Mock.Of<IAuthModeResolver>(resolver => resolver.Resolve() == new RuntimeAuthStatus { Mode = AuthMode.Disabled }), Mock.Of<IHttpContextAccessor>());
+            var refinementList = new RefinementList(workItemRepositoryMock.Object, refinementSettings);
+            logQuery = new SizingLogQuery(unitReaderMock.Object, refinementSettings, refinementList, sizingLogMock.Object, voterIdentityResolver);
+
             subject = new RefinementViewQuery(
-                unitReaderMock.Object,
-                new RefinementList(workItemRepositoryMock.Object, refinementSettings),
+                refinementList,
                 new SleYardstickResolver(unitMetricsMock.Object, LeafCapacityFromTheTeam.OfNoTeam, clockMock.Object),
                 sizingLogMock.Object,
-                new VoterIdentityResolver(Mock.Of<IAuthModeResolver>(resolver => resolver.Resolve() == new RuntimeAuthStatus { Mode = AuthMode.Disabled }), Mock.Of<IHttpContextAccessor>()),
+                voterIdentityResolver,
                 new StageRuleMatcher(
                     new RuleEvaluator<WorkItem>(),
                     new WorkItemFieldProvider(),
@@ -153,6 +154,16 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         }
 
         [Test]
+        public void AUnitThatRefinesAndIsHandedNoConnectionHasNoView()
+        {
+            GivenTheTeamRefinesGr1();
+
+            var view = subject.ForTeam(unitReaderMock.Object.FindTeam(TeamId)!, null, null);
+
+            Assert.That(view, Is.Null);
+        }
+
+        [Test]
         public void EachRowCarriesItsOwnVotesAndARowNobodyVotedOnCarriesNone()
         {
             const string jonasBrowserKey = "jonas-browser-keeps-this-voter-key";
@@ -210,78 +221,6 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             }
         }
 
-        [Test]
-        public void TheLogOfAWorkItemReadsOldestFirstAndMarksOnlyTheReadersOwnEntries()
-        {
-            const string anaBrowserKey = "ana-browser-keeps-this-voter-key-x";
-            var anaKey = SizingLogEntry.SelfDeclaredVoterKeyOf(anaBrowserKey);
-            GivenTheTeamRefinesGr1();
-            var recordedWithoutAKind = new DateTime(2026, 10, 3, 9, 15, 0, DateTimeKind.Unspecified);
-            sizingLogMock
-                .Setup(log => log.ReadForTeam(TeamId, It.Is<IReadOnlyCollection<string>>(references => references.SequenceEqual(OnlyGr1))))
-                .Returns(
-                [
-                    VoteOn("GR-1", 3, anaKey, SizingAnswer.YesBut, "only if the export moves out"),
-                    VoteOn("GR-1", 1, "self:jonas", SizingAnswer.Yes),
-                    CommentOn("GR-1", 2, "self:mo", "Which API version?", recordedWithoutAKind),
-                ]);
-
-            var log = subject.LogOf(TeamId, "GR-1", anaBrowserKey);
-
-            Assert.That(log?.Entries, Is.EqualTo(new[]
-            {
-                new SizingLogLine(SizingEntryKind.Vote, SizingAnswer.Yes, null, "self:jonas", SizingChannel.Web, VotedAt, false, false),
-                new SizingLogLine(SizingEntryKind.Comment, null, "Which API version?", "self:mo", SizingChannel.Cli, DateTime.SpecifyKind(recordedWithoutAKind, DateTimeKind.Utc), false, true),
-                new SizingLogLine(SizingEntryKind.Vote, SizingAnswer.YesBut, "only if the export moves out", anaKey, SizingChannel.Web, VotedAt, true, false),
-            }));
-        }
-
-        [Test]
-        public void TheLogSaysWhenEachEntryWasRecordedAsAUtcInstant()
-        {
-            GivenTheTeamRefinesGr1();
-            sizingLogMock
-                .Setup(log => log.ReadForTeam(TeamId, It.IsAny<IReadOnlyCollection<string>>()))
-                .Returns([CommentOn("GR-1", 1, "self:mo", "Why?", new DateTime(2026, 10, 3, 9, 15, 0, DateTimeKind.Unspecified))]);
-
-            var log = subject.LogOf(TeamId, "GR-1", null);
-
-            Assert.That(log?.Entries.Select(entry => entry.RecordedAt.Kind), Has.All.EqualTo(DateTimeKind.Utc));
-        }
-
-        [Test]
-        public void WithoutAReaderKeyNoEntryIsTheReaders()
-        {
-            GivenTheTeamRefinesGr1();
-            sizingLogMock
-                .Setup(log => log.ReadForTeam(TeamId, It.IsAny<IReadOnlyCollection<string>>()))
-                .Returns([VoteOn("GR-1", 1, "self:jonas", SizingAnswer.Yes)]);
-
-            var log = subject.LogOf(TeamId, "GR-1", null);
-
-            Assert.That(log?.Entries.Select(entry => entry.IsMine), Has.All.False);
-        }
-
-        [Test]
-        public void OnlyTheAskersLatestCommentIsMarkedAsTheOpenQuestionUntilTheyVote()
-        {
-            GivenTheTeamRefinesGr1();
-            var askedAt = new DateTime(2026, 10, 3, 9, 15, 0, DateTimeKind.Utc);
-            sizingLogMock
-                .Setup(log => log.ReadForTeam(TeamId, It.IsAny<IReadOnlyCollection<string>>()))
-                .Returns(
-                [
-                    CommentOn("GR-1", 1, "self:mo", "Which API version?", askedAt),
-                    CommentOn("GR-1", 2, "self:mo", "And which client?", askedAt),
-                    CommentOn("GR-1", 3, "self:jonas", "Is the export in scope?", askedAt),
-                    VoteOn("GR-1", 4, "self:jonas", SizingAnswer.Yes),
-                ]);
-
-            var log = subject.LogOf(TeamId, "GR-1", null);
-
-            Assert.That(log?.Entries.Select(entry => entry.IsOpenQuestion), Is.EqualTo(OnlyMosLatestCommentIsOpen));
-        }
-
         [TestCaseSource(nameof(LogsWithVoters))]
         public void TheLogNamesWhoCurrentlyVotesEachAnswerAndAgreesWithTheRowsSplit(SizingLogEntry[] entries, string[] yes, string[] yesBut, string[] no)
         {
@@ -290,7 +229,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                 .Setup(log => log.ReadForTeam(TeamId, It.IsAny<IReadOnlyCollection<string>>()))
                 .Returns(entries);
 
-            var voters = subject.LogOf(TeamId, "GR-1", null)!.Voters;
+            var voters = logQuery.LogOf(TeamId, "GR-1", null)!.Voters;
             var split = subject.ForTeam(unitReaderMock.Object.FindTeam(TeamId)!, new WorkTrackingSystemConnection(), null)!.WorkItems.Single().Votes.Split;
 
             using (Assert.EnterMultipleScope())
@@ -344,46 +283,6 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             VoterDisplayName = displayName,
             RecordedAt = VotedAt,
             Channel = SizingChannel.Web,
-            YardstickSource = YardstickSource.CycleTimeFallback,
-        };
-
-        [TestCase("GR-2")]
-        [TestCase("GR-999")]
-        public void AWorkItemOutsideTheTeamsRefinementHasNoLog(string workItem)
-        {
-            GivenTheTeamRefinesGr1();
-            workItems.Add(new WorkItem { TeamId = TeamId, ReferenceId = "GR-2", State = "Implementation", Order = "2" });
-
-            var log = subject.LogOf(TeamId, workItem, null);
-
-            Assert.That(log, Is.Null);
-        }
-
-        [Test]
-        public void AnUnknownTeamOrOneThatDoesNotRefineHasNoLog()
-        {
-            var unknown = subject.LogOf(TeamId, "GR-1", null);
-            GivenTheTeam(new Team { Id = TeamId });
-            var notRefining = subject.LogOf(TeamId, "GR-1", null);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(unknown, Is.Null);
-                Assert.That(notRefining, Is.Null);
-            }
-        }
-
-        private static SizingLogEntry CommentOn(string workItemReference, int id, string voterKey, string comment, DateTime recordedAt) => new()
-        {
-            Id = id,
-            TeamId = TeamId,
-            WorkItemReferenceId = workItemReference,
-            Kind = SizingEntryKind.Comment,
-            Comment = comment,
-            VoterKey = voterKey,
-            VoterDisplayName = voterKey,
-            RecordedAt = recordedAt,
-            Channel = SizingChannel.Cli,
             YardstickSource = YardstickSource.CycleTimeFallback,
         };
 

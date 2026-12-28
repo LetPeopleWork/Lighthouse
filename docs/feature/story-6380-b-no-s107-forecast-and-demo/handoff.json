@@ -189,12 +189,49 @@
 "stimulus": "F330",
 "user_result": "F332"
 }
+],
+"S5": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F337",
+"test": "TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+"expected": "F335",
+"stimulus": "F334",
+"user_result": "F336"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F158",
+"L3/F159"
+],
+"still_passes_if": "F341",
+"test": "The_log_of_a_Work_Item_that_is_not_in_refinement_is_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Refinement/RefinementWithoutSignInWireContractTest.Log.cs"
+},
+"expected": "F339",
+"stimulus": "F338",
+"user_result": "F340"
+}
 ]
 },
 "counters": {
 "D": 13,
 "E": 10,
-"F": 368,
+"F": 372,
 "K": 12,
 "L": 7,
 "P": 5,
@@ -1527,12 +1564,13 @@
 "decisions": [
 "F146",
 "F147",
-"F148",
-"F149",
-"F150",
-"F244",
-"F245",
-"F284"
+"F344",
+"F345",
+"F347",
+"F350",
+"F369",
+"F371",
+"F372"
 ],
 "laws": [
 {
@@ -1678,8 +1716,13 @@
 },
 {
 "change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Refinement/RefinementAcceptanceTest.cs",
+"reason": "F346"
+},
+{
+"change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Refinement/RefinementPortGivens.cs",
-"reason": "F283"
+"reason": "F370"
 }
 ],
 "verification": [
@@ -1825,10 +1868,7 @@
 "F145": "IsListed stays behind in RefinementViewQuery and SizingLogQuery answers from the sizing log alone: the item outside the list gets a log, and The_log_of_a_Work_Item_that_is_not_in_refinement_is_not_found fails.",
 "F146": "RefinementViewQuery : IRefinementViewQuery (same file, scoped) keeps ForTeam, Refines, RowFor and LogsOn.",
 "F147": "SizingLogQuery : ISizingLogQuery (same folder, scoped) takes LogOf, IsListed and LineFor. The interface has LogOf with the signature of today; the records SizingLog and SizingLogLine move with it into ISizingLogQuery.cs, namespace unchanged. VoterNames stays with the view, which uses it too.",
-"F148": "Callers. RefinementController takes both ports, 4 parameters: the view for the tab, ISizingLogQuery for the log action. RefinementVotesController and APIHelpers ask for the view only and stay as they are. Registration: RefinementModule adds AddScoped<ISizingLogQuery, SizingLogQuery>().",
-"F149": "Trap, an item that is not on the unit's list: held by SizingLogQuery, whose LogOf asks IsListed before it reads the log. Proven by AWorkItemOutsideTheTeamsRefinementHasNoLog and AnUnknownTeamOrOneThatDoesNotRefineHasNoLog in RefinementViewQueryTest, and by the wire contract row The_log_of_a_Work_Item_that_is_not_in_refinement_is_not_found, a file this slice does not touch. No test is missing.",
 "F15": "B1: deciding which mappings write back and working out the value of a field are two classes",
-"F150": "Unit tests. RefinementViewQueryTest keeps its name. Its log rows move after the split is green, in a commit of their own, to SizingLogQueryTest. The law rests on the wire contract file, so it is not proven only by a file the slice changes.",
 "F154": "Keeps the view and its port.",
 "F155": "SizingLogCommands writes the log. A read does not belong in the class that carries out the votes.",
 "F156": "RefinementViewQuery.cs holds one type. IRefinementViewQuery.cs holds the records of its answer; those of the log leave with their port as part of the split, and the ones of the view stay with the view.",
@@ -1919,8 +1959,6 @@
 "F240": "Forbidding pattern: StrayLooseImplementation names WriteBackValueCalculator too.",
 "F241": "The exact list of what lives in the WriteBack namespace: gains WriteBackValueCalculator.",
 "F242": "Its self-check counts the names on the list: one more; the word eight changes with it.",
-"F244": "Lists. RefinementMembership must equal the code: a file entry for SizingLogQuery.cs, a port file ISizingLogQuery.cs with its three types, which leave the entry of the old port file. RefinementModuleBoundariesArchUnitTest: both types in the layer map, and the edge to ISizingLogRepository also for SizingLogQuery, same target as today. The rule about reading units through the ports names SizingLogQuery. RefinementUnitTestsBesideTheModuleArchUnitTest lists SizingLogQueryTest; its number and the word in its name and texts change from thirteen to fourteen, which adds a file to a complete list and loosens nothing. RefinementModuleArchUnitTest finds the read path by its namespace, without the commands, so its two rules against writing on a read cover SizingLogQuery without a change. The made-up names in RefinementMembershipArchUnitTest and in the Tracker integration rules stay.",
-"F245": "Slow tests, the rest of that class. To a new unit test RefinementControllerTest: a unit that does not exist is not found; no row carries an age or a category, read from the serialized RefinementViewDto. Deleted: a caller without a role, because Somebody_without_a_role_on_the_Team_can_neither_open_the_tab_nor_vote in Slice15VotesWithAnAccountTest asks for the same tab. Three hundred items: the order moves to the port. The limit of two seconds is not copied, because Three_hundred_Work_Items_in_refinement_still_answer_with_a_verdict_within_two_seconds in Slice05NeedAndVerdictTest already proves it at the port, without a host, for a warm read of three hundred items (Slice05NeedAndVerdictSpecifications.cs, line 129); that test stays as it is, so nothing is lost. The log rows of Slice12CommentsTest already run at the port. A row is deleted only after a deliberate break shows that the named test fails.",
 "F246": "Lists, continued. DependencySingleDecisionArchUnitTest: the forbidding rule names every successor, and the rule that the forecast must ask for the waits names ForecastInputGatherer. ThroughputIsAValueOfItsOwnArchUnitTest: the how-many rules point to HowManySimulation and IHowManySimulation. The rules that forbid IForecastService (dependency seam, item outlook, Forecasting and Flow metrics outbound) forbid IHowManySimulation as well. Searched and not needed: ContextContractsStringsTheMoveRenames is a list of old and new names of an earlier move; the made-up types in the Tracker integration, Refinement and Forecasting rules only prove a rule about a namespace; the read-only rule of the forecast simulation reads the whole Forecasting namespace, so it covers the new classes.",
 "F25": "Writing values back to the tracker writes the same fields with the same values as before, and writes nothing that was not written before.",
 "F250": "New support test DemoDataLoadsInItsOrderTest: loads twice at the port on SQLite, writes down the calls to IUnitStore, IDemoLevels, IConnectionStore, IDeliveryRepository and ISizingLogRepository through recording wrappers, and compares with the order: the upper units go, then the leaf units, then IDemoLevels.KeepOnlyTheTeamsAndTheLevelRightAboveThem, then the connections, and only then is anything added. It registers every class of the namespace Platform.DemoData found by reflection, so it names no class of the split and stays valid after it. Deliberate breaks, each makes it fail: clear after the units; keep the levels before the units are removed.",
@@ -1949,8 +1987,6 @@
 "F277": "A comment that named a removed test is corrected.",
 "F278": "Slow tests, Slice01WriteBackCollectionTest. To OneRefreshWritesBackOnceTest, on ServicePortHarness with AddForecasting, the real collector and WriteBackService and a faked connector: reaches the tracker once; not written again by the next execution; Azure DevOps through the same seam; a refused write never updates the local copy; a flush that throws leaves the round finished; a refresh of a leaf unit takes part; a moved forecast is still written. Deleted: nothing changed never reaches the tracker (WriteBackServiceTest, NothingChanged_NeverReachesTheConnector). The row about the refused write is kept at the port, because storing by item instead of by item and field failed only this row. The next inbound sync overrides is not moved, because its assertion read what the test itself had written; its two real halves are proven by WorkItemBaseTest.Update_OverwritesAStoredAdditionalFieldValueWithWhatTheTrackerReports (new) and WriteBackServiceTest.WriteFieldsToWorkItems_TheTrackerAcceptedTheWrite_StoresTheWrittenValueLocally. Both port classes share their set-up in RefreshesThatWriteBack, without a web host.",
 "F28": "Only the failures that are provoked are seen; a failure inside a real tracker's answer, or another kind of failure, is not.",
-"F283": "The shared set-up of the port scenarios; changes only if a moved row needs an input it does not have.",
-"F284": "Slow tests, Slice02RefinementListTest. To RefinementListAtThePortTest, on the base RefinementAtThePortTest with its set-up RefinementPortGivens; a further set-up file beside the port test is part of this slice if a row needs one: backlog order; what each row names; a mapped state name; another case; an empty list; a unit nobody set up; items of another unit; a state taken out of Doing; opening changes nothing. Deleted: equal ranks by id and numeric ranks (RefinementListTest).",
 "F285": "Unit tests. WriteBackTriggerServiceTest gains ResolveForecastWriteBack_PercentileSource_WritesTheDayOfThatPercentile with four rows, one for each percentile source that had no test: the 70 and 95 percent dates of the end and of the start.",
 "F286": "The forecast service is taken off the list of files that silence the rule about too many constructor parameters, and the production files are read.",
 "F287": "Exactly the listed files silence the rule. Before the split the check fails and names the forecast service; after it no forecast class silences the rule.",
@@ -2004,10 +2040,23 @@
 "F331": "No file outside the list silences the rule; before the split the check fails and names the demo data loading service.",
 "F332": "Maintainers find each step of loading demo data in a part of its own, with no silenced rule.",
 "F333": "The parameters are bundled into one object to get under the limit; review checks the declared constructors.",
+"F334": "The file of the refinement view is taken off the list of files allowed to silence the rule on too many constructor parameters, and the production files are read.",
+"F335": "No file outside the list silences the rule, and the list is never longer than before.",
+"F336": "The refinement view and the log of one item are each built from a short list of parts.",
+"F337": "the parameters are bundled into one object to get under the limit",
+"F338": "A voter opens the log of an item of the unit that is in another state and so is not on the refinement list, after the log of a listed item has opened.",
+"F339": "The log of the listed item opens; the log of the other item is not found.",
 "F34": "Values that depend on the current day or on generated ids can only be compared relative to these; a scenario that is not loaded is not seen.",
+"F340": "The log still answers nothing for an item that is not on the unit's list.",
+"F341": "a unit that does not refine gets an empty log; the existing test AnUnknownTeamOrOneThatDoesNotRefineHasNoLog is the evidence that refuses it",
 "F342": "Wires the handlers itself, so it registers DemoBlockedHistory, which the handler now takes.",
 "F343": "Declares the role of the pattern in ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest, which now covers FlowMetrics.Application.",
+"F344": "Callers. RefinementController takes both ports, 4 parameters: the view for the tab, ISizingLogQuery for the log action. It gets a narrow suppression of S6960, which reads the two ports as two jobs: the view and the log of one item are one resource under one route and one permission, and the GraphQL rework changes the controllers anyway (maintainer, 2026-12-28, D10, for the reason of M5). It does not touch S107. RefinementVotesController and APIHelpers ask for the view only and stay as they are. Registration: RefinementModule adds AddScoped<ISizingLogQuery, SizingLogQuery>().",
+"F345": "Lists. RefinementMembership must equal the code: a file entry for SizingLogQuery.cs, a port file ISizingLogQuery.cs with its three types, which leave the entry of the old port file. RefinementModuleBoundariesArchUnitTest: both types in the layer map, and the edge to ISizingLogRepository also for SizingLogQuery, same target as today, so the listed edges go from six to seven, because both classes read the sizing log. ADR-270 gives the numbers: seven edges, and 43 types in Application (it said 40, and it was 41 before the split). The rule about reading units through the ports names SizingLogQuery and keeps RefinementViewQuery: the view reads no units through the port any more, and the rule still forbids it to read them through a repository. RefinementUnitTestsBesideTheModuleArchUnitTest lists SizingLogQueryTest; its number and the word in its name and texts change from thirteen to fourteen with the commit that moves the tests, not with the split, which adds a file to a complete list and loosens nothing. RefinementModuleArchUnitTest finds the read path by its namespace, without the commands, so its two rules against writing on a read cover SizingLogQuery without a change. The made-up names in RefinementMembershipArchUnitTest and in the Tracker integration rules stay.",
+"F346": "The shared base class loses two helpers that only the moved rows called.",
+"F347": "Trap, an item that is not on the unit's list: held by SizingLogQuery, whose LogOf asks IsListed before it reads the log. Proven by AWorkItemOutsideTheTeamsRefinementHasNoLog and AnUnknownTeamOrOneThatDoesNotRefineHasNoLog in SizingLogQueryTest, where they moved from RefinementViewQueryTest, and by the wire contract row The_log_of_a_Work_Item_that_is_not_in_refinement_is_not_found, a file this slice does not touch. No test is missing.",
 "F35": "Loading demo data removes the same things first as before.",
+"F350": "Slow tests, the rest of that class. To a new unit test RefinementControllerTest: a unit that does not exist is not found; no row carries an age or a category, read from the serialized RefinementViewDto. Deleted: a caller without a role, because Somebody_without_a_role_on_the_Team_can_neither_open_the_tab_nor_vote in Slice15VotesWithAnAccountTest asks for the same tab. The limit of two seconds on three hundred items is not copied, because Three_hundred_Work_Items_in_refinement_still_answer_with_a_verdict_within_two_seconds in Slice05NeedAndVerdictTest already proves it at the port, without a host, for a warm read of three hundred items (Slice05NeedAndVerdictSpecifications.cs, line 129); that test stays as it is, so nothing is lost. The log rows of Slice12CommentsTest already run at the port. A row is deleted only after a deliberate break shows that the named test fails.",
 "F36": "Only what existed before the load in the exercised starting state can be seen to be removed or kept; the order of removal is not seen from outside.",
 "F360": "The made-up history of the demo delivery, day by day; a gap the mutation run found.",
 "F361": "The units each scenario brings; a gap the mutation run found.",
@@ -2018,7 +2067,11 @@
 "F366": "Slow test, DemoDataStateEnteredSeamIntegrationTest (2 rows). Its subject is the refresh of work items over the demo files, not DemoDataService. Both rows stay in their file and move onto ServicePortHarness: the entered state of items in progress, with the blocked and the stale one; and the pace band of the last Doing state against the Cycle Time. File and class keep their name, so WorkItemsUnitTestPlacementTest is unchanged. The test holds its own set-up; no shared file was needed.",
 "F367": "Unit tests. The mutation run showed three gaps older than the split, closed by three new classes in Platform/DemoData: DemoDeliveriesTest (the stored history of the demo delivery on five of its days), DemoScenariosTest (the units of each scenario on every level, and whether it needs Premium) and DemoUnitsTest (a new unit is saved with its capacity, its refinement settings or its default size guess, and a load without a top-level unit asks for no level). Expected values are plain numbers, not the formula again.",
 "F368": "Pinned draws. One test in ForecastServiceTest and two in HowManySimulationTest read a forecast of a fixed dataset with fresh random draws, and one missed its range by chance in the fast tests of this slice. They use pinned draws now; ranges and seed stay, and only test code changes. The fast tests are not repeated for this slice (maintainer, 2026-12-28, D11), an exception to D6 for S4 only.",
+"F369": "Unit tests. RefinementViewQueryTest keeps its name. Its log rows move after the split is green, in a commit of their own, to SizingLogQueryTest. One stays: TheLogNamesWhoCurrentlyVotesEachAnswerAndAgreesWithTheRowsSplit (three cases) compares the voters in the log with the split of the row, so it needs both classes. One row is new there: AUnitThatRefinesAndIsHandedNoConnectionHasNoView. The law rests on the wire contract file, so it is not proven only by a file the slice changes.",
 "F37": "The refinement view of a unit shows the same as before.",
+"F370": "The set-up steps of the moved refinement list rows; the guard over the port tests lets no port class set up a unit itself.",
+"F371": "Slow tests, Slice02RefinementListTest. Of its fifteen rows on a web host ten are read at the port, two ask the controller directly and three are deleted; its two files are gone. To RefinementListAtThePortTest, on the base RefinementAtThePortTest with its set-up RefinementPortGivens, which gains AUnitWithAStateMapping, TheUnitSavesItsRefinementStates and RefinementStatesStoredFor, because PortGivensGuardTest lets a port class set up a unit only through it: backlog order; what each row names; a mapped state name; another case; an empty list; a unit nobody set up; items of another unit; a state taken out of Doing; opening changes nothing; three hundred items in backlog order. Deleted: equal ranks by id and numeric ranks (RefinementListTest).",
+"F372": "Fast tests. They are not repeated for this slice (maintainer, 2026-12-28, D12), an exception to D6 for S5 only. On 03b90f9b8 18147 of 18148 passed; the one failure was PortGivensGuardTest, because RefinementListAtThePortTest set up its unit itself. The fix changes tests only, the classes concerned run again, and the full dotnet test before the push covers the rest.",
 "F38": "Only the units, settings and users exercised are seen; other combinations of votes, stages and rights are not.",
 "F39": "The log of one item shows the same as before, and still answers nothing for an item that is not on the unit's list.",
 "F4": "A forecast for the same data gives the same dates, numbers and probabilities as before, and it is worked out again in the same cases as before",

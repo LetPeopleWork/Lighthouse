@@ -13,7 +13,9 @@ namespace Lighthouse.Backend.API
     [Route("api/latest/teams/{teamId:int}/refinement")]
     [ApiController]
     [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
-    public class RefinementController(IUnitReader units, IConnectionReader connections, IRefinementViewQuery refinementViewQuery) : ControllerBase
+#pragma warning disable S6960 // The view and the log of one item are one resource under one route and one permission; the rule reads the two ports as two jobs.
+    public class RefinementController(IUnitReader units, IConnectionReader connections, IRefinementViewQuery refinementViewQuery, ISizingLogQuery sizingLogQuery) : ControllerBase
+#pragma warning restore S6960
     {
         public const string VoterKeyHeader = "X-Lighthouse-Voter-Key";
 
@@ -32,7 +34,7 @@ namespace Lighthouse.Backend.API
         [HttpGet("work-items/{workItemReference}/log")]
         public ActionResult<SizingLogDto> GetLog(int teamId, string workItemReference, [FromHeader(Name = VoterKeyHeader)] string? voterKey)
         {
-            var log = refinementViewQuery.LogOf(teamId, WorkItemRouteReference.From(workItemReference), voterKey);
+            var log = sizingLogQuery.LogOf(teamId, WorkItemRouteReference.From(workItemReference), voterKey);
             if (log is null)
             {
                 return NotFound();

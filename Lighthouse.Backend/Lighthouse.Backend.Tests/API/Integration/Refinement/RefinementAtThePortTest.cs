@@ -224,7 +224,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
         protected SizingLogDto TheLogAsSeenBy(PortVoter reader, int teamId, string workItem)
         {
             using var scope = harness.NewScope();
-            var log = scope.ServiceProvider.GetRequiredService<IRefinementViewQuery>().LogOf(teamId, WorkItemRouteReference.From(workItem), reader.BrowserKey)
+            var log = scope.ServiceProvider.GetRequiredService<ISizingLogQuery>().LogOf(teamId, WorkItemRouteReference.From(workItem), reader.BrowserKey)
                 ?? throw new InvalidOperationException($"{workItem} has no log on Team {teamId}: no such Team, or it is not in refinement");
             return new SizingLogDto(log);
         }
@@ -315,6 +315,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             services.AddScoped<IRefinementCalendar, RefinementCalendar>();
             services.AddScoped<RefinementNeedCalculator>();
             services.AddScoped<IRefinementViewQuery, RefinementViewQuery>();
+            services.AddScoped<ISizingLogQuery, SizingLogQuery>();
             Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery, Lighthouse.Backend.Tests.TestDoubles.StructureNotBuilt>(services);
             services.AddScoped<IUnitReader, UnitReader>();
             services.AddScoped<ISizingLogCommands, SizingLogCommands>();
