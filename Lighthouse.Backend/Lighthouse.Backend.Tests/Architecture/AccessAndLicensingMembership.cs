@@ -23,7 +23,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "CurrentUserProfileStatus",
             "EmbedHandshakeOutcome",
             "EmbedSessionTokenRedemption",
-            "FeatureReadability",
             "GroupClaimParser",
             "GroupRuleUniquenessPolicy",
             "LastSystemAdminPolicy",
@@ -62,6 +61,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         public static IReadOnlyList<string> AccessContracts { get; } =
         [
             "ChecksAccessItselfAttribute",
+            "FeatureReadability",
             "IAuthModeResolver",
             "IRbacAdministrationService",
             "IUnitsOpenToReaderQuery",

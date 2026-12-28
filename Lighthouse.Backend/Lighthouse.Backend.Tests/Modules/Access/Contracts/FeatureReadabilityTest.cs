@@ -1,7 +1,7 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.Access.Domain;
+using Lighthouse.Backend.Modules.Access.Contracts;
 
-namespace Lighthouse.Backend.Tests.Modules.Access.Domain
+namespace Lighthouse.Backend.Tests.Modules.Access.Contracts
 {
     [TestFixture]
     public class FeatureReadabilityTest

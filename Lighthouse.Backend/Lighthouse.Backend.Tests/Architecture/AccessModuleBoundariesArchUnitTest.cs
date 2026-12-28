@@ -103,7 +103,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         // The outside types, besides the API and the composition root, that reach Access's Domain. The list only shrinks.
         private static readonly string[] OtherOutsideTypesReachingTheDomain =
         [
-            "Lighthouse.Backend.Services.Implementation.FeatureListService",
         ];
 
         // The outside types, besides the API and the composition root, that reach Access's Application. Each of them
