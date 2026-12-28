@@ -5,6 +5,7 @@ using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -365,12 +366,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
         {
             using var scope = TheHarness.NewScope();
             var openToReader = OpenToTheReader.EveryUnitOf(scope.ServiceProvider);
+            var sizes = ActivatorUtilities.CreateInstance<FeatureSizeReader>(scope.ServiceProvider, openToReader);
             var context = new ControllerContext { HttpContext = new DefaultHttpContext() };
             var (number, start, end) = (unit.Number, from.ToDateTime(TimeOnly.MinValue), to.ToDateTime(TimeOnly.MinValue));
 
             if (unit.Level.IsUpper)
             {
-                var upper = ActivatorUtilities.CreateInstance<PortfolioMetricsController>(scope.ServiceProvider, openToReader);
+                var upper = ActivatorUtilities.CreateInstance<PortfolioMetricsController>(scope.ServiceProvider, openToReader, sizes);
                 upper.ControllerContext = context;
                 var features = Shown(await upper.GetAllFeaturesForSizeChart(number, start, end)).ToList();
                 return Answers(
@@ -383,7 +385,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
                     [.. Shown(await upper.GetCycleTimeData(number, start, end))]);
             }
 
-            var sizeController = ActivatorUtilities.CreateInstance<TeamFeatureSizeMetricsController>(scope.ServiceProvider, openToReader);
+            var sizeController = ActivatorUtilities.CreateInstance<TeamFeatureSizeMetricsController>(scope.ServiceProvider, sizes);
             sizeController.ControllerContext = context;
             var leaf = ActivatorUtilities.CreateInstance<TeamMetricsController>(scope.ServiceProvider, openToReader);
             leaf.ControllerContext = context;

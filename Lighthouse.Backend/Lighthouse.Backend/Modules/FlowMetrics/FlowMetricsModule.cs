@@ -82,6 +82,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
                 .AddType<ItemsPerDayType>()
                 .AddType<FlowItemType>()
                 .AddType<ProcessBehaviourType>()
+                .AddType<FeatureSizesType>()
                 .AddObjectType<FlowItemEstimate>(estimate => estimate.Name("ItemEstimate"))
                 .AddTypeExtension<UnitFlowMetricsField>()
                 .AddTypeExtension<ThroughputFields>()
@@ -99,6 +100,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
                 .AddTypeExtension<TimePerStateFields>()
                 .AddTypeExtension<FlowEfficiencyFields>()
                 .AddTypeExtension<BlockedFields>()
-                .AddTypeExtension<BlockedItemsFields>();
+                .AddTypeExtension<BlockedItemsFields>()
+                .AddTypeExtension<FeatureSizeFields>()
+                .AddTypeExtension<FeatureSizesFields>()
+                .AddTypeExtension<EstimationFields>()
+                .AddTypeExtension<EstimateItemsFields>();
     }
 }
