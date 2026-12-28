@@ -156,13 +156,2606 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Paradigm</h2>
 
-<p>None.</p>
+<p>object_oriented</p>
 
 <h2>Shared records</h2>
 
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Part B repeats the part A pattern unchanged: GraphQL fields by type extension in Modules/FlowMetrics/Adapters/GraphQl, each with [Cost(10)] and [SafeToCompress]; calculations stay in IUnitMetrics, IUnitSizeMetrics, IWorkOnFeatures, ISleRisk, IBlockedHistoryQuery; rows come from ItemListReader/FlowItemReader, which REST and GraphQL both use. In the web app one reads/&lt;name&gt;Read.ts per question, a use&lt;Chart&gt; hook per chart under charts/, a row in dashboard/movedWidgets.ts, retryOnMount and refetchOnMount false. Rules D1-D11 and X1-X21 of the Story stay.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>D2</h4>
+
+<pre><code>tests/flowMetricsFromService.ts answers moved reads for the older tab tests. The acceptance designer extends it in each slice; it is no slice support, so its bytes are not frozen. S3 removes it.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>D3</h4>
+
+<pre><code>Checkers: no formal model (read-only answers, no new state, order or concurrency). Types: C# records and enums plus the committed schema and generated TypeScript types. Property testing: not used; the domains are the existing calculations, unchanged, so example comparisons of GraphQL against REST on one seeded unit per level falsify the laws.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>D4</h4>
+
+<pre><code>Every new test of part B answers GraphQL with its own fake and samples and imports none of HeldMetricsService, flowMetricsFromService, the metrics services of MockApiServiceProvider or a metrics service, so S3 can delete them without touching a part B oracle.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>No change for the reader on any level. Read-only: no mutation, permission, migration, usage event or new dependency edge; Flow metrics uses Access Contracts only and never Forecasting. openapi/v1.json changes only in S3. No new S107 suppression; split a class instead. No new name says Team or Portfolio. Inputs are validated as REST validates them: start after end and a blank state are invalid-request; list sizes and name lengths have no bound, as today.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>K2</h4>
+
+<pre><code>Nothing changes for the user (maintainer, 2026-12-26)
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>K3</h4>
+
+<pre><code>Charts stand alone: each brings its own query, loading look and failure look (maintainer, 2026-12-26)
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>K4</h4>
+
+<pre><code>A chart that moved has no switch back to REST. Its REST addresses stay until all modules have moved (maintainer, 2026-12-26)
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>K5</h4>
+
+<pre><code>The rules of the design, D1 to D11 in feature-delta.md of the Story, are accepted (maintainer, 2026-12-26)
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>K6</h4>
+
+<pre><code>A value of an earlier range stays hidden beside a current number (maintainer, 2026-12-28)
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h3>Reuse</h3>
+
 <p>None.</p>
 
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>schema.graphql</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Adds fields only.
+</code></pre>
+
+<p>schema.graphql</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/metricRead.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>New reads name new fields; existing documents stay valid.
+</code></pre>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<pre><code>Schema answer of a unit for one range or day, and the refusal code
+</code></pre>
+
+<p>GraphQL response</p>
+
+<pre><code>how often the server calculated or read the database
+</code></pre>
+
+<pre><code>What a chart shows and which queries it posts
+</code></pre>
+
+<p>rendered DOM and captured requests</p>
+
+<pre><code>answers that render alike
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>GraphQL answer against REST answer</p>
+
+<pre><code>Same numbers, same item ids in the same order where REST orders them, same null or empty; field names and date spelling may differ.
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>FlowMetricsOfRange.Of</p>
+
+<p>(UnitId, DateOnly from, DateOnly to) -&gt; FlowMetricsOfRange or invalid-request</p>
+
+<h3>Laws</h3>
+
+<h4>L1</h4>
+
+<pre><code>For one unit, range and choice a new GraphQL answer equals the REST answer field by field.
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Adapter</p>
+
+<p>FlowMetrics.Adapters.GraphQl</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>a leaf unit
+</code></pre>
+
+<pre><code>an upper unit
+</code></pre>
+
+<pre><code>a range with no items
+</code></pre>
+
+<pre><code>The calculations are unchanged; the cases are the levels and the empty range.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L2</h4>
+
+<pre><code>A metric a level does not have answers null; a range with nothing in it answers an empty list.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>FlowMetrics.Adapters.GraphQl</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>each level-only field on the other level
+</code></pre>
+
+<pre><code>an empty range
+</code></pre>
+
+<pre><code>The calculations are unchanged; the cases are the levels and the empty range.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<pre><code>Every chart choice can be answered by one query per chart that holds all its reads.
+</code></pre>
+
+<pre><code>Lists asked only on opening and answers shared between charts need separate keys.
+</code></pre>
+
+<pre><code>Opening the time-in-state dialog would ask the bar chart data again.
+</code></pre>
+
+<h3>Claims</h3>
+
+<p>None.</p>
+
+<h3>States</h3>
+
+<p>Excluded</p>
+
+<pre><code>A flowMetrics value whose start is after its end
+</code></pre>
+
+<p>FlowMetricsOfRange</p>
+
+<p>Admitted</p>
+
+<pre><code>A chart waiting, loaded, or failed on its own, with the previous answer only dimmed under a spinner
+</code></pre>
+
+<p>useMetricRead</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<pre><code>reading the moved metrics
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>[UnitRead] refuses before existence; FlowMetricsOfRange.Of refuses an inverted range; a blank state is refused at the field.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>every new read
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Admitted unit and range reach an existing calculation through MeasuredUnits.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>every new read
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Query.unit -&gt; flowMetrics / flowMetricsOn / Unit field -&gt; read -&gt; hook -&gt; widget on the Metrics tab and outside it.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>reads
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>Indeterminate</p>
+
+<pre><code>Not applicable: one bounded request and response, no waiting protocol.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Bypass</p>
+
+<pre><code>A new Unit or FlowMetrics field added without [SafeToCompress] or [UnitRead]
+</code></pre>
+
+<pre><code>No numbers for a unit one may not read; no secret compressed
+</code></pre>
+
+<pre><code>an unmarked answer is sent uncompressed
+</code></pre>
+
+<pre><code>an unguarded Unit field
+</code></pre>
+
+<pre><code>AccessModuleBoundariesArchUnitTest lists guarded Unit fields
+</code></pre>
+
+<p>crafter</p>
+
+<h3>Architectural tests</h3>
+
+<h4>T1</h4>
+
+<pre><code>Flow metrics keeps its allowed edges and layout with the new fields
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsApplicationOutboundArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~FlowMetrics&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h3>Contract tests</h3>
+
+<h4>T2</h4>
+
+<pre><code>The committed schema file matches the server schema the generated types are built from
+</code></pre>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/metricRead.ts</p>
+
+<pre><code>O1
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~CommittedGraphQlSchemaTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
 <h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/TimePerStateFields.cs</p>
+
+<p>Create</p>
+
+<pre><code>time per state, time in a state and candidates, with their types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FlowEfficiencyFields.cs</p>
+
+<p>Create</p>
+
+<pre><code>flow efficiency of the range
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/BlockedFields.cs</p>
+
+<p>Create</p>
+
+<pre><code>blocked counts of a range and blocked items of a day
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ItemListReader.cs</p>
+
+<p>Extend</p>
+
+<pre><code>rows of the blocked items of one day
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>register the new schema types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>takes blocked rows from ItemListReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>takes blocked rows from ItemListReader
+</code></pre>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Extend</p>
+
+<pre><code>new fields
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/timePerStateRead.ts</p>
+
+<p>Create</p>
+
+<pre><code>time per state, drill-down and candidates
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/flowEfficiencyRead.ts</p>
+
+<p>Create</p>
+
+<pre><code>flow efficiency
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/blockedRead.ts</p>
+
+<p>Create</p>
+
+<pre><code>blocked counts and blocked items of a day
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/timePerState/useTimePerStateChart.tsx</p>
+
+<p>Create</p>
+
+<pre><code>chart, drill-down and choices stand alone
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/flowEfficiency/useFlowEfficiencyTile.tsx</p>
+
+<p>Create</p>
+
+<pre><code>tile stands alone
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/blocked/useBlockedCharts.tsx</p>
+
+<p>Create</p>
+
+<pre><code>tile and history stand alone
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/chartUnit.ts</p>
+
+<p>Extend</p>
+
+<pre><code>wait states and state mappings
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/movedWidgets.ts</p>
+
+<p>Extend</p>
+
+<pre><code>four widgets move
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.ts</p>
+
+<p>Extend</p>
+
+<pre><code>drops their reads
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/BlockedItemsOverTimeChart.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>takes a loader for the clicked day
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>drops choice and drill-down state
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetNodes.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>moved widgets no longer drawn here
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/categoryMetadata.ts</p>
+
+<p>Extend</p>
+
+<pre><code>drops their fetch keys
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~TimeAndBlockedOverGraphQlTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+pnpm --dir Lighthouse.Frontend test TimeAndBlocked
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/TimeAndBlockedOutsideTheTab.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Ask a leaf and an upper unit over GraphQL for time per state (also with chosen items and a named Cycle Time), time in one state, candidates, flow efficiency, blocked counts and blocked items of a day; render the four charts with only a unit and a range and on the Metrics tab.
+</code></pre>
+
+<pre><code>Numbers and rows equal REST; blank state or inverted range is invalid-request; no access is refused without numbers; lists and drill-down are asked only when opened; a failed chart leaves the others.
+</code></pre>
+
+<pre><code>A differing number or row, a REST request from a moved chart, a drill-down query before opening, or the previous choice shown as current.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<p>P10</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Move the blocked-row construction of both controllers into ItemListReader so the GraphQL field calls it.
+</code></pre>
+
+<pre><code>REST blockedItemsAtDate answers
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/BlockedItems</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~BlockedItems&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>FlowMetrics.timePerState(itemIds, definitionId): states {state, workflowOrder, totalDays, completedContributionDays, ongoingContributionDays, itemCount, completedItemCount, ongoingItemCount, meanDays, medianDays nullable}, from IUnitMetrics.CumulativeStateTime, arguments passed as REST passes them. A state name stays a string.
+</code></pre>
+
+<pre><code>FlowMetrics.timeInState(state: String!, itemIds): {state, items {workItemId, referenceId, title, type, state, stateCategory, url nullable, daysContributed}} from CumulativeStateTimeItems; blank state is invalid-request. Own row type, not FlowItem: the dialog shows exactly these today. Asked only when a bar is opened. FlowMetrics.timePerStateCandidates {workItemId, referenceId, title, workItemType} is asked only when the picker is opened.
+</code></pre>
+
+<pre><code>FlowMetrics.flowEfficiency {isConfigured, hasDataInScope, efficiencyPercent, totalDoingDays, waitDays} from IUnitMetrics.FlowEfficiency. FlowMetrics.blockedCounts [{recordedAt: LocalDate!, blockedCount}] from IBlockedHistoryQuery.CountHistory; the web read asks it from the day before the range start, as today, so the trend finds its baseline.
+</code></pre>
+
+<pre><code>FlowMetricsOnDay.blockedItems: [FlowItem!]! from IBlockedHistoryQuery.BlockedItemsAt with isBlocked true, the reading blockedSince and the estimate, no staleness, rows built by ItemListReader (moved out of both controllers first). One read keyed by day serves the tile, the history footer (range end) and a clicked bar (that day, asked on click).
+</code></pre>
+
+<pre><code>Charts that move: blockedOverview, blockedCountHistory, stateTimeCumulative, flowEfficiency. Item selection, named Cycle Time choice, drill-down and picker state belong to the state-time hook; wait states, state mappings and named Cycle Times come in through ChartUnit. A new choice keeps the drawn chart dimmed under a spinner and never presents the earlier choice as current (what narrowsAChartAlreadyDrawn does today). BlockedItemsOverTimeChart takes a loader instead of the metrics service.
+</code></pre>
+
+<pre><code>Gone with S1: fetch keys blockedItems, blockedCountHistory, flowEfficiency, cumulativeStateTime, cumulativeStateTimeSelection, cumulativeStateTimeScope; their REST calls in useMetricsData, useStateDrillDown, useCumulativeStateTimeChoices and BlockedItemsOverTimeChart; narrowsAChartAlreadyDrawn. First commits, behaviour unchanged: move blocked rows into ItemListReader; move the drill-down and choice hooks into the module.
+</code></pre>
+
+<pre><code>Slow tests: the BlockedItems classes Slice08BlockedDrilldown, Slice01RuleBasedBlocked, Slice03HistoricPortfolioBlockedCount, Slice04PortfolioBlockedDrillThrough, Slice04BlockedStaleness, Slice02BlockedDuration, Slice03BlockedTrend move to the application-service port, one class per step, rows about answers only; recording rows stay. BaseMetricsView.cumulativeStateTimeDialog.test.tsx and the rows of the four widgets in BaseMetricsView(.loading).test.tsx and useMetricsData.test.ts move to the hooks .test.ts.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>CycleTimeFields</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/TimePerStateFields.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>time per state, time in a state and candidates, with their types; follows Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/CycleTimeFields.cs
+</code></pre>
+
+<p>CycleTimeFields</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FlowEfficiencyFields.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>flow efficiency of the range; follows Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/CycleTimeFields.cs
+</code></pre>
+
+<p>CycleTimeFields</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/BlockedFields.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>blocked counts of a range and blocked items of a day; follows Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/CycleTimeFields.cs
+</code></pre>
+
+<p>ItemListReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ItemListReader.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>rows of the blocked items of one day
+</code></pre>
+
+<p>FlowMetricsModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>register the new schema types
+</code></pre>
+
+<p>TeamMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:30</p>
+
+<p>Extend</p>
+
+<pre><code>takes blocked rows from ItemListReader
+</code></pre>
+
+<p>PortfolioMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:29</p>
+
+<p>Extend</p>
+
+<pre><code>takes blocked rows from ItemListReader
+</code></pre>
+
+<p>FlowMetrics</p>
+
+<p>Lighthouse.Frontend/schema.graphql:113</p>
+
+<p>Extend</p>
+
+<pre><code>new fields
+</code></pre>
+
+<p>useMetricRead</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/timePerStateRead.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>time per state, drill-down and candidates; follows Lighthouse.Frontend/src/modules/flow-metrics/reads/useMetricRead.ts
+</code></pre>
+
+<p>useMetricRead</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/flowEfficiencyRead.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>flow efficiency; follows Lighthouse.Frontend/src/modules/flow-metrics/reads/useMetricRead.ts
+</code></pre>
+
+<p>useMetricRead</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/blockedRead.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>blocked counts and blocked items of a day; follows Lighthouse.Frontend/src/modules/flow-metrics/reads/useMetricRead.ts
+</code></pre>
+
+<p>useStateDrillDown</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/timePerState/useTimePerStateChart.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>chart, drill-down and choices stand alone; follows Lighthouse.Frontend/src/pages/Common/MetricsView/useStateDrillDown.ts
+</code></pre>
+
+<p>useWithinSleTile</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/flowEfficiency/useFlowEfficiencyTile.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>tile stands alone; follows Lighthouse.Frontend/src/modules/flow-metrics/charts/cycleTimes/useWithinSleTile.tsx
+</code></pre>
+
+<p>useStaleTile</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/blocked/useBlockedCharts.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>tile and history stand alone; follows Lighthouse.Frontend/src/modules/flow-metrics/charts/workInProgress/useStaleTile.tsx
+</code></pre>
+
+<p>chartUnitOf</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/chartUnit.ts:43</p>
+
+<p>Extend</p>
+
+<pre><code>wait states and state mappings
+</code></pre>
+
+<p>movedWidgets</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/movedWidgets.ts:119</p>
+
+<p>Extend</p>
+
+<pre><code>four widgets move
+</code></pre>
+
+<p>useMetricsData</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.ts:110</p>
+
+<p>Extend</p>
+
+<pre><code>drops their reads
+</code></pre>
+
+<p>BlockedItemsOverTimeChart</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/BlockedItemsOverTimeChart.tsx:14</p>
+
+<p>Extend</p>
+
+<pre><code>takes a loader for the clicked day
+</code></pre>
+
+<p>BaseMetricsView</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.tsx:63</p>
+
+<p>Extend</p>
+
+<pre><code>drops choice and drill-down state
+</code></pre>
+
+<p>widgetFetchRequirements</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/categoryMetadata.ts:210</p>
+
+<p>Extend</p>
+
+<pre><code>drops their fetch keys
+</code></pre>
+
+<p>buildWidgetNodes</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetNodes.tsx:50</p>
+
+<p>Extend</p>
+
+<pre><code>moved widgets no longer drawn here
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/TimePerStateFields.cs</p>
+
+<p>Changed</p>
+
+<pre><code>time per state, time in a state and candidates, with their types
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FlowEfficiencyFields.cs</p>
+
+<p>Changed</p>
+
+<pre><code>flow efficiency of the range
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/BlockedFields.cs</p>
+
+<p>Changed</p>
+
+<pre><code>blocked counts of a range and blocked items of a day
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ItemListReader.cs</p>
+
+<p>Changed</p>
+
+<pre><code>rows of the blocked items of one day
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs</p>
+
+<p>Changed</p>
+
+<pre><code>register the new schema types
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>takes blocked rows from ItemListReader
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>takes blocked rows from ItemListReader
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Changed</p>
+
+<pre><code>new fields
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/timePerStateRead.ts</p>
+
+<p>Changed</p>
+
+<pre><code>time per state, drill-down and candidates
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/flowEfficiencyRead.ts</p>
+
+<p>Changed</p>
+
+<pre><code>flow efficiency
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/blockedRead.ts</p>
+
+<p>Changed</p>
+
+<pre><code>blocked counts and blocked items of a day
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/timePerState/useTimePerStateChart.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>chart, drill-down and choices stand alone
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/flowEfficiency/useFlowEfficiencyTile.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>tile stands alone
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/blocked/useBlockedCharts.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>tile and history stand alone
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/chartUnit.ts</p>
+
+<p>Changed</p>
+
+<pre><code>wait states and state mappings
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/movedWidgets.ts</p>
+
+<p>Changed</p>
+
+<pre><code>four widgets move
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.ts</p>
+
+<p>Changed</p>
+
+<pre><code>drops their reads
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/BlockedItemsOverTimeChart.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>takes a loader for the clicked day
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>drops choice and drill-down state
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetNodes.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>moved widgets no longer drawn here
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/categoryMetadata.ts</p>
+
+<p>Changed</p>
+
+<pre><code>drops their fetch keys
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>GraphQL unit(...).flowMetrics / flowMetricsOn; the Metrics tab and the chart outside it
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IUnitMetrics
+</code></pre>
+
+<pre><code>IBlockedHistoryQuery
+</code></pre>
+
+<pre><code>Adapters.GraphQl -&gt; Application -&gt; Contracts/Domain; web widgets -&gt; hooks -&gt; reads
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FeatureSizeFields.cs</p>
+
+<p>Create</p>
+
+<pre><code>Feature sizes and their types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/EstimationFields.cs</p>
+
+<p>Create</p>
+
+<pre><code>both estimate answers and their types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/FeatureSizeReader.cs</p>
+
+<p>Create</p>
+
+<pre><code>size rows for both levels, used by REST and GraphQL
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitsOpenToReader.cs</p>
+
+<p>Extend</p>
+
+<pre><code>answers which Feature the reader may open
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/FeatureReadability.cs</p>
+
+<p>Extend</p>
+
+<pre><code>one copy of the readability rule
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/PercentileComparison.cs</p>
+
+<p>Extend</p>
+
+<pre><code>comparison of size percentiles
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>register reader and types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>asks the same readability rule
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>takes rows from the reader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>takes rows from the reader
+</code></pre>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Extend</p>
+
+<pre><code>new fields
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/featureSizesRead.ts</p>
+
+<p>Create</p>
+
+<pre><code>Feature sizes, percentiles and comparison
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/estimationRead.ts</p>
+
+<p>Create</p>
+
+<pre><code>both estimate answers
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/featureSize/useFeatureSizeCharts.tsx</p>
+
+<p>Create</p>
+
+<pre><code>size chart and tile stand alone
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/estimation/useEstimationChart.tsx</p>
+
+<p>Create</p>
+
+<pre><code>estimate chart stands alone
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/workDistribution/useWorkDistributionChart.tsx</p>
+
+<p>Create</p>
+
+<pre><code>work distribution stands alone
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/chartUnit.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Feature size target
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/movedWidgets.ts</p>
+
+<p>Extend</p>
+
+<pre><code>four widgets move
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.ts</p>
+
+<p>Extend</p>
+
+<pre><code>drops their reads
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetNodes.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>moved widgets no longer drawn here
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/categoryMetadata.ts</p>
+
+<p>Extend</p>
+
+<pre><code>drops their fetch keys
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~SizeAndEstimatesOverGraphQlTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+pnpm --dir Lighthouse.Frontend test SizeAndEstimates
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/SizeAndEstimatesOutsideTheTab.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabSizeAndEstimates.test.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Ask a leaf and an upper unit over GraphQL for Feature sizes, both estimate answers and the lists work distribution reads, as a reader who may not open some Features; render the four widgets with only a unit and a range and on the Metrics tab.
+</code></pre>
+
+<pre><code>Numbers and rows equal REST; hiddenCount says how many were left out; sizeAgainstEstimate is null on a leaf unit; a range without Features answers empty lists.
+</code></pre>
+
+<pre><code>A hidden Feature or unit name in the answer, hiddenCount 0 while items are left out, an empty list where the level lacks the metric, or a REST request from a moved chart.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<p>P7</p>
+
+<p>P8</p>
+
+<p>P10</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Move the Feature size rows of TeamFeatureSizeMetricsController and PortfolioMetricsController into a module reader that the GraphQL field calls.
+</code></pre>
+
+<pre><code>REST allFeaturesForSizeChart answers of both levels
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/TeamItemsTheReaderMayOpenTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~TeamItemsTheReaderMayOpenTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>FlowMetrics.featureSizes {items: [FlowItem!]!, hiddenCount, percentiles: [PercentileValue!]!, comparison: PercentileComparison!}, on every level (nullable in the schema per the rule, answered on both). items: IUnitSizeMetrics.ForSizeChart. Leaf unit: size is its own share, owningUnitName as open to the reader, estimate null, Features the reader may not open left out and counted in hiddenCount. Upper unit: total size, estimate, hiddenCount 0. percentiles from Percentiles, comparison from PercentilesComparison. Each is resolved only when asked; no loaded unit is kept on the parent.
+</code></pre>
+
+<pre><code>FlowMetrics.sizeAgainstEstimate, null on a leaf unit: {status, estimationUnit, useNonNumericEstimation, categoryValues, featureEstimations {featureId, estimationNumericValue, estimationDisplayValue}} from IUnitSizeMetrics.AgainstEstimate. FlowMetrics.estimateAgainstCycleTime on every level: {status, diagnostics {totalCount, mappedCount, unmappedCount, invalidCount}, estimationUnit, useNonNumericEstimation, categoryValues, dataPoints {workItemIds, estimationNumericValue, estimationDisplayValue, cycleTime}, items: [FlowItem!]!} from IUnitMetrics.EstimationVsCycleTime; items are the closed items the points name. status is one enum EstimationStatus.
+</code></pre>
+
+<pre><code>Work distribution gets no field: its hook reads the closed items (cycleTimes items) and the items in progress of the range end, with forecasts for the list it opens, and the parent names read it uses today. The size tile and size chart share one request; the size target comes in through ChartUnit. View Data of the process behaviour chart of the Feature size already lists what it draws; the size chart keeps its own list.
+</code></pre>
+
+<pre><code>Widgets that move: featureSize, featureSizePercentiles, estimationVsCycleTime, workDistribution. Gone: fetch keys featureSizeData, featureSizeEstimation, featureSizePercentilesInfo, estimationVsCycleTime, cycleTimeData, the workItemLookup sources and workItemLookup, and their REST calls. inProgressItems stays for sleRisk until S3. First commit, behaviour unchanged: the size rows leave the two controllers into the module, and the rule of which Feature a reader may open is asked through the UnitsOpenToReader contract of Access, one copy of the rule.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>CycleTimeFields</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FeatureSizeFields.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Feature sizes and their types; follows Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/CycleTimeFields.cs
+</code></pre>
+
+<p>CycleTimeFields</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/EstimationFields.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>both estimate answers and their types; follows Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/CycleTimeFields.cs
+</code></pre>
+
+<p>ItemListReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/FeatureSizeReader.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>size rows for both levels, used by REST and GraphQL; follows Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ItemListReader.cs
+</code></pre>
+
+<p>UnitsOpenToReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitsOpenToReader.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>answers which Feature the reader may open
+</code></pre>
+
+<p>FeatureReadability</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/FeatureReadability.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>one copy of the readability rule
+</code></pre>
+
+<p>PercentileComparison</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/PercentileComparison.cs:6</p>
+
+<p>Extend</p>
+
+<pre><code>comparison of size percentiles
+</code></pre>
+
+<p>FlowMetricsModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>register reader and types
+</code></pre>
+
+<p>TeamFeaturesDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>asks the same readability rule
+</code></pre>
+
+<p>TeamFeatureSizeMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:28</p>
+
+<p>Extend</p>
+
+<pre><code>takes rows from the reader
+</code></pre>
+
+<p>PortfolioMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:29</p>
+
+<p>Extend</p>
+
+<pre><code>takes rows from the reader
+</code></pre>
+
+<p>FlowMetrics</p>
+
+<p>Lighthouse.Frontend/schema.graphql:113</p>
+
+<p>Extend</p>
+
+<pre><code>new fields
+</code></pre>
+
+<p>useMetricRead</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/featureSizesRead.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Feature sizes, percentiles and comparison; follows Lighthouse.Frontend/src/modules/flow-metrics/reads/useMetricRead.ts
+</code></pre>
+
+<p>useMetricRead</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/estimationRead.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>both estimate answers; follows Lighthouse.Frontend/src/modules/flow-metrics/reads/useMetricRead.ts
+</code></pre>
+
+<p>useStaleTile</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/featureSize/useFeatureSizeCharts.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>size chart and tile stand alone; follows Lighthouse.Frontend/src/modules/flow-metrics/charts/workInProgress/useStaleTile.tsx
+</code></pre>
+
+<p>useStaleTile</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/estimation/useEstimationChart.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>estimate chart stands alone; follows Lighthouse.Frontend/src/modules/flow-metrics/charts/workInProgress/useStaleTile.tsx
+</code></pre>
+
+<p>useStaleTile</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/workDistribution/useWorkDistributionChart.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>work distribution stands alone; follows Lighthouse.Frontend/src/modules/flow-metrics/charts/workInProgress/useStaleTile.tsx
+</code></pre>
+
+<p>chartUnitOf</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/chartUnit.ts:43</p>
+
+<p>Extend</p>
+
+<pre><code>Feature size target
+</code></pre>
+
+<p>movedWidgets</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/movedWidgets.ts:119</p>
+
+<p>Extend</p>
+
+<pre><code>four widgets move
+</code></pre>
+
+<p>useMetricsData</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.ts:110</p>
+
+<p>Extend</p>
+
+<pre><code>drops their reads
+</code></pre>
+
+<p>widgetFetchRequirements</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/categoryMetadata.ts:210</p>
+
+<p>Extend</p>
+
+<pre><code>drops their fetch keys
+</code></pre>
+
+<p>buildWidgetNodes</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetNodes.tsx:50</p>
+
+<p>Extend</p>
+
+<pre><code>moved widgets no longer drawn here
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FeatureSizeFields.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Feature sizes and their types
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/EstimationFields.cs</p>
+
+<p>Changed</p>
+
+<pre><code>both estimate answers and their types
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/FeatureSizeReader.cs</p>
+
+<p>Changed</p>
+
+<pre><code>size rows for both levels, used by REST and GraphQL
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/UnitsOpenToReader.cs</p>
+
+<p>Changed</p>
+
+<pre><code>answers which Feature the reader may open
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/FeatureReadability.cs</p>
+
+<p>Changed</p>
+
+<pre><code>one copy of the readability rule
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/PercentileComparison.cs</p>
+
+<p>Changed</p>
+
+<pre><code>comparison of size percentiles
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs</p>
+
+<p>Changed</p>
+
+<pre><code>register reader and types
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamFeaturesDto.cs</p>
+
+<p>Changed</p>
+
+<pre><code>asks the same readability rule
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>takes rows from the reader
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>takes rows from the reader
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Changed</p>
+
+<pre><code>new fields
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/featureSizesRead.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Feature sizes, percentiles and comparison
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/estimationRead.ts</p>
+
+<p>Changed</p>
+
+<pre><code>both estimate answers
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/featureSize/useFeatureSizeCharts.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>size chart and tile stand alone
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/estimation/useEstimationChart.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>estimate chart stands alone
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/workDistribution/useWorkDistributionChart.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>work distribution stands alone
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/chartUnit.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Feature size target
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/movedWidgets.ts</p>
+
+<p>Changed</p>
+
+<pre><code>four widgets move
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.ts</p>
+
+<p>Changed</p>
+
+<pre><code>drops their reads
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/widgetNodes.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>moved widgets no longer drawn here
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/categoryMetadata.ts</p>
+
+<p>Changed</p>
+
+<pre><code>drops their fetch keys
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>GraphQL unit(...).flowMetrics; the size, estimate and work distribution charts on the tab and outside it
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IUnitSizeMetrics
+</code></pre>
+
+<pre><code>IUnitMetrics
+</code></pre>
+
+<pre><code>IUnitsOpenToReaderQuery
+</code></pre>
+
+<pre><code>Adapters.GraphQl -&gt; Application -&gt; Contracts/Domain; Access only through Contracts
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y4</h6>
+
+<p>Stressor</p>
+
+<pre><code>A reader may not open some Features of a leaf unit, and the rows move out of the controller
+</code></pre>
+
+<pre><code>Hidden Features and unit names stay hidden, their number stays
+</code></pre>
+
+<pre><code>none
+</code></pre>
+
+<pre><code>a Feature of an unreadable unit in items or a data point list
+</code></pre>
+
+<pre><code>oracle row with such a reader on featureSizes and estimate items
+</code></pre>
+
+<p>acceptance designer</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FeaturesWorkedOnFields.cs</p>
+
+<p>Create</p>
+
+<pre><code>Features in progress and worked on
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/UnitSleRiskField.cs</p>
+
+<p>Create</p>
+
+<pre><code>SLE risk on the unit
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/UnitForecastInputField.cs</p>
+
+<p>Create</p>
+
+<pre><code>forecast inputs on the unit
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ItemListReader.cs</p>
+
+<p>Extend</p>
+
+<pre><code>rows of the Features in progress
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>register new fields
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>shared rows, deprecation marks
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>deprecation marks
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>deprecation marks
+</code></pre>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Extend</p>
+
+<pre><code>new fields
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/featuresWorkedOnRead.ts</p>
+
+<p>Create</p>
+
+<pre><code>Features in progress and comparison
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/sleRiskRead.ts</p>
+
+<p>Create</p>
+
+<pre><code>SLE risk
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/forecastInputCandidatesRead.ts</p>
+
+<p>Create</p>
+
+<pre><code>forecast inputs
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/sleRisk/useSleRiskTile.tsx</p>
+
+<p>Create</p>
+
+<pre><code>tile stands alone
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/featuresWorkedOn/useFeaturesWorkedOnTile.tsx</p>
+
+<p>Create</p>
+
+<pre><code>tile stands alone
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/aging/useAgingChart.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>reads SLE risk itself
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/workInProgress/useWipTile.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>reads SLE risk itself
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/movedWidgets.ts</p>
+
+<p>Extend</p>
+
+<pre><code>last widgets move, extras go
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/index.ts</p>
+
+<p>Extend</p>
+
+<pre><code>entry exports the reads the pages use and drops the hook
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>takes the unit, no service
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>no REST reads
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>no metrics service
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>candidates over GraphQL
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/BacktestForecaster.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>throughput over GraphQL
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts</p>
+
+<p>Extend</p>
+
+<pre><code>metrics services leave the context
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/LeafUnitMetricsOverGraphQlTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~LeafUnitMetricsOverGraphQlTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~API.Swagger&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+pnpm --dir Lighthouse.Frontend test LeafUnitMetrics BacktestForecaster TeamForecastView
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabLeafUnitMetrics.test.tsx</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/UnitRoutesApiDescriptionTest.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Ask a leaf and an upper unit over GraphQL for Features in progress and worked on, SLE risk and forecast inputs; open the Metrics tab, forecast view and backtest; render aging chart and WIP tile alone; read the API description.
+</code></pre>
+
+<pre><code>Numbers equal REST; the upper unit answers null; hidden Features are counted or left out as REST does; no REST metrics request is made; every metrics address is marked deprecated and answers as before.
+</code></pre>
+
+<pre><code>Any request to a /metrics/ REST address by the web app, an empty list instead of null on an upper unit, an unguarded Unit field, or a metrics address without the deprecation mark.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<p>P7</p>
+
+<p>P8</p>
+
+<p>P9</p>
+
+<p>P10</p>
+
+<p>P11</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Move the Features in progress rows and the forecast candidate filtering of TeamMetricsController into the module.
+</code></pre>
+
+<pre><code>REST featuresInProgress and forecastInputCandidates answers
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~TeamMetricsControllerTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Leaf unit only, null on an upper unit: FlowMetricsOnDay.featuresInProgress {items: [FlowItem!]!, hiddenCount} from IWorkOnFeatures.InProgress (rows as REST: own share, blocked, owning unit, forecasts); FlowMetrics.featuresWorkedOnComparison {count, comparison} from Comparison; Unit.sleRisk [{referenceId, risk, finishedItemsStillOpenAtThisAge, finishedItemsThatWentOnToMiss nullable}] from ISleRisk, empty without a published target; Unit.forecastInputCandidates {currentWipCount, backlogCount, features {id, name, remainingWork}} from WithOpenWork and ForecastInputCandidates, only Features the reader may open. The two Unit fields carry [UnitRead] and take no dates.
+</code></pre>
+
+<pre><code>Web: sleRisk and featuresWorkedOnOverview move; the features in progress stop being a page prop and are the chart read; wipOverview and aging take sleRisk from its read and then stand alone. Backtest asks the throughput read (filtered and unfiltered), the forecast view the candidates read, both through the module entry. A leaf or upper unit is told from ChartUnit, no longer from which methods a service has. The clicked-day, drill-down and other REST helpers left are removed with the hook.
+</code></pre>
+
+<pre><code>Order, each commit builds: 1 backend fields and schema; 2 reads, hooks and the two widgets; 3 backtest and forecast view; 4 BaseMetricsView takes the unit, not a service; 5 delete useMetricsData, metricsApplicability, metricsFetchKeys and the fetch requirements (test rows moved first); 6 the acceptance designer moves the remaining older tests off the service fakes; 7 delete MetricsService.ts, MetricsServiceContract.ts, TeamMetricsService.ts, ProjectMetricsService.ts, FeatureSizeMetricsService.ts, OverTimeMetricsService.ts if unused, the models/Metrics nothing imports, flowMetricsFromService.ts and HeldMetricsService.ts; 8 [ReplacedByGraphQl] on every metrics action of the three controllers and openapi/v1.json regenerated once.
+</code></pre>
+
+<pre><code>Older tests that import the services or helpers (about 49 files by HeldMetricsService or BaseMetricsViewOnService, 28 by flowMetricsFromService, part A oracle files among them) belong to the acceptance designer: only their fake answers change, never an assertion. Expensive tests: TeamMetricsView.hiddenFeatures.test.tsx to the features hook .test.ts; BaseMetricsView(.loading).test.tsx rows to the hooks; useMetricsData.test.ts goes with the hook. E2E page objects and specs that wait for a /metrics/ address wait for data-widget-status ready.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>CycleTimeFields</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FeaturesWorkedOnFields.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Features in progress and worked on; follows Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/CycleTimeFields.cs
+</code></pre>
+
+<p>CycleTimeFields</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/UnitSleRiskField.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>SLE risk on the unit; follows Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/CycleTimeFields.cs
+</code></pre>
+
+<p>CycleTimeFields</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/UnitForecastInputField.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>forecast inputs on the unit; follows Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/CycleTimeFields.cs
+</code></pre>
+
+<p>ItemListReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ItemListReader.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>rows of the Features in progress
+</code></pre>
+
+<p>FlowMetricsModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>register new fields
+</code></pre>
+
+<p>TeamMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:30</p>
+
+<p>Extend</p>
+
+<pre><code>shared rows, deprecation marks
+</code></pre>
+
+<p>PortfolioMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:29</p>
+
+<p>Extend</p>
+
+<pre><code>deprecation marks
+</code></pre>
+
+<p>TeamFeatureSizeMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:28</p>
+
+<p>Extend</p>
+
+<pre><code>deprecation marks
+</code></pre>
+
+<p>FlowMetrics</p>
+
+<p>Lighthouse.Frontend/schema.graphql:113</p>
+
+<p>Extend</p>
+
+<pre><code>new fields
+</code></pre>
+
+<p>useMetricRead</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/featuresWorkedOnRead.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Features in progress and comparison; follows Lighthouse.Frontend/src/modules/flow-metrics/reads/useMetricRead.ts
+</code></pre>
+
+<p>useMetricRead</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/sleRiskRead.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>SLE risk; follows Lighthouse.Frontend/src/modules/flow-metrics/reads/useMetricRead.ts
+</code></pre>
+
+<p>useMetricRead</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/forecastInputCandidatesRead.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>forecast inputs; follows Lighthouse.Frontend/src/modules/flow-metrics/reads/useMetricRead.ts
+</code></pre>
+
+<p>useStaleTile</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/sleRisk/useSleRiskTile.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>tile stands alone; follows Lighthouse.Frontend/src/modules/flow-metrics/charts/workInProgress/useStaleTile.tsx
+</code></pre>
+
+<p>useStaleTile</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/featuresWorkedOn/useFeaturesWorkedOnTile.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>tile stands alone; follows Lighthouse.Frontend/src/modules/flow-metrics/charts/workInProgress/useStaleTile.tsx
+</code></pre>
+
+<p>useAgingChart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/aging/useAgingChart.tsx:41</p>
+
+<p>Extend</p>
+
+<pre><code>reads SLE risk itself
+</code></pre>
+
+<p>useWipTile</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/workInProgress/useWipTile.tsx:18</p>
+
+<p>Extend</p>
+
+<pre><code>reads SLE risk itself
+</code></pre>
+
+<p>movedWidgets</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/movedWidgets.ts:119</p>
+
+<p>Extend</p>
+
+<pre><code>last widgets move, extras go
+</code></pre>
+
+<p>useMetricsData</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/index.ts:13</p>
+
+<p>Extend</p>
+
+<pre><code>entry exports the reads the pages use and drops the hook
+</code></pre>
+
+<p>BaseMetricsView</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.tsx:63</p>
+
+<p>Extend</p>
+
+<pre><code>takes the unit, no service
+</code></pre>
+
+<p>TeamMetricsView</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.tsx:14</p>
+
+<p>Extend</p>
+
+<pre><code>no REST reads
+</code></pre>
+
+<p>PortfolioMetricsView</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.tsx:12</p>
+
+<p>Extend</p>
+
+<pre><code>no metrics service
+</code></pre>
+
+<p>TeamForecastView</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.tsx:35</p>
+
+<p>Extend</p>
+
+<pre><code>candidates over GraphQL
+</code></pre>
+
+<p>BacktestForecaster</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/BacktestForecaster.tsx:53</p>
+
+<p>Extend</p>
+
+<pre><code>throughput over GraphQL
+</code></pre>
+
+<p>ApiServiceContext</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts:86</p>
+
+<p>Extend</p>
+
+<pre><code>metrics services leave the context
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FeaturesWorkedOnFields.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Features in progress and worked on
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/UnitSleRiskField.cs</p>
+
+<p>Changed</p>
+
+<pre><code>SLE risk on the unit
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/UnitForecastInputField.cs</p>
+
+<p>Changed</p>
+
+<pre><code>forecast inputs on the unit
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ItemListReader.cs</p>
+
+<p>Changed</p>
+
+<pre><code>rows of the Features in progress
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs</p>
+
+<p>Changed</p>
+
+<pre><code>register new fields
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>shared rows, deprecation marks
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>deprecation marks
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>deprecation marks
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Changed</p>
+
+<pre><code>new fields
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/featuresWorkedOnRead.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Features in progress and comparison
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/sleRiskRead.ts</p>
+
+<p>Changed</p>
+
+<pre><code>SLE risk
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/forecastInputCandidatesRead.ts</p>
+
+<p>Changed</p>
+
+<pre><code>forecast inputs
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/sleRisk/useSleRiskTile.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>tile stands alone
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/featuresWorkedOn/useFeaturesWorkedOnTile.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>tile stands alone
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/aging/useAgingChart.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>reads SLE risk itself
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/workInProgress/useWipTile.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>reads SLE risk itself
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/movedWidgets.ts</p>
+
+<p>Changed</p>
+
+<pre><code>last widgets move, extras go
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/index.ts</p>
+
+<p>Changed</p>
+
+<pre><code>entry exports the reads the pages use and drops the hook
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>takes the unit, no service
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>no REST reads
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>no metrics service
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>candidates over GraphQL
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/BacktestForecaster.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>throughput over GraphQL
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts</p>
+
+<p>Changed</p>
+
+<pre><code>metrics services leave the context
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>openapi/v1.json</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ReplacedRoutesAreDeprecatedFilter.cs</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Routes and shapes stay; only the deprecation mark is added. REST consumers (CLI, MCP, scripts) keep working.
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>GraphQL unit(...) leaf-unit fields; Metrics tab, forecast view, backtest; the OpenAPI document
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IWorkOnFeatures
+</code></pre>
+
+<pre><code>ISleRisk
+</code></pre>
+
+<pre><code>IUnitsOpenToReaderQuery
+</code></pre>
+
+<pre><code>Adapters.GraphQl -&gt; Application -&gt; Contracts; pages use only the module entry
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y2</h6>
+
+<p>Stressor</p>
+
+<pre><code>Deleting the service fakes rewires many older tests at once
+</code></pre>
+
+<pre><code>Each older test still fails for the defect it caught
+</code></pre>
+
+<pre><code>changed fake answers
+</code></pre>
+
+<pre><code>a dropped or weakened assertion, or a test passing because no answer is ever served
+</code></pre>
+
+<pre><code>compare test names and counts before and after; break one behaviour per rewired fake and see red
+</code></pre>
+
+<p>acceptance designer</p>
+
+<h6>Y3</h6>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>A consumer of the old services or models is missed when they go
+</code></pre>
+
+<pre><code>Every commit builds
+</code></pre>
+
+<pre><code>none
+</code></pre>
+
+<pre><code>a remaining import or a silent REST call
+</code></pre>
+
+<pre><code>pnpm build after each deletion; oracle counts REST requests
+</code></pre>
+
+<p>crafter</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T3</h6>
+
+<pre><code>The two new Unit fields are listed among the guarded ones
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~AccessModuleBoundariesArchUnitTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
 
 <p>None.</p>
 
