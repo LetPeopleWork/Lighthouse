@@ -81,7 +81,8 @@ host that serves several tests asks for a new database before each one, and the 
 factory.UseFreshDatabase();
 ```
 
-`WebHostStartsFromTheTemplateGuardTest` names every other file with a web host that builds its database from the model.
+`WebHostStartsFromTheTemplateGuardTest` names a file that uses `WebApplicationFactory` and builds its database from the model. It does not see
+a file that gets its host only through a base class or a helper, so check that yourself.
 
 **A database file without the harness.** A test that opens SQLite itself takes the same copy, before the first connection to that path:
 
