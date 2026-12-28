@@ -22,32 +22,14 @@ namespace Lighthouse.Backend.Tests
         private static readonly string[] TheColumns =
             ["Id", "ReportId", "Text", "CreatedAt", "LastEditedAt", "AuthorUserProfileId", "AuthorDisplayName"];
 
-        private string templatePath = string.Empty;
         private string databasePath = string.Empty;
         private DbContextOptions<LighthouseAppContext> options = null!;
-
-        // The migrations run once per fixture into a template file; each test works on its own copy of it.
-        [OneTimeSetUp]
-        public void MigrateTheTemplateOnce()
-        {
-            templatePath = Path.Combine(Path.GetTempPath(), $"report-notes-template-{Guid.NewGuid():N}.db");
-            using var context = ReportNoteRows.CreateContext(OptionsFor(templatePath));
-            context.Database.Migrate();
-            SqliteConnection.ClearAllPools();
-        }
-
-        [OneTimeTearDown]
-        public void RemoveTheTemplate()
-        {
-            SqliteConnection.ClearAllPools();
-            File.Delete(templatePath);
-        }
 
         [SetUp]
         public void GiveTheTestACopyOfTheTemplate()
         {
             databasePath = Path.Combine(Path.GetTempPath(), $"report-notes-constraints-{Guid.NewGuid():N}.db");
-            File.Copy(templatePath, databasePath);
+            TestDatabaseTemplate.CopyTo(databasePath);
             options = OptionsFor(databasePath);
         }
 

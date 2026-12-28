@@ -127,45 +127,36 @@ namespace Lighthouse.Backend.Tests.API.Integration
         [OneTimeSetUp]
         public void OneTimeSetUp()
         {
-            rootFactory = new TestWebApplicationFactory<Program>();
+            rootFactory = AHostWithTheTablesOfTheSecrets();
             factory = TestWebApplicationFactory<Program>.WithTestAuthentication(rootFactory);
 
             var ownKeyRing = ARingThisInstanceMadeForItself();
-            ownKeyRootFactory = new TestWebApplicationFactory<Program>();
+            ownKeyRootFactory = AHostWithTheTablesOfTheSecrets();
             ownKeyFactory = AHostRunningOn(ownKeyRootFactory, ownKeyRing, ReportedKeyStore);
 
             rotatableKeyStore = Directory.CreateTempSubdirectory("EncryptionControllerRotation_").FullName;
-            rotatableRootFactory = new TestWebApplicationFactory<Program>();
+            rotatableRootFactory = AHostWithTheTablesOfTheSecrets();
             rotatableFactory = AHostThatCanMakeItsOwnKey(rotatableRootFactory, rotatableKeyStore);
 
             var checkableRing = ARingThisInstanceMadeForItself().WithLegacyDefault();
             checkableRing.TryGet(LegacyDefaultEncryptionKey.Id, out var published);
             publishedKey = published!;
 
-            checkableRootFactory = new TestWebApplicationFactory<Program>();
+            checkableRootFactory = AHostWithTheTablesOfTheSecrets();
             checkableFactory = AHostRunningOn(
                 checkableRootFactory,
                 checkableRing,
                 Directory.CreateTempSubdirectory("EncryptionControllerCheck_").FullName,
                 allowsStartWithUnreadableSecrets: true);
 
-            // Migrations are skipped in the test environment, and every route on this controller now reads
-            // the tables holding stored secrets - the key state included, because it counts how many are
-            // still on the published key.
-            WithSecretsToWalk(factory);
-            WithSecretsToWalk(ownKeyFactory);
-            WithSecretsToWalk(rotatableFactory);
-            WithSecretsToWalk(checkableFactory);
-
             SeedOneOfEachStateOn(checkableFactory, checkableRing);
             SeedOneValueInTheOldFormatOn(ownKeyFactory, ownKeyRing.ActiveKey);
         }
 
-        private static void WithSecretsToWalk(WebApplicationFactory<Program> host)
-        {
-            using var scope = host.Services.CreateScope();
-            scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database.Migrate();
-        }
+        // Migrations are skipped in the test environment, and every route on this controller reads the tables
+        // holding stored secrets - the key state included, because it counts how many are still on the
+        // published key. So each host starts on a copy of a migrated database.
+        private static TestWebApplicationFactory<Program> AHostWithTheTablesOfTheSecrets() => new() { UseSchemaTemplate = true };
 
         [OneTimeTearDown]
         public void OneTimeTearDown()

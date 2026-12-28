@@ -34,17 +34,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.DatabaseManagement
 
         private ServicePortHarness harness = null!;
 
-        // The database a test starts with has no migration history. A real backup has one, and without it the migration
-        // after the restore fails and nothing is seeded.
+        // A real backup carries its migration history; without one the migration after the restore fails and nothing is
+        // seeded. The database a test starts with has it too, because it is a copy of one the migrations built.
         [OneTimeSetUp]
-        public void GivenAnInstallationBuiltByMigrating()
-        {
-            whereTheBackupsAreMade = ADatabaseOfItsOwn();
-            using var scope = whereTheBackupsAreMade.NewScope();
-            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            context.Database.EnsureDeleted();
-            context.Database.Migrate();
-        }
+        public void GivenAnInstallationBuiltByMigrating() => whereTheBackupsAreMade = ADatabaseOfItsOwn();
 
         [OneTimeTearDown]
         public void RemoveTheInstallationTheBackupsCameFrom()
