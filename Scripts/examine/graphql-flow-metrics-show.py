@@ -178,17 +178,17 @@ def topic_compression(app):
         "flow metrics together with the reports of the unit": f"{{ {unit} {{ {metrics} {reports} }} }}",
         "flow metrics together with the list of all reports": f"{{ {unit} {{ {metrics} }} reports {{ __typename }} }}",
         "a change that is carried out: a report is deleted":
-            f"mutation {{ deleteReport({unit_key}, id: {listed[0]['id']}) {{ __typename }} }}",
+            f"mutation {{ deleteReport({unit_key}, id: REPORT) {{ __typename }} }}",
         "a change of something that is not there":
             f"mutation {{ deleteReport({unit_key}, id: {MISSING}) {{ __typename }} }}",
     }
     say("Each request is sent by Alex, who may do everything, three times: accepting gzip, accepting br, and accepting no "
         "compression. An answer without the header content-encoding was not compressed. The body is printed for the third "
-        "request only. The report is deleted by the first of its three requests.")
+        "request only. REPORT stands for a stored report, another one in each request.")
     for what, text in questions.items():
         say(f"\n  {what}\n    {text}")
-        for accepted in ("gzip", "br", "identity"):
-            answer = graphql(alex, text, {"Accept-Encoding": accepted})
+        for accepted, report in zip(("gzip", "br", "identity"), listed):
+            answer = graphql(alex, text.replace("REPORT", str(report["id"])), {"Accept-Encoding": accepted})
             body = f", {len(answer['body'])} characters: {answer['body'][:160]}" if accepted == "identity" else ""
             say(f"    accepting {accepted}: status {answer['status']}, "
                 f"content-encoding {answer['headers'].get('content-encoding', '(none)')}{body}")

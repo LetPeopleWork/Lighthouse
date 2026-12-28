@@ -397,7 +397,7 @@ The Story is finalized with part B; its evolution record is written then. These 
 
 | Item | Answer |
 |---|---|
-| Maintainer decisions | Checked in the code one by one by the review of the whole part (D1 to D11, X1 to X21, V4): all kept. The one wanted difference a user sees is X21; X17 hides a value of an earlier range |
+| Maintainer decisions | Checked in the code one by one by the review of the whole part (D1 to D11, X1 to X21, V4): all kept. Two wanted differences a user can see: X21, and X17, which hides a value of an earlier range |
 | Docs prose | `docs/concepts/api-versioning.md` says that the web app reads most of the Metrics tab over GraphQL. No other page describes something that changed: no page said what View Data of the Feature size process behaviour chart lists |
 | Screenshots | N/A, because no chart looks different |
 | Demo data | N/A, because no data is new |
