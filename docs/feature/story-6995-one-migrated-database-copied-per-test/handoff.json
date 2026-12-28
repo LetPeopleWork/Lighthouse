@@ -228,14 +228,13 @@
 "P4"
 ],
 "disposition": {
-"kind": "Tested",
-"still_passes_if": "F199",
-"test": "ParentSourcesColumnConversionTests",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ParentSourcesColumnConversionTests.cs"
+"kind": "NotTested",
+"owner": "The host, with the count of created containers",
+"reason": "F226"
 },
-"expected": "F197",
-"stimulus": "F196",
-"user_result": "F198"
+"expected": "F224",
+"stimulus": "F223",
+"user_result": "F225"
 },
 {
 "covers": [
@@ -257,7 +256,7 @@
 "disposition": {
 "kind": "NotTested",
 "owner": "nw-software-crafter",
-"reason": "F207"
+"reason": "F227"
 },
 "expected": "F205",
 "stimulus": "F204",
@@ -309,10 +308,10 @@
 "disposition": {
 "kind": "NotTested",
 "owner": "nw-software-crafter",
-"reason": "F222"
+"reason": "F231"
 },
-"expected": "F220",
-"stimulus": "F219",
+"expected": "F229",
+"stimulus": "F228",
 "user_result": "F221"
 }
 ]
@@ -320,7 +319,7 @@
 "counters": {
 "D": 8,
 "E": 11,
-"F": 222,
+"F": 231,
 "K": 8,
 "P": 8,
 "S": 4,
@@ -1594,10 +1593,6 @@
 "F193": "The owner is found, so the search still finds a real start, and no entry of the list is out of date",
 "F194": "The list of exceptions holds the owner only and cannot keep a file that starts nothing",
 "F195": "The owner starts more than one server in a run",
-"F196": "Run a test that sits beside the container tests but asks for no server, while Docker cannot be reached",
-"F197": "The test is green, because no server is started for it",
-"F198": "A run without a Postgres test needs no Docker",
-"F199": "Two requests start two servers",
 "F2": "A developer waits less for the slowest group of backend tests, no check is lost, and a new installation starts at the documented data freshness on both databases",
 "F20": "Postgres connection strings come from SharedPostgresContainer only and carry Connection Idle Lifetime=2 and Connection Pruning Interval=1. No test clears a pool. Databases are not dropped; they go with the server.",
 "F200": "Two tests ask the shared server for a database, and one creates a table and a row in its own",
@@ -1607,7 +1602,6 @@
 "F204": "Several tests ask for a database for the first time at the same moment, and later ones ask again",
 "F205": "The server starts once, at the first request, and every database is on the same address and port",
 "F206": "One Postgres server serves the whole run",
-"F207": "Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to fail when a request starts a server of its own. That nothing starts before a request is shown by the run with an unreachable Docker address.",
 "F208": "Keep more connections open at the same time, over many databases of the shared server, than the default limit of 100 allows",
 "F209": "Every connection opens and answers; none is refused with too many clients",
 "F21": "Postgres template: the first request for a copy creates template_lighthouse and migrates it over an unpooled connection inside SharedPostgresContainer.cs, then sets ALLOW_CONNECTIONS false. A copy is CREATE DATABASE ... TEMPLATE template_lighthouse. The server refuses every connection to the template, so a copy cannot meet an open one.",
@@ -1620,12 +1614,17 @@
 "F216": "This slice changes no production file; over the whole Story only the default data freshness differs",
 "F217": "Users see no change from the test work",
 "F218": "No single test can compare two revisions. The comparison command that the design creates in this slice prints the production files that differ.",
-"F219": "Run a container test that asks the shared server for a database while Docker cannot be reached (DOCKER_HOST=tcp://127.0.0.1:1)",
 "F22": "SharedPostgresContainer offers three things: a new migrated database, a new empty database, and the migrated database copied under a given name. The last one is for CatalogueBodiesOnPostgresTests only.",
-"F220": "The test fails; it is not skipped and not green. Its message names the start of the shared server as the cause",
 "F221": "A developer sees at once that the shared Postgres server did not start, and does not search in the test that failed",
-"F222": "The start happens once per run, so a test inside the run cannot make it fail without breaking the server for every other container test. The crafter runs one container test with the unreachable address and shows the output; the slice review checks it. It does not hold when only a bare Docker error is shown.",
+"F223": "Run a test class that sits beside the container tests but asks for no database, and count the containers Docker creates meanwhile; then do the same for a class that asks for databases",
+"F224": "The class that asks for no database creates no container. The class that asks for databases creates exactly one Postgres server",
+"F225": "A run without a Postgres test starts no Postgres server",
+"F226": "A test cannot see from inside the run that no container was created. The evidence is a count of the create events of docker events, measured by the host at 2579b6503 and written under S2 as built in feature-delta.md: ParentSourcesColumnConversionTests creates none, and the positive control SharedPostgresContainerTests creates exactly one Postgres server. The slice review repeats the count. An unreachable DOCKER_HOST is no evidence, because Testcontainers falls back to the local Docker socket.",
+"F227": "Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to fail when a request starts a server of its own. That nothing starts before a request is shown by the count of created containers.",
+"F228": "Run container tests that ask the shared server for a database while the owner of that server is given a Docker endpoint that cannot be reached",
+"F229": "Each test that asks for a database fails; none is skipped or green. The message names the start of the shared server as the cause",
 "F23": "Guards are source scans with an allowlist that gives a reason per file and fails on an entry that is no longer needed, as PostgresContainerSharingGuardTest does today. Each guard is written with its final allowlist, so its RED names every file still to change, and no later slice edits it. The web host rule therefore gets a guard file of its own.",
+"F231": "The start happens once per run, so a test inside the run cannot make it fail without breaking the server for every other container test. The crafter showed it with an unreachable endpoint in the owner itself, restored after the run. craft.S2.json records the result: all 4 tests that asked failed with the message, and the 11 that did not ask stayed green. It does not quote the message, so the slice review checks the wording in the owner. It does not hold when only a bare Docker error is shown. An unreachable DOCKER_HOST does not show it, because Testcontainers falls back to the local Docker socket.",
 "F24": "No formal model: the race between processes that build the SQLite template keeps its protocol and its test with eight callers; on Postgres the server enforces the closed template.",
 "F25": "No test is dropped or weakened and no assertion is removed or loosened. Expected values that change: 300 to 240 in OneFreshnessValueTest, 75 to 60 in LevelFreshnessServiceTest, 75 and 225 to 60 and 180 in AppSettingServiceTest. Any other changed assertion is reported before it is made.",
 "F26": "The comparison of test names before and after expects exactly one rename, Every_level_holds_300_minutes_when_the_installation_is_new to the same name with 240, beside the added tests of helpers and guards.",

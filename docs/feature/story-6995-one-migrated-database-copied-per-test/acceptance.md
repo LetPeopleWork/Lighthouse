@@ -493,32 +493,26 @@ The owner starts more than one server in a run
 P4
 
 ```text
-Run a test that sits beside the container tests but asks for no server, while Docker cannot be reached
+Run a test class that sits beside the container tests but asks for no database, and count the containers Docker creates meanwhile; then do the same for a class that asks for databases
 ```
 
 ```text
-The test is green, because no server is started for it
+The class that asks for no database creates no container. The class that asks for databases creates exactly one Postgres server
 ```
 
 ```text
-A run without a Postgres test needs no Docker
+A run without a Postgres test starts no Postgres server
 ```
 
 ##### Disposition
 
-Tested
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ParentSourcesColumnConversionTests\.cs
-
-ParentSourcesColumnConversionTests
+NotTested
 
 ```text
-Two requests start two servers
+A test cannot see from inside the run that no container was created. The evidence is a count of the create events of docker events, measured by the host at 2579b6503 and written under S2 as built in feature-delta.md: ParentSourcesColumnConversionTests creates none, and the positive control SharedPostgresContainerTests creates exactly one Postgres server. The slice review repeats the count. An unreachable DOCKER_HOST is no evidence, because Testcontainers falls back to the local Docker socket.
 ```
 
-###### Obligations
-
-None.
+The host\, with the count of created containers
 
 ##### Covers
 
@@ -567,7 +561,7 @@ One Postgres server serves the whole run
 NotTested
 
 ```text
-Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to fail when a request starts a server of its own. That nothing starts before a request is shown by the run with an unreachable Docker address.
+Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to fail when a request starts a server of its own. That nothing starts before a request is shown by the count of created containers.
 ```
 
 nw\-software\-crafter
@@ -655,11 +649,11 @@ nw\-software\-crafter
 P4
 
 ```text
-Run a container test that asks the shared server for a database while Docker cannot be reached (DOCKER_HOST=tcp://127.0.0.1:1)
+Run container tests that ask the shared server for a database while the owner of that server is given a Docker endpoint that cannot be reached
 ```
 
 ```text
-The test fails; it is not skipped and not green. Its message names the start of the shared server as the cause
+Each test that asks for a database fails; none is skipped or green. The message names the start of the shared server as the cause
 ```
 
 ```text
@@ -671,7 +665,7 @@ A developer sees at once that the shared Postgres server did not start, and does
 NotTested
 
 ```text
-The start happens once per run, so a test inside the run cannot make it fail without breaking the server for every other container test. The crafter runs one container test with the unreachable address and shows the output; the slice review checks it. It does not hold when only a bare Docker error is shown.
+The start happens once per run, so a test inside the run cannot make it fail without breaking the server for every other container test. The crafter showed it with an unreachable endpoint in the owner itself, restored after the run. craft.S2.json records the result: all 4 tests that asked failed with the message, and the 11 that did not ask stayed green. It does not quote the message, so the slice review checks the wording in the owner. It does not hold when only a bare Docker error is shown. An unreachable DOCKER_HOST does not show it, because Testcontainers falls back to the local Docker socket.
 ```
 
 nw\-software\-crafter
