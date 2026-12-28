@@ -2,7 +2,7 @@ using Lighthouse.Backend.Models.Forecast;
 
 namespace Lighthouse.Backend.Modules.Forecasting.Contracts
 {
-    // A team's own rows finish together, not independently: ForecastService groups trials by team, so
+    // A team's own rows finish together, not independently: SimulationRuns groups trials by team, so
     // intra-team rows share throughput draws and contend via the random FeatureWIP allocation. The
     // comonotonic upper bound - the elementwise minimum of their CDFs - is the honest WITHIN-a-bucket
     // combinator. JointCompletionDistribution is the sibling that multiplies ACROSS buckets, where
