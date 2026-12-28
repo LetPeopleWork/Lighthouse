@@ -456,6 +456,63 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S5</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The file of the refinement view is taken off the list of files allowed to silence the rule on too many constructor parameters, and the production files are read.
+</code></pre>
+
+<pre><code>No file outside the list silences the rule, and the list is never longer than before.
+</code></pre>
+
+<pre><code>The refinement view and the log of one item are each built from a short list of parts.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile</p>
+
+<pre><code>the parameters are bundled into one object to get under the limit
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A voter opens the log of an item of the unit that is in another state and so is not on the refinement list, after the log of a listed item has opened.
+</code></pre>
+
+<pre><code>The log of the listed item opens; the log of the other item is not found.
+</code></pre>
+
+<pre><code>The log still answers nothing for an item that is not on the unit&#x27;s list.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Refinement/RefinementWithoutSignInWireContractTest.Log.cs</p>
+
+<p>The_log_of_a_Work_Item_that_is_not_in_refinement_is_not_found</p>
+
+<pre><code>a unit that does not refine gets an empty log; the existing test AnUnknownTeamOrOneThatDoesNotRefineHasNoLog is the evidence that refuses it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

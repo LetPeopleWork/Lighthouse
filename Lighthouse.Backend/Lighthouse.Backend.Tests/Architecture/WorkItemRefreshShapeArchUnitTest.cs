@@ -74,7 +74,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "API/PortfolioMetricsController.cs",
             "API/UpperUnitCollectionEndpoints.cs",
             "API/TeamMetricsController.cs",
-            "Modules/Refinement/Application/RefinementViewQuery.cs",
         ];
 
         private static readonly string[] ExcludedPathSegments = ["/obj/", "/bin/", "/StrykerOutput"];

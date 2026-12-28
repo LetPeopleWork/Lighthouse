@@ -341,6 +341,71 @@ The parameters are bundled into one object to get under the limit; review checks
 ###### Obligations
 
 
+### S5
+
+##### Covers
+
+P5
+
+```text
+The file of the refinement view is taken off the list of files allowed to silence the rule on too many constructor parameters, and the production files are read.
+```
+
+```text
+No file outside the list silences the rule, and the list is never longer than before.
+```
+
+```text
+The refinement view and the log of one item are each built from a short list of parts.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
+
+TheFilesSilencingTheParameterCountRule\_AreTheListedOnesAndNoWorkItemsFile
+
+```text
+the parameters are bundled into one object to get under the limit
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A voter opens the log of an item of the unit that is in another state and so is not on the refinement list, after the log of a listed item has opened.
+```
+
+```text
+The log of the listed item opens; the log of the other item is not found.
+```
+
+```text
+The log still answers nothing for an item that is not on the unit's list.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/Refinement\/RefinementWithoutSignInWireContractTest\.Log\.cs
+
+The\_log\_of\_a\_Work\_Item\_that\_is\_not\_in\_refinement\_is\_not\_found
+
+```text
+a unit that does not refine gets an empty log; the existing test AnUnknownTeamOrOneThatDoesNotRefineHasNoLog is the evidence that refuses it
+```
+
+###### Obligations
+
+
+
 ## Expectations
 
 ### Rows

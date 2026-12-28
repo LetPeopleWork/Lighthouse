@@ -189,12 +189,49 @@
 "stimulus": "F330",
 "user_result": "F332"
 }
+],
+"S5": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F337",
+"test": "TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+"expected": "F335",
+"stimulus": "F334",
+"user_result": "F336"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F158",
+"L3/F159"
+],
+"still_passes_if": "F341",
+"test": "The_log_of_a_Work_Item_that_is_not_in_refinement_is_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Refinement/RefinementWithoutSignInWireContractTest.Log.cs"
+},
+"expected": "F339",
+"stimulus": "F338",
+"user_result": "F340"
+}
 ]
 },
 "counters": {
 "D": 13,
 "E": 10,
-"F": 333,
+"F": 341,
 "K": 12,
 "L": 7,
 "P": 5,
@@ -1974,7 +2011,15 @@
 "F331": "No file outside the list silences the rule; before the split the check fails and names the demo data loading service.",
 "F332": "Maintainers find each step of loading demo data in a part of its own, with no silenced rule.",
 "F333": "The parameters are bundled into one object to get under the limit; review checks the declared constructors.",
+"F334": "The file of the refinement view is taken off the list of files allowed to silence the rule on too many constructor parameters, and the production files are read.",
+"F335": "No file outside the list silences the rule, and the list is never longer than before.",
+"F336": "The refinement view and the log of one item are each built from a short list of parts.",
+"F337": "the parameters are bundled into one object to get under the limit",
+"F338": "A voter opens the log of an item of the unit that is in another state and so is not on the refinement list, after the log of a listed item has opened.",
+"F339": "The log of the listed item opens; the log of the other item is not found.",
 "F34": "Values that depend on the current day or on generated ids can only be compared relative to these; a scenario that is not loaded is not seen.",
+"F340": "The log still answers nothing for an item that is not on the unit's list.",
+"F341": "a unit that does not refine gets an empty log; the existing test AnUnknownTeamOrOneThatDoesNotRefineHasNoLog is the evidence that refuses it",
 "F35": "Loading demo data removes the same things first as before.",
 "F36": "Only what existed before the load in the exercised starting state can be seen to be removed or kept; the order of removal is not seen from outside.",
 "F37": "The refinement view of a unit shows the same as before.",
