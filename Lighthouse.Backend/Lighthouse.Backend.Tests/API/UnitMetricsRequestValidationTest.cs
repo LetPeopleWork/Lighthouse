@@ -16,7 +16,7 @@ namespace Lighthouse.Backend.Tests.API
         private static readonly DateTime Later = new(2026, 5, 2, 0, 0, 0, DateTimeKind.Utc);
 
         private readonly TeamMetricsController leaf = new(Mock.Of<IUnitReader>(), null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, NullLogger<TeamMetricsController>.Instance, null!, null!, null!, null!, null!, null!);
-        private readonly PortfolioMetricsController upper = new(Mock.Of<IUnitReader>(), null!, null!, null!, null!, null!, null!, null!, null!, NullLogger<PortfolioMetricsController>.Instance, null!, null!, null!, null!, null!, null!, null!);
+        private readonly PortfolioMetricsController upper = new(Mock.Of<IUnitReader>(), null!, null!, null!, null!, null!, null!, null!, NullLogger<PortfolioMetricsController>.Instance, null!, null!, null!, null!, null!, null!, null!);
 
         [Test]
         public async Task Dates_in_the_wrong_order_are_a_bad_request()

@@ -1,4 +1,3 @@
-using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
@@ -9,7 +8,6 @@ using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.AspNetCore.Mvc;
@@ -29,10 +27,9 @@ namespace Lighthouse.Backend.API
         IUnitReader unitReader,
         IUnitSizeMetrics sizeMetrics,
         IBlackoutPeriodService blackoutPeriodService,
-        IBlockedItemService blockedItemService,
         ILighthouseClock clock,
         IItemForecastReader itemForecasts,
-        UnitsOpenToReaderLookup unitsOpenToReader) : ControllerBase
+        FeatureSizeReader featureSizes) : ControllerBase
     {
         private const string StartDateMustBeBeforeEndDateErrorMessage = "Start date must be before end date.";
 
@@ -46,17 +43,20 @@ namespace Lighthouse.Backend.API
 
             return await this.GetTeamByIdAnExecuteAction(unitReader, teamId, async team =>
             {
-                var features = sizeMetrics.ForSizeChart(team, startDate, endDate).ToList();
-                var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext.RequestAborted);
-                var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
+                var sizes = await featureSizes.Of(team, startDate, endDate, User, HttpContext.RequestAborted);
+                // The blackout days reach as far as the latest forecast of the chart, those of Features left out included.
+                var forecasts = await itemForecasts.ForecastsOf([.. sizes.Items.Select(item => item.Feature.Id), .. sizes.LeftOut.Select(feature => feature.Id)], ForecastParts.CompletionAndStarts);
                 var forecastWindowStart = clock.TodayAsUtcMidnight;
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
                     forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
-                return TeamFeaturesDto.OpenTo(openToReader, features, f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, f.UpperUnits.Any(p => blockedItemService.IsBlocked(f, p)), null, openToReader)
-                {
-                    Size = f.SizeFor(team.Id),
-                });
+                return new TeamFeaturesDto(
+                    [.. sizes.Items.Select(item => new FeatureDto(item.Feature, forecasts[item.Feature.Id], clock, blackoutPeriods, item.IsBlocked, null, sizes.OpenToReader)
+                    {
+                        Estimate = WorkItemEstimateDto.Of(item.Estimate),
+                        Size = item.Size,
+                    })],
+                    sizes.LeftOut.Count);
             });
         }
 
