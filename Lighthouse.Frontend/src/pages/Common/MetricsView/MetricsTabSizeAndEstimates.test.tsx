@@ -176,6 +176,21 @@ const answersOf = (level: number): Answers => {
 };
 
 /** The leaf unit with another number of Features left out, to tell the answers of two ranges apart. */
+const onlyTheFirstFeature = (): Answers => {
+	const answers = answersOf(1);
+	const { featureSizes } = sample.leafUnit.flowMetrics;
+	return {
+		...answers,
+		flowMetrics: {
+			...answers.flowMetrics,
+			featureSizes: {
+				...featureSizes,
+				items: featureSizes.items.slice(0, 1),
+			},
+		},
+	};
+};
+
 const leavingOut = (hiddenCount: number): Answers => {
 	const answers = answersOf(1);
 	return {
@@ -490,6 +505,35 @@ describe("The charts of size and estimates on the Metrics tab", () => {
 			answers: leavingOut(63),
 		});
 		expect(saidBy("featureSize", "left-out")).toBe("63");
+	});
+
+	it("dims the earlier sizes for a reader who comes back after the range has changed", async () => {
+		openTheTab("portfolio");
+		await isAsked("featureSizes");
+		await isReadyOnce("featureSize");
+
+		press("Open flow-metrics");
+		press("Last 90 days");
+		press("Open portfolio");
+		await waitFor(() =>
+			expect(asked("featureSizes")).toContainEqual(
+				expect.objectContaining({ from: daysAgo(90) }),
+			),
+		);
+
+		const frame = () =>
+			within(frameOf("featureSize")).getByTestId(
+				"widget-shell-body-featureSize",
+			);
+		expect(statusOf("featureSize")).toBe("loading");
+		expect(frame()).toHaveStyle({ opacity: "0.4" });
+		expect(saidBy("featureSize", "sizes")).toBe(LEAF_SIZES);
+		await isReadyOnce("featureSize", {
+			from: daysAgo(90),
+			answers: onlyTheFirstFeature(),
+		});
+		expect(saidBy("featureSize", "sizes")).toBe("Pay by invoice=3");
+		expect(frame()).not.toHaveStyle({ opacity: "0.4" });
 	});
 
 	it.each([

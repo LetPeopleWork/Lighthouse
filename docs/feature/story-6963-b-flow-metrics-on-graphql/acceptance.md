@@ -1260,6 +1260,36 @@ None.
 
 None.
 
+##### Covers
+
+P5
+
+```text
+Leave the size chart's category, choose another range there and come back while the answer is slow
+```
+
+```text
+The chart is loading with the earlier picture dimmed until the new answer arrives, then shows the new sizes
+```
+
+```text
+An earlier range never passes for the chosen one after coming back
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabSizeAndEstimates\.test\.tsx
+
+dims the earlier sizes for a reader who comes back after the range has changed
+
+None.
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

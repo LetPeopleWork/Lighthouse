@@ -560,6 +560,19 @@
 "expected": "F470",
 "stimulus": "F469",
 "user_result": "F471"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "dims the earlier sizes for a reader who comes back after the range has changed",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabSizeAndEstimates.test.tsx"
+},
+"expected": "F477",
+"stimulus": "F476",
+"user_result": "F478"
 }
 ]
 },
@@ -567,7 +580,7 @@
 "C": 1,
 "D": 4,
 "E": 17,
-"F": 475,
+"F": 478,
 "K": 6,
 "L": 2,
 "P": 11,
@@ -3127,6 +3140,9 @@
 "F473": "Change the range of the size chart outside the tab while the answer is slow",
 "F474": "The earlier chart is dimmed under a spinner until the new answer arrives, then the new answer replaces it",
 "F475": "An earlier range never passes for the chosen one",
+"F476": "Leave the size chart's category, choose another range there and come back while the answer is slow",
+"F477": "The chart is loading with the earlier picture dimmed until the new answer arrives, then shows the new sizes",
+"F478": "An earlier range never passes for the chosen one after coming back",
 "F48": "an empty range",
 "F49": "Every chart choice can be answered by one query per chart that holds all its reads.",
 "F5": "Over GraphQL a range whose start is after its end is refused as an invalid request, and so is a question for the time in one state that names no state. No numbers are returned",
