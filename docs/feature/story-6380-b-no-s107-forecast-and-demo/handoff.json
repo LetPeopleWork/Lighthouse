@@ -231,7 +231,7 @@
 "counters": {
 "D": 13,
 "E": 10,
-"F": 369,
+"F": 372,
 "K": 12,
 "L": 7,
 "P": 5,
@@ -1567,9 +1567,10 @@
 "F344",
 "F345",
 "F347",
-"F349",
 "F350",
-"F369"
+"F369",
+"F371",
+"F372"
 ],
 "laws": [
 {
@@ -1717,6 +1718,11 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Refinement/RefinementAcceptanceTest.cs",
 "reason": "F346"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Refinement/RefinementPortGivens.cs",
+"reason": "F370"
 }
 ],
 "verification": [
@@ -2049,7 +2055,6 @@
 "F345": "Lists. RefinementMembership must equal the code: a file entry for SizingLogQuery.cs, a port file ISizingLogQuery.cs with its three types, which leave the entry of the old port file. RefinementModuleBoundariesArchUnitTest: both types in the layer map, and the edge to ISizingLogRepository also for SizingLogQuery, same target as today, so the listed edges go from six to seven, because both classes read the sizing log. ADR-270 gives the numbers: seven edges, and 43 types in Application (it said 40, and it was 41 before the split). The rule about reading units through the ports names SizingLogQuery and keeps RefinementViewQuery: the view reads no units through the port any more, and the rule still forbids it to read them through a repository. RefinementUnitTestsBesideTheModuleArchUnitTest lists SizingLogQueryTest; its number and the word in its name and texts change from thirteen to fourteen with the commit that moves the tests, not with the split, which adds a file to a complete list and loosens nothing. RefinementModuleArchUnitTest finds the read path by its namespace, without the commands, so its two rules against writing on a read cover SizingLogQuery without a change. The made-up names in RefinementMembershipArchUnitTest and in the Tracker integration rules stay.",
 "F346": "The shared base class loses two helpers that only the moved rows called.",
 "F347": "Trap, an item that is not on the unit's list: held by SizingLogQuery, whose LogOf asks IsListed before it reads the log. Proven by AWorkItemOutsideTheTeamsRefinementHasNoLog and AnUnknownTeamOrOneThatDoesNotRefineHasNoLog in SizingLogQueryTest, where they moved from RefinementViewQueryTest, and by the wire contract row The_log_of_a_Work_Item_that_is_not_in_refinement_is_not_found, a file this slice does not touch. No test is missing.",
-"F349": "Slow tests, Slice02RefinementListTest. Of its fifteen rows on a web host ten are read at the port, two ask the controller directly and three are deleted; its two files are gone. To RefinementListAtThePortTest, on the base RefinementAtThePortTest with its set-up RefinementPortGivens, which did not have to change: backlog order; what each row names; a mapped state name; another case; an empty list; a unit nobody set up; items of another unit; a state taken out of Doing; opening changes nothing; three hundred items in backlog order. Deleted: equal ranks by id and numeric ranks (RefinementListTest).",
 "F35": "Loading demo data removes the same things first as before.",
 "F350": "Slow tests, the rest of that class. To a new unit test RefinementControllerTest: a unit that does not exist is not found; no row carries an age or a category, read from the serialized RefinementViewDto. Deleted: a caller without a role, because Somebody_without_a_role_on_the_Team_can_neither_open_the_tab_nor_vote in Slice15VotesWithAnAccountTest asks for the same tab. The limit of two seconds on three hundred items is not copied, because Three_hundred_Work_Items_in_refinement_still_answer_with_a_verdict_within_two_seconds in Slice05NeedAndVerdictTest already proves it at the port, without a host, for a warm read of three hundred items (Slice05NeedAndVerdictSpecifications.cs, line 129); that test stays as it is, so nothing is lost. The log rows of Slice12CommentsTest already run at the port. A row is deleted only after a deliberate break shows that the named test fails.",
 "F36": "Only what existed before the load in the exercised starting state can be seen to be removed or kept; the order of removal is not seen from outside.",
@@ -2064,6 +2069,9 @@
 "F368": "Pinned draws. One test in ForecastServiceTest and two in HowManySimulationTest read a forecast of a fixed dataset with fresh random draws, and one missed its range by chance in the fast tests of this slice. They use pinned draws now; ranges and seed stay, and only test code changes. The fast tests are not repeated for this slice (maintainer, 2026-12-28, D11), an exception to D6 for S4 only.",
 "F369": "Unit tests. RefinementViewQueryTest keeps its name. Its log rows move after the split is green, in a commit of their own, to SizingLogQueryTest. One stays: TheLogNamesWhoCurrentlyVotesEachAnswerAndAgreesWithTheRowsSplit (three cases) compares the voters in the log with the split of the row, so it needs both classes. One row is new there: AUnitThatRefinesAndIsHandedNoConnectionHasNoView. The law rests on the wire contract file, so it is not proven only by a file the slice changes.",
 "F37": "The refinement view of a unit shows the same as before.",
+"F370": "The set-up steps of the moved refinement list rows; the guard over the port tests lets no port class set up a unit itself.",
+"F371": "Slow tests, Slice02RefinementListTest. Of its fifteen rows on a web host ten are read at the port, two ask the controller directly and three are deleted; its two files are gone. To RefinementListAtThePortTest, on the base RefinementAtThePortTest with its set-up RefinementPortGivens, which gains AUnitWithAStateMapping, TheUnitSavesItsRefinementStates and RefinementStatesStoredFor, because PortGivensGuardTest lets a port class set up a unit only through it: backlog order; what each row names; a mapped state name; another case; an empty list; a unit nobody set up; items of another unit; a state taken out of Doing; opening changes nothing; three hundred items in backlog order. Deleted: equal ranks by id and numeric ranks (RefinementListTest).",
+"F372": "Fast tests. They are not repeated for this slice (maintainer, 2026-12-28, D12), an exception to D6 for S5 only. On 03b90f9b8 18147 of 18148 passed; the one failure was PortGivensGuardTest, because RefinementListAtThePortTest set up its unit itself. The fix changes tests only, the classes concerned run again, and the full dotnet test before the push covers the rest.",
 "F38": "Only the units, settings and users exercised are seen; other combinations of votes, stages and rights are not.",
 "F39": "The log of one item shows the same as before, and still answers nothing for an item that is not on the unit's list.",
 "F4": "A forecast for the same data gives the same dates, numbers and probabilities as before, and it is worked out again in the same cases as before",
