@@ -45,6 +45,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.TryAddScoped<IWorkOnFeatures, WorkOnFeatures>();
             services.TryAddScoped<ILeafUnitCreatedItems, LeafUnitCreatedItems>();
             services.TryAddScoped<ILeafUnitThroughputMetrics, LeafUnitThroughputMetrics>();
+            services.TryAddScoped<IWithinSleInfoQuery, WithinSleInfoQuery>();
             services.TryAddScoped<IThroughputViewQuery, ThroughputViewQuery>();
             services.TryAddScoped<IBlockedItemService, BlockedItemService>();
             services.AddTheItemsPerDayOfAUnit();
