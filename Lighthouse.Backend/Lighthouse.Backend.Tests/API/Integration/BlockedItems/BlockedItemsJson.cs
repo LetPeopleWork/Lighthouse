@@ -17,14 +17,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
         /// <summary>A single blocked rule condition in domain terms: field + operator + value.</summary>
         internal readonly record struct BlockedCondition(string FieldKey, string Operator, string Value);
 
-        internal static BlockedCondition StateEquals(string state) => new("workitem.state", "equals", state);
-
-        internal static BlockedCondition TagsContains(string tag) => new("workitem.tags", "contains", tag);
-
         internal static BlockedCondition FieldIsNotEmpty(int additionalFieldId)
             => new($"additionalField.{additionalFieldId}", "isnotempty", string.Empty);
-
-        internal static BlockedCondition UnknownField() => new("workitem.bogus", "equals", "anything");
 
         /// <summary>
         /// Serialise a blocked rule set (Include semantics: a matched item is blocked). Mirrors the
@@ -67,12 +61,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
         internal static JsonObject WithBlockedRuleSet(JsonObject settingsPayload, string ruleSetJson)
         {
             settingsPayload["blockedRuleSetJson"] = ruleSetJson;
-            return settingsPayload;
-        }
-
-        internal static JsonObject WithBlockedStalenessThreshold(JsonObject settingsPayload, int days)
-        {
-            settingsPayload["blockedStalenessThresholdDays"] = days;
             return settingsPayload;
         }
 

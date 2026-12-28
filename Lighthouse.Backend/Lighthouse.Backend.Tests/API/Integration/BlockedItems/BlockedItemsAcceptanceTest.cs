@@ -256,19 +256,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             };
         }
 
-        protected async Task<HttpResponseMessage> PutTeamSettings(int teamId, TeamSettingDto settings)
-            => await Client.PutAsJsonAsync($"/api/latest/teams/{teamId}", settings);
-
         protected async Task<HttpResponseMessage> PutTeamSettings(int teamId, JsonObject rawPayload)
             => await Client.PutAsync(
                 $"/api/latest/teams/{teamId}",
                 new StringContent(rawPayload.ToJsonString(), System.Text.Encoding.UTF8, "application/json"));
-
-        protected async Task<(HttpStatusCode Status, string Body)> GetTeamSettings(int teamId)
-        {
-            var response = await Client.GetAsync($"/api/latest/teams/{teamId}/settings");
-            return (response.StatusCode, await response.Content.ReadAsStringAsync());
-        }
 
         protected async Task<(HttpStatusCode Status, string Body)> GetTeamWip(int teamId)
         {

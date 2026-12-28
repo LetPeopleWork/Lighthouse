@@ -275,6 +275,15 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             Assert.That(CreateSut().ValidateRuleSet(ruleSet, team, team.StoredOn), Is.False);
         }
 
+        [Test]
+        public void ValidateRuleSet_AcceptsARuleOnAnAdditionalFieldTheConnectionDefines()
+        {
+            var team = TeamWithAdditionalFields(AdditionalFieldNotEmptyRuleSet(42), 42);
+            var ruleSet = CreateSut().GetEffectiveRuleSet(team);
+
+            Assert.That(CreateSut().ValidateRuleSet(ruleSet, team, team.StoredOn), Is.True);
+        }
+
         private static Team TeamWithAdditionalFields(string blockedRuleSetJson, params int[] definedFieldIds)
         {
             var connection = new WorkTrackingSystemConnection();

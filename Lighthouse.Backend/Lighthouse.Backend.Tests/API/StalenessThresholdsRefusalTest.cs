@@ -48,6 +48,15 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
+        [TestCase(typeof(Team))]
+        [TestCase(typeof(Portfolio))]
+        public void StartANewUnitWithNoBlockedStalenessThreshold(Type unitType)
+        {
+            var unit = (Unit)Activator.CreateInstance(unitType)!;
+
+            Assert.That(unit.BlockedStalenessThresholdDays, Is.Zero);
+        }
+
         [TestCase(0, 365)]
         [TestCase(365, 0)]
         public void TakeThresholdsAtTheEndsOfTheRange_WhenTheyAreBuiltAndHandedToAUnit(int timeInState, int blocked)

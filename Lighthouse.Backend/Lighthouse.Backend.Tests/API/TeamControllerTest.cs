@@ -816,6 +816,23 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public void SavingTheSettingsOfALeafUnit_TakesTheRightToChangeThatUnit()
+        {
+            var method = typeof(TeamController).GetMethod(nameof(TeamController.UpdateTeam));
+            var attribute = method?
+                .GetCustomAttributes(typeof(RbacGuardAttribute), inherit: true)
+                .Cast<RbacGuardAttribute>()
+                .SingleOrDefault();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(attribute, Is.Not.Null);
+                Assert.That(attribute!.Requirement, Is.EqualTo(RbacGuardRequirement.TeamWrite));
+                Assert.That(attribute.ScopeIdRouteKey, Is.EqualTo("teamId"));
+            }
+        }
+
+        [Test]
         public void UpdateTeamData_HasTeamWriteRbacGuardAttribute()
         {
             var method = typeof(TeamController).GetMethod(nameof(TeamController.UpdateTeamData));
