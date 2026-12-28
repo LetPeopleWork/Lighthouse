@@ -288,6 +288,7 @@ covers the whole loop.
 | `CalendarDayAnchorSeamArchUnitTest` finds snapshot tables through the context's properties | A later module-owned snapshot table is invisible to it. It reads the EF model instead (A2b). |
 | `test-path-classifier.sh` holds old `Models/` paths as text; the classifier knows only two project files | Its tests stay green with an outdated classifier, and a package change in the new project skips the connector tests |
 | Lockfile and `BannedSymbols.txt` for the new project | The CI restore fails (see DV1), or a banned call is allowed in it |
+| `TestDatabaseTemplate` (Story 6995) reads `Lighthouse.Migrations.Sqlite.dll` from the test output folder to name the copied database | A4 checks that the file is still there and is the fresh one. A stale file would hand tests an old database. |
 | Stryker configuration and the mutation command | Changes in `Models` are no longer mutated |
 | `Dockerfile`, the CI build action, `Create-Migration.ps1`, `Start-DevServer.ps1`, `e2e-throwaway.sh`, the examine scripts | They keep working, but carry a build order nobody needs. It is removed in A4. |
 
@@ -337,7 +338,7 @@ longer depend on one assembly. X1 still leaves that to the maintainer.
   and A5. The two cases of DD8 are tested on SQLite only today
   (`ConnectionMappingFirstWriteRaceTest`, `ConnectionMappingEditTest`, `CopyMappingTest`). How a refused save is reported
   differs by database, so A2b adds one Postgres row for each, green before the change. No host test is added.
-- **Test edits:** 123 test files set up the context's options themselves. A2a gives them one shared helper as a purely
+- **Test edits:** 119 test files (after Story 6995, 2026-12-28) set up the context's options themselves. A2a gives them one shared helper as a purely
   mechanical commit, so A2b changes one place. The rule "improve the tests you touch"
   does not apply to that commit; it applies to the classes A2b and A3 really change (confirmed by the maintainer,
   2026-12-28).
