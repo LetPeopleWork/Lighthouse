@@ -337,7 +337,7 @@ may be higher.
 | Tests only, less than the whole set | 312 | 31 % | Median 0.7 s; 288 of them at most 20 s |
 | Whole fast set, or no fast test | 687 | 69 % | 1,339 s |
 
-Real run times through `Test-Fast.ps1 -Changed`, recorded in `evidence/s2-breaks.json`. The machine was busy with other work (load 26 to 32 on
+Real run times through `Test-Fast.ps1 -Changed`, recorded in `evidence/s2-breaks.json`. The machine was busy with other work (load 13 to 32 on
 12 cores), so these are on the slow side.
 
 | Run | Tests | Until the tests start (choosing and build) | Test run |
@@ -345,7 +345,8 @@ Real run times through `Test-Fast.ps1 -Changed`, recorded in `evidence/s2-breaks
 | Break in a base class, one folder | 8 | 48 s | 14 s |
 | Break in one part of a partial class, one folder | 111 | 39 s | 4 s |
 | One changed test class, no break | 28 | 40 s | 9 s |
-| Whole fast set | TO-FILL | TO-FILL | TO-FILL |
+| Break in a helper used elsewhere, whole fast set | 18,320 | 43 s | 5 min 4 s |
+| Break in a csv file, whole fast set | 18,320 | 32 s | 4 min 51 s |
 
 A tests-only run took 43 to 62 s from start to end, most of it the build. The last whole runs before this Story took 4 min 16 s to 5 min 56 s
 (DESIGN). The estimate of 4 s for one class was without the build and did not hold on a busy machine.
