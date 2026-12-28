@@ -118,12 +118,47 @@
 "stimulus": "F300",
 "user_result": "F299"
 }
+],
+"S3": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F316",
+"test": "TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+"expected": "F314",
+"stimulus": "F313",
+"user_result": "F315"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F183"
+],
+"test": "A_demo_upper_unit_with_snapshots_from_before_and_no_blocked_spells_still_gains_its_spells",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoHistoryOverOldSnapshotsTest.cs"
+},
+"expected": "F318",
+"stimulus": "F317",
+"user_result": "F319"
+}
 ]
 },
 "counters": {
 "D": 13,
 "E": 10,
-"F": 312,
+"F": 319,
 "K": 12,
 "L": 7,
 "P": 5,
@@ -1879,6 +1914,13 @@
 "F31": "A forecast is worked out again in the same cases as before, and only in those.",
 "F311": "Lane, SkipUnchangedForecasts, as built. Slice01QuietRoundsSkipScenarios stays as the named skeleton with one row, A_background_round_that_changed_nothing_skips_the_forecast_and_says_so. It carries its own set-up, because the base class SkipUnchangedForecastsAcceptanceTest served only this row any more and is deleted; its check that the dates stay the same reads real forecasts now, where it compared two empty lists. Acceptance/Forecasting/UnchangedRoundsSkipAtThePortTest has fifteen rows. Nothing confirmed yet: one. Restart: one. Input changes: seven, because for five of the thirteen cases no faster test turned red when the behaviour was broken (an item joined, two items swapped their order, an item waits for another, a leaf unit works on more items at once, a leaf unit's throughput changed); the other two are the item that left the query and the item of another upper unit. A person asks for a forecast: two, though nothing changed and while another runs. What a reader is shown after a round: four, a skipped forecast that also confirms an item of another upper unit, a computed, a failed and a stopped one. Deleted, each shown by a break to be proven by a faster test: the other eight input cases, the announced skip and the first round of a day (the whole class Slice01AnnouncedAndDailyScenarios), that the round after a failed or a stopped forecast computes in full, the other cases of a press, and the skipped forecast that reads as confirmed at its round (ForecastUpdaterTest, ForecastConfirmationRepositoryRelationalTest, and UpdateForecastsForPortfolio_ReadsOnlyTheFeaturesOfThePortfoliosTeams in ForecastServiceTest). The stopped row at the port does not go through the update queue; that a stop in the queue reaches running work is proven by CancelAllWhileWorkIsAdmittedTest and UpdateQueueServiceTests. The row on IDrawStreamFactory in docs/architecture/atdd-infrastructure-policy.md names the classes that use the counted stream now.",
 "F312": "Test lane beside S2 (M4), started from our own branch once S1 is committed there, not from main; one class per dispatch, its own worktree and commits. Its files are not targets of S2. If the port test needs a shared set-up, it goes in a file of its own beside the port test, one type per file and without a web host; that file is part of the lane (RoundsThatMaySkipTheForecast, ForecastOfARound and ForecastAsShown in Acceptance/Forecasting; OneForecastPerRoundTest uses RefreshesThatWriteBack of S1). S2 edits SkipUnchangedForecastsAcceptanceTest.cs and the lane deletes it, so that file goes last, after the lane is merged into our branch.",
+"F313": "The demo blocked history is no longer on the list of places allowed to silence the rule about too many constructor parameters, and the production files are read",
+"F314": "Before the split the check fails and names exactly the demo blocked history backfill; after the split it passes",
+"F315": "The demo blocked history no longer silences the rule about too many constructor parameters",
+"F316": "The parameters are bundled into one object to get under the limit; the reviewer judges that",
+"F317": "A demo upper unit with blocked-count snapshots from before and no blocked spells is refreshed",
+"F318": "Each blocked item gains its made-up spell, fourteen and seven days back, and the snapshots from before stay as they were",
+"F319": "Loading demo data gives the same blocked history as before",
 "F32": "Only the triggering and skipping cases that are exercised are seen; concurrent or interrupted runs may not be among them.",
 "F33": "Loading demo data gives the same demo units, deliveries, votes and blocked history as before.",
 "F34": "Values that depend on the current day or on generated ids can only be compared relative to these; a scenario that is not loaded is not seen.",

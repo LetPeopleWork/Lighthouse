@@ -215,6 +215,68 @@ None.
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P5
+
+```text
+The demo blocked history is no longer on the list of places allowed to silence the rule about too many constructor parameters, and the production files are read
+```
+
+```text
+Before the split the check fails and names exactly the demo blocked history backfill; after the split it passes
+```
+
+```text
+The demo blocked history no longer silences the rule about too many constructor parameters
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
+
+TheFilesSilencingTheParameterCountRule\_AreTheListedOnesAndNoWorkItemsFile
+
+```text
+The parameters are bundled into one object to get under the limit; the reviewer judges that
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A demo upper unit with blocked-count snapshots from before and no blocked spells is refreshed
+```
+
+```text
+Each blocked item gains its made-up spell, fourteen and seven days back, and the snapshots from before stay as they were
+```
+
+```text
+Loading demo data gives the same blocked history as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/Policies\/DemoHistoryOverOldSnapshotsTest\.cs
+
+A\_demo\_upper\_unit\_with\_snapshots\_from\_before\_and\_no\_blocked\_spells\_still\_gains\_its\_spells
+
+None.
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
