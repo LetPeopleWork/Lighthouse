@@ -6,15 +6,15 @@ nav_order: 95
 
 # Lighthouse vNext
 
-> **Check your HTTPS set-up before you update.** Lighthouse no longer comes with a certificate. Anyone could download the private key of the one we shipped, so it never protected your connection. **If you use HTTPS without a certificate of your own, that address stops answering after the update** on Docker, and wherever you replace the files by hand. Signing in from another machine needs HTTPS, so set up your own certificate or a reverse proxy first. If you already have one of them, or use our Helm chart, nothing changes: [What changes for you](https://docs.lighthouse.letpeople.work/Installation/server.html#updating-from-a-version-with-a-built-in-certificate).
+> **Check your HTTPS set-up before you update.** Lighthouse no longer comes with a default certificate. **If you use HTTPS without a certificate of your own, that address stops answering after the update** on Docker, and wherever you replace the files by hand. Signing in from another machine needs HTTPS, so set up your own certificate or a reverse proxy first. If you already have one of them, or use our Helm chart, nothing changes: [What changes for you](https://docs.lighthouse.letpeople.work/Installation/server.html#updating-from-a-version-with-a-built-in-certificate).
 
 > **Do you have scripts that use our REST API, the CLI or one of our MCP packages?** They keep running with this release, with [one exception](#we-are-moving-away-from-rest) for scripts, but all of them will be replaced. See [We Are Moving Away From REST](#we-are-moving-away-from-rest).
 
-## Choose What a Report Shows
+## Report Sections with Settings and Sorting
 
 A Then & Now report showed every number it had. That was a lot to take in for somebody who only wanted to know whether the change worked.
 
-You now choose which numbers each metric shows and put the sections in the order your meeting needs. A new report starts with two numbers per metric. If a number you left out got worse, the report still tells you. The PDF can also include the notes, with or without the names of their authors, so a reader outside Lighthouse gets the story behind the numbers. Your existing reports stay as they are until you change them.
+You now choose which numbers each metric shows and put the sections in the order your meeting needs. A new report starts with two numbers per Section. If a number you left out got worse, the report still tells you. The PDF can also include the notes, with or without the names of their authors, so a reader outside Lighthouse gets the story behind the numbers. Your existing reports stay as they are until you change them.
 
 ![Choosing the sections and numbers of a report](https://raw.githubusercontent.com/LetPeopleWork/Lighthouse/refs/heads/main/docs/assets/features/report_sections.png)
 
