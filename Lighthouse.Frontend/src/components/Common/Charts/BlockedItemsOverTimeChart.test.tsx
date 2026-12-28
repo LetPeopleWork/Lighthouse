@@ -179,9 +179,7 @@ describe("BlockedItemsOverTimeChart", () => {
 			{ recordedAt: "2026-06-02", blockedCount: 8 },
 		];
 
-		// The chart accepts BlockedCountSnapshot[] — composition with team/portfolio/date-range
-		// is handled by the parent (BaseMetricsView + useMetricsData). The chart
-		// itself just renders the data it receives.
+		// Which unit and which days is settled where the snapshots are read; the chart draws what it is given.
 		const { rerender } = render(
 			<BlockedItemsOverTimeChart
 				ownerKind="team"

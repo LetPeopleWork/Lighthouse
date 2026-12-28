@@ -154,7 +154,8 @@ describe("The address of a unit page", () => {
 });
 
 /** A string that addresses one of the server's metrics, rather than the page that shows them. */
-const REST_METRIC_ADDRESS = /(["'`]\/[^"'`]*|\$\{[^}]*\})\/metrics\/[a-zA-Z$]/;
+const REST_METRIC_ADDRESS =
+	/(["'`](\/[^"'`]*)?|\$\{[^}]*\})\/metrics\/[a-zA-Z$]/;
 
 const restMetricAsksIn = (root: string): string[] =>
 	productionFiles(root).flatMap((file) =>

@@ -389,8 +389,7 @@ vi.mock("../../../components/Common/Charts/WorkDistributionChart", () => ({
 }));
 
 vi.mock("../../../components/Common/Charts/TotalWorkItemAgeWidget", () => ({
-	// Mirrors the real contract since Bug #5571: a single `totalAge` prop fed by the shared
-	// useMetricsData path, no entityId/metricsService, no fetching of its own.
+	// Like the real widget, it is given the total age and asks for nothing itself.
 	default: ({ totalAge }: { totalAge: number | null }) => (
 		<div data-testid="total-work-item-age-widget">
 			{totalAge === null ? "loading" : totalAge}
@@ -1039,11 +1038,6 @@ describe("BaseMetricsView component", () => {
 			).toHaveTextContent("150");
 		});
 
-		// Budget guard on the shared data path, NOT proof of the Bug #5571 fix: the widget is
-		// mocked out here, so useMetricsData is the only possible caller and this assertion
-		// would have been green before the widget's self-fetch was removed too. The
-		// non-vacuous check lives in TotalWorkItemAgeWidget.test.tsx ("makes no
-		// metrics-service call of its own"), which renders the real component.
 		expect(projectMetricsService.getTotalWorkItemAge).toHaveBeenCalledTimes(1);
 	});
 
