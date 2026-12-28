@@ -20,12 +20,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         protected IntegrationTestBase(TestWebApplicationFactory<Program> webApplicationFactory)
         {
             this.webApplicationFactory = webApplicationFactory;
-
-            // Copying the prebuilt schema is much cheaper than creating it for every test, so every fixture
-            // built on this class starts from it. The flag is read each time a test's database is first used,
-            // so a subclass that needs an empty database sets it to false on WebApplicationFactory after
-            // this constructor. Hosts built directly from the factory leave it off.
-            webApplicationFactory.UseSchemaTemplate = true;
             Client = webApplicationFactory.CreateClient();
         }
 
@@ -59,8 +53,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
             DatabaseContext = ServiceProvider.GetService<LighthouseAppContext>()
                               ?? throw new InvalidOperationException("Could not Find DB Context");
-
-            DatabaseContext.Database.EnsureCreated();
         }
 
         [TearDown]

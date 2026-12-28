@@ -33,8 +33,9 @@ release notes of that version say so.
 
 ## Usage data
 
-**No new event.** "A work tracking system was connected" already tells which kind it is. F2-S1 adds `KanbanAsCode` as the next
-number to `UsageDataWorkTrackingSystem` and its frontend twin, and "Kanban as Code" to that line in
-`docs/settings/usagedata.md`. That shows whether people connect it. The way it is reached, the address and the workflow are not sent.
+**No event while the tracker is hidden (D33).** Nothing is sent for a Kanban as Code connection, and
+`docs/settings/usagedata.md` does not name it. When it goes public, "A work tracking system was connected" covers it: add
+`KanbanAsCode` as the next number to `UsageDataWorkTrackingSystem` and its frontend twin, and "Kanban as Code" to that line
+in the docs. The way it is reached, the address and the workflow are not sent.
 
 F1, F3 and F4: N/A, because they are outside the app.

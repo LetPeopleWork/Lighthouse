@@ -3,7 +3,6 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
-using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Platform.UsageData;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.Tests.TestHelpers.ForwardedHeaders;
@@ -81,7 +80,6 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
         {
             using var host = BuildHost();
             using var client = host.CreateClient();
-            await FreshDatabaseAsync(host);
 
             var token = await ABrowserThatAgreedAsync(client);
             var taken = 0;
@@ -119,7 +117,6 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
         {
             using var host = BuildHost();
             using var client = host.CreateClient();
-            await FreshDatabaseAsync(host);
 
             var oneColleague = await ABrowserThatAgreedAsync(client);
             var another = await ABrowserThatAgreedAsync(client);
@@ -162,7 +159,6 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
         {
             using var host = BuildHost();
             using var client = host.CreateClient();
-            await FreshDatabaseAsync(host);
 
             var taken = 0;
             HttpStatusCode? refused = null;
@@ -207,7 +203,6 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
         {
             using var host = BuildHost();
             using var client = host.CreateClient();
-            await FreshDatabaseAsync(host);
 
             var browsers = new List<string>();
             for (var browser = 0; browser < DailyAllowance * 4; browser++)
@@ -296,14 +291,6 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
             request.Headers.Add("X-Forwarded-For", fromAddress);
 
             return await client.SendAsync(request);
-        }
-
-        private static async Task FreshDatabaseAsync(WebApplicationFactory<Program> host)
-        {
-            using var scope = host.Services.CreateScope();
-            var databaseContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await databaseContext.Database.EnsureDeletedAsync();
-            await databaseContext.Database.EnsureCreatedAsync();
         }
 
         // This fixture builds its own host rather than deriving from the integration base, because

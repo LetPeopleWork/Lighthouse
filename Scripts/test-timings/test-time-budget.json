@@ -114,11 +114,6 @@
         "unit": "Lighthouse.Backend.Tests.Integration.Containers.CategoryListNormalisationSeederOnBothProvidersTests",
         "reason": "starts a fresh Postgres container and applies every migration to prove the schema on a real provider",
         "ceiling_seconds": 184
-      },
-      {
-        "unit": "Lighthouse.Backend.Tests.Integration.Containers.ConnectionDefaultsUpgradeMigrationTests",
-        "reason": "starts a fresh Postgres container and applies every migration to prove the schema on a real provider",
-        "ceiling_seconds": 86
       }
     ]
   }

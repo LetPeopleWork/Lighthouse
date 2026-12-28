@@ -5,7 +5,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain
     /// <summary>The oldest the data of a unit may get, in minutes, and the schedule that keeps it younger.</summary>
     public sealed class DataFreshness
     {
-        public const int NewInstallDefaultMinutes = 300;
+        public const int NewInstallDefaultMinutes = 240;
 
         public const string BelowOneMinute = "At least 1 minute";
 

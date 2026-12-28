@@ -149,22 +149,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 Directory.CreateTempSubdirectory("EncryptionControllerCheck_").FullName,
                 allowsStartWithUnreadableSecrets: true);
 
-            // Migrations are skipped in the test environment, and every route on this controller now reads
-            // the tables holding stored secrets - the key state included, because it counts how many are
-            // still on the published key.
-            WithSecretsToWalk(factory);
-            WithSecretsToWalk(ownKeyFactory);
-            WithSecretsToWalk(rotatableFactory);
-            WithSecretsToWalk(checkableFactory);
-
             SeedOneOfEachStateOn(checkableFactory, checkableRing);
             SeedOneValueInTheOldFormatOn(ownKeyFactory, ownKeyRing.ActiveKey);
-        }
-
-        private static void WithSecretsToWalk(WebApplicationFactory<Program> host)
-        {
-            using var scope = host.Services.CreateScope();
-            scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database.Migrate();
         }
 
         [OneTimeTearDown]

@@ -58,6 +58,7 @@ namespace Lighthouse.Backend.Tests.Platform.Encryption
         public async Task SetUp()
         {
             databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-custody-{Guid.NewGuid():N}.db");
+            TestDatabaseTemplate.CopyTo(databaseFile);
             crypto = CryptoOver(NewKey, OldKey);
             oneAtATime = new OneSecretPassAtATime();
             lookups = new CountsEveryLookup();
@@ -65,7 +66,6 @@ namespace Lighthouse.Backend.Tests.Platform.Encryption
 
             await using var scope = provider.CreateAsyncScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await context.Database.MigrateAsync();
 
             (connectionId, credentialId) = await SeedAsync(context);
         }

@@ -12,8 +12,9 @@ import { useMetricRead, useQuestionOnScreen } from "../../reads/useMetricRead";
 export const everyState = timePerStateRead();
 
 /**
- * Time per state narrowed to chosen items or a Cycle Time of the unit's own. While the narrowed answer is on its
- * way, the answer for every item stays drawn, and the status says it is not the current one.
+ * A reader may narrow time per state to chosen items, to a Cycle Time of the unit's own, or by both at once. While
+ * the narrowed answer is on its way, the answer for every item stays drawn, and the status says it is not the
+ * current one. The rating stays that of every item.
  */
 export function useNarrowedTimePerState(
 	unit: UnitAsked,

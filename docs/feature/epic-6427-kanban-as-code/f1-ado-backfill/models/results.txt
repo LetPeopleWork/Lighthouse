@@ -1,4 +1,5 @@
-Quint 0.33.1, quint run --max-steps=25 --seed=6427, 2026-12-24
+Quint 0.33.1, 2026-12-24. The first line again on 2026-12-28 with:
+quint run models/backfill.qnt --main=backfill --invariant=safe --max-steps=25 --max-samples=20000 --seed=6427
 all rules: holds (expected: holds)
 reached: a second commit that settles: violated (expected: violated)
 reached: a run that stopped halfway: violated (expected: violated)

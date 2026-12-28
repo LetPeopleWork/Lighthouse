@@ -18,23 +18,10 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         // wait on the hosts is bounded and a hang fails the test instead of stalling the run.
         private static readonly TimeSpan HostsMustFinishWithin = TimeSpan.FromSeconds(30);
 
-        // Started by the first Postgres case, so a run of the SQLite cases alone needs no Docker.
-        private SharedPostgresContainer? postgres;
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         [Test]
         public async Task Startup_ThreeConcurrentHostsOneRealPostgres_MigrationsAppliedExactlyOnce()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-            var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
 
             var failures = await StartHostsConcurrentlyAsync(connectionString, hostCount: 3);
 
@@ -50,8 +37,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Startup_MigrationLockContended_FollowersWaitThenServe()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-            var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
 
             var failures = await StartHostsConcurrentlyAsync(connectionString, hostCount: 5);
 
@@ -66,8 +52,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Startup_SingleInstance_AutoMigratesOnBootUnchanged()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-            var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
 
             var failures = await StartHostsConcurrentlyAsync(connectionString, hostCount: 1);
 
@@ -83,9 +68,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Startup_PostgresProvider_ClosesTheMigrationConnectionItOpened()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-
-            await using var provider = BuildHostServiceProvider(await postgres.ConnectionStringToANewCreatedDatabaseAsync());
+            await using var provider = BuildHostServiceProvider(await SharedPostgresContainer.NewEmptyDatabaseAsync());
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
 

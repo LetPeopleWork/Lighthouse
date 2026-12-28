@@ -43,11 +43,11 @@ namespace Lighthouse.Backend.Tests.Platform.Encryption
         public async Task SetUp()
         {
             databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-published-count-{Guid.NewGuid():N}.db");
+            TestDatabaseTemplate.CopyTo(databaseFile);
             provider = BuildProvider($"Data Source={databaseFile}");
 
             await using var scope = provider.CreateAsyncScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await context.Database.MigrateAsync();
 
             (connectionId, credentialId) = await SeedAsync(context);
         }

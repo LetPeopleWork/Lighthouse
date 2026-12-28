@@ -13,6 +13,12 @@ ADO Story #6995, tagged Continuous Improvement, no parent Epic. Size: M. Test co
 | M5 | The nine classes that are named after a migration but only check the finished schema may copy. This is the answer to D2 and makes P3 exact. | 2026-12-27 |
 | M6 | No test is dropped in this Story, also where `CLAUDE.md` would allow it. This is the answer to D3. | 2026-12-27 |
 | M7 | The design and its slices are approved. | 2026-12-27 |
+| M8 | This Story gets one general upgrade test: a filled database of an older release is upgraded to the newest version, on SQLite and on Postgres, and the data is still there. The project keeps it up to date and extends it with each migration that changes or moves stored data. | 2026-12-28 |
+| M9 | It replaces the upgrade tests of migrations that have shipped; they are deleted. This changes M6 for these tests only. Tests in the same files that check today's behaviour stay. | 2026-12-28 |
+| M10 | The design in `upgrade-test-design.md` is approved: start at release 26.7.11.4, stop at 26.11.28.7, then the newest. What is lost is accepted. | 2026-12-28 |
+| M11 | `DefaultSizeGuessMigrationTest` is deleted, too. | 2026-12-28 |
+| M12 | A check fails when a new migration changes stored data, as a reminder to extend the upgrade test. | 2026-12-28 |
+| M13 | One more loss is accepted: no check covers that a dependency field set between release 26.8.31.7 and mid-October keeps its own setting. No third stop. | 2026-12-28 |
 
 ## DISCUSS (2026-12-27)
 
@@ -409,3 +415,100 @@ shorter by less than the sum. Only the runs after S3 will tell.
 | CI risk 3: disk | About 3 GB of databases. The first CI run after S3 checks the free space; if it is short, each class drops its databases. |
 | What to watch | The CI step "Test Backend", three runs before and three after. The test-time tracking stays on until then. |
 | Order with Story 6993 | Independent. Only the switch of Story 6993 is set to `off` after this proof. |
+
+## DELIVER (from 2026-12-28)
+
+### Maintainer decisions
+
+| # | Decision | Date |
+|---|---|---|
+| V1 | The Story runs in AFK mode in a worktree. Stories 6963 and 6380 run beside it and go first in the queue for heavy runs. | 2026-12-28 |
+| V2 | Each slice ends with a refactoring and a review. Mutation testing runs once at the end, on the freshness code only: the rest is test code. | 2026-12-28 |
+| V3 | Rigor: `standard` for the freshness fix, `thorough` for the template and container work. The answer was given for a plan of two slices; S4 is read as `thorough` too. | 2026-12-28 |
+| V4 | One push, after S4. | 2026-12-28 |
+
+### Files left to other Stories
+
+Story 6963 moves `API/Integration/PercentilesOverTime/Slice03bDateRange*` (two files) off the web host; their base class is edited here.
+
+Story 6380 moves or deletes these test files at the same time. This Story does not edit them. While they still build their
+database from the model, the guard of S4 names them with that reason; whoever pushes second merges and removes the entries that are no longer needed.
+
+- `API/Integration/DependencyAwareForecasting/Slice00OneForecastPerBatchScenarios.cs`
+- `API/Integration/SkipUnchangedForecasts/` (seven files)
+- `API/Integration/QuietWriteBack/` (five files, deleted there)
+- `API/Integration/BlockedItems/Slice01DemoBackfillTeamHistory*` and `Slice05DemoPortfolioBlockedHistory*` (four files; their base class is edited here)
+- `API/Integration/Refinement/Slice02RefinementList*` (two files)
+- `Modules/WorkItems/Application/DemoDataStateEnteredSeamIntegrationTest.cs`
+
+Both Stories change `TestHostUseGuardTest.HostUsersStillToMove.cs` and `TestHostPerFixtureGuardTest.cs`.
+
+### What recording the design showed
+
+- The container classes are the same 47. Three web host files are gone (moved off the host by Story 6380), so 56 are left to change in S4.
+- 240 minutes also changes what is computed from it: the check period 75 becomes 60, and refresh-after 225 becomes 180 in
+  `LevelFreshnessServiceTest` and `AppSettingServiceTest`. `Every_level_holds_300_minutes_when_the_installation_is_new` is renamed to say 240;
+  the comparison of test names expects exactly this rename.
+- The migrated SQLite template carries the old refresh settings 60 and 180. A new installation then shows 240 whatever the default is. So
+  `OneFreshnessValueTest` gets one more row without earlier settings, as on Postgres.
+- S4 has a guard of its own, because the oracle of S3 is frozen by then. `EncryptionControllerTests` and `TelemetryTestHost` move from S4 to S3.
+- Two public commands are added for EXAMINE: `new-installation-freshness-show` (S1) and `test-suite-compare` (S2).
+- ADR-008 still says 300 for a new installation. It is corrected with S1.
+
+### S1 as built (2026-12-28)
+
+- The first build of the SQLite template costs about 5 s, not the 1.8 to 3.3 s of the design: 5.1 to 5.6 s in four measurements, on a busy
+  machine. It is paid once for each changed migrations file, so also once after a commit that rebuilds that assembly.
+- On the migrated template: `Test-Fast.ps1` 18,080 of 18,080, architecture tests 3,094 of 3,094. No test had to change for a reason the design did not name.
+- A template built from the model with a filled-in history passes `TestDatabaseTemplateTest`; the schema comparison in
+  `TestWebApplicationFactoryTest` is what catches it.
+
+### S2 as built (2026-12-28)
+
+- The container classes: 306 of 306 on one server, 185 s wall clock on this machine, at most 163 connections and 156 databases (1.6 GB) seen.
+- **An unreachable `DOCKER_HOST` proves nothing here.** Testcontainers falls back to the local Docker socket, so the third declared command
+  is green either way. The proof is a count of the containers Docker creates (`docker events`), taken at 2579b6503:
+  `ParentSourcesColumnConversionTests`, which asks for no database, creates none; `SharedPostgresContainerTests` creates one Postgres server.
+- The failed start was shown with an unreachable endpoint in the owner itself, restored after the run: each test that asks for a database fails and
+  names the start of the shared server.
+- The fixture that stops the server is marked as parallel. Without the mark, all other classes waited for the container classes.
+
+### S3: the list of files that may migrate (2026-12-28)
+
+- `TestWebApplicationFactoryTest` is on the list, beyond the 14 entries of the design. Since S1 it compares the template with a schema the
+  migrations build without it; a copy would compare the template with itself.
+- `HealthCheckTestHost` and `MigrationsAppliedHealthCheckTest` stay on the list, as designed. Only their migrated case calls `Migrate()`, and a
+  copy could serve it too. That is a possible later saving, not part of this Story.
+
+### S3 as built (2026-12-28)
+
+- The container classes: 310 of 310 on copies, 99 s and 54 s wall clock in two runs (S2: 185 s). The databases take 1.77 GB at the peak. The two
+  runs differ that much because other sessions used the machine; CI gives the number that counts.
+- A migration with a wrong default (`RefreshLogs.Skipped`) turns tests on a copy red, on SQLite and on Postgres.
+- `CatalogueBodiesOnPostgresTests` deletes its database and copies again under the same name before each test, because its host keeps one address.
+
+### S5: one general upgrade test (added 2026-12-28)
+
+`upgrade-test-design.md` is the approved design (M8 to M12). S5 comes after S4. It edits the list in `MigratingInATestGuardTest`, so the
+approval of that file is renewed then. The proof that no test name is missing lists the tests S5 removes, each with what replaces it.
+
+### S4 as built (2026-12-28)
+
+- The web host tests start from the migrated copy; the files that built the schema from the model no longer do. A rule names the two files that still may.
+- The full backend run found what the focused runs did not: `LighterRoundsOnPostgresTests` relied on its set-up recreating a deleted
+  database without saying so. It and `BulkReportOwnerDeletedMidRunOnPostgresTests` now put their SQLite host back after each test.
+- Four classes shared one database between tests that write to it. Each test has a copy of its own now.
+- Some classes still build one web host with one database for all their tests, on purpose, for example `ForecastControllerCalendarDayAnchorTest`.
+
+### S5 as built (2026-12-28)
+
+- 23 old test methods are gone, each listed in `upgrade-test-design.md` with what replaces it. Three new tests joined.
+- One of them, in `OrganisationStructureQueryTest`, proves that moved items reach the upgrade notes. Only an old upgrade test did.
+- The review found that the general test did not see rows a migration adds. It does now.
+- The time is about 8.5 s on SQLite and 14 s on Postgres with the server start, more than the estimate of 3 to 6 and 3 to 8 s.
+
+### The full backend run (2026-12-28)
+
+One run on the merged state replaces the separate runs of S4 and S5 (maintainer's decision): 20,685 passed, 3 failed, 10 min 52 s on this
+machine. The three were fixed; then all container classes, the guards and the failed tests ran again: 575 of 575 in 46 s. The full run was
+not repeated.

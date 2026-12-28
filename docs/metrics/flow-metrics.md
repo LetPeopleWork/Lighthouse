@@ -389,7 +389,7 @@ If you have defined [named cycle times](#named-cycle-times-premium), a **Scope t
 
 ![Cumulative Time per State scoped to a named cycle time](../assets/features/metrics/stateTimeCumulativeScoped.png)
 
-Scoping changes *which* states are shown — earlier states that the default view omits (for example a Backlog state) appear, and the end state drops out — while keeping the same completed/ongoing split. This lets you see where time accumulates within a specific lead-time window rather than across the whole workflow.
+Scoping changes *which* states are shown — earlier states that the default view omits (for example a Backlog state) appear, and the end state drops out — while keeping the same completed/ongoing split. This lets you see where time accumulates within a specific lead-time window rather than across the whole workflow. You can combine it with the [item picker](#filtering-to-specific-items): the chart then shows the time the selected items spent in the states of that window.
 
 ## Status Indicator
 

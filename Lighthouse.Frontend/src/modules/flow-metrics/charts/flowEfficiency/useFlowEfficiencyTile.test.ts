@@ -66,6 +66,21 @@ describe("The flow efficiency tile", () => {
 		expect(tile.header).toBeUndefined();
 	});
 
+	it("has something to dim only once its answer is there", async () => {
+		server.mockImplementation(() => new Promise(() => {}));
+		const { result } = renderHook(() => useFlowEfficiencyTile(unit, range), {
+			wrapper: ({ children }: { children: ReactNode }) =>
+				createElement(
+					QueryClientProvider,
+					{ client: new QueryClient() },
+					children,
+				),
+		});
+		expect(result.current.hasContentToDim).toBe(false);
+
+		expect((await theTileFor({})).hasContentToDim).toBe(true);
+	});
+
 	it("is rated by its efficiency", async () => {
 		const tile = await theTileFor({ efficiencyPercent: 5 });
 

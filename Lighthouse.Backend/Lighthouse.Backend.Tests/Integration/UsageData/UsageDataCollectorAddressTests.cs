@@ -2,7 +2,6 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
-using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Platform.Releases;
 using Lighthouse.Backend.Platform.UsageData;
 using Lighthouse.Backend.Tests.TestHelpers;
@@ -160,7 +159,6 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
         {
             using var host = BuildHost(NobodyNamedACollector, WhatABuildNobodyPublishedCallsItself);
             using var client = host.CreateClient();
-            await FreshDatabaseAsync(host);
 
             var token = await ABrowserThatAgreedAsync(client);
             capturedLogs.Clear();
@@ -206,7 +204,6 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
         {
             using var host = BuildHost(NobodyNamedACollector, WhatAPublishedReleaseCallsItself);
             using var client = host.CreateClient();
-            await FreshDatabaseAsync(host);
 
             var token = await ABrowserThatAgreedAsync(client);
 
@@ -236,7 +233,6 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
         {
             using var host = BuildHost(AnAddressSomebodySupplied, whatThisBuildCallsItself);
             using var client = host.CreateClient();
-            await FreshDatabaseAsync(host);
 
             var token = await ABrowserThatAgreedAsync(client);
 
@@ -278,14 +274,6 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
             request.Headers.Add(ConsentTokenHeader, token);
 
             return await client.SendAsync(request);
-        }
-
-        private static async Task FreshDatabaseAsync(WebApplicationFactory<Program> host)
-        {
-            using var scope = host.Services.CreateScope();
-            var databaseContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await databaseContext.Database.EnsureDeletedAsync();
-            await databaseContext.Database.EnsureCreatedAsync();
         }
 
         /// <summary>

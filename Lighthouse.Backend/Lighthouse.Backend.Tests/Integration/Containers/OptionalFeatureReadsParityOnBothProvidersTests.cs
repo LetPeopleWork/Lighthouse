@@ -42,21 +42,10 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private static readonly string NothingFound = "nothing";
 
-        private SharedPostgresContainer? postgres;
-
         public enum Database
         {
             Sqlite,
             Postgres,
-        }
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
         }
 
         [Test]
@@ -130,19 +119,18 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             if (database == Database.Sqlite)
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 provider = BuildProvider(statements, options => options.UseSqlite($"Data Source={databaseFile};Pooling=False", DatabaseConfigurator.ConfigureSqlite));
             }
             else
             {
-                postgres ??= await SharedPostgresContainer.StartAsync();
-                var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+                var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
                 provider = BuildProvider(statements, options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
             }
 
             using (var scope = provider.CreateScope())
             {
                 var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                await context.Database.MigrateAsync();
                 context.OptionalFeatures.RemoveRange(context.OptionalFeatures);
                 context.OptionalFeatures.AddRange(
                     new OptionalFeature { Id = 0, Key = "dependency-view", Name = "Dependency view", Description = "Shows dependencies", Enabled = true },

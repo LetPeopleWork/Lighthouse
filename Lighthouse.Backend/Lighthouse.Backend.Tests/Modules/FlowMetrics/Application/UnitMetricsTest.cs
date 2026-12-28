@@ -82,6 +82,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 "Analysis 9 of 2 + 0 of 0, mean 3, median 1 | Build 4 of 1 + 9.625 of 1, mean 2, median 2 | Review 2.604 of 1 + 0 of 0, mean 2.604, median 3"),
             new("cumulative state time from Planned to Closed", (metrics, unit, from, to) => Text(metrics.CumulativeStateTime(unit.Unit, from, to, definitionId: LeafAndUpperUnit.PlannedToClosed)),
                 "Planned 20 of 5 + 0 of 0, mean 4, median 1 | Analysis 12.25 of 5 + 0 of 0, mean 2.042, median 1 | Build 21.75 of 4 + 9.625 of 1, mean 4.35, median 2 | Review 12.604 of 4 + 5.625 of 1, mean 3.151, median 2"),
+            new("cumulative state time of chosen items from Planned to Closed", (metrics, unit, from, to) => Text(metrics.CumulativeStateTime(unit.Unit, from, to, itemIds: ChosenItems, definitionId: LeafAndUpperUnit.PlannedToClosed)),
+                "Planned 7 of 2 + 0 of 0, mean 3.5, median 1 | Analysis 9 of 2 + 0 of 0, mean 3, median 1 | Build 4 of 1 + 9.625 of 1, mean 2, median 2 | Review 2.604 of 1 + 0 of 0, mean 2.604, median 3"),
             new("items behind the time in Build", (metrics, unit, from, to) => Text(metrics.CumulativeStateTimeItems(unit.Unit, "Build", from, to)),
                 "Build: ITEM-5 11, ITEM-6 9.625, ITEM-2 6, ITEM-3 4, ITEM-4 0.75"),
             new("items behind the time in Review", (metrics, unit, from, to) => Text(metrics.CumulativeStateTimeItems(unit.Unit, "Review", from, to)),

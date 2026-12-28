@@ -1,10 +1,12 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using System.Collections.Concurrent;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
@@ -23,12 +25,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
+using Moq;
 
 namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 {
     /// <summary>
     /// Each level holds one value: the oldest the data of any of its units may get, in minutes. An upgraded
-    /// installation takes each level's value from that level's own Interval plus Refresh After, a new one gets 300
+    /// installation takes each level's value from that level's own Interval plus Refresh After, a new one gets 240
     /// minutes, and a unit is requested for a refresh before its data gets older than its level's value.
     /// </summary>
     [TestFixture]
@@ -37,6 +40,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private static readonly LevelId Teams = LevelId.Team;
 
         private static readonly LevelId Portfolios = LevelId.Portfolio;
+
+        private static readonly LevelId Programs = LevelId.FromNumber(3);
 
         private const int Payments = 1;
 
@@ -68,13 +73,51 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         }
 
         [Test]
-        public async Task Every_level_holds_300_minutes_when_the_installation_is_new()
+        public async Task Every_level_holds_240_minutes_when_the_installation_is_new()
         {
             using var installation = new Installation();
 
             await installation.WhenTheApplicationStarts();
 
-            await installation.ThenTheFreshnessValuesAre(300, 300);
+            await installation.ThenTheFreshnessValuesAre(240, 240);
+        }
+
+        /// <summary>
+        /// The migrations of a new SQLite database write refresh settings that add up to 240 minutes, those of a new
+        /// Postgres database write none. Only without them does the value come from the default itself.
+        /// </summary>
+        [Test]
+        public async Task Every_level_holds_240_minutes_when_a_new_installation_has_no_earlier_refresh_settings()
+        {
+            using var installation = new Installation();
+            installation.GivenNoEarlierRefreshSettings();
+
+            await installation.WhenTheApplicationStarts();
+
+            await installation.ThenTheFreshnessValuesAre(240, 240);
+        }
+
+        [Test]
+        public async Task A_level_added_later_starts_at_240_minutes()
+        {
+            using var installation = new Installation();
+            await installation.WhenTheApplicationStarts();
+
+            await installation.WhenTheAdminAddsALevelOnTop();
+
+            await installation.ThenTheAddedLevelHolds(Programs, 240);
+        }
+
+        [Test]
+        public async Task A_level_that_is_removed_and_added_back_starts_at_240_minutes_again()
+        {
+            using var installation = new Installation();
+            await installation.WhenTheApplicationStarts();
+            await installation.WhenTheAdminSaves(Portfolios, 90);
+
+            await installation.WhenTheAdminRemovesTheTopLevelAndAddsItBack();
+
+            await installation.ThenTheAddedLevelHolds(Portfolios, 240);
         }
 
         /// <summary>A level value below 1 is refused with At least 1 minute and every stored value is unchanged.</summary>
@@ -233,6 +276,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 PreviousReleaseRefreshSettings.WriteOneTeamAndOnePortfolio(scope.ServiceProvider);
             }
 
+            public void GivenNoEarlierRefreshSettings()
+            {
+                using var scope = harness.NewScope();
+                PreviousReleaseRefreshSettings.RemoveTheRefreshSettingsOfThePreviousRelease(scope.ServiceProvider);
+            }
+
             public async Task WhenTheApplicationStarts()
             {
                 using var scope = harness.NewScope();
@@ -247,6 +296,28 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 teamsAskedBeforeTheLastSave = teams.Asked;
                 using var scope = harness.NewScope();
                 return await scope.ServiceProvider.GetRequiredService<ILevelFreshnessSettings>().Save(level, minutes, CancellationToken.None);
+            }
+
+            public async Task WhenTheAdminAddsALevelOnTop()
+            {
+                using var scope = harness.NewScope();
+                var outcome = await scope.ServiceProvider.GetRequiredService<ILevelAdministration>()
+                    .AddLevelOnTop(new LevelNames("Program", "Programs", "Release", "Releases"));
+                Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.Done>(), $"The level must be added before its value can be read; the add answered {outcome}.");
+            }
+
+            public async Task WhenTheAdminRemovesTheTopLevelAndAddsItBack()
+            {
+                using var scope = harness.NewScope();
+                var levels = scope.ServiceProvider.GetRequiredService<ILevelAdministration>();
+                var removed = await levels.RemoveLevelAbove();
+                var added = await levels.AddLevelAbove();
+
+                using (Assert.EnterMultipleScope())
+                {
+                    Assert.That(removed, Is.InstanceOf<LevelWriteOutcome.Done>(), $"The level must be removed before it can come back; the removal answered {removed}.");
+                    Assert.That(added, Is.InstanceOf<LevelWriteOutcome.Done>(), $"The level must be added back before its value can be read; the add answered {added}.");
+                }
             }
 
             public void GivenTheDataIsThisOldAtTheFirstCheck(int teamMinutes, int portfolioMinutes)
@@ -288,7 +359,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
                 Assert.That(values, Is.EquivalentTo(new Dictionary<LevelId, int> { [Teams] = teamsMinutes, [Portfolios] = portfoliosMinutes }),
                     $"The levels hold [{string.Join(", ", values.Select(value => $"{value.Key}: {value.Value}"))}] minutes, expected Team: {teamsMinutes}, Portfolio: {portfoliosMinutes}. "
-                    + "Each level holds its own freshness value. Seed it from that level's own Interval plus Refresh After on an upgrade, 300 minutes on a new install, and store a saved value on its level only.");
+                    + "Each level holds its own freshness value. Seed it from that level's own Interval plus Refresh After on an upgrade, 240 minutes on a new install, and store a saved value on its level only.");
+            }
+
+            public async Task ThenTheAddedLevelHolds(LevelId level, int minutes)
+            {
+                using var scope = harness.NewScope();
+                var values = await scope.ServiceProvider.GetRequiredService<ILevelFreshnessSettings>().All(CancellationToken.None);
+
+                Assert.That(values, Does.ContainKey(level).WithValue(minutes),
+                    $"The levels hold [{string.Join(", ", values.Select(value => $"{value.Key}: {value.Value}"))}] minutes, expected {minutes} for the added level {level}. "
+                    + "A level added later starts with the same value as the levels of a new installation. Give it the default of a new installation.");
             }
 
             public static void ThenTheSaveIsRefusedWith(string? refusal, string reason)
@@ -357,6 +438,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 services.AddScoped<ISeeder, AppSettingSeeder>();
                 services.AddScoped<TerminologySeeder>();
                 services.AddScoped<ISeeder>(provider => provider.GetRequiredService<TerminologySeeder>());
+                // The free tier allows two levels, so adding a third one needs Premium.
+                services.AddSingleton(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures()));
                 services.AddOrganisationSetup();
                 services.AddOrganisationStructure();
                 services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();

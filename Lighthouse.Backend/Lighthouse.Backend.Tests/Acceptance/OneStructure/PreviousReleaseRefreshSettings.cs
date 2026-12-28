@@ -21,9 +21,21 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private static readonly string[] Done = ["Done"];
 
-        /// <summary>The six refresh rows of the previous release, as its settings page stored them.</summary>
+        private static readonly string[] RefreshSettingKeys =
+        [
+            AppSettingKeys.TeamDataRefreshInterval,
+            AppSettingKeys.TeamDataRefreshAfter,
+            AppSettingKeys.TeamDataRefreshStartDelay,
+            AppSettingKeys.FeaturesRefreshInterval,
+            AppSettingKeys.FeaturesRefreshAfter,
+            AppSettingKeys.FeaturesRefreshStartDelay,
+        ];
+
+        /// <summary>The six refresh rows of the previous release, as its settings page stored them, in place of any the database already has.</summary>
         public static void WriteTheRefreshSettingsOfThePreviousRelease(IServiceProvider services, RefreshSettings teams, RefreshSettings features)
         {
+            RemoveTheRefreshSettingsOfThePreviousRelease(services);
+
             var dbContext = services.GetRequiredService<LighthouseAppContext>();
             dbContext.AppSettings.AddRange(
                 new AppSetting { Id = 0, Key = AppSettingKeys.TeamDataRefreshInterval, Value = teams.Interval.ToString(CultureInfo.InvariantCulture) },
@@ -32,6 +44,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 new AppSetting { Id = 3, Key = AppSettingKeys.FeaturesRefreshInterval, Value = features.Interval.ToString(CultureInfo.InvariantCulture) },
                 new AppSetting { Id = 4, Key = AppSettingKeys.FeaturesRefreshAfter, Value = features.RefreshAfter.ToString(CultureInfo.InvariantCulture) },
                 new AppSetting { Id = 5, Key = AppSettingKeys.FeaturesRefreshStartDelay, Value = features.StartDelay.ToString(CultureInfo.InvariantCulture) });
+            dbContext.SaveChanges();
+        }
+
+        /// <summary>None of the six refresh rows, as a new Postgres database starts.</summary>
+        public static void RemoveTheRefreshSettingsOfThePreviousRelease(IServiceProvider services)
+        {
+            var dbContext = services.GetRequiredService<LighthouseAppContext>();
+            dbContext.AppSettings.RemoveRange(dbContext.AppSettings.Where(setting => RefreshSettingKeys.Contains(setting.Key)));
             dbContext.SaveChanges();
         }
 

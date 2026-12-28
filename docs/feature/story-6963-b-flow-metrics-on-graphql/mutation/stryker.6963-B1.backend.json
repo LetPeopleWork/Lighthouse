@@ -1,0 +1,48 @@
+{
+  "allowed-slow-classes": [
+    "Tests.Acceptance.FlowMetricsOverGraphQl"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/PortfolioMetricsController.cs",
+      "**/API/TeamMetricsController.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/BlockedCountOfDay.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/BlockedFields.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/BlockedItemsFields.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/FlowEfficiencyAnswer.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/FlowEfficiencyFields.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/TimeInState.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/TimeOfItemInState.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/TimeOfState.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/TimePerState.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/TimePerStateCandidate.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/TimePerStateFields.cs",
+      "**/Modules/FlowMetrics/Application/ItemListReader.cs",
+      "**/Modules/FlowMetrics/Application/LeafUnitItems.cs",
+      "**/Modules/FlowMetrics/Application/TimeInStateRefusalSentences.cs",
+      "**/Modules/FlowMetrics/Application/UpperUnitItems.cs",
+      "**/Modules/FlowMetrics/FlowMetricsModule.cs",
+      "**/Services/Implementation/Repositories/WorkItemRepository.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Tests.Acceptance.FlowMetricsOverGraphQl|FullyQualifiedName~.CommittedGraphQlSchemaTest|FullyQualifiedName~.ItemListReaderTest|FullyQualifiedName~.FlowItemReaderTest|FullyQualifiedName~.TimeInStateTest|FullyQualifiedName~.FlowItemStalenessTest|FullyQualifiedName~.LeafUnitItemsTest|FullyQualifiedName~.UpperUnitItemsTest|FullyQualifiedName~.UpperUnitItemsByIdTest|FullyQualifiedName~.UnitItemsTest|FullyQualifiedName~.BlockedHistoryQueryTest|FullyQualifiedName~.BlockedHistoryReadingEdgesTest|FullyQualifiedName~.WorkItemRepositoryTest|FullyQualifiedName~.TeamMetricsControllerTest|FullyQualifiedName~.PortfolioMetricsControllerTests|FullyQualifiedName~.UnitMetricsRequestValidationTest|FullyQualifiedName~.UnitMetricsRouteHandOnTest|FullyQualifiedName~.DemoBlockedHistoryAtThePortTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

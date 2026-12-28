@@ -46,10 +46,10 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Handshake_ManySimultaneousPollsOfOneNonce_ExactlyOneReceivesTheGrant()
         {
-            await using var postgres = await PostgresContainerFixture.StartFreshAsync();
-            using var factory = new PostgresEmbedFactory(postgres.GetConnectionString());
+            var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
+            using var factory = new PostgresEmbedFactory(connectionString);
 
-            MigrateAndSeedOwner(factory);
+            SeedOwner(factory);
             var nonce = await RecordHandshakeGrantAsync(factory);
             var neverIssued = await ViewerEmbedTestHost.PollHandshakeAsync(factory, ViewerEmbedTestHost.NewNonce());
 
@@ -85,10 +85,10 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Enter_ManySimultaneousRedemptionsOfOneViewerToken_ExactlyOneEstablishesASession()
         {
-            await using var postgres = await PostgresContainerFixture.StartFreshAsync();
-            using var factory = new PostgresEmbedFactory(postgres.GetConnectionString());
+            var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
+            using var factory = new PostgresEmbedFactory(connectionString);
 
-            MigrateAndSeedOwner(factory);
+            SeedOwner(factory);
             var nonce = await RecordHandshakeGrantAsync(factory);
             var token = await ClaimViewerTokenAsync(factory, nonce);
 
@@ -230,11 +230,10 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             return reading.ReadString("token");
         }
 
-        private static void MigrateAndSeedOwner(PostgresEmbedFactory factory)
+        private static void SeedOwner(PostgresEmbedFactory factory)
         {
             using var scope = factory.Services.CreateScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            dbContext.Database.Migrate();
 
             var profile = new UserProfile
             {

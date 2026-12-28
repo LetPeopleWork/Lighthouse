@@ -23,7 +23,7 @@ Two facts make the fix light:
 Adopt **Strategy A — per-fixture `WebApplicationFactory` ownership**:
 
 1. The `IntegrationTestBase` default constructor creates its **own** `TestWebApplicationFactory` (built once per fixture, its own unique SQLite file) instead of using the static `SharedFactoryLazy`. Remove `SharedFactoryLazy` and the base-level `[NonParallelizable]`.
-2. The per-test `EnsureDeleted`/`EnsureCreated` reset stays — it now resets the fixture's **own** DB, and test methods within a fixture run serially under `ParallelScope.Fixtures`, so the reset is collision-free.
+2. The per-test `EnsureDeleted`/`EnsureCreated` reset stays — it now resets the fixture's **own** DB, and test methods within a fixture run serially under `ParallelScope.Fixtures`, so the reset is collision-free. *(Since Story 6995, 2026-12-28, the reset no longer builds the schema from the model: each test gets a copy of a database that the migrations built.)*
 3. The factory is disposed + its file deleted in `OneTimeTearDown` (already the `ownsFactory` behaviour).
 4. The `Services/Implementation` cluster (~10 fixtures serial for shared Moq / in-memory-DB / dispatcher state) is isolated per-test (fresh mocks in `[SetUp]`, scoped DB/dispatcher) and un-tagged.
 5. The inherently-serial residue (`API/Security/**` rate-limiting/CORS-env/API-key-scopes/group-snapshot + `LighthouseAppContextConcurrencyTest`) keeps `[NonParallelizable]` on a **justified allowlist**, enforced by an ArchUnitNET guard that fails the build on any off-allowlist opt-out.

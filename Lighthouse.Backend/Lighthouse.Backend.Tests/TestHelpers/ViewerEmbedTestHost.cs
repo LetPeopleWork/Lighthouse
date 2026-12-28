@@ -343,8 +343,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         {
             using var scope = root.Services.CreateScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            dbContext.Database.EnsureDeleted();
-            dbContext.Database.EnsureCreated();
 
             AddProfile(dbContext, SystemAdminSubject, "Viewer Embed System Admin", snapshot: null);
             dbContext.SaveChanges();
