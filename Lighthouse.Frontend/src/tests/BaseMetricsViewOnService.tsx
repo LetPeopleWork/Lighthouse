@@ -19,7 +19,18 @@ export function BaseMetricsView<
 	T extends IWorkItem | IFeature,
 	E extends IFeatureOwner,
 >(props: Readonly<Omit<BaseMetricsViewProps<T, E>, "level">>) {
-	flowMetricsComeFrom(props.metricsService);
+	// The Features in progress a test hands the tab are what its server answers.
+	const { featuresInProgress } = props;
+	flowMetricsComeFrom(
+		featuresInProgress
+			? new Proxy(props.metricsService, {
+					get: (service, name) =>
+						name === "getFeaturesInProgress"
+							? async () => featuresInProgress
+							: Reflect.get(service, name),
+				})
+			: props.metricsService,
+	);
 	const level =
 		"getFeaturesInProgress" in props.metricsService
 			? TEAM_LEVEL

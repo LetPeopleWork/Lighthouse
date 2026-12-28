@@ -1,11 +1,18 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import type { Team } from "../../../models/Team/Team";
 import type { IApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
+import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import TeamForecastView from "./TeamForecastView";
+
+vi.mock("../../../services/Api/askGraphQl", async (importOriginal) => ({
+	...(await importOriginal<object>()),
+	askGraphQl: (await import("../../../tests/flowMetricsFromService"))
+		.askGraphQl,
+}));
 
 vi.mock("../../../services/TerminologyContext", () => ({
 	useTerminology: () => ({

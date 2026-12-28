@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, type Mock, vi } from "vitest";
 import SnackbarErrorHandler from "../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
@@ -9,6 +9,7 @@ import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import { formatUtcDate } from "../utils/date/localDate";
 import { inSequence } from "./inSequence";
 import { createMockApiServiceContext } from "./MockApiServiceProvider";
+import { renderWithQueryClient as render } from "./renderWithQueryClient";
 
 /**
  * The Forecast Reality Check's answer, shaped exactly as it travels on the wire, for the Team Forecast

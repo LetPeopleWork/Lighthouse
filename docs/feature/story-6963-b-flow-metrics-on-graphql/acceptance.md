@@ -1380,6 +1380,649 @@ None.
 
 None.
 
+### S3
+
+##### Covers
+
+P7
+
+```text
+Ask a leaf unit with no work for all four
+```
+
+```text
+Empty lists and zeros, not null
+```
+
+```text
+Nothing in the range reads differently from not available on this level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/LeafUnitMetricsOverGraphQlTest\.cs
+
+A\_leaf\_unit\_with\_nothing\_in\_it\_answers\_empty\_lists\_and\_zeros
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Ask an upper unit for all four
+```
+
+```text
+Each is null and no error stands beside it
+```
+
+```text
+A metric the level does not have is answered as not available
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/LeafUnitMetricsOverGraphQlTest\.cs
+
+An\_upper\_unit\_answers\_null\_for\_what\_only\_a\_leaf\_unit\_has
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Somebody who may not read the unit asks its SLE risk or its forecast inputs alone
+```
+
+```text
+Refused as not allowed, with no number and no name
+```
+
+```text
+Only readers of a unit see its numbers
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/LeafUnitMetricsOverGraphQlTest\.cs
+
+Somebody\_without\_the\_right\_learns\_nothing\_the\_unit\_field\_holds
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Ask SLE risk and forecast inputs of a unit that does not exist
+```
+
+```text
+Not found
+```
+
+```text
+A missing unit does not read as a unit with no work
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/LeafUnitMetricsOverGraphQlTest\.cs
+
+A\_unit\_that\_does\_not\_exist\_has\_no\_risk\_and\_no\_forecast\_input
+
+```text
+An answer that is not-found only because the unit lookup refuses before the new fields are read
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P9
+
+```text
+Ask a leaf unit for the Features it works on, their count against the start of the range, SLE risk and forecast inputs
+```
+
+```text
+Every row, number and date equals what REST answers from the same data
+```
+
+```text
+The charts and the forecast view show the same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/LeafUnitMetricsOverGraphQlTest\.cs
+
+What\_only\_a\_leaf\_unit\_has\_is\_what\_REST\_answers
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+P1
+
+```text
+A reader who may not open some Features asks for the same
+```
+
+```text
+Hidden Features are left out and counted, neither they nor units she may not read are named
+```
+
+```text
+A shortened list says how many were left out
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/LeafUnitMetricsOverGraphQlTest\.cs
+
+Features\_the\_reader\_may\_not\_open\_are\_left\_out\_counted\_and\_not\_named
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P7
+
+```text
+Ask SLE risk of a leaf unit without a published target
+```
+
+```text
+An empty list
+```
+
+```text
+No item is shown at risk of a target nobody set
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/LeafUnitMetricsOverGraphQlTest\.cs
+
+A\_unit\_that\_published\_no\_target\_has\_no\_item\_at\_risk
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P6
+
+```text
+A reader with read rights asks a leaf and an upper unit
+```
+
+```text
+The answers are the sample the web app tests read
+```
+
+```text
+The web app is tested against answers the server really gives
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/LeafUnitMetricsOverGraphQlTest\.cs
+
+Somebody\_who\_may\_only\_read\_is\_answered\_the\_sample\_the\_leaf\_unit\_charts\_are\_tested\_with
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Open the Metrics tab of a leaf unit
+```
+
+```text
+Items at risk and Features worked on with limit and comparison, over GraphQL, no REST request
+```
+
+```text
+Same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabLeafUnitMetrics\.test\.tsx
+
+shows a leaf unit its items at risk and its Features\, with limit and comparison\, and asks nothing over REST
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Open the lists behind the SLE risk, Features, WIP and aging widgets
+```
+
+```text
+Items with their SLE risk, rows without a Feature, number left out
+```
+
+```text
+Lists as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabLeafUnitMetrics\.test\.tsx
+
+lists behind \%s the items with their SLE risk\, or every Feature with the number left out
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Open the list of the Features tile alone
+```
+
+```text
+All columns it offers today, both rows without a Feature and the hidden count
+```
+
+```text
+The list is complete and says what it leaves out
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/LeafUnitMetricsOutsideTheTab\.test\.tsx
+
+lists every Feature behind the tile with its columns\, the rows without a Feature and the number left out
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Give the two tiles and their lists only a leaf unit and a range
+```
+
+```text
+Count at risk, Features of today, comparison of the range, lists, no REST request
+```
+
+```text
+The tiles work on any page
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/LeafUnitMetricsOutsideTheTab\.test\.tsx
+
+shows a leaf unit its items at risk and its Features from a unit and a range alone\; lists every Work Item in progress with its risk behind the SLE risk tile
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Give the aging chart and WIP tile a unit of either level and a range
+```
+
+```text
+Items shown; risk on a leaf unit asked once, none on an upper unit, never left loading
+```
+
+```text
+Both stand alone
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/LeafUnitMetricsOutsideTheTab\.test\.tsx
+
+weighs the items of a leaf unit against their SLE risk\, asked once for both\; shows the items of an upper unit without a risk\, never left loading
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+SLE risk late or failed; items in progress failed, for charts alone
+```
+
+```text
+Items without risk; or spinner then could not be loaded
+```
+
+```text
+A failure is said and no chart hangs
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/LeafUnitMetricsOutsideTheTab\.test\.tsx
+
+shows its items without a risk when the SLE risk \%s\; \%s shows a spinner\, then says its items could not be loaded
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+One tile's read fails outside the tab, or nothing is in progress
+```
+
+```text
+That tile says could not be loaded; empty shows a dash and a zero
+```
+
+```text
+Failed differs from empty
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/LeafUnitMetricsOutsideTheTab\.test\.tsx
+
+\%s shows a spinner\, then says \%s could not be loaded\, while the other tile shows\; shows a dash for no risk and a zero for no Feature when there is nothing
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A read of a leaf unit fails on the tab
+```
+
+```text
+That widget says so, neighbours show; WIP and aging keep their items without the risk
+```
+
+```text
+Other widgets still show
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabLeafUnitMetrics\.test\.tsx
+
+when \%s cannot be loaded\, \%s says so and its neighbour shows\; \%s shows its items when the SLE risk cannot be loaded
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Choose another range or another unit on the tab
+```
+
+```text
+Earlier comparison, Features and risk not shown as current
+```
+
+```text
+No earlier value beside a current number
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabLeafUnitMetrics\.test\.tsx
+
+asks the Features of today only\, and hides the comparison of the earlier range until that of the new one is there\; never shows the Features or the risk of an earlier unit as those of the current one
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Upper unit on the tab, and the two tiles alone
+```
+
+```text
+No tile and no question on the tab; alone no risk, no count, not loading
+```
+
+```text
+Nothing is claimed for a level without the metric
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabLeafUnitMetrics\.test\.tsx
+
+has neither tile on an upper unit and asks nothing about them\; claims no risk and no Feature count for an upper unit \(outside the tab file\)
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+Open the forecast view of a leaf unit, with candidates answered or failing
+```
+
+```text
+Form gets WIP, backlog and Features over GraphQL; on failure no quick picks and no message
+```
+
+```text
+The forecast view works as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/LeafUnitMetricsOutsideTheTab\.test\.tsx
+
+hands the forecast form the Work Items in progress\, the backlog and the Features\, asked over GraphQL\; offers no quick picks and says nothing when the candidates cannot be loaded
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+Show a backtest result, answered, slow or failing
+```
+
+```text
+Throughput of both periods over GraphQL, filtered when chosen; spinner, then the reason
+```
+
+```text
+The backtest is as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/LeafUnitMetricsOutsideTheTab\.test\.tsx
+
+shows the Throughput of both periods of the backtest\, over GraphQL\, counting \%s\; shows a spinner while the Throughput of the backtest is on its way\, then says why it could not be loaded
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Somebody without the read right asks a unit for SLE risk or forecast inputs over GraphQL
+```
+
+```text
+Nothing the field holds is answered
+```
+
+```text
+The two new unit fields are guarded
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/LeafUnitMetricsOverGraphQlTest\.cs
+
+Somebody\_without\_the\_right\_learns\_nothing\_the\_unit\_field\_holds
+
+```text
+the field is guarded but not added to the listed guarded fields the architecture test reads
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

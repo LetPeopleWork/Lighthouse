@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import dayjs from "dayjs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -22,7 +22,14 @@ import {
 	tabUntilFocused,
 	theRealityCheckDialog,
 } from "../../../tests/RealityCheckFixture";
+import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import TeamForecastView from "./TeamForecastView";
+
+vi.mock("../../../services/Api/askGraphQl", async (importOriginal) => ({
+	...(await importOriginal<object>()),
+	askGraphQl: (await import("../../../tests/flowMetricsFromService"))
+		.askGraphQl,
+}));
 
 /**
  * Where the reality check is started. "Run reality check" moves under the Forecast

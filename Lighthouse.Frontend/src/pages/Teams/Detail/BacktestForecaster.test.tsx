@@ -1,6 +1,6 @@
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import dayjs from "dayjs";
 import { useState } from "react";
@@ -10,12 +10,20 @@ import { HowManyForecast } from "../../../models/Forecasts/HowManyForecast";
 import { RunChartData } from "../../../models/Metrics/RunChartData";
 import { Team } from "../../../models/Team/Team";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
+import { flowMetricsComeFrom } from "../../../tests/flowMetricsFromService";
 import {
 	createMockApiServiceContext,
 	createMockTeamMetricsService,
 	createMockTeamService,
 } from "../../../tests/MockApiServiceProvider";
+import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import BacktestForecaster, { type HistoricalMode } from "./BacktestForecaster";
+
+vi.mock("../../../services/Api/askGraphQl", async (importOriginal) => ({
+	...(await importOriginal<object>()),
+	askGraphQl: (await import("../../../tests/flowMetricsFromService"))
+		.askGraphQl,
+}));
 
 vi.mock("./BacktestResultDisplay", () => ({
 	default: ({ backtestResult }: { backtestResult: BacktestResult }) => (
@@ -56,6 +64,7 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 
 const mockTeamMetricsService = createMockTeamMetricsService();
 const mockTeamService = createMockTeamService();
+flowMetricsComeFrom(mockTeamMetricsService);
 const mockApiServiceContext = {
 	...createMockApiServiceContext({}),
 	teamMetricsService: mockTeamMetricsService,
@@ -140,10 +149,10 @@ const ControlledHarness = ({
 };
 
 const buildResult = (): BacktestResult => ({
-	startDate: dayjs().subtract(60, "day").toDate(),
-	endDate: dayjs().subtract(30, "day").toDate(),
-	historicalStartDate: dayjs().subtract(90, "day").toDate(),
-	historicalEndDate: dayjs().subtract(60, "day").toDate(),
+	startDate: dayjs().subtract(60, "day").startOf("day").toDate(),
+	endDate: dayjs().subtract(30, "day").startOf("day").toDate(),
+	historicalStartDate: dayjs().subtract(90, "day").startOf("day").toDate(),
+	historicalEndDate: dayjs().subtract(60, "day").startOf("day").toDate(),
 	percentiles: [
 		new HowManyForecast(50, 10),
 		new HowManyForecast(70, 12),
