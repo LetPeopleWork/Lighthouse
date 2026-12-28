@@ -9,6 +9,9 @@ Lighthouse can be used directly from scripts, terminals, coding agents, and MCP-
 {: .important}
 This area is evolving quickly. If you find a client setup that works well, or a gap in the examples below, please let us know in our [Slack community](https://join.slack.com/t/let-people-work/shared_invite/zt-38df4z4sy-iqJEo6S8kmIgIfsgsV0J1A).
 
+{: .important}
+**The CLI and the MCP stdio server will be replaced.** In the coming weeks, an MCP server over HTTP that is built into Lighthouse takes their place, so you will have nothing extra to install. Until then, both keep working as described here. The REST API they use [will be retired](./concepts/api-versioning.html#rest-will-be-retired) as well, so keep this in mind before you build something new on top of them.
+
 - TOC
 {:toc}
 
