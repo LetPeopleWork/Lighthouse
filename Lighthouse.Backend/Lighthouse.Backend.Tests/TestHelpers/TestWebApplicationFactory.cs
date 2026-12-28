@@ -126,17 +126,17 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
         private readonly Lock templateCopyLock = new();
 
-        // When on, the first scope to see a new database path starts from a copy of the prebuilt schema
-        // instead of an empty file. Off by default.
-        public bool UseSchemaTemplate { get; set; }
+        // The first scope to see a new database path starts from a copy of the migrated template. Switched off,
+        // it starts from an empty file.
+        public bool UseSchemaTemplate { get; set; } = true;
 
         // The host's registered TimeProvider is this clock. A fixture that keeps one host for all its tests moves it
         // freely and calls Clock.Reset() before each test to put it back at TestToday.FrozenNow.
         public ResettableFakeTimeProvider Clock { get; } = new(TestToday.FrozenNow);
 
         // Work that outlives its request can still hold a connection to the previous test's database. A
-        // recreated database at the same path shares that connection's file locks and its -journal rollback
-        // file (test databases do not use the write-ahead log), and the two corrupt each other's locks:
+        // recreated database at the same path shares that connection's file locks and its write-ahead log
+        // (the -wal and -shm files next to the database), and the two corrupt each other's locks:
         // SQLite error 15 ('locking protocol'), 'disk I/O error', or a malformed database, in whichever
         // test runs next. A path no earlier test used cannot be shared.
         public void UseFreshDatabase()
@@ -210,6 +210,9 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             {
                 if (!File.Exists(path))
                 {
+                    // Deleting a database while a connection is open leaves its log files behind, and SQLite
+                    // would read them as part of the new copy.
+                    TestDatabaseTemplate.DeleteWithLogFiles(path);
                     TestDatabaseTemplate.CopyTo(path);
                 }
             }
@@ -236,24 +239,13 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.RemoveAll<DbConnection>();
         }
 
-        private static void DeleteDatabaseFiles(string fileName)
-        {
-            foreach (var path in new[] { fileName, $"{fileName}-wal", $"{fileName}-shm", $"{fileName}-journal" })
-            {
-                if (File.Exists(path))
-                {
-                    File.Delete(path);
-                }
-            }
-        }
-
         protected override void Dispose(bool disposing)
         {
             base.Dispose(disposing);
 
             foreach (var fileName in usedDatabaseFileNames.Append(databaseFileName))
             {
-                DeleteDatabaseFiles(fileName);
+                TestDatabaseTemplate.DeleteWithLogFiles(fileName);
             }
         }
 

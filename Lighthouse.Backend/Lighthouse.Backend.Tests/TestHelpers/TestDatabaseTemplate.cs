@@ -154,7 +154,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return new LighthouseAppContext(options, new FakeCryptoService(), NullLogger<LighthouseAppContext>.Instance);
         }
 
-        private static void DeleteWithLogFiles(string path)
+        internal static void DeleteWithLogFiles(string path)
         {
             foreach (var file in new[] { path, $"{path}-wal", $"{path}-shm", $"{path}-journal" })
             {
