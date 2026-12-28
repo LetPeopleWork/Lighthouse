@@ -1654,13 +1654,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <pre><code>Forbidding list: names DemoBlockedHistory too.
 </code></pre>
 
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest.cs</p>
-
-<p>Extend</p>
-
-<pre><code>Forbidding list: names DemoBlockedHistory too.
-</code></pre>
-
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/BlockedItems/DemoBlockedHistoryAtThePortTest.cs</p>
 
 <p>Create</p>
@@ -1708,6 +1701,20 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <p>Extend</p>
 
 <pre><code>Forbidding rule: a case for DemoBlockedHistory, and the pattern takes in its namespace.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/PortfolioBlockedHistoryAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The shared base class loses six helpers that only the moved rows called.
+</code></pre>
+
+<p>docs/product/architecture/brief.md</p>
+
+<p>Extend</p>
+
+<pre><code>The sentence on the demo data names DemoBlockedHistory beside its handler.
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
@@ -1761,19 +1768,19 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <pre><code>Registration: FlowMetricsModule.AddFlowMetrics adds AddScoped&lt;DemoBlockedHistory&gt;(). Program.cs is not touched by this slice, so the handlers keep their order and DomainEventHandlerOrderPinTest stays as it is.
 </code></pre>
 
-<pre><code>Slow tests, Slice01DemoBackfillTeamHistoryTest. To the same port class: a leaf item with the id of a blocked demo item reads not blocked; the drill-through of a past day leaves that id out; snapshots land when the id matches no leaf item (SQLite checks the foreign key); the trend still shows its history. Deleted: the refresh writes no spells into the leaf keyspace, same proof as above. The shared base class stays, other classes use it.
-</code></pre>
-
 <pre><code>Files in Modules/FlowMetrics, which Story 6963 is changing: DemoBlockedHistoryBackfillHandler.cs, DemoBlockedHistory.cs (new) and FlowMetricsModule.cs. Its design leaves the demo backfill alone; FlowMetricsModule.cs and FlowMetricsModuleLayoutArchUnitTest.cs are edited by both, one line here.
 </code></pre>
 
-<pre><code>Trap, spells before the check for old snapshots: held by DemoBlockedHistory.BackfillAsync, which moves whole. Today only the host row A_demo_portfolio_backfilled_before_the_feature_keyspace_existed_still_gains_feature_spells proves it. New support test DemoHistoryOverOldSnapshotsTest on ServicePortHarness with AddFlowMetrics(). It builds DemoBlockedHistoryBackfillHandler, which keeps its name, with ActivatorUtilities.CreateInstance and hands it the refresh event of an upper unit, so the container finds the parameters before and after the split and the file is never edited. Deliberate break: move the snapshot check above the spells.
+<pre><code>Lists. FlowMetricsModuleLayoutArchUnitTest and DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest gain DemoBlockedHistory. ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest gains a case for DemoBlockedHistory, and its pattern takes in FlowMetrics.Application as well as its Policies folder; without that the moved code could reach connections through a repository and no test would turn red. FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest does not change and is no target: its rule takes in DemoBlockedHistory by its namespace, and its only list is the set of types the rule leaves out, on which the class must not be. TrackerIntegrationMembershipArchUnitTest stays with the handler, because it asserts that the handler carries the name of the CSV option as text, and only the handler does. The names in CompositionRootNamesModulesOnlyThroughTheirModuleArchUnitTest, ProgramNamesModulesOnlyArchUnitTest, DomainEventHandlerOrderPinTest and the unit-test placement stay, because the handler keeps its name, place and registration. No list of exceptions changes.
 </code></pre>
 
-<pre><code>Lists. FlowMetricsModuleLayoutArchUnitTest and the two rules that make readers ask repositories by name gain DemoBlockedHistory. ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest gains a case for DemoBlockedHistory, and its pattern takes in FlowMetrics.Application as well as its Policies folder; without that the moved code could reach connections through a repository and no test would turn red. In FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest the general rule already takes in DemoBlockedHistory by its namespace; the class is not added to the set that rule leaves out, and the self-check stays. TrackerIntegrationMembershipArchUnitTest stays with the handler, because it asserts that the handler carries the name of the CSV option as text, and only the handler does. The names in CompositionRootNamesModulesOnlyThroughTheirModuleArchUnitTest, ProgramNamesModulesOnlyArchUnitTest, DomainEventHandlerOrderPinTest and the unit-test placement stay, because the handler keeps its name, place and registration. No list of exceptions changes.
+<pre><code>Trap, spells before the check for old snapshots: held by DemoBlockedHistory.BackfillAsync, which moves whole. Before this slice only the host row A_demo_portfolio_backfilled_before_the_feature_keyspace_existed_still_gains_feature_spells proved it. New support test DemoHistoryOverOldSnapshotsTest on ServicePortHarness with AddFlowMetrics(), AddOrganisationSetup() and AddWorkItems(), the six repositories the demo history reads and writes through, the cache, and a double for the refresh settings. It builds DemoBlockedHistoryBackfillHandler, which keeps its name, with ActivatorUtilities.CreateInstance and hands it the refresh event of an upper unit, so the container finds the parameters before and after the split and the file is never edited. Deliberate break: move the snapshot check above the spells.
 </code></pre>
 
-<pre><code>Slow tests, Slice05DemoPortfolioBlockedHistoryTest. To DemoBlockedHistoryAtThePortTest: backdated spells for an upper unit; backfilling twice changes nothing; no spell before the item&#x27;s start; a bar drills into real items, asked through the blocked-history query; a unit that is not demo gains nothing. Deleted: nothing in the leaf keyspace (DemoBlockedHistoryBackfillHandlerTests checks the leaf store stays empty for an upper unit) and the row over old snapshots, which the support test proves. If the port test needs a shared set-up, it goes in a file of its own beside the port test, one type per file and without a web host; such files beside DemoBlockedHistoryAtThePortTest in Acceptance/BlockedItems are part of this slice; their names are the crafter&#x27;s choice.
+<pre><code>Slow tests, Slice05DemoPortfolioBlockedHistoryTest. To DemoBlockedHistoryAtThePortTest: backdated spells for an upper unit; backfilling twice changes nothing; no spell before the item&#x27;s start; a bar drills into real items, asked through the blocked-history query; a unit that is not demo gains nothing. Deleted: nothing in the leaf keyspace (DemoBlockedHistoryBackfillHandlerTests checks the leaf store stays empty for an upper unit) and the row over old snapshots, which the support test DemoHistoryOverOldSnapshotsTest proves. Together with Slice01DemoBackfillTeamHistoryTest twelve rows on a web host become nine at the port, and three are deleted; the four files of the two classes are gone. The port test holds its own set-up; no shared file was needed.
+</code></pre>
+
+<pre><code>Slow tests, Slice01DemoBackfillTeamHistoryTest. To the same port class: a leaf item with the id of a blocked demo item reads not blocked; the drill-through of a past day leaves that id out; snapshots land when the id matches no leaf item (SQLite checks the foreign key); the trend still shows its history. Deleted: the refresh writes no spells into the leaf keyspace, same proof as above. The shared base class PortfolioBlockedHistoryAcceptanceTest stays, because other classes use it; it loses six helpers nobody calls any more.
 </code></pre>
 
 <h5>Constraints</h5>
