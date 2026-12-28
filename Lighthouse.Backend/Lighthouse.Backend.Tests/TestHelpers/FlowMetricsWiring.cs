@@ -67,6 +67,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.TryAddScoped<MeasuredUnits>();
             services.TryAddScoped<ItemsPerDayReader>();
             services.TryAddScoped<ItemListReader>();
+            services.TryAddScoped<FeatureSizeReader>();
             services.TryAddScoped<ProcessBehaviourReader>();
 
             return services;
@@ -94,6 +95,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.TryAddScoped<IForecastFilterRuleService>(provider => provider.GetRequiredService<ForecastFilterRuleService>());
             services.TryAddScoped<IThroughputFilter>(provider => provider.GetRequiredService<ForecastFilterRuleService>());
             services.TryAddScoped<ILeafCapacityStore, LeafCapacityStore>();
+            services.TryAddScoped<IItemForecastReader, ItemForecastStore>();
             services.TryAddScoped<ForecastingAnswersToFlowMetrics>();
             services.TryAddScoped<ITeamForecastWindow>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
             services.TryAddScoped<IHowManyForecaster>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
