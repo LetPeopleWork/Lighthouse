@@ -1,6 +1,7 @@
 #!/usr/bin/env pwsh
 # Checks the recorded runs of the four deliberate breaks in s2-breaks.json: each run failed, the named test outside the
-# broken file went red, its run times are there, and the chooser as it is today, asked with the real test files, still makes the recorded choice.
+# broken file went red, and the chooser as it is today, asked with the real test files, still makes the recorded choice.
+# The run times of these runs and of one without a break are there.
 $ErrorActionPreference = 'Stop'
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../../../..')).Path
@@ -32,13 +33,19 @@ function Get-ChoiceLine($choice) {
 }
 
 $failed = 0
+foreach ($id in 'BaseClass', 'PartialClass', 'Helper', 'Csv', 'Plain') {
+    $run = $record.runs[$id]
+    if (-not ($run.secondsUntilTestsStart -gt 0 -and $run.secondsOfTestRun -gt 0)) {
+        $failed++
+        Write-Output "FAIL ${id}: its run times are missing"
+    }
+}
 foreach ($id in 'BaseClass', 'PartialClass', 'Helper', 'Csv') {
     $run = $record.runs[$id]
     $problems = @()
     if (-not $run) { $problems += 'no run is recorded' }
     else {
         if ($run.exitCode -eq 0) { $problems += 'the run ended with 0' }
-        if (-not ($run.secondsUntilTestsStart -gt 0 -and $run.secondsOfTestRun -gt 0)) { $problems += 'its run times are missing' }
         if (-not ($run.red | Where-Object { $_.test -like "*$($run.mustTurnRed)*" -and $_.file -and $_.file -ne $run.file })) {
             $problems += "$($run.mustTurnRed) did not go red outside $($run.file)"
         }

@@ -626,6 +626,30 @@ Extend
 Real run times replace the estimate
 ```
 
+Lighthouse\.Backend\/Test\-Fast\.ps1
+
+Extend
+
+```text
+Two notes of the S1 review, and the ask that shows the run times and the three documents
+```
+
+Scripts\/examine\/changed\-tests\-show\.sh
+
+Extend
+
+```text
+Two notes of the S1 review, and the ask that shows the run times and the three documents
+```
+
+Scripts\/examine\/build\-examine\-commands
+
+Extend
+
+```text
+Two notes of the S1 review, and the ask that shows the run times and the three documents
+```
+
 docs\/feature\/story\-6993\-run\-the\-tests\-of\-what\-changed\/evidence\/s2\-check\-the\-breaks\.ps1
 
 #### Verification

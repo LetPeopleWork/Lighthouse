@@ -21,8 +21,8 @@ Skip the build and run the tests of the last Debug build, as a plain dotnet buil
 
 .PARAMETER Changed
 Run the tests of the files that are not committed yet: staged, unstaged and untracked. These are the changed test
-classes or their folder. Production code, a test helper used outside its folder and anything not known here run the
-whole fast set. Documents, frontend and end-to-end files run no test.
+classes or their folder, the whole fast set when that is not enough, and no test when no backend file changed. The
+command prints the reason for each file.
 
 .PARAMETER Since
 With -Changed: take everything that changed since the current branch left this commit.

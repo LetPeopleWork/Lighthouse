@@ -280,7 +280,7 @@
 "counters": {
 "D": 5,
 "E": 13,
-"F": 344,
+"F": 345,
 "K": 8,
 "P": 10,
 "S": 4,
@@ -651,6 +651,21 @@
 "change": "Extend",
 "path": "docs/feature/story-6993-run-the-tests-of-what-changed/feature-delta.md",
 "reason": "F83"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Test-Fast.ps1",
+"reason": "F345"
+},
+{
+"change": "Extend",
+"path": "Scripts/examine/changed-tests-show.sh",
+"reason": "F345"
+},
+{
+"change": "Extend",
+"path": "Scripts/examine/build-examine-commands",
+"reason": "F345"
 }
 ],
 "verification": [
@@ -1219,6 +1234,7 @@
 "F342": "The choice and its reasons are printed before the build, and printing only runs nothing. The two refusals and the empty choice end with code 2.",
 "F343": "The developer sees what will run and why, and never takes a refused or empty run for a pass.",
 "F344": "Printing and exit codes live in the fast script, outside the function the oracle calls. The design gives them to the examination command changed-tests-show: its form with paths for the printing, its asks no-build, since-without-changed and nothing-to-run for the codes, and no-match for a real run without a test. The code of a real run with a failing test is seen in the next slice, as the design says.",
+"F345": "Two notes of the S1 review, and the ask that shows the run times and the three documents",
 "F35": "git, asked by Test-Fast.ps1 which files changed",
 "F36": "dotnet test, started by Test-Fast.ps1 with the joined filter",
 "F37": "Test-Fast.ps1 calls Choose-BackendTests.ps1 and never the other way round. The choice knows neither git nor dotnet. The workflows know the variable; the scripts in Scripts/test-timings do not.",
