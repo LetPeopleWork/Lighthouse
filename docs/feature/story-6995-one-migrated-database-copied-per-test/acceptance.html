@@ -1668,6 +1668,187 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
+<h3>E1</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>test-suite-compare 6b48f9edb HEAD (b5bc9d1e3): 20913 names before, 20957 after; 43 gone, 87 new. Gone: upgrade tests of shipped migrations, the 300-minute freshness test, and the names of two groups that are renamed (BlockedRuleSetColumnTests, DeliveryMetricSnapshotDayKeyTests). New names include guards, helper tests, the general upgrade test, and also OneFreshnessValueTest A_level_added_later_starts_at_240_minutes, A_level_that_is_removed_and_added_back_starts_at_240_minutes_again, Every_level_holds_240_minutes_when_a_new_installation_has_no_earlier_refresh_settings, NewUnitNumbersTest and NewUnitNumbersOnPostgresTests (one each), and one OrganisationStructureQueryTest. Production files that differ: DataFreshness.cs, renovate.json, tests/platform/renovate-postgres/one-pr-per-major.sh; no migration.
+</code></pre>
+
+<p>expectation_defect</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>test-databases-show on b5bc9d1e3: tests without Postgres need created 0 containers; six Postgres classes at once (92 passed) created 1 Postgres server, 0 containers left 12s after; a comparison test with its own server made a second one. Databases: 10 web-host tests 10 databases; 46 SQLite tests 46; 46 Postgres tests 46; 0 opened by two tests; 8 concurrent askers on each provider each read only their own write; a deliberate shared database was shown as shared.
+</code></pre>
+
+<h3>E3</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>test-databases-show: the SQLite copy (61 tables, 174 history rows, 10 rows) and Postgres copy (61 tables, 146 history rows) have 0 differences to a database migrated just now; a model-built database differs in 330/333 places. Tests of start-up, health and upgrade classes ran all migrations themselves (174 SQLite, 146 Postgres); 5 tests ran none (BlockedRuleSetColumn 2, pending-migrations health 1, the two after-upgrade classes). After changing only the data a migration inserts and rebuilding without cleaning, copies on both providers held 42 instead of 1 and the old SQLite template file was not used.
+</code></pre>
+
+<h3>E4</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>test-databases-show on b5bc9d1e3: tests without Postgres need created 0 containers; six Postgres classes at once (92 passed) created 1 Postgres server, 0 containers left 12s after; a comparison test with its own server made a second one. Databases: 10 web-host tests 10 databases; 46 SQLite tests 46; 46 Postgres tests 46; 0 opened by two tests; 8 concurrent askers on each provider each read only their own write; a deliberate shared database was shown as shared.
+</code></pre>
+
+<h3>E5</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>test-databases-show: the SQLite copy (61 tables, 174 history rows, 10 rows) and Postgres copy (61 tables, 146 history rows) have 0 differences to a database migrated just now; a model-built database differs in 330/333 places. Tests of start-up, health and upgrade classes ran all migrations themselves (174 SQLite, 146 Postgres); 5 tests ran none (BlockedRuleSetColumn 2, pending-migrations health 1, the two after-upgrade classes). After changing only the data a migration inserts and rebuilding without cleaning, copies on both providers held 42 instead of 1 and the old SQLite template file was not used.
+</code></pre>
+
+<h3>E6</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>test-databases-show: the SQLite copy (61 tables, 174 history rows, 10 rows) and Postgres copy (61 tables, 146 history rows) have 0 differences to a database migrated just now; a model-built database differs in 330/333 places. Tests of start-up, health and upgrade classes ran all migrations themselves (174 SQLite, 146 Postgres); 5 tests ran none (BlockedRuleSetColumn 2, pending-migrations health 1, the two after-upgrade classes). After changing only the data a migration inserts and rebuilding without cleaning, copies on both providers held 42 instead of 1 and the old SQLite template file was not used.
+</code></pre>
+
+<h3>E7</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>test-suite-compare 6b48f9edb HEAD (b5bc9d1e3): 20913 names before, 20957 after; 43 gone, 87 new. Gone: upgrade tests of shipped migrations, the 300-minute freshness test, and the names of two groups that are renamed (BlockedRuleSetColumnTests, DeliveryMetricSnapshotDayKeyTests). New names include guards, helper tests, the general upgrade test, and also OneFreshnessValueTest A_level_added_later_starts_at_240_minutes, A_level_that_is_removed_and_added_back_starts_at_240_minutes_again, Every_level_holds_240_minutes_when_a_new_installation_has_no_earlier_refresh_settings, NewUnitNumbersTest and NewUnitNumbersOnPostgresTests (one each), and one OrganisationStructureQueryTest. Production files that differ: DataFreshness.cs, renovate.json, tests/platform/renovate-postgres/one-pr-per-major.sh; no migration.
+</code></pre>
+
+<pre><code>refresh-answers-compare 6b48f9edb against b5bc9d1e3: all 403 refresh answers over 10 demo scenarios identical.
+</code></pre>
+
+<pre><code>level-defaults-upgrade-show: UNCHANGED, every unit reads after the upgrade what it read before. level-defaults-edit-show: OBSERVED, save shows, stale and invalid saves are refused with title, detail and code and change nothing, missing level 404. Neither command reads data freshness.
+</code></pre>
+
+<h3>E8</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>new-installation-freshness-show: on SQLite and on Postgres a new installation shows 240 minutes on levels 1 and 2; a level added on top shows 240; after saving 90 and 300 and starting the candidate again the values stay 90 and 300. No step starts from an installation of an older release.
+</code></pre>
+
+<h3>E9</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>new-installation-freshness-show: on SQLite and on Postgres a new installation shows 240 minutes on levels 1 and 2; a level added on top shows 240; after saving 90 and 300 and starting the candidate again the values stay 90 and 300. No step starts from an installation of an older release.
+</code></pre>
+
+<h3>E10</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>new-installation-freshness-show: on SQLite and on Postgres a new installation shows 240 minutes on levels 1 and 2; a level added on top shows 240; after saving 90 and 300 and starting the candidate again the values stay 90 and 300. No step starts from an installation of an older release.
+</code></pre>
+
+<h3>E11</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>new-installation-freshness-show: on SQLite and on Postgres a new installation shows 240 minutes on levels 1 and 2; a level added on top shows 240; after saving 90 and 300 and starting the candidate again the values stay 90 and 300. No step starts from an installation of an older release.
+</code></pre>
+
+<pre><code>upgrade-test-show: starts from release v26.7.11.4, fills it, upgrades to the newest migration on SQLite (174) and Postgres (146); row counts and sample values before and after shown; differences on no list: 0; broken references: 0; upgrade test 32 passed on both databases. An added migration that overwrites two names and deletes a note made the upgrade test fail on both databases, naming the rows.
+</code></pre>
+
+<pre><code>test-suite-compare 6b48f9edb HEAD (b5bc9d1e3): 20913 names before, 20957 after; 43 gone, 87 new. Gone: upgrade tests of shipped migrations, the 300-minute freshness test, and the names of two groups that are renamed (BlockedRuleSetColumnTests, DeliveryMetricSnapshotDayKeyTests). New names include guards, helper tests, the general upgrade test, and also OneFreshnessValueTest A_level_added_later_starts_at_240_minutes, A_level_that_is_removed_and_added_back_starts_at_240_minutes_again, Every_level_holds_240_minutes_when_a_new_installation_has_no_earlier_refresh_settings, NewUnitNumbersTest and NewUnitNumbersOnPostgresTests (one each), and one OrganisationStructureQueryTest. Production files that differ: DataFreshness.cs, renovate.json, tests/platform/renovate-postgres/one-pr-per-major.sh; no migration.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E12</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>test-suite-compare 6b48f9edb HEAD (b5bc9d1e3): 20913 names before, 20957 after; 43 gone, 87 new. Gone: upgrade tests of shipped migrations, the 300-minute freshness test, and the names of two groups that are renamed (BlockedRuleSetColumnTests, DeliveryMetricSnapshotDayKeyTests). New names include guards, helper tests, the general upgrade test, and also OneFreshnessValueTest A_level_added_later_starts_at_240_minutes, A_level_that_is_removed_and_added_back_starts_at_240_minutes_again, Every_level_holds_240_minutes_when_a_new_installation_has_no_earlier_refresh_settings, NewUnitNumbersTest and NewUnitNumbersOnPostgresTests (one each), and one OrganisationStructureQueryTest. Production files that differ: DataFreshness.cs, renovate.json, tests/platform/renovate-postgres/one-pr-per-major.sh; no migration.
+</code></pre>
+
+<pre><code>The list &#x27;What is gone, by name&#x27; in upgrade-test-design.md of the Story accounts for all 42 gone cases other than the renamed 300-minute test: every removed method with its replacement or &#x27;dropped&#x27;, and both renamed groups. It names NewUnitNumbers and the OrganisationStructureQueryTest row as replacements; it does not list the three added freshness tests.
+</code></pre>
+
+<pre><code>backend-tests on b5bc9d1e3: Test Run Successful, 20688 total, 20686 passed, 2 skipped, 0 failed; live tracker tests excluded by the command. The command does not name the 2 skipped tests and no run of the base gave skip results.
+</code></pre>
+
+<p>expectation_defect</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E13</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>upgrade-test-show: starts from release v26.7.11.4, fills it, upgrades to the newest migration on SQLite (174) and Postgres (146); row counts and sample values before and after shown; differences on no list: 0; broken references: 0; upgrade test 32 passed on both databases. An added migration that overwrites two names and deletes a note made the upgrade test fail on both databases, naming the rows.
+</code></pre>
+
+<h3>E14</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>upgrade-test-show: starts from release v26.7.11.4, fills it, upgrades to the newest migration on SQLite (174) and Postgres (146); row counts and sample values before and after shown; differences on no list: 0; broken references: 0; upgrade test 32 passed on both databases. An added migration that overwrites two names and deletes a note made the upgrade test fail on both databases, naming the rows.
+</code></pre>
+
+<h3>E15</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Own fixture in a clone of b5bc9d1e3: migrations added to both migration projects. The reminder check named DropColumn, DropTable, UpdateData, DeleteData, InsertData and RenameColumn migrations. It did not name ExaminerNarrowsColumn (AlterColumn&lt;int&gt; on Features.Name, was string nullable, now required with default 0), nor a new required column with defaultValue 5, nor an index.
+</code></pre>
+
+<pre><code>Own fixture, AlterColumn alone: with only a migration that turns Features.Name from optional text into a required number (AlterColumn&lt;int&gt;, nullable false, defaultValue 0, oldClrType string) added to both migration projects, the reminder check EveryNewMigrationThatChangesStoredDataIsCoveredByTheUpgradeTest passed: 1 passed, 0 failed.
+</code></pre>
+
+<pre><code>upgrade-test-show: the reminder check passes without a new migration and with an added nullable column, and fails with a migration that runs UPDATE and DELETE SQL, saying what, why and how.
+</code></pre>
+
+<p>product_violation</p>
+
+<h4>Waiver</h4>
+
 <p>None.</p>
 
 </body></html>

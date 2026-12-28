@@ -44,6 +44,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [TestCase("migrationBuilder.DropTable(name: \"Units\");", "DropTable")]
         [TestCase("migrationBuilder.RenameColumn(name: \"Name\", table: \"Units\", newName: \"Title\");", "RenameColumn")]
         [TestCase("migrationBuilder.RenameTable(name: \"Units\", newName: \"Groups\");", "RenameTable")]
+        [TestCase("migrationBuilder.AlterColumn<int>(name: \"Name\", table: \"Units\", nullable: false, defaultValue: 0, oldClrType: typeof(string), oldNullable: true);", "AlterColumn")]
         public void AMigrationThatChangesStoredDataIsFound(string up, string change)
         {
             Assert.That(ChangesToStoredData(MigrationWith(up, down: string.Empty)), Is.EqualTo(new[] { change }));
@@ -88,7 +89,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             $"protected override void Up(MigrationBuilder migrationBuilder)\n{{\n{up}\n}}\n" +
             $"protected override void Down(MigrationBuilder migrationBuilder)\n{{\n{down}\n}}\n";
 
-        [GeneratedRegex(@"\.\s*(?<operation>Sql|UpdateData|InsertData|DeleteData|DropColumn|DropTable|RenameColumn|RenameTable)\s*\(", RegexOptions.None, 1000)]
+        [GeneratedRegex(@"\.\s*(?<operation>Sql|UpdateData|InsertData|DeleteData|DropColumn|DropTable|RenameColumn|RenameTable|AlterColumn)\s*(<[^(]*>\s*)?\(", RegexOptions.None, 1000)]
         private static partial Regex WaysToChangeStoredData();
     }
 }
