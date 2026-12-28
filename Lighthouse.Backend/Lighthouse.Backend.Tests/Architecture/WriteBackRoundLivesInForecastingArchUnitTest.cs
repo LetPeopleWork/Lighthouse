@@ -5,7 +5,7 @@ using Mono.Cecil;
 namespace Lighthouse.Backend.Tests.Architecture
 {
     /// <summary>
-    /// The write-back round, five classes and three ports, lives in Forecasting's Application, in the WriteBack namespace, and
+    /// The write-back round, six classes and three ports, lives in Forecasting's Application, in the WriteBack namespace, and
     /// nowhere else: not in the loose Services namespaces it came from, not in both places, not in Forecasting's flat
     /// Application, and nothing but the round in the new namespace. Its eight unit-test files sit in the matching test folder.
     /// The types are read from the compiled code by full name, so this check compiles before and after the move and a type
@@ -84,7 +84,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             var findings = WhenTheWorkItemsStrayListIsJudged(listNamingOnlyTheOldPlace);
 
-            ThenOnlyTheSeenOldNameAndTheEightUnseenNewNamesAreNamed(findings);
+            ThenOnlyTheSeenOldNameAndTheNineUnseenNewNamesAreNamed(findings);
         }
 
         private static IEnumerable<TestCaseData> MadeUpWaysTheMoveGoesWrong()
@@ -102,7 +102,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .SetName("ExtraTypeInTheWriteBackNamespace_IsNamed");
             yield return Case("a type moved to the flat Application namespace", [.. without("WriteBackCollector"), $"{TheForecastingApplication()}.WriteBackCollector"], [$"missing from the new namespace: {TheNewFullNameOf("WriteBackCollector")}", $"in the flat Application namespace: {TheForecastingApplication()}.WriteBackCollector"])
                 .SetName("TypeInTheFlatApplication_IsNamed");
-            yield return Case("a ninth type named after the round left under Services", [.. round, newcomer], [$"left under Services: {newcomer}"])
+            yield return Case("a tenth type named after the round left under Services", [.. round, newcomer], [$"left under Services: {newcomer}"])
                 .SetName("NewcomerNamedAfterTheRoundUnderServices_IsNamed");
             yield return Case("a round that moved cleanly", [.. round], [])
                 .SetName("RoundMovedCleanly_IsNotNamed");
@@ -223,7 +223,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ];
         }
 
-        // Types the round was held to leave under Services are the eight; one more named like the round is a ninth member nobody listed.
+        // Types the round was held to leave under Services are the nine; one more named like the round is a tenth member nobody listed.
         private static bool IsNamedAfterTheRound(string fullName)
             => Regex.IsMatch(fullName[(fullName.LastIndexOf('.') + 1)..], "^I?WriteBack", RegexOptions.None, TimeSpan.FromSeconds(1));
 
@@ -273,7 +273,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 string.Join(Environment.NewLine, findings) + Environment.NewLine +
                 "Why it matters: a round type left in the loose Services namespaces is still reachable by the code that must not reach the round there, and one in both places is half moved; " +
                 "a type in the flat Application or an extra type in the new namespace puts a decision in the wrong place. " +
-                "How to fix: git mv each of the eight round types into Modules/Forecasting/Application/WriteBack with the namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack, and put nothing else there.");
+                "How to fix: git mv each of the nine round types into Modules/Forecasting/Application/WriteBack with the namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack, and put nothing else there.");
 
         private static void ThenExactlyTheExpectedFindingsAreNamed(string label, List<string> findings, List<string> expected)
             => Assert.That(
@@ -311,15 +311,15 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "Work Items' list of loose services it must not reach does not follow the round:" + Environment.NewLine +
                 string.Join(Environment.NewLine, findings) + Environment.NewLine +
                 "Why it matters: Work Items refuses the round only by the full names on this list, so a name left on the old place refuses nothing and the round in Forecasting is open to Work Items unseen. " +
-                "How to fix: rename the eight round entries of StrayLooseImplementation and StrayLooseInterfaces to the full names in Lighthouse.Backend.Modules.Forecasting.Application.WriteBack, and keep every other entry.");
+                "How to fix: rename the nine round entries of StrayLooseImplementation and StrayLooseInterfaces to the full names in Lighthouse.Backend.Modules.Forecasting.Application.WriteBack, and keep every other entry.");
 
-        private static void ThenOnlyTheSeenOldNameAndTheEightUnseenNewNamesAreNamed(List<string> findings)
+        private static void ThenOnlyTheSeenOldNameAndTheNineUnseenNewNamesAreNamed(List<string> findings)
             => Assert.That(
                 findings,
-                Has.Count.EqualTo(9)
+                Has.Count.EqualTo(10)
                     .And.Some.EqualTo($"still sees the old name: {TheOldFullNameOf("WriteBackRound")}")
                     .And.Some.EqualTo($"does not see the new name: {TheNewFullNameOf("WriteBackCollector")}"),
-                $"The Work Items check named [{string.Join(" | ", findings)}]. Expected it to name the one old name the list still sees and the eight new names it does not (nine findings), and not accept a list that names the round only by its old place. " +
+                $"The Work Items check named [{string.Join(" | ", findings)}]. Expected it to name the one old name the list still sees and the nine new names it does not (ten findings), and not accept a list that names the round only by its old place. " +
                 "Why it matters: a check that finds nothing passes a list that has not followed the round. How to fix: name every round type whose old name the list sees or whose new name it does not.");
 
         private static string RepositoryRoot()

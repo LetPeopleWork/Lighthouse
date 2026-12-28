@@ -31,9 +31,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         // The edges from the platform lane into code still in Services, as the compiled code shows them. The list only shrinks.
         private static readonly string[] TheLanesEdgesIntoServices =
         [
-            "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Lighthouse.Backend.Services.Interfaces.Repositories.IDeliveryMetricSnapshotRepository",
-            "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Lighthouse.Backend.Services.Interfaces.Repositories.IDeliveryRepository",
-            "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Lighthouse.Backend.Services.Interfaces.Repositories.ISizingLogRepository",
+            "Lighthouse.Backend.Platform.DemoData.DemoDeliveries -> Lighthouse.Backend.Services.Interfaces.Repositories.IDeliveryMetricSnapshotRepository",
+            "Lighthouse.Backend.Platform.DemoData.DemoDeliveries -> Lighthouse.Backend.Services.Interfaces.Repositories.IDeliveryRepository",
+            "Lighthouse.Backend.Platform.DemoData.DemoVotes -> Lighthouse.Backend.Services.Interfaces.Repositories.ISizingLogRepository",
         ];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(Feature).Assembly));

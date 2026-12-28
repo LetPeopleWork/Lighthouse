@@ -1,3 +1,5 @@
+using Lighthouse.Backend.API.Helpers;
+using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Refinement;
 using Lighthouse.Backend.Models.WorkItemRules;
@@ -158,6 +160,50 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             teamRepository.Add(team);
             teamRepository.Save().GetAwaiter().GetResult();
             return team.Id;
+        }
+
+        /// <summary>A unit as <see cref="ATeam"/> sets it up, whose tracker states <paramref name="gathered"/> are mapped to one state.</summary>
+        public int AUnitWithAStateMapping(string name, TeamStates states, int throughputHistoryDays, string mappedTo, params string[] gathered)
+        {
+            var unitId = ATeam(name, states, throughputHistoryDays);
+
+            using var scope = services.CreateScope();
+            var units = scope.ServiceProvider.GetRequiredService<IRepository<Team>>();
+            TheStoredTeam(scope, unitId).StateMappings = [new StateMapping { Name = mappedTo, States = [.. gathered] }];
+            units.Save().GetAwaiter().GetResult();
+            return unitId;
+        }
+
+        /// <summary>
+        /// The unit's settings are saved as far as refinement goes: the Doing states, when given, and the states
+        /// chosen, or the stored choice when none is given, kept only where they can still be chosen.
+        /// </summary>
+        public void TheUnitSavesItsRefinementStates(int unitId, IReadOnlyList<string>? chosen, IReadOnlyList<string>? doingStates = null)
+        {
+            using var scope = services.CreateScope();
+            var units = scope.ServiceProvider.GetRequiredService<IRepository<Team>>();
+            var store = scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Modules.Refinement.Application.IRefinementSettingsStore>();
+            var unit = TheStoredTeam(scope, unitId);
+            unit.DoingStates = doingStates is null ? unit.DoingStates : [.. doingStates];
+
+            var form = new TeamSettingDto
+            {
+                Refinement = chosen is null ? null : new RefinementSettingsDto { States = [.. chosen.Select(state => new RefinementStateSettingDto { State = state })] },
+            };
+            var connection = new WorkTrackingSystemConnection { Id = unit.WorkTrackingSystemConnectionId };
+            var saved = new TeamOnItsConnection(unit, connection).RefinementSettingsAsSaved(form, store.Of(unitId))
+                ?? throw new InvalidOperationException($"the save of unit {unitId} chose no refinement states");
+
+            store.Stage(unit, saved);
+            units.Save().GetAwaiter().GetResult();
+        }
+
+        /// <summary>The names of the states the unit is stored as refining in.</summary>
+        public IReadOnlyList<string> RefinementStatesStoredFor(int unitId)
+        {
+            using var scope = services.CreateScope();
+            var settings = scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Modules.Refinement.Application.IRefinementSettingsStore>().Of(unitId);
+            return [.. settings?.States.Select(setting => setting.State) ?? []];
         }
 
         /// <summary>The Team refines as these inputs say, each over what the Team already stores.</summary>

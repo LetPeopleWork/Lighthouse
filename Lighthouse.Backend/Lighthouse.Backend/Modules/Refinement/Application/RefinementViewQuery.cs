@@ -1,13 +1,10 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.Refinement;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.Refinement.Application
 {
-#pragma warning disable S107 // A refinement view is put together from each part of a Team's refinement - its list, settings, yardstick, sizing log, voters, stage rules and need - and those parts share no concept that grouping them would name.
     public sealed class RefinementViewQuery(
-        IUnitReader units,
         RefinementList refinementList,
         SleYardstickResolver yardstickResolver,
         ISizingLogRepository sizingLog,
@@ -15,7 +12,6 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
         StageRuleMatcher stageRuleMatcher,
         RefinementNeedCalculator needCalculator,
         IRefinementSettingsStore refinementSettings) : IRefinementViewQuery
-#pragma warning restore S107
     {
         public RefinementView? ForTeam(Team team, WorkTrackingSystemConnection? connection, string? presentedVoterKey)
         {
@@ -45,36 +41,6 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
         }
 
         public bool Refines(int teamId) => refinementSettings.HasRefinementStates(teamId);
-
-        public SizingLog? LogOf(int teamId, string workItemReference, string? presentedVoterKey)
-        {
-            var team = units.FindTeam(teamId);
-            if (team is null || !refinementSettings.HasRefinementStates(team.Id) || !IsListed(team, workItemReference))
-            {
-                return null;
-            }
-
-            var readerKey = voterIdentityResolver.ReaderKeyFrom(presentedVoterKey);
-            var log = sizingLog.ReadForTeam(team.Id, [workItemReference]).OrderBy(entry => entry.Id).ToList();
-            var openQuestions = RefinementResolution.OpenQuestionsIn(log);
-
-            return new SizingLog(
-                [.. log.Select(entry => LineFor(entry, readerKey, openQuestions.Contains(entry.Id)))],
-                RefinementResolution.VotersOn(log));
-        }
-
-        private bool IsListed(Team team, string workItemReference)
-            => refinementList.For(team).Exists(item => string.Equals(item.ReferenceId, workItemReference, StringComparison.Ordinal));
-
-        private static SizingLogLine LineFor(SizingLogEntry entry, string? readerKey, bool isOpenQuestion) => new(
-            entry.Kind,
-            entry.Answer,
-            entry.Comment,
-            entry.VoterDisplayName,
-            entry.Channel,
-            DateTime.SpecifyKind(entry.RecordedAt, DateTimeKind.Utc),
-            readerKey is not null && string.Equals(entry.VoterKey, readerKey, StringComparison.Ordinal),
-            isOpenQuestion);
 
         private static RefinementRow RowFor(WorkItem item, List<SizingLogEntry> log, string? readerKey, ReadinessSetting readiness, StageMatches stages)
         {

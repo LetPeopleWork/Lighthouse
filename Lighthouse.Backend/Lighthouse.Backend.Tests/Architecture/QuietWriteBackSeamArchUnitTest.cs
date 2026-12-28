@@ -15,9 +15,10 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] TheOnlyAsynchronousMember = ["FlushAsync"];
 
         [Test]
-        public void WriteBackTriggerService_DoesNotDependOnTheWriteBackService()
+        public void TheClassesThatResolveAWriteBack_DoNotDependOnTheWriteBackService()
         {
-            Classes().That().HaveFullName("Lighthouse.Backend.Modules.Forecasting.Application.WriteBack.WriteBackTriggerService")
+            Classes().That().HaveFullName(typeof(WriteBackTriggerService).FullName)
+                .Or().HaveFullName(typeof(WriteBackValueCalculator).FullName)
                 .Should().NotDependOnAny(Types().That().HaveFullName("Lighthouse.Backend.Modules.Forecasting.Application.WriteBack.IWriteBackService"))
                 .Because(
                     "ADR-144 D1: the trigger service is a resolver. It returns a plan and performs no I/O, so " +

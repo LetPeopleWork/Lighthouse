@@ -156,7 +156,362 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The write-back service is taken off the list of files that silence the parameter count rule, and the production files are read.
+</code></pre>
+
+<pre><code>Before the split the list test fails and names the write-back service file. After the split it passes. This slice covers one of the five types of the promise.
+</code></pre>
+
+<pre><code>No service of this slice silences the rule, and no file joins the list.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile</p>
+
+<pre><code>The eight parameters are bundled into one object, so the suppression goes without a split by job. Review judges this.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The forecast write-back of an upper unit is resolved with a mapping whose date format cannot be used, placed between two good mappings.
+</code></pre>
+
+<pre><code>Both good mappings give their updates with their values, and the broken one is logged as an error that names it. The existing write-back and blackout shift tests keep their assertions on the other fields and values.
+</code></pre>
+
+<pre><code>The same fields get the same values, one broken mapping does not stop the others, and the log says which mapping was skipped.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs</p>
+
+<p>ResolveForecastWriteBack_BrokenMappingBetweenTwoGoodOnes_WritesBothAndLogsTheSkippedOne</p>
+
 <p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The forecast service is taken off the list of files that silence the rule about too many constructor parameters, and the production files are read.
+</code></pre>
+
+<pre><code>Exactly the listed files silence the rule. Before the split the check fails and names the forecast service; after it no forecast class silences the rule.
+</code></pre>
+
+<pre><code>The code of a forecast is split by job, and no class of it hides that it needs too much.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile</p>
+
+<pre><code>Constructor parameters are bundled into an object to get under the limit; the slice review checks the designed constructors for that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A round for an upper unit whose items are worked on by three leaf units is started on the forecast threads, over a database that answers its reads later; once with one forecast thread and once with four.
+</code></pre>
+
+<pre><code>The round computes and stores a forecast for each of the three leaf units, and every draw ran on a forecast thread, with each allowed thread used and no other.
+</code></pre>
+
+<pre><code>A long forecast in the background gives its forecasts and never takes the threads that answer pages.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundStaysOnTheForecastThreadsTest.cs</p>
+
+<p>A_round_over_several_leaf_units_started_on_the_forecast_threads_draws_every_run_on_them</p>
+
+<pre><code>The round draws on the forecast threads but saves its forecasts from another thread; an existing host test of the background round watches the save.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>One round computes new forecasts over a relational database while the marking, the save and the announcements are watched on one timeline.
+</code></pre>
+
+<pre><code>The run is marked first, then all forecasts are saved in one save, then the new forecasts and the end of the round are announced.
+</code></pre>
+
+<pre><code>An unfinished forecast never counts as current, so it is worked out again when it has to be.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs</p>
+
+<p>A_computed_round_writes_the_forecasts_through_the_forecast_store_in_one_save_announced_after_it_commits</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The numbers of every unit are read from the seeded installations with the same data, day and draws as when they were recorded.
+</code></pre>
+
+<pre><code>Every number equals the recorded one, and two recordings agree.
+</code></pre>
+
+<pre><code>The same data gives the same dates, numbers and probabilities as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs</p>
+
+<p>Every_units_numbers_stay_as_recorded_and_two_recordings_agree</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A forecast is drawn while the place in the stream of every draw is noted.
+</code></pre>
+
+<pre><code>No two draws of a forecast are asked for at the same place.
+</code></pre>
+
+<pre><code>The same data gives the same dates, numbers and probabilities as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastDrawCoordinatesTest.cs</p>
+
+<p>NoTwoDrawsInAForecast_AreAskedForAtTheSamePlace</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The demo blocked history is no longer on the list of places allowed to silence the rule about too many constructor parameters, and the production files are read
+</code></pre>
+
+<pre><code>Before the split the check fails and names exactly the demo blocked history backfill; after the split it passes
+</code></pre>
+
+<pre><code>The demo blocked history no longer silences the rule about too many constructor parameters
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile</p>
+
+<pre><code>The parameters are bundled into one object to get under the limit; the reviewer judges that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A demo upper unit with blocked-count snapshots from before and no blocked spells is refreshed
+</code></pre>
+
+<pre><code>Each blocked item gains its made-up spell, fourteen and seven days back, and the snapshots from before stay as they were
+</code></pre>
+
+<pre><code>Loading demo data gives the same blocked history as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoHistoryOverOldSnapshotsTest.cs</p>
+
+<p>A_demo_upper_unit_with_snapshots_from_before_and_no_blocked_spells_still_gains_its_spells</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Demo data is loaded over an instance that already holds demo data with units on three levels, deliveries and sizing votes, and the writes to the stores are written down in order.
+</code></pre>
+
+<pre><code>Upper units are removed, then leaf units, then the emptied levels, then the connections; only then come the new connection, the leaf units, the upper units from the bottom up, the two deliveries and the sizing votes.
+</code></pre>
+
+<pre><code>Loading a demo scenario replaces the earlier one and gives the same demo data as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DemoData/DemoDataLoadsInItsOrderTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DemoData/DemoDataLoadsInItsOrderTest.cs</p>
+
+<pre><code>The stores are written in the same order with other field values; the existing demo data, stored connection and three level tests hold the contents.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The demo data loading service is taken off the list of files that silence the rule about too many constructor parameters, and the production files are read.
+</code></pre>
+
+<pre><code>No file outside the list silences the rule; before the split the check fails and names the demo data loading service.
+</code></pre>
+
+<pre><code>Maintainers find each step of loading demo data in a part of its own, with no silenced rule.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<pre><code>The parameters are bundled into one object to get under the limit; review checks the declared constructors.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h3>S5</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The file of the refinement view is taken off the list of files allowed to silence the rule on too many constructor parameters, and the production files are read.
+</code></pre>
+
+<pre><code>No file outside the list silences the rule, and the list is never longer than before.
+</code></pre>
+
+<pre><code>The refinement view and the log of one item are each built from a short list of parts.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile</p>
+
+<pre><code>the parameters are bundled into one object to get under the limit
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A voter opens the log of an item of the unit that is in another state and so is not on the refinement list, after the log of a listed item has opened.
+</code></pre>
+
+<pre><code>The log of the listed item opens; the log of the other item is not found.
+</code></pre>
+
+<pre><code>The log still answers nothing for an item that is not on the unit&#x27;s list.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Refinement/RefinementWithoutSignInWireContractTest.Log.cs</p>
+
+<p>The_log_of_a_Work_Item_that_is_not_in_refinement_is_not_found</p>
+
+<pre><code>a unit that does not refine gets an empty log; the existing test AnUnknownTeamOrOneThatDoesNotRefineHasNoLog is the evidence that refuses it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 
 <h2>Expectations</h2>
 
@@ -344,13 +699,213 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>Waivers</h3>
 
-<p>None.</p>
+<h4>E1</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-28T16:17:15Z
+</code></pre>
+
+<pre><code>Decided on 2026-12-28: no public command shows the written values of both revisions, so the gap is accepted for this behaviour-free split.
+</code></pre>
+
+<pre><code>The older write-back tests pass with unchanged assertions; only their set-up was adapted to the split. Added rows pin the day of each percentile that is written. No comparison of written values between the two revisions exists.
+</code></pre>
+
+<h4>E6</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-28T16:17:15Z
+</code></pre>
+
+<pre><code>Decided on 2026-12-28: the compare runs do not start with data of a user, so the removal cannot be compared from outside, and the gap is accepted.
+</code></pre>
+
+<pre><code>The three tests that a load removes the existing upper units, leaf units and connections pass with unchanged assertions, and DemoDataLoadsInItsOrderTest pins the order of the writes.
+</code></pre>
+
+<h4>E9</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-28T16:17:16Z
+</code></pre>
+
+<pre><code>Decided on 2026-12-28: a user cannot see which classes silence a rule, so the gap is accepted.
+</code></pre>
+
+<pre><code>The test over all production files that silence the rule on constructor parameters passes, and the whole-candidate review confirmed which classes took the work over.
+</code></pre>
 
 <h2>Charter</h2>
 
 <p>None.</p>
 
 <h2>Examination</h2>
+
+<h3>E1</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Candidate-only test run (my own dotnet vstest on the built test assembly; filter WriteBackTriggerService, DemoData, DemoBlockedHistory, ForecastUpdater, live-tracker categories excluded): 278 of 278 passed. Includes ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers, ResolveForecastWriteBack_BrokenMappingBetweenTwoGoodOnes_WritesBothAndLogsTheSkippedOne, write-back value and not-written cases, LoadScenario_RemovesExistingTeams/Projects/WorkTrackingSystemConnections, ForecastUpdater Update_ShouldForecast_* and confirmed-unchanged cases. No tracker contacted; nothing run at base.
+</code></pre>
+
+<pre><code>No admitted command compares or shows values written back to a tracker, and none compares the state left by loading demo data over own user data between base and candidate. The admitted backend-tests probe printed only &#x27;Test Run Failed.&#x27; (exit 0) twice for my filters, and nothing with --filter.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-28T16:17:15Z
+</code></pre>
+
+<pre><code>Decided on 2026-12-28: no public command shows the written values of both revisions, so the gap is accepted for this behaviour-free split.
+</code></pre>
+
+<pre><code>The older write-back tests pass with unchanged assertions; only their set-up was adapted to the split. Added rows pin the day of each percentile that is written. No comparison of written values between the two revisions exists.
+</code></pre>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Candidate-only test run (my own dotnet vstest on the built test assembly; filter WriteBackTriggerService, DemoData, DemoBlockedHistory, ForecastUpdater, live-tracker categories excluded): 278 of 278 passed. Includes ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers, ResolveForecastWriteBack_BrokenMappingBetweenTwoGoodOnes_WritesBothAndLogsTheSkippedOne, write-back value and not-written cases, LoadScenario_RemovesExistingTeams/Projects/WorkTrackingSystemConnections, ForecastUpdater Update_ShouldForecast_* and confirmed-unchanged cases. No tracker contacted; nothing run at base.
+</code></pre>
+
+<h3>E3</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>forecast-answers-compare a1c42a9cc vs 93015fcb3: 147 answers over 10 demo scenarios, IDENTICAL (manual how-many, when-and-how-many, when-filtered, backtest, reality-check, item-creation, features, feature-list, deliveries). Masked: lastUpdated, creationTime, concurrencyToken.
+</code></pre>
+
+<h3>E4</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>forecast-triggers-show on candidate only: Team refresh was followed by a Forecast row for the served Portfolio; a round on unchanged data was Skipped=true; after a host restart the first Forecast row was Skipped=false. No base-revision comparison; no other trigger or skip case shown.
+</code></pre>
+
+<pre><code>Candidate-only test run (my own dotnet vstest on the built test assembly; filter WriteBackTriggerService, DemoData, DemoBlockedHistory, ForecastUpdater, live-tracker categories excluded): 278 of 278 passed. Includes ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers, ResolveForecastWriteBack_BrokenMappingBetweenTwoGoodOnes_WritesBothAndLogsTheSkippedOne, write-back value and not-written cases, LoadScenario_RemovesExistingTeams/Projects/WorkTrackingSystemConnections, ForecastUpdater Update_ShouldForecast_* and confirmed-unchanged cases. No tracker contacted; nothing run at base.
+</code></pre>
+
+<h3>E5</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>forecast-answers-compare a1c42a9cc vs 93015fcb3: 147 answers over 10 demo scenarios, IDENTICAL (manual how-many, when-and-how-many, when-filtered, backtest, reality-check, item-creation, features, feature-list, deliveries). Masked: lastUpdated, creationTime, concurrencyToken.
+</code></pre>
+
+<pre><code>refinement-answers-compare a1c42a9cc vs 93015fcb3: 327 answers over 10 scenarios IDENTICAL: view 17 and view-with-voter-key 17, log 138 and log-with-voter-key 138, off-list-log 17 (item not on the list), traceId masked.
+</code></pre>
+
+<pre><code>refresh-answers-compare a1c42a9cc vs 93015fcb3: 403 answers over 10 loaded demo scenarios IDENTICAL: work items 211, feature list 26, blocked today/week ago/count history 26 each, in-progress, finished, dependencies, parent placement 2600.
+</code></pre>
+
+<pre><code>deliveries-answers-compare a1c42a9cc vs 93015fcb3: 48 answers over 10 demo scenarios IDENTICAL (deliveries 9, rules schema, sources, metrics history, delivery notes add/list/edit/delete).
+</code></pre>
+
+<h3>E6</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Candidate-only test run (my own dotnet vstest on the built test assembly; filter WriteBackTriggerService, DemoData, DemoBlockedHistory, ForecastUpdater, live-tracker categories excluded): 278 of 278 passed. Includes ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers, ResolveForecastWriteBack_BrokenMappingBetweenTwoGoodOnes_WritesBothAndLogsTheSkippedOne, write-back value and not-written cases, LoadScenario_RemovesExistingTeams/Projects/WorkTrackingSystemConnections, ForecastUpdater Update_ShouldForecast_* and confirmed-unchanged cases. No tracker contacted; nothing run at base.
+</code></pre>
+
+<pre><code>No admitted command compares or shows values written back to a tracker, and none compares the state left by loading demo data over own user data between base and candidate. The admitted backend-tests probe printed only &#x27;Test Run Failed.&#x27; (exit 0) twice for my filters, and nothing with --filter.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-28T16:17:15Z
+</code></pre>
+
+<pre><code>Decided on 2026-12-28: the compare runs do not start with data of a user, so the removal cannot be compared from outside, and the gap is accepted.
+</code></pre>
+
+<pre><code>The three tests that a load removes the existing upper units, leaf units and connections pass with unchanged assertions, and DemoDataLoadsInItsOrderTest pins the order of the writes.
+</code></pre>
+
+<h3>E7</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>refinement-answers-compare a1c42a9cc vs 93015fcb3: 327 answers over 10 scenarios IDENTICAL: view 17 and view-with-voter-key 17, log 138 and log-with-voter-key 138, off-list-log 17 (item not on the list), traceId masked.
+</code></pre>
+
+<h3>E8</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>refinement-answers-compare a1c42a9cc vs 93015fcb3: 327 answers over 10 scenarios IDENTICAL: view 17 and view-with-voter-key 17, log 138 and log-with-voter-key 138, off-list-log 17 (item not on the list), traceId masked.
+</code></pre>
+
+<h3>E9</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>architecture-rules on the candidate: 3109 of 3109 passed, including EveryApplicationClass_TakesAtMostSixConstructorParameters and TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile. The output does not print the list, so it does not show which files are on it or which classes took over the work.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-28T16:17:16Z
+</code></pre>
+
+<pre><code>Decided on 2026-12-28: a user cannot see which classes silence a rule, so the gap is accepted.
+</code></pre>
+
+<pre><code>The test over all production files that silence the rule on constructor parameters passes, and the whole-candidate review confirmed which classes took the work over.
+</code></pre>
+
+<h3>E10</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>architecture-rules on the candidate: 3109 of 3109 passed, including EveryApplicationClass_TakesAtMostSixConstructorParameters and TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile. The output does not print the list, so it does not show which files are on it or which classes took over the work.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
 
 <p>None.</p>
 

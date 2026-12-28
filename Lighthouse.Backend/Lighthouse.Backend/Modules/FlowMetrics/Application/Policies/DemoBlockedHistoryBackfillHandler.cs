@@ -6,9 +6,6 @@ using Lighthouse.Backend.Modules.WorkItems.Application.Policies;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
-using Microsoft.Extensions.Logging;
-using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 {
@@ -26,40 +23,27 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
         : IDomainEventHandler<TeamDataRefreshed>,
           IDomainEventHandler<UnitItemsRefreshed>
     {
-        private const int HistoryWindowDays = 14;
-
         private readonly ILeafUnitItems leafUnitItems;
         private readonly IUpperUnitItems upperUnitItems;
         private readonly IUnitReader unitReader;
         private readonly IConnectionReader connections;
         private readonly IBlockedItemService blockedItemService;
-        private readonly IBackdatedBlockedSpells backdatedBlockedSpells;
-        private readonly IBlockedCountSnapshotRepository snapshotRepository;
-        private readonly ILighthouseClock clock;
-        private readonly ILogger<DemoBlockedHistoryBackfillHandler> logger;
+        private readonly DemoBlockedHistory history;
 
-#pragma warning disable S107 // This demo backfill genuinely needs both item readers, the unit reader, the connection reader (demo gate), the blocked-item service, the backdating port and the snapshot repo; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale.
         public DemoBlockedHistoryBackfillHandler(
             ILeafUnitItems leafUnitItems,
             IUpperUnitItems upperUnitItems,
             IUnitReader unitReader,
             IConnectionReader connections,
             IBlockedItemService blockedItemService,
-            IBackdatedBlockedSpells backdatedBlockedSpells,
-            IBlockedCountSnapshotRepository snapshotRepository,
-            ILighthouseClock clock,
-            ILogger<DemoBlockedHistoryBackfillHandler> logger)
-#pragma warning restore S107
+            DemoBlockedHistory history)
         {
             this.leafUnitItems = leafUnitItems;
             this.upperUnitItems = upperUnitItems;
             this.unitReader = unitReader;
             this.connections = connections;
             this.blockedItemService = blockedItemService;
-            this.backdatedBlockedSpells = backdatedBlockedSpells;
-            this.snapshotRepository = snapshotRepository;
-            this.clock = clock;
-            this.logger = logger;
+            this.history = history;
         }
 
         public async Task HandleAsync(TeamDataRefreshed domainEvent, CancellationToken cancellationToken)
@@ -76,7 +60,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 .Select(item => (item.Id, item.StartedDate))
                 .ToList();
 
-            await BackfillAsync(UnitId.Of(team), OwnerType.Team, blockedItems);
+            await history.BackfillAsync(UnitId.Of(team), OwnerType.Team, blockedItems);
         }
 
         public async Task HandleAsync(UnitItemsRefreshed domainEvent, CancellationToken cancellationToken)
@@ -93,7 +77,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 .Select(feature => (feature.Id, feature.StartedDate))
                 .ToList();
 
-            await BackfillAsync(UnitId.Of(upperUnit), OwnerType.Portfolio, blockedFeatures);
+            await history.BackfillAsync(UnitId.Of(upperUnit), OwnerType.Portfolio, blockedFeatures);
         }
 
         private bool IsDemoOwner(Unit owner)
@@ -104,109 +88,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 && connection.Options.Any(option =>
                     option.Key == CsvWorkTrackingOptionNames.SynthesizeStateJourneyForDemo
                     && bool.TryParse(option.Value, out var synthesize) && synthesize);
-        }
-
-        private async Task BackfillAsync(UnitId owner, OwnerType ownerType, List<(int WorkItemId, DateTime? StartedDate)> blockedItems)
-        {
-            var ownerId = owner.Number;
-            if (blockedItems.Count == 0)
-            {
-                return;
-            }
-
-            var todayDate = clock.Today;
-            var today = clock.TodayAsUtcMidnight;
-
-            var entered = SpreadEnteredDates(blockedItems, today);
-
-            // Blocked spells for the portfolio path live in the dedicated FeatureBlockedTransition
-            // keyspace. Their idempotency keys off feature-spell presence, NOT the snapshot guard
-            // below: a demo portfolio can already have backdated snapshots but no feature spells, so a
-            // snapshot-gated write would short-circuit and synthesize nothing on exactly the instances
-            // this backfill targets. Backdating is idempotent per (portfolio, feature), so a second
-            // refresh adds no spell.
-            if (ownerType == OwnerType.Portfolio)
-            {
-                await backdatedBlockedSpells.RecordForPortfolio(owner, entered.Select(e => (FeatureId: e.WorkItemId, e.EnteredAt)).ToList());
-            }
-
-            // Idempotency: a backdated snapshot means this demo owner's snapshot history was already
-            // backfilled. The guard matches the whole history window, not a single row, so it must
-            // stay an existence read (an Any) and never a lookup of one.
-            var alreadyBackfilled = snapshotRepository.HasSnapshotBefore(ownerId, ownerType, todayDate);
-
-            if (alreadyBackfilled)
-            {
-                return;
-            }
-
-            // Stryker disable once all: diagnostic log text is not behaviour
-            logger.LogInformation(
-                "Backfilling demo blocked history for {OwnerType} {OwnerId} ({Count} blocked items)",
-                ownerType, ownerId, blockedItems.Count);
-
-            // Team blocked spells live in the team keyspace only. The portfolio path's item ids are
-            // Feature.Ids, which collide with real WorkItem ids and would corrupt the team historic
-            // blocked read (a WorkItemBlockedTransition keyed by a Feature.Id makes a never-blocked work
-            // item read blocked). So only the team path writes WorkItemBlockedTransition rows; the
-            // portfolio path's feature spells were written above into FeatureBlockedTransition.
-            if (ownerType == OwnerType.Team)
-            {
-                await backdatedBlockedSpells.RecordForTeam(entered);
-            }
-
-            var earliest = entered.Min(e => e.EnteredAt).Date;
-            for (var day = earliest; day <= today; day = day.AddDays(1))
-            {
-                var blockedCount = entered.Count(e => e.EnteredAt.Date <= day);
-                UpsertSnapshot(ownerId, ownerType, DateOnly.FromDateTime(day), blockedCount);
-            }
-
-            await snapshotRepository.Save();
-        }
-
-        private static List<(int WorkItemId, DateTime EnteredAt)> SpreadEnteredDates(
-            List<(int WorkItemId, DateTime? StartedDate)> blockedItems, DateTime today)
-        {
-            var count = blockedItems.Count;
-
-            return blockedItems
-                .Select((item, index) =>
-                {
-                    // Spread blocked-since across the window so the count climbs over time instead of
-                    // stepping from 0 to N on a single day. Earliest item blocked longest.
-                    var daysAgo = HistoryWindowDays - (int)Math.Round((double)index / count * HistoryWindowDays);
-                    var enteredAt = today.AddDays(-daysAgo);
-
-                    // Never claim an item was blocked before it was even started.
-                    var startedCap = item.StartedDate?.Date;
-                    if (startedCap.HasValue && enteredAt < startedCap.Value)
-                    {
-                        enteredAt = startedCap.Value;
-                    }
-
-                    return (item.WorkItemId, EnteredAt: enteredAt);
-                })
-                .ToList();
-        }
-
-        private void UpsertSnapshot(int ownerId, OwnerType ownerType, DateOnly recordedAt, int blockedCount)
-        {
-            var existing = snapshotRepository.GetOnDate(ownerId, ownerType, recordedAt);
-
-            if (existing != null)
-            {
-                existing.BlockedCount = blockedCount;
-                return;
-            }
-
-            snapshotRepository.Add(new BlockedCountSnapshot
-            {
-                OwnerId = ownerId,
-                OwnerType = ownerType,
-                RecordedAt = recordedAt,
-                BlockedCount = blockedCount,
-            });
         }
     }
 }

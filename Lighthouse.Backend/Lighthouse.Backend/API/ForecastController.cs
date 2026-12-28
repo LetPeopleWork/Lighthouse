@@ -25,6 +25,7 @@ namespace Lighthouse.Backend.API
     public class ForecastController(
         IForecastUpdater forecastUpdater,
         IForecastService forecastService,
+        IHowManySimulation howManySimulation,
         IUnitReader unitReader,
         IFeatureWorkReader featureWork,
         IUnitThroughput unitThroughput,
@@ -89,7 +90,7 @@ namespace Lighthouse.Backend.API
                 var itemCreationPrediction = new ManualForecastDto(0, input.TargetDate);
                 var timeToTargetDate = (input.TargetDate - clock.TodayAsUtcMidnight).Days;
 
-                var howManyForecast = forecastService.PredictWorkItemCreation(team, input.WorkItemTypes, input.StartDate, input.EndDate, timeToTargetDate);
+                var howManyForecast = howManySimulation.PredictWorkItemCreation(team, input.WorkItemTypes, input.StartDate, input.EndDate, timeToTargetDate);
 
                 // "X or less" forecast: invert the percentiles (50/30/15/5) and the probability so high probabilities map to low item counts.
                 var forecastDtos = howManyForecast.CreateForecastDtos(50, 30, 15, 5);
@@ -142,7 +143,7 @@ namespace Lighthouse.Backend.API
                 }
 
                 var status = forecastThroughput.StatusOf(team, mode);
-                var howManyForecast = forecastService.HowMany(status.Throughput, timeToTargetDate);
+                var howManyForecast = howManySimulation.HowMany(status.Throughput, timeToTargetDate);
 
                 manualForecast.HowManyForecasts.AddRange(howManyForecast.CreateForecastDtos(50, 70, 85, 95));
                 manualForecast.FilterApplied = status.FilterApplied;
@@ -201,7 +202,7 @@ namespace Lighthouse.Backend.API
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(periodStart, periodEnd);
                 var forecastDays = blackoutPeriods.CountWorkingDays(periodStart, periodEnd);
 
-                var howManyForecast = forecastService.HowMany(historicalThroughput, forecastDays);
+                var howManyForecast = howManySimulation.HowMany(historicalThroughput, forecastDays);
 
                 var actualThroughput = unitThroughput.Of(team, periodStart, periodEnd, mode);
 

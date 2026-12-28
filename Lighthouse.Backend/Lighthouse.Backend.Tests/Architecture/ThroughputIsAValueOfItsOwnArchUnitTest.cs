@@ -98,7 +98,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] WhatDecidesAForecastsDataReadsTheSample = [typeof(ForecastRunPlan).FullName!, typeof(ForecastDataSufficiencyPolicy).FullName!];
 
-        private static readonly string[] OnlyTheForecastServiceForCreatedItems = [$"{ForecastingApplication}.ForecastService"];
+        private static readonly string[] OnlyTheHowManySimulationForCreatedItems = [$"{ForecastingApplication}.HowManySimulation"];
 
         private static readonly string[] ForecastQuestionsFlowMetricsMustNotAnswer = ["GetCurrentThroughputForTeamForecast", "GetForecastThroughputStatus"];
 
@@ -109,7 +109,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "IUnitThroughput.Of answers Throughput",
             "IUnitThroughput.WithoutBlackoutDays answers Throughput",
             "IHowManyForecaster.HowMany takes Throughput",
-            "IForecastService.HowMany takes Throughput",
+            "IHowManySimulation.HowMany takes Throughput",
         ];
 
         [Test]
@@ -129,7 +129,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             var found = AnswersOf(typeof(IUnitThroughput), nameof(IUnitThroughput.Of), nameof(IUnitThroughput.WithoutBlackoutDays))
                 .Concat(FirstParameterOf(typeof(IHowManyForecaster), nameof(IHowManyForecaster.HowMany)))
-                .Concat(FirstParameterOf(typeof(IForecastService), nameof(IForecastService.HowMany)))
+                .Concat(FirstParameterOf(typeof(IHowManySimulation), nameof(IHowManySimulation.HowMany)))
                 .Distinct(StringComparer.Ordinal);
 
             Assert.That(
@@ -155,10 +155,10 @@ namespace Lighthouse.Backend.Tests.Architecture
                     "The plan of a forecast's runs and the rule for enough data must both read the ForecastSample, or the two can judge " +
                     "different data.");
                 Assert.That(
-                    readingARunChart.Except(OnlyTheForecastServiceForCreatedItems),
+                    readingARunChart.Except(OnlyTheHowManySimulationForCreatedItems),
                     Is.Empty,
                     "A run chart can be changed by anyone who holds it and is not only throughput. Make a ForecastSample from the Throughput; " +
-                    "only the forecast service may name a run chart, for the created items it predicts from.");
+                    "only the how-many simulation may name a run chart, for the created items it predicts from.");
             }
         }
 
@@ -618,7 +618,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 metrics.PredictabilityScore(team, Today.AddDays(1 - AnUnevenFortnight.Length), Today),
                 metrics.ThroughputProcessBehaviour(team, Today.AddDays(-AnUnevenFortnight.Length), Today),
                 await scope.ServiceProvider.GetRequiredService<IForecastService>().When(team, 20),
-                scope.ServiceProvider.GetRequiredService<IForecastService>().PredictWorkItemCreation(team, ["Task", "Bug"], Today.AddDays(1 - AnUnevenFortnight.Length), Today, 30));
+                scope.ServiceProvider.GetRequiredService<IHowManySimulation>().PredictWorkItemCreation(team, ["Task", "Bug"], Today.AddDays(1 - AnUnevenFortnight.Length), Today, 30));
         }
 
         private static void ThenTheyRead(TheNumbersOfATeam numbers)

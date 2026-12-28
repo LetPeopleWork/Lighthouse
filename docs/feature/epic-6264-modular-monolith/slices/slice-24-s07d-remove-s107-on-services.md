@@ -48,8 +48,8 @@ plain-language justification.
 
 ## Acceptance criteria
 
-- [ ] `grep -rln "disable S107" --include=*.cs Lighthouse.Backend/Lighthouse.Backend` lists only API types, or exceptions the maintainer approved one by one, recorded in this Story.
-- [ ] No parameter objects, no `[FromServices]`. Behaviour-free, mutation score held.
+- [x] `grep -rln "disable S107" --include=*.cs Lighthouse.Backend/Lighthouse.Backend` lists only API types, or exceptions the maintainer approved one by one, recorded in this Story.
+- [x] No parameter objects, no `[FromServices]`. Behaviour-free, mutation score held.
 
 ## Dependencies
 

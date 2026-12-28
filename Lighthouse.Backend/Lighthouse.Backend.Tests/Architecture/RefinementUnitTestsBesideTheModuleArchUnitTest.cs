@@ -42,6 +42,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "RefinementSettingsStore",
             "RefinementViewQuery",
             "SizingLogCommands",
+            "SizingLogQuery",
             "SizingLogRepository",
             "SleYardstickResolver",
             "StageRuleMatcher",
@@ -133,7 +134,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void TheRefinementUnitTestsAreThirteenFilesAboutTypesOnTheMap()
+        public void TheRefinementUnitTestsAreFourteenFilesAboutTypesOnTheMap()
         {
             var unknown = UnitTestSubjects.Where(subject => RefinementMembership.MovingTypes.All(type => type.Name != subject)).ToList();
 
@@ -141,8 +142,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             {
                 Assert.That(
                     UnitTestSubjects,
-                    Has.Length.EqualTo(13).And.Unique,
-                    $"The list of Refinement unit tests holds {UnitTestSubjects.Length} entries. Why it matters: the move is judged against the thirteen unit tests that exist, and a shorter or doubled list would let one stay behind unseen. How to fix: list each of the thirteen once.");
+                    Has.Length.EqualTo(14).And.Unique,
+                    $"The list of Refinement unit tests holds {UnitTestSubjects.Length} entries. Why it matters: the move is judged against the fourteen unit tests that exist, and a shorter or doubled list would let one stay behind unseen. How to fix: list each of the fourteen once.");
                 Assert.That(
                     unknown,
                     Is.Empty,
@@ -187,14 +188,14 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void TheRefinementModuleTestFolder_HoldsTheThirteenUnitTestsAndNothingElse()
+        public void TheRefinementModuleTestFolder_HoldsTheFourteenUnitTestsAndNothingElse()
         {
             var strangers = FilesInTheModuleOtherThanTheUnitTests(TestSourcePaths.Value);
 
             Assert.That(
                 strangers,
                 Is.Empty,
-                $"These files under {ModuleFolder} are not one of the thirteen Refinement unit tests in their layer folder: [{string.Join(", ", strangers)}]. Why it matters: the acceptance, wire-contract, model and usage-data tests stay where they are, and one moved into the module is a move this change was not asked for. How to fix: git mv the file back to its old place, or, for a unit test, into the layer folder of its subject.");
+                $"These files under {ModuleFolder} are not one of the fourteen Refinement unit tests in their layer folder: [{string.Join(", ", strangers)}]. Why it matters: the acceptance, wire-contract, model and usage-data tests stay where they are, and one moved into the module is a move this change was not asked for. How to fix: git mv the file back to its old place, or, for a unit test, into the layer folder of its subject.");
         }
 
         [Test]
@@ -208,7 +209,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 Assert.That(
                     problems,
                     Is.Empty,
-                    $"[{string.Join("; ", problems)}]. Why it matters: only the thirteen unit tests move, and a staying test that is gone from its place was moved or lost. How to fix: git mv it back to where it was.");
+                    $"[{string.Join("; ", problems)}]. Why it matters: only the fourteen unit tests move, and a staying test that is gone from its place was moved or lost. How to fix: git mv it back to where it was.");
                 Assert.That(
                     classesMoved,
                     Is.Empty,
@@ -246,7 +247,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(
                 strangers,
                 Is.EquivalentTo(expectedReportedPaths),
-                $"For the test tree [{string.Join(", ", sourcePaths)}] the rule reported [{string.Join(", ", strangers)}]. Why it matters: a moved acceptance or wire-contract test must be named, and a unit test in its layer folder must not be. How to fix: report each file under the module folder that is not one of the thirteen unit tests in the layer folder of its subject.");
+                $"For the test tree [{string.Join(", ", sourcePaths)}] the rule reported [{string.Join(", ", strangers)}]. Why it matters: a moved acceptance or wire-contract test must be named, and a unit test in its layer folder must not be. How to fix: report each file under the module folder that is not one of the fourteen unit tests in the layer folder of its subject.");
         }
 
         [TestCaseSource(nameof(MadeUpStayingTrees))]

@@ -354,9 +354,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
         protected async Task<JsonElement> ReadTheTeam(TeamUnderTest team)
             => await ReadOk($"/api/latest/teams/{team.TeamId}");
 
-        protected async Task<HttpResponseMessage> AskForTheRefinementTab(int teamId)
-            => await Client.GetAsync($"/api/latest/teams/{teamId}/refinement");
-
         protected async Task<JsonElement> ReadTheRefinementTab(TeamUnderTest team)
             => await ReadOk($"/api/latest/teams/{team.TeamId}/refinement");
 
@@ -445,17 +442,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
 
             return rows.ValueKind == JsonValueKind.Array
                 ? [.. rows.EnumerateArray().Select(RefinementRowReading.From)]
-                : [];
-        }
-
-        /// <summary>Every property name any row of the Refinement tab's answer carries.</summary>
-        protected static List<string> RowPropertiesIn(JsonElement refinementTab)
-        {
-            Assert.That(refinementTab.TryGetProperty("workItems", out var rows), Is.True,
-                $"The Refinement tab's answer carries no list of Work Items. Body: {refinementTab}");
-
-            return rows.ValueKind == JsonValueKind.Array
-                ? [.. rows.EnumerateArray().SelectMany(row => row.EnumerateObject().Select(property => property.Name))]
                 : [];
         }
 

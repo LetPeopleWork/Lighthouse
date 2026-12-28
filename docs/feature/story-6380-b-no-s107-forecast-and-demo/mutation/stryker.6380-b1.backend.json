@@ -1,0 +1,30 @@
+{
+ "stryker-config": {
+  "project": "Lighthouse.Backend.csproj",
+  "solution": "../Lighthouse.sln",
+  "test-projects": [
+   "Lighthouse.Backend.Tests.csproj"
+  ],
+  "mutate": [
+   "**/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs",
+   "**/Modules/Forecasting/Application/WriteBack/WriteBackValueCalculator.cs"
+  ],
+  "thresholds": {
+   "high": 80,
+   "low": 70,
+   "break": 0
+  },
+  "coverage-analysis": "perTest",
+  "test-case-filter": "(FullyQualifiedName~.WriteBackTriggerServiceTest|FullyQualifiedName~.BlackoutForecastShiftWriteBackTest|FullyQualifiedName~.UpperUnitsWriteNothingTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+  "reporters": [
+   "json",
+   "cleartext"
+  ],
+  "concurrency": 5,
+  "additional-timeout": 30000,
+  "verbosity": "info",
+  "ignore-methods": [
+   "*Log*"
+  ]
+ }
+}

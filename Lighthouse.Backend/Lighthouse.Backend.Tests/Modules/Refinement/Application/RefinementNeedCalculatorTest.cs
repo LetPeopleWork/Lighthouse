@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         private Mock<IRefinementCalendar> calendarMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
         private Mock<IForecastThroughput> forecastThroughputMock;
-        private Mock<IForecastService> forecastServiceMock;
+        private Mock<IHowManySimulation> howManySimulationMock;
         private Throughput throughput;
         private List<BlackoutPeriod> blackoutDays;
         private RefinementNeedCalculator subject;
@@ -58,8 +58,8 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             forecastThroughputMock = new Mock<IForecastThroughput>();
             TheThroughputHistoryIsSufficient(true);
 
-            forecastServiceMock = new Mock<IForecastService>();
-            forecastServiceMock
+            howManySimulationMock = new Mock<IHowManySimulation>();
+            howManySimulationMock
                 .Setup(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
                 .Returns((Throughput _, int days) => new HowManyForecast(FiveToEight, days, DateTime.UtcNow));
 
@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                 calendarMock.Object,
                 blackoutPeriodServiceMock.Object,
                 forecastThroughputMock.Object,
-                forecastServiceMock.Object,
+                howManySimulationMock.Object,
                 refinementSettings);
         }
 
@@ -84,7 +84,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                 Assert.That(outlook.Calendar, Is.EqualTo(RefiningOnThursday));
             }
 
-            forecastServiceMock.Verify(service => service.HowMany(throughput, 7), Times.Once);
+            howManySimulationMock.Verify(service => service.HowMany(throughput, 7), Times.Once);
             blackoutPeriodServiceMock.Verify(service => service.GetEffectiveBlackoutDays(NextThursdayAtMidnight, ThursdayAfterAtMidnight));
             forecastThroughputMock.Verify(service => service.StatusOf(It.IsAny<Team>(), ThroughputFilterMode.RespectTeamSetting));
         }
@@ -97,7 +97,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             var outlook = subject.For(ATeam(), 2);
 
             Assert.That(outlook.Need.Range?.HorizonWorkingDays, Is.EqualTo(5));
-            forecastServiceMock.Verify(service => service.HowMany(throughput, 5), Times.Once);
+            howManySimulationMock.Verify(service => service.HowMany(throughput, 5), Times.Once);
         }
 
         [Test]
@@ -134,7 +134,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             var outlook = subject.For(ATeam(), 2);
 
             Assert.That(outlook.Need, Is.EqualTo(RefinementNeed.Unavailable(NeedUnavailableReason.NoCadence)));
-            forecastServiceMock.Verify(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()), Times.Never);
+            howManySimulationMock.Verify(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()), Times.Never);
         }
 
         [TestCase(4, RefinementVerdict.Below)]
@@ -154,7 +154,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             var outlook = subject.For(ATeam(), 2);
 
             Assert.That(outlook.Need, Is.EqualTo(RefinementNeed.Unavailable(NeedUnavailableReason.NoCadence)));
-            forecastServiceMock.Verify(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()), Times.Never);
+            howManySimulationMock.Verify(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()), Times.Never);
         }
 
         [Test]
@@ -165,7 +165,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             var outlook = subject.For(ATeam(), 2);
 
             Assert.That(outlook.Need, Is.EqualTo(RefinementNeed.Unavailable(NeedUnavailableReason.InsufficientData)));
-            forecastServiceMock.Verify(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()), Times.Never);
+            howManySimulationMock.Verify(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()), Times.Never);
         }
 
         [TestCase(false, false, false, NeedUnavailableReason.NoRefinementStates)]
@@ -204,7 +204,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
 
             Assert.That(outlook.Need, Is.EqualTo(RefinementNeed.Unavailable(NeedUnavailableReason.NoRefinementStates)));
             forecastThroughputMock.Verify(service => service.StatusOf(It.IsAny<Team>(), It.IsAny<ThroughputFilterMode>()), Times.Never);
-            forecastServiceMock.Verify(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()), Times.Never);
+            howManySimulationMock.Verify(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()), Times.Never);
         }
 
         [Test]

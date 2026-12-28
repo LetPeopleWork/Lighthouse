@@ -2,6 +2,7 @@ using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Tests.API.Integration.Reports;
 using Lighthouse.Backend.Tests.TestHelpers;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,13 +20,16 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
     [Category("epic-6350-bulk-reports")]
     public class BulkReportOwnerDeletedMidRunOnPostgresTests : BulkReportsAcceptanceTest
     {
+        private WebApplicationFactory<Program> hostOnSqlite = null!;
+
         [SetUp]
         public async Task MoveTheInstanceToPostgres()
         {
             var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
 
             Client.Dispose();
-            Factory = Factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+            hostOnSqlite = Factory;
+            Factory = hostOnSqlite.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
             {
                 services.RemoveAll<DbContextOptions<LighthouseAppContext>>();
                 services.RemoveAll<IDbContextOptionsConfiguration<LighthouseAppContext>>();
@@ -42,6 +46,22 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             {
                 await seeder.Seed();
             }
+        }
+
+        // Runs before the base class's own tear-down, which then works on the SQLite host again, as its next set-up does.
+        [TearDown]
+        public async Task StopTheHostOnPostgres()
+        {
+            // Set-up failed before there was a host on Postgres.
+            if (hostOnSqlite is null || ReferenceEquals(Factory, hostOnSqlite))
+            {
+                return;
+            }
+
+            await using var hostOnPostgres = Factory;
+            Factory = hostOnSqlite;
+
+            await SharedHostTearDown.LeaveTheHostIdleOrFail(hostOnPostgres.Services);
         }
 
         [Test]

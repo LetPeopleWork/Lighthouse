@@ -11,7 +11,7 @@ using Mono.Cecil;
 namespace Lighthouse.Backend.Tests.Architecture
 {
     /// <summary>
-    /// The write-back round, five classes and three ports in Forecasting's Application under WriteBack, has rules of its own,
+    /// The write-back round, six classes and three ports in Forecasting's Application under WriteBack, has rules of its own,
     /// read from the compiled code. Each of its types lives there and none is left in the loose Services namespaces; inside
     /// Forecasting only the round reaches Tracker integration; Promises, Access and
     /// Licensing reach no round type; and inside Forecasting only the forecast updater and the round itself reach the round.
