@@ -263,6 +263,8 @@ const shows = (widgetKey: string, testId: string, text: string) =>
 	);
 const movedOverRest = () => restCalls;
 
+const aMetricsRequestOverRest = () => axios.get("/teams/7/metrics/any");
+
 const failing = (field: string) => {
 	const fail: (() => void)[] = [];
 	held = (question) =>
@@ -317,7 +319,7 @@ describe("SLE risk and Features in progress on the Metrics tab", () => {
 			day: daysAgo(0),
 		});
 		expect(movedOverRest()).toEqual([]);
-		await axios.get("/teams/7/metrics/any");
+		await aMetricsRequestOverRest();
 		expect(movedOverRest()).toHaveLength(1);
 	});
 
