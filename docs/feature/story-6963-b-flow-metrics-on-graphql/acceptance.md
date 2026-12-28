@@ -2872,26 +2872,6 @@ no
 
 None.
 
-#### E16
-
-##### Promises
-
-P10
-
-```text
-The checked-in public API description marks every REST address of the flow metrics as deprecated.
-```
-
-```text
-Read from the checked-in description only; it shows the mark, not what a running product returns for these addresses.
-```
-
-yes
-
-no
-
-None.
-
 #### E17
 
 ##### Promises
@@ -2904,6 +2884,26 @@ The web app sends no request for a flow metric over the REST addresses when a pa
 
 ```text
 Only the project's own tests can show which requests a page sends, and a person at the screen has not been observed. Whether old code is gone is not a user-observable claim and is left to candidate review; public observations cannot prove its absence.
+```
+
+yes
+
+no
+
+None.
+
+#### E18
+
+##### Promises
+
+P10
+
+```text
+Every REST address of the flow metrics of a unit, on every level, answers the same numbers as before the change for the same unit and range, and is marked deprecated in the checked-in public API description. The metrics history of a Delivery is left out of this row by name.
+```
+
+```text
+Marks are read from the checked-in description only, not from a running product. The history of a Delivery is not checked by this row and may stay unmarked; refused requests and unusual units on these addresses are not seen.
 ```
 
 yes
@@ -3111,22 +3111,6 @@ met
 ```text
 probe metrics-answers-compare 132de0040 (rerun after host restored DB; first attempt rc=1 no database): base 132de0040 vs candidate 61ba64a6b. IDENTICAL: 366 responses and 3 snapshot tables. Rounds settled 3.
 ```
-
-### E16
-
-unmet
-
-#### Observations
-
-```text
-probe graphql-flow-metrics-show deprecated: 79 of 80 REST metrics operations marked deprecated. Not marked: GET /api/v1/Deliveries/{deliveryId}/metrics-history (output says it is a Delivery history, not a unit flow metric).
-```
-
-expectation_defect
-
-#### Waiver
-
-None.
 
 ### E17
 

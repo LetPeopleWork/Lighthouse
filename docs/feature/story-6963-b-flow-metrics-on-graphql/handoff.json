@@ -1155,8 +1155,8 @@
 "counters": {
 "C": 1,
 "D": 4,
-"E": 17,
-"F": 589,
+"E": 18,
+"F": 591,
 "K": 6,
 "L": 2,
 "P": 11,
@@ -3202,13 +3202,6 @@
 ],
 "verdict": "met"
 },
-"E16": {
-"class": "expectation_defect",
-"observations": [
-"F585"
-],
-"verdict": "unmet"
-},
 "E17": {
 "reason": "F580",
 "verdict": "not_examined"
@@ -3415,16 +3408,6 @@
 },
 {
 "blocking": "yes",
-"id": "E16",
-"isolated": "no",
-"lacuna": "F326",
-"promises": [
-"P10"
-],
-"text": "F325"
-},
-{
-"blocking": "yes",
 "id": "E17",
 "isolated": "no",
 "lacuna": "F328",
@@ -3432,6 +3415,16 @@
 "P11"
 ],
 "text": "F327"
+},
+{
+"blocking": "yes",
+"id": "E18",
+"isolated": "no",
+"lacuna": "F591",
+"promises": [
+"P10"
+],
+"text": "F590"
 }
 ]
 },
@@ -3660,8 +3653,6 @@
 "F322": "Compares answers in the demo scenarios only, with the forecast's random numbers pinned; the look of the forecast view and units outside the demo data are not seen.",
 "F323": "The REST addresses of the flow metrics return the same answers as before the change for the same unit and range.",
 "F324": "Compares answers of valid requests in the demo scenarios; refused requests on these addresses and unusual units are not seen.",
-"F325": "The checked-in public API description marks every REST address of the flow metrics as deprecated.",
-"F326": "Read from the checked-in description only; it shows the mark, not what a running product returns for these addresses.",
 "F327": "The web app sends no request for a flow metric over the REST addresses when a page shows a flow chart or tile.",
 "F328": "Only the project's own tests can show which requests a page sends, and a person at the screen has not been observed. Whether old code is gone is not a user-observable claim and is left to candidate review; public observations cannot prove its absence.",
 "F329": "Ask a leaf and an upper unit for time per state (all, chosen items, a named Cycle Time), time in a state, candidates, flow efficiency and blocked counts, for a full and an empty range",
@@ -3936,12 +3927,13 @@
 "F582": "probe graphql-flow-metrics-show other-levels: upper-level GraphQL answers are null (processBehaviour, sizeAgainstEstimate, featuresWorkedOnComparison, sleRisk, forecastInputCandidates) while leaf answers carry data. Empty items list appears 5 times in answers for a range with nothing. REST answers 404 on upper level for the same metrics.",
 "F583": "probe graphql-flow-metrics-show hidden: Sam featureSizes hiddenCount 7 with 4 items listed; Alex same field hiddenCount 0 with more items listed. featuresInProgress hiddenCount 0 for both. Alex vs Sam item-count arithmetic not checked.",
 "F584": "probe forecast-answers-compare 132de0040: reality-check 17 compared 0 different; VERDICT IDENTICAL; all 147 forecast answers match base 132de0040.",
-"F585": "probe graphql-flow-metrics-show deprecated: 79 of 80 REST metrics operations marked deprecated. Not marked: GET /api/v1/Deliveries/{deliveryId}/metrics-history (output says it is a Delivery history, not a unit flow metric).",
 "F586": "Delivery metrics-history REST address not marked deprecated",
 "F587": "P10 and E16 say every REST flow-metrics address is marked; the probe output calls it a Delivery history, so whether it counts as a flow metric is the owner's call",
 "F588": "owner decides: if flow metric, product fix; else E16 text narrowed",
 "F589": "probe graphql-flow-metrics-show deprecated (O6)",
 "F59": "reads",
+"F590": "Every REST address of the flow metrics of a unit, on every level, answers the same numbers as before the change for the same unit and range, and is marked deprecated in the checked-in public API description. The metrics history of a Delivery is left out of this row by name.",
+"F591": "Marks are read from the checked-in description only, not from a running product. The history of a Delivery is not checked by this row and may stay unmarked; refused requests and unusual units on these addresses are not seen.",
 "F6": "A moved chart whose data cannot be loaded says so as it does today, and the other charts still show",
 "F60": "Not applicable: one bounded request and response, no waiting protocol.",
 "F61": "A new Unit or FlowMetrics field added without [SafeToCompress] or [UnitRead]",

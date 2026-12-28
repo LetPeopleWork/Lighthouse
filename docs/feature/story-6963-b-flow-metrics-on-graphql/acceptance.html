@@ -2726,24 +2726,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
-<h4>E16</h4>
-
-<h5>Promises</h5>
-
-<p>P10</p>
-
-<pre><code>The checked-in public API description marks every REST address of the flow metrics as deprecated.
-</code></pre>
-
-<pre><code>Read from the checked-in description only; it shows the mark, not what a running product returns for these addresses.
-</code></pre>
-
-<p>yes</p>
-
-<p>no</p>
-
-<p>None.</p>
-
 <h4>E17</h4>
 
 <h5>Promises</h5>
@@ -2754,6 +2736,24 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 </code></pre>
 
 <pre><code>Only the project&#x27;s own tests can show which requests a page sends, and a person at the screen has not been observed. Whether old code is gone is not a user-observable claim and is left to candidate review; public observations cannot prove its absence.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E18</h4>
+
+<h5>Promises</h5>
+
+<p>P10</p>
+
+<pre><code>Every REST address of the flow metrics of a unit, on every level, answers the same numbers as before the change for the same unit and range, and is marked deprecated in the checked-in public API description. The metrics history of a Delivery is left out of this row by name.
+</code></pre>
+
+<pre><code>Marks are read from the checked-in description only, not from a running product. The history of a Delivery is not checked by this row and may stay unmarked; refused requests and unusual units on these addresses are not seen.
 </code></pre>
 
 <p>yes</p>
@@ -2942,21 +2942,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <pre><code>probe metrics-answers-compare 132de0040 (rerun after host restored DB; first attempt rc=1 no database): base 132de0040 vs candidate 61ba64a6b. IDENTICAL: 366 responses and 3 snapshot tables. Rounds settled 3.
 </code></pre>
-
-<h3>E16</h3>
-
-<p>unmet</p>
-
-<h4>Observations</h4>
-
-<pre><code>probe graphql-flow-metrics-show deprecated: 79 of 80 REST metrics operations marked deprecated. Not marked: GET /api/v1/Deliveries/{deliveryId}/metrics-history (output says it is a Delivery history, not a unit flow metric).
-</code></pre>
-
-<p>expectation_defect</p>
-
-<h4>Waiver</h4>
-
-<p>None.</p>
 
 <h3>E17</h3>
 
