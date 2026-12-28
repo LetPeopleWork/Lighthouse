@@ -10,7 +10,8 @@ fixed on purpose, so this script cannot be pointed at those tests. What -Changed
 
 This is not a gate: a change is done when the full dotnet test run in CLAUDE.md passes.
 
-Exit code 0 means that tests ran and passed; with -WhatIf it only means that the choice was printed.
+Exit code 0 means that no test failed; with -WhatIf it only means that the choice was printed. It does not show
+that a test ran and passed: a test marked [Explicit] can be skipped, also when it is the only one chosen.
 Exit code 2 means that no test ran. Any other code is the one of the failed dotnet test.
 
 Verified under pwsh on Linux only. Windows is unverified.
@@ -129,7 +130,9 @@ if ($Changed) {
     }
     foreach ($class in $choice.NotRun) {
         $name = $class.Class -replace '.*\.'
-        $hint = if ($class.Live) { 'live tracker test, run it on purpose' } else { "run it by name: dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter `"FullyQualifiedName~$($class.Class)`"" }
+        # The full stop or bracket after the name keeps out classes whose name only starts the same way.
+        $byName = "(FullyQualifiedName~$($class.Class).|FullyQualifiedName~$($class.Class)\()&$($fastFilter -replace '^TestCategory!=Integration&')"
+        $hint = if ($class.Live) { 'live tracker test, run it on purpose' } else { "run it by name: dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter `"$byName`"" }
         Write-Output "Not run: $name, $hint"
     }
     if ($choice.Runs -eq 'Nothing') {
