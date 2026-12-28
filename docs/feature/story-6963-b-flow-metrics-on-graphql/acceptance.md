@@ -2980,15 +2980,15 @@ probe metrics-answers-compare 132de0040 (rerun after host restored DB; first att
 
 ### E5
 
-not_examined
+unmet
 
 #### Observations
 
-None.
-
 ```text
-unobservable
+probe frontend-tests MetricsTab,OutsideTheTab alone on candidate bad1a9275: 149 of 149 tests passed, 0 failed (names read individually). Failure rows, named: outside tab, 'says that it could not be loaded' for throughput, cycle times, WIP chart, blocked tile and blocked over time, time per state chart, size chart, size percentiles tile, estimate against cycle time, work distribution charts, SLE risk tile, features tile, aging chart, WIP tile (LeafUnitMetricsOutsideTheTab), process behaviour, backtest throughput; Metrics tab names 'says that the Throughput chart could not be loaded while the Arrivals chart still shows' and similar. Stale-answer rows named, e.g. 'never shows an answer of an earlier range under the current one', 'never shows an earlier choice of Cycle Time as ready while the chosen one is on its way', 'never shows an answer that arrives for a unit the reader has left'. Outside-tab named 'shows the four of a leaf unit from a unit and a range alone, asking each answer once' (size, time-and-blocked), 'draws the closed items, the percentiles, the Service Level Expectation and the blackout days from a unit and a range alone' (cycle times), 'shows the items of an upper unit without a risk' (leaf unit). No test name states that a chart's words or look equal those before the change; names describe drawing and loading states only.
 ```
+
+observation_gap
 
 #### Waiver
 
@@ -3026,51 +3026,33 @@ probe graphql-flow-metrics-show refusals: Sam (reads only level1 n1) gets not-al
 
 ### E9
 
-not_examined
+met
 
 #### Observations
 
-None.
-
 ```text
-unobservable
+probe frontend-tests MetricsTab,OutsideTheTab alone on candidate bad1a9275: 149 of 149 tests passed, 0 failed (names read individually). Failure rows, named: outside tab, 'says that it could not be loaded' for throughput, cycle times, WIP chart, blocked tile and blocked over time, time per state chart, size chart, size percentiles tile, estimate against cycle time, work distribution charts, SLE risk tile, features tile, aging chart, WIP tile (LeafUnitMetricsOutsideTheTab), process behaviour, backtest throughput; Metrics tab names 'says that the Throughput chart could not be loaded while the Arrivals chart still shows' and similar. Stale-answer rows named, e.g. 'never shows an answer of an earlier range under the current one', 'never shows an earlier choice of Cycle Time as ready while the chosen one is on its way', 'never shows an answer that arrives for a unit the reader has left'. Outside-tab named 'shows the four of a leaf unit from a unit and a range alone, asking each answer once' (size, time-and-blocked), 'draws the closed items, the percentiles, the Service Level Expectation and the blackout days from a unit and a range alone' (cycle times), 'shows the items of an upper unit without a risk' (leaf unit). No test name states that a chart's words or look equal those before the change; names describe drawing and loading states only.
 ```
-
-#### Waiver
-
-None.
 
 ### E10
 
-not_examined
+met
 
 #### Observations
 
-None.
-
 ```text
-unobservable
+probe frontend-tests MetricsTab,OutsideTheTab alone on candidate bad1a9275: 149 of 149 tests passed, 0 failed (names read individually). Failure rows, named: outside tab, 'says that it could not be loaded' for throughput, cycle times, WIP chart, blocked tile and blocked over time, time per state chart, size chart, size percentiles tile, estimate against cycle time, work distribution charts, SLE risk tile, features tile, aging chart, WIP tile (LeafUnitMetricsOutsideTheTab), process behaviour, backtest throughput; Metrics tab names 'says that the Throughput chart could not be loaded while the Arrivals chart still shows' and similar. Stale-answer rows named, e.g. 'never shows an answer of an earlier range under the current one', 'never shows an earlier choice of Cycle Time as ready while the chosen one is on its way', 'never shows an answer that arrives for a unit the reader has left'. Outside-tab named 'shows the four of a leaf unit from a unit and a range alone, asking each answer once' (size, time-and-blocked), 'draws the closed items, the percentiles, the Service Level Expectation and the blackout days from a unit and a range alone' (cycle times), 'shows the items of an upper unit without a risk' (leaf unit). No test name states that a chart's words or look equal those before the change; names describe drawing and loading states only.
 ```
-
-#### Waiver
-
-None.
 
 ### E11
 
-not_examined
+met
 
 #### Observations
 
-None.
-
 ```text
-unobservable
+probe frontend-tests MetricsTab,OutsideTheTab alone on candidate bad1a9275: 149 of 149 tests passed, 0 failed (names read individually). Failure rows, named: outside tab, 'says that it could not be loaded' for throughput, cycle times, WIP chart, blocked tile and blocked over time, time per state chart, size chart, size percentiles tile, estimate against cycle time, work distribution charts, SLE risk tile, features tile, aging chart, WIP tile (LeafUnitMetricsOutsideTheTab), process behaviour, backtest throughput; Metrics tab names 'says that the Throughput chart could not be loaded while the Arrivals chart still shows' and similar. Stale-answer rows named, e.g. 'never shows an answer of an earlier range under the current one', 'never shows an earlier choice of Cycle Time as ready while the chosen one is on its way', 'never shows an answer that arrives for a unit the reader has left'. Outside-tab named 'shows the four of a leaf unit from a unit and a range alone, asking each answer once' (size, time-and-blocked), 'draws the closed items, the percentiles, the Service Level Expectation and the blackout days from a unit and a range alone' (cycle times), 'shows the items of an upper unit without a risk' (leaf unit). No test name states that a chart's words or look equal those before the change; names describe drawing and loading states only.
 ```
-
-#### Waiver
-
-None.
 
 ### E12
 
@@ -3114,16 +3096,26 @@ probe metrics-answers-compare 132de0040 (rerun after host restored DB; first att
 
 ### E17
 
-not_examined
+unmet
 
 #### Observations
 
-None.
-
 ```text
-unobservable
+probe frontend-tests unitAddress.enforcement on candidate bad1a9275: 3 of 3 passed. Names: 'is asked over GraphQL only, so no source builds a REST address of the metrics' (a source-level check, not a page request trace); 'is built by one owner'; 'catches a hand-built old address'. Metrics-tab page names that state nothing over REST: 10 names (e.g. 'shows a leaf unit its items at risk and its Features from a unit and a range alone, asking once and nothing over REST'). Outside-tab names that state nothing over REST: 1 (leaf unit). Forecast view and backtest names say 'asked over GraphQL' (positive), not 'nothing over REST'.
 ```
+
+observation_gap
 
 #### Waiver
 
 None.
+
+### E18
+
+met
+
+#### Observations
+
+```text
+probe graphql-flow-metrics-show deprecated on candidate bad1a9275: 79 of 80 REST metrics operations marked deprecated, including every /portfolios/{id}/metrics/... unit address. Unmarked: GET /api/v1/Deliveries/{deliveryId}/metrics-history, the Delivery history excluded by name in the row. probe metrics-answers-compare 132de0040 on candidate bad1a9275: base 132de0040 vs candidate bad1a9275, IDENTICAL 366 responses and 3 snapshot tables.
+```
