@@ -150,6 +150,23 @@ describe("Time per state narrowed to chosen items", () => {
 	});
 });
 
+describe("Time per state narrowed to a Cycle Time of the unit's own", () => {
+	it("counts every item, also when items are chosen beside it", async () => {
+		const chosen = [10071];
+		const { result } = renderHook(
+			() => useNarrowedTimePerState(unit, range, chosen, 4),
+			{ wrapper: withAClient() },
+		);
+
+		await waitFor(() => expect(result.current.status).toBe("ready"));
+
+		expect(asked().filter(({ choices }) => choices.definitionId)).toHaveLength(
+			1,
+		);
+		expect(asked().some(({ choices }) => choices.itemIds)).toBe(false);
+	});
+});
+
 describe("Time per state narrowed to items that cannot be loaded", () => {
 	it("says so and keeps the answer for every item to rate by", async () => {
 		vi.spyOn(console, "error").mockImplementation(() => {});
