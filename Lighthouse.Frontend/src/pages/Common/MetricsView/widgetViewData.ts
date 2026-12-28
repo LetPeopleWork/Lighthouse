@@ -4,10 +4,8 @@ import type {
 } from "../../../components/Common/WorkItemsDialog/workItemsDialogContexts";
 import type { IFeature } from "../../../models/Feature";
 import type { IEstimationVsCycleTimeResponse } from "../../../models/Metrics/EstimationVsCycleTimeData";
-import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import type { ISleRisk } from "../../../models/Metrics/SleRisk";
 import type { OpenToReader } from "../../../models/OpenToReader";
-import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { IWorkItem } from "../../../models/WorkItem";
 import {
 	buildSleRiskColumnDescriptor,
@@ -18,23 +16,18 @@ import type { ViewDataPayload } from "./WidgetShell";
 
 type ViewDataInputs = {
 	readonly title: string;
-	/** The last day of the range, the day the lists of what was in progress over it measure age on. */
-	readonly endDate: Date;
 	readonly ownerKind: WorkItemsDialogOwnerKind;
 	readonly inProgressItems: IWorkItem[];
 	readonly blockedItems: IWorkItem[];
 	readonly featuresInProgress: OpenToReader<IWorkItem> | undefined;
 	readonly cycleTimeData: IWorkItem[];
-	readonly wipOverTimeData: RunChartData | null;
 	readonly allFeaturesForSizeChart: IFeature[];
 	/** Null while nobody knows; the list then says nothing about them. */
 	readonly hiddenFeaturesForSizeChart: number | null;
-	readonly serviceLevelExpectation: IPercentileValue | null;
 	/**
-	 * The team's target in days, taken from the team rather than from the percentile above. That one
-	 * is withheld unless a probability is set too, and the risk column does not need a probability -
-	 * the endpoint answers on the range alone, so reading the range off it would blank the column
-	 * for a team that has one.
+	 * The unit's target in days, taken from the unit rather than from its Service Level Expectation.
+	 * That one is withheld unless a probability is set too, and the risk column does not need a
+	 * probability.
 	 */
 	readonly sleRangeInDays: number | undefined;
 	readonly estimationVsCycleTimeData: IEstimationVsCycleTimeResponse | null;

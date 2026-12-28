@@ -6,6 +6,7 @@ import type {
 import type { IWorkItem } from "../../../models/WorkItem";
 import { itemOf } from "./flowItemFields";
 import { type MetricRead, metricRead } from "./metricRead";
+import { readOfEachMetric } from "./processBehaviourRead";
 
 const document = graphql(`
 	query ProcessBehaviourItems(
@@ -43,16 +44,9 @@ const readOf = (
 		failureMessage: `Error getting the items of the process behaviour chart of ${metric}:`,
 	});
 
-const readsOfView = (view: ThroughputView) => ({
-	THROUGHPUT: readOf("THROUGHPUT", view),
-	ARRIVALS: readOf("ARRIVALS", view),
-	WORK_IN_PROGRESS: readOf("WORK_IN_PROGRESS", view),
-	TOTAL_WORK_ITEM_AGE: readOf("TOTAL_WORK_ITEM_AGE", view),
-	CYCLE_TIME: readOf("CYCLE_TIME", view),
-	FEATURE_SIZE: readOf("FEATURE_SIZE", view),
-});
-
-export const processBehaviourItemsReads = readsOfView("UNFILTERED");
+export const processBehaviourItemsReads = readOfEachMetric((metric) =>
+	readOf(metric, "UNFILTERED"),
+);
 
 export const filteredThroughputBehaviourItemsRead = readOf(
 	"THROUGHPUT",

@@ -93,6 +93,23 @@ describe("The charts over time", () => {
 		expect(chart.result.current.hasContentToDim).toBe(true);
 	});
 
+	it("never draw the record of a range the reader has left, however late it arrives", async () => {
+		const answers: ((days: typeof recorded) => void)[] = [];
+		flowMetricsComeFrom({
+			getPercentilesOverTime: () =>
+				new Promise((answer) => answers.push(answer)),
+		});
+		const chart = await openPercentiles();
+		await chart.choose({ selection: 30, range: february });
+		const ofFebruary = [{ ...recorded[0], recordedAt: "2026-02-02" }];
+
+		await actAndSettle(() => answers[1](ofFebruary));
+		await actAndSettle(() => answers[0](recorded));
+
+		expect(seriesOf(chart.result.current)).toEqual(ofFebruary);
+		expect(chart.result.current.status).toBe("ready");
+	});
+
 	it("say that a record could not be loaded", async () => {
 		vi.spyOn(console, "error").mockImplementation(() => {});
 		flowMetricsComeFrom({

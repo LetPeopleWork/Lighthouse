@@ -52,15 +52,7 @@ import {
 	predictabilityTileReads,
 	usePredictabilityTile,
 } from "../charts/predictability/usePredictabilityTile";
-import {
-	processBehaviourChartReads,
-	useArrivalsBehaviourChart,
-	useCycleTimeBehaviourChart,
-	useFeatureSizeBehaviourChart,
-	useThroughputBehaviourChart,
-	useTotalWorkItemAgeBehaviourChart,
-	useWorkInProgressBehaviourChart,
-} from "../charts/processBehaviour/useProcessBehaviourChart";
+import { processBehaviourWidgets } from "../charts/processBehaviour/useProcessBehaviourChart";
 import type { ChartView } from "../charts/standAloneChart";
 import { useThroughputWithFilter } from "../charts/throughput/ThroughputChart";
 import { throughputChartReads } from "../charts/throughput/useThroughputChart";
@@ -169,30 +161,12 @@ export const movedWidgets = {
 		useChart: useWorkItemAgePercentilesTile,
 		reads: () => workItemAgePercentilesTileReads,
 	},
-	throughputPbc: {
-		useChart: useThroughputBehaviourChart,
-		reads: () => processBehaviourChartReads("THROUGHPUT"),
-	},
-	arrivalsPbc: {
-		useChart: useArrivalsBehaviourChart,
-		reads: () => processBehaviourChartReads("ARRIVALS"),
-	},
-	wipPbc: {
-		useChart: useWorkInProgressBehaviourChart,
-		reads: () => processBehaviourChartReads("WORK_IN_PROGRESS"),
-	},
-	totalWorkItemAgePbc: {
-		useChart: useTotalWorkItemAgeBehaviourChart,
-		reads: () => processBehaviourChartReads("TOTAL_WORK_ITEM_AGE"),
-	},
-	cycleTimePbc: {
-		useChart: useCycleTimeBehaviourChart,
-		reads: () => processBehaviourChartReads("CYCLE_TIME"),
-	},
-	featureSizePbc: {
-		useChart: useFeatureSizeBehaviourChart,
-		reads: () => processBehaviourChartReads("FEATURE_SIZE"),
-	},
+	throughputPbc: processBehaviourWidgets.THROUGHPUT,
+	arrivalsPbc: processBehaviourWidgets.ARRIVALS,
+	wipPbc: processBehaviourWidgets.WORK_IN_PROGRESS,
+	totalWorkItemAgePbc: processBehaviourWidgets.TOTAL_WORK_ITEM_AGE,
+	cycleTimePbc: processBehaviourWidgets.CYCLE_TIME,
+	featureSizePbc: processBehaviourWidgets.FEATURE_SIZE,
 	loadBalanceMatrix: {
 		useChart: useLoadBalanceChart,
 		reads: () => loadBalanceChartReads,

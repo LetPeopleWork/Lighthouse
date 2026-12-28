@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { TEAM_LEVEL } from "../../../../models/Mapping/UnitLevel";
 import {
 	DEFAULT_PROCESS_BEHAVIOR_METRIC_TYPE,
 	type ProcessBehaviorMetricType,
@@ -8,7 +7,7 @@ import PbcOverTimeWidget from "../../../../pages/Common/MetricsView/PbcOverTimeW
 import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import type { DayRange } from "../../reads/metricRead";
 import { processBehaviourOverTimeReads } from "../../reads/processBehaviourOverTimeRead";
-import { type ChartUnit, ownerKindOf } from "../chartUnit";
+import { type ChartUnit, hasSizedItems, ownerKindOf } from "../chartUnit";
 import type { ChartView } from "../standAloneChart";
 import { useChosenRecord } from "./useChosenRecord";
 
@@ -26,10 +25,7 @@ export function useProcessBehaviourOverTimeChart(
 	range: DayRange,
 	{ metricType, onMetricTypeChange }: ProcessBehaviourOverTimeSettings,
 ): ChartView {
-	// A unit on the lowest level has nothing below its items, so there is no size to record.
-	const isOnThisLevel = !(
-		metricType === "FeatureSize" && unit.level === TEAM_LEVEL
-	);
+	const isOnThisLevel = metricType !== "FeatureSize" || hasSizedItems(unit);
 	const { answer, progress, hasContentToDim } = useChosenRecord(
 		processBehaviourOverTimeReads[metricType],
 		unit,
