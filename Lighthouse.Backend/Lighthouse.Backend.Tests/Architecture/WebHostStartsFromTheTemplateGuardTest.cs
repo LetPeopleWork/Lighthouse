@@ -7,14 +7,11 @@ namespace Lighthouse.Backend.Tests.Architecture
     {
         private const string PendingMigrations = "needs a database that still has pending migrations";
         private const string TestsTheFactory = "tests the web host factory itself, also with the copy switched off";
-        private const string BeingMovedOffTheWebHost = "is being moved off the web host or deleted in Story 6380";
 
         private static readonly Dictionary<string, string> AllowedFileReasons = new Dictionary<string, string>
         {
             ["HealthCheckTestHost.cs"] = PendingMigrations,
             ["TestWebApplicationFactoryTest.cs"] = TestsTheFactory,
-            ["Slice00OneForecastPerBatchScenarios.cs"] = BeingMovedOffTheWebHost,
-            ["QuietWriteBackAcceptanceTest.cs"] = BeingMovedOffTheWebHost,
         };
 
         [Test]
