@@ -67,7 +67,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] FilesSilencingTheParameterCountRule =
         [
             "API/DTO/FeatureDto.cs",
-            "API/DTO/WorkItemDto.cs",
             "API/DeliveriesController.cs",
             "API/FeaturesController.cs",
             "API/UpperUnitEndpoints.cs",

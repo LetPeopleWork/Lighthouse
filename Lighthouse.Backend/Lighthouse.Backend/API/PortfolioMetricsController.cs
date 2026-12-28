@@ -29,7 +29,6 @@ namespace Lighthouse.Backend.API
     public class PortfolioMetricsController(
         IUnitReader unitReader,
         IUnitMetrics unitMetrics,
-        IUpperUnitItems upperUnitItems,
         IUnitSizeMetrics sizeMetrics,
         IChartBlackoutDays chartBlackoutDays,
         IBlockedItemService blockedItemService,
@@ -199,12 +198,11 @@ namespace Lighthouse.Backend.API
             LogDateBoundaries("cycleTimeData", portfolioId, startDate, endDate);
             return await this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, async (portfolioOnItsConnection) =>
             {
-                var portfolio = portfolioOnItsConnection.Portfolio;
-                var data = upperUnitItems.CycleTimeData(portfolio, startDate, endDate, IsNamedRequest(definitionId) ? definitionId : null);
-                var features = data.Select(entry => entry.Feature).ToList();
+                var closed = itemList.Closed(portfolioOnItsConnection, startDate, endDate, IsNamedRequest(definitionId) ? definitionId : null);
+                var features = closed.Select(entry => (Feature)entry.Item).ToList();
                 var context = await featureForecastContext.OfFeatures(features, ForecastParts.CompletionAndStarts);
                 var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext.RequestAborted);
-                return data.Select(entry => new FeatureDto(entry.Feature, context.Forecasts[entry.Feature.Id], clock, context.BlackoutPeriods, blockedItemService.IsBlocked(entry.Feature, portfolio), null, openToReader, namedCycleTimes: entry.NamedCycleTimes) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, entry.Feature) });
+                return closed.Select(entry => new FeatureDto(entry.Row, (Feature)entry.Item, context.Forecasts[entry.Item.Id], clock, context.BlackoutPeriods, openToReader));
             });
         }
 
@@ -556,7 +554,7 @@ namespace Lighthouse.Backend.API
 
                 return blockedHistory
                     .BlockedItemsAt(portfolio, targetDate)
-                    .Select(reading => new WorkItemDto(reading.Item, clock, isBlocked: true, [], reading.BlockedSince) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, reading.Item) });
+                    .Select(reading => new WorkItemDto(reading.Item, clock, isBlocked: true, reading.BlockedSince) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, reading.Item) });
             });
         }
 

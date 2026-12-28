@@ -76,6 +76,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         /// <summary>Null when the unit has no estimation field, or nobody asked for the estimate.</summary>
         public FlowItemEstimate? Estimate { get; private init; }
 
+        /// <summary>Empty when the item reached no named end state, or nobody asked.</summary>
+        public IReadOnlyList<NamedCycleTimeValue> NamedCycleTimes { get; private init; } = [];
+
         public IReadOnlyList<string> Tags => item.Tags;
 
         public IReadOnlyDictionary<int, string?> AdditionalFieldValues => item.AdditionalFieldValues;
@@ -105,6 +108,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         public FlowItem JudgedBy(StalenessPolicy policy) => this with { stalenessPolicy = policy };
 
         public FlowItem WithEstimate(FlowItemEstimate? estimate) => this with { Estimate = estimate };
+
+        public FlowItem WithNamedCycleTimes(IReadOnlyList<NamedCycleTimeValue> values) => this with { NamedCycleTimes = values };
 
         private DateOnly? DayOf(DateTime? instant) => instant.HasValue ? InstanceCalendar.DayOf(instant.Value, zone) : null;
     }

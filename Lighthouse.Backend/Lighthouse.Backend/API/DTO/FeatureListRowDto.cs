@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.API.DTO
             bool isBlocked,
             UnitsOpenToReader openToReader,
             UpperItemFacts? upperItem = null)
-            : base(feature, clock, isBlocked, [], null)
+            : base(feature, clock, isBlocked)
         {
             LastUpdated = DateTime.SpecifyKind(forecast.Completion().CreationTime, DateTimeKind.Utc);
             IsUsingDefaultFeatureSize = feature.IsUsingDefaultFeatureSize;

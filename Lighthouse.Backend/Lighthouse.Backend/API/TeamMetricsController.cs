@@ -35,7 +35,6 @@ namespace Lighthouse.Backend.API
         private readonly IUnitReader unitReader;
         private readonly IConnectionReader connectionReader;
         private readonly IUnitMetrics unitMetrics;
-        private readonly ILeafUnitItems leafUnitItems;
         private readonly ISleRisk sleRisk;
         private readonly IWorkOnFeatures workOnFeatures;
         private readonly IChartBlackoutDays chartBlackoutDays;
@@ -53,7 +52,7 @@ namespace Lighthouse.Backend.API
         private readonly ILogger<TeamMetricsController> logger;
 
 #pragma warning disable S107 // Each constructor parameter is one read capability this route family forwards to; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale, and a later item replaces this controller with the unit controller.
-        public TeamMetricsController(IUnitReader unitReader, IUnitMetrics unitMetrics, ILeafUnitItems leafUnitItems, ISleRisk sleRisk, IWorkOnFeatures workOnFeatures, IChartBlackoutDays chartBlackoutDays, IThroughputViewQuery throughputViewQuery, IBlockedItemService blockedItemService, IBlockedHistoryQuery blockedHistory, IOverTimeHistory overTimeHistory, IWithinSleInfoQuery withinSleInfoQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IFeatureForecastContext featureForecastContext, IConnectionReader connectionReader, UnitsOpenToReaderLookup unitsOpenToReader, MeasuredUnits measuredUnits, ItemsPerDayReader itemsPerDay, ItemListReader itemList)
+        public TeamMetricsController(IUnitReader unitReader, IUnitMetrics unitMetrics, ISleRisk sleRisk, IWorkOnFeatures workOnFeatures, IChartBlackoutDays chartBlackoutDays, IThroughputViewQuery throughputViewQuery, IBlockedItemService blockedItemService, IBlockedHistoryQuery blockedHistory, IOverTimeHistory overTimeHistory, IWithinSleInfoQuery withinSleInfoQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IFeatureForecastContext featureForecastContext, IConnectionReader connectionReader, UnitsOpenToReaderLookup unitsOpenToReader, MeasuredUnits measuredUnits, ItemsPerDayReader itemsPerDay, ItemListReader itemList)
 #pragma warning restore S107
         {
             this.unitReader = unitReader;
@@ -63,7 +62,6 @@ namespace Lighthouse.Backend.API
             this.itemList = itemList;
             this.connectionReader = connectionReader;
             this.unitMetrics = unitMetrics;
-            this.leafUnitItems = leafUnitItems;
             this.sleRisk = sleRisk;
             this.workOnFeatures = workOnFeatures;
             this.chartBlackoutDays = chartBlackoutDays;
@@ -245,11 +243,8 @@ namespace Lighthouse.Backend.API
 
             LogDateBoundaries("cycleTimeData", teamId, startDate, endDate);
             return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, (teamOnItsConnection) =>
-            {
-                var team = teamOnItsConnection.Team;
-                return leafUnitItems.CycleTimeData(team, startDate, endDate, IsNamedRequest(definitionId) ? definitionId : null)
-                    .Select(entry => new WorkItemDto(entry.WorkItem, clock, blockedItemService.IsBlocked(entry.WorkItem, team), entry.NamedCycleTimes) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, entry.WorkItem) });
-            });
+                itemList.Closed(teamOnItsConnection, startDate, endDate, IsNamedRequest(definitionId) ? definitionId : null)
+                    .Select(closed => WorkItemDto.Of(closed.Row)));
         }
 
         private static bool IsNamedRequest(int? definitionId) => definitionId is > 0;
@@ -551,7 +546,7 @@ namespace Lighthouse.Backend.API
 
                 return blockedHistory
                     .BlockedItemsAt(team, targetDate)
-                    .Select(reading => new WorkItemDto((WorkItem)reading.Item, clock, isBlocked: true, [], reading.BlockedSince) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, reading.Item) });
+                    .Select(reading => new WorkItemDto((WorkItem)reading.Item, clock, isBlocked: true, reading.BlockedSince) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, reading.Item) });
             });
         }
 

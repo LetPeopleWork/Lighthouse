@@ -18,16 +18,15 @@ namespace Lighthouse.Backend.API.DTO
         /// report different ages for the same Feature over the same range.
         /// </param>
 #pragma warning disable S107 // Bug #5567: the instance calendar has to arrive with the item, taking this one past the threshold. Grouping the projection flags into a record would hide which ones the aging surfaces depend on.
-        public FeatureDto(Feature feature, ItemForecast forecast, ILighthouseClock clock, IReadOnlyList<BlackoutPeriod> blackoutPeriods, bool isBlocked, DateTime? blockedSince, UnitsOpenToReader openToReader, IReadOnlyList<NamedCycleTimeValue>? namedCycleTimes = null, DateTime? asOf = null, StateAsOf? stateAsOf = null, UpperItemFacts? upperItem = null)
+        public FeatureDto(Feature feature, ItemForecast forecast, ILighthouseClock clock, IReadOnlyList<BlackoutPeriod> blackoutPeriods, bool isBlocked, DateTime? blockedSince, UnitsOpenToReader openToReader, DateTime? asOf = null, StateAsOf? stateAsOf = null, UpperItemFacts? upperItem = null)
 #pragma warning restore S107
             : this(RowOf(feature, clock, asOf, stateAsOf).Blocked(isBlocked, blockedSince), feature, forecast, clock, blackoutPeriods, openToReader, upperItem)
         {
-            NamedCycleTimes = namedCycleTimes ?? [];
         }
 
         /// <param name="row">What the answer shares with every item: its state, age and blocked reading.</param>
         public FeatureDto(FlowItem row, Feature feature, ItemForecast forecast, ILighthouseClock clock, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitsOpenToReader openToReader, UpperItemFacts? upperItem = null)
-            : base(row, [])
+            : base(row)
         {
             LastUpdated = DateTime.SpecifyKind(forecast.Completion().CreationTime, DateTimeKind.Utc);
             IsUsingDefaultFeatureSize = feature.IsUsingDefaultFeatureSize;
