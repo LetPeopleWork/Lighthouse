@@ -2621,3 +2621,14 @@ export HOME="$home" PATH="$node_bin:\$PATH"
 node "$repo/Scripts/examine/ci-test-timings-switch-show.mjs" "\$@"
 EOF
 chmod +x "$out/ci-test-timings-switch-show"
+
+cat > "$out/package-targets-show" <<EOF
+#!/usr/bin/env bash
+# Shows which targets each job that calls build-backend asks for and uses, whether it builds the shipped projects or the
+# whole solution, and the recorded comparison of the files published the old and the new way. Builds nothing.
+# Usage: package-targets-show   (takes a second)
+set -euo pipefail
+export HOME="$home" PATH="$node_bin:\$PATH"
+node "$repo/Scripts/examine/package-targets-show.mjs"
+EOF
+chmod +x "$out/package-targets-show"

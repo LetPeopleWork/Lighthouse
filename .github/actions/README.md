@@ -3,7 +3,7 @@
 This directory contains minimal composite actions used across Lighthouse CI workflows:
 
 - `build-frontend` - builds frontend with the Node version from `.nvmrc` and the pnpm version from `packageManager`, and runs its tests when `run-tests` is set.
-- `build-backend` - builds backend using .NET 11; can publish self-contained outputs for common targets.
+- `build-backend` - builds backend using .NET 11. `publish` names the targets to publish self-contained to `artifacts/publish/<target>`: any of `win-x64`, `linux-x64` and `osx-arm64`, separated by spaces. With targets it builds `Lighthouse.Shipped.slnf`, the app and its migrations without the tests. Without targets it builds the whole solution and publishes nothing.
 - `package-app` - builds frontend & backend and uploads artifacts used for releases.
 
 Notes:

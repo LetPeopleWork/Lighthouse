@@ -200,6 +200,10 @@
     {
       "name": "ci-test-timings-switch-show",
       "path": "Scripts/examine/bin/ci-test-timings-switch-show"
+    },
+    {
+      "name": "package-targets-show",
+      "path": "Scripts/examine/bin/package-targets-show"
     }
   ],
   "build": "Scripts/examine/build-examine-commands"

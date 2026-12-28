@@ -106,8 +106,6 @@ jobs:
       - name: Build Backend (composite)
         if: inputs.backend == 'true'
         uses: ./.github/actions/build-backend
-        with:
-          publish: 'false'
 
       - name: Analyse Backend and wait for its quality gate
         if: inputs.backend == 'true'

@@ -68,8 +68,6 @@ jobs:
 
     - name: Build Backend (composite)
       uses: ./.github/actions/build-backend
-      with:
-        publish: 'false'
 
     - name: Compute Test Backend filter
       id: filter

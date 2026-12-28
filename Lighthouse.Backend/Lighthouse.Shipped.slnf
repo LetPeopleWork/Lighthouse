@@ -1,0 +1,10 @@
+{
+  "solution": {
+    "path": "Lighthouse.sln",
+    "projects": [
+      "Lighthouse.Backend\\Lighthouse.Backend.csproj",
+      "Lighthouse.Migrations.Postgres\\Lighthouse.Migrations.Postgres.csproj",
+      "Lighthouse.Migrations.Sqlite\\Lighthouse.Migrations.Sqlite.csproj"
+    ]
+  }
+}
