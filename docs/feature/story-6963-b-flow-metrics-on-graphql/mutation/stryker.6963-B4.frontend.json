@@ -1,0 +1,61 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6963-B4.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 4,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": false,
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/modules/flow-metrics/charts/aging/useAgingChart.tsx:52-52",
+		"src/modules/flow-metrics/charts/aging/useAgingChart.tsx:57-57",
+		"src/modules/flow-metrics/charts/aging/useAgingChart.tsx:73-73",
+		"src/modules/flow-metrics/charts/sleRisk/sleRiskOfUnit.ts:21-22",
+		"src/modules/flow-metrics/charts/sleRisk/sleRiskOfUnit.ts:28-31",
+		"src/modules/flow-metrics/charts/workInProgress/useWipTile.tsx:23-23",
+		"src/modules/flow-metrics/charts/workInProgress/useWipTile.tsx:27-30",
+		"src/pages/Common/MetricsView/dashboardFrame.ts:7-7",
+		"src/pages/Common/MetricsView/dashboardFrame.ts:9-11",
+		"src/pages/Common/MetricsView/BaseMetricsView.tsx:35-35",
+		"src/pages/Common/MetricsView/BaseMetricsView.tsx:54-54",
+		"src/pages/Common/MetricsView/BaseMetricsView.tsx:69-69",
+		"src/pages/Common/MetricsView/BaseMetricsView.tsx:116-116",
+		"src/pages/Common/MetricsView/BaseMetricsView.tsx:172-187",
+		"src/pages/Common/MetricsView/widgetStatus.ts:15-15",
+		"src/pages/Common/MetricsView/widgetStatus.ts:21-21",
+		"src/pages/Common/MetricsView/widgetStatus.ts:54-54",
+		"src/pages/Common/MetricsView/widgetStatus.ts:57-57",
+		"src/pages/Common/MetricsView/categoryMetadata.ts:11-12",
+		"src/pages/Common/MetricsView/categoryMetadata.ts:47-47",
+		"src/pages/Common/MetricsView/categoryMetadata.ts:107-112",
+		"src/pages/Common/MetricsView/categoryMetadata.ts:173-173"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6963-B4-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6963-B4"
+}

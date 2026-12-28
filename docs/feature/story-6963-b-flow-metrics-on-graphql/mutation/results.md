@@ -151,3 +151,23 @@ replaced by 0 (2), a null risk fact replaced by 0 (3).
 - `BacktestForecaster` line 461: the styling of the error box.
 - `WorkItemsDialog` `id <= 0`: an item with id 0 is renumbered to another unique id.
 - `useWorkItemAgePercentilesTile`: an empty list of kept reads. No test observes it; not shown to be equivalent.
+
+## Slice B4: the old way goes (2026-12-29)
+
+| Stack | Score | Killed | Survived | Scope |
+|---|---|---|---|---|
+| Web | **91.30 %** | 21 of 23 | 2 | The lines changed since the B3 run in `useAgingChart`, `sleRiskOfUnit`, `useWipTile`, `dashboardFrame`, `BaseMetricsView`, `widgetStatus` and `categoryMetadata` |
+| Backend | no run | | | The slice changes one line of logic, in `ReplacedRoutesAreDeprecatedFilter`. It was broken by hand and `MetricsRoutesAreDeprecated` went red |
+
+The run also covers the change of B3 that keeps the aging chart and the WIP tile loading until the SLE risk is there. The first try
+ended before any mutant: tests of the forecast page ran out of time on a busy machine. They pass alone (163 of 163), have nothing to do with these
+files and are left out of the configuration.
+
+### Accepted survivors
+
+- `sleRiskOfUnit`: `"ready"` to an empty text. Only "loading" and "failed" change how the statuses are combined; equivalent.
+- `widgetStatus`: the value of a chart that asks for nothing. Its status is ready, so nothing is dimmed; not shown to be equivalent.
+
+### Not mutated
+
+`chartWidgets.ts` and `metricsQuery.ts` are renamed files whose content the earlier runs covered.
