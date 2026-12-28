@@ -34,12 +34,96 @@
 "stimulus": "F263",
 "user_result": "F265"
 }
+],
+"S2": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F289",
+"test": "TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+"expected": "F287",
+"stimulus": "F286",
+"user_result": "F288"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F226"
+],
+"still_passes_if": "F293",
+"test": "A_round_over_several_leaf_units_started_on_the_forecast_threads_draws_every_run_on_them",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundStaysOnTheForecastThreadsTest.cs"
+},
+"expected": "F291",
+"stimulus": "F290",
+"user_result": "F292"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F223"
+],
+"test": "A_computed_round_writes_the_forecasts_through_the_forecast_store_in_one_save_announced_after_it_commits",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs"
+},
+"expected": "F295",
+"stimulus": "F294",
+"user_result": "F296"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F229"
+],
+"test": "Every_units_numbers_stay_as_recorded_and_two_recordings_agree",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs"
+},
+"expected": "F298",
+"stimulus": "F297",
+"user_result": "F299"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F230"
+],
+"test": "NoTwoDrawsInAForecast_AreAskedForAtTheSamePlace",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastDrawCoordinatesTest.cs"
+},
+"expected": "F301",
+"stimulus": "F300",
+"user_result": "F299"
+}
 ]
 },
 "counters": {
 "D": 13,
 "E": 10,
-"F": 285,
+"F": 301,
 "K": 12,
 "L": 7,
 "P": 5,
@@ -1749,9 +1833,25 @@
 "F283": "The shared set-up of the port scenarios; changes only if a moved row needs an input it does not have.",
 "F284": "Slow tests, Slice02RefinementListTest. To RefinementListAtThePortTest, on the base RefinementAtThePortTest with its set-up RefinementPortGivens; a further set-up file beside the port test is part of this slice if a row needs one: backlog order; what each row names; a mapped state name; another case; an empty list; a unit nobody set up; items of another unit; a state taken out of Doing; opening changes nothing. Deleted: equal ranks by id and numeric ranks (RefinementListTest).",
 "F285": "Unit tests. WriteBackTriggerServiceTest gains ResolveForecastWriteBack_PercentileSource_WritesTheDayOfThatPercentile with four rows, one for each percentile source that had no test: the 70 and 95 percent dates of the end and of the start.",
+"F286": "The forecast service is taken off the list of files that silence the rule about too many constructor parameters, and the production files are read.",
+"F287": "Exactly the listed files silence the rule. Before the split the check fails and names the forecast service; after it no forecast class silences the rule.",
+"F288": "The code of a forecast is split by job, and no class of it hides that it needs too much.",
+"F289": "Constructor parameters are bundled into an object to get under the limit; the slice review checks the designed constructors for that.",
 "F29": "A forecast for the same data gives the same dates, numbers and probabilities as before.",
+"F290": "A round for an upper unit whose items are worked on by three leaf units is started on the forecast threads, over a database that answers its reads later; once with one forecast thread and once with four.",
+"F291": "The round computes and stores a forecast for each of the three leaf units, and every draw ran on a forecast thread, with each allowed thread used and no other.",
+"F292": "A long forecast in the background gives its forecasts and never takes the threads that answer pages.",
+"F293": "The round draws on the forecast threads but saves its forecasts from another thread; an existing host test of the background round watches the save.",
+"F294": "One round computes new forecasts over a relational database while the marking, the save and the announcements are watched on one timeline.",
+"F295": "The run is marked first, then all forecasts are saved in one save, then the new forecasts and the end of the round are announced.",
+"F296": "An unfinished forecast never counts as current, so it is worked out again when it has to be.",
+"F297": "The numbers of every unit are read from the seeded installations with the same data, day and draws as when they were recorded.",
+"F298": "Every number equals the recorded one, and two recordings agree.",
+"F299": "The same data gives the same dates, numbers and probabilities as before.",
 "F3": "Writing values back to the tracker works exactly as before: the same fields get the same values, nothing is written that was not written before, and one mapping that fails does not stop the others",
 "F30": "Seen only on the data compared and with the random draws held fixed; speed, threading and data shapes not in the compared set are not seen.",
+"F300": "A forecast is drawn while the place in the stream of every draw is noted.",
+"F301": "No two draws of a forecast are asked for at the same place.",
 "F31": "A forecast is worked out again in the same cases as before, and only in those.",
 "F32": "Only the triggering and skipping cases that are exercised are seen; concurrent or interrupted runs may not be among them.",
 "F33": "Loading demo data gives the same demo units, deliveries, votes and blocked history as before.",

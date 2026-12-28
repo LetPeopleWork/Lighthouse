@@ -211,6 +211,140 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The forecast service is taken off the list of files that silence the rule about too many constructor parameters, and the production files are read.
+</code></pre>
+
+<pre><code>Exactly the listed files silence the rule. Before the split the check fails and names the forecast service; after it no forecast class silences the rule.
+</code></pre>
+
+<pre><code>The code of a forecast is split by job, and no class of it hides that it needs too much.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile</p>
+
+<pre><code>Constructor parameters are bundled into an object to get under the limit; the slice review checks the designed constructors for that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A round for an upper unit whose items are worked on by three leaf units is started on the forecast threads, over a database that answers its reads later; once with one forecast thread and once with four.
+</code></pre>
+
+<pre><code>The round computes and stores a forecast for each of the three leaf units, and every draw ran on a forecast thread, with each allowed thread used and no other.
+</code></pre>
+
+<pre><code>A long forecast in the background gives its forecasts and never takes the threads that answer pages.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundStaysOnTheForecastThreadsTest.cs</p>
+
+<p>A_round_over_several_leaf_units_started_on_the_forecast_threads_draws_every_run_on_them</p>
+
+<pre><code>The round draws on the forecast threads but saves its forecasts from another thread; an existing host test of the background round watches the save.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>One round computes new forecasts over a relational database while the marking, the save and the announcements are watched on one timeline.
+</code></pre>
+
+<pre><code>The run is marked first, then all forecasts are saved in one save, then the new forecasts and the end of the round are announced.
+</code></pre>
+
+<pre><code>An unfinished forecast never counts as current, so it is worked out again when it has to be.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs</p>
+
+<p>A_computed_round_writes_the_forecasts_through_the_forecast_store_in_one_save_announced_after_it_commits</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The numbers of every unit are read from the seeded installations with the same data, day and draws as when they were recorded.
+</code></pre>
+
+<pre><code>Every number equals the recorded one, and two recordings agree.
+</code></pre>
+
+<pre><code>The same data gives the same dates, numbers and probabilities as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs</p>
+
+<p>Every_units_numbers_stay_as_recorded_and_two_recordings_agree</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A forecast is drawn while the place in the stream of every draw is noted.
+</code></pre>
+
+<pre><code>No two draws of a forecast are asked for at the same place.
+</code></pre>
+
+<pre><code>The same data gives the same dates, numbers and probabilities as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastDrawCoordinatesTest.cs</p>
+
+<p>NoTwoDrawsInAForecast_AreAskedForAtTheSamePlace</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
