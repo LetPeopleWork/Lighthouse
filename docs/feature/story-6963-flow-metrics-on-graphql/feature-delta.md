@@ -378,6 +378,9 @@ behaviour-free first commits of A2. The design of A2 is corrected before its tes
 | X15 | A named Cycle Time of an item also carries its end date | The scatterplot places the dot by it |
 | X16 | The scatterplot and the percentile tiles keep their drawing component in `components/Common/Charts`, as the aging chart did in A2 | Moving them brings nothing |
 | X17 | A value beside a tile's own number (a trend, the list behind the share within the SLE) stays away until it belongs to the current range | P7: an answer of an earlier range never appears under the current one. The list behind the share within the SLE did show the older items before this Story; that was a mistake, not a look to keep. Confirmed by the maintainer on 2026-12-28 |
+| X18 | `ProcessBehaviourReader` may name every process behaviour metric, beside the writer of the recorded days | The rule keeps recorded and rebuilt days on the same metrics. The reader picks the calculation for one asked metric and records nothing |
+| X19 | The history of the limits answers nothing (null) for the size of the items on a leaf unit, where REST answers an empty list | The decision that a metric a level does not have is null wins. The tab of a leaf unit never asks for it, so no reader sees a difference |
+| X20 | Only the share within the SLE over time refuses a horizon. The percentiles over time refuse nothing but a range that starts after its end | That is what REST does; the design assumed a refused horizon for both |
 
 **Corrections to the plan**
 
