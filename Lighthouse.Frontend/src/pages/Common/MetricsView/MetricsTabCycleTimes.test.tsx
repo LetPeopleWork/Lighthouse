@@ -140,8 +140,8 @@ const REST_READS = [
 const TO_REVIEW = 4;
 
 const answersOf = (kind: "leafUnit" | "upperUnit") => ({
-	// The aging chart weighs the items against their SLE risk, which a unit is asked for without a range.
-	sleRisk: [],
+	// The aging chart weighs the items against their SLE risk, which only a leaf unit has.
+	sleRisk: kind === "leafUnit" ? [] : null,
 	flowMetrics: {
 		...itemsInProgressSample[kind].flowMetrics,
 		...sample[kind].flowMetrics,
