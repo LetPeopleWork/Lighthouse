@@ -187,12 +187,127 @@
 "stimulus": "F185",
 "user_result": "F187"
 }
+],
+"S2": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F191",
+"test": "NoTestFileStartsItsOwnPostgresContainerWithoutBeingOnTheAllowlist",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PostgresContainerSharingGuardTest.cs"
+},
+"expected": "F189",
+"stimulus": "F188",
+"user_result": "F190"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F195",
+"test": "EveryAllowlistedFileStillStartsItsOwnPostgresContainer",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PostgresContainerSharingGuardTest.cs"
+},
+"expected": "F193",
+"stimulus": "F192",
+"user_result": "F194"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F199",
+"test": "ParentSourcesColumnConversionTests",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ParentSourcesColumnConversionTests.cs"
+},
+"expected": "F197",
+"stimulus": "F196",
+"user_result": "F198"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F203"
+},
+"expected": "F201",
+"stimulus": "F200",
+"user_result": "F202"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F207"
+},
+"expected": "F205",
+"stimulus": "F204",
+"user_result": "F206"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F211"
+},
+"expected": "F209",
+"stimulus": "F208",
+"user_result": "F210"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F214"
+},
+"expected": "F213",
+"stimulus": "F212",
+"user_result": "F178"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F218"
+},
+"expected": "F216",
+"stimulus": "F215",
+"user_result": "F217"
+}
 ]
 },
 "counters": {
 "D": 8,
 "E": 11,
-"F": 187,
+"F": 218,
 "K": 8,
 "P": 8,
 "S": 4,
@@ -1457,10 +1572,41 @@
 "F185": "Save 90 minutes for the top level, remove the level and add it back",
 "F186": "The level holds 240 minutes, not 90",
 "F187": "A level that comes back starts at 240 minutes like a new one",
+"F188": "Read every test file of the backend and look for the three ways to start a Postgres server: a builder of its own, the start of the old fixture, and the start of a container per class",
+"F189": "No file is named except the owner of the shared server; a file that starts only Redis is not named",
 "F19": "One Postgres server per test run: SharedPostgresContainer is the only owner. It starts at the first request (Lazy of Task) with max_connections=500. A SetUpFixture in the namespace Lighthouse.Backend.Tests.Integration.Containers disposes it only if it was started. A failed start names the start of the shared server as the cause.",
+"F190": "A developer who starts a Postgres server in a test is told which file does it and to ask for a new database instead",
+"F191": "A file starts a Postgres server through a spelling the design does not list, such as a builder written with its full namespace, a target-typed new, or a generic container with a Postgres image",
+"F192": "Look for the owner of the shared server among the files that start a server",
+"F193": "The owner is found, so the search still finds a real start, and no entry of the list is out of date",
+"F194": "The list of exceptions holds the owner only and cannot keep a file that starts nothing",
+"F195": "The owner starts more than one server in a run",
+"F196": "Run a test that sits beside the container tests but asks for no server, while Docker cannot be reached",
+"F197": "The test is green, because no server is started for it",
+"F198": "A run without a Postgres test needs no Docker",
+"F199": "Two requests start two servers",
 "F2": "A developer waits less for the slowest group of backend tests, no check is lost, and a new installation starts at the documented data freshness on both databases",
 "F20": "Postgres connection strings come from SharedPostgresContainer only and carry Connection Idle Lifetime=2 and Connection Pruning Interval=1. No test clears a pool. Databases are not dropped; they go with the server.",
+"F200": "Two tests ask the shared server for a database, and one creates a table and a row in its own",
+"F201": "The two databases have different names on the same server, and the second is empty: it has neither the table nor the row",
+"F202": "What one test writes never reaches another test",
+"F203": "Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to fail when both requests get the same database.",
+"F204": "Several tests ask for a database for the first time at the same moment, and later ones ask again",
+"F205": "The server starts once, at the first request, and every database is on the same address and port",
+"F206": "One Postgres server serves the whole run",
+"F207": "Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to fail when a request starts a server of its own. That nothing starts before a request is shown by the run with an unreachable Docker address.",
+"F208": "Keep more connections open at the same time, over many databases of the shared server, than the default limit of 100 allows",
+"F209": "Every connection opens and answers; none is refused with too many clients",
 "F21": "Postgres template: the first request for a copy creates template_lighthouse and migrates it over an unpooled connection inside SharedPostgresContainer.cs, then sets ALLOW_CONNECTIONS false. A copy is CREATE DATABASE ... TEMPLATE template_lighthouse. The server refuses every connection to the template, so a copy cannot meet an open one.",
+"F210": "All container tests can run side by side on one server",
+"F211": "Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to hold the connections open together and fail when the higher limit is removed.",
+"F212": "Run all container tests, and compare the test names of the revision before the change with those after it",
+"F213": "All are green, no name is gone, and only tests of the new helpers and guards are added",
+"F214": "No single test can compare two revisions. The comparison command that the design creates in this slice and the run of all container tests show it; a reviewer checks that no assertion was removed or loosened.",
+"F215": "List the production files that differ between the revision before the change and the one after it",
+"F216": "This slice changes no production file; over the whole Story only the default data freshness differs",
+"F217": "Users see no change from the test work",
+"F218": "No single test can compare two revisions. The comparison command that the design creates in this slice prints the production files that differ.",
 "F22": "SharedPostgresContainer offers three things: a new migrated database, a new empty database, and the migrated database copied under a given name. The last one is for CatalogueBodiesOnPostgresTests only.",
 "F23": "Guards are source scans with an allowlist that gives a reason per file and fails on an entry that is no longer needed, as PostgresContainerSharingGuardTest does today. Each guard is written with its final allowlist, so its RED names every file still to change, and no later slice edits it. The web host rule therefore gets a guard file of its own.",
 "F24": "No formal model: the race between processes that build the SQLite template keeps its protocol and its test with eight callers; on Postgres the server enforces the closed template.",

@@ -530,6 +530,200 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Read every test file of the backend and look for the three ways to start a Postgres server: a builder of its own, the start of the old fixture, and the start of a container per class
+</code></pre>
+
+<pre><code>No file is named except the owner of the shared server; a file that starts only Redis is not named
+</code></pre>
+
+<pre><code>A developer who starts a Postgres server in a test is told which file does it and to ask for a new database instead
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PostgresContainerSharingGuardTest.cs</p>
+
+<p>NoTestFileStartsItsOwnPostgresContainerWithoutBeingOnTheAllowlist</p>
+
+<pre><code>A file starts a Postgres server through a spelling the design does not list, such as a builder written with its full namespace, a target-typed new, or a generic container with a Postgres image
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Look for the owner of the shared server among the files that start a server
+</code></pre>
+
+<pre><code>The owner is found, so the search still finds a real start, and no entry of the list is out of date
+</code></pre>
+
+<pre><code>The list of exceptions holds the owner only and cannot keep a file that starts nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PostgresContainerSharingGuardTest.cs</p>
+
+<p>EveryAllowlistedFileStillStartsItsOwnPostgresContainer</p>
+
+<pre><code>The owner starts more than one server in a run
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Run a test that sits beside the container tests but asks for no server, while Docker cannot be reached
+</code></pre>
+
+<pre><code>The test is green, because no server is started for it
+</code></pre>
+
+<pre><code>A run without a Postgres test needs no Docker
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ParentSourcesColumnConversionTests.cs</p>
+
+<p>ParentSourcesColumnConversionTests</p>
+
+<pre><code>Two requests start two servers
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Two tests ask the shared server for a database, and one creates a table and a row in its own
+</code></pre>
+
+<pre><code>The two databases have different names on the same server, and the second is empty: it has neither the table nor the row
+</code></pre>
+
+<pre><code>What one test writes never reaches another test
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to fail when both requests get the same database.
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Several tests ask for a database for the first time at the same moment, and later ones ask again
+</code></pre>
+
+<pre><code>The server starts once, at the first request, and every database is on the same address and port
+</code></pre>
+
+<pre><code>One Postgres server serves the whole run
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to fail when a request starts a server of its own. That nothing starts before a request is shown by the run with an unreachable Docker address.
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Keep more connections open at the same time, over many databases of the shared server, than the default limit of 100 allows
+</code></pre>
+
+<pre><code>Every connection opens and answers; none is refused with too many clients
+</code></pre>
+
+<pre><code>All container tests can run side by side on one server
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to hold the connections open together and fail when the higher limit is removed.
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Run all container tests, and compare the test names of the revision before the change with those after it
+</code></pre>
+
+<pre><code>All are green, no name is gone, and only tests of the new helpers and guards are added
+</code></pre>
+
+<pre><code>No check is lost
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>No single test can compare two revisions. The comparison command that the design creates in this slice and the run of all container tests show it; a reviewer checks that no assertion was removed or loosened.
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>List the production files that differ between the revision before the change and the one after it
+</code></pre>
+
+<pre><code>This slice changes no production file; over the whole Story only the default data freshness differs
+</code></pre>
+
+<pre><code>Users see no change from the test work
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>No single test can compare two revisions. The comparison command that the design creates in this slice prints the production files that differ.
+</code></pre>
+
+<p>nw-software-crafter</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

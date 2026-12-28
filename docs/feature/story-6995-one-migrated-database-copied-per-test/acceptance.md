@@ -424,6 +424,232 @@ None.
 
 None.
 
+### S2
+
+##### Covers
+
+P4
+
+```text
+Read every test file of the backend and look for the three ways to start a Postgres server: a builder of its own, the start of the old fixture, and the start of a container per class
+```
+
+```text
+No file is named except the owner of the shared server; a file that starts only Redis is not named
+```
+
+```text
+A developer who starts a Postgres server in a test is told which file does it and to ask for a new database instead
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PostgresContainerSharingGuardTest\.cs
+
+NoTestFileStartsItsOwnPostgresContainerWithoutBeingOnTheAllowlist
+
+```text
+A file starts a Postgres server through a spelling the design does not list, such as a builder written with its full namespace, a target-typed new, or a generic container with a Postgres image
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Look for the owner of the shared server among the files that start a server
+```
+
+```text
+The owner is found, so the search still finds a real start, and no entry of the list is out of date
+```
+
+```text
+The list of exceptions holds the owner only and cannot keep a file that starts nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PostgresContainerSharingGuardTest\.cs
+
+EveryAllowlistedFileStillStartsItsOwnPostgresContainer
+
+```text
+The owner starts more than one server in a run
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Run a test that sits beside the container tests but asks for no server, while Docker cannot be reached
+```
+
+```text
+The test is green, because no server is started for it
+```
+
+```text
+A run without a Postgres test needs no Docker
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ParentSourcesColumnConversionTests\.cs
+
+ParentSourcesColumnConversionTests
+
+```text
+Two requests start two servers
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Two tests ask the shared server for a database, and one creates a table and a row in its own
+```
+
+```text
+The two databases have different names on the same server, and the second is empty: it has neither the table nor the row
+```
+
+```text
+What one test writes never reaches another test
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to fail when both requests get the same database.
+```
+
+nw\-software\-crafter
+
+##### Covers
+
+P4
+
+```text
+Several tests ask for a database for the first time at the same moment, and later ones ask again
+```
+
+```text
+The server starts once, at the first request, and every database is on the same address and port
+```
+
+```text
+One Postgres server serves the whole run
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to fail when a request starts a server of its own. That nothing starts before a request is shown by the run with an unreachable Docker address.
+```
+
+nw\-software\-crafter
+
+##### Covers
+
+P4
+
+```text
+Keep more connections open at the same time, over many databases of the shared server, than the default limit of 100 allows
+```
+
+```text
+Every connection opens and answers; none is refused with too many clients
+```
+
+```text
+All container tests can run side by side on one server
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to hold the connections open together and fail when the higher limit is removed.
+```
+
+nw\-software\-crafter
+
+##### Covers
+
+P1
+
+```text
+Run all container tests, and compare the test names of the revision before the change with those after it
+```
+
+```text
+All are green, no name is gone, and only tests of the new helpers and guards are added
+```
+
+```text
+No check is lost
+```
+
+##### Disposition
+
+NotTested
+
+```text
+No single test can compare two revisions. The comparison command that the design creates in this slice and the run of all container tests show it; a reviewer checks that no assertion was removed or loosened.
+```
+
+nw\-software\-crafter
+
+##### Covers
+
+P7
+
+```text
+List the production files that differ between the revision before the change and the one after it
+```
+
+```text
+This slice changes no production file; over the whole Story only the default data freshness differs
+```
+
+```text
+Users see no change from the test work
+```
+
+##### Disposition
+
+NotTested
+
+```text
+No single test can compare two revisions. The comparison command that the design creates in this slice prints the production files that differ.
+```
+
+nw\-software\-crafter
+
 ## Expectations
 
 ### Rows
