@@ -12,6 +12,10 @@ import {
 	surroundings,
 } from "../../../tests/flowMetricsHarness";
 import { useAgingChart } from "./aging/useAgingChart";
+import { useWorkItemAgePercentilesTile } from "./aging/useWorkItemAgePercentilesTile";
+import { useCycleTimeScatterplotWithChoices } from "./cycleTimes/CycleTimeScatterplot";
+import { useCycleTimePercentilesTile } from "./cycleTimes/useCycleTimePercentilesTile";
+import { useWithinSleTile } from "./cycleTimes/useWithinSleTile";
 import { usePredictabilityChart } from "./predictability/usePredictabilityChart";
 import { usePredictabilityTile } from "./predictability/usePredictabilityTile";
 import { useFlowDiagram } from "./workInProgress/useFlowDiagram";
@@ -28,11 +32,13 @@ vi.mock(
 
 const runChart = new RunChartData({ 0: [] }, 1, 0);
 
-/** Answers what is asked about January and leaves every other question open. */
+/** Answers what is asked about January, or the day before it, and leaves every other question open. */
 const onlyJanuary =
 	(answer: unknown) =>
 	(_unit: number, day: Date): Promise<unknown> =>
-		day.getMonth() === 0 ? Promise.resolve(answer) : new Promise(() => {});
+		day < new Date(2026, 1, 1)
+			? Promise.resolve(answer)
+			: new Promise(() => {});
 
 beforeEach(() => {
 	// Tells the hook about an answer in the same tick, so that each step sees it.
@@ -49,6 +55,16 @@ beforeEach(() => {
 			new ForecastPredictabilityScore([], 0.4, new Map()),
 		),
 		getPredictabilityScoreInfo: onlyJanuary(null),
+		getCycleTimeData: onlyJanuary([]),
+		getCycleTimePercentiles: onlyJanuary([]),
+		getCycleTimePercentilesInfo: onlyJanuary(null),
+		getCycleTimeOutliers: onlyJanuary(null),
+		getWithinSleInfo: onlyJanuary({
+			verdict: "NoSle",
+			comparison: { direction: "none", metricLabel: "" },
+		}),
+		getAgeInStatePercentiles: onlyJanuary([]),
+		getWorkItemAgePercentiles: onlyJanuary([]),
 	});
 });
 
@@ -61,6 +77,10 @@ describe("A chart of this slice", () => {
 		["the stale items tile", useStaleTile],
 		["the total age tile", useTotalAgeTile],
 		["the aging chart", useAgingChart],
+		["the age percentiles tile", useWorkItemAgePercentilesTile],
+		["the scatterplot of Cycle Times", useCycleTimeScatterplotWithChoices],
+		["the Cycle Time percentiles tile", useCycleTimePercentilesTile],
+		["the share within the expectation", useWithinSleTile],
 		["the predictability tile", usePredictabilityTile],
 		["the predictability chart", usePredictabilityChart],
 	] as const)(

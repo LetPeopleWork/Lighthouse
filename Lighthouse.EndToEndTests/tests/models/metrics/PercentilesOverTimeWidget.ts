@@ -62,9 +62,19 @@ export class PercentilesOverTimeWidget {
 		);
 	}
 
+	/** A choice is answered once its frame says the chart is ready. */
+	private async waitUntilAnswered(): Promise<void> {
+		await this.page
+			.locator(
+				'[data-testid="widget-shell-percentilesOverTime"][data-widget-status="ready"]',
+			)
+			.waitFor();
+	}
+
 	async selectHorizon(horizon: PercentilesHorizon): Promise<void> {
 		await this.frame.waitUntilLoaded();
 		await this.horizonToggle(horizon).click();
+		await this.waitUntilAnswered();
 	}
 
 	/**
@@ -83,6 +93,7 @@ export class PercentilesOverTimeWidget {
 	async selectAge(): Promise<void> {
 		await this.frame.waitUntilLoaded();
 		await this.ageToggle.click();
+		await this.waitUntilAnswered();
 	}
 
 	private legendEntry(percentile: number): Locator {

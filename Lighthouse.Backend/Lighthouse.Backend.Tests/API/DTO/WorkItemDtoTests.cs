@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var workItem = AnItem(StateCategories.Done, new DateTime(2026, 6, 9, 11, 0, 0, DateTimeKind.Utc));
             var entered = new DateTime(2026, 6, 10, 11, 0, 0, DateTimeKind.Utc);
 
-            var doing = new WorkItemDto(workItem, ClockFarAhead, false, [], null, new DateTime(2026, 6, 12, 0, 0, 0, DateTimeKind.Utc), new StateAsOf("In Progress", StateCategories.Doing, entered));
+            var doing = new WorkItemDto(workItem, ClockFarAhead, false, null, new DateTime(2026, 6, 12, 0, 0, 0, DateTimeKind.Utc), new StateAsOf("In Progress", StateCategories.Doing, entered));
 
             using (Assert.EnterMultipleScope())
             {
@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var workItem = AnItem(StateCategories.Doing, new DateTime(2026, 6, 9, 11, 0, 0, DateTimeKind.Utc));
             var entered = new DateTime(2026, 6, 10, 11, 0, 0, DateTimeKind.Utc);
 
-            var dto = new WorkItemDto(workItem, ClockFarAhead, false, [], null, asOf: null, new StateAsOf("Released", StateCategories.Done, entered));
+            var dto = new WorkItemDto(workItem, ClockFarAhead, false, null, asOf: null, new StateAsOf("Released", StateCategories.Done, entered));
 
             using (Assert.EnterMultipleScope())
             {
@@ -108,7 +108,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             };
 
             var blockedSince = new DateTime(2026, 6, 10, 8, 0, 0, DateTimeKind.Utc);
-            var dto = new WorkItemDto(workItem, TestToday.Clock, isBlocked: true, [], blockedSince);
+            var dto = new WorkItemDto(workItem, TestToday.Clock, isBlocked: true, blockedSince);
 
             using (Assert.EnterMultipleScope())
             {
@@ -132,7 +132,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 CurrentStateEnteredAt = new DateTime(2026, 6, 1, 8, 0, 0, DateTimeKind.Utc),
             };
 
-            var dto = new WorkItemDto(workItem, TestToday.Clock, isBlocked: false, [], null);
+            var dto = new WorkItemDto(workItem, TestToday.Clock, isBlocked: false, null);
 
             using (Assert.EnterMultipleScope())
             {
@@ -156,7 +156,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 CurrentStateEnteredAt = enteredAndBlocked,
             };
             var team = new Team { StalenessThresholdDays = 5, BlockedStalenessThresholdDays = 3 };
-            var dto = new WorkItemDto(workItem, TestToday.Clock, isBlocked: true, [], enteredAndBlocked);
+            var dto = new WorkItemDto(workItem, TestToday.Clock, isBlocked: true, enteredAndBlocked);
 
             var row = FlowItem.Of(workItem, TestToday.Clock).Blocked(true, enteredAndBlocked).JudgedBy(StalenessPolicy.For(team)).OnDay(new DateOnly(2026, 6, 10));
 

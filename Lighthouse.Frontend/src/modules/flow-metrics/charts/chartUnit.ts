@@ -2,10 +2,15 @@ import type { WorkItemsDialogOwnerKind } from "../../../components/Common/WorkIt
 import { metricsOwnerKeyOf } from "../../../hooks/metricsOwnerKey";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
+import type { INamedCycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
 import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { UnitAsked } from "../reads/metricRead";
 
 export type UnitKey = Pick<UnitAsked, "level" | "number">;
+
+/** A unit on the lowest level has nothing below its items, so its items have no size. */
+export const hasSizedItems = (unit: Pick<UnitAsked, "level">) =>
+	unit.level !== TEAM_LEVEL;
 
 export type ChartUnitSettings = {
 	/** What the unit calls its items. */
@@ -15,7 +20,18 @@ export type ChartUnitSettings = {
 	readonly doingStates?: readonly string[];
 	/** Whether the unit says when an item counts as stale. */
 	readonly hasStaleConfig?: boolean;
+	/** The Cycle Times of the unit's own that a reader may choose. */
+	readonly cycleTimeDefinitions?: INamedCycleTimeDefinition[];
 };
+
+const NO_CYCLE_TIMES: INamedCycleTimeDefinition[] = [];
+
+/** Choosing a Cycle Time of the unit's own takes a premium licence. */
+export const offeredCycleTimes = (
+	definitions: INamedCycleTimeDefinition[] | undefined,
+	isPremium: boolean,
+): INamedCycleTimeDefinition[] =>
+	isPremium && definitions ? definitions : NO_CYCLE_TIMES;
 
 /** What the charts know about the unit they are drawn for. */
 export type ChartUnit = UnitAsked &
@@ -58,3 +74,11 @@ export const chartUnitOf = (
 
 export const ownerKindOf = ({ level }: UnitKey): WorkItemsDialogOwnerKind =>
 	level === TEAM_LEVEL ? "team" : "portfolio";
+
+/** Whether the unit says after how long an item is stale; without that none is. */
+export const hasStaleConfigOf = (settings: {
+	readonly stalenessThresholdDays?: number;
+	readonly blockedStalenessThresholdDays?: number;
+}): boolean =>
+	(settings.stalenessThresholdDays ?? 0) > 0 ||
+	(settings.blockedStalenessThresholdDays ?? 0) > 0;

@@ -2,16 +2,48 @@ import {
 	type CategoryKey,
 	getWidgetsForCategory,
 } from "../../../pages/Common/MetricsView/categoryMetadata";
+import type { IBlackoutPeriodService } from "../../../services/Api/BlackoutPeriodService";
 import {
 	type AgingLines,
 	agingChartReads,
 	useAgingChart,
 } from "../charts/aging/useAgingChart";
 import {
+	useWorkItemAgePercentilesTile,
+	workItemAgePercentilesTileReads,
+} from "../charts/aging/useWorkItemAgePercentilesTile";
+import {
 	arrivalsChartReads,
 	useArrivalsChart,
 } from "../charts/arrivals/useArrivalsChart";
 import { type ChartUnit, ownerKindOf } from "../charts/chartUnit";
+import { useCycleTimeScatterplotWithChoices } from "../charts/cycleTimes/CycleTimeScatterplot";
+import {
+	type CycleTimePercentilesSettings,
+	cycleTimePercentilesTileReads,
+	useCycleTimePercentilesTile,
+} from "../charts/cycleTimes/useCycleTimePercentilesTile";
+import { cycleTimeScatterplotReads } from "../charts/cycleTimes/useCycleTimeScatterplot";
+import {
+	useWithinSleTile,
+	withinSleTileReads,
+} from "../charts/cycleTimes/useWithinSleTile";
+import {
+	loadBalanceChartReads,
+	useLoadBalanceChart,
+} from "../charts/loadBalance/useLoadBalanceChart";
+import {
+	percentilesOverTimeChartReads,
+	usePercentilesOverTimeWithSelection,
+} from "../charts/overTime/usePercentilesOverTimeChart";
+import {
+	processBehaviourOverTimeChartReads,
+	useProcessBehaviourOverTimeWithMetric,
+} from "../charts/overTime/useProcessBehaviourOverTimeChart";
+import {
+	useWithinSleOverTimeWithHorizon,
+	withinSleOverTimeChartReads,
+} from "../charts/overTime/useWithinSleOverTimeChart";
 import {
 	predictabilityChartReads,
 	usePredictabilityChart,
@@ -20,6 +52,7 @@ import {
 	predictabilityTileReads,
 	usePredictabilityTile,
 } from "../charts/predictability/usePredictabilityTile";
+import { processBehaviourWidgets } from "../charts/processBehaviour/useProcessBehaviourChart";
 import type { ChartView } from "../charts/standAloneChart";
 import { useThroughputWithFilter } from "../charts/throughput/ThroughputChart";
 import { throughputChartReads } from "../charts/throughput/useThroughputChart";
@@ -40,7 +73,6 @@ import {
 	useStaleTile,
 } from "../charts/workInProgress/useStaleTile";
 import {
-	type TotalAgeEnds,
 	totalAgeOverTimeChartReads,
 	useTotalAgeOverTimeChart,
 } from "../charts/workInProgress/useTotalAgeOverTimeChart";
@@ -55,8 +87,15 @@ import {
 } from "../charts/workInProgress/useWorkInProgressChart";
 import type { DayRange, MetricRead } from "../reads/metricRead";
 
-/** What a chart still takes from the Metrics tab, which gets it elsewhere. */
-export type MovedWidgetExtras = TotalAgeEnds & AgingLines;
+/** What a chart still takes from the Metrics tab, which gets it elsewhere, and the settings the tab keeps for it. */
+export type MovedWidgetExtras = AgingLines & CycleTimePercentilesSettings;
+
+/** What decides which answers a chart always asks. */
+export type AskingWith = {
+	/** The Cycle Time the percentiles are of, or null for the default one. */
+	readonly percentilesDefinitionId: number | null;
+	readonly blackoutPeriodService: IBlackoutPeriodService;
+};
 
 export type MovedWidgetDefinition = {
 	readonly useChart: (
@@ -65,44 +104,84 @@ export type MovedWidgetDefinition = {
 		extras?: MovedWidgetExtras,
 	) => ChartView;
 	/** What the chart always asks; an answer only a setting asks for is let go with the chart. */
-	readonly reads: readonly MetricRead<unknown>[];
+	readonly reads: (asking: AskingWith) => readonly MetricRead<unknown>[];
 };
 
 /** The widgets of the Metrics tab that ask for their own data. */
 export const movedWidgets = {
 	throughput: {
 		useChart: useThroughputWithFilter,
-		reads: throughputChartReads,
+		reads: () => throughputChartReads,
 	},
 	wipOverTime: {
 		useChart: useWorkInProgressChart,
-		reads: workInProgressChartReads,
+		reads: () => workInProgressChartReads,
 	},
-	arrivals: { useChart: useArrivalsChart, reads: arrivalsChartReads },
+	arrivals: { useChart: useArrivalsChart, reads: () => arrivalsChartReads },
 	totalWorkItemAgeOverTime: {
 		useChart: useTotalAgeOverTimeChart,
-		reads: totalAgeOverTimeChartReads,
+		reads: () => totalAgeOverTimeChartReads,
 	},
-	stacked: { useChart: useFlowDiagram, reads: flowDiagramReads },
-	wipOverview: { useChart: useWipTile, reads: wipTileReads },
-	staleOverview: { useChart: useStaleTile, reads: staleTileReads },
-	totalWorkItemAge: { useChart: useTotalAgeTile, reads: totalAgeTileReads },
-	aging: { useChart: useAgingChart, reads: agingChartReads },
+	stacked: { useChart: useFlowDiagram, reads: () => flowDiagramReads },
+	wipOverview: { useChart: useWipTile, reads: () => wipTileReads },
+	staleOverview: { useChart: useStaleTile, reads: () => staleTileReads },
+	totalWorkItemAge: {
+		useChart: useTotalAgeTile,
+		reads: () => totalAgeTileReads,
+	},
+	aging: { useChart: useAgingChart, reads: () => agingChartReads },
 	predictabilityScore: {
 		useChart: usePredictabilityTile,
-		reads: predictabilityTileReads,
+		reads: () => predictabilityTileReads,
 	},
 	predictabilityScoreDetails: {
 		useChart: usePredictabilityChart,
-		reads: predictabilityChartReads,
+		reads: () => predictabilityChartReads,
 	},
 	totalThroughput: {
 		useChart: useTotalThroughputTile,
-		reads: totalThroughputTileReads,
+		reads: () => totalThroughputTileReads,
 	},
 	totalArrivals: {
 		useChart: useTotalArrivalsTile,
-		reads: totalArrivalsTileReads,
+		reads: () => totalArrivalsTileReads,
+	},
+	cycleScatter: {
+		useChart: useCycleTimeScatterplotWithChoices,
+		reads: ({ blackoutPeriodService }) =>
+			cycleTimeScatterplotReads(blackoutPeriodService),
+	},
+	percentiles: {
+		useChart: useCycleTimePercentilesTile,
+		reads: ({ percentilesDefinitionId }) =>
+			cycleTimePercentilesTileReads(percentilesDefinitionId),
+	},
+	withinSle: { useChart: useWithinSleTile, reads: () => withinSleTileReads },
+	workItemAgePercentiles: {
+		useChart: useWorkItemAgePercentilesTile,
+		reads: () => workItemAgePercentilesTileReads,
+	},
+	throughputPbc: processBehaviourWidgets.THROUGHPUT,
+	arrivalsPbc: processBehaviourWidgets.ARRIVALS,
+	wipPbc: processBehaviourWidgets.WORK_IN_PROGRESS,
+	totalWorkItemAgePbc: processBehaviourWidgets.TOTAL_WORK_ITEM_AGE,
+	cycleTimePbc: processBehaviourWidgets.CYCLE_TIME,
+	featureSizePbc: processBehaviourWidgets.FEATURE_SIZE,
+	loadBalanceMatrix: {
+		useChart: useLoadBalanceChart,
+		reads: () => loadBalanceChartReads,
+	},
+	percentilesOverTime: {
+		useChart: usePercentilesOverTimeWithSelection,
+		reads: () => percentilesOverTimeChartReads,
+	},
+	pbcOverTime: {
+		useChart: useProcessBehaviourOverTimeWithMetric,
+		reads: () => processBehaviourOverTimeChartReads,
+	},
+	withinSleOverTime: {
+		useChart: useWithinSleOverTimeWithHorizon,
+		reads: () => withinSleOverTimeChartReads,
 	},
 } satisfies Record<string, MovedWidgetDefinition>;
 
@@ -117,13 +196,15 @@ export const isMovedWidget = (widgetKey: string): widgetKey is MovedWidgetKey =>
 export function readsOfCategories(
 	categories: readonly CategoryKey[],
 	unit: ChartUnit,
+	asking: AskingWith,
 ): readonly MetricRead<unknown>[] {
 	const reads = categories
 		.flatMap((category) => getWidgetsForCategory(category, ownerKindOf(unit)))
 		.map(({ widgetKey }) => widgetKey)
 		.filter(isMovedWidget)
-		.flatMap((widgetKey): readonly MetricRead<unknown>[] => [
-			...movedWidgets[widgetKey].reads,
-		]);
+		.flatMap((widgetKey): readonly MetricRead<unknown>[] => {
+			const { reads }: MovedWidgetDefinition = movedWidgets[widgetKey];
+			return reads(asking);
+		});
 	return [...new Set(reads)];
 }

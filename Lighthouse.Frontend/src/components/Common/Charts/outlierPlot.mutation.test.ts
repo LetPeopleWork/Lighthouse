@@ -2,23 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
 	allLineValues,
 	buildPlotLines,
-	currentNamedPercentiles,
 	reservedMarkerRows,
 } from "./outlierPlot";
 
 const p = (percentile: number, value: number) => ({ percentile, value });
-
-describe("currentNamedPercentiles", () => {
-	const fetcher = async () => [];
-	const answer = { definitionId: 3, fetcher, percentiles: [p(50, 4)] };
-
-	it("returns the answer only for the same definition and fetcher", () => {
-		expect(currentNamedPercentiles(answer, 3, fetcher)).toEqual([p(50, 4)]);
-		expect(currentNamedPercentiles(answer, 4, fetcher)).toEqual([]);
-		expect(currentNamedPercentiles(answer, 3, async () => [])).toEqual([]);
-		expect(currentNamedPercentiles(null, 3, fetcher)).toEqual([]);
-	});
-});
 
 describe("buildPlotLines", () => {
 	const input = {

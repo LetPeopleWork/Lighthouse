@@ -1247,6 +1247,904 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P9</p>
+
+<pre><code>The Cycle Times by default and for a named Cycle Time, the share within the SLE, the age per state and the age percentiles are asked for a leaf and an upper unit, for ten days that end before today, one day, and days without items
+</code></pre>
+
+<pre><code>Every field equals what the REST addresses of the same unit answer
+</code></pre>
+
+<pre><code>The same items, percentiles, outliers, share and ages on every level, whichever way they are asked
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/CycleTimesAndAgesOverGraphQlTest.cs</p>
+
+<p>Cycle_Times_and_ages_are_what_REST_answers</p>
+
+<pre><code>GraphQL and REST are wrong in the same way, then the committed sample fails; or a new field is not marked for compression, then the general check GraphQlAnswerCompressionTest fails, which now also looks at the metrics of a day
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A Cycle Time the unit does not have is asked for, on a leaf and an upper unit
+</code></pre>
+
+<pre><code>No error, no items, no percentiles, no limit and no outliers
+</code></pre>
+
+<pre><code>A chart for a removed Cycle Time is empty, as today, and never shows the numbers of another one
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/CycleTimesAndAgesOverGraphQlTest.cs</p>
+
+<p>A_Cycle_Time_the_unit_does_not_have_has_no_items_no_percentiles_and_no_limit</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P9</p>
+
+<pre><code>A reader of a leaf and an upper unit asks for all these answers, the ages for a day before today
+</code></pre>
+
+<pre><code>Exactly the committed sample the frontend tests read
+</code></pre>
+
+<pre><code>The charts are tested with answers the server really gives, and a past day shows the ages of that day
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/CycleTimesAndAgesOverGraphQlTest.cs</p>
+
+<p>Somebody_who_may_only_read_is_answered_the_sample_the_charts_are_tested_with</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<p>P1</p>
+
+<pre><code>The scatterplot is opened with only a unit and a range
+</code></pre>
+
+<pre><code>Its dots on their days, the percentile lines, the SLE line and the blackout day; only items, percentiles and outliers of that unit and range are asked for
+</code></pre>
+
+<pre><code>The scatterplot works on any page
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/CycleTimesOutsideTheTab.test.tsx</p>
+
+<p>draws the closed items, the percentiles, the Service Level Expectation and the blackout days from a unit and a range alone</p>
+
+<pre><code>The order of the lines or the place of the axis is wrong
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The reader opens the list of outliers
+</code></pre>
+
+<pre><code>The one item above the limit is listed under the limit in days, and no other
+</code></pre>
+
+<pre><code>The reader finds the outliers outside the tab too
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/CycleTimesOutsideTheTab.test.tsx</p>
+
+<p>sets the item above the limit apart and lists it on demand</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The reader chooses the named Cycle Time of the unit
+</code></pre>
+
+<pre><code>The dots of that Cycle Time, without its outlier
+</code></pre>
+
+<pre><code>A Cycle Time of the unit&#x27;s own can be read outside the tab
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/CycleTimesOutsideTheTab.test.tsx</p>
+
+<p>offers the Cycle Times the unit defined and draws the one that is chosen</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The scatterplot is opened while no answer has arrived
+</code></pre>
+
+<pre><code>A spinner, no plot and no text that there is no data; then the plot
+</code></pre>
+
+<pre><code>The reader is not told that there is nothing while it loads
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/CycleTimesOutsideTheTab.test.tsx</p>
+
+<p>shows only a spinner until the first answers arrive</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P6</p>
+
+<pre><code>The server fails, then the days change
+</code></pre>
+
+<pre><code>The could-not-load message, then the plot of the new days
+</code></pre>
+
+<pre><code>The reader knows it failed and a new range works
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/CycleTimesOutsideTheTab.test.tsx</p>
+
+<p>says that it could not be loaded, and asks again once the days change</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P6</p>
+
+<pre><code>The blackout days cannot be read
+</code></pre>
+
+<pre><code>The dots are drawn without blackout days and without a failure message
+</code></pre>
+
+<pre><code>A missing detail does not hide the chart
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/CycleTimesOutsideTheTab.test.tsx</p>
+
+<p>still draws the items when the blackout days cannot be read</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The days change twice; the answer for the first change arrives late
+</code></pre>
+
+<pre><code>The older chart stays dimmed under a spinner until the answer for the last days arrives
+</code></pre>
+
+<pre><code>The reader never takes other days for the ones chosen
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/CycleTimesOutsideTheTab.test.tsx</p>
+
+<p>dims the older chart while a new range is on its way and never shows a late answer</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The reader opens four groups of the tab and comes back to the first
+</code></pre>
+
+<pre><code>Items, percentiles, comparison, outliers, share and age per state are asked once, the age percentiles once for the last day and once for the day before the range, none over REST
+</code></pre>
+
+<pre><code>The tab asks no more than it needs and every chart shows one answer
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabCycleTimes.test.tsx</p>
+
+<p>asks each answer once for all charts that need it, and nothing over REST</p>
+
+<pre><code>A read that is not in the list is asked twice
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The reader chooses a named Cycle Time in the percentiles tile and then in the scatterplot
+</code></pre>
+
+<pre><code>Only the four answers of that Cycle Time are asked, each once; the tile and the dots show it
+</code></pre>
+
+<pre><code>Choosing a Cycle Time changes what belongs to it and nothing else
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabCycleTimes.test.tsx</p>
+
+<p>asks only what depends on a Cycle Time of the unit&#x27;s own when it is chosen, once for the tile and the chart</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The range changes twice on the tab and the answer for the first change arrives late
+</code></pre>
+
+<pre><code>The scatterplot is dimmed and loading with the older dots until its own answer arrives; the ages of the last day are asked once
+</code></pre>
+
+<pre><code>The reader never takes other days for the ones chosen
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabCycleTimes.test.tsx</p>
+
+<p>dims the older dots while a new range is on its way, never shows a late answer, and does not ask about the last day again</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The share within the SLE, the Cycle Time percentiles, the age percentiles, or the age per state cannot be loaded
+</code></pre>
+
+<pre><code>Only the tile or the aging chart that needs the failed answer says it could not be loaded; another chart of the same group stays ready
+</code></pre>
+
+<pre><code>Only the affected chart reports the failure
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabCycleTimes.test.tsx</p>
+
+<p>on %s only the chart that needs a failed answer to %s says so</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The tab of a leaf unit with an SLE and of an upper unit without one is opened
+</code></pre>
+
+<pre><code>The answered percentiles, ages and the share, or that no SLE is set; every question names the level of the unit
+</code></pre>
+
+<pre><code>The tiles work the same on every level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabCycleTimes.test.tsx</p>
+
+<p>shows a unit on level %i its own percentiles, ages and share within the SLE</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The reader opens the aging chart and chooses Work Item Age for its lines
+</code></pre>
+
+<pre><code>The lines stand at the answered Cycle Time percentiles, the pace per state is offered, then the lines stand at the answered age percentiles
+</code></pre>
+
+<pre><code>The aging chart draws the answers and does not only ask for them
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabCycleTimes.test.tsx</p>
+
+<p>draws the Cycle Time percentiles, the pace per state and, once chosen, the age percentiles in the aging chart</p>
+
+<pre><code>The bands of the pace per state are painted at wrong heights
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A leaf unit and an upper unit with sized items are asked for all six process behaviour charts with their items, both views, with a blackout day in the range
+</code></pre>
+
+<pre><code>The same chart as REST, one row per item of the points with the state, dates and age or Cycle Time the REST list of the metric shows, an open item aged to the end of the range for work in progress and total age, feature size null on a leaf unit
+</code></pre>
+
+<pre><code>Each chart shows the same values and a click on a point lists its items as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs</p>
+
+<p>Every_process_behaviour_chart_is_what_REST_answers_and_brings_one_row_for_each_item_of_its_points</p>
+
+<pre><code>a row differs from the list only in fields that are not compared, such as type, estimate, size or owning unit of a metric the sample holds no rows for
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>An upper unit without items is asked for the size chart
+</code></pre>
+
+<pre><code>A chart with a status and no items, not null
+</code></pre>
+
+<pre><code>A level that has the metric shows an empty chart, not a missing one
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs</p>
+
+<p>An_upper_unit_without_any_sized_item_answers_an_empty_size_chart_with_its_status</p>
+
+<pre><code>the status given is not the one REST gives
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A leaf and an upper unit with days recorded before, in and after the range are asked for percentiles, limits and share within the SLE over time
+</code></pre>
+
+<pre><code>Only the recorded days of the range, with the values the history gives, limits of feature size null on a leaf unit
+</code></pre>
+
+<pre><code>The charts over time show the same values for the chosen range
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs</p>
+
+<p>The_charts_over_time_are_what_REST_answers</p>
+
+<pre><code>a history of a metric or horizon with nothing recorded is answered differently
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The share within the SLE over time is asked for a horizon that is not kept
+</code></pre>
+
+<pre><code>The request is refused as invalid-request
+</code></pre>
+
+<pre><code>A refused horizon is not read as a history with nothing in it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs</p>
+
+<p>A_horizon_the_share_within_the_SLE_is_not_kept_for_is_an_invalid_request</p>
+
+<pre><code>the refusal carries another text than REST
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Both units are asked for the charts, the rows behind throughput and feature size, and the histories
+</code></pre>
+
+<pre><code>The committed sample
+</code></pre>
+
+<pre><code>The frontend is tested with answers the server gives
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs</p>
+
+<p>The_charts_and_histories_are_the_sample_the_frontend_is_tested_with</p>
+
+<pre><code>no frontend test reads the sample yet
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<p>P5</p>
+
+<pre><code>One process behaviour chart is opened for a leaf and an upper unit with only a unit, a range and a metric, and a point is clicked
+</code></pre>
+
+<pre><code>Its values and lines, exactly the items of that point, and questions about that unit, range and metric alone
+</code></pre>
+
+<pre><code>A page or report can show one of these charts by itself and list the items of a point
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx</p>
+
+<p>draws the chart of %s and lists the items of a point from a unit, a range and a metric alone</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The chart is opened for the size metric of an upper unit
+</code></pre>
+
+<pre><code>The values of that metric, and only that metric is asked
+</code></pre>
+
+<pre><code>The chart shows the metric it was given
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx</p>
+
+<p>asks about the metric it is given</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The answer marks one day as a blackout day
+</code></pre>
+
+<pre><code>The chart marks blackout days
+</code></pre>
+
+<pre><code>Blackout days stay visible
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx</p>
+
+<p>marks the blackout days of the answer</p>
+
+<pre><code>the mark is drawn on another day than the one the answer names
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<p>P4</p>
+
+<pre><code>The first answer is held, fails, and the days change
+</code></pre>
+
+<pre><code>A spinner, then the could-not-load message, then the chart of the new days
+</code></pre>
+
+<pre><code>Loading and failure look as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx</p>
+
+<p>shows a spinner, then says it could not be loaded, and asks again once the days change</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<p>P7</p>
+
+<pre><code>The tab of a leaf and of an upper unit is opened and its categories visited
+</code></pre>
+
+<pre><code>Each answer asked once, nothing over REST, Feature size asked only for the upper unit
+</code></pre>
+
+<pre><code>A level asks only for what it has and nothing is asked twice
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx</p>
+
+<p>asks a unit on level %i once for each answer its charts need, and nothing over REST</p>
+
+<pre><code>the points of a metric are asked once with and once without its items even where one question would do
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A point is clicked on the throughput chart of a leaf unit and on the size chart of an upper unit
+</code></pre>
+
+<pre><code>The list holds exactly the items of that point
+</code></pre>
+
+<pre><code>A click on a point finds its items as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx</p>
+
+<p>on level %i lists exactly the items of the clicked point of %s</p>
+
+<pre><code>arrivals, work in progress, total age or Cycle Time points list items of another metric; the sample holds no item rows for them, the schema tests compare them with REST
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The filtered view of the throughput chart is chosen
+</code></pre>
+
+<pre><code>The filtered values are shown and arrivals are neither filtered nor asked again
+</code></pre>
+
+<pre><code>The filter changes the throughput chart only
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx</p>
+
+<p>asks the filtered view of the throughput chart alone when it is chosen</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The horizon or metric of a chart over time is changed twice while answers are held, and the passed-over answer arrives late
+</code></pre>
+
+<pre><code>The chart stays loading until the answer of the current choice arrives, then shows it
+</code></pre>
+
+<pre><code>An earlier choice is never shown as the current one
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx</p>
+
+<p>never shows an earlier choice of %s as ready while the chosen one is on its way</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The range changes twice and the answer of the passed-over range arrives late
+</code></pre>
+
+<pre><code>Charts stay loading and then show the current range
+</code></pre>
+
+<pre><code>Numbers of another range are never shown as current
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx</p>
+
+<p>never shows an answer of an earlier range under the current one</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P6</p>
+
+<pre><code>One answer fails, for each chart of this group with its own read
+</code></pre>
+
+<pre><code>That chart says it could not be loaded and a neighbour is ready
+</code></pre>
+
+<pre><code>One failed chart never holds up another
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx</p>
+
+<p>on %s of a unit on level %i a failed answer to %s is said by %s and not by %s</p>
+
+<pre><code>a failed limits read for total age leaves the total age over time chart saying ready
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>The REST addresses of the process behaviour charts and the size chart list are asked for a leaf and an upper unit
+</code></pre>
+
+<pre><code>The same charts and sizes as before the change
+</code></pre>
+
+<pre><code>A client of the REST addresses sees no difference
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs</p>
+
+<p>The_REST_addresses_of_the_process_behaviour_charts_answer_as_before</p>
+
+<pre><code>a REST address of the charts over time answers differently from the history behind it
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
@@ -1513,6 +2411,157 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
-<p>None.</p>
+<h3>E1</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-numbers (probe graphql-flow-metrics-show numbers, Alex, 2026-11-29..2026-12-28): for Team Zenith (level 1, number 1) REST throughput workItemsPerUnitOfTime total 29 and GraphQL throughput total 29 with per-day itemIds; checked days 3..10 and 15..26 match item ids by number. Same probe run shows REST and GraphQL printed side by side for three levels; the observed throughput part matches.
+</code></pre>
+
+<pre><code>O-answers-compare (probe metrics-answers-compare 5de7e2fdf, base 5de7e2fdf vs candidate 4c9508f29): 366 REST responses and 3 snapshot tables IDENTICAL between the commit before the feature and the candidate, window 2026-07-20..2026-10-17, teams 1 4 5, portfolios 1 4 5.
+</code></pre>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-numbers (probe graphql-flow-metrics-show numbers, Alex, 2026-11-29..2026-12-28): for Team Zenith (level 1, number 1) REST throughput workItemsPerUnitOfTime total 29 and GraphQL throughput total 29 with per-day itemIds; checked days 3..10 and 15..26 match item ids by number. Same probe run shows REST and GraphQL printed side by side for three levels; the observed throughput part matches.
+</code></pre>
+
+<pre><code>O-answers-compare (probe metrics-answers-compare 5de7e2fdf, base 5de7e2fdf vs candidate 4c9508f29): 366 REST responses and 3 snapshot tables IDENTICAL between the commit before the feature and the candidate, window 2026-07-20..2026-10-17, teams 1 4 5, portfolios 1 4 5.
+</code></pre>
+
+<h3>E3</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-numbers (probe graphql-flow-metrics-show numbers, Alex, 2026-11-29..2026-12-28): for Team Zenith (level 1, number 1) REST throughput workItemsPerUnitOfTime total 29 and GraphQL throughput total 29 with per-day itemIds; checked days 3..10 and 15..26 match item ids by number. Same probe run shows REST and GraphQL printed side by side for three levels; the observed throughput part matches.
+</code></pre>
+
+<pre><code>O-backend (probe backend-tests FlowMetricsOverGraphQl, project&#x27;s own tests): 46 of 46 passed, incl. not-allowed without numbers for absent and present units, REST-equal Cycle Times and WIP/predictability for two ranges, process behaviour REST addresses answer as before for leaf and upper units, the sample charts and histories, unmarked-field test, two metrics of one unit at the same time, Features list read at once. Test names only; no failing test in the set.
+</code></pre>
+
+<pre><code>O-answers-compare (probe metrics-answers-compare 5de7e2fdf, base 5de7e2fdf vs candidate 4c9508f29): 366 REST responses and 3 snapshot tables IDENTICAL between the commit before the feature and the candidate, window 2026-07-20..2026-10-17, teams 1 4 5, portfolios 1 4 5.
+</code></pre>
+
+<h3>E4</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-numbers (probe graphql-flow-metrics-show numbers, Alex, 2026-11-29..2026-12-28): for Team Zenith (level 1, number 1) REST throughput workItemsPerUnitOfTime total 29 and GraphQL throughput total 29 with per-day itemIds; checked days 3..10 and 15..26 match item ids by number. Same probe run shows REST and GraphQL printed side by side for three levels; the observed throughput part matches.
+</code></pre>
+
+<pre><code>O-other-levels (probe graphql-flow-metrics-show other-levels): leaf level 1 number 1: processBehaviour size chart null and processBehaviourOverTime size null; throughput over time returns daily averages 2026-12-14..2026-12-28; closed items list with cycle-time percentiles. Upper unit: size chart status INSUFFICIENT_DATA with points [] and empty over-time list; range long before first item gives BASELINE_INVALID, empty lists, no error. Empty closed-item range returns items [] percentiles [].
+</code></pre>
+
+<pre><code>O-backend (probe backend-tests FlowMetricsOverGraphQl, project&#x27;s own tests): 46 of 46 passed, incl. not-allowed without numbers for absent and present units, REST-equal Cycle Times and WIP/predictability for two ranges, process behaviour REST addresses answer as before for leaf and upper units, the sample charts and histories, unmarked-field test, two metrics of one unit at the same time, Features list read at once. Test names only; no failing test in the set.
+</code></pre>
+
+<pre><code>O-answers-compare (probe metrics-answers-compare 5de7e2fdf, base 5de7e2fdf vs candidate 4c9508f29): 366 REST responses and 3 snapshot tables IDENTICAL between the commit before the feature and the candidate, window 2026-07-20..2026-10-17, teams 1 4 5, portfolios 1 4 5.
+</code></pre>
+
+<h3>E5</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-refusals (probe graphql-flow-metrics-show refusals): Sam (reads only level 1 number 1) asking flowMetrics for stored level 1 number 2, level 2 number 3, level 3 number 5 and for nonexistent number 987654 on each level gets status 200, errors code not-allowed &#x27;You are not allowed to read this unit.&#x27;, data.unit null; each stored-vs-missing pair identical in status, body and headers. Alex (may read all) asking nonexistent 987654 on levels 1 and 2 gets code not-found &#x27;No such unit.&#x27;, data.unit null. Range from 2026-12-28 to 2026-11-29 asked by Alex on levels 1, 2, 3 for throughput, arrivals, cycleTimes, withinSle gets code invalid-request &#x27;Start date must be before end date.&#x27;, data.unit null, no numbers; from=to same day returns total 0 (not refused).
+</code></pre>
+
+<pre><code>O-backend (probe backend-tests FlowMetricsOverGraphQl, project&#x27;s own tests): 46 of 46 passed, incl. not-allowed without numbers for absent and present units, REST-equal Cycle Times and WIP/predictability for two ranges, process behaviour REST addresses answer as before for leaf and upper units, the sample charts and histories, unmarked-field test, two metrics of one unit at the same time, Features list read at once. Test names only; no failing test in the set.
+</code></pre>
+
+<h3>E6</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-refusals (probe graphql-flow-metrics-show refusals): Sam (reads only level 1 number 1) asking flowMetrics for stored level 1 number 2, level 2 number 3, level 3 number 5 and for nonexistent number 987654 on each level gets status 200, errors code not-allowed &#x27;You are not allowed to read this unit.&#x27;, data.unit null; each stored-vs-missing pair identical in status, body and headers. Alex (may read all) asking nonexistent 987654 on levels 1 and 2 gets code not-found &#x27;No such unit.&#x27;, data.unit null. Range from 2026-12-28 to 2026-11-29 asked by Alex on levels 1, 2, 3 for throughput, arrivals, cycleTimes, withinSle gets code invalid-request &#x27;Start date must be before end date.&#x27;, data.unit null, no numbers; from=to same day returns total 0 (not refused).
+</code></pre>
+
+<h3>E7</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-refusals (probe graphql-flow-metrics-show refusals): Sam (reads only level 1 number 1) asking flowMetrics for stored level 1 number 2, level 2 number 3, level 3 number 5 and for nonexistent number 987654 on each level gets status 200, errors code not-allowed &#x27;You are not allowed to read this unit.&#x27;, data.unit null; each stored-vs-missing pair identical in status, body and headers. Alex (may read all) asking nonexistent 987654 on levels 1 and 2 gets code not-found &#x27;No such unit.&#x27;, data.unit null. Range from 2026-12-28 to 2026-11-29 asked by Alex on levels 1, 2, 3 for throughput, arrivals, cycleTimes, withinSle gets code invalid-request &#x27;Start date must be before end date.&#x27;, data.unit null, no numbers; from=to same day returns total 0 (not refused).
+</code></pre>
+
+<h3>E8</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-frontend-2 (second examination, same commit 4c9508f29; probe frontend-tests MetricsTab,OutsideTheTab alone, nothing else running): 9 files, 68 of 68 passed, 0 failed, 0 skipped. Including the on-tab and outside-the-tab could-not-load tests (process behaviour: each chart says it could not be loaded while the others still show; WIP, Throughput, Cycle Times outside the tab say so and ask again on a day change) and the late-answer tests (dims the older chart, never shows an answer of an earlier range, unit or choice as ready, on Throughput, WIP, Cycle Times and process behaviour, on and outside the tab). The earlier failing test MetricsTabCycleTimes &#x27;asks each answer once&#x27; passed in 1106 ms, the first run had taken 5330 ms over the 5 s per-test limit.
+</code></pre>
+
+<h3>E9</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-frontend-2 (second examination, same commit 4c9508f29; probe frontend-tests MetricsTab,OutsideTheTab alone, nothing else running): 9 files, 68 of 68 passed, 0 failed, 0 skipped. Including the on-tab and outside-the-tab could-not-load tests (process behaviour: each chart says it could not be loaded while the others still show; WIP, Throughput, Cycle Times outside the tab say so and ask again on a day change) and the late-answer tests (dims the older chart, never shows an answer of an earlier range, unit or choice as ready, on Throughput, WIP, Cycle Times and process behaviour, on and outside the tab). The earlier failing test MetricsTabCycleTimes &#x27;asks each answer once&#x27; passed in 1106 ms, the first run had taken 5330 ms over the 5 s per-test limit.
+</code></pre>
+
+<h3>E10</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-frontend (probe frontend-tests MetricsTab,OutsideTheTab, project&#x27;s own page tests): 18 passed, 1 failed, 40 skipped (&#x27;test run was aborted by the user&#x27;). Passed outside the Metrics tab: throughput draws a bar per day for leaf and upper unit and opens items behind a bar; WIP draws from unit and range alone, shows spinner first, says could-not-load and asks again on day change, dims older chart and never shows a late answer; Cycle Time scatterplot draws from unit and range alone, sets item above limit apart; process behaviour draws leaf and upper and lists items of a point, asks only the metric given. FAILED: MetricsTabCycleTimes &#x27;asks each answer once for all charts that need it, and nothing over REST&#x27; (failure message not captured). SKIPPED (not run): all on-tab failure tests (throughput, WIP, process behaviour charts could-not-load; late-answer and dimming tests on the tab).
+</code></pre>
+
+<h3>E11</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-other-levels (probe graphql-flow-metrics-show other-levels): leaf level 1 number 1: processBehaviour size chart null and processBehaviourOverTime size null; throughput over time returns daily averages 2026-12-14..2026-12-28; closed items list with cycle-time percentiles. Upper unit: size chart status INSUFFICIENT_DATA with points [] and empty over-time list; range long before first item gives BASELINE_INVALID, empty lists, no error. Empty closed-item range returns items [] percentiles [].
+</code></pre>
+
+<h3>E12</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-compression (probe graphql-flow-metrics-show compression, Alex): query flowMetrics throughput total items id name state -&gt; content-encoding gzip and br when asked; identity none; flowMetricsOn itemsInProgress -&gt; gzip and br; flowMetrics plus flowMetricsOn in one request -&gt; gzip and br. Query with reports { reports } in the same request as flowMetrics -&gt; content-encoding none under gzip, br and identity; reports alone -&gt; none; flowMetrics plus reports __typename -&gt; none. Mutation deleteReport (existing and nonexistent id) -&gt; content-encoding none under all accept headers.
+</code></pre>
+
+<h3>E13</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-compression (probe graphql-flow-metrics-show compression, Alex): query flowMetrics throughput total items id name state -&gt; content-encoding gzip and br when asked; identity none; flowMetricsOn itemsInProgress -&gt; gzip and br; flowMetrics plus flowMetricsOn in one request -&gt; gzip and br. Query with reports { reports } in the same request as flowMetrics -&gt; content-encoding none under gzip, br and identity; reports alone -&gt; none; flowMetrics plus reports __typename -&gt; none. Mutation deleteReport (existing and nonexistent id) -&gt; content-encoding none under all accept headers.
+</code></pre>
+
+<h3>E14</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-answers-compare (probe metrics-answers-compare 5de7e2fdf, base 5de7e2fdf vs candidate 4c9508f29): 366 REST responses and 3 snapshot tables IDENTICAL between the commit before the feature and the candidate, window 2026-07-20..2026-10-17, teams 1 4 5, portfolios 1 4 5.
+</code></pre>
+
+<pre><code>O-backend (probe backend-tests FlowMetricsOverGraphQl, project&#x27;s own tests): 46 of 46 passed, incl. not-allowed without numbers for absent and present units, REST-equal Cycle Times and WIP/predictability for two ranges, process behaviour REST addresses answer as before for leaf and upper units, the sample charts and histories, unmarked-field test, two metrics of one unit at the same time, Features list read at once. Test names only; no failing test in the set.
+</code></pre>
 
 </body></html>

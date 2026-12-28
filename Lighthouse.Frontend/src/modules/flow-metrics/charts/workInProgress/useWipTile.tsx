@@ -8,6 +8,7 @@ import { itemsInProgressRead } from "../../reads/itemsInProgressRead";
 import type { DayRange } from "../../reads/metricRead";
 import { wipComparisonRead } from "../../reads/snapshotComparisonRead";
 import { useMetricRead } from "../../reads/useMetricRead";
+import { answerBeside } from "../answerBeside";
 import type { ChartUnit } from "../chartUnit";
 import { inFlightItemsOf } from "../itemLists";
 import type { ChartView } from "../standAloneChart";
@@ -22,9 +23,10 @@ export function useWipTile(
 	const terms = useRagTerms();
 	const { answer, progress } = useMetricRead(itemsInProgressRead, unit, range);
 	const comparison = useMetricRead(wipComparisonRead, unit, range);
+	const { status } = fetchKeyStateOf([progress], true);
 
 	return {
-		status: fetchKeyStateOf([progress], true).status,
+		status,
 		hasContentToDim: answer !== null,
 		body: answer && (
 			<WipOverviewWidget
@@ -34,7 +36,7 @@ export function useWipTile(
 			/>
 		),
 		header: computeWipOverviewRag(answer?.length ?? 0, unit.wipLimit, terms),
-		trend: comparison.answer ?? undefined,
+		trend: answerBeside(status, comparison) ?? undefined,
 		viewData: {
 			...inFlightItemsOf(unit, answer, sleRiskValues, terms),
 			timeInStateColumn: { now: dayOf(range.to) },

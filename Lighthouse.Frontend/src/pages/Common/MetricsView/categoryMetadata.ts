@@ -186,15 +186,8 @@ export function getTrendPolicy(widgetKey: string): TrendPolicy {
 }
 
 /**
- * Every process-behaviour-chart node is handed `workItemLookup`, which is built from throughput +
- * WIP-over-time + cycle-time + in-progress items, so a PBC widget cannot name its drill-through
- * points without them. Keeping those names was a deliberate choice: opening Predictability saves
- * few requests because of it, and the saving that matters is on the default Flow Overview view.
- * Do not trim these.
- *
- * Feature sizes are not on this list. A Portfolio's lookup also takes its Features, and gets
- * them through `featureSizePbc`'s own `featureSizeData` entry. A Team's lookup never takes
- * Features, because its Work Items and Features are numbered separately and would collide on id.
+ * `workItemLookup` is built from throughput, WIP over time, Cycle Time and in progress items, so a widget
+ * that opens items by id cannot name its points without them. Do not trim these.
  */
 const workItemLookupSources: readonly MetricsFetchKey[] = [
 	"throughput",
@@ -211,8 +204,8 @@ const workItemLookupSources: readonly MetricsFetchKey[] = [
  * Omitting one blanks a chip or empties a drill-in table on the default view,
  * which is why `categoryMetadata.test.ts` asserts every widget in every category has an entry.
  *
- * An empty entry is legitimate only for a widget that asks for its own data: the charts over time of
- * Predictability, and the throughput and arrivals widgets. The test pins that exception list.
+ * An empty entry is legitimate only for a widget that asks for its own data. The test pins that
+ * exception list.
  */
 const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 	// --- flow-overview ---------------------------------------------------------------------
@@ -222,46 +215,30 @@ const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 	sleRisk: ["inProgressItems", "sleRisk"],
 	// trend: computeBlockedTrend(blockedCountHistory)
 	blockedOverview: ["blockedItems", "blockedCountHistory"],
-	// staleItems is derived from inProgressItems
 	staleOverview: [],
 	// body + view-data come from the featuresInProgress prop, not from useMetricsData
 	featuresWorkedOnOverview: ["featuresWorkedOnInfo"],
-	// RAG reads totalWorkItemAge and currentWip
 	totalWorkItemAge: [],
 	flowEfficiency: ["flowEfficiency"],
 	predictabilityScore: [],
-	// RAG needs the raw cycle times; ICycleTimePercentilesInfo carries none
-	percentiles: [
-		"cycleTimePercentiles",
-		"cycleTimeData",
-		"cycleTimePercentilesInfo",
-	],
-	// The share comes from the server. The closed items behind View Data are fetched for the
-	// Cycle Time Percentiles widget beside it, so the frame waits for the share alone.
-	withinSle: ["withinSleInfo"],
-	// RAG reads agingItems, derived from inProgressItems
-	workItemAgePercentiles: ["workItemAgePercentiles", "inProgressItems"],
+	percentiles: [],
+	withinSle: [],
+	workItemAgePercentiles: [],
 	totalThroughput: [],
 	totalArrivals: [],
 	// RAG needs sizePercentileValues + active feature sizes
 	featureSizePercentiles: ["featureSizePercentilesInfo", "featureSizeData"],
 
 	// --- flow-metrics ----------------------------------------------------------------------
-	cycleScatter: ["cycleTimeData", "cycleTimePercentiles", "blackoutPeriods"],
-	aging: [
-		"sleRisk",
-		"cycleTimePercentiles",
-		"ageInStatePercentiles",
-		"workItemAgePercentiles",
-	],
+	cycleScatter: [],
+	// The chart asks for everything but the risk of each item.
+	aging: ["sleRisk"],
 	throughput: [],
 	wipOverTime: [],
-	// RAG reads the total-age PBC's first and last points
-	totalWorkItemAgeOverTime: ["pbcCore"],
+	totalWorkItemAgeOverTime: [],
 	arrivals: [],
 	stacked: [],
-	// deriveLoadBalanceMatrixData reads WIP + total age + both core PBCs
-	loadBalanceMatrix: ["inProgressItems", "totalWorkItemAge", "pbcCore"],
+	loadBalanceMatrix: [],
 	stateTimeCumulative: [
 		"cumulativeStateTime",
 		"cumulativeStateTimeSelection",
@@ -272,20 +249,15 @@ const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 
 	// --- predictability --------------------------------------------------------------------
 	predictabilityScoreDetails: [],
-	// Both fetch lazily inside themselves and read nothing from useMetricsData.
 	percentilesOverTime: [],
 	pbcOverTime: [],
 	withinSleOverTime: [],
-	throughputPbc: ["throughputPbc", ...workItemLookupSources],
-	arrivalsPbc: ["pbcCharts", "arrivals", ...workItemLookupSources],
-	cycleTimePbc: ["pbcCharts", ...workItemLookupSources],
-	wipPbc: ["pbcCore", ...workItemLookupSources],
-	totalWorkItemAgePbc: ["pbcCore", ...workItemLookupSources],
-	featureSizePbc: [
-		"featureSizePbc",
-		"featureSizeData",
-		...workItemLookupSources,
-	],
+	throughputPbc: [],
+	arrivalsPbc: [],
+	cycleTimePbc: [],
+	wipPbc: [],
+	totalWorkItemAgePbc: [],
+	featureSizePbc: [],
 
 	// --- portfolio -------------------------------------------------------------------------
 	workDistribution: ["cycleTimeData", "inProgressItems"],
@@ -304,10 +276,9 @@ export function getFetchRequirementsForWidget(
 	return widgetFetchRequirements[widgetKey];
 }
 
-// A Feature's size process behaviour chart and its size estimate are configured on a Portfolio,
+// The size estimate of a Feature is configured on a Portfolio,
 // so a Team never has them to give, even where a widget it shares with a Portfolio would use them.
 const portfolioOnlyFetchKeys: ReadonlySet<MetricsFetchKey> = new Set([
-	"featureSizePbc",
 	"featureSizeEstimation",
 ]);
 

@@ -63,7 +63,6 @@ import { cellText } from "../../../tests/WorkItemsDialogTestKit";
 import type { AgeBandColumnDescriptor } from "../../../utils/charts/paceBands";
 import type { SleRiskColumnDescriptor } from "../../../utils/charts/sleRisk";
 import { formatLocalDate } from "../../../utils/date/localDate";
-import { fireAndForget } from "../../../utils/fireAndForget";
 import { type CategoryKey, getWidgetsForCategory } from "./categoryMetadata";
 import { ItemSizeWord } from "./ItemSizeWord";
 
@@ -101,26 +100,12 @@ vi.mock("../../../components/Common/Charts/CycleTimeScatterPlotChart", () => ({
 		cycleTimeDataPoints,
 		percentileValues,
 		serviceLevelExpectation,
-		namedCycleTimeDefinitions,
-		onFetchNamedCycleTimeData,
 	}: {
 		cycleTimeDataPoints: IWorkItem[];
 		percentileValues: IPercentileValue[];
 		serviceLevelExpectation: IPercentileValue | null;
-		namedCycleTimeDefinitions?: { id: number }[];
-		onFetchNamedCycleTimeData?: (definitionId: number) => Promise<IWorkItem[]>;
 	}) => (
 		<div data-testid="cycle-time-scatter-plot">
-			<button
-				type="button"
-				data-testid="scatter-fetch-named-data"
-				onClick={() => {
-					const first = namedCycleTimeDefinitions?.[0];
-					if (first) fireAndForget(onFetchNamedCycleTimeData?.(first.id));
-				}}
-			>
-				fetch named data
-			</button>
 			<div data-testid="cycle-time-data-points-count">
 				{cycleTimeDataPoints.length}
 			</div>
@@ -169,9 +154,6 @@ vi.mock("../../../components/Common/Charts/CycleTimePercentiles", () => ({
 		<div data-testid="cycle-time-percentiles">
 			<div data-testid="percentile-values-count">{percentileValues.length}</div>
 			<div data-testid="percentile-scope">{scopeDefinitionId ?? "default"}</div>
-			<div data-testid="percentile-defs">
-				{(namedCycleTimeDefinitions ?? []).map((d) => d.name).join(",")}
-			</div>
 			<button
 				type="button"
 				data-testid="percentile-select-named"
@@ -180,15 +162,6 @@ vi.mock("../../../components/Common/Charts/CycleTimePercentiles", () => ({
 				}
 			>
 				select named
-			</button>
-			<button
-				type="button"
-				data-testid="percentile-select-second-named"
-				onClick={() =>
-					onScopeChange?.(namedCycleTimeDefinitions?.[1]?.id ?? null)
-				}
-			>
-				select second named
 			</button>
 			<button
 				type="button"
@@ -652,9 +625,6 @@ vi.mock("./WidgetShell", () => ({
 			title: string;
 			items: IWorkItem[];
 			context?: WorkItemsDialogContextId;
-			cycleTimeScope?: number;
-			namedCycleTimeDefinitions?: { id: number; name: string }[];
-			sle?: number;
 			ageBandColumn?: AgeBandColumnDescriptor;
 			sleRiskColumn?: SleRiskColumnDescriptor;
 		};
@@ -706,24 +676,8 @@ vi.mock("./WidgetShell", () => ({
 					<span data-testid={`widget-view-data-context-${widgetKey}`}>
 						{viewData.context ?? ""}
 					</span>
-					<span data-testid={`widget-view-data-cycle-time-scope-${widgetKey}`}>
-						{viewData.namedCycleTimeDefinitions?.find(
-							(definition) => definition.id === viewData.cycleTimeScope,
-						)?.name ?? ""}
-					</span>
-					<span data-testid={`widget-view-data-sle-${widgetKey}`}>
-						{viewData.sle ?? "none"}
-					</span>
 					<span data-testid={`widget-view-data-age-band-header-${widgetKey}`}>
 						{viewData.ageBandColumn?.headerName ?? "none"}
-					</span>
-					<span data-testid={`widget-view-data-age-bands-${widgetKey}`}>
-						{(viewData.ageBandColumn
-							? viewData.items.map((item) =>
-									viewData.ageBandColumn?.bandFor(item),
-								)
-							: []
-						).join(",")}
 					</span>
 					<span data-testid={`widget-view-data-sle-risk-header-${widgetKey}`}>
 						{viewData.sleRiskColumn?.headerName ?? "none"}
@@ -1288,41 +1242,6 @@ describe("BaseMetricsView component", () => {
 		});
 	});
 
-	it("renders load balance matrix in flow-metrics with baseline-missing red RAG guidance", async () => {
-		localStorage.setItem(
-			`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-			"flow-metrics",
-		);
-
-		renderWithRouter(
-			<BaseMetricsView
-				entity={mockProject}
-				metricsService={mockMetricsService}
-				title="Features"
-				defaultDateRange={30}
-				doingStates={["To Do", "In Progress", "Review"]}
-			/>,
-		);
-
-		await waitFor(() => {
-			expect(
-				screen.getByTestId("widget-shell-loadBalanceMatrix"),
-			).toBeInTheDocument();
-			expect(
-				screen.getByTestId("load-balance-matrix-chart"),
-			).toBeInTheDocument();
-			expect(screen.getByTestId("load-balance-point-count")).toHaveTextContent(
-				"6",
-			);
-			expect(
-				screen.getByTestId("widget-rag-loadBalanceMatrix"),
-			).toHaveTextContent("red");
-			expect(
-				screen.getByTestId("widget-tip-loadBalanceMatrix"),
-			).toHaveTextContent("baseline");
-		});
-	});
-
 	it("renders load balance matrix for team owner in flow-metrics", async () => {
 		localStorage.setItem(
 			`lighthouse:metrics:team:${mockTeam.id}:category`,
@@ -1350,57 +1269,6 @@ describe("BaseMetricsView component", () => {
 			expect(
 				screen.getByTestId("widget-shell-loadBalanceMatrix"),
 			).toBeInTheDocument();
-		});
-	});
-
-	it("uses selected end date as load balance matrix today point", async () => {
-		localStorage.setItem(
-			`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-			"flow-metrics",
-		);
-
-		renderWithRouter(
-			<BaseMetricsView
-				entity={mockProject}
-				metricsService={mockMetricsService}
-				title="Features"
-				defaultDateRange={30}
-				doingStates={["To Do", "In Progress", "Review"]}
-			/>,
-		);
-
-		await waitFor(() => {
-			expect(screen.getByTestId("load-balance-today-date")).toBeInTheDocument();
-		});
-
-		fireEvent.click(screen.getByTestId("dashboard-date-range-toggle"));
-		const previousEnd = new Date(
-			screen.getByTestId("end-date").textContent ?? "",
-		);
-		const expectedEnd = new Date(previousEnd);
-		expectedEnd.setDate(expectedEnd.getDate() - 30);
-
-		// The service is asked for a calendar day, which it reads back as that day's local midnight.
-		const expectedEndDay = new Date(
-			expectedEnd.getFullYear(),
-			expectedEnd.getMonth(),
-			expectedEnd.getDate(),
-		);
-
-		fireEvent.click(screen.getByTestId("change-end-date"));
-
-		await waitFor(() => {
-			expect(screen.getByTestId("load-balance-today-date")).toHaveTextContent(
-				expectedEnd.toISOString(),
-			);
-			expect(mockMetricsService.getInProgressItems).toHaveBeenCalledWith(
-				mockProject.id,
-				expectedEndDay,
-			);
-			expect(mockMetricsService.getTotalWorkItemAge).toHaveBeenCalledWith(
-				mockProject.id,
-				expectedEndDay,
-			);
 		});
 	});
 
@@ -1622,7 +1490,7 @@ describe("BaseMetricsView component", () => {
 				expect.any(Error),
 			);
 			expect(consoleSpy).toHaveBeenCalledWith(
-				"Error fetching Cycle Time data:",
+				"Error fetching the closed items:",
 				expect.any(Error),
 			);
 			expect(consoleSpy).toHaveBeenCalledWith(
@@ -1692,8 +1560,8 @@ describe("BaseMetricsView component", () => {
 			{
 				...mockInProgressItems[0],
 				id: 12,
-				isBlocked: false,
-				isStale: true,
+				isBlocked: true,
+				isStale: false,
 			},
 			{
 				...mockInProgressItems[0],
@@ -1734,14 +1602,14 @@ describe("BaseMetricsView component", () => {
 		);
 
 		await waitFor(() => {
-			expect(screen.getByTestId("stale-overview-count")).toHaveTextContent("2");
+			expect(screen.getByTestId("stale-overview-count")).toHaveTextContent("1");
 		});
 
 		expect(
 			screen.getByTestId("widget-view-data-count-staleOverview"),
-		).toHaveTextContent("2");
+		).toHaveTextContent("1");
 		expect(screen.getByTestId("widget-rag-staleOverview")).toHaveTextContent(
-			"red",
+			"amber",
 		);
 	});
 
@@ -2024,68 +1892,6 @@ describe("BaseMetricsView component", () => {
 			).toHaveTextContent("red");
 			expect(screen.getByTestId("widget-rag-totalArrivals")).toHaveTextContent(
 				"red",
-			);
-		});
-	});
-
-	it("doesn't set serviceLevelExpectation when entity lacks SLE values", async () => {
-		const projectWithoutSLE = new Portfolio();
-		projectWithoutSLE.id = 5;
-		projectWithoutSLE.name = "Project without SLE";
-		projectWithoutSLE.lastUpdated = new Date();
-		projectWithoutSLE.serviceLevelExpectationProbability = 0;
-		projectWithoutSLE.serviceLevelExpectationRange = 0;
-
-		// cycleScatter is in flow-metrics category where SLE testid is visible
-		localStorage.setItem(
-			`lighthouse:metrics:portfolio:${projectWithoutSLE.id}:category`,
-			"flow-metrics",
-		);
-
-		renderWithRouter(
-			<BaseMetricsView
-				entity={projectWithoutSLE}
-				metricsService={mockMetricsService}
-				title="Features"
-				doingStates={["To Do", "In Progress", "Review"]}
-			/>,
-		);
-
-		// Wait for the component to render without SLE value
-		await waitFor(() => {
-			expect(screen.getByTestId("service-level-expectation")).toHaveTextContent(
-				"none",
-			);
-		});
-	});
-
-	it("doesn't set serviceLevelExpectation when entity has partial SLE values", async () => {
-		const projectWithPartialSLE = new Portfolio();
-		projectWithPartialSLE.id = 6;
-		projectWithPartialSLE.name = "Project with partial SLE";
-		projectWithPartialSLE.lastUpdated = new Date();
-		projectWithPartialSLE.serviceLevelExpectationProbability = 85;
-		projectWithPartialSLE.serviceLevelExpectationRange = 0;
-
-		// cycleScatter is in flow-metrics category where SLE testid is visible
-		localStorage.setItem(
-			`lighthouse:metrics:portfolio:${projectWithPartialSLE.id}:category`,
-			"flow-metrics",
-		);
-
-		renderWithRouter(
-			<BaseMetricsView
-				entity={projectWithPartialSLE}
-				metricsService={mockMetricsService}
-				title="Features"
-				doingStates={["To Do", "In Progress", "Review"]}
-			/>,
-		);
-
-		// Wait for the component to render without SLE value
-		await waitFor(() => {
-			expect(screen.getByTestId("service-level-expectation")).toHaveTextContent(
-				"none",
 			);
 		});
 	});
@@ -2733,558 +2539,6 @@ describe("BaseMetricsView component", () => {
 		});
 	});
 
-	describe("M3 RAG Footers — Flow Throughput and Cycle Widgets", () => {
-		beforeEach(() => {
-			// throughput/cycleScatter/stacked widgets are in flow-metrics category
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-				"flow-metrics",
-			);
-			// mockMetricsService lacks getFeaturesInProgress so ownerType is "portfolio" even for mockTeam
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockTeam.id}:category`,
-				"flow-metrics",
-			);
-		});
-
-		it("shows green RAG for cycle time percentiles when actual is below SLE", async () => {
-			// SLE = {85, 14}, percentiles has {85, 12} → (12-14)/14 = -14% → Green
-			// percentiles widget is in flow-overview category
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-				"flow-overview",
-			);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-header-percentiles"),
-				).toBeInTheDocument();
-				expect(screen.getByTestId("widget-rag-percentiles")).toHaveTextContent(
-					"green",
-				);
-			});
-		});
-
-		it("shows red RAG for cycle time percentiles when actual exceeds SLE by >15%", async () => {
-			// SLE = {85, 14}, create percentiles where 85th = 17 → (17-14)/14 = 21% → Red
-			// percentiles widget is in flow-overview category
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-				"flow-overview",
-			);
-
-			const svc = createMockMetricsService<IWorkItem>();
-			svc.getCycleTimePercentiles = vi.fn().mockResolvedValue([
-				{ percentile: 50, value: 9 },
-				{ percentile: 85, value: 17 },
-				{ percentile: 95, value: 20 },
-			]);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={svc}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(screen.getByTestId("widget-rag-percentiles")).toHaveTextContent(
-					"red",
-				);
-			});
-		});
-
-		it("shows green RAG for cycle time scatterplot when all items within SLE", async () => {
-			// SLE value = 14, cycleTimes = [9, 10] → 0% above → Green
-			// cycleScatter is in flow-metrics category
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-				"flow-metrics",
-			);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-header-cycleScatter"),
-				).toBeInTheDocument();
-				expect(screen.getByTestId("widget-rag-cycleScatter")).toHaveTextContent(
-					"green",
-				);
-			});
-		});
-	});
-
-	describe("Process Behaviour Charts", () => {
-		// PBC widgets are in the predictability category
-		beforeEach(() => {
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-				"predictability",
-			);
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockTeam.id}:category`,
-				"predictability",
-			);
-		});
-
-		const readyPbcData: ProcessBehaviourChartData = {
-			status: "Ready",
-			statusReason: "",
-			xAxisKind: "Date",
-			average: 5,
-			upperNaturalProcessLimit: 10,
-			lowerNaturalProcessLimit: 0,
-			baselineConfigured: true,
-			dataPoints: [
-				{
-					xValue: "2025-01-01",
-					yValue: 5,
-					specialCauses: ["None"],
-					workItemIds: [1, 2],
-				},
-				{
-					xValue: "2025-01-02",
-					yValue: 6,
-					specialCauses: ["None"],
-					workItemIds: [3],
-				},
-			],
-		};
-
-		const insufficientDataPbcData: ProcessBehaviourChartData = {
-			status: "InsufficientData",
-			statusReason: "Need at least 8 data points in baseline period",
-			xAxisKind: "Date",
-			average: 0,
-			upperNaturalProcessLimit: 0,
-			lowerNaturalProcessLimit: 0,
-			baselineConfigured: true,
-			dataPoints: [],
-		};
-
-		it("shows PBC widgets even when status is BaselineMissing", async () => {
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={mockMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			// PBC widgets should be present even with BaselineMissing status
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("process-behaviour-chart-Throughput"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Work In Progress"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Total Work Item Age"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Cycle Time"),
-				).toBeInTheDocument();
-			});
-
-			// Verify status is passed through
-			expect(screen.getByTestId("pbc-status-Throughput")).toHaveTextContent(
-				"BaselineMissing",
-			);
-		});
-
-		it("shows PBC widgets when baseline is configured and data is ready", async () => {
-			const pbcMetricsService = createMockMetricsService<IWorkItem>();
-			pbcMetricsService.getThroughputPbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-			pbcMetricsService.getWipPbc = vi.fn().mockResolvedValue(readyPbcData);
-			pbcMetricsService.getTotalWorkItemAgePbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-			pbcMetricsService.getCycleTimePbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={pbcMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("process-behaviour-chart-Throughput"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Work In Progress"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Total Work Item Age"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Cycle Time"),
-				).toBeInTheDocument();
-			});
-		});
-
-		it("shows PBC widgets with InsufficientData status (baseline is configured but not enough data)", async () => {
-			const pbcMetricsService = createMockMetricsService<IWorkItem>();
-			pbcMetricsService.getThroughputPbc = vi
-				.fn()
-				.mockResolvedValue(insufficientDataPbcData);
-			pbcMetricsService.getWipPbc = vi
-				.fn()
-				.mockResolvedValue(insufficientDataPbcData);
-			pbcMetricsService.getTotalWorkItemAgePbc = vi
-				.fn()
-				.mockResolvedValue(insufficientDataPbcData);
-			pbcMetricsService.getCycleTimePbc = vi
-				.fn()
-				.mockResolvedValue(insufficientDataPbcData);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={pbcMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("process-behaviour-chart-Throughput"),
-				).toBeInTheDocument();
-			});
-
-			// Verify status is passed through
-			expect(screen.getByTestId("pbc-status-Throughput")).toHaveTextContent(
-				"InsufficientData",
-			);
-		});
-
-		it("calls PBC service methods with correct parameters", async () => {
-			const pbcMetricsService = createMockMetricsService<IWorkItem>();
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={pbcMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(pbcMetricsService.getThroughputPbc).toHaveBeenCalledWith(
-					mockTeam.id,
-					expect.any(Date),
-					expect.any(Date),
-				);
-				expect(pbcMetricsService.getWipPbc).toHaveBeenCalledWith(
-					mockTeam.id,
-					expect.any(Date),
-					expect.any(Date),
-				);
-				expect(pbcMetricsService.getTotalWorkItemAgePbc).toHaveBeenCalledWith(
-					mockTeam.id,
-					expect.any(Date),
-					expect.any(Date),
-				);
-				expect(pbcMetricsService.getCycleTimePbc).toHaveBeenCalledWith(
-					mockTeam.id,
-					expect.any(Date),
-					expect.any(Date),
-				);
-			});
-		});
-
-		it("shows PBC widgets for Portfolio entity when baseline is configured", async () => {
-			const pbcMetricsService = createMockMetricsService<IFeature>();
-			delete (pbcMetricsService as unknown as Record<string, unknown>)
-				.getFeaturesInProgress;
-			pbcMetricsService.getThroughputPbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-			pbcMetricsService.getWipPbc = vi.fn().mockResolvedValue(readyPbcData);
-			pbcMetricsService.getTotalWorkItemAgePbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-			pbcMetricsService.getCycleTimePbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={pbcMetricsService}
-					title="Features"
-					defaultDateRange={90}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("process-behaviour-chart-Throughput"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Work In Progress"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Total Work Item Age"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Cycle Time"),
-				).toBeInTheDocument();
-			});
-		});
-
-		it("shows all PBC widgets regardless of status in mixed scenario", async () => {
-			const pbcMetricsService = createMockMetricsService<IWorkItem>();
-			pbcMetricsService.getThroughputPbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-			pbcMetricsService.getWipPbc = vi
-				.fn()
-				.mockResolvedValue(baselineMissingPbcData);
-			pbcMetricsService.getTotalWorkItemAgePbc = vi
-				.fn()
-				.mockResolvedValue(insufficientDataPbcData);
-			pbcMetricsService.getCycleTimePbc = vi
-				.fn()
-				.mockResolvedValue(baselineMissingPbcData);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={pbcMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				// All PBC widgets should be shown regardless of status
-				expect(
-					screen.getByTestId("process-behaviour-chart-Throughput"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Work In Progress"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Total Work Item Age"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Cycle Time"),
-				).toBeInTheDocument();
-			});
-
-			// Verify mixed statuses are passed through
-			expect(screen.getByTestId("pbc-status-Throughput")).toHaveTextContent(
-				"Ready",
-			);
-			expect(
-				screen.getByTestId("pbc-status-Work In Progress"),
-			).toHaveTextContent("BaselineMissing");
-			expect(
-				screen.getByTestId("pbc-status-Total Work Item Age"),
-			).toHaveTextContent("InsufficientData");
-		});
-
-		it("passes correct data to PBC chart components", async () => {
-			const pbcMetricsService = createMockMetricsService<IWorkItem>();
-			pbcMetricsService.getThroughputPbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-			pbcMetricsService.getWipPbc = vi.fn().mockResolvedValue(readyPbcData);
-			pbcMetricsService.getTotalWorkItemAgePbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-			pbcMetricsService.getCycleTimePbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={pbcMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(screen.getByTestId("pbc-status-Throughput")).toHaveTextContent(
-					"Ready",
-				);
-				expect(
-					screen.getByTestId("pbc-data-points-Throughput"),
-				).toHaveTextContent("2");
-			});
-		});
-
-		it("renders the Raw/Filtered toggle on the Throughput PBC only when the team has a forecast filter", async () => {
-			const conditions = [
-				{
-					fieldKey: "workitem.type" as const,
-					operator: "equals" as const,
-					value: "Bug",
-				},
-			];
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={mockMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-					hasForecastFilter={true}
-					forecastFilterConditions={conditions}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("pbc-filter-toggle-Throughput"),
-				).toBeInTheDocument();
-			});
-
-			expect(
-				screen.queryByTestId("pbc-filter-toggle-Work In Progress"),
-			).not.toBeInTheDocument();
-			expect(
-				screen.queryByTestId("pbc-filter-toggle-Cycle Time"),
-			).not.toBeInTheDocument();
-			expect(
-				screen.queryByTestId("pbc-filter-toggle-Total Work Item Age"),
-			).not.toBeInTheDocument();
-		});
-
-		it("refetches throughput PBC with view=filtered when the toggle flips to Filtered", async () => {
-			const user = userEvent.setup();
-			const conditions = [
-				{
-					fieldKey: "workitem.type" as const,
-					operator: "equals" as const,
-					value: "Bug",
-				},
-			];
-			const pbcMetricsService = createMockMetricsService<IWorkItem>();
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={pbcMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-					hasForecastFilter={true}
-					forecastFilterConditions={conditions}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(pbcMetricsService.getThroughputPbc).toHaveBeenCalledWith(
-					mockTeam.id,
-					expect.any(Date),
-					expect.any(Date),
-				);
-			});
-
-			(pbcMetricsService.getThroughputPbc as Mock).mockClear();
-
-			await user.click(screen.getByLabelText(/use filtered throughput/i));
-
-			await waitFor(() => {
-				expect(pbcMetricsService.getThroughputPbc).toHaveBeenCalledWith(
-					mockTeam.id,
-					expect.any(Date),
-					expect.any(Date),
-					"filtered",
-				);
-			});
-		});
-
-		it("asks for the raw throughput PBC once the toggle is switched back off", async () => {
-			const user = userEvent.setup();
-			const pbcMetricsService = createMockMetricsService<IWorkItem>();
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={pbcMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-					hasForecastFilter={true}
-					forecastFilterConditions={[
-						{
-							fieldKey: "workitem.type" as const,
-							operator: "equals" as const,
-							value: "Bug",
-						},
-					]}
-				/>,
-			);
-			const toggle = await screen.findByLabelText(/use filtered throughput/i);
-			await user.click(toggle);
-			await waitFor(() => {
-				expect(pbcMetricsService.getThroughputPbc).toHaveBeenCalledWith(
-					mockTeam.id,
-					expect.any(Date),
-					expect.any(Date),
-					"filtered",
-				);
-			});
-
-			await user.click(toggle);
-
-			await waitFor(() => {
-				expect(pbcMetricsService.getThroughputPbc).toHaveBeenLastCalledWith(
-					mockTeam.id,
-					expect.any(Date),
-					expect.any(Date),
-					"raw",
-				);
-			});
-		});
-	});
-
 	describe("M4 RAG Footers — Aging and Flow Stability Widgets", () => {
 		beforeEach(() => {
 			localStorage.setItem(
@@ -3320,35 +2574,6 @@ describe("BaseMetricsView component", () => {
 				expect(screen.getByTestId("widget-rag-aging")).toHaveTextContent(
 					"green",
 				);
-			});
-		});
-
-		it("shows red RAG for total age over time when it grew from the first to the last point", async () => {
-			(mockMetricsService.getTotalWorkItemAgePbc as Mock).mockResolvedValue({
-				dataPoints: [{ yValue: 50 }, { yValue: 50 }, { yValue: 70 }],
-
-				upperControlLimit: 100,
-				lowerControlLimit: 0,
-				average: 50,
-			});
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-header-totalWorkItemAgeOverTime"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("widget-rag-totalWorkItemAgeOverTime"),
-				).toHaveTextContent("red");
 			});
 		});
 	});
@@ -3449,6 +2674,43 @@ describe("BaseMetricsView component", () => {
 			});
 		});
 
+		it.each([
+			["green when every item is linked to a Feature", "F-1", "green"],
+			["red when one of four items is not", "", "red"],
+		])("rates work distribution %s", async (_when, lastParent, rating) => {
+			const linkedTo = (items: IWorkItem[], ...parents: string[]) =>
+				items.map((item, index) => ({
+					...item,
+					parentWorkItemReference: parents[index],
+				}));
+			const svc = createMockMetricsService<IWorkItem>();
+			svc.getCycleTimeData = vi
+				.fn()
+				.mockResolvedValue(linkedTo(mockCycleTimeData, "F-1", "F-1"));
+			svc.getInProgressItems = vi
+				.fn()
+				.mockResolvedValue(linkedTo(mockInProgressItems, "F-1", lastParent));
+
+			renderWithRouter(
+				<BaseMetricsView
+					entity={mockProject}
+					metricsService={svc}
+					title="Features"
+					doingStates={["In Progress"]}
+					featureWip={2}
+				/>,
+			);
+
+			await waitFor(() =>
+				expect(
+					screen.getByTestId("distribution-work-items-count"),
+				).toHaveTextContent("4"),
+			);
+			expect(
+				screen.getByTestId("widget-rag-workDistribution"),
+			).toHaveTextContent(rating);
+		});
+
 		it("shows green RAG for work distribution when zero items", async () => {
 			const svc = createMockMetricsService<IWorkItem>();
 			svc.getInProgressItems = vi.fn().mockResolvedValue([]);
@@ -3471,131 +2733,6 @@ describe("BaseMetricsView component", () => {
 				expect(
 					screen.getByTestId("widget-rag-workDistribution"),
 				).toHaveTextContent("green");
-			});
-		});
-	});
-
-	describe("M6 RAG Footers — PBC Widgets", () => {
-		beforeEach(() => {
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-				"predictability",
-			);
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockTeam.id}:category`,
-				"predictability",
-			);
-		});
-
-		const readyPbcWithLargeChange: ProcessBehaviourChartData = {
-			status: "Ready",
-			statusReason: "",
-			xAxisKind: "Date",
-			average: 5,
-			upperNaturalProcessLimit: 10,
-			lowerNaturalProcessLimit: 0,
-			baselineConfigured: true,
-			dataPoints: [
-				{
-					xValue: "2025-01-01",
-					yValue: 15,
-					specialCauses: ["LargeChange"],
-					workItemIds: [1],
-				},
-			],
-		};
-
-		const readyPbcGreen: ProcessBehaviourChartData = {
-			status: "Ready",
-			statusReason: "",
-			xAxisKind: "Date",
-			average: 5,
-			upperNaturalProcessLimit: 10,
-			lowerNaturalProcessLimit: 0,
-			baselineConfigured: true,
-			dataPoints: [
-				{
-					xValue: "2025-01-01",
-					yValue: 5,
-					specialCauses: ["None"],
-					workItemIds: [1],
-				},
-			],
-		};
-
-		it("shows red RAG for PBC when baseline missing", async () => {
-			// Default mocks have baselineMissingPbcData → Red
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={mockMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-header-throughputPbc"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("widget-rag-throughputPbc"),
-				).toHaveTextContent("red");
-			});
-		});
-
-		it("shows red RAG for PBC when LargeChange signal present", async () => {
-			const svc = createMockMetricsService<IWorkItem>();
-			svc.getThroughputPbc = vi.fn().mockResolvedValue(readyPbcWithLargeChange);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={svc}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-rag-throughputPbc"),
-				).toHaveTextContent("red");
-			});
-		});
-
-		it("shows green RAG for PBC when no special causes", async () => {
-			const svc = createMockMetricsService<IWorkItem>();
-			svc.getThroughputPbc = vi.fn().mockResolvedValue(readyPbcGreen);
-			svc.getWipPbc = vi.fn().mockResolvedValue(readyPbcGreen);
-			svc.getTotalWorkItemAgePbc = vi.fn().mockResolvedValue(readyPbcGreen);
-			svc.getCycleTimePbc = vi.fn().mockResolvedValue(readyPbcGreen);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={svc}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-rag-throughputPbc"),
-				).toHaveTextContent("green");
-				expect(screen.getByTestId("widget-rag-wipPbc")).toHaveTextContent(
-					"green",
-				);
-				expect(
-					screen.getByTestId("widget-rag-totalWorkItemAgePbc"),
-				).toHaveTextContent("green");
-				expect(screen.getByTestId("widget-rag-cycleTimePbc")).toHaveTextContent(
-					"green",
-				);
 			});
 		});
 	});
@@ -3655,79 +2792,7 @@ describe("BaseMetricsView component", () => {
 		});
 	});
 
-	describe("Work Item Age Percentiles widget chrome", () => {
-		// Regression: the workItemAgePercentiles widget shipped without any
-		// chrome wiring, so WidgetShell rendered no header bar (no info button,
-		// no view-data button). The info + view-data half of that guard is unchanged.
-		//
-		// RETARGETED by Story 5508 slice 04 (step 04-02), not weakened: the trailing pair of
-		// assertions used to pin "intentionally no status indicator and no trend", which was an
-		// accurate description of the gap this story exists to close (US-05 AC1-AC4). Leaving them
-		// would have made the suite defend the defect. They now assert the presence of the same two
-		// pieces of chrome — same surface, opposite expected answer.
-		it("wires info and view-data chrome, plus the status badge and trend added in slice 04", async () => {
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			// flow-overview default category includes workItemAgePercentiles
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-info-workItemAgePercentiles"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("widget-info-link-workItemAgePercentiles"),
-				).toHaveAttribute(
-					"href",
-					expect.stringContaining(
-						"flow-overview.html#work-item-age-percentiles",
-					),
-				);
-				expect(
-					screen.getByTestId("widget-view-data-workItemAgePercentiles"),
-				).toBeInTheDocument();
-			});
-
-			// Slice 04: the widget now carries a status and a previous-period trend like every
-			// other Flow Overview widget.
-			expect(
-				screen.getByTestId("widget-rag-workItemAgePercentiles"),
-			).toHaveTextContent(/red|amber|green/);
-			expect(
-				screen.getByTestId("widget-trend-workItemAgePercentiles"),
-			).toBeInTheDocument();
-		});
-	});
-
 	describe("View Data Shell Wiring", () => {
-		it("passes viewData to cycle time percentiles widget", async () => {
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			// flow-overview default category includes percentiles
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-view-data-percentiles"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("widget-view-data-count-percentiles"),
-				).toHaveTextContent("2");
-			});
-		});
-
 		it("passes viewData to wip overview widget with in-progress items", async () => {
 			renderWithRouter(
 				<BaseMetricsView
@@ -3745,33 +2810,6 @@ describe("BaseMetricsView component", () => {
 				).toBeInTheDocument();
 				expect(
 					screen.getByTestId("widget-view-data-count-wipOverview"),
-				).toHaveTextContent("2");
-			});
-		});
-
-		it("passes viewData to cycle time scatter plot widget", async () => {
-			// cycleScatter is in the flow-metrics category
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-				"flow-metrics",
-			);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-view-data-cycleScatter"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("widget-view-data-count-cycleScatter"),
 				).toHaveTextContent("2");
 			});
 		});
@@ -3819,50 +2857,6 @@ describe("BaseMetricsView component", () => {
 			parentWorkItemReference: "",
 			isBlocked: false,
 			...overrides,
-		});
-
-		const renderAgainstZenithLadders = () => {
-			// aging is in the flow-metrics category
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-				"flow-metrics",
-			);
-
-			const service = createMockMetricsService<IWorkItem>();
-			service.getInProgressItems = vi
-				.fn()
-				.mockResolvedValue([
-					zenithItem({ id: 388, state: "Review", workItemAge: 26 }),
-					zenithItem({ id: 389, state: "In Progress", workItemAge: 8 }),
-					zenithItem({ id: 390, state: "Analysis", workItemAge: 6 }),
-				]);
-			service.getAgeInStatePercentiles = vi
-				.fn()
-				.mockResolvedValue(zenithPerStatePercentiles);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={service}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={zenithDoingStates}
-				/>,
-			);
-		};
-
-		it("gives the aging widget a band column that names each item's pace against its own state", async () => {
-			renderAgainstZenithLadders();
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-view-data-age-band-header-aging"),
-				).toHaveTextContent("Work Item Age Band");
-			});
-
-			expect(
-				screen.getByTestId("widget-view-data-age-bands-aging"),
-			).toHaveTextContent("Above 95th,70th-85th,No history");
 		});
 
 		it("heads the band column with the team's own word for an age", async () => {
@@ -3930,23 +2924,6 @@ describe("BaseMetricsView component", () => {
 						.textContent,
 				).toBe("Item Age Band");
 			});
-		});
-
-		it("offers no band column to a widget whose items are not in flight", async () => {
-			renderAgainstZenithLadders();
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-view-data-cycleScatter"),
-				).toBeInTheDocument();
-			});
-
-			expect(
-				screen.getByTestId("widget-view-data-age-band-header-cycleScatter"),
-			).toHaveTextContent("none");
-			expect(
-				screen.getByTestId("widget-view-data-age-bands-cycleScatter"),
-			).toBeEmptyDOMElement();
 		});
 	});
 
@@ -4489,131 +3466,6 @@ describe("BaseMetricsView component", () => {
 			expect(cellText("daysContributed", "DRILL-1")).toBe("10.2");
 		});
 	});
-
-	describe("Work Item Age Percentiles in Portfolio scope", () => {
-		const portfolioWorkItemAgeValues: IPercentileValue[] = [
-			{ percentile: 50, value: 4 },
-			{ percentile: 85, value: 9 },
-			{ percentile: 95, value: 13 },
-		];
-
-		const makePortfolio = (id: number): Portfolio => {
-			const portfolio = new Portfolio();
-			portfolio.name = "Age Portfolio";
-			portfolio.id = id;
-			portfolio.lastUpdated = new Date();
-			portfolio.serviceLevelExpectationProbability = 85;
-			portfolio.serviceLevelExpectationRange = 14;
-			return portfolio;
-		};
-
-		it("renders the card over portfolio WIP and reuses the aging-chart selector with portfolio age values", async () => {
-			const portfolio = makePortfolio(420);
-			const portfolioService = {
-				...createMockMetricsService<IFeature>(),
-				getWorkItemAgePercentiles: vi
-					.fn()
-					.mockResolvedValue(portfolioWorkItemAgeValues),
-			};
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${portfolio.id}:category`,
-				"flow-overview",
-			);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={portfolio}
-					metricsService={portfolioService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(portfolioService.getWorkItemAgePercentiles).toHaveBeenCalledWith(
-					portfolio.id,
-					expect.any(Date),
-					expect.any(Date),
-				);
-			});
-
-			expect(
-				await screen.findByText("Work Item Age Percentiles"),
-			).toBeInTheDocument();
-			expect(screen.getByText("4 days")).toBeInTheDocument();
-			expect(screen.getByText("9 days")).toBeInTheDocument();
-			expect(screen.getByText("13 days")).toBeInTheDocument();
-
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${portfolio.id}:category`,
-				"flow-metrics",
-			);
-			renderWithRouter(
-				<BaseMetricsView
-					entity={portfolio}
-					metricsService={portfolioService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("aging-work-item-age-percentile-values-count"),
-				).toHaveTextContent("3");
-			});
-		});
-
-		it("shows the graceful empty card and no aging age values for an empty portfolio WIP", async () => {
-			const portfolio = makePortfolio(421);
-			const portfolioService = {
-				...createMockMetricsService<IFeature>(),
-				getInProgressItems: vi.fn().mockResolvedValue([]),
-				getWorkItemAgePercentiles: vi.fn().mockResolvedValue([]),
-			};
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${portfolio.id}:category`,
-				"flow-overview",
-			);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={portfolio}
-					metricsService={portfolioService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			expect(
-				await screen.findByText("Work Item Age Percentiles"),
-			).toBeInTheDocument();
-			expect(screen.getByText("No work in progress")).toBeInTheDocument();
-
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${portfolio.id}:category`,
-				"flow-metrics",
-			);
-			renderWithRouter(
-				<BaseMetricsView
-					entity={portfolio}
-					metricsService={portfolioService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("aging-work-item-age-percentile-values-count"),
-				).toHaveTextContent("0");
-			});
-		});
-	});
 	describe("Cycle Time Percentiles named scope (lifted state)", () => {
 		const namedDefinition = {
 			id: 10,
@@ -4656,302 +3508,6 @@ describe("BaseMetricsView component", () => {
 			return { service, team };
 		}
 
-		const namedItems: IWorkItem[] = [
-			{
-				...mockCycleTimeData[0],
-				id: 101,
-				cycleTime: 9,
-				namedCycleTimes: [
-					{
-						definitionId: namedDefinition.id,
-						days: 4,
-						endDate: new Date(2026, 0, 1),
-					},
-				],
-			},
-			{
-				...mockCycleTimeData[1],
-				id: 102,
-				cycleTime: 10,
-				namedCycleTimes: [
-					{
-						definitionId: namedDefinition.id,
-						days: 7,
-						endDate: new Date(2026, 0, 1),
-					},
-				],
-			},
-			{
-				...mockCycleTimeData[0],
-				id: 103,
-				cycleTime: 11,
-				namedCycleTimes: [
-					{ definitionId: 999, days: 3, endDate: new Date(2026, 0, 1) },
-				],
-			},
-		];
-
-		function renderWithNamedItems() {
-			const service = {
-				...createMockMetricsService<IWorkItem>(),
-				getFeaturesInProgress: vi
-					.fn()
-					.mockResolvedValue({ items: [], hiddenCount: 0 }),
-				getCycleTimeData: vi.fn().mockResolvedValue(namedItems),
-			};
-			const team = new Team();
-			team.name = "Phoenix";
-			team.id = 7;
-			team.featureWip = 3;
-			team.lastUpdated = new Date();
-			team.serviceLevelExpectationProbability = 80;
-			team.serviceLevelExpectationRange = 10;
-
-			localStorage.setItem(
-				`lighthouse:metrics:team:${team.id}:category`,
-				"flow-overview",
-			);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={team}
-					metricsService={service}
-					title="Work Items"
-					doingStates={["To Do", "In Progress", "Review"]}
-					cycleTimeDefinitions={[namedDefinition]}
-				/>,
-			);
-
-			return { service, team };
-		}
-
-		it("the scatterplot fetches a named Cycle Time's own Work Items for this owner and date range", async () => {
-			const service = {
-				...createMockMetricsService<IWorkItem>(),
-				getFeaturesInProgress: vi
-					.fn()
-					.mockResolvedValue({ items: [], hiddenCount: 0 }),
-				getCycleTimeData: vi.fn().mockResolvedValue(namedItems),
-			};
-			const team = new Team();
-			team.id = 7;
-			team.lastUpdated = new Date();
-			localStorage.setItem(
-				`lighthouse:metrics:team:${team.id}:category`,
-				"flow-metrics",
-			);
-			renderWithRouter(
-				<BaseMetricsView
-					entity={team}
-					metricsService={service}
-					title="Work Items"
-					doingStates={["To Do", "In Progress", "Review"]}
-					cycleTimeDefinitions={[namedDefinition]}
-				/>,
-			);
-			await userEvent.click(
-				await screen.findByTestId("scatter-fetch-named-data"),
-			);
-
-			await waitFor(() =>
-				expect(service.getCycleTimeData).toHaveBeenLastCalledWith(
-					7,
-					expect.any(Date),
-					expect.any(Date),
-					namedDefinition.id,
-				),
-			);
-		});
-
-		it("View Data Default selection: the closed items list reads the default cycle time for all closed items", async () => {
-			renderWithNamedItems();
-
-			await screen.findByTestId("cycle-time-percentiles");
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-view-data-context-percentiles"),
-				).toHaveTextContent("closedItems");
-			});
-			expect(
-				screen.getByTestId("widget-view-data-cycle-time-scope-percentiles"),
-			).toBeEmptyDOMElement();
-			expect(
-				screen.getByTestId("widget-view-data-count-percentiles"),
-			).toHaveTextContent("3");
-			expect(
-				screen.getByTestId("widget-view-data-sle-percentiles"),
-			).not.toHaveTextContent("none");
-		});
-
-		it("View Data Named selection: the Cycle Time column reads the selected named cycle time", async () => {
-			renderWithNamedItems();
-
-			await screen.findByTestId("percentile-select-named");
-			await userEvent.click(screen.getByTestId("percentile-select-named"));
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-view-data-cycle-time-scope-percentiles"),
-				).toHaveTextContent("Concept to Cash");
-			});
-			expect(
-				screen.getByTestId("widget-view-data-context-percentiles"),
-			).toHaveTextContent("closedItems");
-		});
-
-		it("View Data Named selection: no SLE line is drawn in the dialog", async () => {
-			renderWithNamedItems();
-
-			await screen.findByTestId("percentile-select-named");
-			await userEvent.click(screen.getByTestId("percentile-select-named"));
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-view-data-cycle-time-scope-percentiles"),
-				).toHaveTextContent("Concept to Cash");
-			});
-			expect(
-				screen.getByTestId("widget-view-data-sle-percentiles"),
-			).toHaveTextContent("none");
-		});
-
-		it("threads the named definitions into the widget and keeps the default RAG SLE-anchored", async () => {
-			renderPercentilesWidget();
-
-			await screen.findByTestId("cycle-time-percentiles");
-			await waitFor(() => {
-				expect(screen.getByTestId("percentile-defs")).toHaveTextContent(
-					"Concept to Cash",
-				);
-			});
-
-			expect(screen.getByTestId("percentile-scope")).toHaveTextContent(
-				"default",
-			);
-			expect(
-				screen.getByTestId("widget-rag-percentiles"),
-			).not.toHaveTextContent("none");
-		});
-
-		it("fetches percentiles with the definition id and neutralizes the RAG footer on a named selection", async () => {
-			const { service, team } = renderPercentilesWidget();
-
-			await screen.findByTestId("percentile-select-named");
-			(service.getCycleTimePercentiles as Mock).mockClear();
-
-			await userEvent.click(screen.getByTestId("percentile-select-named"));
-
-			await waitFor(() => {
-				expect(service.getCycleTimePercentiles).toHaveBeenCalledWith(
-					team.id,
-					expect.any(Date),
-					expect.any(Date),
-					namedDefinition.id,
-				);
-			});
-
-			await waitFor(() => {
-				expect(screen.getByTestId("widget-rag-percentiles")).toHaveTextContent(
-					"none",
-				);
-				expect(screen.getByTestId("widget-tip-percentiles")).toHaveTextContent(
-					"Named Cycle Times have no SLE target",
-				);
-			});
-		});
-
-		it("restores the SLE-anchored RAG footer when the selection returns to Default", async () => {
-			renderPercentilesWidget();
-
-			await screen.findByTestId("percentile-select-named");
-			await userEvent.click(screen.getByTestId("percentile-select-named"));
-			await waitFor(() => {
-				expect(screen.getByTestId("widget-rag-percentiles")).toHaveTextContent(
-					"none",
-				);
-			});
-
-			await userEvent.click(screen.getByTestId("percentile-select-default"));
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-rag-percentiles"),
-				).not.toHaveTextContent("none");
-			});
-			expect(screen.getByTestId("percentile-scope")).toHaveTextContent(
-				"default",
-			);
-		});
-
-		it("keeps the Default trend info fetch free of a definition id", async () => {
-			const { service } = renderPercentilesWidget();
-
-			await screen.findByTestId("cycle-time-percentiles");
-
-			await waitFor(() => {
-				expect(service.getCycleTimePercentilesInfo).toHaveBeenCalledWith(
-					expect.any(Number),
-					expect.any(Date),
-					expect.any(Date),
-				);
-			});
-			expect(service.getCycleTimePercentilesInfo).not.toHaveBeenCalledWith(
-				expect.any(Number),
-				expect.any(Date),
-				expect.any(Date),
-				expect.anything(),
-			);
-		});
-
-		it("routes the trend footer through the named definition on selection", async () => {
-			const { service, team } = renderPercentilesWidget();
-
-			await screen.findByTestId("percentile-select-named");
-			(service.getCycleTimePercentilesInfo as Mock).mockResolvedValue({
-				percentiles: [],
-				comparison: { direction: "up", metricLabel: "Named Cycle Time Trend" },
-			});
-
-			await userEvent.click(screen.getByTestId("percentile-select-named"));
-
-			await waitFor(() => {
-				expect(service.getCycleTimePercentilesInfo).toHaveBeenCalledWith(
-					team.id,
-					expect.any(Date),
-					expect.any(Date),
-					namedDefinition.id,
-				);
-			});
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-trend-label-percentiles"),
-				).toHaveTextContent("Named Cycle Time Trend");
-			});
-		});
-
-		// Mutation-testing regressions: the lifted selection's plumbing was unpinned -
-		// the named values could go unapplied, survive a return to Default, or resolve
-		// against the wrong definition, all without a failing test.
-		it("shows the named percentile values once they arrive", async () => {
-			const { service } = renderPercentilesWidget();
-
-			await screen.findByTestId("percentile-select-named");
-			(service.getCycleTimePercentiles as Mock).mockResolvedValue([
-				{ percentile: 85, value: 42 },
-			]);
-
-			await userEvent.click(screen.getByTestId("percentile-select-named"));
-
-			// The Default fetch supplies 3 values; the named one supplies 1. Never
-			// applying the response would leave the Default 3 on screen.
-			await waitFor(() => {
-				expect(screen.getByTestId("percentile-values-count")).toHaveTextContent(
-					"1",
-				);
-			});
-		});
-
 		it("clears the named values when the selection returns to Default", async () => {
 			const { service } = renderPercentilesWidget();
 
@@ -4978,141 +3534,6 @@ describe("BaseMetricsView component", () => {
 			});
 			expect(screen.getByTestId("percentile-scope")).toHaveTextContent(
 				"default",
-			);
-		});
-
-		it("resolves View Data against the selected definition, not the first one", async () => {
-			const secondDefinition = {
-				id: 20,
-				name: "Commit to Deploy",
-				startState: "Planned",
-				endState: "Done",
-				isValid: true,
-			};
-			const items: IWorkItem[] = [
-				{
-					...mockCycleTimeData[0],
-					id: 201,
-					cycleTime: 9,
-					namedCycleTimes: [
-						{
-							definitionId: namedDefinition.id,
-							days: 4,
-							endDate: new Date(2026, 0, 1),
-						},
-						{
-							definitionId: secondDefinition.id,
-							days: 8,
-							endDate: new Date(2026, 0, 1),
-						},
-					],
-				},
-			];
-			const service = {
-				...createMockMetricsService<IWorkItem>(),
-				getFeaturesInProgress: vi
-					.fn()
-					.mockResolvedValue({ items: [], hiddenCount: 0 }),
-				getCycleTimeData: vi.fn().mockResolvedValue(items),
-			};
-			const team = new Team();
-			team.name = "Phoenix";
-			team.id = 7;
-			team.featureWip = 3;
-			team.lastUpdated = new Date();
-			localStorage.setItem(
-				`lighthouse:metrics:team:${team.id}:category`,
-				"flow-overview",
-			);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={team}
-					metricsService={service}
-					title="Work Items"
-					doingStates={["To Do", "In Progress", "Review"]}
-					cycleTimeDefinitions={[namedDefinition, secondDefinition]}
-				/>,
-			);
-
-			await screen.findByTestId("percentile-select-second-named");
-			await userEvent.click(
-				screen.getByTestId("percentile-select-second-named"),
-			);
-
-			// Passing anything other than the selected id would have the column read "Concept to Cash".
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-view-data-cycle-time-scope-percentiles"),
-				).toHaveTextContent("Commit to Deploy");
-			});
-			expect(
-				screen.getByTestId("widget-view-data-count-percentiles"),
-			).toHaveTextContent("1");
-		});
-
-		// Adversarial-review regressions: under a named selection the widget must never
-		// present Default data as if it were the named window's.
-		it("falls back to Default rather than showing Default numbers under a named selection when the fetch fails", async () => {
-			const { service } = renderPercentilesWidget();
-
-			await screen.findByTestId("percentile-select-named");
-			(service.getCycleTimePercentiles as Mock).mockRejectedValue(
-				new Error("backend down"),
-			);
-
-			await userEvent.click(screen.getByTestId("percentile-select-named"));
-
-			// The selector snaps back to Default, so the numbers on screen and the
-			// scope label agree. Leaving the scope named would show default-window
-			// percentiles under a named heading.
-			await waitFor(() => {
-				expect(screen.getByTestId("percentile-scope")).toHaveTextContent(
-					"default",
-				);
-			});
-			expect(
-				screen.getByTestId("widget-rag-percentiles"),
-			).not.toHaveTextContent("none");
-		});
-
-		it("ignores a stale named response that resolves after a newer selection", async () => {
-			const { service } = renderPercentilesWidget();
-
-			await screen.findByTestId("percentile-select-named");
-
-			let resolveStale: ((value: IPercentileValue[]) => void) | undefined;
-			(service.getCycleTimePercentiles as Mock).mockReturnValueOnce(
-				new Promise<IPercentileValue[]>((resolve) => {
-					resolveStale = resolve;
-				}),
-			);
-
-			await userEvent.click(screen.getByTestId("percentile-select-named"));
-			await userEvent.click(screen.getByTestId("percentile-select-default"));
-
-			await waitFor(() => {
-				expect(screen.getByTestId("percentile-scope")).toHaveTextContent(
-					"default",
-				);
-			});
-
-			// The in-flight named request now lands. It belongs to a superseded
-			// generation, so it must not repopulate the scoped values.
-			resolveStale?.([{ percentile: 85, value: 99 }]);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-rag-percentiles"),
-				).not.toHaveTextContent("none");
-			});
-			expect(screen.getByTestId("percentile-scope")).toHaveTextContent(
-				"default",
-			);
-			// The Default fetch supplies 3 percentiles; the stale named response holds
-			// exactly 1, so a leak would show up here as a count of 1.
-			expect(screen.getByTestId("percentile-values-count")).toHaveTextContent(
-				"3",
 			);
 		});
 	});
@@ -5142,128 +3563,6 @@ describe("BaseMetricsView component", () => {
 			expect(
 				await screen.findByTestId("widget-view-data-count-totalArrivals"),
 			).toHaveTextContent("10");
-		});
-	});
-
-	/**
-	 * The widget-level half: the rule itself is pinned in the ragRules family test files; here we pin
-	 * that it is REGISTERED, that the trend policy flipped from "none" to "previous-period", and
-	 * that both render through the EXISTING WidgetShell chrome rather than a new component.
-	 */
-	describe("Work Item Age Percentiles status and trend (Story 5508 slice 04)", () => {
-		beforeEach(() => {
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-				"flow-overview",
-			);
-		});
-
-		it("renders a RAG status chip on the widget (AC1-AC3)", async () => {
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-header-workItemAgePercentiles"),
-				).toBeInTheDocument();
-			});
-
-			expect(
-				screen.getByTestId("widget-rag-workItemAgePercentiles"),
-			).toHaveTextContent(/red|amber|green/);
-		});
-
-		it("carries a non-empty tip so colour is never the only signal (AC5, CI3)", async () => {
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-tip-workItemAgePercentiles").textContent,
-				).not.toBe("");
-			});
-		});
-
-		it("renders a previous-period trend through the existing WidgetShell chrome (AC4)", async () => {
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-trend-workItemAgePercentiles"),
-				).toBeInTheDocument();
-			});
-
-			expect(
-				screen.getByTestId("widget-trend-direction-workItemAgePercentiles"),
-			).toHaveTextContent(/up|down|flat/);
-		});
-
-		/**
-		 * The empty-population case at the RENDERED widget.
-		 *
-		 * RE-AUTHORED 2026-07-19 (step 04-02), not freelanced: the product owner replaced D6's whole
-		 * band structure after the D6 validation gate fired on real data. See "D6 gate RESULT and
-		 * D6-REVISED" in docs/feature/widget-loose-ends/feature-delta.md — consequence 3 supersedes
-		 * US-05 AC3b and makes an empty population GREEN, on the grounds that nothing in progress is
-		 * not a bad state and the WIP RAG already says it. The original assertion here ("no Act chip
-		 * at all") encodes the withdrawn AC3b and would now pin the wrong behaviour.
-		 *
-		 * What still needs pinning is why this test exists at all: the mapping from rule result to
-		 * chip lives in this view, not in the rule, so the false "define an SLE" instruction could
-		 * reappear at the only layer the user reads while the ragRules family tests stayed green. Empty and
-		 * unconfigured remain distinguishable — they are just distinguished by COLOUR now (green vs
-		 * red) rather than by presence, and the define-an-SLE tip stays exclusive to unconfigured.
-		 */
-		it("reads green, and never the define-an-SLE tip, when nothing is in progress (D6-REVISED)", async () => {
-			const emptyWipService = {
-				...mockMetricsService,
-				getInProgressItems: vi.fn().mockResolvedValue([]),
-			};
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={emptyWipService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-header-workItemAgePercentiles"),
-				).toBeInTheDocument();
-			});
-
-			expect(
-				screen.getByTestId("widget-rag-workItemAgePercentiles"),
-			).toHaveTextContent("green");
-			expect(
-				screen.getByTestId("widget-tip-workItemAgePercentiles").textContent,
-			).not.toMatch(/service level expectation|SLE/i);
 		});
 	});
 
@@ -5672,14 +3971,32 @@ describe("BaseMetricsView component", () => {
 			return service;
 		};
 
+		/** A chart without a point, so that each process behaviour chart has something to show. */
+		const emptyBehaviourChart = () =>
+			vi.fn().mockResolvedValue({
+				status: "READY",
+				statusReason: "",
+				xAxisKind: "DATE",
+				average: 0,
+				upperNaturalProcessLimit: 0,
+				lowerNaturalProcessLimit: 0,
+				baselineConfigured: true,
+				points: [],
+				items: [],
+			});
+
 		const createTeamService = () => ({
 			...createMockMetricsService<IWorkItem>(),
+			getProcessBehaviour: emptyBehaviourChart(),
 			getFeaturesInProgress: vi
 				.fn()
 				.mockResolvedValue({ items: [], hiddenCount: 0 }),
 		});
 
-		const createPortfolioService = () => createMockMetricsService<IFeature>();
+		const createPortfolioService = () => ({
+			...createMockMetricsService<IFeature>(),
+			getProcessBehaviour: emptyBehaviourChart(),
+		});
 
 		const presetCategory = (
 			ownerType: "team" | "portfolio",
@@ -5742,9 +4059,7 @@ describe("BaseMetricsView component", () => {
 		const renderedWidgetViewData = () =>
 			testIdSuffixes("widget-view-data-").filter(
 				(suffix) =>
-					!/^(title|count|names|context|cycle-time-scope|sle|age-band-header|age-bands)-/.test(
-						suffix,
-					),
+					!/^(title|count|names|context|sle|age-band-header)-/.test(suffix),
 			);
 
 		/** The factory hands the mock back behind its interface type, which hides the
@@ -5827,12 +4142,6 @@ describe("BaseMetricsView component", () => {
 			svc: Record<string, Mock>,
 			blackout: BlackoutMock,
 		): Record<string, unknown> => ({
-			"WIP PBC": svc.getWipPbc,
-			"total work item age PBC": svc.getTotalWorkItemAgePbc,
-			"throughput PBC": svc.getThroughputPbc,
-			"cycle time PBC": svc.getCycleTimePbc,
-			"arrivals PBC": svc.getArrivalsPbc,
-			"feature size PBC": svc.getFeatureSizePbc,
 			"age-in-state percentiles": svc.getAgeInStatePercentiles,
 			"cumulative state time": svc.getCumulativeStateTimeForTeam,
 			"WIP over time": svc.getWorkInProgressOverTime,
@@ -5844,18 +4153,7 @@ describe("BaseMetricsView component", () => {
 		const predictabilityFetches = (
 			svc: Record<string, Mock>,
 		): Record<string, unknown> => ({
-			"WIP PBC": svc.getWipPbc,
-			"total work item age PBC": svc.getTotalWorkItemAgePbc,
-			"throughput PBC": svc.getThroughputPbc,
-			"cycle time PBC": svc.getCycleTimePbc,
-			"arrivals PBC": svc.getArrivalsPbc,
 			"predictability score": svc.getMultiItemForecastPredictabilityScore,
-			// the PBC drill-through names come from the shared work-item lookup
-			"WIP over time": svc.getWorkInProgressOverTime,
-			throughput: svc.getThroughput,
-			arrivals: svc.getArrivals,
-			"in-progress items": svc.getInProgressItems,
-			"cycle time data": svc.getCycleTimeData,
 		});
 
 		const mountFlowOverview = async (ownerType: "team" | "portfolio") => {

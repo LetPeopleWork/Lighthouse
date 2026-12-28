@@ -13,7 +13,12 @@ import type { IMetricsService } from "../../../services/Api/MetricsService";
 import type { ITerminologyService } from "../../../services/Api/TerminologyService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
-import WithinSleOverTimeWidget from "./WithinSleOverTimeWidget";
+import { WithinSleOverTimeOnService as WithinSleOverTimeWidget } from "../../../tests/overTimeWidgetsOnService";
+
+vi.mock(
+	"../../../services/Api/askGraphQl",
+	() => import("../../../tests/flowMetricsFromService"),
+);
 
 vi.mock("../../../services/UsageData/usageDataReporter", () => ({
 	useUsageDataReporter: () => vi.fn(),

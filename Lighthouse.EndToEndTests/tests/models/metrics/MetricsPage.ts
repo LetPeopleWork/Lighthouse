@@ -306,8 +306,10 @@ export class CycleTimePercentilesWidget {
 		const responsePromise = isNamedSelection
 			? this.page.waitForResponse(
 					(response) =>
-						response.url().includes("/metrics/cycleTimePercentiles?") &&
-						response.url().includes("definitionId="),
+						Boolean(
+							variablesAskedWith(response.request(), "CycleTimePercentiles")
+								?.definitionId,
+						),
 					{ timeout: 15000 },
 				)
 			: null;
@@ -419,7 +421,21 @@ export class WorkItemAgePercentilesCard {
 	}
 }
 
-const METRICS_ROUND_ENDPOINT = "/metrics/workItemAgePercentiles?";
+/**
+ * What a request asked a GraphQL question about, or null when it asked something else. Every
+ * question is posted to the same address, so only its name and variables tell them apart.
+ */
+function variablesAskedWith(
+	request: Request,
+	question: string,
+): Record<string, unknown> | null {
+	if (!request.url().endsWith("/api/graphql")) {
+		return null;
+	}
+
+	const asked = request.postDataJSON();
+	return asked?.operationName === question ? asked.variables : null;
+}
 
 /**
  * Waits until every chart on the open category shows the selected window. Counting the frames
@@ -463,38 +479,65 @@ export class MetricsDateRange {
 		);
 	}
 
+	/** Waits for the answer to a question about a window, told by the first or the last day it asks for. */
+	private waitForAnswer(
+		question: string,
+		variable: "from" | "day",
+		day: string,
+	): Promise<Response> {
+		return this.page.waitForResponse(
+			(response) =>
+				variablesAskedWith(response.request(), question)?.[variable] === day,
+			{ timeout: 30_000 },
+		);
+	}
+
 	/**
 	 * Applies the range and waits for the Work Item Age percentile fetch that the
-	 * new window triggers, matching on the endDate actually sent. Waiting on the
+	 * new window triggers, matching on the day actually asked for. Waiting on the
 	 * request rather than on the rendered card is what makes the assertion that
 	 * follows meaningful: it proves the app asked the backend to anchor at the
 	 * selected day, so a card that then renders values cannot be showing a
 	 * left-over response for the default (today-anchored) window.
 	 */
 	async apply(startDate: Date, endDate: Date): Promise<void> {
-		await this.applyAndWaitFor(startDate, endDate, METRICS_ROUND_ENDPOINT);
+		await this.openRange(
+			startDate,
+			endDate,
+			this.waitForAnswer(
+				"WorkItemAgePercentiles",
+				"day",
+				formatLocalDate(endDate),
+			),
+		);
 	}
 
 	/**
-	 * Same as {@link apply}, but waits on a caller-chosen endpoint. `apply` keys off
-	 * the Work Item Age percentile fetch, which only fires on the Flow Overview
-	 * category — a widget on another category needs its own request to wait for, or
-	 * the wait would time out on a range that was in fact applied correctly.
+	 * Same as {@link apply}, but waits on a caller-chosen REST endpoint. `apply` keys off
+	 * the Work Item Age percentile fetch, which not every category asks for — a widget on
+	 * another category needs its own request to wait for, or the wait would time out on a
+	 * range that was in fact applied correctly.
 	 */
-	async applyAndWaitFor(
+	async applyAndWaitFor(startDate: Date, endDate: Date): Promise<void> {
+		await this.openRange(
+			startDate,
+			endDate,
+			this.waitForAnswer(
+				"PercentilesOverTime",
+				"from",
+				formatLocalDate(startDate),
+			),
+		);
+	}
+
+	private async openRange(
 		startDate: Date,
 		endDate: Date,
-		endpointFragment: string,
+		requested: Promise<Response>,
 	): Promise<void> {
-		const endParam = formatLocalDate(endDate);
 		const url = new URL(this.page.url());
 		url.searchParams.set("startDate", formatLocalDate(startDate));
-		url.searchParams.set("endDate", endParam);
-
-		const requested = this.waitForMetricsRound(
-			endpointFragment,
-			`endDate=${endParam}`,
-		);
+		url.searchParams.set("endDate", formatLocalDate(endDate));
 
 		await this.page.goto(url.toString());
 		await requested;
@@ -543,9 +586,10 @@ export class MetricsDateRange {
 	 * satisfied by the window that was already showing.
 	 */
 	async selectPreset(label: string, expectedStart: Date): Promise<void> {
-		const requested = this.waitForMetricsRound(
-			METRICS_ROUND_ENDPOINT,
-			`startDate=${formatLocalDate(expectedStart)}`,
+		const requested = this.waitForAnswer(
+			"CycleTimePercentiles",
+			"from",
+			formatLocalDate(expectedStart),
 		);
 
 		await this.open();
@@ -620,8 +664,8 @@ export class MetricsDateRange {
 	}
 
 	/**
-	 * Runs a burst of window clicks while listening to one metrics endpoint, and returns
-	 * the day each of its calls asked the window to end on. What a caller reads off that
+	 * Runs a burst of window clicks while listening for the Work Item Age percentiles, and
+	 * returns the day each question about them asked for, which is the window's last day. What a caller reads off that
 	 * list is which windows were fetched at all: only the one the burst settled on, or
 	 * also the ones it passed through on the way.
 	 *
@@ -638,25 +682,20 @@ export class MetricsDateRange {
 	async recordFetchedWindowsDuring(
 		burst: () => Promise<void>,
 		settledEnd: Date,
-		endpointFragment = METRICS_ROUND_ENDPOINT,
 	): Promise<string[]> {
-		const settledParam = formatLocalDate(settledEnd);
 		const fetchedWindows: string[] = [];
 
 		const record = (request: Request) => {
-			if (!request.url().includes(endpointFragment)) {
-				return;
-			}
-
-			const endDate = new URL(request.url()).searchParams.get("endDate");
-			if (endDate !== null) {
-				fetchedWindows.push(endDate);
+			const asked = variablesAskedWith(request, "WorkItemAgePercentiles");
+			if (asked) {
+				fetchedWindows.push(String(asked.day));
 			}
 		};
 
-		const settled = this.waitForMetricsRound(
-			endpointFragment,
-			`endDate=${settledParam}`,
+		const settled = this.waitForAnswer(
+			"WorkItemAgePercentiles",
+			"day",
+			formatLocalDate(settledEnd),
 		);
 
 		this.page.on("request", record);

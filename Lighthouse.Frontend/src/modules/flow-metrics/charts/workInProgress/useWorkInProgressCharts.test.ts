@@ -44,6 +44,11 @@ const itemsNow = [
 	{ ...item(1), workItemAge: 3, isStale: true },
 	{ ...item(2), workItemAge: 5, isStale: false },
 ];
+const cycleTimes = [{ percentile: 85, value: 12 }];
+const paces = [
+	{ state: "Review", percentiles: [{ percentile: 50, value: 2 }] },
+];
+const ages = [{ percentile: 85, value: 4 }];
 const lastDay = new Date(2026, 0, 10);
 
 const idsListed = (items: readonly { id: number }[] | undefined) =>
@@ -70,6 +75,9 @@ beforeEach(() => {
 		getTotalWorkItemAgeInfo: async () => ({
 			comparison: { direction: "down", metricLabel: "Total Age" },
 		}),
+		getCycleTimePercentiles: async () => cycleTimes,
+		getAgeInStatePercentiles: async () => paces,
+		getWorkItemAgePercentiles: async () => ages,
 	});
 });
 
@@ -95,21 +103,6 @@ describe("The charts of work in progress over a range", () => {
 			expect(idsListed(result.current.viewData?.items)).toEqual([1, 2, 3]);
 		},
 	);
-
-	it("rates the total age by the ends the tab gives it", async () => {
-		const result = await open(() =>
-			useTotalAgeOverTimeChart(leafUnit, january, {
-				totalAgeStart: 1,
-				totalAgeEnd: 50,
-			}),
-		);
-		const unrated = await open(() =>
-			useTotalAgeOverTimeChart(leafUnit, january),
-		);
-
-		expect(result.current.header?.ragStatus).toBe("red");
-		expect(unrated.current.header?.ragStatus).not.toBe("red");
-	});
 
 	it("draws the flow diagram from where the range began, and lists what is still open and what finished", async () => {
 		const result = await open(() => useFlowDiagram(leafUnit, january));
@@ -314,25 +307,32 @@ describe("What a chart says from what it has", () => {
 		expect(result.current.header).toBeUndefined();
 	});
 
-	it("draws the aging chart of a place without the tab's lines with none and no rating, and with the unit's expectation", async () => {
+	it("draws the aging chart with its own lines and the unit's expectation, and rates it only where the tab says what counts as blocked", async () => {
 		const sle = { percentile: 85, value: 14 };
 
 		const result = await open(() =>
-			useAgingChart({ ...leafUnit, sle }, january),
+			useAgingChart({ ...leafUnit, sle, doingStates: ["Review"] }, january),
 		);
 
 		expect(result.current.body).toMatchObject({
 			props: {
 				sleRiskValues: [],
-				percentileValues: [],
-				perStatePercentileValues: [],
-				workItemAgePercentileValues: [],
-				doingStates: [],
+				percentileValues: cycleTimes,
+				perStatePercentileValues: paces,
+				workItemAgePercentileValues: ages,
+				doingStates: ["Review"],
 				serviceLevelExpectation: sle,
 			},
 		});
 		expect(result.current.header).toBeUndefined();
-		expect(result.current.viewData?.title).toBe("Work Items in Progress");
+		expect(result.current.viewData).toMatchObject({
+			title: "Work Items in Progress",
+			ageBandColumn: { headerName: "Work Item Age Band" },
+		});
+		const older = { ...item(1), state: "Review", workItemAge: 3 };
+		expect(result.current.viewData?.ageBandColumn?.bandFor(older)).toBe(
+			"Above 50th",
+		);
 	});
 });
 
@@ -368,4 +368,36 @@ describe("The health of the aging chart", () => {
 			expect(result.current.header?.ragStatus).toBe(expected);
 		},
 	);
+});
+
+describe("The rating of the total age over time", () => {
+	it("weighs the last day of the range against the first, not the day after it", async () => {
+		const points = [10, 10, 20].map((yValue, day) => ({
+			xValue: `2026-01-0${day + 1}`,
+			yValue,
+			specialCauses: ["NONE"],
+			itemIds: [],
+			isBlackout: false,
+		}));
+		flowMetricsComeFrom({
+			getWorkInProgressOverTime: async () => inProgress,
+			getProcessBehaviour: async () => ({
+				status: "READY",
+				statusReason: "",
+				xAxisKind: "DATE",
+				average: 13,
+				upperNaturalProcessLimit: 25,
+				lowerNaturalProcessLimit: 0,
+				baselineConfigured: true,
+				points,
+				items: [],
+			}),
+		});
+
+		const result = await open(() =>
+			useTotalAgeOverTimeChart(leafUnit, january),
+		);
+
+		expect(result.current.header?.tipText).toContain("100.0");
+	});
 });

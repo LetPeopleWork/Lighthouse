@@ -35,10 +35,9 @@ namespace Lighthouse.Backend.API
         private readonly IUnitReader unitReader;
         private readonly IConnectionReader connectionReader;
         private readonly IUnitMetrics unitMetrics;
-        private readonly ILeafUnitItems leafUnitItems;
         private readonly ISleRisk sleRisk;
         private readonly IWorkOnFeatures workOnFeatures;
-        private readonly IChartBlackoutDays chartBlackoutDays;
+        private readonly ProcessBehaviourReader processBehaviour;
         private readonly IThroughputViewQuery throughputViewQuery;
         private readonly IBlockedItemService blockedItemService;
         private readonly IBlockedHistoryQuery blockedHistory;
@@ -53,7 +52,7 @@ namespace Lighthouse.Backend.API
         private readonly ILogger<TeamMetricsController> logger;
 
 #pragma warning disable S107 // Each constructor parameter is one read capability this route family forwards to; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale, and a later item replaces this controller with the unit controller.
-        public TeamMetricsController(IUnitReader unitReader, IUnitMetrics unitMetrics, ILeafUnitItems leafUnitItems, ISleRisk sleRisk, IWorkOnFeatures workOnFeatures, IChartBlackoutDays chartBlackoutDays, IThroughputViewQuery throughputViewQuery, IBlockedItemService blockedItemService, IBlockedHistoryQuery blockedHistory, IOverTimeHistory overTimeHistory, IWithinSleInfoQuery withinSleInfoQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IFeatureForecastContext featureForecastContext, IConnectionReader connectionReader, UnitsOpenToReaderLookup unitsOpenToReader, MeasuredUnits measuredUnits, ItemsPerDayReader itemsPerDay, ItemListReader itemList)
+        public TeamMetricsController(IUnitReader unitReader, IUnitMetrics unitMetrics, ISleRisk sleRisk, IWorkOnFeatures workOnFeatures, ProcessBehaviourReader processBehaviour, IThroughputViewQuery throughputViewQuery, IBlockedItemService blockedItemService, IBlockedHistoryQuery blockedHistory, IOverTimeHistory overTimeHistory, IWithinSleInfoQuery withinSleInfoQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IFeatureForecastContext featureForecastContext, IConnectionReader connectionReader, UnitsOpenToReaderLookup unitsOpenToReader, MeasuredUnits measuredUnits, ItemsPerDayReader itemsPerDay, ItemListReader itemList)
 #pragma warning restore S107
         {
             this.unitReader = unitReader;
@@ -63,10 +62,9 @@ namespace Lighthouse.Backend.API
             this.itemList = itemList;
             this.connectionReader = connectionReader;
             this.unitMetrics = unitMetrics;
-            this.leafUnitItems = leafUnitItems;
             this.sleRisk = sleRisk;
             this.workOnFeatures = workOnFeatures;
-            this.chartBlackoutDays = chartBlackoutDays;
+            this.processBehaviour = processBehaviour;
             this.throughputViewQuery = throughputViewQuery;
             this.blockedItemService = blockedItemService;
             this.blockedHistory = blockedHistory;
@@ -150,8 +148,8 @@ namespace Lighthouse.Backend.API
 
             LogDateBoundaries("cycleTimePercentiles", teamId, startDate, endDate);
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
-                IsNamedRequest(definitionId)
-                    ? unitMetrics.NamedCycleTimePercentiles(team, startDate, endDate, definitionId!.Value)
+                CycleTimeDefinition.NumberAskedFor(definitionId) is { } named
+                    ? unitMetrics.NamedCycleTimePercentiles(team, startDate, endDate, named)
                     : unitMetrics.CycleTimePercentiles(team, startDate, endDate));
         }
 
@@ -245,14 +243,9 @@ namespace Lighthouse.Backend.API
 
             LogDateBoundaries("cycleTimeData", teamId, startDate, endDate);
             return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, (teamOnItsConnection) =>
-            {
-                var team = teamOnItsConnection.Team;
-                return leafUnitItems.CycleTimeData(team, startDate, endDate, IsNamedRequest(definitionId) ? definitionId : null)
-                    .Select(entry => new WorkItemDto(entry.WorkItem, clock, blockedItemService.IsBlocked(entry.WorkItem, team), entry.NamedCycleTimes) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, entry.WorkItem) });
-            });
+                itemList.Closed(teamOnItsConnection, startDate, endDate, CycleTimeDefinition.NumberAskedFor(definitionId))
+                    .Select(closed => WorkItemDto.Of(closed.Row)));
         }
-
-        private static bool IsNamedRequest(int? definitionId) => definitionId is > 0;
 
         [HttpGet("multiitemforecastpredictabilityscore")]
         public ActionResult<ForecastPredictabilityScore> GetMultiItemForecastPredictabilityScore(int teamId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate, [FromQuery] string? view = null)
@@ -391,7 +384,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
-                chartBlackoutDays.Annotate(throughputViewQuery.ProcessBehaviour(team, startDate, endDate, ThroughputView.Named(view)), startDate, endDate));
+                processBehaviour.Chart(team, ProcessBehaviorMetricType.Throughput, ThroughputView.Named(view), startDate, endDate)!);
         }
 
         [HttpGet("arrivals/pbc")]
@@ -403,7 +396,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
-                chartBlackoutDays.Annotate(unitMetrics.ArrivalsProcessBehaviour(team, startDate, endDate), startDate, endDate));
+                processBehaviour.Chart(team, ProcessBehaviorMetricType.Arrivals, ThroughputView.Unfiltered, startDate, endDate)!);
         }
 
         [HttpGet("wipOverTime/pbc")]
@@ -415,7 +408,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
-                chartBlackoutDays.Annotate(unitMetrics.WipProcessBehaviour(team, startDate, endDate), startDate, endDate));
+                processBehaviour.Chart(team, ProcessBehaviorMetricType.Wip, ThroughputView.Unfiltered, startDate, endDate)!);
         }
 
         [HttpGet("totalWorkItemAge/pbc")]
@@ -427,7 +420,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
-                chartBlackoutDays.Annotate(unitMetrics.TotalWorkItemAgeProcessBehaviour(team, startDate, endDate), startDate, endDate));
+                processBehaviour.Chart(team, ProcessBehaviorMetricType.WorkItemAge, ThroughputView.Unfiltered, startDate, endDate)!);
         }
 
         [HttpGet("cycleTime/pbc")]
@@ -440,7 +433,7 @@ namespace Lighthouse.Backend.API
 
             LogDateBoundaries("cycleTime/pbc", teamId, startDate, endDate);
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
-                chartBlackoutDays.Annotate(unitMetrics.CycleTimeProcessBehaviour(team, startDate, endDate), startDate, endDate));
+                processBehaviour.Chart(team, ProcessBehaviorMetricType.CycleTime, ThroughputView.Unfiltered, startDate, endDate)!);
         }
 
         [HttpGet("cycleTime/outliers")]
@@ -551,7 +544,7 @@ namespace Lighthouse.Backend.API
 
                 return blockedHistory
                     .BlockedItemsAt(team, targetDate)
-                    .Select(reading => new WorkItemDto((WorkItem)reading.Item, clock, isBlocked: true, [], reading.BlockedSince) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, reading.Item) });
+                    .Select(reading => new WorkItemDto((WorkItem)reading.Item, clock, isBlocked: true, reading.BlockedSince) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, reading.Item) });
             });
         }
 

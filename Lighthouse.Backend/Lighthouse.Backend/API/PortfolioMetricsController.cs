@@ -29,9 +29,8 @@ namespace Lighthouse.Backend.API
     public class PortfolioMetricsController(
         IUnitReader unitReader,
         IUnitMetrics unitMetrics,
-        IUpperUnitItems upperUnitItems,
         IUnitSizeMetrics sizeMetrics,
-        IChartBlackoutDays chartBlackoutDays,
+        ProcessBehaviourReader processBehaviour,
         IBlockedItemService blockedItemService,
         IBlockedHistoryQuery blockedHistory,
         IOverTimeHistory overTimeHistory,
@@ -113,8 +112,8 @@ namespace Lighthouse.Backend.API
 
             LogDateBoundaries("cycleTimePercentiles", portfolioId, startDate, endDate);
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                IsNamedRequest(definitionId)
-                    ? unitMetrics.NamedCycleTimePercentiles(portfolio, startDate, endDate, definitionId!.Value)
+                CycleTimeDefinition.NumberAskedFor(definitionId) is { } named
+                    ? unitMetrics.NamedCycleTimePercentiles(portfolio, startDate, endDate, named)
                     : unitMetrics.CycleTimePercentiles(portfolio, startDate, endDate));
         }
 
@@ -199,12 +198,11 @@ namespace Lighthouse.Backend.API
             LogDateBoundaries("cycleTimeData", portfolioId, startDate, endDate);
             return await this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, async (portfolioOnItsConnection) =>
             {
-                var portfolio = portfolioOnItsConnection.Portfolio;
-                var data = upperUnitItems.CycleTimeData(portfolio, startDate, endDate, IsNamedRequest(definitionId) ? definitionId : null);
-                var features = data.Select(entry => entry.Feature).ToList();
+                var closed = itemList.Closed(portfolioOnItsConnection, startDate, endDate, CycleTimeDefinition.NumberAskedFor(definitionId));
+                var features = closed.Select(entry => (Feature)entry.Item).ToList();
                 var context = await featureForecastContext.OfFeatures(features, ForecastParts.CompletionAndStarts);
                 var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext.RequestAborted);
-                return data.Select(entry => new FeatureDto(entry.Feature, context.Forecasts[entry.Feature.Id], clock, context.BlackoutPeriods, blockedItemService.IsBlocked(entry.Feature, portfolio), null, openToReader, namedCycleTimes: entry.NamedCycleTimes) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, entry.Feature) });
+                return closed.Select(entry => new FeatureDto(entry.Row, (Feature)entry.Item, context.Forecasts[entry.Item.Id], clock, context.BlackoutPeriods, openToReader));
             });
         }
 
@@ -373,7 +371,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                chartBlackoutDays.Annotate(unitMetrics.ThroughputProcessBehaviour(portfolio, startDate, endDate), startDate, endDate));
+                processBehaviour.Chart(portfolio, ProcessBehaviorMetricType.Throughput, ThroughputView.Unfiltered, startDate, endDate)!);
         }
 
         [HttpGet("arrivals/pbc")]
@@ -385,7 +383,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                chartBlackoutDays.Annotate(unitMetrics.ArrivalsProcessBehaviour(portfolio, startDate, endDate), startDate, endDate));
+                processBehaviour.Chart(portfolio, ProcessBehaviorMetricType.Arrivals, ThroughputView.Unfiltered, startDate, endDate)!);
         }
 
         [HttpGet("wipOverTime/pbc")]
@@ -397,7 +395,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                chartBlackoutDays.Annotate(unitMetrics.WipProcessBehaviour(portfolio, startDate, endDate), startDate, endDate));
+                processBehaviour.Chart(portfolio, ProcessBehaviorMetricType.Wip, ThroughputView.Unfiltered, startDate, endDate)!);
         }
 
         [HttpGet("totalWorkItemAge/pbc")]
@@ -409,7 +407,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                chartBlackoutDays.Annotate(unitMetrics.TotalWorkItemAgeProcessBehaviour(portfolio, startDate, endDate), startDate, endDate));
+                processBehaviour.Chart(portfolio, ProcessBehaviorMetricType.WorkItemAge, ThroughputView.Unfiltered, startDate, endDate)!);
         }
 
         [HttpGet("cycleTime/pbc")]
@@ -422,7 +420,7 @@ namespace Lighthouse.Backend.API
 
             LogDateBoundaries("cycleTime/pbc", portfolioId, startDate, endDate);
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                chartBlackoutDays.Annotate(unitMetrics.CycleTimeProcessBehaviour(portfolio, startDate, endDate), startDate, endDate));
+                processBehaviour.Chart(portfolio, ProcessBehaviorMetricType.CycleTime, ThroughputView.Unfiltered, startDate, endDate)!);
         }
 
         [HttpGet("cycleTime/outliers")]
@@ -446,7 +444,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                chartBlackoutDays.Annotate(sizeMetrics.ProcessBehaviour(portfolio, startDate, endDate), startDate, endDate));
+                processBehaviour.FeatureSizeChart(portfolio, startDate, endDate));
         }
 
         [HttpGet("estimationVsCycleTime")]
@@ -556,7 +554,7 @@ namespace Lighthouse.Backend.API
 
                 return blockedHistory
                     .BlockedItemsAt(portfolio, targetDate)
-                    .Select(reading => new WorkItemDto(reading.Item, clock, isBlocked: true, [], reading.BlockedSince) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, reading.Item) });
+                    .Select(reading => new WorkItemDto(reading.Item, clock, isBlocked: true, reading.BlockedSince) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, reading.Item) });
             });
         }
 
@@ -565,7 +563,5 @@ namespace Lighthouse.Backend.API
             logger.LogDebug("Metrics request {Endpoint} for portfolio {PortfolioId}: startDate={StartDate:yyyy-MM-dd} endDate={EndDate:yyyy-MM-dd} (Kind={StartKind}/{EndKind})",
                 endpoint, portfolioId, startDate, endDate, startDate.Kind, endDate.Kind);
         }
-
-        private static bool IsNamedRequest(int? definitionId) => definitionId is > 0;
     }
 }

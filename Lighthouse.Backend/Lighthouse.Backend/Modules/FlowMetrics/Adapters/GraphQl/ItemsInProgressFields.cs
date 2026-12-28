@@ -20,5 +20,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl
         [SafeToCompress]
         public int GetTotalWorkItemAge([Parent] FlowMetricsOfDay day, MeasuredUnits units, IUnitMetrics metrics)
             => metrics.TotalWorkItemAge(day.UnitAmong(units).Unit, day.Start);
+
+        [Cost(10)]
+        [SafeToCompress]
+        public IReadOnlyList<PercentileAnswer> GetWorkItemAgePercentiles([Parent] FlowMetricsOfDay day, MeasuredUnits units, IUnitMetrics metrics)
+            => PercentileAnswer.AllOf(metrics.WorkItemAgePercentiles(day.UnitAmong(units).Unit, day.Start));
     }
 }

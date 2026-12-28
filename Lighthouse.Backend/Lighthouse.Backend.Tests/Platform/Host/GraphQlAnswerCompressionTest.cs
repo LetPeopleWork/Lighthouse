@@ -39,13 +39,13 @@ namespace Lighthouse.Backend.Tests.Platform.Host
         public async Task Every_field_below_the_flow_metrics_of_a_unit_is_vouched_for()
         {
             var schema = await TheSchemaLighthouseBuilds.With();
-            var fields = FieldsReachedFrom(schema.Types.GetType<ObjectType>("FlowMetrics"));
+            var fields = FieldsReachedFrom(schema.Types.GetType<ObjectType>("FlowMetrics"), schema.Types.GetType<ObjectType>("FlowMetricsOnDay"));
 
             var notVouchedFor = fields.Where(field => GraphQlAnswerCompression.VouchFor(AskingOnly(field), schema) is null).Select(field => $"{field.DeclaringType.Name}.{field.Name}");
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(fields.Select(field => field.DeclaringType.Name).Distinct(), Does.Contain("FlowItem").And.Contain("ComparisonDetail"), "WHAT: the items or the comparisons were not looked at. WHY: this test then says nothing about them. HOW: follow every field to the type it answers.");
+                Assert.That(fields.Select(field => field.DeclaringType.Name).Distinct(), Does.Contain("FlowItem").And.Contain("ComparisonDetail").And.Contain("FlowMetricsOnDay"), "WHAT: the items, the comparisons or the metrics of one day were not looked at. WHY: this test then says nothing about them. HOW: follow every field to the type it answers.");
                 Assert.That(notVouchedFor, Is.Empty, "WHAT: these fields keep every answer they are in uncompressed. WHY: the charts ask lists of items that are slow on a poor connection. HOW: put [SafeToCompress] on the resolver, once you have checked that it answers no secret and no log text.");
             }
         }
@@ -56,9 +56,9 @@ namespace Lighthouse.Backend.Tests.Platform.Host
         private static string AskingOnly(ObjectField field)
             => $"fragment asked on {field.DeclaringType.Name} {{ {field.Name} {(field.Type.NamedType() is ObjectType ? "{ __typename }" : string.Empty)} }}";
 
-        private static List<ObjectField> FieldsReachedFrom(ObjectType start)
+        private static List<ObjectField> FieldsReachedFrom(params ObjectType[] starts)
         {
-            var reached = new HashSet<ObjectType> { start };
+            var reached = new HashSet<ObjectType>(starts);
             var toFollow = new Queue<ObjectType>(reached);
             var fields = new List<ObjectField>();
             while (toFollow.TryDequeue(out var type))

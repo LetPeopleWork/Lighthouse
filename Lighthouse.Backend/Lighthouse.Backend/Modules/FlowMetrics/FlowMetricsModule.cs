@@ -29,6 +29,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
             serviceCollection.AddScoped<MeasuredUnits>();
             serviceCollection.AddScoped<ItemsPerDayReader>();
             serviceCollection.AddScoped<ItemListReader>();
+            serviceCollection.AddScoped<ProcessBehaviourReader>();
             serviceCollection.AddScoped<IOverTimeHistory, OverTimeHistory>();
             serviceCollection.AddScoped<DemoBlockedHistory>();
             serviceCollection.AddScoped<LeafUnitBlockedHistory>();
@@ -76,15 +77,23 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
             => schema
                 .AddType<FlowMetricsType>()
                 .AddType<FlowMetricsOnDayType>()
+                .AddType<CycleTimesType>()
                 .AddType<ItemsPerDayType>()
                 .AddType<FlowItemType>()
+                .AddType<ProcessBehaviourType>()
                 .AddObjectType<FlowItemEstimate>(estimate => estimate.Name("ItemEstimate"))
                 .AddTypeExtension<UnitFlowMetricsField>()
                 .AddTypeExtension<ThroughputFields>()
                 .AddTypeExtension<ArrivalsFields>()
                 .AddTypeExtension<WorkInProgressFields>()
                 .AddTypeExtension<PredictabilityFields>()
+                .AddTypeExtension<CycleTimeFields>()
+                .AddTypeExtension<CycleTimesOfDefinitionFields>()
+                .AddTypeExtension<WithinSleFields>()
+                .AddTypeExtension<AgePercentileFields>()
                 .AddTypeExtension<UnitFlowMetricsOnDayField>()
-                .AddTypeExtension<ItemsInProgressFields>();
+                .AddTypeExtension<ItemsInProgressFields>()
+                .AddTypeExtension<ProcessBehaviourFields>()
+                .AddTypeExtension<OverTimeFields>();
     }
 }

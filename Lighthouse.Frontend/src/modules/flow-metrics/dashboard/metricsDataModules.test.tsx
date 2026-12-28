@@ -11,7 +11,6 @@ import {
 	metricsQueryOptions,
 	useMetricsQuery,
 } from "../../../hooks/useMetricsQuery";
-import type { IBlackoutPeriod } from "../../../models/BlackoutPeriod";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import { getMetricsFetchKeys } from "../../../pages/Common/MetricsView/categoryMetadata";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -90,7 +89,6 @@ describe("Which metrics questions an owner can ask", () => {
 				"cumulativeStateTimeScope",
 				"cumulativeStateTimeSelection",
 				"featureSizeEstimation",
-				"featureSizePbc",
 			],
 		},
 		{
@@ -100,7 +98,6 @@ describe("Which metrics questions an owner can ask", () => {
 				"cumulativeStateTimeScope",
 				"cumulativeStateTimeSelection",
 				"featureSizeEstimation",
-				"featureSizePbc",
 			],
 		},
 		{
@@ -119,7 +116,6 @@ describe("Which metrics questions an owner can ask", () => {
 				"cumulativeStateTimeScope",
 				"cumulativeStateTimeSelection",
 				"featureSizeEstimation",
-				"featureSizePbc",
 				"featuresWorkedOnInfo",
 				"sleRisk",
 			],
@@ -132,7 +128,6 @@ describe("Which metrics questions an owner can ask", () => {
 				"cumulativeStateTimeSelection",
 				"featureSizeData",
 				"featureSizeEstimation",
-				"featureSizePbc",
 				"featureSizePercentilesInfo",
 				"featuresWorkedOnInfo",
 				"sleRisk",
@@ -402,44 +397,27 @@ describe("The metrics view's requests", () => {
 				return Promise.resolve(answer);
 			});
 		const methods = [
-			"getTotalWorkItemAge",
 			"getThroughput",
 			"getInProgressItems",
 			"getBlockedItemsAtDate",
 			"getWorkInProgressOverTime",
 			"getCycleTimeData",
-			"getCycleTimePercentiles",
-			"getWorkItemAgePercentiles",
-			"getAgeInStatePercentiles",
 			"getSleRisk",
 			"getCumulativeStateTimeForTeam",
-			"getArrivals",
 			"getBlockedCountHistory",
-			"getWipPbc",
-			"getTotalWorkItemAgePbc",
 			"getSizePercentiles",
 			"getAllFeaturesForSizeChart",
 			"getEstimationVsCycleTimeData",
-			"getCycleTimePercentilesInfo",
 			"getFeaturesWorkedOnInfo",
 			"getFeatureSizePercentilesInfo",
 			"getFlowEfficiencyInfoForTeam",
-			"getCycleTimePbc",
-			"getArrivalsPbc",
-			"getThroughputPbc",
 			"getFeaturesInProgress",
 		];
 		const service = Object.fromEntries(
 			methods.map((method) => [method, recording(method, [])]),
 		) as unknown as IMetricsService<never>;
 		flowMetricsComeFrom(service);
-		const blackoutPeriodService = {
-			getAll: recording<IBlackoutPeriod[]>("getAllBlackoutPeriods", []),
-			create: vi.fn(),
-			update: vi.fn(),
-			delete: vi.fn(),
-		};
-		const services = createMockApiServiceContext({ blackoutPeriodService });
+		const services = createMockApiServiceContext({});
 		const client = new QueryClient();
 
 		renderHook(
@@ -471,34 +449,22 @@ describe("The metrics view's requests", () => {
 			},
 		);
 
-		await waitFor(() => expect(started).toContain("getThroughputPbc"));
+		await waitFor(() => expect(started).toContain("getFeaturesWorkedOnInfo"));
 		expect(started).toEqual([
-			"getAllBlackoutPeriods",
-			"getTotalWorkItemAge",
 			"getThroughput",
 			"getInProgressItems",
 			"getBlockedItemsAtDate",
 			"getWorkInProgressOverTime",
 			"getCycleTimeData",
-			"getCycleTimePercentiles",
-			"getWorkItemAgePercentiles",
 			"getFlowEfficiencyInfoForTeam",
-			"getAgeInStatePercentiles",
 			"getSleRisk",
 			"getCumulativeStateTimeForTeam",
-			"getArrivals",
 			"getBlockedCountHistory",
-			"getWipPbc",
-			"getTotalWorkItemAgePbc",
 			"getSizePercentiles",
 			"getAllFeaturesForSizeChart",
 			"getFeatureSizePercentilesInfo",
 			"getEstimationVsCycleTimeData",
-			"getCycleTimePercentilesInfo",
 			"getFeaturesWorkedOnInfo",
-			"getCycleTimePbc",
-			"getArrivalsPbc",
-			"getThroughputPbc",
 		]);
 	});
 });

@@ -114,7 +114,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         public CycleTimePercentilesInfoDto CycleTimePercentilesComparison(Unit unit, DateTime startDate, DateTime endDate, int? definitionId = null)
         {
-            var namedDefinition = definitionId is > 0 ? definitionId : null;
+            var namedDefinition = CycleTimeDefinition.NumberAskedFor(definitionId);
 
             return Remembered(unit, $"CycleTimePercentilesInfo_{Dates(startDate, endDate)}{MetricsCacheKey.CycleTimeMeasureSuffix(namedDefinition)}", () =>
             {
@@ -151,8 +151,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         public CumulativeStateTimeDto CumulativeStateTime(Unit unit, DateTime startDate, DateTime endDate, IReadOnlyList<int>? itemIds = null, int? definitionId = null)
         {
-            var definition = definitionId is > 0
-                ? unit.CycleTimeDefinitions.FirstOrDefault(candidate => candidate.Id == definitionId && unit.IsCycleTimeDefinitionValid(candidate))
+            var definition = CycleTimeDefinition.NumberAskedFor(definitionId) is { } named
+                ? unit.CycleTimeDefinitions.FirstOrDefault(candidate => candidate.Id == named && unit.IsCycleTimeDefinitionValid(candidate))
                 : null;
             var statesOf = definition is null ? string.Empty : MetricsCacheKey.CycleTimeMeasureSuffix(definition.Id);
 

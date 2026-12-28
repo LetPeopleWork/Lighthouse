@@ -29,7 +29,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         public IReadOnlyList<FlowItem> RowsAsRead(UnitOnItsConnection unit, IEnumerable<BlockedItemReading> readings)
             => [.. readings.Select(reading => RowOf(unit, reading.Item, reading.IsBlocked, reading.BlockedSince))];
 
-        private FlowItem RowOf(UnitOnItsConnection unit, WorkItemBase item)
+        /// <summary>The row of one item, as it is today.</summary>
+        public FlowItem RowOf(UnitOnItsConnection unit, WorkItemBase item)
             => RowOf(unit, item, IsBlocked(unit.Unit, item), blockedSince: null);
 
         private FlowItem RowOf(UnitOnItsConnection unit, WorkItemBase item, bool isBlocked, DateTime? blockedSince)

@@ -21,6 +21,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         private StalenessPolicy? stalenessPolicy { get; init; }
 
+        private int? countedSize { get; init; }
+
         private FlowItem(WorkItemBase item, ILighthouseClock clock)
         {
             this.item = item;
@@ -76,12 +78,15 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         /// <summary>Null when the unit has no estimation field, or nobody asked for the estimate.</summary>
         public FlowItemEstimate? Estimate { get; private init; }
 
+        /// <summary>Empty when the item reached no named end state, or nobody asked.</summary>
+        public IReadOnlyList<NamedCycleTimeValue> NamedCycleTimes { get; private init; } = [];
+
         public IReadOnlyList<string> Tags => item.Tags;
 
         public IReadOnlyDictionary<int, string?> AdditionalFieldValues => item.AdditionalFieldValues;
 
         /// <summary>Null for a Work Item, which has no size.</summary>
-        public int? Size => (item as Feature)?.Size;
+        public int? Size => countedSize ?? (item as Feature)?.Size;
 
         /// <summary>Null for a Work Item, which names no owner of its own.</summary>
         public string? OwningUnitName => (item as Feature)?.OwningTeam;
@@ -91,6 +96,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             new StalenessCandidate(StateCategory, State, CurrentStateEnteredAt, IsBlocked, BlockedSince), zone, day);
 
         public static FlowItem Of(WorkItemBase item, ILighthouseClock clock) => new(item, clock);
+
+        /// <summary>The row of a Feature whose size was counted, where its own work does not say how big it is.</summary>
+        public FlowItem Sized(int size) => this with { countedSize = size };
 
         /// <param name="day">The day the age counts to.</param>
         public FlowItem OnDay(DateOnly day) => this with { WorkItemAge = item.AgeOnDay(zone, day), day = day };
@@ -105,6 +113,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         public FlowItem JudgedBy(StalenessPolicy policy) => this with { stalenessPolicy = policy };
 
         public FlowItem WithEstimate(FlowItemEstimate? estimate) => this with { Estimate = estimate };
+
+        public FlowItem WithNamedCycleTimes(IReadOnlyList<NamedCycleTimeValue> values) => this with { NamedCycleTimes = values };
 
         private DateOnly? DayOf(DateTime? instant) => instant.HasValue ? InstanceCalendar.DayOf(instant.Value, zone) : null;
     }

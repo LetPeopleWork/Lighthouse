@@ -1,17 +1,23 @@
 import type {
+	FlowItemClosedFieldsFragment,
 	FlowItemFieldsFragment,
 	FlowItemProgressFieldsFragment,
+	ItemForecastFieldsFragment,
 	ItemsPerDayFieldsFragment,
 	MetricComparisonFieldsFragment,
 	MetricTotalFieldsFragment,
 	StaleReasonKind,
 	StateCategory,
 	TrendDirection,
+	WithinSleVerdict,
 } from "../generated/graphql";
 import { dayOf } from "../hooks/useMetricsQuery";
 import type { IFeature } from "../models/Feature";
 import type { IForecastPredictabilityScore } from "../models/Forecasts/ForecastPredictabilityScore";
+import type { ICycleTimeOutliers } from "../models/Metrics/CycleTimeOutliers";
 import type { IRunChartData } from "../models/Metrics/RunChartData";
+import type { IWithinSleInfo } from "../models/Metrics/WithinSleInfo";
+import type { IWithinSleOverTime } from "../models/Metrics/WithinSleOverTime";
 import type { IWorkItem } from "../models/WorkItem";
 import { outlookReasonKinds } from "../modules/flow-metrics/reads/flowItemFields";
 import type { MetricTotal } from "../modules/flow-metrics/reads/metricTotal";
@@ -44,7 +50,55 @@ type FlowMetricsService = {
 		view?: "filtered",
 	): unknown;
 	getPredictabilityScoreInfo(unit: number, start: Date, end: Date): unknown;
+	getCycleTimeData(...asked: OfOneCycleTime): unknown;
+	getCycleTimePercentiles(...asked: OfOneCycleTime): unknown;
+	getCycleTimePercentilesInfo(...asked: OfOneCycleTime): unknown;
+	/** A service without it has no limits to judge by. */
+	getCycleTimeOutliers?(
+		unit: number,
+		start: Date,
+		end: Date,
+		definitionId: number | null,
+	): unknown;
+	/** The chart as the server words it; a service without it has none to show. */
+	getProcessBehaviour?(
+		unit: number,
+		start: Date,
+		end: Date,
+		metric: string,
+		view: "filtered" | undefined,
+		part: "points" | "items",
+	): unknown;
+	getWithinSleInfo(unit: number, start: Date, end: Date): unknown;
+	getPercentilesOverTime(
+		unit: number,
+		selection: number | "age",
+		start: Date,
+		end: Date,
+	): unknown;
+	getProcessBehaviorOverTime(
+		unit: number,
+		metricType: string,
+		start: Date,
+		end: Date,
+	): unknown;
+	getWithinSleOverTime(
+		unit: number,
+		horizon: number,
+		start: Date,
+		end: Date,
+	): unknown;
+	getAgeInStatePercentiles(unit: number, start: Date, end: Date): unknown;
+	getWorkItemAgePercentiles(unit: number, start: Date, end: Date): unknown;
 };
+
+/** A service is asked for the default Cycle Time by leaving the last one out. */
+type OfOneCycleTime = [
+	unit: number,
+	start: Date,
+	end: Date,
+	definitionId?: number,
+];
 
 type Asked = {
 	readonly number: number;
@@ -52,6 +106,12 @@ type Asked = {
 	readonly to: string;
 	readonly day: string;
 	readonly view?: string;
+	/** Which process behaviour chart is asked about. */
+	readonly metric?: string;
+	/** Whether the items behind its points are asked for, or the points. */
+	readonly part?: "points" | "items";
+	readonly definitionId?: number;
+	readonly horizon?: number | null;
 };
 
 let answering: FlowMetricsService | undefined;
@@ -62,7 +122,7 @@ export function flowMetricsComeFrom(service: unknown): void {
 }
 
 const METRICS =
-	/\b(throughputComparison|throughput|arrivalsComparison|arrivals|workInProgress|wipComparison|totalWorkItemAgeComparison|totalWorkItemAge|itemsInProgress|predictabilityComparison|predictability(?=\s*\())\b/;
+	/\b(cycleTimes|withinSle|ageInStatePercentiles|workItemAgePercentiles|throughputComparison|throughput|arrivalsComparison|arrivals|workInProgress|wipComparison|totalWorkItemAgeComparison|totalWorkItemAge|itemsInProgress|processBehaviour(?=\s*\()|predictabilityComparison|predictability(?=\s*\()|percentilesOverTime|processBehaviourOverTime|withinSleOverTime)\b/;
 
 export async function askGraphQl(
 	question: { toString(): string },
@@ -72,7 +132,17 @@ export async function askGraphQl(
 	if (!answering || !metric) {
 		throw new Error(`No service answers ${metric ?? question.toString()}.`);
 	}
-	const answered = { [metric]: await answerOf(answering, metric, asked) };
+	const answered = {
+		[metric]:
+			metric === "cycleTimes"
+				? await cycleTimesFrom(answering, question.toString(), asked)
+				: await answerOf(answering, metric, {
+						...asked,
+						part: /\bitems(?=\s*\{)/.test(question.toString())
+							? "items"
+							: "points",
+					}),
+	};
 	return {
 		unit: asked.day ? { flowMetricsOn: answered } : { flowMetrics: answered },
 	};
@@ -81,10 +151,29 @@ export async function askGraphQl(
 async function answerOf(
 	service: FlowMetricsService,
 	metric: string,
-	{ number, from, to, day, view }: Asked,
+	{
+		number,
+		from,
+		to,
+		day,
+		view,
+		metric: charted = "",
+		part = "points",
+		horizon,
+	}: Asked,
 ): Promise<unknown> {
 	if (day) {
 		const onThatDay = [number, dayOf(day)] as const;
+		if (metric === "workItemAgePercentiles") {
+			// Only the last day of the range says which day is meant.
+			return (
+				(await service.getWorkItemAgePercentiles(
+					number,
+					dayOf(day),
+					dayOf(day),
+				)) ?? []
+			);
+		}
 		return metric === "totalWorkItemAge"
 			? ((await service.getTotalWorkItemAge(...onThatDay)) ?? 0)
 			: (((await service.getInProgressItems(...onThatDay)) ?? []) as Row[]).map(
@@ -94,7 +183,35 @@ async function answerOf(
 	const window = [number, dayOf(from), dayOf(to)] as const;
 	const filtered =
 		view === "FILTERED" ? (["filtered"] as const) : ([] as const);
+	const [start, end] = [window[1], window[2]];
 	switch (metric) {
+		case "percentilesOverTime":
+			return service.getPercentilesOverTime(
+				number,
+				horizon ?? "age",
+				start,
+				end,
+			);
+		case "processBehaviourOverTime":
+			return service.getProcessBehaviorOverTime(
+				number,
+				metricTypes[charted],
+				start,
+				end,
+			);
+		case "withinSleOverTime":
+			return recordedSharesFrom(
+				await service.getWithinSleOverTime(number, horizon ?? 0, start, end),
+			);
+		case "processBehaviour":
+			return (
+				(await service.getProcessBehaviour?.(
+					...window,
+					charted,
+					filtered[0],
+					part,
+				)) ?? null
+			);
 		case "throughput":
 			return itemsPerDayFrom(
 				await service.getThroughput(...window, ...filtered),
@@ -113,6 +230,10 @@ async function answerOf(
 			return comparisonFrom(await service.getWipOverviewInfo(...window));
 		case "totalWorkItemAgeComparison":
 			return comparisonFrom(await service.getTotalWorkItemAgeInfo(...window));
+		case "withinSle":
+			return shareFrom(await service.getWithinSleInfo(...window));
+		case "ageInStatePercentiles":
+			return (await service.getAgeInStatePercentiles(...window)) ?? [];
 		case "predictability":
 			return scoreFrom(
 				await service.getMultiItemForecastPredictabilityScore(
@@ -125,6 +246,90 @@ async function answerOf(
 				await service.getPredictabilityScoreInfo(...window),
 			);
 	}
+}
+
+const metricTypes: Record<string, string> = {
+	THROUGHPUT: "Throughput",
+	TOTAL_WORK_ITEM_AGE: "WorkItemAge",
+	WORK_IN_PROGRESS: "Wip",
+	CYCLE_TIME: "CycleTime",
+	ARRIVALS: "Arrivals",
+	FEATURE_SIZE: "FeatureSize",
+};
+
+function recordedSharesFrom(answer: unknown) {
+	const shares = answer as IWithinSleOverTime;
+	return {
+		minimumClosed: 5,
+		...shares,
+		days: shares.days.map((day) => ({
+			...day,
+			origin: day.origin === "FilledIn" ? "FILLED_IN" : "RECORDED",
+			verdict: day.verdict === "Measured" ? "MEASURED" : "TOO_FEW",
+		})),
+	};
+}
+
+async function cycleTimesFrom(
+	service: FlowMetricsService,
+	question: string,
+	{ number, from, to, definitionId }: Asked,
+): Promise<unknown> {
+	const range = [number, dayOf(from), dayOf(to)] as const;
+	const asked: OfOneCycleTime =
+		definitionId === undefined ? [...range] : [...range, definitionId];
+	const [part] =
+		/\b(outliers|comparison|percentiles|items)(?=\s*\{)/.exec(question) ?? [];
+	switch (part) {
+		case "items":
+			return {
+				items: (
+					((await service.getCycleTimeData(...asked)) ?? []) as Row[]
+				).map(closedItemFrom),
+			};
+		case "percentiles":
+			return {
+				percentiles: (await service.getCycleTimePercentiles(...asked)) ?? [],
+			};
+		case "comparison":
+			return {
+				comparison: comparisonFrom(
+					await service.getCycleTimePercentilesInfo(...asked),
+				),
+			};
+		default:
+			return {
+				outliers: outliersFrom(
+					await service.getCycleTimeOutliers?.(...range, definitionId ?? null),
+				),
+			};
+	}
+}
+
+function outliersFrom(answer: unknown) {
+	const { upperNaturalProcessLimit = null, outlierWorkItemIds = [] } =
+		(answer ?? {}) as Partial<ICycleTimeOutliers>;
+	return { limit: upperNaturalProcessLimit, itemIds: outlierWorkItemIds };
+}
+
+const answeredVerdicts = {
+	NoSle: "NO_SLE",
+	TooFew: "TOO_FEW",
+	Measured: "MEASURED",
+} satisfies Record<string, WithinSleVerdict>;
+
+function shareFrom(answer: unknown) {
+	const share = answer as IWithinSleInfo | undefined;
+	// The server always has a verdict, so a service without one cannot answer.
+	if (!share) throw new Error("No share within the target.");
+	return {
+		slePercentile: null,
+		sleDays: null,
+		sharePercent: null,
+		...share,
+		verdict: answeredVerdicts[share.verdict],
+		comparison: trendFrom(share.comparison),
+	};
 }
 
 function scoreFrom(answer: unknown) {
@@ -162,6 +367,27 @@ const staleKinds = {
 const answeredReasonKind = (word: string) =>
 	Object.entries(outlookReasonKinds).find(([, known]) => known === word)?.[0];
 
+const forecastsFrom = (item: Row): ItemForecastFieldsFragment | null =>
+	item.forecasts
+		? {
+				dates: item.forecasts.map((forecast) => ({
+					percentile: forecast.probability,
+					expectedDate: new Date(forecast.expectedDate).toISOString(),
+					beyondHorizon: forecast.beyondHorizon ?? false,
+					horizonYears: forecast.horizonYears ?? 0,
+					filterApplied: forecast.filterApplied ?? false,
+					excludedSummary: forecast.excludedSummary ?? null,
+				})),
+				unitsWithoutForecast: item.teamsWithoutForecast ?? [],
+				outlookReasons: (item.outlookReasons ?? []).map((reason) => ({
+					kind: answeredReasonKind(reason.kind) as never,
+					count: reason.count,
+					names: reason.names,
+					level: reason.level ?? null,
+				})),
+			}
+		: null;
+
 function flowItemInProgressFrom(item: Row): FlowItemProgressFieldsFragment {
 	return {
 		...flowItemFrom(item),
@@ -174,25 +400,20 @@ function flowItemInProgressFrom(item: Row): FlowItemProgressFieldsFragment {
 				stateName: stateName ?? null,
 			})),
 		},
-		forecasts: item.forecasts
-			? {
-					dates: item.forecasts.map((forecast) => ({
-						percentile: forecast.probability,
-						expectedDate: new Date(forecast.expectedDate).toISOString(),
-						beyondHorizon: forecast.beyondHorizon ?? false,
-						horizonYears: forecast.horizonYears ?? 0,
-						filterApplied: forecast.filterApplied ?? false,
-						excludedSummary: forecast.excludedSummary ?? null,
-					})),
-					unitsWithoutForecast: item.teamsWithoutForecast ?? [],
-					outlookReasons: (item.outlookReasons ?? []).map((reason) => ({
-						kind: answeredReasonKind(reason.kind) as never,
-						count: reason.count,
-						names: reason.names,
-						level: reason.level ?? null,
-					})),
-				}
-			: null,
+		forecasts: forecastsFrom(item),
+	};
+}
+
+function closedItemFrom(item: Row): FlowItemClosedFieldsFragment {
+	return {
+		...flowItemFrom(item),
+		namedCycleTimes: (item.namedCycleTimes ?? []).map(
+			({ endDate, ...measured }) => ({
+				...measured,
+				endDate: new Date(endDate).toISOString(),
+			}),
+		),
+		forecasts: forecastsFrom(item),
 	};
 }
 

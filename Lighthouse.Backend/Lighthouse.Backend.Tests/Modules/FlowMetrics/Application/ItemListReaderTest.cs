@@ -16,6 +16,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
         private static readonly DateTime PastDay = new(2026, 3, 10, 0, 0, 0, DateTimeKind.Utc);
 
+        private static readonly NamedCycleTimeValue AnalysisToReady = new(7, 5, PastDay);
+
         [Test]
         public void A_leaf_units_item_is_aged_and_judged_to_the_asked_day_and_blocked_as_it_was_read()
         {
@@ -61,14 +63,59 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             Assert.That(row.Staleness?.Reasons, Is.EqualTo(new[] { new StaleReason(StaleReasonKind.BlockedDuration, 10, null) }));
         }
 
+        [Test]
+        public void A_leaf_units_closed_items_carry_their_named_Cycle_Times()
+        {
+            var leafUnit = new Team { Id = 1 };
+            var leafUnitItems = Mock.Of<ILeafUnitItems>(items => items.CycleTimeData(leafUnit, Entered, PastDay, null) == new[]
+            {
+                new CycleTimeWorkItem(new WorkItem { Id = 5 }, new[] { AnalysisToReady }),
+                new CycleTimeWorkItem(new WorkItem { Id = 6 }, Array.Empty<NamedCycleTimeValue>()),
+            });
+
+            var closed = Reader(leafUnitItems: leafUnitItems).Closed(leafUnit.OnAConnectionWithoutDefaults(), Entered, PastDay);
+
+            ThenOnlyTheFirstHasANamedCycleTime(closed, 5, 6);
+        }
+
+        [Test]
+        public void An_upper_units_closed_items_carry_their_named_Cycle_Times()
+        {
+            var upperUnit = new Portfolio { Id = 2 };
+            var upperUnitItems = Mock.Of<IUpperUnitItems>(items => items.CycleTimeData(upperUnit, Entered, PastDay, null) == new[]
+            {
+                new CycleTimeFeature(new Feature { Id = 7 }, new[] { AnalysisToReady }),
+                new CycleTimeFeature(new Feature { Id = 8 }, Array.Empty<NamedCycleTimeValue>()),
+            });
+
+            var closed = Reader(upperUnitItems: upperUnitItems).Closed(upperUnit.OnAConnectionWithoutDefaults(), Entered, PastDay);
+
+            ThenOnlyTheFirstHasANamedCycleTime(closed, 7, 8);
+        }
+
+        private static void ThenOnlyTheFirstHasANamedCycleTime(IReadOnlyList<(WorkItemBase Item, FlowItem Row)> closed, int first, int second)
+        {
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(closed.Select(entry => (entry.Item.Id, entry.Row.Id)), Is.EqualTo(new[] { (first, first), (second, second) }));
+                Assert.That(closed[0].Row.NamedCycleTimes, Is.EqualTo(new[] { AnalysisToReady }));
+                Assert.That(closed[1].Row.NamedCycleTimes, Is.Empty);
+            }
+        }
+
+        private static ItemListReader Reader(IBlockedHistoryQuery? blockedHistory = null, ILeafUnitItems? leafUnitItems = null, IUpperUnitItems? upperUnitItems = null)
+            => new(
+                new FlowItemReader(Mock.Of<IBlockedItemService>(), new FakeLighthouseClock(new DateTimeOffset(2026, 3, 30, 9, 0, 0, TimeSpan.Zero))),
+                blockedHistory ?? Mock.Of<IBlockedHistoryQuery>(),
+                leafUnitItems ?? Mock.Of<ILeafUnitItems>(),
+                upperUnitItems ?? Mock.Of<IUpperUnitItems>());
+
         private static FlowItem RowInProgressOn(UnitOnItsConnection unit, Unit asked, BlockedItemReading reading, IUpperUnitItems upperUnitItems)
         {
             var blockedHistory = new Mock<IBlockedHistoryQuery>();
             blockedHistory.Setup(history => history.InProgressAsOf(asked, PastDay)).Returns([reading]);
-            var clock = new FakeLighthouseClock(new DateTimeOffset(2026, 3, 30, 9, 0, 0, TimeSpan.Zero));
-            var reader = new ItemListReader(new FlowItemReader(Mock.Of<IBlockedItemService>(), clock), blockedHistory.Object, upperUnitItems);
 
-            return reader.InProgressOn(unit, PastDay).Single().Row;
+            return Reader(blockedHistory.Object, upperUnitItems: upperUnitItems).InProgressOn(unit, PastDay).Single().Row;
         }
     }
 }

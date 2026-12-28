@@ -68,7 +68,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Setup(q => q.GetSeries(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<int>(), It.IsAny<DateOnly?>(), It.IsAny<DateOnly?>()))
                 .Returns(new WithinSleOverTimeDto(70, 10, [], 5));
             loggerMock = new Mock<ILogger<PortfolioMetricsController>>();
-            subject = new PortfolioMetricsController(unitReader.Object, unitMetrics.Object, upperUnitItems.Object, sizeMetrics.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), blockedItemServiceMock.Object, blockedHistoryMock.Object, new OverTimeHistory(percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, withinSleOverTimeSeriesQueryMock.Object, unitReader.Object), new Mock<IWithinSleInfoQuery>().Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new FeatureForecastContextReader(new ForecastsArrangedForTheFeatures(), blackoutPeriodServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow)), TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReader), TestDoubles.ItemSizesWithoutLevels.Read(), OpenToTheReader.EveryUnitOf(unitReader.Object), new MeasuredUnits(unitReader.Object, TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReader)), new ItemsPerDayReader(Mock.Of<IThroughputViewQuery>(), unitThroughput.Object, unitMetrics.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), new FlowItemReader(blockedItemServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow))), new ItemListReader(new FlowItemReader(blockedItemServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow)), blockedHistoryMock.Object, upperUnitItems.Object))
+            subject = new PortfolioMetricsController(unitReader.Object, unitMetrics.Object, sizeMetrics.Object, new ProcessBehaviourReader(unitMetrics.Object, Mock.Of<IThroughputViewQuery>(), sizeMetrics.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), new ItemListReader(new FlowItemReader(blockedItemServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow)), blockedHistoryMock.Object, Mock.Of<ILeafUnitItems>(), upperUnitItems.Object), new FlowItemReader(blockedItemServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow)), TestDoubles.ItemSizesWithoutLevels.Read()), blockedItemServiceMock.Object, blockedHistoryMock.Object, new OverTimeHistory(percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, withinSleOverTimeSeriesQueryMock.Object, unitReader.Object), new Mock<IWithinSleInfoQuery>().Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new FeatureForecastContextReader(new ForecastsArrangedForTheFeatures(), blackoutPeriodServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow)), TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReader), TestDoubles.ItemSizesWithoutLevels.Read(), OpenToTheReader.EveryUnitOf(unitReader.Object), new MeasuredUnits(unitReader.Object, TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReader)), new ItemsPerDayReader(Mock.Of<IThroughputViewQuery>(), unitThroughput.Object, unitMetrics.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), new FlowItemReader(blockedItemServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow))), new ItemListReader(new FlowItemReader(blockedItemServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow)), blockedHistoryMock.Object, Mock.Of<ILeafUnitItems>(), upperUnitItems.Object))
             {
                 ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
             };
@@ -1384,7 +1384,10 @@ namespace Lighthouse.Backend.Tests.API
         public void GetBlockedItemsAtDate_AsksTheHistoryAboutThePortfolioAndTheRequestedDay()
         {
             var blockedSince = new DateTime(2026, 7, 2, 9, 0, 0, DateTimeKind.Utc);
+            const int estimationField = 42;
+            project.OwningEstimation(new EstimationBundle(estimationField, "Points", false, []));
             var feature = new Feature { Id = 1, Name = "Blocked", ReferenceId = "F1" };
+            feature.AdditionalFieldValues[estimationField] = "5";
             blockedHistoryMock.Setup(x => x.BlockedItemsAt(project, new DateOnly(2026, 7, 3))).Returns([new BlockedItemReading(feature, true, blockedSince)]);
 
             var result = subject.GetBlockedItemsAtDate(1, new DateTime(2026, 7, 3, 15, 30, 0));
@@ -1397,6 +1400,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(items.Select(item => item.ReferenceId), Is.EqualTo(expectedReferences));
                 Assert.That(items.Single().IsBlocked, Is.True);
                 Assert.That(items.Single().BlockedSince, Is.EqualTo(blockedSince));
+                Assert.That(items.Single().Estimate, Is.EqualTo(new WorkItemEstimateDto(5, "5", "Points")));
             }
         }
 

@@ -12,16 +12,19 @@ import type { PercentilesOverTimeSnapshot } from "../../../models/Metrics/Percen
 import type { IWorkItem } from "../../../models/WorkItem";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { OptionalFeatureService } from "../../../services/Api/OptionalFeatureService";
-import { inSequence } from "../../../tests/inSequence";
+import { PercentilesOverTimeOnService as PercentilesOverTimeWidget } from "../../../tests/overTimeWidgetsOnService";
 import { certainColor, riskyColor } from "../../../utils/theme/colors";
-import PercentilesOverTimeWidget, {
-	PERCENTILES_OVER_TIME_EMPTY_COPY,
-} from "./PercentilesOverTimeWidget";
+import { PERCENTILES_OVER_TIME_EMPTY_COPY } from "./PercentilesOverTimeWidget";
 
 // Mock MUI-X LineChart (same pattern as LineRunChart.test.tsx). Expose the
 // series (colours + per-series point counts) and the x-axis dates so the test
 // can assert four dated red-to-green percentile lines without reaching into
 // the real SVG renderer.
+vi.mock(
+	"../../../services/Api/askGraphQl",
+	() => import("../../../tests/flowMetricsFromService"),
+);
+
 vi.mock("@mui/x-charts", () => ({
 	LineChart: vi.fn(
 		({
@@ -65,10 +68,9 @@ vi.mock("@mui/x-charts", () => ({
 
 const OWNER_ID = 42;
 
-// The dashboard's default range always ends today: BaseMetricsView seeds endDate from
-// `new Date()`, so it carries a time of day.
+// The dashboard's default range always ends today, and only its day is asked about.
 const RANGE_START = new Date(2026, 6, 1);
-const RANGE_END = todayAtNoon();
+const RANGE_END = startOfToday();
 
 const PAST_RANGE_START = new Date(2026, 4, 1);
 const PAST_RANGE_END = new Date(2026, 4, 15);
@@ -88,9 +90,9 @@ const RETIRED_FORWARD_ONLY_COPY = "builds forward from today";
 // False for a range the stored history does not reach: no later visit ever fills it in.
 const RETIRED_LATER_VISIT_COPY = "fill in on a later visit";
 
-function todayAtNoon(): Date {
+function startOfToday(): Date {
 	const today = new Date();
-	return new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12);
+	return new Date(today.getFullYear(), today.getMonth(), today.getDate());
 }
 
 const DATED_SERIES: PercentilesOverTimeSnapshot[] = [
@@ -377,30 +379,6 @@ describe("PercentilesOverTimeWidget", () => {
 		).not.toBeInTheDocument();
 	});
 
-	it("logs and recovers when the series fetch rejects, showing no chart", async () => {
-		const consoleError = vi
-			.spyOn(console, "error")
-			.mockImplementation(() => {});
-		const getPercentilesOverTime = vi.fn().mockRejectedValue(new Error("boom"));
-		render(
-			<PercentilesOverTimeWidget
-				owner={{ ownerId: OWNER_ID, ownerUpdatedAt: 0 }}
-				startDate={RANGE_START}
-				endDate={RANGE_END}
-				metricsService={createMetricsService(getPercentilesOverTime)}
-			/>,
-		);
-
-		await waitFor(() => expect(consoleError).toHaveBeenCalled());
-		expect(consoleError).toHaveBeenCalledWith(
-			"Error fetching percentiles over time:",
-			expect.any(Error),
-		);
-		// A failed fetch leaves the series null → no chart, no crash.
-		expect(screen.queryByTestId("mock-line-chart")).not.toBeInTheDocument();
-		consoleError.mockRestore();
-	});
-
 	it.each([
 		{ range: "ending today", startDate: RANGE_START, endDate: RANGE_END },
 		{
@@ -461,116 +439,6 @@ describe("PercentilesOverTimeWidget", () => {
 		expect(getFeatureByKey).not.toHaveBeenCalled();
 		getAllFeatures.mockRestore();
 		getFeatureByKey.mockRestore();
-	});
-
-	it("refetches instead of replaying the cached series when the range changes", async () => {
-		const IN_RANGE_SERIES: PercentilesOverTimeSnapshot[] = [
-			{
-				recordedAt: "2026-05-01",
-				metricType: "CycleTime",
-				p50: 1,
-				p70: 2,
-				p85: 3,
-				p95: 4,
-			},
-		];
-		const getPercentilesOverTime = vi
-			.fn()
-			.mockResolvedValueOnce(DATED_SERIES)
-			.mockResolvedValueOnce(IN_RANGE_SERIES);
-
-		const { rerender } = render(
-			<PercentilesOverTimeWidget
-				owner={{ ownerId: OWNER_ID, ownerUpdatedAt: 0 }}
-				startDate={RANGE_START}
-				endDate={RANGE_END}
-				metricsService={createMetricsService(getPercentilesOverTime)}
-			/>,
-		);
-
-		await waitFor(() =>
-			expect(getPercentilesOverTime).toHaveBeenCalledWith(
-				OWNER_ID,
-				30,
-				RANGE_START,
-				RANGE_END,
-			),
-		);
-
-		rerender(
-			<PercentilesOverTimeWidget
-				owner={{ ownerId: OWNER_ID, ownerUpdatedAt: 0 }}
-				startDate={PAST_RANGE_START}
-				endDate={PAST_RANGE_END}
-				metricsService={createMetricsService(getPercentilesOverTime)}
-			/>,
-		);
-
-		// A range change is a cache MISS: the previous range's series must never be
-		// replayed against the new range — the likeliest bug in a per-selection cache.
-		await waitFor(() =>
-			expect(getPercentilesOverTime).toHaveBeenCalledWith(
-				OWNER_ID,
-				30,
-				PAST_RANGE_START,
-				PAST_RANGE_END,
-			),
-		);
-		await waitFor(() => {
-			const seriesInfo = JSON.parse(
-				screen.getByTestId("chart-series").textContent ?? "[]",
-			);
-			expect(seriesInfo[0].points).toBe(IN_RANGE_SERIES.length);
-		});
-	});
-
-	it("re-plots a persisted horizon on toggle without a second recompute fetch", async () => {
-		const getPercentilesOverTime = vi
-			.fn()
-			.mockImplementation((_ownerId: number, horizon: number) =>
-				Promise.resolve(
-					DATED_SERIES.map((s) => ({ ...s, metricType: `CT-${horizon}` })),
-				),
-			);
-		render(
-			<PercentilesOverTimeWidget
-				owner={{ ownerId: OWNER_ID, ownerUpdatedAt: 0 }}
-				startDate={RANGE_START}
-				endDate={RANGE_END}
-				metricsService={createMetricsService(getPercentilesOverTime)}
-			/>,
-		);
-
-		await waitFor(() =>
-			expect(getPercentilesOverTime).toHaveBeenCalledWith(
-				OWNER_ID,
-				30,
-				RANGE_START,
-				RANGE_END,
-			),
-		);
-
-		// Switch to CT-60 → one read-only fetch for that horizon.
-		fireEvent.click(screen.getByTestId("percentiles-horizon-60"));
-		await waitFor(() =>
-			expect(getPercentilesOverTime).toHaveBeenCalledWith(
-				OWNER_ID,
-				60,
-				RANGE_START,
-				RANGE_END,
-			),
-		);
-		expect(getPercentilesOverTime).toHaveBeenCalledTimes(2);
-
-		// Switch back to CT-30 → re-plots from the already-fetched series, no new fetch.
-		fireEvent.click(screen.getByTestId("percentiles-horizon-30"));
-		await waitFor(() =>
-			expect(screen.getByTestId("percentiles-horizon-30")).toHaveAttribute(
-				"aria-pressed",
-				"true",
-			),
-		);
-		expect(getPercentilesOverTime).toHaveBeenCalledTimes(2);
 	});
 
 	it("offers the Age tab first while keeping 30 days as the default selection", async () => {
@@ -749,69 +617,6 @@ describe("PercentilesOverTimeWidget", () => {
 		const empty = await screen.findByTestId("percentiles-over-time-empty");
 		expect(empty.textContent).toBe(HONEST_EMPTY_COPY);
 		expect(screen.queryByTestId("mock-line-chart")).not.toBeInTheDocument();
-	});
-
-	it("re-plots Age and the horizons from the per-selection cache without refetching", async () => {
-		const getPercentilesOverTime = vi
-			.fn()
-			.mockImplementation((_ownerId: number, selection: string | number) =>
-				Promise.resolve(
-					DATED_SERIES.map((s) => ({ ...s, metricType: String(selection) })),
-				),
-			);
-		render(
-			<PercentilesOverTimeWidget
-				owner={{ ownerId: OWNER_ID, ownerUpdatedAt: 0 }}
-				startDate={RANGE_START}
-				endDate={RANGE_END}
-				metricsService={createMetricsService(getPercentilesOverTime)}
-			/>,
-		);
-
-		await waitFor(() =>
-			expect(getPercentilesOverTime).toHaveBeenCalledWith(
-				OWNER_ID,
-				30,
-				RANGE_START,
-				RANGE_END,
-			),
-		);
-
-		// Age → 60 → 90: one fetch each, cached per SELECTION not per horizon.
-		await inSequence(
-			[
-				"percentiles-selection-age",
-				"percentiles-horizon-60",
-				"percentiles-horizon-90",
-			],
-			async (testId) => {
-				fireEvent.click(screen.getByTestId(testId));
-				await waitFor(() =>
-					expect(screen.getByTestId(testId)).toHaveAttribute(
-						"aria-pressed",
-						"true",
-					),
-				);
-			},
-		);
-		expect(getPercentilesOverTime).toHaveBeenCalledTimes(4);
-
-		// Back to Age and back to 30: both already cached, so no further fetches.
-		fireEvent.click(screen.getByTestId("percentiles-selection-age"));
-		await waitFor(() =>
-			expect(screen.getByTestId("percentiles-selection-age")).toHaveAttribute(
-				"aria-pressed",
-				"true",
-			),
-		);
-		fireEvent.click(screen.getByTestId("percentiles-horizon-30"));
-		await waitFor(() =>
-			expect(screen.getByTestId("percentiles-horizon-30")).toHaveAttribute(
-				"aria-pressed",
-				"true",
-			),
-		);
-		expect(getPercentilesOverTime).toHaveBeenCalledTimes(4);
 	});
 });
 

@@ -10,7 +10,7 @@ namespace Lighthouse.Backend.API.DTO
     public class RunChartWorkItemDto : WorkItemDto
     {
         public RunChartWorkItemDto(FlowItem row)
-            : base(row, [])
+            : base(row)
         {
             Tags = row.Tags;
             AdditionalFieldValues = row.AdditionalFieldValues;

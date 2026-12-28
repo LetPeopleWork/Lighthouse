@@ -9,53 +9,42 @@ import {
 } from "@mui/material";
 import { LineChart } from "@mui/x-charts";
 import type React from "react";
-import type { MetricsOwnerKey } from "../../../hooks/metricsOwnerKey";
-import type { IFeature } from "../../../models/Feature";
 import { minimumClosedOf } from "../../../models/Metrics/WithinSleMinimumClosed";
-import type { WithinSleHorizon } from "../../../models/Metrics/WithinSleOverTime";
+import type {
+	IWithinSleOverTime,
+	WithinSleHorizon,
+} from "../../../models/Metrics/WithinSleOverTime";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import type { IWorkItem } from "../../../models/WorkItem";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import { OVER_TIME_EMPTY_COPY } from "./overTimeEmptyState";
-import { useWithinSleOverTime } from "./useWithinSleOverTime";
 import { FilledInDaysContext, WithinSleShareMark } from "./WithinSleShareMark";
-import { useReportWidgetStatus } from "./widgetStatus";
 import { withinSleLinesOf } from "./withinSleLines";
 
 interface WithinSleOverTimeWidgetProps {
-	owner: MetricsOwnerKey;
-	metricsService: IMetricsService<IWorkItem | IFeature>;
-	startDate: Date;
-	endDate: Date;
+	/** null while the selected horizon is on its way. */
+	answer: IWithinSleOverTime | null;
+	horizon: WithinSleHorizon;
+	onHorizonChange: (horizon: WithinSleHorizon) => void;
 }
 
 const HORIZONS: readonly WithinSleHorizon[] = [30, 60, 90];
 
 const WithinSleOverTimeWidget: React.FC<WithinSleOverTimeWidgetProps> = ({
-	owner,
-	metricsService,
-	startDate,
-	endDate,
+	answer,
+	horizon,
+	onHorizonChange,
 }) => {
 	const theme = useTheme();
 	const { getTerm } = useTerminology();
 	const sle = getTerm(TERMINOLOGY_KEYS.SLE);
 	const workItems = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
 	const reportUsage = useUsageDataReporter();
-	const { horizon, setHorizon, answer, status } = useWithinSleOverTime(
-		owner,
-		metricsService,
-		startDate,
-		endDate,
-	);
-	useReportWidgetStatus(status);
 
 	const switchTo = (next: WithinSleHorizon) => {
 		if (next === horizon) return;
-		setHorizon(next);
+		onHorizonChange(next);
 		reportUsage({ name: UsageDataEventName.WithinSleHorizonSwitched });
 	};
 
@@ -75,7 +64,7 @@ const WithinSleOverTimeWidget: React.FC<WithinSleOverTimeWidgetProps> = ({
 	);
 
 	const body = () => {
-		if (answer === undefined) return null;
+		if (answer === null) return null;
 		if (answer.currentSlePercentile === null) {
 			return sentence(
 				`No ${sle} set — define one in settings to see how many ${workItems} finish within it over time`,

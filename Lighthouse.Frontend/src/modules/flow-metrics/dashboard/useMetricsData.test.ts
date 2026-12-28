@@ -7,12 +7,10 @@ import {
 import { createElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MetricsFetchKey } from "../../../hooks/metricsFetchKeys";
-import type { IBlackoutPeriod } from "../../../models/BlackoutPeriod";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import type { ICumulativeStateTimeResponse } from "../../../models/Metrics/CumulativeStateTime";
 import { RunChartData } from "../../../models/Metrics/RunChartData";
 import type { IPercentileValue } from "../../../models/PercentileValue";
-import type { IPerStatePercentileValues } from "../../../models/PerStatePercentileValues";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import { getFetchKeysForCategories } from "../../../pages/Common/MetricsView/categoryMetadata";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -26,16 +24,7 @@ import { useMetricsData } from "./useMetricsData";
 
 const LEAF_LEVEL = 1;
 
-const mockBlackoutPeriodService = {
-	getAll: vi.fn(),
-	create: vi.fn(),
-	update: vi.fn(),
-	delete: vi.fn(),
-};
-
-const mockApiServiceContext = createMockApiServiceContext({
-	blackoutPeriodService: mockBlackoutPeriodService,
-});
+const mockApiServiceContext = createMockApiServiceContext({});
 
 vi.mock(
 	"../../../services/Api/askGraphQl",
@@ -223,28 +212,9 @@ function renderHook<Result, Props>(
 	});
 }
 
-/**
- * Story #6251: the two Feature Size methods only a Portfolio has. A Team has Feature sizes of its
- * own, so a service lacking one of these is no Portfolio, but may still be a Team.
- */
-const portfolioOnlyFeatureSizeMethods: ReadonlySet<string> = new Set([
-	"getFeatureSizePbc",
-	"getFeatureSizeEstimation",
-]);
-
-/** The five methods the hook probes to decide a service is portfolio-shaped. */
-const portfolioProbeMethods = [
-	"getAllFeaturesForSizeChart",
-	"getSizePercentiles",
-	"getFeatureSizePbc",
-	"getFeatureSizeEstimation",
-	"getFeatureSizePercentilesInfo",
-] as const;
-
 /** Every Feature Size key; a Portfolio is asked for all four. */
 const everyFeatureSizeFetchKey: ReadonlySet<MetricsFetchKey> = new Set([
 	"featureSizeData",
-	"featureSizePbc",
 	"featureSizeEstimation",
 	"featureSizePercentilesInfo",
 ]);
@@ -252,7 +222,6 @@ const everyFeatureSizeFetchKey: ReadonlySet<MetricsFetchKey> = new Set([
 describe("useMetricsData", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		mockBlackoutPeriodService.getAll.mockResolvedValue([]);
 		queryClient = new QueryClient({
 			defaultOptions: { queries: { retry: false } },
 		});
@@ -317,7 +286,7 @@ describe("useMetricsData", () => {
 
 			await waitFor(() => {
 				expect(service.getThroughput).toHaveBeenCalledTimes(1);
-				expect(service.getTotalWorkItemAge).toHaveBeenCalledTimes(1);
+				expect(service.getThroughput).toHaveBeenCalledTimes(1);
 				expect(service.getSleRisk).toHaveBeenCalledTimes(1);
 			});
 
@@ -325,7 +294,7 @@ describe("useMetricsData", () => {
 
 			await waitFor(() => {
 				expect(service.getThroughput).toHaveBeenCalledTimes(2);
-				expect(service.getTotalWorkItemAge).toHaveBeenCalledTimes(2);
+				expect(service.getThroughput).toHaveBeenCalledTimes(2);
 				expect(service.getSleRisk).toHaveBeenCalledTimes(2);
 			});
 			expect(service.getThroughput).toHaveBeenLastCalledWith(
@@ -376,11 +345,6 @@ describe("useMetricsData", () => {
 				);
 			});
 
-			expect(service.getArrivals).toHaveBeenCalledWith(
-				entity.id,
-				startDate,
-				endDate,
-			);
 			expect(service.getInProgressItems).toHaveBeenCalledWith(
 				entity.id,
 				endDate,
@@ -395,75 +359,11 @@ describe("useMetricsData", () => {
 				startDate,
 				endDate,
 			);
-			expect(service.getCycleTimePercentiles).toHaveBeenCalledWith(
-				entity.id,
-				startDate,
-				endDate,
-			);
-			expect(service.getTotalWorkItemAge).toHaveBeenCalledWith(
-				entity.id,
-				endDate,
-			);
 			expect(service.getEstimationVsCycleTimeData).toHaveBeenCalledWith(
 				entity.id,
 				startDate,
 				endDate,
 			);
-		});
-
-		it("should call all PBC methods on mount", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-
-			renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(service.getThroughputPbc).toHaveBeenCalledWith(
-					entity.id,
-					startDate,
-					endDate,
-				);
-			});
-
-			expect(service.getWipPbc).toHaveBeenCalledWith(
-				entity.id,
-				startDate,
-				endDate,
-			);
-			expect(service.getTotalWorkItemAgePbc).toHaveBeenCalledWith(
-				entity.id,
-				startDate,
-				endDate,
-			);
-			expect(service.getCycleTimePbc).toHaveBeenCalledWith(
-				entity.id,
-				startDate,
-				endDate,
-			);
-		});
-
-		it("should fetch blackout periods on mount", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-			const blackouts: IBlackoutPeriod[] = [
-				{
-					id: 1,
-					start: "2024-03-01",
-					end: "2024-03-05",
-					description: "Holiday",
-				},
-			];
-			mockBlackoutPeriodService.getAll.mockResolvedValue(blackouts);
-
-			const { result } = renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(result.current.blackoutPeriods).toEqual(blackouts);
-			});
 		});
 
 		it("should populate throughput data from service", async () => {
@@ -483,121 +383,10 @@ describe("useMetricsData", () => {
 				});
 			});
 		});
-
-		it("should populate totalWorkItemAge from service", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-			vi.mocked(service.getTotalWorkItemAge).mockResolvedValue(99);
-
-			const { result } = renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(result.current.totalWorkItemAge).toBe(99);
-			});
-		});
-	});
-
-	describe("Per-state pace percentiles fetch", () => {
-		it("should populate perStatePercentileValues without disturbing cycle time percentiles", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-			const perState: IPerStatePercentileValues[] = [
-				{ state: "In Progress", percentiles: [{ percentile: 50, value: 3 }] },
-			];
-			const cycleTimePercentiles: IPercentileValue[] = [
-				{ percentile: 85, value: 12 },
-			];
-			vi.mocked(service.getAgeInStatePercentiles).mockResolvedValue(perState);
-			vi.mocked(service.getCycleTimePercentiles).mockResolvedValue(
-				cycleTimePercentiles,
-			);
-
-			const { result } = renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(result.current.perStatePercentileValues).toEqual(perState);
-			});
-
-			expect(service.getAgeInStatePercentiles).toHaveBeenCalledWith(
-				entity.id,
-				startDate,
-				endDate,
-			);
-			expect(result.current.percentileValues).toEqual(cycleTimePercentiles);
-		});
-	});
-
-	describe("Work Item Age Percentiles previous-period fetch", () => {
-		/**
-		 * The trend's whole credibility rests on the SECOND window, and a wrong window is invisible
-		 * from the widget: it still renders an arrow, just a meaningless one. This is exactly how the
-		 * blocked-trend fetch-window defect escaped every rendering test and was caught
-		 * only at this seam, so the window is pinned here rather than at the view.
-		 *
-		 * The comparison window ends the day BEFORE the selected range starts, and spans the same
-		 * length. The backend snapshots on the window's endDate, so that boundary day is the part
-		 * that actually selects the comparison point.
-		 */
-		it("reads the same endpoint over a same-length window ending the day before the range", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-
-			renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(service.getWorkItemAgePercentiles).toHaveBeenCalledTimes(2);
-			});
-
-			const oneDayMs = 24 * 60 * 60 * 1000;
-			const expectedPreviousEnd = new Date(startDate.getTime() - oneDayMs);
-			const expectedPreviousStart = new Date(
-				expectedPreviousEnd.getTime() -
-					(endDate.getTime() - startDate.getTime()),
-			);
-
-			expect(service.getWorkItemAgePercentiles).toHaveBeenCalledWith(
-				entity.id,
-				startDate,
-				endDate,
-			);
-			expect(service.getWorkItemAgePercentiles).toHaveBeenCalledWith(
-				entity.id,
-				expectedPreviousStart,
-				expectedPreviousEnd,
-			);
-		});
-
-		it("exposes current and previous snapshots as separate readings", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-			const current: IPercentileValue[] = [{ percentile: 85, value: 9 }];
-			const previous: IPercentileValue[] = [{ percentile: 85, value: 4 }];
-			vi.mocked(service.getWorkItemAgePercentiles)
-				.mockResolvedValueOnce(current)
-				.mockResolvedValueOnce(previous);
-
-			const { result } = renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(result.current.workItemAgePercentilesValues).toEqual(current);
-			});
-
-			expect(result.current.previousWorkItemAgePercentilesValues).toEqual(
-				previous,
-			);
-		});
 	});
 
 	describe("Systemic cumulative state time fetch", () => {
-		it("should populate cumulativeStateTime without disturbing cycle time percentiles", async () => {
+		it("should populate cumulativeStateTime", async () => {
 			const entity = createMockEntity();
 			const service = createMockTeamMetricsService();
 			const cumulative: ICumulativeStateTimeResponse = {
@@ -616,14 +405,8 @@ describe("useMetricsData", () => {
 					},
 				],
 			};
-			const cycleTimePercentiles: IPercentileValue[] = [
-				{ percentile: 85, value: 12 },
-			];
 			vi.mocked(service.getCumulativeStateTimeForTeam).mockResolvedValue(
 				cumulative,
-			);
-			vi.mocked(service.getCycleTimePercentiles).mockResolvedValue(
-				cycleTimePercentiles,
 			);
 
 			const { result } = renderHook(() =>
@@ -639,7 +422,6 @@ describe("useMetricsData", () => {
 				startDate,
 				endDate,
 			);
-			expect(result.current.percentileValues).toEqual(cycleTimePercentiles);
 		});
 	});
 
@@ -665,11 +447,6 @@ describe("useMetricsData", () => {
 				startDate,
 				endDate,
 			);
-			expect(service.getFeatureSizePbc).toHaveBeenCalledWith(
-				entity.id,
-				startDate,
-				endDate,
-			);
 			expect(service.getFeatureSizeEstimation).toHaveBeenCalledWith(
 				entity.id,
 				startDate,
@@ -677,10 +454,7 @@ describe("useMetricsData", () => {
 			);
 		});
 
-		// Story #6251: a Team has Feature sizes of its own, but no Feature Size process behaviour
-		// chart and no estimate of a Feature's size, which are configured on a Portfolio. The Team's
-		// service here carries both of those methods as traps: having them must not make a Team's
-		// service count as a Portfolio's, so neither is ever asked.
+		// The service carries the two methods a Team never answers, so asking them would show.
 		it("asks a team metrics service for its Feature sizes, and never for a Feature Size process behaviour chart or estimate", async () => {
 			const entity = createMockEntity();
 			const service = {
@@ -708,7 +482,6 @@ describe("useMetricsData", () => {
 
 			expect(asked.getSizePercentiles).toHaveBeenCalled();
 			expect(asked.getFeatureSizePercentilesInfo).toHaveBeenCalled();
-			expect(service.getFeatureSizePbc).not.toHaveBeenCalled();
 			expect(service.getFeatureSizeEstimation).not.toHaveBeenCalled();
 		});
 
@@ -728,175 +501,6 @@ describe("useMetricsData", () => {
 			await waitFor(() => {
 				expect(result.current.sizePercentileValues).toEqual(sizePercentiles);
 			});
-		});
-
-		/**
-		 * The owner-type discriminator is a five-way conjunction, and a conjunction is exactly the
-		 * shape that degrades silently: loosen any one `&&` into `||` and a TEAM service that
-		 * happens to expose a single portfolio-shaped method is promoted to a portfolio, firing
-		 * the two portfolio-only fetches (the Feature Size process behaviour chart and the
-		 * estimate) against an endpoint set it does not have.
-		 *
-		 * Each case drops exactly one probe method and asserts the promotion does not happen; the
-		 * control render (all five present) asserts the fetches DO fire, so the case cannot be
-		 * satisfied by a discriminator that simply never returns true.
-		 */
-		const doesNotTreatItAsAPortfolioService = async (
-			missingMethod: (typeof portfolioProbeMethods)[number],
-		) => {
-			const entity = createMockPortfolioEntity();
-			const { [missingMethod]: _dropped, ...incompleteService } =
-				createMockProjectMetricsService() as unknown as Record<string, unknown>;
-			const completeService = createMockProjectMetricsService();
-
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					incompleteService as unknown as IProjectMetricsService,
-					startDate,
-					endDate,
-					everyFeatureSizeFetchKey,
-				),
-			);
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					completeService,
-					startDate,
-					endDate,
-					everyFeatureSizeFetchKey,
-				),
-			);
-
-			await waitFor(() => {
-				expect(
-					completeService.getFeatureSizePercentilesInfo,
-				).toHaveBeenCalledTimes(1);
-			});
-			expect(completeService.getSizePercentiles).toHaveBeenCalledTimes(1);
-			expect(completeService.getAllFeaturesForSizeChart).toHaveBeenCalledTimes(
-				1,
-			);
-			expect(completeService.getFeatureSizePbc).toHaveBeenCalledTimes(1);
-			expect(completeService.getFeatureSizeEstimation).toHaveBeenCalledTimes(1);
-
-			for (const probe of portfolioProbeMethods) {
-				if (probe === missingMethod) continue;
-				expect(
-					incompleteService[probe],
-					`${probe} must not be fetched while ${missingMethod} is absent`,
-				).not.toHaveBeenCalled();
-			}
-		};
-
-		it.each(
-			portfolioProbeMethods.filter(
-				(method) =>
-					!portfolioOnlyFeatureSizeMethods.has(method) &&
-					method !== "getFeatureSizePercentilesInfo",
-			),
-		)(
-			"does not treat a service missing %s as a portfolio service",
-			doesNotTreatItAsAPortfolioService,
-		);
-
-		// A service missing any one of the three Feature-size methods (the sizes, their percentiles,
-		// or the percentiles' info) is asked for no Feature sizes at all.
-		it.each(["getFeatureSizePercentilesInfo"] as const)(
-			"does not treat a service missing %s as a portfolio service",
-			doesNotTreatItAsAPortfolioService,
-		);
-
-		// Story #6251: a service without the Feature Size process behaviour chart or the estimate
-		// is not a Portfolio, but it may still be a Team with Feature sizes of its own.
-		it.each(["getFeatureSizePbc", "getFeatureSizeEstimation"] as const)(
-			"a service missing %s is not treated as a portfolio service, but is still asked for its Feature sizes",
-			async (missingMethod) => {
-				const entity = createMockPortfolioEntity();
-				const { [missingMethod]: _dropped, ...incompleteService } =
-					createMockProjectMetricsService() as unknown as Record<
-						string,
-						unknown
-					>;
-
-				renderHook(() =>
-					useMetricsData(
-						entity,
-						LEAF_LEVEL,
-						incompleteService as unknown as IProjectMetricsService,
-						startDate,
-						endDate,
-						everyFeatureSizeFetchKey,
-					),
-				);
-
-				await waitFor(() => {
-					expect(
-						incompleteService.getFeatureSizePercentilesInfo,
-					).toHaveBeenCalledTimes(1);
-				});
-				expect(incompleteService.getSizePercentiles).toHaveBeenCalledTimes(1);
-				expect(
-					incompleteService.getAllFeaturesForSizeChart,
-				).toHaveBeenCalledTimes(1);
-				for (const portfolioOnly of [
-					"getFeatureSizePbc",
-					"getFeatureSizeEstimation",
-				]) {
-					if (portfolioOnly === missingMethod) continue;
-					expect(incompleteService[portfolioOnly]).not.toHaveBeenCalled();
-				}
-			},
-		);
-
-		/**
-		 * The team-side twin of the discriminator above, and the same failure mode: the
-		 * features-worked-on fetch is reachable only through `isTeamMetricsService`, so a guard
-		 * that stopped guarding would call a method the service does not have — a TypeError raised
-		 * inside an effect, which is a blank dashboard rather than a missing widget.
-		 */
-		it("does not fetch features-worked-on info from a service that cannot report it", async () => {
-			const entity = createMockEntity();
-			const {
-				getFeaturesWorkedOnInfo: _dropped,
-				...serviceWithoutFeaturesWorkedOn
-			} = createMockTeamMetricsService();
-			const completeService = createMockTeamMetricsService();
-			const featuresWorkedOnKeys: ReadonlySet<MetricsFetchKey> = new Set([
-				"featuresWorkedOnInfo",
-			]);
-
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					serviceWithoutFeaturesWorkedOn as unknown as ITeamMetricsService,
-					startDate,
-					endDate,
-					featuresWorkedOnKeys,
-				),
-			);
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					completeService,
-					startDate,
-					endDate,
-					featuresWorkedOnKeys,
-				),
-			);
-
-			await waitFor(() => {
-				expect(completeService.getFeaturesWorkedOnInfo).toHaveBeenCalledTimes(
-					1,
-				);
-			});
-			expect(serviceWithoutFeaturesWorkedOn).not.toHaveProperty(
-				"getFeaturesWorkedOnInfo",
-			);
 		});
 	});
 
@@ -1012,24 +616,6 @@ describe("useMetricsData", () => {
 	});
 
 	describe("Graceful fallback on failure", () => {
-		it("should fall back to empty blackout periods on service error", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-			mockBlackoutPeriodService.getAll.mockRejectedValue(
-				new Error("Network error"),
-			);
-
-			const { result } = renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(result.current.throughputData).not.toBeNull();
-			});
-
-			expect(result.current.blackoutPeriods).toEqual([]);
-		});
-
 		it("fetches blockedCountHistory and populates the blockedCountHistory field", async () => {
 			const entity = createMockEntity();
 			const service = createMockTeamMetricsService();
@@ -1063,7 +649,7 @@ describe("useMetricsData", () => {
 		 * The selector tests all build histories that contain a pre-boundary snapshot by hand, so they
 		 * pass over a widget that cannot work. Only an assertion on the requested RANGE catches this.
 		 */
-		it("requests blocked-count history from the day BEFORE the range start, so the trend baseline is inside the window (AC0)", async () => {
+		it("requests blocked-count history from the day BEFORE the range start, so the trend baseline is inside the window", async () => {
 			const entity = createMockEntity();
 			const service = createMockTeamMetricsService();
 
@@ -1150,12 +736,6 @@ describe("useMetricsData", () => {
 				expect(service.getThroughput).toHaveBeenCalledTimes(1);
 			});
 
-			expect(service.getThroughputPbc).not.toHaveBeenCalled();
-			expect(service.getWipPbc).not.toHaveBeenCalled();
-			expect(service.getTotalWorkItemAgePbc).not.toHaveBeenCalled();
-			expect(service.getCycleTimePbc).not.toHaveBeenCalled();
-			expect(service.getArrivalsPbc).not.toHaveBeenCalled();
-			expect(service.getAgeInStatePercentiles).not.toHaveBeenCalled();
 			expect(service.getCumulativeStateTimeForTeam).not.toHaveBeenCalled();
 			expect(service.getWorkInProgressOverTime).not.toHaveBeenCalled();
 			expect(service.getEstimationVsCycleTimeData).not.toHaveBeenCalled();
@@ -1164,7 +744,6 @@ describe("useMetricsData", () => {
 			expect(service.getBlockedItemsAtDate).not.toHaveBeenCalled();
 			expect(service.getBlockedCountHistory).not.toHaveBeenCalled();
 			expect(service.getFeaturesWorkedOnInfo).not.toHaveBeenCalled();
-			expect(mockBlackoutPeriodService.getAll).not.toHaveBeenCalled();
 		});
 
 		it("keeps fetching for an active key exactly once across re-renders", async () => {
@@ -1174,7 +753,7 @@ describe("useMetricsData", () => {
 			const { rerender } = renderHook(
 				({ keys }: { keys: ReadonlySet<MetricsFetchKey> }) =>
 					useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate, keys),
-				{ initialProps: { keys: activeKeys("throughput", "arrivals") } },
+				{ initialProps: { keys: activeKeys("throughput", "cycleTimeData") } },
 			);
 
 			await waitFor(() => {
@@ -1183,11 +762,11 @@ describe("useMetricsData", () => {
 
 			// A fresh Set with identical contents: the gate is a derived primitive, so an
 			// unchanged key set must not thrash the effect into a second round trip.
-			rerender({ keys: activeKeys("throughput", "arrivals") });
-			rerender({ keys: activeKeys("throughput", "arrivals") });
+			rerender({ keys: activeKeys("throughput", "cycleTimeData") });
+			rerender({ keys: activeKeys("throughput", "cycleTimeData") });
 
 			expect(service.getThroughput).toHaveBeenCalledTimes(1);
-			expect(service.getArrivals).toHaveBeenCalledTimes(1);
+			expect(service.getCycleTimeData).toHaveBeenCalledTimes(1);
 		});
 
 		it("fetches a newly activated key once without refetching the already-active ones", async () => {
@@ -1203,40 +782,19 @@ describe("useMetricsData", () => {
 			await waitFor(() => {
 				expect(service.getThroughput).toHaveBeenCalledTimes(1);
 			});
-			expect(service.getWipPbc).not.toHaveBeenCalled();
+			expect(service.getCycleTimeData).not.toHaveBeenCalled();
 
-			rerender({ keys: activeKeys("throughput", "pbcCore") });
-
-			await waitFor(() => {
-				expect(service.getWipPbc).toHaveBeenCalledTimes(1);
-			});
-			expect(service.getTotalWorkItemAgePbc).toHaveBeenCalledTimes(1);
-			expect(service.getThroughput).toHaveBeenCalledTimes(1);
-
-			rerender({ keys: activeKeys("throughput", "pbcCore") });
-
-			expect(service.getWipPbc).toHaveBeenCalledTimes(1);
-			expect(service.getThroughput).toHaveBeenCalledTimes(1);
-		});
-
-		it("fetches everything when no key set is supplied", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-
-			renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
+			rerender({ keys: activeKeys("throughput", "cycleTimeData") });
 
 			await waitFor(() => {
-				expect(service.getThroughput).toHaveBeenCalledTimes(1);
+				expect(service.getCycleTimeData).toHaveBeenCalledTimes(1);
 			});
+			expect(service.getThroughput).toHaveBeenCalledTimes(1);
 
-			expect(service.getThroughputPbc).toHaveBeenCalledTimes(1);
-			expect(service.getAgeInStatePercentiles).toHaveBeenCalledTimes(1);
-			expect(service.getCumulativeStateTimeForTeam).toHaveBeenCalledTimes(1);
-			expect(service.getWorkInProgressOverTime).toHaveBeenCalledTimes(1);
-			expect(service.getEstimationVsCycleTimeData).toHaveBeenCalledTimes(1);
-			expect(mockBlackoutPeriodService.getAll).toHaveBeenCalledTimes(1);
+			rerender({ keys: activeKeys("throughput", "cycleTimeData") });
+
+			expect(service.getCycleTimeData).toHaveBeenCalledTimes(1);
+			expect(service.getThroughput).toHaveBeenCalledTimes(1);
 		});
 
 		it("separates the cumulative-state-time fetch from the cycle-time batch", async () => {
@@ -1259,115 +817,7 @@ describe("useMetricsData", () => {
 			});
 
 			expect(service.getCycleTimeData).not.toHaveBeenCalled();
-			expect(service.getCycleTimePercentiles).not.toHaveBeenCalled();
-			expect(service.getWorkItemAgePercentiles).not.toHaveBeenCalled();
-			expect(service.getAgeInStatePercentiles).not.toHaveBeenCalled();
 			expect(service.getFlowEfficiencyInfoForTeam).not.toHaveBeenCalled();
-		});
-
-		it("separates the age-in-state fetch from the cycle-time batch", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					service,
-					startDate,
-					endDate,
-					activeKeys("ageInStatePercentiles"),
-				),
-			);
-
-			await waitFor(() => {
-				expect(service.getAgeInStatePercentiles).toHaveBeenCalledTimes(1);
-			});
-
-			expect(service.getCycleTimeData).not.toHaveBeenCalled();
-			expect(service.getCumulativeStateTimeForTeam).not.toHaveBeenCalled();
-		});
-
-		it("keeps the cycle-time batch parallel when its own keys are active", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					service,
-					startDate,
-					endDate,
-					activeKeys(
-						"cycleTimeData",
-						"cycleTimePercentiles",
-						"workItemAgePercentiles",
-						"flowEfficiency",
-					),
-				),
-			);
-
-			await waitFor(() => {
-				expect(service.getCycleTimeData).toHaveBeenCalledTimes(1);
-			});
-
-			expect(service.getCycleTimePercentiles).toHaveBeenCalledTimes(1);
-			// the selected range and the same-length period before it
-			expect(service.getWorkItemAgePercentiles).toHaveBeenCalledTimes(2);
-			expect(service.getFlowEfficiencyInfoForTeam).toHaveBeenCalledTimes(1);
-			expect(service.getAgeInStatePercentiles).not.toHaveBeenCalled();
-			expect(service.getCumulativeStateTimeForTeam).not.toHaveBeenCalled();
-		});
-
-		it("splits the core process-behaviour charts from the chart-only ones", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					service,
-					startDate,
-					endDate,
-					activeKeys("pbcCore"),
-				),
-			);
-
-			await waitFor(() => {
-				expect(service.getWipPbc).toHaveBeenCalledTimes(1);
-			});
-
-			expect(service.getTotalWorkItemAgePbc).toHaveBeenCalledTimes(1);
-			expect(service.getThroughputPbc).not.toHaveBeenCalled();
-			expect(service.getCycleTimePbc).not.toHaveBeenCalled();
-			expect(service.getArrivalsPbc).not.toHaveBeenCalled();
-		});
-
-		it("fetches only the chart-only process-behaviour charts for pbcCharts and throughputPbc", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					service,
-					startDate,
-					endDate,
-					activeKeys("pbcCharts", "throughputPbc"),
-				),
-			);
-
-			await waitFor(() => {
-				expect(service.getThroughputPbc).toHaveBeenCalledTimes(1);
-			});
-
-			expect(service.getCycleTimePbc).toHaveBeenCalledTimes(1);
-			expect(service.getArrivalsPbc).toHaveBeenCalledTimes(1);
-			expect(service.getWipPbc).not.toHaveBeenCalled();
-			expect(service.getTotalWorkItemAgePbc).not.toHaveBeenCalled();
 		});
 
 		it("splits the work-in-progress-over-time fetch from the in-progress items fetch", async () => {
@@ -1413,7 +863,6 @@ describe("useMetricsData", () => {
 			});
 
 			expect(service.getAllFeaturesForSizeChart).toHaveBeenCalledTimes(1);
-			expect(service.getFeatureSizePbc).not.toHaveBeenCalled();
 			expect(service.getFeatureSizeEstimation).not.toHaveBeenCalled();
 			expect(service.getFeatureSizePercentilesInfo).not.toHaveBeenCalled();
 		});
@@ -1439,7 +888,6 @@ describe("useMetricsData", () => {
 
 			expect(service.getFeatureSizeEstimation).not.toHaveBeenCalled();
 			expect(service.getSizePercentiles).not.toHaveBeenCalled();
-			expect(service.getFeatureSizePbc).not.toHaveBeenCalled();
 		});
 
 		it("still refetches an active key when the date window moves", async () => {
@@ -1492,21 +940,19 @@ describe("useMetricsData", () => {
 			);
 
 			await waitFor(() => {
-				expect(service.getCycleTimeData).toHaveBeenCalledTimes(1);
+				expect(service.getInProgressItems).toHaveBeenCalledTimes(1);
 			});
 
 			// Measured baseline before the gate: 29 calls from this hook alone (RCA §1.1). The
 			// budget is asserted exactly so that a fetch added without a fetch-key declaration
 			// cannot slip back onto the default view unnoticed (RCA root cause B).
-			const total =
-				countServiceCalls(service) +
-				countServiceCalls(mockBlackoutPeriodService);
+			const total = countServiceCalls(service);
 			// The WIP card says how many of its items are at risk, and a Team's Flow Overview shows
 			// Feature Size Percentiles, which asks for the Team's Feature sizes, its size percentiles
-			// and its percentiles info, and the Within SLE share is one more read. The throughput and arrivals tiles ask for their own four
+			// and its percentiles info. The throughput and arrivals tiles ask for their own four
 			// answers. The number only moves for a reason stated here.
-			// The predictability, work in progress and total age tiles ask for their own answers too.
-			expect(total).toBe(15);
+			// The predictability, work in progress, total age and Cycle Time tiles ask for their own answers too.
+			expect(total).toBe(9);
 		});
 
 		/**
@@ -1559,7 +1005,6 @@ describe("useMetricsData", () => {
 					`${methodName} must not be called for an empty key set`,
 				).not.toHaveBeenCalled();
 			}
-			expect(mockBlackoutPeriodService.getAll).not.toHaveBeenCalled();
 			expect(countServiceCalls(service)).toBe(0);
 		});
 	});
@@ -1581,34 +1026,19 @@ describe("useMetricsData while its requests are on their way", () => {
 				}),
 			);
 		}
-		mockBlackoutPeriodService.getAll.mockReturnValue(
-			new Promise(() => {
-				// Never settles either.
-			}),
-		);
 		return service;
 	}
 
 	const teamFetchKeys: readonly MetricsFetchKey[] = [
-		"blackoutPeriods",
-		"totalWorkItemAge",
 		"throughput",
 		"inProgressItems",
 		"blockedItems",
 		"wipOverTime",
 		"cycleTimeData",
-		"cycleTimePercentiles",
-		"workItemAgePercentiles",
-		"ageInStatePercentiles",
 		"cumulativeStateTime",
 		"flowEfficiency",
 		"estimationVsCycleTime",
-		"arrivals",
-		"cycleTimePercentilesInfo",
 		"blockedCountHistory",
-		"pbcCore",
-		"pbcCharts",
-		"throughputPbc",
 		"sleRisk",
 		"featuresWorkedOnInfo",
 	];
@@ -1651,7 +1081,6 @@ describe("useMetricsData while its requests are on their way", () => {
 describe("useMetricsData when a request fails", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		mockBlackoutPeriodService.getAll.mockResolvedValue([]);
 		queryClient = new QueryClient({
 			defaultOptions: { queries: { retry: false } },
 		});
@@ -1666,10 +1095,6 @@ describe("useMetricsData when a request fails", () => {
 	// The terminology mock above answers every term with its own key.
 	it.each<[string, Failing]>([
 		[
-			"Error fetching total work item age:",
-			{ method: "getTotalWorkItemAge", owner: "team" },
-		],
-		[
 			"Error fetching in progress items:",
 			{ method: "getInProgressItems", owner: "team" },
 		],
@@ -1682,12 +1107,8 @@ describe("useMetricsData when a request fails", () => {
 			{ method: "getWorkInProgressOverTime", owner: "team" },
 		],
 		[
-			"Error fetching cycleTime data:",
+			"Error fetching the closed items:",
 			{ method: "getCycleTimeData", owner: "team" },
-		],
-		[
-			"Error fetching per-state percentiles:",
-			{ method: "getAgeInStatePercentiles", owner: "team" },
 		],
 		["Error fetching SLE risk:", { method: "getSleRisk", owner: "team" }],
 		[
@@ -1715,32 +1136,16 @@ describe("useMetricsData when a request fails", () => {
 			{ method: "getBlockedCountHistory", owner: "team" },
 		],
 		[
-			"Error fetching core process behaviour chart data:",
-			{ method: "getWipPbc", owner: "team" },
-		],
-		[
 			"Error fetching estimation vs cycle time data:",
 			{ method: "getEstimationVsCycleTimeData", owner: "team" },
-		],
-		[
-			"Error fetching cycle time percentiles info:",
-			{ method: "getCycleTimePercentilesInfo", owner: "team" },
 		],
 		[
 			"Error fetching features worked on info:",
 			{ method: "getFeaturesWorkedOnInfo", owner: "team" },
 		],
 		[
-			"Error fetching process behaviour chart data:",
-			{ method: "getCycleTimePbc", owner: "team" },
-		],
-		[
 			"Error fetching Size Percentile Data:",
 			{ method: "getSizePercentiles", owner: "portfolio" },
-		],
-		[
-			"Error fetching feature size PBC data:",
-			{ method: "getFeatureSizePbc", owner: "portfolio" },
 		],
 		[
 			"Error fetching feature size estimation data:",
@@ -1787,33 +1192,4 @@ describe("useMetricsData when a request fails", () => {
 			consoleError.mockRestore();
 		},
 	);
-
-	it("logs a failure to read the blackout periods, and draws the charts without them", async () => {
-		const consoleError = vi
-			.spyOn(console, "error")
-			.mockImplementation(() => {});
-		const failure = new Error("blackout periods failed");
-		mockBlackoutPeriodService.getAll.mockRejectedValue(failure);
-		// Built once, outside the render: a team made per render carries a new lastUpdated each
-		// time, which is a new query key, so every answer would ask again without end.
-		const team = createMockEntity();
-		const service = createMockTeamMetricsService();
-
-		const { result } = renderHook(() =>
-			useMetricsData(team, LEAF_LEVEL, service, startDate, endDate),
-		);
-
-		await waitFor(() => {
-			expect(consoleError).toHaveBeenCalledWith(
-				"Error fetching blackout periods:",
-				failure,
-			);
-		});
-		await waitFor(() => {
-			expect(result.current.fetchStates.blackoutPeriods?.status).toBe("ready");
-		});
-		expect(result.current.blackoutPeriods).toEqual([]);
-		expect(mockBlackoutPeriodService.getAll).toHaveBeenCalledTimes(1);
-		consoleError.mockRestore();
-	});
 });

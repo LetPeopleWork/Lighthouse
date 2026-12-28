@@ -36,8 +36,10 @@ const TeamMetricsView: React.FC<TeamMetricsViewProps> = ({ team }) => {
 		stalenessThresholdDays,
 		blockedStalenessThresholdDays,
 	} = useOwnerMetricsSettings(team.id, getTeamSettings, "team");
-	const forecastFilterConditions = useMemo(
-		() => parseForecastFilterConditions(settings?.forecastFilterRuleSetJson),
+	const hasForecastFilter = useMemo(
+		() =>
+			parseForecastFilterConditions(settings?.forecastFilterRuleSetJson)
+				.length > 0,
 		[settings],
 	);
 
@@ -91,8 +93,7 @@ const TeamMetricsView: React.FC<TeamMetricsViewProps> = ({ team }) => {
 			waitStates={waitStates}
 			stateMappings={stateMappings}
 			cycleTimeDefinitions={cycleTimeDefinitions}
-			hasForecastFilter={forecastFilterConditions.length > 0}
-			forecastFilterConditions={forecastFilterConditions}
+			hasForecastFilter={hasForecastFilter}
 			stalenessThresholdDays={stalenessThresholdDays}
 			blockedStalenessThresholdDays={blockedStalenessThresholdDays}
 		/>

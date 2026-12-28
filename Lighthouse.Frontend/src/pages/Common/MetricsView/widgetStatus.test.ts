@@ -115,10 +115,8 @@ describe("which widgets are behind the selected window", () => {
 		(widgetKey) => {
 			const everythingAnswered = allAnswered([
 				"throughput",
-				"arrivals",
 				"inProgressItems",
 				"cycleTimeData",
-				"cycleTimePercentiles",
 			]);
 
 			expect(widgetStatusFor(widgetKey, everythingAnswered, true)).toBe(
@@ -142,15 +140,6 @@ describe("which widgets are behind the selected window", () => {
 		["wipOverview", "sleRisk"],
 		["sleRisk", "inProgressItems"],
 		["sleRisk", "sleRisk"],
-		["workItemAgePercentiles", "inProgressItems"],
-		["aging", "cycleTimePercentiles"],
-		["aging", "workItemAgePercentiles"],
-		["totalWorkItemAgeOverTime", "pbcCore"],
-		["loadBalanceMatrix", "inProgressItems"],
-		["loadBalanceMatrix", "totalWorkItemAge"],
-		["arrivalsPbc", "arrivals"],
-		["wipPbc", "pbcCore"],
-		["totalWorkItemAgePbc", "pbcCore"],
 		["workDistribution", "cycleTimeData"],
 		["workDistribution", "inProgressItems"],
 	])("%s is loading while its %s has not answered", (widgetKey, fetchKey) => {
@@ -161,40 +150,34 @@ describe("which widgets are behind the selected window", () => {
 
 	it("a chart says it could not be loaded as soon as one of its inputs fails, without waiting for the rest", () => {
 		const oneFailedOneOnItsWay: FetchKeyStates = {
-			cycleTimePercentiles: failed,
-			cycleTimeData: behindWithOldData,
-			blackoutPeriods: answered,
+			cycleTimeData: failed,
+			inProgressItems: behindWithOldData,
 		};
 
-		expect(widgetStatusFor("cycleScatter", oneFailedOneOnItsWay, false)).toBe(
-			"error",
-		);
+		expect(
+			widgetStatusFor("workDistribution", oneFailedOneOnItsWay, false),
+		).toBe("error");
 	});
 
 	it("a chart whose input failed is loading again while a stepped window waits to be committed", () => {
 		const oneFailed: FetchKeyStates = {
-			cycleTimePercentiles: failed,
-			cycleTimeData: answered,
-			blackoutPeriods: answered,
-		};
-
-		expect(widgetStatusFor("cycleScatter", oneFailed, true)).toBe("loading");
-	});
-
-	it("a failure in something a chart does not show leaves that chart ready", () => {
-		const cycleTimePercentilesFailed: FetchKeyStates = {
-			cycleTimePercentiles: failed,
-			workItemAgePercentiles: answered,
+			cycleTimeData: failed,
 			inProgressItems: answered,
 		};
 
-		expect(
-			widgetStatusFor(
-				"workItemAgePercentiles",
-				cycleTimePercentilesFailed,
-				false,
-			),
-		).toBe("ready");
+		expect(widgetStatusFor("workDistribution", oneFailed, true)).toBe(
+			"loading",
+		);
+	});
+
+	it("a failure in something a chart does not show leaves that chart ready", () => {
+		const cycleTimesFailed: FetchKeyStates = {
+			cycleTimeData: failed,
+			sleRisk: answered,
+			inProgressItems: answered,
+		};
+
+		expect(widgetStatusFor("sleRisk", cycleTimesFailed, false)).toBe("ready");
 	});
 
 	it.each([
@@ -260,13 +243,8 @@ describe("Cumulative Time per State narrowed by the reader", () => {
 	);
 });
 
-const everyFetchKeyThatCanFail = getMetricsFetchKeys().filter(
-	// Unreadable blackout periods mean no periods to draw, never a failed chart.
-	(key) => key !== "blackoutPeriods",
-);
-
 describe("every request a chart waits on", () => {
-	it.each(everyFetchKeyThatCanFail)(
+	it.each(getMetricsFetchKeys())(
 		"a failed %s ends every chart that shows it in could-not-load, and nothing else",
 		(failedKey) => {
 			const chartsThatShowIt = everyPlacedWidget.filter((widgetKey) =>
