@@ -456,3 +456,13 @@ Both Stories change `TestHostUseGuardTest.HostUsersStillToMove.cs` and `TestHost
 - On the migrated template: `Test-Fast.ps1` 18,080 of 18,080, architecture tests 3,094 of 3,094. No test had to change for a reason the design did not name.
 - A template built from the model with a filled-in history passes `TestDatabaseTemplateTest`; the schema comparison in
   `TestWebApplicationFactoryTest` is what catches it.
+
+### S2 as built (2026-12-28)
+
+- The container classes: 306 of 306 on one server, 185 s wall clock on this machine, at most 163 connections and 156 databases (1.6 GB) seen.
+- **An unreachable `DOCKER_HOST` proves nothing here.** Testcontainers falls back to the local Docker socket, so the third declared command
+  is green either way. The proof is a count of the containers Docker creates (`docker events`), taken at 2579b6503:
+  `ParentSourcesColumnConversionTests`, which asks for no database, creates none; `SharedPostgresContainerTests` creates one Postgres server.
+- The failed start was shown with an unreachable endpoint in the owner itself, restored after the run: each test that asks for a database fails and
+  names the start of the shared server.
+- The fixture that stops the server is marked as parallel. Without the mark, all other classes waited for the container classes.
