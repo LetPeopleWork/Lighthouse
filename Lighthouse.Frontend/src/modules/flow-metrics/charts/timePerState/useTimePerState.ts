@@ -12,9 +12,9 @@ import { useMetricRead, useQuestionOnScreen } from "../../reads/useMetricRead";
 export const everyState = timePerStateRead();
 
 /**
- * Time per state narrowed to a Cycle Time of the unit's own or else to chosen items: a Cycle Time counts every
- * item, whichever are chosen. While the narrowed answer is on its way, the answer for every item stays drawn, and
- * the status says it is not the current one.
+ * A reader may narrow time per state to chosen items, to a Cycle Time of the unit's own, or by both at once. While
+ * the narrowed answer is on its way, the answer for every item stays drawn, and the status says it is not the
+ * current one. The rating stays that of every item.
  */
 export function useNarrowedTimePerState(
 	unit: UnitAsked,
@@ -24,9 +24,12 @@ export function useNarrowedTimePerState(
 ) {
 	const narrowed = useMemo(
 		() =>
-			definitionId === null
-				? timePerStateRead({ itemIds })
-				: timePerStateRead({ definitionId }),
+			itemIds === undefined && definitionId === null
+				? everyState
+				: timePerStateRead({
+						itemIds,
+						definitionId: definitionId ?? undefined,
+					}),
 		[itemIds, definitionId],
 	);
 	const every = useMetricRead(everyState, unit, range);
