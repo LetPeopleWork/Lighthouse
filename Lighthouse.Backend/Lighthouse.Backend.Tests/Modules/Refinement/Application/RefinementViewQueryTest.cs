@@ -55,6 +55,8 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         private Mock<ISizingLogRepository> sizingLogMock;
         private RefinementViewQuery subject;
 
+        private SizingLogQuery logQuery;
+
         private Lighthouse.Backend.Tests.TestDoubles.RefinementSettingsHeldInMemory refinementSettings = new();
 
         [SetUp]
@@ -83,12 +85,15 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             var blackoutPeriodService = Mock.Of<IBlackoutPeriodService>(service =>
                 service.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()) == new List<BlackoutPeriod>());
 
+            var voterIdentityResolver = new VoterIdentityResolver(Mock.Of<IAuthModeResolver>(resolver => resolver.Resolve() == new RuntimeAuthStatus { Mode = AuthMode.Disabled }), Mock.Of<IHttpContextAccessor>());
+            var refinementList = new RefinementList(workItemRepositoryMock.Object, refinementSettings);
+            logQuery = new SizingLogQuery(unitReaderMock.Object, refinementSettings, refinementList, sizingLogMock.Object, voterIdentityResolver);
+
             subject = new RefinementViewQuery(
-                unitReaderMock.Object,
-                new RefinementList(workItemRepositoryMock.Object, refinementSettings),
+                refinementList,
                 new SleYardstickResolver(unitMetricsMock.Object, LeafCapacityFromTheTeam.OfNoTeam, clockMock.Object),
                 sizingLogMock.Object,
-                new VoterIdentityResolver(Mock.Of<IAuthModeResolver>(resolver => resolver.Resolve() == new RuntimeAuthStatus { Mode = AuthMode.Disabled }), Mock.Of<IHttpContextAccessor>()),
+                voterIdentityResolver,
                 new StageRuleMatcher(
                     new RuleEvaluator<WorkItem>(),
                     new WorkItemFieldProvider(),
@@ -226,7 +231,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                     CommentOn("GR-1", 2, "self:mo", "Which API version?", recordedWithoutAKind),
                 ]);
 
-            var log = subject.LogOf(TeamId, "GR-1", anaBrowserKey);
+            var log = logQuery.LogOf(TeamId, "GR-1", anaBrowserKey);
 
             Assert.That(log?.Entries, Is.EqualTo(new[]
             {
@@ -244,7 +249,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                 .Setup(log => log.ReadForTeam(TeamId, It.IsAny<IReadOnlyCollection<string>>()))
                 .Returns([CommentOn("GR-1", 1, "self:mo", "Why?", new DateTime(2026, 10, 3, 9, 15, 0, DateTimeKind.Unspecified))]);
 
-            var log = subject.LogOf(TeamId, "GR-1", null);
+            var log = logQuery.LogOf(TeamId, "GR-1", null);
 
             Assert.That(log?.Entries.Select(entry => entry.RecordedAt.Kind), Has.All.EqualTo(DateTimeKind.Utc));
         }
@@ -257,7 +262,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                 .Setup(log => log.ReadForTeam(TeamId, It.IsAny<IReadOnlyCollection<string>>()))
                 .Returns([VoteOn("GR-1", 1, "self:jonas", SizingAnswer.Yes)]);
 
-            var log = subject.LogOf(TeamId, "GR-1", null);
+            var log = logQuery.LogOf(TeamId, "GR-1", null);
 
             Assert.That(log?.Entries.Select(entry => entry.IsMine), Has.All.False);
         }
@@ -277,7 +282,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                     VoteOn("GR-1", 4, "self:jonas", SizingAnswer.Yes),
                 ]);
 
-            var log = subject.LogOf(TeamId, "GR-1", null);
+            var log = logQuery.LogOf(TeamId, "GR-1", null);
 
             Assert.That(log?.Entries.Select(entry => entry.IsOpenQuestion), Is.EqualTo(OnlyMosLatestCommentIsOpen));
         }
@@ -290,7 +295,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                 .Setup(log => log.ReadForTeam(TeamId, It.IsAny<IReadOnlyCollection<string>>()))
                 .Returns(entries);
 
-            var voters = subject.LogOf(TeamId, "GR-1", null)!.Voters;
+            var voters = logQuery.LogOf(TeamId, "GR-1", null)!.Voters;
             var split = subject.ForTeam(unitReaderMock.Object.FindTeam(TeamId)!, new WorkTrackingSystemConnection(), null)!.WorkItems.Single().Votes.Split;
 
             using (Assert.EnterMultipleScope())
@@ -354,7 +359,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             GivenTheTeamRefinesGr1();
             workItems.Add(new WorkItem { TeamId = TeamId, ReferenceId = "GR-2", State = "Implementation", Order = "2" });
 
-            var log = subject.LogOf(TeamId, workItem, null);
+            var log = logQuery.LogOf(TeamId, workItem, null);
 
             Assert.That(log, Is.Null);
         }
@@ -362,9 +367,9 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         [Test]
         public void AnUnknownTeamOrOneThatDoesNotRefineHasNoLog()
         {
-            var unknown = subject.LogOf(TeamId, "GR-1", null);
+            var unknown = logQuery.LogOf(TeamId, "GR-1", null);
             GivenTheTeam(new Team { Id = TeamId });
-            var notRefining = subject.LogOf(TeamId, "GR-1", null);
+            var notRefining = logQuery.LogOf(TeamId, "GR-1", null);
 
             using (Assert.EnterMultipleScope())
             {
