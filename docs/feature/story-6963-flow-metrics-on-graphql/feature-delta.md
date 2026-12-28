@@ -373,6 +373,9 @@ behaviour-free first commits of A2. The design of A2 is corrected before its tes
 | X11 | The results of the predictability score come sorted by their value | A list in a GraphQL answer has an order; the REST answer was a set of pairs without one |
 | X12 | The tile for the total age keeps its own component | The shared one would add a number per day that the tile does not show today |
 | X13 | The REST methods in `MetricsService.ts` that nobody calls any more stay until B3 | They go together with the old services. Until then the test helper answers through them |
+| X14 | A named Cycle Time a unit does not have is not refused: its items and percentiles are empty, and there is no outlier limit. Replaces the "unknown named Cycle Time" half of X4 | X4 said "the same refusals as REST", but REST refuses nothing here. A refusal would turn an empty chart into a "could not load" one, which F1 forbids |
+| X15 | A named Cycle Time of an item also carries its end date | The scatterplot places the dot by it |
+| X16 | The scatterplot and the percentile tiles keep their drawing component in `components/Common/Charts`, as the aging chart did in A2 | Moving them brings nothing |
 
 **Corrections to the plan**
 
