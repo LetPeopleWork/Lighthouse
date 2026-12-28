@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using Lighthouse.Backend.API;
+using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
@@ -182,11 +183,42 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
                 .Setup(service => service.StatusOf(It.IsAny<Team>(), It.IsAny<Func<DateOnly, ForecastWindow>>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(RunChartDataGenerator.GenerateThroughput(eachDay), false, null));
 
+        public void TheThroughputCannotBeRead()
+            => throughput
+                .Setup(service => service.StatusOf(It.IsAny<Team>(), It.IsAny<Func<DateOnly, ForecastWindow>>(), It.IsAny<ThroughputFilterMode>()))
+                .Throws(new InvalidOperationException("The throughput could not be read."));
+
         public ForecastOfARound EveryUnitRefreshes() => ARoundOf([leafUnit, .. itemsOfUpperUnits.Keys.Select(UnitId.ForPortfolio)]);
 
         public ForecastOfARound TheLeafUnitRefreshes() => ARoundOf(leafUnit);
 
         public ForecastOfARound TheUpperUnitRefreshes() => ARoundOf(upperUnit);
+
+        /// <summary>
+        /// The leaf unit refreshes, and the forecast that causes is stopped part-way through its runs. Only a forecast that
+        /// computes can be held there, so the round needs a change to work on. The product's queue hands every update the
+        /// token its stop cancels; the queue of these scenarios has no stop, so the token is handed over here.
+        /// </summary>
+        public async Task<ForecastOfARound> TheLeafUnitRefreshesAndItsForecastIsStopped()
+        {
+            var recordedBefore = TheNextRoundBegins();
+            using var stop = new CancellationTokenSource();
+            draws.HoldOnceRunsHaveBegun(RunsBegunBeforeAForecastIsHeld);
+            var round = Task.Factory.StartNew(() => RefreshUntilStopped(stop.Token), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+
+            try
+            {
+                Assert.That(draws.IsHeldWithin(TheLongestAScenarioWaits), Is.True, "The round's forecast never computed, so there was nothing to stop.");
+                await stop.CancelAsync();
+            }
+            finally
+            {
+                draws.LetItCarryOn();
+                await round;
+            }
+
+            return new ForecastOfARound(draws.RunsBegun, ForecastsRecordedAfter(recordedBefore));
+        }
 
         public async Task<ForecastOfARound> APersonAsksForANewForecast()
         {
@@ -220,6 +252,22 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             }
 
             return ForecastsRecordedAfter(recordedBefore);
+        }
+
+        /// <summary>The moment of the round that ran last. Rounds are a quarter of an hour apart.</summary>
+        public DateTime TheLatestRoundWasAt => time.GetUtcNow().UtcDateTime;
+
+        /// <summary>What a reader is shown about the forecast of every item, by its reference.</summary>
+        public async Task<IReadOnlyDictionary<string, ForecastAsShown>> TheForecastsAReaderIsShown()
+        {
+            using var scope = harness.NewScope();
+            var items = scope.ServiceProvider.GetRequiredService<IFeatureRepository>().GetAll().ToList();
+            var forecasts = await scope.ServiceProvider.GetRequiredService<IItemForecastReader>().ForecastsOf([.. items.Select(item => item.Id)], ForecastParts.CompletionAndStarts);
+            var clock = scope.ServiceProvider.GetRequiredService<ILighthouseClock>();
+
+            return items.ToDictionary(
+                item => item.ReferenceId,
+                item => ForecastAsShown.In(new FeatureDto(item, forecasts[item.Id], clock, [], false, null, OpenToTheReader.Nothing)));
         }
 
         /// <summary>What the refresh log says about the latest refresh of the leaf unit itself.</summary>
@@ -263,6 +311,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             {
                 scope.ServiceProvider.GetRequiredService<IUnitRefresh>().TriggerUpdate(unit);
             }
+        }
+
+        private void RefreshUntilStopped(CancellationToken stop)
+        {
+            using (var scope = harness.NewScope())
+            {
+                scope.ServiceProvider.GetRequiredService<UpdateCancellationContext>().Current = stop;
+            }
+
+            Refresh(leafUnit);
         }
 
         /// <summary>The action behind the button, called without its route: it decides itself what is forgotten and what is asked for.</summary>

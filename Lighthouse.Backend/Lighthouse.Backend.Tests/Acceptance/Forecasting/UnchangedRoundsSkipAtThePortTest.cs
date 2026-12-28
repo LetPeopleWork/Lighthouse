@@ -9,6 +9,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
     [TestFixture]
     public class UnchangedRoundsSkipAtThePortTest
     {
+        private static readonly string[] BothUpperItems = ["PAY-88", "LOY-1"];
+
         private RoundsThatMaySkipTheForecast rounds = null!;
 
         [SetUp]
@@ -164,6 +166,84 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             Assert.That(recorded.Select(entry => (entry.Success, entry.Skipped)), Is.EqualTo(new[] { (true, false), (true, false) }),
                 "The forecast that was running and the one asked for meanwhile both have to compute, one after the other.");
         }
+
+        /// <summary>
+        /// The forecast of a unit covers everything its leaf units work on, so confirming it confirms the item of the other
+        /// unit too. Only the first unit refreshes, so nothing else can have confirmed that item.
+        /// </summary>
+        [Test]
+        public async Task A_skipped_forecast_reads_as_updated_at_its_round_also_for_an_item_of_another_upper_unit()
+        {
+            rounds.AnotherUpperUnitHoldsAnItemTheLeafUnitWorksOn();
+            rounds.EveryUnitRefreshes();
+            GivenAQuietRoundSkippedTheForecast();
+            var before = await rounds.TheForecastsAReaderIsShown();
+
+            var quiet = rounds.TheUpperUnitRefreshes();
+
+            var after = await rounds.TheForecastsAReaderIsShown();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(quiet.WasSkipped, Is.True, $"Nothing the forecast reads changed: {quiet}");
+                Assert.That(after.Keys, Is.EquivalentTo(BothUpperItems));
+                Assert.That(after.Values.Select(shown => shown.LastUpdated), Is.All.EqualTo(rounds.TheLatestRoundWasAt),
+                    "An item the round's forecast covers does not read as confirmed by it.");
+                Assert.That(DatesOf(after), Is.EqualTo(DatesOf(before)), "Confirming a forecast changed its dates.");
+            }
+        }
+
+        [Test]
+        public async Task A_computed_forecast_reads_as_updated_at_its_round_with_its_new_dates()
+        {
+            rounds.EveryUnitRefreshes();
+            var before = await rounds.TheForecastsAReaderIsShown();
+
+            rounds.OneOfTheLeafItemsLeavesTheQuery();
+            rounds.TheLeafUnitRefreshes();
+
+            var after = await rounds.TheForecastsAReaderIsShown();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(after.Values.Select(shown => shown.LastUpdated), Is.EqualTo(new[] { rounds.TheLatestRoundWasAt }));
+                Assert.That(DatesOf(after), Is.Not.EqualTo(DatesOf(before)), "An item left the query, yet the dates did not move.");
+            }
+        }
+
+        /// <summary>A round that failed confirmed nothing, so nothing may read as confirmed by it.</summary>
+        [Test]
+        public async Task A_round_whose_forecast_failed_changes_nothing_a_reader_is_shown()
+        {
+            rounds.EveryUnitRefreshes();
+            var before = await rounds.TheForecastsAReaderIsShown();
+
+            rounds.TheThroughputCannotBeRead();
+            var failed = rounds.TheLeafUnitRefreshes();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(failed.Recorded.Select(entry => (entry.Success, entry.Cancelled)), Is.EqualTo(new[] { (false, false) }), $"The forecast did not fail: {failed}");
+                Assert.That(await rounds.TheForecastsAReaderIsShown(), Is.EqualTo(before));
+            }
+        }
+
+        [Test]
+        public async Task A_round_whose_forecast_was_stopped_changes_nothing_a_reader_is_shown()
+        {
+            rounds.EveryUnitRefreshes();
+            var before = await rounds.TheForecastsAReaderIsShown();
+
+            rounds.OneOfTheLeafItemsLeavesTheQuery();
+            var stopped = await rounds.TheLeafUnitRefreshesAndItsForecastIsStopped();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(stopped.Recorded.Select(entry => (entry.Success, entry.Cancelled)), Is.EqualTo(new[] { (false, true) }), $"The forecast was not stopped: {stopped}");
+                Assert.That(await rounds.TheForecastsAReaderIsShown(), Is.EqualTo(before));
+            }
+        }
+
+        private static IEnumerable<(string Item, string Dates)> DatesOf(IReadOnlyDictionary<string, ForecastAsShown> shown)
+            => shown.Select(item => (item.Key, item.Value.Dates)).OrderBy(item => item.Key, StringComparer.Ordinal);
 
         private static void ThenTheForecastWasComputed(ForecastOfARound round, string because)
             => Assert.That(round.WasComputed, Is.True, $"{because}, yet the stored forecast was taken for current: {round}");

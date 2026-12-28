@@ -133,7 +133,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.ServiceNowConnectionAcceptanceTest",
             "Lighthouse.Backend.Tests.API.Integration.ServiceNowTeamSyncAcceptanceTest",
             "Lighthouse.Backend.Tests.API.Integration.ShutdownIntegrationTest",
-            "Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts.Slice02ConfirmedNowScenarios",
             "Lighthouse.Backend.Tests.API.Integration.SpaFallbackRoutingTests",
             "Lighthouse.Backend.Tests.API.Integration.Staleness.Slice01StaleSignalTest",
             "Lighthouse.Backend.Tests.API.Integration.SystemInfoAuthVisibilityCrossLayerTest",
