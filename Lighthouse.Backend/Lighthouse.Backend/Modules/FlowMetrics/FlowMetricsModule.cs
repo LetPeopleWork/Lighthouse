@@ -1,5 +1,6 @@
 using HotChocolate.Execution.Configuration;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Background;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence;
@@ -84,6 +85,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
                 .AddType<ProcessBehaviourType>()
                 .AddType<FeatureSizesType>()
                 .AddObjectType<FlowItemEstimate>(estimate => estimate.Name("ItemEstimate"))
+                .AddObjectType<EstimationVsCycleTimeDiagnostics>(diagnostics => diagnostics.Name("EstimationDiagnostics"))
+                .AddObjectType<EstimationVsCycleTimeDataPoint>(point => point.Name("EstimateDataPoint"))
+                .AddObjectType<FeatureEstimationDataPoint>(estimation => estimation.Name("FeatureEstimation"))
                 .AddTypeExtension<UnitFlowMetricsField>()
                 .AddTypeExtension<ThroughputFields>()
                 .AddTypeExtension<ArrivalsFields>()

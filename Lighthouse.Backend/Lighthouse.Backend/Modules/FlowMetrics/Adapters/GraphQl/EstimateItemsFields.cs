@@ -17,7 +17,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl
             var named = comparison.DataPoints.SelectMany(point => point.WorkItemIds).ToHashSet();
             var range = comparison.Range;
 
-            return [.. itemList.Closed(range.UnitAmong(units), range.Start, range.End).Select(closed => closed.Row).Where(row => named.Contains(row.Id))];
+            return [.. itemList.Closed(range.UnitAmong(units), range.Start, range.End, onlyIds: named).Select(closed => closed.Row)];
         }
     }
 }

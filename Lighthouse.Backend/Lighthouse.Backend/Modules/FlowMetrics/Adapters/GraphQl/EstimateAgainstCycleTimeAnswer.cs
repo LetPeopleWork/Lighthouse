@@ -7,22 +7,22 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl
     [GraphQLName("EstimateAgainstCycleTime")]
     public sealed record EstimateAgainstCycleTimeAnswer(
         EstimationStatus Status,
-        EstimationDiagnosticsAnswer Diagnostics,
+        EstimationVsCycleTimeDiagnostics Diagnostics,
         string? EstimationUnit,
         bool UseNonNumericEstimation,
         IReadOnlyList<string> CategoryValues,
-        IReadOnlyList<EstimateDataPointAnswer> DataPoints)
+        IReadOnlyList<EstimationVsCycleTimeDataPoint> DataPoints)
     {
         [GraphQLIgnore]
         public FlowMetricsOfRange Range { get; private init; } = default!;
 
         public static EstimateAgainstCycleTimeAnswer Of(FlowMetricsOfRange range, EstimationVsCycleTimeResponse comparison) => new(
             comparison.Status.ToSchema(),
-            new EstimationDiagnosticsAnswer(comparison.Diagnostics.TotalCount, comparison.Diagnostics.MappedCount, comparison.Diagnostics.UnmappedCount, comparison.Diagnostics.InvalidCount),
+            comparison.Diagnostics,
             comparison.EstimationUnit,
             comparison.UseNonNumericEstimation,
             comparison.CategoryValues,
-            [.. comparison.DataPoints.Select(point => new EstimateDataPointAnswer(point.WorkItemIds, point.EstimationNumericValue, point.EstimationDisplayValue, point.CycleTime))])
+            comparison.DataPoints)
         {
             Range = range,
         };
