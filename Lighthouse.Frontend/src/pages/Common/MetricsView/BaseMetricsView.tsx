@@ -1,7 +1,6 @@
 import { Grid } from "@mui/material";
-import { useContext, useMemo, useState } from "react";
+import { useContext, useMemo } from "react";
 import WorkItemsDialog from "../../../components/Common/WorkItemsDialog/WorkItemsDialog";
-import { metricsOwnerKeyOf } from "../../../hooks/metricsOwnerKey";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import type { IStateMapping } from "../../../models/Common/StateMapping";
 import type { IFeature } from "../../../models/Feature";
@@ -19,6 +18,8 @@ import {
 	offeredCycleTimes,
 	useMetricsData,
 } from "../../../modules/flow-metrics";
+import { useScopeChoice } from "../../../modules/flow-metrics/charts/timePerState/useCumulativeStateTimeChoices";
+import { useTimePerStateChoices } from "../../../modules/flow-metrics/charts/timePerState/useTimePerStateChoices";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { sleRiskAtRiskSummary } from "../../../utils/charts/sleRisk";
@@ -44,14 +45,9 @@ import {
 	useCategorySelection,
 	useVisitedCategories,
 } from "./useCategorySelection";
-import {
-	useCumulativeStateTimeCandidates,
-	useScopeChoice,
-} from "./useCumulativeStateTimeChoices";
 import { useDateRange } from "./useDateRange";
 import { useRagTerms } from "./useRagTerms";
 import { useShowTips } from "./useShowTips";
-import { useStateDrillDown } from "./useStateDrillDown";
 import WidgetShell from "./WidgetShell";
 import { buildWidgetFooters, computeMaxBlockedAgeDays } from "./widgetFooters";
 import { getWidgetInfo, type WidgetInfoOwner } from "./widgetInfoMetadata";
@@ -147,11 +143,33 @@ export const BaseMetricsView = <
 		[visitedCategories, ownerType],
 	);
 
-	const [selectedItemIds, setSelectedItemIds] = useState<number[]>([]);
 	const {
+		selectedItemIds,
+		setSelectedItemIds: handleCumulativeStateTimeSelectionChange,
 		scopeDefinitionId: cumulativeScopeDefinitionId,
 		chooseScope: handleCumulativeScopeChange,
-	} = useScopeChoice(selectedQuestion);
+		picker: {
+			candidates: cumulativeCandidates,
+			candidatesLoaded: cumulativeCandidatesLoaded,
+			onPickerOpen: handleCumulativeStateTimePickerOpen,
+		},
+		drillDown: {
+			drillDownState,
+			drillDownOpen,
+			onBarClick: handleCumulativeStateTimeBarClick,
+			onClose: closeDrillDown,
+			drillDownStatus,
+			drillDownWorkItems,
+			drillDownDaysColumn,
+		},
+	} = useTimePerStateChoices({
+		metricsService,
+		ownerType,
+		entity,
+		startDate,
+		endDate,
+		selectedQuestion,
+	});
 	const {
 		scopeDefinitionId: percentilesDefinitionId,
 		chooseScope: choosePercentilesOf,
@@ -219,38 +237,6 @@ export const BaseMetricsView = <
 	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
 	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
 	const blockedTerm = getTerm(TERMINOLOGY_KEYS.BLOCKED);
-
-	const {
-		candidates: cumulativeCandidates,
-		candidatesLoaded: cumulativeCandidatesLoaded,
-		onPickerOpen: handleCumulativeStateTimePickerOpen,
-	} = useCumulativeStateTimeCandidates({
-		metricsService,
-		ownerType,
-		owner: metricsOwnerKeyOf(entity),
-		startDate,
-		endDate,
-		selectedQuestion,
-	});
-
-	const handleCumulativeStateTimeSelectionChange = setSelectedItemIds;
-
-	const {
-		drillDownState,
-		drillDownOpen,
-		onBarClick: handleCumulativeStateTimeBarClick,
-		onClose: closeDrillDown,
-		drillDownStatus,
-		drillDownWorkItems,
-		drillDownDaysColumn,
-	} = useStateDrillDown({
-		metricsService,
-		ownerType,
-		entity,
-		startDate,
-		endDate,
-		selectedItemIds,
-	});
 
 	const { showTips, toggleShowTips } = useShowTips(ownerType, entity.id);
 

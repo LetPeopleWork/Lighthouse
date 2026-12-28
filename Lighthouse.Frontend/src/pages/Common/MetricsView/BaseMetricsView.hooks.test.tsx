@@ -6,8 +6,8 @@ import type { IFeature } from "../../../models/Feature";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import type { ICumulativeStateTimeItemRow } from "../../../models/Metrics/CumulativeStateTimeItems";
 import type { IWorkItem } from "../../../models/WorkItem";
+import { useStateDrillDown } from "../../../modules/flow-metrics/charts/timePerState/useStateDrillDown";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
-import { useStateDrillDown } from "./useStateDrillDown";
 
 type AnyMetricsService = IMetricsService<IWorkItem | IFeature>;
 

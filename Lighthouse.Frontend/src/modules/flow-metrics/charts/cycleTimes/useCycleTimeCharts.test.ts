@@ -4,7 +4,6 @@ import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type CycleTimeScatterPlotChart from "../../../../components/Common/Charts/CycleTimeScatterPlotChart";
 import type { IWorkItem } from "../../../../models/WorkItem";
-import { useScopeChoice } from "../../../../pages/Common/MetricsView/useCumulativeStateTimeChoices";
 import { actAndSettle } from "../../../../tests/actAndSettle";
 import { flowMetricsComeFrom } from "../../../../tests/flowMetricsFromService";
 import {
@@ -16,6 +15,7 @@ import {
 import { deferred } from "../../../../tests/HeldMetricsService";
 import { useWorkItemAgePercentilesTile } from "../aging/useWorkItemAgePercentilesTile";
 import type { ChartView } from "../standAloneChart";
+import { useScopeChoice } from "../timePerState/useCumulativeStateTimeChoices";
 import { useCycleTimeScatterplotWithChoices } from "./CycleTimeScatterplot";
 import { useCycleTimePercentilesTile } from "./useCycleTimePercentilesTile";
 import { useCycleTimeScatterplot } from "./useCycleTimeScatterplot";
