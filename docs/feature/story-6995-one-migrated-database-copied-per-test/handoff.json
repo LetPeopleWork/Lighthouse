@@ -615,12 +615,12 @@
 "counters": {
 "D": 8,
 "E": 11,
-"F": 303,
+"F": 374,
 "K": 8,
-"P": 8,
-"S": 4,
-"T": 3,
-"Y": 3
+"P": 11,
+"S": 5,
+"T": 4,
+"Y": 7
 },
 "design": {
 "paradigm": "object_oriented",
@@ -636,11 +636,11 @@
 "constraints": [
 {
 "id": "K1",
-"text": "F25"
+"text": "F313"
 },
 {
 "id": "K2",
-"text": "F26"
+"text": "F314"
 },
 {
 "id": "K3",
@@ -694,7 +694,7 @@
 },
 {
 "id": "D7",
-"text": "F23"
+"text": "F312"
 },
 {
 "id": "D8",
@@ -757,12 +757,6 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/SharedPostgresContainer.cs:11",
 "reason": "F34",
 "symbol": "SharedPostgresContainer"
-},
-{
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PostgresContainerFixture.cs:5",
-"reason": "F35",
-"symbol": "PostgresContainerFixture"
 },
 {
 "decision": "Extend",
@@ -1688,6 +1682,249 @@
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~TestWebApplicationFactoryTest|FullyQualifiedName~WorkItemEstimateApiIntegrationTest|FullyQualifiedName~SnapshotRecordedDayInstanceZoneTest|FullyQualifiedName~LighthouseAppContextConcurrencyTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~Lighthouse.Backend.Tests.API|FullyQualifiedName~Lighthouse.Backend.Tests.Integration.UsageData|FullyQualifiedName~Lighthouse.Backend.Tests.Contracts|FullyQualifiedName~Lighthouse.Backend.Tests.Acceptance|FullyQualifiedName~OptionalFeatureApplierSeamArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
 ]
+},
+"S5": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UnitsTableUpgradeTest.cs",
+"move": "F339",
+"preserved": "F340",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~UnitsTableUpgradeTest|FullyQualifiedName~OneHolderPerItemTest|FullyQualifiedName~RolesAndReportsOnAnyLevelTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+]
+},
+"public_oracle": {
+"expected": "F337",
+"falsifier": "F338",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P7",
+"P9",
+"P10",
+"P11"
+],
+"stimulus": "F336"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~MigrationsThatChangeDataExtendTheUpgradeTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T4",
+"obligation": "F374",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigrationsThatChangeDataExtendTheUpgradeTest.cs"
+}
+],
+"decisions": [
+"F341",
+"F342",
+"F343",
+"F344",
+"F345",
+"F346",
+"F347",
+"F348"
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UnitsTableUpgradeTest.cs:576",
+"reason": "F349",
+"symbol": "StoredSchema"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UnitsTableUpgradeTest.cs:113",
+"reason": "F350",
+"symbol": "UnitsUpgradeScenario"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/SharedPostgresContainer.cs:50",
+"reason": "F351",
+"symbol": "NewEmptyDatabaseAsync"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ExpandOnlyMigrationGuard.cs:6",
+"reason": "F352",
+"symbol": "ExpandOnlyMigrationGuard"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/OldSchemaRows.cs:16",
+"reason": "F353",
+"symbol": "OldSchemaRows"
+}
+],
+"risks": [
+{
+"allowed": "F356",
+"forbidden": "F357",
+"id": "Y4",
+"kind": "Bypass",
+"owner": "Author and reviewer of the migration",
+"preserved": "F355",
+"residue": "F358",
+"source": "F354"
+},
+{
+"allowed": "F361",
+"forbidden": "F362",
+"id": "Y5",
+"kind": "Stressor",
+"owner": "InstallationOfAnOlderRelease",
+"preserved": "F360",
+"residue": "F363",
+"source": "F359"
+},
+{
+"allowed": "F366",
+"forbidden": "F367",
+"id": "Y6",
+"kind": "Stressor",
+"owner": "InstallationOfAnOlderRelease",
+"preserved": "F365",
+"residue": "F368",
+"source": "F364"
+},
+{
+"allowed": "F371",
+"forbidden": "F372",
+"id": "Y7",
+"kind": "SinglePointOfFailure",
+"owner": "ChecksAfterTheUpgrade",
+"preserved": "F370",
+"residue": "F373",
+"source": "F369"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigrationsThatChangeDataExtendTheUpgradeTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Data/InstallationOfAnOlderRelease.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Data/ChecksAfterTheUpgrade.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UpgradeFromAnOlderReleaseTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/UpgradeFromAnOlderReleaseOnPostgresTests.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/StoredSchema.cs",
+"reason": "F315"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/NewUnitNumbersTest.cs",
+"reason": "F316"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/NewUnitNumbersOnPostgresTests.cs",
+"reason": "F317"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlockedRuleSetColumnTests.cs",
+"reason": "F318"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/DeliveryMetricSnapshotDayKeyTests.cs",
+"reason": "F319"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/OneHolderPerItemTest.cs",
+"reason": "F320"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RowsSayTheLevelOfTheirUnitTest.cs",
+"reason": "F321"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs",
+"reason": "F322"
+},
+{
+"change": "Extend",
+"path": ".claude/skills/test-writing/references/backend.md",
+"reason": "F323"
+},
+{
+"change": "Extend",
+"path": "Scripts/test-timings/test-time-budget.json",
+"reason": "F324"
+},
+{
+"change": "Extend",
+"path": "Scripts/test-timings/tests/test_check_budget_time_budgets.py",
+"reason": "F325"
+},
+{
+"change": "Extend",
+"path": "docs/architecture/atdd-infrastructure-policy.md",
+"reason": "F326"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-279-a-team-or-portfolio-reads-its-parent-from-an-ordered-list-of-typed-sources.md",
+"reason": "F327"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlockedRuleSetMigrationTests.cs",
+"reason": "F328"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/DeliveryMetricSnapshotDayKeyMigrationTests.cs",
+"reason": "F329"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ConnectionDefaultsUpgradeMigrationTests.cs",
+"reason": "F330"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ParentSourcesUpgradeMigrationTests.cs",
+"reason": "F330"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureWipUpgradeMigrationTests.cs",
+"reason": "F331"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/UnitsTableUpgradeOnPostgresTests.cs",
+"reason": "F332"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ItemHolderUpgradeOnPostgresTests.cs",
+"reason": "F333"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UnitsTableUpgradeTest.cs",
+"reason": "F334"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DefaultSizeGuessMigrationTest.cs",
+"reason": "F335"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~MigratingInATestGuardTest|FullyQualifiedName~PostgresContainerSharingGuardTest|FullyQualifiedName~MigrationsThatChangeDataExtendTheUpgradeTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~UpgradeFromAnOlderReleaseTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~UpgradeFromAnOlderReleaseOnPostgresTests|FullyQualifiedName~BlockedRuleSetColumnTests|FullyQualifiedName~DeliveryMetricSnapshotDayKeyTests|FullyQualifiedName~NewUnitNumbers|FullyQualifiedName~OneHolderPerItemTest|FullyQualifiedName~RowsSayTheLevelOfTheirUnitTest|FullyQualifiedName~RolesAndReportsOnAnyLevelTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+]
 }
 }
 },
@@ -1807,7 +2044,6 @@
 "F117": "A test with a web host starts from the migrated template",
 "F118": "Every test name that ran before the change also runs after it, none is missing or newly skipped, all are green, and each added test name tests a new helper or guard.",
 "F119": "Equal names do not show that a test still checks the same thing; a weakened or emptied test keeps its name and stays green.",
-"F12": "Dropping tests or rows; tests on an in-memory database; values already stored; the test files Story 6380 is moving or deleting at the same time",
 "F120": "Each test gets its own database: what one test writes is never seen by another, whether tests run alone, in any order or in parallel, on SQLite and on Postgres.",
 "F121": "A green run shows only the orders and overlaps that happened; a shared database that no two tests collided on stays hidden.",
 "F122": "A test that goes through an older schema, goes down a migration or tests the start-up still runs the migrations itself, and does not receive an already migrated database.",
@@ -1919,7 +2155,6 @@
 "F227": "Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to fail when a request starts a server of its own. That nothing starts before a request is shown by the count of created containers.",
 "F228": "Run container tests that ask the shared server for a database while the owner of that server is given a Docker endpoint that cannot be reached",
 "F229": "Each test that asks for a database fails; none is skipped or green. The message names the start of the shared server as the cause",
-"F23": "Guards are source scans with an allowlist that gives a reason per file and fails on an entry that is no longer needed, as PostgresContainerSharingGuardTest does today. Each guard is written with its final allowlist, so its RED names every file still to change, and no later slice edits it. The web host rule therefore gets a guard file of its own.",
 "F231": "The start happens once per run, so a test inside the run cannot make it fail without breaking the server for every other container test. The crafter showed it with an unreachable endpoint in the owner itself, restored after the run. craft.S2.json records the result: all 4 tests that asked failed with the message, and the 11 that did not ask stayed green. It does not quote the message, so the slice review checks the wording in the owner. It does not hold when only a bare Docker error is shown. An unreachable DOCKER_HOST does not show it, because Testcontainers falls back to the local Docker socket.",
 "F232": "Read every test file of the backend and look for code that runs the migrations: on the database, through the start-up helper, or through the migrator for one migration",
 "F233": "No file is named that has no reason on the list. Before the change 46 files are named, and they are exactly the files this slice moves to a copy",
@@ -1940,7 +2175,6 @@
 "F247": "A text over several lines mentions a migration call: it is still named, which is a false alarm and not a miss",
 "F248": "Ask the shared server for a migrated copy and read its pending migrations, its migration history, a row the migrations insert and a column default only the migrations make",
 "F249": "Nothing is pending, the history holds every Postgres migration, and the row and the default are there",
-"F25": "No test is dropped or weakened and no assertion is removed or loosened. Expected values that change: 300 to 240 in OneFreshnessValueTest, 75 to 60 in LevelFreshnessServiceTest, 75 and 225 to 60 and 180 in AppSettingServiceTest. Any other changed assertion is reported before it is made.",
 "F250": "A copied Postgres database is what the migrations make",
 "F251": "Only a running server can prove this, and the test needs the new call of the shared server, which does not exist yet, so it could not compile now. The crafter writes it in SharedPostgresContainerTests. It has to fail when the template is built from the model, when it stops at an earlier migration, and when the copy comes from an empty database.",
 "F252": "Ask for two migrated copies and write a row in the first",
@@ -1951,7 +2185,6 @@
 "F257": "No test can change the database that all others are copied from",
 "F258": "Only a running server can prove this, and the test needs the new call of the shared server, which does not exist yet, so it could not compile now. The crafter writes it in SharedPostgresContainerTests. It has to fail when the step that closes the template to connections is removed. It must check the reason of the refusal: a wrong template name is refused too.",
 "F259": "Ask for several migrated copies at the same moment, and for one more later",
-"F26": "The comparison of test names before and after expects exactly one rename, Every_level_holds_300_minutes_when_the_installation_is_new to the same name with 240, beside the added tests of helpers and guards.",
 "F260": "All succeed, each with a name of its own and nothing pending",
 "F261": "Container tests can run side by side",
 "F262": "Only a running server can prove this, and the test needs the new call of the shared server, which does not exist yet, so it could not compile now. The crafter writes it in SharedPostgresContainerTests. It has to fail when each request builds the template itself, and when a copy can start before the template is ready and closed. If the class is not the first to ask, the template exists already, so the crafter shows the first moment once by running this test alone.",
@@ -1993,19 +2226,88 @@
 "F297": "A test was removed or an assertion loosened. The comparison of the test names and the review of the difference show that",
 "F298": "Look at the files this slice changes",
 "F299": "Only test files change",
-"F3": "The same tests, by name, run before and after, and all are green; only tests of the new helpers and guards are added",
 "F30": "New tests start no web host. A new container test exists only for a claim about Postgres itself. No nWave scenario tags. No new name after Team or Portfolio. Comments are rare, plain and cite no internal reference. LF line ends.",
 "F300": "The product behaves as before",
 "F301": "No test can observe which files a change touches; the review reads the difference",
 "F302": "A file that gets its web host only from a base class or helper, without naming the factory, builds from the model. EnsureCreated alone changes nothing on the default copy, but EnsureDeleted followed by EnsureCreated does build from the model. No such file exists today",
 "F303": "Store something, delete the database, leave its log file behind, and ask for the database again",
+"F304": "The same tests, by name, run before and after, and all are green, except the upgrade tests that the general test replaces, each listed; only tests of the new helpers and guards and the general upgrade test are added",
+"F305": "Maintainer decision M9 of 2026-12-28",
+"F306": "The general upgrade test replaces the upgrade tests of migrations that have shipped",
+"F307": "A filled database of an older release is upgraded to the newest version, on SQLite and on Postgres, and the data is still there",
+"F308": "The general upgrade test replaces the upgrade tests of migrations that have shipped, and they are deleted; tests in the same files that check today's behaviour stay",
+"F309": "A check fails when a new migration changes stored data, as a reminder to extend the upgrade test",
 "F31": "Tests that go through an older schema, go down a migration or test the start-up keep migrating by themselves.",
+"F310": "Dropping tests or rows, except the upgrade tests that the general test replaces, each listed; tests on an in-memory database; values already stored; the test files Story 6380 is moving or deleting at the same time",
+"F311": "One general test upgrades a filled database of an older release to the newest version, on SQLite and on Postgres, and replaces the upgrade tests of migrations that have shipped",
+"F312": "Guards are source scans with an allowlist that gives a reason per file and fails on an entry that is no longer needed, as PostgresContainerSharingGuardTest does today. Each guard is written with its final allowlist, so its RED names every file still to change, and no later slice edits it, except S5, which takes nine entries out of the guard of S3 and adds one. The web host rule therefore gets a guard file of its own.",
+"F313": "No test is dropped or weakened and no assertion is removed or loosened, except the upgrade tests that the general test of S5 replaces, each listed in upgrade-test-design.md. Expected values that change: 300 to 240 in OneFreshnessValueTest, 75 to 60 in LevelFreshnessServiceTest, 75 and 225 to 60 and 180 in AppSettingServiceTest. Any other changed assertion is reported before it is made.",
+"F314": "The comparison of test names before and after expects exactly one rename, Every_level_holds_300_minutes_when_the_installation_is_new to the same name with 240, beside the added tests of helpers and guards. After S5 it also expects the removed, renamed and merged tests of section 4 of upgrade-test-design.md, and no other.",
+"F315": "Moved out of UnitsTableUpgradeTest.cs, otherwise unchanged.",
+"F316": "Two units created at once get two different numbers, on SQLite, from a migrated copy. Joins the two tests of UnitsTableUpgradeTest that ask the same question.",
+"F317": "The same on Postgres, where two writers wait for each other differently; from a migrated copy.",
+"F318": "New name for the two tests of BlockedRuleSetMigrationTests that stay (persists the rule set column, on both databases), from a migrated copy.",
+"F319": "New name for the three tests of DeliveryMetricSnapshotDayKeyMigrationTests that stay (same-day write updates in place, same calendar day does not block the start, day exempt from the UTC converter), from a migrated copy.",
 "F32": "One deliberate break per slice, restored afterwards, proves the new tests can fail; for S3 a migration with a wrong default fails a store or schema test.",
+"F320": "The upgrade test and ItemHolderUpgradeScenario go (N8 replaces them); the other eight tests stay unchanged. SqliteFiles goes too if nothing else uses it.",
+"F321": "The upgrade test goes (N7); the other two tests stay unchanged.",
+"F322": "The two upgrade tests go (N7); the other five tests stay unchanged.",
+"F323": "The rule of section 6 of upgrade-test-design.md: a migration that changes stored data extends the upgrade test in the same commit.",
+"F324": "The ceiling of ConnectionDefaultsUpgradeMigrationTests goes; an entry for a class that is gone fails the time budget check in CI.",
+"F325": "The same entry goes from the expected ceilings.",
+"F326": "The row on upgrades names BlockedRuleSetMigrationTests as the precedent; it now names the general upgrade test.",
+"F327": "The enforcement row names ParentSourcesUpgradeMigrationTests, including going down; it now names the general upgrade test and no longer promises going down.",
+"F328": "Deleted; two tests stay in BlockedRuleSetColumnTests; N1 replaces the rest.",
+"F329": "Deleted; three tests stay in DeliveryMetricSnapshotDayKeyTests; N3 and N9 replace the rest, two are dropped.",
 "F33": "It already owns build, race and copy; only how the schema is made, the name and the removal of old files change.",
+"F330": "Deleted; N4 replaces it.",
+"F331": "Deleted; N5 replaces it.",
+"F332": "Deleted; the general rule and N6 replace it; the test of two numbers stays in NewUnitNumbersOnPostgresTests.",
+"F333": "Deleted; N8 replaces it.",
+"F334": "Deleted; the general rule and N6 replace it; StoredSchema and the test of two numbers have files of their own.",
+"F335": "Deleted; its table is empty in every real upgrade (M11).",
+"F336": "Run the migration guard, the reminder check and the upgrade test on SQLite and on Postgres, then the classes that keep tests",
+"F337": "The guard names no file and no stale entry; after both upgrades every stored row and value is still there, except the listed changes on purpose, and N1 to N9 hold on both databases",
+"F338": "A migration loses or changes a stored value that is not on the list, fills a new column wrongly on one database only, or a new migration changes stored data and the reminder check stays green",
+"F339": "split-now for Data/UnitsTableUpgradeTest.cs only: StoredSchema moves to Data/StoredSchema.cs, unchanged. First and separate commit. The other types of that file are deleted or replaced by S5, so they do not move.",
 "F34": "It already hands out databases per test; it becomes one server for the run and also copies.",
-"F35": "Its one method moves into SharedPostgresContainer, so there is one place that can start a server.",
+"F340": "Every upgrade test that writes or reads an older schema stays green with the same assertions",
+"F341": "upgrade-test-design.md is the design: the two stops, the seed, the general rule, the checks N1 to N9 and the table of every existing test. One seed goes from 26.7.11.4 to 26.11.28.7, gets the November data, and goes to the newest version. A stop is found by the end of its migration name (_AddIsPredefinedToAdditionalFieldDefinition, _AddWithinSleSnapshots), because the time stamps differ per database.",
+"F342": "MigratingInATestGuardTest.cs is an approved oracle file of S3 and is edited here: the nine entries with the reason goes through an older schema leave, InstallationOfAnOlderRelease.cs joins, 15 entries become 7. The approval of S3 is renewed on the new bytes. S5 has the file as its oracle because the edited list is what is red first: it names the nine files.",
+"F343": "The checks stand once in ChecksAfterTheUpgrade.cs, an ordinary class, and not in a shared base class as the design document says: a container test must derive from IntegrationFixture and a fast test must not, and a C# class has one base. It offers the checks as one list of named cases; both test classes run that list through TestCaseSource, so a new check cannot be forgotten on one database.",
+"F344": "The upgrade runs once per test class, in its one-time set-up, on a file of its own or on SharedPostgresContainer.NewEmptyDatabaseAsync. Checks only read. N9, the refused start, happens in that set-up before the first upgrade through ApplyMigrations; the set-up keeps the message and the rows for the check.",
+"F345": "What migrations change on purpose stands in one list in InstallationOfAnOlderRelease.cs, one line per column with a reason. Past about 25 lines, stop and simplify.",
+"F346": "The reminder check reads the migrations of both databases with ExpandOnlyMigrationGuard.ExtractUpMethodBody and TimestampOf. A migration newer than the noted time stamp fails when its Up contains Sql(, UpdateData, InsertData, DeleteData, DropColumn, DropTable or a rename. The time stamp starts at the newest migration of both databases at the time of writing. A test with made-up sources shows that it finds each of them and leaves an added column alone.",
+"F347": "Order: StoredSchema on its own; then the edited guard list (red), the reminder check and the upgrade test; then the removals and the tests that stay on copies; then the skill rule, the documents and the time budget entry. The upgrade test is green from the start, so the breaks of section 7 prove it; one of them fails on Postgres only.",
+"F348": "The two time budget files, the infrastructure policy and ADR-279 are targets the design document does not name; each names a class that goes. OldSchemaRows stays for PreviousShapeConnection. The other changed test files lose tests only, so their types do not move.",
+"F349": "Fills required columns of an older schema by itself on both databases.",
+"F350": "Its seed is the base of the seed of stop 1; the rest goes with its tests.",
+"F351": "An older schema needs a database of its own, not a server.",
+"F352": "Already reads the Up method and the time stamp of a migration file.",
+"F353": "It inserts single rows of units and connections into an older schema; it knows no stops, no comparison and no list of changes on purpose. InstallationOfAnOlderRelease is new for that.",
+"F354": "A migration fills a new column or table with a wrong value and nobody adds a named check",
+"F355": "Every value stored before the upgrade is compared",
+"F356": "The reminder check fails until its time stamp is raised",
+"F357": "A changed or lost old value passes",
+"F358": "Raising the time stamp without extending the test is seen only by a reviewer",
+"F359": "A table or column the seed leaves empty",
 "F36": "It can already start from the template; the switch becomes on by default.",
+"F360": "The seed is complete per table, or the test names the empty table",
+"F361": "A column the seed leaves empty is not compared",
+"F362": "An empty table passes",
+"F363": "Combinations of data nobody seeded stay untested",
+"F364": "The same value reads differently on SQLite and Postgres (lists, dates, yes and no)",
+"F365": "Values are compared as text in one form, before and after on the same database",
+"F366": "Types and column order may differ",
+"F367": "A difference is silenced by a looser comparison for all columns",
+"F368": "The list of changes on purpose can grow; past about 25 lines it is simplified",
+"F369": "One seed and one upgrade serve all checks",
 "F37": "The same rule with an empty exception list and every way to start a server.",
+"F370": "A failure names the table, the row and the column",
+"F371": "All checks of one database fail together when the upgrade fails",
+"F372": "A failed upgrade leaves the checks green or skipped",
+"F373": "The message does not name the migration",
+"F374": "A new migration that changes stored data reminds its author to extend the upgrade test",
 "F38": "No guard looks at migrating; the pattern of PostgresContainerSharingGuardTest is followed.",
 "F39": "A row in MigratingInATestGuardTest would change an approved oracle of an earlier slice.",
 "F4": "Each test has a database nobody else writes to",
@@ -2078,9 +2380,13 @@
 "product": {
 "promises": [
 {
+"amendment": {
+"authority": "F305",
+"reason": "F306"
+},
 "id": "P1",
 "kind": "Outcome",
-"text": "F3"
+"text": "F304"
 },
 {
 "id": "P2",
@@ -2116,13 +2422,28 @@
 "id": "P8",
 "kind": "Outcome",
 "text": "F10"
+},
+{
+"id": "P9",
+"kind": "Outcome",
+"text": "F307"
+},
+{
+"id": "P10",
+"kind": "Outcome",
+"text": "F308"
+},
+{
+"id": "P11",
+"kind": "Outcome",
+"text": "F309"
 }
 ],
 "scope_in": [
 "F11"
 ],
 "scope_out": [
-"F12"
+"F310"
 ],
 "slices": [
 {
@@ -2173,6 +2494,23 @@
 "P2",
 "P5",
 "P7"
+]
+},
+{
+"depends_on": [
+"S3",
+"S4"
+],
+"id": "S5",
+"observation": "F311",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P7",
+"P9",
+"P10",
+"P11"
 ]
 }
 ]

@@ -47,7 +47,7 @@ SharedPostgresContainer offers three things: a new migrated database, a new empt
 #### D7
 
 ```text
-Guards are source scans with an allowlist that gives a reason per file and fails on an entry that is no longer needed, as PostgresContainerSharingGuardTest does today. Each guard is written with its final allowlist, so its RED names every file still to change, and no later slice edits it. The web host rule therefore gets a guard file of its own.
+Guards are source scans with an allowlist that gives a reason per file and fails on an entry that is no longer needed, as PostgresContainerSharingGuardTest does today. Each guard is written with its final allowlist, so its RED names every file still to change, and no later slice edits it, except S5, which takes nine entries out of the guard of S3 and adds one. The web host rule therefore gets a guard file of its own.
 ```
 
 #### D8
@@ -61,13 +61,13 @@ No formal model: the race between processes that build the SQLite template keeps
 #### K1
 
 ```text
-No test is dropped or weakened and no assertion is removed or loosened. Expected values that change: 300 to 240 in OneFreshnessValueTest, 75 to 60 in LevelFreshnessServiceTest, 75 and 225 to 60 and 180 in AppSettingServiceTest. Any other changed assertion is reported before it is made.
+No test is dropped or weakened and no assertion is removed or loosened, except the upgrade tests that the general test of S5 replaces, each listed in upgrade-test-design.md. Expected values that change: 300 to 240 in OneFreshnessValueTest, 75 to 60 in LevelFreshnessServiceTest, 75 and 225 to 60 and 180 in AppSettingServiceTest. Any other changed assertion is reported before it is made.
 ```
 
 #### K2
 
 ```text
-The comparison of test names before and after expects exactly one rename, Every_level_holds_300_minutes_when_the_installation_is_new to the same name with 240, beside the added tests of helpers and guards.
+The comparison of test names before and after expects exactly one rename, Every_level_holds_300_minutes_when_the_installation_is_new to the same name with 240, beside the added tests of helpers and guards. After S5 it also expects the removed, renamed and merged tests of section 4 of upgrade-test-design.md, and no other.
 ```
 
 #### K3
@@ -126,16 +126,6 @@ Extend
 
 ```text
 It already hands out databases per test; it becomes one server for the run and also copies.
-```
-
-PostgresContainerFixture
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/PostgresContainerFixture\.cs\:5
-
-Replace
-
-```text
-Its one method moves into SharedPostgresContainer, so there is one place that can start a server.
 ```
 
 TestWebApplicationFactory
@@ -2099,6 +2089,528 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WebHostStartsFrom
 
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "(FullyQualifiedName~WebHostStartsFromTheTemplateGuardTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
+```
+
+##### Contract tests
+
+None.
+
+### S5
+
+#### Targets
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/StoredSchema\.cs
+
+Create
+
+```text
+Moved out of UnitsTableUpgradeTest.cs, otherwise unchanged.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/NewUnitNumbersTest\.cs
+
+Create
+
+```text
+Two units created at once get two different numbers, on SQLite, from a migrated copy. Joins the two tests of UnitsTableUpgradeTest that ask the same question.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/NewUnitNumbersOnPostgresTests\.cs
+
+Create
+
+```text
+The same on Postgres, where two writers wait for each other differently; from a migrated copy.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/BlockedRuleSetColumnTests\.cs
+
+Create
+
+```text
+New name for the two tests of BlockedRuleSetMigrationTests that stay (persists the rule set column, on both databases), from a migrated copy.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/DeliveryMetricSnapshotDayKeyTests\.cs
+
+Create
+
+```text
+New name for the three tests of DeliveryMetricSnapshotDayKeyMigrationTests that stay (same-day write updates in place, same calendar day does not block the start, day exempt from the UTC converter), from a migrated copy.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/OneHolderPerItemTest\.cs
+
+Extend
+
+```text
+The upgrade test and ItemHolderUpgradeScenario go (N8 replaces them); the other eight tests stay unchanged. SqliteFiles goes too if nothing else uses it.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RowsSayTheLevelOfTheirUnitTest\.cs
+
+Extend
+
+```text
+The upgrade test goes (N7); the other two tests stay unchanged.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/RolesAndReportsOnAnyLevelTest\.cs
+
+Extend
+
+```text
+The two upgrade tests go (N7); the other five tests stay unchanged.
+```
+
+\.claude\/skills\/test\-writing\/references\/backend\.md
+
+Extend
+
+```text
+The rule of section 6 of upgrade-test-design.md: a migration that changes stored data extends the upgrade test in the same commit.
+```
+
+Scripts\/test\-timings\/test\-time\-budget\.json
+
+Extend
+
+```text
+The ceiling of ConnectionDefaultsUpgradeMigrationTests goes; an entry for a class that is gone fails the time budget check in CI.
+```
+
+Scripts\/test\-timings\/tests\/test\_check\_budget\_time\_budgets\.py
+
+Extend
+
+```text
+The same entry goes from the expected ceilings.
+```
+
+docs\/architecture\/atdd\-infrastructure\-policy\.md
+
+Extend
+
+```text
+The row on upgrades names BlockedRuleSetMigrationTests as the precedent; it now names the general upgrade test.
+```
+
+docs\/product\/architecture\/adr\-279\-a\-team\-or\-portfolio\-reads\-its\-parent\-from\-an\-ordered\-list\-of\-typed\-sources\.md
+
+Extend
+
+```text
+The enforcement row names ParentSourcesUpgradeMigrationTests, including going down; it now names the general upgrade test and no longer promises going down.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/BlockedRuleSetMigrationTests\.cs
+
+Extend
+
+```text
+Deleted; two tests stay in BlockedRuleSetColumnTests; N1 replaces the rest.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/DeliveryMetricSnapshotDayKeyMigrationTests\.cs
+
+Extend
+
+```text
+Deleted; three tests stay in DeliveryMetricSnapshotDayKeyTests; N3 and N9 replace the rest, two are dropped.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ConnectionDefaultsUpgradeMigrationTests\.cs
+
+Extend
+
+```text
+Deleted; N4 replaces it.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ParentSourcesUpgradeMigrationTests\.cs
+
+Extend
+
+```text
+Deleted; N4 replaces it.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/FeatureWipUpgradeMigrationTests\.cs
+
+Extend
+
+```text
+Deleted; N5 replaces it.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/UnitsTableUpgradeOnPostgresTests\.cs
+
+Extend
+
+```text
+Deleted; the general rule and N6 replace it; the test of two numbers stays in NewUnitNumbersOnPostgresTests.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ItemHolderUpgradeOnPostgresTests\.cs
+
+Extend
+
+```text
+Deleted; N8 replaces it.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/UnitsTableUpgradeTest\.cs
+
+Extend
+
+```text
+Deleted; the general rule and N6 replace it; StoredSchema and the test of two numbers have files of their own.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/DefaultSizeGuessMigrationTest\.cs
+
+Extend
+
+```text
+Deleted; its table is empty in every real upgrade (M11).
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MigratingInATestGuardTest\.cs
+
+#### Verification
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "(FullyQualifiedName~MigratingInATestGuardTest|FullyQualifiedName~PostgresContainerSharingGuardTest|FullyQualifiedName~MigrationsThatChangeDataExtendTheUpgradeTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "(FullyQualifiedName~UpgradeFromAnOlderReleaseTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "(FullyQualifiedName~UpgradeFromAnOlderReleaseOnPostgresTests|FullyQualifiedName~BlockedRuleSetColumnTests|FullyQualifiedName~DeliveryMetricSnapshotDayKeyTests|FullyQualifiedName~NewUnitNumbers|FullyQualifiedName~OneHolderPerItemTest|FullyQualifiedName~RowsSayTheLevelOfTheirUnitTest|FullyQualifiedName~RolesAndReportsOnAnyLevelTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
+```
+
+#### Supports
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MigrationsThatChangeDataExtendTheUpgradeTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/InstallationOfAnOlderRelease\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/ChecksAfterTheUpgrade\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/UpgradeFromAnOlderReleaseTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/UpgradeFromAnOlderReleaseOnPostgresTests\.cs
+
+None.
+
+None.
+
+#### Public oracle
+
+```text
+Run the migration guard, the reminder check and the upgrade test on SQLite and on Postgres, then the classes that keep tests
+```
+
+```text
+The guard names no file and no stale entry; after both upgrades every stored row and value is still there, except the listed changes on purpose, and N1 to N9 hold on both databases
+```
+
+```text
+A migration loses or changes a stored value that is not on the list, fills a new column wrongly on one database only, or a new migration changes stored data and the reminder check stays green
+```
+
+##### Promises
+
+P1
+
+P2
+
+P3
+
+P7
+
+P9
+
+P10
+
+P11
+
+#### Prefactoring
+
+```text
+split-now for Data/UnitsTableUpgradeTest.cs only: StoredSchema moves to Data/StoredSchema.cs, unchanged. First and separate commit. The other types of that file are deleted or replaced by S5, so they do not move.
+```
+
+```text
+Every upgrade test that writes or reads an older schema stays green with the same assertions
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/UnitsTableUpgradeTest\.cs
+
+##### Verification
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "(FullyQualifiedName~UnitsTableUpgradeTest|FullyQualifiedName~OneHolderPerItemTest|FullyQualifiedName~RolesAndReportsOnAnyLevelTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
+```
+
+#### Records
+
+##### Decisions
+
+```text
+upgrade-test-design.md is the design: the two stops, the seed, the general rule, the checks N1 to N9 and the table of every existing test. One seed goes from 26.7.11.4 to 26.11.28.7, gets the November data, and goes to the newest version. A stop is found by the end of its migration name (_AddIsPredefinedToAdditionalFieldDefinition, _AddWithinSleSnapshots), because the time stamps differ per database.
+```
+
+```text
+MigratingInATestGuardTest.cs is an approved oracle file of S3 and is edited here: the nine entries with the reason goes through an older schema leave, InstallationOfAnOlderRelease.cs joins, 15 entries become 7. The approval of S3 is renewed on the new bytes. S5 has the file as its oracle because the edited list is what is red first: it names the nine files.
+```
+
+```text
+The checks stand once in ChecksAfterTheUpgrade.cs, an ordinary class, and not in a shared base class as the design document says: a container test must derive from IntegrationFixture and a fast test must not, and a C# class has one base. It offers the checks as one list of named cases; both test classes run that list through TestCaseSource, so a new check cannot be forgotten on one database.
+```
+
+```text
+The upgrade runs once per test class, in its one-time set-up, on a file of its own or on SharedPostgresContainer.NewEmptyDatabaseAsync. Checks only read. N9, the refused start, happens in that set-up before the first upgrade through ApplyMigrations; the set-up keeps the message and the rows for the check.
+```
+
+```text
+What migrations change on purpose stands in one list in InstallationOfAnOlderRelease.cs, one line per column with a reason. Past about 25 lines, stop and simplify.
+```
+
+```text
+The reminder check reads the migrations of both databases with ExpandOnlyMigrationGuard.ExtractUpMethodBody and TimestampOf. A migration newer than the noted time stamp fails when its Up contains Sql(, UpdateData, InsertData, DeleteData, DropColumn, DropTable or a rename. The time stamp starts at the newest migration of both databases at the time of writing. A test with made-up sources shows that it finds each of them and leaves an added column alone.
+```
+
+```text
+Order: StoredSchema on its own; then the edited guard list (red), the reminder check and the upgrade test; then the removals and the tests that stay on copies; then the skill rule, the documents and the time budget entry. The upgrade test is green from the start, so the breaks of section 7 prove it; one of them fails on Postgres only.
+```
+
+```text
+The two time budget files, the infrastructure policy and ADR-279 are targets the design document does not name; each names a class that goes. OldSchemaRows stays for PreviousShapeConnection. The other changed test files lose tests only, so their types do not move.
+```
+
+##### Constraints
+
+None.
+
+##### Reuse
+
+StoredSchema
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/UnitsTableUpgradeTest\.cs\:576
+
+Reuse
+
+```text
+Fills required columns of an older schema by itself on both databases.
+```
+
+UnitsUpgradeScenario
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/UnitsTableUpgradeTest\.cs\:113
+
+Replace
+
+```text
+Its seed is the base of the seed of stop 1; the rest goes with its tests.
+```
+
+NewEmptyDatabaseAsync
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/SharedPostgresContainer\.cs\:50
+
+Reuse
+
+```text
+An older schema needs a database of its own, not a server.
+```
+
+ExpandOnlyMigrationGuard
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ExpandOnlyMigrationGuard\.cs\:6
+
+Reuse
+
+```text
+Already reads the Up method and the time stamp of a migration file.
+```
+
+OldSchemaRows
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/OldSchemaRows\.cs\:16
+
+CreateNew
+
+```text
+It inserts single rows of units and connections into an older schema; it knows no stops, no comparison and no list of changes on purpose. InstallationOfAnOlderRelease is new for that.
+```
+
+##### Impact
+
+None.
+
+##### Agreement
+
+None.
+
+##### Not applicable
+
+None.
+
+##### Boundaries
+
+None.
+
+##### Observations
+
+None.
+
+##### Equality
+
+None.
+
+##### Constructors
+
+None.
+
+##### Laws
+
+None.
+
+##### Refuted
+
+None.
+
+##### Claims
+
+None.
+
+##### States
+
+None.
+
+##### Models
+
+None.
+
+##### Closure
+
+None.
+
+##### Risks
+
+###### Y4
+
+Bypass
+
+```text
+A migration fills a new column or table with a wrong value and nobody adds a named check
+```
+
+```text
+Every value stored before the upgrade is compared
+```
+
+```text
+The reminder check fails until its time stamp is raised
+```
+
+```text
+A changed or lost old value passes
+```
+
+```text
+Raising the time stamp without extending the test is seen only by a reviewer
+```
+
+Author and reviewer of the migration
+
+###### Y5
+
+Stressor
+
+```text
+A table or column the seed leaves empty
+```
+
+```text
+The seed is complete per table, or the test names the empty table
+```
+
+```text
+A column the seed leaves empty is not compared
+```
+
+```text
+An empty table passes
+```
+
+```text
+Combinations of data nobody seeded stay untested
+```
+
+InstallationOfAnOlderRelease
+
+###### Y6
+
+Stressor
+
+```text
+The same value reads differently on SQLite and Postgres (lists, dates, yes and no)
+```
+
+```text
+Values are compared as text in one form, before and after on the same database
+```
+
+```text
+Types and column order may differ
+```
+
+```text
+A difference is silenced by a looser comparison for all columns
+```
+
+```text
+The list of changes on purpose can grow; past about 25 lines it is simplified
+```
+
+InstallationOfAnOlderRelease
+
+###### Y7
+
+SinglePointOfFailure
+
+```text
+One seed and one upgrade serve all checks
+```
+
+```text
+A failure names the table, the row and the column
+```
+
+```text
+All checks of one database fail together when the upgrade fails
+```
+
+```text
+A failed upgrade leaves the checks green or skipped
+```
+
+```text
+The message does not name the migration
+```
+
+ChecksAfterTheUpgrade
+
+##### Architectural tests
+
+###### T4
+
+```text
+A new migration that changes stored data reminds its author to extend the upgrade test
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MigrationsThatChangeDataExtendTheUpgradeTest\.cs
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "(FullyQualifiedName~MigrationsThatChangeDataExtendTheUpgradeTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
 ```
 
 ##### Contract tests

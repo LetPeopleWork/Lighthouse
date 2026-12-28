@@ -25,12 +25,18 @@ None.
 Outcome
 
 ```text
-The same tests, by name, run before and after, and all are green; only tests of the new helpers and guards are added
+The same tests, by name, run before and after, and all are green, except the upgrade tests that the general test replaces, each listed; only tests of the new helpers and guards and the general upgrade test are added
 ```
 
 #### Amendment
 
-None.
+```text
+Maintainer decision M9 of 2026-12-28
+```
+
+```text
+The general upgrade test replaces the upgrade tests of migrations that have shipped
+```
 
 ### P2
 
@@ -116,6 +122,42 @@ A new installation starts at 240 minutes of data freshness on each level, on SQL
 
 None.
 
+### P9
+
+Outcome
+
+```text
+A filled database of an older release is upgraded to the newest version, on SQLite and on Postgres, and the data is still there
+```
+
+#### Amendment
+
+None.
+
+### P10
+
+Outcome
+
+```text
+The general upgrade test replaces the upgrade tests of migrations that have shipped, and they are deleted; tests in the same files that check today's behaviour stay
+```
+
+#### Amendment
+
+None.
+
+### P11
+
+Outcome
+
+```text
+A check fails when a new migration changes stored data, as a reminder to extend the upgrade test
+```
+
+#### Amendment
+
+None.
+
 ## Scope
 
 ```text
@@ -123,7 +165,7 @@ Backend test code, the test-writing skill, and the default data freshness of a n
 ```
 
 ```text
-Dropping tests or rows; tests on an in-memory database; values already stored; the test files Story 6380 is moving or deleting at the same time
+Dropping tests or rows, except the upgrade tests that the general test replaces, each listed; tests on an in-memory database; values already stored; the test files Story 6380 is moving or deleting at the same time
 ```
 
 ## Decisions
@@ -235,6 +277,38 @@ P7
 #### Depends on
 
 S1
+
+#### Slice work
+
+None.
+
+### S5
+
+```text
+One general test upgrades a filled database of an older release to the newest version, on SQLite and on Postgres, and replaces the upgrade tests of migrations that have shipped
+```
+
+#### Promises
+
+P1
+
+P2
+
+P3
+
+P7
+
+P9
+
+P10
+
+P11
+
+#### Depends on
+
+S3
+
+S4
 
 #### Slice work
 

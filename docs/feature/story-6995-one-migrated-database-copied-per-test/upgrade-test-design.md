@@ -138,7 +138,7 @@ Count: 17 replaced (some in part), 3 dropped (additive only, legacy index, and t
 | `Data/InstallationOfAnOlderRelease.cs` | The stops, the seed, the upgrade, the general rule, the list of changes on purpose |
 | `Data/StoredSchema.cs` | Moved out of `UnitsTableUpgradeTest.cs`, otherwise unchanged |
 
-The checks stand once, in a shared base class; the two test classes only bring the database. The upgrade runs once per class in the one-time set-up; each check is a test that only reads, so a failure says what broke. No web host.
+The checks stand once, in an ordinary class (`ChecksAfterTheUpgrade`) that both test classes run as cases; the two test classes only bring the database. A shared base class does not work: a container test must derive from `IntegrationFixture`, and a fast test must not. The upgrade runs once per class in the one-time set-up; each check is a test that only reads, so a failure says what broke. No web host.
 
 **Time, estimated:** SQLite 3 to 6 s, Postgres 3 to 8 s. The seven container classes take 147 s in CI today, added up; the tests of them that stay need tenths of a second on a copy. The saved wall-clock time is smaller, because classes run in parallel.
 
@@ -177,7 +177,7 @@ It fits in one slice: about 600 new lines, mostly the seed, against roughly 2,00
 3. Remove the replaced tests. The ones that stay start from a migrated copy; `BlockedRuleSetMigrationTests` and `DeliveryMetricSnapshotDayKeyMigrationTests` get names without "Migration". `OldSchemaRows` stays, `PreviousShapeConnection` uses it.
 4. The rule in the test-writing skill; M8 and M9, the corrected M6 and the list of lost checks in `feature-delta.md`.
 
-S5 comes after S3, because it edits S3's guard. It is independent of S4. nwdes allows five slices, so this is the last one. The design in nwdes has to be reopened to add it.
+S5 comes after S3, because it edits S3's guard, and after S4. nwdes allows five slices, so this is the last one.
 
 | Risk | Answer |
 |---|---|
