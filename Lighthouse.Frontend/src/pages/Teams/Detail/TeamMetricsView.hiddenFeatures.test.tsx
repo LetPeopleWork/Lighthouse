@@ -21,6 +21,7 @@ import type { ITeamMetricsService } from "../../../services/Api/MetricsService";
 import { TeamMetricsService } from "../../../services/Api/TeamMetricsService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { actAndSettle } from "../../../tests/actAndSettle";
+import { flowMetricsComeFrom } from "../../../tests/flowMetricsFromService";
 import {
 	type MetricsMethod,
 	usualAnswer,
@@ -50,6 +51,12 @@ vi.mock("axios", async (importOriginal) => {
 		},
 	};
 });
+
+vi.mock("../../../services/Api/askGraphQl", async (importOriginal) => ({
+	...(await importOriginal<object>()),
+	askGraphQl: (await import("../../../tests/flowMetricsFromService"))
+		.askGraphQl,
+}));
 
 vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	useLicenseRestrictions: () => ({
@@ -177,15 +184,25 @@ const theServerLists = (items: unknown[], hiddenCount: number) =>
 /** The two lists come from the server; every other question of the page has its usual answer. */
 function theTeamsMetrics(): ITeamMetricsService {
 	const real = new TeamMetricsService();
+	const usual = (method: string, args: unknown[]) =>
+		usualAnswer(method as MetricsMethod, "30 days", args);
 	return new Proxy(real, {
-		get: (_, method) =>
-			method === "getFeaturesInProgress" ||
-			method === "getAllFeaturesForSizeChart"
-				? real[method].bind(real)
-				: (...args: unknown[]) =>
-						Promise.resolve(
-							usualAnswer(method as MetricsMethod, "30 days", args),
-						),
+		get: (_, method: string) => {
+			if (
+				method === "getFeaturesInProgress" ||
+				method === "getAllFeaturesForSizeChart"
+			) {
+				return real[method].bind(real);
+			}
+			// The sizes, their percentiles and the comparison are one answer now, so they agree here too.
+			if (method === "getFeatureSizePercentilesInfo") {
+				return async (...args: unknown[]) => ({
+					...(usual(method, args) as object),
+					percentiles: usual("getSizePercentiles", args),
+				});
+			}
+			return (...args: unknown[]) => Promise.resolve(usual(method, args));
+		},
 	});
 }
 
@@ -214,6 +231,8 @@ async function whenTheMetricsAreOpened(
 	);
 	const blackoutPeriodService = createMockBlackoutPeriodService();
 	blackoutPeriodService.getAll = vi.fn().mockResolvedValue([]);
+	const teamMetricsService = theTeamsMetrics();
+	flowMetricsComeFrom(teamMetricsService);
 	render(
 		<QueryClientProvider
 			client={
@@ -222,7 +241,7 @@ async function whenTheMetricsAreOpened(
 		>
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
-					teamMetricsService: theTeamsMetrics(),
+					teamMetricsService,
 					terminologyService,
 					blackoutPeriodService,
 				})}

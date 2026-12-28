@@ -41,6 +41,7 @@ import {
 import {
 	featureSizeChartReads,
 	featureSizePercentilesTileReads,
+	type RangeOnItsWayOut,
 	useFeatureSizeChart,
 	useFeatureSizePercentilesTile,
 } from "../charts/featureSize/useFeatureSizeCharts";
@@ -116,7 +117,9 @@ import {
 import type { DayRange, MetricRead } from "../reads/metricRead";
 
 /** What a chart still takes from the Metrics tab, which gets it elsewhere, and the settings the tab keeps for it. */
-export type MovedWidgetExtras = AgingLines & CycleTimePercentilesSettings;
+export type MovedWidgetExtras = AgingLines &
+	CycleTimePercentilesSettings &
+	RangeOnItsWayOut;
 
 /** What decides which answers a chart always asks. */
 export type AskingWith = {
