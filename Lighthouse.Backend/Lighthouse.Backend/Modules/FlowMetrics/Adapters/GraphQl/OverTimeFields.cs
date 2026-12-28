@@ -1,7 +1,6 @@
 using HotChocolate;
 using HotChocolate.CostAnalysis.Types;
 using HotChocolate.Types;
-using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Platform.Host;
 
@@ -11,8 +10,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl
     [ExtendObjectType("FlowMetrics")]
     public class OverTimeFields
     {
-        private const string InvalidRequest = "invalid-request";
-
         [Cost(10)]
         [SafeToCompress]
         public IReadOnlyList<PercentilesOfDay> GetPercentilesOverTime([Parent] FlowMetricsOfRange range, IOverTimeHistory history, OverTimePercentileMetric metric, int? horizon)
@@ -34,8 +31,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl
 
         private static TAnswer Recorded<TDays, TAnswer>(OverTimeAnswer<TDays> answer, Func<TDays, TAnswer> read)
             => answer.Match(
-                refused => throw FlowMetricsRefusals.Of(refused.Sentence(), InvalidRequest),
-                () => throw FlowMetricsRefusals.Of("No such unit.", UnitRefusalCodes.NotFound),
+                refused => throw FlowMetricsRefusals.InvalidRequest(refused.Sentence()),
+                () => throw FlowMetricsRefusals.NoSuchUnit(),
                 read);
     }
 }
