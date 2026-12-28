@@ -241,9 +241,11 @@ const theServerAnswers = (reply: Reply) =>
 				return { data: askedOf(source, topFieldsOf(document), question) };
 			}
 			if (config.url?.endsWith("/blackout-periods")) return [];
+			// The unit that was asked for, as the server answers.
+			const id = Number(/\/units\/(\d+)/.exec(config.url ?? "")?.[1]);
 			return config.url?.endsWith("/settings")
-				? { id: 7, name: "Checkout", doingStates: ["In Progress"] }
-				: { id: 7, name: "Checkout", features: [], involvedTeams: [] };
+				? { id, name: "Checkout", doingStates: ["In Progress"] }
+				: { id, name: "Checkout", features: [], involvedTeams: [] };
 		};
 		return {
 			data: await answered(),

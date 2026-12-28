@@ -116,6 +116,8 @@ vi.mock("@mui/x-charts", async (importOriginal) => {
 		ChartsTooltip: () => null,
 		ChartsReferenceLine: () => null,
 		ScatterPlot: () => null,
+		// The bars of the neighbouring charts need the real container, which is not there.
+		BarPlot: () => null,
 		useDrawingArea: () => ({ left: 0, top: 0, width: 100, height: 100 }),
 	};
 });
@@ -127,6 +129,8 @@ vi.mock("@mui/x-charts/hooks", async (importOriginal) => ({
 		Object.assign((moment: number) => moment, {
 			domain: () => [Date.UTC(2026, 8, 1), Date.UTC(2026, 10, 1)],
 		}),
+	useYScale: () =>
+		Object.assign((value: number) => value, { domain: () => [0, 100] }),
 }));
 
 vi.mock("./DashboardHeader", () => ({
