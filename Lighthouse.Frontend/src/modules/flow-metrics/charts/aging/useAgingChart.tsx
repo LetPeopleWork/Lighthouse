@@ -2,7 +2,10 @@ import WorkItemAgingChart from "../../../../components/Common/Charts/WorkItemAgi
 import { dayOf } from "../../../../hooks/useMetricsQuery";
 import { computeWorkItemAgeChartRag } from "../../../../pages/Common/MetricsView/ragRulesTimeAndAge";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import {
+	combineWidgetStatuses,
+	fetchKeyStateOf,
+} from "../../../../pages/Common/MetricsView/widgetStatus";
 import {
 	ageBandColumnDescription,
 	ageBandColumnHeaderName,
@@ -46,7 +49,7 @@ export function useAgingChart(
 	{ hasBlockedConfig }: AgingLines = {},
 ): ChartView {
 	const terms = useRagTerms();
-	const sleRiskValues = useSleRiskOfItems(unit, range);
+	const { sleRiskValues, riskStatus } = useSleRiskOfItems(unit, range);
 	const inProgress = useMetricRead(itemsInProgressRead, unit, range);
 	const cycleTimes = useMetricRead(cycleTimePercentilesRead(), unit, range);
 	const ageInState = useMetricRead(ageInStateRead, unit, range);
@@ -67,7 +70,7 @@ export function useAgingChart(
 	const lastDay = dayOf(range.to);
 
 	return {
-		status: state.status,
+		status: combineWidgetStatuses([state.status, riskStatus]),
 		hasContentToDim: state.hasData,
 		body: state.hasData && (
 			<WorkItemAgingChart

@@ -2,7 +2,10 @@ import { dayOf } from "../../../../hooks/useMetricsQuery";
 import { computeWipOverviewRag } from "../../../../pages/Common/MetricsView/ragRulesOverview";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
 import WipOverviewWidget from "../../../../pages/Common/MetricsView/WipOverviewWidget";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import {
+	combineWidgetStatuses,
+	fetchKeyStateOf,
+} from "../../../../pages/Common/MetricsView/widgetStatus";
 import { itemsInProgressRead } from "../../reads/itemsInProgressRead";
 import type { DayRange } from "../../reads/metricRead";
 import { wipComparisonRead } from "../../reads/snapshotComparisonRead";
@@ -17,11 +20,14 @@ export const wipTileReads = (unit: ChartUnit) =>
 	withSleRiskOf(unit, [itemsInProgressRead, wipComparisonRead]);
 
 export function useWipTile(unit: ChartUnit, range: DayRange): ChartView {
-	const sleRiskValues = useSleRiskOfItems(unit, range);
+	const { sleRiskValues, riskStatus } = useSleRiskOfItems(unit, range);
 	const terms = useRagTerms();
 	const { answer, progress } = useMetricRead(itemsInProgressRead, unit, range);
 	const comparison = useMetricRead(wipComparisonRead, unit, range);
-	const { status } = fetchKeyStateOf([progress], true);
+	const status = combineWidgetStatuses([
+		fetchKeyStateOf([progress], true).status,
+		riskStatus,
+	]);
 
 	return {
 		status,

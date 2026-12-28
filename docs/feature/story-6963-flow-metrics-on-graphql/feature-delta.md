@@ -387,6 +387,7 @@ behaviour-free first commits of A2. The design of A2 is corrected before its tes
 | X21 | View Data of the process behaviour chart of the Feature size lists only the Features the chart draws, like the other five charts. Until now it listed all Features of the size chart, also open ones and ones without a size | The maintainer, 2026-12-28: "keep like this, makes sense". A wanted difference from REST; the size chart keeps its own list |
 | X22 | Time per state combines picked items and a named Cycle Time. Until now the picked items were ignored once a Cycle Time was chosen | The maintainer, 2026-12-28: "make it work properly". A wanted difference a user can see |
 | X24 | The entry of the module exports the pieces of B3 as `SleRiskTile`, `FeaturesWorkedOnTile`, `AgingChart` and `WipTile`, each given a unit and a range | The design names only their hooks. The names follow the charts of B1 and B2 |
+| X26 | While the SLE risk is on its way, the aging chart and the tile of the Work Items in progress say they are loading: their items are in sight, dimmed under the spinner. When the risk cannot be loaded, they show their items without it | Found by the review of B3. The design let a late risk read as "no risk", which breaks the rule that an answer on its way never looks like an empty one, and changed what readers see today. Taken in AFK mode, open to the maintainer |
 
 **Corrections to the plan**
 

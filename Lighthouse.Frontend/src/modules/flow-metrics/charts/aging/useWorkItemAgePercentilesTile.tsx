@@ -26,7 +26,7 @@ export function useWorkItemAgePercentilesTile(
 	unit: ChartUnit,
 	range: DayRange,
 ): ChartView {
-	const sleRiskValues = useSleRiskOfItems(unit, range);
+	const { sleRiskValues } = useSleRiskOfItems(unit, range);
 	const terms = useRagTerms();
 	const percentiles = useMetricRead(workItemAgePercentilesRead, unit, range);
 	const earlier = useMetricRead(earlierWorkItemAgePercentilesRead, unit, range);

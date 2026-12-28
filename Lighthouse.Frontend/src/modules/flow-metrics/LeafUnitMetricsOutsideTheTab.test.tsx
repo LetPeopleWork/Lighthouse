@@ -461,7 +461,7 @@ describe("The aging chart and the WIP tile outside the Metrics tab", () => {
 	});
 
 	it.each([
-		["is late", false],
+		["is late, and says it is still loading", false],
 		["cannot be loaded", true],
 	] as const)(
 		"shows its items without a risk when the SLE risk %s",
@@ -490,8 +490,13 @@ describe("The aging chart and the WIP tile outside the Metrics tab", () => {
 			await says("AgingChart", "aging-items", ALL_ITEMS);
 			await says("AgingChart", "aging-risks", "");
 			await says("WipTile", "wip-overview-count", "5");
-			await isSettled("AgingChart");
-			await isSettled("WipTile");
+			for (const name of ["AgingChart", "WipTile"] as const) {
+				await vi.waitFor(() =>
+					expect(theChart(name).queryAllByRole("progressbar")).toHaveLength(
+						fails ? 0 : 1,
+					),
+				);
+			}
 			expect(screen.queryByText(COULD_NOT_LOAD_MESSAGE)).toBeNull();
 		},
 	);
