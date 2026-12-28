@@ -1156,7 +1156,7 @@
 "C": 1,
 "D": 4,
 "E": 17,
-"F": 577,
+"F": 589,
 "K": 6,
 "L": 2,
 "P": 11,
@@ -3162,6 +3162,105 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F578",
+"F579"
+],
+"verdict": "met"
+},
+"E10": {
+"reason": "F580",
+"verdict": "not_examined"
+},
+"E11": {
+"reason": "F580",
+"verdict": "not_examined"
+},
+"E12": {
+"observations": [
+"F582"
+],
+"verdict": "met"
+},
+"E13": {
+"observations": [
+"F583"
+],
+"verdict": "met"
+},
+"E14": {
+"observations": [
+"F584"
+],
+"verdict": "met"
+},
+"E15": {
+"observations": [
+"F579"
+],
+"verdict": "met"
+},
+"E16": {
+"class": "expectation_defect",
+"observations": [
+"F585"
+],
+"verdict": "unmet"
+},
+"E17": {
+"reason": "F580",
+"verdict": "not_examined"
+},
+"E2": {
+"observations": [
+"F578",
+"F579"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F578",
+"F579"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F578",
+"F579"
+],
+"verdict": "met"
+},
+"E5": {
+"reason": "F580",
+"verdict": "not_examined"
+},
+"E6": {
+"observations": [
+"F581"
+],
+"verdict": "met"
+},
+"E7": {
+"observations": [
+"F581"
+],
+"verdict": "met"
+},
+"E8": {
+"observations": [
+"F581"
+],
+"verdict": "met"
+},
+"E9": {
+"reason": "F580",
+"verdict": "not_examined"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -3829,7 +3928,19 @@
 "F575": "Nothing changes for the reader.",
 "F576": "Ask for a unit's metrics over GraphQL where the range holds nothing.",
 "F577": "The leaf unit and the upper unit are answered, with empty lists.",
+"F578": "probe graphql-flow-metrics-show more-numbers exit 0: REST and GraphQL side by side on three levels for timePerState, flowEfficiency, featureSizes, featuresInProgress, sleRisk, forecastInputCandidates. Sampled GraphQL values equal REST, e.g. Next totalDays 22.727272727254633 in both, flowEfficiency totalDoingDays 258 in both. Upper-level REST answers 404 and GraphQL null for metrics the level lacks.",
+"F579": "probe metrics-answers-compare 132de0040 (rerun after host restored DB; first attempt rc=1 no database): base 132de0040 vs candidate 61ba64a6b. IDENTICAL: 366 responses and 3 snapshot tables. Rounds settled 3.",
 "F58": "Query.unit -> flowMetrics / flowMetricsOn / Unit field -> read -> hook -> widget on the Metrics tab and outside it.",
+"F580": "unobservable",
+"F581": "probe graphql-flow-metrics-show refusals: Sam (reads only level1 n1) gets not-allowed with identical body for stored unit level1 n2 and for missing level1 n987654. Alex gets not-found for missing units level1 n987654 and level2 n987654. Start after end gives invalid-request Start date must be before end date (level1 n1, level2 n3). Blank state gives invalid-request State must not be empty (level3 n5). No numbers in error cases.",
+"F582": "probe graphql-flow-metrics-show other-levels: upper-level GraphQL answers are null (processBehaviour, sizeAgainstEstimate, featuresWorkedOnComparison, sleRisk, forecastInputCandidates) while leaf answers carry data. Empty items list appears 5 times in answers for a range with nothing. REST answers 404 on upper level for the same metrics.",
+"F583": "probe graphql-flow-metrics-show hidden: Sam featureSizes hiddenCount 7 with 4 items listed; Alex same field hiddenCount 0 with more items listed. featuresInProgress hiddenCount 0 for both. Alex vs Sam item-count arithmetic not checked.",
+"F584": "probe forecast-answers-compare 132de0040: reality-check 17 compared 0 different; VERDICT IDENTICAL; all 147 forecast answers match base 132de0040.",
+"F585": "probe graphql-flow-metrics-show deprecated: 79 of 80 REST metrics operations marked deprecated. Not marked: GET /api/v1/Deliveries/{deliveryId}/metrics-history (output says it is a Delivery history, not a unit flow metric).",
+"F586": "Delivery metrics-history REST address not marked deprecated",
+"F587": "P10 and E16 say every REST flow-metrics address is marked; the probe output calls it a Delivery history, so whether it counts as a flow metric is the owner's call",
+"F588": "owner decides: if flow metric, product fix; else E16 text narrowed",
+"F589": "probe graphql-flow-metrics-show deprecated (O6)",
 "F59": "reads",
 "F6": "A moved chart whose data cannot be loaded says so as it does today, and the other charts still show",
 "F60": "Not applicable: one bounded request and response, no waiting protocol.",
@@ -3869,6 +3980,16 @@
 "F94": "REST featuresInProgress and forecastInputCandidates answers",
 "F95": "Leaf unit only, null on an upper unit: FlowMetricsOnDay.featuresInProgress {items: [FlowItem!]!, hiddenCount} from IWorkOnFeatures.InProgress (rows as REST: own share, blocked, owning unit, forecasts); FlowMetrics.featuresWorkedOnComparison {count, comparison} from Comparison; Unit.sleRisk [{referenceId, risk, finishedItemsStillOpenAtThisAge, finishedItemsThatWentOnToMiss nullable}] from ISleRisk, empty without a published target; Unit.forecastInputCandidates {currentWipCount, backlogCount, features {id, name, remainingWork}} from WithOpenWork and ForecastInputCandidates, only Features the reader may open. The two Unit fields carry [UnitRead] and take no dates.",
 "F99": "Features in progress and worked on; follows Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/CycleTimeFields.cs"
+},
+"outside": {
+"notes": [
+{
+"how": "F588",
+"locator": "F589",
+"what": "F586",
+"why": "F587"
+}
+]
 },
 "product": {
 "decisions": [

@@ -2922,4 +2922,224 @@ None.
 
 ## Examination
 
+### E1
+
+met
+
+#### Observations
+
+```text
+probe graphql-flow-metrics-show more-numbers exit 0: REST and GraphQL side by side on three levels for timePerState, flowEfficiency, featureSizes, featuresInProgress, sleRisk, forecastInputCandidates. Sampled GraphQL values equal REST, e.g. Next totalDays 22.727272727254633 in both, flowEfficiency totalDoingDays 258 in both. Upper-level REST answers 404 and GraphQL null for metrics the level lacks.
+```
+
+```text
+probe metrics-answers-compare 132de0040 (rerun after host restored DB; first attempt rc=1 no database): base 132de0040 vs candidate 61ba64a6b. IDENTICAL: 366 responses and 3 snapshot tables. Rounds settled 3.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+probe graphql-flow-metrics-show more-numbers exit 0: REST and GraphQL side by side on three levels for timePerState, flowEfficiency, featureSizes, featuresInProgress, sleRisk, forecastInputCandidates. Sampled GraphQL values equal REST, e.g. Next totalDays 22.727272727254633 in both, flowEfficiency totalDoingDays 258 in both. Upper-level REST answers 404 and GraphQL null for metrics the level lacks.
+```
+
+```text
+probe metrics-answers-compare 132de0040 (rerun after host restored DB; first attempt rc=1 no database): base 132de0040 vs candidate 61ba64a6b. IDENTICAL: 366 responses and 3 snapshot tables. Rounds settled 3.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+probe graphql-flow-metrics-show more-numbers exit 0: REST and GraphQL side by side on three levels for timePerState, flowEfficiency, featureSizes, featuresInProgress, sleRisk, forecastInputCandidates. Sampled GraphQL values equal REST, e.g. Next totalDays 22.727272727254633 in both, flowEfficiency totalDoingDays 258 in both. Upper-level REST answers 404 and GraphQL null for metrics the level lacks.
+```
+
+```text
+probe metrics-answers-compare 132de0040 (rerun after host restored DB; first attempt rc=1 no database): base 132de0040 vs candidate 61ba64a6b. IDENTICAL: 366 responses and 3 snapshot tables. Rounds settled 3.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+probe graphql-flow-metrics-show more-numbers exit 0: REST and GraphQL side by side on three levels for timePerState, flowEfficiency, featureSizes, featuresInProgress, sleRisk, forecastInputCandidates. Sampled GraphQL values equal REST, e.g. Next totalDays 22.727272727254633 in both, flowEfficiency totalDoingDays 258 in both. Upper-level REST answers 404 and GraphQL null for metrics the level lacks.
+```
+
+```text
+probe metrics-answers-compare 132de0040 (rerun after host restored DB; first attempt rc=1 no database): base 132de0040 vs candidate 61ba64a6b. IDENTICAL: 366 responses and 3 snapshot tables. Rounds settled 3.
+```
+
+### E5
+
+not_examined
+
+#### Observations
+
+None.
+
+```text
+unobservable
+```
+
+#### Waiver
+
+None.
+
+### E6
+
+met
+
+#### Observations
+
+```text
+probe graphql-flow-metrics-show refusals: Sam (reads only level1 n1) gets not-allowed with identical body for stored unit level1 n2 and for missing level1 n987654. Alex gets not-found for missing units level1 n987654 and level2 n987654. Start after end gives invalid-request Start date must be before end date (level1 n1, level2 n3). Blank state gives invalid-request State must not be empty (level3 n5). No numbers in error cases.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+probe graphql-flow-metrics-show refusals: Sam (reads only level1 n1) gets not-allowed with identical body for stored unit level1 n2 and for missing level1 n987654. Alex gets not-found for missing units level1 n987654 and level2 n987654. Start after end gives invalid-request Start date must be before end date (level1 n1, level2 n3). Blank state gives invalid-request State must not be empty (level3 n5). No numbers in error cases.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+probe graphql-flow-metrics-show refusals: Sam (reads only level1 n1) gets not-allowed with identical body for stored unit level1 n2 and for missing level1 n987654. Alex gets not-found for missing units level1 n987654 and level2 n987654. Start after end gives invalid-request Start date must be before end date (level1 n1, level2 n3). Blank state gives invalid-request State must not be empty (level3 n5). No numbers in error cases.
+```
+
+### E9
+
+not_examined
+
+#### Observations
+
+None.
+
+```text
+unobservable
+```
+
+#### Waiver
+
+None.
+
+### E10
+
+not_examined
+
+#### Observations
+
+None.
+
+```text
+unobservable
+```
+
+#### Waiver
+
+None.
+
+### E11
+
+not_examined
+
+#### Observations
+
+None.
+
+```text
+unobservable
+```
+
+#### Waiver
+
+None.
+
+### E12
+
+met
+
+#### Observations
+
+```text
+probe graphql-flow-metrics-show other-levels: upper-level GraphQL answers are null (processBehaviour, sizeAgainstEstimate, featuresWorkedOnComparison, sleRisk, forecastInputCandidates) while leaf answers carry data. Empty items list appears 5 times in answers for a range with nothing. REST answers 404 on upper level for the same metrics.
+```
+
+### E13
+
+met
+
+#### Observations
+
+```text
+probe graphql-flow-metrics-show hidden: Sam featureSizes hiddenCount 7 with 4 items listed; Alex same field hiddenCount 0 with more items listed. featuresInProgress hiddenCount 0 for both. Alex vs Sam item-count arithmetic not checked.
+```
+
+### E14
+
+met
+
+#### Observations
+
+```text
+probe forecast-answers-compare 132de0040: reality-check 17 compared 0 different; VERDICT IDENTICAL; all 147 forecast answers match base 132de0040.
+```
+
+### E15
+
+met
+
+#### Observations
+
+```text
+probe metrics-answers-compare 132de0040 (rerun after host restored DB; first attempt rc=1 no database): base 132de0040 vs candidate 61ba64a6b. IDENTICAL: 366 responses and 3 snapshot tables. Rounds settled 3.
+```
+
+### E16
+
+unmet
+
+#### Observations
+
+```text
+probe graphql-flow-metrics-show deprecated: 79 of 80 REST metrics operations marked deprecated. Not marked: GET /api/v1/Deliveries/{deliveryId}/metrics-history (output says it is a Delivery history, not a unit flow metric).
+```
+
+expectation_defect
+
+#### Waiver
+
+None.
+
+### E17
+
+not_examined
+
+#### Observations
+
+None.
+
+```text
+unobservable
+```
+
+#### Waiver
+
 None.
