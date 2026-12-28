@@ -2592,12 +2592,12 @@ Extend
 The entry of Refinement names the query for the log and counts four ports instead of three.
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/Refinement\/RefinementPortGivens\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/Refinement\/RefinementAcceptanceTest\.cs
 
 Extend
 
 ```text
-The shared set-up of the port scenarios; changes only if a moved row needs an input it does not have.
+The shared base class loses two helpers that only the moved rows called.
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
@@ -2655,27 +2655,27 @@ SizingLogQuery : ISizingLogQuery (same folder, scoped) takes LogOf, IsListed and
 ```
 
 ```text
-Trap, an item that is not on the unit's list: held by SizingLogQuery, whose LogOf asks IsListed before it reads the log. Proven by AWorkItemOutsideTheTeamsRefinementHasNoLog and AnUnknownTeamOrOneThatDoesNotRefineHasNoLog in RefinementViewQueryTest, and by the wire contract row The_log_of_a_Work_Item_that_is_not_in_refinement_is_not_found, a file this slice does not touch. No test is missing.
-```
-
-```text
-Unit tests. RefinementViewQueryTest keeps its name. Its log rows move after the split is green, in a commit of their own, to SizingLogQueryTest. The law rests on the wire contract file, so it is not proven only by a file the slice changes.
-```
-
-```text
-Slow tests, the rest of that class. To a new unit test RefinementControllerTest: a unit that does not exist is not found; no row carries an age or a category, read from the serialized RefinementViewDto. Deleted: a caller without a role, because Somebody_without_a_role_on_the_Team_can_neither_open_the_tab_nor_vote in Slice15VotesWithAnAccountTest asks for the same tab. Three hundred items: the order moves to the port. The limit of two seconds is not copied, because Three_hundred_Work_Items_in_refinement_still_answer_with_a_verdict_within_two_seconds in Slice05NeedAndVerdictTest already proves it at the port, without a host, for a warm read of three hundred items (Slice05NeedAndVerdictSpecifications.cs, line 129); that test stays as it is, so nothing is lost. The log rows of Slice12CommentsTest already run at the port. A row is deleted only after a deliberate break shows that the named test fails.
-```
-
-```text
-Slow tests, Slice02RefinementListTest. To RefinementListAtThePortTest, on the base RefinementAtThePortTest with its set-up RefinementPortGivens; a further set-up file beside the port test is part of this slice if a row needs one: backlog order; what each row names; a mapped state name; another case; an empty list; a unit nobody set up; items of another unit; a state taken out of Doing; opening changes nothing. Deleted: equal ranks by id and numeric ranks (RefinementListTest).
-```
-
-```text
 Callers. RefinementController takes both ports, 4 parameters: the view for the tab, ISizingLogQuery for the log action. It gets a narrow suppression of S6960, which reads the two ports as two jobs: the view and the log of one item are one resource under one route and one permission, and the GraphQL rework changes the controllers anyway (maintainer, 2026-12-28, D10, for the reason of M5). It does not touch S107. RefinementVotesController and APIHelpers ask for the view only and stay as they are. Registration: RefinementModule adds AddScoped<ISizingLogQuery, SizingLogQuery>().
 ```
 
 ```text
 Lists. RefinementMembership must equal the code: a file entry for SizingLogQuery.cs, a port file ISizingLogQuery.cs with its three types, which leave the entry of the old port file. RefinementModuleBoundariesArchUnitTest: both types in the layer map, and the edge to ISizingLogRepository also for SizingLogQuery, same target as today, so the listed edges go from six to seven, because both classes read the sizing log. ADR-270 gives the numbers: seven edges, and 43 types in Application (it said 40, and it was 41 before the split). The rule about reading units through the ports names SizingLogQuery and keeps RefinementViewQuery: the view reads no units through the port any more, and the rule still forbids it to read them through a repository. RefinementUnitTestsBesideTheModuleArchUnitTest lists SizingLogQueryTest; its number and the word in its name and texts change from thirteen to fourteen with the commit that moves the tests, not with the split, which adds a file to a complete list and loosens nothing. RefinementModuleArchUnitTest finds the read path by its namespace, without the commands, so its two rules against writing on a read cover SizingLogQuery without a change. The made-up names in RefinementMembershipArchUnitTest and in the Tracker integration rules stay.
+```
+
+```text
+Trap, an item that is not on the unit's list: held by SizingLogQuery, whose LogOf asks IsListed before it reads the log. Proven by AWorkItemOutsideTheTeamsRefinementHasNoLog and AnUnknownTeamOrOneThatDoesNotRefineHasNoLog in SizingLogQueryTest, where they moved from RefinementViewQueryTest, and by the wire contract row The_log_of_a_Work_Item_that_is_not_in_refinement_is_not_found, a file this slice does not touch. No test is missing.
+```
+
+```text
+Unit tests. RefinementViewQueryTest keeps its name. Its log rows move after the split is green, in a commit of their own, to SizingLogQueryTest. One stays: TheLogNamesWhoCurrentlyVotesEachAnswerAndAgreesWithTheRowsSplit (three cases) compares the voters in the log with the split of the row, so it needs both classes. One row is new there: ATeamThatRefinesAndIsHandedNoConnectionHasNoView. The law rests on the wire contract file, so it is not proven only by a file the slice changes.
+```
+
+```text
+Slow tests, Slice02RefinementListTest. Of its fifteen rows on a web host ten are read at the port, two ask the controller directly and three are deleted; its two files are gone. To RefinementListAtThePortTest, on the base RefinementAtThePortTest with its set-up RefinementPortGivens, which did not have to change: backlog order; what each row names; a mapped state name; another case; an empty list; a unit nobody set up; items of another unit; a state taken out of Doing; opening changes nothing; three hundred items in backlog order. Deleted: equal ranks by id and numeric ranks (RefinementListTest).
+```
+
+```text
+Slow tests, the rest of that class. To a new unit test RefinementControllerTest: a unit that does not exist is not found; no row carries an age or a category, read from the serialized RefinementViewDto. Deleted: a caller without a role, because Somebody_without_a_role_on_the_Team_can_neither_open_the_tab_nor_vote in Slice15VotesWithAnAccountTest asks for the same tab. The limit of two seconds on three hundred items is not copied, because Three_hundred_Work_Items_in_refinement_still_answer_with_a_verdict_within_two_seconds in Slice05NeedAndVerdictTest already proves it at the port, without a host, for a warm read of three hundred items (Slice05NeedAndVerdictSpecifications.cs, line 129); that test stays as it is, so nothing is lost. The log rows of Slice12CommentsTest already run at the port. A row is deleted only after a deliberate break shows that the named test fails.
 ```
 
 ##### Constraints
