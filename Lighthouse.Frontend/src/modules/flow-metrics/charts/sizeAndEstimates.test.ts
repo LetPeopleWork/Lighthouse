@@ -6,6 +6,7 @@ import {
 	useIsEstimationChartPlaced,
 } from "./estimation/useEstimationChart";
 import {
+	featureSizeChartReads,
 	useFeatureSizeChart,
 	useFeatureSizePercentilesTile,
 } from "./featureSize/useFeatureSizeCharts";
@@ -113,6 +114,72 @@ describe("The lists behind the charts of size and estimates", () => {
 	});
 });
 
+describe("What the charts of size and estimates ask and show", () => {
+	it.each([
+		["the lowest level", 1, ["featureSizes"]],
+		["a level above", 3, ["featureSizes", "sizeAgainstEstimate"]],
+	])(
+		"asks for estimates of a size chart only where %s has them",
+		(_on, level, names) => {
+			expect(featureSizeChartReads({ level }).map(({ name }) => name)).toEqual(
+				names,
+			);
+		},
+	);
+
+	it.each([
+		["size percentile", useFeatureSizePercentilesTile, "featureSizes"],
+		["estimate", useEstimationChart, "estimateAgainstCycleTime"],
+	])(
+		"has something to dim on the %s chart only once an answer is there",
+		(_chart, useChart, name) => {
+			const hasContent = () =>
+				renderHook(() => useChart(unit, range)).result.current.hasContentToDim;
+
+			expect(hasContent()).toBe(false);
+			answers.set(name, {
+				status: "NoData",
+				features: [],
+				items: [],
+				dataPoints: [],
+				percentiles: [],
+				hiddenCount: 0,
+				comparison: { percentiles: [], comparison: undefined },
+			});
+			expect(hasContent()).toBe(true);
+		},
+	);
+
+	it("rates a Feature that has not been started against the percentiles", () => {
+		answers.set("featureSizes", {
+			features: [item(1, "ToDo", 9)],
+			percentiles: [{ percentile: 85, value: 5 }],
+			hiddenCount: 0,
+			comparison: { percentiles: [], comparison: undefined },
+		});
+
+		const { result } = renderHook(() => useFeatureSizeChart(unit, range));
+
+		expect(result.current.header?.ragStatus).toBe("red");
+	});
+
+	it("does not count an item without a parent as one more parent", () => {
+		answers.set(
+			"closedItems",
+			Array.from({ length: 10 }, (_, index) => ({
+				...item(index + 1),
+				parentWorkItemReference: index === 0 ? "" : "F-1",
+			})),
+		);
+
+		const { result } = renderHook(() =>
+			useWorkDistributionChart({ ...unit, featureWip: 1 }, range),
+		);
+
+		expect(result.current.header?.ragStatus).toBe("green");
+	});
+});
+
 describe("The rating of the work distribution", () => {
 	it.each([
 		["green when every item is linked to a parent", ["F-1", "F-1"], "green"],
@@ -130,6 +197,28 @@ describe("The rating of the work distribution", () => {
 		const { result } = renderHook(() =>
 			useWorkDistributionChart({ ...unit, featureWip: 2 }, range),
 		);
+
+		expect(result.current.header?.ragStatus).toBe(rating);
+	});
+});
+
+describe("The rating of the estimate chart", () => {
+	it.each([
+		["red when bigger estimates took shorter", [2, 20, 1, 25], "red"],
+		["green when bigger estimates took longer", [25, 1, 20, 2], "green"],
+	])("is %s", (_when, cycleTimes, rating) => {
+		const estimates = [10, 1, 8, 2];
+		answers.set("estimateAgainstCycleTime", {
+			status: "Ready",
+			items: [],
+			dataPoints: estimates.map((estimationNumericValue, index) => ({
+				workItemIds: [index + 1],
+				estimationNumericValue,
+				cycleTime: cycleTimes[index],
+			})),
+		});
+
+		const { result } = renderHook(() => useEstimationChart(unit, range));
 
 		expect(result.current.header?.ragStatus).toBe(rating);
 	});
@@ -156,6 +245,43 @@ describe("The Features left out of the size chart", () => {
 		expect(result.current.body).toMatchObject({
 			props: { hiddenCount: leftOut },
 		});
+	});
+});
+
+describe("The ratings of the size charts for a reader who may not open every Feature", () => {
+	const percentiles = [{ percentile: 85, value: 12 }];
+	const answered = (...features: ReturnType<typeof item>[]) =>
+		answers.set("featureSizes", {
+			features,
+			percentiles,
+			hiddenCount: 2,
+			comparison: { percentiles, comparison: undefined },
+		});
+	const open = [item(1, "Done", 3), item(2, "Done", 5), item(3, "Doing", 4)];
+
+	it.each([
+		["useFeatureSizeChart", useFeatureSizeChart],
+		["useFeatureSizePercentilesTile", useFeatureSizePercentilesTile],
+	])("%s judges only the Features answered", (_name, chart) => {
+		answered(...open);
+		const within = renderHook(() => chart(unit, range)).result.current;
+		expect(within.status).toBe("ready");
+		expect(within.header?.tipText).toContain(
+			"All active Goals are within the expected size range",
+		);
+
+		answered(...open, item(4, "Doing", 40));
+		const larger = renderHook(() => chart(unit, range)).result.current;
+		expect(larger.header?.tipText).toContain("exceed the 85th percentile");
+	});
+
+	it("lists only the finished ones behind the percentiles, without a number left out", () => {
+		answered(...open);
+
+		const list = listOf(useFeatureSizePercentilesTile);
+
+		expect(idsOf(list?.items)).toEqual([1, 2]);
+		expect(list?.hiddenCount).toBeUndefined();
 	});
 });
 

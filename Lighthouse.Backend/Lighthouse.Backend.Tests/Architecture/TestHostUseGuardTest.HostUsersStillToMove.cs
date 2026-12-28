@@ -145,7 +145,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.TimeInStateReadApiIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.UsageDataVeto.Slice03VetoSettingTest",
             "Lighthouse.Backend.Tests.API.Integration.ViewerEmbedSessionJourneyTests",
-            "Lighthouse.Backend.Tests.API.Integration.WorkItemEstimateApiIntegrationTest",
             "Lighthouse.Backend.Tests.API.Security.DeleteUnitRightsTests",
             "Lighthouse.Backend.Tests.API.Security.S13_ViewerEmbedHandshakeTests",
             "Lighthouse.Backend.Tests.API.Security.S14_ViewerEmbedSubjectValidatorTests",

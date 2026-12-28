@@ -53,6 +53,15 @@ export type ChartUnit = UnitAsked &
 		readonly sle?: IPercentileValue | null;
 	};
 
+/** What a read is asked about: the unit, and when its data last changed. */
+export const unitAskedOf = (
+	entity: Pick<IFeatureOwner, "id" | "lastUpdated">,
+	level: number,
+): UnitAsked => {
+	const { ownerId, ownerUpdatedAt } = metricsOwnerKeyOf(entity);
+	return { level, number: ownerId, updatedAt: ownerUpdatedAt };
+};
+
 export const chartUnitOf = (
 	entity: Pick<IFeatureOwner, "id" | "lastUpdated" | "systemWIPLimit"> &
 		Partial<
@@ -64,14 +73,11 @@ export const chartUnitOf = (
 	level: number,
 	settings: ChartUnitSettings,
 ): ChartUnit => {
-	const { ownerId, ownerUpdatedAt } = metricsOwnerKeyOf(entity);
 	const days = entity.serviceLevelExpectationRange ?? 0;
 	const probability = entity.serviceLevelExpectationProbability ?? 0;
 	return {
 		...settings,
-		level,
-		number: ownerId,
-		updatedAt: ownerUpdatedAt,
+		...unitAskedOf(entity, level),
 		sleRangeInDays: days > 0 ? days : undefined,
 		sle:
 			days > 0 && probability > 0

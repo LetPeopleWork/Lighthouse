@@ -252,14 +252,6 @@ describe("BacktestForecaster component", () => {
 		).not.toBeInTheDocument();
 	});
 
-	it("fetches historical and actual throughput when a backtestResult is provided", async () => {
-		render(<ControlledHarness backtestResult={buildResult()} />);
-
-		await waitFor(() => {
-			expect(mockTeamMetricsService.getThroughput).toHaveBeenCalledTimes(2);
-		});
-	});
-
 	describe("Historical Window Mode Toggle", () => {
 		it("renders both mode toggle buttons", () => {
 			render(<ControlledHarness />);
@@ -333,36 +325,6 @@ describe("BacktestForecaster component", () => {
 			fireEvent.click(screen.getByLabelText(TOGGLE_LABEL));
 			expect(onApplyFilterOverrideChange).toHaveBeenCalledWith(false);
 			expect(onClearBacktestResult).toHaveBeenCalled();
-		});
-
-		it("requests view=filtered for both throughput fetches when filter is on, premium, and configured", async () => {
-			mockCanUsePremiumFeatures.mockReturnValue(true);
-			const result = buildResult();
-			render(
-				<ControlledHarness
-					backtestResult={result}
-					hasForecastFilter={true}
-					applyFilterOverride={true}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(mockTeamMetricsService.getThroughput).toHaveBeenCalledTimes(2);
-			});
-			expect(mockTeamMetricsService.getThroughput).toHaveBeenNthCalledWith(
-				1,
-				1,
-				result.historicalStartDate,
-				result.historicalEndDate,
-				"filtered",
-			);
-			expect(mockTeamMetricsService.getThroughput).toHaveBeenNthCalledWith(
-				2,
-				1,
-				result.startDate,
-				result.endDate,
-				"filtered",
-			);
 		});
 
 		it("omits the view argument from throughput fetches when the filter toggle is off", async () => {

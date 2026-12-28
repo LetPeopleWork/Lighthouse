@@ -1,5 +1,4 @@
 using System.Data.Common;
-using System.Security.Claims;
 using System.Text.Json;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
@@ -7,19 +6,12 @@ using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Models.WorkItemRules;
-using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
-using Lighthouse.Backend.Modules.Forecasting;
-using Lighthouse.Backend.Modules.WorkItems;
-using Lighthouse.Backend.Tests.Acceptance.OneStructure;
 using Lighthouse.Backend.Tests.TestHelpers;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
-using Moq;
 
 namespace Lighthouse.Backend.Tests.API
 {
@@ -260,53 +252,15 @@ namespace Lighthouse.Backend.Tests.API
         private static string Written(IEnumerable<PercentileValue> percentiles)
             => string.Join(", ", percentiles.Select(value => $"{value.Percentile}={value.Value}"));
 
-        // Some of these reads answer at once and some later, so what comes back is awaited only when it is on its way.
-        private async Task<object> Ask<TController>(Func<TController, object> question)
-            where TController : ControllerBase
-        {
-            using var scope = harness.NewScope();
-            var services = scope.ServiceProvider;
-            var arguments = typeof(TController).GetConstructors().Single().GetParameters()
-                .Select(parameter => services.GetService(parameter.ParameterType) ?? ActivatorUtilities.CreateInstance(services, parameter.ParameterType));
-            var controller = (TController)Activator.CreateInstance(typeof(TController), [.. arguments])!;
-            controller.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
-
-            var answer = question(controller);
-            if (answer is Task onItsWay)
-            {
-                await onItsWay;
-                answer = onItsWay.GetType().GetProperty(nameof(Task<>.Result))!.GetValue(onItsWay)!;
-            }
-
-            var result = ((IConvertToActionResult)answer).Convert() as ObjectResult;
-            Assert.That(result?.StatusCode ?? StatusCodes.Status200OK, Is.EqualTo(StatusCodes.Status200OK));
-            return result!.Value!;
-        }
-
         private void RegisterTheProduct(IServiceCollection services)
         {
-            services.AddForecasting();
-            UnitServicesAsTheProductBuildsThem.Register(services, [], new QueueThatRunsAtOnce(), new UnitEventsSeen(), new ForecastsAskedFor());
-            services.AddLeafCapacity();
-            services.AddDefaultSizeGuess();
-            services.AddForecastFingerprint();
-            UpgradeFixture.RegisterTheForecastingInstallation(services, Today);
-            services.AddSingleton<ReconstructionMemo>();
-            services.AddScoped(_ => AReaderOfEverything());
+            ControllersAtThePort.Register(services, Today);
             services.ConfigureDbContext<LighthouseAppContext>((_, options) => options.AddInterceptors(commands));
         }
 
-        private static IRbacAdministrationService AReaderOfEverything()
-        {
-            var rights = new Mock<IRbacAdministrationService>();
-            rights
-                .Setup(service => service.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> asked, CancellationToken _) => [.. asked]);
-            rights
-                .Setup(service => service.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> asked, CancellationToken _) => [.. asked]);
-            return rights.Object;
-        }
+        private Task<object> Ask<TController>(Func<TController, object> question)
+            where TController : ControllerBase
+            => harness.Ask(question);
 
         private sealed class CommandsSent : DbCommandInterceptor
         {

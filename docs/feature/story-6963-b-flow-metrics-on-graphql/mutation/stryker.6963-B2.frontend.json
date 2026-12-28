@@ -1,0 +1,90 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6963-B2.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 4,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": true,
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"incrementalFile": "reports/mutation/stryker-incremental-6963-B2.json",
+	"mutate": [
+		"src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx:28-28",
+		"src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx:50-53",
+		"src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx:56-56",
+		"src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx:88-88",
+		"src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx:219-219",
+		"src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx:255-255",
+		"src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx:268-268",
+		"src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx:559-559",
+		"src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx:561-561",
+		"src/components/Common/WorkItemsDialog/workItemColumns.tsx:449-455",
+		"src/hooks/metricsApplicability.ts:1-1",
+		"src/hooks/metricsFetchKeys.ts:1-1",
+		"src/modules/flow-metrics/charts/chartUnit.ts:20-21",
+		"src/modules/flow-metrics/charts/estimation/useEstimationChart.tsx",
+		"src/modules/flow-metrics/charts/featureSize/useFeatureSizeCharts.tsx",
+		"src/modules/flow-metrics/charts/sizeAndEstimates.tsx",
+		"src/modules/flow-metrics/charts/useChartUnit.ts:43-43",
+		"src/modules/flow-metrics/charts/useChartUnit.ts:87-87",
+		"src/modules/flow-metrics/charts/workDistribution/useWorkDistributionChart.tsx",
+		"src/modules/flow-metrics/dashboard/MovedWidget.tsx:44-47",
+		"src/modules/flow-metrics/dashboard/movedWidgets.ts:37-47",
+		"src/modules/flow-metrics/dashboard/movedWidgets.ts:92-95",
+		"src/modules/flow-metrics/dashboard/movedWidgets.ts:120-122",
+		"src/modules/flow-metrics/dashboard/movedWidgets.ts:138-141",
+		"src/modules/flow-metrics/dashboard/movedWidgets.ts:236-251",
+		"src/modules/flow-metrics/dashboard/movedWidgets.ts:273-273",
+		"src/modules/flow-metrics/dashboard/useMetricsData.ts:21-21",
+		"src/modules/flow-metrics/reads/blockedRead.ts:6-6",
+		"src/modules/flow-metrics/reads/blockedRead.ts:58-58",
+		"src/modules/flow-metrics/reads/estimationRead.ts",
+		"src/modules/flow-metrics/reads/featureSizesRead.ts",
+		"src/modules/flow-metrics/reads/flowItemFields.ts:8-8",
+		"src/modules/flow-metrics/reads/flowItemFields.ts:55-55",
+		"src/modules/flow-metrics/reads/flowItemFields.ts:65-71",
+		"src/modules/flow-metrics/reads/flowItemFields.ts:101-101",
+		"src/modules/flow-metrics/reads/flowItemFields.ts:154-157",
+		"src/modules/flow-metrics/reads/flowItemFields.ts:183-201",
+		"src/modules/flow-metrics/reads/flowItemFields.ts:207-207",
+		"src/modules/flow-metrics/reads/flowItemFields.ts:221-221",
+		"src/modules/flow-metrics/reads/processBehaviourItemsRead.ts:7-7",
+		"src/modules/flow-metrics/reads/processBehaviourItemsRead.ts:24-24",
+		"src/modules/flow-metrics/reads/processBehaviourItemsRead.ts:42-45",
+		"src/pages/Common/MetricsView/BaseMetricsView.tsx:18-18",
+		"src/pages/Common/MetricsView/BaseMetricsView.tsx:33-33",
+		"src/pages/Common/MetricsView/BaseMetricsView.tsx:47-47",
+		"src/pages/Common/MetricsView/BaseMetricsView.tsx:192-192",
+		"src/pages/Common/MetricsView/BaseMetricsView.tsx:267-271",
+		"src/pages/Common/MetricsView/BaseMetricsView.tsx:273-275",
+		"src/pages/Common/MetricsView/categoryMetadata.ts:219-219",
+		"src/pages/Common/MetricsView/categoryMetadata.ts:245-247"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6963-B2-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6963-B2"
+}

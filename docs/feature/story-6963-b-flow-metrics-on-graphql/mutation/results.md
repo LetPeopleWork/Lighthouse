@@ -55,3 +55,56 @@ Frontend (30, less the `&&` mutants of `hasContentToDim` and `body` now caught):
 ### Not mutated
 
 Interfaces and contracts, `index.ts`, test helpers and samples.
+
+## B2 (slice S2: Feature sizes, both estimate answers, work distribution)
+
+Run 2026-12-28 on branch `story-6963-b2-pre`. Mutated: what the S2 commits changed (`df28d7823`, `3ddce7664`,
+`c9e4867ef`, `93adfec43`, `e575f6705`, `b1ea58ce4`; the frontend also the cherry-picked fix `c43d096f4`, here
+`a6dd50ac7`). The backend ran before that cherry-pick, which changes no backend file. Gate: 80 % per stack.
+
+| stack | all mutated code | lines the slice changed, files that existed before | tested | killed |
+| --- | --- | --- | --- | --- |
+| Backend (Stryker.NET), first run, 26 min | 82.30 % | 9/9 | 242 | 200 |
+| Backend with the one added test | 82.72 % (201/243) | 9/9 | | 201 |
+| Frontend (StrykerJS), first run, 30 min | 84.62 % (198/234) | 42/53 (79.2 %) | 234 | 198 |
+| Frontend after the kill round, 5 min | 91.45 % (214/234) | 43/53 (81.1 %) | | 214 |
+
+The backend mutates whole files, the frontend the changed lines (new files whole). The after-figures add to the first
+run what was killed since: on the frontend by the narrowed round (its own score, 87.70 %, is not comparable), on the
+backend by a deliberate break that is the surviving mutant itself. One more frontend test (the names of the estimates
+against Cycle Time, `estimationRead.ts` line 108) came after the kill round; a deliberate break shows it fails, and the
+table does not count it.
+
+Configs: `stryker.6963-B2.{backend,frontend}.json`, `stryker.6963-B2.killround.frontend.json`, and their vitest configs.
+
+### Closed by this pass
+
+| test | scenario it pins |
+| --- | --- |
+| `FeatureSizesOfRangeTest` | the list and the number left out come from one read |
+| `sizeAndEstimatesRead.test.ts` | the three estimate statuses and the estimate names arrive unchanged; the comparison of size percentiles keeps its values |
+| `flowItemFields.test.ts` | a Feature row names the unit that owns it |
+| `sizeAndEstimates.test.ts` | a leaf unit asks no estimates for its size chart; size percentile tile and estimate chart have something to dim only with an answer; a Feature not yet started is rated; an item without a parent is not one more parent; the rating of the estimate chart (red, green) |
+
+The estimate chart rating had lost its test with the old row in `BaseMetricsView.test.tsx`; shown to fail by a break.
+
+### Accepted survivors
+
+Backend (42): debug log statements and texts and one block no test reaches in `PortfolioMetricsController` (19, older
+code); service registrations in `FlowMetricsModule` (23, older lines, the filtered tests start no host).
+
+Frontend (19 after the added test):
+
+- Failure messages of the reads, and the guards for an answer the schema cannot give on that level
+  (`estimationRead`, `featureSizesRead`, `processBehaviourItemsRead`).
+- `BaseMetricsView` line 270, four mutants: no test sees a difference in whether the tab asks for the estimate answer
+  to place the frame; not proved equivalent.
+- `categoryMetadata` (2): an extra fetch key that no state is kept under.
+- `workItemColumns` `some` to `every`: the rows of one list all come with forecasts or all without.
+- `useEstimationChart` status fallback before the first answer, `useFeatureSizeCharts` `size !== undefined` (a row
+  without a size exceeds no percentile), `useWorkDistributionChart` and `FeatureSizeScatterPlotChart` initial empty
+  lists, `flowItemFields` empty-name fallback text.
+
+### Not mutated
+
+Interfaces and contracts, `index.ts`, test helpers and samples, and files whose only change is an import or a namespace.

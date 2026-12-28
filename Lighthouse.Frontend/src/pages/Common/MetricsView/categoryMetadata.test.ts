@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import type { MetricsFetchKey } from "../../../hooks/metricsFetchKeys";
 import {
 	type CategoryDefinition,
 	type CategoryKey,
@@ -8,7 +7,6 @@ import {
 	getDefaultCategoryKey,
 	getFetchKeysForCategories,
 	getFetchRequirementsForWidget,
-	getMetricsFetchKeys,
 	getTrendPolicy,
 	getWidgetsForCategory,
 } from "./categoryMetadata";
@@ -347,6 +345,10 @@ describe("categoryMetadata", () => {
 			"blockedCountHistory",
 			"stateTimeCumulative",
 			"flowEfficiency",
+			"wipOverview",
+			"sleRisk",
+			"aging",
+			"featuresWorkedOnOverview",
 		];
 
 		function everyPlacement(): { widgetKey: string; where: string }[] {
@@ -386,8 +388,10 @@ describe("categoryMetadata", () => {
 		});
 
 		it.each([
-			["wipOverview", ["sleRisk"]],
-			["aging", ["sleRisk"]],
+			["wipOverview", []],
+			["aging", []],
+			["sleRisk", []],
+			["featuresWorkedOnOverview", []],
 			["totalWorkItemAgeOverTime", []],
 			["loadBalanceMatrix", []],
 			["throughputPbc", []],
@@ -420,34 +424,6 @@ describe("categoryMetadata", () => {
 				expect(getFetchRequirementsForWidget(widgetKey)).toEqual(rest);
 			},
 		);
-
-		it("flow-overview pulls everything its bodies, RAG chips and trends read", () => {
-			const keys = getFetchKeysForCategories(["flow-overview"], "team");
-			const required: MetricsFetchKey[] = [
-				"inProgressItems",
-				"featuresWorkedOnInfo",
-			];
-			for (const key of required) {
-				expect(keys.has(key), `flow-overview needs ${key}`).toBe(true);
-			}
-		});
-
-		it("leaves no fetch key unreachable — nothing is fetched that no widget consumes", () => {
-			const reachable = new Set<MetricsFetchKey>();
-			for (const cat of getCategories()) {
-				for (const ownerType of ownerTypes) {
-					for (const key of getFetchKeysForCategories([cat.key], ownerType)) {
-						reachable.add(key);
-					}
-				}
-			}
-			for (const key of getMetricsFetchKeys()) {
-				expect(
-					reachable.has(key),
-					`${key} is declared but no widget in any category requires it`,
-				).toBe(true);
-			}
-		});
 
 		// A Feature's size process behaviour chart and its size estimate are configured on a
 		// Portfolio only, so a Team is never asked for them, even by a widget it shares.

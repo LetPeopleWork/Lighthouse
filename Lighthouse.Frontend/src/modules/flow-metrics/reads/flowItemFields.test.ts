@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { WhenForecast } from "../../../models/Forecasts/WhenForecast";
 import {
 	closedItemOf,
+	featureRowOf,
 	itemInProgressOf,
 	itemOf,
 	outlookReasonKinds,
@@ -70,6 +71,14 @@ const rich = {
 		],
 	},
 } as unknown as Answer;
+
+describe("A row that is a Feature", () => {
+	it("names the unit that owns it", () => {
+		const row = featureRowOf({ ...rich, owningUnitName: "Zenith" } as Answer);
+
+		expect(row.owningTeam).toBe("Zenith");
+	});
+});
 
 describe("An item in progress as the schema answers it", () => {
 	it("carries why it is stale, since when it is blocked and when it is expected", () => {
