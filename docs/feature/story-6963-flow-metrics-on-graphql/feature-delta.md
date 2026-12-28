@@ -381,6 +381,7 @@ behaviour-free first commits of A2. The design of A2 is corrected before its tes
 | X18 | `ProcessBehaviourReader` may name every process behaviour metric, beside the writer of the recorded days | The rule keeps recorded and rebuilt days on the same metrics. The reader picks the calculation for one asked metric and records nothing |
 | X19 | The history of the limits answers nothing (null) for the size of the items on a leaf unit, where REST answers an empty list | The decision that a metric a level does not have is null wins. The tab of a leaf unit never asks for it, so no reader sees a difference |
 | X20 | Only the share within the SLE over time refuses a horizon. The percentiles over time refuse nothing but a range that starts after its end | That is what REST does; the design assumed a refused horizon for both |
+| X21 | View Data of the process behaviour chart of the Feature size lists only the Features the chart draws, like the other five charts. Until now it listed all Features of the size chart, also open ones and ones without a size | The maintainer, 2026-12-28: "keep like this, makes sense". A wanted difference from REST; the size chart keeps its own list |
 
 **Corrections to the plan**
 
