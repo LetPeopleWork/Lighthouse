@@ -13,6 +13,11 @@ ADO Story #6995, tagged Continuous Improvement, no parent Epic. Size: M. Test co
 | M5 | The nine classes that are named after a migration but only check the finished schema may copy. This is the answer to D2 and makes P3 exact. | 2026-12-27 |
 | M6 | No test is dropped in this Story, also where `CLAUDE.md` would allow it. This is the answer to D3. | 2026-12-27 |
 | M7 | The design and its slices are approved. | 2026-12-27 |
+| M8 | This Story gets one general upgrade test: a filled database of an older release is upgraded to the newest version, on SQLite and on Postgres, and the data is still there. The project keeps it up to date and extends it with each migration that changes or moves stored data. | 2026-12-28 |
+| M9 | It replaces the upgrade tests of migrations that have shipped; they are deleted. This changes M6 for these tests only. Tests in the same files that check today's behaviour stay. | 2026-12-28 |
+| M10 | The design in `upgrade-test-design.md` is approved: start at release 26.7.11.4, stop at 26.11.28.7, then the newest. What is lost is accepted. | 2026-12-28 |
+| M11 | `DefaultSizeGuessMigrationTest` is deleted, too. | 2026-12-28 |
+| M12 | A check fails when a new migration changes stored data, as a reminder to extend the upgrade test. | 2026-12-28 |
 
 ## DISCUSS (2026-12-27)
 
@@ -473,3 +478,15 @@ Both Stories change `TestHostUseGuardTest.HostUsersStillToMove.cs` and `TestHost
   migrations build without it; a copy would compare the template with itself.
 - `HealthCheckTestHost` and `MigrationsAppliedHealthCheckTest` stay on the list, as designed. Only their migrated case calls `Migrate()`, and a
   copy could serve it too. That is a possible later saving, not part of this Story.
+
+### S3 as built (2026-12-28)
+
+- The container classes: 310 of 310 on copies, 99 s and 54 s wall clock in two runs (S2: 185 s). The databases take 1.77 GB at the peak. The two
+  runs differ that much because other sessions used the machine; CI gives the number that counts.
+- A migration with a wrong default (`RefreshLogs.Skipped`) turns tests on a copy red, on SQLite and on Postgres.
+- `CatalogueBodiesOnPostgresTests` deletes its database and copies again under the same name before each test, because its host keeps one address.
+
+### S5: one general upgrade test (added 2026-12-28)
+
+`upgrade-test-design.md` is the approved design (M8 to M12). S5 comes after S4. It edits the list in `MigratingInATestGuardTest`, so the
+approval of that file is renewed then. The proof that no test name is missing lists the tests S5 removes, each with what replaces it.
