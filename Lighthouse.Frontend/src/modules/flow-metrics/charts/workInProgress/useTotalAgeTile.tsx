@@ -8,6 +8,7 @@ import type { DayRange } from "../../reads/metricRead";
 import { totalWorkItemAgeComparisonRead } from "../../reads/snapshotComparisonRead";
 import { totalWorkItemAgeRead } from "../../reads/totalWorkItemAgeRead";
 import { useMetricRead } from "../../reads/useMetricRead";
+import { answerBeside } from "../answerBeside";
 import type { ChartUnit } from "../chartUnit";
 import { inFlightItemsOf } from "../itemLists";
 import type { ChartView } from "../standAloneChart";
@@ -48,7 +49,7 @@ export function useTotalAgeTile(
 						unit.sleRangeInDays,
 						terms,
 					),
-		trend: comparison.answer ?? undefined,
+		trend: answerBeside(status, comparison) ?? undefined,
 		viewData: inFlightItemsOf(unit, items.answer, sleRiskValues, terms),
 	};
 }

@@ -12,8 +12,13 @@ type ChosenAnswer<V> = { readonly definitionId: number; readonly answer: V };
 
 export type ChosenCycleTime<V> = {
 	readonly status: WidgetStatus;
-	/** What the chosen Cycle Time answered or, while it has not, what the one chosen before it did. */
+	/**
+	 * What the chosen Cycle Time answered or, while it has not, an older answer: its own for another range or unit, or
+	 * that of the one chosen before it. Only for a chart that is dimmed while the status is not ready.
+	 */
 	readonly shown: ChosenAnswer<V> | null;
+	/** The same, but never an answer for another range or unit, so it may stand on a chart that is not dimmed. */
+	readonly held: V | null;
 	/** Null until the chosen Cycle Time answered for this range. */
 	readonly current: V | null;
 };
@@ -42,9 +47,18 @@ export function useChosenCycleTime<V>(
 	if (!isChosen || status === "error") lastShown.current = null;
 	else if (answered) lastShown.current = answered;
 
+	const asked = `${unit.level}:${unit.number}:${range.from}:${range.to}`;
+	const lastCurrent = useRef<{ asked: string; answer: V } | null>(null);
+	if (!isChosen || status === "error") lastCurrent.current = null;
+	else if (status === "ready" && answer !== null) {
+		lastCurrent.current = { asked, answer };
+	}
+
 	return {
 		status,
 		shown: lastShown.current,
+		held:
+			lastCurrent.current?.asked === asked ? lastCurrent.current.answer : null,
 		current: isChosen && status === "ready" ? answer : null,
 	};
 }

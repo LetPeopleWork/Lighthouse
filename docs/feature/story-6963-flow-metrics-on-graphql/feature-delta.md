@@ -377,6 +377,7 @@ behaviour-free first commits of A2. The design of A2 is corrected before its tes
 | X14 | A named Cycle Time a unit does not have is not refused: its items and percentiles are empty, and there is no outlier limit. Replaces the "unknown named Cycle Time" half of X4 | X4 said "the same refusals as REST", but REST refuses nothing here. A refusal would turn an empty chart into a "could not load" one, which F1 forbids |
 | X15 | A named Cycle Time of an item also carries its end date | The scatterplot places the dot by it |
 | X16 | The scatterplot and the percentile tiles keep their drawing component in `components/Common/Charts`, as the aging chart did in A2 | Moving them brings nothing |
+| X17 | A value beside a tile's own number (a trend, the list behind the share within the SLE) stays away until it belongs to the current range | P7: an answer of an earlier range never appears under the current one. The list behind the share within the SLE did show the older items before this Story; that was a mistake, not a look to keep |
 
 **Corrections to the plan**
 

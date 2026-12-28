@@ -122,16 +122,14 @@ export function useCycleTimePercentilesTile(
 		hasContentToDim: state.hasData,
 		body: state.hasData && (
 			<CycleTimePercentiles
-				percentileValues={
-					chosen.percentiles.shown?.answer ?? percentiles.answer ?? []
-				}
+				percentileValues={chosen.percentiles.held ?? percentiles.answer ?? []}
 				namedCycleTimeDefinitions={definitions}
 				scopeDefinitionId={definitionId}
 				onScopeChange={onDefinitionChange}
 			/>
 		),
 		header: headerOf(definitionId, unit, closedItems.items, terms),
-		trend: chosen.comparison.shown?.answer ?? comparison.answer ?? undefined,
+		trend: chosen.comparison.held ?? comparison.answer ?? undefined,
 		viewData: definition
 			? {
 					title: `${terms.workItems} that reached ${definition.endState}`,

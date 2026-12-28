@@ -6,6 +6,7 @@ import type { DayRange } from "../../reads/metricRead";
 import { predictabilityComparisonRead } from "../../reads/predictabilityComparisonRead";
 import { predictabilityRead } from "../../reads/predictabilityRead";
 import { useMetricRead } from "../../reads/useMetricRead";
+import { answerBeside } from "../answerBeside";
 import type { ChartUnit } from "../chartUnit";
 import type { ChartView } from "../standAloneChart";
 
@@ -21,9 +22,10 @@ export function usePredictabilityTile(
 	const terms = useRagTerms();
 	const { answer, progress } = useMetricRead(predictabilityRead, unit, range);
 	const comparison = useMetricRead(predictabilityComparisonRead, unit, range);
+	const { status } = fetchKeyStateOf([progress], true);
 
 	return {
-		status: fetchKeyStateOf([progress], true).status,
+		status,
 		hasContentToDim: answer !== null,
 		body: answer && (
 			<PredictabilityScoreOverviewWidget score={answer.predictabilityScore} />
@@ -32,6 +34,6 @@ export function usePredictabilityTile(
 			answer?.predictabilityScore ?? null,
 			terms,
 		),
-		trend: comparison.answer ?? undefined,
+		trend: answerBeside(status, comparison) ?? undefined,
 	};
 }

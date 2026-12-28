@@ -361,6 +361,54 @@ describe("The tile of the Cycle Time percentiles", () => {
 		});
 	});
 
+	// The tile is not dimmed while the chosen Cycle Time is on its way, so only what is true now may stand there.
+	it.each([
+		["range", null, unit, february],
+		["unit", TO_REVIEW, { ...unit, number: 8 }, january],
+	])(
+		"shows the default numbers, not the chosen ones of the %s before, until the chosen Cycle Time answers",
+		async (_other, inBetween, nextUnit, nextRange) => {
+			const onlyAtFirst =
+				<V>(first: V, byDefault: V) =>
+				(...[number, start, , definitionId]: Asked): Promise<V> => {
+					if (!definitionId) return Promise.resolve(byDefault);
+					return number === unit.number && start.getMonth() === 0
+						? Promise.resolve(first)
+						: never();
+				};
+			theServerAnswers({
+				getCycleTimePercentiles: onlyAtFirst(days(111), days(1)),
+				getCycleTimePercentilesInfo: onlyAtFirst(
+					trend("Before"),
+					trend("Default"),
+				),
+			});
+			const { now, show } = await open(
+				({ definitionId, of, range }) =>
+					useCycleTimePercentilesTile(of, range, {
+						percentilesOf: { definitionId, onDefinitionChange },
+					}),
+				{
+					definitionId: TO_REVIEW as number | null,
+					of: unit,
+					range: january,
+				},
+			);
+			expect(now().body).toMatchObject({
+				props: { percentileValues: days(111) },
+			});
+			await show({ definitionId: inBetween, of: nextUnit, range: nextRange });
+
+			await show({ definitionId: TO_REVIEW, of: nextUnit, range: nextRange });
+
+			expect(now().status).toBe("ready");
+			expect(now().body).toMatchObject({
+				props: { percentileValues: days(1), scopeDefinitionId: TO_REVIEW },
+			});
+			expect(now().trend?.metricLabel).toBe("Default");
+		},
+	);
+
 	it.each([
 		["items", "getCycleTimeData"],
 		["percentiles", "getCycleTimePercentiles"],
