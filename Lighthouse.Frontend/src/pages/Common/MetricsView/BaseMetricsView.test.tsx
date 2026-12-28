@@ -1646,8 +1646,8 @@ describe("BaseMetricsView component", () => {
 			{
 				...mockInProgressItems[0],
 				id: 12,
-				isBlocked: false,
-				isStale: true,
+				isBlocked: true,
+				isStale: false,
 			},
 			{
 				...mockInProgressItems[0],
@@ -1688,14 +1688,14 @@ describe("BaseMetricsView component", () => {
 		);
 
 		await waitFor(() => {
-			expect(screen.getByTestId("stale-overview-count")).toHaveTextContent("2");
+			expect(screen.getByTestId("stale-overview-count")).toHaveTextContent("1");
 		});
 
 		expect(
 			screen.getByTestId("widget-view-data-count-staleOverview"),
-		).toHaveTextContent("2");
+		).toHaveTextContent("1");
 		expect(screen.getByTestId("widget-rag-staleOverview")).toHaveTextContent(
-			"red",
+			"amber",
 		);
 	});
 
@@ -3212,6 +3212,43 @@ describe("BaseMetricsView component", () => {
 					"green",
 				);
 			});
+		});
+
+		it.each([
+			["green when every item is linked to a Feature", "F-1", "green"],
+			["red when one of four items is not", "", "red"],
+		])("rates work distribution %s", async (_when, lastParent, rating) => {
+			const linkedTo = (items: IWorkItem[], ...parents: string[]) =>
+				items.map((item, index) => ({
+					...item,
+					parentWorkItemReference: parents[index],
+				}));
+			const svc = createMockMetricsService<IWorkItem>();
+			svc.getCycleTimeData = vi
+				.fn()
+				.mockResolvedValue(linkedTo(mockCycleTimeData, "F-1", "F-1"));
+			svc.getInProgressItems = vi
+				.fn()
+				.mockResolvedValue(linkedTo(mockInProgressItems, "F-1", lastParent));
+
+			renderWithRouter(
+				<BaseMetricsView
+					entity={mockProject}
+					metricsService={svc}
+					title="Features"
+					doingStates={["In Progress"]}
+					featureWip={2}
+				/>,
+			);
+
+			await waitFor(() =>
+				expect(
+					screen.getByTestId("distribution-work-items-count"),
+				).toHaveTextContent("4"),
+			);
+			expect(
+				screen.getByTestId("widget-rag-workDistribution"),
+			).toHaveTextContent(rating);
 		});
 
 		it("shows green RAG for work distribution when zero items", async () => {

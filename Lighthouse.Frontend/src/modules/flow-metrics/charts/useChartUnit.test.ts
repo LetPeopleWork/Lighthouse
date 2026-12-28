@@ -17,16 +17,18 @@ const withFilter = {
 
 let unitAnswer: ReturnType<typeof deferred<unknown>>;
 
-const readTheUnit = (settings: object = withFilter) =>
+const premium = async () => ({ canUsePremiumFeatures: true });
+const readTheUnit = (
+	settings: object = withFilter,
+	getLicenseStatus: () => Promise<unknown> = premium,
+) =>
 	renderHook(() => useChartUnit({ level: 1, number: 7 }), {
 		wrapper: surroundings(new QueryClient(), {
 			unitService: {
 				getUnit: () => unitAnswer.promise,
 				getUnitSettings: async () => settings,
 			} as never,
-			licensingService: {
-				getLicenseStatus: async () => ({ canUsePremiumFeatures: true }),
-			} as never,
+			licensingService: { getLicenseStatus } as never,
 		}),
 	}).result;
 
@@ -107,5 +109,16 @@ describe("The unit of a chart that stands alone", () => {
 		expect(unit.current.unit?.cycleTimeDefinitions).toEqual(
 			cycleTimeDefinitions,
 		);
+	});
+
+	it("offers no Cycle Times of its own before the licence is known", async () => {
+		const unit = readTheUnit(
+			{ cycleTimeDefinitions: [{ id: 4, name: "To Review" }] },
+			() => new Promise(() => {}),
+		);
+
+		await actAndSettle(() => unitAnswer.resolve(entity));
+
+		expect(unit.current.unit?.cycleTimeDefinitions).toEqual([]);
 	});
 });
