@@ -870,4 +870,150 @@ None.
 
 ## Examination
 
+### E1
+
+met
+
+#### Observations
+
+```text
+O-mixed: changed-tests-show mixed (commit 6de939870, throwaway copy): one staged, one unstaged, one untracked test file; Test-Fast.ps1 -Changed -WhatIf lists 'Changed since HEAD: 3 files', all three named, runs their three classes; exit 0.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+since: branch commit changes StalenessThresholdPersistenceTest, other side later changes LighthouseAppContextUtcTest; -Changed -Since other-side -WhatIf lists 1 file and runs only the branch's class.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+classes: previews: Cache/CacheTest.cs runs only CacheTest; CacheTest + AdditionalFieldDefinitionTest runs exactly those two; reason 'test class, used by no other test'; output says architecture rules not run.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+shared: previews: BlackoutForecastShiftTestBase.cs and ConcurrencyTokenTestHelpers.cs 'used only in this folder', runs all fast tests in API/Integration. Seven helpers together: RunChartDataGenerator, OpenApiDocumentServices, OldKeyScenario, ForecastsAskedFor, QueueThatRunsAtOnce 'used outside its folder', TheCallersRights and ForecastAsShown 'used only in this folder'; runs the whole fast set. A new empty BrandNewThingTest.cs is 'shared test helper', whole fast set.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+prod: previews choosing the whole fast set with a reason per file: CacheTest.cs + Program.cs (production code); Directory.Build.props, Lighthouse.Frontend/schema.graphql, Connectors/Csv/adodata.csv, a new Lighthouse.Backend/notes-unplaced.xyz ('backend file that is not C#'). README.md alone: 'not counted as backend', No test ran.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+whatif: every -WhatIf preview prints 'Changed since', a reason per file, 'Runs:' and a 'What if:' line naming the dotnet test filter and target; no test output follows; exit 0.
+```
+
+```text
+zero: real run with only docs/ci-learnings.md changed: per-file reason then 'No test ran.', exit 2. -Changed -NoBuild and -Since without -Changed: refused, message says why and what to do, exit 2, nothing built. Plain dotnet test with filter FullyQualifiedName~NoTestHasThisName: 'No test matches the given testcase filter', exit code 1.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+zero: real run with only docs/ci-learnings.md changed: per-file reason then 'No test ran.', exit 2. -Changed -NoBuild and -Since without -Changed: refused, message says why and what to do, exit 2, nothing built. Plain dotnet test with filter FullyQualifiedName~NoTestHasThisName: 'No test matches the given testcase filter', exit code 1.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+excluded: previews: ApiKeySignInWireContractTest, ReportNotesTextBoundOnPostgresTest, DeliveriesControllerIntegrationTest named 'outside the fast set, NOT RUN' with a command to run by name; JiraWriteBackTest, AzureDevOpsWriteBackTest, JiraWorkTrackingConnectorTest named 'live tracker test, run it on purpose' (the connector file's fast class JiraHistoryCutoffTest is chosen). Every chosen filter carries TestCategory!=Integration and the five live-connector exclusions. Get-Help of Test-Fast.ps1 describes -Changed, -WhatIf, exit codes.
+```
+
+```text
+classes: previews: Cache/CacheTest.cs runs only CacheTest; CacheTest + AdditionalFieldDefinitionTest runs exactly those two; reason 'test class, used by no other test'; output says architecture rules not run.
+```
+
+### E9
+
+met
+
+#### Observations
+
+```text
+old: changed-tests-show old-scripts: no file outside docs/feature and docs/evolution names dev-test.sh or dev-test.ps1; both files are gone.
+```
+
+### E10
+
+unmet
+
+#### Observations
+
+```text
+break: my one live break, feature-proof story-6993-run-the-tests-of-what-changed break 2 BaseClass: ProbeTimedOut, ended at the declared 60 s timeout before any result. breaks 2 lists five breaks. I saw no break run and no matching unbroken run, only the recorded results. git status of the checkout empty afterwards.
+```
+
+```text
+docs: changed-tests-show documents shows recorded runs from the feature's s2-breaks.json (BaseClass 7 failed of 8, PartialClass 38 of 111, Helper 2 of 18320, Csv 1 of 18320, Plain 28 passed; each with exit code, seconds to start, test seconds, load) and excerpts of CLAUDE.md, test-writing SKILL.md and ARCHITECTURE.md describing -Changed: changed classes or folder, whole fast set, no test when no backend file changed.
+```
+
+observation_gap
+
+#### Waiver
+
 None.
+
+### E11
+
+met
+
+#### Observations
+
+```text
+docs: changed-tests-show documents shows recorded runs from the feature's s2-breaks.json (BaseClass 7 failed of 8, PartialClass 38 of 111, Helper 2 of 18320, Csv 1 of 18320, Plain 28 passed; each with exit code, seconds to start, test seconds, load) and excerpts of CLAUDE.md, test-writing SKILL.md and ARCHITECTURE.md describing -Changed: changed classes or folder, whole fast set, no test when no backend file changed.
+```
+
+### E12
+
+met
+
+#### Observations
+
+```text
+ci: ci-test-timings-switch-show for off and OFF: every timings extract/upload step, Check test-time budget and the Test-time budget script job skipped, frontend per-test limit off; Build Backend, Test Backend, Build Frontend still run. For empty, on, false: all tracking runs, limit on. Local evaluation assuming a green push, not a GitHub run.
+```
+
+### E13
+
+met
+
+#### Observations
+
+```text
+pack: package-targets-show: package-app asks and uses win-x64 linux-x64, macOS job asks and uses osx-arm64, both build Lighthouse.Shipped.slnf (Backend + two Migrations projects, no test project); ci_backend and ci_sonar_gates build the whole backend folder. It also shows a recorded old/new publish comparison (2026-12-28, Linux): linux-x64 18/18, osx-arm64 19/19, win-x64 23/23 files, no difference in names or content; wwwroot not built.
+```

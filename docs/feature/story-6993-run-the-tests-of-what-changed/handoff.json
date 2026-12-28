@@ -280,7 +280,7 @@
 "counters": {
 "D": 5,
 "E": 13,
-"F": 345,
+"F": 370,
 "K": 8,
 "P": 10,
 "S": 4,
@@ -926,6 +926,90 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F346"
+],
+"verdict": "met"
+},
+"E10": {
+"class": "observation_gap",
+"observations": [
+"F355",
+"F356"
+],
+"verdict": "unmet"
+},
+"E11": {
+"observations": [
+"F356"
+],
+"verdict": "met"
+},
+"E12": {
+"observations": [
+"F357"
+],
+"verdict": "met"
+},
+"E13": {
+"observations": [
+"F358"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F347"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F348"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F349"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F350"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F351",
+"F352"
+],
+"verdict": "met"
+},
+"E7": {
+"observations": [
+"F352"
+],
+"verdict": "met"
+},
+"E8": {
+"observations": [
+"F353",
+"F348"
+],
+"verdict": "met"
+},
+"E9": {
+"observations": [
+"F354"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -1235,9 +1319,34 @@
 "F343": "The developer sees what will run and why, and never takes a refused or empty run for a pass.",
 "F344": "Printing and exit codes live in the fast script, outside the function the oracle calls. The design gives them to the examination command changed-tests-show: its form with paths for the printing, its asks no-build, since-without-changed and nothing-to-run for the codes, and no-match for a real run without a test. The code of a real run with a failing test is seen in the next slice, as the design says.",
 "F345": "Two notes of the S1 review, and the ask that shows the run times and the three documents",
+"F346": "O-mixed: changed-tests-show mixed (commit 6de939870, throwaway copy): one staged, one unstaged, one untracked test file; Test-Fast.ps1 -Changed -WhatIf lists 'Changed since HEAD: 3 files', all three named, runs their three classes; exit 0.",
+"F347": "since: branch commit changes StalenessThresholdPersistenceTest, other side later changes LighthouseAppContextUtcTest; -Changed -Since other-side -WhatIf lists 1 file and runs only the branch's class.",
+"F348": "classes: previews: Cache/CacheTest.cs runs only CacheTest; CacheTest + AdditionalFieldDefinitionTest runs exactly those two; reason 'test class, used by no other test'; output says architecture rules not run.",
+"F349": "shared: previews: BlackoutForecastShiftTestBase.cs and ConcurrencyTokenTestHelpers.cs 'used only in this folder', runs all fast tests in API/Integration. Seven helpers together: RunChartDataGenerator, OpenApiDocumentServices, OldKeyScenario, ForecastsAskedFor, QueueThatRunsAtOnce 'used outside its folder', TheCallersRights and ForecastAsShown 'used only in this folder'; runs the whole fast set. A new empty BrandNewThingTest.cs is 'shared test helper', whole fast set.",
 "F35": "git, asked by Test-Fast.ps1 which files changed",
+"F350": "prod: previews choosing the whole fast set with a reason per file: CacheTest.cs + Program.cs (production code); Directory.Build.props, Lighthouse.Frontend/schema.graphql, Connectors/Csv/adodata.csv, a new Lighthouse.Backend/notes-unplaced.xyz ('backend file that is not C#'). README.md alone: 'not counted as backend', No test ran.",
+"F351": "whatif: every -WhatIf preview prints 'Changed since', a reason per file, 'Runs:' and a 'What if:' line naming the dotnet test filter and target; no test output follows; exit 0.",
+"F352": "zero: real run with only docs/ci-learnings.md changed: per-file reason then 'No test ran.', exit 2. -Changed -NoBuild and -Since without -Changed: refused, message says why and what to do, exit 2, nothing built. Plain dotnet test with filter FullyQualifiedName~NoTestHasThisName: 'No test matches the given testcase filter', exit code 1.",
+"F353": "excluded: previews: ApiKeySignInWireContractTest, ReportNotesTextBoundOnPostgresTest, DeliveriesControllerIntegrationTest named 'outside the fast set, NOT RUN' with a command to run by name; JiraWriteBackTest, AzureDevOpsWriteBackTest, JiraWorkTrackingConnectorTest named 'live tracker test, run it on purpose' (the connector file's fast class JiraHistoryCutoffTest is chosen). Every chosen filter carries TestCategory!=Integration and the five live-connector exclusions. Get-Help of Test-Fast.ps1 describes -Changed, -WhatIf, exit codes.",
+"F354": "old: changed-tests-show old-scripts: no file outside docs/feature and docs/evolution names dev-test.sh or dev-test.ps1; both files are gone.",
+"F355": "break: my one live break, feature-proof story-6993-run-the-tests-of-what-changed break 2 BaseClass: ProbeTimedOut, ended at the declared 60 s timeout before any result. breaks 2 lists five breaks. I saw no break run and no matching unbroken run, only the recorded results. git status of the checkout empty afterwards.",
+"F356": "docs: changed-tests-show documents shows recorded runs from the feature's s2-breaks.json (BaseClass 7 failed of 8, PartialClass 38 of 111, Helper 2 of 18320, Csv 1 of 18320, Plain 28 passed; each with exit code, seconds to start, test seconds, load) and excerpts of CLAUDE.md, test-writing SKILL.md and ARCHITECTURE.md describing -Changed: changed classes or folder, whole fast set, no test when no backend file changed.",
+"F357": "ci: ci-test-timings-switch-show for off and OFF: every timings extract/upload step, Check test-time budget and the Test-time budget script job skipped, frontend per-test limit off; Build Backend, Test Backend, Build Frontend still run. For empty, on, false: all tracking runs, limit on. Local evaluation assuming a green push, not a GitHub run.",
+"F358": "pack: package-targets-show: package-app asks and uses win-x64 linux-x64, macOS job asks and uses osx-arm64, both build Lighthouse.Shipped.slnf (Backend + two Migrations projects, no test project); ci_backend and ci_sonar_gates build the whole backend folder. It also shows a recorded old/new publish comparison (2026-12-28, Linux): linux-x64 18/18, osx-arm64 19/19, win-x64 23/23 files, no difference in names or content; wwwroot not built.",
+"F359": "feature-proof break cannot finish inside its declared 60 s timeout",
 "F36": "dotnet test, started by Test-Fast.ps1 with the joined filter",
+"F360": "A break builds and runs tests (recorded: 39-48 s until tests start), so no examiner can see a break go red; E10 stays unobserved",
+"F361": "Raise the feature-proof timeout in .nwave/examine.json and rebuild the examine prompt, or the owner waives E10",
+"F362": ".nwave/examine.json feature-proof",
+"F363": "E13 file-set equality rests on a recorded publish comparison, not on a publish I ran",
+"F364": "package-targets-show reads jobs live but only repeats the recorded old/new comparison; frontend files not covered; no real macOS run",
+"F365": "A real CI run of Package App and the macOS job confirms it",
+"F366": "package-targets-show output",
+"F367": "ci-test-timings-switch-show --help prints no usage; it treats --help as the variable value",
+"F368": "Expected a usage text, observed 'LIGHTHOUSE_TEST_TIMINGS: --help' and the evaluation",
+"F369": "Print usage for --help",
 "F37": "Test-Fast.ps1 calls Choose-BackendTests.ps1 and never the other way round. The choice knows neither git nor dotnet. The workflows know the variable; the scripts in Scripts/test-timings do not.",
+"F370": "declared command ci-test-timings-switch-show",
 "F38": "The choice: changed files and texts of test files in, the choice and its reasons out",
 "F39": "The switches, the questions to git, the joined filter, the printing, the exit codes",
 "F4": "When only tests changed, only the changed test classes run. A test file used only inside its own folder runs that folder. A test file used outside its folder runs the whole fast set.",
@@ -1302,6 +1411,28 @@
 "F97": "The reviewer repeats at least one break with feature-proof",
 "F98": "Condition on the three steps for the timings",
 "F99": "Condition on the three steps for the timings, and the limit per test"
+},
+"outside": {
+"notes": [
+{
+"how": "F361",
+"locator": "F362",
+"what": "F359",
+"why": "F360"
+},
+{
+"how": "F365",
+"locator": "F366",
+"what": "F363",
+"why": "F364"
+},
+{
+"how": "F369",
+"locator": "F370",
+"what": "F367",
+"why": "F368"
+}
+]
 },
 "product": {
 "promises": [

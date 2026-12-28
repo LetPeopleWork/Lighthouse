@@ -98,7 +98,8 @@
     },
     {
       "name": "feature-proof",
-      "path": "Scripts/examine/bin/feature-proof"
+      "path": "Scripts/examine/bin/feature-proof",
+      "timeout": 600
     },
     {
       "name": "linux-appimage",

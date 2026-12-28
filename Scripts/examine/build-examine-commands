@@ -2618,6 +2618,10 @@ cat > "$out/ci-test-timings-switch-show" <<EOF
 # tracking of test times. It reads the workflow files; only a real run asks GitHub itself.
 # Usage: ci-test-timings-switch-show <value|unset>   for example off, or unset (takes a second)
 set -euo pipefail
+if [ "\$#" -eq 0 ] || [ "\$1" = "--help" ] || [ "\$1" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
 export HOME="$home" PATH="$node_bin:\$PATH"
 node "$repo/Scripts/examine/ci-test-timings-switch-show.mjs" "\$@"
 EOF
