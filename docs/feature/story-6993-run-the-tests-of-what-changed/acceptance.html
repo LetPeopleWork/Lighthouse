@@ -235,7 +235,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>cases &quot;a helper used beside it and below it runs its folder&quot;, &quot;a folder runs whole, also a class in a namespace of its own&quot;, &quot;a base class with tests of its own runs the classes that inherit them&quot;, &quot;two changed parts of one class run their folder, named once&quot;, &quot;a helper of the architecture rules runs those rules&quot;</p>
 
-<pre><code>A file without a visible test that nobody uses is not checked, because the rule names no answer for it. Catches: a folder below taken as another folder; tests of the folder left out because their namespace differs, as in the folder Data today; a base class with tests run alone; the same term twice; uses inside the architecture rules ignored.
+<pre><code>A hosted class of the folder that did not change is not named; the design asks that only for changed ones. Catches: a folder below taken as another folder; tests of the folder left out because their namespace differs, as in the folder Data today; a base class with tests run alone; the same term twice; uses inside the architecture rules ignored.
 </code></pre>
 
 <h6>Obligations</h6>
@@ -246,13 +246,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>A changed helper used in another folder: directly, in a folder whose name starts the same, or only through a base class that uses it.
+<pre><code>A changed file used in another folder: in one whose name starts the same, in the folder above, only through two base classes, through an enum, record, interface or struct beside its test class, or by a class that inherits its tests.
 </code></pre>
 
-<pre><code>The whole fast set runs, and the helper is given as used outside its folder.
+<pre><code>The whole fast set runs, and the file is given as used outside its folder.
 </code></pre>
 
-<pre><code>A change that can break tests elsewhere is never answered by its own folder alone.
+<pre><code>A change that can break tests elsewhere is never answered by its own folder or class alone.
 </code></pre>
 
 <h5>Disposition</h5>
@@ -261,9 +261,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Scripts/test-selection/test-choose-backend-tests.ps1</p>
 
-<p>cases &quot;a helper used in another folder runs the whole fast set, also when that folder starts with the same name&quot;, &quot;a helper that reaches another folder only through a base class runs the whole fast set&quot;</p>
+<p>cases &quot;a helper used in another folder runs the whole fast set, also when that folder starts with the same name&quot;, &quot;a file used from the folder above it runs the whole fast set&quot;, &quot;a helper that reaches another folder only through two base classes runs the whole fast set&quot;, &quot;a test file whose enum another folder uses runs the whole fast set&quot; (and sealed record, interface, readonly struct), &quot;a base class with tests that another folder inherits runs the whole fast set&quot;</p>
 
-<pre><code>A test uses the file in a way its text does not show, apart from an extension method. Catches: folders compared without the closing slash; only direct uses followed.
+<pre><code>A test uses the file in a way its text does not show, apart from an extension method; or a chain longer than three steps is cut. Catches: folders compared without the closing slash; the folder above taken as inside; the chain cut after two steps; a kind of type or a modifier not recognised; only the first type or only test classes looked up; a file with tests that never runs more than its folder.
 </code></pre>
 
 <h6>Obligations</h6>
@@ -274,13 +274,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>A changed file in each of the four shared folders, a file without tests directly in the project folder, and a file with an extension method whose class only its own folder names.
+<pre><code>A changed file in each of the four shared folders, a helper directly in the project folder, a file without tests that nobody names, and an extension method in a helper and beside tests.
 </code></pre>
 
 <pre><code>The whole fast set runs, and the file is given as a shared helper.
 </code></pre>
 
-<pre><code>A change to something every test may use runs every fast test.
+<pre><code>A change to something any test may depend on without naming it runs every fast test.
 </code></pre>
 
 <h5>Disposition</h5>
@@ -289,9 +289,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Scripts/test-selection/test-choose-backend-tests.ps1</p>
 
-<p>cases &quot;anything in TestHelpers runs the whole fast set&quot; (and TestDoubles, Factories, PlacementFixtures), &quot;a file without tests directly in the project folder runs the whole fast set&quot;, &quot;an extension method runs the whole fast set, because its callers never name its class&quot;</p>
+<p>cases &quot;anything in TestHelpers runs the whole fast set&quot; (and TestDoubles, Factories, PlacementFixtures), &quot;a helper directly in the project folder runs the whole fast set&quot;, &quot;an extension method runs the whole fast set, because its callers never name its class&quot;, &quot;an extension method beside tests runs the whole fast set too&quot;, &quot;a file without tests that nobody names runs the whole fast set&quot;</p>
 
-<pre><code>An extension member in the newer block form is not seen; the test sources hold none today. A deleted file in a shared folder is not checked. Catches: one of the four folders forgotten; the global usings treated as an unused file; extension methods judged by the name of their class.
+<pre><code>An extension member in the newer block form is not seen; the test sources hold none today. Catches: one of the four folders forgotten; a root helper judged by its users; a set-up class for a folder that runs nothing; extension methods looked for only in files with, or only in files without tests, or judged by the name of their class.
 </code></pre>
 
 <h6>Obligations</h6>
@@ -332,7 +332,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P5</p>
 
-<pre><code>Changed docs, frontend and end-to-end files, a deleted test file, and no changed file at all.
+<pre><code>Changed docs, a text file at the top of the repository, frontend and end-to-end files, a deleted test file, a deleted file of a shared folder, and no changed file at all.
 </code></pre>
 
 <pre><code>Nothing runs, and each file has its reason: not counted as backend, or deleted.
@@ -347,9 +347,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Scripts/test-selection/test-choose-backend-tests.ps1</p>
 
-<p>cases &quot;docs/ci-learnings.md runs nothing&quot; (and one frontend and one end-to-end file), &quot;a deleted test file leaves nothing to run&quot;, &quot;no changed file leaves nothing to run&quot;</p>
+<p>cases &quot;docs/ci-learnings.md runs nothing&quot; (and ARCHITECTURE.md, one frontend and one end-to-end file), &quot;a deleted test file leaves nothing to run&quot;, &quot;a deleted file of a shared folder leaves nothing to run&quot;, &quot;no changed file leaves nothing to run&quot;</p>
 
-<pre><code>A text file at the top of the repository is taken either as docs or as unknown; the design does not say which. Catches: one of the three areas taken as unknown; a deleted file or an empty change that runs everything.
+<pre><code>Another file at the top of the repository, such as the licence, is taken as docs. Catches: one of the areas taken as unknown; a deleted file, also one of a shared folder, or an empty change that runs everything.
 </code></pre>
 
 <h6>Obligations</h6>
@@ -360,13 +360,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P9</p>
 
-<pre><code>A changed class on the hosted base class, directly or through another class; a class marked with the hosted category or one of the five tracker categories; a class with any other category; a file with one fast and one live class; a class with one hosted test among fast ones.
+<pre><code>A changed class on the hosted base class, directly or through another class; a class marked with the hosted category or one of the five tracker categories; a tracker class on the hosted base class; a class with any other category; a file with one fast and one live class; a class with one hosted test among fast ones.
 </code></pre>
 
-<pre><code>Classes outside the fast set are named as not run, a tracker test as live. Every fast class still runs.
+<pre><code>Classes outside the fast set are named as not run, a tracker test as live. Every fast class still runs and is not named as not run.
 </code></pre>
 
-<pre><code>A changed test that this command cannot run is named, so nobody believes it passed.
+<pre><code>A changed test that this command cannot run is named, so nobody believes it passed, and nobody starts a live test by accident.
 </code></pre>
 
 <h5>Disposition</h5>
@@ -375,9 +375,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Scripts/test-selection/test-choose-backend-tests.ps1</p>
 
-<p>cases &quot;a class on the hosted base class is named as not run&quot; to &quot;one hosted test in a class does not keep its fast tests from running&quot;</p>
+<p>cases &quot;a class on the hosted base class is named as not run&quot; to &quot;a class with one hosted test among fast ones runs, and is not named as not run&quot;</p>
 
-<pre><code>A single hosted test inside a fast class is not named, and neither is a hosted class in a file that others use. Catches: only a direct base class seen; one of the six categories forgotten; a tracker test not marked live; every category taken as outside; one marked class or test hiding the fast ones beside it.
+<pre><code>The single hosted test inside a fast class is not named, and a changed hosted class in a file that others use is not checked. Catches: only a direct base class seen; one of the six categories forgotten; a tracker test not marked live, also when its base class says hosted; every category taken as outside; one marked class or test hiding the fast ones beside it, or naming their class as not run.
 </code></pre>
 
 <h6>Obligations</h6>
@@ -422,10 +422,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P5</p>
 
-<pre><code>The text with which the fast script joins the chosen tests to its fixed filter.
+<pre><code>Every filter the fast script hands to the test run, and its fixed filter.
 </code></pre>
 
-<pre><code>The choice stands in brackets and is joined with &quot;and&quot; to the whole fixed filter; the fixed filter itself still leaves out hosted and tracker tests.
+<pre><code>Each is the fixed filter itself, or the choice in one pair of brackets joined to it with &quot;and&quot;. At least one carries a choice. The fixed filter leaves out hosted and tracker tests.
 </code></pre>
 
 <pre><code>Whatever was changed, the command cannot reach a real tracker, a web host or a container.
@@ -439,7 +439,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>ChosenTestsStayInsideTheFastFilter, TheFastScriptLeavesOutIntegrationAndEveryConnector</p>
 
-<pre><code>The script builds the joined filter but starts the tests with another one. Catches: brackets missing, joined with &quot;or&quot;, or a further term behind the fixed filter.
+<pre><code>The script starts a test run without any filter, or hides the option for it in another variable. The examination asks mixed and failing-test show the filter really used. Catches: brackets missing; joined with &quot;or&quot;; two bracket groups; a further term behind the fixed filter or added later; a second run with the bare choice; a joined filter that is built and never used.
 </code></pre>
 
 <h6>Obligations</h6>
@@ -504,7 +504,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>Staged, unstaged, untracked and committed changes, a renamed file and an unknown starting point.
+<pre><code>Staged, unstaged and untracked changes in one call; changes since the branch left another commit, whose side changed a file too; a renamed file and an unknown starting point.
 </code></pre>
 
 <pre><code>The command takes the uncommitted changes, or those since the branch left the named commit, and refuses an unknown commit before the build.
@@ -517,7 +517,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>NotTested</p>
 
-<pre><code>The oracle hands changed files to the function and asks no git, as the design decides. The questions to git live in the fast script, and the design gives them to the examination command changed-tests-show, which makes these changes in a throwaway copy. That command is a production target of this slice.
+<pre><code>The oracle hands changed files to the function and asks no git, as the design decides. The questions to git live in the fast script, and the design gives them to the examination command changed-tests-show: its asks mixed and since, and its form with an unknown commit, each in a throwaway copy. That command is a production target of this slice.
 </code></pre>
 
 <p>nw-user-examiner</p>
@@ -528,20 +528,20 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P5</p>
 
-<pre><code>The command asked to print its choice only, and a change that leaves no test to run.
+<pre><code>The command asked to print its choice only; refused together with skipping the build; given a starting commit without asking for the changed tests; a change that leaves no test to run; and a chosen test that fails.
 </code></pre>
 
-<pre><code>The choice and its reasons are printed before the build, nothing runs when only the choice is asked for, and a run without a test ends with code 2.
+<pre><code>The choice and its reasons are printed before the build. Printing only runs nothing. The two refusals and the empty choice end with code 2 and start no test run. A failed test never ends with code 0.
 </code></pre>
 
-<pre><code>The developer sees what will run and why, and never takes an empty run for a pass.
+<pre><code>The developer sees what will run and why, and never takes a refused, empty or failed run for a pass.
 </code></pre>
 
 <h5>Disposition</h5>
 
 <p>NotTested</p>
 
-<pre><code>Printing and exit codes live in the fast script, outside the function the oracle calls. The design gives them to the examination command changed-tests-show, with its variant for a filter without a match.
+<pre><code>Printing and exit codes live in the fast script, outside the function the oracle calls. The design gives them to the examination command changed-tests-show: its form with a file for the printing, its asks no-build, since-without-changed, nothing-to-run and failing-test for the exit codes, and no-match for a real run without a test.
 </code></pre>
 
 <p>nw-user-examiner</p>
@@ -563,7 +563,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>NotTested</p>
 
-<pre><code>The design gives this to the examination command changed-tests-show with its variant for the old scripts, which is a production target of this slice. A test that pins missing file names would say where things live today.
+<pre><code>The design gives this to the ask old-scripts of the examination command changed-tests-show, which is a production target of this slice. A test that pins missing file names would say where things live today.
 </code></pre>
 
 <p>nw-user-examiner</p>

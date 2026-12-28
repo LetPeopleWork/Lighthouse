@@ -47,6 +47,8 @@ The last 999 backend commits, as a stand-in for working changes:
 
 ### Promises
 
+The handoff numbers them anew: the two dropped promises are gone, the switch is P8, "outside the fast set" is P9 and Package App is P10.
+
 | # | Promise | Status |
 |---|---|---|
 | P1 | Takes the uncommitted changes, or the changes since a given commit. | Confirmed (Story) |

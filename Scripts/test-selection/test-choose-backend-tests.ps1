@@ -11,12 +11,12 @@
 #              TestClass         has tests and no other test uses it
 #              UsedInFolder      used in its own folder or below only
 #              UsedElsewhere     used outside its folder
-#              SharedHelper      made for every test, wherever it is used
+#              SharedHelper      any test may depend on it without naming it
 #              OutsideFastSet    holds only classes the fast tests leave out
-#              Deleted           a test source that is gone
+#              Deleted           a test source that is gone, whatever its folder
 #              ProductionCode    a C# file of the backend that is no test source
 #              BackendFile       anything else that counts as backend
-#              NotBackend        docs, frontend and end-to-end files
+#              NotBackend        docs, a .md file at the repository top, frontend and end-to-end files
 #              Unknown           nobody can say what it is
 #   NotRun   one { Class, Live } per changed class the fast tests leave out, Class with its namespace,
 #            Live true when it talks to a real tracker
@@ -224,12 +224,39 @@ Case 'a helper used in another folder runs the whole fast set, also when that fo
     -Sources @{ $builder = $builderSource; (TestFile 'Acceptance/ReportsArchive/OldTest.cs') = Source 'Acceptance.ReportsArchive' (ClassWithATest 'OldTest' $usesTheBuilder) } `
     -Runs FastSet
 
-Case 'a helper that reaches another folder only through a base class runs the whole fast set' `
+Case 'a file used from the folder above it runs the whole fast set' `
+    -Changed @{ (TestFile 'Acceptance/Reports/Bulk/BulkData.cs') = 'UsedElsewhere' } `
+    -Sources @{
+        (TestFile 'Acceptance/Reports/Bulk/BulkData.cs') = Source 'Acceptance.Reports.Bulk' "    internal class BulkData`n    {`n    }`n"
+        (TestFile 'Acceptance/Reports/WeeklyTest.cs') = Source 'Acceptance.Reports' (ClassWithATest 'WeeklyTest' 'new BulkData();')
+    } `
+    -Runs FastSet
+
+Case 'a helper that reaches another folder only through two base classes runs the whole fast set' `
     -Changed @{ $builder = 'UsedElsewhere' } `
     -Sources @{
         $builder = $builderSource
         (TestFile 'Acceptance/Reports/ReportScenario.cs') = Source 'Acceptance.Reports' "    public abstract class ReportScenario`n    {`n        private readonly ReportBuilder builder = new();`n    }`n"
-        (TestFile 'API/ReportsTest.cs') = Source 'API' (ClassWithATest 'ReportsTest : ReportScenario')
+        (TestFile 'Acceptance/Reports/WeeklyScenario.cs') = Source 'Acceptance.Reports' "    public abstract class WeeklyScenario : ReportScenario`n    {`n    }`n"
+        (TestFile 'API/ReportsTest.cs') = Source 'API' (ClassWithATest 'ReportsTest : WeeklyScenario')
+    } `
+    -Runs FastSet
+
+foreach ($type in 'enum', 'sealed record', 'interface', 'readonly struct') {
+    Case "a test file whose $type another folder uses runs the whole fast set" `
+        -Changed @{ $ageTest = 'UsedElsewhere' } `
+        -Sources @{
+            $ageTest = Source 'Models' ((ClassWithATest 'AgeTest') + "`n    public $type AgeSample`n    {`n    }`n")
+            (TestFile 'API/StateTest.cs') = Source 'API' (ClassWithATest 'StateTest' 'Check(typeof(AgeSample));')
+        } `
+        -Runs FastSet
+}
+
+Case 'a base class with tests that another folder inherits runs the whole fast set' `
+    -Changed @{ (TestFile 'Acceptance/Reports/ReportScenario.cs') = 'UsedElsewhere' } `
+    -Sources @{
+        (TestFile 'Acceptance/Reports/ReportScenario.cs') = Source 'Acceptance.Reports' (ClassWithATest 'ReportScenario')
+        (TestFile 'API/ReportsTest.cs') = Source 'API' "    public class ReportsTest : ReportScenario`n    {`n    }`n"
     } `
     -Runs FastSet
 
@@ -264,9 +291,12 @@ foreach ($folder in 'TestHelpers', 'TestDoubles', 'Factories', 'PlacementFixture
         -Runs FastSet
 }
 
-Case 'a file without tests directly in the project folder runs the whole fast set' `
-    -Changed @{ (TestFile 'GlobalUsings.cs') = 'SharedHelper' } `
-    -Sources @{ (TestFile 'GlobalUsings.cs') = "global using NUnit.Framework;`n" } `
+Case 'a helper directly in the project folder runs the whole fast set' `
+    -Changed @{ (TestFile 'Today.cs') = 'SharedHelper' } `
+    -Sources @{
+        (TestFile 'Today.cs') = "namespace Lighthouse.Backend.Tests`n{`n    internal static class Today`n    {`n    }`n}`n"
+        $ageTest = Source 'Models' (ClassWithATest 'AgeTest' 'Today.Pin();')
+    } `
     -Runs FastSet
 
 Case 'an extension method runs the whole fast set, because its callers never name its class' `
@@ -276,6 +306,16 @@ Case 'an extension method runs the whole fast set, because its callers never nam
         (TestFile 'Acceptance/Reports/WeeklyTest.cs') = Source 'Acceptance.Reports' (ClassWithATest 'WeeklyTest' 'DayExtensions.InDays(age);')
         (TestFile 'API/AgeTest.cs') = Source 'API' (ClassWithATest 'AgeTest' 'age.InDays();')
     } `
+    -Runs FastSet
+
+Case 'an extension method beside tests runs the whole fast set too' `
+    -Changed @{ $ageTest = 'SharedHelper' } `
+    -Sources @{ $ageTest = Source 'Models' ((ClassWithATest 'AgeTest') + "`n    internal static class AgeExtensions`n    {`n        public static int InDays(this TimeSpan span) => span.Days;`n    }`n") } `
+    -Runs FastSet
+
+Case 'a file without tests that nobody names runs the whole fast set' `
+    -Changed @{ (TestFile 'Acceptance/Reports/ReportsSetUp.cs') = 'SharedHelper' } `
+    -Sources @{ (TestFile 'Acceptance/Reports/ReportsSetUp.cs') = Source 'Acceptance.Reports' "    [SetUpFixture]`n    public class ReportsSetUp`n    {`n    }`n" } `
     -Runs FastSet
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -298,7 +338,7 @@ Case 'what counts as backend is decided by the pattern handed in' `
     -Pattern '^docs/samples/' `
     -Runs FastSet
 
-foreach ($path in 'docs/ci-learnings.md', 'Lighthouse.Frontend/src/main.tsx', 'Lighthouse.EndToEndTests/tests/smoke.spec.ts') {
+foreach ($path in 'docs/ci-learnings.md', 'ARCHITECTURE.md', 'Lighthouse.Frontend/src/main.tsx', 'Lighthouse.EndToEndTests/tests/smoke.spec.ts') {
     Case "$path runs nothing" -Changed @{ $path = 'NotBackend' } -Runs Nothing
 }
 
@@ -309,6 +349,10 @@ Case 'a file nobody can place runs the whole fast set' `
 Case 'a deleted test file leaves nothing to run' `
     -Changed @{ $ageTest = 'Deleted' } `
     -Sources @{ (TestFile 'Models/StateTest.cs') = Source 'Models' (ClassWithATest 'StateTest') } `
+    -Runs Nothing
+
+Case 'a deleted file of a shared folder leaves nothing to run' `
+    -Changed @{ (TestFile 'TestHelpers/Gone.cs') = 'Deleted' } `
     -Runs Nothing
 
 Case 'no changed file leaves nothing to run' -Changed @{} -Runs Nothing
@@ -344,6 +388,11 @@ foreach ($category in 'Integration', 'JiraIntegration', 'AdoIntegration', 'Linea
         -Runs Nothing -NotRun @{ 'Services.MarkedTest' = $live }
 }
 
+Case 'a tracker test on the hosted base class is a live tracker test' `
+    -Changed @{ $markedTest = 'OutsideFastSet' } `
+    -Sources @{ $hostedBase = $hostedBaseSource; $markedTest = Source 'Services' ("    [Category(`"JiraIntegration`")]`n" + (ClassWithATest 'MarkedTest : IntegrationFixture')) } `
+    -Runs Nothing -NotRun @{ 'Services.MarkedTest' = $true }
+
 Case 'a category of any other name keeps a class in the fast set' `
     -Changed @{ $markedTest = 'TestClass' } `
     -Sources @{ $markedTest = Source 'Services' ("    [Category(`"acceptance`")]`n" + (ClassWithATest 'MarkedTest')) } `
@@ -354,10 +403,10 @@ Case 'of two classes in one file, the fast one runs and the live one is named as
     -Sources @{ $markedTest = Source 'Services' ("    [Category(`"JiraIntegration`")]`n" + (ClassWithATest 'MarkedTest') + "`n" + (ClassWithATest 'CutoffTest')) } `
     -Runs Chosen -Terms (Term 'Services.CutoffTest') -NotRun @{ 'Services.MarkedTest' = $true }
 
-CaseThatReaches 'one hosted test in a class does not keep its fast tests from running' `
+Case 'a class with one hosted test among fast ones runs, and is not named as not run' `
     -Changed @{ $markedTest = 'TestClass' } `
     -Sources @{ $markedTest = Source 'Services' "    public class MarkedTest`n    {`n        [Test]`n        public void Works() => Assert.Pass();`n`n        [Test]`n        [Category(`"Integration`")]`n        public void Serves() => Assert.Pass();`n    }`n" } `
-    -Classes 'Services.MarkedTest'
+    -Runs Chosen -Terms (Term 'Services.MarkedTest')
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Several changed files add up

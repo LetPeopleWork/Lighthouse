@@ -311,6 +311,12 @@ Scripts/examine/examine-feature changed-tests-show Lighthouse.Backend/Lighthouse
 Scripts/examine/examine-feature changed-tests-show no-match
 Scripts/examine/examine-feature changed-tests-show old-scripts
 actionlint .github/workflows/ci.yml .github/workflows/ci_changes.yml
+Scripts/examine/examine-feature changed-tests-show mixed
+Scripts/examine/examine-feature changed-tests-show since
+Scripts/examine/examine-feature changed-tests-show no-build
+Scripts/examine/examine-feature changed-tests-show since-without-changed
+Scripts/examine/examine-feature changed-tests-show nothing-to-run
+Scripts/examine/examine-feature changed-tests-show failing-test
 ```
 
 #### Supports
@@ -397,6 +403,14 @@ TestSelectionClauseTest: EveryPlaceHoldsTheSameText loses its two dev-test rows,
 
 ```text
 Examine command changed-tests-show makes a throwaway copy of the committed state (git clone --shared into a temporary folder, about one second), changes the named files there, runs the copy's Test-Fast.ps1 -Changed -WhatIf, prints its output and exit code, and removes the copy. It can also stage the change, delete a file, add a new one, change nothing, commit the change and ask with -Since, and pass an unknown commit. changed-tests-show no-match runs dotnet test on the project with a filter that matches nothing, prints the message and exit code, and succeeds only when that run failed for that reason. changed-tests-show old-scripts lists each file outside docs/feature and docs/evolution that names dev-test.sh or dev-test.ps1, and succeeds only when there is none.
+```
+
+```text
+changed-tests-show has two asks about which changes count, both in the throwaway copy and with -WhatIf. mixed: one test file changed and staged, one changed and not staged, one new and untracked, in one call; it succeeds only when the output names all three. since: a made-up history in which the other side changed a production file after the branch left it, and the branch committed a change to a test file and holds one more change that is not committed; it asks with -Since for the other side's latest commit, and succeeds only when the output names the two changes of the branch and not the file the other side changed.
+```
+
+```text
+changed-tests-show has four asks about the exit code, in the throwaway copy and without -WhatIf, because -WhatIf runs nothing in any case. Each puts a stand-in for dotnet first on the path, which notes every call and says in its output that it is a stand-in, so an ask takes seconds. Each prints the output, the exit code and whether dotnet was started. no-build asks -Changed -NoBuild, and since-without-changed asks -Since alone; both have a changed test file, and succeed only when the code is 2 and dotnet was never started, printed as: no test ran. nothing-to-run changes only a file under docs, and succeeds only when the command says No test ran, the code is 2 and dotnet was never started. failing-test changes a test file and lets the stand-in end as dotnet test does when a test fails, with code 1; it succeeds only when dotnet was started with the joined filter and the command's code is not 0. A failing test in a real run is seen in S2: each deliberate break runs the real command and must end with a failure.
 ```
 
 ##### Constraints
