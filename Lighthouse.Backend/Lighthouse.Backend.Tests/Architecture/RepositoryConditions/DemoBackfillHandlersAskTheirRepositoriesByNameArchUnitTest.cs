@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Application.Policies;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
@@ -7,7 +8,7 @@ using static Lighthouse.Backend.Tests.Architecture.RepositoryConditions.Reposito
 namespace Lighthouse.Backend.Tests.Architecture.RepositoryConditions
 {
     /// <summary>
-    /// The two demo backfill handlers read the existing snapshots, work items and blocked spells through reads
+    /// The two demo backfill handlers, and the class that writes the demo blocked history for one of them, read the existing snapshots, work items and blocked spells through reads
     /// their repositories name, such as whether a team already has a snapshot for a day. Neither hands a
     /// repository a condition to run, so each query on a table has one owner: the repository of that table.
     /// </summary>
@@ -17,6 +18,7 @@ namespace Lighthouse.Backend.Tests.Architecture.RepositoryConditions
         private static readonly HashSet<string> DemoBackfillHandlers =
         [
             typeof(DemoBlockedHistoryBackfillHandler).FullName!,
+            typeof(DemoBlockedHistory).FullName!,
             typeof(DemoPercentilesBackfillHandler).FullName!,
         ];
 

@@ -77,10 +77,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
                 unitReaderMock.Object,
                 connectionReaderMock.Object,
                 blockedItemServiceMock.Object,
-                new BackdatedBlockedSpells(transitionRepo, featureTransitionRepo),
-                snapshotRepo,
-                new FakeLighthouseClock(FixedInstant),
-                Mock.Of<ILogger<DemoBlockedHistoryBackfillHandler>>());
+                new DemoBlockedHistory(
+                    new BackdatedBlockedSpells(transitionRepo, featureTransitionRepo),
+                    snapshotRepo,
+                    new FakeLighthouseClock(FixedInstant),
+                    Mock.Of<ILogger<DemoBlockedHistory>>()));
         }
 
         private void ArrangeConnection(int connectionId, bool isDemo)
