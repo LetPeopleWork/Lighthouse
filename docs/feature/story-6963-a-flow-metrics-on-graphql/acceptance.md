@@ -1276,7 +1276,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGrap
 Cycle\_Times\_and\_ages\_are\_what\_REST\_answers
 
 ```text
-GraphQL and REST are wrong in the same way; the committed sample then fails
+GraphQL and REST are wrong in the same way, then the committed sample fails; or a new field is not marked for compression, then the general check GraphQlAnswerCompressionTest fails, which now also looks at the metrics of a day
 ```
 
 ###### Obligations
@@ -1658,11 +1658,11 @@ None.
 P4
 
 ```text
-The share within the SLE, or the age per state, cannot be loaded
+The share within the SLE, the Cycle Time percentiles, the age percentiles, or the age per state cannot be loaded
 ```
 
 ```text
-Only the share, or only the aging chart, says it could not be loaded; the percentiles, or the scatterplot, stay ready
+Only the tile or the aging chart that needs the failed answer says it could not be loaded; another chart of the same group stays ready
 ```
 
 ```text
@@ -1708,6 +1708,38 @@ Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabCycleTimes\.tes
 shows a unit on level \%i its own percentiles\, ages and share within the SLE
 
 None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The reader opens the aging chart and chooses Work Item Age for its lines
+```
+
+```text
+The lines stand at the answered Cycle Time percentiles, the pace per state is offered, then the lines stand at the answered age percentiles
+```
+
+```text
+The aging chart draws the answers and does not only ask for them
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabCycleTimes\.test\.tsx
+
+draws the Cycle Time percentiles\, the pace per state and\, once chosen\, the age percentiles in the aging chart
+
+```text
+The bands of the pace per state are painted at wrong heights
+```
 
 ###### Obligations
 

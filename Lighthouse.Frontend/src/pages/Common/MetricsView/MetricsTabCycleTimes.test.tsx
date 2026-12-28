@@ -18,7 +18,7 @@ import {
 	type SelectionNode,
 	valueFromASTUntyped,
 } from "graphql";
-import type { ReactNode } from "react";
+import { Children, isValidElement, type ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
@@ -61,16 +61,32 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	}),
 }));
 
-// A browser draws only where there is room, and there is none here, so the plot says how many days its dots stand for.
+// A browser draws only where there is room, and there is none here, so the plot says how many days its dots stand for and its lines.
 vi.mock("@mui/x-charts", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@mui/x-charts")>()),
-	ChartsContainer: ({ series }: { series: { data: { y: number }[] }[] }) => (
-		<div data-testid="plot">
-			{series[0].data
-				.map(({ y }) => y)
-				.sort((one, other) => one - other)
-				.join(",")}
-		</div>
+	ChartsContainer: ({
+		series,
+		children,
+	}: {
+		series: { data: { y: number }[] }[];
+		children: ReactNode;
+	}) => (
+		<>
+			<div data-testid="plot">
+				{series[0].data
+					.map(({ y }) => y)
+					.sort((one, other) => one - other)
+					.join(",")}
+			</div>
+			{Children.toArray(children)
+				.filter((child) =>
+					isValidElement<{ label?: string; y?: number }>(child),
+				)
+				.filter(({ props }) => props.label && props.y !== undefined)
+				.map(({ key, props }) => (
+					<p key={key} data-testid="line">{`${props.label} at ${props.y}`}</p>
+				))}
+		</>
 	),
 }));
 
@@ -536,6 +552,25 @@ describe("Cycle Times and ages on the Metrics tab", () => {
 		expect(askedOverRest()).toEqual([]);
 	});
 
+	it("draws the Cycle Time percentiles, the pace per state and, once chosen, the age percentiles in the aging chart", async () => {
+		openTheTab("flow-metrics");
+		await isAsked("ageInStatePercentiles");
+		await isAsked("workItemAgePercentiles", null, 2);
+		rest.answer({ method: "getSleRisk" });
+		await isReadyOnce("aging");
+		const aging = within(frameOf("aging"));
+		const lines = () =>
+			aging.getAllByTestId("line").map(({ textContent }) => textContent);
+		expect(lines()).toEqual(["50% at 4", "70% at 6", "95% at 7"]);
+		expect(
+			aging.getByRole("button", { name: "Pace percentiles" }),
+		).toBeVisible();
+
+		fireEvent.click(aging.getByRole("button", { name: "Work Item Age" }));
+
+		expect(lines()).toEqual(["50% at 1", "95% at 3"]);
+	});
+
 	it("dims the older dots while a new range is on its way, never shows a late answer, and does not ask about the last day again", async () => {
 		openTheTab("flow-metrics");
 		await isAsked("cycleTimes.items");
@@ -574,13 +609,21 @@ describe("Cycle Times and ages on the Metrics tab", () => {
 	});
 
 	it.each([
-		["flow-overview", "withinSle", "withinSle", "percentiles"],
-		["flow-metrics", "ageInStatePercentiles", "aging", "cycleScatter"],
+		["flow-overview", "withinSle", 1, "withinSle", "percentiles"],
+		["flow-overview", "cycleTimes.percentiles", 1, "percentiles", "withinSle"],
+		[
+			"flow-overview",
+			"workItemAgePercentiles",
+			2,
+			"workItemAgePercentiles",
+			"percentiles",
+		],
+		["flow-metrics", "ageInStatePercentiles", 1, "aging", "cycleScatter"],
 	] as const)(
 		"on %s only the chart that needs a failed answer to %s says so",
-		async (category, failing, failed, shown) => {
+		async (category, failing, times, failed, shown) => {
 			openTheTab(category);
-			await isAsked(failing);
+			await isAsked(failing, null, times);
 			await isAsked("cycleTimes.items");
 			await theServerAnswers({ failing });
 

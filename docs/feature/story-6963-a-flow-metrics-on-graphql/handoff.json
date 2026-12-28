@@ -620,7 +620,7 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F809",
+"still_passes_if": "F853",
 "test": "Cycle_Times_and_ages_are_what_REST_answers",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/CycleTimesAndAgesOverGraphQlTest.cs"
 },
@@ -805,8 +805,8 @@
 "test": "on %s only the chart that needs a failed answer to %s says so",
 "test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabCycleTimes.test.tsx"
 },
-"expected": "F848",
-"stimulus": "F847",
+"expected": "F855",
+"stimulus": "F854",
 "user_result": "F849"
 },
 {
@@ -821,6 +821,20 @@
 "expected": "F851",
 "stimulus": "F850",
 "user_result": "F852"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F859",
+"test": "draws the Cycle Time percentiles, the pace per state and, once chosen, the age percentiles in the aging chart",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabCycleTimes.test.tsx"
+},
+"expected": "F857",
+"stimulus": "F856",
+"user_result": "F858"
 }
 ]
 },
@@ -829,7 +843,7 @@
 "C": 2,
 "D": 17,
 "E": 14,
-"F": 852,
+"F": 859,
 "K": 12,
 "L": 5,
 "P": 9,
@@ -8422,7 +8436,6 @@
 "F806": "The Cycle Times by default and for a named Cycle Time, the share within the SLE, the age per state and the age percentiles are asked for a leaf and an upper unit, for ten days that end before today, one day, and days without items",
 "F807": "Every field equals what the REST addresses of the same unit answer",
 "F808": "The same items, percentiles, outliers, share and ages on every level, whichever way they are asked",
-"F809": "GraphQL and REST are wrong in the same way; the committed sample then fails",
 "F81": "Rebuilding days from ItemsPerDay gives the items the REST answer lists on each day",
 "F810": "A Cycle Time the unit does not have is asked for, on a leaf and an upper unit",
 "F811": "No error, no items, no percentiles, no limit and no outliers",
@@ -8464,13 +8477,18 @@
 "F844": "Choosing a Cycle Time changes what belongs to it and nothing else",
 "F845": "The range changes twice on the tab and the answer for the first change arrives late",
 "F846": "The scatterplot is dimmed and loading with the older dots until its own answer arrives; the ages of the last day are asked once",
-"F847": "The share within the SLE, or the age per state, cannot be loaded",
-"F848": "Only the share, or only the aging chart, says it could not be loaded; the percentiles, or the scatterplot, stay ready",
 "F849": "Only the affected chart reports the failure",
 "F85": "an item in no day is not listed",
 "F850": "The tab of a leaf unit with an SLE and of an upper unit without one is opened",
 "F851": "The answered percentiles, ages and the share, or that no SLE is set; every question names the level of the unit",
 "F852": "The tiles work the same on every level",
+"F853": "GraphQL and REST are wrong in the same way, then the committed sample fails; or a new field is not marked for compression, then the general check GraphQlAnswerCompressionTest fails, which now also looks at the metrics of a day",
+"F854": "The share within the SLE, the Cycle Time percentiles, the age percentiles, or the age per state cannot be loaded",
+"F855": "Only the tile or the aging chart that needs the failed answer says it could not be loaded; another chart of the same group stays ready",
+"F856": "The reader opens the aging chart and chooses Work Item Age for its lines",
+"F857": "The lines stand at the answered Cycle Time percentiles, the pace per state is offered, then the lines stand at the answered age percentiles",
+"F858": "The aging chart draws the answers and does not only ask for them",
+"F859": "The bands of the pace per state are painted at wrong heights",
 "F86": "The mapping is one lookup by id; the cases are its branches.",
 "F87": "The total of ItemsPerDay is the number of ids over all days, not the number of listed items",
 "F88": "one item on three days counts three, as today",
