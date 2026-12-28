@@ -175,7 +175,6 @@ const answersOf = (level: number): Answers => {
 	};
 };
 
-/** The leaf unit with another number of Features left out, to tell the answers of two ranges apart. */
 const onlyTheFirstFeature = (): Answers => {
 	const answers = answersOf(1);
 	const { featureSizes } = sample.leafUnit.flowMetrics;
@@ -191,6 +190,7 @@ const onlyTheFirstFeature = (): Answers => {
 	};
 };
 
+/** The leaf unit with another number of Features left out, to tell the answers of two ranges apart. */
 const leavingOut = (hiddenCount: number): Answers => {
 	const answers = answersOf(1);
 	return {
