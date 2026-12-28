@@ -376,7 +376,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         [TestCase(WriteBackValueSource.ForecastPercentile95, "2026-04-19")]
         [TestCase(WriteBackValueSource.ForecastedStartPercentile70, "2026-03-30")]
         [TestCase(WriteBackValueSource.ForecastedStartPercentile95, "2026-04-19")]
-        public async Task ResolveForecastWriteBackForPortfolio_PercentileSource_WritesTheDayOfThatPercentile(WriteBackValueSource source, string expectedDate)
+        public async Task ResolveForecastWriteBack_PercentileSource_WritesTheDayOfThatPercentile(WriteBackValueSource source, string expectedDate)
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.StoredOn.WriteBackMappingDefinitions.Add(CreateMapping(source, WriteBackAppliesTo.Portfolio, "Custom.Date"));
