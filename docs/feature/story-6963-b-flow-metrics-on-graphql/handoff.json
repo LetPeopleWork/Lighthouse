@@ -1,13 +1,14 @@
 {
 "counters": {
+"C": 1,
 "D": 4,
-"F": 207,
+"F": 296,
 "K": 6,
 "L": 2,
 "P": 11,
 "S": 4,
 "T": 3,
-"Y": 4
+"Y": 8
 },
 "design": {
 "paradigm": "object_oriented",
@@ -34,6 +35,19 @@
 "id": "T1",
 "obligation": "F66",
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsApplicationOutboundArchUnitTest.cs"
+}
+],
+"claims": [
+{
+"admitted_input": "F212",
+"bypass": "F214",
+"constructor": "a nullable field resolved by the unit kind",
+"consumer": "the chart hook and the generated types",
+"harm": "F211",
+"id": "C1",
+"owner": "the GraphQL field resolver",
+"proposition": "F210",
+"public_observation": "F213"
 }
 ],
 "closure": [
@@ -72,7 +86,8 @@
 "slices": [
 "S1",
 "S2",
-"S3"
+"S3",
+"S4"
 ],
 "text": "F33"
 },
@@ -81,7 +96,8 @@
 "slices": [
 "S1",
 "S2",
-"S3"
+"S3",
+"S4"
 ],
 "text": "F18"
 },
@@ -90,7 +106,8 @@
 "slices": [
 "S1",
 "S2",
-"S3"
+"S3",
+"S4"
 ],
 "text": "F19"
 },
@@ -99,7 +116,8 @@
 "slices": [
 "S1",
 "S2",
-"S3"
+"S3",
+"S4"
 ],
 "text": "F20"
 },
@@ -108,7 +126,8 @@
 "slices": [
 "S1",
 "S2",
-"S3"
+"S3",
+"S4"
 ],
 "text": "F21"
 },
@@ -117,7 +136,8 @@
 "slices": [
 "S1",
 "S2",
-"S3"
+"S3",
+"S4"
 ],
 "text": "F22"
 }
@@ -146,7 +166,8 @@
 "slices": [
 "S1",
 "S2",
-"S3"
+"S3",
+"S4"
 ],
 "text": "F29"
 },
@@ -155,16 +176,18 @@
 "slices": [
 "S1",
 "S2",
-"S3"
+"S3",
+"S4"
 ],
-"text": "F30"
+"text": "F282"
 },
 {
 "id": "D3",
 "slices": [
 "S1",
 "S2",
-"S3"
+"S3",
+"S4"
 ],
 "text": "F31"
 },
@@ -173,9 +196,10 @@
 "slices": [
 "S1",
 "S2",
-"S3"
+"S3",
+"S4"
 ],
-"text": "F32"
+"text": "F209"
 }
 ],
 "equality": [
@@ -234,6 +258,21 @@
 "cause": "F50",
 "counterexample": "F51",
 "statement": "F49"
+},
+{
+"cause": "F273",
+"counterexample": "F274",
+"statement": "F272"
+},
+{
+"cause": "F276",
+"counterexample": "F277",
+"statement": "F275"
+},
+{
+"cause": "F279",
+"counterexample": "F280",
+"statement": "F278"
 }
 ],
 "risks": [
@@ -287,6 +326,22 @@
 "stimulus": "F141"
 },
 "records": {
+"agreement": [
+{
+"contract": "blocked-and-state-time-rest",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
+"party": "Producer",
+"reason": "F216"
+},
+{
+"contract": "blocked-and-state-time-rest",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.ts",
+"party": "Consumer",
+"reason": "F217"
+}
+],
 "boundaries": {
 "dependency_direction": "F165",
 "driven_ports": [
@@ -297,12 +352,14 @@
 },
 "decisions": [
 "F146",
-"F147",
 "F148",
 "F149",
 "F150",
 "F151",
-"F152"
+"F152",
+"F229",
+"F230",
+"F231"
 ],
 "impact": [
 {
@@ -559,6 +616,18 @@
 "reason": "F139",
 "symbol": "buildWidgetNodes"
 }
+],
+"risks": [
+{
+"allowed": "F119",
+"forbidden": "F234",
+"id": "Y6",
+"kind": "Stressor",
+"owner": "acceptance designer",
+"preserved": "F233",
+"residue": "F235",
+"source": "F232"
+}
 ]
 },
 "supports": [
@@ -702,6 +771,22 @@
 "stimulus": "F181"
 },
 "records": {
+"agreement": [
+{
+"contract": "size-and-estimate-rest",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
+"party": "Producer",
+"reason": "F216"
+},
+{
+"contract": "size-and-estimate-rest",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.ts",
+"party": "Consumer",
+"reason": "F217"
+}
+],
 "boundaries": {
 "dependency_direction": "F200",
 "driven_ports": [
@@ -715,7 +800,8 @@
 "F186",
 "F187",
 "F188",
-"F189"
+"F189",
+"F215"
 ],
 "impact": [
 {
@@ -1113,8 +1199,8 @@
 ]
 },
 "public_oracle": {
-"expected": "F91",
-"falsifier": "F92",
+"expected": "F219",
+"falsifier": "F220",
 "promises": [
 "P1",
 "P4",
@@ -1123,19 +1209,25 @@
 "P7",
 "P8",
 "P9",
-"P10",
-"P11"
+"P10"
 ],
-"stimulus": "F90"
+"stimulus": "F218"
 },
 "records": {
 "agreement": [
 {
-"contract": "openapi/v1.json",
+"contract": "leaf-unit-rest",
 "decision": "UnchangedCompatible",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ReplacedRoutesAreDeprecatedFilter.cs",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
 "party": "Producer",
-"reason": "F106"
+"reason": "F216"
+},
+{
+"contract": "leaf-unit-rest",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useMetricsData.ts",
+"party": "Consumer",
+"reason": "F217"
 }
 ],
 "architectural_tests": [
@@ -1157,9 +1249,10 @@
 },
 "decisions": [
 "F95",
-"F96",
-"F97",
-"F98"
+"F221",
+"F222",
+"F223",
+"F283"
 ],
 "impact": [
 {
@@ -1197,18 +1290,6 @@
 "kind": "source",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
 "reason": "F74"
-},
-{
-"decision": "Changed",
-"kind": "source",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs",
-"reason": "F75"
-},
-{
-"decision": "Changed",
-"kind": "source",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs",
-"reason": "F75"
 },
 {
 "decision": "Changed",
@@ -1285,12 +1366,6 @@
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.tsx",
-"reason": "F86"
-},
-{
-"decision": "Changed",
-"kind": "source",
 "locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.tsx",
 "reason": "F87"
 },
@@ -1299,12 +1374,6 @@
 "kind": "source",
 "locator": "Lighthouse.Frontend/src/pages/Teams/Detail/BacktestForecaster.tsx",
 "reason": "F88"
-},
-{
-"decision": "Changed",
-"kind": "source",
-"locator": "Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts",
-"reason": "F89"
 }
 ],
 "reuse": [
@@ -1343,18 +1412,6 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:30",
 "reason": "F74",
 "symbol": "TeamMetricsController"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:29",
-"reason": "F75",
-"symbol": "PortfolioMetricsController"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:28",
-"reason": "F75",
-"symbol": "TeamFeatureSizeMetricsController"
 },
 {
 "decision": "Extend",
@@ -1430,12 +1487,6 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.tsx:12",
-"reason": "F86",
-"symbol": "PortfolioMetricsView"
-},
-{
-"decision": "Extend",
 "locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.tsx:35",
 "reason": "F87",
 "symbol": "TeamForecastView"
@@ -1445,41 +1496,25 @@
 "locator": "Lighthouse.Frontend/src/pages/Teams/Detail/BacktestForecaster.tsx:53",
 "reason": "F88",
 "symbol": "BacktestForecaster"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts:86",
-"reason": "F89",
-"symbol": "ApiServiceContext"
 }
 ],
 "risks": [
 {
-"allowed": "F114",
-"forbidden": "F115",
-"id": "Y2",
+"allowed": "F286",
+"forbidden": "F287",
+"id": "Y5",
 "kind": "Stressor",
 "owner": "acceptance designer",
-"preserved": "F113",
-"residue": "F116",
-"source": "F112"
-},
-{
-"allowed": "F119",
-"forbidden": "F120",
-"id": "Y3",
-"kind": "SinglePointOfFailure",
-"owner": "crafter",
-"preserved": "F118",
-"residue": "F121",
-"source": "F117"
+"preserved": "F285",
+"residue": "F288",
+"source": "F284"
 }
 ]
 },
 "supports": [
 "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx",
 "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabLeafUnitMetrics.test.tsx",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/UnitRoutesApiDescriptionTest.cs"
+"Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabCycleTimes.test.tsx"
 ],
 "targets": [
 {
@@ -1511,16 +1546,6 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
 "reason": "F74"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs",
-"reason": "F75"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs",
-"reason": "F75"
 },
 {
 "change": "Extend",
@@ -1584,11 +1609,6 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.tsx",
-"reason": "F86"
-},
-{
-"change": "Extend",
 "path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.tsx",
 "reason": "F87"
 },
@@ -1596,17 +1616,394 @@
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/pages/Teams/Detail/BacktestForecaster.tsx",
 "reason": "F88"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts",
-"reason": "F89"
 }
 ],
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~LeafUnitMetricsOverGraphQlTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~API.Swagger&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
 "pnpm --dir Lighthouse.Frontend test LeafUnitMetrics BacktestForecaster TeamForecastView"
+]
+},
+"S4": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/MetricsRoutesAreDeprecatedTest.cs",
+"public_oracle": {
+"expected": "F289",
+"falsifier": "F290",
+"promises": [
+"P1",
+"P9",
+"P10",
+"P11"
+],
+"stimulus": "F243"
+},
+"records": {
+"agreement": [
+{
+"contract": "openapi/v1.json",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ReplacedRoutesAreDeprecatedFilter.cs",
+"party": "Producer",
+"reason": "F257"
+},
+{
+"contract": "metrics-rest",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.EndToEndTests/tests/helpers/api/teamMetrics.ts",
+"party": "Consumer",
+"reason": "F258"
+}
+],
+"boundaries": {
+"dependency_direction": "F263",
+"driven_ports": [
+"F262"
+],
+"driving_port": "F261"
+},
+"decisions": [
+"F291",
+"F292",
+"F281",
+"F293"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts",
+"reason": "F89"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.tsx",
+"reason": "F237"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetNodes.tsx",
+"reason": "F238"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/categoryMetadata.ts",
+"reason": "F239"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.ts",
+"reason": "F240"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/index.ts",
+"reason": "F241"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.tsx",
+"reason": "F86"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.tsx",
+"reason": "F86"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
+"reason": "F75"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs",
+"reason": "F75"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs",
+"reason": "F75"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F242"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/tests/ReportPrintTestKit.tsx",
+"reason": "F250"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts",
+"reason": "F251"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/tests/HeldMetricsService.ts",
+"reason": "F252"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/tests/flowMetricsFromService.ts",
+"reason": "F253"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/tests/FeatureListTestKit.tsx",
+"reason": "F86"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/tests/RealityCheckFixture.tsx",
+"reason": "F86"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/services/Api/MetricsService.test.ts",
+"reason": "F254"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.EndToEndTests/tests/models/metrics/MetricsPage.ts",
+"reason": "F255"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.EndToEndTests/tests/helpers/api/teamMetrics.ts",
+"reason": "F256"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/services/Api/MetricsService.ts",
+"reason": "F294"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabThroughput.test.tsx",
+"reason": "F295"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabCycleTimes.test.tsx",
+"reason": "F295"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx",
+"reason": "F295"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabWorkInProgress.test.tsx",
+"reason": "F295"
+}
+],
+"not_applicable": [
+{
+"analysis": "architectural_tests",
+"reason": "F259"
+},
+{
+"analysis": "prefactoring",
+"reason": "F296"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts:86",
+"reason": "F89",
+"symbol": "ApiServiceContext"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.tsx:63",
+"reason": "F237",
+"symbol": "BaseMetricsView"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetNodes.tsx:50",
+"reason": "F238",
+"symbol": "buildWidgetNodes"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/categoryMetadata.ts:274",
+"reason": "F239",
+"symbol": "getFetchRequirementsForWidget"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.ts:50",
+"reason": "F240",
+"symbol": "widgetStatusFor"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/index.ts:13",
+"reason": "F241",
+"symbol": "useMetricsData"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.tsx:12",
+"reason": "F86",
+"symbol": "PortfolioMetricsView"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.tsx:14",
+"reason": "F86",
+"symbol": "TeamMetricsView"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:30",
+"reason": "F75",
+"symbol": "TeamMetricsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:29",
+"reason": "F75",
+"symbol": "PortfolioMetricsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:28",
+"reason": "F75",
+"symbol": "TeamFeatureSizeMetricsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/openapi/v1.json:1768",
+"reason": "F242",
+"symbol": "deprecated"
+}
+],
+"risks": [
+{
+"allowed": "F114",
+"forbidden": "F266",
+"id": "Y7",
+"kind": "Stressor",
+"owner": "acceptance designer",
+"preserved": "F265",
+"residue": "F267",
+"source": "F264"
+},
+{
+"allowed": "F119",
+"forbidden": "F270",
+"id": "Y8",
+"kind": "SinglePointOfFailure",
+"owner": "crafter",
+"preserved": "F269",
+"residue": "F271",
+"source": "F268"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabThroughput.test.tsx",
+"Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabCycleTimes.test.tsx",
+"Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx",
+"Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabWorkInProgress.test.tsx"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts",
+"reason": "F89"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.tsx",
+"reason": "F237"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetNodes.tsx",
+"reason": "F238"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/MetricsView/categoryMetadata.ts",
+"reason": "F239"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/MetricsView/widgetStatus.ts",
+"reason": "F240"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/index.ts",
+"reason": "F241"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.tsx",
+"reason": "F86"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.tsx",
+"reason": "F86"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
+"reason": "F75"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs",
+"reason": "F75"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs",
+"reason": "F75"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F242"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~MetricsRoutesAreDeprecatedTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~API.Swagger&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"bash .claude/scripts/heavy-run.sh pnpm --dir Lighthouse.Frontend build",
+"bash .claude/scripts/heavy-run.sh pnpm --dir Lighthouse.Frontend test"
 ]
 }
 }
@@ -1620,24 +2017,15 @@
 "F103": "SLE risk; follows Lighthouse.Frontend/src/modules/flow-metrics/reads/useMetricRead.ts",
 "F104": "forecast inputs; follows Lighthouse.Frontend/src/modules/flow-metrics/reads/useMetricRead.ts",
 "F105": "tile stands alone; follows Lighthouse.Frontend/src/modules/flow-metrics/charts/workInProgress/useStaleTile.tsx",
-"F106": "Routes and shapes stay; only the deprecation mark is added. REST consumers (CLI, MCP, scripts) keep working.",
 "F107": "GraphQL unit(...) leaf-unit fields; Metrics tab, forecast view, backtest; the OpenAPI document",
 "F108": "IWorkOnFeatures",
 "F109": "ISleRisk",
 "F11": "The forecast view and the backtest of a leaf unit work as before",
 "F110": "IUnitsOpenToReaderQuery",
 "F111": "Adapters.GraphQl -> Application -> Contracts; pages use only the module entry",
-"F112": "Deleting the service fakes rewires many older tests at once",
-"F113": "Each older test still fails for the defect it caught",
 "F114": "changed fake answers",
-"F115": "a dropped or weakened assertion, or a test passing because no answer is ever served",
-"F116": "compare test names and counts before and after; break one behaviour per rewired fake and see red",
-"F117": "A consumer of the old services or models is missed when they go",
-"F118": "Every commit builds",
 "F119": "none",
 "F12": "The REST addresses of the metrics answer as before, and all of them are marked deprecated in the API description",
-"F120": "a remaining import or a silent REST call",
-"F121": "pnpm build after each deletion; oracle counts REST requests",
 "F122": "The two new Unit fields are listed among the guarded ones",
 "F123": "time per state, time in a state and candidates, with their types",
 "F124": "flow efficiency of the range",
@@ -1665,7 +2053,6 @@
 "F144": "Move the blocked-row construction of both controllers into ItemListReader so the GraphQL field calls it.",
 "F145": "REST blockedItemsAtDate answers",
 "F146": "FlowMetrics.timePerState(itemIds, definitionId): states {state, workflowOrder, totalDays, completedContributionDays, ongoingContributionDays, itemCount, completedItemCount, ongoingItemCount, meanDays, medianDays nullable}, from IUnitMetrics.CumulativeStateTime, arguments passed as REST passes them. A state name stays a string.",
-"F147": "FlowMetrics.timeInState(state: String!, itemIds): {state, items {workItemId, referenceId, title, type, state, stateCategory, url nullable, daysContributed}} from CumulativeStateTimeItems; blank state is invalid-request. Own row type, not FlowItem: the dialog shows exactly these today. Asked only when a bar is opened. FlowMetrics.timePerStateCandidates {workItemId, referenceId, title, workItemType} is asked only when the picker is opened.",
 "F148": "FlowMetrics.flowEfficiency {isConfigured, hasDataInScope, efficiencyPercent, totalDoingDays, waitDays} from IUnitMetrics.FlowEfficiency. FlowMetrics.blockedCounts [{recordedAt: LocalDate!, blockedCount}] from IBlockedHistoryQuery.CountHistory; the web read asks it from the day before the range start, as today, so the trend finds its baseline.",
 "F149": "FlowMetricsOnDay.blockedItems: [FlowItem!]! from IBlockedHistoryQuery.BlockedItemsAt with isBlocked true, the reading blockedSince and the estimate, no staleness, rows built by ItemListReader (moved out of both controllers first). One read keyed by day serves the tile, the history footer (range end) and a clicked bar (that day, asked on click).",
 "F15": "The GraphQL schema for these metrics, the removal of the old frontend services and hook, and the deprecation marks on the REST addresses",
@@ -1733,18 +2120,91 @@
 "F205": "B3: the last charts, Features in progress and worked on, SLE risk, forecast inputs and the backtest, are read over GraphQL, and the aging chart and the WIP tile stand alone",
 "F206": "Every flow metric of the web app can be asked over GraphQL",
 "F207": "B4: the old way goes: no flow metric is read over REST in the web app, the old services and the bridge are gone, and the REST addresses are marked deprecated",
+"F209": "Every new test of part B answers GraphQL with its own fake and samples and imports no metrics helper or service, so S4 can change the helpers inside without touching a part B oracle.",
 "F21": "The rules of the design, D1 to D11 in feature-delta.md of the Story, are accepted (maintainer, 2026-12-26)",
+"F210": "L2: null means the level lacks the metric, empty means nothing in the range",
+"F211": "an upper unit shows an empty chart or tile for a metric it does not have, or a leaf unit loses one",
+"F212": "a unit of either level and a range",
+"F213": "each level-only field asked on the other level answers null; an empty range answers a list without rows",
+"F214": "a resolver returning an empty list for the wrong level; the oracle row per level-only field fails on it",
+"F215": "Reused from part A: useMetricRead, ItemListReader, PercentileComparison, ChartUnit, MovedWidget. Affected: the size and estimate REST routes (unchanged), the Metrics tab, the rows of BaseMetricsView.loading.test.tsx that hold getEstimationVsCycleTimeData and getAllFeaturesForSizeChart (Estimation vs. Cycle Time framing and window change; Feature Size framed, empty, left-out count, could not load; the Portfolio & Features opening row): they are fed by the helper from the same method names. Prefactoring per file: the two controllers: move the size rows first; useMetricsData.ts, BaseMetricsView.tsx: none, because the slice only removes lines; TeamFeaturesDto.cs, FeatureReadability.cs, UnitsOpenToReader.cs: the readability rule commit; widgetNodes.tsx, categoryMetadata.ts, movedWidgets.ts, chartUnit.ts, PercentileComparison.cs, FlowMetricsModule.cs: not-applicable, one responsibility each.",
+"F216": "The REST answers stay as they are; CLI, MCP and scripts keep reading them.",
+"F217": "The web app reads these over GraphQL.",
+"F218": "Ask a leaf and an upper unit over GraphQL for Features in progress and worked on, SLE risk and forecast inputs; open the Metrics tab, forecast view and backtest; render aging chart and WIP tile alone.",
+"F219": "Numbers equal REST; the upper unit answers null; hidden Features are counted or left out as REST does; these screens make no REST metrics request.",
 "F22": "A value of an earlier range stays hidden beside a current number (maintainer, 2026-12-28)",
+"F220": "A REST metrics request from the tab, forecast view or backtest, an empty list instead of null on an upper unit, an unguarded Unit field, or a chart left loading without an SLE risk.",
+"F221": "Web: sleRisk and featuresWorkedOnOverview move; the features in progress stop being a page prop and are the chart read; wipOverview and aging take sleRisk from its read and then stand alone; a missing sleRisk answer is no risk, never a chart left loading. Backtest asks the throughput read, the forecast view the candidates read, both through the module entry. BaseMetricsView tells a leaf from an upper unit by level.",
+"F222": "Order, each commit builds: 1 backend fields and schema; 2 reads, hooks and the two widgets; 3 backtest and forecast view; 4 BaseMetricsView stops asking the service which unit it has. Prefactoring per file: BaseMetricsView.tsx: first commit takes the unit kind from level, behaviour unchanged; useMetricsData.ts: not touched; TeamMetricsController.cs: the row move; TeamMetricsView.tsx, TeamForecastView.tsx, BacktestForecaster.tsx, useAgingChart.tsx, useWipTile.tsx, movedWidgets.ts, index.ts, ItemListReader.cs, FlowMetricsModule.cs, schema.graphql: not-applicable, one responsibility each.",
+"F223": "Reused from part A: useMetricRead, throughputRead, ItemListReader, MovedWidget. Affected: the leaf-unit REST routes (unchanged), Metrics tab, forecast view, backtest. TeamMetricsView.hiddenFeatures.test.tsx rows move to the features hook .test.ts.",
+"F229": "FlowMetrics.timeInState(state: String!, itemIds): {state, items [{item: FlowItem!, days: Float!}]}: the calculation gives ids and days, ItemListReader gives the one row type for those ids; the dialog asks id, referenceId, name, type, state, stateCategory, url and shows days, as today. Blank state is invalid-request; asked only when a bar is opened. FlowMetrics.timePerStateCandidates {workItemId, referenceId, title, workItemType} is asked only when the picker is opened.",
 "F23": "B1: time per state with its drill-down and choices, flow efficiency, and blocked items with their history are read over GraphQL",
+"F230": "Blocked parity with REST. Counts: the read asks from the day before the range start and hands every returned day to the history chart and the trend, so the extra day is drawn as today. Rows of one day: FlowItemReader.RowsAsRead (blocked and blockedSince as read, age as of today, never the age on that day), estimate as REST; the dialog read asks no staleness, which REST does not send.",
+"F231": "Reused from part A: useMetricRead, FlowItem, FlowItemReader.RowsAsRead, ItemListReader, MovedWidget, ChartUnit. Affected: the blocked and state-time REST routes (unchanged), the Metrics tab, the older tab tests fed by the shared helpers. Prefactoring per file: BaseMetricsView.tsx: first commit moves the choice and drill-down state into one hook, behaviour unchanged; useMetricsData.ts: none, because the slice only deletes blocks from it; the two controllers and ItemListReader: the row move above; widgetNodes.tsx, categoryMetadata.ts, movedWidgets.ts, chartUnit.ts, BlockedItemsOverTimeChart.tsx, FlowMetricsModule.cs, schema.graphql: not-applicable, one responsibility each, lines added or removed only.",
+"F232": "Second round: rows of a past blocked day built with the age of that day instead of today",
+"F233": "ages as REST shows them",
+"F234": "a different age in the dialog",
+"F235": "oracle row on a past day compares age with REST",
+"F237": "takes no service",
+"F238": "no service handed to widgets",
+"F239": "fetch requirements go",
 "F24": "The charts of where time goes ask for exactly what they show",
+"F240": "no fetch keys",
+"F241": "entry drops the hook",
+"F242": "regenerated once",
+"F243": "Read the API description; build and test the web app.",
 "F25": "B2: Feature sizes, estimates against size and Cycle Time, and work distribution are read over GraphQL",
+"F250": "imports deferred only",
+"F251": "loses the metrics service factories",
+"F252": "same exports, local types",
+"F253": "same exports",
+"F254": "deleted with the services it tests",
+"F255": "waits for widget status",
+"F256": "REST stays",
+"F257": "Routes and shapes stay; only the mark is added.",
+"F258": "Calls an address that stays.",
+"F259": "Deletions and an attribute cross no new boundary; the compiler refuses a remaining import and the existing laws stay.",
 "F26": "The charts of size and estimates ask for exactly what they show",
+"F261": "The API description document; pnpm build and the web screens",
+"F262": "Swashbuckle operation filter",
+"F263": "pages use only the flow-metrics module entry",
+"F264": "Changing inside the shared fakes rewires many older tests at once",
+"F265": "each still fails for the defect it caught",
+"F266": "a test green because no answer is served",
+"F267": "compare test names and counts before and after; break one behaviour per rewired fake",
+"F268": "A consumer of the old services is missed",
+"F269": "every commit builds",
+"F270": "a remaining import or REST call",
+"F271": "pnpm build after each deletion",
+"F272": "Self-falsification: changing only the shared helpers keeps every part A oracle valid once the services go.",
+"F273": "Oracles name a service type and pass a service prop, and tsc builds tests.",
+"F274": "The four MetricsTab part A files import IMetricsService and pass metricsService.",
+"F275": "Self-falsification: moving a read cannot touch a frozen test.",
+"F276": "A frozen test holds an answer over REST and feeds GraphQL from its own fake.",
+"F277": "MetricsTabCycleTimes holds getSleRisk, which moves in S3.",
+"F278": "Self-falsification: the time-in-state rows need their own item type.",
+"F279": "Days can stand beside the one row type.",
 "F28": "One way to read flow metrics is left in the web app",
+"F280": "{ item: FlowItem, days }",
+"F281": "Consumers: tests/ReportPrintTestKit.tsx imports only deferred from HeldMetricsService, unchanged. tests/MockApiServiceProvider.ts loses the metrics service factories and keys. E2E tests/helpers/api/teamMetrics.ts calls REST, which stays; tests/models/metrics/MetricsPage.ts drops the /metrics/ branch of its hold-back route, which already holds GraphQL by window. Tests using teamMetricsService or portfolioMetricsService (forecast view, backtest, feature lists, levelWords, FlowEfficiencyOverviewWidget) move to GraphQL answers.",
+"F282": "Older tab tests are fed by the shared helpers tests/flowMetricsFromService.ts and HeldMetricsService.ts, which the acceptance designer edits; they are no slice support. Production code keeps nothing alive for a test. No approved oracle is edited, except the part A MetricsTab*.test.tsx: S3 the fake of the MetricsTabCycleTimes aging row, S4 the set-up of all four. Those edits are by the acceptance designer, never the crafter, change no check, and are approved by an independent reviewer before craft.",
+"F283": "MetricsTabCycleTimes.test.tsx, aging row: its own GraphQL fake learns Unit.sleRisk and no check changes. The acceptance designer edits it; an independent reviewer approves it before craft.",
+"F284": "The part A aging row holds getSleRisk over REST and its own GraphQL fake knows no sleRisk field",
+"F285": "every check of the row unchanged",
+"F286": "the fake learns the field",
+"F287": "a changed or dropped check, or an edit by the crafter",
+"F288": "reviewer approves the edit before craft; run the file after step 2",
+"F289": "Every metrics operation of both levels is marked deprecated, its path and shape unchanged; the web app builds without IMetricsService or a metricsService prop, and its screens show the same numbers with no REST metrics request.",
 "F29": "Part B repeats the part A pattern unchanged: GraphQL fields by type extension in Modules/FlowMetrics/Adapters/GraphQl, each with [Cost(10)] and [SafeToCompress]; calculations stay in IUnitMetrics, IUnitSizeMetrics, IWorkOnFeatures, ISleRisk, IBlockedHistoryQuery; rows come from ItemListReader/FlowItemReader, which REST and GraphQL both use. In the web app one reads/<name>Read.ts per question, a use<Chart> hook per chart under charts/, a row in dashboard/movedWidgets.ts, retryOnMount and refetchOnMount false. Rules D1-D11 and X1-X21 of the Story stay.",
+"F290": "A metrics operation without the mark, a changed path or schema, a remaining import of a deleted file, production code kept for a test, or a changed check in a part A oracle.",
+"F291": "Order, each commit builds: 1 the acceptance designer changes the helpers inside (flowMetricsFromService, HeldMetricsService, MockApiServiceProvider, FeatureListTestKit, RealityCheckFixture, BaseMetricsViewOnService) so nothing in them imports what goes; 2 older tests move off the services, the four MetricsTab files in set-up only, approved before craft; 3 delete useMetricsData, metricsApplicability, metricsFetchKeys and the fetch requirements with their tests, then TeamMetricsService.ts, ProjectMetricsService.ts, FeatureSizeMetricsService.ts, OverTimeMetricsService.ts, MetricsServiceContract.ts, MetricsService.ts and their tests (MetricsService.test.ts, MetricsService.withinSle.test.ts, TeamMetricsService.test.ts, ProjectMetricsService.test.ts); 4 delete the models/Metrics files nothing imports; 5 deprecation marks and openapi/v1.json.",
+"F292": "IMetricsService, services/Api/MetricsService.ts and the BaseMetricsView metricsService prop are removed completely. The four part A MetricsTab*.test.tsx (Throughput, CycleTimes, ProcessBehaviour, WorkInProgress) get an edit of set-up only (the type import, the prop, createHeldMetricsService) with no change of a check, by the acceptance designer, approved by an independent reviewer before craft. Part A is closed by then.",
+"F293": "Reused from part A: the reads and hooks; nothing new is built. Affected: every consumer of the deleted services; REST clients see only the deprecation mark. Prefactoring per file: BaseMetricsView.tsx: none, because the slice only removes lines and one prop use; useMetricsData.ts: none, because it is deleted; ApiServiceContext.ts, PortfolioMetricsView.tsx, TeamMetricsView.tsx, index.ts, widgetNodes.tsx, categoryMetadata.ts, widgetStatus.ts and the three controllers: not-applicable, removals or one attribute only.",
+"F294": "deleted, with IMetricsService",
+"F295": "set-up only, no check changes",
+"F296": "No move before behaviour: the slice deletes files and adds one attribute per action. Per file, BaseMetricsView.tsx: none, lines are only removed; useMetricsData.ts: none, it is deleted; ApiServiceContext.ts, PortfolioMetricsView.tsx, TeamMetricsView.tsx, index.ts, widgetNodes.tsx, categoryMetadata.ts, widgetStatus.ts, the three controllers and openapi/v1.json: removals, one attribute or a regenerated file.",
 "F3": "Every chart and tile moved in this part shows the same numbers as before for a unit on every level that has it: time per state with its drill-down and flow efficiency; blocked items and their history; Feature sizes, estimates and work distribution; Features in progress and worked on, SLE risk and forecast inputs",
-"F30": "tests/flowMetricsFromService.ts answers moved reads for the older tab tests. The acceptance designer extends it in each slice; it is no slice support, so its bytes are not frozen. S3 removes it.",
 "F31": "Checkers: no formal model (read-only answers, no new state, order or concurrency). Types: C# records and enums plus the committed schema and generated TypeScript types. Property testing: not used; the domains are the existing calculations, unchanged, so example comparisons of GraphQL against REST on one seeded unit per level falsify the laws.",
-"F32": "Every new test of part B answers GraphQL with its own fake and samples and imports none of HeldMetricsService, flowMetricsFromService, the metrics services of MockApiServiceProvider or a metrics service, so S3 can delete them without touching a part B oracle.",
 "F33": "No change for the reader on any level. Read-only: no mutation, permission, migration, usage event or new dependency edge; Flow metrics uses Access Contracts only and never Forecasting. openapi/v1.json changes only in S3. No new S107 suppression; split a class instead. No new name says Team or Portfolio. Inputs are validated as REST validates them: start after end and a blank state are invalid-request; list sizes and name lengths have no bound, as today.",
 "F34": "Adds fields only.",
 "F35": "New reads name new fields; existing documents stay valid.",
@@ -1808,15 +2268,9 @@
 "F88": "throughput over GraphQL",
 "F89": "metrics services leave the context",
 "F9": "A metric that a level does not have is answered as 'not available on this level', which differs from an empty list for 'nothing in this range'",
-"F90": "Ask a leaf and an upper unit over GraphQL for Features in progress and worked on, SLE risk and forecast inputs; open the Metrics tab, forecast view and backtest; render aging chart and WIP tile alone; read the API description.",
-"F91": "Numbers equal REST; the upper unit answers null; hidden Features are counted or left out as REST does; no REST metrics request is made; every metrics address is marked deprecated and answers as before.",
-"F92": "Any request to a /metrics/ REST address by the web app, an empty list instead of null on an upper unit, an unguarded Unit field, or a metrics address without the deprecation mark.",
 "F93": "Move the Features in progress rows and the forecast candidate filtering of TeamMetricsController into the module.",
 "F94": "REST featuresInProgress and forecastInputCandidates answers",
 "F95": "Leaf unit only, null on an upper unit: FlowMetricsOnDay.featuresInProgress {items: [FlowItem!]!, hiddenCount} from IWorkOnFeatures.InProgress (rows as REST: own share, blocked, owning unit, forecasts); FlowMetrics.featuresWorkedOnComparison {count, comparison} from Comparison; Unit.sleRisk [{referenceId, risk, finishedItemsStillOpenAtThisAge, finishedItemsThatWentOnToMiss nullable}] from ISleRisk, empty without a published target; Unit.forecastInputCandidates {currentWipCount, backlogCount, features {id, name, remainingWork}} from WithOpenWork and ForecastInputCandidates, only Features the reader may open. The two Unit fields carry [UnitRead] and take no dates.",
-"F96": "Web: sleRisk and featuresWorkedOnOverview move; the features in progress stop being a page prop and are the chart read; wipOverview and aging take sleRisk from its read and then stand alone. Backtest asks the throughput read (filtered and unfiltered), the forecast view the candidates read, both through the module entry. A leaf or upper unit is told from ChartUnit, no longer from which methods a service has. The clicked-day, drill-down and other REST helpers left are removed with the hook.",
-"F97": "Order, each commit builds: 1 backend fields and schema; 2 reads, hooks and the two widgets; 3 backtest and forecast view; 4 BaseMetricsView takes the unit, not a service; 5 delete useMetricsData, metricsApplicability, metricsFetchKeys and the fetch requirements (test rows moved first); 6 the acceptance designer moves the remaining older tests off the service fakes; 7 delete MetricsService.ts, MetricsServiceContract.ts, TeamMetricsService.ts, ProjectMetricsService.ts, FeatureSizeMetricsService.ts, OverTimeMetricsService.ts if unused, the models/Metrics nothing imports, flowMetricsFromService.ts and HeldMetricsService.ts; 8 [ReplacedByGraphQl] on every metrics action of the three controllers and openapi/v1.json regenerated once.",
-"F98": "Older tests that import the services or helpers (about 49 files by HeldMetricsService or BaseMetricsViewOnService, 28 by flowMetricsFromService, part A oracle files among them) belong to the acceptance designer: only their fake answers change, never an assertion. Expensive tests: TeamMetricsView.hiddenFeatures.test.tsx to the features hook .test.ts; BaseMetricsView(.loading).test.tsx rows to the hooks; useMetricsData.test.ts goes with the hook. E2E page objects and specs that wait for a /metrics/ address wait for data-widget-status ready.",
 "F99": "Features in progress and worked on; follows Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/CycleTimeFields.cs"
 },
 "product": {
