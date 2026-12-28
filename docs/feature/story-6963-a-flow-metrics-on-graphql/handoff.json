@@ -836,6 +836,229 @@
 "stimulus": "F856",
 "user_result": "F858"
 }
+],
+"S4": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F863",
+"test": "Every_process_behaviour_chart_is_what_REST_answers_and_brings_one_row_for_each_item_of_its_points",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs"
+},
+"expected": "F861",
+"stimulus": "F860",
+"user_result": "F862"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F867",
+"test": "An_upper_unit_without_any_sized_item_answers_an_empty_size_chart_with_its_status",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs"
+},
+"expected": "F865",
+"stimulus": "F864",
+"user_result": "F866"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F871",
+"test": "The_charts_over_time_are_what_REST_answers",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs"
+},
+"expected": "F869",
+"stimulus": "F868",
+"user_result": "F870"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F875",
+"test": "A_horizon_the_share_within_the_SLE_is_not_kept_for_is_an_invalid_request",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs"
+},
+"expected": "F873",
+"stimulus": "F872",
+"user_result": "F874"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F879",
+"test": "The_charts_and_histories_are_the_sample_the_frontend_is_tested_with",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs"
+},
+"expected": "F877",
+"stimulus": "F876",
+"user_result": "F878"
+},
+{
+"covers": [
+"P6",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "draws the chart of %s and lists the items of a point from a unit, a range and a metric alone",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx"
+},
+"expected": "F881",
+"stimulus": "F880",
+"user_result": "F882"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "asks about the metric it is given",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx"
+},
+"expected": "F884",
+"stimulus": "F883",
+"user_result": "F885"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F889",
+"test": "marks the blackout days of the answer",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx"
+},
+"expected": "F887",
+"stimulus": "F886",
+"user_result": "F888"
+},
+{
+"covers": [
+"P6",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows a spinner, then says it could not be loaded, and asks again once the days change",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx"
+},
+"expected": "F891",
+"stimulus": "F890",
+"user_result": "F892"
+},
+{
+"covers": [
+"P5",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F896",
+"test": "asks a unit on level %i once for each answer its charts need, and nothing over REST",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx"
+},
+"expected": "F894",
+"stimulus": "F893",
+"user_result": "F895"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F900",
+"test": "on level %i lists exactly the items of the clicked point of %s",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx"
+},
+"expected": "F898",
+"stimulus": "F897",
+"user_result": "F899"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "asks the filtered view of the throughput chart alone when it is chosen",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx"
+},
+"expected": "F902",
+"stimulus": "F901",
+"user_result": "F903"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "never shows an earlier choice of %s as ready while the chosen one is on its way",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx"
+},
+"expected": "F905",
+"stimulus": "F904",
+"user_result": "F906"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "never shows an answer of an earlier range under the current one",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx"
+},
+"expected": "F908",
+"stimulus": "F907",
+"user_result": "F909"
+},
+{
+"covers": [
+"P4",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F913",
+"test": "on %s of a unit on level %i a failed answer to %s is said by %s and not by %s",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx"
+},
+"expected": "F911",
+"stimulus": "F910",
+"user_result": "F912"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_charts_and_histories_are_the_sample_the_frontend_is_tested_with",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs"
+},
+"expected": "F814",
+"stimulus": "F914",
+"user_result": "F915"
+}
 ]
 },
 "counters": {
@@ -843,7 +1066,7 @@
 "C": 2,
 "D": 17,
 "E": 14,
-"F": 859,
+"F": 915,
 "K": 12,
 "L": 5,
 "P": 9,
@@ -8490,12 +8713,68 @@
 "F858": "The aging chart draws the answers and does not only ask for them",
 "F859": "The bands of the pace per state are painted at wrong heights",
 "F86": "The mapping is one lookup by id; the cases are its branches.",
+"F860": "A leaf unit and an upper unit with sized items are asked for all six process behaviour charts with their items, both views, with a blackout day in the range",
+"F861": "The same chart as REST, one row per item of the points with the state, dates and age or Cycle Time the REST list of the metric shows, an open item aged to the end of the range for work in progress and total age, feature size null on a leaf unit",
+"F862": "Each chart shows the same values and a click on a point lists its items as before",
+"F863": "a row differs from the list only in fields that are not compared, such as type, estimate, size or owning unit of a metric the sample holds no rows for",
+"F864": "An upper unit without items is asked for the size chart",
+"F865": "A chart with a status and no items, not null",
+"F866": "A level that has the metric shows an empty chart, not a missing one",
+"F867": "the status given is not the one REST gives",
+"F868": "A leaf and an upper unit with days recorded before, in and after the range are asked for percentiles, limits and share within the SLE over time",
+"F869": "Only the recorded days of the range, with the values the history gives, limits of feature size null on a leaf unit",
 "F87": "The total of ItemsPerDay is the number of ids over all days, not the number of listed items",
+"F870": "The charts over time show the same values for the chosen range",
+"F871": "a history of a metric or horizon with nothing recorded is answered differently",
+"F872": "The share within the SLE over time is asked for a horizon that is not kept",
+"F873": "The request is refused as invalid-request",
+"F874": "A refused horizon is not read as a history with nothing in it",
+"F875": "the refusal carries another text than REST",
+"F876": "Both units are asked for the charts, the rows behind throughput and feature size, and the histories",
+"F877": "The committed sample",
+"F878": "The frontend is tested with answers the server gives",
+"F879": "no frontend test reads the sample yet",
 "F88": "one item on three days counts three, as today",
+"F880": "One process behaviour chart is opened for a leaf and an upper unit with only a unit, a range and a metric, and a point is clicked",
+"F881": "Its values and lines, exactly the items of that point, and questions about that unit, range and metric alone",
+"F882": "A page or report can show one of these charts by itself and list the items of a point",
+"F883": "The chart is opened for the size metric of an upper unit",
+"F884": "The values of that metric, and only that metric is asked",
+"F885": "The chart shows the metric it was given",
+"F886": "The answer marks one day as a blackout day",
+"F887": "The chart marks blackout days",
+"F888": "Blackout days stay visible",
+"F889": "the mark is drawn on another day than the one the answer names",
 "F89": "no items",
+"F890": "The first answer is held, fails, and the days change",
+"F891": "A spinner, then the could-not-load message, then the chart of the new days",
+"F892": "Loading and failure look as before",
+"F893": "The tab of a leaf and of an upper unit is opened and its categories visited",
+"F894": "Each answer asked once, nothing over REST, Feature size asked only for the upper unit",
+"F895": "A level asks only for what it has and nothing is asked twice",
+"F896": "the points of a metric are asked once with and once without its items even where one question would do",
+"F897": "A point is clicked on the throughput chart of a leaf unit and on the size chart of an upper unit",
+"F898": "The list holds exactly the items of that point",
+"F899": "A click on a point finds its items as before",
 "F9": "A metric that a level does not have is answered as 'not available on this level', which differs from an empty list for 'nothing in this range'",
 "F90": "Counting has two cases.",
+"F900": "arrivals, work in progress, total age or Cycle Time points list items of another metric; the sample holds no item rows for them, the schema tests compare them with REST",
+"F901": "The filtered view of the throughput chart is chosen",
+"F902": "The filtered values are shown and arrivals are neither filtered nor asked again",
+"F903": "The filter changes the throughput chart only",
+"F904": "The horizon or metric of a chart over time is changed twice while answers are held, and the passed-over answer arrives late",
+"F905": "The chart stays loading until the answer of the current choice arrives, then shows it",
+"F906": "An earlier choice is never shown as the current one",
+"F907": "The range changes twice and the answer of the passed-over range arrives late",
+"F908": "Charts stay loading and then show the current range",
+"F909": "Numbers of another range are never shown as current",
 "F91": "An answer is sent compressed exactly when it is a query whose every field is marked or follows a marked parent, and REST would compress it too",
+"F910": "One answer fails, for each chart of this group with its own read",
+"F911": "That chart says it could not be loaded and a neighbour is ready",
+"F912": "One failed chart never holds up another",
+"F913": "a failed limits read for total age leaves the total age over time chart saying ready",
+"F914": "Both units are asked for the charts, the rows behind the points and the histories",
+"F915": "The frontend tests stand for what the server really answers",
 "F92": "all marked",
 "F93": "one unmarked on Query",
 "F94": "one unmarked on Unit",

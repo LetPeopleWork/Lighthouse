@@ -1,0 +1,2803 @@
+{
+  "leafUnit": {
+    "percentilesCycleTime": [
+      {
+        "recordedAt": "2026-09-24",
+        "p50": 13,
+        "p70": 14,
+        "p85": 15,
+        "p95": 16
+      },
+      {
+        "recordedAt": "2026-09-29",
+        "p50": 18,
+        "p70": 19,
+        "p85": 20,
+        "p95": 21
+      }
+    ],
+    "percentilesAge": [
+      {
+        "recordedAt": "2026-09-24",
+        "p50": 12,
+        "p70": 17,
+        "p85": 18,
+        "p95": 19
+      },
+      {
+        "recordedAt": "2026-09-29",
+        "p50": 17,
+        "p70": 22,
+        "p85": 23,
+        "p95": 24
+      }
+    ],
+    "limitsThroughput": [
+      {
+        "recordedAt": "2026-09-24",
+        "unpl": 17,
+        "average": 13,
+        "lnpl": 11
+      },
+      {
+        "recordedAt": "2026-09-29",
+        "unpl": 22,
+        "average": 18,
+        "lnpl": 16
+      }
+    ],
+    "limitsFeatureSize": null,
+    "withinSleOverTime": {
+      "currentSlePercentile": null,
+      "currentSleDays": null,
+      "minimumClosed": 5,
+      "days": [
+        {
+          "recordedAt": "2026-09-24",
+          "horizon": 30,
+          "closedCount": 21,
+          "withinCount": 15,
+          "slePercentile": 85,
+          "sleDays": 5,
+          "origin": "RECORDED",
+          "verdict": "MEASURED",
+          "sharePercent": 71.4
+        },
+        {
+          "recordedAt": "2026-09-29",
+          "horizon": 30,
+          "closedCount": 26,
+          "withinCount": 20,
+          "slePercentile": 85,
+          "sleDays": 5,
+          "origin": "RECORDED",
+          "verdict": "MEASURED",
+          "sharePercent": 76.9
+        }
+      ]
+    },
+    "THROUGHPUT": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE",
+      "average": 0,
+      "upperNaturalProcessLimit": 0,
+      "lowerNaturalProcessLimit": 0,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-21",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-22",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE"
+          ],
+          "itemIds": [
+            10071,
+            10072
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-24",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-25",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-26",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": true
+        },
+        {
+          "xValue": "2026-09-27",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-29",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE"
+          ],
+          "itemIds": [
+            10073
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-30",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        }
+      ],
+      "items": [
+        {
+          "id": 10071,
+          "referenceId": "PAY-10071",
+          "name": "Pay by card",
+          "type": "User Story",
+          "state": "Done",
+          "stateCategory": "DONE",
+          "url": "https://tracker.example/PAY-10071",
+          "parentReferenceId": "PAY-1",
+          "isFeature": false,
+          "isBlocked": false,
+          "startedDate": "2026-09-18T08:00:00.000Z",
+          "closedDate": "2026-09-23T09:00:00.000Z",
+          "currentStateEnteredAt": null,
+          "startedDay": "2026-09-18",
+          "closedDay": "2026-09-23",
+          "currentStateEnteredDay": null,
+          "cycleTime": 6,
+          "workItemAge": 0,
+          "estimate": {
+            "value": 5,
+            "displayValue": "5",
+            "unit": "Points"
+          },
+          "size": null,
+          "owningUnitName": null
+        },
+        {
+          "id": 10072,
+          "referenceId": "PAY-10072",
+          "name": "Card number is cut off",
+          "type": "Bug",
+          "state": "Done",
+          "stateCategory": "DONE",
+          "url": null,
+          "parentReferenceId": "PAY-1",
+          "isFeature": false,
+          "isBlocked": false,
+          "startedDate": "2026-09-22T08:00:00.000Z",
+          "closedDate": "2026-09-23T14:00:00.000Z",
+          "currentStateEnteredAt": null,
+          "startedDay": "2026-09-22",
+          "closedDay": "2026-09-23",
+          "currentStateEnteredDay": null,
+          "cycleTime": 2,
+          "workItemAge": 0,
+          "estimate": {
+            "value": null,
+            "displayValue": null,
+            "unit": "Points"
+          },
+          "size": null,
+          "owningUnitName": null
+        },
+        {
+          "id": 10073,
+          "referenceId": "PAY-10073",
+          "name": "Refund a payment",
+          "type": "User Story",
+          "state": "Done",
+          "stateCategory": "DONE",
+          "url": "https://tracker.example/PAY-10073",
+          "parentReferenceId": "PAY-1",
+          "isFeature": false,
+          "isBlocked": false,
+          "startedDate": "2026-09-23T08:00:00.000Z",
+          "closedDate": "2026-09-28T22:30:00.000Z",
+          "currentStateEnteredAt": null,
+          "startedDay": "2026-09-23",
+          "closedDay": "2026-09-29",
+          "currentStateEnteredDay": null,
+          "cycleTime": 7,
+          "workItemAge": 0,
+          "estimate": {
+            "value": 8,
+            "displayValue": "8",
+            "unit": "Points"
+          },
+          "size": null,
+          "owningUnitName": null
+        }
+      ]
+    },
+    "THROUGHPUT_FILTERED": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE",
+      "average": 0,
+      "upperNaturalProcessLimit": 0,
+      "lowerNaturalProcessLimit": 0,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-21",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-22",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE"
+          ],
+          "itemIds": [
+            10071
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-24",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-25",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-26",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": true
+        },
+        {
+          "xValue": "2026-09-27",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-29",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE"
+          ],
+          "itemIds": [
+            10073
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-30",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        }
+      ]
+    },
+    "THROUGHPUT_FILTERED_FILTERED": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE",
+      "average": 0,
+      "upperNaturalProcessLimit": 0,
+      "lowerNaturalProcessLimit": 0,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-21",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-22",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE"
+          ],
+          "itemIds": [
+            10071
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-24",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-25",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-26",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": true
+        },
+        {
+          "xValue": "2026-09-27",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-29",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE"
+          ],
+          "itemIds": [
+            10073
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-30",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        }
+      ]
+    },
+    "ARRIVALS": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE",
+      "average": 0,
+      "upperNaturalProcessLimit": 1,
+      "lowerNaturalProcessLimit": 0,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-21",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-22",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE"
+          ],
+          "itemIds": [
+            10072
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE"
+          ],
+          "itemIds": [
+            10073
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-24",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-25",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE"
+          ],
+          "itemIds": [
+            10074
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-26",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": true
+        },
+        {
+          "xValue": "2026-09-27",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-29",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-30",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        }
+      ]
+    },
+    "ARRIVALS_FILTERED": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE",
+      "average": 0,
+      "upperNaturalProcessLimit": 1,
+      "lowerNaturalProcessLimit": 0,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-21",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-22",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE"
+          ],
+          "itemIds": [
+            10072
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE"
+          ],
+          "itemIds": [
+            10073
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-24",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-25",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE"
+          ],
+          "itemIds": [
+            10074
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-26",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": true
+        },
+        {
+          "xValue": "2026-09-27",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-29",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-30",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        }
+      ]
+    },
+    "WORK_IN_PROGRESS": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE",
+      "average": 0,
+      "upperNaturalProcessLimit": 1,
+      "lowerNaturalProcessLimit": 0,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-21",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10071
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-22",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10071,
+            10072
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-24",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-25",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073,
+            10074
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-26",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073,
+            10074
+          ],
+          "isBlackout": true
+        },
+        {
+          "xValue": "2026-09-27",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073,
+            10074
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073,
+            10074
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-29",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10074
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-30",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10074
+          ],
+          "isBlackout": false
+        }
+      ]
+    },
+    "WORK_IN_PROGRESS_FILTERED": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE",
+      "average": 0,
+      "upperNaturalProcessLimit": 1,
+      "lowerNaturalProcessLimit": 0,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-21",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10071
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-22",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10071,
+            10072
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-24",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-25",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073,
+            10074
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-26",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073,
+            10074
+          ],
+          "isBlackout": true
+        },
+        {
+          "xValue": "2026-09-27",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073,
+            10074
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073,
+            10074
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-29",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10074
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-30",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10074
+          ],
+          "isBlackout": false
+        }
+      ]
+    },
+    "TOTAL_WORK_ITEM_AGE": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE",
+      "average": 1,
+      "upperNaturalProcessLimit": 2,
+      "lowerNaturalProcessLimit": 0,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-21",
+          "yValue": 4,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10071
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-22",
+          "yValue": 6,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10071,
+            10072
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23",
+          "yValue": 1,
+          "specialCauses": [
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-24",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-25",
+          "yValue": 4,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073,
+            10074
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-26",
+          "yValue": 6,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073,
+            10074
+          ],
+          "isBlackout": true
+        },
+        {
+          "xValue": "2026-09-27",
+          "yValue": 8,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073,
+            10074
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28",
+          "yValue": 10,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073,
+            10074
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-29",
+          "yValue": 5,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10074
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-30",
+          "yValue": 6,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10074
+          ],
+          "isBlackout": false
+        }
+      ]
+    },
+    "TOTAL_WORK_ITEM_AGE_FILTERED": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE",
+      "average": 1,
+      "upperNaturalProcessLimit": 2,
+      "lowerNaturalProcessLimit": 0,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-21",
+          "yValue": 4,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10071
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-22",
+          "yValue": 6,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10071,
+            10072
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23",
+          "yValue": 1,
+          "specialCauses": [
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-24",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-25",
+          "yValue": 4,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073,
+            10074
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-26",
+          "yValue": 6,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073,
+            10074
+          ],
+          "isBlackout": true
+        },
+        {
+          "xValue": "2026-09-27",
+          "yValue": 8,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073,
+            10074
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28",
+          "yValue": 10,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10073,
+            10074
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-29",
+          "yValue": 5,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10074
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-30",
+          "yValue": 6,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            10074
+          ],
+          "isBlackout": false
+        }
+      ]
+    },
+    "CYCLE_TIME": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE_TIME",
+      "average": 4,
+      "upperNaturalProcessLimit": 4,
+      "lowerNaturalProcessLimit": 4,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-23T09:00:00Z",
+          "yValue": 6,
+          "specialCauses": [],
+          "itemIds": [
+            10071
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23T14:00:00Z",
+          "yValue": 2,
+          "specialCauses": [],
+          "itemIds": [
+            10072
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28T22:30:00Z",
+          "yValue": 7,
+          "specialCauses": [],
+          "itemIds": [
+            10073
+          ],
+          "isBlackout": false
+        }
+      ]
+    },
+    "CYCLE_TIME_FILTERED": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE_TIME",
+      "average": 4,
+      "upperNaturalProcessLimit": 4,
+      "lowerNaturalProcessLimit": 4,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-23T09:00:00Z",
+          "yValue": 6,
+          "specialCauses": [],
+          "itemIds": [
+            10071
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23T14:00:00Z",
+          "yValue": 2,
+          "specialCauses": [],
+          "itemIds": [
+            10072
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28T22:30:00Z",
+          "yValue": 7,
+          "specialCauses": [],
+          "itemIds": [
+            10073
+          ],
+          "isBlackout": false
+        }
+      ]
+    },
+    "FEATURE_SIZE": null,
+    "FEATURE_SIZE_FILTERED": null
+  },
+  "upperUnit": {
+    "percentilesCycleTime": [
+      {
+        "recordedAt": "2026-09-24",
+        "p50": 13,
+        "p70": 14,
+        "p85": 15,
+        "p95": 16
+      },
+      {
+        "recordedAt": "2026-09-29",
+        "p50": 18,
+        "p70": 19,
+        "p85": 20,
+        "p95": 21
+      }
+    ],
+    "percentilesAge": [
+      {
+        "recordedAt": "2026-09-24",
+        "p50": 12,
+        "p70": 17,
+        "p85": 18,
+        "p95": 19
+      },
+      {
+        "recordedAt": "2026-09-29",
+        "p50": 17,
+        "p70": 22,
+        "p85": 23,
+        "p95": 24
+      }
+    ],
+    "limitsThroughput": [
+      {
+        "recordedAt": "2026-09-24",
+        "unpl": 17,
+        "average": 13,
+        "lnpl": 11
+      },
+      {
+        "recordedAt": "2026-09-29",
+        "unpl": 22,
+        "average": 18,
+        "lnpl": 16
+      }
+    ],
+    "limitsFeatureSize": [],
+    "withinSleOverTime": {
+      "currentSlePercentile": null,
+      "currentSleDays": null,
+      "minimumClosed": 5,
+      "days": [
+        {
+          "recordedAt": "2026-09-24",
+          "horizon": 30,
+          "closedCount": 21,
+          "withinCount": 15,
+          "slePercentile": 85,
+          "sleDays": 5,
+          "origin": "RECORDED",
+          "verdict": "MEASURED",
+          "sharePercent": 71.4
+        },
+        {
+          "recordedAt": "2026-09-29",
+          "horizon": 30,
+          "closedCount": 26,
+          "withinCount": 20,
+          "slePercentile": 85,
+          "sleDays": 5,
+          "origin": "RECORDED",
+          "verdict": "MEASURED",
+          "sharePercent": 76.9
+        }
+      ]
+    },
+    "THROUGHPUT": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE",
+      "average": 0,
+      "upperNaturalProcessLimit": 0,
+      "lowerNaturalProcessLimit": 0,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-21",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-22",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE"
+          ],
+          "itemIds": [
+            30121,
+            30122
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-24",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-25",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-26",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": true
+        },
+        {
+          "xValue": "2026-09-27",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-29",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE"
+          ],
+          "itemIds": [
+            30123
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-30",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        }
+      ],
+      "items": [
+        {
+          "id": 30121,
+          "referenceId": "PAY-30121",
+          "name": "Pay by card",
+          "type": "Epic",
+          "state": "Done",
+          "stateCategory": "DONE",
+          "url": "https://tracker.example/PAY-30121",
+          "parentReferenceId": "PAY-1",
+          "isFeature": true,
+          "isBlocked": false,
+          "startedDate": "2026-09-18T08:00:00.000Z",
+          "closedDate": "2026-09-23T09:00:00.000Z",
+          "currentStateEnteredAt": "2026-09-23T09:00:00.000Z",
+          "startedDay": "2026-09-18",
+          "closedDay": "2026-09-23",
+          "currentStateEnteredDay": "2026-09-23",
+          "cycleTime": 6,
+          "workItemAge": 0,
+          "estimate": {
+            "value": 5,
+            "displayValue": "5",
+            "unit": "Points"
+          },
+          "size": 5,
+          "owningUnitName": "Payments"
+        },
+        {
+          "id": 30122,
+          "referenceId": "PAY-30122",
+          "name": "Card number is cut off",
+          "type": "Bug",
+          "state": "Done",
+          "stateCategory": "DONE",
+          "url": null,
+          "parentReferenceId": "PAY-1",
+          "isFeature": true,
+          "isBlocked": false,
+          "startedDate": "2026-09-22T08:00:00.000Z",
+          "closedDate": "2026-09-23T14:00:00.000Z",
+          "currentStateEnteredAt": "2026-09-23T14:00:00.000Z",
+          "startedDay": "2026-09-22",
+          "closedDay": "2026-09-23",
+          "currentStateEnteredDay": "2026-09-23",
+          "cycleTime": 2,
+          "workItemAge": 0,
+          "estimate": {
+            "value": null,
+            "displayValue": null,
+            "unit": "Points"
+          },
+          "size": 6,
+          "owningUnitName": ""
+        },
+        {
+          "id": 30123,
+          "referenceId": "PAY-30123",
+          "name": "Refund a payment",
+          "type": "Epic",
+          "state": "Done",
+          "stateCategory": "DONE",
+          "url": "https://tracker.example/PAY-30123",
+          "parentReferenceId": "PAY-1",
+          "isFeature": true,
+          "isBlocked": false,
+          "startedDate": "2026-09-23T08:00:00.000Z",
+          "closedDate": "2026-09-28T22:30:00.000Z",
+          "currentStateEnteredAt": "2026-09-28T22:30:00.000Z",
+          "startedDay": "2026-09-23",
+          "closedDay": "2026-09-29",
+          "currentStateEnteredDay": "2026-09-29",
+          "cycleTime": 7,
+          "workItemAge": 0,
+          "estimate": {
+            "value": 8,
+            "displayValue": "8",
+            "unit": "Points"
+          },
+          "size": 0,
+          "owningUnitName": ""
+        }
+      ]
+    },
+    "THROUGHPUT_FILTERED": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE",
+      "average": 0,
+      "upperNaturalProcessLimit": 0,
+      "lowerNaturalProcessLimit": 0,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-21",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-22",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE"
+          ],
+          "itemIds": [
+            30121,
+            30122
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-24",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-25",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-26",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": true
+        },
+        {
+          "xValue": "2026-09-27",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-29",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE"
+          ],
+          "itemIds": [
+            30123
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-30",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        }
+      ]
+    },
+    "THROUGHPUT_FILTERED_FILTERED": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE",
+      "average": 0,
+      "upperNaturalProcessLimit": 0,
+      "lowerNaturalProcessLimit": 0,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-21",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-22",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE"
+          ],
+          "itemIds": [
+            30121,
+            30122
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-24",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-25",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-26",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": true
+        },
+        {
+          "xValue": "2026-09-27",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-29",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE"
+          ],
+          "itemIds": [
+            30123
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-30",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        }
+      ]
+    },
+    "ARRIVALS": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE",
+      "average": 0,
+      "upperNaturalProcessLimit": 1,
+      "lowerNaturalProcessLimit": 0,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-21",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-22",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE"
+          ],
+          "itemIds": [
+            30122
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE"
+          ],
+          "itemIds": [
+            30123
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-24",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-25",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE"
+          ],
+          "itemIds": [
+            30124
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-26",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": true
+        },
+        {
+          "xValue": "2026-09-27",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-29",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-30",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        }
+      ]
+    },
+    "ARRIVALS_FILTERED": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE",
+      "average": 0,
+      "upperNaturalProcessLimit": 1,
+      "lowerNaturalProcessLimit": 0,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-21",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-22",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE"
+          ],
+          "itemIds": [
+            30122
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE"
+          ],
+          "itemIds": [
+            30123
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-24",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-25",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE"
+          ],
+          "itemIds": [
+            30124
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-26",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": true
+        },
+        {
+          "xValue": "2026-09-27",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-29",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-30",
+          "yValue": 0,
+          "specialCauses": [],
+          "itemIds": [],
+          "isBlackout": false
+        }
+      ]
+    },
+    "WORK_IN_PROGRESS": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE",
+      "average": 0,
+      "upperNaturalProcessLimit": 1,
+      "lowerNaturalProcessLimit": 0,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-21",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30121
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-22",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30121,
+            30122
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-24",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-25",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123,
+            30124
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-26",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123,
+            30124
+          ],
+          "isBlackout": true
+        },
+        {
+          "xValue": "2026-09-27",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123,
+            30124
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123,
+            30124
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-29",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30124
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-30",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30124
+          ],
+          "isBlackout": false
+        }
+      ]
+    },
+    "WORK_IN_PROGRESS_FILTERED": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE",
+      "average": 0,
+      "upperNaturalProcessLimit": 1,
+      "lowerNaturalProcessLimit": 0,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-21",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30121
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-22",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30121,
+            30122
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-24",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-25",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123,
+            30124
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-26",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123,
+            30124
+          ],
+          "isBlackout": true
+        },
+        {
+          "xValue": "2026-09-27",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123,
+            30124
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123,
+            30124
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-29",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30124
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-30",
+          "yValue": 1,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30124
+          ],
+          "isBlackout": false
+        }
+      ]
+    },
+    "TOTAL_WORK_ITEM_AGE": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE",
+      "average": 1,
+      "upperNaturalProcessLimit": 2,
+      "lowerNaturalProcessLimit": 0,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-21",
+          "yValue": 4,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30121
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-22",
+          "yValue": 6,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30121,
+            30122
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23",
+          "yValue": 1,
+          "specialCauses": [
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-24",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-25",
+          "yValue": 4,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123,
+            30124
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-26",
+          "yValue": 6,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123,
+            30124
+          ],
+          "isBlackout": true
+        },
+        {
+          "xValue": "2026-09-27",
+          "yValue": 8,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123,
+            30124
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28",
+          "yValue": 10,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123,
+            30124
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-29",
+          "yValue": 5,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30124
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-30",
+          "yValue": 6,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30124
+          ],
+          "isBlackout": false
+        }
+      ]
+    },
+    "TOTAL_WORK_ITEM_AGE_FILTERED": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE",
+      "average": 1,
+      "upperNaturalProcessLimit": 2,
+      "lowerNaturalProcessLimit": 0,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-21",
+          "yValue": 4,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30121
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-22",
+          "yValue": 6,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30121,
+            30122
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23",
+          "yValue": 1,
+          "specialCauses": [
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-24",
+          "yValue": 2,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-25",
+          "yValue": 4,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123,
+            30124
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-26",
+          "yValue": 6,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123,
+            30124
+          ],
+          "isBlackout": true
+        },
+        {
+          "xValue": "2026-09-27",
+          "yValue": 8,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123,
+            30124
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28",
+          "yValue": 10,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30123,
+            30124
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-29",
+          "yValue": 5,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30124
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-30",
+          "yValue": 6,
+          "specialCauses": [
+            "LARGE_CHANGE",
+            "MODERATE_CHANGE",
+            "MODERATE_SHIFT",
+            "SMALL_SHIFT"
+          ],
+          "itemIds": [
+            30124
+          ],
+          "isBlackout": false
+        }
+      ]
+    },
+    "CYCLE_TIME": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE_TIME",
+      "average": 4,
+      "upperNaturalProcessLimit": 4,
+      "lowerNaturalProcessLimit": 4,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-23T09:00:00Z",
+          "yValue": 6,
+          "specialCauses": [],
+          "itemIds": [
+            30121
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23T14:00:00Z",
+          "yValue": 2,
+          "specialCauses": [],
+          "itemIds": [
+            30122
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28T22:30:00Z",
+          "yValue": 7,
+          "specialCauses": [],
+          "itemIds": [
+            30123
+          ],
+          "isBlackout": false
+        }
+      ]
+    },
+    "CYCLE_TIME_FILTERED": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE_TIME",
+      "average": 4,
+      "upperNaturalProcessLimit": 4,
+      "lowerNaturalProcessLimit": 4,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-23T09:00:00Z",
+          "yValue": 6,
+          "specialCauses": [],
+          "itemIds": [
+            30121
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23T14:00:00Z",
+          "yValue": 2,
+          "specialCauses": [],
+          "itemIds": [
+            30122
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28T22:30:00Z",
+          "yValue": 7,
+          "specialCauses": [],
+          "itemIds": [
+            30123
+          ],
+          "isBlackout": false
+        }
+      ]
+    },
+    "FEATURE_SIZE": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE_TIME",
+      "average": 2,
+      "upperNaturalProcessLimit": 2,
+      "lowerNaturalProcessLimit": 2,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-23T09:00:00Z",
+          "yValue": 3,
+          "specialCauses": [],
+          "itemIds": [
+            30121
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23T14:00:00Z",
+          "yValue": 1,
+          "specialCauses": [],
+          "itemIds": [
+            30122
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28T22:30:00Z",
+          "yValue": 4,
+          "specialCauses": [],
+          "itemIds": [
+            30123
+          ],
+          "isBlackout": false
+        }
+      ],
+      "items": [
+        {
+          "id": 30121,
+          "referenceId": "PAY-30121",
+          "name": "Pay by card",
+          "type": "Epic",
+          "state": "Done",
+          "stateCategory": "DONE",
+          "url": "https://tracker.example/PAY-30121",
+          "parentReferenceId": "PAY-1",
+          "isFeature": true,
+          "isBlocked": false,
+          "startedDate": "2026-09-18T08:00:00.000Z",
+          "closedDate": "2026-09-23T09:00:00.000Z",
+          "currentStateEnteredAt": "2026-09-23T09:00:00.000Z",
+          "startedDay": "2026-09-18",
+          "closedDay": "2026-09-23",
+          "currentStateEnteredDay": "2026-09-23",
+          "cycleTime": 6,
+          "workItemAge": 0,
+          "estimate": {
+            "value": 5,
+            "displayValue": "5",
+            "unit": "Points"
+          },
+          "size": 5,
+          "owningUnitName": "Payments"
+        },
+        {
+          "id": 30122,
+          "referenceId": "PAY-30122",
+          "name": "Card number is cut off",
+          "type": "Bug",
+          "state": "Done",
+          "stateCategory": "DONE",
+          "url": null,
+          "parentReferenceId": "PAY-1",
+          "isFeature": true,
+          "isBlocked": false,
+          "startedDate": "2026-09-22T08:00:00.000Z",
+          "closedDate": "2026-09-23T14:00:00.000Z",
+          "currentStateEnteredAt": "2026-09-23T14:00:00.000Z",
+          "startedDay": "2026-09-22",
+          "closedDay": "2026-09-23",
+          "currentStateEnteredDay": "2026-09-23",
+          "cycleTime": 2,
+          "workItemAge": 0,
+          "estimate": {
+            "value": null,
+            "displayValue": null,
+            "unit": "Points"
+          },
+          "size": 6,
+          "owningUnitName": ""
+        },
+        {
+          "id": 30123,
+          "referenceId": "PAY-30123",
+          "name": "Refund a payment",
+          "type": "Epic",
+          "state": "Done",
+          "stateCategory": "DONE",
+          "url": "https://tracker.example/PAY-30123",
+          "parentReferenceId": "PAY-1",
+          "isFeature": true,
+          "isBlocked": false,
+          "startedDate": "2026-09-23T08:00:00.000Z",
+          "closedDate": "2026-09-28T22:30:00.000Z",
+          "currentStateEnteredAt": "2026-09-28T22:30:00.000Z",
+          "startedDay": "2026-09-23",
+          "closedDay": "2026-09-29",
+          "currentStateEnteredDay": "2026-09-29",
+          "cycleTime": 7,
+          "workItemAge": 0,
+          "estimate": {
+            "value": 8,
+            "displayValue": "8",
+            "unit": "Points"
+          },
+          "size": 0,
+          "owningUnitName": ""
+        }
+      ]
+    },
+    "FEATURE_SIZE_FILTERED": {
+      "status": "READY",
+      "statusReason": "",
+      "xAxisKind": "DATE_TIME",
+      "average": 2,
+      "upperNaturalProcessLimit": 2,
+      "lowerNaturalProcessLimit": 2,
+      "baselineConfigured": true,
+      "points": [
+        {
+          "xValue": "2026-09-23T09:00:00Z",
+          "yValue": 3,
+          "specialCauses": [],
+          "itemIds": [
+            30121
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-23T14:00:00Z",
+          "yValue": 1,
+          "specialCauses": [],
+          "itemIds": [
+            30122
+          ],
+          "isBlackout": false
+        },
+        {
+          "xValue": "2026-09-28T22:30:00Z",
+          "yValue": 4,
+          "specialCauses": [],
+          "itemIds": [
+            30123
+          ],
+          "isBlackout": false
+        }
+      ]
+    }
+  }
+}

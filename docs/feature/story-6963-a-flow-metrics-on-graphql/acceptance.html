@@ -1693,6 +1693,457 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A leaf unit and an upper unit with sized items are asked for all six process behaviour charts with their items, both views, with a blackout day in the range
+</code></pre>
+
+<pre><code>The same chart as REST, one row per item of the points with the state, dates and age or Cycle Time the REST list of the metric shows, an open item aged to the end of the range for work in progress and total age, feature size null on a leaf unit
+</code></pre>
+
+<pre><code>Each chart shows the same values and a click on a point lists its items as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs</p>
+
+<p>Every_process_behaviour_chart_is_what_REST_answers_and_brings_one_row_for_each_item_of_its_points</p>
+
+<pre><code>a row differs from the list only in fields that are not compared, such as type, estimate, size or owning unit of a metric the sample holds no rows for
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>An upper unit without items is asked for the size chart
+</code></pre>
+
+<pre><code>A chart with a status and no items, not null
+</code></pre>
+
+<pre><code>A level that has the metric shows an empty chart, not a missing one
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs</p>
+
+<p>An_upper_unit_without_any_sized_item_answers_an_empty_size_chart_with_its_status</p>
+
+<pre><code>the status given is not the one REST gives
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A leaf and an upper unit with days recorded before, in and after the range are asked for percentiles, limits and share within the SLE over time
+</code></pre>
+
+<pre><code>Only the recorded days of the range, with the values the history gives, limits of feature size null on a leaf unit
+</code></pre>
+
+<pre><code>The charts over time show the same values for the chosen range
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs</p>
+
+<p>The_charts_over_time_are_what_REST_answers</p>
+
+<pre><code>a history of a metric or horizon with nothing recorded is answered differently
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The share within the SLE over time is asked for a horizon that is not kept
+</code></pre>
+
+<pre><code>The request is refused as invalid-request
+</code></pre>
+
+<pre><code>A refused horizon is not read as a history with nothing in it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs</p>
+
+<p>A_horizon_the_share_within_the_SLE_is_not_kept_for_is_an_invalid_request</p>
+
+<pre><code>the refusal carries another text than REST
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Both units are asked for the charts, the rows behind throughput and feature size, and the histories
+</code></pre>
+
+<pre><code>The committed sample
+</code></pre>
+
+<pre><code>The frontend is tested with answers the server gives
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs</p>
+
+<p>The_charts_and_histories_are_the_sample_the_frontend_is_tested_with</p>
+
+<pre><code>no frontend test reads the sample yet
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<p>P5</p>
+
+<pre><code>One process behaviour chart is opened for a leaf and an upper unit with only a unit, a range and a metric, and a point is clicked
+</code></pre>
+
+<pre><code>Its values and lines, exactly the items of that point, and questions about that unit, range and metric alone
+</code></pre>
+
+<pre><code>A page or report can show one of these charts by itself and list the items of a point
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx</p>
+
+<p>draws the chart of %s and lists the items of a point from a unit, a range and a metric alone</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The chart is opened for the size metric of an upper unit
+</code></pre>
+
+<pre><code>The values of that metric, and only that metric is asked
+</code></pre>
+
+<pre><code>The chart shows the metric it was given
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx</p>
+
+<p>asks about the metric it is given</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The answer marks one day as a blackout day
+</code></pre>
+
+<pre><code>The chart marks blackout days
+</code></pre>
+
+<pre><code>Blackout days stay visible
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx</p>
+
+<p>marks the blackout days of the answer</p>
+
+<pre><code>the mark is drawn on another day than the one the answer names
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<p>P4</p>
+
+<pre><code>The first answer is held, fails, and the days change
+</code></pre>
+
+<pre><code>A spinner, then the could-not-load message, then the chart of the new days
+</code></pre>
+
+<pre><code>Loading and failure look as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx</p>
+
+<p>shows a spinner, then says it could not be loaded, and asks again once the days change</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<p>P7</p>
+
+<pre><code>The tab of a leaf and of an upper unit is opened and its categories visited
+</code></pre>
+
+<pre><code>Each answer asked once, nothing over REST, Feature size asked only for the upper unit
+</code></pre>
+
+<pre><code>A level asks only for what it has and nothing is asked twice
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx</p>
+
+<p>asks a unit on level %i once for each answer its charts need, and nothing over REST</p>
+
+<pre><code>the points of a metric are asked once with and once without its items even where one question would do
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A point is clicked on the throughput chart of a leaf unit and on the size chart of an upper unit
+</code></pre>
+
+<pre><code>The list holds exactly the items of that point
+</code></pre>
+
+<pre><code>A click on a point finds its items as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx</p>
+
+<p>on level %i lists exactly the items of the clicked point of %s</p>
+
+<pre><code>arrivals, work in progress, total age or Cycle Time points list items of another metric; the sample holds no item rows for them, the schema tests compare them with REST
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The filtered view of the throughput chart is chosen
+</code></pre>
+
+<pre><code>The filtered values are shown and arrivals are neither filtered nor asked again
+</code></pre>
+
+<pre><code>The filter changes the throughput chart only
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx</p>
+
+<p>asks the filtered view of the throughput chart alone when it is chosen</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The horizon or metric of a chart over time is changed twice while answers are held, and the passed-over answer arrives late
+</code></pre>
+
+<pre><code>The chart stays loading until the answer of the current choice arrives, then shows it
+</code></pre>
+
+<pre><code>An earlier choice is never shown as the current one
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx</p>
+
+<p>never shows an earlier choice of %s as ready while the chosen one is on its way</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The range changes twice and the answer of the passed-over range arrives late
+</code></pre>
+
+<pre><code>Charts stay loading and then show the current range
+</code></pre>
+
+<pre><code>Numbers of another range are never shown as current
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx</p>
+
+<p>never shows an answer of an earlier range under the current one</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P6</p>
+
+<pre><code>One answer fails, for each chart of this group with its own read
+</code></pre>
+
+<pre><code>That chart says it could not be loaded and a neighbour is ready
+</code></pre>
+
+<pre><code>One failed chart never holds up another
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx</p>
+
+<p>on %s of a unit on level %i a failed answer to %s is said by %s and not by %s</p>
+
+<pre><code>a failed limits read for total age leaves the total age over time chart saying ready
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Both units are asked for the charts, the rows behind the points and the histories
+</code></pre>
+
+<pre><code>Exactly the committed sample the frontend tests read
+</code></pre>
+
+<pre><code>The frontend tests stand for what the server really answers
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs</p>
+
+<p>The_charts_and_histories_are_the_sample_the_frontend_is_tested_with</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
