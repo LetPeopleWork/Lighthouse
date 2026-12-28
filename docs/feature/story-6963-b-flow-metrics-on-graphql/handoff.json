@@ -1,0 +1,209 @@
+{
+"counters": {
+"F": 28,
+"P": 11,
+"S": 3
+},
+"facts": {
+"F1": "Flow metrics move to GraphQL. Dashboards and reports: each chart declares the fields it needs, so that a report can reuse it. The module's frontend code lives in its own folder and uses the generated types; its hand-written API models and REST service go away. Its queries and mutations, with its own schema types and real enums, live in the backend module. Its non-HTTP logic leaves the controllers and DTOs first. Its REST endpoints are marked deprecated. (Part B of two: the remaining charts B1 to B3, the old frontend service goes, and the REST addresses are marked deprecated. Part A moved the first four groups.)",
+"F10": "A list that leaves out items the reader may not open still says how many were left out",
+"F11": "The forecast view and the backtest of a leaf unit work as before",
+"F12": "The REST addresses of the metrics answer as before, and all of them are marked deprecated in the API description",
+"F13": "The web app asks for no flow metric over REST any more, and the old services that did are gone",
+"F14": "The Metrics tab, the forecast view and the backtest of a unit on any level, for the charts and tiles of the three groups named in the slices",
+"F15": "The GraphQL schema for these metrics, the removal of the old frontend services and hook, and the deprecation marks on the REST addresses",
+"F16": "Charts in reports, new metrics, metrics added to a level that lacks them, the forecasts themselves, any change of a chart's look or words",
+"F17": "Removing the REST addresses (Story 6969)",
+"F18": "Nothing changes for the user (maintainer, 2026-12-26)",
+"F19": "Charts stand alone: each brings its own query, loading look and failure look (maintainer, 2026-12-26)",
+"F2": "Every chart of the Metrics tab asks over GraphQL for exactly what it shows and can be placed outside the tab, and nothing in the web app reads flow metrics over REST any more",
+"F20": "A chart that moved has no switch back to REST. Its REST addresses stay until all modules have moved (maintainer, 2026-12-26)",
+"F21": "The rules of the design, D1 to D11 in feature-delta.md of the Story, are accepted (maintainer, 2026-12-26)",
+"F22": "A value of an earlier range stays hidden beside a current number (maintainer, 2026-12-28)",
+"F23": "B1: time per state with its drill-down and choices, flow efficiency, and blocked items with their history are read over GraphQL",
+"F24": "The charts of where time goes ask for exactly what they show",
+"F25": "B2: Feature sizes, estimates against size and Cycle Time, and work distribution are read over GraphQL",
+"F26": "The charts of size and estimates ask for exactly what they show",
+"F27": "B3: Features in progress and worked on, SLE risk, forecast inputs and the backtest are read over GraphQL; the old services are gone and the REST addresses are marked deprecated",
+"F28": "One way to read flow metrics is left in the web app",
+"F3": "Every chart and tile moved in this part shows the same numbers as before for a unit on every level that has it: time per state with its drill-down and flow efficiency; blocked items and their history; Feature sizes, estimates and work distribution; Features in progress and worked on, SLE risk and forecast inputs",
+"F4": "Someone who may not read a unit gets 'not allowed' and no numbers for these metrics over GraphQL, whether or not the unit exists. Someone who may read gets 'not found' for a unit number that does not exist on the named level",
+"F5": "Over GraphQL a range whose start is after its end is refused as an invalid request, and so is a question for the time in one state that names no state. No numbers are returned",
+"F6": "A moved chart whose data cannot be loaded says so as it does today, and the other charts still show",
+"F7": "When the unit, the range or a choice on the chart changes, a moved chart never shows the answer for the earlier one as if it were current",
+"F8": "Every chart moved in this part, and the aging chart and the WIP tile of part A, show their data outside the Metrics tab when they are given only a unit and a range",
+"F9": "A metric that a level does not have is answered as 'not available on this level', which differs from an empty list for 'nothing in this range'"
+},
+"product": {
+"decisions": [
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F18"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F19"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F20"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F21"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F22"
+}
+],
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F8"
+},
+{
+"id": "P7",
+"kind": "Outcome",
+"text": "F9"
+},
+{
+"id": "P8",
+"kind": "Outcome",
+"text": "F10"
+},
+{
+"id": "P9",
+"kind": "Outcome",
+"text": "F11"
+},
+{
+"id": "P10",
+"kind": "Outcome",
+"text": "F12"
+},
+{
+"id": "P11",
+"kind": "Outcome",
+"text": "F13"
+}
+],
+"scope_in": [
+"F14",
+"F15"
+],
+"scope_out": [
+"F16",
+"F17"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F23",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4",
+"P5",
+"P6",
+"P10"
+],
+"work": {
+"size": "M",
+"value": "F24"
+}
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F25",
+"promises": [
+"P1",
+"P4",
+"P5",
+"P6",
+"P7",
+"P8",
+"P10"
+],
+"work": {
+"size": "M",
+"value": "F26"
+}
+},
+{
+"depends_on": [
+"S1",
+"S2"
+],
+"id": "S3",
+"observation": "F27",
+"promises": [
+"P1",
+"P4",
+"P5",
+"P6",
+"P7",
+"P8",
+"P9",
+"P10",
+"P11"
+],
+"work": {
+"size": "M",
+"value": "F28"
+}
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6963-b-flow-metrics-on-graphql",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "L",
+"value": "F2"
+}
+}
