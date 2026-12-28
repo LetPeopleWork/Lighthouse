@@ -2233,6 +2233,225 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Read the API description the product publishes and look at every metrics address of a unit on any level.
+</code></pre>
+
+<pre><code>All 79 metrics operations are marked deprecated, and the number of other deprecated operations stays as it is.
+</code></pre>
+
+<pre><code>A client that reads the API description learns to move from the metrics addresses; the addresses still answer.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/MetricsRoutesAreDeprecatedTest.cs</p>
+
+<p>Every_metrics_operation_is_marked_deprecated_and_no_other_operation_gains_the_mark</p>
+
+<pre><code>One other operation loses its mark while another one newly gets it; or a metrics address is renamed and the committed description is regenerated with it, which only the contract check of the build pipeline and the diff show.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>Open the Metrics tab of a unit on either kind of level and let every answer arrive.
+</code></pre>
+
+<pre><code>No metric is asked over REST, and the web app type-checks only once the Metrics tab takes no metrics service.
+</code></pre>
+
+<pre><code>The reader sees the same charts, and each number comes from one way of reading.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabSizeAndEstimates.test.tsx</p>
+
+<p>asks a unit on level %s once for each answer its charts need, and nothing over REST</p>
+
+<pre><code>An old service file that nothing imports is left in place; the build and review check the deletion, not a source scan.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open the Metrics tab and make one answer fail while the others arrive.
+</code></pre>
+
+<pre><code>The chart that needs it says it could not be loaded, the others show their numbers, and nothing is asked over REST.
+</code></pre>
+
+<pre><code>Every chart shows the same numbers as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx</p>
+
+<p>when %s cannot be loaded on %s, %s says so and %s still shows</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Open the forecast view of a leaf unit and let the server answer.
+</code></pre>
+
+<pre><code>The forecast form receives the Work Items in progress, the backlog and the Features, and no metric is asked over REST.
+</code></pre>
+
+<pre><code>The forecast view and the backtest work as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx</p>
+
+<p>hands the forecast form the Work Items in progress, the backlog and the Features, asked over GraphQL</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask an upper unit for what only a leaf unit has.
+</code></pre>
+
+<pre><code>Each such field answers null and nothing fails.
+</code></pre>
+
+<pre><code>A level shows only the charts it has.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/LeafUnitMetricsOverGraphQlTest.cs</p>
+
+<p>An_upper_unit_answers_null_for_what_only_a_leaf_unit_has</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Compare the committed schema with the one the server builds.
+</code></pre>
+
+<pre><code>They are the same.
+</code></pre>
+
+<pre><code>The web app reads the answers the server really gives.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs</p>
+
+<p>The_committed_schema_is_the_schema_the_code_builds</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Check the layout of the flow metrics module.
+</code></pre>
+
+<pre><code>The module keeps its allowed edges and layout.
+</code></pre>
+
+<pre><code>Nothing changes for the reader.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs</p>
+
+<p>TheFlowMetricsContract_LivesInTheModuleApplication_AndNoneOfItIsLeftUnderServices</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask for a unit&#x27;s metrics over GraphQL where the range holds nothing.
+</code></pre>
+
+<pre><code>The leaf unit and the upper unit are answered, with empty lists.
+</code></pre>
+
+<pre><code>Every chart shows the same numbers as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs</p>
+
+<p>A_unit_with_nothing_in_it_answers_empty_lists</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

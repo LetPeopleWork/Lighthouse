@@ -9,7 +9,6 @@ import { Portfolio } from "../models/Portfolio/Portfolio";
 import { Team } from "../models/Team/Team";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { IFeatureService } from "../services/Api/FeatureService";
-import type { ITeamMetricsService } from "../services/Api/MetricsService";
 import { TerminologyProvider } from "../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
@@ -158,7 +157,9 @@ export const aFeatureServiceAnswering = (
 	};
 };
 
-export const aTeamMetricsService = (): ITeamMetricsService => ({
+export const aTeamMetricsService = (): ReturnType<
+	typeof createMockTeamMetricsService
+> => ({
 	...createMockTeamMetricsService(),
 	getFeaturesInProgress: vi
 		.fn()
@@ -214,7 +215,7 @@ export const renderAFeatureList = async (
 		levels = theLevelsSpeaking(terms.feature, terms.features),
 	}: {
 		featureService: IFeatureService;
-		teamMetricsService?: ITeamMetricsService;
+		teamMetricsService?: ReturnType<typeof createMockTeamMetricsService>;
 		terms?: Record<string, string>;
 		/** The levels the instance answers with; a fresh install's two when left out. */
 		levels?: ReturnType<typeof theLevelsSpeaking>;

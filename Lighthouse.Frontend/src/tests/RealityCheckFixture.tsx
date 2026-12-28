@@ -358,13 +358,6 @@ export const renderTheForecastTab = (
 		runBacktest: vi.fn().mockResolvedValue({}),
 		runRealityCheck,
 	};
-	const teamMetricsService = {
-		getForecastInputCandidates: vi.fn().mockResolvedValue({
-			currentWipCount: 3,
-			backlogCount: 12,
-			features: [],
-		}),
-	};
 
 	render(
 		<SnackbarErrorHandler>
@@ -372,8 +365,6 @@ export const renderTheForecastTab = (
 				value={createMockApiServiceContext({
 					forecastService:
 						forecastService as unknown as IApiServiceContext["forecastService"],
-					teamMetricsService:
-						teamMetricsService as unknown as IApiServiceContext["teamMetricsService"],
 					teamService,
 				})}
 			>

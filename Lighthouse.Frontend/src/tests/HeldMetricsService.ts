@@ -1,14 +1,10 @@
 import { differenceInCalendarDays } from "date-fns";
-import { vi } from "vitest";
+import { type Mock, vi } from "vitest";
 import { ForecastPredictabilityScore } from "../models/Forecasts/ForecastPredictabilityScore";
 import type { ProcessBehaviourChartData } from "../models/Metrics/ProcessBehaviourChartData";
 import { RunChartData } from "../models/Metrics/RunChartData";
 import type { IPercentileValue } from "../models/PercentileValue";
 import type { IWorkItem, StateCategory } from "../models/WorkItem";
-import type {
-	IProjectMetricsService,
-	ITeamMetricsService,
-} from "../services/Api/MetricsService";
 import { generateWorkItemMapForRunChart } from "./TestDataProvider";
 
 /**
@@ -66,7 +62,10 @@ function daysIn(window: string): number {
 }
 
 export type MetricsMethod =
-	keyof ITeamMetricsService | keyof IProjectMetricsService;
+	| (typeof sharedMethods)[number]
+	| (typeof teamOnlyMethods)[number]
+	| (typeof featureSizeMethods)[number]
+	| (typeof portfolioOnlyMethods)[number];
 
 export type HeldCall = {
 	readonly method: MetricsMethod;
@@ -112,26 +111,26 @@ const sharedMethods = [
 	"getBlockedItemsAtDate",
 	"getFlowEfficiencyInfoForTeam",
 	"getFlowEfficiencyInfoForPortfolio",
-] as const satisfies readonly MetricsMethod[];
+] as const;
 
 const teamOnlyMethods = [
 	"getFeaturesInProgress",
 	"getSleRisk",
 	"getForecastInputCandidates",
 	"getFeaturesWorkedOnInfo",
-] as const satisfies readonly MetricsMethod[];
+] as const;
 
 // Both owners answer these: on a Team, a Feature's size is that Team's part of it.
 const featureSizeMethods = [
 	"getSizePercentiles",
 	"getAllFeaturesForSizeChart",
 	"getFeatureSizePercentilesInfo",
-] as const satisfies readonly MetricsMethod[];
+] as const;
 
 const portfolioOnlyMethods = [
 	"getFeatureSizePbc",
 	"getFeatureSizeEstimation",
-] as const satisfies readonly MetricsMethod[];
+] as const;
 
 const workItem = (id: number, state: string, category: string): IWorkItem => ({
 	id,
@@ -348,7 +347,7 @@ export function usualAnswer(
 }
 
 export type HeldMetricsService = {
-	readonly service: ITeamMetricsService | IProjectMetricsService;
+	readonly service: Record<MetricsMethod, Mock>;
 	readonly calls: readonly HeldCall[];
 	/** The calls still waiting for an answer, optionally narrowed to one method and/or window. */
 	pending(filter?: CallFilter): HeldCall[];
@@ -393,7 +392,7 @@ export function createHeldMetricsService(
 		...(ownerType === "team" ? teamOnlyMethods : portfolioOnlyMethods),
 	];
 
-	const service: Record<string, unknown> = {};
+	const service = {} as Record<MetricsMethod, Mock>;
 	for (const method of methods) {
 		service[method] = vi.fn((...args: unknown[]) => {
 			const call: HeldCall = {
@@ -412,7 +411,7 @@ export function createHeldMetricsService(
 		calls.filter((call) => matches(call, filter));
 
 	return {
-		service: service as unknown as ITeamMetricsService | IProjectMetricsService,
+		service,
 		calls,
 		pending,
 		answer(filter?: CallFilter, value?: unknown) {

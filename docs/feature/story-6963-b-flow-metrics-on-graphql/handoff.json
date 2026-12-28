@@ -1027,13 +1027,136 @@
 "stimulus": "F550",
 "user_result": "F552"
 }
+],
+"S4": [
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F556",
+"test": "Every_metrics_operation_is_marked_deprecated_and_no_other_operation_gains_the_mark",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/MetricsRoutesAreDeprecatedTest.cs"
+},
+"expected": "F554",
+"stimulus": "F553",
+"user_result": "F555"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F560",
+"test": "asks a unit on level %s once for each answer its charts need, and nothing over REST",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabSizeAndEstimates.test.tsx"
+},
+"expected": "F558",
+"stimulus": "F557",
+"user_result": "F559"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "when %s cannot be loaded on %s, %s says so and %s still shows",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx"
+},
+"expected": "F562",
+"stimulus": "F561",
+"user_result": "F563"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "hands the forecast form the Work Items in progress, the backlog and the Features, asked over GraphQL",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F565",
+"stimulus": "F564",
+"user_result": "F566"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F47"
+],
+"test": "An_upper_unit_answers_null_for_what_only_a_leaf_unit_has",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/LeafUnitMetricsOverGraphQlTest.cs"
+},
+"expected": "F568",
+"stimulus": "F567",
+"user_result": "F569"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"test": "The_committed_schema_is_the_schema_the_code_builds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs"
+},
+"expected": "F571",
+"stimulus": "F570",
+"user_result": "F572"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "TheFlowMetricsContract_LivesInTheModuleApplication_AndNoneOfItIsLeftUnderServices",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs"
+},
+"expected": "F574",
+"stimulus": "F573",
+"user_result": "F575"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F42",
+"L1/F43",
+"L1/F44",
+"L2/F48"
+],
+"test": "A_unit_with_nothing_in_it_answers_empty_lists",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs"
+},
+"expected": "F577",
+"stimulus": "F576",
+"user_result": "F563"
+}
 ]
 },
 "counters": {
 "C": 1,
 "D": 4,
 "E": 17,
-"F": 552,
+"F": 577,
 "K": 6,
 "L": 2,
 "P": 11,
@@ -3679,8 +3802,33 @@
 "F550": "A reader goes from the forecast view of one leaf unit to that of another while the forecast inputs of the second are on their way",
 "F551": "The form is offered no quick picks until those of the second unit are there",
 "F552": "The quick picks of one unit never appear under another",
+"F553": "Read the API description the product publishes and look at every metrics address of a unit on any level.",
+"F554": "All 79 metrics operations are marked deprecated, and the number of other deprecated operations stays as it is.",
+"F555": "A client that reads the API description learns to move from the metrics addresses; the addresses still answer.",
+"F556": "One other operation loses its mark while another one newly gets it; or a metrics address is renamed and the committed description is regenerated with it, which only the contract check of the build pipeline and the diff show.",
+"F557": "Open the Metrics tab of a unit on either kind of level and let every answer arrive.",
+"F558": "No metric is asked over REST, and the web app type-checks only once the Metrics tab takes no metrics service.",
+"F559": "The reader sees the same charts, and each number comes from one way of reading.",
 "F56": "every new read",
+"F560": "An old service file that nothing imports is left in place; the build and review check the deletion, not a source scan.",
+"F561": "Open the Metrics tab and make one answer fail while the others arrive.",
+"F562": "The chart that needs it says it could not be loaded, the others show their numbers, and nothing is asked over REST.",
+"F563": "Every chart shows the same numbers as before.",
+"F564": "Open the forecast view of a leaf unit and let the server answer.",
+"F565": "The forecast form receives the Work Items in progress, the backlog and the Features, and no metric is asked over REST.",
+"F566": "The forecast view and the backtest work as before.",
+"F567": "Ask an upper unit for what only a leaf unit has.",
+"F568": "Each such field answers null and nothing fails.",
+"F569": "A level shows only the charts it has.",
 "F57": "Admitted unit and range reach an existing calculation through MeasuredUnits.",
+"F570": "Compare the committed schema with the one the server builds.",
+"F571": "They are the same.",
+"F572": "The web app reads the answers the server really gives.",
+"F573": "Check the layout of the flow metrics module.",
+"F574": "The module keeps its allowed edges and layout.",
+"F575": "Nothing changes for the reader.",
+"F576": "Ask for a unit's metrics over GraphQL where the range holds nothing.",
+"F577": "The leaf unit and the upper unit are answered, with empty lists.",
 "F58": "Query.unit -> flowMetrics / flowMetricsOn / Unit field -> read -> hook -> widget on the Metrics tab and outside it.",
 "F59": "reads",
 "F6": "A moved chart whose data cannot be loaded says so as it does today, and the other charts still show",

@@ -2323,6 +2323,251 @@ None.
 
 None.
 
+### S4
+
+##### Covers
+
+P10
+
+```text
+Read the API description the product publishes and look at every metrics address of a unit on any level.
+```
+
+```text
+All 79 metrics operations are marked deprecated, and the number of other deprecated operations stays as it is.
+```
+
+```text
+A client that reads the API description learns to move from the metrics addresses; the addresses still answer.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/MetricsRoutesAreDeprecatedTest\.cs
+
+Every\_metrics\_operation\_is\_marked\_deprecated\_and\_no\_other\_operation\_gains\_the\_mark
+
+```text
+One other operation loses its mark while another one newly gets it; or a metrics address is renamed and the committed description is regenerated with it, which only the contract check of the build pipeline and the diff show.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+Open the Metrics tab of a unit on either kind of level and let every answer arrive.
+```
+
+```text
+No metric is asked over REST, and the web app type-checks only once the Metrics tab takes no metrics service.
+```
+
+```text
+The reader sees the same charts, and each number comes from one way of reading.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabSizeAndEstimates\.test\.tsx
+
+asks a unit on level \%s once for each answer its charts need\, and nothing over REST
+
+```text
+An old service file that nothing imports is left in place; the build and review check the deletion, not a source scan.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Open the Metrics tab and make one answer fail while the others arrive.
+```
+
+```text
+The chart that needs it says it could not be loaded, the others show their numbers, and nothing is asked over REST.
+```
+
+```text
+Every chart shows the same numbers as before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabTimeAndBlocked\.test\.tsx
+
+when \%s cannot be loaded on \%s\, \%s says so and \%s still shows
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+Open the forecast view of a leaf unit and let the server answer.
+```
+
+```text
+The forecast form receives the Work Items in progress, the backlog and the Features, and no metric is asked over REST.
+```
+
+```text
+The forecast view and the backtest work as before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/LeafUnitMetricsOutsideTheTab\.test\.tsx
+
+hands the forecast form the Work Items in progress\, the backlog and the Features\, asked over GraphQL
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Ask an upper unit for what only a leaf unit has.
+```
+
+```text
+Each such field answers null and nothing fails.
+```
+
+```text
+A level shows only the charts it has.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/LeafUnitMetricsOverGraphQlTest\.cs
+
+An\_upper\_unit\_answers\_null\_for\_what\_only\_a\_leaf\_unit\_has
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Compare the committed schema with the one the server builds.
+```
+
+```text
+They are the same.
+```
+
+```text
+The web app reads the answers the server really gives.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/CommittedGraphQlSchemaTest\.cs
+
+The\_committed\_schema\_is\_the\_schema\_the\_code\_builds
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Check the layout of the flow metrics module.
+```
+
+```text
+The module keeps its allowed edges and layout.
+```
+
+```text
+Nothing changes for the reader.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FlowMetricsModuleLayoutArchUnitTest\.cs
+
+TheFlowMetricsContract\_LivesInTheModuleApplication\_AndNoneOfItIsLeftUnderServices
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Ask for a unit's metrics over GraphQL where the range holds nothing.
+```
+
+```text
+The leaf unit and the upper unit are answered, with empty lists.
+```
+
+```text
+Every chart shows the same numbers as before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/SizeAndEstimatesOverGraphQlTest\.cs
+
+A\_unit\_with\_nothing\_in\_it\_answers\_empty\_lists
+
+None.
+
+###### Obligations
+
+
+
+
+
 ## Expectations
 
 ### Rows

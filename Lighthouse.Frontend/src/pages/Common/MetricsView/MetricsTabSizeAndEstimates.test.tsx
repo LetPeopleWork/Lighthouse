@@ -15,13 +15,11 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import { Team } from "../../../models/Team/Team";
-import type { IWorkItem } from "../../../models/WorkItem";
 import sample from "../../../modules/flow-metrics/samples/size-and-estimates-answers.json";
 import {
 	ApiServiceContext,
 	getApiServices,
 } from "../../../services/Api/ApiServiceContext";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { actAndSettle } from "../../../tests/actAndSettle";
 import {
 	type Answers,
@@ -229,6 +227,10 @@ const theServerTakes = async (config: InternalAxiosRequestConfig) => {
 		);
 	}
 	if (config.url?.endsWith("/blackout-periods")) return respond([]);
+	if (config.url?.includes("/metrics/")) {
+		restCalls.push(config.url);
+		return respond([]);
+	}
 	if (config.url?.includes("/features")) return respond([]);
 	const id = Number(
 		/\/(?:teams|portfolios|units)\/(\d+)/.exec(config.url ?? "")?.[1],
@@ -242,25 +244,6 @@ const theServerTakes = async (config: InternalAxiosRequestConfig) => {
 		cycleTimeDefinitions: [],
 	});
 };
-
-/**
- * The charts that have not moved ask over REST; here their answers never come. The tab tells a unit on level 1 from an upper
- * one by whether its service can list the Features in progress.
- */
-const restThatNeverAnswers = (level: number) =>
-	new Proxy(
-		{},
-		{
-			has: (_, method) => method === "getFeaturesInProgress" && level === 1,
-			get: (_, method) =>
-				method === "then"
-					? undefined
-					: () => {
-							restCalls.push(String(method));
-							return new Promise(() => {});
-						},
-		},
-	) as IMetricsService<IWorkItem>;
 
 const OF_THIS_SLICE = [
 	"featureSizes",
@@ -324,7 +307,6 @@ function openTheTab(category: CategoryKey, level = 1) {
 					<ApiServiceContext.Provider value={getApiServices()}>
 						<BaseMetricsView
 							{...whichUnit}
-							metricsService={restThatNeverAnswers(level)}
 							title="Work Items"
 							defaultDateRange={30}
 							doingStates={["In Progress"]}
@@ -356,12 +338,7 @@ const isAsked = (name: string, times = 1) =>
 		).toBeGreaterThanOrEqual(times),
 	);
 
-const movedOverRest = () =>
-	restCalls.filter((method) =>
-		/FeaturesForSizeChart|FeatureSize|EstimationVsCycleTime|CycleTimeData/.test(
-			method,
-		),
-	);
+const movedOverRest = () => restCalls;
 
 const frameOf = (widgetKey: string) =>
 	screen.getByTestId(`widget-shell-${widgetKey}`);

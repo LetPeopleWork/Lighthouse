@@ -23,17 +23,11 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import { Team } from "../../../models/Team/Team";
-import type { IWorkItem } from "../../../models/WorkItem";
 import sample from "../../../modules/flow-metrics/samples/cycle-times-answers.json";
 import itemsInProgressSample from "../../../modules/flow-metrics/samples/work-in-progress-answers.json";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { actAndSettle } from "../../../tests/actAndSettle";
-import {
-	createHeldMetricsService,
-	deferred,
-	type HeldMetricsService,
-} from "../../../tests/HeldMetricsService";
+import { deferred } from "../../../tests/HeldMetricsService";
 import {
 	createMockApiServiceContext,
 	createMockBlackoutPeriodService,
@@ -126,16 +120,6 @@ vi.mock("./Dashboard", () => ({
 	default: ({ items }: { items: { id: string; node: ReactNode }[] }) =>
 		items.map((item) => <div key={item.id}>{item.node}</div>),
 }));
-
-const REST_READS = [
-	"getCycleTimeData",
-	"getCycleTimePercentiles",
-	"getCycleTimePercentilesInfo",
-	"getCycleTimeOutliers",
-	"getWithinSleInfo",
-	"getAgeInStatePercentiles",
-	"getWorkItemAgePercentiles",
-];
 
 const TO_REVIEW = 4;
 
@@ -277,7 +261,6 @@ const partsOf = ({
 		);
 
 let questions: Question[];
-let rest: HeldMetricsService;
 let queryClient: QueryClient;
 
 const theServerTakesTheQuestion = async (
@@ -364,7 +347,6 @@ function openTheTab(category: CategoryKey, level = 1) {
 		`lighthouse:metrics:${kind}:${entity.id}:category`,
 		category,
 	);
-	rest = createHeldMetricsService(kind);
 	const blackoutPeriodService = createMockBlackoutPeriodService();
 	blackoutPeriodService.getAll = vi.fn().mockResolvedValue([]);
 	const whichUnit = { entity, level };
@@ -377,7 +359,6 @@ function openTheTab(category: CategoryKey, level = 1) {
 					>
 						<BaseMetricsView
 							{...whichUnit}
-							metricsService={rest.service as IMetricsService<IWorkItem>}
 							title="Work Items"
 							defaultDateRange={30}
 							doingStates={["In Progress", "Review"]}
@@ -428,9 +409,9 @@ const isAsked = (part: string, definitionId: number | null = null, times = 1) =>
 	);
 
 const askedOverRest = () =>
-	rest.calls
-		.map(({ method }) => method)
-		.filter((method) => REST_READS.includes(method));
+	server.mock.calls
+		.map(([config]) => String(config.url))
+		.filter((url) => url.includes("/metrics/"));
 
 const frameOf = (widgetKey: string) =>
 	screen.getByTestId(`widget-shell-${widgetKey}`);
@@ -558,7 +539,6 @@ describe("Cycle Times and ages on the Metrics tab", () => {
 		openTheTab("flow-metrics");
 		await isAsked("ageInStatePercentiles");
 		await isAsked("workItemAgePercentiles", null, 2);
-		rest.answer({ method: "getSleRisk" });
 		await isReadyOnce("aging");
 		const aging = within(frameOf("aging"));
 		const lines = () =>

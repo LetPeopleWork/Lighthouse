@@ -10,7 +10,6 @@ import {
 	type BaseMetricsViewProps,
 	BaseMetricsView as MetricsView,
 } from "../pages/Common/MetricsView/BaseMetricsView";
-import type { IMetricsService } from "../services/Api/MetricsService";
 import { flowMetricsComeFrom } from "./flowMetricsFromService";
 
 /**
@@ -26,26 +25,34 @@ export function BaseMetricsView<
 			BaseMetricsViewProps<T, E>,
 			"level" | "metricsService" | "featuresInProgress"
 		> & {
-			metricsService: IMetricsService<T>;
+			metricsService: object;
 			featuresInProgress?: OpenToReader<IWorkItem>;
 		}
 	>,
 ) {
 	// The Features in progress a test hands the tab are what its server answers.
-	const { featuresInProgress } = props;
+	const { featuresInProgress, metricsService, ...viewProps } = props;
 	flowMetricsComeFrom(
 		featuresInProgress
-			? new Proxy(props.metricsService, {
+			? new Proxy(metricsService, {
 					get: (service, name) =>
 						name === "getFeaturesInProgress"
 							? async () => featuresInProgress
 							: Reflect.get(service, name),
 				})
-			: props.metricsService,
+			: metricsService,
 	);
 	const level =
-		"getFeaturesInProgress" in props.metricsService
+		"getFeaturesInProgress" in metricsService
 			? TEAM_LEVEL
 			: LEVEL_ABOVE_THE_LEAF_UNITS;
-	return <MetricsView {...props} level={level} />;
+	return (
+		<MetricsView
+			{...viewProps}
+			level={level}
+			metricsService={
+				metricsService as BaseMetricsViewProps<T, E>["metricsService"]
+			}
+		/>
+	);
 }

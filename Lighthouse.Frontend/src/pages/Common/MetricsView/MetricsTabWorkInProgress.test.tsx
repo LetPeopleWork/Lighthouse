@@ -14,16 +14,10 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import { Team } from "../../../models/Team/Team";
-import type { IWorkItem } from "../../../models/WorkItem";
 import sample from "../../../modules/flow-metrics/samples/work-in-progress-answers.json";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { actAndSettle } from "../../../tests/actAndSettle";
-import {
-	createHeldMetricsService,
-	deferred,
-	type HeldMetricsService,
-} from "../../../tests/HeldMetricsService";
+import { deferred } from "../../../tests/HeldMetricsService";
 import {
 	createMockApiServiceContext,
 	createMockBlackoutPeriodService,
@@ -91,16 +85,6 @@ vi.mock("./Dashboard", () => ({
 const FIELD =
 	/\b(workInProgress|wipComparison|totalWorkItemAgeComparison|predictabilityComparison|predictability(?=\s*[({])|itemsInProgress|totalWorkItemAge)\b/g;
 
-const REST_READS = [
-	"getInProgressItems",
-	"getWorkInProgressOverTime",
-	"getTotalWorkItemAge",
-	"getWipOverviewInfo",
-	"getTotalWorkItemAgeInfo",
-	"getMultiItemForecastPredictabilityScore",
-	"getPredictabilityScoreInfo",
-];
-
 type Question = {
 	readonly fields: string[];
 	readonly day: unknown;
@@ -110,7 +94,6 @@ type Question = {
 };
 
 let questions: Question[];
-let rest: HeldMetricsService;
 
 const theServerTakesTheQuestion = async (
 	config: InternalAxiosRequestConfig,
@@ -178,7 +161,6 @@ function openTheTab(category: CategoryKey, level = 1) {
 		`lighthouse:metrics:${kind}:${entity.id}:category`,
 		category,
 	);
-	rest = createHeldMetricsService(kind);
 	const blackoutPeriodService = createMockBlackoutPeriodService();
 	blackoutPeriodService.getAll = vi.fn().mockResolvedValue([]);
 	// Handed over together, because the tab does not name the level among its properties until it asks by level.
@@ -192,7 +174,6 @@ function openTheTab(category: CategoryKey, level = 1) {
 					>
 						<BaseMetricsView
 							{...whichUnit}
-							metricsService={rest.service as IMetricsService<IWorkItem>}
 							title="Work Items"
 							defaultDateRange={30}
 							doingStates={["In Progress"]}
@@ -226,9 +207,9 @@ const rangesAskedFor = (field: string) =>
 const today = () => format(new Date(), "yyyy-MM-dd");
 
 const askedOverRest = () =>
-	rest.calls
-		.map(({ method }) => method)
-		.filter((method) => REST_READS.includes(method));
+	server.mock.calls
+		.map(([config]) => String(config.url))
+		.filter((url) => url.includes("/metrics/"));
 
 const frameOf = (widgetKey: string) =>
 	screen.getByTestId(`widget-shell-${widgetKey}`);

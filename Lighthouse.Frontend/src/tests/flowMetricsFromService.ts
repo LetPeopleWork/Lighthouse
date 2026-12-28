@@ -18,7 +18,6 @@ import type { IForecastPredictabilityScore } from "../models/Forecasts/ForecastP
 import { TEAM_LEVEL } from "../models/Mapping/UnitLevel";
 import type { ICumulativeStateTimeResponse } from "../models/Metrics/CumulativeStateTime";
 import type { ICumulativeStateTimeCandidatesResponse } from "../models/Metrics/CumulativeStateTimeCandidates";
-import type { ICumulativeStateTimeItemsResponse } from "../models/Metrics/CumulativeStateTimeItems";
 import type { ICycleTimeOutliers } from "../models/Metrics/CycleTimeOutliers";
 import type { IEstimationVsCycleTimeResponse } from "../models/Metrics/EstimationVsCycleTimeData";
 import type { IFeatureSizeEstimationResponse } from "../models/Metrics/FeatureSizeEstimationData";
@@ -36,6 +35,19 @@ import type { MetricTotal } from "../modules/flow-metrics/reads/metricTotal";
  *
  *     vi.mock("…/services/Api/askGraphQl", async () => import("…/tests/flowMetricsFromService"));
  */
+type TimeInStateRows = {
+	readonly items: readonly {
+		readonly workItemId: number;
+		readonly referenceId: string;
+		readonly title: string;
+		readonly type: string;
+		readonly state: string;
+		readonly stateCategory: IWorkItem["stateCategory"];
+		readonly url: string | null;
+		readonly daysContributed: number;
+	}[];
+};
+
 type FlowMetricsService = {
 	getThroughput(
 		unit: number,
@@ -401,7 +413,7 @@ const timeAndBlockedAnswers: Partial<
 		const answer = (await (asked.level === TEAM_LEVEL
 			? service.getCumulativeStateTimeItemsForTeam(...query)
 			: service.getCumulativeStateTimeItemsForPortfolio(...query))) as
-			| ICumulativeStateTimeItemsResponse
+			| TimeInStateRows
 			| undefined;
 		return {
 			state,

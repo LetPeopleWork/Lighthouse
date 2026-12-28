@@ -8,20 +8,18 @@ import {
 	within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { InternalAxiosRequestConfig } from "axios";
+import axios, { type InternalAxiosRequestConfig } from "axios";
 import { format, subDays } from "date-fns";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import { Team } from "../../../models/Team/Team";
-import type { IWorkItem } from "../../../models/WorkItem";
 import sample from "../../../modules/flow-metrics/samples/leaf-unit-metrics-answers.json";
 import {
 	ApiServiceContext,
 	getApiServices,
 } from "../../../services/Api/ApiServiceContext";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { actAndSettle } from "../../../tests/actAndSettle";
 import {
 	type Answers,
@@ -198,25 +196,6 @@ const theServerTakes = async (config: InternalAxiosRequestConfig) => {
 	});
 };
 
-/**
- * The charts that have not moved ask over REST; here their answers never come. The tab may still tell a unit on level 1 from
- * an upper one by whether its service can list the Features in progress.
- */
-const restThatNeverAnswers = (level: number) =>
-	new Proxy(
-		{},
-		{
-			has: (_, method) => method === "getFeaturesInProgress" && level === 1,
-			get: (_, method) =>
-				method === "then"
-					? undefined
-					: () => {
-							restCalls.push(String(method));
-							return new Promise(() => {});
-						},
-		},
-	) as IMetricsService<IWorkItem>;
-
 const unitOf = (level: number, number: number) =>
 	level === 1
 		? Object.assign(new Team(), {
@@ -236,7 +215,6 @@ function openTheTab(category: CategoryKey, level = 1) {
 			category,
 		);
 	}
-	const metricsService = restThatNeverAnswers(level);
 	const services = getApiServices();
 	const tab = (number: number) => {
 		const whichUnit = { entity: unitOf(level, number), level };
@@ -247,7 +225,6 @@ function openTheTab(category: CategoryKey, level = 1) {
 						<ApiServiceContext.Provider value={services}>
 							<BaseMetricsView
 								{...whichUnit}
-								metricsService={metricsService}
 								title="Work Items"
 								defaultDateRange={30}
 								doingStates={["In Progress"]}
@@ -261,7 +238,6 @@ function openTheTab(category: CategoryKey, level = 1) {
 	};
 	const { rerender } = render(tab(firstNumber));
 	return {
-		metricsService,
 		goToUnit: (number: number) => rerender(tab(number)),
 	};
 }
@@ -285,12 +261,7 @@ const shows = (widgetKey: string, testId: string, text: string) =>
 			text,
 		),
 	);
-const movedOverRest = () =>
-	restCalls.filter((call) =>
-		/SleRisk|sle-?risk|FeaturesWorkedOn|FeaturesInProgress|featuresInProgress/i.test(
-			call,
-		),
-	);
+const movedOverRest = () => restCalls;
 
 const failing = (field: string) => {
 	const fail: (() => void)[] = [];
@@ -325,7 +296,7 @@ beforeEach(() => {
 
 describe("SLE risk and Features in progress on the Metrics tab", () => {
 	it("shows a leaf unit its items at risk and its Features, with limit and comparison, and asks nothing over REST", async () => {
-		const { metricsService } = openTheTab("flow-overview");
+		openTheTab("flow-overview");
 
 		await shows("sleRisk", "sle-risk-count", "2");
 		await shows("featuresWorkedOnOverview", "features-worked-on-count", "6");
@@ -346,7 +317,7 @@ describe("SLE risk and Features in progress on the Metrics tab", () => {
 			day: daysAgo(0),
 		});
 		expect(movedOverRest()).toEqual([]);
-		(metricsService as unknown as { getSleRisk: () => void }).getSleRisk();
+		await axios.get("/teams/7/metrics/any");
 		expect(movedOverRest()).toHaveLength(1);
 	});
 
