@@ -302,3 +302,42 @@ before the first run.
 
 `FlowMetricsWiring` (test set-up) did not register `IWithinSleInfoQuery`, so the GraphQL tests outside Flow metrics could not build the
 schema. Added; `ReportSectionsOverGraphQlTest` failed before and passes after. `Test-Fast.ps1`: 18073 passed, 0 failed.
+
+## S4, the process behaviour charts and the charts over time (2026-12-28)
+
+Run on 0262b4608.
+
+| Stack | First run | After the kill round |
+|---|---|---|
+| Backend (Stryker.NET), whole files | 83.33 % (335 of 402) | **83.58 % (336 of 402)** |
+| Backend, only the lines S4 changed | 91.30 % (42 of 46) | **93.48 % (43 of 46)** |
+| Frontend (StrykerJS) | open | open |
+
+Times: backend 24 minutes. The backend was not run again: the one survivor closed was broken by hand.
+
+Configs: `stryker.6963-S4.backend.json`, `stryker.6963-S4.frontend.json`, `vitest.stryker.6963-S4.mutation.ts`.
+
+### Backend, survivors on lines S4 changed
+
+| Where | What became of it |
+|---|---|
+| `ProcessBehaviourReader` 78, the days in the other order | Closed by `ProcessBehaviourReaderTest`, the items behind the days come in the order of the days (arrivals and WIP) |
+| `ProcessBehaviourReader` 39, no early return when no point names an item | Equivalent: with no id named every metric finds no item. Only the reads are saved |
+| `ProcessBehaviourReader` 81, the text for an unknown metric | Unreachable: GraphQL and REST can only ask for the six metrics |
+| `OverTimeRefusalSentences` 11, the text for an unknown refusal | Unreachable: the three refusals each have their sentence |
+
+### Backend, survivors in code S4 did not change
+
+63, not chased: `PortfolioMetricsController` 19 and `TeamMetricsController` 22 (the calls that log the asked days and their texts,
+one `Any` to `All` at `TeamMetricsController` 111, and four emptied blocks no test reaches), and `FlowMetricsModule` 22
+(registrations; the tests that build the whole container start a host and were not in the run).
+
+### Mutants Stryker could not compile, broken by hand
+
+| Broken by hand | Test that fails |
+|---|---|
+| The items of the Cycle Time chart are looked up for Throughput only | `ProcessBehaviourReaderTest`, Cycle Time on both levels |
+| The items of the total age chart are looked up for WIP only | `ProcessBehaviourReaderTest`, total age on both levels |
+| The filtered view of a leaf unit's Throughput is not used | `ProcessBehaviourReaderTest`, the filtered view changes the Throughput chart |
+| The chart field always answers none | `ProcessBehaviourAndHistoryOverGraphQlTest` (4) |
+| A leaf unit asked for the size chart gets an empty wrapper instead of none, which answers null beside an error | Nothing did. Now `AMetricALevelDoesNotHaveOverGraphQlTest` |

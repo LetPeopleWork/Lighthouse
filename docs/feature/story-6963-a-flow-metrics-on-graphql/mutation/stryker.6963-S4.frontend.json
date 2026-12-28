@@ -1,0 +1,87 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.6963-S4.mutation.ts"
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "concurrency": 4,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "incremental": true,
+  "disableTypeChecks": false,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "incrementalFile": "reports/mutation/stryker-incremental-6963-S4.json",
+  "mutate": [
+    "src/hooks/metricsApplicability.ts:8-10",
+    "src/hooks/metricsFetchKeys.ts:3-4",
+    "src/modules/flow-metrics/charts/chartUnit.ts:11-14",
+    "src/modules/flow-metrics/charts/loadBalance/useLoadBalanceChart.tsx",
+    "src/modules/flow-metrics/charts/overTime/useChosenRecord.ts",
+    "src/modules/flow-metrics/charts/overTime/usePercentilesOverTimeChart.tsx",
+    "src/modules/flow-metrics/charts/overTime/useProcessBehaviourOverTimeChart.tsx",
+    "src/modules/flow-metrics/charts/overTime/useWithinSleOverTimeChart.tsx",
+    "src/modules/flow-metrics/charts/processBehaviour/ProcessBehaviourChart.tsx",
+    "src/modules/flow-metrics/charts/processBehaviour/useProcessBehaviourChart.tsx",
+    "src/modules/flow-metrics/charts/workInProgress/useTotalAgeOverTimeChart.tsx:8-8",
+    "src/modules/flow-metrics/charts/workInProgress/useTotalAgeOverTimeChart.tsx:14-17",
+    "src/modules/flow-metrics/charts/workInProgress/useTotalAgeOverTimeChart.tsx:25-31",
+    "src/modules/flow-metrics/charts/workInProgress/useTotalAgeOverTimeChart.tsx:34-34",
+    "src/modules/flow-metrics/charts/workInProgress/useTotalAgeOverTimeChart.tsx:45-46",
+    "src/modules/flow-metrics/dashboard/movedWidgets.ts:31-46",
+    "src/modules/flow-metrics/dashboard/movedWidgets.ts:55-55",
+    "src/modules/flow-metrics/dashboard/movedWidgets.ts:91-91",
+    "src/modules/flow-metrics/dashboard/movedWidgets.ts:164-185",
+    "src/modules/flow-metrics/reads/percentilesOverTimeRead.ts",
+    "src/modules/flow-metrics/reads/processBehaviourItemsRead.ts",
+    "src/modules/flow-metrics/reads/processBehaviourOverTimeRead.ts",
+    "src/modules/flow-metrics/reads/processBehaviourRead.ts",
+    "src/modules/flow-metrics/reads/withinSleOverTimeRead.ts",
+    "src/pages/Common/MetricsView/BaseMetricsView.tsx:41-41",
+    "src/pages/Common/MetricsView/PbcOverTimeWidget.tsx:26-30",
+    "src/pages/Common/MetricsView/PbcOverTimeWidget.tsx:133-135",
+    "src/pages/Common/MetricsView/PbcOverTimeWidget.tsx:196-196",
+    "src/pages/Common/MetricsView/PercentilesOverTimeWidget.tsx:23-24",
+    "src/pages/Common/MetricsView/PercentilesOverTimeWidget.tsx:27-30",
+    "src/pages/Common/MetricsView/PercentilesOverTimeWidget.tsx:42-42",
+    "src/pages/Common/MetricsView/PercentilesOverTimeWidget.tsx:83-83",
+    "src/pages/Common/MetricsView/PercentilesOverTimeWidget.tsx:86-88",
+    "src/pages/Common/MetricsView/PercentilesOverTimeWidget.tsx:142-142",
+    "src/pages/Common/MetricsView/WithinSleOverTimeWidget.tsx:13-16",
+    "src/pages/Common/MetricsView/WithinSleOverTimeWidget.tsx:26-29",
+    "src/pages/Common/MetricsView/WithinSleOverTimeWidget.tsx:35-37",
+    "src/pages/Common/MetricsView/WithinSleOverTimeWidget.tsx:47-47",
+    "src/pages/Common/MetricsView/WithinSleOverTimeWidget.tsx:67-67",
+    "src/pages/Common/MetricsView/categoryMetadata.ts:189-190",
+    "src/pages/Common/MetricsView/categoryMetadata.ts:207-208",
+    "src/pages/Common/MetricsView/categoryMetadata.ts:238-238",
+    "src/pages/Common/MetricsView/categoryMetadata.ts:241-241",
+    "src/pages/Common/MetricsView/categoryMetadata.ts:255-260",
+    "src/pages/Common/MetricsView/categoryMetadata.ts:279-279",
+    "src/pages/Common/MetricsView/widgetNodes.tsx:167-167",
+    "src/pages/Common/MetricsView/widgetViewData.ts:28-30"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-6963-S4-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-6963"
+}
