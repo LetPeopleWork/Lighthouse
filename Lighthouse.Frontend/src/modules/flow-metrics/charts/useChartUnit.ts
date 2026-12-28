@@ -4,6 +4,7 @@ import { parseForecastFilterConditions } from "../../../components/Common/Charts
 import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { metricsQueryOptions } from "../../../hooks/useMetricsQuery";
+import { parseRuleSet } from "../../../models/WorkItemRules";
 import {
 	fetchKeyStateOf,
 	type WidgetStatus,
@@ -43,6 +44,11 @@ const readUnit = async (
 		doingStates: settings.doingStates,
 		hasStaleConfig: hasStaleConfigOf(settings),
 		cycleTimeDefinitions: settings.cycleTimeDefinitions,
+		waitStates: settings.waitStates,
+		stateMappings: settings.stateMappings,
+		hasBlockedConfig:
+			(parseRuleSet(settings.blockedRuleSetJson)?.conditions.length ?? 0) > 0,
+		blockedStalenessThresholdDays: settings.blockedStalenessThresholdDays,
 	};
 };
 
@@ -79,6 +85,11 @@ export function useChartUnit(unit: UnitKey): {
 					hasThroughputFilter: query.data.hasThroughputFilter,
 					doingStates: query.data.doingStates,
 					hasStaleConfig: query.data.hasStaleConfig,
+					waitStates: query.data.waitStates,
+					stateMappings: query.data.stateMappings,
+					hasBlockedConfig: query.data.hasBlockedConfig,
+					blockedStalenessThresholdDays:
+						query.data.blockedStalenessThresholdDays,
 					cycleTimeDefinitions: offeredCycleTimes(
 						query.data.cycleTimeDefinitions,
 						licenseStatus?.canUsePremiumFeatures ?? false,

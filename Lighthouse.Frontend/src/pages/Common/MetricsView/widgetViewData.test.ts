@@ -12,7 +12,6 @@ describe("which lists carry the risk column", () => {
 	const LISTS_WHAT_IS_IN_FLIGHT_TODAY = ["sleRisk"];
 
 	const DOES_NOT_LIST_WHAT_IS_IN_FLIGHT_TODAY = [
-		"blockedOverview",
 		"featuresWorkedOnOverview",
 		"workDistribution",
 		"estimationVsCycleTime",
@@ -50,7 +49,6 @@ describe("which lists carry the risk column", () => {
 			title: "Work Items",
 			ownerKind,
 			inProgressItems: [inFlightItem(1, "ZEN-1"), inFlightItem(2, "ZEN-2")],
-			blockedItems: [],
 			featuresInProgress: undefined,
 			cycleTimeData: [],
 			allFeaturesForSizeChart: [],
@@ -68,7 +66,6 @@ describe("which lists carry the risk column", () => {
 				workItem: "Work Item",
 				workItems: "Work Items",
 				features: "Features",
-				blocked: "Blocked",
 				sle: "SLE",
 			},
 			...overrides,
@@ -128,7 +125,6 @@ describe("which lists carry the risk column", () => {
 	);
 
 	const CONTEXT_OF_EVERY_LIST: Record<string, WorkItemsDialogContextId> = {
-		blockedOverview: "blocked",
 		featuresWorkedOnOverview: "inProgress",
 		sleRisk: "inProgress",
 		workDistribution: "workDistribution",
@@ -218,7 +214,6 @@ describe("which lists carry the risk column", () => {
 				workItem: "Task",
 				workItems: "Tasks",
 				features: "Goals",
-				blocked: "Halted",
 				sle: "Promise",
 			},
 		});
@@ -228,7 +223,6 @@ describe("which lists carry the risk column", () => {
 		);
 
 		expect(titles).toEqual({
-			blockedOverview: "Halted Tasks",
 			featuresWorkedOnOverview: "Goals being Worked On",
 			sleRisk: "Zen Items in Progress",
 			workDistribution: "Tasks Distribution",
@@ -241,13 +235,11 @@ describe("which lists carry the risk column", () => {
 	it("each list is fed from its own source", () => {
 		const built = viewDataWith([], "team", {
 			inProgressItems: [aWorkItem(1), aWorkItem(2)],
-			blockedItems: [aWorkItem(4)],
 			featuresInProgress: { items: [aWorkItem(6)], hiddenCount: 0 },
 			cycleTimeData: [aWorkItem(7)],
 		});
 
 		expect(idsOfEvery(built)).toEqual({
-			blockedOverview: [4],
 			featuresWorkedOnOverview: [6],
 			sleRisk: [1, 2],
 			workDistribution: [7, 1, 2],

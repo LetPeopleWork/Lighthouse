@@ -1,11 +1,9 @@
 import { Box, Card, CardContent, Typography } from "@mui/material";
 import { BarChart } from "@mui/x-charts";
 import type React from "react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { BlockedCountSnapshot } from "../../../models/BlockedCountSnapshot";
-import type { IFeature } from "../../../models/Feature";
 import type { IWorkItem } from "../../../models/WorkItem";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import { errorColor } from "../../../utils/theme/colors";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
@@ -13,8 +11,8 @@ import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialo
 
 interface BlockedItemsOverTimeChartProps {
 	snapshots: BlockedCountSnapshot[] | null;
-	metricsService: IMetricsService<IWorkItem | IFeature>;
-	ownerId: number;
+	/** The items blocked on a day, asked for when its bar is clicked. */
+	loadBlockedItems: (day: string) => Promise<IWorkItem[]>;
 	title?: string;
 	ownerKind: WorkItemsDialogOwnerKind;
 }
@@ -32,8 +30,7 @@ const EMPTY_MESSAGE =
  */
 const BlockedItemsOverTimeChart: React.FC<BlockedItemsOverTimeChartProps> = ({
 	snapshots,
-	metricsService,
-	ownerId,
+	loadBlockedItems,
 	title = "Blocked Items Over Time",
 	ownerKind,
 }) => {
@@ -41,6 +38,8 @@ const BlockedItemsOverTimeChart: React.FC<BlockedItemsOverTimeChartProps> = ({
 	const [dialogItems, setDialogItems] = useState<IWorkItem[]>([]);
 	const [dialogDate, setDialogDate] = useState("");
 	const [dialogNote, setDialogNote] = useState("");
+
+	const latestClick = useRef(0);
 
 	if (!snapshots || snapshots.length === 0) {
 		return (
@@ -78,7 +77,10 @@ const BlockedItemsOverTimeChart: React.FC<BlockedItemsOverTimeChartProps> = ({
 		date: string,
 		recordedCount: number,
 	): Promise<void> => {
-		const items = await metricsService.getBlockedItemsAtDate(ownerId, date);
+		const click = ++latestClick.current;
+		const items = await loadBlockedItems(date);
+		// An answer for a bar clicked before must not fill the list of this one.
+		if (click !== latestClick.current) return;
 		setDialogItems(items);
 		setDialogDate(date);
 		setDialogNote(buildCaptureGapNote(items.length, recordedCount));

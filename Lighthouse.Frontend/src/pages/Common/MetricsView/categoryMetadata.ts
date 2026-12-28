@@ -213,13 +213,10 @@ const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 	// risk column.
 	wipOverview: ["sleRisk"],
 	sleRisk: ["inProgressItems", "sleRisk"],
-	// trend: computeBlockedTrend(blockedCountHistory)
-	blockedOverview: ["blockedItems", "blockedCountHistory"],
 	staleOverview: [],
 	// body + view-data come from the featuresInProgress prop, not from useMetricsData
 	featuresWorkedOnOverview: ["featuresWorkedOnInfo"],
 	totalWorkItemAge: [],
-	flowEfficiency: ["flowEfficiency"],
 	predictabilityScore: [],
 	percentiles: [],
 	withinSle: [],
@@ -239,13 +236,6 @@ const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 	arrivals: [],
 	stacked: [],
 	loadBalanceMatrix: [],
-	stateTimeCumulative: [
-		"cumulativeStateTime",
-		"cumulativeStateTimeSelection",
-		"cumulativeStateTimeScope",
-	],
-	// footer is the max blocked age, read off the blocked items
-	blockedCountHistory: ["blockedCountHistory", "blockedItems"],
 
 	// --- predictability --------------------------------------------------------------------
 	predictabilityScoreDetails: [],

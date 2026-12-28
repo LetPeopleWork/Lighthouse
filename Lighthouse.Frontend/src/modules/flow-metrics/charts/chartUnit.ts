@@ -1,5 +1,6 @@
 import type { WorkItemsDialogOwnerKind } from "../../../components/Common/WorkItemsDialog/workItemsDialogContexts";
 import { metricsOwnerKeyOf } from "../../../hooks/metricsOwnerKey";
+import type { IStateMapping } from "../../../models/Common/StateMapping";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { INamedCycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
@@ -18,6 +19,12 @@ export type ChartUnitSettings = {
 	readonly hasThroughputFilter: boolean;
 	/** The columns in which the unit's items are being worked on. */
 	readonly doingStates?: readonly string[];
+	/** The columns in which the unit's items are waiting. */
+	readonly waitStates?: readonly string[];
+	readonly stateMappings?: IStateMapping[];
+	/** Whether the unit says what makes an item blocked. */
+	readonly hasBlockedConfig?: boolean;
+	readonly blockedStalenessThresholdDays?: number;
 	/** Whether the unit says when an item counts as stale. */
 	readonly hasStaleConfig?: boolean;
 	/** The Cycle Times of the unit's own that a reader may choose. */

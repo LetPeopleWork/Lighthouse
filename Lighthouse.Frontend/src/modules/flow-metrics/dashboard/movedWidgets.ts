@@ -16,6 +16,12 @@ import {
 	arrivalsChartReads,
 	useArrivalsChart,
 } from "../charts/arrivals/useArrivalsChart";
+import {
+	blockedOverTimeChartReads,
+	blockedTileReads,
+	useBlockedOverTimeChart,
+	useBlockedTile,
+} from "../charts/blocked/useBlockedCharts";
 import { type ChartUnit, ownerKindOf } from "../charts/chartUnit";
 import { useCycleTimeScatterplotWithChoices } from "../charts/cycleTimes/CycleTimeScatterplot";
 import {
@@ -28,6 +34,10 @@ import {
 	useWithinSleTile,
 	withinSleTileReads,
 } from "../charts/cycleTimes/useWithinSleTile";
+import {
+	flowEfficiencyTileReads,
+	useFlowEfficiencyTile,
+} from "../charts/flowEfficiency/useFlowEfficiencyTile";
 import {
 	loadBalanceChartReads,
 	useLoadBalanceChart,
@@ -56,6 +66,10 @@ import { processBehaviourWidgets } from "../charts/processBehaviour/useProcessBe
 import type { ChartView } from "../charts/standAloneChart";
 import { useThroughputWithFilter } from "../charts/throughput/ThroughputChart";
 import { throughputChartReads } from "../charts/throughput/useThroughputChart";
+import {
+	timePerStateChartReads,
+	useTimePerStateChart,
+} from "../charts/timePerState/useTimePerStateChart";
 import {
 	totalArrivalsTileReads,
 	useTotalArrivalsTile,
@@ -170,6 +184,22 @@ export const movedWidgets = {
 	loadBalanceMatrix: {
 		useChart: useLoadBalanceChart,
 		reads: () => loadBalanceChartReads,
+	},
+	blockedOverview: {
+		useChart: useBlockedTile,
+		reads: () => blockedTileReads,
+	},
+	blockedCountHistory: {
+		useChart: useBlockedOverTimeChart,
+		reads: () => blockedOverTimeChartReads,
+	},
+	stateTimeCumulative: {
+		useChart: useTimePerStateChart,
+		reads: () => timePerStateChartReads,
+	},
+	flowEfficiency: {
+		useChart: useFlowEfficiencyTile,
+		reads: () => flowEfficiencyTileReads,
 	},
 	percentilesOverTime: {
 		useChart: usePercentilesOverTimeWithSelection,

@@ -52,40 +52,19 @@ export function isTeamOwnedMetricsService(service: object): boolean {
 // which owners can ask it.
 export function applicabilityFor(
 	service: object,
-	choices: CumulativeStateTimeChoicesMade,
 ): Record<MetricsFetchKey, boolean> {
 	const isPortfolioShaped = isProjectMetricsService(service);
 	const hasFeatureSizes = providesFeatureSize(service);
 	return {
 		throughput: true,
 		inProgressItems: true,
-		blockedItems: true,
 		wipOverTime: true,
 		cycleTimeData: true,
-		cumulativeStateTime: true,
-		flowEfficiency: true,
 		estimationVsCycleTime: true,
-		blockedCountHistory: true,
 		sleRisk: providesSleRisk(service),
 		featureSizeData: hasFeatureSizes,
 		featureSizeEstimation: isPortfolioShaped,
 		featureSizePercentilesInfo: hasFeatureSizes,
 		featuresWorkedOnInfo: isTeamMetricsService(service),
-		cumulativeStateTimeSelection: choices.selection,
-		cumulativeStateTimeScope: choices.scope,
 	};
 }
-
-// Narrowing Cumulative Time per State counts again a chart its totals have already drawn, so only
-// the totals say whether there is a chart on screen. Its controls then stay put while the narrowed
-// count is on its way.
-export const narrowsAChartAlreadyDrawn: ReadonlySet<string> =
-	new Set<MetricsFetchKey>([
-		"cumulativeStateTimeSelection",
-		"cumulativeStateTimeScope",
-	]);
-
-export type CumulativeStateTimeChoicesMade = {
-	readonly selection: boolean;
-	readonly scope: boolean;
-};

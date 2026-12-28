@@ -1,6 +1,5 @@
 import { Grid } from "@mui/material";
 import { useContext, useMemo } from "react";
-import WorkItemsDialog from "../../../components/Common/WorkItemsDialog/WorkItemsDialog";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import type { IStateMapping } from "../../../models/Common/StateMapping";
 import type { IFeature } from "../../../models/Feature";
@@ -19,12 +18,10 @@ import {
 	useMetricsData,
 } from "../../../modules/flow-metrics";
 import { useScopeChoice } from "../../../modules/flow-metrics/charts/timePerState/useCumulativeStateTimeChoices";
-import { useTimePerStateChoices } from "../../../modules/flow-metrics/charts/timePerState/useTimePerStateChoices";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { sleRiskAtRiskSummary } from "../../../utils/charts/sleRisk";
 import { formatLocalDate } from "../../../utils/date/localDate";
-import { computeBlockedTrend } from "./blockedTrend";
 import {
 	getFetchKeysForCategories,
 	getWidgetsForCategory,
@@ -49,7 +46,7 @@ import { useDateRange } from "./useDateRange";
 import { useRagTerms } from "./useRagTerms";
 import { useShowTips } from "./useShowTips";
 import WidgetShell from "./WidgetShell";
-import { buildWidgetFooters, computeMaxBlockedAgeDays } from "./widgetFooters";
+import { buildWidgetFooters } from "./widgetFooters";
 import { getWidgetInfo, type WidgetInfoOwner } from "./widgetInfoMetadata";
 import { buildWidgetNodes } from "./widgetNodes";
 import { type WidgetStatus, widgetStatusFor } from "./widgetStatus";
@@ -144,33 +141,6 @@ export const BaseMetricsView = <
 	);
 
 	const {
-		selectedItemIds,
-		setSelectedItemIds: handleCumulativeStateTimeSelectionChange,
-		scopeDefinitionId: cumulativeScopeDefinitionId,
-		chooseScope: handleCumulativeScopeChange,
-		picker: {
-			candidates: cumulativeCandidates,
-			candidatesLoaded: cumulativeCandidatesLoaded,
-			onPickerOpen: handleCumulativeStateTimePickerOpen,
-		},
-		drillDown: {
-			drillDownState,
-			drillDownOpen,
-			onBarClick: handleCumulativeStateTimeBarClick,
-			onClose: closeDrillDown,
-			drillDownStatus,
-			drillDownWorkItems,
-			drillDownDaysColumn,
-		},
-	} = useTimePerStateChoices({
-		metricsService,
-		ownerType,
-		entity,
-		startDate,
-		endDate,
-		selectedQuestion,
-	});
-	const {
 		scopeDefinitionId: percentilesDefinitionId,
 		chooseScope: choosePercentilesOf,
 	} = useScopeChoice(selectedQuestion);
@@ -179,7 +149,6 @@ export const BaseMetricsView = <
 		throughputData,
 		wipOverTimeData,
 		inProgressItems,
-		blockedItems,
 		cycleTimeData,
 		sleRiskValues,
 		sizePercentileValues,
@@ -190,11 +159,6 @@ export const BaseMetricsView = <
 		serviceLevelExpectation,
 		featureSizePercentilesInfo,
 		featuresWorkedOnInfo,
-		cumulativeStateTime,
-		cumulativeStateTimeForSelection,
-		cumulativeStateTimeForScope,
-		flowEfficiencyInfo,
-		blockedCountHistory,
 		fetchStates,
 	} = useMetricsData(
 		entity,
@@ -203,10 +167,6 @@ export const BaseMetricsView = <
 		startDate,
 		endDate,
 		activeFetchKeys,
-		{
-			itemIds: selectedItemIds,
-			scopeDefinitionId: cumulativeScopeDefinitionId,
-		},
 	);
 
 	const namedCycleTimeDefinitions = offeredCycleTimes(
@@ -236,7 +196,6 @@ export const BaseMetricsView = <
 	const sizedBy = useContext(ItemSizeWord);
 	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
 	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
-	const blockedTerm = getTerm(TERMINOLOGY_KEYS.BLOCKED);
 
 	const { showTips, toggleShowTips } = useShowTips(ownerType, entity.id);
 
@@ -271,6 +230,10 @@ export const BaseMetricsView = <
 			blockedStalenessThresholdDays,
 		}),
 		cycleTimeDefinitions: namedCycleTimeDefinitions,
+		waitStates,
+		stateMappings,
+		hasBlockedConfig,
+		blockedStalenessThresholdDays,
 	});
 
 	// The Team's own number, the same for every reader.
@@ -287,11 +250,8 @@ export const BaseMetricsView = <
 			: hiddenFeaturesForSizeChart;
 
 	const widgetNodes = buildWidgetNodes({
-		entity,
 		ownerType,
 		inProgressItems,
-		blockedItems,
-		blockedTerm,
 		featuresWorkedOnTotal,
 		featureWip,
 		featuresTerm,
@@ -303,35 +263,11 @@ export const BaseMetricsView = <
 		featureSizeEstimationData,
 		estimationVsCycleTimeData,
 		workItemLookup,
-		metricsService,
 		featureSizePercentilesInfo,
-		displayedCumulativeStateTime:
-			cumulativeStateTimeForScope ??
-			cumulativeStateTimeForSelection ??
-			cumulativeStateTime,
-		cumulativeScopeDefinitionId,
-		onCumulativeScopeChange: handleCumulativeScopeChange,
-		cumulativeStateTimeCandidates: cumulativeCandidates,
-		cumulativeStateTimeCandidatesLoaded: cumulativeCandidatesLoaded,
-		cumulativeStateTimeSelectedItemIds: selectedItemIds,
-		onCumulativeStateTimeSelectionChange:
-			handleCumulativeStateTimeSelectionChange,
-		onCumulativeStateTimePickerOpen: handleCumulativeStateTimePickerOpen,
-		onCumulativeStateTimeBarClick: (stateName) => {
-			handleCumulativeStateTimeBarClick(stateName);
-		},
-		waitStates,
-		stateMappings,
-		blockedCountHistory,
-		flowEfficiencyInfo,
 		sleRiskAtRisk,
 	});
 
 	const widgetFooters = buildWidgetFooters({
-		blockedCount: blockedItems.length,
-		maxBlockedAgeDays: computeMaxBlockedAgeDays(blockedItems, Date.now()),
-		blockedStalenessThresholdDays: blockedStalenessThresholdDays ?? 0,
-		hasBlockedConfig,
 		terms: ragTerms,
 		featuresWorkedOnTotal,
 		featureWip,
@@ -364,15 +300,12 @@ export const BaseMetricsView = <
 				cycleTime: dp.cycleTime,
 			}),
 		),
-		cumulativeStateTime,
-		flowEfficiencyInfo,
 	});
 
 	const widgetViewData = buildViewData({
 		title,
 		ownerKind: ownerType,
 		inProgressItems,
-		blockedItems,
 		featuresInProgress,
 		cycleTimeData,
 		allFeaturesForSizeChart,
@@ -385,7 +318,6 @@ export const BaseMetricsView = <
 			workItem: ragTerms.workItem,
 			workItems: ragTerms.workItems,
 			features: ragTerms.features,
-			blocked: ragTerms.blocked,
 			sle: ragTerms.sle,
 		},
 	});
@@ -395,11 +327,6 @@ export const BaseMetricsView = <
 			? FeatureSizePercentilesWidget.getTrendPayload(featureSizePercentilesInfo)
 					.trendPayload
 			: undefined,
-		blockedOverview: computeBlockedTrend(
-			blockedCountHistory,
-			startDate,
-			endDate,
-		),
 		featuresWorkedOnOverview: featuresWorkedOnInfo?.comparison,
 	};
 
@@ -506,17 +433,6 @@ export const BaseMetricsView = <
 			>
 				<Dashboard items={dashboardItems} />
 			</KeptReads>
-
-			<WorkItemsDialog
-				open={drillDownOpen}
-				title={`${getTerm(TERMINOLOGY_KEYS.WORK_ITEMS)} contributing to ${drillDownState ?? ""}`}
-				items={drillDownWorkItems}
-				context="cumulativeStateTime"
-				ownerKind={ownerType}
-				status={drillDownStatus}
-				daysContributedColumn={drillDownDaysColumn}
-				onClose={closeDrillDown}
-			/>
 		</Grid>
 	);
 };

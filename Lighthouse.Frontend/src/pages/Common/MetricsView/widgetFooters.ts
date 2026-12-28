@@ -1,17 +1,11 @@
-import type { ICumulativeStateTimeResponse } from "../../../models/Metrics/CumulativeStateTime";
 import type { IFlowEfficiencyInfo } from "../../../models/Metrics/FlowEfficiencyInfo";
 import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { IWorkItem } from "../../../models/WorkItem";
-import { computeBlockedMaxAgeRag } from "./blockedMaxAgeRag";
 import {
-	computeBlockedOverviewRag,
 	computeFeaturesWorkedOnRag,
 	computeFlowEfficiencyRag,
 } from "./ragRulesOverview";
-import {
-	computeCumulativeStateTimeRag,
-	computeSleRiskRag,
-} from "./ragRulesTimeAndAge";
+import { computeSleRiskRag } from "./ragRulesTimeAndAge";
 import {
 	computeEstimationVsCycleTimeRag,
 	computeFeatureSizeRag,
@@ -49,10 +43,6 @@ export function computeMaxBlockedAgeDays(
 }
 
 type RagInputs = {
-	readonly blockedCount: number;
-	readonly maxBlockedAgeDays: number | null;
-	readonly blockedStalenessThresholdDays: number;
-	readonly hasBlockedConfig: boolean;
 	readonly featuresWorkedOnTotal: number | undefined;
 	readonly featureWip: number | undefined;
 	readonly sle: IPercentileValue | null;
@@ -69,15 +59,13 @@ type RagInputs = {
 		estimate: number;
 		cycleTime: number;
 	}>;
-	readonly cumulativeStateTime: ICumulativeStateTimeResponse | null;
-	readonly flowEfficiencyInfo: IFlowEfficiencyInfo | null;
 	readonly terms: RagTerms;
 };
 
 // A status is only honest once wait states are configured AND there is work in scope; in the two
 // degraded states the widget shows an explanatory body instead, and emitting a footer here would
 // paint a misleading colour on top of it.
-function computeFlowEfficiencyFooter(
+export function computeFlowEfficiencyFooter(
 	info: IFlowEfficiencyInfo | null,
 	terms: RagTerms,
 ): RagFooter | undefined {
@@ -108,20 +96,10 @@ export function buildWidgetFooters(
 	inputs: RagInputs,
 ): Record<string, RagFooter | undefined> {
 	return {
-		blockedOverview: computeBlockedOverviewRag(
-			inputs.blockedCount,
-			inputs.hasBlockedConfig,
-			inputs.terms,
-		),
 		sleRisk: computeSleRiskRag(
 			inputs.atRiskCount,
 			inputs.currentWip,
 			inputs.sle,
-			inputs.terms,
-		),
-		blockedCountHistory: computeBlockedMaxAgeRag(
-			inputs.maxBlockedAgeDays,
-			inputs.blockedStalenessThresholdDays,
 			inputs.terms,
 		),
 		featuresWorkedOnOverview:
@@ -152,14 +130,6 @@ export function buildWidgetFooters(
 		featureSizePercentiles: computeFeatureSizeRag(
 			inputs.sizePercentileValues,
 			inputs.featureSizes,
-			inputs.terms,
-		),
-		stateTimeCumulative: computeCumulativeStateTimeRag(
-			inputs.cumulativeStateTime?.states ?? [],
-			inputs.terms,
-		),
-		flowEfficiency: computeFlowEfficiencyFooter(
-			inputs.flowEfficiencyInfo,
 			inputs.terms,
 		),
 	};

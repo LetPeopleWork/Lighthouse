@@ -8,6 +8,7 @@ import {
 import type { IFeature } from "../../../models/Feature";
 import type { IWorkItem } from "../../../models/WorkItem";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
+import { actAndSettle } from "../../../tests/actAndSettle";
 import { errorColor } from "../../../utils/theme/colors";
 import BlockedItemsOverTimeChart from "./BlockedItemsOverTimeChart";
 
@@ -95,6 +96,11 @@ const createMockMetricsService = (
 const workItem = (id: number, name: string): IWorkItem =>
 	({ id, name, referenceId: `WI-${id}` }) as unknown as IWorkItem;
 
+const loaderOf =
+	(service: ReturnType<typeof createMockMetricsService>, ownerId: number) =>
+	(day: string) =>
+		service.getBlockedItemsAtDate(ownerId, day);
+
 describe("BlockedItemsOverTimeChart", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -111,8 +117,7 @@ describe("BlockedItemsOverTimeChart", () => {
 			<BlockedItemsOverTimeChart
 				ownerKind="team"
 				snapshots={snapshots}
-				metricsService={createMockMetricsService()}
-				ownerId={1}
+				loadBlockedItems={loaderOf(createMockMetricsService(), 1)}
 			/>,
 		);
 
@@ -127,8 +132,7 @@ describe("BlockedItemsOverTimeChart", () => {
 			<BlockedItemsOverTimeChart
 				ownerKind="team"
 				snapshots={[]}
-				metricsService={createMockMetricsService()}
-				ownerId={1}
+				loadBlockedItems={loaderOf(createMockMetricsService(), 1)}
 			/>,
 		);
 
@@ -141,8 +145,7 @@ describe("BlockedItemsOverTimeChart", () => {
 			<BlockedItemsOverTimeChart
 				ownerKind="team"
 				snapshots={null}
-				metricsService={createMockMetricsService()}
-				ownerId={1}
+				loadBlockedItems={loaderOf(createMockMetricsService(), 1)}
 			/>,
 		);
 
@@ -188,8 +191,7 @@ describe("BlockedItemsOverTimeChart", () => {
 			<BlockedItemsOverTimeChart
 				ownerKind="team"
 				snapshots={snapshots}
-				metricsService={createMockMetricsService()}
-				ownerId={1}
+				loadBlockedItems={loaderOf(createMockMetricsService(), 1)}
 			/>,
 		);
 
@@ -205,8 +207,7 @@ describe("BlockedItemsOverTimeChart", () => {
 			<BlockedItemsOverTimeChart
 				ownerKind="team"
 				snapshots={differentSnapshots}
-				metricsService={createMockMetricsService()}
-				ownerId={1}
+				loadBlockedItems={loaderOf(createMockMetricsService(), 1)}
 			/>,
 		);
 
@@ -222,8 +223,7 @@ describe("BlockedItemsOverTimeChart", () => {
 			<BlockedItemsOverTimeChart
 				ownerKind="team"
 				snapshots={snapshots}
-				metricsService={createMockMetricsService()}
-				ownerId={1}
+				loadBlockedItems={loaderOf(createMockMetricsService(), 1)}
 			/>,
 		);
 
@@ -245,8 +245,7 @@ describe("BlockedItemsOverTimeChart", () => {
 			<BlockedItemsOverTimeChart
 				ownerKind="team"
 				snapshots={snapshots}
-				metricsService={service}
-				ownerId={7}
+				loadBlockedItems={loaderOf(service, 7)}
 			/>,
 		);
 
@@ -278,8 +277,7 @@ describe("BlockedItemsOverTimeChart", () => {
 			<BlockedItemsOverTimeChart
 				ownerKind="team"
 				snapshots={snapshots}
-				metricsService={service}
-				ownerId={3}
+				loadBlockedItems={loaderOf(service, 3)}
 			/>,
 		);
 
@@ -307,8 +305,7 @@ describe("BlockedItemsOverTimeChart", () => {
 			<BlockedItemsOverTimeChart
 				ownerKind="team"
 				snapshots={snapshots}
-				metricsService={service}
-				ownerId={42}
+				loadBlockedItems={loaderOf(service, 42)}
 			/>,
 		);
 
@@ -337,8 +334,7 @@ describe("BlockedItemsOverTimeChart", () => {
 			<BlockedItemsOverTimeChart
 				ownerKind="team"
 				snapshots={snapshots}
-				metricsService={service}
-				ownerId={1}
+				loadBlockedItems={loaderOf(service, 1)}
 			/>,
 		);
 
@@ -366,8 +362,7 @@ describe("BlockedItemsOverTimeChart", () => {
 			<BlockedItemsOverTimeChart
 				ownerKind="team"
 				snapshots={snapshots}
-				metricsService={service}
-				ownerId={1}
+				loadBlockedItems={loaderOf(service, 1)}
 			/>,
 		);
 
@@ -395,8 +390,7 @@ describe("BlockedItemsOverTimeChart", () => {
 			<BlockedItemsOverTimeChart
 				ownerKind="team"
 				snapshots={snapshots}
-				metricsService={service}
-				ownerId={1}
+				loadBlockedItems={loaderOf(service, 1)}
 			/>,
 		);
 
@@ -419,8 +413,7 @@ describe("BlockedItemsOverTimeChart", () => {
 			<BlockedItemsOverTimeChart
 				ownerKind="team"
 				snapshots={[{ recordedAt: "2026-06-01", blockedCount: 3 }]}
-				metricsService={service}
-				ownerId={1}
+				loadBlockedItems={loaderOf(service, 1)}
 			/>,
 		);
 
@@ -438,5 +431,35 @@ describe("BlockedItemsOverTimeChart", () => {
 
 		expect(service.getBlockedItemsAtDate).not.toHaveBeenCalled();
 		expect(screen.queryByTestId("work-items-dialog")).not.toBeInTheDocument();
+	});
+
+	it("never fills the list of one bar with the late items of the bar clicked before", async () => {
+		const answers = new Map<string, (items: IWorkItem[]) => void>();
+		render(
+			<BlockedItemsOverTimeChart
+				ownerKind="team"
+				snapshots={[
+					{ recordedAt: "2026-06-01", blockedCount: 1 },
+					{ recordedAt: "2026-06-02", blockedCount: 1 },
+				]}
+				loadBlockedItems={(day) =>
+					new Promise((resolve) => answers.set(day, resolve))
+				}
+			/>,
+		);
+
+		fireEvent.click(screen.getByTestId("bar-0"));
+		fireEvent.click(screen.getByTestId("bar-1"));
+		await actAndSettle(() =>
+			answers.get("2026-06-02")?.([workItem(2, "Of the second bar")]),
+		);
+		await actAndSettle(() =>
+			answers.get("2026-06-01")?.([workItem(1, "Too late")]),
+		);
+
+		expect(screen.getByTestId("dialog-title")).toHaveTextContent("2026-06-02");
+		expect(screen.getByTestId("dialog-row")).toHaveTextContent(
+			"Of the second bar",
+		);
 	});
 });

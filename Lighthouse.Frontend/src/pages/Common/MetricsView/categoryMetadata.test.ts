@@ -413,7 +413,6 @@ describe("categoryMetadata", () => {
 			const keys = getFetchKeysForCategories(["flow-overview"], "team");
 			const forbidden: MetricsFetchKey[] = [
 				"wipOverTime",
-				"cumulativeStateTime",
 				"estimationVsCycleTime",
 				"featureSizeEstimation",
 			];
@@ -429,24 +428,11 @@ describe("categoryMetadata", () => {
 			const keys = getFetchKeysForCategories(["flow-overview"], "team");
 			const required: MetricsFetchKey[] = [
 				"inProgressItems",
-				"blockedItems",
-				"blockedCountHistory",
 				"featuresWorkedOnInfo",
-
-				"flowEfficiency",
 			];
 			for (const key of required) {
 				expect(keys.has(key), `flow-overview needs ${key}`).toBe(true);
 			}
-		});
-
-		it("unions the requirements of every category it is given", () => {
-			const union = getFetchKeysForCategories(
-				["flow-overview", "flow-metrics"],
-				"team",
-			);
-			expect(union.has("blockedItems")).toBe(true);
-			expect(union.has("cumulativeStateTime")).toBe(true);
 		});
 
 		it("leaves no fetch key unreachable — nothing is fetched that no widget consumes", () => {
@@ -464,18 +450,6 @@ describe("categoryMetadata", () => {
 					`${key} is declared but no widget in any category requires it`,
 				).toBe(true);
 			}
-		});
-
-		it("asks for Cumulative Time per State narrowed to chosen Work Items or a chosen stretch on keys of their own", () => {
-			const narrowings: MetricsFetchKey[] = [
-				"cumulativeStateTimeSelection",
-				"cumulativeStateTimeScope",
-			];
-			expect(getMetricsFetchKeys()).toEqual(expect.arrayContaining(narrowings));
-			expect(getFetchRequirementsForWidget("stateTimeCumulative")).toEqual([
-				"cumulativeStateTime",
-				...narrowings,
-			]);
 		});
 
 		// A Feature's size process behaviour chart and its size estimate are configured on a

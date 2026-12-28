@@ -6,19 +6,13 @@
 export const metricsFetchKeys = [
 	"throughput",
 	"inProgressItems",
-	"blockedItems",
 	"wipOverTime",
 	"cycleTimeData",
 	"sleRisk",
-	"cumulativeStateTime",
-	"cumulativeStateTimeSelection",
-	"cumulativeStateTimeScope",
-	"flowEfficiency",
 	"featureSizeData",
 	"featureSizeEstimation",
 	"featureSizePercentilesInfo",
 	"estimationVsCycleTime",
-	"blockedCountHistory",
 	"featuresWorkedOnInfo",
 ] as const;
 

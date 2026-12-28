@@ -2,11 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import {
 	applicabilityFor,
 	isTeamOwnedMetricsService,
-	narrowsAChartAlreadyDrawn,
 } from "../../../hooks/metricsApplicability";
 import type { MetricsFetchKey } from "../../../hooks/metricsFetchKeys";
 import {
-	type AsOfRequest,
 	type MetricsOwnerRequest,
 	metricsOwnerKeyOf,
 	type OwnerType,
@@ -18,13 +16,10 @@ import {
 	type QueryProgress,
 	useMetricsQuery,
 } from "../../../hooks/useMetricsQuery";
-import type { BlockedCountSnapshot } from "../../../models/BlockedCountSnapshot";
 import type { IFeature } from "../../../models/Feature";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
-import type { ICumulativeStateTimeResponse } from "../../../models/Metrics/CumulativeStateTime";
 import type { IEstimationVsCycleTimeResponse } from "../../../models/Metrics/EstimationVsCycleTimeData";
 import type { IFeatureSizeEstimationResponse } from "../../../models/Metrics/FeatureSizeEstimationData";
-import type { IFlowEfficiencyInfo } from "../../../models/Metrics/FlowEfficiencyInfo";
 import type {
 	IFeatureSizePercentilesInfo,
 	IFeaturesWorkedOnInfo,
@@ -33,7 +28,6 @@ import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import type { ISleRisk } from "../../../models/Metrics/SleRisk";
 import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
 import { getMetricsFetchKeys } from "../../../pages/Common/MetricsView/categoryMetadata";
 import {
@@ -46,7 +40,6 @@ import type {
 	IProjectMetricsService,
 	ITeamMetricsService,
 } from "../../../services/Api/MetricsService";
-import { useTerminology } from "../../../services/TerminologyContext";
 import { formatLocalDate } from "../../../utils/date/localDate";
 import { closedItemsRead } from "../reads/closedItemsRead";
 import { itemsInProgressRead } from "../reads/itemsInProgressRead";
@@ -68,18 +61,14 @@ export interface MetricsData {
 	throughputData: RunChartData | null;
 	wipOverTimeData: RunChartData | null;
 	inProgressItems: IWorkItem[];
-	blockedItems: IWorkItem[];
 	cycleTimeData: IWorkItem[];
 	/**
 	 * Empty for a portfolio and for a team that published no target — the two cases the risk column
 	 * is meant to be absent in, which is why they are not told apart here.
 	 */
 	sleRiskValues: ISleRisk[];
-	cumulativeStateTime: ICumulativeStateTimeResponse | null;
 	/** Cumulative Time per State counted for the chosen Work Items only; null while none are chosen. */
-	cumulativeStateTimeForSelection: ICumulativeStateTimeResponse | null;
 	/** Cumulative Time per State counted for the chosen stretch only; null while none is chosen. */
-	cumulativeStateTimeForScope: ICumulativeStateTimeResponse | null;
 	sizePercentileValues: IPercentileValue[];
 	allFeaturesForSizeChart: IFeature[];
 	/** How many more there are that the reader may not open; counted for the same dates as the Features above. */
@@ -90,23 +79,11 @@ export interface MetricsData {
 	featureSizeTarget: IPercentileValue | null;
 	featureSizePercentilesInfo: IFeatureSizePercentilesInfo | null;
 	featuresWorkedOnInfo: IFeaturesWorkedOnInfo | null;
-	flowEfficiencyInfo: IFlowEfficiencyInfo | null;
-	blockedCountHistory: BlockedCountSnapshot[] | null;
 	/** How far each request for the selected window has got, by the fetch key that asks for it. */
 	fetchStates: FetchKeyStates;
 }
 
 /** How the reader narrowed Cumulative Time per State: to some Work Items, or to one stretch. */
-export type CumulativeStateTimeChoices = {
-	readonly itemIds: readonly number[];
-	readonly scopeDefinitionId: number | null;
-};
-
-const noCumulativeStateTimeChoices: CumulativeStateTimeChoices = {
-	itemIds: [],
-	scopeDefinitionId: null,
-};
-
 export function useMetricsData<
 	T extends IWorkItem | IFeature,
 	E extends IFeatureOwner,
@@ -117,25 +94,14 @@ export function useMetricsData<
 	startDate: Date,
 	endDate: Date,
 	activeFetchKeys: ReadonlySet<MetricsFetchKey> = allMetricsFetchKeys,
-	cumulativeStateTimeChoices: CumulativeStateTimeChoices = noCumulativeStateTimeChoices,
 ): MetricsData {
-	const { getTerm } = useTerminology();
-	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
-	const cycleTimeTerm = getTerm(TERMINOLOGY_KEYS.CYCLE_TIME);
-
 	const [serviceLevelExpectation, setServiceLevelExpectation] =
 		useState<IPercentileValue | null>(null);
 	const [featureSizeTarget, setFeatureSizeTarget] =
 		useState<IPercentileValue | null>(null);
-	const selectionChosen = cumulativeStateTimeChoices.itemIds.length > 0;
-	const scopeChosen = cumulativeStateTimeChoices.scopeDefinitionId !== null;
 	const applicable = useMemo(
-		() =>
-			applicabilityFor(metricsService, {
-				selection: selectionChosen,
-				scope: scopeChosen,
-			}),
-		[metricsService, selectionChosen, scopeChosen],
+		() => applicabilityFor(metricsService),
+		[metricsService],
 	);
 	const isAsked = (key: MetricsFetchKey) =>
 		activeFetchKeys.has(key) && applicable[key];
@@ -157,7 +123,6 @@ export function useMetricsData<
 		number: owner.ownerId,
 		updatedAt: owner.ownerUpdatedAt,
 	};
-	const asOfEnd: AsOfRequest = { ...owner, asOf: selectedWindow.to };
 
 	const throughput = useMetricRead(
 		throughputRead,
@@ -173,18 +138,6 @@ export function useMetricsData<
 		isAsked("inProgressItems"),
 	);
 
-	// The blocked overview spans BOTH open state categories (To Do + In Progress) — an item can be
-	// stuck in To Do because it is blocked — so it is sourced from the blocked-eligible endpoint,
-	// not filtered out of the WIP (in-progress-only) set.
-	const blockedItems = useMetricsQuery(
-		"getBlockedItemsAtDate",
-		asOfEnd,
-		({ ownerId, asOf }) =>
-			metricsService.getBlockedItemsAtDate(ownerId, dayOf(asOf)),
-		isAsked("blockedItems"),
-		`Error getting blocked ${workItemsTerm}:`,
-	);
-
 	const wipOverTime = useMetricRead(
 		workInProgressRead,
 		unit,
@@ -192,32 +145,11 @@ export function useMetricsData<
 		isAsked("wipOverTime"),
 	);
 
-	const cycleTimeFailure = `Error fetching ${cycleTimeTerm} data:`;
-
 	const cycleTimeData = useMetricRead(
 		closedItemsRead(),
 		unit,
 		selectedWindow,
 		isAsked("cycleTimeData"),
-	);
-
-	const flowEfficiency = useMetricsQuery(
-		"getFlowEfficiencyInfo",
-		selectedWindow,
-		({ ownerType: askedFor, ownerId, from, to }) =>
-			askedFor === "team"
-				? metricsService.getFlowEfficiencyInfoForTeam(
-						ownerId,
-						dayOf(from),
-						dayOf(to),
-					)
-				: metricsService.getFlowEfficiencyInfoForPortfolio(
-						ownerId,
-						dayOf(from),
-						dayOf(to),
-					),
-		isAsked("flowEfficiency"),
-		cycleTimeFailure,
 	);
 
 	// No dates in this request. The risk is a claim about today over the team's own configured
@@ -229,70 +161,6 @@ export function useMetricsData<
 			(metricsService as unknown as ITeamMetricsService).getSleRisk(ownerId),
 		isAsked("sleRisk"),
 		"Error fetching SLE risk:",
-	);
-
-	const cumulativeStateTime = useMetricsQuery(
-		"getCumulativeStateTime",
-		selectedWindow,
-		({ ownerId, from, to }) =>
-			metricsService.getCumulativeStateTimeForTeam(
-				ownerId,
-				dayOf(from),
-				dayOf(to),
-			),
-		isAsked("cumulativeStateTime"),
-		"Error fetching cumulative state time:",
-	);
-
-	const cumulativeStateTimeSelection = useMetricsQuery(
-		"getCumulativeStateTimeForItems",
-		{ ...selectedWindow, itemIds: cumulativeStateTimeChoices.itemIds },
-		({ ownerId, from, to, itemIds }) =>
-			metricsService.getCumulativeStateTimeForTeam(
-				ownerId,
-				dayOf(from),
-				dayOf(to),
-				[...itemIds],
-			),
-		isAsked("cumulativeStateTimeSelection"),
-		"Error fetching cumulative state time for the chosen work items:",
-	);
-
-	const cumulativeStateTimeScope = useMetricsQuery(
-		"getCumulativeStateTimeForScope",
-		{
-			...selectedWindow,
-			definitionId: cumulativeStateTimeChoices.scopeDefinitionId,
-		},
-		({ ownerId, from, to, definitionId }) =>
-			metricsService.getCumulativeStateTimeForTeam(
-				ownerId,
-				dayOf(from),
-				dayOf(to),
-				undefined,
-				definitionId ?? undefined,
-			),
-		isAsked("cumulativeStateTimeScope"),
-		"Error fetching cumulative state time for the chosen stretch:",
-	);
-
-	// The blocked trend looks for its baseline the day before the window starts, while the backend
-	// only returns days on or after the start it is given — so the history is asked from one day
-	// earlier, or the trend never finds its baseline.
-	const blockedCountHistory = useMetricsQuery(
-		"getBlockedCountHistory",
-		selectedWindow,
-		({ ownerId, from, to }) => {
-			const baselineStart = dayOf(from);
-			baselineStart.setDate(baselineStart.getDate() - 1);
-			return metricsService.getBlockedCountHistory(
-				ownerId,
-				baselineStart,
-				dayOf(to),
-			);
-		},
-		isAsked("blockedCountHistory"),
-		"Error fetching blocked count history:",
 	);
 
 	// Each is asked only of a service that has it, which is what `applicable` already says.
@@ -401,15 +269,9 @@ export function useMetricsData<
 	const queriesByFetchKey: Record<MetricsFetchKey, readonly QueryProgress[]> = {
 		throughput: [throughput.progress],
 		inProgressItems: [inProgressItems.progress],
-		blockedItems: [blockedItems.progress],
 		wipOverTime: [wipOverTime.progress],
 		cycleTimeData: [cycleTimeData.progress],
-		flowEfficiency: [flowEfficiency.progress],
 		sleRisk: [sleRisk.progress],
-		cumulativeStateTime: [cumulativeStateTime.progress],
-		cumulativeStateTimeSelection: [cumulativeStateTimeSelection.progress],
-		cumulativeStateTimeScope: [cumulativeStateTimeScope.progress],
-		blockedCountHistory: [blockedCountHistory.progress],
 		featureSizeData: [sizePercentiles.progress, featuresForSizeChart.progress],
 		featureSizeEstimation: [featureSizeEstimation.progress],
 		featureSizePercentilesInfo: [featureSizePercentilesInfo.progress],
@@ -422,12 +284,7 @@ export function useMetricsData<
 				queries,
 				applicable[key as MetricsFetchKey],
 			);
-			return [
-				key,
-				narrowsAChartAlreadyDrawn.has(key)
-					? { ...state, hasData: true }
-					: state,
-			];
+			return [key, state];
 		}),
 	);
 
@@ -435,17 +292,8 @@ export function useMetricsData<
 		throughputData: throughput.answer,
 		wipOverTimeData: wipOverTime.answer,
 		inProgressItems: listOf(inProgressItems),
-		blockedItems: listOf(blockedItems),
 		cycleTimeData: listOf(cycleTimeData),
 		sleRiskValues: listOf(sleRisk),
-		cumulativeStateTime: cumulativeStateTime.answer,
-		// A choice the reader has let go of must not keep showing what it last counted.
-		cumulativeStateTimeForSelection: selectionChosen
-			? cumulativeStateTimeSelection.answer
-			: null,
-		cumulativeStateTimeForScope: scopeChosen
-			? cumulativeStateTimeScope.answer
-			: null,
 		sizePercentileValues: listOf(sizePercentiles),
 		allFeaturesForSizeChart: featuresForSizeChart.answer?.items ?? [],
 		hiddenFeaturesForSizeChart: featuresForSizeChart.answer?.hiddenCount ?? 0,
@@ -455,8 +303,6 @@ export function useMetricsData<
 		featureSizeTarget,
 		featureSizePercentilesInfo: featureSizePercentilesInfo.answer,
 		featuresWorkedOnInfo: featuresWorkedOnInfo.answer,
-		flowEfficiencyInfo: flowEfficiency.answer,
-		blockedCountHistory: blockedCountHistory.answer,
 		fetchStates,
 	};
 }

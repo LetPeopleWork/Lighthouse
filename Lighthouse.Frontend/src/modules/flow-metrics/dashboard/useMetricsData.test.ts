@@ -8,7 +8,6 @@ import { createElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MetricsFetchKey } from "../../../hooks/metricsFetchKeys";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
-import type { ICumulativeStateTimeResponse } from "../../../models/Metrics/CumulativeStateTime";
 import { RunChartData } from "../../../models/Metrics/RunChartData";
 import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
@@ -385,45 +384,7 @@ describe("useMetricsData", () => {
 		});
 	});
 
-	describe("Systemic cumulative state time fetch", () => {
-		it("should populate cumulativeStateTime", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-			const cumulative: ICumulativeStateTimeResponse = {
-				states: [
-					{
-						state: "In Progress",
-						workflowOrder: 0,
-						totalDays: 12.5,
-						completedContributionDays: 8,
-						ongoingContributionDays: 4.5,
-						itemCount: 5,
-						completedItemCount: 3,
-						ongoingItemCount: 2,
-						meanDays: 2.5,
-						medianDays: 2,
-					},
-				],
-			};
-			vi.mocked(service.getCumulativeStateTimeForTeam).mockResolvedValue(
-				cumulative,
-			);
-
-			const { result } = renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(result.current.cumulativeStateTime).toEqual(cumulative);
-			});
-
-			expect(service.getCumulativeStateTimeForTeam).toHaveBeenCalledWith(
-				entity.id,
-				startDate,
-				endDate,
-			);
-		});
-	});
+	describe("Systemic cumulative state time fetch", () => {});
 
 	describe("Project-only fetch gating", () => {
 		it("should call project-specific methods for IProjectMetricsService", async () => {
@@ -616,28 +577,6 @@ describe("useMetricsData", () => {
 	});
 
 	describe("Graceful fallback on failure", () => {
-		it("fetches blockedCountHistory and populates the blockedCountHistory field", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-			const mockSnapshots = [
-				{ recordedAt: "2026-07-01", blockedCount: 3 },
-				{ recordedAt: "2026-07-02", blockedCount: 7 },
-			];
-			vi.mocked(service.getBlockedCountHistory).mockResolvedValue(
-				mockSnapshots,
-			);
-
-			const { result } = renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(result.current.blockedCountHistory).not.toBeNull();
-			});
-
-			expect(result.current.blockedCountHistory).toEqual(mockSnapshots);
-		});
-
 		/**
 		 * This is the seam the defect actually lives at, and the reason a fully green
 		 * `blockedTrend.test.ts` never caught it. The hook fetched the history with the dashboard's own
@@ -649,55 +588,6 @@ describe("useMetricsData", () => {
 		 * The selector tests all build histories that contain a pre-boundary snapshot by hand, so they
 		 * pass over a widget that cannot work. Only an assertion on the requested RANGE catches this.
 		 */
-		it("requests blocked-count history from the day BEFORE the range start, so the trend baseline is inside the window", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-
-			renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(service.getBlockedCountHistory).toHaveBeenCalled();
-			});
-
-			const [, requestedStart, requestedEnd] = vi.mocked(
-				service.getBlockedCountHistory,
-			).mock.calls[0];
-
-			// startDate is 2024-01-01, so the baseline day is 2023-12-31.
-			const baselineDay = new Date(startDate);
-			baselineDay.setDate(baselineDay.getDate() - 1);
-
-			// Exactly one day earlier, not merely "earlier": the widening exists so the
-			// baseline day lands INSIDE the fetched window, and any wider reach would be a
-			// different (unasserted) request. `toBeLessThanOrEqual` passed for an epoch-zero
-			// start too, which is how a broken date arithmetic survived mutation testing.
-			expect(new Date(requestedStart).getTime()).toBe(baselineDay.getTime());
-			expect(new Date(requestedEnd).getTime()).toBe(endDate.getTime());
-		});
-
-		it("sets blockedCountHistory to null on fetch error", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-			vi.mocked(service.getBlockedCountHistory).mockRejectedValue(
-				new Error("Service error"),
-			);
-			const consoleSpy = vi
-				.spyOn(console, "error")
-				.mockImplementation(() => {});
-
-			const { result } = renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(consoleSpy).toHaveBeenCalled();
-			});
-
-			expect(result.current.blockedCountHistory).toBeNull();
-			consoleSpy.mockRestore();
-		});
 	});
 
 	describe("Category-scoped fetch gating (Bug #5571)", () => {
@@ -795,29 +685,6 @@ describe("useMetricsData", () => {
 
 			expect(service.getCycleTimeData).toHaveBeenCalledTimes(1);
 			expect(service.getThroughput).toHaveBeenCalledTimes(1);
-		});
-
-		it("separates the cumulative-state-time fetch from the cycle-time batch", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					service,
-					startDate,
-					endDate,
-					activeKeys("cumulativeStateTime"),
-				),
-			);
-
-			await waitFor(() => {
-				expect(service.getCumulativeStateTimeForTeam).toHaveBeenCalledTimes(1);
-			});
-
-			expect(service.getCycleTimeData).not.toHaveBeenCalled();
-			expect(service.getFlowEfficiencyInfoForTeam).not.toHaveBeenCalled();
 		});
 
 		it("splits the work-in-progress-over-time fetch from the in-progress items fetch", async () => {
@@ -1032,13 +899,9 @@ describe("useMetricsData while its requests are on their way", () => {
 	const teamFetchKeys: readonly MetricsFetchKey[] = [
 		"throughput",
 		"inProgressItems",
-		"blockedItems",
 		"wipOverTime",
 		"cycleTimeData",
-		"cumulativeStateTime",
-		"flowEfficiency",
 		"estimationVsCycleTime",
-		"blockedCountHistory",
 		"sleRisk",
 		"featuresWorkedOnInfo",
 	];
@@ -1089,7 +952,6 @@ describe("useMetricsData when a request fails", () => {
 	type Failing = {
 		readonly method: string;
 		readonly owner: "team" | "portfolio";
-		readonly choices?: Parameters<typeof useMetricsData>[6];
 	};
 
 	// The terminology mock above answers every term with its own key.
@@ -1097,10 +959,6 @@ describe("useMetricsData when a request fails", () => {
 		[
 			"Error fetching in progress items:",
 			{ method: "getInProgressItems", owner: "team" },
-		],
-		[
-			"Error getting blocked workItems:",
-			{ method: "getBlockedItemsAtDate", owner: "team" },
 		],
 		[
 			"Error getting work in progress over time:",
@@ -1111,30 +969,6 @@ describe("useMetricsData when a request fails", () => {
 			{ method: "getCycleTimeData", owner: "team" },
 		],
 		["Error fetching SLE risk:", { method: "getSleRisk", owner: "team" }],
-		[
-			"Error fetching cumulative state time:",
-			{ method: "getCumulativeStateTimeForTeam", owner: "team" },
-		],
-		[
-			"Error fetching cumulative state time for the chosen work items:",
-			{
-				method: "getCumulativeStateTimeForTeam",
-				owner: "team",
-				choices: { itemIds: [7], scopeDefinitionId: null },
-			},
-		],
-		[
-			"Error fetching cumulative state time for the chosen stretch:",
-			{
-				method: "getCumulativeStateTimeForTeam",
-				owner: "team",
-				choices: { itemIds: [], scopeDefinitionId: 3 },
-			},
-		],
-		[
-			"Error fetching blocked count history:",
-			{ method: "getBlockedCountHistory", owner: "team" },
-		],
 		[
 			"Error fetching estimation vs cycle time data:",
 			{ method: "getEstimationVsCycleTimeData", owner: "team" },
@@ -1155,41 +989,28 @@ describe("useMetricsData when a request fails", () => {
 			"Error fetching feature size percentiles info:",
 			{ method: "getFeatureSizePercentilesInfo", owner: "portfolio" },
 		],
-	])(
-		"logs %s when that request fails",
-		async (message, { method, owner, choices }) => {
-			const consoleError = vi
-				.spyOn(console, "error")
-				.mockImplementation(() => {});
-			const failure = new Error(`${method} failed`);
-			const service =
-				owner === "team"
-					? createMockTeamMetricsService()
-					: createMockProjectMetricsService();
-			vi.mocked(
-				(service as unknown as Record<string, ReturnType<typeof vi.fn>>)[
-					method
-				],
-			).mockRejectedValue(failure);
-			const entity =
-				owner === "team" ? createMockEntity() : createMockPortfolioEntity();
+	])("logs %s when that request fails", async (message, { method, owner }) => {
+		const consoleError = vi
+			.spyOn(console, "error")
+			.mockImplementation(() => {});
+		const failure = new Error(`${method} failed`);
+		const service =
+			owner === "team"
+				? createMockTeamMetricsService()
+				: createMockProjectMetricsService();
+		vi.mocked(
+			(service as unknown as Record<string, ReturnType<typeof vi.fn>>)[method],
+		).mockRejectedValue(failure);
+		const entity =
+			owner === "team" ? createMockEntity() : createMockPortfolioEntity();
 
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					service,
-					startDate,
-					endDate,
-					undefined,
-					choices,
-				),
-			);
+		renderHook(() =>
+			useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
+		);
 
-			await waitFor(() => {
-				expect(consoleError).toHaveBeenCalledWith(message, failure);
-			});
-			consoleError.mockRestore();
-		},
-	);
+		await waitFor(() => {
+			expect(consoleError).toHaveBeenCalledWith(message, failure);
+		});
+		consoleError.mockRestore();
+	});
 });

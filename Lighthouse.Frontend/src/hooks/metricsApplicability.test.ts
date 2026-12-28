@@ -10,13 +10,7 @@ const configuredSizeMethods = ["getFeatureSizeEstimation"];
 const everySizeMethod = [...sizeMethods, ...configuredSizeMethods];
 
 const asksOf = (...methods: string[]) =>
-	applicabilityFor(
-		Object.fromEntries(methods.map((name) => [name, () => {}])),
-		{
-			selection: false,
-			scope: false,
-		},
-	);
+	applicabilityFor(Object.fromEntries(methods.map((name) => [name, () => {}])));
 const sizeQuestionsOf = (...methods: string[]) => {
 	const asks = asksOf(...methods);
 	return {

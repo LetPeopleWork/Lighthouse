@@ -18,7 +18,6 @@ type ViewDataInputs = {
 	readonly title: string;
 	readonly ownerKind: WorkItemsDialogOwnerKind;
 	readonly inProgressItems: IWorkItem[];
-	readonly blockedItems: IWorkItem[];
 	readonly featuresInProgress: OpenToReader<IWorkItem> | undefined;
 	readonly cycleTimeData: IWorkItem[];
 	readonly allFeaturesForSizeChart: IFeature[];
@@ -37,7 +36,6 @@ type ViewDataInputs = {
 		workItem: string;
 		workItems: string;
 		features: string;
-		blocked: string;
 		sle: string;
 	};
 };
@@ -85,11 +83,6 @@ export function buildViewData(
 	};
 
 	return {
-		blockedOverview: {
-			title: `${terms.blocked} ${terms.workItems}`,
-			items: inputs.blockedItems,
-			...opens("blocked"),
-		},
 		featuresWorkedOnOverview: inputs.featuresInProgress
 			? {
 					title: `${terms.features} being Worked On`,

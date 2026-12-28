@@ -60,13 +60,8 @@ const portfolioService = serviceWith(
 const featureSizesOnlyService = serviceWith(...featureSizeMethods);
 const bareService = serviceWith();
 
-const noChoices = { selection: false, scope: false };
-
-function keysNotAsked(
-	service: object,
-	choices: { selection: boolean; scope: boolean } = noChoices,
-): string[] {
-	return Object.entries(applicabilityFor(service, choices))
+function keysNotAsked(service: object): string[] {
+	return Object.entries(applicabilityFor(service))
 		.filter(([, asked]) => !asked)
 		.map(([key]) => key)
 		.sort((a, b) => a.localeCompare(b));
@@ -74,7 +69,7 @@ function keysNotAsked(
 
 describe("Which metrics questions an owner can ask", () => {
 	it("answers for every question the metrics view knows, and for no other", () => {
-		const answered = Object.keys(applicabilityFor(bareService, noChoices));
+		const answered = Object.keys(applicabilityFor(bareService));
 
 		expect(answered.sort((a, b) => a.localeCompare(b))).toEqual(
 			[...getMetricsFetchKeys()].sort((a, b) => a.localeCompare(b)),
@@ -85,47 +80,27 @@ describe("Which metrics questions an owner can ask", () => {
 		{
 			owner: "a team",
 			service: teamService,
-			notAsked: [
-				"cumulativeStateTimeScope",
-				"cumulativeStateTimeSelection",
-				"featureSizeEstimation",
-			],
+			notAsked: ["featureSizeEstimation"],
 		},
 		{
 			owner: "a team whose service also carries the portfolio-only methods",
 			service: teamServiceThatAlsoHasPortfolioMethods,
-			notAsked: [
-				"cumulativeStateTimeScope",
-				"cumulativeStateTimeSelection",
-				"featureSizeEstimation",
-			],
+			notAsked: ["featureSizeEstimation"],
 		},
 		{
 			owner: "a portfolio",
 			service: portfolioService,
-			notAsked: [
-				"cumulativeStateTimeScope",
-				"cumulativeStateTimeSelection",
-				"sleRisk",
-			],
+			notAsked: ["sleRisk"],
 		},
 		{
 			owner: "a service with feature sizes only",
 			service: featureSizesOnlyService,
-			notAsked: [
-				"cumulativeStateTimeScope",
-				"cumulativeStateTimeSelection",
-				"featureSizeEstimation",
-				"featuresWorkedOnInfo",
-				"sleRisk",
-			],
+			notAsked: ["featureSizeEstimation", "featuresWorkedOnInfo", "sleRisk"],
 		},
 		{
 			owner: "a bare service",
 			service: bareService,
 			notAsked: [
-				"cumulativeStateTimeScope",
-				"cumulativeStateTimeSelection",
 				"featureSizeData",
 				"featureSizeEstimation",
 				"featureSizePercentilesInfo",
@@ -137,19 +112,6 @@ describe("Which metrics questions an owner can ask", () => {
 		"leaves $owner without exactly the questions it cannot ask",
 		({ service, notAsked }) => {
 			expect(keysNotAsked(service)).toEqual(notAsked);
-		},
-	);
-
-	it.each([
-		{ chosen: "some Work Items", choices: { selection: true, scope: false } },
-		{ chosen: "one stretch", choices: { selection: false, scope: true } },
-	])(
-		"asks the narrowed Cumulative Time per State only for $chosen",
-		({ choices }) => {
-			const applicable = applicabilityFor(teamService, choices);
-
-			expect(applicable.cumulativeStateTimeSelection).toBe(choices.selection);
-			expect(applicable.cumulativeStateTimeScope).toBe(choices.scope);
 		},
 	);
 });

@@ -192,57 +192,6 @@ describe("which widgets are behind the selected window", () => {
 	);
 });
 
-// The chosen Work Items and the chosen stretch are fetched apart from the totals, so each
-// arrives as an input of its own.
-const cumulativeTimeWith = (
-	narrowing: MetricsFetchKey,
-	state: FetchKeyState,
-): FetchKeyStates => ({
-	cumulativeStateTime: answered,
-	[narrowing]: state,
-});
-
-const notChosen = () => fetchKeyStateOf([onItsWay], false);
-
-describe("Cumulative Time per State narrowed by the reader", () => {
-	const SELECTION = "cumulativeStateTimeSelection";
-	const STRETCH = "cumulativeStateTimeScope";
-
-	it.each<[string, string, WidgetStatus, MetricsFetchKey, () => FetchKeyState]>(
-		[
-			[
-				"Work Items",
-				"still being counted",
-				"loading",
-				SELECTION,
-				() => behindWithOldData,
-			],
-			["Work Items", "failed", "error", SELECTION, () => failed],
-			["Work Items", "not made", "ready", SELECTION, notChosen],
-			[
-				"stretch",
-				"still being counted",
-				"loading",
-				STRETCH,
-				() => behindWithOldData,
-			],
-			["stretch", "failed", "error", STRETCH, () => failed],
-			["stretch", "not made", "ready", STRETCH, notChosen],
-		],
-	)(
-		"with its totals answered and the %s choice %s, it reads %s",
-		(_narrowing, _state, expected, key, stateOf) => {
-			expect(
-				widgetStatusFor(
-					"stateTimeCumulative",
-					cumulativeTimeWith(key, stateOf()),
-					false,
-				),
-			).toBe(expected);
-		},
-	);
-});
-
 describe("every request a chart waits on", () => {
 	it.each(getMetricsFetchKeys())(
 		"a failed %s ends every chart that shows it in could-not-load, and nothing else",
