@@ -214,7 +214,6 @@ namespace Lighthouse.Backend.Tests.API.Security
         {
             using var scope = rootFactory.Services.CreateScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            dbContext.Database.EnsureCreated();
 
             var connection = new WorkTrackingSystemConnection
             {

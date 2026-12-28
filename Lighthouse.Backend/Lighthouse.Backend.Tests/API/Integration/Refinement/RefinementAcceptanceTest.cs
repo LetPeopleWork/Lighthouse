@@ -106,8 +106,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             Client = Factory.CreateClient();
 
             using var setupScope = Factory.Services.CreateScope();
-            var context = setupScope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            context.Database.EnsureCreated();
 
             foreach (var seeder in setupScope.ServiceProvider.GetServices<ISeeder>())
             {

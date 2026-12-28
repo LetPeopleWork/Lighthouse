@@ -29,11 +29,6 @@ namespace Lighthouse.Backend.Tests
             factory.Clock.Reset();
             factory.UseFreshDatabase();
             factory.ForgetTheCachedMetrics();
-
-            using var scope = factory.Services.CreateScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            dbContext.Database.EnsureDeleted();
-            dbContext.Database.EnsureCreated();
         }
 
         [TearDown]

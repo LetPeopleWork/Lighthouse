@@ -106,9 +106,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             Client = Factory.CreateClient();
 
             using var setupScope = Factory.Services.CreateScope();
-            var dbContext = setupScope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            dbContext.Database.EnsureDeleted();
-            dbContext.Database.EnsureCreated();
 
             foreach (var seeder in setupScope.ServiceProvider.GetServices<Lighthouse.Backend.Platform.Seeding.ISeeder>())
             {

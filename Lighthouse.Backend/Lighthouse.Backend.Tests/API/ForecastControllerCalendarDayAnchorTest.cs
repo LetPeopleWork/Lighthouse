@@ -93,11 +93,6 @@ namespace Lighthouse.Backend.Tests.API
 
             client = factory.CreateClient();
 
-            using var setupScope = factory.Services.CreateScope();
-            var dbContext = setupScope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            dbContext.Database.EnsureDeleted();
-            dbContext.Database.EnsureCreated();
-
             seededTeamId = SeedTeam();
         }
 

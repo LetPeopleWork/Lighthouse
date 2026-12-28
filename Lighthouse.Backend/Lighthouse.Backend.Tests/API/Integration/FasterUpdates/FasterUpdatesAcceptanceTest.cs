@@ -203,9 +203,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             Factory.ForgetTheCachedMetrics();
 
             using var setupScope = Factory.Services.CreateScope();
-            var dbContext = setupScope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            dbContext.Database.EnsureDeleted();
-            dbContext.Database.EnsureCreated();
 
             foreach (var seeder in setupScope.ServiceProvider.GetServices<ISeeder>())
             {

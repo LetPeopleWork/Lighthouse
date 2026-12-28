@@ -206,8 +206,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConnectionFieldChange
             Client.AsSystemAdmin();
 
             using var scope = Factory.Services.CreateScope();
-            var database = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await database.Database.EnsureCreatedAsync();
 
             foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
             {

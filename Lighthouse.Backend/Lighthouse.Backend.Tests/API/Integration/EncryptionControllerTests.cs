@@ -127,22 +127,22 @@ namespace Lighthouse.Backend.Tests.API.Integration
         [OneTimeSetUp]
         public void OneTimeSetUp()
         {
-            rootFactory = AHostWithTheTablesOfTheSecrets();
+            rootFactory = new TestWebApplicationFactory<Program>();
             factory = TestWebApplicationFactory<Program>.WithTestAuthentication(rootFactory);
 
             var ownKeyRing = ARingThisInstanceMadeForItself();
-            ownKeyRootFactory = AHostWithTheTablesOfTheSecrets();
+            ownKeyRootFactory = new TestWebApplicationFactory<Program>();
             ownKeyFactory = AHostRunningOn(ownKeyRootFactory, ownKeyRing, ReportedKeyStore);
 
             rotatableKeyStore = Directory.CreateTempSubdirectory("EncryptionControllerRotation_").FullName;
-            rotatableRootFactory = AHostWithTheTablesOfTheSecrets();
+            rotatableRootFactory = new TestWebApplicationFactory<Program>();
             rotatableFactory = AHostThatCanMakeItsOwnKey(rotatableRootFactory, rotatableKeyStore);
 
             var checkableRing = ARingThisInstanceMadeForItself().WithLegacyDefault();
             checkableRing.TryGet(LegacyDefaultEncryptionKey.Id, out var published);
             publishedKey = published!;
 
-            checkableRootFactory = AHostWithTheTablesOfTheSecrets();
+            checkableRootFactory = new TestWebApplicationFactory<Program>();
             checkableFactory = AHostRunningOn(
                 checkableRootFactory,
                 checkableRing,
@@ -152,11 +152,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
             SeedOneOfEachStateOn(checkableFactory, checkableRing);
             SeedOneValueInTheOldFormatOn(ownKeyFactory, ownKeyRing.ActiveKey);
         }
-
-        // Migrations are skipped in the test environment, and every route on this controller reads the tables
-        // holding stored secrets - the key state included, because it counts how many are still on the
-        // published key. So each host starts on a copy of a migrated database.
-        private static TestWebApplicationFactory<Program> AHostWithTheTablesOfTheSecrets() => new() { UseSchemaTemplate = true };
 
         [OneTimeTearDown]
         public void OneTimeTearDown()

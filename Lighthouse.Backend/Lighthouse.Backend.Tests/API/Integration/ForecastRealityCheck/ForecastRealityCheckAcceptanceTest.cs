@@ -109,9 +109,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
             Client = Factory.CreateClient();
 
             using var scope = Factory.Services.CreateScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            dbContext.Database.EnsureDeleted();
-            dbContext.Database.EnsureCreated();
 
             foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
             {

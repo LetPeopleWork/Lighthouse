@@ -81,13 +81,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             Client = Factory.CreateClient();
 
             using var setupScope = Factory.Services.CreateScope();
-            var dbContext = setupScope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Data.LighthouseAppContext>();
-            dbContext.Database.EnsureDeleted();
-            dbContext.Database.EnsureCreated();
 
             // Match production startup seeding (and the TimeInState metrics-read precedent): the metrics
             // read ports resolve the unit metrics, whose caches read the TeamDataRefresh AppSettings.
-            // EnsureCreated does not run the runtime seeders, so seed them explicitly here.
+            // The test host does not run the start-up seeders, so seed them explicitly here.
             foreach (var seeder in setupScope.ServiceProvider.GetServices<Lighthouse.Backend.Platform.Seeding.ISeeder>())
             {
                 seeder.Seed().GetAwaiter().GetResult();
