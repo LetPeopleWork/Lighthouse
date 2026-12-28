@@ -5877,7 +5877,7 @@ Full table in the feature delta. The rows worth repeating here:
 | Exactly one type decides whether a dependency is honoured | ArchUnitNET: one implementation of `IDependencyHonourPolicy`, and only it may depend on `DependencyCycleDetector`. **This is KPI-5** |
 | The forecast never constructs a verdict | ArchUnitNET: no type in `Services.Implementation.Forecast` may depend on `DependencyCycleDetector`, `IFeatureOrdering` or `ILicenseService` |
 | `SimulationResult` knows nothing about dependencies | ArchUnitNET: no dependency on `Models.Dependencies` |
-| Per-trial state cannot be shared between trials | ArchUnitNET: `TrialState` / `TrialReadiness` may not be a field of `ForecastService` or `SimulationResult` |
+| Per-trial state cannot be shared between trials | ArchUnitNET: only types of the forecast may depend on `TrialState` or `TrialRecordings`, and `SimulationResult` has no property a run can write to |
 | One writer of dependency references | Structural test over the write sites of `Feature.DependsOnReferences` |
 | Ingestion never touches a synced field | Gold test: a full refresh with dependency data leaves `ManualRank` and every `Update` field unchanged |
 | The word *blocked* does not enter this feature | Structural test over the new types and components, plus a rendered-string assertion on the warning texts |

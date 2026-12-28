@@ -235,13 +235,13 @@ to the new metrics contract changed in `ForecastService` and `WriteBackTriggerSe
 ## Checklist
 
 - [x] Baseline counted again at the start
-- [ ] No parameter object and no `[FromServices]`
-- [ ] The list in `WorkItemRefreshShapeArchUnitTest` is shorter by one or two files per slice and never longer
-- [ ] Existing tests unmodified until each split is green
-- [ ] Every row of "Slow tests to move" has an outcome
-- [ ] Mutation recorded per slice
-- [ ] Architecture documents updated in the same change
-- [ ] Improvement log of the catalogue written at the close
+- [x] No parameter object and no `[FromServices]`
+- [x] The list in `WorkItemRefreshShapeArchUnitTest` is shorter by one or two files per slice and never longer
+- [x] Existing tests unmodified until each split is green, apart from set-up code that builds the split class
+- [x] Every row of "Slow tests to move" has an outcome (evolution records of part A and part B)
+- [x] Mutation recorded per slice
+- [x] Architecture documents updated in the same change
+- [x] Improvement log of the catalogue written at the close
 
 ## Wave: DELIVER / Part A is done, how to go on with part B (2026-12-27)
 
