@@ -225,3 +225,140 @@ events, where the call is really a reaction.
 | Website marketing surface | N/A, because users see no change. |
 | Context map | No context, edge, term or domain event is added. `Data` and `Models` are not contexts. If A2 moves a type between a module and `Models`, ADR-270 and `ARCHITECTURE.md` §4 follow in that slice. UI surface: none. |
 | Improvement backlog | N/A, because this is an improvement item itself, not a feature Epic. |
+
+## Wave: DESIGN / [REF] What was tried (feature A, 2026-12-28)
+
+A throwaway copy of `b35cea8a3` was split for real, outside the repository, to replace the text search with the
+compiler. Linux, Debug build, analyzers off. It is evidence, not code to keep.
+
+| Question | Result |
+|---|---|
+| What does the compiler miss when `Data` and `Models` stand alone? | Only the 3 known files in `Data`, and `Team.cs` for one constant. The text search had missed two types: `UnitNumberGenerator` and `UnitCounter` (Organisation set-up), so the context names **12** module-owned types it stores or configures, not 10. |
+| Can the modules bring their own tables? | Yes. All 12 moved into configurations outside the context. |
+| Do the migration projects work with an ordinary reference to the new assembly? | Yes. One `dotnet build` of the backend builds all four projects from nothing. No copies, no order. |
+| Does the database stay the same? | Yes, on SQLite and Postgres (`dotnet ef migrations has-pending-model-changes`). **The first try did not:** `LeafCapacities` and `ForecastFingerprints` got their table names from the context's properties, and would have been renamed. The check caught it. |
+| Does it start? | Yes, on an empty SQLite database: 174 migrations, and the version route answers 200. |
+| Does the Standalone file work? | The linux-x64 single file builds with the new assembly inside, starts on an empty database and answers 200. Windows, macOS, Docker and Helm were not tried. |
+| What breaks in the tests? | 12 compile errors in 5 files, all from removed table properties. The test suite was not run. |
+| Visibility | `InternalsVisibleTo` is enough for the backend. No type had to become public for it. |
+
+**What it does not prove.** All module tables sat in one file and were found through a static field, which DD3 rejects.
+So DD3's option, one configuration per module, the split of DD6 and Stryker on the new project are untried. The tests
+did not compile, so whether `InternalsVisibleTo` is enough for them and for the mocking proxy is still open.
+
+Two parts of the context were stubbed in the copy and are real work for A2: the lost race on a connection's first
+type list, and the rule that a stale level mapping is not retried.
+
+## Wave: DESIGN / [REF] Decisions (feature A)
+
+| Id | Decision | Why, and what was rejected |
+|---|---|---|
+| DD1 | The assembly is `Lighthouse.Persistence`, in `Lighthouse.Backend/Lighthouse.Persistence/`, with the folders `Data` and `Models`. **Namespaces do not change** (answers Q2). | The migration snapshots store full type names. New namespaces would touch nearly every file for no gain in the experiment. |
+| DD2 | **Each module configures its own tables**, as an `IEntityTypeConfiguration<T>` in its `Adapters/Persistence`. Organisation set-up also takes the whole `Units` mapping, because its numbers come from `UnitCounter`. The configurations are applied at the point where the context scans its own assembly today, and replace that scan. | The pattern exists already (`UnitFetchStateConfiguration`). Rejected: moving the 12 types into `Models`, because it departs from D3 and takes ownership away from the modules. |
+| DD3 | The context is told which assemblies hold module tables, through its options (`UseModuleTables(...)`). **Its constructor refuses to run without them.** The option also makes EF keep a separate model per set of assemblies, by being part of what EF uses to tell its internal service providers apart. | A forgotten assembly must fail loudly instead of silently dropping tables. By default EF keeps one model per context type, so a check made only while the model is built would be skipped by the second context. Rejected: scanning everything loaded (depends on load order) and a static field (hidden, shared between tests). |
+| DD4 | Every module configuration names its table with `ToTable`, **as its first statement**. A test fails if one names no table. | Table names taken from context properties change when the property goes; the try-out hit exactly this. `UnitLevelColumn` builds constraint names from the table name at the moment it is called, so the order matters. The model check covers the order. |
+| DD5 | The table properties of module-owned types leave the context. Their owners use `Set<T>()`. | The context cannot name them any more. |
+| DD6 | **`DatabaseConfigurator` is split by job.** Setting up SQLite or Postgres and applying the migrations go to `Lighthouse.Persistence`. Running the seeders goes to `Startup`, and picking the backup provider goes to `Platform/DatabaseManagement`. The moved half takes the service collection and a development flag instead of the web application builder, and gets its logger passed in, so the log lines stay the same. `LighthouseAppContextFactory` stays in the backend, in `Startup`, and uses the shared Postgres and SQLite setup instead of its own copy. Confirmed by the maintainer, 2026-12-28. | Everything about the database moves, only wiring stays. The factory must name the modules' assembly, which persistence cannot. Rejected: leaving both files whole in the backend (database setup outside the persistence assembly), and deleting the factory (`dotnet ef` would run the normal start-up code). |
+| DD7 | `ICryptoService` moves beside its types and takes their namespace, `Models.Encryption`. This is the one exception to DD1. Its implementation stays in Platform. | The context needs the port, and it names nothing but `Models`. With its old namespace, the rule of A2b would flag it. |
+| DD8 | The two special cases for connection mappings go behind **two markers** in `Data`, carried by the module's records. One says "a refused first row means another save was first" and supplies the message; the context asks the store with `GetDatabaseValuesAsync` and keeps today's fallback when the store cannot answer. The other says "a stale save is not retried". Neither is `IConcurrencyTokenEntity`. | The behaviour must stay the same, and the context must not know the types. `IConcurrencyTokenEntity` would also give the record a new token on insert, which it does not get today. |
+| DD9 | The least Feature WIP becomes a constant in `Models`, which `FeatureWip` uses. | One owner of the number, below both. |
+| DD10 | Dependencies point one way: migrations → persistence; backend → persistence and migrations; tests → all. | The compiler refuses the opposite. |
+| DD11 | D6 and D7 of DISCUSS are accepted as written. | |
+
+```
+before                                     after
+backend  <--reference--  migrations        backend --> migrations --> persistence (Data, Models)
+backend  --copied DLL--> migrations           |                             ^
+   (a loop, broken by build order)            +-----------------------------+
+```
+
+**Notes for the crafter.** DD3: the option compares its set of assemblies by value; compared by instance, every context
+would get its own EF service provider, and EF fails after about 20. DD8: one save can add several mappings. The context
+asks the store for each added one, stops at the first that is already stored and uses that one's message. The fallback
+covers the whole loop.
+
+## Wave: DESIGN / [REF] What else has to follow the move
+
+| Place | What happens if it is forgotten |
+|---|---|
+| `Scripts/test-selection/path-classifier.sh` names files under `Models` | Connector tests are silently skipped for changes to shared models |
+| 126 test files that find "the" assembly through a moving type, and the source-reading rules (`ProductionSource`) | Rules check the wrong assembly, or nothing, and stay green |
+| `LighthouseArchitecture` and every rule anchored on a type that stays (`Program`, `UnitMetricsCaches`) | They lose sight of `Data` and `Models` |
+| Source rules with their own folder root, such as `CategoryListOwnershipGuardTest`, `DependencySingleDecisionArchUnitTest`, `CalendarDayAnchorSeamArchUnitTest`, `FastWithManyFeaturesArchUnitTest`, `OverTimeReconstructionSeamArchUnitTest` and `JiraRouteLiteralsTest` | They scan only the backend folder and stay green. A3 checks each. |
+| `CalendarDayAnchorSeamArchUnitTest` finds snapshot tables through the context's properties | A later module-owned snapshot table is invisible to it. It reads the EF model instead (A2b). |
+| `test-path-classifier.sh` holds old `Models/` paths as text; the classifier knows only two project files | Its tests stay green with an outdated classifier, and a package change in the new project skips the connector tests |
+| Lockfile, `BannedSymbols.txt` and version for the new project | The CI restore fails, or a banned call is allowed in it |
+| Stryker configuration and the mutation command | Changes in `Models` are no longer mutated |
+| `Dockerfile`, the CI build action, `Create-Migration.ps1`, `Start-DevServer.ps1`, `e2e-throwaway.sh`, the examine scripts | They keep working, but carry a build order nobody needs. It is removed in A4. |
+
+Version and licence lookups (`GetExecutingAssembly`, `typeof(DatabaseManagementService).Assembly`) all sit in files
+that stay in the backend, so they are not affected.
+
+## Wave: DESIGN / [REF] Slices, final cut (feature A)
+
+| Slice | What you get | How it is proven | Size |
+|---|---|---|---|
+| A1 | The "before" numbers from one script that can be run again | The script prints the table; a second run agrees within D7's limit | S |
+| A2a | The ground is ready: `DatabaseConfigurator` split (DD6), the encryption port and the Feature WIP constant moved (DD7, DD9), and one shared place where tests build a context | All existing tests stay green, and no model change on either database | M |
+| A2b | Modules own their tables, and `Data` and `Models` stand alone, still in one assembly (DD2 to DD5, DD8) | No model change on either database. Both checks of P2, the compiled-code rule and the source check, each fail on a deliberate break. A context without module tables is refused, whichever context is built first. The two cases of DD8 behave as before on SQLite and Postgres. | M |
+| A3 | Every architecture rule reads all production assemblies through one shared entry | The entry is tested with two assemblies, the backend and a small made-up one. A guard fails when a rule picks its own assembly, whether its anchor moves or stays, or finds nothing to check. | M |
+| A4 | The new assembly and ordinary references; no copies, no build order (P3, P4) | A fresh clone builds and starts with one build. `Create-Migration.ps1` gives an empty migration on both. The rest: see "What proves A4". | M |
+| A5 | The after numbers and the go or no-go in ADR-289 | The table; ADR-289, ADR-270 and `ARCHITECTURE.md` §4 updated | S |
+
+A1 to A4 are one nwdes feature of five slices. A5 changes no production code and runs after it, because it measures the
+accepted result. "A2" in the DISCUSS part means A2a and A2b.
+
+A3 does not depend on A2. A4 needs A2b and A3. **Every commit builds.** In A4 the move and the least wiring that makes it
+build are one commit; everything else is separate. A5 compares the last commit of A4 with the commit before A4.
+
+**What proves A4.** CI checks the Standalone on Windows, Linux and macOS and the Docker image only after a push to
+`main`, and skips macOS when `MACOS_RUNNER=skip`. Those jobs must have run and be green before A5. The Docker check
+starts the image on SQLite only. **Helm needs its own check:** by default the chart installs the last *released* image,
+and its CI job does not run for backend changes. So the A4 image from `main` is installed by setting `image.tag`, the
+pod is checked to run that tag, and it must become ready.
+
+**On a no-go,** the A4 commits are reverted. Files that others added to `Lighthouse.Persistence` since then are listed
+and moved back by hand. A2 and A3 are worth keeping by themselves in my view: modules own their tables, and the rules no
+longer depend on one assembly. X1 still leaves that to the maintainer.
+
+## Wave: DESIGN / [REF] Prefactoring, laws and tests
+
+- **Reuse:** the module configuration pattern, `IlDependencies` and `LighthouseArchitecture` are extended. New: the
+  project, the option that names the module assemblies, the two markers of DD8. `DatabaseConfigurator` is split (DD6) as a
+  separate, behaviour-free commit in A2a.
+- **Stress cases:** a module forgets its table name (DD4 fails); a test builds a context without modules (DD3 fails);
+  two contexts with different module sets in one process (DD3, tested in both orders in A2b);
+  another session adds a reference from `Models` to a module during the work (A2b's rule fails).
+- **Formal model:** not applicable. The claims are which references exist and whether the database model is unchanged.
+  The compiler and EF decide both exactly; there is no protocol, state or timing to model.
+- **Expensive tests in the area:** the architecture tests. In CI run 52332002911 they are 3,094 of 20,645
+  results and 403 s of 4,199 s summed test time; the slowest classes are `KernelCatalogueArchUnitTest` (46 s)
+  and `AccessModuleBoundariesArchUnitTest` (29 s). A3 changes them, and their time and memory are part of A1
+  and A5. The two cases of DD8 are tested on SQLite only today
+  (`ConnectionMappingFirstWriteRaceTest`, `ConnectionMappingEditTest`, `CopyMappingTest`). How a refused save is reported
+  differs by database, so A2b adds one Postgres row for each, green before the change. No host test is added.
+- **Test edits:** 123 test files set up the context's options themselves. A2a gives them one shared helper as a purely
+  mechanical commit, so A2b changes one place. Whether the rule "improve the tests you
+  touch" applies to all 123 files is open (Q4).
+- **Mutation:** per feature on the changed production code, after A4, on the frozen feature code and before the nwdes feature closes; none for the pure move.
+
+## Wave: DESIGN / [REF] Outline for feature B (Reports)
+
+Not designed yet. It only shows that A leaves room for it.
+
+```
+persistence (Data, Models)
+   ^
+shared contracts: every module's Contracts, the parts of Platform.Host that Reports names, PercentileCalculator
+   ^                    ^
+Reports              backend (all other modules, API, start-up) --> Reports
+```
+
+`Contracts` may name only `Models` and other `Contracts` (rule R-C2), so they can sit between the two. B's design
+checks this with the compiler in the same way. DD2 and DD3 already let a module in another assembly bring its tables.
+
+## Wave: DESIGN / [REF] Open question
+
+| Id | Question | Owner | Proposal |
+|---|---|---|---|
+| Q4 | A2a changes one line of set-up in up to 123 test files. Must each of them also be improved, as "improve the tests you touch" says? | Maintainer | No, not for this mechanical commit. The rule holds for the classes A2b and A3 really change. |
