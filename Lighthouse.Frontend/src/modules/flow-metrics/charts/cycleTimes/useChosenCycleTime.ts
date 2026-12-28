@@ -4,7 +4,7 @@ import {
 	type WidgetStatus,
 } from "../../../../pages/Common/MetricsView/widgetStatus";
 import type { CycleTimeRead } from "../../reads/cycleTimeRead";
-import type { DayRange } from "../../reads/metricRead";
+import { type DayRange, questionOf } from "../../reads/metricRead";
 import { useMetricRead } from "../../reads/useMetricRead";
 import type { ChartUnit } from "../chartUnit";
 
@@ -47,7 +47,7 @@ export function useChosenCycleTime<V>(
 	if (!isChosen || status === "error") lastShown.current = null;
 	else if (answered) lastShown.current = answered;
 
-	const asked = `${unit.level}:${unit.number}:${range.from}:${range.to}`;
+	const asked = questionOf(unit, range);
 	const lastCurrent = useRef<{ asked: string; answer: V } | null>(null);
 	if (!isChosen || status === "error") lastCurrent.current = null;
 	else if (status === "ready" && answer !== null) {

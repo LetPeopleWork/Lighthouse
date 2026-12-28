@@ -11,7 +11,7 @@ import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStat
 import { useTerminology } from "../../../../services/TerminologyContext";
 import { parseLocalDate } from "../../../../utils/date/localDate";
 import { blockedCountsRead, blockedItemsRead } from "../../reads/blockedRead";
-import type { DayRange } from "../../reads/metricRead";
+import { type DayRange, questionOf } from "../../reads/metricRead";
 import { useMetricRead } from "../../reads/useMetricRead";
 import { currentAnswerOf } from "../answerBeside";
 import { type ChartUnit, ownerKindOf } from "../chartUnit";
@@ -87,7 +87,7 @@ export function useBlockedOverTimeChart(
 		body: counts.answer && items.answer && (
 			<BlockedItemsOverTimeChart
 				// A list opened for one unit and range does not survive the next.
-				key={`${unit.level}:${unit.number}:${range.from}:${range.to}`}
+				key={questionOf(unit, range)}
 				snapshots={counts.answer}
 				loadBlockedItems={loadBlockedItems}
 				title={`${blockedTerm} Over Time`}
