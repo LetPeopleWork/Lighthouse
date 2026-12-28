@@ -104,8 +104,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.PortfolioStalenessThresholdSettingsIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.PortfolioTimeInStateReadApiIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.ProjectsControllerAuthorizationTests",
-            "Lighthouse.Backend.Tests.API.Integration.QuietWriteBack.Slice01WriteBackCollectionTest",
-            "Lighthouse.Backend.Tests.API.Integration.QuietWriteBack.Slice04QuietWriteBackTest",
             "Lighthouse.Backend.Tests.API.Integration.RbacExceptionEndpointsAuthorizationTests",
             "Lighthouse.Backend.Tests.API.Integration.RecurringBlackoutRulesAuthorizationTests",
             "Lighthouse.Backend.Tests.API.Integration.RecurringBlackoutRulesByDateForecastIntegrationTest",

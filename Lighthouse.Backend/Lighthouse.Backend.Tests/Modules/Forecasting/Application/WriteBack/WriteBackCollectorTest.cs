@@ -9,9 +9,8 @@ using Lighthouse.Backend.Modules.Forecasting.Application.WriteBack;
 namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 {
     /// <summary>
-    /// DISTILL specifications for the staging seam itself (Epic 5500 slice 01, ADR-144 D-A7). These say
-    /// what <see cref="WriteBackCollector"/> promises in isolation; the scenarios in
-    /// <c>API/Integration/QuietWriteBack</c> say what a refresh promises through it.
+    /// What <see cref="WriteBackCollector"/> promises on its own. What a whole refresh promises through it is in
+    /// <c>OneRefreshWritesBackOnceTest</c>.
     /// </summary>
     public class WriteBackCollectorTest
     {
