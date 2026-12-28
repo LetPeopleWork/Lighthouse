@@ -20,7 +20,18 @@ namespace Lighthouse.Backend.Tests.StoredData
     ///
     /// When you add a migration that changes, moves or drops stored data: add rows here that it touches (to
     /// <see cref="FillAsReleaseOfNovember"/>, unless the older schema has to hold them), add a line to
-    /// <see cref="ChangedOnPurpose"/> for each stored column it changes, and a check for what it fills in.
+    /// <see cref="ChangedOnPurpose"/> for each stored column it changes and for rows it adds or removes, and a check for what
+    /// it fills in.
+    ///
+    /// When the migration touches a table or a column that release 26.11.28.7 does not have yet, no row above can hold it. Add
+    /// a stop at the last release before your migration:
+    /// 1. Copy the two constants of November, <see cref="November"/> and <see cref="LastMigrationOfNovember"/>, and give them
+    ///    the number of that release and the end of the name of the last migration it shipped.
+    /// 2. Copy <see cref="FillAsReleaseOfNovember"/>, and in the copy insert the rows only that release can hold. The first
+    ///    check names every table that is still empty.
+    /// 3. In <see cref="Upgraded"/>, copy the two lines of November, put them below, and use the new names in them.
+    /// 4. In <see cref="ChangedOnPurpose"/>, the lines that say <see cref="Newest"/> happen on the way to your stop now: write
+    ///    its name there. Only the lines for your migration say <see cref="Newest"/>.
     /// </summary>
     internal sealed class InstallationOfAnOlderRelease : IAsyncDisposable
     {
@@ -54,8 +65,8 @@ namespace Lighthouse.Backend.Tests.StoredData
         private const int RowRecordedTwiceOnOneDay = 4;
 
         /// <summary>
-        /// Every stored value a migration changes or drops on purpose: the upgrade it happens in, the tables, the column (or
-        /// none, when whole rows go), and the reason. Everything else has to be the same after the upgrade.
+        /// Everything the migrations do to stored data on purpose: the upgrade it happens in, the tables, the column (or the
+        /// rows that go or are new), and the reason. Everything else has to be the same after the upgrade.
         /// </summary>
         public static readonly IReadOnlyList<IntendedChange> ChangedOnPurpose =
         [
@@ -70,13 +81,13 @@ namespace Lighthouse.Backend.Tests.StoredData
             new(November, [Leaf, Upper], "EstimationCategoryValues", "cleared together with the estimation field"),
             new(November, [Upper], "SizeEstimateAdditionalFieldDefinitionId", "a field the unit's own connection does not have was cleared"),
             new(November, [Upper], "FeatureOwnerAdditionalFieldDefinitionId", "a field the unit's own connection does not have was cleared"),
-            new(November, ["PortfolioTeam"], null, "the link between the levels is read from the work on the Features"),
+            new(November, ["PortfolioTeam"], StoredDifference.RowsGone, "the link between the levels is read from the work on the Features"),
             new(November, ["DeliveryMetricSnapshots"], "ForecastHowMany", "no release ever showed it"),
             new(Newest, [Leaf], "FeatureWIP", "is at least 1"),
             new(Newest, [Leaf], "AutomaticallyAdjustFeatureWIP", "Feature WIP no longer adjusts itself"),
             new(Newest, [Leaf, Upper], "FetchFingerprint", "moved to a table of its own"),
             new(Newest, [Leaf], "RefinementSettings", "moved to a table of its own"),
-            new(Newest, ["DeliveryFeature"], null, "a Feature left the active Deliveries of the units that lost it"),
+            new(Newest, ["DeliveryFeature"], StoredDifference.RowsGone, "a Feature left the active Deliveries of the units that lost it"),
         ];
 
         private static readonly DateTime July = new(2026, 7, 10, 8, 30, 0, DateTimeKind.Utc);
@@ -86,6 +97,8 @@ namespace Lighthouse.Backend.Tests.StoredData
         private readonly ServiceProvider services;
 
         private readonly StoredSchema schema;
+
+        private readonly List<Upgrade> upgrades = [];
 
         private InstallationOfAnOlderRelease(Action<DbContextOptionsBuilder> useTheDatabase)
         {
@@ -98,7 +111,7 @@ namespace Lighthouse.Backend.Tests.StoredData
         }
 
         /// <summary>The two upgrades in the order they ran, each with everything stored before and after it.</summary>
-        public IReadOnlyList<Upgrade> Upgrades { get; private set; } = [];
+        public IReadOnlyList<Upgrade> Upgrades => upgrades;
 
         /// <summary>What is stored after the last upgrade.</summary>
         public StoredData Now => Upgrades[^1].After;
@@ -160,16 +173,10 @@ namespace Lighthouse.Backend.Tests.StoredData
                 await installation.FillAsReleaseOfJuly();
                 await installation.StartWithTwoSnapshotsOfOneDeliveryOnOneDay();
 
-                var beforeNovember = await installation.ReadEverything();
-                await installation.MigrateTo(LastMigrationOfNovember);
-                var afterNovember = await installation.ReadEverything();
-
+                await installation.UpgradeTo(November, () => installation.MigrateTo(LastMigrationOfNovember));
                 await installation.FillAsReleaseOfNovember();
-                var beforeTheNewest = await installation.ReadEverything();
-                installation.Start();
-                var afterTheNewest = await installation.ReadEverything();
 
-                installation.Upgrades = [new(November, beforeNovember, afterNovember), new(Newest, beforeTheNewest, afterTheNewest)];
+                await installation.UpgradeTo(Newest, installation.Start);
                 return installation;
             }
             catch
@@ -187,10 +194,18 @@ namespace Lighthouse.Backend.Tests.StoredData
             await context.GetService<IMigrator>().MigrateAsync(stop);
         }
 
-        private void Start()
+        private Task Start()
         {
             using var scope = services.CreateScope();
             DatabaseConfigurator.ApplyMigrations(scope.ServiceProvider);
+            return Task.CompletedTask;
+        }
+
+        private async Task UpgradeTo(string release, Func<Task> upgrade)
+        {
+            var before = await ReadEverything();
+            await upgrade();
+            upgrades.Add(new Upgrade(release, before, await ReadEverything()));
         }
 
         private async Task StartWithTwoSnapshotsOfOneDeliveryOnOneDay()
@@ -201,7 +216,7 @@ namespace Lighthouse.Backend.Tests.StoredData
             string? refusal = null;
             try
             {
-                Start();
+                await Start();
             }
             catch (Exception exception)
             {
@@ -406,7 +421,8 @@ namespace Lighthouse.Backend.Tests.StoredData
             await AddADelivery(2, "Payments launch", upperUnit: 1, items: [1]);
             await AddADelivery(3, "Roadmap review", upperUnit: 2, items: [4]);
 
-            // Half an hour before midnight still belongs to the same day.
+            // This release stored midnight, but a database that is older, or restored from an older backup, still holds rows with
+            // the time of day, and half an hour before midnight has to stay on its own day.
             await schema.Insert("DeliveryMetricSnapshots", ADeliverySnapshot(1, new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc), done: 2));
             await schema.Insert("DeliveryMetricSnapshots", ADeliverySnapshot(2, new DateTime(2026, 7, 2, 23, 30, 0, DateTimeKind.Utc), done: 3));
             await schema.Insert("DeliveryMetricSnapshots", ADeliverySnapshot(3, new DateTime(2026, 7, 3, 6, 15, 0, DateTimeKind.Utc), done: 4));
@@ -556,142 +572,6 @@ namespace Lighthouse.Backend.Tests.StoredData
                 await schema.Insert("ProcessBehaviorSnapshots", new() { ["Id"] = id, ["OwnerType"] = kindOfOwner, ["OwnerId"] = unit, ["RecordedAt"] = day, ["Unpl"] = 9, ["Average"] = 5, ["Lnpl"] = 1 });
                 await schema.Insert("WithinSleSnapshots", new() { ["Id"] = id, ["OwnerType"] = kindOfOwner, ["OwnerId"] = unit, ["RecordedAt"] = day, ["Horizon"] = 30, ["ClosedCount"] = 7, ["WithinCount"] = 6, ["SlePercentile"] = 85, ["SleDays"] = 10 });
             }
-        }
-    }
-
-    /// <summary>A stored value that a migration changes or drops on purpose. Without a column, whole rows go.</summary>
-    internal sealed record IntendedChange(string UpgradeTo, IReadOnlyList<string> Tables, string? Column, string Reason)
-    {
-        public bool Covers(string upgradeTo, StoredDifference difference)
-            => UpgradeTo == upgradeTo && Tables.Contains(difference.Table) && Column == difference.Column;
-
-        public override string ToString() => $"{string.Join(" and ", Tables)}, {Column ?? "whole rows"}, in the upgrade to {UpgradeTo} ({Reason})";
-    }
-
-    /// <summary>A stored row that is gone, or a stored value that is not the same. The table and the column are those of the older release.</summary>
-    internal sealed record StoredDifference(string Table, string? Column, string Description);
-
-    /// <summary>A start of Lighthouse on data it does not accept: what it said, and everything stored before and after it.</summary>
-    internal sealed record RefusedStart(string? Message, StoredData Before, StoredData After);
-
-    internal sealed record StoredRow(IReadOnlyDictionary<string, string?> Values)
-    {
-        public string? this[string column] => Values.GetValueOrDefault(column);
-
-        public string KeyOver(IEnumerable<string> columns) => string.Join("/", columns.Select(column => this[column]));
-    }
-
-    internal sealed record StoredTable(IReadOnlyList<string> Key, IReadOnlyList<string> Columns, IReadOnlyList<StoredRow> Rows, IReadOnlyList<ForeignKey> ForeignKeys);
-
-    /// <summary>Every row of every table, each value as text in a form that is the same on both databases.</summary>
-    internal sealed record StoredData(IReadOnlyDictionary<string, StoredTable> Tables)
-    {
-        public IReadOnlyList<StoredRow> Rows(string table) => Tables[table].Rows;
-    }
-
-    /// <summary>One upgrade: everything stored before it and after it.</summary>
-    internal sealed record Upgrade(string To, StoredData Before, StoredData After)
-    {
-        private static readonly string[] KeyOfAUnit = ["LevelId", "Id"];
-
-        /// <summary>
-        /// Every stored value that is not the same after the upgrade. A unit is looked up in its old table and also in the
-        /// one table that holds the units of every level since.
-        /// </summary>
-        public IReadOnlyList<StoredDifference> Differences()
-        {
-            var differences = new List<StoredDifference>();
-            foreach (var (name, before) in Before.Tables.Where(table => table.Value.Rows.Count > 0))
-            {
-                differences.AddRange(DifferencesIn(name, before, name, before.Key, row => row.KeyOver(before.Key)));
-                if (name is InstallationOfAnOlderRelease.Leaf or InstallationOfAnOlderRelease.Upper && After.Tables.ContainsKey(InstallationOfAnOlderRelease.Units))
-                {
-                    var level = LevelOf(name);
-                    differences.AddRange(DifferencesIn(name, before, InstallationOfAnOlderRelease.Units, KeyOfAUnit, row => $"{level}/{row["Id"]}"));
-                }
-            }
-
-            return differences;
-        }
-
-        /// <summary>
-        /// Every reference that names no stored row after the upgrade, that is no longer kept by the database, or that names a
-        /// unit on another level than before.
-        /// </summary>
-        public IReadOnlyList<string> BrokenReferences()
-        {
-            var broken = new List<string>();
-            foreach (var (name, table) in After.Tables)
-            {
-                broken.AddRange(table.ForeignKeys.SelectMany(key => RowsNamingNothing(name, table, key)));
-            }
-
-            foreach (var (name, table) in Before.Tables.Where(table => After.Tables.ContainsKey(table.Key)))
-            {
-                broken.AddRange(table.ForeignKeys.SelectMany(key => ReferencesThatMoved(name, key)));
-            }
-
-            return broken;
-        }
-
-        private static string LevelOf(string table) => table == InstallationOfAnOlderRelease.Leaf ? "1" : "2";
-
-        private IEnumerable<StoredDifference> DifferencesIn(string name, StoredTable before, string nameNow, IReadOnlyList<string> keyNow, Func<StoredRow, string> keyOf)
-        {
-            if (!After.Tables.TryGetValue(nameNow, out var after))
-            {
-                yield return new StoredDifference(name, null, $"table {name} is gone, with {before.Rows.Count} rows");
-                yield break;
-            }
-
-            var rowsNow = after.Rows.ToLookup(row => row.KeyOver(keyNow));
-            foreach (var row in before.Rows)
-            {
-                var key = keyOf(row);
-                if (rowsNow[key].FirstOrDefault() is not { } now)
-                {
-                    yield return new StoredDifference(name, null, $"table {nameNow}, row {key}: the row is gone");
-                    continue;
-                }
-
-                foreach (var (column, value) in row.Values.Where(stored => now[stored.Key] != stored.Value))
-                {
-                    var held = after.Columns.Contains(column) ? $"holds {now[column] ?? "nothing"}" : "is gone";
-                    yield return new StoredDifference(name, column, $"table {nameNow}, row {key}, column {column}: held {value ?? "nothing"}, now {held}");
-                }
-            }
-        }
-
-        private IEnumerable<string> RowsNamingNothing(string name, StoredTable table, ForeignKey key)
-        {
-            var parents = After.Rows(key.Parent).Select(row => row.KeyOver(key.Columns.Select(pair => pair.Parent))).ToHashSet();
-            return table.Rows
-                .Where(row => key.Columns.All(pair => row[pair.Child] is not null))
-                .Select(row => (Row: row, Names: row.KeyOver(key.Columns.Select(pair => pair.Child))))
-                .Where(reference => !parents.Contains(reference.Names))
-                .Select(reference => $"table {name}, row {reference.Row.KeyOver(table.Key)}: names {key.Parent} {reference.Names}, which is not stored");
-        }
-
-        private IEnumerable<string> ReferencesThatMoved(string name, ForeignKey before)
-        {
-            var column = before.Columns[^1].Child;
-            var table = After.Tables[name];
-            var namesAUnit = before.Parent is InstallationOfAnOlderRelease.Leaf or InstallationOfAnOlderRelease.Upper;
-            var now = table.ForeignKeys.FirstOrDefault(key => key.Columns.Any(pair => pair.Child == column) && (key.Parent == before.Parent || (namesAUnit && key.Parent == InstallationOfAnOlderRelease.Units)));
-            if (now is null)
-            {
-                return [$"table {name}, column {column}: the database no longer ties it to {before.Parent}"];
-            }
-
-            if (now.Parent == before.Parent)
-            {
-                return [];
-            }
-
-            var levelColumn = now.Columns.Single(pair => pair.Parent == "LevelId").Child;
-            return table.Rows
-                .Where(row => row[column] is not null && row[levelColumn] != LevelOf(before.Parent))
-                .Select(row => $"table {name}, row {row.KeyOver(table.Key)}: named unit {row[column]} on level {LevelOf(before.Parent)}, now names it on level {row[levelColumn] ?? "none"}");
         }
     }
 }

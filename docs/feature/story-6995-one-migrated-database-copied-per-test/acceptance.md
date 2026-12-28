@@ -1261,11 +1261,11 @@ A filled installation of release 26.7.11.4 on SQLite is upgraded to release 26.1
 ```
 
 ```text
-Every stored row and value is the same, except the listed changes on purpose; every reference names the same row; the Lighthouse of today reads every table; and what single migrations fill in is right
+Every stored row and value is the same and no row is new, except the listed changes on purpose; every reference names the same row; the Lighthouse of today reads every table; and what single migrations fill in is right. Not covered, and accepted: a working dependency field that a unit set between release 26.8.31.7 and the migration of October
 ```
 
 ```text
-Somebody who upgrades an older Lighthouse on SQLite finds all data again
+Somebody who upgrades an older Lighthouse on SQLite finds all data again, each row once
 ```
 
 ##### Disposition
@@ -1295,7 +1295,7 @@ The same checks hold, although the Postgres migrations move data with SQL of the
 ```
 
 ```text
-Somebody who upgrades an older Lighthouse on Postgres finds all data again
+Somebody who upgrades an older Lighthouse on Postgres finds all data again, each row once
 ```
 
 ##### Disposition
@@ -1351,7 +1351,7 @@ A migration newer than the noted time stamp changes, moves or drops stored data
 ```
 
 ```text
-The check fails, names the migration and says which file to extend and which time stamp to raise afterwards; a migration that only adds a column is left alone
+The check fails, names the migration and says which file to extend, when to add a stop at a later release, and which time stamp to raise afterwards; a migration that only adds a column is left alone
 ```
 
 ```text

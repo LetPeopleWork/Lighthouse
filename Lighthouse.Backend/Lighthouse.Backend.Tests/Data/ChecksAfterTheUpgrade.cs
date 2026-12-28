@@ -17,14 +17,14 @@ namespace Lighthouse.Backend.Tests.StoredData
         private const int DifferencesShown = 25;
 
         private const string HowToKeepTheListRight =
-            "HOW: if the migration does this on purpose, add a line with the upgrade, the table, the column and the reason to ChangedOnPurpose in " +
-            "Data/InstallationOfAnOlderRelease.cs, and a check for the new value in Data/ChecksAfterTheUpgrade.cs. If not, correct the migration, in both " +
+            "HOW: if the migration does this on purpose, add a line with the upgrade, the table, the column (or StoredDifference.RowsGone or RowsAdded for whole rows) and the reason to ChangedOnPurpose in " +
+            "Data/InstallationOfAnOlderRelease.cs, and a check for the new value or row in Data/ChecksAfterTheUpgrade.cs. If not, correct the migration, in both " +
             "migration projects, before it ships.";
 
         private static readonly Dictionary<string, Func<InstallationOfAnOlderRelease, Task>> Checks = new()
         {
             ["every table of the older release holds a row to compare"] = Now(EveryTableHeldARow),
-            ["no stored row is gone and no stored value is different, except on purpose"] = Now(NothingIsLostOrDifferent),
+            ["no stored row is gone or new and no stored value is different, except on purpose"] = Now(NothingIsLostOrDifferent),
             ["every line of the list of changes on purpose is needed"] = Now(EveryLineOfTheListIsNeeded),
             ["every reference still names the row it named"] = Now(EveryReferenceNamesTheSameRow),
             ["the Lighthouse of today reads every table"] = TodaysLighthouseReadsEveryTable,
@@ -72,7 +72,7 @@ namespace Lighthouse.Backend.Tests.StoredData
                 .ToList();
 
             Assert.That(unexpected, Is.Empty,
-                $"WHAT: {unexpected.Count} stored values are gone or different:{Listed(unexpected)}\nWHY: an upgrade keeps what an installation has stored; a value that is lost cannot be brought back without a backup. {HowToKeepTheListRight}");
+                $"WHAT: {unexpected.Count} stored rows or values are gone, new or different:{Listed(unexpected)}\nWHY: an upgrade keeps what an installation has stored; a lost value cannot be brought back without a backup, and a row that is stored twice counts twice. {HowToKeepTheListRight}");
         }
 
         private static void EveryLineOfTheListIsNeeded(InstallationOfAnOlderRelease installation)
@@ -130,10 +130,11 @@ namespace Lighthouse.Backend.Tests.StoredData
                     "unit 1/3: none",
                     "unit 2/2: and: feature.state equals Stopped",
                     "unit 2/3: none")), "WHAT: the blocked rules are not the complete conditions of before. WHY: a condition without a value makes every later save of the settings fail, and a lost complete one changes what counts as blocked. HOW: remove only the conditions without a value, and the whole rule set when none is left.");
-                Assert.That(RulesOf(installation, "ForecastFilterRuleSetJson", 1, 2, 3).Where(rules => rules.StartsWith("unit 1/", StringComparison.Ordinal)), Is.EqualTo(Lines(
+                Assert.That(RulesOf(installation, "ForecastFilterRuleSetJson", 1, 2, 3, 4).Where(rules => rules.StartsWith("unit 1/", StringComparison.Ordinal)), Is.EqualTo(Lines(
                     "unit 1/1: and: workitem.type equals Bug",
                     "unit 1/2: and: workitem.tags equals spike",
-                    "unit 1/3: none")), "WHAT: the forecast filters are not the complete conditions of before. WHY: a condition without a value makes every later save of the settings fail, and a lost complete one changes the forecast. HOW: remove only the conditions without a value, and the whole filter when none is left.");
+                    "unit 1/3: none",
+                    "unit 1/4: none")), "WHAT: the forecast filters are not the complete conditions of before. WHY: a condition without a value makes every later save of the settings fail, and a lost complete one changes the forecast. HOW: remove only the conditions without a value, and the whole filter when none is left.");
             }
         }
 

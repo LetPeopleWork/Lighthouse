@@ -86,7 +86,7 @@ N9 keeps the "colliding population" case, on both databases and through the real
 | On SQLite / on Postgres: persists the rule set column (2 methods) | **Stay**, from a migrated copy: they write and read with today's model |
 | On SQLite / on Postgres: backfills and is idempotent (2) | N1. **Lost:** going down and up again leaves the rows unchanged; the rule evaluated by today's service. N1 compares the conditions, and `BlockedItemServiceTest` covers how they are evaluated |
 | **ConnectionDefaultsUpgradeMigrationTests** | |
-| On SQLite / on Postgres: owners keep, others follow (2, with 7 cases each) | N4 for parent, size estimate, owner and estimation. **Lost:** a dependency field that names a missing field (the column is newer than July), and that the fetch fingerprint stays equal. The fingerprint is computed from values the general rule compares |
+| On SQLite / on Postgres: owners keep, others follow (2, with 7 cases each) | N4 for parent, size estimate, owner and estimation. **Lost:** a working dependency field that a unit set between release 26.8.31.7 and the migration of October (`AddPortfoliosDependencyFieldDefault`) keeps its own setting: no check covers this step. Also a dependency field that names a missing field (the column is newer than July), and that the fetch fingerprint stays equal. The fingerprint is computed from values the general rule compares |
 | **DeliveryMetricSnapshotDayKeyMigrationTests** | |
 | Same-day write updates in place | **Stays**, from a migrated copy |
 | Existing rows backfill to their day (2 cases) | N3, General |
@@ -127,6 +127,7 @@ Count: 17 replaced (some in part), 3 dropped (additive only, legacy index, and t
 - **Going back down.** Lighthouse never does this: the only calls in the product migrate up. The way back is the backup.
 - **Running a data migration twice.** EF records what has run. No user can reach it without going down first.
 - **Settings that could only be made between two stops** (October's connection default, "own, but none", a broken dependency field). A third stop at 26.11.1.2 would bring back the first two for a few lines. Not recommended: these migrations have shipped.
+- **A working dependency field set between August and October.** A unit that set one between release 26.8.31.7 and the migration of October (`AddPortfoliosDependencyFieldDefault`) keeps its own setting; no check covers this step. The maintainer accepted this on 2026-12-28; no third stop is added.
 - **Precision of a failure.** One seed serves everything. A failing general rule names table, row and column, not the migration.
 
 ## 5. Where it goes, how it runs, what it costs

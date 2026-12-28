@@ -621,9 +621,9 @@
 "test": "After_the_upgrade_on_SQLite",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UpgradeFromAnOlderReleaseTest.cs"
 },
-"expected": "F376",
+"expected": "F390",
 "stimulus": "F375",
-"user_result": "F377"
+"user_result": "F391"
 },
 {
 "covers": [
@@ -636,7 +636,7 @@
 },
 "expected": "F379",
 "stimulus": "F378",
-"user_result": "F380"
+"user_result": "F392"
 },
 {
 "covers": [
@@ -660,7 +660,7 @@
 "test": "EveryNewMigrationThatChangesStoredDataIsCoveredByTheUpgradeTest",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigrationsThatChangeDataExtendTheUpgradeTest.cs"
 },
-"expected": "F385",
+"expected": "F393",
 "stimulus": "F384",
 "user_result": "F386"
 },
@@ -685,7 +685,7 @@
 "counters": {
 "D": 8,
 "E": 11,
-"F": 389,
+"F": 393,
 "K": 8,
 "P": 11,
 "S": 5,
@@ -2379,22 +2379,22 @@
 "F373": "The message does not name the migration",
 "F374": "A new migration that changes stored data reminds its author to extend the upgrade test",
 "F375": "A filled installation of release 26.7.11.4 on SQLite is upgraded to release 26.11.28.7, gets the data only that release could store, and starts with the newest version",
-"F376": "Every stored row and value is the same, except the listed changes on purpose; every reference names the same row; the Lighthouse of today reads every table; and what single migrations fill in is right",
-"F377": "Somebody who upgrades an older Lighthouse on SQLite finds all data again",
 "F378": "The same filled installation of release 26.7.11.4 is upgraded through the same two steps on Postgres",
 "F379": "The same checks hold, although the Postgres migrations move data with SQL of their own",
 "F38": "No guard looks at migrating; the pattern of PostgresContainerSharingGuardTest is followed.",
-"F380": "Somebody who upgrades an older Lighthouse on Postgres finds all data again",
 "F381": "The test sources are searched for files that migrate a database themselves",
 "F382": "Of the files that go through an older schema only the general upgrade test is left; today the check names the nine files whose upgrade tests are still there",
 "F383": "A developer finds one upgrade test to extend, and the upgrade tests of shipped migrations are gone",
 "F384": "A migration newer than the noted time stamp changes, moves or drops stored data",
-"F385": "The check fails, names the migration and says which file to extend and which time stamp to raise afterwards; a migration that only adds a column is left alone",
 "F386": "Somebody who adds such a migration is told to extend the upgrade test",
 "F387": "Sources of made-up migrations, each with one way to change stored data, and one that only adds a column",
 "F388": "Each way to change, move or drop stored data is found, and the migration that only adds a column is not",
 "F389": "The reminder comes for each kind of change to stored data, and only then",
 "F39": "A row in MigratingInATestGuardTest would change an approved oracle of an earlier slice.",
+"F390": "Every stored row and value is the same and no row is new, except the listed changes on purpose; every reference names the same row; the Lighthouse of today reads every table; and what single migrations fill in is right. Not covered, and accepted: a working dependency field that a unit set between release 26.8.31.7 and the migration of October",
+"F391": "Somebody who upgrades an older Lighthouse on SQLite finds all data again, each row once",
+"F392": "Somebody who upgrades an older Lighthouse on Postgres finds all data again, each row once",
+"F393": "The check fails, names the migration and says which file to extend, when to add a stop at a later release, and which time stamp to raise afterwards; a migration that only adds a column is left alone",
 "F4": "Each test has a database nobody else writes to",
 "F40": "The default of a new installation and of a level added later is 240.",
 "F41": "Reads the default; still prefers the values of the previous release.",

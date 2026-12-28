@@ -18,6 +18,7 @@ ADO Story #6995, tagged Continuous Improvement, no parent Epic. Size: M. Test co
 | M10 | The design in `upgrade-test-design.md` is approved: start at release 26.7.11.4, stop at 26.11.28.7, then the newest. What is lost is accepted. | 2026-12-28 |
 | M11 | `DefaultSizeGuessMigrationTest` is deleted, too. | 2026-12-28 |
 | M12 | A check fails when a new migration changes stored data, as a reminder to extend the upgrade test. | 2026-12-28 |
+| M13 | One more loss is accepted: no check covers that a dependency field set between release 26.8.31.7 and mid-October keeps its own setting. No third stop. | 2026-12-28 |
 
 ## DISCUSS (2026-12-27)
 

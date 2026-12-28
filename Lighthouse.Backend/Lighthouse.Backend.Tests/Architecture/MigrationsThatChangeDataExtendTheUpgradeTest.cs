@@ -27,7 +27,8 @@ namespace Lighthouse.Backend.Tests.Architecture
                 Is.Empty,
                 $"WHAT: these migrations change, move or drop stored data, and nobody has said yet that the upgrade test covers them: {string.Join(", ", notCovered)}. " +
                 "WHY: the upgrade test only finds a mistake in rows it holds, and a mistake in a shipped migration cannot be undone without a backup. " +
-                "HOW: 1. In Data/InstallationOfAnOlderRelease.cs, insert rows that the migration touches; when it changes or drops a stored column on purpose, add a line to ChangedOnPurpose. " +
+                "HOW: 1. In Data/InstallationOfAnOlderRelease.cs, insert rows that the migration touches; when it changes or drops a stored column, or adds or removes rows, on purpose, add a line to ChangedOnPurpose. " +
+                "If the table or the column is newer than release 26.11.28.7, no row there can hold it: add a stop at the last release before your migration first. The comment at the top of that file lists the lines to copy and to change. " +
                 "2. In Data/ChecksAfterTheUpgrade.cs, add a check for each column or table the migration fills. " +
                 "3. Run UpgradeFromAnOlderReleaseTest (SQLite) and UpgradeFromAnOlderReleaseOnPostgresTests. " +
                 $"4. Then raise {nameof(TheUpgradeTestCoversMigrationsUpTo)} in this test to the time stamp in the name of the newest migration, the higher one of the two databases. " +
