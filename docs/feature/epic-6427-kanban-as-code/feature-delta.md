@@ -11,8 +11,7 @@ This repo is public. Do not write customer, partner or reporter names into this 
 ## Where we stand (2026-12-24)
 
 DISCUSS, DESIGN and DEVOPS are done for F1 to F3; F4 is an outline until F3 is delivered. The documents are on `main`.
-DELIVER starts when the maintainer says so. First is F1 (Story #6979); agree the rigor profile then, there is no
-UI to sketch. The fixes after the design review have not been reviewed again.
+DELIVER of F1 (Story #6979) was approved on 2026-12-28 with the `standard` profile (D34); it has no UI to sketch. The fixes after the design review have not been reviewed again.
 
 ## The request, unchanged
 
@@ -90,6 +89,8 @@ Added by the maintainer on the same day:
 | D30 | How a repository is reached is a choice in the connection form, and each choice shows its own fields. The folder on this computer is one of them (Story #6983). |
 | D31 | The keys follow the flight levels: `LH1` Features and bugs, `LH2` Epics, `LH3` Initiatives. |
 | D32 | The checker also runs as a pre-commit hook in `lighthouse-backlog`, and a skill lets agents check cards and repair them. |
+| D33 | (2026-12-28) Kanban as Code stays **hidden in Lighthouse** until v1 of the standard is settled: we test and extend it internally first. A server setting, `Preview__KanbanAsCode`, switches it on. It is off in every published build, `dev-latest` included, and on in a local development run. Our own instances set it in their docker command. No docs, screenshots, release notes, website line or usage-data event until then. |
+| D34 | (2026-12-28) F1 is delivered with the `standard` rigor profile for all five slices. Its tools stay in the public `kanban-as-code` repo. |
 
 Carried over from today's rules: **only the maintainer moves an Epic.** Nothing in this Epic changes that.
 
@@ -370,7 +371,7 @@ Known gap that we do not solve here: the standard says whether a card is blocked
 |---|---|
 | RBAC impact | F2 adds a connection type to the existing connection page and uses its existing permissions. No new role or scope. F1, F3, F4: N/A, because they do not touch the app. |
 | Lighthouse-Clients CLI / MCP | N/A, because the maintainer decided on 2026-12-22 to ignore client compatibility until the clients are reworked. |
-| Website marketing surface | F2 is worth a line once released, and the Kanban as Code site lists a Lighthouse integration as planned. Decide at F2's finalize. |
+| Website marketing surface | F2 is worth a line once released, and the Kanban as Code site lists a Lighthouse integration as planned. Not before v1 of the standard (D33). |
 | Context map | F2 touches **Tracker integration**, and Work Items for one new kind of refresh finding, as a new driven adapter behind the connector port. New terms there: *card*, translated to a Work Item or a Feature at the boundary, and *workflow file*, which supplies the states. No new domain events. UI surface: the existing connection page. Update ADR-270 with F2. F1, F3, F4: N/A, because they are outside the app. |
 
 ## Improvement items before this Epic
