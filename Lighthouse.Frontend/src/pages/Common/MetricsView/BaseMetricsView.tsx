@@ -17,7 +17,7 @@ import {
 	offeredCycleTimes,
 	useMetricsData,
 } from "../../../modules/flow-metrics";
-import { useScopeChoice } from "../../../modules/flow-metrics/charts/timePerState/useCumulativeStateTimeChoices";
+import { useScopeChoice } from "../../../modules/flow-metrics/charts/useScopeChoice";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { sleRiskAtRiskSummary } from "../../../utils/charts/sleRisk";

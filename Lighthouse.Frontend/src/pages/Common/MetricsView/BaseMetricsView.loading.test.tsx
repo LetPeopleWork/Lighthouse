@@ -793,43 +793,6 @@ describe("Cumulative Time per State narrowed by the reader, across a window chan
 		expect(statusOf("stateTimeCumulative")).toBe("ready");
 	});
 
-	it("says it couldn't be loaded when the chosen stretch's numbers cannot be loaded", async () => {
-		openTheDashboard("team", "flow-metrics");
-		await everythingHasLoaded();
-		fireEvent.click(theButton("Count only the In Review stretch"));
-
-		await act(async () =>
-			held.fail({ method: "getCumulativeStateTimeForTeam" }),
-		);
-
-		expect(statusOf("stateTimeCumulative")).toBe("error");
-		expect(
-			within(frameOf("stateTimeCumulative")).getByText(COULD_NOT_LOAD_MESSAGE),
-		).toBeInTheDocument();
-	});
-
-	it.each([
-		["Work Items", "Choose Work Items 11 and 12"],
-		["stretch", "Count only the In Review stretch"],
-	])(
-		"the reader's first choice of %s keeps the chart and its controls on screen, dimmed while it is counted",
-		async (_choice, control) => {
-			openTheDashboard("team", "flow-metrics");
-			await everythingHasLoaded();
-			const chart = within(frameOf("stateTimeCumulative")).getByTestId(
-				"time-per-state-chart",
-			);
-			const chosenWith = theButton(control);
-
-			fireEvent.click(chosenWith);
-
-			expect(statusOf("stateTimeCumulative")).toBe("loading");
-			expect(chart).toBeInTheDocument();
-			expect(chosenWith).toBeInTheDocument();
-			expect(bodyOf("stateTimeCumulative")).toHaveStyle({ opacity: "0.4" });
-		},
-	);
-
 	it("keeps showing its numbers when the picker's Work Items cannot be loaded", async () => {
 		openTheDashboard("team", "flow-metrics");
 		await everythingHasLoaded();

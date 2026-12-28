@@ -11,7 +11,7 @@ import { useTerminology } from "../../../../services/TerminologyContext";
 import type { DayRange } from "../../reads/metricRead";
 import { type ChartUnit, ownerKindOf } from "../chartUnit";
 import type { ChartView } from "../standAloneChart";
-import { useScopeChoice } from "./useCumulativeStateTimeChoices";
+import { useScopeChoice } from "../useScopeChoice";
 import {
 	everyState,
 	useItemsInState,
