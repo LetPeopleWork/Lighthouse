@@ -1,0 +1,41 @@
+{
+  "allowed-slow-classes": [
+    "Tests.Acceptance.FlowMetricsOverGraphQl"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/DTO/TeamFeaturesDto.cs",
+      "**/API/TeamMetricsController.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/FeaturesInProgress.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/FeaturesInProgressFields.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/FeaturesWorkedOn.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/FeaturesWorkedOnFields.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/UnitForecastInputField.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/UnitSleRiskField.cs",
+      "**/Modules/FlowMetrics/Application/FlowItemReader.cs",
+      "**/Modules/FlowMetrics/Application/WorkedOnFeatureReader.cs",
+      "**/Modules/FlowMetrics/FlowMetricsModule.cs",
+      "**/Modules/Forecasting/Adapters/GraphQl/FlowItemForecastLoader.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Tests.Acceptance.FlowMetricsOverGraphQl|FullyQualifiedName~.CommittedGraphQlSchemaTest|FullyQualifiedName~.ItemListReaderTest|FullyQualifiedName~.FlowItemReaderTest|FullyQualifiedName~.EstimatesOnListedItemsTest|FullyQualifiedName~.FeatureReadabilityTest|FullyQualifiedName~.UnitsOpenToReaderLookupTest|FullyQualifiedName~.LeafUnitSizeAndRiskRoutesTest|FullyQualifiedName~.TeamMetricsControllerTest|FullyQualifiedName~.PortfolioMetricsControllerTests|FullyQualifiedName~.UnitMetricsRequestValidationTest|FullyQualifiedName~.UnitMetricsRouteHandOnTest|FullyQualifiedName~.FeatureDtoTest|FullyQualifiedName~.FeatureDtoStartForecastTest|FullyQualifiedName~.NamesTheReaderMayReadTest|FullyQualifiedName~.TeamItemsTheReaderMayOpenTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

@@ -41,4 +41,29 @@ describe("Items the tracker does not know", () => {
 			"Unknown",
 		]);
 	});
+
+	it("never take the row of a tracked item", () => {
+		render(
+			<QueryClientProvider client={new QueryClient()}>
+				<WorkItemsDialog
+					title="Goals being Worked On"
+					items={[
+						standIn("EP-404"),
+						standIn("Unknown"),
+						{ ...standIn("EP-1"), id: 1 },
+					]}
+					open
+					onClose={() => {}}
+					context="inProgress"
+					ownerKind="team"
+				/>
+			</QueryClientProvider>,
+		);
+
+		expect(rowOrder().sort((a, b) => a.localeCompare(b))).toEqual([
+			"EP-1",
+			"EP-404",
+			"Unknown",
+		]);
+	});
 });

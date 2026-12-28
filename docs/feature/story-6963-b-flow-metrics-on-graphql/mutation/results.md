@@ -108,3 +108,46 @@ Frontend (19 after the added test):
 ### Not mutated
 
 Interfaces and contracts, `index.ts`, test helpers and samples, and files whose only change is an import or a namespace.
+
+## B3: what only a leaf unit has
+
+Run 2026-12-28 on `story-6963-b2-pre` @ `9320baf7c`, files and lines of `git diff a7a270ddd 16246a9c8`. Gate is 80 %.
+
+| stack | score | on the slice's lines | killed / tested | wall clock |
+| --- | --- | --- | --- | --- |
+| Backend (Stryker.NET) | **80.66 %** | 92.31 % (12/13) | 171 / 212 | 29 m 49 s |
+| Frontend, full run | **80.21 %** | 80.21 % | 154 / 192 | 22 m 21 s |
+| Frontend, kill round (4 files) | **90.82 %** | 90.82 % | 89 / 98 | about 10 m |
+
+Frontend after the kill round, combined: 169 / 192 = **88.02 %**.
+
+Configs: `stryker.6963-B3.backend.json`, `stryker.6963-B3.frontend.json`, `stryker.6963-B3.killround.frontend.json`,
+`vitest.stryker.6963-B3.mutation.ts`, `vitest.stryker.6963-B3.killround.mutation.ts`.
+
+### Not mutated by the backend run
+
+`FeaturesInProgressFields`, `FeaturesWorkedOnFields`, `UnitForecastInputField` and `UnitSleRiskField` gave only
+compile errors, so Stryker never tested them. Three deliberate breaks, each restored, turned
+`LeafUnitMetricsOverGraphQlTest` red: the unit's own share replaced by the total size (1 failure), the hidden count
+replaced by 0 (2), a null risk fact replaced by 0 (3).
+
+### Closed by this pass
+
+- `useForecastReads.test.ts`: neither backtest period is shown while one is on its way; one failed period fails both;
+  the filter chooses the view.
+- `leafUnitTiles.answers.test.ts`: the SLE risk rating counts items at risk, items in progress and the target; a risk
+  that cannot be loaded claims no number; the Features tile shows no number or rating before its answer and is dimmable
+  only after it.
+- `WorkItemsDialog.standIns.test.tsx`: an untracked item never takes the row of a tracked one.
+
+### Accepted survivors
+
+- Backend: `FlowItemForecastLoader` always adding the stand-in: the extra entry is never asked for. The other backend
+  survivors are on lines the slice did not change (`FlowMetricsModule`, `TeamMetricsController`).
+- `useForecastReads`: the empty period of a disabled query (equivalent); the loading flag without a backtest result
+  (not rendered then); the flag when one period failed and the other is still on its way; asking with no period.
+- Reads (`featuresWorkedOnRead`, `sleRiskRead`, `forecastInputCandidatesRead`): key names, log messages, an empty
+  "asked of" object, and an optional chain for a unit that does not exist, where no picks are shown either way.
+- `BacktestForecaster` line 461: the styling of the error box.
+- `WorkItemsDialog` `id <= 0`: an item with id 0 is renumbered to another unique id.
+- `useWorkItemAgePercentilesTile`: an empty list of kept reads. No test observes it; not shown to be equivalent.
