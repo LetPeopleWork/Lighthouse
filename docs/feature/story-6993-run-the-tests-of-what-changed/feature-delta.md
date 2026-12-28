@@ -16,6 +16,7 @@ ADO Story #6993, tagged Continuous Improvement, no parent Epic. Size: M. Behavio
 | M8 | Rigor: S1 `thorough`, S2 and S3 `standard`. | 2026-12-28 |
 | M9 | The backend tests in CI are not split by what they need. After Story 6995 the backend job takes 13.6 min, while the path SBOM, Package App, SQLite end-to-end tests takes 15.5 min (one run, 52362056883), so a split would not shorten a green run. | 2026-12-28 |
 | M10 | New slice S4: Package App builds only what it ships. It no longer compiles the test project and no longer publishes `osx-arm64`, which it never uploads. Its short design needs approval before it is built. | 2026-12-28 |
+| M11 | The design of S4 is approved, for Package App and the macOS job, with rigor `thorough`. | 2026-12-28 |
 
 ## DISCUSS (2026-12-27)
 
@@ -218,7 +219,7 @@ Changed since HEAD: 1 file
 No test ran. Run it by name: dotnet test --filter "FullyQualifiedName~ReportsWireContractTest"
 
 Changed since HEAD: 1 file
-  docs/ci-learnings.md                                   no backend test needs it
+  docs/ci-learnings.md                                   not counted as backend
 No test ran.
 ```
 
@@ -290,6 +291,26 @@ the checks running.
   timings appear while it is off, and to use the last run that has them.
 - **When to switch it off:** after the proof of Story 6995, which needs the timings.
 
+### 9. Package App builds only what it ships (M10, M11)
+
+The action `build-backend` always builds the whole solution, test project included, and with `publish: true` it publishes for Windows, Linux
+and macOS. Package App ships only Windows and Linux, the macOS job only macOS.
+
+| Piece | Change |
+|---|---|
+| `.github/actions/build-backend/action.yml` | The switch `publish` becomes a list of targets, for example `win-x64 linux-x64`. An empty list builds the whole solution, as Verify Backend and Sonar need. An unknown target fails. |
+| A solution filter (`.slnf`), new | Names the app and the two migration projects. They are built before the publish, because the app takes their finished DLLs from `Lighthouse.Backend/Migrations`. |
+| `.github/actions/package-app/action.yml`, `ci_package-macos-standalone.yml` | Each names its own targets. |
+| `ci_backend.yml`, `ci_sonar_gates.yml` | No longer pass `publish: 'false'`, which would now be an unknown target. They still build the whole solution. |
+| A check in `.github/scripts`, new | Fails when a job publishes a target it does not use, or uses one it does not publish. |
+
+- **Measured** in CI run 52362056883: in Package App the test project takes 70 s of the build and the unused `osx-arm64` output 17 s. The path SBOM,
+  Package App, SQLite end-to-end tests then goes from 15.5 to about 14 min (estimate). The gain in the macOS job is not measured.
+- **Proof before the push:** publish all three targets the old and the new way on one machine, and compare the list of files and their contents.
+- **Only CI can show** that the macOS package works.
+- **What is given up:** a test project that does not compile no longer stops Package App. Verify Backend finds it, and the standalone packages wait
+  for that job.
+
 ### Slices
 
 | Slice | What it delivers | Fails first | Risk | Size |
@@ -297,8 +318,9 @@ the checks running.
 | S1 | Changed tests run on their own, everything else runs the whole fast set, the choice is printed, a run without a match fails. The two `dev-test` scripts are gone. | The new checks of the function; the two text checks; a filter without a match ends with 0 today | A helper is not seen as shared. Doubt runs everything, and section 6 checked the rule. | 1 day |
 | S2 | The four breaks and real run times. `CLAUDE.md` and the test-writing skill name the command, `ARCHITECTURE.md` is right. | A break the command does not find | Small | Half a day |
 | S3 | One variable switches the test-time tracking in CI off and on | The new workflow test | Hardly any; the default is as today | Half a day |
+| S4 | Package App and the macOS job build and publish only what they ship | The new check of the workflows | The shipped app changes unnoticed. The comparison of the published files shows it. | Half a day |
 
-S2 follows S1. S3 depends on none. `CLAUDE.md` says in S2: use `-Changed` while working, and `-WhatIf` first, because a run of the
+S2 follows S1. S3 and S4 depend on none. `CLAUDE.md` says in S2: use `-Changed` while working, and `-WhatIf` first, because a run of the
 whole set or of `Architecture` takes the heavy-run lock and a run of a few classes does not.
 
 ### What it saves

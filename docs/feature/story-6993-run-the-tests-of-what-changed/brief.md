@@ -128,6 +128,18 @@ Whatever is chosen, the command reaches no real tracker and starts no web host a
 
 None.
 
+### P10
+
+Outcome
+
+```text
+Package App and the macOS packaging job build and publish only what they ship, and the published files are the same as before.
+```
+
+#### Amendment
+
+None.
+
 ## Scope
 
 None.
@@ -238,6 +250,32 @@ S
 
 ```text
 The tracking can be switched off without a code change
+```
+
+##### Rework
+
+None.
+
+### S4
+
+```text
+Package App publishes only Windows and Linux, the macOS job only macOS, neither compiles the test project, and the published files are the same as before
+```
+
+#### Promises
+
+P10
+
+#### Depends on
+
+None.
+
+#### Slice work
+
+S
+
+```text
+About a minute and a half less on the longest path of a CI run
 ```
 
 ##### Rework
