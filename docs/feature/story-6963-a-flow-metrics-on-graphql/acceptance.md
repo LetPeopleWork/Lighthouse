@@ -2228,15 +2228,15 @@ None.
 P9
 
 ```text
-Both units are asked for the charts, the rows behind the points and the histories
+The REST addresses of the process behaviour charts and the size chart list are asked for a leaf and an upper unit
 ```
 
 ```text
-Exactly the committed sample the frontend tests read
+The same charts and sizes as before the change
 ```
 
 ```text
-The frontend tests stand for what the server really answers
+A client of the REST addresses sees no difference
 ```
 
 ##### Disposition
@@ -2245,9 +2245,11 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/ProcessBehaviourAndHistoryOverGraphQlTest\.cs
 
-The\_charts\_and\_histories\_are\_the\_sample\_the\_frontend\_is\_tested\_with
+The\_REST\_addresses\_of\_the\_process\_behaviour\_charts\_answer\_as\_before
 
-None.
+```text
+a REST address of the charts over time answers differently from the history behind it
+```
 
 ###### Obligations
 

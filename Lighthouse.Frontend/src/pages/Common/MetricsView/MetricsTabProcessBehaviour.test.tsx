@@ -240,20 +240,30 @@ const argumentsOf = (field: FieldNode, variables: Values): Values =>
 		]),
 	);
 
+const LIMITS_OF: Record<string, string> = {
+	THROUGHPUT: "limitsThroughput",
+	WORK_IN_PROGRESS: "limitsWorkInProgress",
+	CYCLE_TIME: "limitsCycleTime",
+	FEATURE_SIZE: "limitsFeatureSize",
+};
+
 /** The name under which the answers hold what a field asks for. */
 const keyOf = (field: FieldNode, variables: Values) => {
-	const { metric, view } = argumentsOf(field, variables);
+	const { metric, view, horizon } = argumentsOf(field, variables);
 	switch (field.name.value) {
 		case "processBehaviour":
 			return `${metric}${view === "FILTERED" ? "_FILTERED" : ""}`;
 		case "percentilesOverTime":
-			return metric === "CYCLE_TIME"
+			if (metric !== "CYCLE_TIME") return "percentilesAge";
+			return horizon === 30
 				? "percentilesCycleTime"
-				: "percentilesAge";
-		case "processBehaviourOverTime":
-			return metric === "FEATURE_SIZE"
-				? "limitsFeatureSize"
-				: "limitsThroughput";
+				: `percentilesCycleTime${horizon}`;
+		case "processBehaviourOverTime": {
+			const limits = LIMITS_OF[String(metric)];
+			if (!limits)
+				throw new Error(`The samples hold no recorded limits of ${metric}.`);
+			return limits;
+		}
 		default:
 			return field.name.value;
 	}
@@ -509,8 +519,8 @@ beforeEach(() => {
 	server.mockImplementation(theServerTakesTheQuestion);
 });
 
-const recordedPercentiles = (value: number) => ({
-	percentilesCycleTime: [
+const recordedPercentiles = (value: number) => {
+	const days = [
 		{
 			recordedAt: "2026-09-24",
 			p50: value,
@@ -518,13 +528,23 @@ const recordedPercentiles = (value: number) => ({
 			p85: value,
 			p95: value,
 		},
-	],
-});
-const recordedLimits = (value: number) => ({
-	limitsThroughput: [
+	];
+	return {
+		percentilesCycleTime: days,
+		percentilesCycleTime60: days,
+		percentilesCycleTime90: days,
+	};
+};
+const recordedLimits = (value: number) => {
+	const days = [
 		{ recordedAt: "2026-09-24", unpl: value, average: value, lnpl: value },
-	],
-});
+	];
+	return {
+		limitsThroughput: days,
+		limitsWorkInProgress: days,
+		limitsCycleTime: days,
+	};
+};
 const recordedShare = (value: number) => {
 	const { withinSleOverTime } = processBehaviourSample.leafUnit;
 	return {
@@ -622,6 +642,7 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 
 	it.each([
 		[
+			"the Throughput chart of a leaf unit",
 			1,
 			"leafUnit",
 			"throughputPbc",
@@ -630,6 +651,7 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 			"Refund a payment",
 		],
 		[
+			"the Feature size chart of a upper unit",
 			3,
 			"upperUnit",
 			"featureSizePbc",
@@ -638,8 +660,8 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 			"Card number is cut off",
 		],
 	] as const)(
-		"on level %i lists exactly the items of the clicked point of %s",
-		async (level, kind, widgetKey, point, listed, notListed) => {
+		"lists exactly the items of the clicked point of %s",
+		async (_chart, level, kind, widgetKey, point, listed, notListed) => {
 			const answers = answersOf(kind);
 			openTheTab("predictability", level);
 			await isAsked("processBehaviour:THROUGHPUT.items");
@@ -682,6 +704,7 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 
 	it.each([
 		[
+			"percentiles over time",
 			"percentilesOverTime",
 			recordedPercentiles,
 			[
@@ -693,6 +716,7 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 			() => chooseHorizonOfPercentiles("90"),
 		],
 		[
+			"limits over time",
 			"pbcOverTime",
 			recordedLimits,
 			[
@@ -704,6 +728,7 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 			() => chooseMetricOverTime("cycletime"),
 		],
 		[
+			"the share within the SLE over time",
 			"withinSleOverTime",
 			recordedShare,
 			["withinSleOverTime:30", "withinSleOverTime:60", "withinSleOverTime:90"],
@@ -712,7 +737,7 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 		],
 	] as const)(
 		"never shows an earlier choice of %s as ready while the chosen one is on its way",
-		async (widgetKey, recorded, parts, chooseSecond, chooseThird) => {
+		async (_chart, widgetKey, recorded, parts, chooseSecond, chooseThird) => {
 			const [first, second, third] = parts;
 			openTheTab("predictability");
 			await isAsked(first);
@@ -794,6 +819,8 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 
 	it.each([
 		[
+			"the Throughput chart",
+			"the Arrivals chart",
 			"predictability",
 			1,
 			"processBehaviour:THROUGHPUT",
@@ -801,6 +828,8 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 			"arrivalsPbc",
 		],
 		[
+			"the Arrivals chart",
+			"the Throughput chart",
 			"predictability",
 			1,
 			"processBehaviour:ARRIVALS",
@@ -808,6 +837,8 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 			"throughputPbc",
 		],
 		[
+			"the WIP chart",
+			"the Total Work Item Age chart",
 			"predictability",
 			1,
 			"processBehaviour:WORK_IN_PROGRESS",
@@ -815,6 +846,8 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 			"totalWorkItemAgePbc",
 		],
 		[
+			"the Total Work Item Age chart",
+			"the WIP chart",
 			"predictability",
 			1,
 			"processBehaviour:TOTAL_WORK_ITEM_AGE",
@@ -822,6 +855,8 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 			"wipPbc",
 		],
 		[
+			"the Cycle Time chart",
+			"the WIP chart",
 			"predictability",
 			1,
 			"processBehaviour:CYCLE_TIME",
@@ -829,6 +864,8 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 			"wipPbc",
 		],
 		[
+			"the Feature size chart",
+			"the Cycle Time chart",
 			"predictability",
 			3,
 			"processBehaviour:FEATURE_SIZE",
@@ -836,6 +873,8 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 			"cycleTimePbc",
 		],
 		[
+			"percentiles over time",
+			"the share within the SLE over time",
 			"predictability",
 			1,
 			"percentilesOverTime:CYCLE_TIME:30",
@@ -843,6 +882,8 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 			"withinSleOverTime",
 		],
 		[
+			"limits over time",
+			"percentiles over time",
 			"predictability",
 			1,
 			"processBehaviourOverTime:THROUGHPUT",
@@ -850,6 +891,8 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 			"percentilesOverTime",
 		],
 		[
+			"the share within the SLE over time",
+			"limits over time",
 			"predictability",
 			1,
 			"withinSleOverTime:30",
@@ -857,6 +900,8 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 			"pbcOverTime",
 		],
 		[
+			"load balance",
+			"the Cycle Time scatterplot",
 			"flow-metrics",
 			1,
 			"processBehaviour:WORK_IN_PROGRESS",
@@ -864,6 +909,8 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 			"cycleScatter",
 		],
 		[
+			"load balance",
+			"the Cycle Time scatterplot",
 			"flow-metrics",
 			1,
 			"processBehaviour:TOTAL_WORK_ITEM_AGE",
@@ -871,8 +918,8 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 			"cycleScatter",
 		],
 	] as const)(
-		"on %s of a unit on level %i a failed answer to %s is said by %s and not by %s",
-		async (category, level, failing, failed, shown) => {
+		"says that %s could not be loaded while %s still shows",
+		async (_failed, _shown, category, level, failing, failed, shown) => {
 			const answers = answersOf(level === 1 ? "leafUnit" : "upperUnit");
 			openTheTab(category, level);
 			await isAsked(failing);

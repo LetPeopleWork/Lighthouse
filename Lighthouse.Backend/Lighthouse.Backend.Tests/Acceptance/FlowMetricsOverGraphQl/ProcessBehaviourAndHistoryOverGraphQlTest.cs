@@ -39,8 +39,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
         private const string Histories =
             """
             percentilesCycleTime: percentilesOverTime(metric: CYCLE_TIME, horizon: 30) { recordedAt p50 p70 p85 p95 }
+            percentilesCycleTime60: percentilesOverTime(metric: CYCLE_TIME, horizon: 60) { recordedAt p50 p70 p85 p95 }
             percentilesAge: percentilesOverTime(metric: WORK_ITEM_AGE) { recordedAt p50 p70 p85 p95 }
             limitsThroughput: processBehaviourOverTime(metric: THROUGHPUT) { recordedAt unpl average lnpl }
+            limitsWorkInProgress: processBehaviourOverTime(metric: WORK_IN_PROGRESS) { recordedAt unpl average lnpl }
+            limitsCycleTime: processBehaviourOverTime(metric: CYCLE_TIME) { recordedAt unpl average lnpl }
             limitsFeatureSize: processBehaviourOverTime(metric: FEATURE_SIZE) { recordedAt unpl average lnpl }
             withinSleOverTime(horizon: 30) { currentSlePercentile currentSleDays minimumClosed days { recordedAt horizon closedCount withinCount slePercentile sleDays origin verdict sharePercent } }
             """;
@@ -53,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             var unit = await GivenTheUnit(level, number);
             var names = NamesByItem(unit);
 
-            var answer = await WhenAsked(Alex, Question(unit, Charts(_ => "id name state startedDate closedDate cycleTime workItemAge")));
+            var answer = await WhenAsked(Alex, Question(unit, Charts(_ => "id name state startedDate closedDate cycleTime workItemAge size")));
 
             var metrics = Answered(answer);
             var rest = RestCharts(unit);
@@ -77,7 +80,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
                     var rows = asked?["items"]?.AsArray().Select(row => (Id: row!["id"]!.GetValue<int>(), Name: row["name"]!.GetValue<string>())).OrderBy(row => row.Id).ToArray() ?? [];
                     Assert.That(rows, Is.EqualTo(named.Select(id => (Id: id, Name: names[id])).ToArray()), $"WHAT: the rows behind {metric} are not one per stored item its points name. WHY: a click on a point lists exactly those items. HOW: read them from what the metric itself counts.");
 
-                    var listed = new JsonArray([.. (asked?["items"]?.AsArray() ?? []).Select(row => WhatAPointsListShows(row!.AsObject()))]);
+                    var listed = new JsonArray([.. (asked?["items"]?.AsArray() ?? []).Select(row => metric == "FEATURE_SIZE" ? WithSize(WhatAPointsListShows(row!.AsObject()), row["size"]?.GetValue<int>()) : WhatAPointsListShows(row!.AsObject()))]);
                     var expected = new JsonArray([.. named.Select(id => shown[metric.Replace("_FILTERED", string.Empty, StringComparison.Ordinal)][id].DeepClone())]);
                     Assert.That(InOneForm(listed), Is.EqualTo(InOneForm(expected)), $"WHAT: the rows behind {metric} show another state, date, age or Cycle Time than the list of this metric does. WHY: a click on a point lists the items as before; one still open is aged to the end of the range. HOW: take each row from what the metric itself counts.");
                 }
@@ -95,6 +98,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             row["closedDate"]?.GetValue<string>(),
             row["cycleTime"]!.GetValue<int>(),
             row["workItemAge"]!.GetValue<int>());
+
+        /// <summary>The list of the size chart also shows how big each item is.</summary>
+        private static JsonObject WithSize(JsonObject row, int? size)
+        {
+            row["size"] = size;
+            return row;
+        }
 
         private static JsonObject Listed(int id, string state, string? started, string? closed, int cycleTime, int age) => new()
         {
@@ -130,7 +140,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
                 arrived = [.. Shown(upper.GetArrivals(number, start, end)).WorkItemsPerUnitOfTime.Values.SelectMany(day => day).Select(Listed)];
                 overTime = [.. Shown(upper.GetFeaturesInProgressOverTime(number, start, end)).WorkItemsPerUnitOfTime.Values.SelectMany(day => day).Select(Listed)];
                 openAtTheEnd = [.. Shown(await upper.GetInProgressFeatures(number, end)).Select(Listed)];
-                sized = [.. Shown(await upper.GetAllFeaturesForSizeChart(number, start, end)).Select(Listed)];
+                sized = [.. Shown(await upper.GetAllFeaturesForSizeChart(number, start, end)).Select(item => WithSize(Listed(item), item.Size))];
             }
             else
             {
@@ -223,6 +233,42 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             Assert.That(InOneForm(answered), Is.EqualTo(InOneForm(TheCommittedSample())), "WHAT: the answers differ from the sample the frontend's tests read. WHY: those tests prove nothing about an answer the server does not give. HOW: give the names, values and formats of the sample.");
         }
 
+        [TestCase("leafUnit", 1, LeafUnitNumber)]
+        [TestCase("upperUnit", 3, UpperUnitNumber)]
+        public async Task The_REST_addresses_of_the_process_behaviour_charts_answer_as_before(string kind, int level, int number)
+        {
+            await GivenMetricsCanBeAsked();
+            var unit = await GivenTheUnit(level, number);
+            var before = TheCommittedSample()[kind]!;
+
+            var charts = RestCharts(unit);
+            var histories = RestHistories(unit);
+
+            using (Assert.EnterMultipleScope())
+            {
+                foreach (var (name, chart) in charts)
+                {
+                    var expected = before[name]?.DeepClone() as JsonObject;
+                    expected?.Remove("items");
+                    Assert.That(InOneForm(chart), Is.EqualTo(InOneForm(expected)), $"WHAT: the REST address of {name} answers something else than before. WHY: clients outside the page read it. HOW: leave the answer as it was.");
+                }
+
+                foreach (var (name, days) in histories)
+                {
+                    Assert.That(InOneForm(days), Is.EqualTo(InOneForm(before[name])), $"WHAT: the recorded days of {name} are read differently than before. WHY: the REST address answers from the same history. HOW: leave the history as it was.");
+                }
+
+                if (unit.Level.IsUpper)
+                {
+                    var sizes = (await WhatTheListsShow(unit))["FEATURE_SIZE"];
+                    foreach (var row in before["FEATURE_SIZE"]!["items"]!.AsArray())
+                    {
+                        Assert.That(row!["size"]!.GetValue<int>(), Is.EqualTo(sizes[row["id"]!.GetValue<int>()]["size"]!.GetValue<int>()), "WHAT: the REST list of the size chart gives another size than before. WHY: a click on a point lists these sizes. HOW: leave the size of an item as it was.");
+                    }
+                }
+            }
+        }
+
         private async Task<JsonObject> AnswerOfTheSample(UnitId unit)
             => Answered(await WhenAsked(Alex, Question(unit, $"{Charts(metric => metric is "THROUGHPUT" or "FEATURE_SIZE" ? ListedFields : null)}\n{Histories}")));
 
@@ -250,6 +296,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
                     var percentiles = new[]
                     {
                         new PercentilesOverTimeSnapshot { RecordedAt = recordedAt, MetricType = MetricType.CycleTime, Horizon = 30, P50 = value - 22, P70 = value - 21, P85 = value - 20, P95 = value - 19 },
+                        new PercentilesOverTimeSnapshot { RecordedAt = recordedAt, MetricType = MetricType.CycleTime, Horizon = 60, P50 = value - 12, P70 = value - 11, P85 = value - 10, P95 = value - 9 },
                         new PercentilesOverTimeSnapshot { RecordedAt = recordedAt, MetricType = MetricType.WorkItemAge, Horizon = PercentilesOverTimeSnapshot.NoHorizon, P50 = value - 23, P70 = value - 18, P85 = value - 17, P95 = value - 16 },
                     };
                     foreach (var snapshot in percentiles)
@@ -258,9 +305,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
                         context.PercentilesOverTimeSnapshots.Add(snapshot);
                     }
 
-                    var limits = new ProcessBehaviorSnapshot { RecordedAt = recordedAt, MetricType = ProcessBehaviorMetricType.Throughput, Unpl = value - 18, Average = value - 22, Lnpl = value - 24 };
-                    limits.StoreUnder(unit);
-                    context.ProcessBehaviorSnapshots.Add(limits);
+                    var limitsOfEachMetric = new[]
+                    {
+                        new ProcessBehaviorSnapshot { RecordedAt = recordedAt, MetricType = ProcessBehaviorMetricType.Throughput, Unpl = value - 18, Average = value - 22, Lnpl = value - 24 },
+                        new ProcessBehaviorSnapshot { RecordedAt = recordedAt, MetricType = ProcessBehaviorMetricType.Wip, Unpl = value - 8, Average = value - 12, Lnpl = value - 14 },
+                        new ProcessBehaviorSnapshot { RecordedAt = recordedAt, MetricType = ProcessBehaviorMetricType.CycleTime, Unpl = value + 10, Average = value + 6, Lnpl = value + 4 },
+                    };
+                    foreach (var limits in limitsOfEachMetric)
+                    {
+                        limits.StoreUnder(unit);
+                        context.ProcessBehaviorSnapshots.Add(limits);
+                    }
 
                     var share = new WithinSleSnapshot { RecordedAt = recordedAt, Horizon = 30, ClosedCount = value - 14, WithinCount = value - 20, SlePercentile = 85, SleDays = 5 };
                     share.StoreUnder(unit);
@@ -403,8 +458,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             return new JsonObject
             {
                 ["percentilesCycleTime"] = Percentiles(Recorded(history.Percentiles(unit, MetricType.CycleTime, 30, start, end))),
+                ["percentilesCycleTime60"] = Percentiles(Recorded(history.Percentiles(unit, MetricType.CycleTime, 60, start, end))),
                 ["percentilesAge"] = Percentiles(Recorded(history.Percentiles(unit, MetricType.WorkItemAge, null, start, end))),
                 ["limitsThroughput"] = Limits(Recorded(history.ProcessBehavior(unit, ProcessBehaviorMetricType.Throughput, start, end))),
+                ["limitsWorkInProgress"] = Limits(Recorded(history.ProcessBehavior(unit, ProcessBehaviorMetricType.Wip, start, end))),
+                ["limitsCycleTime"] = Limits(Recorded(history.ProcessBehavior(unit, ProcessBehaviorMetricType.CycleTime, start, end))),
                 ["limitsFeatureSize"] = unit.Level.IsUpper ? Limits(Recorded(history.ProcessBehavior(unit, ProcessBehaviorMetricType.FeatureSize, start, end))) : null,
                 ["withinSleOverTime"] = new JsonObject
                 {

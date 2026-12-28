@@ -1052,12 +1052,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "The_charts_and_histories_are_the_sample_the_frontend_is_tested_with",
+"still_passes_if": "F919",
+"test": "The_REST_addresses_of_the_process_behaviour_charts_answer_as_before",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs"
 },
-"expected": "F814",
-"stimulus": "F914",
-"user_result": "F915"
+"expected": "F917",
+"stimulus": "F916",
+"user_result": "F918"
 }
 ]
 },
@@ -1066,7 +1067,7 @@
 "C": 2,
 "D": 17,
 "E": 14,
-"F": 915,
+"F": 919,
 "K": 12,
 "L": 5,
 "P": 9,
@@ -8773,8 +8774,10 @@
 "F911": "That chart says it could not be loaded and a neighbour is ready",
 "F912": "One failed chart never holds up another",
 "F913": "a failed limits read for total age leaves the total age over time chart saying ready",
-"F914": "Both units are asked for the charts, the rows behind the points and the histories",
-"F915": "The frontend tests stand for what the server really answers",
+"F916": "The REST addresses of the process behaviour charts and the size chart list are asked for a leaf and an upper unit",
+"F917": "The same charts and sizes as before the change",
+"F918": "A client of the REST addresses sees no difference",
+"F919": "a REST address of the charts over time answers differently from the history behind it",
 "F92": "all marked",
 "F93": "one unmarked on Query",
 "F94": "one unmarked on Unit",

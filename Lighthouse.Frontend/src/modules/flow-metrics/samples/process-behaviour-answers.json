@@ -338,95 +338,6 @@
         }
       ]
     },
-    "THROUGHPUT_FILTERED_FILTERED": {
-      "status": "READY",
-      "statusReason": "",
-      "xAxisKind": "DATE",
-      "average": 0,
-      "upperNaturalProcessLimit": 0,
-      "lowerNaturalProcessLimit": 0,
-      "baselineConfigured": true,
-      "points": [
-        {
-          "xValue": "2026-09-21",
-          "yValue": 0,
-          "specialCauses": [],
-          "itemIds": [],
-          "isBlackout": false
-        },
-        {
-          "xValue": "2026-09-22",
-          "yValue": 0,
-          "specialCauses": [],
-          "itemIds": [],
-          "isBlackout": false
-        },
-        {
-          "xValue": "2026-09-23",
-          "yValue": 1,
-          "specialCauses": [
-            "LARGE_CHANGE"
-          ],
-          "itemIds": [
-            10071
-          ],
-          "isBlackout": false
-        },
-        {
-          "xValue": "2026-09-24",
-          "yValue": 0,
-          "specialCauses": [],
-          "itemIds": [],
-          "isBlackout": false
-        },
-        {
-          "xValue": "2026-09-25",
-          "yValue": 0,
-          "specialCauses": [],
-          "itemIds": [],
-          "isBlackout": false
-        },
-        {
-          "xValue": "2026-09-26",
-          "yValue": 0,
-          "specialCauses": [],
-          "itemIds": [],
-          "isBlackout": true
-        },
-        {
-          "xValue": "2026-09-27",
-          "yValue": 0,
-          "specialCauses": [],
-          "itemIds": [],
-          "isBlackout": false
-        },
-        {
-          "xValue": "2026-09-28",
-          "yValue": 0,
-          "specialCauses": [],
-          "itemIds": [],
-          "isBlackout": false
-        },
-        {
-          "xValue": "2026-09-29",
-          "yValue": 1,
-          "specialCauses": [
-            "LARGE_CHANGE"
-          ],
-          "itemIds": [
-            10073
-          ],
-          "isBlackout": false
-        },
-        {
-          "xValue": "2026-09-30",
-          "yValue": 0,
-          "specialCauses": [],
-          "itemIds": [],
-          "isBlackout": false
-        }
-      ]
-    },
     "ARRIVALS": {
       "status": "READY",
       "statusReason": "",
@@ -1318,7 +1229,51 @@
       ]
     },
     "FEATURE_SIZE": null,
-    "FEATURE_SIZE_FILTERED": null
+    "FEATURE_SIZE_FILTERED": null,
+    "percentilesCycleTime60": [
+      {
+        "recordedAt": "2026-09-24",
+        "p50": 23,
+        "p70": 24,
+        "p85": 25,
+        "p95": 26
+      },
+      {
+        "recordedAt": "2026-09-29",
+        "p50": 28,
+        "p70": 29,
+        "p85": 30,
+        "p95": 31
+      }
+    ],
+    "limitsWorkInProgress": [
+      {
+        "recordedAt": "2026-09-24",
+        "unpl": 27,
+        "average": 23,
+        "lnpl": 21
+      },
+      {
+        "recordedAt": "2026-09-29",
+        "unpl": 32,
+        "average": 28,
+        "lnpl": 26
+      }
+    ],
+    "limitsCycleTime": [
+      {
+        "recordedAt": "2026-09-24",
+        "unpl": 45,
+        "average": 41,
+        "lnpl": 39
+      },
+      {
+        "recordedAt": "2026-09-29",
+        "unpl": 50,
+        "average": 46,
+        "lnpl": 44
+      }
+    ]
   },
   "upperUnit": {
     "percentilesCycleTime": [
@@ -1571,96 +1526,6 @@
       ]
     },
     "THROUGHPUT_FILTERED": {
-      "status": "READY",
-      "statusReason": "",
-      "xAxisKind": "DATE",
-      "average": 0,
-      "upperNaturalProcessLimit": 0,
-      "lowerNaturalProcessLimit": 0,
-      "baselineConfigured": true,
-      "points": [
-        {
-          "xValue": "2026-09-21",
-          "yValue": 0,
-          "specialCauses": [],
-          "itemIds": [],
-          "isBlackout": false
-        },
-        {
-          "xValue": "2026-09-22",
-          "yValue": 0,
-          "specialCauses": [],
-          "itemIds": [],
-          "isBlackout": false
-        },
-        {
-          "xValue": "2026-09-23",
-          "yValue": 2,
-          "specialCauses": [
-            "LARGE_CHANGE"
-          ],
-          "itemIds": [
-            30121,
-            30122
-          ],
-          "isBlackout": false
-        },
-        {
-          "xValue": "2026-09-24",
-          "yValue": 0,
-          "specialCauses": [],
-          "itemIds": [],
-          "isBlackout": false
-        },
-        {
-          "xValue": "2026-09-25",
-          "yValue": 0,
-          "specialCauses": [],
-          "itemIds": [],
-          "isBlackout": false
-        },
-        {
-          "xValue": "2026-09-26",
-          "yValue": 0,
-          "specialCauses": [],
-          "itemIds": [],
-          "isBlackout": true
-        },
-        {
-          "xValue": "2026-09-27",
-          "yValue": 0,
-          "specialCauses": [],
-          "itemIds": [],
-          "isBlackout": false
-        },
-        {
-          "xValue": "2026-09-28",
-          "yValue": 0,
-          "specialCauses": [],
-          "itemIds": [],
-          "isBlackout": false
-        },
-        {
-          "xValue": "2026-09-29",
-          "yValue": 1,
-          "specialCauses": [
-            "LARGE_CHANGE"
-          ],
-          "itemIds": [
-            30123
-          ],
-          "isBlackout": false
-        },
-        {
-          "xValue": "2026-09-30",
-          "yValue": 0,
-          "specialCauses": [],
-          "itemIds": [],
-          "isBlackout": false
-        }
-      ]
-    },
-    "THROUGHPUT_FILTERED_FILTERED": {
       "status": "READY",
       "statusReason": "",
       "xAxisKind": "DATE",
@@ -2702,7 +2567,7 @@
             "displayValue": "5",
             "unit": "Points"
           },
-          "size": 5,
+          "size": 3,
           "owningUnitName": "Payments"
         },
         {
@@ -2729,7 +2594,7 @@
             "displayValue": null,
             "unit": "Points"
           },
-          "size": 6,
+          "size": 1,
           "owningUnitName": ""
         },
         {
@@ -2756,7 +2621,7 @@
             "displayValue": "8",
             "unit": "Points"
           },
-          "size": 0,
+          "size": 4,
           "owningUnitName": ""
         }
       ]
@@ -2798,6 +2663,50 @@
           "isBlackout": false
         }
       ]
-    }
+    },
+    "percentilesCycleTime60": [
+      {
+        "recordedAt": "2026-09-24",
+        "p50": 23,
+        "p70": 24,
+        "p85": 25,
+        "p95": 26
+      },
+      {
+        "recordedAt": "2026-09-29",
+        "p50": 28,
+        "p70": 29,
+        "p85": 30,
+        "p95": 31
+      }
+    ],
+    "limitsWorkInProgress": [
+      {
+        "recordedAt": "2026-09-24",
+        "unpl": 27,
+        "average": 23,
+        "lnpl": 21
+      },
+      {
+        "recordedAt": "2026-09-29",
+        "unpl": 32,
+        "average": 28,
+        "lnpl": 26
+      }
+    ],
+    "limitsCycleTime": [
+      {
+        "recordedAt": "2026-09-24",
+        "unpl": 45,
+        "average": 41,
+        "lnpl": 39
+      },
+      {
+        "recordedAt": "2026-09-29",
+        "unpl": 50,
+        "average": 46,
+        "lnpl": 44
+      }
+    ]
   }
 }
