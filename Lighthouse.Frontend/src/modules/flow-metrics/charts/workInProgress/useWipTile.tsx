@@ -1,5 +1,4 @@
 import { dayOf } from "../../../../hooks/useMetricsQuery";
-import type { ISleRisk } from "../../../../models/Metrics/SleRisk";
 import { computeWipOverviewRag } from "../../../../pages/Common/MetricsView/ragRulesOverview";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
 import WipOverviewWidget from "../../../../pages/Common/MetricsView/WipOverviewWidget";
@@ -11,15 +10,14 @@ import { useMetricRead } from "../../reads/useMetricRead";
 import { answerBeside } from "../answerBeside";
 import type { ChartUnit } from "../chartUnit";
 import { inFlightItemsOf } from "../itemLists";
+import { useSleRiskOfItems, withSleRiskOf } from "../sleRisk/sleRiskOfUnit";
 import type { ChartView } from "../standAloneChart";
 
-export const wipTileReads = [itemsInProgressRead, wipComparisonRead] as const;
+export const wipTileReads = (unit: ChartUnit) =>
+	withSleRiskOf(unit, [itemsInProgressRead, wipComparisonRead]);
 
-export function useWipTile(
-	unit: ChartUnit,
-	range: DayRange,
-	{ sleRiskValues = [] }: { readonly sleRiskValues?: ISleRisk[] } = {},
-): ChartView {
+export function useWipTile(unit: ChartUnit, range: DayRange): ChartView {
+	const sleRiskValues = useSleRiskOfItems(unit, range);
 	const terms = useRagTerms();
 	const { answer, progress } = useMetricRead(itemsInProgressRead, unit, range);
 	const comparison = useMetricRead(wipComparisonRead, unit, range);

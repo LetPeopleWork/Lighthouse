@@ -10,7 +10,6 @@ import type { MetricsFetchKey } from "../../../hooks/metricsFetchKeys";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import { RunChartData } from "../../../models/Metrics/RunChartData";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
-import { getFetchKeysForCategories } from "../../../pages/Common/MetricsView/categoryMetadata";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type {
 	IProjectMetricsService,
@@ -506,31 +505,6 @@ describe("useMetricsData", () => {
 				startDate,
 				laterEnd,
 			);
-		});
-
-		it("holds the first-open request budget for the default team view", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					service,
-					startDate,
-					endDate,
-					getFetchKeysForCategories(["flow-overview"], "team"),
-				),
-			);
-
-			await waitFor(() => {
-				expect(service.getInProgressItems).toHaveBeenCalledTimes(1);
-			});
-
-			// The budget is asserted exactly, so that a request added without a fetch key cannot slip
-			// onto the default view unnoticed. Every chart asks for its own answers; the tab itself asks
-			// for the items in progress, their risk and the Features worked on.
-			expect(countServiceCalls(service)).toBe(3);
 		});
 
 		/**

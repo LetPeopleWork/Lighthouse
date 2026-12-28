@@ -15,15 +15,17 @@ import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import dayjs from "dayjs";
 import type React from "react";
-import { useContext, useEffect, useState } from "react";
+import { useState } from "react";
 import BarRunChart from "../../../components/Common/Charts/BarRunChart";
+import { metricsOwnerKeyOf } from "../../../hooks/metricsOwnerKey";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import type { BacktestResult } from "../../../models/Forecasts/BacktestResult";
-import type { RunChartData } from "../../../models/Metrics/RunChartData";
+import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { ITeam } from "../../../models/Team/Team";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
+import { useThroughputOfPeriod } from "../../../modules/flow-metrics";
 import { useTerminology } from "../../../services/TerminologyContext";
+import { formatLocalDate } from "../../../utils/date/localDate";
 import BacktestResultDisplay from "./BacktestResultDisplay";
 
 function getLocaleDateFormat(): string {
@@ -108,21 +110,44 @@ const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 	const filterToggleLabel = `Use filtered ${throughputTerm}`;
 	const [activeTab, setActiveTab] = useState<number>(0);
 
-	const [historicalThroughput, setHistoricalThroughput] =
-		useState<RunChartData | null>(null);
-	const [isLoadingHistorical, setIsLoadingHistorical] =
-		useState<boolean>(false);
-	const [historicalError, setHistoricalError] = useState<string | null>(null);
-	const [historicalStartDate, setHistoricalStartDate] = useState<Date | null>(
-		null,
+	const isFiltered =
+		applyFilterOverride === true && hasForecastFilter && isPremium;
+	const { ownerId, ownerUpdatedAt } = metricsOwnerKeyOf(team);
+	const unit = {
+		level: TEAM_LEVEL,
+		number: ownerId,
+		updatedAt: ownerUpdatedAt,
+	};
+	const periodOf = (from: Date, to: Date) => ({
+		from: formatLocalDate(from),
+		to: formatLocalDate(to),
+	});
+	const historical = useThroughputOfPeriod(
+		unit,
+		backtestResult &&
+			periodOf(
+				backtestResult.historicalStartDate,
+				backtestResult.historicalEndDate,
+			),
+		isFiltered,
 	);
-
-	const [actualPeriodThroughput, setActualPeriodThroughput] =
-		useState<RunChartData | null>(null);
-	const [isLoadingActual, setIsLoadingActual] = useState<boolean>(false);
-	const [actualError, setActualError] = useState<string | null>(null);
-
-	const { teamMetricsService } = useContext(ApiServiceContext);
+	const actual = useThroughputOfPeriod(
+		unit,
+		backtestResult &&
+			periodOf(backtestResult.startDate, backtestResult.endDate),
+		isFiltered,
+	);
+	// The two are shown together: one failure is the failure of both.
+	const failure = historical.error ?? actual.error;
+	const throughputError = failure?.message ?? null;
+	const isLoadingThroughput =
+		backtestResult !== null &&
+		failure === null &&
+		(historical.isPending || actual.isPending);
+	const bothThere = failure === null && !isLoadingThroughput;
+	const historicalThroughput = bothThere ? (historical.data ?? null) : null;
+	const actualPeriodThroughput = bothThere ? (actual.data ?? null) : null;
+	const historicalStartDate = backtestResult?.historicalStartDate ?? null;
 
 	const reportInputChange = (
 		nextStartDate: dayjs.Dayjs | null,
@@ -213,67 +238,6 @@ const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 			value,
 		);
 	};
-
-	useEffect(() => {
-		if (!backtestResult) {
-			setHistoricalThroughput(null);
-			setHistoricalError(null);
-			setHistoricalStartDate(null);
-			setActualPeriodThroughput(null);
-			setActualError(null);
-			return;
-		}
-
-		const fetchData = async () => {
-			setIsLoadingHistorical(true);
-			setIsLoadingActual(true);
-			setHistoricalError(null);
-			setActualError(null);
-
-			try {
-				const historyStartDate = backtestResult.historicalStartDate;
-				const historyEndDate = backtestResult.historicalEndDate;
-
-				setHistoricalStartDate(historyStartDate);
-
-				const shouldRequestFiltered =
-					applyFilterOverride === true && hasForecastFilter && isPremium;
-				const fetchThroughput = (start: Date, end: Date) =>
-					shouldRequestFiltered
-						? teamMetricsService.getThroughput(team.id, start, end, "filtered")
-						: teamMetricsService.getThroughput(team.id, start, end);
-
-				const [throughputData, actualThroughputData] = await Promise.all([
-					fetchThroughput(historyStartDate, historyEndDate),
-					fetchThroughput(backtestResult.startDate, backtestResult.endDate),
-				]);
-
-				setHistoricalThroughput(throughputData);
-				setActualPeriodThroughput(actualThroughputData);
-			} catch (error) {
-				const errorMessage =
-					error instanceof Error
-						? error.message
-						: "Failed to load throughput data.";
-				setHistoricalError(errorMessage);
-				setActualError(errorMessage);
-			} finally {
-				setIsLoadingHistorical(false);
-				setIsLoadingActual(false);
-			}
-		};
-
-		fetchData().catch((error) => {
-			console.error("Error fetching backtest data:", error);
-		});
-	}, [
-		backtestResult,
-		team,
-		teamMetricsService,
-		applyFilterOverride,
-		hasForecastFilter,
-		isPremium,
-	]);
 
 	const minStartDate = dayjs().subtract(365, "day");
 	const maxStartDate = dayjs().subtract(14, "day");
@@ -476,18 +440,18 @@ const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 					>
 						{activeTab === 1 && (
 							<>
-								{isLoadingHistorical && (
+								{isLoadingThroughput && (
 									<Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
 										<CircularProgress data-testid="loading-animation" />
 									</Box>
 								)}
-								{historicalError && (
+								{throughputError && (
 									<Box sx={{ color: "error.main", p: 2 }}>
-										{historicalError}
+										{throughputError}
 									</Box>
 								)}
 								{historicalThroughput &&
-									!isLoadingHistorical &&
+									!isLoadingThroughput &&
 									historicalStartDate && (
 										<Box sx={{ height: 550 }}>
 											<BarRunChart
@@ -512,15 +476,17 @@ const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 					>
 						{activeTab === 2 && (
 							<>
-								{isLoadingActual && (
+								{isLoadingThroughput && (
 									<Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
 										<CircularProgress data-testid="loading-animation-actual" />
 									</Box>
 								)}
-								{actualError && (
-									<Box sx={{ color: "error.main", p: 2 }}>{actualError}</Box>
+								{throughputError && (
+									<Box sx={{ color: "error.main", p: 2 }}>
+										{throughputError}
+									</Box>
 								)}
-								{actualPeriodThroughput && !isLoadingActual && (
+								{actualPeriodThroughput && !isLoadingThroughput && (
 									<Box sx={{ height: 550 }}>
 										<BarRunChart
 											chartData={actualPeriodThroughput}

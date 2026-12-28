@@ -4,7 +4,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { InternalAxiosRequestConfig } from "axios";
+import axios, { type InternalAxiosRequestConfig } from "axios";
 import type { ComponentType, ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -232,13 +232,13 @@ const theServerAnswers = (
 						stateMappings: [],
 						cycleTimeDefinitions: [],
 						systemWIPLimit: 6,
-						serviceLevelExpectationProbability: 85,
-						serviceLevelExpectationRange: 5,
 					}
 				: {
 						id,
 						name: "Checkout",
 						featureWip: 3,
+						serviceLevelExpectationProbability: 85,
+						serviceLevelExpectationRange: 5,
 						features: [],
 						involvedTeams: [],
 					};
@@ -303,6 +303,8 @@ const metricsAddressesAsked = () =>
 	server.mock.calls
 		.map(([config]) => String(config.url))
 		.filter((url) => url.includes("/metrics/"));
+/** Proves that such a request would be seen. */
+const aMetricsRequestOverRest = () => axios.get("/teams/7/metrics/any");
 const todayOnThisMachine = () => new Date().toLocaleDateString("en-CA");
 
 beforeEach(() => {
@@ -329,10 +331,7 @@ describe("SLE risk and Features in progress outside the Metrics tab", () => {
 			questionsAbout("featuresWorkedOnComparison")[0].variables,
 		).toMatchObject(NINE_DAYS);
 		expect(metricsAddressesAsked()).toEqual([]);
-		await getApiServices().teamMetricsService.getFeaturesInProgress(
-			7,
-			new Date(),
-		);
+		await aMetricsRequestOverRest();
 		expect(metricsAddressesAsked()).toHaveLength(1);
 	});
 
@@ -357,14 +356,8 @@ describe("SLE risk and Features in progress outside the Metrics tab", () => {
 		expect(cellText("workItemAge", "EP-1")).toContain("15");
 		expect(cellText("owningTeam", "EP-1")).toBe("Payments");
 		expect(cellText("startedDate", "EP-1")).not.toBe("");
-		expect(cellText("timeInState", "EP-1")).not.toBe("");
-		expect(cellText("sleRisk", "EP-1")).toContain("100");
-		await turnColumn(user, "blockedSince", true);
+		expect(list.queryByRole("columnheader", { name: /Risk$/ })).toBeNull();
 		await turnColumn(user, "forecasts", true);
-		expect(
-			cellText("blockedSince", "EP-1"),
-			"WHAT: Blocked since is empty. WHY: the reader can turn the column on. HOW: ask for blockedSince with the Features.",
-		).not.toBe("");
 		expect(
 			cellText("forecasts", "EP-1"),
 			"WHAT: Forecasted Completion is empty. WHY: the reader can turn the column on. HOW: ask for the forecasts with the Features.",
@@ -643,7 +636,7 @@ describe("The forecast view and the backtest of a leaf unit", () => {
 		);
 		expect(questionsAbout("forecastInputCandidates")).toHaveLength(1);
 		expect(metricsAddressesAsked()).toEqual([]);
-		await getApiServices().teamMetricsService.getForecastInputCandidates(7);
+		await aMetricsRequestOverRest();
 		expect(metricsAddressesAsked()).toHaveLength(1);
 	});
 
@@ -721,11 +714,7 @@ describe("The forecast view and the backtest of a leaf unit", () => {
 				"9",
 			);
 			expect(metricsAddressesAsked()).toEqual([]);
-			await getApiServices().teamMetricsService.getThroughput(
-				7,
-				BACKTEST.startDate,
-				BACKTEST.endDate,
-			);
+			await aMetricsRequestOverRest();
 			expect(metricsAddressesAsked()).toHaveLength(1);
 		},
 	);

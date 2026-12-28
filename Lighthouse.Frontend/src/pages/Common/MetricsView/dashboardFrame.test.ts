@@ -1,12 +1,7 @@
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { bodyOf, columnsStatusOf, frameStateOf } from "./dashboardFrame";
-import type { FetchKeyStates, WidgetStatus } from "./widgetStatus";
 
-const workedOn = "featuresWorkedOnOverview";
-const answered = (status: WidgetStatus, hasData = true): FetchKeyStates => ({
-	featuresWorkedOnInfo: { status, hasData },
-});
 const chart = "a chart" as ReactNode;
 
 describe("the dashboard frame rules", () => {
@@ -17,37 +12,22 @@ describe("the dashboard frame rules", () => {
 			expect(columnsStatusOf("throughput", "loading")).toBe("ready");
 		});
 
-		it("reports the worst of the data and the columns, and dims only a chart that has an older picture", () => {
-			expect(frameStateOf(workedOn, answered("ready"), false, "ready")).toEqual(
-				{ status: "ready", hasContentToDim: true },
-			);
-			expect(
-				frameStateOf(workedOn, answered("error"), false, "ready").status,
-			).toBe("error");
-			expect(
-				frameStateOf(workedOn, answered("ready"), false, "loading"),
-			).toEqual({ status: "loading", hasContentToDim: false });
-			expect(
-				frameStateOf(workedOn, answered("ready"), true, "ready").status,
-			).toBe("loading");
-			expect(
-				frameStateOf(workedOn, answered("error"), false, "loading").status,
-			).toBe("error");
-			expect(
-				frameStateOf(workedOn, answered("loading", false), false, "error")
-					.status,
-			).toBe("error");
-			expect(
-				frameStateOf(workedOn, answered("loading", false), false, "ready"),
-			).toEqual({ status: "loading", hasContentToDim: false });
+		it("waits for the columns, dims only a chart whose columns have arrived, and waits out a pending step", () => {
+			expect(frameStateOf("aging", {}, false, "ready")).toEqual({
+				status: "ready",
+				hasContentToDim: true,
+			});
+			expect(frameStateOf("aging", {}, false, "error").status).toBe("error");
+			expect(frameStateOf("aging", {}, false, "loading")).toEqual({
+				status: "loading",
+				hasContentToDim: false,
+			});
+			expect(frameStateOf("aging", {}, true, "ready").status).toBe("loading");
 		});
 
-		it("shows the chart only once its data and columns have arrived", () => {
-			expect(bodyOf(workedOn, chart, answered("ready"), "ready")).toBe(chart);
-			expect(
-				bodyOf(workedOn, chart, answered("loading", false), "ready"),
-			).toBeNull();
-			expect(bodyOf(workedOn, chart, answered("ready"), "loading")).toBeNull();
+		it("shows the chart only once its columns have arrived", () => {
+			expect(bodyOf("aging", chart, {}, "ready")).toBe(chart);
+			expect(bodyOf("aging", chart, {}, "loading")).toBeNull();
 		});
 	});
 });

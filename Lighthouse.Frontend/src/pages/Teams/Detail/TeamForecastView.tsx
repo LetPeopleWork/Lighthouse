@@ -11,16 +11,15 @@ import {
 } from "react";
 import InputGroup from "../../../components/Common/InputGroup/InputGroup";
 import { useErrorSnackbar } from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
+import { metricsOwnerKeyOf } from "../../../hooks/metricsOwnerKey";
 import { useDebouncedRevisionRun } from "../../../hooks/useDebouncedRevisionRun";
 import type { BacktestResult } from "../../../models/Forecasts/BacktestResult";
-import type {
-	IFeatureCandidate,
-	IForecastInputCandidates,
-} from "../../../models/Forecasts/ForecastInputCandidates";
+import type { IFeatureCandidate } from "../../../models/Forecasts/ForecastInputCandidates";
 import type { ManualForecast } from "../../../models/Forecasts/ManualForecast";
 import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { Team } from "../../../models/Team/Team";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { useForecastInputCandidates } from "../../../modules/flow-metrics";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -41,8 +40,12 @@ const TeamForecastView: React.FC<TeamForecastViewProps> = ({ team }) => {
 	const [targetDate, setTargetDate] = useState<dayjs.Dayjs | null>(null);
 	const [manualForecastResult, setManualForecastResult] =
 		useState<ManualForecast | null>(null);
-	const [forecastInputCandidates, setForecastInputCandidates] =
-		useState<IForecastInputCandidates | null>(null);
+	const { ownerId, ownerUpdatedAt } = metricsOwnerKeyOf(team);
+	const forecastInputCandidates = useForecastInputCandidates({
+		level: TEAM_LEVEL,
+		number: ownerId,
+		updatedAt: ownerUpdatedAt,
+	});
 	const [forecastMode, setForecastMode] = useState<"manual" | "features">(
 		"manual",
 	);
@@ -106,8 +109,7 @@ const TeamForecastView: React.FC<TeamForecastViewProps> = ({ team }) => {
 	const [newItemForecastRevision, setNewItemForecastRevision] = useState(0);
 	const newItemRequestSeqRef = useRef(0);
 
-	const { forecastService, teamMetricsService, unitService } =
-		useContext(ApiServiceContext);
+	const { forecastService, unitService } = useContext(ApiServiceContext);
 	const reportUsage = useUsageDataReporter();
 	const { showError } = useErrorSnackbar();
 
@@ -157,19 +159,6 @@ const TeamForecastView: React.FC<TeamForecastViewProps> = ({ team }) => {
 	const { getTerm } = useTerminology();
 	const teamTerm = getTerm(TERMINOLOGY_KEYS.TEAM);
 	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
-
-	useEffect(() => {
-		if (!team?.id || !teamMetricsService) {
-			return;
-		}
-
-		teamMetricsService
-			.getForecastInputCandidates(team.id)
-			.then(setForecastInputCandidates)
-			.catch(() => {
-				// Non-fatal: quick picks simply won't be shown.
-			});
-	}, [team?.id, teamMetricsService]);
 
 	const runForecast = useCallback(
 		async (

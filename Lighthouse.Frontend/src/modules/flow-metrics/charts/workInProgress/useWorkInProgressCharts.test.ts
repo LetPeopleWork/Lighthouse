@@ -60,25 +60,27 @@ const open = async <T>(chart: () => T) => {
 	return result;
 };
 
+const usualAnswers = {
+	getWorkInProgressOverTime: async () => inProgress,
+	getArrivals: async () => started,
+	getThroughput: async () => closed,
+	getInProgressItems: async () => itemsNow,
+	getTotalWorkItemAge: async () => 8,
+	getWipOverviewInfo: async () => ({
+		comparison: { direction: "up", metricLabel: "WIP" },
+	}),
+	getTotalWorkItemAgeInfo: async () => ({
+		comparison: { direction: "down", metricLabel: "Total Age" },
+	}),
+	getCycleTimePercentiles: async () => cycleTimes,
+	getAgeInStatePercentiles: async () => paces,
+	getWorkItemAgePercentiles: async () => ages,
+};
+
 beforeEach(() => {
 	// Tells the hook about an answer in the same tick, so that each step sees it.
 	notifyManager.setScheduler(queueMicrotask);
-	flowMetricsComeFrom({
-		getWorkInProgressOverTime: async () => inProgress,
-		getArrivals: async () => started,
-		getThroughput: async () => closed,
-		getInProgressItems: async () => itemsNow,
-		getTotalWorkItemAge: async () => 8,
-		getWipOverviewInfo: async () => ({
-			comparison: { direction: "up", metricLabel: "WIP" },
-		}),
-		getTotalWorkItemAgeInfo: async () => ({
-			comparison: { direction: "down", metricLabel: "Total Age" },
-		}),
-		getCycleTimePercentiles: async () => cycleTimes,
-		getAgeInStatePercentiles: async () => paces,
-		getWorkItemAgePercentiles: async () => ages,
-	});
+	flowMetricsComeFrom(usualAnswers);
 });
 
 describe("The charts of work in progress over a range", () => {
@@ -126,10 +128,12 @@ describe("The charts of what is in progress on the last day", () => {
 	] as const)(
 		"%s lists the items with their risk of missing the expectation",
 		async (_name, useChart, context) => {
+			flowMetricsComeFrom({
+				...usualAnswers,
+				getSleRisk: async () => [{ referenceId: "ZEN-1" }],
+			});
 			const result = await open(() =>
-				useChart({ ...leafUnit, sleRangeInDays: 10 }, january, {
-					sleRiskValues: [{ referenceId: "ZEN-1" } as never],
-				}),
+				useChart({ ...leafUnit, sleRangeInDays: 10 }, january),
 			);
 
 			expect(result.current.status).toBe("ready");
@@ -137,6 +141,7 @@ describe("The charts of what is in progress on the last day", () => {
 			expect(result.current.viewData?.sleRiskColumn).toBeDefined();
 			expect(idsListed(result.current.viewData?.items)).toEqual([1, 2]);
 
+			flowMetricsComeFrom(usualAnswers);
 			const unanswered = await open(() =>
 				useChart({ ...leafUnit, sleRangeInDays: 10 }, january),
 			);
