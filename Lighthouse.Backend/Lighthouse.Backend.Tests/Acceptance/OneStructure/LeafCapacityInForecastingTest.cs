@@ -578,7 +578,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<ISizingLogRepository, SizingLogRepository>();
             services.AddScoped<IWorkTrackingSystemFactory, WorkTrackingSystemFactory>();
             services.AddScoped<IDemoDataFactory, DemoDataFactory>();
-            services.AddScoped<IDemoDataService, DemoDataService>();
+            services.AddDemoData();
             services.AddScoped<IDemoLevels, Lighthouse.Backend.Tests.TestDoubles.DemoKeepsTheLevels>();
             Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery, Lighthouse.Backend.Tests.TestDoubles.StructureNotBuilt>(services);
             services.AddScoped<IUnitReader, UnitReader>();
