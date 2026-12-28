@@ -95,7 +95,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.TryAddScoped<IForecastFilterRuleService>(provider => provider.GetRequiredService<ForecastFilterRuleService>());
             services.TryAddScoped<IThroughputFilter>(provider => provider.GetRequiredService<ForecastFilterRuleService>());
             services.TryAddScoped<ILeafCapacityStore, LeafCapacityStore>();
-            services.TryAddScoped<IItemForecastReader, ItemForecastStore>();
+            services.TryAddScoped<ItemForecastStore>();
+            services.TryAddScoped<IItemForecastReader>(provider => provider.GetRequiredService<ItemForecastStore>());
             services.TryAddScoped<ForecastingAnswersToFlowMetrics>();
             services.TryAddScoped<ITeamForecastWindow>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
             services.TryAddScoped<IHowManyForecaster>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
