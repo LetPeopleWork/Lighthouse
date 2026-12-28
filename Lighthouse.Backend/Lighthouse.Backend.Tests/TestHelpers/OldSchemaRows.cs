@@ -8,22 +8,12 @@ using Microsoft.EntityFrameworkCore.Storage;
 namespace Lighthouse.Backend.Tests.TestHelpers
 {
     /// <summary>
-    /// Writes a row into a database a migration test has rolled back, in the shape that old schema has. Today's model no
-    /// longer maps every old table (Teams and Portfolios became one Units table), so a fixture that seeds before
-    /// migrating forward names the old columns itself. A required column the row does not name gets a plain filler
-    /// value of its type, so a fixture names only the columns its test reads.
+    /// Writes a connection into the tables of an older schema, in the shape that schema has. A required column the
+    /// connection has no value for gets a plain filler value of its type.
     /// </summary>
     public static class OldSchemaRows
     {
         private sealed record OldColumn(string Name, string Type, bool Required, bool HasDefault, bool IsKey);
-
-        /// <summary>
-        /// The row of a unit built through today's domain, written to the old table: each value goes to the old column of
-        /// the same name, and a value the old table has no column for is left out. For a fixture whose test compares
-        /// what the unit computes before and after the upgrade, so the row has to hold what the built unit holds.
-        /// </summary>
-        public static Task<int> InsertAsync(LighthouseAppContext context, string table, Unit unit)
-            => InsertAsync(context, table, (object)unit);
 
         /// <summary>
         /// A connection built through today's domain, with its field definitions, written to the old tables. The
@@ -31,11 +21,11 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         /// </summary>
         public static async Task<int> InsertConnectionAsync(LighthouseAppContext context, WorkTrackingSystemConnection connection)
         {
-            connection.Id = await InsertAsync(context, "WorkTrackingSystemConnections", (object)connection);
+            connection.Id = await InsertAsync(context, "WorkTrackingSystemConnections", connection);
             foreach (var field in connection.AdditionalFieldDefinitions)
             {
                 field.WorkTrackingSystemConnectionId = connection.Id;
-                field.Id = await InsertAsync(context, context.Model.FindEntityType(field.GetType())!.GetTableName()!, (object)field);
+                field.Id = await InsertAsync(context, context.Model.FindEntityType(field.GetType())!.GetTableName()!, field);
             }
 
             return connection.Id;
@@ -67,29 +57,17 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 }
             }
 
-            // A unit that is not tracked has its connection only through the navigation.
-            if (entity is Unit { StoredOn: { } connection } && values.ContainsKey("WorkTrackingSystemConnectionId"))
-            {
-                values["WorkTrackingSystemConnectionId"] = connection.Id;
-            }
-
             return await InsertAsync(context, table, values);
         }
 
         /// <returns>The id the database gave the row.</returns>
-        public static async Task<int> InsertAsync(LighthouseAppContext context, string table, IReadOnlyDictionary<string, object?> values)
+        private static async Task<int> InsertAsync(LighthouseAppContext context, string table, Dictionary<string, object?> values)
         {
             await context.Database.OpenConnectionAsync();
             try
             {
                 var connection = context.Database.GetDbConnection();
                 var columns = await ColumnsOf(connection, table, context.Database.IsNpgsql());
-                var unknown = values.Keys.Where(name => !columns.Exists(column => column.Name == name)).ToList();
-                if (unknown.Count > 0)
-                {
-                    throw new InvalidOperationException($"Table {table} of the rolled-back schema has no column {string.Join(", ", unknown)}. Name only columns the schema the test migrates from has; check the migration the fixture rolls back to.");
-                }
-
                 var written = columns
                     .Where(column => values.ContainsKey(column.Name) || (column.Required && !column.HasDefault && !column.IsKey))
                     .Select(column => (column.Name, Value: values.TryGetValue(column.Name, out var value) ? value : FillerFor(table, column)))

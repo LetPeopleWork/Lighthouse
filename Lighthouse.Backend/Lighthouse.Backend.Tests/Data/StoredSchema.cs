@@ -19,19 +19,14 @@ namespace Lighthouse.Backend.Tests.StoredData
 
         private readonly Dictionary<string, int> highestIdInserted = [];
 
-        private HashSet<string> tablesSeen = [];
-
         private bool? onSqlite;
-
-        public bool KnowsTable(string table) => tablesSeen.Contains(table);
 
         public async Task<IReadOnlyList<string>> Tables()
         {
             var tables = await Scalars(await IsSqlite()
                 ? """SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '__EF%'"""
                 : """SELECT table_name::text FROM information_schema.tables WHERE table_schema = current_schema() AND table_type = 'BASE TABLE' AND table_name NOT LIKE '__EF%'""");
-            tablesSeen = tables.Select(table => (string)table!).ToHashSet();
-            return [.. tablesSeen.Order(StringComparer.Ordinal)];
+            return [.. tables.Select(table => (string)table!).Order(StringComparer.Ordinal)];
         }
 
         public async Task<IReadOnlyList<string>> PrimaryKeyOf(string table)
@@ -73,42 +68,6 @@ namespace Lighthouse.Backend.Tests.StoredData
         {
             var rows = await Query($"""SELECT {string.Join(", ", columns.Select(column => $"\"{column}\""))} FROM "{table}" """);
             return [.. rows.Select(row => columns.Select((column, position) => (column, row[position])).ToDictionary(pair => pair.column, pair => pair.Item2))];
-        }
-
-        public async Task<IReadOnlyList<int>> NumbersIn(string table)
-            => [.. (await Rows(table, ["Id"])).Select(row => Convert.ToInt32(row["Id"], CultureInfo.InvariantCulture))];
-
-        /// <summary>The units stored in the units table, or none when there is no such table.</summary>
-        public async Task<IReadOnlyList<string>> UnitsIn(string unitsTable)
-        {
-            if (!(await Tables()).Contains(unitsTable))
-            {
-                return [];
-            }
-
-            return [.. (await Rows(unitsTable, ["LevelId", "Id"])).Select(row => $"unit ({Convert.ToInt32(row["LevelId"], CultureInfo.InvariantCulture)}, {Convert.ToInt32(row["Id"], CultureInfo.InvariantCulture)})")];
-        }
-
-        /// <summary>Whether a table outside the excluded ones, keyed into the units table, holds a row for this unit with this value.</summary>
-        public async Task<bool> SomeRecordOfTheUnitHolds(string unit, string value, string unitsTable, IReadOnlyCollection<string> excluded)
-        {
-            foreach (var table in (await Tables()).Where(table => !excluded.Contains(table)))
-            {
-                foreach (var foreignKey in (await ForeignKeysOf(table)).Where(key => key.Parent == unitsTable))
-                {
-                    var allColumns = await ColumnsOf(table);
-                    var rows = await Rows(table, [.. allColumns.Select(column => column.Name)]);
-                    var level = foreignKey.Columns.First(pair => pair.Parent == "LevelId").Child;
-                    var number = foreignKey.Columns.First(pair => pair.Parent == "Id").Child;
-                    if (rows.Any(row => $"unit ({Convert.ToInt32(row[level], CultureInfo.InvariantCulture)}, {Convert.ToInt32(row[number], CultureInfo.InvariantCulture)})" == unit
-                                        && row.Values.Any(stored => stored is string text && text == value)))
-                    {
-                        return true;
-                    }
-                }
-            }
-
-            return false;
         }
 
         public async Task Insert(string table, Dictionary<string, object?> given)
