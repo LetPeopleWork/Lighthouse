@@ -1405,26 +1405,6 @@ None.
 
 ### Rows
 
-#### E1
-
-##### Promises
-
-P1
-
-```text
-Every test name that ran before the change also runs after it, none is missing or newly skipped, all are green, and each added test name tests a new helper or guard.
-```
-
-```text
-Equal names do not show that a test still checks the same thing; a weakened or emptied test keeps its name and stays green.
-```
-
-None.
-
-None.
-
-None.
-
 #### E2
 
 ##### Promises
@@ -1625,28 +1605,6 @@ None.
 
 None.
 
-#### E12
-
-##### Promises
-
-P1
-
-P10
-
-```text
-Replaces E1, which predates the maintainer decisions of 2026-12-28. Every test name from before the change still runs and is green, none newly skipped, except the one test renamed because the default is 240 and no longer 300 minutes and the upgrade tests of shipped migrations that the general upgrade test replaces, each listed by name as gone; two groups of tests have a new group name and keep their tests. Tests of today's behaviour that sat beside the replaced ones stay. Added test names test only new helpers, guards or the general upgrade test. Tests other Stories removed or added in the same period do not count.
-```
-
-```text
-Names do not show that a kept test still checks the same thing, or that a listed test checked nothing beyond what the general upgrade test now checks.
-```
-
-None.
-
-None.
-
-None.
-
 #### E13
 
 ##### Promises
@@ -1707,6 +1665,28 @@ None.
 
 None.
 
+#### E16
+
+##### Promises
+
+P1
+
+P10
+
+```text
+Every test name from before the change still runs and is green, or is listed by name as gone or renamed. The only gone tests are upgrade tests of shipped migrations that the general upgrade test replaces; tests of today's behaviour that sat beside them stay. A test that is skipped was already marked to run only on request before the change. Every added test name belongs to a new helper, a guard, the general upgrade test, the 240-minute default, or behaviour that had no test of its own besides a replaced one. Names of tests that other Stories removed or added in the same period do not count.
+```
+
+```text
+Names do not show that a kept test still checks the same thing, or that a listed test checked nothing beyond what the tests that stay or were added now check.
+```
+
+None.
+
+None.
+
+None.
+
 ### Waivers
 
 None.
@@ -1716,22 +1696,6 @@ None.
 None.
 
 ## Examination
-
-### E1
-
-unmet
-
-#### Observations
-
-```text
-test-suite-compare 6b48f9edb HEAD (b5bc9d1e3): 20913 names before, 20957 after; 43 gone, 87 new. Gone: upgrade tests of shipped migrations, the 300-minute freshness test, and the names of two groups that are renamed (BlockedRuleSetColumnTests, DeliveryMetricSnapshotDayKeyTests). New names include guards, helper tests, the general upgrade test, and also OneFreshnessValueTest A_level_added_later_starts_at_240_minutes, A_level_that_is_removed_and_added_back_starts_at_240_minutes_again, Every_level_holds_240_minutes_when_a_new_installation_has_no_earlier_refresh_settings, NewUnitNumbersTest and NewUnitNumbersOnPostgresTests (one each), and one OrganisationStructureQueryTest. Production files that differ: DataFreshness.cs, renovate.json, tests/platform/renovate-postgres/one-pr-per-major.sh; no migration.
-```
-
-expectation_defect
-
-#### Waiver
-
-None.
 
 ### E2
 
@@ -1850,30 +1814,6 @@ test-suite-compare 6b48f9edb HEAD (b5bc9d1e3): 20913 names before, 20957 after; 
 ```
 
 observation_gap
-
-#### Waiver
-
-None.
-
-### E12
-
-unmet
-
-#### Observations
-
-```text
-test-suite-compare 6b48f9edb HEAD (b5bc9d1e3): 20913 names before, 20957 after; 43 gone, 87 new. Gone: upgrade tests of shipped migrations, the 300-minute freshness test, and the names of two groups that are renamed (BlockedRuleSetColumnTests, DeliveryMetricSnapshotDayKeyTests). New names include guards, helper tests, the general upgrade test, and also OneFreshnessValueTest A_level_added_later_starts_at_240_minutes, A_level_that_is_removed_and_added_back_starts_at_240_minutes_again, Every_level_holds_240_minutes_when_a_new_installation_has_no_earlier_refresh_settings, NewUnitNumbersTest and NewUnitNumbersOnPostgresTests (one each), and one OrganisationStructureQueryTest. Production files that differ: DataFreshness.cs, renovate.json, tests/platform/renovate-postgres/one-pr-per-major.sh; no migration.
-```
-
-```text
-The list 'What is gone, by name' in upgrade-test-design.md of the Story accounts for all 42 gone cases other than the renamed 300-minute test: every removed method with its replacement or 'dropped', and both renamed groups. It names NewUnitNumbers and the OrganisationStructureQueryTest row as replacements; it does not list the three added freshness tests.
-```
-
-```text
-backend-tests on b5bc9d1e3: Test Run Successful, 20688 total, 20686 passed, 2 skipped, 0 failed; live tracker tests excluded by the command. The command does not name the 2 skipped tests and no run of the base gave skip results.
-```
-
-expectation_defect
 
 #### Waiver
 

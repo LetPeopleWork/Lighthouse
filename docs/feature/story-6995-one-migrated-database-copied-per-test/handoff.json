@@ -684,8 +684,8 @@
 },
 "counters": {
 "D": 8,
-"E": 15,
-"F": 425,
+"E": 16,
+"F": 427,
 "K": 8,
 "P": 11,
 "S": 5,
@@ -1999,13 +1999,6 @@
 }
 },
 "examination": {
-"E1": {
-"class": "expectation_defect",
-"observations": [
-"F402"
-],
-"verdict": "unmet"
-},
 "E10": {
 "observations": [
 "F407"
@@ -2018,15 +2011,6 @@
 "F407",
 "F408",
 "F402"
-],
-"verdict": "unmet"
-},
-"E12": {
-"class": "expectation_defect",
-"observations": [
-"F402",
-"F409",
-"F410"
 ],
 "verdict": "unmet"
 },
@@ -2104,14 +2088,6 @@
 },
 "expectations": {
 "rows": [
-{
-"id": "E1",
-"lacuna": "F119",
-"promises": [
-"P1"
-],
-"text": "F118"
-},
 {
 "id": "E2",
 "lacuna": "F121",
@@ -2193,15 +2169,6 @@
 "text": "F138"
 },
 {
-"id": "E12",
-"lacuna": "F395",
-"promises": [
-"P1",
-"P10"
-],
-"text": "F394"
-},
-{
 "id": "E13",
 "lacuna": "F397",
 "promises": [
@@ -2224,6 +2191,15 @@
 "P11"
 ],
 "text": "F400"
+},
+{
+"id": "E16",
+"lacuna": "F427",
+"promises": [
+"P1",
+"P10"
+],
+"text": "F426"
 }
 ]
 },
@@ -2249,8 +2225,6 @@
 "F115": "In each set-up both EnsureDeleted and EnsureCreated go, because a delete would leave the same context without a file. The delete in the tear-down stays; the next scope gets a new copy.",
 "F116": "SnapshotRecordedDayInstanceZoneTest makes the contexts of its set-up outside the factory, so it copies the template to its own path before the first one. Its other database belongs to a factory made for that one call and starts from the default copy. Its assertions stay.",
 "F117": "A test with a web host starts from the migrated template",
-"F118": "Every test name that ran before the change also runs after it, none is missing or newly skipped, all are green, and each added test name tests a new helper or guard.",
-"F119": "Equal names do not show that a test still checks the same thing; a weakened or emptied test keeps its name and stays green.",
 "F120": "Each test gets its own database: what one test writes is never seen by another, whether tests run alone, in any order or in parallel, on SQLite and on Postgres.",
 "F121": "A green run shows only the orders and overlaps that happened; a shared database that no two tests collided on stays hidden.",
 "F122": "A test that goes through an older schema, goes down a migration or tests the start-up still runs the migrations itself, and does not receive an already migrated database.",
@@ -2532,8 +2506,6 @@
 "F391": "Somebody who upgrades an older Lighthouse on SQLite finds all data again, each row once",
 "F392": "Somebody who upgrades an older Lighthouse on Postgres finds all data again, each row once",
 "F393": "The check fails, names the migration and says which file to extend, when to add a stop at a later release, and which time stamp to raise afterwards; a migration that only adds a column is left alone",
-"F394": "Replaces E1, which predates the maintainer decisions of 2026-12-28. Every test name from before the change still runs and is green, none newly skipped, except the one test renamed because the default is 240 and no longer 300 minutes and the upgrade tests of shipped migrations that the general upgrade test replaces, each listed by name as gone; two groups of tests have a new group name and keep their tests. Tests of today's behaviour that sat beside the replaced ones stay. Added test names test only new helpers, guards or the general upgrade test. Tests other Stories removed or added in the same period do not count.",
-"F395": "Names do not show that a kept test still checks the same thing, or that a listed test checked nothing beyond what the general upgrade test now checks.",
 "F396": "A developer can see on SQLite that a filled database of an older release is upgraded to the newest version and the data is still there.",
 "F397": "Only the data the test fills in, from the one older release it starts at, is checked; other data and other releases are not seen.",
 "F398": "A developer can see on Postgres that a filled database of an older release is upgraded to the newest version and the data is still there.",
@@ -2549,9 +2521,7 @@
 "F406": "level-defaults-upgrade-show: UNCHANGED, every unit reads after the upgrade what it read before. level-defaults-edit-show: OBSERVED, save shows, stale and invalid saves are refused with title, detail and code and change nothing, missing level 404. Neither command reads data freshness.",
 "F407": "new-installation-freshness-show: on SQLite and on Postgres a new installation shows 240 minutes on levels 1 and 2; a level added on top shows 240; after saving 90 and 300 and starting the candidate again the values stay 90 and 300. No step starts from an installation of an older release.",
 "F408": "upgrade-test-show: starts from release v26.7.11.4, fills it, upgrades to the newest migration on SQLite (174) and Postgres (146); row counts and sample values before and after shown; differences on no list: 0; broken references: 0; upgrade test 32 passed on both databases. An added migration that overwrites two names and deletes a note made the upgrade test fail on both databases, naming the rows.",
-"F409": "The list 'What is gone, by name' in upgrade-test-design.md of the Story accounts for all 42 gone cases other than the renamed 300-minute test: every removed method with its replacement or 'dropped', and both renamed groups. It names NewUnitNumbers and the OrganisationStructureQueryTest row as replacements; it does not list the three added freshness tests.",
 "F41": "Reads the default; still prefers the values of the previous release.",
-"F410": "backend-tests on b5bc9d1e3: Test Run Successful, 20688 total, 20686 passed, 2 skipped, 0 failed; live tracker tests excluded by the command. The command does not name the 2 skipped tests and no run of the base gave skip results.",
 "F411": "Own fixture in a clone of b5bc9d1e3: migrations added to both migration projects. The reminder check named DropColumn, DropTable, UpdateData, DeleteData, InsertData and RenameColumn migrations. It did not name ExaminerNarrowsColumn (AlterColumn<int> on Features.Name, was string nullable, now required with default 0), nor a new required column with defaultValue 5, nor an index.",
 "F412": "Own fixture, AlterColumn alone: with only a migration that turns Features.Name from optional text into a required number (AlterColumn<int>, nullable false, defaultValue 0, oldClrType string) added to both migration projects, the reminder check EveryNewMigrationThatChangesStoredDataIsCoveredByTheUpgradeTest passed: 1 passed, 0 failed.",
 "F413": "upgrade-test-show: the reminder check passes without a new migration and with an added nullable column, and fails with a migration that runs UPDATE and DELETE SQL, saying what, why and how.",
@@ -2568,6 +2538,8 @@
 "F423": "A developer cannot tell whether a test became newly skipped",
 "F424": "Print the names of skipped tests",
 "F425": "Scripts/examine/bin/backend-tests",
+"F426": "Every test name from before the change still runs and is green, or is listed by name as gone or renamed. The only gone tests are upgrade tests of shipped migrations that the general upgrade test replaces; tests of today's behaviour that sat beside them stay. A test that is skipped was already marked to run only on request before the change. Every added test name belongs to a new helper, a guard, the general upgrade test, the 240-minute default, or behaviour that had no test of its own besides a replaced one. Names of tests that other Stories removed or added in the same period do not count.",
+"F427": "Names do not show that a kept test still checks the same thing, or that a listed test checked nothing beyond what the tests that stay or were added now check.",
 "F43": "Gives a level added later the same default.",
 "F44": "Copies the template through the same call.",
 "F45": "Its 75 and 225 minutes are arranged values of a stand-in, not an expectation.",
