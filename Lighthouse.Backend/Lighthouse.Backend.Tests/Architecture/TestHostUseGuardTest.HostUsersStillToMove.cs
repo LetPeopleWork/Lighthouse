@@ -136,7 +136,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts.Slice01AnnouncedAndDailyScenarios",
             "Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts.Slice01InputChangeScenarios",
             "Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts.Slice01QuietRoundsSkipScenarios",
-            "Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts.Slice01UnfinishedRunsAndRestartScenarios",
             "Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts.Slice01UserPressScenarios",
             "Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts.Slice02ConfirmedNowScenarios",
             "Lighthouse.Backend.Tests.API.Integration.SpaFallbackRoutingTests",
