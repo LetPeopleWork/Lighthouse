@@ -25,7 +25,7 @@ import type { IFeature } from "../../../models/Feature";
 import type { IFeatureSizeEstimationResponse } from "../../../models/Metrics/FeatureSizeEstimationData";
 import type { IPercentileValue } from "../../../models/PercentileValue";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import type { StateCategory } from "../../../models/WorkItem";
+import type { IWorkItem, StateCategory } from "../../../models/WorkItem";
 import { useTerminology } from "../../../services/TerminologyContext";
 import {
 	dateValueFormatter,
@@ -47,10 +47,13 @@ import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialo
 import LegendChip from "./LegendChip";
 import PercentileLegend from "./PercentileLegend";
 
-interface IGroupedFeature extends BaseGroupedItem<IFeature> {
+/** All the chart reads of a Feature, so that a row of any answer with a size can be plotted. */
+type SizedItem = IWorkItem & Pick<IFeature, "size">;
+
+interface IGroupedFeature extends BaseGroupedItem<SizedItem> {
 	cycleTime: number;
 	size: number;
-	items: IFeature[];
+	items: SizedItem[];
 	state: string;
 	hasBlockedItems?: boolean;
 	type?: string;
@@ -82,7 +85,7 @@ type MarkerOptions = {
 	theme: Theme;
 	featuresTerm: string;
 	colorMap: Record<string, string>;
-	onShowItems: (items: IFeature[]) => void;
+	onShowItems: (items: SizedItem[]) => void;
 	describeBubble: BubbleDescriber;
 };
 
@@ -213,7 +216,7 @@ const getStateCategoryDisplayName = (stateCategory: StateCategory): string => {
 };
 
 const groupFeatures = (
-	items: IFeature[],
+	items: SizedItem[],
 	estimationLookup?: Map<number, number>,
 ): IGroupedFeature[] => {
 	const groups: Record<string, IGroupedFeature> = {};
@@ -249,7 +252,7 @@ const groupFeatures = (
 };
 
 interface FeatureSizeScatterPlotChartProps {
-	sizeDataPoints: IFeature[];
+	sizeDataPoints: SizedItem[];
 	/**
 	 * How many more Features there are that the reader may not open; none when left out, null while
 	 * nobody knows. Only a known 0 lets the chart say that there are no Features.
@@ -262,7 +265,7 @@ interface FeatureSizeScatterPlotChartProps {
 
 type ChartMode = "cycleTime" | "estimation" | "closedDate";
 
-const getClosedTimestamp = (item: IFeature, fallbackToday: number): number => {
+const getClosedTimestamp = (item: SizedItem, fallbackToday: number): number => {
 	if (item.stateCategory !== "Done") {
 		return fallbackToday;
 	}
@@ -553,9 +556,9 @@ const FeatureSizeScatterPlotChart: React.FC<
 	}, [allGroupedDataPoints, visibleStateCategories]);
 
 	const [dialogOpen, setDialogOpen] = useState<boolean>(false);
-	const [selectedItems, setSelectedItems] = useState<IFeature[]>([]);
+	const [selectedItems, setSelectedItems] = useState<SizedItem[]>([]);
 
-	const handleShowItems = useCallback((items: IFeature[]) => {
+	const handleShowItems = useCallback((items: SizedItem[]) => {
 		setSelectedItems(items);
 		setDialogOpen(true);
 	}, []);

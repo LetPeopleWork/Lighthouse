@@ -151,6 +151,10 @@ export const itemOf = ({
 	...(isFeature && { size: size ?? 0, owningTeam: owningUnitName ?? "" }),
 });
 
+/** A list offers "Blocked since" only when no row names an owner, so this row names none, Feature or not. */
+export const workItemRowOf = (item: FlowItemFieldsFragment) =>
+	itemOf({ ...item, isFeature: false });
+
 const forecastsOf = ({
 	dates,
 	unitsWithoutForecast,
@@ -182,6 +186,17 @@ export const forecastedItemOf = ({
 }: FlowItemForecastedFieldsFragment) => ({
 	...itemOf(item),
 	...(forecasts && forecastsOf(forecasts)),
+});
+
+/** A row of an answer that holds nothing but Features. */
+export type FeatureRow = IWorkItem & Pick<IFeature, "size" | "owningTeam">;
+
+export const featureRowOf = (
+	item: FlowItemForecastedFieldsFragment,
+): FeatureRow => ({
+	...forecastedItemOf(item),
+	size: item.size ?? 0,
+	owningTeam: item.owningUnitName ?? "",
 });
 
 export const itemInProgressOf = ({

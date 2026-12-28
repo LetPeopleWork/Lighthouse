@@ -4,6 +4,74 @@ layout: home
 nav_order: 95
 ---
 
+# Lighthouse v26.12.28.6
+
+> **Check your HTTPS set-up before you update.** Lighthouse no longer comes with a default certificate. **If you use HTTPS without a certificate of your own, that address stops answering after the update** on Docker, and wherever you replace the files by hand. Signing in from another machine needs HTTPS, so set up your own certificate or a reverse proxy first. If you already have one of them, or use our Helm chart, nothing changes: [What changes for you](https://docs.lighthouse.letpeople.work/Installation/server.html#updating-from-a-version-with-a-built-in-certificate).
+
+> **Do you have scripts that use our REST API, the CLI or one of our MCP packages?** They keep running with this release, with [one exception](#we-are-moving-away-from-rest) for scripts, but all of them will be replaced. See [We Are Moving Away From REST](#we-are-moving-away-from-rest).
+
+## Report Sections with Settings and Sorting
+
+A Then & Now report showed every number it had. That was a lot to take in for somebody who only wanted to know whether the change worked.
+
+You now choose which numbers each metric shows and put the sections in the order your meeting needs. A new report starts with two numbers per Section. If a number you left out got worse, the report still tells you. The PDF can also include the notes, with or without the names of their authors, so a reader outside Lighthouse gets the story behind the numbers. Your existing reports stay as they are until you change them.
+
+![Choosing the sections and numbers of a report](https://raw.githubusercontent.com/LetPeopleWork/Lighthouse/refs/heads/main/docs/assets/features/report_sections.png)
+
+Full detail: [Choosing the Numbers](https://docs.lighthouse.letpeople.work/reports/thenandnow.html#choosing-the-numbers).
+
+## Same Day, Same Forecast
+
+If you ran a forecast twice, you could get two slightly different dates, although nothing had changed. That is how simulations work, but it is hard to explain in a meeting.
+
+Lighthouse now gives you the same forecast for the whole day. If a date moves during the day, something behind it changed.
+
+Full detail: [Same Day, Same Forecast](https://docs.lighthouse.letpeople.work/concepts/howlighthouseforecasts.html#same-day-same-forecast).
+
+## Tighter Security
+
+- **No built-in certificate.** HTTPS opens only with a certificate of your own. If you still use the old one, Lighthouse warns you at every start. Full detail: [Certificate](https://docs.lighthouse.letpeople.work/Installation/configuration.html#certificate).
+- **Backups are checked before a restore.** Lighthouse notices if a backup was changed or damaged, and leaves your data alone. Older backups still restore, after you confirm it. An older version of Lighthouse cannot open a new backup, so keep one from before the update if you may want to go back. Full detail: [Database Management](https://docs.lighthouse.letpeople.work/settings/databasemanagement.html).
+- **API keys are checked faster**, and wrong keys can no longer keep your server busy. Your existing keys keep working. Full detail: [API Keys](https://docs.lighthouse.letpeople.work/settings/apikeys.html#keys-created-by-an-earlier-version).
+- **The limits of an API key always apply.** A limited key created by an emergency admin had full admin rights, and any limited key could list and delete all keys of its owner. If a script relied on that, it needs a key with the right scopes.
+
+## We Are Moving Away From REST
+
+We started to replace our REST API with [GraphQL](https://graphql.org/). Reports already use it, and so do most charts on the Metrics tab. The rest of Lighthouse follows step by step over the coming weeks. In the app, you should not notice a difference.
+
+If you use Lighthouse from the outside, this will affect you:
+
+- **REST API**: once a part has moved, we mark its REST addresses as deprecated, starting with those for reports. They keep working for now, and we will remove them eventually.
+- **CLI and MCP packages (stdio and HTTP)**: in the coming weeks, an MCP server over HTTP that is built into Lighthouse will replace them. You will then have nothing extra to install. We will share more details later.
+
+**Almost nothing changes today.** The CLI and the MCP packages work with this release as before, and so do your scripts, with one exception: if a script updates everything at once with `POST /api/v1/teams/update-all` or `POST /api/v1/portfolios/refresh-all`, change it to `POST /api/v1/levels/refresh`, which updates all levels.
+
+If you plan something new on top of REST, keep in mind that it will have to move. GraphQL is there to try, but it can still change with every release. If you depend on something we should know about, please [tell us](https://docs.lighthouse.letpeople.work/contributions/contributions.html).
+
+Full detail: [API Versioning](https://docs.lighthouse.letpeople.work/concepts/api-versioning.html#rest-will-be-retired).
+
+## Bugfixes and Improvements
+
+- **macOS is back.** This release is available for macOS again, and an installed app offers you the update.
+- **Metrics count days in the time zone of your Lighthouse instance** everywhere. Named Cycle Times and the age in a state could be one day off when something changed around midnight.
+- **Metrics above the Teams are more accurate.** The Predictability Score leaves out Blackout Periods on every level, and named Cycle Times no longer miss items. Some of your numbers can change with this update.
+- **No trend without a comparison.** If there was nothing to measure in one of the two periods, the widgets no longer claim that a value went up or down.
+- **Update All starts at the lowest level** and works its way up, so every level builds on fresh data.
+- **Refresh History uses your own names** for the levels.
+- **API keys with the System scope** can be created in the settings again, and the list of keys shows the name of every unit.
+- **Backups of up to 512 MB can be restored.** The limit was 128 MB.
+- **Get Started no longer flashes** each time the Overview loads.
+- Updated various third-party libraries.
+
+## Contributions ❤️
+
+Special thanks to everyone who contributed feedback for this release:
+- [Agnieszka Reginek](https://www.linkedin.com/in/agnieszka-reginek/)
+- [Nick Brown](https://www.linkedin.com/in/nicolasjmbrown/)
+- [Paul Brown](https://www.linkedin.com/in/paulisthrivving/)
+
+[**Full Changelog**](https://github.com/LetPeopleWork/Lighthouse/compare/v26.12.23.1...v26.12.28.6)
+
 # Lighthouse v26.12.23.1
 
 > **This is a significant change.** We tested it thoroughly, but it touches many aspects of Lighthouse, on almost every page, so some things may not work perfectly yet. If something looks wrong, please [tell us](https://docs.lighthouse.letpeople.work/contributions/contributions.html#bugs), and we will try to address it as soon as possible. The first start moves your Teams and Portfolios into a new structure, and Lighthouse does not answer while that runs, usually for less than a minute. **Take a backup first**: [Upgrading](https://docs.lighthouse.letpeople.work/Installation/installation.html#upgrading-to-the-release-that-puts-teams-and-portfolios-in-one-table).

@@ -3,7 +3,7 @@ import type { BlockedCountSnapshot } from "../../../models/BlockedCountSnapshot"
 import type { IWorkItem } from "../../../models/WorkItem";
 import { askGraphQl } from "../../../services/Api/askGraphQl";
 import { formatLocalDate, parseLocalDate } from "../../../utils/date/localDate";
-import { itemOf } from "./flowItemFields";
+import { workItemRowOf } from "./flowItemFields";
 import { dayRead, readOf } from "./metricRead";
 
 /** The trend compares with the day before the range, so the counts start there. */
@@ -55,8 +55,7 @@ export const blockedItemsRead = dayRead({
 	`),
 	answerOf: ({ blockedItems }): IWorkItem[] =>
 		blockedItems.map(({ blockedSince, ...item }) => ({
-			// A list offers "Blocked since" only for Work Items, so this one takes every row for one.
-			...itemOf({ ...item, isFeature: false }),
+			...workItemRowOf(item),
 			blockedSince: blockedSince ?? undefined,
 		})),
 	failureMessage: "Error fetching blocked items:",

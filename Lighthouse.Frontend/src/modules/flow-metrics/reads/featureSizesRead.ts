@@ -1,7 +1,6 @@
 import { graphql } from "../../../generated";
-import type { IFeature } from "../../../models/Feature";
 import type { IPercentileValue } from "../../../models/PercentileValue";
-import { forecastedItemOf } from "./flowItemFields";
+import { featureRowOf } from "./flowItemFields";
 import { metricRead } from "./metricRead";
 import { trendOf } from "./metricTotal";
 
@@ -45,7 +44,7 @@ export const featureSizesRead = metricRead({
 		if (!featureSizes) throw new Error("There are no Feature sizes here.");
 		const percentiles: IPercentileValue[] = [...featureSizes.percentiles];
 		return {
-			features: featureSizes.items.map(forecastedItemOf) as IFeature[],
+			features: featureSizes.items.map(featureRowOf),
 			hiddenCount: featureSizes.hiddenCount,
 			percentiles,
 			comparison: {

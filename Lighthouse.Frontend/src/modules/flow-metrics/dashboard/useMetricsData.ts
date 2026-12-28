@@ -52,7 +52,6 @@ export interface MetricsData {
 	 * is meant to be absent in, which is why they are not told apart here.
 	 */
 	sleRiskValues: ISleRisk[];
-	/** Cumulative Time per State counted for the chosen stretch only; null while none is chosen. */
 	serviceLevelExpectation: IPercentileValue | null;
 	featuresWorkedOnInfo: IFeaturesWorkedOnInfo | null;
 	/** How far each request for the selected window has got, by the fetch key that asks for it. */
