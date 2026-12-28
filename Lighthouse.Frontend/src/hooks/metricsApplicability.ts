@@ -58,22 +58,16 @@ export function applicabilityFor(
 	const isPortfolioShaped = isProjectMetricsService(service);
 	const hasFeatureSizes = providesFeatureSize(service);
 	return {
-		blackoutPeriods: true,
 		totalWorkItemAge: true,
 		throughput: true,
 		inProgressItems: true,
 		blockedItems: true,
 		wipOverTime: true,
 		cycleTimeData: true,
-		cycleTimePercentiles: true,
-		workItemAgePercentiles: true,
-		ageInStatePercentiles: true,
 		cumulativeStateTime: true,
 		flowEfficiency: true,
 		estimationVsCycleTime: true,
 		arrivals: true,
-		cycleTimePercentilesInfo: true,
-		withinSleInfo: true,
 		blockedCountHistory: true,
 		pbcCore: true,
 		pbcCharts: true,

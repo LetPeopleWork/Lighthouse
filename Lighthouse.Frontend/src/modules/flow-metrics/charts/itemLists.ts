@@ -36,6 +36,19 @@ export const startedItemsOf = (
 	ownerKind: ownerKindOf(unit),
 });
 
+/** The list behind every chart about the Cycle Times of the closed items. */
+export const closedCycleTimesOf = (
+	unit: ChartUnit,
+	items: IWorkItem[] | null,
+	terms: RagTerms,
+): ViewDataPayload => ({
+	title: `Closed ${terms.workItems}`,
+	items: items ?? [],
+	context: "closedItems",
+	ownerKind: ownerKindOf(unit),
+	sle: unit.sle?.value,
+});
+
 /** Every list of what is in flight today carries the risk of missing the Service Level Expectation. */
 export const inFlightItemsOf = (
 	unit: ChartUnit,

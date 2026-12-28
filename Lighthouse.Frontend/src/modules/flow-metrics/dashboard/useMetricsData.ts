@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
 	applicabilityFor,
 	isTeamOwnedMetricsService,
@@ -18,7 +18,6 @@ import {
 	type QueryProgress,
 	useMetricsQuery,
 } from "../../../hooks/useMetricsQuery";
-import type { IBlackoutPeriod } from "../../../models/BlackoutPeriod";
 import type { BlockedCountSnapshot } from "../../../models/BlockedCountSnapshot";
 import type { IFeature } from "../../../models/Feature";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
@@ -27,16 +26,13 @@ import type { IEstimationVsCycleTimeResponse } from "../../../models/Metrics/Est
 import type { IFeatureSizeEstimationResponse } from "../../../models/Metrics/FeatureSizeEstimationData";
 import type { IFlowEfficiencyInfo } from "../../../models/Metrics/FlowEfficiencyInfo";
 import type {
-	ICycleTimePercentilesInfo,
 	IFeatureSizePercentilesInfo,
 	IFeaturesWorkedOnInfo,
 } from "../../../models/Metrics/InfoWidgetData";
 import type { ProcessBehaviourChartData } from "../../../models/Metrics/ProcessBehaviourChartData";
 import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import type { ISleRisk } from "../../../models/Metrics/SleRisk";
-import type { IWithinSleInfo } from "../../../models/Metrics/WithinSleInfo";
 import type { IPercentileValue } from "../../../models/PercentileValue";
-import type { IPerStatePercentileValues } from "../../../models/PerStatePercentileValues";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
@@ -45,7 +41,6 @@ import {
 	type FetchKeyStates,
 	fetchKeyStateOf,
 } from "../../../pages/Common/MetricsView/widgetStatus";
-import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type {
 	IFeatureSizeMetricsService,
 	IMetricsService,
@@ -55,14 +50,13 @@ import type {
 import { useTerminology } from "../../../services/TerminologyContext";
 import { formatLocalDate } from "../../../utils/date/localDate";
 import { arrivalsRead } from "../reads/arrivalsRead";
+import { closedItemsRead } from "../reads/closedItemsRead";
 import { itemsInProgressRead } from "../reads/itemsInProgressRead";
 import type { UnitAsked } from "../reads/metricRead";
 import { throughputRead } from "../reads/throughputRead";
 import { totalWorkItemAgeRead } from "../reads/totalWorkItemAgeRead";
 import { useMetricRead } from "../reads/useMetricRead";
 import { workInProgressRead } from "../reads/workInProgressRead";
-
-const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Fetch-everything fallback for callers that do not scope their fetches (tests, and any view that
@@ -73,21 +67,12 @@ const allMetricsFetchKeys: ReadonlySet<MetricsFetchKey> = new Set(
 	getMetricsFetchKeys(),
 );
 
-export interface MetricsData<T> {
-	blackoutPeriods: IBlackoutPeriod[];
+export interface MetricsData {
 	throughputData: RunChartData | null;
 	wipOverTimeData: RunChartData | null;
 	inProgressItems: IWorkItem[];
 	blockedItems: IWorkItem[];
-	cycleTimeData: T[];
-	percentileValues: IPercentileValue[];
-	workItemAgePercentilesValues: IPercentileValue[];
-	/**
-	 * The same snapshot read one period earlier (window ends the day before `startDate`), which is
-	 * what the widget's previous-period trend compares against.
-	 */
-	previousWorkItemAgePercentilesValues: IPercentileValue[];
-	perStatePercentileValues: IPerStatePercentileValues[];
+	cycleTimeData: IWorkItem[];
 	/**
 	 * Empty for a portfolio and for a team that published no target — the two cases the risk column
 	 * is meant to be absent in, which is why they are not told apart here.
@@ -116,8 +101,6 @@ export interface MetricsData<T> {
 	arrivalsPbcData: ProcessBehaviourChartData | null;
 	featureSizePercentilesInfo: IFeatureSizePercentilesInfo | null;
 	featuresWorkedOnInfo: IFeaturesWorkedOnInfo | null;
-	cycleTimePercentilesInfo: ICycleTimePercentilesInfo | null;
-	withinSleInfo: IWithinSleInfo | null;
 	flowEfficiencyInfo: IFlowEfficiencyInfo | null;
 	blockedCountHistory: BlockedCountSnapshot[] | null;
 	/** How far each request for the selected window has got, by the fetch key that asks for it. */
@@ -148,8 +131,7 @@ export function useMetricsData<
 	endDate: Date,
 	activeFetchKeys: ReadonlySet<MetricsFetchKey> = allMetricsFetchKeys,
 	cumulativeStateTimeChoices: CumulativeStateTimeChoices = noCumulativeStateTimeChoices,
-): MetricsData<T> {
-	const { blackoutPeriodService } = useContext(ApiServiceContext);
+): MetricsData {
 	const { getTerm } = useTerminology();
 	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
 	const cycleTimeTerm = getTerm(TERMINOLOGY_KEYS.CYCLE_TIME);
@@ -194,22 +176,6 @@ export function useMetricsData<
 	};
 	const asOfEnd: AsOfRequest = { ...owner, asOf: selectedWindow.to };
 
-	const blackoutPeriods = useMetricsQuery(
-		"getAllBlackoutPeriods",
-		owner,
-		// Without the blackout periods a chart simply marks none, so failing to read them is not a
-		// failed chart.
-		async () => {
-			try {
-				return await blackoutPeriodService.getAll();
-			} catch (error) {
-				console.error("Error fetching blackout periods:", error);
-				return [];
-			}
-		},
-		isAsked("blackoutPeriods"),
-	);
-
 	const totalWorkItemAge = useMetricRead(
 		totalWorkItemAgeRead,
 		unit,
@@ -252,54 +218,11 @@ export function useMetricsData<
 
 	const cycleTimeFailure = `Error fetching ${cycleTimeTerm} data:`;
 
-	const cycleTimeData = useMetricsQuery(
-		"getCycleTimeData",
+	const cycleTimeData = useMetricRead(
+		closedItemsRead(),
+		unit,
 		selectedWindow,
-		({ ownerId, from, to }) =>
-			metricsService.getCycleTimeData(ownerId, dayOf(from), dayOf(to)),
 		isAsked("cycleTimeData"),
-		cycleTimeFailure,
-	);
-
-	const cycleTimePercentiles = useMetricsQuery(
-		"getCycleTimePercentiles",
-		selectedWindow,
-		({ ownerId, from, to }) =>
-			metricsService.getCycleTimePercentiles(ownerId, dayOf(from), dayOf(to)),
-		isAsked("cycleTimePercentiles"),
-		cycleTimeFailure,
-	);
-
-	const workItemAgePercentiles = useMetricsQuery(
-		"getWorkItemAgePercentiles",
-		{ ...selectedWindow, period: "selected" },
-		({ ownerId, from, to }) =>
-			metricsService.getWorkItemAgePercentiles(ownerId, dayOf(from), dayOf(to)),
-		isAsked("workItemAgePercentiles"),
-		cycleTimeFailure,
-	);
-
-	// The previous-period trend compares against the same window length, ending the day BEFORE the
-	// selected range starts. The backend snapshots on the window's end date, so that boundary day is
-	// what actually selects the comparison point.
-	const previousWorkItemAgePercentiles = useMetricsQuery(
-		"getWorkItemAgePercentiles",
-		{ ...selectedWindow, period: "previous" },
-		({ ownerId, from, to }) => {
-			const selectedStart = dayOf(from);
-			const previousPeriodEnd = new Date(selectedStart.getTime() - ONE_DAY_MS);
-			const previousPeriodStart = new Date(
-				previousPeriodEnd.getTime() -
-					(dayOf(to).getTime() - selectedStart.getTime()),
-			);
-			return metricsService.getWorkItemAgePercentiles(
-				ownerId,
-				previousPeriodStart,
-				previousPeriodEnd,
-			);
-		},
-		isAsked("workItemAgePercentiles"),
-		cycleTimeFailure,
 	);
 
 	const flowEfficiency = useMetricsQuery(
@@ -319,15 +242,6 @@ export function useMetricsData<
 					),
 		isAsked("flowEfficiency"),
 		cycleTimeFailure,
-	);
-
-	const ageInStatePercentiles = useMetricsQuery(
-		"getAgeInStatePercentiles",
-		selectedWindow,
-		({ ownerId, from, to }) =>
-			metricsService.getAgeInStatePercentiles(ownerId, dayOf(from), dayOf(to)),
-		isAsked("ageInStatePercentiles"),
-		"Error fetching per-state percentiles:",
 	);
 
 	// No dates in this request. The risk is a claim about today over the team's own configured
@@ -534,28 +448,6 @@ export function useMetricsData<
 		"Error fetching estimation vs cycle time data:",
 	);
 
-	const cycleTimePercentilesInfo = useMetricsQuery(
-		"getCycleTimePercentilesInfo",
-		selectedWindow,
-		({ ownerId, from, to }) =>
-			metricsService.getCycleTimePercentilesInfo(
-				ownerId,
-				dayOf(from),
-				dayOf(to),
-			),
-		isAsked("cycleTimePercentilesInfo"),
-		"Error fetching cycle time percentiles info:",
-	);
-
-	const withinSleInfo = useMetricsQuery(
-		"getWithinSleInfo",
-		selectedWindow,
-		({ ownerId, from, to }) =>
-			metricsService.getWithinSleInfo(ownerId, dayOf(from), dayOf(to)),
-		isAsked("withinSleInfo"),
-		"Error fetching within SLE info:",
-	);
-
 	const featuresWorkedOnInfo = useMetricsQuery(
 		"getFeaturesWorkedOnInfo",
 		selectedWindow,
@@ -606,20 +498,13 @@ export function useMetricsData<
 		processBehaviourFailure,
 	);
 	const queriesByFetchKey: Record<MetricsFetchKey, readonly QueryProgress[]> = {
-		blackoutPeriods: [blackoutPeriods.progress],
 		totalWorkItemAge: [totalWorkItemAge.progress],
 		throughput: [throughput.progress],
 		inProgressItems: [inProgressItems.progress],
 		blockedItems: [blockedItems.progress],
 		wipOverTime: [wipOverTime.progress],
 		cycleTimeData: [cycleTimeData.progress],
-		cycleTimePercentiles: [cycleTimePercentiles.progress],
-		workItemAgePercentiles: [
-			workItemAgePercentiles.progress,
-			previousWorkItemAgePercentiles.progress,
-		],
 		flowEfficiency: [flowEfficiency.progress],
-		ageInStatePercentiles: [ageInStatePercentiles.progress],
 		sleRisk: [sleRisk.progress],
 		cumulativeStateTime: [cumulativeStateTime.progress],
 		cumulativeStateTimeSelection: [cumulativeStateTimeSelection.progress],
@@ -632,8 +517,6 @@ export function useMetricsData<
 		featureSizeEstimation: [featureSizeEstimation.progress],
 		featureSizePercentilesInfo: [featureSizePercentilesInfo.progress],
 		estimationVsCycleTime: [estimationVsCycleTime.progress],
-		cycleTimePercentilesInfo: [cycleTimePercentilesInfo.progress],
-		withinSleInfo: [withinSleInfo.progress],
 		featuresWorkedOnInfo: [featuresWorkedOnInfo.progress],
 		pbcCharts: [cycleTimePbc.progress, arrivalsPbc.progress],
 		throughputPbc: [throughputPbc.progress],
@@ -654,18 +537,11 @@ export function useMetricsData<
 	);
 
 	return {
-		blackoutPeriods: listOf(blackoutPeriods),
 		throughputData: throughput.answer,
 		wipOverTimeData: wipOverTime.answer,
 		inProgressItems: listOf(inProgressItems),
 		blockedItems: listOf(blockedItems),
 		cycleTimeData: listOf(cycleTimeData),
-		percentileValues: listOf(cycleTimePercentiles),
-		workItemAgePercentilesValues: listOf(workItemAgePercentiles),
-		previousWorkItemAgePercentilesValues: listOf(
-			previousWorkItemAgePercentiles,
-		),
-		perStatePercentileValues: listOf(ageInStatePercentiles),
 		sleRiskValues: listOf(sleRisk),
 		cumulativeStateTime: cumulativeStateTime.answer,
 		// A choice the reader has let go of must not keep showing what it last counted.
@@ -692,8 +568,6 @@ export function useMetricsData<
 		arrivalsPbcData: arrivalsPbc.answer,
 		featureSizePercentilesInfo: featureSizePercentilesInfo.answer,
 		featuresWorkedOnInfo: featuresWorkedOnInfo.answer,
-		cycleTimePercentilesInfo: cycleTimePercentilesInfo.answer,
-		withinSleInfo: withinSleInfo.answer,
 		flowEfficiencyInfo: flowEfficiency.answer,
 		blockedCountHistory: blockedCountHistory.answer,
 		fetchStates,

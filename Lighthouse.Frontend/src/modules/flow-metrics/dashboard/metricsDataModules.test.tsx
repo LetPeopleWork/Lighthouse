@@ -11,7 +11,6 @@ import {
 	metricsQueryOptions,
 	useMetricsQuery,
 } from "../../../hooks/useMetricsQuery";
-import type { IBlackoutPeriod } from "../../../models/BlackoutPeriod";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import { getMetricsFetchKeys } from "../../../pages/Common/MetricsView/categoryMetadata";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -408,9 +407,6 @@ describe("The metrics view's requests", () => {
 			"getBlockedItemsAtDate",
 			"getWorkInProgressOverTime",
 			"getCycleTimeData",
-			"getCycleTimePercentiles",
-			"getWorkItemAgePercentiles",
-			"getAgeInStatePercentiles",
 			"getSleRisk",
 			"getCumulativeStateTimeForTeam",
 			"getArrivals",
@@ -420,7 +416,6 @@ describe("The metrics view's requests", () => {
 			"getSizePercentiles",
 			"getAllFeaturesForSizeChart",
 			"getEstimationVsCycleTimeData",
-			"getCycleTimePercentilesInfo",
 			"getFeaturesWorkedOnInfo",
 			"getFeatureSizePercentilesInfo",
 			"getFlowEfficiencyInfoForTeam",
@@ -433,13 +428,7 @@ describe("The metrics view's requests", () => {
 			methods.map((method) => [method, recording(method, [])]),
 		) as unknown as IMetricsService<never>;
 		flowMetricsComeFrom(service);
-		const blackoutPeriodService = {
-			getAll: recording<IBlackoutPeriod[]>("getAllBlackoutPeriods", []),
-			create: vi.fn(),
-			update: vi.fn(),
-			delete: vi.fn(),
-		};
-		const services = createMockApiServiceContext({ blackoutPeriodService });
+		const services = createMockApiServiceContext({});
 		const client = new QueryClient();
 
 		renderHook(
@@ -473,17 +462,13 @@ describe("The metrics view's requests", () => {
 
 		await waitFor(() => expect(started).toContain("getThroughputPbc"));
 		expect(started).toEqual([
-			"getAllBlackoutPeriods",
 			"getTotalWorkItemAge",
 			"getThroughput",
 			"getInProgressItems",
 			"getBlockedItemsAtDate",
 			"getWorkInProgressOverTime",
 			"getCycleTimeData",
-			"getCycleTimePercentiles",
-			"getWorkItemAgePercentiles",
 			"getFlowEfficiencyInfoForTeam",
-			"getAgeInStatePercentiles",
 			"getSleRisk",
 			"getCumulativeStateTimeForTeam",
 			"getArrivals",
@@ -494,7 +479,6 @@ describe("The metrics view's requests", () => {
 			"getAllFeaturesForSizeChart",
 			"getFeatureSizePercentilesInfo",
 			"getEstimationVsCycleTimeData",
-			"getCycleTimePercentilesInfo",
 			"getFeaturesWorkedOnInfo",
 			"getCycleTimePbc",
 			"getArrivalsPbc",

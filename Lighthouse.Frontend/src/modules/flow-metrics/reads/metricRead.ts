@@ -42,7 +42,7 @@ export type MetricRead<V> = {
 	readonly print: (unit: UnitAsked, range: DayRange) => PrintQuestion<V>;
 };
 
-type MetricQuestion<TMetrics, TChoices extends object, V> = {
+export type RangeQuestion<TMetrics, TChoices extends object, V> = {
 	readonly name: string;
 	readonly document: GraphQlOperation<
 		{ readonly unit?: { readonly flowMetrics: TMetrics } | null },
@@ -53,7 +53,8 @@ type MetricQuestion<TMetrics, TChoices extends object, V> = {
 	readonly failureMessage: string;
 };
 
-function readOf<V, TAsked extends object>({
+/** For an answer that comes another way than one of the two kinds of questions below. */
+export function readOf<V, TAsked extends object>({
 	name,
 	askedOf,
 	answer,
@@ -114,7 +115,7 @@ export function metricRead<TMetrics, TChoices extends object, V>({
 	choices,
 	answerOf,
 	failureMessage,
-}: MetricQuestion<TMetrics, TChoices, V>): MetricRead<V> {
+}: RangeQuestion<TMetrics, TChoices, V>): MetricRead<V> {
 	return readOf({
 		name,
 		askedOf: ({ from, to }) => ({ from, to, ...choices }),
@@ -132,20 +133,22 @@ type DayQuestion<TMetrics, V> = {
 		{ readonly unit?: { readonly flowMetricsOn: TMetrics } | null },
 		UnitKey & { readonly day: string }
 	>;
+	readonly dayAsked?: (range: DayRange) => string;
 	readonly answerOf: (metrics: TMetrics) => V;
 	readonly failureMessage: string;
 };
 
-/** A question about the last day of the range alone, so another range that ends on it asks nothing again. */
+/** A question about one day, the last one of the range unless told otherwise, so another range that ends on it asks nothing again. */
 export function dayRead<TMetrics, V>({
 	name,
 	document,
+	dayAsked = ({ to }) => to,
 	answerOf,
 	failureMessage,
 }: DayQuestion<TMetrics, V>): MetricRead<V> {
 	return readOf({
 		name,
-		askedOf: ({ to }) => ({ day: to }),
+		askedOf: (range) => ({ day: dayAsked(range) }),
 		answer: async (unitKey, asked) => {
 			const { unit } = await askGraphQl(document, { ...unitKey, ...asked });
 			return unit ? answerOf(unit.flowMetricsOn) : undefined;

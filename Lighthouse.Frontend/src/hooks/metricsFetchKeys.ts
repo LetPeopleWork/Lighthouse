@@ -6,16 +6,12 @@
  * its filter switch asks for it again on its own.
  */
 export const metricsFetchKeys = [
-	"blackoutPeriods",
 	"totalWorkItemAge",
 	"throughput",
 	"inProgressItems",
 	"blockedItems",
 	"wipOverTime",
 	"cycleTimeData",
-	"cycleTimePercentiles",
-	"workItemAgePercentiles",
-	"ageInStatePercentiles",
 	"sleRisk",
 	"cumulativeStateTime",
 	"cumulativeStateTimeSelection",
@@ -27,8 +23,6 @@ export const metricsFetchKeys = [
 	"featureSizePercentilesInfo",
 	"estimationVsCycleTime",
 	"arrivals",
-	"cycleTimePercentilesInfo",
-	"withinSleInfo",
 	"blockedCountHistory",
 	"featuresWorkedOnInfo",
 	"pbcCore",

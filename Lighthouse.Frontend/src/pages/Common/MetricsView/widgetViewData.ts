@@ -4,7 +4,6 @@ import type {
 } from "../../../components/Common/WorkItemsDialog/workItemsDialogContexts";
 import type { IFeature } from "../../../models/Feature";
 import type { IEstimationVsCycleTimeResponse } from "../../../models/Metrics/EstimationVsCycleTimeData";
-import type { INamedCycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
 import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import type { ISleRisk } from "../../../models/Metrics/SleRisk";
 import type { OpenToReader } from "../../../models/OpenToReader";
@@ -40,10 +39,6 @@ type ViewDataInputs = {
 	 * for a team that has one.
 	 */
 	readonly sleRangeInDays: number | undefined;
-	readonly percentilesScopeDefinitionId: number | null;
-	/** The named Cycle Time's own Work Items, fetched for it; null on Default or while they are on their way. */
-	readonly scopedPercentileItems: IWorkItem[] | null;
-	readonly namedCycleTimeDefinitions: INamedCycleTimeDefinition[];
 	readonly estimationVsCycleTimeData: IEstimationVsCycleTimeResponse | null;
 	readonly arrivalsData: RunChartData | null;
 	readonly workItemLookup: Map<number, IWorkItem>;
@@ -95,26 +90,6 @@ export function buildViewData(
 			)
 			.filter((item): item is IWorkItem => item !== undefined) ?? [];
 
-	const namedPercentilesScope = (() => {
-		const id = inputs.percentilesScopeDefinitionId;
-		if (id === null) {
-			return null;
-		}
-		const definition = inputs.namedCycleTimeDefinitions.find(
-			(candidate) => candidate.id === id,
-		);
-		if (definition === undefined) {
-			return null;
-		}
-		// Until the measure's own Work Items arrive, listing the default closed ones under its name
-		// would present a different population as the one the percentiles count.
-		return {
-			id,
-			endState: definition.endState,
-			items: inputs.scopedPercentileItems ?? [],
-		};
-	})();
-
 	const opens = (context: WorkItemsDialogContextId) => ({
 		context,
 		ownerKind: inputs.ownerKind,
@@ -152,37 +127,10 @@ export function buildViewData(
 					...inProgress,
 				}
 			: undefined,
-		percentiles: namedPercentilesScope
-			? {
-					title: `${terms.workItems} that reached ${namedPercentilesScope.endState}`,
-					items: namedPercentilesScope.items,
-					...closedItems,
-					cycleTimeScope: namedPercentilesScope.id,
-					namedCycleTimeDefinitions: inputs.namedCycleTimeDefinitions,
-				}
-			: {
-					title: `Closed ${terms.workItems}`,
-					items: inputs.cycleTimeData,
-					...closedItems,
-					sle: inputs.serviceLevelExpectation?.value,
-				},
-		withinSle: {
-			title: `Closed ${terms.workItems}`,
-			items: inputs.cycleTimeData,
-			...closedItems,
-			sle: inputs.serviceLevelExpectation?.value,
-		},
-		workItemAgePercentiles: inFlight,
 		// Every item in flight with its risk, not only the ones at risk — a coach opening this is
 		// asking what is behind the number, and the items just under the line are the ones worth
 		// seeing before they cross it.
 		sleRisk: inFlight,
-		cycleScatter: {
-			title: `Closed ${terms.workItems}`,
-			items: inputs.cycleTimeData,
-			...closedItems,
-			sle: inputs.serviceLevelExpectation?.value,
-		},
 		workDistribution: {
 			title: `${terms.workItems} Distribution`,
 			items: workDistributionItems,

@@ -6,7 +6,6 @@ import {
 } from "./categoryMetadata";
 import { computeWithinSleRag } from "./ragRulesTimeAndAge";
 import type { RagTerms } from "./ragTypes";
-import { buildWidgetFooters } from "./widgetFooters";
 
 const terms: RagTerms = {
 	workItem: "Item",
@@ -20,54 +19,6 @@ const terms: RagTerms = {
 	blocked: "Blocked",
 	sle: "Target Time",
 };
-
-const noAnswerYet: Parameters<typeof buildWidgetFooters>[0] = {
-	systemWipLimit: undefined,
-	blockedCount: 0,
-	maxBlockedAgeDays: null,
-	blockedStalenessThresholdDays: 0,
-	hasBlockedConfig: false,
-	featuresWorkedOnTotal: undefined,
-	featureWip: undefined,
-	sle: null,
-	percentileValues: [],
-	totalWorkItemAge: null,
-	currentWip: 0,
-	atRiskCount: 0,
-	cycleTimes: [],
-	agingItems: [],
-	unlinkedCount: 0,
-	workDistTotalCount: 0,
-	distributionRate: 0,
-	sizePercentileValues: [],
-	featureSizes: [],
-	estimationStatus: "NotConfigured",
-	estimationDataPoints: [],
-	throughputPbcData: null,
-	wipPbcData: null,
-	totalWorkItemAgePbcData: null,
-	cycleTimePbcData: null,
-	featureSizePbcData: null,
-	arrivalsPbcData: null,
-	loadBalanceBaselineAvailable: false,
-	loadBalanceAverageWip: null,
-	loadBalanceAverageTotalWorkItemAge: null,
-	cumulativeStateTime: null,
-	flowEfficiencyInfo: null,
-	percentilesScopeDefinitionId: null,
-	withinSleInfo: null,
-	terms,
-};
-
-describe("Within SLE footer before its answer arrives", () => {
-	it("stays neutral and explains the widget in the reader's own words", () => {
-		expect(buildWidgetFooters(noAnswerYet).withinSle).toEqual({
-			ragStatus: "none",
-			tipText:
-				"The share of closed Items that finished within the Target Time, next to the target.",
-		});
-	});
-});
 
 describe("Within SLE tip once the answer is in", () => {
 	it("names the minimum when too few closed to judge", () => {

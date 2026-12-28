@@ -20,14 +20,9 @@ import {
 	type ScatterMarkerProps,
 	ScatterPlot,
 } from "@mui/x-charts";
-import { QueryClientContext, skipToken, useQuery } from "@tanstack/react-query";
 import type React from "react";
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useChartVisibility } from "../../../hooks/useChartVisibility";
-import {
-	combineWidgetStatuses,
-	useReportWidgetStatus,
-} from "../../../hooks/useReportWidgetStatus";
 import type { IBlackoutPeriod } from "../../../models/BlackoutPeriod";
 import type { ICycleTimeOutliers } from "../../../models/Metrics/CycleTimeOutliers";
 import type { INamedCycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
@@ -59,27 +54,19 @@ import { getColorMapForKeys } from "../../../utils/theme/colors";
 import { ForecastLevel } from "../Forecasts/ForecastLevel";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialogContexts";
-import { fetcherIdOf, withoutAProvider } from "./chartQueryClient";
-import type { PlottedWorkItem } from "./cycleTimeMeasure";
+import type { CycleTimeMeasure, PlottedWorkItem } from "./cycleTimeMeasure";
 import LegendChip from "./LegendChip";
 import OffScaleLineMarkers, { MARKER_ROW_HEIGHT } from "./OffScaleLineMarkers";
 import { outlierHeaderChip } from "./outlierHeaderChip";
 import {
 	allLineValues,
 	buildPlotLines,
-	currentNamedPercentiles,
-	type INamedAnswer,
 	isOfVisibleType,
 	reservedMarkerRows,
 } from "./outlierPlot";
 import PercentileLegend from "./PercentileLegend";
+import { type NamedPopulationState, shownPopulation } from "./shownPopulation";
 import TimeBlackoutOverlay from "./TimeBlackoutOverlay";
-import {
-	type NamedMeasureProps,
-	type NamedSelection,
-	shownPopulation,
-	useNamedPopulation,
-} from "./useNamedCycleTimePopulation";
 import { useFrameIsReady, useHeaderSlotContent } from "./widgetHeaderSlot";
 
 interface IGroupedWorkItem {
@@ -169,27 +156,34 @@ const ScatterMarker = (
 	);
 };
 
-type CycleTimeScatterPlotChartProps = NamedMeasureProps & {
+/** What the reader has set on the chart; whoever draws it keeps the choices. */
+export type CycleTimeScatterplotSettings = {
+	/** The Cycle Time the unit defined that is drawn, or null for the default one. */
+	readonly definitionId: number | null;
+	readonly onDefinitionChange: (definitionId: number | null) => void;
+	readonly hideOutliers: boolean;
+	readonly onHideOutliersChange: (hideOutliers: boolean) => void;
+};
+
+/** What the chosen Cycle Time measured, where it is not the default one. */
+export type NamedMeasure = NamedPopulationState & {
+	/** Empty until they are there for the chosen Cycle Time. */
+	readonly percentiles: IPercentileValue[];
+};
+
+type CycleTimeScatterPlotChartProps = CycleTimeScatterplotSettings & {
 	percentileValues: IPercentileValue[];
 	cycleTimeDataPoints: IWorkItem[];
 	serviceLevelExpectation?: IPercentileValue | null;
 	blackoutPeriods?: IBlackoutPeriod[];
-	onFetchNamedCycleTimePercentiles?: (
-		definitionId: number,
-	) => Promise<IPercentileValue[]>;
+	namedCycleTimeDefinitions?: INamedCycleTimeDefinition[];
+	/** Null while the default Cycle Time is drawn. */
+	named?: NamedMeasure | null;
 	ownerKind: WorkItemsDialogOwnerKind;
-	/** Asks the backend which closed Work Items of the date range are outliers, for the given Cycle Time. */
-	onFetchCycleTimeOutliers?: (
-		definitionId: number | null,
-	) => Promise<ICycleTimeOutliers>;
-	ownerId?: number;
-	startDate?: Date;
-	endDate?: Date;
+	/** Which closed Work Items are outliers for the chosen Cycle Time, or null while that is not known. */
+	outliers?: ICycleTimeOutliers | null;
+	outliersPending?: boolean;
 };
-
-type OutlierFetcher = NonNullable<
-	CycleTimeScatterPlotChartProps["onFetchCycleTimeOutliers"]
->;
 
 interface OutlierHandling {
 	readonly hideOutliers: boolean;
@@ -211,52 +205,17 @@ function outlierHeaderSlot(
 	return outlierHeaderChip(chip);
 }
 
-interface OutlierVerdictState {
-	/** The outlier ids and limit of the current question, or null while there is no answer for it. */
-	readonly verdict: ICycleTimeOutliers | null;
-	readonly status: "loading" | "error" | "ready";
-}
+/** The dots and the lines are always of the same Cycle Time. */
+const linesOf = (
+	measure: CycleTimeMeasure,
+	ofDefault: IPercentileValue[],
+	named: NamedMeasure | null,
+): IPercentileValue[] =>
+	named === null || measure.definitionId === null
+		? ofDefault
+		: named.percentiles;
 
-interface OutlierQuestion {
-	readonly ownerKind: WorkItemsDialogOwnerKind;
-	readonly ownerId?: number;
-	readonly startDate?: Date;
-	readonly endDate?: Date;
-	readonly definitionId: number | null;
-	readonly fetcher?: OutlierFetcher;
-}
-
-function useOutlierVerdict({
-	ownerKind,
-	ownerId,
-	startDate,
-	endDate,
-	definitionId,
-	fetcher,
-}: OutlierQuestion): OutlierVerdictState {
-	const client = useContext(QueryClientContext) ?? withoutAProvider;
-	const query = useQuery(
-		{
-			queryKey: [
-				"cycleTimeOutliers",
-				ownerKind,
-				ownerId ?? null,
-				startDate?.toISOString() ?? null,
-				endDate?.toISOString() ?? null,
-				fetcherIdOf(fetcher),
-				definitionId ?? "default",
-			],
-			queryFn: fetcher ? () => fetcher(definitionId) : skipToken,
-		},
-		client,
-	);
-
-	if (!fetcher) return { verdict: null, status: "ready" };
-	if (query.isError) return { verdict: null, status: "error" };
-	if (query.data === undefined) return { verdict: null, status: "loading" };
-	return { verdict: query.data, status: "ready" };
-}
-
+const NO_DEFINITIONS: INamedCycleTimeDefinition[] = [];
 const DEFAULT_SELECTION = "default";
 const PLOT_TOP_MARGIN = 8;
 
@@ -270,14 +229,15 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 	cycleTimeDataPoints,
 	serviceLevelExpectation = null,
 	blackoutPeriods = [],
-	namedCycleTimeDefinitions = [],
-	onFetchNamedCycleTimePercentiles,
+	namedCycleTimeDefinitions = NO_DEFINITIONS,
+	named = null,
 	ownerKind,
-	onFetchCycleTimeOutliers,
-	onFetchNamedCycleTimeData,
-	ownerId,
-	startDate,
-	endDate,
+	outliers: verdict = null,
+	outliersPending = false,
+	definitionId: selectedDefinitionId,
+	onDefinitionChange,
+	hideOutliers,
+	onHideOutliersChange,
 }) => {
 	const theme = useTheme();
 	const { getTerm } = useTerminology();
@@ -290,10 +250,6 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 	const cycleTimeTerm = getTerm(TERMINOLOGY_KEYS.CYCLE_TIME);
 	const blockedTerm = getTerm(TERMINOLOGY_KEYS.BLOCKED);
 
-	const [selectedDefinitionId, setSelectedDefinitionId] = useState<
-		number | null
-	>(null);
-	const [namedAnswer, setNamedAnswer] = useState<INamedAnswer | null>(null);
 	const frameIsReady = useFrameIsReady();
 	const reportUsage = useUsageDataReporter();
 
@@ -305,61 +261,14 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 			(definition) => definition.id === selectedDefinitionId,
 		);
 		if (!selected || selected.isValid === false) {
-			setSelectedDefinitionId(null);
+			onDefinitionChange(null);
 		}
-	}, [selectedDefinitionId, namedCycleTimeDefinitions]);
-
-	useEffect(() => {
-		if (selectedDefinitionId === null || !onFetchNamedCycleTimePercentiles) {
-			setNamedAnswer(null);
-			return;
-		}
-
-		let cancelled = false;
-		onFetchNamedCycleTimePercentiles(selectedDefinitionId)
-			.then((percentiles) => {
-				if (!cancelled)
-					setNamedAnswer({
-						definitionId: selectedDefinitionId,
-						fetcher: onFetchNamedCycleTimePercentiles,
-						percentiles,
-					});
-			})
-			.catch(() => {
-				if (!cancelled) setNamedAnswer(null);
-			});
-		return () => {
-			cancelled = true;
-		};
-	}, [selectedDefinitionId, onFetchNamedCycleTimePercentiles]);
-
-	const namedSelection = useMemo(
-		(): NamedSelection | null =>
-			selectedDefinitionId !== null && onFetchNamedCycleTimeData
-				? {
-						definitionId: selectedDefinitionId,
-						fetcher: onFetchNamedCycleTimeData,
-					}
-				: null,
-		[selectedDefinitionId, onFetchNamedCycleTimeData],
-	);
-
-	const namedPopulation = useNamedPopulation({
-		ownerKind,
-		ownerId,
-		startDate,
-		endDate,
-		selection: namedSelection,
-	});
+	}, [selectedDefinitionId, namedCycleTimeDefinitions, onDefinitionChange]);
 
 	const shown = useMemo(
 		() =>
-			shownPopulation(
-				cycleTimeDataPoints,
-				namedCycleTimeDefinitions,
-				namedPopulation,
-			),
-		[cycleTimeDataPoints, namedCycleTimeDefinitions, namedPopulation],
+			shownPopulation(cycleTimeDataPoints, namedCycleTimeDefinitions, named),
+		[cycleTimeDataPoints, namedCycleTimeDefinitions, named],
 	);
 
 	const effectiveDataPoints = useMemo(
@@ -367,15 +276,7 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 		[shown],
 	);
 
-	// An answer fetched for another definition, or by an older callback, is not the current one.
-	const namedPercentiles = currentNamedPercentiles(
-		namedAnswer,
-		selectedDefinitionId,
-		onFetchNamedCycleTimePercentiles,
-	);
-
-	const effectivePercentiles =
-		shown.measure.definitionId === null ? percentileValues : namedPercentiles;
+	const effectivePercentiles = linesOf(shown.measure, percentileValues, named);
 
 	const types = useMemo(() => {
 		const typeSet = new Set<string>();
@@ -412,27 +313,11 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 		};
 	}>({ title: "", items: [] });
 
-	// Never stored: every time the chart opens, outliers are hidden again.
-	const [hideOutliers, setHideOutliers] = useState<boolean>(true);
-
-	const outlierVerdict = useOutlierVerdict({
-		ownerKind,
-		ownerId,
-		startDate,
-		endDate,
-		definitionId: selectedDefinitionId,
-		fetcher: onFetchCycleTimeOutliers,
-	});
-	useReportWidgetStatus(
-		combineWidgetStatuses([outlierVerdict.status, namedPopulation.status]),
-		true,
-	);
-	const verdictPending = hideOutliers && outlierVerdict.status === "loading";
+	const verdictPending = hideOutliers && outliersPending;
 
 	// While the verdict is on its way or has failed, no item is set apart. The limit and the axis come
 	// from every item, so hiding a type never moves them.
 	const analysis = useMemo(() => {
-		const verdict = outlierVerdict.verdict;
 		if (!hideOutliers || verdict === null) {
 			return { cut: null, outliers: [], typical: [...effectiveDataPoints] };
 		}
@@ -445,7 +330,7 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 				verdict.outlierWorkItemIds,
 			),
 		};
-	}, [effectiveDataPoints, hideOutliers, outlierVerdict.verdict]);
+	}, [effectiveDataPoints, hideOutliers, verdict]);
 
 	const fixedXAxisDomain = useMemo((): [number, number] | null => {
 		if (effectiveDataPoints.length === 0) return null;
@@ -542,7 +427,7 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 
 	useHeaderSlotContent(
 		outlierHeaderSlot(
-			{ hideOutliers, verdict: outlierVerdict.verdict },
+			{ hideOutliers, verdict },
 			{
 				wording,
 				outliers: visibleOutliers,
@@ -574,7 +459,7 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 								name: UsageDataEventName.OutlierHandlingSwitchedOff,
 							});
 						}
-						setHideOutliers(event.target.checked);
+						onHideOutliersChange(event.target.checked);
 					}}
 				/>
 			}
@@ -592,7 +477,7 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 					}
 					onChange={(event) => {
 						const value = event.target.value;
-						setSelectedDefinitionId(
+						onDefinitionChange(
 							value === DEFAULT_SELECTION ? null : Number(value),
 						);
 					}}

@@ -64,9 +64,6 @@ const viewDataFor = (ownerKind: "team" | "portfolio", range: RunChartData) =>
 		hiddenFeaturesForSizeChart: 0,
 		serviceLevelExpectation: null,
 		sleRangeInDays: undefined,
-		percentilesScopeDefinitionId: null,
-		scopedPercentileItems: null,
-		namedCycleTimeDefinitions: [],
 		estimationVsCycleTimeData: null,
 		arrivalsData: null,
 		workItemLookup: new Map(

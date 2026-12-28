@@ -1,11 +1,13 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { IWorkItem } from "../../../models/WorkItem";
 import WidgetShell from "../../../pages/Common/MetricsView/WidgetShell";
+import {
+	CycleTimeScatterplotInUse,
+	outliersAbove,
+} from "../../../tests/CycleTimeScatterplotInUse";
 import { testTheme } from "../../../tests/testTheme";
-import CycleTimeScatterPlotChart from "./CycleTimeScatterPlotChart";
 
 const { reportUsage } = vi.hoisted(() => ({ reportUsage: vi.fn() }));
 
@@ -60,39 +62,6 @@ vi.mock("@mui/x-charts", async () => {
 
 const WIDGET_KEY = "cycleScatter";
 
-interface OutlierVerdict {
-	readonly status: "Ready" | "NoLimits";
-	readonly upperNaturalProcessLimit: number | null;
-	readonly outlierWorkItemIds: number[];
-}
-
-// Stands in for the backend: it answers the ids of the given Work Items whose Cycle Time is above the limit it was given.
-const backendJudgingAbove =
-	(limit: number, items: readonly IWorkItem[]) =>
-	(definitionId: number | null): Promise<OutlierVerdict> =>
-		Promise.resolve({
-			status: "Ready",
-			upperNaturalProcessLimit: limit,
-			outlierWorkItemIds: items
-				.filter(
-					(item) =>
-						(definitionId === null
-							? item.cycleTime
-							: (item.namedCycleTimes?.find(
-									(named) => named.definitionId === definitionId,
-								)?.days ?? 0)) > limit,
-				)
-				.map((item) => item.id),
-		});
-
-let queryClient = new QueryClient();
-
-const aFreshQueryClient = () => {
-	queryClient = new QueryClient({
-		defaultOptions: { queries: { retry: false } },
-	});
-};
-
 const theVerdictHasLanded = async () => {
 	await within(
 		screen.getByTestId(`widget-shell-header-${WIDGET_KEY}`),
@@ -137,22 +106,20 @@ const percentiles: IPercentileValue[] = [
 
 const showChart = () =>
 	render(
-		<QueryClientProvider client={queryClient}>
-			<WidgetShell
-				widgetKey={WIDGET_KEY}
-				title="Cycle Time scatterplot"
-				status="ready"
-				hasContentToDim
-			>
-				<CycleTimeScatterPlotChart
-					ownerKind="team"
-					percentileValues={percentiles}
-					cycleTimeDataPoints={closedItems()}
-					serviceLevelExpectation={{ percentile: 85, value: 4 }}
-					onFetchCycleTimeOutliers={backendJudgingAbove(30, closedItems())}
-				/>
-			</WidgetShell>
-		</QueryClientProvider>,
+		<WidgetShell
+			widgetKey={WIDGET_KEY}
+			title="Cycle Time scatterplot"
+			status="ready"
+			hasContentToDim
+		>
+			<CycleTimeScatterplotInUse
+				ownerKind="team"
+				percentileValues={percentiles}
+				cycleTimeDataPoints={closedItems()}
+				serviceLevelExpectation={{ percentile: 85, value: 4 }}
+				outliersOf={outliersAbove(30, closedItems())}
+			/>
+		</WidgetShell>,
 	);
 
 const header = () => screen.getByTestId(`widget-shell-header-${WIDGET_KEY}`);
@@ -175,10 +142,9 @@ const axisTop = (): number =>
 describe("The reader can switch outlier handling off to see every closed Work Item", () => {
 	beforeEach(() => {
 		reportUsage.mockClear();
-		aFreshQueryClient();
 	});
 
-	it("starts on, draws every item and drops the chip when switched off, and restores both when switched on again", async () => {
+	it("draws every item and drops the chip when switched off, and restores both when switched on again", async () => {
 		showChart();
 		await theVerdictHasLanded();
 
@@ -214,23 +180,5 @@ describe("The reader can switch outlier handling off to see every closed Work It
 		expect(outlierChips()).toHaveLength(1);
 		expect(outlierChips()[0]).toHaveTextContent("1 outlier");
 		expect(reportUsage).toHaveBeenCalledTimes(1);
-	});
-
-	it("starts on again when the chart is opened anew after switching it off", async () => {
-		const first = showChart();
-		await theVerdictHasLanded();
-		fireEvent.click(hideOutliersSwitch());
-		expect(hideOutliersSwitch()).not.toBeChecked();
-		first.unmount();
-
-		showChart();
-		await theVerdictHasLanded();
-
-		expect(
-			hideOutliersSwitch(),
-			"The choice must not be remembered: every mount starts with Hide outliers on, held in local state only.",
-		).toBeChecked();
-		expect(drawnHeights()).toEqual([2, 3, 3, 4]);
-		expect(outlierChips()).toHaveLength(1);
 	});
 });

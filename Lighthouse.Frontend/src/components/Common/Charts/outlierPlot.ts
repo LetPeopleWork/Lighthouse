@@ -8,27 +8,6 @@ export interface IPlotLine extends ChartLine {
 	readonly aboveAxis: AboveAxisLine;
 }
 
-export interface INamedAnswer {
-	readonly definitionId: number;
-	readonly fetcher: (definitionId: number) => Promise<IPercentileValue[]>;
-	readonly percentiles: IPercentileValue[];
-}
-
-const NO_PERCENTILES: IPercentileValue[] = [];
-
-/** An answer fetched for another definition, or by an older callback, is not the current one. */
-export function currentNamedPercentiles(
-	answer: INamedAnswer | null,
-	definitionId: number | null,
-	fetcher: INamedAnswer["fetcher"] | undefined,
-): IPercentileValue[] {
-	const isCurrent =
-		answer !== null &&
-		answer.definitionId === definitionId &&
-		answer.fetcher === fetcher;
-	return isCurrent ? answer.percentiles : NO_PERCENTILES;
-}
-
 export const isOfVisibleType = (
 	item: IWorkItem,
 	visibleTypes: Record<string, boolean>,

@@ -1,4 +1,3 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
 	fireEvent,
 	render,
@@ -10,8 +9,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { IWorkItem } from "../../../models/WorkItem";
 import WidgetShell from "../../../pages/Common/MetricsView/WidgetShell";
 import { getWidgetInfo } from "../../../pages/Common/MetricsView/widgetInfoMetadata";
+import {
+	CycleTimeScatterplotInUse,
+	outliersAbove,
+} from "../../../tests/CycleTimeScatterplotInUse";
 import { testTheme } from "../../../tests/testTheme";
-import CycleTimeScatterPlotChart from "./CycleTimeScatterPlotChart";
 
 const { terms } = vi.hoisted(() => ({
 	terms: {
@@ -92,39 +94,6 @@ vi.mock("@mui/x-charts", async () => {
 
 const WIDGET_KEY = "cycleScatter";
 
-interface OutlierVerdict {
-	readonly status: "Ready" | "NoLimits";
-	readonly upperNaturalProcessLimit: number | null;
-	readonly outlierWorkItemIds: number[];
-}
-
-// Stands in for the backend: it answers the ids of the given Work Items whose Cycle Time is above the limit it was given.
-const backendJudgingAbove =
-	(limit: number, items: readonly IWorkItem[]) =>
-	(definitionId: number | null): Promise<OutlierVerdict> =>
-		Promise.resolve({
-			status: "Ready",
-			upperNaturalProcessLimit: limit,
-			outlierWorkItemIds: items
-				.filter(
-					(item) =>
-						(definitionId === null
-							? item.cycleTime
-							: (item.namedCycleTimes?.find(
-									(named) => named.definitionId === definitionId,
-								)?.days ?? 0)) > limit,
-				)
-				.map((item) => item.id),
-		});
-
-let queryClient = new QueryClient();
-
-const aFreshQueryClient = () => {
-	queryClient = new QueryClient({
-		defaultOptions: { queries: { retry: false } },
-	});
-};
-
 const theVerdictHasLanded = async () => {
 	await within(
 		screen.getByTestId(`widget-shell-header-${WIDGET_KEY}`),
@@ -166,22 +135,20 @@ const elevenOutliers = (type = "Task"): IWorkItem[] =>
 
 const showChart = (items: IWorkItem[]) =>
 	render(
-		<QueryClientProvider client={queryClient}>
-			<WidgetShell
-				widgetKey={WIDGET_KEY}
-				title="Cycle Time scatterplot"
-				status="ready"
-				hasContentToDim
-			>
-				<CycleTimeScatterPlotChart
-					ownerKind="team"
-					percentileValues={[]}
-					cycleTimeDataPoints={items}
-					serviceLevelExpectation={null}
-					onFetchCycleTimeOutliers={backendJudgingAbove(30, items)}
-				/>
-			</WidgetShell>
-		</QueryClientProvider>,
+		<WidgetShell
+			widgetKey={WIDGET_KEY}
+			title="Cycle Time scatterplot"
+			status="ready"
+			hasContentToDim
+		>
+			<CycleTimeScatterplotInUse
+				ownerKind="team"
+				percentileValues={[]}
+				cycleTimeDataPoints={items}
+				serviceLevelExpectation={null}
+				outliersOf={outliersAbove(30, items)}
+			/>
+		</WidgetShell>,
 	);
 
 const outlierChip = () =>
@@ -205,7 +172,6 @@ describe("Cycle Time scatterplot opens the outliers in the Work Items list", () 
 		terms.workItems = "Work Items";
 		terms.cycleTime = "Cycle Time";
 		terms.sle = "SLE";
-		aFreshQueryClient();
 	});
 
 	it("lists every outlier straight from the chip and hands focus back to the chip afterwards", async () => {

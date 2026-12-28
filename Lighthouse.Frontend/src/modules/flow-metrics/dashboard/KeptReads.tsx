@@ -1,6 +1,7 @@
 import { useQueries } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useContext, useState } from "react";
 import type { CategoryKey } from "../../../pages/Common/MetricsView/categoryMetadata";
+import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { ChartUnit } from "../charts/chartUnit";
 import { LastAnswers, LastAnswersContext } from "../reads/lastAnswers";
 import type { DayRange } from "../reads/metricRead";
@@ -11,6 +12,8 @@ type KeptReadsProps = {
 	readonly range: DayRange;
 	/** Every category the reader has opened for this unit and range. */
 	readonly categories: readonly CategoryKey[];
+	/** The Cycle Time the reader chose for the percentiles, if any. */
+	readonly percentilesDefinitionId?: number | null;
 	readonly children: ReactNode;
 };
 
@@ -19,10 +22,15 @@ export const KeptReads = ({
 	unit,
 	range,
 	categories,
+	percentilesDefinitionId = null,
 	children,
 }: KeptReadsProps) => {
 	const [lastAnswers] = useState(() => new LastAnswers());
-	const reads = readsOfCategories(categories, unit);
+	const { blackoutPeriodService } = useContext(ApiServiceContext);
+	const reads = readsOfCategories(categories, unit, {
+		percentilesDefinitionId,
+		blackoutPeriodService,
+	});
 	const kept = useQueries({
 		queries: reads.map((read) => read.live(unit, range)),
 	});

@@ -5,9 +5,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { INamedCycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
 import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { IWorkItem } from "../../../models/WorkItem";
+import { CycleTimeScatterplotInUse } from "../../../tests/CycleTimeScatterplotInUse";
 import { testTheme } from "../../../tests/testTheme";
 import { errorColor, getColorMapForKeys } from "../../../utils/theme/colors";
-import CycleTimeScatterPlotChart from "./CycleTimeScatterPlotChart";
 
 // Mock the Material-UI theme
 vi.mock("@mui/material", async () => {
@@ -141,7 +141,7 @@ describe("CycleTimeScatterPlotChart component", () => {
 
 	it("should display 'No data available' when no work items are provided", () => {
 		render(
-			<CycleTimeScatterPlotChart
+			<CycleTimeScatterplotInUse
 				ownerKind="team"
 				percentileValues={mockPercentileValues}
 				cycleTimeDataPoints={[]}
@@ -153,7 +153,7 @@ describe("CycleTimeScatterPlotChart component", () => {
 
 	it("should render the chart with correct title when data is provided", () => {
 		render(
-			<CycleTimeScatterPlotChart
+			<CycleTimeScatterplotInUse
 				ownerKind="team"
 				percentileValues={mockPercentileValues}
 				cycleTimeDataPoints={mockWorkItems}
@@ -166,7 +166,7 @@ describe("CycleTimeScatterPlotChart component", () => {
 
 	it("should render percentile chips for each percentile", () => {
 		render(
-			<CycleTimeScatterPlotChart
+			<CycleTimeScatterplotInUse
 				ownerKind="team"
 				percentileValues={mockPercentileValues}
 				cycleTimeDataPoints={mockWorkItems}
@@ -183,7 +183,7 @@ describe("CycleTimeScatterPlotChart component", () => {
 
 	it("should render SLE reference line when serviceLevelExpectation is provided", () => {
 		render(
-			<CycleTimeScatterPlotChart
+			<CycleTimeScatterplotInUse
 				ownerKind="team"
 				percentileValues={mockPercentileValues}
 				cycleTimeDataPoints={mockWorkItems}
@@ -229,7 +229,7 @@ describe("CycleTimeScatterPlotChart component", () => {
 		];
 
 		render(
-			<CycleTimeScatterPlotChart
+			<CycleTimeScatterplotInUse
 				ownerKind="team"
 				percentileValues={mockPercentileValues}
 				cycleTimeDataPoints={blockedItems}
@@ -278,7 +278,7 @@ describe("CycleTimeScatterPlotChart component", () => {
 		];
 
 		render(
-			<CycleTimeScatterPlotChart
+			<CycleTimeScatterplotInUse
 				ownerKind="team"
 				percentileValues={mockPercentileValues}
 				cycleTimeDataPoints={typeItems}
@@ -303,7 +303,7 @@ describe("CycleTimeScatterPlotChart component", () => {
 
 	it("uses explicit axis IDs and x-axis height for stable tick rendering", () => {
 		render(
-			<CycleTimeScatterPlotChart
+			<CycleTimeScatterplotInUse
 				ownerKind="team"
 				percentileValues={mockPercentileValues}
 				cycleTimeDataPoints={mockWorkItems}
@@ -349,8 +349,6 @@ describe("CycleTimeScatterPlotChart component", () => {
 			endState: "Done",
 		};
 
-		const noNamedData = () => Promise.resolve([]);
-
 		const namedItems: IWorkItem[] = [
 			{
 				...mockWorkItems[0],
@@ -375,7 +373,7 @@ describe("CycleTimeScatterPlotChart component", () => {
 
 		it("does not render the selector when no named definitions are available", () => {
 			render(
-				<CycleTimeScatterPlotChart
+				<CycleTimeScatterplotInUse
 					ownerKind="team"
 					percentileValues={mockPercentileValues}
 					cycleTimeDataPoints={namedItems}
@@ -387,12 +385,11 @@ describe("CycleTimeScatterPlotChart component", () => {
 
 		it("lists Default plus each named cycle time definition", async () => {
 			render(
-				<CycleTimeScatterPlotChart
+				<CycleTimeScatterplotInUse
 					ownerKind="team"
 					percentileValues={mockPercentileValues}
 					cycleTimeDataPoints={namedItems}
 					namedCycleTimeDefinitions={[conceptToCash]}
-					onFetchNamedCycleTimeData={noNamedData}
 				/>,
 			);
 
@@ -407,12 +404,11 @@ describe("CycleTimeScatterPlotChart component", () => {
 
 		it("plots the default durations until a named definition is selected", () => {
 			render(
-				<CycleTimeScatterPlotChart
+				<CycleTimeScatterplotInUse
 					ownerKind="team"
 					percentileValues={mockPercentileValues}
 					cycleTimeDataPoints={namedItems}
 					namedCycleTimeDefinitions={[conceptToCash]}
-					onFetchNamedCycleTimeData={noNamedData}
 				/>,
 			);
 
@@ -423,40 +419,9 @@ describe("CycleTimeScatterPlotChart component", () => {
 			).toEqual([5, 10]);
 		});
 
-		it("re-fetches percentiles for the selected definition", async () => {
-			const onFetchNamedCycleTimePercentiles = vi
-				.fn<(definitionId: number) => Promise<IPercentileValue[]>>()
-				.mockResolvedValue([
-					{ percentile: 50, value: 18 },
-					{ percentile: 85, value: 25 },
-				]);
-
-			render(
-				<CycleTimeScatterPlotChart
-					ownerKind="team"
-					percentileValues={mockPercentileValues}
-					cycleTimeDataPoints={namedItems}
-					namedCycleTimeDefinitions={[conceptToCash]}
-					onFetchNamedCycleTimeData={noNamedData}
-					onFetchNamedCycleTimePercentiles={onFetchNamedCycleTimePercentiles}
-				/>,
-			);
-
-			await userEvent.click(
-				screen.getByRole("combobox", { name: /cycle time/i }),
-			);
-			await userEvent.click(
-				within(screen.getByRole("listbox")).getByText("Concept to Cash"),
-			);
-
-			await waitFor(() => {
-				expect(onFetchNamedCycleTimePercentiles).toHaveBeenCalledWith(1);
-			});
-		});
-
 		it("disables an invalid named cycle time and keeps it unselectable", async () => {
 			render(
-				<CycleTimeScatterPlotChart
+				<CycleTimeScatterplotInUse
 					ownerKind="team"
 					percentileValues={mockPercentileValues}
 					cycleTimeDataPoints={namedItems}
@@ -464,7 +429,6 @@ describe("CycleTimeScatterPlotChart component", () => {
 						{ ...conceptToCash, isValid: true },
 						{ id: 2, name: "Broken", endState: "Done", isValid: false },
 					]}
-					onFetchNamedCycleTimeData={noNamedData}
 				/>,
 			);
 
@@ -482,14 +446,14 @@ describe("CycleTimeScatterPlotChart component", () => {
 		});
 
 		it("falls back to Default when the selected definition becomes invalid", async () => {
-			const fetchNamedData = () => Promise.resolve([namedItems[0]]);
+			const itemsOf = () => [namedItems[0]];
 			const { rerender } = render(
-				<CycleTimeScatterPlotChart
+				<CycleTimeScatterplotInUse
 					ownerKind="team"
 					percentileValues={mockPercentileValues}
 					cycleTimeDataPoints={namedItems}
 					namedCycleTimeDefinitions={[{ ...conceptToCash, isValid: true }]}
-					onFetchNamedCycleTimeData={fetchNamedData}
+					itemsOf={itemsOf}
 				/>,
 			);
 
@@ -504,12 +468,12 @@ describe("CycleTimeScatterPlotChart component", () => {
 			});
 
 			rerender(
-				<CycleTimeScatterPlotChart
+				<CycleTimeScatterplotInUse
 					ownerKind="team"
 					percentileValues={mockPercentileValues}
 					cycleTimeDataPoints={namedItems}
 					namedCycleTimeDefinitions={[{ ...conceptToCash, isValid: false }]}
-					onFetchNamedCycleTimeData={fetchNamedData}
+					itemsOf={itemsOf}
 				/>,
 			);
 

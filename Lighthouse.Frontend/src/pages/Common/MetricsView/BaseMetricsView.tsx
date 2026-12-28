@@ -1,5 +1,5 @@
 import { Grid } from "@mui/material";
-import { useCallback, useContext, useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import type { ForecastFilterCondition } from "../../../components/Common/Charts/ThroughputChart/forecastFilterConditions";
 import WorkItemsDialog from "../../../components/Common/WorkItemsDialog/WorkItemsDialog";
 import { metricsOwnerKeyOf } from "../../../hooks/metricsOwnerKey";
@@ -7,10 +7,7 @@ import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import type { IStateMapping } from "../../../models/Common/StateMapping";
 import type { IFeature } from "../../../models/Feature";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
-import type {
-	ICycleTimeDefinition,
-	INamedCycleTimeDefinition,
-} from "../../../models/Metrics/NamedCycleTime";
+import type { ICycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
 import type { OpenToReader } from "../../../models/OpenToReader";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
@@ -19,12 +16,11 @@ import {
 	isMovedWidget,
 	KeptReads,
 	MovedWidget,
+	offeredCycleTimes,
 	useMetricsData,
 } from "../../../modules/flow-metrics";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
-import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
-import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import { sleRiskAtRiskSummary } from "../../../utils/charts/sleRisk";
 import { formatLocalDate } from "../../../utils/date/localDate";
 import { computeBlockedTrend } from "./blockedTrend";
@@ -50,21 +46,19 @@ import {
 	useVisitedCategories,
 } from "./useCategorySelection";
 import {
-	useCumulativeScopeChoice,
 	useCumulativeStateTimeCandidates,
+	useScopeChoice,
 } from "./useCumulativeStateTimeChoices";
 import { useDateRange } from "./useDateRange";
-import { useNamedPercentilesScope } from "./useNamedPercentilesScope";
 import { useRagTerms } from "./useRagTerms";
 import { useShowTips } from "./useShowTips";
 import { useStateDrillDown } from "./useStateDrillDown";
-import WidgetShell, { type ViewDataPayload } from "./WidgetShell";
+import WidgetShell from "./WidgetShell";
 import { buildWidgetFooters, computeMaxBlockedAgeDays } from "./widgetFooters";
 import { getWidgetInfo, type WidgetInfoOwner } from "./widgetInfoMetadata";
 import { buildWidgetNodes } from "./widgetNodes";
 import { type WidgetStatus, widgetStatusFor } from "./widgetStatus";
 import { buildViewData } from "./widgetViewData";
-import { computeWorkItemAgePercentilesTrend } from "./workItemAgePercentilesTrend";
 import { buildWorkItemLookup } from "./workItemLookup";
 
 export interface BaseMetricsViewProps<
@@ -160,19 +154,18 @@ export const BaseMetricsView = <
 	const {
 		scopeDefinitionId: cumulativeScopeDefinitionId,
 		chooseScope: handleCumulativeScopeChange,
-	} = useCumulativeScopeChoice(selectedQuestion);
+	} = useScopeChoice(selectedQuestion);
+	const {
+		scopeDefinitionId: percentilesDefinitionId,
+		chooseScope: choosePercentilesOf,
+	} = useScopeChoice(selectedQuestion);
 
 	const {
-		blackoutPeriods,
 		throughputData,
 		wipOverTimeData,
 		inProgressItems,
 		blockedItems,
 		cycleTimeData,
-		percentileValues,
-		workItemAgePercentilesValues,
-		previousWorkItemAgePercentilesValues,
-		perStatePercentileValues,
 		sleRiskValues,
 		sizePercentileValues,
 		allFeaturesForSizeChart,
@@ -190,8 +183,6 @@ export const BaseMetricsView = <
 		arrivalsPbcData,
 		featureSizePercentilesInfo,
 		featuresWorkedOnInfo,
-		cycleTimePercentilesInfo,
-		withinSleInfo,
 		cumulativeStateTime,
 		cumulativeStateTimeForSelection,
 		cumulativeStateTimeForScope,
@@ -217,72 +208,20 @@ export const BaseMetricsView = <
 			? entity.serviceLevelExpectationRange
 			: undefined;
 
-	const namedCycleTimeDefinitions: INamedCycleTimeDefinition[] = useMemo(
-		() =>
-			isPremium
-				? cycleTimeDefinitions.map((definition) => ({
-						id: definition.id,
-						name: definition.name,
-						endState: definition.endState,
-						isValid: definition.isValid,
-					}))
-				: [],
-		[isPremium, cycleTimeDefinitions],
+	const namedCycleTimeDefinitions = offeredCycleTimes(
+		cycleTimeDefinitions,
+		isPremium,
 	);
-
-	const onFetchNamedCycleTimePercentiles = useCallback(
-		(definitionId: number) =>
-			metricsService.getCycleTimePercentiles(
-				entity.id,
-				startDate,
-				endDate,
-				definitionId,
-			),
-		[metricsService, entity.id, startDate, endDate],
-	);
-
-	const onFetchNamedCycleTimeData = useCallback(
-		async (definitionId: number): Promise<IWorkItem[]> =>
-			(await metricsService.getCycleTimeData(
-				entity.id,
-				startDate,
-				endDate,
-				definitionId,
-			)) as unknown as IWorkItem[],
-		[metricsService, entity.id, startDate, endDate],
-	);
-
-	const onFetchCycleTimeOutliers = useMemo(() => {
-		const getCycleTimeOutliers =
-			metricsService.getCycleTimeOutliers?.bind(metricsService);
-		if (!getCycleTimeOutliers) return undefined;
-		return (definitionId: number | null) =>
-			getCycleTimeOutliers(entity.id, startDate, endDate, definitionId);
-	}, [metricsService, entity.id, startDate, endDate]);
-
-	const {
-		percentilesScopeDefinitionId,
-		scopedPercentileValues,
-		scopedPercentilesInfo,
-		scopedPercentileItems,
-		handlePercentilesScopeChange,
-	} = useNamedPercentilesScope({
-		metricsService,
-		entityId: entity.id,
-		startDate,
-		endDate,
-	});
-
-	const displayedPercentileValues = scopedPercentileValues ?? percentileValues;
 
 	// Absent for a team that published no target, exactly as the dialog column is - both read the
 	// same empty answer, so neither can appear without the other.
 	const movedWidgetExtras = {
 		hasBlockedConfig,
 		sleRiskValues,
-		percentileValues,
-		perStatePercentileValues,
-		workItemAgePercentilesValues,
+		percentilesOf: {
+			definitionId: percentilesDefinitionId,
+			onDefinitionChange: choosePercentilesOf,
+		},
 		totalAgeStart: totalWorkItemAgePbcData?.dataPoints[0]?.yValue,
 		totalAgeEnd: totalWorkItemAgePbcData?.dataPoints.at(-1)?.yValue,
 	};
@@ -296,7 +235,6 @@ export const BaseMetricsView = <
 
 	const { getTerm } = useTerminology();
 	const sizedBy = useContext(ItemSizeWord);
-	const reportUsage = useUsageDataReporter();
 	const throughputTerm = getTerm(TERMINOLOGY_KEYS.THROUGHPUT);
 	const workItemAgeTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE);
 	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
@@ -344,7 +282,7 @@ export const BaseMetricsView = <
 			buildWorkItemLookup(
 				throughputData,
 				wipOverTimeData,
-				cycleTimeData as unknown as IWorkItem[],
+				cycleTimeData,
 				inProgressItems,
 				allFeaturesForSizeChart,
 				ownerType,
@@ -411,17 +349,8 @@ export const BaseMetricsView = <
 		sizeTitle: sizeWords.title,
 		noneSizedText: sizeWords.noneSized,
 		featuresTerm,
-		percentileValues,
-		workItemAgePercentilesValues,
-		serviceLevelExpectation,
-		cycleTimeData: cycleTimeData as unknown as IWorkItem[],
+		cycleTimeData,
 		namedCycleTimeDefinitions,
-		onFetchNamedCycleTimePercentiles,
-		onFetchCycleTimeOutliers,
-		onFetchNamedCycleTimeData,
-		cycleTimePercentileValues: displayedPercentileValues,
-		percentilesScopeDefinitionId,
-		onPercentilesScopeChange: handlePercentilesScopeChange,
 		throughputData,
 		wipOverTimeData,
 		allFeaturesForSizeChart,
@@ -429,7 +358,6 @@ export const BaseMetricsView = <
 		sizePercentileValues,
 		featureSizeEstimationData,
 		estimationVsCycleTimeData,
-		blackoutPeriods,
 		workItemLookup,
 		metricsService,
 		throughputTerm,
@@ -470,7 +398,6 @@ export const BaseMetricsView = <
 		blockedCountHistory,
 		flowEfficiencyInfo,
 		sleRiskAtRisk,
-		withinSleInfo,
 	});
 
 	const widgetFooters = buildWidgetFooters({
@@ -484,20 +411,11 @@ export const BaseMetricsView = <
 		featuresWorkedOnTotal,
 		featureWip,
 		sle: serviceLevelExpectation,
-		// Declared once here and shared by the risk column, the aging chart's dialog and the RAG
-		// inputs below, which all have to name the same promise.
-
-		percentilesScopeDefinitionId,
-		withinSleInfo,
-		percentileValues,
 		totalWorkItemAge,
 		currentWip: inProgressItems.length,
 		// Read off the same summary the widget renders, never counted a second time here. Two
 		// readings of one rule is how a count and the list behind it come to disagree.
 		atRiskCount: sleRiskAtRisk?.count ?? 0,
-		cycleTimes: (cycleTimeData as unknown as IWorkItem[]).map(
-			(item) => item.cycleTime,
-		),
 		featureSizes: (allFeaturesForSizeChart as unknown as IFeature[])
 			.filter(
 				(item) =>
@@ -505,19 +423,12 @@ export const BaseMetricsView = <
 					(item.stateCategory === "ToDo" || item.stateCategory === "Doing"),
 			)
 			.map((item) => item.size),
-		agingItems: inProgressItems.map((item) => ({
-			workItemAge: item.workItemAge,
-			isBlocked: item.isBlocked,
-			isStale: item.isStale === true,
-		})),
-		unlinkedCount: [
-			...(cycleTimeData as unknown as IWorkItem[]),
-			...inProgressItems,
-		].filter((item) => !item.parentWorkItemReference).length,
-		workDistTotalCount:
-			(cycleTimeData as unknown as IWorkItem[]).length + inProgressItems.length,
+		unlinkedCount: [...cycleTimeData, ...inProgressItems].filter(
+			(item) => !item.parentWorkItemReference,
+		).length,
+		workDistTotalCount: cycleTimeData.length + inProgressItems.length,
 		distributionRate: new Set(
-			[...(cycleTimeData as unknown as IWorkItem[]), ...inProgressItems]
+			[...cycleTimeData, ...inProgressItems]
 				.map((item) => item.parentWorkItemReference)
 				.filter(Boolean),
 		).size,
@@ -542,25 +453,20 @@ export const BaseMetricsView = <
 		flowEfficiencyInfo,
 	});
 
-	const builtViewData = buildViewData({
+	const widgetViewData = buildViewData({
 		title,
 		endDate,
 		ownerKind: ownerType,
 		inProgressItems,
 		blockedItems,
 		featuresInProgress,
-		cycleTimeData: cycleTimeData as unknown as IWorkItem[],
+		cycleTimeData,
 		throughputData,
 		wipOverTimeData,
 		allFeaturesForSizeChart,
 		hiddenFeaturesForSizeChart: hiddenFeaturesInSizeChart,
 		serviceLevelExpectation,
 		sleRangeInDays,
-		percentilesScopeDefinitionId,
-		scopedPercentileItems: scopedPercentileItems as unknown as
-			| IWorkItem[]
-			| null,
-		namedCycleTimeDefinitions,
 		estimationVsCycleTimeData,
 		arrivalsData,
 		workItemLookup,
@@ -576,16 +482,6 @@ export const BaseMetricsView = <
 		},
 	});
 
-	const withinSleList = builtViewData.withinSle;
-	const widgetViewData: Record<string, ViewDataPayload | undefined> = {
-		...builtViewData,
-		withinSle: withinSleList && {
-			...withinSleList,
-			onOpened: () =>
-				reportUsage({ name: UsageDataEventName.WithinSleListOpened }),
-		},
-	};
-
 	const widgetTrends: Record<string, TrendPayload | undefined> = {
 		featureSizePercentiles: featureSizePercentilesInfo
 			? FeatureSizePercentilesWidget.getTrendPayload(featureSizePercentilesInfo)
@@ -597,13 +493,6 @@ export const BaseMetricsView = <
 			endDate,
 		),
 		featuresWorkedOnOverview: featuresWorkedOnInfo?.comparison,
-		withinSle: withinSleInfo?.comparison,
-		percentiles: (scopedPercentilesInfo ?? cycleTimePercentilesInfo)
-			?.comparison,
-		workItemAgePercentiles: computeWorkItemAgePercentilesTrend(
-			workItemAgePercentilesValues,
-			previousWorkItemAgePercentilesValues,
-		),
 	};
 
 	const infoOwner: WidgetInfoOwner = {
@@ -623,6 +512,7 @@ export const BaseMetricsView = <
 		hasThroughputFilter: hasForecastFilter,
 		doingStates,
 		hasStaleConfig,
+		cycleTimeDefinitions: namedCycleTimeDefinitions,
 	});
 	const selectedRange = {
 		from: formatLocalDate(startDate),
@@ -711,6 +601,7 @@ export const BaseMetricsView = <
 				unit={chartUnit}
 				range={selectedRange}
 				categories={visitedCategories}
+				percentilesDefinitionId={percentilesDefinitionId}
 			>
 				<Dashboard items={dashboardItems} />
 			</KeptReads>

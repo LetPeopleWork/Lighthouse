@@ -212,7 +212,7 @@ const workItemLookupSources: readonly MetricsFetchKey[] = [
  * which is why `categoryMetadata.test.ts` asserts every widget in every category has an entry.
  *
  * An empty entry is legitimate only for a widget that asks for its own data: the charts over time of
- * Predictability, and the throughput and arrivals widgets. The test pins that exception list.
+ * Predictability, and the widgets that moved out of the tab. The test pins that exception list.
  */
 const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 	// --- flow-overview ---------------------------------------------------------------------
@@ -230,30 +230,18 @@ const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 	totalWorkItemAge: [],
 	flowEfficiency: ["flowEfficiency"],
 	predictabilityScore: [],
-	// RAG needs the raw cycle times; ICycleTimePercentilesInfo carries none
-	percentiles: [
-		"cycleTimePercentiles",
-		"cycleTimeData",
-		"cycleTimePercentilesInfo",
-	],
-	// The share comes from the server. The closed items behind View Data are fetched for the
-	// Cycle Time Percentiles widget beside it, so the frame waits for the share alone.
-	withinSle: ["withinSleInfo"],
-	// RAG reads agingItems, derived from inProgressItems
-	workItemAgePercentiles: ["workItemAgePercentiles", "inProgressItems"],
+	percentiles: [],
+	withinSle: [],
+	workItemAgePercentiles: [],
 	totalThroughput: [],
 	totalArrivals: [],
 	// RAG needs sizePercentileValues + active feature sizes
 	featureSizePercentiles: ["featureSizePercentilesInfo", "featureSizeData"],
 
 	// --- flow-metrics ----------------------------------------------------------------------
-	cycleScatter: ["cycleTimeData", "cycleTimePercentiles", "blackoutPeriods"],
-	aging: [
-		"sleRisk",
-		"cycleTimePercentiles",
-		"ageInStatePercentiles",
-		"workItemAgePercentiles",
-	],
+	cycleScatter: [],
+	// The chart asks for everything but the risk of each item.
+	aging: ["sleRisk"],
 	throughput: [],
 	wipOverTime: [],
 	// RAG reads the total-age PBC's first and last points

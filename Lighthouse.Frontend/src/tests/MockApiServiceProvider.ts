@@ -125,8 +125,7 @@ export const createMockApiServiceContext = (
 		wizardService: null as unknown as IApiServiceContext["wizardService"],
 		systemInfoService: createMockSystemInfoService(),
 		surveyNudgeService: createMockSurveyNudgeService(),
-		blackoutPeriodService:
-			null as unknown as IApiServiceContext["blackoutPeriodService"],
+		blackoutPeriodService: createMockBlackoutPeriodService(),
 		recurringBlackoutRuleService:
 			null as unknown as IApiServiceContext["recurringBlackoutRuleService"],
 		databaseManagementService:

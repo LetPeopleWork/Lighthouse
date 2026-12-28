@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useContext } from "react";
 import { parseForecastFilterConditions } from "../../../components/Common/Charts/ThroughputChart/forecastFilterConditions";
 import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
+import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { metricsQueryOptions } from "../../../hooks/useMetricsQuery";
 import {
 	fetchKeyStateOf,
@@ -12,7 +13,12 @@ import type {
 	IUnitService,
 	UnitSettingsOfLevel,
 } from "../../../services/Api/UnitService";
-import { type ChartUnit, chartUnitOf, type UnitKey } from "./chartUnit";
+import {
+	type ChartUnit,
+	chartUnitOf,
+	offeredCycleTimes,
+	type UnitKey,
+} from "./chartUnit";
 
 const hasThroughputFilter = (settings: UnitSettingsOfLevel<number>): boolean =>
 	"forecastFilterRuleSetJson" in settings &&
@@ -37,6 +43,7 @@ const readUnit = async (
 		hasStaleConfig:
 			(settings.stalenessThresholdDays ?? 0) > 0 ||
 			(settings.blockedStalenessThresholdDays ?? 0) > 0,
+		cycleTimeDefinitions: settings.cycleTimeDefinitions,
 	};
 };
 
@@ -47,6 +54,7 @@ export function useChartUnit(unit: UnitKey): {
 } {
 	const { unitService } = useContext(ApiServiceContext);
 	const wordsOfLevel = useLevelItemWords();
+	const { licenseStatus } = useLicenseRestrictions();
 	const query = useQuery({
 		...metricsQueryOptions,
 		queryKey: [
@@ -72,6 +80,10 @@ export function useChartUnit(unit: UnitKey): {
 					hasThroughputFilter: query.data.hasThroughputFilter,
 					doingStates: query.data.doingStates,
 					hasStaleConfig: query.data.hasStaleConfig,
+					cycleTimeDefinitions: offeredCycleTimes(
+						query.data.cycleTimeDefinitions,
+						licenseStatus?.canUsePremiumFeatures ?? false,
+					),
 				})
 			: null,
 		status: fetchKeyStateOf([query], true).status,

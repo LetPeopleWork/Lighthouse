@@ -24,6 +24,9 @@ const readTheUnit = (settings: object = withFilter) =>
 				getUnit: () => unitAnswer.promise,
 				getUnitSettings: async () => settings,
 			} as never,
+			licensingService: {
+				getLicenseStatus: async () => ({ canUsePremiumFeatures: true }),
+			} as never,
 		}),
 	}).result;
 
@@ -94,4 +97,15 @@ describe("The unit of a chart that stands alone", () => {
 			expect(unit.current.unit?.hasStaleConfig).toBe(canGoStale);
 		},
 	);
+
+	it("knows the Cycle Times of its own that a reader may choose", async () => {
+		const cycleTimeDefinitions = [{ id: 4, name: "To Review" }];
+		const unit = readTheUnit({ cycleTimeDefinitions });
+
+		await actAndSettle(() => unitAnswer.resolve(entity));
+
+		expect(unit.current.unit?.cycleTimeDefinitions).toEqual(
+			cycleTimeDefinitions,
+		);
+	});
 });

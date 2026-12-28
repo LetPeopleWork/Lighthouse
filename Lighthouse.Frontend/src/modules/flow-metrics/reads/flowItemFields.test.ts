@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { WhenForecast } from "../../../models/Forecasts/WhenForecast";
-import { itemInProgressOf, itemOf, outlookReasonKinds } from "./flowItemFields";
+import {
+	closedItemOf,
+	itemInProgressOf,
+	itemOf,
+	outlookReasonKinds,
+} from "./flowItemFields";
 
 type Answer = Parameters<typeof itemInProgressOf>[0];
 
@@ -156,5 +161,34 @@ describe("An item in progress as the schema answers it", () => {
 			ITEM_HAS_NO_WORK_ITEMS: "ItemHasNoWorkItems",
 			ITEM_HAS_NO_CHILDREN: "ItemHasNoChildren",
 		});
+	});
+});
+
+describe("A closed item", () => {
+	const closed = (forecasts: unknown) =>
+		closedItemOf({
+			...rich,
+			forecasts,
+			namedCycleTimes: [
+				{ definitionId: 4, days: 6, endDate: "2026-01-09T14:30:00.000Z" },
+			],
+		} as unknown as Parameters<typeof closedItemOf>[0]);
+
+	it("carries its named Cycle Times with the moment each one ended, and its forecasts", () => {
+		expect(closed(rich.forecasts)).toMatchObject({
+			id: 1,
+			namedCycleTimes: [
+				{
+					definitionId: 4,
+					days: 6,
+					endDate: new Date("2026-01-09T14:30:00.000Z"),
+				},
+			],
+			forecasts: [{ probability: 85 }, { probability: 95 }],
+		});
+	});
+
+	it("has no forecasts when the server sends none", () => {
+		expect(closed(null)).not.toHaveProperty("forecasts");
 	});
 });

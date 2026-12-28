@@ -14,12 +14,12 @@ type ScopeChoice = {
 };
 
 /**
- * The stretch the reader narrowed Cumulative Time per State to, if any.
+ * The Cycle Time of the unit's own the reader narrowed a chart to, if any.
  *
- * A stretch is chosen for one window only and is dropped once the window changes, so it is never
+ * It is chosen for one window only and is dropped once the window changes, so it is never
  * asked for the next window, and coming back to the old window does not bring it back.
  */
-export function useCumulativeScopeChoice(selectedQuestion: string): {
+export function useScopeChoice(selectedQuestion: string): {
 	readonly scopeDefinitionId: number | null;
 	readonly chooseScope: (definitionId: number | null) => void;
 } {

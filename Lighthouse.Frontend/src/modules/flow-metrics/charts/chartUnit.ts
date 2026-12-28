@@ -2,6 +2,7 @@ import type { WorkItemsDialogOwnerKind } from "../../../components/Common/WorkIt
 import { metricsOwnerKeyOf } from "../../../hooks/metricsOwnerKey";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
+import type { INamedCycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
 import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { UnitAsked } from "../reads/metricRead";
 
@@ -15,7 +16,18 @@ export type ChartUnitSettings = {
 	readonly doingStates?: readonly string[];
 	/** Whether the unit says when an item counts as stale. */
 	readonly hasStaleConfig?: boolean;
+	/** The Cycle Times of the unit's own that a reader may choose. */
+	readonly cycleTimeDefinitions?: INamedCycleTimeDefinition[];
 };
+
+const NO_CYCLE_TIMES: INamedCycleTimeDefinition[] = [];
+
+/** Choosing a Cycle Time of the unit's own takes a premium licence. */
+export const offeredCycleTimes = (
+	definitions: INamedCycleTimeDefinition[] | undefined,
+	isPremium: boolean,
+): INamedCycleTimeDefinition[] =>
+	isPremium && definitions ? definitions : NO_CYCLE_TIMES;
 
 /** What the charts know about the unit they are drawn for. */
 export type ChartUnit = UnitAsked &

@@ -3,8 +3,6 @@ import BlockedItemsOverTimeChart from "../../../components/Common/Charts/Blocked
 import CumulativeStateTimeChart from "../../../components/Common/Charts/CumulativeStateTimeChart";
 import CumulativeStateTimeItemPicker from "../../../components/Common/Charts/CumulativeStateTimeItemPicker";
 import CumulativeStateTimeScopeControl from "../../../components/Common/Charts/CumulativeStateTimeScopeControl";
-import CycleTimePercentiles from "../../../components/Common/Charts/CycleTimePercentiles";
-import CycleTimeScatterPlotChart from "../../../components/Common/Charts/CycleTimeScatterPlotChart";
 import EstimationVsCycleTimeChart from "../../../components/Common/Charts/EstimationVsCycleTimeChart";
 import FeatureSizeScatterPlotChart from "../../../components/Common/Charts/FeatureSizeScatterPlotChart";
 import LoadBalanceMatrixChart from "../../../components/Common/Charts/LoadBalanceMatrixChart";
@@ -14,17 +12,14 @@ import ProcessBehaviourChart, {
 import type { ForecastFilterCondition } from "../../../components/Common/Charts/ThroughputChart/forecastFilterConditions";
 import ThroughputChartFilterToggle from "../../../components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle";
 import WorkDistributionChart from "../../../components/Common/Charts/WorkDistributionChart";
-import WorkItemAgePercentiles from "../../../components/Common/Charts/WorkItemAgePercentiles";
 import type { WorkItemsDialogOwnerKind } from "../../../components/Common/WorkItemsDialog/workItemsDialogContexts";
 import { metricsOwnerKeyOf } from "../../../hooks/metricsOwnerKey";
-import type { IBlackoutPeriod } from "../../../models/BlackoutPeriod";
 import type { BlockedCountSnapshot } from "../../../models/BlockedCountSnapshot";
 import type { IStateMapping } from "../../../models/Common/StateMapping";
 import type { IFeature } from "../../../models/Feature";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import type { ICumulativeStateTimeResponse } from "../../../models/Metrics/CumulativeStateTime";
 import type { ICumulativeStateTimeCandidateRow } from "../../../models/Metrics/CumulativeStateTimeCandidates";
-import type { ICycleTimeOutliers } from "../../../models/Metrics/CycleTimeOutliers";
 import type { IEstimationVsCycleTimeResponse } from "../../../models/Metrics/EstimationVsCycleTimeData";
 import type { IFeatureSizeEstimationResponse } from "../../../models/Metrics/FeatureSizeEstimationData";
 import type { IFlowEfficiencyInfo } from "../../../models/Metrics/FlowEfficiencyInfo";
@@ -32,11 +27,9 @@ import type { IFeatureSizePercentilesInfo } from "../../../models/Metrics/InfoWi
 import type { INamedCycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
 import type { ProcessBehaviourChartData } from "../../../models/Metrics/ProcessBehaviourChartData";
 import type { RunChartData } from "../../../models/Metrics/RunChartData";
-import type { IWithinSleInfo } from "../../../models/Metrics/WithinSleInfo";
 import type { IPercentileValue } from "../../../models/PercentileValue";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
-import { WithinSleBody } from "../../../modules/flow-metrics";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import type { SleRiskAtRiskSummary } from "../../../utils/charts/sleRisk";
 import BlockedOverviewWidget from "./BlockedOverviewWidget";
@@ -204,21 +197,8 @@ export function buildWidgetNodes(ctx: {
 	sizeTitle: string;
 	noneSizedText: string;
 	featuresTerm: string;
-	percentileValues: IPercentileValue[];
-	workItemAgePercentilesValues: IPercentileValue[];
-	serviceLevelExpectation: IPercentileValue | null;
 	cycleTimeData: IWorkItem[];
 	namedCycleTimeDefinitions: INamedCycleTimeDefinition[];
-	onFetchNamedCycleTimePercentiles: (
-		definitionId: number,
-	) => Promise<IPercentileValue[]>;
-	onFetchCycleTimeOutliers?: (
-		definitionId: number | null,
-	) => Promise<ICycleTimeOutliers>;
-	onFetchNamedCycleTimeData: (definitionId: number) => Promise<IWorkItem[]>;
-	cycleTimePercentileValues: IPercentileValue[];
-	percentilesScopeDefinitionId: number | null;
-	onPercentilesScopeChange: (definitionId: number | null) => void;
 	throughputData: RunChartData | null;
 	wipOverTimeData: RunChartData | null;
 	allFeaturesForSizeChart: IFeature[];
@@ -227,7 +207,6 @@ export function buildWidgetNodes(ctx: {
 	sizePercentileValues: IPercentileValue[];
 	featureSizeEstimationData: IFeatureSizeEstimationResponse | null;
 	estimationVsCycleTimeData: IEstimationVsCycleTimeResponse | null;
-	blackoutPeriods: IBlackoutPeriod[];
 	workItemLookup: Map<number, IWorkItem>;
 	metricsService: IMetricsService<IWorkItem | IFeature>;
 	throughputTerm: string;
@@ -262,13 +241,9 @@ export function buildWidgetNodes(ctx: {
 	blockedCountHistory: BlockedCountSnapshot[] | null;
 	flowEfficiencyInfo: IFlowEfficiencyInfo | null;
 	sleRiskAtRisk: SleRiskAtRiskSummary | undefined;
-	withinSleInfo: IWithinSleInfo | null;
 }): Record<string, ReactNode | null> {
 	const nodes: Record<string, ReactNode | null> = {
 		sleRisk: <SleRiskWidget atRisk={ctx.sleRiskAtRisk} />,
-		withinSle: ctx.withinSleInfo ? (
-			<WithinSleBody info={ctx.withinSleInfo} />
-		) : null,
 		blockedOverview: (
 			<BlockedOverviewWidget
 				blockedCount={ctx.blockedItems.length}
@@ -283,35 +258,6 @@ export function buildWidgetNodes(ctx: {
 					title={`${ctx.featuresTerm} being Worked On`}
 				/>
 			),
-		percentiles: (
-			<CycleTimePercentiles
-				percentileValues={ctx.cycleTimePercentileValues}
-				namedCycleTimeDefinitions={ctx.namedCycleTimeDefinitions}
-				scopeDefinitionId={ctx.percentilesScopeDefinitionId}
-				onScopeChange={ctx.onPercentilesScopeChange}
-			/>
-		),
-		workItemAgePercentiles: (
-			<WorkItemAgePercentiles
-				percentileValues={ctx.workItemAgePercentilesValues}
-			/>
-		),
-		cycleScatter: (
-			<CycleTimeScatterPlotChart
-				cycleTimeDataPoints={ctx.cycleTimeData}
-				percentileValues={ctx.percentileValues}
-				serviceLevelExpectation={ctx.serviceLevelExpectation}
-				blackoutPeriods={ctx.blackoutPeriods}
-				namedCycleTimeDefinitions={ctx.namedCycleTimeDefinitions}
-				onFetchNamedCycleTimePercentiles={ctx.onFetchNamedCycleTimePercentiles}
-				ownerKind={ctx.ownerType}
-				onFetchCycleTimeOutliers={ctx.onFetchCycleTimeOutliers}
-				onFetchNamedCycleTimeData={ctx.onFetchNamedCycleTimeData}
-				ownerId={ctx.entity.id}
-				startDate={ctx.startDate}
-				endDate={ctx.endDate}
-			/>
-		),
 		workDistribution: (
 			<WorkDistributionChart
 				workItems={

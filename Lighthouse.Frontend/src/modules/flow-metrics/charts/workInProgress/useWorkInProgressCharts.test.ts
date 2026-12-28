@@ -44,6 +44,11 @@ const itemsNow = [
 	{ ...item(1), workItemAge: 3, isStale: true },
 	{ ...item(2), workItemAge: 5, isStale: false },
 ];
+const cycleTimes = [{ percentile: 85, value: 12 }];
+const paces = [
+	{ state: "Review", percentiles: [{ percentile: 50, value: 2 }] },
+];
+const ages = [{ percentile: 85, value: 4 }];
 const lastDay = new Date(2026, 0, 10);
 
 const idsListed = (items: readonly { id: number }[] | undefined) =>
@@ -70,6 +75,9 @@ beforeEach(() => {
 		getTotalWorkItemAgeInfo: async () => ({
 			comparison: { direction: "down", metricLabel: "Total Age" },
 		}),
+		getCycleTimePercentiles: async () => cycleTimes,
+		getAgeInStatePercentiles: async () => paces,
+		getWorkItemAgePercentiles: async () => ages,
 	});
 });
 
@@ -314,7 +322,7 @@ describe("What a chart says from what it has", () => {
 		expect(result.current.header).toBeUndefined();
 	});
 
-	it("draws the aging chart of a place without the tab's lines with none and no rating, and with the unit's expectation", async () => {
+	it("draws the aging chart with its own lines and the unit's expectation, and rates it only where the tab says what counts as blocked", async () => {
 		const sle = { percentile: 85, value: 14 };
 
 		const result = await open(() =>
@@ -324,9 +332,9 @@ describe("What a chart says from what it has", () => {
 		expect(result.current.body).toMatchObject({
 			props: {
 				sleRiskValues: [],
-				percentileValues: [],
-				perStatePercentileValues: [],
-				workItemAgePercentileValues: [],
+				percentileValues: cycleTimes,
+				perStatePercentileValues: paces,
+				workItemAgePercentileValues: ages,
 				doingStates: [],
 				serviceLevelExpectation: sle,
 			},

@@ -327,6 +327,10 @@ describe("categoryMetadata", () => {
 			"stacked",
 			"predictabilityScore",
 			"predictabilityScoreDetails",
+			"cycleScatter",
+			"percentiles",
+			"withinSle",
+			"workItemAgePercentiles",
 		];
 
 		function everyPlacement(): { widgetKey: string; where: string }[] {
@@ -367,15 +371,7 @@ describe("categoryMetadata", () => {
 
 		it.each([
 			["wipOverview", ["sleRisk"]],
-			[
-				"aging",
-				[
-					"sleRisk",
-					"cycleTimePercentiles",
-					"ageInStatePercentiles",
-					"workItemAgePercentiles",
-				],
-			],
+			["aging", ["sleRisk"]],
 			["totalWorkItemAgeOverTime", ["pbcCore"]],
 			["staleOverview", []],
 			["totalWorkItemAge", []],
@@ -387,6 +383,10 @@ describe("categoryMetadata", () => {
 			["arrivals", []],
 			["stacked", []],
 			["predictabilityScoreDetails", []],
+			["cycleScatter", []],
+			["percentiles", []],
+			["withinSle", []],
+			["workItemAgePercentiles", []],
 		])(
 			"the chart %s, which asks for its own data, waits for exactly the rest",
 			(widgetKey, rest) => {
@@ -400,9 +400,7 @@ describe("categoryMetadata", () => {
 				"pbcCore",
 				"pbcCharts",
 				"throughputPbc",
-				"blackoutPeriods",
 				"wipOverTime",
-				"ageInStatePercentiles",
 				"cumulativeStateTime",
 				"estimationVsCycleTime",
 				"featureSizePbc",
@@ -425,10 +423,6 @@ describe("categoryMetadata", () => {
 				"featuresWorkedOnInfo",
 
 				"flowEfficiency",
-				"cycleTimeData",
-				"cycleTimePercentiles",
-				"cycleTimePercentilesInfo",
-				"workItemAgePercentiles",
 			];
 			for (const key of required) {
 				expect(keys.has(key), `flow-overview needs ${key}`).toBe(true);
@@ -441,7 +435,7 @@ describe("categoryMetadata", () => {
 				"team",
 			);
 			expect(union.has("blockedItems")).toBe(true);
-			expect(union.has("ageInStatePercentiles")).toBe(true);
+			expect(union.has("cumulativeStateTime")).toBe(true);
 		});
 
 		it("keeps the PBC drill-through lookup sources on predictability (R3)", () => {

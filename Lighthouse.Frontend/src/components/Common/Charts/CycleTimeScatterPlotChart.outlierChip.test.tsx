@@ -1,5 +1,4 @@
 import { ThemeProvider } from "@mui/material/styles";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
 	fireEvent,
 	render,
@@ -13,10 +12,14 @@ import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { IWorkItem } from "../../../models/WorkItem";
 import WidgetShell from "../../../pages/Common/MetricsView/WidgetShell";
 import type { WidgetStatus } from "../../../pages/Common/MetricsView/widgetStatus";
+import {
+	CycleTimeScatterplotInUse,
+	noLimits,
+	outliersAbove,
+} from "../../../tests/CycleTimeScatterplotInUse";
 import { testTheme } from "../../../tests/testTheme";
 import { lightTheme } from "../../../utils/theme/appThemes";
 import { appColors } from "../../../utils/theme/colors";
-import CycleTimeScatterPlotChart from "./CycleTimeScatterPlotChart";
 
 const { reportUsage, dialogProps } = vi.hoisted(() => ({
 	reportUsage: vi.fn(),
@@ -100,39 +103,6 @@ vi.mock("@mui/x-charts", async () => {
 
 const WIDGET_KEY = "cycleScatter";
 
-interface OutlierVerdict {
-	readonly status: "Ready" | "NoLimits";
-	readonly upperNaturalProcessLimit: number | null;
-	readonly outlierWorkItemIds: number[];
-}
-
-// Stands in for the backend: it answers the ids of the given Work Items whose Cycle Time is above the limit it was given.
-const backendJudgingAbove =
-	(limit: number, items: readonly IWorkItem[]) =>
-	(definitionId: number | null): Promise<OutlierVerdict> =>
-		Promise.resolve({
-			status: "Ready",
-			upperNaturalProcessLimit: limit,
-			outlierWorkItemIds: items
-				.filter(
-					(item) =>
-						(definitionId === null
-							? item.cycleTime
-							: (item.namedCycleTimes?.find(
-									(named) => named.definitionId === definitionId,
-								)?.days ?? 0)) > limit,
-				)
-				.map((item) => item.id),
-		});
-
-let queryClient = new QueryClient();
-
-const aFreshQueryClient = () => {
-	queryClient = new QueryClient({
-		defaultOptions: { queries: { retry: false } },
-	});
-};
-
 const theVerdictHasLanded = async () => {
 	await within(
 		screen.getByTestId(`widget-shell-header-${WIDGET_KEY}`),
@@ -187,28 +157,24 @@ const chartIn = (
 	p95: number,
 	sleValue: number,
 	status: WidgetStatus,
-	fetchOutliers: (
-		definitionId: number | null,
-	) => Promise<OutlierVerdict> = backendJudgingAbove(30, items),
+	outliersOf = outliersAbove(30, items),
 ) => (
-	<QueryClientProvider client={queryClient}>
-		<ThemeProvider theme={lightTheme}>
-			<WidgetShell
-				widgetKey={WIDGET_KEY}
-				title="Cycle Time scatterplot"
-				status={status}
-				hasContentToDim
-			>
-				<CycleTimeScatterPlotChart
-					ownerKind="team"
-					percentileValues={percentiles(p95)}
-					cycleTimeDataPoints={items}
-					serviceLevelExpectation={{ percentile: 85, value: sleValue }}
-					onFetchCycleTimeOutliers={fetchOutliers}
-				/>
-			</WidgetShell>
-		</ThemeProvider>
-	</QueryClientProvider>
+	<ThemeProvider theme={lightTheme}>
+		<WidgetShell
+			widgetKey={WIDGET_KEY}
+			title="Cycle Time scatterplot"
+			status={status}
+			hasContentToDim
+		>
+			<CycleTimeScatterplotInUse
+				ownerKind="team"
+				percentileValues={percentiles(p95)}
+				cycleTimeDataPoints={items}
+				serviceLevelExpectation={{ percentile: 85, value: sleValue }}
+				outliersOf={outliersOf}
+			/>
+		</WidgetShell>
+	</ThemeProvider>
 );
 
 // Team Zenith's lines sit below the axis: the 95% line is at 15 days and the SLE at 7.
@@ -218,14 +184,6 @@ const showChart = (
 	sleValue = 7,
 	status: WidgetStatus = "ready",
 ) => render(chartIn(items, p95, sleValue, status));
-
-// The process behaviour chart has no limits for the range, so the backend sets no Work Item apart.
-const backendWithoutLimits = (): Promise<OutlierVerdict> =>
-	Promise.resolve({
-		status: "NoLimits",
-		upperNaturalProcessLimit: null,
-		outlierWorkItemIds: [],
-	});
 
 const header = () => screen.getByTestId(`widget-shell-header-${WIDGET_KEY}`);
 
@@ -315,7 +273,6 @@ describe("The outlier chip is a plain amber button that lists the outliers", () 
 		reportUsage.mockClear();
 		dialogProps.length = 0;
 		viewportWidth(false);
-		aFreshQueryClient();
 	});
 
 	afterEach(() => {
@@ -457,7 +414,6 @@ describe("Without process behaviour chart limits no Work Item is set apart", () 
 	beforeEach(() => {
 		reportUsage.mockClear();
 		viewportWidth(false);
-		aFreshQueryClient();
 	});
 
 	afterEach(() => {
@@ -465,7 +421,7 @@ describe("Without process behaviour chart limits no Work Item is set apart", () 
 	});
 
 	it("draws every Work Item, shows no outlier count and says the process behaviour chart has no limits for this date range", async () => {
-		render(chartIn(teamZenith(), 15, 7, "ready", backendWithoutLimits));
+		render(chartIn(teamZenith(), 15, 7, "ready", noLimits));
 
 		await theNoLimitsAnswerHasLanded();
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chartUnitOf } from "./chartUnit";
+import { chartUnitOf, offeredCycleTimes } from "./chartUnit";
 
 describe("The unit a chart is drawn for", () => {
 	it("is told apart by level, number and its last update, and carries what the charts show of it", () => {
@@ -42,6 +42,23 @@ describe("The unit a chart is drawn for", () => {
 
 			expect(unit.sle).toEqual(sle);
 			expect(unit.sleRangeInDays).toBe(sleRangeInDays);
+		},
+	);
+});
+
+describe("The Cycle Times of a unit's own", () => {
+	const own = [{ id: 4, name: "To Review" }] as Parameters<
+		typeof offeredCycleTimes
+	>[0];
+
+	it.each([
+		["with a premium licence", own, true, own],
+		["without one", own, false, []],
+		["when the unit has none", undefined, true, []],
+	])(
+		"are offered as they should be %s",
+		(_when, definitions, isPremium, offered) => {
+			expect(offeredCycleTimes(definitions, isPremium)).toEqual(offered);
 		},
 	);
 });

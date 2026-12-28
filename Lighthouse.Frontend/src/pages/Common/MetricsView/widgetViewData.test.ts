@@ -10,14 +10,11 @@ import { buildViewData } from "./widgetViewData";
 // a release that way. So every payload the builder returns has to be classified here, and a new
 // one that is in neither list fails until somebody decides which it is.
 describe("which lists carry the risk column", () => {
-	const LISTS_WHAT_IS_IN_FLIGHT_TODAY = ["workItemAgePercentiles", "sleRisk"];
+	const LISTS_WHAT_IS_IN_FLIGHT_TODAY = ["sleRisk"];
 
 	const DOES_NOT_LIST_WHAT_IS_IN_FLIGHT_TODAY = [
 		"blockedOverview",
 		"featuresWorkedOnOverview",
-		"percentiles",
-		"withinSle",
-		"cycleScatter",
 		"workDistribution",
 		"estimationVsCycleTime",
 		"featureSize",
@@ -75,9 +72,6 @@ describe("which lists carry the risk column", () => {
 			// without a probability, and the endpoint answers on the range alone.
 			serviceLevelExpectation: { percentile: 85, value: 10 },
 			sleRangeInDays: 10,
-			percentilesScopeDefinitionId: null,
-			scopedPercentileItems: null,
-			namedCycleTimeDefinitions: [],
 			estimationVsCycleTimeData: null,
 			arrivalsData: null,
 			workItemLookup: new Map(),
@@ -150,11 +144,7 @@ describe("which lists carry the risk column", () => {
 	const CONTEXT_OF_EVERY_LIST: Record<string, WorkItemsDialogContextId> = {
 		blockedOverview: "blocked",
 		featuresWorkedOnOverview: "inProgress",
-		percentiles: "closedItems",
-		withinSle: "closedItems",
-		workItemAgePercentiles: "inProgress",
 		sleRisk: "inProgress",
-		cycleScatter: "closedItems",
 		workDistribution: "workDistribution",
 		estimationVsCycleTime: "estimation",
 		featureSize: "featureSize",
@@ -282,11 +272,7 @@ describe("which lists carry the risk column", () => {
 		expect(titles).toEqual({
 			blockedOverview: "Halted Tasks",
 			featuresWorkedOnOverview: "Goals being Worked On",
-			percentiles: "Closed Tasks",
-			withinSle: "Closed Tasks",
-			workItemAgePercentiles: "Zen Items in Progress",
 			sleRisk: "Zen Items in Progress",
-			cycleScatter: "Closed Tasks",
 			workDistribution: "Tasks Distribution",
 			estimationVsCycleTime: "Tasks with Estimates",
 			featureSize: "Goals",
@@ -327,11 +313,7 @@ describe("which lists carry the risk column", () => {
 		expect(idsOfEvery(built)).toEqual({
 			blockedOverview: [4],
 			featuresWorkedOnOverview: [6],
-			percentiles: [7],
-			withinSle: [7],
-			workItemAgePercentiles: [1, 2],
 			sleRisk: [1, 2],
-			cycleScatter: [7],
 			workDistribution: [7, 1, 2],
 			estimationVsCycleTime: [],
 			featureSize: [],
@@ -414,101 +396,9 @@ describe("which lists carry the risk column", () => {
 			serviceLevelExpectation: null,
 		});
 
-		for (const key of ["percentiles", "cycleScatter", "cycleTimePbc"]) {
+		for (const key of ["cycleTimePbc"]) {
 			expect(withTarget[key]?.sle, key).toBe(10);
 			expect(withoutTarget[key]?.sle, key).toBeUndefined();
 		}
-	});
-
-	describe("closed Work Items scoped to a named cycle time", () => {
-		const closedIn = (
-			id: number,
-			namedCycleTimes?: IWorkItem["namedCycleTimes"],
-		) => aWorkItem(id, { namedCycleTimes });
-
-		const closed = [
-			closedIn(1, [
-				{ definitionId: 5, days: 3, endDate: new Date(2026, 0, 1) },
-			]),
-			closedIn(2),
-			closedIn(3, [
-				{ definitionId: 6, days: 4, endDate: new Date(2026, 0, 1) },
-			]),
-			closedIn(4, [
-				{ definitionId: 6, days: 4, endDate: new Date(2026, 0, 1) },
-				{ definitionId: 5, days: 0, endDate: new Date(2026, 0, 1) },
-			]),
-		];
-		const definitions = [
-			{ id: 5, name: "Development", endState: "Done" },
-			{ id: 7, name: "Review", endState: "Done" },
-		];
-
-		it("lists the measure's own items rather than the closed ones, and names the scope", () => {
-			const percentiles = viewDataWith([], "team", {
-				cycleTimeData: closed,
-				percentilesScopeDefinitionId: 5,
-				scopedPercentileItems: [closed[0], closed[3]],
-				namedCycleTimeDefinitions: definitions,
-			}).percentiles;
-
-			expect(percentiles?.items.map((item) => item.id)).toEqual([1, 4]);
-			expect(percentiles?.cycleTimeScope).toBe(5);
-			expect(percentiles?.namedCycleTimeDefinitions).toEqual(definitions);
-			expect(percentiles?.sle).toBeUndefined();
-			expect(percentiles?.context).toBe("closedItems");
-		});
-
-		it("lists nothing under the measure's name while its own Work Items are on their way", () => {
-			const percentiles = viewDataWith([], "team", {
-				cycleTimeData: closed,
-				percentilesScopeDefinitionId: 5,
-				scopedPercentileItems: null,
-				namedCycleTimeDefinitions: definitions,
-			}).percentiles;
-
-			expect(percentiles?.cycleTimeScope).toBe(5);
-			expect(percentiles?.items).toEqual([]);
-		});
-
-		it("finds the scope among several definitions", () => {
-			const percentiles = viewDataWith([], "team", {
-				cycleTimeData: closed,
-				scopedPercentileItems: [
-					closedIn(8, [
-						{ definitionId: 7, days: 2, endDate: new Date(2026, 0, 1) },
-					]),
-				],
-				percentilesScopeDefinitionId: 7,
-				namedCycleTimeDefinitions: definitions,
-			}).percentiles;
-
-			expect(percentiles?.cycleTimeScope).toBe(7);
-			expect(percentiles?.items.map((item) => item.id)).toEqual([8]);
-		});
-
-		it("falls back to every closed item and the target when the scope names no known definition", () => {
-			const percentiles = viewDataWith([], "team", {
-				cycleTimeData: closed,
-				percentilesScopeDefinitionId: 9,
-				namedCycleTimeDefinitions: definitions,
-			}).percentiles;
-
-			expect(percentiles?.items.map((item) => item.id)).toEqual([1, 2, 3, 4]);
-			expect(percentiles?.cycleTimeScope).toBeUndefined();
-			expect(percentiles?.sle).toBe(10);
-		});
-
-		it("is not scoped when no scope is chosen", () => {
-			const percentiles = viewDataWith([], "team", {
-				cycleTimeData: closed,
-				percentilesScopeDefinitionId: null,
-				namedCycleTimeDefinitions: definitions,
-			}).percentiles;
-
-			expect(percentiles?.items).toHaveLength(4);
-			expect(percentiles?.cycleTimeScope).toBeUndefined();
-			expect(percentiles?.sle).toBe(10);
-		});
 	});
 });
