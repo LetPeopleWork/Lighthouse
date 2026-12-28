@@ -28,6 +28,11 @@ const NO_SIZES: {
 	readonly hiddenCount: number;
 } = { features: [], percentiles: [], hiddenCount: 0 };
 
+export type RangeOnItsWayOut = {
+	/** Whether the reader has chosen a range that is not asked for yet, so the answer shown is of the one they leave. */
+	readonly isCommitPending?: boolean;
+};
+
 /** Only the Features still to be finished are rated against the percentiles. */
 const ratingOf = (
 	features: readonly FeatureRow[],
@@ -49,6 +54,7 @@ const ratingOf = (
 export function useFeatureSizeChart(
 	unit: ChartUnit,
 	range: DayRange,
+	{ isCommitPending = false }: RangeOnItsWayOut = {},
 ): ChartView {
 	const terms = useRagTerms();
 	const isEstimated = hasSizedItems(unit);
@@ -65,7 +71,8 @@ export function useFeatureSizeChart(
 	);
 	const { features, percentiles, hiddenCount } = sizes.answer ?? NO_SIZES;
 	// Until the dates on screen have answered, nobody knows how many Features are left out.
-	const isHiddenCountUnknown = !isEstimated && status !== "ready";
+	const isHiddenCountUnknown =
+		!isEstimated && (isCommitPending || status !== "ready");
 
 	return {
 		status,

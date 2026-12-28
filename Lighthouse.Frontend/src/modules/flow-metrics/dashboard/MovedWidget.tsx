@@ -41,7 +41,10 @@ export const MovedWidget = ({
 	// Every chart takes what it needs of the extras and leaves the rest.
 	const useChart: MovedWidgetDefinition["useChart"] =
 		movedWidgets[widgetKey].useChart;
-	const { body, status, ...chart } = useChart(unit, range, extras);
+	const { body, status, ...chart } = useChart(unit, range, {
+		...extras,
+		isCommitPending,
+	});
 	return (
 		<WidgetShell
 			widgetKey={widgetKey}
