@@ -37,13 +37,12 @@ namespace Lighthouse.Backend.API
         private readonly IWorkOnFeatures workOnFeatures;
         private readonly ProcessBehaviourReader processBehaviour;
         private readonly IThroughputViewQuery throughputViewQuery;
-        private readonly IBlockedItemService blockedItemService;
         private readonly IBlockedHistoryQuery blockedHistory;
         private readonly IOverTimeHistory overTimeHistory;
         private readonly IWithinSleInfoQuery withinSleInfoQuery;
         private readonly ILighthouseClock clock;
         private readonly IFeatureForecastContext featureForecastContext;
-        private readonly UnitsOpenToReaderLookup unitsOpenToReader;
+        private readonly WorkedOnFeatureReader workedOnFeatures;
         private readonly MeasuredUnits measuredUnits;
         private readonly ItemsPerDayReader itemsPerDay;
         private readonly ItemListReader itemList;
@@ -54,7 +53,7 @@ namespace Lighthouse.Backend.API
 #pragma warning restore S107
         {
             this.unitReader = unitReader;
-            this.unitsOpenToReader = unitsOpenToReader;
+            workedOnFeatures = new WorkedOnFeatureReader(workOnFeatures, blockedItemService, unitsOpenToReader);
             this.measuredUnits = measuredUnits;
             this.itemsPerDay = itemsPerDay;
             this.itemList = itemList;
@@ -64,7 +63,6 @@ namespace Lighthouse.Backend.API
             this.workOnFeatures = workOnFeatures;
             this.processBehaviour = processBehaviour;
             this.throughputViewQuery = throughputViewQuery;
-            this.blockedItemService = blockedItemService;
             this.blockedHistory = blockedHistory;
             this.overTimeHistory = overTimeHistory;
             this.withinSleInfoQuery = withinSleInfoQuery;
@@ -102,11 +100,12 @@ namespace Lighthouse.Backend.API
         {
             return await this.GetTeamByIdAnExecuteAction(unitReader, teamId, async (team) =>
             {
-                var features = workOnFeatures.InProgress(team, asOfDate).ToList();
-                var context = await featureForecastContext.OfFeatures(features, ForecastParts.CompletionAndStarts);
-                var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext.RequestAborted);
+                var features = await workedOnFeatures.InProgressOn(team, asOfDate, User, HttpContext.RequestAborted);
+                var context = await featureForecastContext.OfFeatures([.. features.Items.Select(sized => sized.Feature)], ForecastParts.CompletionAndStarts);
 
-                return TeamFeaturesDto.OpenTo(openToReader, features, f => new FeatureDto(f, context.Forecasts[f.Id], clock, context.BlackoutPeriods, f.UpperUnits.Any(p => blockedItemService.IsBlocked(f, p)), null, openToReader) { Size = f.SizeFor(team.Id) });
+                return new TeamFeaturesDto(
+                    [.. features.Items.Select(sized => new FeatureDto(sized.Feature, context.Forecasts[sized.Feature.Id], clock, context.BlackoutPeriods, sized.IsBlocked, null, features.OpenToReader) { Size = sized.Size })],
+                    features.LeftOut.Count);
             });
         }
 
@@ -126,14 +125,7 @@ namespace Lighthouse.Backend.API
         public async Task<ActionResult<ForecastInputCandidatesDto>> GetForecastInputCandidates(int teamId)
         {
             return await this.GetTeamByIdAnExecuteAction(unitReader, teamId, async (team) =>
-            {
-                var features = workOnFeatures.WithOpenWork(team);
-                var upperUnitIds = features.SelectMany(feature => feature.UpperUnits).Select(upperUnit => upperUnit.Id);
-                var openToReader = await unitsOpenToReader.For(User, upperUnitIds, [], HttpContext.RequestAborted);
-
-                return workOnFeatures.ForecastInputCandidates(
-                    team, [.. features.Where(openToReader.MayOpen)]);
-            });
+                await workedOnFeatures.ForecastInputsOf(team, User, HttpContext.RequestAborted));
         }
 
         [HttpGet("cycleTimePercentiles")]

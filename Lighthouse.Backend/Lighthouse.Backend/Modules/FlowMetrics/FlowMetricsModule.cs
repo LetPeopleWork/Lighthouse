@@ -30,6 +30,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
             serviceCollection.AddScoped<ItemsPerDayReader>();
             serviceCollection.AddScoped<ItemListReader>();
             serviceCollection.AddScoped<FeatureSizeReader>();
+            serviceCollection.AddScoped<WorkedOnFeatureReader>();
             serviceCollection.AddScoped<ProcessBehaviourReader>();
             serviceCollection.AddScoped<IOverTimeHistory, OverTimeHistory>();
             serviceCollection.AddScoped<DemoBlockedHistory>();
