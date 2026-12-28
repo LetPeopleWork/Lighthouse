@@ -533,12 +533,12 @@ per rule and per list position.
 
 | Rule | What it allows | Baseline (outside types, or edges) |
 |---|---|---|
-| R-R1, layout | Every listed Refinement type lives in its layer, and none is left under `Services` | `NeedBand` in `Domain`; 40 top-level types in `Application`. Since Story 6870 `SizingLogRepository` is in `Adapters/Persistence` |
+| R-R1, layout | Every listed Refinement type lives in its layer, and none is left under `Services` | `NeedBand` in `Domain`; 43 top-level types in `Application`. Since Story 6870 `SizingLogRepository` is in `Adapters/Persistence` |
 | R-R2, Domain outbound | `Domain` reaches only the kernel and the .NET base library | empty |
 | R-R3, Domain inbound | Outside types reach `Domain` only from `API`, the composition root and Refinement's `Application` | empty |
 | R-R4, Application inbound | Outside types reach `Application` only from `API` and the composition root | empty |
 | R-R5, forbidden code | `Application` reaches no EF Core, `Data`, `API`, module `Adapters`, Tracker integration or update code (the update services' interfaces included) | empty |
-| R-R6, listed edges | `Application` reaches Access, Organisation set-up, the platform and the repositories only through one inline list, by full type name, compared both ways; Work Items', Forecasting's and Flow metrics' `Application` are legal | 6 edges: `RefinementCalendar`, `SizingLogCommands` and `SleYardstickResolver` to `ILighthouseClock`; `RefinementList` to `IWorkItemRepository`; `RefinementViewQuery` and `SizingLogCommands` to `ISizingLogRepository` |
+| R-R6, listed edges | `Application` reaches Access, Organisation set-up, the platform and the repositories only through one inline list, by full type name, compared both ways; Work Items', Forecasting's and Flow metrics' `Application` are legal | 7 edges: `RefinementCalendar`, `SizingLogCommands` and `SleYardstickResolver` to `ILighthouseClock`; `RefinementList` to `IWorkItemRepository`; `RefinementViewQuery`, `SizingLogQuery` and `SizingLogCommands` to `ISizingLogRepository` |
 
 What the Story changed in the neighbours' rules and checks:
 
@@ -1008,7 +1008,7 @@ do. New and moved classes take a role name; existing ones are renamed when their
 | policy | "Whenever X, then Y": an event handler or a decision rule | `TeamDataRefreshedForecastTriggerHandler` |
 | calculator | A pure computation | `RefinementNeedCalculator`, `SleRiskCalculator` |
 | projector | Records a read model from facts | the history recorders on the refresh events |
-| query | Answers a question for a read path | `RefinementViewQuery` |
+| query | Answers a question for a read path | `RefinementViewQuery`, `SizingLogQuery` |
 | reader | A persistence port that only reads | `IReportReader` |
 | store | A persistence port that writes (`writer` where it only writes) | `IReportWriter` |
 

@@ -222,6 +222,7 @@ to the new metrics contract changed in `ForecastService` and `WriteBackTriggerSe
 | D7 | After each slice, look whether `origin/main` changed a file we split. It is merged once, before the push (D3) |
 | D8 | Frontend tests that fail under load: only the failed files run again, never the full suite |
 | D9 | Slice B3 is merged although its review record says rejected. The maintainer waived the last open point on 2026-12-28: commit `a6c98b9a2` is typed `docs` and also changes one failure message in a test. The other open point, a missing command line, is in the craft record since. The whole-candidate review looks at B3 again |
+| D10 | Slice B5 adds a narrow suppression of S6960 on `RefinementController` (maintainer, 2026-12-28), for the reason of M5: the view and the log of one item are one resource, and the GraphQL rework changes the controllers anyway |
 
 ## Wave: DEVOPS / [REF] Answers
 
