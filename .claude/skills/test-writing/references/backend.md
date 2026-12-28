@@ -73,15 +73,28 @@ DatabasePath = Path.Combine(Path.GetTempPath(), $"service-port-{Guid.NewGuid():N
 TestDatabaseTemplate.CopyTo(DatabasePath);
 ```
 
-**A Postgres database.** One Postgres server serves the whole test run. A test asks `SharedPostgresContainer` for a new, empty database
-and starts and disposes nothing: the server starts at the first request, and stops after the last test. The database belongs to that test
-alone; the test runs the migrations in it when it needs a schema. A lock, a second writer or an older schema needs a database of its own,
-not a server; `PostgresContainerSharingGuardTest` names every other file that starts one. A class that asks sits in the namespace
-`Lighthouse.Backend.Tests.Integration.Containers` or below it, on `IntegrationFixture`, because only that namespace stops the server.
+**A database file without the harness.** A test that opens SQLite itself takes the same copy, before the first connection to that path:
 
 ```cs
-var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
+TestDatabaseTemplate.CopyTo(databaseFile);
 ```
+
+**A Postgres database.** One Postgres server serves the whole test run. A test asks `SharedPostgresContainer` for a database and starts
+and disposes nothing: the server starts at the first request, and stops after the last test. The database belongs to that test alone.
+The migrations run once, into a template on that server; a test takes a copy of it, which costs milliseconds where migrating costs
+seconds. A lock, a second writer or an older schema needs a database of its own, not a server; `PostgresContainerSharingGuardTest` names
+every other file that starts one. A class that asks sits in the namespace `Lighthouse.Backend.Tests.Integration.Containers` or below it,
+on `IntegrationFixture`, because only that namespace stops the server.
+
+```cs
+var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
+```
+
+**When a test migrates by itself.** Only if it goes through an older schema, goes down a migration, tests the start-up or pending
+migrations, or builds or checks the template. On Postgres such a test starts from `SharedPostgresContainer.NewEmptyDatabaseAsync()`, as does
+a test that needs no table. `MigratingInATestGuardTest` names every other file that migrates; a test that only looks at the finished
+schema takes a copy, also when it is about what one migration made. Never replace the migrations by `EnsureCreated` there: a
+database built from the model misses the defaults, tables and rows that only the migrations make.
 
 ### 5. Use a fake clock, never the ambient clock
 
