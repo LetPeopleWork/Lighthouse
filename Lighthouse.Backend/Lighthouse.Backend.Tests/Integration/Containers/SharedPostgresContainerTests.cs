@@ -1,4 +1,7 @@
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Tests.TestHelpers;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
 
 namespace Lighthouse.Backend.Tests.Integration.Containers
@@ -70,6 +73,89 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                     await connection.DisposeAsync();
                 }
             }
+        }
+
+        [Test]
+        public async Task A_migrated_copy_is_what_all_migrations_make_on_an_empty_database()
+        {
+            var copy = await SharedPostgresContainer.NewMigratedDatabaseAsync();
+
+            await using var context = ContextOn(copy);
+            var known = context.Database.GetMigrations().ToList();
+            var applied = await context.Database.GetAppliedMigrationsAsync();
+            var pending = await context.Database.GetPendingMigrationsAsync();
+            var defaultOfSkipped = await AnswerOf(copy, "SELECT column_default FROM information_schema.columns WHERE table_name = 'RefreshLogs' AND column_name = 'Skipped'");
+            var firstUnitNumber = await AnswerOf(copy, "SELECT \"Next\"::text FROM \"UnitCounter\"");
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(known, Is.Not.Empty, "The Postgres migrations were not found, so there is nothing to compare the copy with.");
+                Assert.That(applied, Is.EqualTo(known));
+                Assert.That(pending, Is.Empty);
+                Assert.That(defaultOfSkipped, Is.EqualTo("false"), "Only a migration gives this column a default. Without it the database was built from the model.");
+                Assert.That(firstUnitNumber, Is.EqualTo("1"), "A migration writes this row; an installation without it cannot number its first unit.");
+            }
+        }
+
+        [Test]
+        public async Task What_one_migrated_copy_holds_another_does_not()
+        {
+            var first = await SharedPostgresContainer.NewMigratedDatabaseAsync();
+            var second = await SharedPostgresContainer.NewMigratedDatabaseAsync();
+
+            await AnswerOf(first, "INSERT INTO \"AppSettings\" (\"Key\", \"Id\", \"Value\") VALUES ('written by the first', 1, '1')");
+
+            const string howManyOfTheFirst = "SELECT count(*) FROM \"AppSettings\" WHERE \"Key\" = 'written by the first'";
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(DatabaseIn(second), Is.Not.EqualTo(DatabaseIn(first)));
+                Assert.That(await AnswerOf(first, howManyOfTheFirst), Is.EqualTo(1));
+                Assert.That(await AnswerOf(second, howManyOfTheFirst), Is.Zero, "What one test writes reached the database of another.");
+            }
+        }
+
+        [Test]
+        public async Task The_server_turns_away_a_connection_to_the_template_and_goes_on_copying_it()
+        {
+            var copy = new NpgsqlConnectionStringBuilder(await SharedPostgresContainer.NewMigratedDatabaseAsync());
+            var template = new NpgsqlConnectionStringBuilder(copy.ConnectionString) { Database = SharedPostgresContainer.TemplateName }.ConnectionString;
+
+            var refusal = await Assert.ThrowsAsync<PostgresException>(() => AnswerOf(template, "SELECT 1"));
+            var later = await SharedPostgresContainer.NewMigratedDatabaseAsync();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(refusal!.SqlState, Is.EqualTo(PostgresErrorCodes.ObjectNotInPrerequisiteState), $"The template exists but accepts no connection; a wrong name is refused for another reason. The server said: {refusal.MessageText}");
+                Assert.That(await AnswerOf(later, "SELECT count(*) FROM \"UnitCounter\""), Is.EqualTo(1));
+            }
+        }
+
+        [Test]
+        public async Task Migrated_copies_asked_for_at_the_same_moment_and_later_are_all_complete()
+        {
+            var atTheSameMoment = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(SharedPostgresContainer.NewMigratedDatabaseAsync)));
+            var copies = atTheSameMoment.Append(await SharedPostgresContainer.NewMigratedDatabaseAsync()).ToList();
+
+            var pending = new List<string>();
+            foreach (var copy in copies)
+            {
+                await using var context = ContextOn(copy);
+                pending.AddRange(await context.Database.GetPendingMigrationsAsync());
+            }
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(copies.Select(DatabaseIn), Is.Unique);
+                Assert.That(pending, Is.Empty);
+            }
+        }
+
+        private static LighthouseAppContext ContextOn(string connectionString)
+        {
+            var options = new DbContextOptionsBuilder<LighthouseAppContext>()
+                .UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres"))
+                .Options;
+            return new LighthouseAppContext(options, new FakeCryptoService(), NullLogger<LighthouseAppContext>.Instance);
         }
 
         private static string? DatabaseIn(string connectionString) => new NpgsqlConnectionStringBuilder(connectionString).Database;
