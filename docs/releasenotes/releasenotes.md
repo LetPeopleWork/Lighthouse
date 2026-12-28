@@ -4,7 +4,7 @@ layout: home
 nav_order: 95
 ---
 
-# Lighthouse vNext
+# Lighthouse v26.12.28.6
 
 > **Check your HTTPS set-up before you update.** Lighthouse no longer comes with a default certificate. **If you use HTTPS without a certificate of your own, that address stops answering after the update** on Docker, and wherever you replace the files by hand. Signing in from another machine needs HTTPS, so set up your own certificate or a reverse proxy first. If you already have one of them, or use our Helm chart, nothing changes: [What changes for you](https://docs.lighthouse.letpeople.work/Installation/server.html#updating-from-a-version-with-a-built-in-certificate).
 
@@ -70,7 +70,7 @@ Special thanks to everyone who contributed feedback for this release:
 - [Nick Brown](https://www.linkedin.com/in/nicolasjmbrown/)
 - [Paul Brown](https://www.linkedin.com/in/paulisthrivving/)
 
-[**Full Changelog**](https://github.com/LetPeopleWork/Lighthouse/compare/v26.12.23.1...HEAD)
+[**Full Changelog**](https://github.com/LetPeopleWork/Lighthouse/compare/v26.12.23.1...v26.12.28.6)
 
 # Lighthouse v26.12.23.1
 
