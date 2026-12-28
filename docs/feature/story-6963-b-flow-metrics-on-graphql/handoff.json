@@ -1,11 +1,11 @@
 {
 "counters": {
 "D": 4,
-"F": 204,
+"F": 207,
 "K": 6,
 "L": 2,
 "P": 11,
-"S": 3,
+"S": 4,
 "T": 3,
 "Y": 4
 },
@@ -1730,13 +1730,15 @@
 "F202": "Hidden Features and unit names stay hidden, their number stays",
 "F203": "a Feature of an unreadable unit in items or a data point list",
 "F204": "oracle row with such a reader on featureSizes and estimate items",
+"F205": "B3: the last charts, Features in progress and worked on, SLE risk, forecast inputs and the backtest, are read over GraphQL, and the aging chart and the WIP tile stand alone",
+"F206": "Every flow metric of the web app can be asked over GraphQL",
+"F207": "B4: the old way goes: no flow metric is read over REST in the web app, the old services and the bridge are gone, and the REST addresses are marked deprecated",
 "F21": "The rules of the design, D1 to D11 in feature-delta.md of the Story, are accepted (maintainer, 2026-12-26)",
 "F22": "A value of an earlier range stays hidden beside a current number (maintainer, 2026-12-28)",
 "F23": "B1: time per state with its drill-down and choices, flow efficiency, and blocked items with their history are read over GraphQL",
 "F24": "The charts of where time goes ask for exactly what they show",
 "F25": "B2: Feature sizes, estimates against size and Cycle Time, and work distribution are read over GraphQL",
 "F26": "The charts of size and estimates ask for exactly what they show",
-"F27": "B3: Features in progress and worked on, SLE risk, forecast inputs and the backtest are read over GraphQL; the old services are gone and the REST addresses are marked deprecated",
 "F28": "One way to read flow metrics is left in the web app",
 "F29": "Part B repeats the part A pattern unchanged: GraphQL fields by type extension in Modules/FlowMetrics/Adapters/GraphQl, each with [Cost(10)] and [SafeToCompress]; calculations stay in IUnitMetrics, IUnitSizeMetrics, IWorkOnFeatures, ISleRisk, IBlockedHistoryQuery; rows come from ItemListReader/FlowItemReader, which REST and GraphQL both use. In the web app one reads/<name>Read.ts per question, a use<Chart> hook per chart under charts/, a row in dashboard/movedWidgets.ts, retryOnMount and refetchOnMount false. Rules D1-D11 and X1-X21 of the Story stay.",
 "F3": "Every chart and tile moved in this part shows the same numbers as before for a unit on every level that has it: time per state with its drill-down and flow efficiency; blocked items and their history; Feature sizes, estimates and work distribution; Features in progress and worked on, SLE risk and forecast inputs",
@@ -1959,7 +1961,7 @@
 "S2"
 ],
 "id": "S3",
-"observation": "F27",
+"observation": "F205",
 "promises": [
 "P1",
 "P4",
@@ -1967,6 +1969,22 @@
 "P6",
 "P7",
 "P8",
+"P9",
+"P10"
+],
+"work": {
+"size": "M",
+"value": "F206"
+}
+},
+{
+"depends_on": [
+"S3"
+],
+"id": "S4",
+"observation": "F207",
+"promises": [
+"P1",
 "P9",
 "P10",
 "P11"

@@ -337,6 +337,9 @@ Wins over what stands above.
 | V5 | The review of the whole of part A runs on `sonnet`, not on `haiku`. Both reviews of A2 on `haiku` left many questions unjudged | 2026-12-27 |
 | V6 | The AFK run goes on through part B: after part A is green, its own nwdes feature is created and B1 to B3 are delivered, then it holds | 2026-12-28 |
 | V7 | Refactor, review and mutation run stay per slice. The full gates, E2E, the push and the CI run come in four batches: A3; A4 with the final gates of part A; B1 with B2; B3 with the final gates of part B. Changes the push half of V1 | 2026-12-28 |
+| V8 | B3 is cut in two. **B3, the last charts:** Features in progress and worked on, SLE risk, forecast inputs, the backtest. **B4, the old way goes:** the bridge, the old hook and services are deleted and the REST addresses are marked deprecated. Both go out in the last batch of V7 | 2026-12-28 |
+| V9 | Part B may start beside A4, in its own worktree: design and the tests of B1. The craft of B1 starts only once A4 is pushed | 2026-12-28 |
+| V10 | No review window after A4 | 2026-12-28 |
 
 **Check against the merged code of #6378 (2026-12-27).** The 79 reads and the services this design names are there under these names. Corrections:
 

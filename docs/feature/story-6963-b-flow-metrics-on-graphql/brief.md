@@ -302,7 +302,7 @@ None.
 ### S3
 
 ```text
-B3: Features in progress and worked on, SLE risk, forecast inputs and the backtest are read over GraphQL; the old services are gone and the REST addresses are marked deprecated
+B3: the last charts, Features in progress and worked on, SLE risk, forecast inputs and the backtest, are read over GraphQL, and the aging chart and the WIP tile stand alone
 ```
 
 #### Promises
@@ -323,13 +323,43 @@ P9
 
 P10
 
-P11
-
 #### Depends on
 
 S1
 
 S2
+
+#### Slice work
+
+M
+
+```text
+Every flow metric of the web app can be asked over GraphQL
+```
+
+##### Rework
+
+None.
+
+### S4
+
+```text
+B4: the old way goes: no flow metric is read over REST in the web app, the old services and the bridge are gone, and the REST addresses are marked deprecated
+```
+
+#### Promises
+
+P1
+
+P9
+
+P10
+
+P11
+
+#### Depends on
+
+S3
 
 #### Slice work
 
