@@ -95,7 +95,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.OrderedParentSources.ParentSourcesRefreshScenarios",
             "Lighthouse.Backend.Tests.API.Integration.OrderedParentSources.ParentSourcesSettingsApiIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks.Slice03AmbiguityRefusalTest",
-            "Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime.Slice03bDateRangeTest",
             "Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime.Slice07WhereTheLimitsActuallyMovedTest",
             "Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime.Slice09TheFillShipsOptInTest",
             "Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime.Story6084TheFillRunsEverywhereTest",
