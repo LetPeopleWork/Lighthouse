@@ -577,7 +577,7 @@ Slow tests, Slice01WriteBackCollectionTest. To OneRefreshWritesBackOnceTest, on 
 ```
 
 ```text
-Unit tests. WriteBackTriggerServiceTest gains ResolveForecastWriteBackForPortfolio_PercentileSource_WritesTheDayOfThatPercentile with four rows, one for each percentile source that had no test: the 70 and 95 percent dates of the end and of the start.
+Unit tests. WriteBackTriggerServiceTest gains ResolveForecastWriteBack_PercentileSource_WritesTheDayOfThatPercentile with four rows, one for each percentile source that had no test: the 70 and 95 percent dates of the end and of the start.
 ```
 
 ##### Constraints

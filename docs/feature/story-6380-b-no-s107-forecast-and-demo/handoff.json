@@ -39,7 +39,7 @@
 "counters": {
 "D": 13,
 "E": 10,
-"F": 284,
+"F": 285,
 "K": 12,
 "L": 7,
 "P": 5,
@@ -204,7 +204,7 @@
 "F266",
 "F270",
 "F278",
-"F279"
+"F285"
 ],
 "laws": [
 {
@@ -1742,13 +1742,13 @@
 "F276": "One row: a sync overwrites a stored field value with what the tracker reports.",
 "F277": "A comment that named a removed test is corrected.",
 "F278": "Slow tests, Slice01WriteBackCollectionTest. To OneRefreshWritesBackOnceTest, on ServicePortHarness with AddForecasting, the real collector and WriteBackService and a faked connector: reaches the tracker once; not written again by the next execution; Azure DevOps through the same seam; a refused write never updates the local copy; a flush that throws leaves the round finished; a refresh of a leaf unit takes part; a moved forecast is still written. Deleted: nothing changed never reaches the tracker (WriteBackServiceTest, NothingChanged_NeverReachesTheConnector). The row about the refused write is kept at the port, because storing by item instead of by item and field failed only this row. The next inbound sync overrides is not moved, because its assertion read what the test itself had written; its two real halves are proven by WorkItemBaseTest.Update_OverwritesAStoredAdditionalFieldValueWithWhatTheTrackerReports (new) and WriteBackServiceTest.WriteFieldsToWorkItems_TheTrackerAcceptedTheWrite_StoresTheWrittenValueLocally. Both port classes share their set-up in RefreshesThatWriteBack, without a web host.",
-"F279": "Unit tests. WriteBackTriggerServiceTest gains ResolveForecastWriteBackForPortfolio_PercentileSource_WritesTheDayOfThatPercentile with four rows, one for each percentile source that had no test: the 70 and 95 percent dates of the end and of the start.",
 "F28": "Only the failures that are provoked are seen; a failure inside a real tracker's answer, or another kind of failure, is not.",
 "F280": "Test lane beside S2 (M4), started from our own branch once S1 is committed there, not from main; one class per dispatch, its own worktree and commits. Its files are not targets of S2. If the port test needs a shared set-up, it goes in a file of its own beside the port test, one type per file and without a web host; that file is part of the lane (likely one for each of the two new port classes in Acceptance/Forecasting). It also edits SkipUnchangedForecastsAcceptanceTest.cs, so that class is taken only after S2 is committed on our branch, or with the slice's version of that file. The lane is merged into our branch before the push.",
 "F281": "Slow tests, Slice05DemoPortfolioBlockedHistoryTest. To DemoBlockedHistoryAtThePortTest: backdated spells for an upper unit; backfilling twice changes nothing; no spell before the item's start; a bar drills into real items, asked through the blocked-history query; a unit that is not demo gains nothing. Deleted: nothing in the leaf keyspace (DemoBlockedHistoryBackfillHandlerTests checks the leaf store stays empty for an upper unit) and the row over old snapshots, which the support test proves. If the port test needs a shared set-up, it goes in a file of its own beside the port test, one type per file and without a web host; such files beside DemoBlockedHistoryAtThePortTest in Acceptance/BlockedItems are part of this slice; their names are the crafter's choice.",
 "F282": "Slow test, DemoDataStateEnteredSeamIntegrationTest (2 rows). Its subject is the refresh of work items over the demo files, not DemoDataService. Both rows stay in their file and move onto ServicePortHarness: the entered state of items in progress, with the blocked and the stale one; and the pace band of the last Doing state against the Cycle Time. File and class keep their name, so WorkItemsUnitTestPlacementTest is unchanged. If the port test needs a shared set-up, it goes in a file of its own beside the port test, one type per file and without a web host; such a file is part of this slice. If it lies in Modules/WorkItems, that placement test is checked with it.",
 "F283": "The shared set-up of the port scenarios; changes only if a moved row needs an input it does not have.",
 "F284": "Slow tests, Slice02RefinementListTest. To RefinementListAtThePortTest, on the base RefinementAtThePortTest with its set-up RefinementPortGivens; a further set-up file beside the port test is part of this slice if a row needs one: backlog order; what each row names; a mapped state name; another case; an empty list; a unit nobody set up; items of another unit; a state taken out of Doing; opening changes nothing. Deleted: equal ranks by id and numeric ranks (RefinementListTest).",
+"F285": "Unit tests. WriteBackTriggerServiceTest gains ResolveForecastWriteBack_PercentileSource_WritesTheDayOfThatPercentile with four rows, one for each percentile source that had no test: the 70 and 95 percent dates of the end and of the start.",
 "F29": "A forecast for the same data gives the same dates, numbers and probabilities as before.",
 "F3": "Writing values back to the tracker works exactly as before: the same fields get the same values, nothing is written that was not written before, and one mapping that fails does not stop the others",
 "F30": "Seen only on the data compared and with the random draws held fixed; speed, threading and data shapes not in the compared set are not seen.",
