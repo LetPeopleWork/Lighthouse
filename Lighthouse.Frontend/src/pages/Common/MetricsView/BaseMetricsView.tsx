@@ -39,7 +39,6 @@ import {
 } from "./dashboardFrame";
 import FeatureSizePercentilesWidget from "./FeatureSizePercentilesWidget";
 import { ItemSizeWord, useSizeWords } from "./ItemSizeWord";
-import { deriveLoadBalanceMatrixData } from "./loadBalanceMatrix";
 import type { TrendPayload } from "./trendTypes";
 import {
 	useCategorySelection,
@@ -168,17 +167,9 @@ export const BaseMetricsView = <
 		sizePercentileValues,
 		allFeaturesForSizeChart,
 		hiddenFeaturesForSizeChart,
-		throughputPbcData,
-		wipPbcData,
-		totalWorkItemAgePbcData,
-		cycleTimePbcData,
-		featureSizePbcData,
 		estimationVsCycleTimeData,
 		featureSizeEstimationData,
 		serviceLevelExpectation,
-		totalWorkItemAge,
-		arrivalsData,
-		arrivalsPbcData,
 		featureSizePercentilesInfo,
 		featuresWorkedOnInfo,
 		cumulativeStateTime,
@@ -186,7 +177,6 @@ export const BaseMetricsView = <
 		cumulativeStateTimeForScope,
 		flowEfficiencyInfo,
 		blockedCountHistory,
-		setThroughputPbcView,
 		fetchStates,
 	} = useMetricsData(
 		entity,
@@ -215,8 +205,6 @@ export const BaseMetricsView = <
 			definitionId: percentilesDefinitionId,
 			onDefinitionChange: choosePercentilesOf,
 		},
-		totalAgeStart: totalWorkItemAgePbcData?.dataPoints[0]?.yValue,
-		totalAgeEnd: totalWorkItemAgePbcData?.dataPoints.at(-1)?.yValue,
 	};
 	const sleRiskAtRisk = useMemo(
 		() =>
@@ -303,24 +291,6 @@ export const BaseMetricsView = <
 		cycleTimeDefinitions: namedCycleTimeDefinitions,
 	});
 
-	const loadBalanceData = useMemo(
-		() =>
-			deriveLoadBalanceMatrixData({
-				endDate,
-				currentWip: inProgressItems.length,
-				currentTotalWorkItemAge: totalWorkItemAge,
-				wipPbcData,
-				totalWorkItemAgePbcData,
-			}),
-		[
-			endDate,
-			inProgressItems.length,
-			totalWorkItemAge,
-			wipPbcData,
-			totalWorkItemAgePbcData,
-		],
-	);
-
 	// The Team's own number, the same for every reader.
 	const featuresWorkedOnTotal =
 		featuresInProgress &&
@@ -360,14 +330,7 @@ export const BaseMetricsView = <
 		workItemAgeTerm,
 		workInProgressTerm,
 		getTerm,
-		throughputPbcData,
-		wipPbcData,
-		totalWorkItemAgePbcData,
-		cycleTimePbcData,
-		featureSizePbcData,
-		arrivalsPbcData,
 		featureSizePercentilesInfo,
-		loadBalanceData,
 		isPremium,
 		hasForecastFilter,
 		displayedCumulativeStateTime:
@@ -387,7 +350,6 @@ export const BaseMetricsView = <
 		},
 		waitStates,
 		stateMappings,
-		setThroughputPbcView,
 		blockedCountHistory,
 		flowEfficiencyInfo,
 		sleRiskAtRisk,
@@ -402,7 +364,6 @@ export const BaseMetricsView = <
 		featuresWorkedOnTotal,
 		featureWip,
 		sle: serviceLevelExpectation,
-		totalWorkItemAge,
 		currentWip: inProgressItems.length,
 		// Read off the same summary the widget renders, never counted a second time here. Two
 		// readings of one rule is how a count and the list behind it come to disagree.
@@ -431,15 +392,6 @@ export const BaseMetricsView = <
 				cycleTime: dp.cycleTime,
 			}),
 		),
-		throughputPbcData,
-		wipPbcData,
-		totalWorkItemAgePbcData,
-		cycleTimePbcData,
-		featureSizePbcData,
-		arrivalsPbcData,
-		loadBalanceBaselineAvailable: loadBalanceData.baselineAvailable,
-		loadBalanceAverageWip: loadBalanceData.averageWip,
-		loadBalanceAverageTotalWorkItemAge: loadBalanceData.averageTotalWorkItemAge,
 		cumulativeStateTime,
 		flowEfficiencyInfo,
 	});
@@ -452,14 +404,12 @@ export const BaseMetricsView = <
 		blockedItems,
 		featuresInProgress,
 		cycleTimeData,
-		throughputData,
 		wipOverTimeData,
 		allFeaturesForSizeChart,
 		hiddenFeaturesForSizeChart: hiddenFeaturesInSizeChart,
 		serviceLevelExpectation,
 		sleRangeInDays: chartUnit.sleRangeInDays,
 		estimationVsCycleTimeData,
-		arrivalsData,
 		workItemLookup,
 		sleRiskValues,
 		terms: {

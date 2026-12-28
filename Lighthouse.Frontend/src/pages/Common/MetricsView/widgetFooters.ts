@@ -1,6 +1,5 @@
 import type { ICumulativeStateTimeResponse } from "../../../models/Metrics/CumulativeStateTime";
 import type { IFlowEfficiencyInfo } from "../../../models/Metrics/FlowEfficiencyInfo";
-import type { ProcessBehaviourChartData } from "../../../models/Metrics/ProcessBehaviourChartData";
 import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { IWorkItem } from "../../../models/WorkItem";
 import { computeBlockedMaxAgeRag } from "./blockedMaxAgeRag";
@@ -16,8 +15,6 @@ import {
 import {
 	computeEstimationVsCycleTimeRag,
 	computeFeatureSizeRag,
-	computeLoadBalanceMatrixRag,
-	computePbcRag,
 	computeWorkDistributionRag,
 } from "./ragRulesVolumeAndFlow";
 import type { RagTerms } from "./ragTypes";
@@ -59,7 +56,6 @@ type RagInputs = {
 	readonly featuresWorkedOnTotal: number | undefined;
 	readonly featureWip: number | undefined;
 	readonly sle: IPercentileValue | null;
-	readonly totalWorkItemAge: number | null;
 	readonly currentWip: number;
 	/** How much of `currentWip` the risk answers put at seventy percent or worse. */
 	readonly atRiskCount: number;
@@ -73,15 +69,6 @@ type RagInputs = {
 		estimate: number;
 		cycleTime: number;
 	}>;
-	readonly throughputPbcData: ProcessBehaviourChartData | null;
-	readonly wipPbcData: ProcessBehaviourChartData | null;
-	readonly totalWorkItemAgePbcData: ProcessBehaviourChartData | null;
-	readonly cycleTimePbcData: ProcessBehaviourChartData | null;
-	readonly featureSizePbcData: ProcessBehaviourChartData | null;
-	readonly arrivalsPbcData: ProcessBehaviourChartData | null;
-	readonly loadBalanceBaselineAvailable: boolean;
-	readonly loadBalanceAverageWip: number | null;
-	readonly loadBalanceAverageTotalWorkItemAge: number | null;
 	readonly cumulativeStateTime: ICumulativeStateTimeResponse | null;
 	readonly flowEfficiencyInfo: IFlowEfficiencyInfo | null;
 	readonly terms: RagTerms;
@@ -162,33 +149,9 @@ export function buildWidgetFooters(
 			inputs.estimationDataPoints,
 			inputs.terms,
 		),
-		throughputPbc: inputs.throughputPbcData
-			? computePbcRag(inputs.throughputPbcData)
-			: undefined,
-		wipPbc: inputs.wipPbcData ? computePbcRag(inputs.wipPbcData) : undefined,
-		totalWorkItemAgePbc: inputs.totalWorkItemAgePbcData
-			? computePbcRag(inputs.totalWorkItemAgePbcData)
-			: undefined,
-		cycleTimePbc: inputs.cycleTimePbcData
-			? computePbcRag(inputs.cycleTimePbcData)
-			: undefined,
-		featureSizePbc: inputs.featureSizePbcData
-			? computePbcRag(inputs.featureSizePbcData)
-			: undefined,
-		arrivalsPbc: inputs.arrivalsPbcData
-			? computePbcRag(inputs.arrivalsPbcData)
-			: undefined,
 		featureSizePercentiles: computeFeatureSizeRag(
 			inputs.sizePercentileValues,
 			inputs.featureSizes,
-			inputs.terms,
-		),
-		loadBalanceMatrix: computeLoadBalanceMatrixRag(
-			inputs.loadBalanceBaselineAvailable,
-			inputs.currentWip,
-			inputs.totalWorkItemAge ?? 0,
-			inputs.loadBalanceAverageWip,
-			inputs.loadBalanceAverageTotalWorkItemAge,
 			inputs.terms,
 		),
 		stateTimeCumulative: computeCumulativeStateTimeRag(

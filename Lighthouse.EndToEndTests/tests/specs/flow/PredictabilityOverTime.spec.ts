@@ -41,8 +41,6 @@ const DEMO_TEAM_NAME = "Team Zenith";
 const PERCENTILE_LINES = 4; // 50 / 70 / 85 / 95
 const PBC_LINES = PBC_LIMIT_LINES.length; // UNPL / Average / LNPL
 
-const PERCENTILES_ENDPOINT = "/metrics/percentiles-over-time?";
-
 // A family the PBC recorder persists that is NOT the default selection.
 const OTHER_PBC_FAMILY = "WorkItemAge" as const;
 
@@ -81,11 +79,7 @@ test("narrowing the dashboard range re-plots fewer recorded days on both over-ti
 	// One navigation re-reads both widgets — waiting on either endpoint proves the
 	// new window was requested.
 	const dateRange = new MetricsDateRange(page);
-	await dateRange.applyAndWaitFor(
-		daysBeforeToday(7),
-		daysBeforeToday(1),
-		PERCENTILES_ENDPOINT,
-	);
+	await dateRange.applyAndWaitFor(daysBeforeToday(7), daysBeforeToday(1));
 	await metrics.switchCategory(MetricsCategories.Predictability);
 	await expect(percentiles.Widget).toBeVisible();
 	await expect(pbc.Widget).toBeVisible();
@@ -135,11 +129,7 @@ test("a range that ends before the demo history shows the honest empty copy on b
 	// owner that does have history. An empty chart cannot tell this apart from any
 	// other empty chart, so it reads the same copy as a team with nothing at all.
 	const dateRange = new MetricsDateRange(page);
-	await dateRange.applyAndWaitFor(
-		daysBeforeToday(60),
-		daysBeforeToday(45),
-		PERCENTILES_ENDPOINT,
-	);
+	await dateRange.applyAndWaitFor(daysBeforeToday(60), daysBeforeToday(45));
 	await metrics.switchCategory(MetricsCategories.Predictability);
 
 	await expect(percentiles.emptyState).toHaveText(

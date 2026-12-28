@@ -104,21 +104,6 @@ describe("The charts of work in progress over a range", () => {
 		},
 	);
 
-	it("rates the total age by the ends the tab gives it", async () => {
-		const result = await open(() =>
-			useTotalAgeOverTimeChart(leafUnit, january, {
-				totalAgeStart: 1,
-				totalAgeEnd: 50,
-			}),
-		);
-		const unrated = await open(() =>
-			useTotalAgeOverTimeChart(leafUnit, january),
-		);
-
-		expect(result.current.header?.ragStatus).toBe("red");
-		expect(unrated.current.header?.ragStatus).not.toBe("red");
-	});
-
 	it("draws the flow diagram from where the range began, and lists what is still open and what finished", async () => {
 		const result = await open(() => useFlowDiagram(leafUnit, january));
 

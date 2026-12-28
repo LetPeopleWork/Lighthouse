@@ -19,12 +19,6 @@ describe("which lists carry the risk column", () => {
 		"estimationVsCycleTime",
 		"featureSize",
 		"featureSizePercentiles",
-		"throughputPbc",
-		"wipPbc",
-		"totalWorkItemAgePbc",
-		"cycleTimePbc",
-		"featureSizePbc",
-		"arrivalsPbc",
 	];
 
 	const inFlightItem = (id: number, referenceId: string): IWorkItem => ({
@@ -61,7 +55,6 @@ describe("which lists carry the risk column", () => {
 			blockedItems: [],
 			featuresInProgress: undefined,
 			cycleTimeData: [],
-			throughputData: null,
 			wipOverTimeData: null,
 			allFeaturesForSizeChart: [],
 			hiddenFeaturesForSizeChart: 0,
@@ -73,7 +66,6 @@ describe("which lists carry the risk column", () => {
 			serviceLevelExpectation: { percentile: 85, value: 10 },
 			sleRangeInDays: 10,
 			estimationVsCycleTimeData: null,
-			arrivalsData: null,
 			workItemLookup: new Map(),
 			sleRiskValues,
 			terms: {
@@ -147,12 +139,6 @@ describe("which lists carry the risk column", () => {
 		estimationVsCycleTime: "estimation",
 		featureSize: "featureSize",
 		featureSizePercentiles: "featureSize",
-		throughputPbc: "closedItems",
-		wipPbc: "inProgress",
-		totalWorkItemAgePbc: "inProgress",
-		cycleTimePbc: "closedItems",
-		featureSizePbc: "featureSize",
-		arrivalsPbc: "arrivals",
 	};
 
 	it.each(["team", "portfolio"] as const)(
@@ -185,26 +171,6 @@ describe("which lists carry the risk column", () => {
 			);
 		},
 	);
-
-	const LISTS_IN_PROGRESS_OVER_THE_RANGE = ["wipPbc", "totalWorkItemAgePbc"];
-
-	it("the lists of what was in progress over the range measure age on the range's last day, and no other list does", () => {
-		const lastDay = new Date("2026-09-30T12:00:00");
-		const built = viewDataWith([], "team", { endDate: lastDay });
-
-		const ageOnOfEvery = Object.fromEntries(
-			Object.entries(built).map(([key, payload]) => [key, payload?.ageOn]),
-		);
-
-		expect(ageOnOfEvery).toEqual(
-			Object.fromEntries(
-				Object.keys(built).map((key) => [
-					key,
-					LISTS_IN_PROGRESS_OVER_THE_RANGE.includes(key) ? lastDay : undefined,
-				]),
-			),
-		);
-	});
 
 	it("no list is claimed that no longer exists", () => {
 		const built = builtWithRisk();
@@ -273,37 +239,16 @@ describe("which lists carry the risk column", () => {
 			estimationVsCycleTime: "Tasks with Estimates",
 			featureSize: "Goals",
 			featureSizePercentiles: "Closed Goals",
-			throughputPbc: "Zen Items Completed",
-			wipPbc: "Zen Items In Progress",
-			totalWorkItemAgePbc: "Zen Items Contributing to Total Age",
-			cycleTimePbc: "Closed Tasks",
-			featureSizePbc: "Goals",
-			arrivalsPbc: "Zen Items Started",
 		});
 	});
 
 	it("each list is fed from its own source", () => {
-		const openArrival = aWorkItem(30, {
-			closedDate: null as unknown as Date,
-		});
-		const closedArrival = aWorkItem(31);
-
 		const built = viewDataWith([], "team", {
 			inProgressItems: [aWorkItem(1), aWorkItem(2)],
 			blockedItems: [aWorkItem(4)],
 			featuresInProgress: { items: [aWorkItem(6)], hiddenCount: 0 },
 			cycleTimeData: [aWorkItem(7)],
-			throughputData: new RunChartData(
-				{ 0: [aWorkItem(10)], 1: [aWorkItem(11)] },
-				2,
-				2,
-			),
 			wipOverTimeData: new RunChartData({ 0: [aWorkItem(20)] }, 1, 1),
-			arrivalsData: new RunChartData(
-				{ 0: [openArrival], 1: [closedArrival] },
-				2,
-				2,
-			),
 		});
 
 		expect(idsOfEvery(built)).toEqual({
@@ -314,12 +259,6 @@ describe("which lists carry the risk column", () => {
 			estimationVsCycleTime: [],
 			featureSize: [],
 			featureSizePercentiles: [],
-			throughputPbc: [10, 11],
-			wipPbc: [20],
-			totalWorkItemAgePbc: [20],
-			cycleTimePbc: [7],
-			featureSizePbc: [],
-			arrivalsPbc: [30, 31],
 		});
 	});
 
@@ -378,23 +317,6 @@ describe("which lists carry the risk column", () => {
 			built[key]?.items.map((item) => item.id);
 
 		expect(featureIds("featureSize")).toEqual([1, 2, 3]);
-		expect(featureIds("featureSizePbc")).toEqual([1, 2, 3]);
 		expect(featureIds("featureSizePercentiles")).toEqual([1]);
-	});
-
-	it("only a Feature list that was asked for is built", () => {
-		expect(viewDataWith([]).featuresWorkedOnOverview).toBeUndefined();
-	});
-
-	it("the closed lists carry the published target, and none when there is no target", () => {
-		const withTarget = viewDataWith([]);
-		const withoutTarget = viewDataWith([], "team", {
-			serviceLevelExpectation: null,
-		});
-
-		for (const key of ["cycleTimePbc"]) {
-			expect(withTarget[key]?.sle, key).toBe(10);
-			expect(withoutTarget[key]?.sle, key).toBeUndefined();
-		}
 	});
 });

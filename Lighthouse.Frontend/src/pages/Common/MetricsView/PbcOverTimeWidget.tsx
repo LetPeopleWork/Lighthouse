@@ -12,28 +12,22 @@ import {
 } from "@mui/material";
 import { LineChart } from "@mui/x-charts";
 import type React from "react";
-import type { MetricsOwnerKey } from "../../../hooks/metricsOwnerKey";
-import type { IFeature } from "../../../models/Feature";
 import type {
 	ProcessBehaviorMetricType,
 	ProcessBehaviorSnapshot,
 } from "../../../models/Metrics/ProcessBehaviorSnapshot";
 import { processBehaviorMetricTypesFor } from "../../../models/Metrics/ProcessBehaviorSnapshot";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import type { IWorkItem } from "../../../models/WorkItem";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { useSizeWords } from "./ItemSizeWord";
 import { OVER_TIME_EMPTY_COPY } from "./overTimeEmptyState";
-import { usePbcOverTime } from "./usePbcOverTime";
-import { useReportWidgetStatus } from "./widgetStatus";
 
 interface PbcOverTimeWidgetProps {
-	owner: MetricsOwnerKey;
-	metricsService: IMetricsService<IWorkItem | IFeature>;
-	startDate: Date;
-	endDate: Date;
-	/** Which families the toggle offers — a team has no feature sizes, so Feature Size is portfolio-only. */
+	/** null while the selected family is on its way; [] once it has nothing to show. */
+	series: readonly ProcessBehaviorSnapshot[] | null;
+	metricType: ProcessBehaviorMetricType;
+	onMetricTypeChange: (metricType: ProcessBehaviorMetricType) => void;
+	/** Which families the toggle offers — only an upper level has feature sizes. */
 	ownerType: "team" | "portfolio";
 	title?: string;
 }
@@ -136,23 +130,15 @@ function describeMetricType(
  * An empty series gets the shared empty copy, never a fabricated or broken axis.
  */
 const PbcOverTimeWidget: React.FC<PbcOverTimeWidgetProps> = ({
-	owner,
-	metricsService,
-	startDate,
-	endDate,
+	series,
+	metricType,
+	onMetricTypeChange,
 	ownerType,
 	title = "PBC Over Time",
 }) => {
 	const theme = useTheme();
 	const { getTerm } = useTerminology();
 	const sizeTitle = useSizeWords().title;
-	const { metricType, setMetricType, series, status } = usePbcOverTime(
-		owner,
-		metricsService,
-		startDate,
-		endDate,
-	);
-	useReportWidgetStatus(status);
 
 	const tabs = processBehaviorMetricTypesFor(ownerType).map((type) =>
 		describeMetricType(type, getTerm, sizeTitle),
@@ -207,7 +193,7 @@ const PbcOverTimeWidget: React.FC<PbcOverTimeWidgetProps> = ({
 									size="small"
 									value={tab.metricType}
 									selected={metricType === tab.metricType}
-									onClick={() => setMetricType(tab.metricType)}
+									onClick={() => onMetricTypeChange(tab.metricType)}
 									data-testid={tab.testId}
 								>
 									{tab.label}

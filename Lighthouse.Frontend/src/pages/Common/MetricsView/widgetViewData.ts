@@ -15,7 +15,6 @@ import {
 	sleRiskColumnHeaderName,
 } from "../../../utils/charts/sleRisk";
 import type { ViewDataPayload } from "./WidgetShell";
-import { extractWorkItems } from "./workItemLookup";
 
 type ViewDataInputs = {
 	readonly title: string;
@@ -26,7 +25,6 @@ type ViewDataInputs = {
 	readonly blockedItems: IWorkItem[];
 	readonly featuresInProgress: OpenToReader<IWorkItem> | undefined;
 	readonly cycleTimeData: IWorkItem[];
-	readonly throughputData: RunChartData | null;
 	readonly wipOverTimeData: RunChartData | null;
 	readonly allFeaturesForSizeChart: IFeature[];
 	/** Null while nobody knows; the list then says nothing about them. */
@@ -40,7 +38,6 @@ type ViewDataInputs = {
 	 */
 	readonly sleRangeInDays: number | undefined;
 	readonly estimationVsCycleTimeData: IEstimationVsCycleTimeResponse | null;
-	readonly arrivalsData: RunChartData | null;
 	readonly workItemLookup: Map<number, IWorkItem>;
 	readonly sleRiskValues: ISleRisk[];
 	readonly terms: {
@@ -66,16 +63,6 @@ export function buildViewData(
 		sleTerm: terms.sle,
 		sleRangeInDays: inputs.sleRangeInDays,
 	});
-	const throughputItems = extractWorkItems(
-		inputs.throughputData?.workItemsPerUnitOfTime,
-	);
-	const wipOverTimeItems = extractWorkItems(
-		inputs.wipOverTimeData?.workItemsPerUnitOfTime,
-	);
-	const arrivalsItems = extractWorkItems(
-		inputs.arrivalsData?.workItemsPerUnitOfTime,
-	);
-
 	const workDistributionItems = [
 		...inputs.cycleTimeData,
 		...inputs.inProgressItems,
@@ -92,13 +79,7 @@ export function buildViewData(
 		context,
 		ownerKind: inputs.ownerKind,
 	});
-	const closedItems = opens("closedItems");
 	const inProgress = opens("inProgress");
-	const arrivals = opens("arrivals");
-	// These lists hold everything in progress on any day of the range, so their ages are read on its
-	// last day, the same day the rest of the view describes; an item finished by then shows none.
-	const inProgressOverTheRange = { ...inProgress, ageOn: inputs.endDate };
-
 	// Every list of what the team has in flight today, and nothing else, carries the risk column —
 	// the number answers "will this item breach", which only means something for an item still
 	// running. Sharing one base is what stops the next such list from being added without it, which
@@ -153,37 +134,6 @@ export function buildViewData(
 				(feature) => feature.stateCategory === "Done" && feature.size > 0,
 			) as unknown as IWorkItem[],
 			...opens("featureSize"),
-		},
-		throughputPbc: {
-			title: `${inputs.title} Completed`,
-			items: throughputItems,
-			...closedItems,
-		},
-		wipPbc: {
-			title: `${inputs.title} In Progress`,
-			items: wipOverTimeItems,
-			...inProgressOverTheRange,
-		},
-		totalWorkItemAgePbc: {
-			title: `${inputs.title} Contributing to Total Age`,
-			items: wipOverTimeItems,
-			...inProgressOverTheRange,
-		},
-		cycleTimePbc: {
-			title: `Closed ${terms.workItems}`,
-			items: inputs.cycleTimeData,
-			...closedItems,
-			sle: inputs.serviceLevelExpectation?.value,
-		},
-		featureSizePbc: {
-			title: `${terms.features}`,
-			items: inputs.allFeaturesForSizeChart as unknown as IWorkItem[],
-			...opens("featureSize"),
-		},
-		arrivalsPbc: {
-			title: `${inputs.title} Started`,
-			items: arrivalsItems,
-			...arrivals,
 		},
 	};
 }

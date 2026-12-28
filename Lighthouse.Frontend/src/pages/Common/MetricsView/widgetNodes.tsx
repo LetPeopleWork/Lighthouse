@@ -5,14 +5,7 @@ import CumulativeStateTimeItemPicker from "../../../components/Common/Charts/Cum
 import CumulativeStateTimeScopeControl from "../../../components/Common/Charts/CumulativeStateTimeScopeControl";
 import EstimationVsCycleTimeChart from "../../../components/Common/Charts/EstimationVsCycleTimeChart";
 import FeatureSizeScatterPlotChart from "../../../components/Common/Charts/FeatureSizeScatterPlotChart";
-import LoadBalanceMatrixChart from "../../../components/Common/Charts/LoadBalanceMatrixChart";
-import ProcessBehaviourChart, {
-	ProcessBehaviourChartType,
-} from "../../../components/Common/Charts/ProcessBehaviourChart";
-import ThroughputChartFilterToggle from "../../../components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle";
 import WorkDistributionChart from "../../../components/Common/Charts/WorkDistributionChart";
-import type { WorkItemsDialogOwnerKind } from "../../../components/Common/WorkItemsDialog/workItemsDialogContexts";
-import { metricsOwnerKeyOf } from "../../../hooks/metricsOwnerKey";
 import type { BlockedCountSnapshot } from "../../../models/BlockedCountSnapshot";
 import type { IStateMapping } from "../../../models/Common/StateMapping";
 import type { IFeature } from "../../../models/Feature";
@@ -24,9 +17,7 @@ import type { IFeatureSizeEstimationResponse } from "../../../models/Metrics/Fea
 import type { IFlowEfficiencyInfo } from "../../../models/Metrics/FlowEfficiencyInfo";
 import type { IFeatureSizePercentilesInfo } from "../../../models/Metrics/InfoWidgetData";
 import type { INamedCycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
-import type { ProcessBehaviourChartData } from "../../../models/Metrics/ProcessBehaviourChartData";
 import type { IPercentileValue } from "../../../models/PercentileValue";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import type { SleRiskAtRiskSummary } from "../../../utils/charts/sleRisk";
@@ -34,128 +25,7 @@ import BlockedOverviewWidget from "./BlockedOverviewWidget";
 import FeatureSizePercentilesWidget from "./FeatureSizePercentilesWidget";
 import FeaturesWorkedOnWidget from "./FeaturesWorkedOnWidget";
 import FlowEfficiencyOverviewWidget from "./FlowEfficiencyOverviewWidget";
-import type { LoadBalanceMatrixData } from "./loadBalanceMatrix";
-import PbcOverTimeWidget from "./PbcOverTimeWidget";
-import PercentilesOverTimeWidget from "./PercentilesOverTimeWidget";
 import SleRiskWidget from "./SleRiskWidget";
-import WithinSleOverTimeWidget from "./WithinSleOverTimeWidget";
-
-function buildPbcNode(
-	data: ProcessBehaviourChartData | null,
-	titleSuffix: string,
-	type: ProcessBehaviourChartType,
-	workItemLookup: Map<number, IWorkItem>,
-	ownerKind: WorkItemsDialogOwnerKind,
-	filterToggle?: ReactNode,
-	noDataText?: string,
-): ReactNode | null {
-	if (!data) return null;
-	return (
-		<ProcessBehaviourChart
-			data={data}
-			title={titleSuffix}
-			noDataText={noDataText}
-			workItemLookup={workItemLookup}
-			type={type}
-			filterToggle={filterToggle}
-			ownerKind={ownerKind}
-		/>
-	);
-}
-
-type PbcNodesCtx = {
-	throughputPbcData: ProcessBehaviourChartData | null;
-	wipPbcData: ProcessBehaviourChartData | null;
-	totalWorkItemAgePbcData: ProcessBehaviourChartData | null;
-	cycleTimePbcData: ProcessBehaviourChartData | null;
-	featureSizePbcData: ProcessBehaviourChartData | null;
-	arrivalsPbcData: ProcessBehaviourChartData | null;
-	workItemLookup: Map<number, IWorkItem>;
-	ownerType: WorkItemsDialogOwnerKind;
-	throughputTerm: string;
-	workItemAgeTerm: string;
-	workInProgressTerm: string;
-	/** The title of the size of the unit's items, "Epics Size". */
-	sizeTitle: string;
-	/** What the size charts say when none of the unit's closed items has a size. */
-	noneSizedText: string;
-	getTerm: (key: string) => string;
-	isPremium: boolean;
-	hasForecastFilter: boolean;
-	setThroughputPbcView: (view: "raw" | "filtered") => void;
-};
-
-function buildPbcNodes(ctx: PbcNodesCtx): Record<string, ReactNode | null> {
-	const throughputPbcFilterToggle = (
-		<ThroughputChartFilterToggle
-			isPremium={ctx.isPremium}
-			hasFilter={ctx.hasForecastFilter}
-			onChange={(filtered) => {
-				ctx.setThroughputPbcView(filtered ? "filtered" : "raw");
-			}}
-		/>
-	);
-
-	const pbcConfigs = [
-		{
-			id: "throughputPbc",
-			data: ctx.throughputPbcData,
-			titleSuffix: ctx.throughputTerm,
-			type: ProcessBehaviourChartType.Throughput,
-			filterToggle: throughputPbcFilterToggle as ReactNode | undefined,
-		},
-		{
-			id: "wipPbc",
-			data: ctx.wipPbcData,
-			titleSuffix: ctx.workInProgressTerm,
-			type: ProcessBehaviourChartType.WorkInProgress,
-			filterToggle: undefined,
-		},
-		{
-			id: "totalWorkItemAgePbc",
-			data: ctx.totalWorkItemAgePbcData,
-			titleSuffix: `Total ${ctx.workItemAgeTerm}`,
-			type: ProcessBehaviourChartType.TotalWorkItemAge,
-			filterToggle: undefined,
-		},
-		{
-			id: "cycleTimePbc",
-			data: ctx.cycleTimePbcData,
-			titleSuffix: ctx.getTerm(TERMINOLOGY_KEYS.CYCLE_TIME),
-			type: ProcessBehaviourChartType.CycleTime,
-			filterToggle: undefined,
-		},
-		{
-			id: "featureSizePbc",
-			data: ctx.featureSizePbcData,
-			titleSuffix: ctx.sizeTitle,
-			type: ProcessBehaviourChartType.FeatureSize,
-			filterToggle: undefined,
-			noDataText: ctx.noneSizedText,
-		},
-		{
-			id: "arrivalsPbc",
-			data: ctx.arrivalsPbcData,
-			titleSuffix: "Arrivals",
-			type: ProcessBehaviourChartType.Arrivals,
-			filterToggle: undefined,
-		},
-	];
-
-	const result: Record<string, ReactNode | null> = {};
-	for (const config of pbcConfigs) {
-		result[config.id] = buildPbcNode(
-			config.data,
-			config.titleSuffix,
-			config.type,
-			ctx.workItemLookup,
-			ctx.ownerType,
-			config.filterToggle,
-			"noDataText" in config ? config.noDataText : undefined,
-		);
-	}
-	return result;
-}
 
 function buildOverviewScoreNodes(ctx: {
 	flowEfficiencyInfo: IFlowEfficiencyInfo | null;
@@ -205,14 +75,7 @@ export function buildWidgetNodes(ctx: {
 	workItemAgeTerm: string;
 	workInProgressTerm: string;
 	getTerm: (key: string) => string;
-	throughputPbcData: ProcessBehaviourChartData | null;
-	wipPbcData: ProcessBehaviourChartData | null;
-	totalWorkItemAgePbcData: ProcessBehaviourChartData | null;
-	cycleTimePbcData: ProcessBehaviourChartData | null;
-	featureSizePbcData: ProcessBehaviourChartData | null;
-	arrivalsPbcData: ProcessBehaviourChartData | null;
 	featureSizePercentilesInfo: IFeatureSizePercentilesInfo | null;
-	loadBalanceData: LoadBalanceMatrixData;
 	isPremium: boolean;
 	hasForecastFilter: boolean;
 	displayedCumulativeStateTime: ICumulativeStateTimeResponse | null;
@@ -226,7 +89,6 @@ export function buildWidgetNodes(ctx: {
 	onCumulativeStateTimeBarClick: (stateName: string) => void;
 	waitStates: string[];
 	stateMappings: IStateMapping[];
-	setThroughputPbcView: (view: "raw" | "filtered") => void;
 	blockedCountHistory: BlockedCountSnapshot[] | null;
 	flowEfficiencyInfo: IFlowEfficiencyInfo | null;
 	sleRiskAtRisk: SleRiskAtRiskSummary | undefined;
@@ -256,7 +118,6 @@ export function buildWidgetNodes(ctx: {
 				ownerKind={ctx.ownerType}
 			/>
 		),
-		loadBalanceMatrix: <LoadBalanceMatrixChart data={ctx.loadBalanceData} />,
 		estimationVsCycleTime:
 			ctx.estimationVsCycleTimeData?.status !== "NotConfigured" &&
 			ctx.estimationVsCycleTimeData ? (
@@ -282,31 +143,6 @@ export function buildWidgetNodes(ctx: {
 				ownerId={ctx.entity.id}
 				title={`${ctx.blockedTerm} Over Time`}
 				ownerKind={ctx.ownerType}
-			/>
-		),
-		percentilesOverTime: (
-			<PercentilesOverTimeWidget
-				owner={metricsOwnerKeyOf(ctx.entity)}
-				metricsService={ctx.metricsService}
-				startDate={ctx.startDate}
-				endDate={ctx.endDate}
-			/>
-		),
-		withinSleOverTime: (
-			<WithinSleOverTimeWidget
-				owner={metricsOwnerKeyOf(ctx.entity)}
-				metricsService={ctx.metricsService}
-				startDate={ctx.startDate}
-				endDate={ctx.endDate}
-			/>
-		),
-		pbcOverTime: (
-			<PbcOverTimeWidget
-				owner={metricsOwnerKeyOf(ctx.entity)}
-				metricsService={ctx.metricsService}
-				startDate={ctx.startDate}
-				endDate={ctx.endDate}
-				ownerType={ctx.ownerType}
 			/>
 		),
 		stateTimeCumulative: ctx.displayedCumulativeStateTime ? (
@@ -338,12 +174,7 @@ export function buildWidgetNodes(ctx: {
 		) : null,
 	};
 
-	Object.assign(
-		nodes,
-		buildInfoNodes(ctx),
-		buildPbcNodes(ctx),
-		buildOverviewScoreNodes(ctx),
-	);
+	Object.assign(nodes, buildInfoNodes(ctx), buildOverviewScoreNodes(ctx));
 
 	return nodes;
 }

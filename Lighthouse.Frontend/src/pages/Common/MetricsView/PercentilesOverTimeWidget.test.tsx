@@ -13,15 +13,19 @@ import type { IWorkItem } from "../../../models/WorkItem";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { OptionalFeatureService } from "../../../services/Api/OptionalFeatureService";
 import { inSequence } from "../../../tests/inSequence";
+import { PercentilesOverTimeOnService as PercentilesOverTimeWidget } from "../../../tests/overTimeWidgetsOnService";
 import { certainColor, riskyColor } from "../../../utils/theme/colors";
-import PercentilesOverTimeWidget, {
-	PERCENTILES_OVER_TIME_EMPTY_COPY,
-} from "./PercentilesOverTimeWidget";
+import { PERCENTILES_OVER_TIME_EMPTY_COPY } from "./PercentilesOverTimeWidget";
 
 // Mock MUI-X LineChart (same pattern as LineRunChart.test.tsx). Expose the
 // series (colours + per-series point counts) and the x-axis dates so the test
 // can assert four dated red-to-green percentile lines without reaching into
 // the real SVG renderer.
+vi.mock(
+	"../../../services/Api/askGraphQl",
+	() => import("../../../tests/flowMetricsFromService"),
+);
+
 vi.mock("@mui/x-charts", () => ({
 	LineChart: vi.fn(
 		({
@@ -65,10 +69,9 @@ vi.mock("@mui/x-charts", () => ({
 
 const OWNER_ID = 42;
 
-// The dashboard's default range always ends today: BaseMetricsView seeds endDate from
-// `new Date()`, so it carries a time of day.
+// The dashboard's default range always ends today, and only its day is asked about.
 const RANGE_START = new Date(2026, 6, 1);
-const RANGE_END = todayAtNoon();
+const RANGE_END = startOfToday();
 
 const PAST_RANGE_START = new Date(2026, 4, 1);
 const PAST_RANGE_END = new Date(2026, 4, 15);
@@ -88,9 +91,9 @@ const RETIRED_FORWARD_ONLY_COPY = "builds forward from today";
 // False for a range the stored history does not reach: no later visit ever fills it in.
 const RETIRED_LATER_VISIT_COPY = "fill in on a later visit";
 
-function todayAtNoon(): Date {
+function startOfToday(): Date {
 	const today = new Date();
-	return new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12);
+	return new Date(today.getFullYear(), today.getMonth(), today.getDate());
 }
 
 const DATED_SERIES: PercentilesOverTimeSnapshot[] = [

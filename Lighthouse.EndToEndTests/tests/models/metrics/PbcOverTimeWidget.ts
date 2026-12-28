@@ -121,9 +121,19 @@ export class PbcOverTimeWidget {
 		);
 	}
 
+	/** A choice is answered once its frame says the chart is ready. */
+	private async waitUntilAnswered(): Promise<void> {
+		await this.page
+			.locator(
+				'[data-testid="widget-shell-pbcOverTime"][data-widget-status="ready"]',
+			)
+			.waitFor();
+	}
+
 	async selectMetric(metricType: PbcMetricType): Promise<void> {
 		await this.frame.waitUntilLoaded();
 		await this.metricToggle(metricType).click();
+		await this.waitUntilAnswered();
 	}
 
 	private legendEntry(line: PbcLimitLine): Locator {

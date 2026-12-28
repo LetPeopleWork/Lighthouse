@@ -1,3 +1,4 @@
+import { notifyManager } from "@tanstack/react-query";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { addDays } from "date-fns";
@@ -12,9 +13,16 @@ import {
 	type MetricsMethod,
 	windowOf,
 } from "../../../tests/HeldMetricsService";
-import PbcOverTimeWidget from "./PbcOverTimeWidget";
-import PercentilesOverTimeWidget from "./PercentilesOverTimeWidget";
+import {
+	PbcOverTimeOnService as PbcOverTimeWidget,
+	PercentilesOverTimeOnService as PercentilesOverTimeWidget,
+} from "../../../tests/overTimeWidgetsOnService";
 import WidgetShell, { COULD_NOT_LOAD_MESSAGE } from "./WidgetShell";
+
+vi.mock(
+	"../../../services/Api/askGraphQl",
+	() => import("../../../tests/flowMetricsFromService"),
+);
 
 vi.mock("@mui/x-charts", () => ({
 	LineChart: ({ xAxis }: { xAxis?: { data?: string[] }[] }) => (
@@ -99,6 +107,8 @@ describe.each(overTimeCharts)("$name while its series loads", (chart) => {
 	let held: HeldMetricsService;
 
 	beforeEach(() => {
+		// Tells the chart about a failure in the same tick, so that each step sees it.
+		notifyManager.setScheduler(queueMicrotask);
 		held = createHeldMetricsService("team");
 	});
 
@@ -142,7 +152,7 @@ describe.each(overTimeCharts)("$name while its series loads", (chart) => {
 		expect(screen.queryByTestId("over-time-chart")).not.toBeInTheDocument();
 	});
 
-	it("goes back to its spinner when the reader picks another window", async () => {
+	it("dims the earlier window's picture under a spinner when the reader picks another window", async () => {
 		const { rerender } = render(framed(LAST_30_DAYS));
 		await answer(LAST_30_DAYS, 3);
 		expect(frame()).toHaveAttribute("data-widget-status", "ready");
@@ -153,9 +163,8 @@ describe.each(overTimeCharts)("$name while its series loads", (chart) => {
 		expect(within(frame()).getByRole("progressbar")).toBeInTheDocument();
 		expect(
 			screen.getByTestId(`widget-shell-body-${chart.widgetKey}`),
-		).not.toHaveStyle({ opacity: "0.4" });
-		expect(screen.queryByText(EMPTY_COPY)).not.toBeInTheDocument();
-		expectOutOfSight("over-time-chart");
+		).toHaveStyle({ opacity: "0.4" });
+		expect(screen.getByTestId("over-time-chart")).toBeVisible();
 	});
 
 	it("never shows the series of a window the reader has already left", async () => {
@@ -197,12 +206,3 @@ describe.each(overTimeCharts)("$name while its series loads", (chart) => {
 		expect(held.calls).toHaveLength(requestsSoFar);
 	});
 });
-
-// A chart that fetches for itself has to stay mounted to keep fetching, so "gone" may mean
-// hidden rather than removed. Either satisfies the reader, who must not see it.
-function expectOutOfSight(testId: string) {
-	const element = screen.queryByTestId(testId);
-	if (element !== null) {
-		expect(element).not.toBeVisible();
-	}
-}

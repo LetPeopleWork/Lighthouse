@@ -13,7 +13,6 @@ function isProjectMetricsService(
 ): service is IProjectMetricsService {
 	return (
 		providesFeatureSize(service) &&
-		"getFeatureSizePbc" in service &&
 		"getFeatureSizeEstimation" in service &&
 		!isTeamOwnedMetricsService(service)
 	);
@@ -58,7 +57,6 @@ export function applicabilityFor(
 	const isPortfolioShaped = isProjectMetricsService(service);
 	const hasFeatureSizes = providesFeatureSize(service);
 	return {
-		totalWorkItemAge: true,
 		throughput: true,
 		inProgressItems: true,
 		blockedItems: true,
@@ -67,14 +65,9 @@ export function applicabilityFor(
 		cumulativeStateTime: true,
 		flowEfficiency: true,
 		estimationVsCycleTime: true,
-		arrivals: true,
 		blockedCountHistory: true,
-		pbcCore: true,
-		pbcCharts: true,
-		throughputPbc: true,
 		sleRisk: providesSleRisk(service),
 		featureSizeData: hasFeatureSizes,
-		featureSizePbc: isPortfolioShaped,
 		featureSizeEstimation: isPortfolioShaped,
 		featureSizePercentilesInfo: hasFeatureSizes,
 		featuresWorkedOnInfo: isTeamMetricsService(service),
