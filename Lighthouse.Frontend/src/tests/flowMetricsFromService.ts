@@ -12,8 +12,13 @@ import type {
 	WithinSleVerdict,
 } from "../generated/graphql";
 import { dayOf } from "../hooks/useMetricsQuery";
+import type { BlockedCountSnapshot } from "../models/BlockedCountSnapshot";
 import type { IFeature } from "../models/Feature";
 import type { IForecastPredictabilityScore } from "../models/Forecasts/ForecastPredictabilityScore";
+import { TEAM_LEVEL } from "../models/Mapping/UnitLevel";
+import type { ICumulativeStateTimeResponse } from "../models/Metrics/CumulativeStateTime";
+import type { ICumulativeStateTimeCandidatesResponse } from "../models/Metrics/CumulativeStateTimeCandidates";
+import type { ICumulativeStateTimeItemsResponse } from "../models/Metrics/CumulativeStateTimeItems";
 import type { ICycleTimeOutliers } from "../models/Metrics/CycleTimeOutliers";
 import type { IRunChartData } from "../models/Metrics/RunChartData";
 import type { IWithinSleInfo } from "../models/Metrics/WithinSleInfo";
@@ -90,7 +95,32 @@ type FlowMetricsService = {
 	): unknown;
 	getAgeInStatePercentiles(unit: number, start: Date, end: Date): unknown;
 	getWorkItemAgePercentiles(unit: number, start: Date, end: Date): unknown;
+	getCumulativeStateTimeForTeam(
+		unit: number,
+		start: Date,
+		end: Date,
+		itemIds?: number[],
+		definitionId?: number,
+	): unknown;
+	getCumulativeStateTimeItemsForTeam: TimeInStateOfUnit;
+	getCumulativeStateTimeItemsForPortfolio: TimeInStateOfUnit;
+	getCumulativeStateTimeCandidatesForTeam: OfOneRange;
+	getCumulativeStateTimeCandidatesForPortfolio: OfOneRange;
+	getFlowEfficiencyInfoForTeam: OfOneRange;
+	getFlowEfficiencyInfoForPortfolio: OfOneRange;
+	getBlockedCountHistory: OfOneRange;
+	getBlockedItemsAtDate(unit: number, day: Date): unknown;
 };
+
+type OfOneRange = (unit: number, start: Date, end: Date) => unknown;
+
+type TimeInStateOfUnit = (
+	unit: number,
+	state: string,
+	start: Date,
+	end: Date,
+	itemIds?: number[],
+) => unknown;
 
 /** A service is asked for the default Cycle Time by leaving the last one out. */
 type OfOneCycleTime = [
@@ -101,6 +131,7 @@ type OfOneCycleTime = [
 ];
 
 type Asked = {
+	readonly level: number;
 	readonly number: number;
 	readonly from: string;
 	readonly to: string;
@@ -111,6 +142,10 @@ type Asked = {
 	/** Whether the items behind its points are asked for, or the points. */
 	readonly part?: "points" | "items";
 	readonly definitionId?: number;
+	/** Which state the time of each item is asked for. */
+	readonly state?: string;
+	/** The chosen items; none or empty asks about all of them. */
+	readonly itemIds?: readonly number[] | null;
 	readonly horizon?: number | null;
 };
 
@@ -141,6 +176,12 @@ const METRICS: ReadonlySet<string> = new Set([
 	"percentilesOverTime",
 	"processBehaviourOverTime",
 	"withinSleOverTime",
+	"timePerState",
+	"timeInState",
+	"timePerStateCandidates",
+	"flowEfficiency",
+	"blockedCounts",
+	"blockedItems",
 ]);
 
 /** These words also stand for other things in a question; only with arguments do they name the metric. */
@@ -169,21 +210,117 @@ export async function askGraphQl(
 	if (!answering || !metric) {
 		throw new Error(`No service answers ${metric ?? question.toString()}.`);
 	}
-	const answered = {
-		[metric]:
-			metric === "cycleTimes"
-				? await cycleTimesFrom(answering, question.toString(), asked)
-				: await answerOf(answering, metric, {
-						...asked,
-						part: /\bitems(?=\s*\{)/.test(question.toString())
-							? "items"
-							: "points",
-					}),
-	};
+	const timeOrBlocked = timeAndBlockedAnswers[metric];
+	let answer: unknown;
+	if (timeOrBlocked) {
+		answer = await timeOrBlocked(answering, asked);
+	} else if (metric === "cycleTimes") {
+		answer = await cycleTimesFrom(answering, question.toString(), asked);
+	} else {
+		answer = await answerOf(answering, metric, {
+			...asked,
+			part: /\bitems(?=\s*\{)/.test(question.toString()) ? "items" : "points",
+		});
+	}
+	const answered = { [metric]: answer };
 	return {
 		unit: asked.day ? { flowMetricsOn: answered } : { flowMetrics: answered },
 	};
 }
+
+const rangeOf = ({ number, from, to }: Asked) =>
+	[number, dayOf(from), dayOf(to)] as const;
+
+/** Where time goes and what is blocked. A service that says nothing has nothing to show, which is no failure. */
+const timeAndBlockedAnswers: Partial<
+	Record<
+		string,
+		(service: FlowMetricsService, asked: Asked) => Promise<unknown>
+	>
+> = {
+	timePerState: async (service, asked) => {
+		const range = rangeOf(asked);
+		const itemIds = asked.itemIds?.length ? [...asked.itemIds] : undefined;
+		const definitionId = asked.definitionId ?? undefined;
+		// Older tests check the call, so a choice nobody made is left out of it altogether.
+		let answer: unknown;
+		if (definitionId !== undefined) {
+			answer = await service.getCumulativeStateTimeForTeam(
+				...range,
+				itemIds,
+				definitionId,
+			);
+		} else if (itemIds) {
+			answer = await service.getCumulativeStateTimeForTeam(...range, itemIds);
+		} else {
+			answer = await service.getCumulativeStateTimeForTeam(...range);
+		}
+		return { states: (answer as ICumulativeStateTimeResponse)?.states ?? [] };
+	},
+	timeInState: async (service, asked) => {
+		const { number, from, to, state = "" } = asked;
+		const itemIds = asked.itemIds?.length ? [...asked.itemIds] : undefined;
+		const query = [number, state, dayOf(from), dayOf(to), itemIds] as const;
+		const answer = (await (asked.level === TEAM_LEVEL
+			? service.getCumulativeStateTimeItemsForTeam(...query)
+			: service.getCumulativeStateTimeItemsForPortfolio(...query))) as
+			| ICumulativeStateTimeItemsResponse
+			| undefined;
+		return {
+			state,
+			items: (answer?.items ?? []).map((row) => ({
+				item: {
+					id: row.workItemId,
+					referenceId: row.referenceId,
+					name: row.title,
+					type: row.type,
+					state: row.state,
+					stateCategory: stateCategoryFrom(row.stateCategory),
+					url: row.url,
+				},
+				days: row.daysContributed,
+			})),
+		};
+	},
+	timePerStateCandidates: async (service, asked) => {
+		const range = rangeOf(asked);
+		const answer = (await (asked.level === TEAM_LEVEL
+			? service.getCumulativeStateTimeCandidatesForTeam(...range)
+			: service.getCumulativeStateTimeCandidatesForPortfolio(...range))) as
+			| ICumulativeStateTimeCandidatesResponse
+			| undefined;
+		return answer?.items ?? [];
+	},
+	flowEfficiency: async (service, asked) => {
+		const range = rangeOf(asked);
+		const answer = await (asked.level === TEAM_LEVEL
+			? service.getFlowEfficiencyInfoForTeam(...range)
+			: service.getFlowEfficiencyInfoForPortfolio(...range));
+		// The server always says something; for a unit with nothing set up it says this.
+		return (
+			answer ?? {
+				isConfigured: false,
+				hasDataInScope: false,
+				efficiencyPercent: 0,
+				totalDoingDays: 0,
+				waitDays: 0,
+			}
+		);
+	},
+	// The question itself starts a day before the range on screen, so its days are passed on as they are.
+	blockedCounts: async (service, asked) =>
+		((await service.getBlockedCountHistory(...rangeOf(asked))) as
+			| BlockedCountSnapshot[]
+			| undefined) ?? [],
+	blockedItems: async (service, { number, day }) =>
+		(
+			((await service.getBlockedItemsAtDate(number, dayOf(day))) ?? []) as Row[]
+		).map((item) => ({
+			...flowItemFrom(item),
+			blockedSince: item.blockedSince ?? null,
+			forecasts: forecastsFrom(item),
+		})),
+};
 
 async function answerOf(
 	service: FlowMetricsService,
@@ -474,6 +611,9 @@ function itemsPerDayFrom(answer: unknown): ItemsPerDayFieldsFragment {
 const momentFrom = (moment: Date | string | null | undefined) =>
 	moment ? new Date(moment).toISOString() : null;
 
+const stateCategoryFrom = (category: IWorkItem["stateCategory"] | undefined) =>
+	(category ?? "Unknown").toUpperCase() as StateCategory;
+
 function flowItemFrom(
 	item: IWorkItem & Partial<Pick<IFeature, "size" | "owningTeam">>,
 ): FlowItemFieldsFragment {
@@ -483,9 +623,7 @@ function flowItemFrom(
 		name: item.name,
 		type: item.type,
 		state: item.state,
-		stateCategory: (
-			item.stateCategory ?? "Unknown"
-		).toUpperCase() as StateCategory,
+		stateCategory: stateCategoryFrom(item.stateCategory),
 		url: item.url,
 		parentReferenceId: item.parentWorkItemReference,
 		isFeature: "owningTeam" in item,
