@@ -1,7 +1,8 @@
 {
 "counters": {
 "D": 8,
-"F": 117,
+"E": 11,
+"F": 139,
 "K": 8,
 "P": 8,
 "S": 4,
@@ -1077,6 +1078,98 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F119",
+"promises": [
+"P1"
+],
+"text": "F118"
+},
+{
+"id": "E2",
+"lacuna": "F121",
+"promises": [
+"P2"
+],
+"text": "F120"
+},
+{
+"id": "E3",
+"lacuna": "F123",
+"promises": [
+"P3"
+],
+"text": "F122"
+},
+{
+"id": "E4",
+"lacuna": "F125",
+"promises": [
+"P4"
+],
+"text": "F124"
+},
+{
+"id": "E5",
+"lacuna": "F127",
+"promises": [
+"P5"
+],
+"text": "F126"
+},
+{
+"id": "E6",
+"lacuna": "F129",
+"promises": [
+"P6"
+],
+"text": "F128"
+},
+{
+"id": "E7",
+"lacuna": "F131",
+"promises": [
+"P7"
+],
+"text": "F130"
+},
+{
+"id": "E8",
+"lacuna": "F133",
+"promises": [
+"P8"
+],
+"text": "F132"
+},
+{
+"id": "E9",
+"lacuna": "F135",
+"promises": [
+"P8"
+],
+"text": "F134"
+},
+{
+"id": "E10",
+"lacuna": "F137",
+"promises": [
+"P8"
+],
+"text": "F136"
+},
+{
+"id": "E11",
+"lacuna": "F139",
+"promises": [
+"P8"
+],
+"text": "F138"
+}
+]
+},
 "facts": {
 "F1": "As a developer, I want the container tests to stop building every database from scratch, so that the slowest group of backend tests takes a fraction of its time without losing a check. Also in this Story: one default for data freshness, 240 minutes on SQLite and on Postgres. (ADO Story 6995)",
 "F10": "A new installation starts at 240 minutes of data freshness on each level, on SQLite and on Postgres; a level added later starts at 240 too; values already stored do not change",
@@ -1099,8 +1192,30 @@
 "F115": "In each set-up both EnsureDeleted and EnsureCreated go, because a delete would leave the same context without a file. The delete in the tear-down stays; the next scope gets a new copy.",
 "F116": "SnapshotRecordedDayInstanceZoneTest makes the contexts of its set-up outside the factory, so it copies the template to its own path before the first one. Its other database belongs to a factory made for that one call and starts from the default copy. Its assertions stay.",
 "F117": "A test with a web host starts from the migrated template",
+"F118": "Every test name that ran before the change also runs after it, none is missing or newly skipped, all are green, and each added test name tests a new helper or guard.",
+"F119": "Equal names do not show that a test still checks the same thing; a weakened or emptied test keeps its name and stays green.",
 "F12": "Dropping tests or rows; tests on an in-memory database; values already stored; the test files Story 6380 is moving or deleting at the same time",
+"F120": "Each test gets its own database: what one test writes is never seen by another, whether tests run alone, in any order or in parallel, on SQLite and on Postgres.",
+"F121": "A green run shows only the orders and overlaps that happened; a shared database that no two tests collided on stays hidden.",
+"F122": "A test that goes through an older schema, goes down a migration or tests the start-up still runs the migrations itself, and does not receive an already migrated database.",
+"F123": "A green test on an already migrated copy looks the same; a skipped migration step may not be seen.",
+"F124": "A test that needs its own database server still gets one; all other Postgres tests in one run use one shared server, and a run whose tests ask for no Postgres starts none.",
+"F125": "Test results do not show how many servers ran or when they started, or whether one is left running after the run.",
+"F126": "Every copied database has the schema, migration history and migration-inserted data that running the migrations gives, not a schema built from the model.",
+"F127": "A model-built schema passes most tests when it matches the model; only migration-only objects, history rows or inserted data tell them apart.",
+"F128": "After a migration changes and the project is rebuilt, the next test run sees the changed result, also when the model did not change, with no manual clean-up.",
+"F129": "A run from a clean checkout never meets an old template, so it cannot show that a stale one is rejected.",
 "F13": "A new installation starts at 240 minutes of data freshness on both databases, and there is one SQLite template, built by the migrations, for every test that copies one",
+"F130": "Apart from the default data freshness, a user of the product sees no change in behaviour, and no other production code changes.",
+"F131": "Public observation cannot prove that no production code changed; that absence claim belongs to candidate review.",
+"F132": "A new installation on SQLite shows a data freshness of 240 minutes on each level.",
+"F133": "A fresh SQLite start does not show Postgres, later-added levels or upgraded installations.",
+"F134": "A new installation on Postgres shows a data freshness of 240 minutes on each level.",
+"F135": "A SQLite result says nothing about Postgres; a fresh start does not show upgraded installations.",
+"F136": "A level added later also starts at a data freshness of 240 minutes.",
+"F137": "The check may cover only the levels known today and miss how a later level gets its value.",
+"F138": "An existing installation keeps every stored data freshness value after the upgrade, including a value equal to the old default.",
+"F139": "An upgrade tested with one custom value does not show that a stored old-default value, every level and both databases are kept.",
 "F14": "One Postgres server serves the whole test run, and a guard names every other file that starts a server",
 "F15": "Container tests that only need the finished schema copy one migrated database, and a guard names every file that migrates without a reason",
 "F16": "Tests with a web host start from a copy of the migrated template instead of a database built from the model",

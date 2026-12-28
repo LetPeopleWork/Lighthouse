@@ -160,6 +160,208 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Every test name that ran before the change also runs after it, none is missing or newly skipped, all are green, and each added test name tests a new helper or guard.
+</code></pre>
+
+<pre><code>Equal names do not show that a test still checks the same thing; a weakened or emptied test keeps its name and stays green.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Each test gets its own database: what one test writes is never seen by another, whether tests run alone, in any order or in parallel, on SQLite and on Postgres.
+</code></pre>
+
+<pre><code>A green run shows only the orders and overlaps that happened; a shared database that no two tests collided on stays hidden.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>A test that goes through an older schema, goes down a migration or tests the start-up still runs the migrations itself, and does not receive an already migrated database.
+</code></pre>
+
+<pre><code>A green test on an already migrated copy looks the same; a skipped migration step may not be seen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>A test that needs its own database server still gets one; all other Postgres tests in one run use one shared server, and a run whose tests ask for no Postgres starts none.
+</code></pre>
+
+<pre><code>Test results do not show how many servers ran or when they started, or whether one is left running after the run.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>Every copied database has the schema, migration history and migration-inserted data that running the migrations gives, not a schema built from the model.
+</code></pre>
+
+<pre><code>A model-built schema passes most tests when it matches the model; only migration-only objects, history rows or inserted data tell them apart.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>After a migration changes and the project is rebuilt, the next test run sees the changed result, also when the model did not change, with no manual clean-up.
+</code></pre>
+
+<pre><code>A run from a clean checkout never meets an old template, so it cannot show that a stale one is rejected.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>Apart from the default data freshness, a user of the product sees no change in behaviour, and no other production code changes.
+</code></pre>
+
+<pre><code>Public observation cannot prove that no production code changed; that absence claim belongs to candidate review.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>A new installation on SQLite shows a data freshness of 240 minutes on each level.
+</code></pre>
+
+<pre><code>A fresh SQLite start does not show Postgres, later-added levels or upgraded installations.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>A new installation on Postgres shows a data freshness of 240 minutes on each level.
+</code></pre>
+
+<pre><code>A SQLite result says nothing about Postgres; a fresh start does not show upgraded installations.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E10</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>A level added later also starts at a data freshness of 240 minutes.
+</code></pre>
+
+<pre><code>The check may cover only the levels known today and miss how a later level gets its value.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E11</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>An existing installation keeps every stored data freshness value after the upgrade, including a value equal to the old default.
+</code></pre>
+
+<pre><code>An upgrade tested with one custom value does not show that a stored old-default value, every level and both databases are kept.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
