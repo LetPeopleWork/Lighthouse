@@ -12,6 +12,7 @@ using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Services.Interfaces.Update;
 using Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates;
 using Lighthouse.Backend.Tests.TestHelpers;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
@@ -50,6 +51,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private CapturedMaterialisations materialised = null!;
 
+        private WebApplicationFactory<Program> hostOnSqlite = null!;
+
         protected override void ConfigureAdditionalServices(IServiceCollection services)
         {
             base.ConfigureAdditionalServices(services);
@@ -63,7 +66,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
 
-            Factory = Factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+            hostOnSqlite = Factory;
+            Factory = hostOnSqlite.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
             {
                 services.RemoveAll<DbContextOptions<LighthouseAppContext>>();
                 services.RemoveAll<IDbContextOptionsConfiguration<LighthouseAppContext>>();
@@ -80,6 +84,23 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             {
                 await seeder.Seed();
             }
+        }
+
+        // Runs before the base class's own tear-down, which then works on the SQLite host again, as its next set-up does.
+        [TearDown]
+        public async Task StopTheHostOnPostgres()
+        {
+            // Set-up failed before there was a host on Postgres.
+            if (hostOnSqlite is null || ReferenceEquals(Factory, hostOnSqlite))
+            {
+                return;
+            }
+
+            await using var hostOnPostgres = Factory;
+            Factory = hostOnSqlite;
+
+            Draws.LetItCarryOn();
+            await SharedHostTearDown.LeaveTheHostIdleOrFail(hostOnPostgres.Services);
         }
 
         [Test]
