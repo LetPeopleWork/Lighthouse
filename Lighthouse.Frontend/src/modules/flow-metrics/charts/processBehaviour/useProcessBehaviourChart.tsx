@@ -6,10 +6,8 @@ import ThroughputChartFilterToggle from "../../../../components/Common/Charts/Th
 import type { ProcessBehaviourMetric } from "../../../../generated/graphql";
 import { useLicenseRestrictions } from "../../../../hooks/useLicenseRestrictions";
 import { dayOf } from "../../../../hooks/useMetricsQuery";
-import { TEAM_LEVEL } from "../../../../models/Mapping/UnitLevel";
 import type { ProcessBehaviourChartData } from "../../../../models/Metrics/ProcessBehaviourChartData";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
-import type { IWorkItem } from "../../../../models/WorkItem";
 import { useSizeWords } from "../../../../pages/Common/MetricsView/ItemSizeWord";
 import { computePbcRag } from "../../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
@@ -26,7 +24,7 @@ import {
 	processBehaviourReads,
 } from "../../reads/processBehaviourRead";
 import { useMetricRead } from "../../reads/useMetricRead";
-import { type ChartUnit, ownerKindOf } from "../chartUnit";
+import { type ChartUnit, hasSizedItems, ownerKindOf } from "../chartUnit";
 import { closedTitle, startedTitle } from "../itemLists";
 import type { ChartView } from "../standAloneChart";
 
@@ -37,28 +35,81 @@ export type ProcessBehaviourSettings = {
 	readonly onFilteredChange: (filtered: boolean) => void;
 };
 
-function useTitleOf(metric: ProcessBehaviourMetric): string {
-	const terms = useRagTerms();
-	const { getTerm } = useTerminology();
-	const sizeWords = useSizeWords();
-	const titles: Record<ProcessBehaviourMetric, string> = {
-		THROUGHPUT: terms.throughput,
-		ARRIVALS: "Arrivals",
-		WORK_IN_PROGRESS: getTerm(TERMINOLOGY_KEYS.WORK_IN_PROGRESS),
-		TOTAL_WORK_ITEM_AGE: `Total ${terms.workItemAge}`,
-		CYCLE_TIME: terms.cycleTime,
-		FEATURE_SIZE: sizeWords.title,
-	};
-	return titles[metric];
-}
+type MetricWords = {
+	readonly terms: ReturnType<typeof useRagTerms>;
+	readonly sizeTitle: string;
+	readonly workInProgress: string;
+};
 
-const chartTypes: Record<ProcessBehaviourMetric, ProcessBehaviourChartType> = {
-	THROUGHPUT: ProcessBehaviourChartType.Throughput,
-	ARRIVALS: ProcessBehaviourChartType.Arrivals,
-	WORK_IN_PROGRESS: ProcessBehaviourChartType.WorkInProgress,
-	TOTAL_WORK_ITEM_AGE: ProcessBehaviourChartType.TotalWorkItemAge,
-	CYCLE_TIME: ProcessBehaviourChartType.CycleTime,
-	FEATURE_SIZE: ProcessBehaviourChartType.FeatureSize,
+type ListAsked = {
+	readonly unit: ChartUnit;
+	readonly terms: MetricWords["terms"];
+	/** Everything in progress on any day of the range is aged on its last day. */
+	readonly lastDay: Date;
+};
+
+type BehaviourMetric = {
+	readonly widgetKey: string;
+	readonly chartType: ProcessBehaviourChartType;
+	readonly title: (words: MetricWords) => string;
+	/** The list behind the chart, apart from the items its points are made of. */
+	readonly list: (
+		asked: ListAsked,
+	) => Omit<ViewDataPayload, "items" | "ownerKind">;
+};
+
+const metrics: Record<ProcessBehaviourMetric, BehaviourMetric> = {
+	THROUGHPUT: {
+		widgetKey: "throughputPbc",
+		chartType: ProcessBehaviourChartType.Throughput,
+		title: ({ terms }) => terms.throughput,
+		list: ({ unit }) => ({
+			title: closedTitle(unit),
+			context: "closedItems",
+		}),
+	},
+	ARRIVALS: {
+		widgetKey: "arrivalsPbc",
+		chartType: ProcessBehaviourChartType.Arrivals,
+		title: () => "Arrivals",
+		list: ({ unit }) => ({ title: startedTitle(unit), context: "arrivals" }),
+	},
+	WORK_IN_PROGRESS: {
+		widgetKey: "wipPbc",
+		chartType: ProcessBehaviourChartType.WorkInProgress,
+		title: ({ workInProgress }) => workInProgress,
+		list: ({ unit, lastDay }) => ({
+			title: `${unit.itemsWord} In Progress`,
+			context: "inProgress",
+			ageOn: lastDay,
+		}),
+	},
+	TOTAL_WORK_ITEM_AGE: {
+		widgetKey: "totalWorkItemAgePbc",
+		chartType: ProcessBehaviourChartType.TotalWorkItemAge,
+		title: ({ terms }) => `Total ${terms.workItemAge}`,
+		list: ({ unit, lastDay }) => ({
+			title: `${unit.itemsWord} Contributing to Total Age`,
+			context: "inProgress",
+			ageOn: lastDay,
+		}),
+	},
+	CYCLE_TIME: {
+		widgetKey: "cycleTimePbc",
+		chartType: ProcessBehaviourChartType.CycleTime,
+		title: ({ terms }) => terms.cycleTime,
+		list: ({ unit, terms }) => ({
+			title: `Closed ${terms.workItems}`,
+			context: "closedItems",
+			sle: unit.sle?.value,
+		}),
+	},
+	FEATURE_SIZE: {
+		widgetKey: "featureSizePbc",
+		chartType: ProcessBehaviourChartType.FeatureSize,
+		title: ({ sizeTitle }) => sizeTitle,
+		list: ({ terms }) => ({ title: terms.features, context: "featureSize" }),
+	},
 };
 
 const NOTHING_TO_CHART: ProcessBehaviourChartData = {
@@ -72,50 +123,6 @@ const NOTHING_TO_CHART: ProcessBehaviourChartData = {
 	dataPoints: [],
 };
 
-/** The list behind each chart: the items its points are made of. */
-function useViewDataOf(
-	metric: ProcessBehaviourMetric,
-	unit: ChartUnit,
-	range: DayRange,
-	items: Map<number, IWorkItem> | null,
-): ViewDataPayload {
-	const terms = useRagTerms();
-	const listed = {
-		items: [...(items?.values() ?? [])],
-		ownerKind: ownerKindOf(unit),
-	};
-	// Everything in progress on any day of the range is aged on its last day.
-	const inProgress = {
-		...listed,
-		context: "inProgress" as const,
-		ageOn: dayOf(range.to),
-	};
-	const lists: Record<ProcessBehaviourMetric, ViewDataPayload> = {
-		THROUGHPUT: {
-			...listed,
-			title: closedTitle(unit),
-			context: "closedItems",
-		},
-		ARRIVALS: { ...listed, title: startedTitle(unit), context: "arrivals" },
-		WORK_IN_PROGRESS: {
-			...inProgress,
-			title: `${unit.itemsWord} In Progress`,
-		},
-		TOTAL_WORK_ITEM_AGE: {
-			...inProgress,
-			title: `${unit.itemsWord} Contributing to Total Age`,
-		},
-		CYCLE_TIME: {
-			...listed,
-			title: `Closed ${terms.workItems}`,
-			context: "closedItems",
-			sle: unit.sle?.value,
-		},
-		FEATURE_SIZE: { ...listed, title: terms.features, context: "featureSize" },
-	};
-	return lists[metric];
-}
-
 /** One hook for the six process behaviour charts, which differ by the metric alone. */
 export function useProcessBehaviourChart(
 	unit: ChartUnit,
@@ -123,12 +130,16 @@ export function useProcessBehaviourChart(
 	{ metric, filtered, onFilteredChange }: ProcessBehaviourSettings,
 ): ChartView {
 	const { licenseStatus } = useLicenseRestrictions();
+	const terms = useRagTerms();
+	const { getTerm } = useTerminology();
 	const sizeWords = useSizeWords();
-	const title = useTitleOf(metric);
-	// A unit on the lowest level has nothing below its items, so there is no size to chart.
-	const isOnThisLevel = !(
-		metric === "FEATURE_SIZE" && unit.level === TEAM_LEVEL
-	);
+	const { chartType, title: titleOf, list } = metrics[metric];
+	const title = titleOf({
+		terms,
+		sizeTitle: sizeWords.title,
+		workInProgress: getTerm(TERMINOLOGY_KEYS.WORK_IN_PROGRESS),
+	});
+	const isOnThisLevel = metric !== "FEATURE_SIZE" || hasSizedItems(unit);
 	const isFiltered = filtered && metric === "THROUGHPUT";
 
 	const everything = useMetricRead(
@@ -165,14 +176,18 @@ export function useProcessBehaviourChart(
 		(hasFilteredAnswer ? itemsPassing.answer : null) ??
 		itemsOfEverything.answer;
 
-	const viewData = useViewDataOf(metric, unit, range, itemsOfEverything.answer);
+	const viewData: ViewDataPayload = {
+		...list({ unit, terms, lastDay: dayOf(range.to) }),
+		items: [...(itemsOfEverything.answer?.values() ?? [])],
+		ownerKind: ownerKindOf(unit),
+	};
 	const chartOf = (shown: ProcessBehaviourChartData) => (
 		<ProcessBehaviourChartBody
 			data={shown}
 			title={title}
 			noDataText={metric === "FEATURE_SIZE" ? sizeWords.noneSized : undefined}
 			workItemLookup={items ?? undefined}
-			type={chartTypes[metric]}
+			type={chartType}
 			ownerKind={ownerKindOf(unit)}
 			filterToggle={
 				metric === "THROUGHPUT" ? (
@@ -211,45 +226,32 @@ export function useProcessBehaviourChart(
 	};
 }
 
-function useChartWithOwnFilter(
-	metric: ProcessBehaviourMetric,
-	unit: ChartUnit,
-	range: DayRange,
-): ChartView {
-	const [filtered, setFiltered] = useState(false);
-	return useProcessBehaviourChart(unit, range, {
-		metric,
-		filtered,
-		onFilteredChange: setFiltered,
-	});
-}
+/** The chart of one metric with its own choice of what the forecast filter lets through. */
+const widgetOf = (metric: ProcessBehaviourMetric) => ({
+	widgetKey: metrics[metric].widgetKey,
+	useChart: function useChartWithOwnFilter(
+		unit: ChartUnit,
+		range: DayRange,
+	): ChartView {
+		const [filtered, setFiltered] = useState(false);
+		return useProcessBehaviourChart(unit, range, {
+			metric,
+			filtered,
+			onFilteredChange: setFiltered,
+		});
+	},
+	/** What the chart always asks. */
+	reads: () => [
+		processBehaviourReads[metric],
+		processBehaviourItemsReads[metric],
+	],
+});
 
-export const useThroughputBehaviourChart = (unit: ChartUnit, range: DayRange) =>
-	useChartWithOwnFilter("THROUGHPUT", unit, range);
-
-export const useArrivalsBehaviourChart = (unit: ChartUnit, range: DayRange) =>
-	useChartWithOwnFilter("ARRIVALS", unit, range);
-
-export const useWorkInProgressBehaviourChart = (
-	unit: ChartUnit,
-	range: DayRange,
-) => useChartWithOwnFilter("WORK_IN_PROGRESS", unit, range);
-
-export const useTotalWorkItemAgeBehaviourChart = (
-	unit: ChartUnit,
-	range: DayRange,
-) => useChartWithOwnFilter("TOTAL_WORK_ITEM_AGE", unit, range);
-
-export const useCycleTimeBehaviourChart = (unit: ChartUnit, range: DayRange) =>
-	useChartWithOwnFilter("CYCLE_TIME", unit, range);
-
-export const useFeatureSizeBehaviourChart = (
-	unit: ChartUnit,
-	range: DayRange,
-) => useChartWithOwnFilter("FEATURE_SIZE", unit, range);
-
-/** What the chart of a metric always asks. */
-export const processBehaviourChartReads = (metric: ProcessBehaviourMetric) => [
-	processBehaviourReads[metric],
-	processBehaviourItemsReads[metric],
-];
+export const processBehaviourWidgets = {
+	THROUGHPUT: widgetOf("THROUGHPUT"),
+	ARRIVALS: widgetOf("ARRIVALS"),
+	WORK_IN_PROGRESS: widgetOf("WORK_IN_PROGRESS"),
+	TOTAL_WORK_ITEM_AGE: widgetOf("TOTAL_WORK_ITEM_AGE"),
+	CYCLE_TIME: widgetOf("CYCLE_TIME"),
+	FEATURE_SIZE: widgetOf("FEATURE_SIZE"),
+};

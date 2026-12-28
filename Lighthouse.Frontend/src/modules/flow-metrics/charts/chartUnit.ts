@@ -8,6 +8,10 @@ import type { UnitAsked } from "../reads/metricRead";
 
 export type UnitKey = Pick<UnitAsked, "level" | "number">;
 
+/** A unit on the lowest level has nothing below its items, so its items have no size. */
+export const hasSizedItems = (unit: Pick<UnitAsked, "level">) =>
+	unit.level !== TEAM_LEVEL;
+
 export type ChartUnitSettings = {
 	/** What the unit calls its items. */
 	readonly itemsWord: string;

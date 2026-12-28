@@ -2411,6 +2411,157 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
-<p>None.</p>
+<h3>E1</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-numbers (probe graphql-flow-metrics-show numbers, Alex, 2026-11-29..2026-12-28): for Team Zenith (level 1, number 1) REST throughput workItemsPerUnitOfTime total 29 and GraphQL throughput total 29 with per-day itemIds; checked days 3..10 and 15..26 match item ids by number. Same probe run shows REST and GraphQL printed side by side for three levels; the observed throughput part matches.
+</code></pre>
+
+<pre><code>O-answers-compare (probe metrics-answers-compare 5de7e2fdf, base 5de7e2fdf vs candidate 4c9508f29): 366 REST responses and 3 snapshot tables IDENTICAL between the commit before the feature and the candidate, window 2026-07-20..2026-10-17, teams 1 4 5, portfolios 1 4 5.
+</code></pre>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-numbers (probe graphql-flow-metrics-show numbers, Alex, 2026-11-29..2026-12-28): for Team Zenith (level 1, number 1) REST throughput workItemsPerUnitOfTime total 29 and GraphQL throughput total 29 with per-day itemIds; checked days 3..10 and 15..26 match item ids by number. Same probe run shows REST and GraphQL printed side by side for three levels; the observed throughput part matches.
+</code></pre>
+
+<pre><code>O-answers-compare (probe metrics-answers-compare 5de7e2fdf, base 5de7e2fdf vs candidate 4c9508f29): 366 REST responses and 3 snapshot tables IDENTICAL between the commit before the feature and the candidate, window 2026-07-20..2026-10-17, teams 1 4 5, portfolios 1 4 5.
+</code></pre>
+
+<h3>E3</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-numbers (probe graphql-flow-metrics-show numbers, Alex, 2026-11-29..2026-12-28): for Team Zenith (level 1, number 1) REST throughput workItemsPerUnitOfTime total 29 and GraphQL throughput total 29 with per-day itemIds; checked days 3..10 and 15..26 match item ids by number. Same probe run shows REST and GraphQL printed side by side for three levels; the observed throughput part matches.
+</code></pre>
+
+<pre><code>O-backend (probe backend-tests FlowMetricsOverGraphQl, project&#x27;s own tests): 46 of 46 passed, incl. not-allowed without numbers for absent and present units, REST-equal Cycle Times and WIP/predictability for two ranges, process behaviour REST addresses answer as before for leaf and upper units, the sample charts and histories, unmarked-field test, two metrics of one unit at the same time, Features list read at once. Test names only; no failing test in the set.
+</code></pre>
+
+<pre><code>O-answers-compare (probe metrics-answers-compare 5de7e2fdf, base 5de7e2fdf vs candidate 4c9508f29): 366 REST responses and 3 snapshot tables IDENTICAL between the commit before the feature and the candidate, window 2026-07-20..2026-10-17, teams 1 4 5, portfolios 1 4 5.
+</code></pre>
+
+<h3>E4</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-numbers (probe graphql-flow-metrics-show numbers, Alex, 2026-11-29..2026-12-28): for Team Zenith (level 1, number 1) REST throughput workItemsPerUnitOfTime total 29 and GraphQL throughput total 29 with per-day itemIds; checked days 3..10 and 15..26 match item ids by number. Same probe run shows REST and GraphQL printed side by side for three levels; the observed throughput part matches.
+</code></pre>
+
+<pre><code>O-other-levels (probe graphql-flow-metrics-show other-levels): leaf level 1 number 1: processBehaviour size chart null and processBehaviourOverTime size null; throughput over time returns daily averages 2026-12-14..2026-12-28; closed items list with cycle-time percentiles. Upper unit: size chart status INSUFFICIENT_DATA with points [] and empty over-time list; range long before first item gives BASELINE_INVALID, empty lists, no error. Empty closed-item range returns items [] percentiles [].
+</code></pre>
+
+<pre><code>O-backend (probe backend-tests FlowMetricsOverGraphQl, project&#x27;s own tests): 46 of 46 passed, incl. not-allowed without numbers for absent and present units, REST-equal Cycle Times and WIP/predictability for two ranges, process behaviour REST addresses answer as before for leaf and upper units, the sample charts and histories, unmarked-field test, two metrics of one unit at the same time, Features list read at once. Test names only; no failing test in the set.
+</code></pre>
+
+<pre><code>O-answers-compare (probe metrics-answers-compare 5de7e2fdf, base 5de7e2fdf vs candidate 4c9508f29): 366 REST responses and 3 snapshot tables IDENTICAL between the commit before the feature and the candidate, window 2026-07-20..2026-10-17, teams 1 4 5, portfolios 1 4 5.
+</code></pre>
+
+<h3>E5</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-refusals (probe graphql-flow-metrics-show refusals): Sam (reads only level 1 number 1) asking flowMetrics for stored level 1 number 2, level 2 number 3, level 3 number 5 and for nonexistent number 987654 on each level gets status 200, errors code not-allowed &#x27;You are not allowed to read this unit.&#x27;, data.unit null; each stored-vs-missing pair identical in status, body and headers. Alex (may read all) asking nonexistent 987654 on levels 1 and 2 gets code not-found &#x27;No such unit.&#x27;, data.unit null. Range from 2026-12-28 to 2026-11-29 asked by Alex on levels 1, 2, 3 for throughput, arrivals, cycleTimes, withinSle gets code invalid-request &#x27;Start date must be before end date.&#x27;, data.unit null, no numbers; from=to same day returns total 0 (not refused).
+</code></pre>
+
+<pre><code>O-backend (probe backend-tests FlowMetricsOverGraphQl, project&#x27;s own tests): 46 of 46 passed, incl. not-allowed without numbers for absent and present units, REST-equal Cycle Times and WIP/predictability for two ranges, process behaviour REST addresses answer as before for leaf and upper units, the sample charts and histories, unmarked-field test, two metrics of one unit at the same time, Features list read at once. Test names only; no failing test in the set.
+</code></pre>
+
+<h3>E6</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-refusals (probe graphql-flow-metrics-show refusals): Sam (reads only level 1 number 1) asking flowMetrics for stored level 1 number 2, level 2 number 3, level 3 number 5 and for nonexistent number 987654 on each level gets status 200, errors code not-allowed &#x27;You are not allowed to read this unit.&#x27;, data.unit null; each stored-vs-missing pair identical in status, body and headers. Alex (may read all) asking nonexistent 987654 on levels 1 and 2 gets code not-found &#x27;No such unit.&#x27;, data.unit null. Range from 2026-12-28 to 2026-11-29 asked by Alex on levels 1, 2, 3 for throughput, arrivals, cycleTimes, withinSle gets code invalid-request &#x27;Start date must be before end date.&#x27;, data.unit null, no numbers; from=to same day returns total 0 (not refused).
+</code></pre>
+
+<h3>E7</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-refusals (probe graphql-flow-metrics-show refusals): Sam (reads only level 1 number 1) asking flowMetrics for stored level 1 number 2, level 2 number 3, level 3 number 5 and for nonexistent number 987654 on each level gets status 200, errors code not-allowed &#x27;You are not allowed to read this unit.&#x27;, data.unit null; each stored-vs-missing pair identical in status, body and headers. Alex (may read all) asking nonexistent 987654 on levels 1 and 2 gets code not-found &#x27;No such unit.&#x27;, data.unit null. Range from 2026-12-28 to 2026-11-29 asked by Alex on levels 1, 2, 3 for throughput, arrivals, cycleTimes, withinSle gets code invalid-request &#x27;Start date must be before end date.&#x27;, data.unit null, no numbers; from=to same day returns total 0 (not refused).
+</code></pre>
+
+<h3>E8</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-frontend-2 (second examination, same commit 4c9508f29; probe frontend-tests MetricsTab,OutsideTheTab alone, nothing else running): 9 files, 68 of 68 passed, 0 failed, 0 skipped. Including the on-tab and outside-the-tab could-not-load tests (process behaviour: each chart says it could not be loaded while the others still show; WIP, Throughput, Cycle Times outside the tab say so and ask again on a day change) and the late-answer tests (dims the older chart, never shows an answer of an earlier range, unit or choice as ready, on Throughput, WIP, Cycle Times and process behaviour, on and outside the tab). The earlier failing test MetricsTabCycleTimes &#x27;asks each answer once&#x27; passed in 1106 ms, the first run had taken 5330 ms over the 5 s per-test limit.
+</code></pre>
+
+<h3>E9</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-frontend-2 (second examination, same commit 4c9508f29; probe frontend-tests MetricsTab,OutsideTheTab alone, nothing else running): 9 files, 68 of 68 passed, 0 failed, 0 skipped. Including the on-tab and outside-the-tab could-not-load tests (process behaviour: each chart says it could not be loaded while the others still show; WIP, Throughput, Cycle Times outside the tab say so and ask again on a day change) and the late-answer tests (dims the older chart, never shows an answer of an earlier range, unit or choice as ready, on Throughput, WIP, Cycle Times and process behaviour, on and outside the tab). The earlier failing test MetricsTabCycleTimes &#x27;asks each answer once&#x27; passed in 1106 ms, the first run had taken 5330 ms over the 5 s per-test limit.
+</code></pre>
+
+<h3>E10</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-frontend (probe frontend-tests MetricsTab,OutsideTheTab, project&#x27;s own page tests): 18 passed, 1 failed, 40 skipped (&#x27;test run was aborted by the user&#x27;). Passed outside the Metrics tab: throughput draws a bar per day for leaf and upper unit and opens items behind a bar; WIP draws from unit and range alone, shows spinner first, says could-not-load and asks again on day change, dims older chart and never shows a late answer; Cycle Time scatterplot draws from unit and range alone, sets item above limit apart; process behaviour draws leaf and upper and lists items of a point, asks only the metric given. FAILED: MetricsTabCycleTimes &#x27;asks each answer once for all charts that need it, and nothing over REST&#x27; (failure message not captured). SKIPPED (not run): all on-tab failure tests (throughput, WIP, process behaviour charts could-not-load; late-answer and dimming tests on the tab).
+</code></pre>
+
+<h3>E11</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-other-levels (probe graphql-flow-metrics-show other-levels): leaf level 1 number 1: processBehaviour size chart null and processBehaviourOverTime size null; throughput over time returns daily averages 2026-12-14..2026-12-28; closed items list with cycle-time percentiles. Upper unit: size chart status INSUFFICIENT_DATA with points [] and empty over-time list; range long before first item gives BASELINE_INVALID, empty lists, no error. Empty closed-item range returns items [] percentiles [].
+</code></pre>
+
+<h3>E12</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-compression (probe graphql-flow-metrics-show compression, Alex): query flowMetrics throughput total items id name state -&gt; content-encoding gzip and br when asked; identity none; flowMetricsOn itemsInProgress -&gt; gzip and br; flowMetrics plus flowMetricsOn in one request -&gt; gzip and br. Query with reports { reports } in the same request as flowMetrics -&gt; content-encoding none under gzip, br and identity; reports alone -&gt; none; flowMetrics plus reports __typename -&gt; none. Mutation deleteReport (existing and nonexistent id) -&gt; content-encoding none under all accept headers.
+</code></pre>
+
+<h3>E13</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-compression (probe graphql-flow-metrics-show compression, Alex): query flowMetrics throughput total items id name state -&gt; content-encoding gzip and br when asked; identity none; flowMetricsOn itemsInProgress -&gt; gzip and br; flowMetrics plus flowMetricsOn in one request -&gt; gzip and br. Query with reports { reports } in the same request as flowMetrics -&gt; content-encoding none under gzip, br and identity; reports alone -&gt; none; flowMetrics plus reports __typename -&gt; none. Mutation deleteReport (existing and nonexistent id) -&gt; content-encoding none under all accept headers.
+</code></pre>
+
+<h3>E14</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>O-answers-compare (probe metrics-answers-compare 5de7e2fdf, base 5de7e2fdf vs candidate 4c9508f29): 366 REST responses and 3 snapshot tables IDENTICAL between the commit before the feature and the candidate, window 2026-07-20..2026-10-17, teams 1 4 5, portfolios 1 4 5.
+</code></pre>
+
+<pre><code>O-backend (probe backend-tests FlowMetricsOverGraphQl, project&#x27;s own tests): 46 of 46 passed, incl. not-allowed without numbers for absent and present units, REST-equal Cycle Times and WIP/predictability for two ranges, process behaviour REST addresses answer as before for leaf and upper units, the sample charts and histories, unmarked-field test, two metrics of one unit at the same time, Features list read at once. Test names only; no failing test in the set.
+</code></pre>
 
 </body></html>

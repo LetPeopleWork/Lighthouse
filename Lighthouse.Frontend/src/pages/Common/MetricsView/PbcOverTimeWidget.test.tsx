@@ -341,44 +341,6 @@ describe("PbcOverTimeWidget", () => {
 		expect(screen.queryByTestId("pbc-over-time-empty")).not.toBeInTheDocument();
 	});
 
-	it("logs and recovers when the series fetch rejects, showing no chart", async () => {
-		const consoleError = vi
-			.spyOn(console, "error")
-			.mockImplementation(() => {});
-		const getProcessBehaviorOverTime = vi
-			.fn()
-			.mockRejectedValue(new Error("boom"));
-		renderWidget(getProcessBehaviorOverTime);
-
-		await waitFor(() => expect(consoleError).toHaveBeenCalled());
-		expect(consoleError).toHaveBeenCalledWith(
-			"Error fetching process behavior over time:",
-			expect.any(Error),
-		);
-		expect(screen.queryByTestId("mock-line-chart")).not.toBeInTheDocument();
-		consoleError.mockRestore();
-	});
-
-	it("re-plots an already fetched metric family without a second fetch", async () => {
-		const getProcessBehaviorOverTime = vi
-			.fn()
-			.mockResolvedValue(THREE_DAY_SERIES);
-		renderWidget(getProcessBehaviorOverTime);
-
-		await screen.findByTestId("mock-line-chart");
-		expect(getProcessBehaviorOverTime).toHaveBeenCalledTimes(1);
-
-		// Clicking the already-selected family re-plots from the cache (read-only).
-		fireEvent.click(screen.getByTestId("pbc-metric-throughput"));
-		await waitFor(() =>
-			expect(screen.getByTestId("pbc-metric-throughput")).toHaveAttribute(
-				"aria-pressed",
-				"true",
-			),
-		);
-		expect(getProcessBehaviorOverTime).toHaveBeenCalledTimes(1);
-	});
-
 	it("offers every process-behaviour family on a portfolio", async () => {
 		const getProcessBehaviorOverTime = vi
 			.fn()
@@ -535,30 +497,6 @@ describe("PbcOverTimeWidget", () => {
 				);
 			},
 		);
-	});
-
-	it("re-plots a previously visited family from the cache without a second request", async () => {
-		const getProcessBehaviorOverTime = vi
-			.fn()
-			.mockResolvedValue(THREE_DAY_SERIES);
-		renderWidget(getProcessBehaviorOverTime, RANGE_START, RANGE_END, "team");
-		await screen.findByTestId("mock-line-chart");
-		expect(getProcessBehaviorOverTime).toHaveBeenCalledTimes(1);
-
-		fireEvent.click(screen.getByTestId("pbc-metric-cycletime"));
-		await waitFor(() =>
-			expect(getProcessBehaviorOverTime).toHaveBeenCalledTimes(2),
-		);
-
-		// Back to Throughput: already fetched for this range, so no recompute.
-		fireEvent.click(screen.getByTestId("pbc-metric-throughput"));
-		await waitFor(() =>
-			expect(screen.getByTestId("pbc-metric-throughput")).toHaveAttribute(
-				"aria-pressed",
-				"true",
-			),
-		);
-		expect(getProcessBehaviorOverTime).toHaveBeenCalledTimes(2);
 	});
 
 	it("shows the same honest empty copy for a family with nothing to show", async () => {

@@ -204,8 +204,8 @@ const workItemLookupSources: readonly MetricsFetchKey[] = [
  * Omitting one blanks a chip or empties a drill-in table on the default view,
  * which is why `categoryMetadata.test.ts` asserts every widget in every category has an entry.
  *
- * An empty entry is legitimate only for a widget that asks for its own data: the charts over time of
- * Predictability, and the widgets that moved out of the tab. The test pins that exception list.
+ * An empty entry is legitimate only for a widget that asks for its own data. The test pins that
+ * exception list.
  */
 const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 	// --- flow-overview ---------------------------------------------------------------------
@@ -249,7 +249,6 @@ const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 
 	// --- predictability --------------------------------------------------------------------
 	predictabilityScoreDetails: [],
-	// Both fetch lazily inside themselves and read nothing from useMetricsData.
 	percentilesOverTime: [],
 	pbcOverTime: [],
 	withinSleOverTime: [],

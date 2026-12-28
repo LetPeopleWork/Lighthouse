@@ -1067,7 +1067,7 @@
 "C": 2,
 "D": 17,
 "E": 14,
-"F": 919,
+"F": 931,
 "K": 12,
 "L": 5,
 "P": 9,
@@ -7839,6 +7839,101 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F920",
+"F921"
+],
+"verdict": "met"
+},
+"E10": {
+"observations": [
+"F925"
+],
+"verdict": "met"
+},
+"E11": {
+"observations": [
+"F923"
+],
+"verdict": "met"
+},
+"E12": {
+"observations": [
+"F926"
+],
+"verdict": "met"
+},
+"E13": {
+"observations": [
+"F926"
+],
+"verdict": "met"
+},
+"E14": {
+"observations": [
+"F921",
+"F922"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F920",
+"F921"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F920",
+"F922",
+"F921"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F920",
+"F923",
+"F922",
+"F921"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F924",
+"F922"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F924"
+],
+"verdict": "met"
+},
+"E7": {
+"observations": [
+"F924"
+],
+"verdict": "met"
+},
+"E8": {
+"observations": [
+"F931"
+],
+"verdict": "met"
+},
+"E9": {
+"observations": [
+"F931"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -8779,7 +8874,15 @@
 "F918": "A client of the REST addresses sees no difference",
 "F919": "a REST address of the charts over time answers differently from the history behind it",
 "F92": "all marked",
+"F920": "O-numbers (probe graphql-flow-metrics-show numbers, Alex, 2026-11-29..2026-12-28): for Team Zenith (level 1, number 1) REST throughput workItemsPerUnitOfTime total 29 and GraphQL throughput total 29 with per-day itemIds; checked days 3..10 and 15..26 match item ids by number. Same probe run shows REST and GraphQL printed side by side for three levels; the observed throughput part matches.",
+"F921": "O-answers-compare (probe metrics-answers-compare 5de7e2fdf, base 5de7e2fdf vs candidate 4c9508f29): 366 REST responses and 3 snapshot tables IDENTICAL between the commit before the feature and the candidate, window 2026-07-20..2026-10-17, teams 1 4 5, portfolios 1 4 5.",
+"F922": "O-backend (probe backend-tests FlowMetricsOverGraphQl, project's own tests): 46 of 46 passed, incl. not-allowed without numbers for absent and present units, REST-equal Cycle Times and WIP/predictability for two ranges, process behaviour REST addresses answer as before for leaf and upper units, the sample charts and histories, unmarked-field test, two metrics of one unit at the same time, Features list read at once. Test names only; no failing test in the set.",
+"F923": "O-other-levels (probe graphql-flow-metrics-show other-levels): leaf level 1 number 1: processBehaviour size chart null and processBehaviourOverTime size null; throughput over time returns daily averages 2026-12-14..2026-12-28; closed items list with cycle-time percentiles. Upper unit: size chart status INSUFFICIENT_DATA with points [] and empty over-time list; range long before first item gives BASELINE_INVALID, empty lists, no error. Empty closed-item range returns items [] percentiles [].",
+"F924": "O-refusals (probe graphql-flow-metrics-show refusals): Sam (reads only level 1 number 1) asking flowMetrics for stored level 1 number 2, level 2 number 3, level 3 number 5 and for nonexistent number 987654 on each level gets status 200, errors code not-allowed 'You are not allowed to read this unit.', data.unit null; each stored-vs-missing pair identical in status, body and headers. Alex (may read all) asking nonexistent 987654 on levels 1 and 2 gets code not-found 'No such unit.', data.unit null. Range from 2026-12-28 to 2026-11-29 asked by Alex on levels 1, 2, 3 for throughput, arrivals, cycleTimes, withinSle gets code invalid-request 'Start date must be before end date.', data.unit null, no numbers; from=to same day returns total 0 (not refused).",
+"F925": "O-frontend (probe frontend-tests MetricsTab,OutsideTheTab, project's own page tests): 18 passed, 1 failed, 40 skipped ('test run was aborted by the user'). Passed outside the Metrics tab: throughput draws a bar per day for leaf and upper unit and opens items behind a bar; WIP draws from unit and range alone, shows spinner first, says could-not-load and asks again on day change, dims older chart and never shows a late answer; Cycle Time scatterplot draws from unit and range alone, sets item above limit apart; process behaviour draws leaf and upper and lists items of a point, asks only the metric given. FAILED: MetricsTabCycleTimes 'asks each answer once for all charts that need it, and nothing over REST' (failure message not captured). SKIPPED (not run): all on-tab failure tests (throughput, WIP, process behaviour charts could-not-load; late-answer and dimming tests on the tab).",
+"F926": "O-compression (probe graphql-flow-metrics-show compression, Alex): query flowMetrics throughput total items id name state -> content-encoding gzip and br when asked; identity none; flowMetricsOn itemsInProgress -> gzip and br; flowMetrics plus flowMetricsOn in one request -> gzip and br. Query with reports { reports } in the same request as flowMetrics -> content-encoding none under gzip, br and identity; reports alone -> none; flowMetrics plus reports __typename -> none. Mutation deleteReport (existing and nonexistent id) -> content-encoding none under all accept headers.",
 "F93": "one unmarked on Query",
+"F931": "O-frontend-2 (second examination, same commit 4c9508f29; probe frontend-tests MetricsTab,OutsideTheTab alone, nothing else running): 9 files, 68 of 68 passed, 0 failed, 0 skipped. Including the on-tab and outside-the-tab could-not-load tests (process behaviour: each chart says it could not be loaded while the others still show; WIP, Throughput, Cycle Times outside the tab say so and ask again on a day change) and the late-answer tests (dims the older chart, never shows an answer of an earlier range, unit or choice as ready, on Throughput, WIP, Cycle Times and process behaviour, on and outside the tab). The earlier failing test MetricsTabCycleTimes 'asks each answer once' passed in 1106 ms, the first run had taken 5330 ms over the 5 s per-test limit.",
 "F94": "one unmarked on Unit",
 "F95": "one unmarked on a nested type",
 "F96": "an unmarked field only inside a fragment",

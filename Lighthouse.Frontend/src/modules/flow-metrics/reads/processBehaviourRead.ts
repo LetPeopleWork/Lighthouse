@@ -110,16 +110,21 @@ const readOf = (
 		failureMessage: `Error getting the process behaviour chart of ${metric}:`,
 	});
 
-const readsOfView = (view: ThroughputView) => ({
-	THROUGHPUT: readOf("THROUGHPUT", view),
-	ARRIVALS: readOf("ARRIVALS", view),
-	WORK_IN_PROGRESS: readOf("WORK_IN_PROGRESS", view),
-	TOTAL_WORK_ITEM_AGE: readOf("TOTAL_WORK_ITEM_AGE", view),
-	CYCLE_TIME: readOf("CYCLE_TIME", view),
-	FEATURE_SIZE: readOf("FEATURE_SIZE", view),
+/** One read for each metric a unit can be charted on. */
+export const readOfEachMetric = <V>(
+	readFor: (metric: ProcessBehaviourMetric) => MetricRead<V>,
+): Record<ProcessBehaviourMetric, MetricRead<V>> => ({
+	THROUGHPUT: readFor("THROUGHPUT"),
+	ARRIVALS: readFor("ARRIVALS"),
+	WORK_IN_PROGRESS: readFor("WORK_IN_PROGRESS"),
+	TOTAL_WORK_ITEM_AGE: readFor("TOTAL_WORK_ITEM_AGE"),
+	CYCLE_TIME: readFor("CYCLE_TIME"),
+	FEATURE_SIZE: readFor("FEATURE_SIZE"),
 });
 
-export const processBehaviourReads = readsOfView("UNFILTERED");
+export const processBehaviourReads = readOfEachMetric((metric) =>
+	readOf(metric, "UNFILTERED"),
+);
 
 /** Only what the forecast filter of the unit lets through, which changes the Throughput chart alone. */
 export const filteredThroughputBehaviourRead = readOf("THROUGHPUT", "FILTERED");

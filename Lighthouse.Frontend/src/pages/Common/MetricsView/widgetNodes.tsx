@@ -50,16 +50,12 @@ function buildInfoNodes(ctx: {
 export function buildWidgetNodes(ctx: {
 	entity: IFeatureOwner;
 	ownerType: "team" | "portfolio";
-	startDate: Date;
-	endDate: Date;
 	inProgressItems: IWorkItem[];
 	blockedItems: IWorkItem[];
 	blockedTerm: string;
 	/** How many Features the Team works on, those the reader may not open included. */
 	featuresWorkedOnTotal: number | undefined;
 	featureWip: number | undefined;
-	sizeTitle: string;
-	noneSizedText: string;
 	featuresTerm: string;
 	cycleTimeData: IWorkItem[];
 	namedCycleTimeDefinitions: INamedCycleTimeDefinition[];
@@ -71,13 +67,7 @@ export function buildWidgetNodes(ctx: {
 	estimationVsCycleTimeData: IEstimationVsCycleTimeResponse | null;
 	workItemLookup: Map<number, IWorkItem>;
 	metricsService: IMetricsService<IWorkItem | IFeature>;
-	throughputTerm: string;
-	workItemAgeTerm: string;
-	workInProgressTerm: string;
-	getTerm: (key: string) => string;
 	featureSizePercentilesInfo: IFeatureSizePercentilesInfo | null;
-	isPremium: boolean;
-	hasForecastFilter: boolean;
 	displayedCumulativeStateTime: ICumulativeStateTimeResponse | null;
 	cumulativeScopeDefinitionId: number | null;
 	onCumulativeScopeChange: (definitionId: number | null) => void;

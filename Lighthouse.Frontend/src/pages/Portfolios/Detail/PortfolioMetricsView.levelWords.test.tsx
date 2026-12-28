@@ -85,7 +85,21 @@ const theDigitalStrategy = () => {
 	return unit;
 };
 
-/** The Metrics tab of the Digital unit on the given level, opened on the given category; its metrics wait to be answered. */
+// What the server answers for the size process behaviour chart when no closed item in the range has a size.
+const noClosedItemWithASize = {
+	status: "INSUFFICIENT_DATA",
+	statusReason:
+		"No closed features with a non-zero size were found in the selected date range.",
+	xAxisKind: "DATE_TIME",
+	average: 0,
+	upperNaturalProcessLimit: 0,
+	lowerNaturalProcessLimit: 0,
+	baselineConfigured: false,
+	points: [],
+	items: [],
+};
+
+/** The Metrics tab of the Digital unit on the given level, opened on the given category; its other metrics wait to be answered. */
 const openTheMetricsTab = (
 	level: number,
 	category: "flow-overview" | "predictability",
@@ -104,7 +118,10 @@ const openTheMetricsTab = (
 	const blackoutPeriodService = createMockBlackoutPeriodService();
 	blackoutPeriodService.getAll = vi.fn().mockResolvedValue([]);
 	const held = createHeldMetricsService("portfolio");
-	flowMetricsComeFrom(held.service);
+	flowMetricsComeFrom({
+		...held.service,
+		getProcessBehaviour: async () => noClosedItemWithASize,
+	});
 
 	render(
 		<MemoryRouter>
@@ -131,19 +148,6 @@ const openTheMetricsTab = (
 		</MemoryRouter>,
 	);
 	return held;
-};
-
-// What the service answers for the size process behaviour chart when no closed item in the range has a size.
-const noClosedItemWithASize = {
-	status: "InsufficientData",
-	statusReason:
-		"No closed features with a non-zero size were found in the selected date range.",
-	xAxisKind: "DateTime",
-	average: 0,
-	upperNaturalProcessLimit: 0,
-	lowerNaturalProcessLimit: 0,
-	baselineConfigured: false,
-	dataPoints: [],
 };
 
 const cardAround = (title: HTMLElement): HTMLElement => {
@@ -192,9 +196,6 @@ describe("PortfolioMetricsView of a unit above the level right above the Teams",
 
 	it("titles its size process behaviour chart and tab with its own items, and says so when none has a size", async () => {
 		const held = openTheMetricsTab(STRATEGY_LEVEL, "predictability");
-		await act(async () =>
-			held.answer({ method: "getFeatureSizePbc" }, noClosedItemWithASize),
-		);
 		await answerEveryReadAsUsual(held);
 
 		expect(

@@ -93,6 +93,23 @@ describe("The charts over time", () => {
 		expect(chart.result.current.hasContentToDim).toBe(true);
 	});
 
+	it("never draw the record of a range the reader has left, however late it arrives", async () => {
+		const answers: ((days: typeof recorded) => void)[] = [];
+		flowMetricsComeFrom({
+			getPercentilesOverTime: () =>
+				new Promise((answer) => answers.push(answer)),
+		});
+		const chart = await openPercentiles();
+		await chart.choose({ selection: 30, range: february });
+		const ofFebruary = [{ ...recorded[0], recordedAt: "2026-02-02" }];
+
+		await actAndSettle(() => answers[1](ofFebruary));
+		await actAndSettle(() => answers[0](recorded));
+
+		expect(seriesOf(chart.result.current)).toEqual(ofFebruary);
+		expect(chart.result.current.status).toBe("ready");
+	});
+
 	it("say that a record could not be loaded", async () => {
 		vi.spyOn(console, "error").mockImplementation(() => {});
 		flowMetricsComeFrom({
@@ -167,5 +184,39 @@ describe("The charts over time", () => {
 		expect(getProcessBehaviorOverTime).not.toHaveBeenCalled();
 		expect(result.current.status).toBe("ready");
 		expect(seriesOf(result.current)).toEqual([]);
+	});
+});
+
+/** An answer nobody holds any more is dropped on the next turn of the timers. */
+const aTurnLater = async () => {
+	await new Promise<void>((turn) => {
+		setTimeout(turn, 0);
+	});
+	await actAndSettle(() => {});
+};
+
+describe("The records chosen on a chart over time", () => {
+	it("are asked for once each in a range, and only the shown one in the next range", async () => {
+		const getPercentilesOverTime = vi.fn(
+			async (..._asked: unknown[]) => recorded,
+		);
+		flowMetricsComeFrom({ getPercentilesOverTime });
+		const chart = await openPercentiles();
+		const choose = async (selection: PercentilesSelection) => {
+			await chart.choose({ selection, range: january });
+			await aTurnLater();
+		};
+		await choose(60);
+		await choose(30);
+		await choose(60);
+
+		expect(getPercentilesOverTime).toHaveBeenCalledTimes(2);
+
+		await chart.choose({ selection: 60, range: february });
+		await aTurnLater();
+
+		expect(getPercentilesOverTime.mock.calls.map((asked) => asked[1])).toEqual([
+			30, 60, 60,
+		]);
 	});
 });

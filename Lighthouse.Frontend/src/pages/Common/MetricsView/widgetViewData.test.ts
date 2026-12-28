@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { WorkItemsDialogContextId } from "../../../components/Common/WorkItemsDialog/workItemsDialogContexts";
 import type { IFeature } from "../../../models/Feature";
-import { RunChartData } from "../../../models/Metrics/RunChartData";
 import type { IWorkItem, StateCategory } from "../../../models/WorkItem";
 import { buildViewData } from "./widgetViewData";
 
@@ -49,13 +48,11 @@ describe("which lists carry the risk column", () => {
 	) =>
 		buildViewData({
 			title: "Work Items",
-			endDate: new Date("2026-10-01T12:00:00"),
 			ownerKind,
 			inProgressItems: [inFlightItem(1, "ZEN-1"), inFlightItem(2, "ZEN-2")],
 			blockedItems: [],
 			featuresInProgress: undefined,
 			cycleTimeData: [],
-			wipOverTimeData: null,
 			allFeaturesForSizeChart: [],
 			hiddenFeaturesForSizeChart: 0,
 			// A published target, because the risk column needs one to name. A team without one has
@@ -63,7 +60,6 @@ describe("which lists carry the risk column", () => {
 			//
 			// The range is passed separately from the percentile on purpose: a team can set a range
 			// without a probability, and the endpoint answers on the range alone.
-			serviceLevelExpectation: { percentile: 85, value: 10 },
 			sleRangeInDays: 10,
 			estimationVsCycleTimeData: null,
 			workItemLookup: new Map(),
@@ -248,7 +244,6 @@ describe("which lists carry the risk column", () => {
 			blockedItems: [aWorkItem(4)],
 			featuresInProgress: { items: [aWorkItem(6)], hiddenCount: 0 },
 			cycleTimeData: [aWorkItem(7)],
-			wipOverTimeData: new RunChartData({ 0: [aWorkItem(20)] }, 1, 1),
 		});
 
 		expect(idsOfEvery(built)).toEqual({

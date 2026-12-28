@@ -38,7 +38,7 @@ import {
 	isPlaced,
 } from "./dashboardFrame";
 import FeatureSizePercentilesWidget from "./FeatureSizePercentilesWidget";
-import { ItemSizeWord, useSizeWords } from "./ItemSizeWord";
+import { ItemSizeWord } from "./ItemSizeWord";
 import type { TrendPayload } from "./trendTypes";
 import {
 	useCategorySelection,
@@ -216,12 +216,8 @@ export const BaseMetricsView = <
 
 	const { getTerm } = useTerminology();
 	const sizedBy = useContext(ItemSizeWord);
-	const throughputTerm = getTerm(TERMINOLOGY_KEYS.THROUGHPUT);
-	const workItemAgeTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE);
 	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
 	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
-	const sizeWords = useSizeWords();
-	const workInProgressTerm = getTerm(TERMINOLOGY_KEYS.WORK_IN_PROGRESS);
 	const blockedTerm = getTerm(TERMINOLOGY_KEYS.BLOCKED);
 
 	const {
@@ -307,15 +303,11 @@ export const BaseMetricsView = <
 	const widgetNodes = buildWidgetNodes({
 		entity,
 		ownerType,
-		startDate,
-		endDate,
 		inProgressItems,
 		blockedItems,
 		blockedTerm,
 		featuresWorkedOnTotal,
 		featureWip,
-		sizeTitle: sizeWords.title,
-		noneSizedText: sizeWords.noneSized,
 		featuresTerm,
 		cycleTimeData,
 		namedCycleTimeDefinitions,
@@ -326,13 +318,7 @@ export const BaseMetricsView = <
 		estimationVsCycleTimeData,
 		workItemLookup,
 		metricsService,
-		throughputTerm,
-		workItemAgeTerm,
-		workInProgressTerm,
-		getTerm,
 		featureSizePercentilesInfo,
-		isPremium,
-		hasForecastFilter,
 		displayedCumulativeStateTime:
 			cumulativeStateTimeForScope ??
 			cumulativeStateTimeForSelection ??
@@ -398,16 +384,13 @@ export const BaseMetricsView = <
 
 	const widgetViewData = buildViewData({
 		title,
-		endDate,
 		ownerKind: ownerType,
 		inProgressItems,
 		blockedItems,
 		featuresInProgress,
 		cycleTimeData,
-		wipOverTimeData,
 		allFeaturesForSizeChart,
 		hiddenFeaturesForSizeChart: hiddenFeaturesInSizeChart,
-		serviceLevelExpectation,
 		sleRangeInDays: chartUnit.sleRangeInDays,
 		estimationVsCycleTimeData,
 		workItemLookup,
