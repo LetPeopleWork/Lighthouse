@@ -19,22 +19,10 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
     [Category("epic-6350-bulk-reports")]
     public class BulkReportOwnerDeletedMidRunOnPostgresTests : BulkReportsAcceptanceTest
     {
-        private SharedPostgresContainer? postgres;
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         [SetUp]
         public async Task MoveTheInstanceToPostgres()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-            var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
 
             Client.Dispose();
             Factory = Factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>

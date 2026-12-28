@@ -50,8 +50,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private CapturedMaterialisations materialised = null!;
 
-        private SharedPostgresContainer? postgres;
-
         protected override void ConfigureAdditionalServices(IServiceCollection services)
         {
             base.ConfigureAdditionalServices(services);
@@ -60,20 +58,10 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             CapturedMaterialisations.CountInto(services, materialised);
         }
 
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         [SetUp]
         public async Task MoveTheInstanceToPostgres()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-            var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
 
             Factory = Factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
             {

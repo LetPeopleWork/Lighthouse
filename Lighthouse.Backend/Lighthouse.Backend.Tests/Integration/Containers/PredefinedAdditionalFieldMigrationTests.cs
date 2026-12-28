@@ -46,9 +46,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Migration_OnPostgres_PersistsColumnAndDefaultsToFalse()
         {
-            await using var postgres = await PostgresContainerFixture.StartFreshAsync();
-
-            await using var provider = BuildPostgresProvider(postgres.GetConnectionString());
+            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewEmptyDatabaseAsync());
             await MigrateAsync(provider);
             await AssertIsPredefinedDefaultsToFalseAsync(provider);
         }

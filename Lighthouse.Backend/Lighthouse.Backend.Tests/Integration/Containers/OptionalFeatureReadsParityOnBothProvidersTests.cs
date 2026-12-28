@@ -42,21 +42,10 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private static readonly string NothingFound = "nothing";
 
-        private SharedPostgresContainer? postgres;
-
         public enum Database
         {
             Sqlite,
             Postgres,
-        }
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
         }
 
         [Test]
@@ -134,8 +123,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             }
             else
             {
-                postgres ??= await SharedPostgresContainer.StartAsync();
-                var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+                var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
                 provider = BuildProvider(statements, options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
             }
 

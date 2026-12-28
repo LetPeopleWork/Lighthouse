@@ -46,8 +46,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Handshake_ManySimultaneousPollsOfOneNonce_ExactlyOneReceivesTheGrant()
         {
-            await using var postgres = await PostgresContainerFixture.StartFreshAsync();
-            using var factory = new PostgresEmbedFactory(postgres.GetConnectionString());
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
+            using var factory = new PostgresEmbedFactory(connectionString);
 
             MigrateAndSeedOwner(factory);
             var nonce = await RecordHandshakeGrantAsync(factory);
@@ -85,8 +85,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Enter_ManySimultaneousRedemptionsOfOneViewerToken_ExactlyOneEstablishesASession()
         {
-            await using var postgres = await PostgresContainerFixture.StartFreshAsync();
-            using var factory = new PostgresEmbedFactory(postgres.GetConnectionString());
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
+            using var factory = new PostgresEmbedFactory(connectionString);
 
             MigrateAndSeedOwner(factory);
             var nonce = await RecordHandshakeGrantAsync(factory);

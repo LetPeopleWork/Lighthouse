@@ -70,18 +70,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private static StateMapping Review() => new() { Name = "Review", States = ["Code Review", "Testing"] };
 
-        // Started by the first Postgres case, so a run of the SQLite cases alone needs no Docker.
-        private SharedPostgresContainer? postgres;
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         [Test]
         public async Task EveryStoredShape_IsRewrittenOnceAndLeftAloneTheSecondTime(
             [Values] Provider provider,
@@ -182,8 +170,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 return;
             }
 
-            postgres ??= await SharedPostgresContainer.StartAsync();
-            var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
             await using var postgresServices = BuildProvider(options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
             await MigrateToTheLatestSchema(postgresServices);
             await body(postgresServices);

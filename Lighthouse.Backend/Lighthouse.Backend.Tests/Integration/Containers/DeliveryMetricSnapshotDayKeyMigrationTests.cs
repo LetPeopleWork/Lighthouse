@@ -51,18 +51,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             new DateTime(2026, 5, 25, 18, 0, 0, DateTimeKind.Utc),
         ];
 
-        // Started by the first Postgres case, so a run of the SQLite cases alone needs no Docker.
-        private SharedPostgresContainer? postgres;
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         /// <summary>
         /// CHARACTERIZATION test. This behaviour already worked at HEAD via the range scan; it is
         /// pinned here so the move to a DateOnly key cannot break it, NOT as evidence for the step.
@@ -505,8 +493,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private async Task WithPostgresAsync(Func<ServiceProvider, Task> assertion)
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-            await using var provider = BuildPostgresProvider(postgres.ConnectionStringToANewDatabase());
+            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewEmptyDatabaseAsync());
             await assertion(provider);
         }
 

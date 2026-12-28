@@ -51,24 +51,12 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private static readonly int[] ThePercentilesShown = [50, 70, 85, 95];
 
-        private SharedPostgresContainer? postgres;
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         [Test]
         public async Task A_round_on_the_forecast_threads_stores_on_Postgres_what_the_same_round_stores_on_Sqlite_off_them()
         {
             var onSqlite = await WhatTheRoundStoresOnSqlite();
 
-            postgres ??= await SharedPostgresContainer.StartAsync();
-            var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
             await using var onPostgresDatabase = BuildProvider(options =>
                 options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance, NewItemsTakeTheirHolder.Instance));
 

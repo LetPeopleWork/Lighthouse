@@ -36,18 +36,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         private const string PreviousMigrationIdSqlite = "20260711064246_AddIsPredefinedToAdditionalFieldDefinition";
         private const string PreviousMigrationIdPostgres = "20260711064256_AddIsPredefinedToAdditionalFieldDefinition";
 
-        // Started by the first Postgres case, so a run of the SQLite cases alone needs no Docker.
-        private SharedPostgresContainer? postgres;
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         [Test]
         public async Task Migration_OnSqlite_PersistsBlockedRuleSetJsonColumn()
         {
@@ -70,9 +58,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Migration_OnPostgres_PersistsBlockedRuleSetJsonColumn()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-
-            await using var provider = BuildPostgresProvider(postgres.ConnectionStringToANewDatabase());
+            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewEmptyDatabaseAsync());
             await MigrateAsync(provider);
             await AssertColumnPersistsAsync(provider);
         }
@@ -98,9 +84,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Migration_OnPostgres_BackfillsLegacyBlockedConfiguration_AndIsIdempotent()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-
-            await using var provider = BuildPostgresProvider(postgres.ConnectionStringToANewDatabase());
+            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewEmptyDatabaseAsync());
             await AssertBackfillIsAppliedAndIdempotentAsync(provider, PreviousMigrationIdPostgres);
         }
 

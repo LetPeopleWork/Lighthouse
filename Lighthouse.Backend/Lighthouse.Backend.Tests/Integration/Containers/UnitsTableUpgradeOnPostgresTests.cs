@@ -13,19 +13,11 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
     {
         private static string TheLastMigrationOfThePreviousRelease => "20261212062110_AddLevelIdToUnitRows";
 
-        private SharedPostgresContainer postgres = null!;
-
         private UnitsUpgradeScenario scenario = null!;
 
-        [OneTimeSetUp]
-        public async Task StartPostgres() => postgres = await SharedPostgresContainer.StartAsync();
-
-        [OneTimeTearDown]
-        public async Task StopPostgres() => await postgres.DisposeAsync();
-
         [SetUp]
-        public void GiveTheScenarioItsOwnDatabase()
-            => scenario = UnitsUpgradeScenario.OnPostgres(postgres.ConnectionStringToANewDatabase(), TheLastMigrationOfThePreviousRelease);
+        public async Task GiveTheScenarioItsOwnDatabase()
+            => scenario = UnitsUpgradeScenario.OnPostgres(await SharedPostgresContainer.NewEmptyDatabaseAsync(), TheLastMigrationOfThePreviousRelease);
 
         [TearDown]
         public async Task ReleaseTheScenario() => await scenario.DisposeAsync();

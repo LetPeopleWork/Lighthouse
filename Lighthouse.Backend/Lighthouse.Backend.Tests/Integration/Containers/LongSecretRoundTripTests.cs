@@ -55,9 +55,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task LongCredentials_OnPostgres_ReadBackUnchanged()
         {
-            await using var postgres = await PostgresContainerFixture.StartFreshAsync();
-
-            await using var provider = BuildPostgresProvider(postgres.GetConnectionString());
+            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewEmptyDatabaseAsync());
             await MigrateAsync(provider);
             await AssertLongCredentialsRoundTripAsync(provider);
         }

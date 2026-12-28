@@ -66,9 +66,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task CompareAndSwap_OnPostgres_MovesWhatItObserved_AndDeclinesWhatSomebodyElseRewrote()
         {
-            await using var postgres = await PostgresContainerFixture.StartFreshAsync();
-
-            await using var provider = BuildPostgresProvider(postgres.GetConnectionString());
+            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewEmptyDatabaseAsync());
             await MigrateAsync(provider);
             await AssertCompareAndSwapAsync(provider);
         }

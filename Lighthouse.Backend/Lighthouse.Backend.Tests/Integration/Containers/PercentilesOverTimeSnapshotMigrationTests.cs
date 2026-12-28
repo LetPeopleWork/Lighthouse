@@ -19,18 +19,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
     [Category("epic-5427-percentiles-over-time")]
     public class PercentilesOverTimeSnapshotMigrationTests : IntegrationFixture
     {
-        // Started by the first Postgres case, so a run of the SQLite cases alone needs no Docker.
-        private SharedPostgresContainer? postgres;
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         [Test]
         public async Task Migration_OnSqlite_PersistsPercentilesOverTimeSnapshotTable()
         {
@@ -53,9 +41,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Migration_OnPostgres_PersistsPercentilesOverTimeSnapshotTable()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-
-            await using var provider = BuildPostgresProvider(postgres.ConnectionStringToANewDatabase());
+            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewEmptyDatabaseAsync());
             await MigrateAsync(provider);
             await AssertTableRoundTripsAsync(provider);
         }
@@ -63,9 +49,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Migration_OnPostgres_PreservesExistingTables()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-
-            await using var provider = BuildPostgresProvider(postgres.ConnectionStringToANewDatabase());
+            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewEmptyDatabaseAsync());
             await MigrateAsync(provider);
 
             using var scope = provider.CreateScope();

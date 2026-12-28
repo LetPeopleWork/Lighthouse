@@ -19,7 +19,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
     {
         private const string AConcurrencyToken = "concurrencyToken";
 
-        private SharedPostgresContainer? postgres;
         private WebApplicationFactory<Program>? hostOnSqlite;
         private WebApplicationFactory<Program>? hostOnPostgres;
 
@@ -28,8 +27,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [OneTimeSetUp]
         public async Task BuildTheHostOnPostgres()
         {
-            postgres = await SharedPostgresContainer.StartAsync();
-            var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
 
             hostOnSqlite = Factory;
             hostOnPostgres = Factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
@@ -45,15 +43,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         }
 
         [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            hostOnPostgres?.Dispose();
-
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
+        public void DisposeTheHostOnPostgres() => hostOnPostgres?.Dispose();
 
         [SetUp]
         public async Task MoveTheInstanceToPostgres()

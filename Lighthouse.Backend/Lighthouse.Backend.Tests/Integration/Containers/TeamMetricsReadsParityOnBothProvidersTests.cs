@@ -26,17 +26,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         private static readonly StateCategories?[] EveryFeatureFilter =
             [null, StateCategories.Unknown, StateCategories.ToDo, StateCategories.Doing, StateCategories.Done];
 
-        private SharedPostgresContainer? postgres;
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         [Test]
         public async Task Every_named_Team_read_gives_what_its_predicate_gives_on_Sqlite()
         {
@@ -62,8 +51,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Every_named_Team_read_gives_what_its_predicate_gives_on_Postgres()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-            var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
             await using var provider = BuildProvider(options =>
                 options.UseNpgsql(connectionString, npgsql => npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery).MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
 

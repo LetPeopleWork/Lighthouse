@@ -48,8 +48,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
     [TestFixture]
     public class UnitsOnLevelsDeletedTogetherTest : IntegrationFixture
     {
-        private SharedPostgresContainer postgres = null!;
-
         private ServiceProvider services = null!;
 
         private QueueThatRunsAtOnce queue = null!;
@@ -59,8 +57,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
         [OneTimeSetUp]
         public async Task MigrateOnePostgresDatabase()
         {
-            postgres = await SharedPostgresContainer.StartAsync();
-            var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
             queue = new QueueThatRunsAtOnce();
 
             var collection = new ServiceCollection();
@@ -82,11 +79,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
         }
 
         [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            await services.DisposeAsync();
-            await postgres.DisposeAsync();
-        }
+        public async Task DisposeTheServices() => await services.DisposeAsync();
 
         [Test]
         public async Task A_Team_and_a_Portfolio_sharing_one_key_deleted_at_the_same_time_leave_the_key_deleted()

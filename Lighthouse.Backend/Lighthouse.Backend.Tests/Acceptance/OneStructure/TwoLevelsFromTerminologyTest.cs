@@ -44,18 +44,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
 
         private static readonly string[] TheEightWords = ["team", "teams", "portfolio", "portfolios", "workItem", "workItems", "feature", "features"];
 
-        // Started by the first Postgres case, so the SQLite cases alone need no Docker.
-        private SharedPostgresContainer? postgres;
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         [Test]
         public async Task The_upgrade_gives_two_levels_named_in_the_organisations_own_words([Values] Database database)
         {
@@ -312,8 +300,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
                     () => File.Delete(file));
             }
 
-            postgres ??= await SharedPostgresContainer.StartAsync();
-            var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
             return await Installation.Migrated(database,
                 options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")),
                 () => { });

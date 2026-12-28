@@ -32,18 +32,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private static readonly bool[] NoTeamAdjustsItself = [false, false, false];
 
-        // Started by the first Postgres case, so a run of the SQLite case alone needs no Docker.
-        private SharedPostgresContainer? postgres;
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         [Test]
         public async Task On_Sqlite_the_upgrade_makes_every_Feature_WIP_at_least_1_and_switches_the_auto_adjust_off()
         {
@@ -70,9 +58,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task On_Postgres_the_upgrade_makes_every_Feature_WIP_at_least_1_and_switches_the_auto_adjust_off()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-
-            await using var provider = BuildPostgresProvider(postgres.ConnectionStringToANewDatabase());
+            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewEmptyDatabaseAsync());
 
             await GivenThePreviousReleaseStoredTheTeams(provider, PostgresMigrationsBeforeTheUpgrade);
 

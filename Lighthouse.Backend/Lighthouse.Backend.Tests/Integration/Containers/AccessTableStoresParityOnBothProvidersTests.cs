@@ -47,8 +47,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private readonly Dictionary<Database, Instance> instances = [];
 
-        private SharedPostgresContainer? postgres;
-
         public enum Database
         {
             Sqlite,
@@ -61,11 +59,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             foreach (var instance in instances.Values)
             {
                 await instance.DisposeAsync();
-            }
-
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
             }
         }
 
@@ -178,8 +171,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             }
             else
             {
-                postgres ??= await SharedPostgresContainer.StartAsync();
-                var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+                var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
                 provider = BuildProvider(refusal, options => options.UseNpgsql(connectionString, npgsql =>
                 {
                     npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres");

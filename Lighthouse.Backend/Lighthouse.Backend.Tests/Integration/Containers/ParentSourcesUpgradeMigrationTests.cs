@@ -29,17 +29,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private const string PreviousMigrationIdPostgres = "20261023085311_AddForecastInputFingerprintAndRefreshLogSkipped";
 
-        private SharedPostgresContainer? postgres;
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         [Test]
         public async Task On_SQLite_the_upgrade_lists_each_override_with_the_own_parent_and_going_down_keeps_the_old_columns()
         {
@@ -61,9 +50,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task On_Postgres_the_upgrade_lists_each_override_with_the_own_parent_and_going_down_keeps_the_old_columns()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-
-            await using var provider = BuildPostgresProvider(postgres.ConnectionStringToANewDatabase());
+            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewEmptyDatabaseAsync());
             await TheUpgradeListsEveryOverrideAndGoingDownKeepsTheOldColumns(provider, PreviousMigrationIdPostgres);
         }
 

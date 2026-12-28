@@ -28,18 +28,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private static readonly bool[] OnlyOn = [true];
 
-        // Started by the first Postgres case, so a run of the SQLite cases alone needs no Docker.
-        private SharedPostgresContainer? postgres;
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         [Test]
         public async Task L11_of_two_saves_on_the_same_token_one_is_kept_and_the_other_is_a_conflict([Values] Provider provider)
         {
@@ -118,8 +106,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 return;
             }
 
-            postgres ??= await SharedPostgresContainer.StartAsync();
-            var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
             await using var postgresServices = ThePortOn(options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
             await MigratedWithThePeople(postgresServices);
             await body(postgresServices);
