@@ -57,7 +57,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.Dependencies.Slice02DependencyDetailTest",
             "Lighthouse.Backend.Tests.API.Integration.Dependencies.Slice03ConnectorParityScenarios",
             "Lighthouse.Backend.Tests.API.Integration.Dependencies.Slice04DependencySettingsTest",
-            "Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting.Slice00OneForecastPerBatchScenarios",
             "Lighthouse.Backend.Tests.API.Integration.EncryptionControllerTests",
             "Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures.Slice01ForecastRoundsRunOnTheirOwnThreadsScenarios",
             "Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures.Slice01WalkingSkeletonScenarios",

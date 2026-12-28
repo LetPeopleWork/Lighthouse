@@ -1,11 +1,11 @@
 using System.Collections.Concurrent;
-using System.Diagnostics;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.WriteBack;
 using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Modules.Forecasting.Application;
+using Lighthouse.Backend.Modules.Forecasting.Application.Policies;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
@@ -47,7 +47,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
     /// The scheduled refreshes of one installation, run by the product's update queue with no web host, so that what
     /// one refresh round collects reaches the tracker the way it does in the product. The tracker, the licence and
     /// the three services that read from the tracker or draw a forecast are doubles, so every recorded call of the
-    /// tracker is a write-back.
+    /// tracker is a write-back. The two that read answer only once everything a round asks for is in the queue, so units
+    /// refreshed together overlap every time.
     /// </summary>
     internal sealed class RefreshesThatWriteBack : IDisposable
     {
@@ -57,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
 
         public const string StaleSize = "1";
 
-        private const string StaleForecast = "1999-01-01";
+        public const string StaleForecast = "1999-01-01";
 
         private static readonly TimeSpan TheLongestARefreshTakes = TimeSpan.FromSeconds(30);
 
@@ -65,15 +66,26 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
 
         private readonly Mock<IWorkTrackingConnector> connector = new();
 
+        private readonly Mock<IUpperUnitRefresh> upperUnitRefresh = new();
+
+        private readonly Mock<ILeafUnitRefresh> leafUnitRefresh = new();
+
         private readonly ServicePortHarness harness;
 
         private Exception? writeFailure;
+
+        private TaskCompletionSource everythingIsAskedFor = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        private int turnsWaitedFor;
 
         public RefreshesThatWriteBack()
         {
             connector.As<IWriteBackTarget>()
                 .Setup(target => target.WriteFieldsToWorkItems(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<IReadOnlyList<WriteBackFieldUpdate>>()))
                 .Returns((WorkTrackingSystemConnection _, IReadOnlyList<WriteBackFieldUpdate> updates) => Answer(updates));
+
+            upperUnitRefresh.Setup(refresh => refresh.UpdateFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>())).Returns(NothingNewOnceEverythingIsAskedFor);
+            leafUnitRefresh.Setup(refresh => refresh.UpdateWorkItemsForTeam(It.IsAny<TeamOnItsConnection>())).Returns(NothingNewOnceEverythingIsAskedFor);
 
             harness = new ServicePortHarness(Register);
 
@@ -89,11 +101,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
 
         public CapturedLogMessages Logs { get; } = new();
 
+        /// <summary>Every new delivery date that was announced; nothing stores how often that happened.</summary>
+        public CapturedDomainEvents Announcements { get; } = new();
+
         public NotificationSuppression Suppression { get; set; } = NotificationSuppression.Suppressed;
 
         public string? RefusedField { get; set; }
 
         public void TheTrackerIsUnreachable() => writeFailure = new HttpRequestException("The tracker is unreachable");
+
+        public void TheTrackerIsReachableAgain() => writeFailure = null;
 
         public UpperUnitThatWritesBack AnUpperUnitWhoseSizeAndForecastAreWrittenBack(WorkTrackingSystems system = WorkTrackingSystems.Jira)
         {
@@ -121,11 +138,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
             return new LeafUnitThatWritesBack(ALeafUnit(connectionId), age.Id);
         }
 
-        public void AnItemWhoseStoredSizeAndForecastAreBothOutOfDate(UpperUnitThatWritesBack unit, string referenceId, int size)
+        public void AnItemWhoseStoredSizeAndForecastAreBothOutOfDate(UpperUnitThatWritesBack unit, string referenceId, int size, int furtherLeafUnits = 0)
         {
             using var scope = harness.NewScope();
             var services = scope.ServiceProvider;
-            var feature = new Feature(services.GetRequiredService<IRepository<Team>>().GetById(unit.LeafUnitId)!, size)
+            var leafUnits = services.GetRequiredService<IRepository<Team>>();
+            var firstLeafUnit = leafUnits.GetById(unit.LeafUnitId)!;
+            var feature = new Feature(firstLeafUnit, size)
             {
                 Name = $"Feature {referenceId}",
                 ReferenceId = referenceId,
@@ -135,6 +154,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
                 Order = "1",
             };
             feature.UpperUnits.Add(services.GetRequiredService<IRepository<Portfolio>>().GetById(unit.Id)!);
+            for (var further = 0; further < furtherLeafUnits; further++)
+            {
+                var leafUnit = leafUnits.GetById(ALeafUnit(firstLeafUnit.WorkTrackingSystemConnectionId))!;
+                feature.FeatureWork.Add(new FeatureWork(leafUnit, size, size, feature));
+            }
+
             feature.AdditionalFieldValues[unit.SizeFieldId] = StaleSize;
             feature.AdditionalFieldValues[unit.ForecastFieldId] = StaleForecast;
 
@@ -199,6 +224,20 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
 
         public Task TheScheduledRefreshRuns(LeafUnitThatWritesBack unit)
             => Run(services => services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(unit.Id)));
+
+        /// <summary>What the two background loops do: every leaf unit is asked for, then every upper unit.</summary>
+        public Task TheScheduledRefreshOfEveryUnitRuns()
+            => Run(services =>
+            {
+                var units = services.GetRequiredService<IUnitReader>();
+                Refresh(services, [.. units.AllTeams().Select(unit => UnitId.ForTeam(unit.Id)), .. units.AllPortfolios().Select(unit => UnitId.ForPortfolio(unit.Id))]);
+            });
+
+        public Task TheScheduledRefreshRunsTogetherWithTheOneOfItsLeafUnit(UpperUnitThatWritesBack unit)
+            => Run(services => Refresh(services, [UnitId.ForPortfolio(unit.Id), UnitId.ForTeam(unit.LeafUnitId)]));
+
+        public int TimesTheForecastWasDrawnFor(UpperUnitThatWritesBack unit)
+            => forecasting.Invocations.Count(call => call.Arguments is [Portfolio drawn, ..] && drawn.Id == unit.Id);
 
         public string? TheStoredValueOf(string referenceId, int fieldId)
         {
@@ -296,22 +335,57 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
             return unit;
         }
 
+        private static void Refresh(IServiceProvider services, IReadOnlyList<UnitId> units)
+        {
+            foreach (var unit in units)
+            {
+                services.GetRequiredService<IUnitRefresh>().TriggerUpdate(unit);
+            }
+        }
+
+        private async Task<SyncOutcome> NothingNewOnceEverythingIsAskedFor()
+        {
+            await everythingIsAskedFor.Task;
+
+            return SyncOutcome.None;
+        }
+
         private async Task Run(Action<IServiceProvider> trigger)
         {
             using var scope = harness.NewScope();
-            var statuses = scope.ServiceProvider.GetRequiredService<IUpdateStatusStore>();
 
+            everythingIsAskedFor = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             trigger(scope.ServiceProvider);
+            everythingIsAskedFor.SetResult();
 
-            var waited = Stopwatch.StartNew();
-            while (statuses.HasActiveWork())
+            using var tooLong = new CancellationTokenSource(TheLongestARefreshTakes);
+            try
             {
-                if (waited.Elapsed > TheLongestARefreshTakes)
-                {
-                    Assert.Fail("The update queue did not go idle, so the refresh never completed.");
-                }
+                await TheQueueOwesNothingMore(scope.ServiceProvider, tooLong.Token);
+            }
+            catch (OperationCanceledException) when (tooLong.IsCancellationRequested)
+            {
+                Assert.Fail("The update queue did not go idle, so the refresh never completed.");
+            }
+        }
 
-                await Task.Delay(5);
+        /// <summary>
+        /// A forecast that waits for a leaf unit is held outside the queue, and between leaving the hold and joining the
+        /// queue it is in neither. The queue runs one thing at a time, so a turn of our own only comes once the work
+        /// before it has let go of what it held; the second quiet turn lets a write that work left behind go out as well.
+        /// </summary>
+        private async Task TheQueueOwesNothingMore(IServiceProvider services, CancellationToken tooLong)
+        {
+            var queue = services.GetRequiredService<IUpdateQueueService>();
+            var statuses = services.GetRequiredService<IUpdateStatusStore>();
+            var forecastsThatMayBeHeld = services.GetRequiredService<IUnitReader>().AllPortfolios().Select(unit => new UpdateKey(UpdateType.Forecasts, unit.Id)).ToList();
+            var quietTurns = 0;
+
+            while (quietTurns < 2)
+            {
+                tooLong.ThrowIfCancellationRequested();
+                await queue.EnqueueAndAwaitAsync(UpdateType.Forecasts, int.MaxValue - turnsWaitedFor++, _ => Task.CompletedTask, tooLong);
+                quietTurns = statuses.HasActiveWork() || forecastsThatMayBeHeld.Exists(queue.IsHeld) ? 0 : quietTurns + 1;
             }
         }
 
@@ -346,8 +420,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
             services.AddScoped(_ => Mock.Of<IConnectionHealthCheck>());
 
             services.AddScoped(_ => forecasting.Object);
-            services.AddScoped(_ => Mock.Of<IUpperUnitRefresh>(refresh => refresh.UpdateFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>()) == Task.FromResult(SyncOutcome.None)));
-            services.AddScoped(_ => Mock.Of<ITeamDataService>(sync => sync.UpdateTeamData(It.IsAny<TeamOnItsConnection>()) == Task.FromResult(SyncOutcome.None)));
+            services.AddScoped(_ => upperUnitRefresh.Object);
+            services.AddScoped(_ => leafUnitRefresh.Object);
+            services.AddScoped<IDomainEventHandler<TeamDataRefreshed>, TeamDataRefreshedForecastTriggerHandler>();
+            services.AddScoped<IDomainEventHandler<PortfolioForecastsUpdated>>(_ => new CapturingDomainEventHandler<PortfolioForecastsUpdated>(Announcements));
             services.AddScoped(_ => Mock.Of<IWorkTrackingConnectorFactory>(factory => factory.GetWorkTrackingConnector(It.IsAny<WorkTrackingSystems>()) == connector.Object));
 
             services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();

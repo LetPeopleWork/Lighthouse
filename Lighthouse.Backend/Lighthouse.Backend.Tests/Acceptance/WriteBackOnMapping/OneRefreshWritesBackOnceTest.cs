@@ -115,6 +115,44 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
                 $"A forecast that genuinely moved must still be written. Writes: {refreshes.DescribeWrites()}");
         }
 
+        [Test]
+        public async Task Two_refreshes_in_a_row_reach_the_tracker_once_each_and_the_second_carries_only_what_moved()
+        {
+            var unit = AnUpperUnitWithAnOutOfDateItem(Item);
+            await refreshes.TheScheduledRefreshRuns(unit);
+            ThenTheTrackerWasWrittenOnceWithBothValuesOf(Item);
+
+            refreshes.TheForecastRunCompletesIn(11);
+            await refreshes.TheScheduledRefreshRuns(unit);
+
+            ThenTheTrackerWasWrittenTo(times: 2);
+            ThenTheLastWriteCarriedExactly((Item, RefreshesThatWriteBack.ForecastFieldReference, TheDateDaysFromToday(11)));
+        }
+
+        [Test]
+        public async Task A_write_that_did_not_arrive_changes_no_stored_value_and_the_next_refresh_sends_all_of_it()
+        {
+            var unit = AnUpperUnitWithAnOutOfDateItem(Item);
+            refreshes.TheTrackerIsUnreachable();
+
+            await refreshes.TheScheduledRefreshRuns(unit);
+
+            ThenTheTrackerWasWrittenTo(times: 1);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(refreshes.TheStoredValueOf(Item, unit.SizeFieldId), Is.EqualTo(RefreshesThatWriteBack.StaleSize),
+                    "A write the tracker never accepted must leave the local copy exactly as it was.");
+                Assert.That(refreshes.TheStoredValueOf(Item, unit.ForecastFieldId), Is.EqualTo(RefreshesThatWriteBack.StaleForecast),
+                    "A write the tracker never accepted must leave the local copy exactly as it was.");
+            }
+
+            refreshes.TheTrackerIsReachableAgain();
+            await refreshes.TheScheduledRefreshRuns(unit);
+
+            ThenTheTrackerWasWrittenTo(times: 2);
+            ThenTheLastWriteCarriedExactly(BothValuesOf(Item));
+        }
+
         private static string TheDateDaysFromToday(int days)
             => TestToday.FrozenNow.UtcDateTime.Date.AddDays(days).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
@@ -134,10 +172,20 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
         private void ThenTheTrackerWasWrittenOnceWithBothValuesOf(string referenceId)
         {
             ThenTheTrackerWasWrittenTo(times: 1);
-            Assert.That(
-                refreshes.Writes.Single().Where(update => update.WorkItemId == referenceId).Select(update => update.TargetFieldReference),
-                Is.EquivalentTo(new[] { RefreshesThatWriteBack.FieldReference, RefreshesThatWriteBack.ForecastFieldReference }),
-                "One flush must carry what both passes worked out.");
+            ThenTheLastWriteCarriedExactly(BothValuesOf(referenceId));
         }
+
+        private void ThenTheLastWriteCarriedExactly(params (string Item, string Field, string Value)[] expected)
+            => Assert.That(
+                refreshes.Writes[^1].Select(update => (update.WorkItemId, update.TargetFieldReference, update.Value)),
+                Is.EquivalentTo(expected),
+                $"One flush must carry what both passes worked out and nothing else. Writes: {refreshes.DescribeWrites()}");
+
+        private static (string Item, string Field, string Value)[] BothValuesOf(string referenceId)
+            =>
+            [
+                (referenceId, RefreshesThatWriteBack.FieldReference, "5"),
+                (referenceId, RefreshesThatWriteBack.ForecastFieldReference, TheDateDaysFromToday(10)),
+            ];
     }
 }
