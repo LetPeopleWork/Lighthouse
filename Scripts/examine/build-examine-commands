@@ -1155,6 +1155,28 @@ EOF
 sed 's/@NAME@/forecast-triggers-show/g' "$pieces/probe-runner.sh" >> "$out/forecast-triggers-show"
 chmod +x "$out/forecast-triggers-show"
 
+# The new-installation freshness probe is committed next to this script; the copy in bin names this checkout's backend.
+sed "s|@BACKEND@|$repo/Lighthouse.Backend|" "$repo/Scripts/examine/new-installation-freshness-show.cs" > "$out/new-installation-freshness-show.cs"
+cat > "$out/new-installation-freshness-show" <<EOF
+#!/usr/bin/env bash
+# Shows, through the public API, the data freshness a new installation holds, once on a new SQLite database and once
+# on a new database of a throwaway Postgres server. For each database it starts this checkout's backend in-process
+# and prints what GET DataFreshness answers: (1) for the new installation, (2) after a level is added on top, and
+# (3) after 90 minutes are saved on one level and 300 on another and the backend is started again.
+# Prints one line per observation and a last VERDICT line; exit 0 and "OBSERVED" only when on both databases every
+# level of the new installation and the added level hold 240, and the restart keeps the 90 and the 300.
+# Needs Docker for the Postgres server. Adding a level is premium, so it needs the premium licence file the backend
+# tests use.
+# Usage: new-installation-freshness-show   (takes about 1 to 3 minutes)
+set -uo pipefail
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+repo="$repo"
+driver="$out/new-installation-freshness-show.cs"
+EOF
+sed 's/@NAME@/new-installation-freshness-show/g' "$pieces/probe-runner.sh" >> "$out/new-installation-freshness-show"
+chmod +x "$out/new-installation-freshness-show"
+
 # The upgrade probe is committed next to this script; the copy in bin names this checkout's backend.
 sed "s|@BACKEND@|$repo/Lighthouse.Backend|" "$repo/Scripts/examine/level-defaults-upgrade-show.cs" > "$out/level-defaults-upgrade-show.cs"
 cat > "$out/level-defaults-upgrade-show" <<EOF

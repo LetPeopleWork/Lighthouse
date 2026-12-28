@@ -25,6 +25,11 @@
       "path": "Scripts/examine/bin/forecast-triggers-show"
     },
     {
+      "name": "new-installation-freshness-show",
+      "path": "Scripts/examine/bin/new-installation-freshness-show",
+      "timeout": 1800
+    },
+    {
       "name": "level-defaults-upgrade-show",
       "path": "Scripts/examine/bin/level-defaults-upgrade-show"
     },
