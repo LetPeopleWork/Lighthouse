@@ -115,7 +115,6 @@ describe("which widgets are behind the selected window", () => {
 		(widgetKey) => {
 			const everythingAnswered = allAnswered([
 				"throughput",
-				"arrivals",
 				"inProgressItems",
 				"cycleTimeData",
 			]);
@@ -141,12 +140,6 @@ describe("which widgets are behind the selected window", () => {
 		["wipOverview", "sleRisk"],
 		["sleRisk", "inProgressItems"],
 		["sleRisk", "sleRisk"],
-		["totalWorkItemAgeOverTime", "pbcCore"],
-		["loadBalanceMatrix", "inProgressItems"],
-		["loadBalanceMatrix", "totalWorkItemAge"],
-		["arrivalsPbc", "arrivals"],
-		["wipPbc", "pbcCore"],
-		["totalWorkItemAgePbc", "pbcCore"],
 		["workDistribution", "cycleTimeData"],
 		["workDistribution", "inProgressItems"],
 	])("%s is loading while its %s has not answered", (widgetKey, fetchKey) => {

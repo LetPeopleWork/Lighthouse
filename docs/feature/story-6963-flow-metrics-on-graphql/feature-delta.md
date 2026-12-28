@@ -378,6 +378,10 @@ behaviour-free first commits of A2. The design of A2 is corrected before its tes
 | X15 | A named Cycle Time of an item also carries its end date | The scatterplot places the dot by it |
 | X16 | The scatterplot and the percentile tiles keep their drawing component in `components/Common/Charts`, as the aging chart did in A2 | Moving them brings nothing |
 | X17 | A value beside a tile's own number (a trend, the list behind the share within the SLE) stays away until it belongs to the current range | P7: an answer of an earlier range never appears under the current one. The list behind the share within the SLE did show the older items before this Story; that was a mistake, not a look to keep. Confirmed by the maintainer on 2026-12-28 |
+| X18 | `ProcessBehaviourReader` may name every process behaviour metric, beside the writer of the recorded days | The rule keeps recorded and rebuilt days on the same metrics. The reader picks the calculation for one asked metric and records nothing |
+| X19 | The history of the limits answers nothing (null) for the size of the items on a leaf unit, where REST answers an empty list | The decision that a metric a level does not have is null wins. The tab of a leaf unit never asks for it, so no reader sees a difference |
+| X20 | Only the share within the SLE over time refuses a horizon. The percentiles over time refuse nothing but a range that starts after its end | That is what REST does; the design assumed a refused horizon for both |
+| X21 | View Data of the process behaviour chart of the Feature size lists only the Features the chart draws, like the other five charts. Until now it listed all Features of the size chart, also open ones and ones without a size | The maintainer, 2026-12-28: "keep like this, makes sense". A wanted difference from REST; the size chart keeps its own list |
 
 **Corrections to the plan**
 
@@ -386,3 +390,21 @@ behaviour-free first commits of A2. The design of A2 is corrected before its tes
 - `Slice01StaleSignalTest` tests the refresh signal, not an answer. It stays.
 - The cost limit per request and the services per field are read from the library's documentation, not tried. A1's oracle asks the widest
   request at once and so proves both.
+
+### Finalize checklist of part A (A1 to A4, 2026-12-28)
+
+The Story is finalized with part B; its evolution record is written then. These are the answers for part A.
+
+| Item | Answer |
+|---|---|
+| Maintainer decisions | Checked in the code one by one by the review of the whole part (D1 to D11, X1 to X21, V4): all kept. Two wanted differences a user can see: X21, and X17, which hides a value of an earlier range |
+| Docs prose | `docs/concepts/api-versioning.md` says that the web app reads most of the Metrics tab over GraphQL. No other page describes something that changed: no page said what View Data of the Feature size process behaviour chart lists |
+| Screenshots | N/A, because no chart looks different |
+| Demo data | N/A, because no data is new |
+| Website assets | N/A, because no picture changes |
+| Clients (CLI, MCP) | N/A, because every REST address answers as before |
+| Context map, `ARCHITECTURE.md` | ADR-270: the edge Forecasting to Access. `ARCHITECTURE.md`, the GraphQL band: the flow metrics of a range and of a day |
+| Usage-data event | N/A, because users see no change (DEVOPS) |
+| Expensive tests in the area | Moved or deleted with their proof elsewhere: `Slice01ServerMarksStale` (A2), `Slice03bDateRange` (A4, no host any more). Stay with a reason: `MetricsEndpointIntegrationTest`, `Slice01StaleSignalTest`. Frontend tests declared: `BaseMetricsView.loading` 83 to 61, `BaseMetricsView` 143 to 75, `useMetricsData` 46 to 29; the rest goes with part B |
+| Mutation | Per slice, in `story-6963-a-flow-metrics-on-graphql/mutation/results.md` |
+| Release notes | N/A; written at /release |

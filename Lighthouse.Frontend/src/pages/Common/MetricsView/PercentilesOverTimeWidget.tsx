@@ -11,8 +11,6 @@ import {
 import { LineChart } from "@mui/x-charts";
 import type React from "react";
 import { ForecastLevel } from "../../../components/Common/Forecasts/ForecastLevel";
-import type { MetricsOwnerKey } from "../../../hooks/metricsOwnerKey";
-import type { IFeature } from "../../../models/Feature";
 import type {
 	PercentilesOverTimeSnapshot,
 	PercentilesSelection,
@@ -21,17 +19,15 @@ import {
 	PERCENTILES_AGE_SELECTION,
 	PERCENTILES_SELECTIONS,
 } from "../../../models/Metrics/PercentilesOverTimeSnapshot";
-import type { IWorkItem } from "../../../models/WorkItem";
-import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { OVER_TIME_EMPTY_COPY } from "./overTimeEmptyState";
-import { usePercentilesOverTime } from "./usePercentilesOverTime";
-import { useReportWidgetStatus } from "./widgetStatus";
+
+type RecordedDay = Omit<PercentilesOverTimeSnapshot, "metricType">;
 
 interface PercentilesOverTimeWidgetProps {
-	owner: MetricsOwnerKey;
-	metricsService: IMetricsService<IWorkItem | IFeature>;
-	startDate: Date;
-	endDate: Date;
+	/** null while the selected tab is on its way; [] once it has nothing to show. */
+	series: readonly RecordedDay[] | null;
+	selection: PercentilesSelection;
+	onSelectionChange: (selection: PercentilesSelection) => void;
 	title?: string;
 }
 
@@ -43,7 +39,7 @@ export { OVER_TIME_EMPTY_COPY as PERCENTILES_OVER_TIME_EMPTY_COPY } from "./over
 const PERCENTILE_LINES: readonly {
 	percentile: number;
 	label: string;
-	accessor: (snapshot: PercentilesOverTimeSnapshot) => number;
+	accessor: (snapshot: RecordedDay) => number;
 }[] = [
 	{ percentile: 50, label: "50th", accessor: (s) => s.p50 },
 	{ percentile: 70, label: "70th", accessor: (s) => s.p70 },
@@ -84,26 +80,14 @@ function describeSelection(selection: PercentilesSelection): SelectionChip {
 /**
  * Percentiles Over Time widget (Predictability category, team + portfolio).
  * Wraps the red→green percentile line ramp with an Age / 30 / 60 / 90-day
- * toggle row (30 days default). The persisted daily series is fetched per
- * selection through the existing metrics-service abstraction via
- * usePercentilesOverTime; toggling re-plots already-fetched selections without
- * a backend recompute.
+ * toggle row.
  */
 const PercentilesOverTimeWidget: React.FC<PercentilesOverTimeWidgetProps> = ({
-	owner,
-	metricsService,
-	startDate,
-	endDate,
+	series,
+	selection,
+	onSelectionChange,
 	title = "Percentiles Over Time",
 }) => {
-	const { selection, setSelection, series, status } = usePercentilesOverTime(
-		owner,
-		metricsService,
-		startDate,
-		endDate,
-	);
-	useReportWidgetStatus(status);
-
 	const chips = PERCENTILES_SELECTIONS.map(describeSelection);
 
 	// All four percentile lines share one plain-circle marker — the red→green
@@ -155,7 +139,7 @@ const PercentilesOverTimeWidget: React.FC<PercentilesOverTimeWidgetProps> = ({
 									size="small"
 									value={chip.selection}
 									selected={selection === chip.selection}
-									onClick={() => setSelection(chip.selection)}
+									onClick={() => onSelectionChange(chip.selection)}
 									data-testid={chip.testId}
 								>
 									{chip.label}

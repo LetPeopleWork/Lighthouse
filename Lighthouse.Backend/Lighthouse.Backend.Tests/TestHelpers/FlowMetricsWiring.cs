@@ -32,7 +32,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         {
             services.TryAddSingleton<Cache<string, object>>();
             services.TryAddScoped<UnitMetricsCaches>();
-            services.TryAddScoped<ItemSizes>();
             services.TryAddScoped<LeafUnitItems>();
             services.TryAddScoped<ILeafUnitItems>(provider => provider.GetRequiredService<LeafUnitItems>());
             services.TryAddScoped<UpperUnitItems>();
@@ -48,6 +47,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.TryAddScoped<IWithinSleInfoQuery, WithinSleInfoQuery>();
             services.TryAddScoped<IThroughputViewQuery, ThroughputViewQuery>();
             services.TryAddScoped<IBlockedItemService, BlockedItemService>();
+            services.TryAddScoped<IOverTimeHistory, OverTimeHistory>();
             services.AddTheItemsPerDayOfAUnit();
 
             AddTheItemsAndTheCalendar(services);
@@ -59,10 +59,12 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         /// <summary>What answers the items per day of a unit, for a scenario that asks a metrics controller.</summary>
         public static IServiceCollection AddTheItemsPerDayOfAUnit(this IServiceCollection services)
         {
+            services.TryAddScoped<ItemSizes>();
             services.TryAddScoped<FlowItemReader>();
             services.TryAddScoped<MeasuredUnits>();
             services.TryAddScoped<ItemsPerDayReader>();
             services.TryAddScoped<ItemListReader>();
+            services.TryAddScoped<ProcessBehaviourReader>();
 
             return services;
         }

@@ -89,7 +89,6 @@ describe("Which metrics questions an owner can ask", () => {
 				"cumulativeStateTimeScope",
 				"cumulativeStateTimeSelection",
 				"featureSizeEstimation",
-				"featureSizePbc",
 			],
 		},
 		{
@@ -99,7 +98,6 @@ describe("Which metrics questions an owner can ask", () => {
 				"cumulativeStateTimeScope",
 				"cumulativeStateTimeSelection",
 				"featureSizeEstimation",
-				"featureSizePbc",
 			],
 		},
 		{
@@ -118,7 +116,6 @@ describe("Which metrics questions an owner can ask", () => {
 				"cumulativeStateTimeScope",
 				"cumulativeStateTimeSelection",
 				"featureSizeEstimation",
-				"featureSizePbc",
 				"featuresWorkedOnInfo",
 				"sleRisk",
 			],
@@ -131,7 +128,6 @@ describe("Which metrics questions an owner can ask", () => {
 				"cumulativeStateTimeSelection",
 				"featureSizeData",
 				"featureSizeEstimation",
-				"featureSizePbc",
 				"featureSizePercentilesInfo",
 				"featuresWorkedOnInfo",
 				"sleRisk",
@@ -401,7 +397,6 @@ describe("The metrics view's requests", () => {
 				return Promise.resolve(answer);
 			});
 		const methods = [
-			"getTotalWorkItemAge",
 			"getThroughput",
 			"getInProgressItems",
 			"getBlockedItemsAtDate",
@@ -409,19 +404,13 @@ describe("The metrics view's requests", () => {
 			"getCycleTimeData",
 			"getSleRisk",
 			"getCumulativeStateTimeForTeam",
-			"getArrivals",
 			"getBlockedCountHistory",
-			"getWipPbc",
-			"getTotalWorkItemAgePbc",
 			"getSizePercentiles",
 			"getAllFeaturesForSizeChart",
 			"getEstimationVsCycleTimeData",
 			"getFeaturesWorkedOnInfo",
 			"getFeatureSizePercentilesInfo",
 			"getFlowEfficiencyInfoForTeam",
-			"getCycleTimePbc",
-			"getArrivalsPbc",
-			"getThroughputPbc",
 			"getFeaturesInProgress",
 		];
 		const service = Object.fromEntries(
@@ -460,9 +449,8 @@ describe("The metrics view's requests", () => {
 			},
 		);
 
-		await waitFor(() => expect(started).toContain("getThroughputPbc"));
+		await waitFor(() => expect(started).toContain("getFeaturesWorkedOnInfo"));
 		expect(started).toEqual([
-			"getTotalWorkItemAge",
 			"getThroughput",
 			"getInProgressItems",
 			"getBlockedItemsAtDate",
@@ -471,18 +459,12 @@ describe("The metrics view's requests", () => {
 			"getFlowEfficiencyInfoForTeam",
 			"getSleRisk",
 			"getCumulativeStateTimeForTeam",
-			"getArrivals",
 			"getBlockedCountHistory",
-			"getWipPbc",
-			"getTotalWorkItemAgePbc",
 			"getSizePercentiles",
 			"getAllFeaturesForSizeChart",
 			"getFeatureSizePercentilesInfo",
 			"getEstimationVsCycleTimeData",
 			"getFeaturesWorkedOnInfo",
-			"getCycleTimePbc",
-			"getArrivalsPbc",
-			"getThroughputPbc",
 		]);
 	});
 });

@@ -29,7 +29,6 @@ import type {
 	IFeatureSizePercentilesInfo,
 	IFeaturesWorkedOnInfo,
 } from "../../../models/Metrics/InfoWidgetData";
-import type { ProcessBehaviourChartData } from "../../../models/Metrics/ProcessBehaviourChartData";
 import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import type { ISleRisk } from "../../../models/Metrics/SleRisk";
 import type { IPercentileValue } from "../../../models/PercentileValue";
@@ -49,12 +48,10 @@ import type {
 } from "../../../services/Api/MetricsService";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { formatLocalDate } from "../../../utils/date/localDate";
-import { arrivalsRead } from "../reads/arrivalsRead";
 import { closedItemsRead } from "../reads/closedItemsRead";
 import { itemsInProgressRead } from "../reads/itemsInProgressRead";
 import type { UnitAsked } from "../reads/metricRead";
 import { throughputRead } from "../reads/throughputRead";
-import { totalWorkItemAgeRead } from "../reads/totalWorkItemAgeRead";
 import { useMetricRead } from "../reads/useMetricRead";
 import { workInProgressRead } from "../reads/workInProgressRead";
 
@@ -87,26 +84,16 @@ export interface MetricsData {
 	allFeaturesForSizeChart: IFeature[];
 	/** How many more there are that the reader may not open; counted for the same dates as the Features above. */
 	hiddenFeaturesForSizeChart: number;
-	throughputPbcData: ProcessBehaviourChartData | null;
-	wipPbcData: ProcessBehaviourChartData | null;
-	totalWorkItemAgePbcData: ProcessBehaviourChartData | null;
-	cycleTimePbcData: ProcessBehaviourChartData | null;
-	featureSizePbcData: ProcessBehaviourChartData | null;
 	estimationVsCycleTimeData: IEstimationVsCycleTimeResponse | null;
 	featureSizeEstimationData: IFeatureSizeEstimationResponse | null;
 	serviceLevelExpectation: IPercentileValue | null;
 	featureSizeTarget: IPercentileValue | null;
-	totalWorkItemAge: number | null;
-	arrivalsData: RunChartData | null;
-	arrivalsPbcData: ProcessBehaviourChartData | null;
 	featureSizePercentilesInfo: IFeatureSizePercentilesInfo | null;
 	featuresWorkedOnInfo: IFeaturesWorkedOnInfo | null;
 	flowEfficiencyInfo: IFlowEfficiencyInfo | null;
 	blockedCountHistory: BlockedCountSnapshot[] | null;
 	/** How far each request for the selected window has got, by the fetch key that asks for it. */
 	fetchStates: FetchKeyStates;
-	/** Asks the Throughput process behaviour chart again, for the filtered or the raw view. */
-	setThroughputPbcView: (view: "raw" | "filtered") => void;
 }
 
 /** How the reader narrowed Cumulative Time per State: to some Work Items, or to one stretch. */
@@ -140,10 +127,6 @@ export function useMetricsData<
 		useState<IPercentileValue | null>(null);
 	const [featureSizeTarget, setFeatureSizeTarget] =
 		useState<IPercentileValue | null>(null);
-	const [throughputPbcView, setThroughputPbcView] = useState<
-		"raw" | "filtered" | undefined
-	>(undefined);
-
 	const selectionChosen = cumulativeStateTimeChoices.itemIds.length > 0;
 	const scopeChosen = cumulativeStateTimeChoices.scopeDefinitionId !== null;
 	const applicable = useMemo(
@@ -175,13 +158,6 @@ export function useMetricsData<
 		updatedAt: owner.ownerUpdatedAt,
 	};
 	const asOfEnd: AsOfRequest = { ...owner, asOf: selectedWindow.to };
-
-	const totalWorkItemAge = useMetricRead(
-		totalWorkItemAgeRead,
-		unit,
-		selectedWindow,
-		isAsked("totalWorkItemAge"),
-	);
 
 	const throughput = useMetricRead(
 		throughputRead,
@@ -300,13 +276,6 @@ export function useMetricsData<
 		"Error fetching cumulative state time for the chosen stretch:",
 	);
 
-	const arrivals = useMetricRead(
-		arrivalsRead,
-		unit,
-		selectedWindow,
-		isAsked("arrivals"),
-	);
-
 	// The blocked trend looks for its baseline the day before the window starts, while the backend
 	// only returns days on or after the start it is given — so the history is asked from one day
 	// earlier, or the trend never finds its baseline.
@@ -324,27 +293,6 @@ export function useMetricsData<
 		},
 		isAsked("blockedCountHistory"),
 		"Error fetching blocked count history:",
-	);
-
-	const coreProcessBehaviourFailure =
-		"Error fetching core process behaviour chart data:";
-
-	const wipPbc = useMetricsQuery(
-		"getWipPbc",
-		selectedWindow,
-		({ ownerId, from, to }) =>
-			metricsService.getWipPbc(ownerId, dayOf(from), dayOf(to)),
-		isAsked("pbcCore"),
-		coreProcessBehaviourFailure,
-	);
-
-	const totalWorkItemAgePbc = useMetricsQuery(
-		"getTotalWorkItemAgePbc",
-		selectedWindow,
-		({ ownerId, from, to }) =>
-			metricsService.getTotalWorkItemAgePbc(ownerId, dayOf(from), dayOf(to)),
-		isAsked("pbcCore"),
-		coreProcessBehaviourFailure,
 	);
 
 	// Each is asked only of a service that has it, which is what `applicable` already says.
@@ -373,15 +321,6 @@ export function useMetricsData<
 			),
 		isAsked("featureSizeData"),
 		sizePercentileFailure,
-	);
-
-	const featureSizePbc = useMetricsQuery(
-		"getFeatureSizePbc",
-		selectedWindow,
-		({ ownerId, from, to }) =>
-			portfolioService.getFeatureSizePbc(ownerId, dayOf(from), dayOf(to)),
-		isAsked("featureSizePbc"),
-		"Error fetching feature size PBC data:",
 	);
 
 	const featureSizeEstimation = useMetricsQuery(
@@ -459,46 +398,7 @@ export function useMetricsData<
 		"Error fetching features worked on info:",
 	);
 
-	const processBehaviourFailure =
-		"Error fetching process behaviour chart data:";
-
-	const cycleTimePbc = useMetricsQuery(
-		"getCycleTimePbc",
-		selectedWindow,
-		({ ownerId, from, to }) =>
-			metricsService.getCycleTimePbc(ownerId, dayOf(from), dayOf(to)),
-		isAsked("pbcCharts"),
-		processBehaviourFailure,
-	);
-
-	const arrivalsPbc = useMetricsQuery(
-		"getArrivalsPbc",
-		selectedWindow,
-		({ ownerId, from, to }) =>
-			metricsService.getArrivalsPbc(ownerId, dayOf(from), dayOf(to)),
-		isAsked("pbcCharts"),
-		processBehaviourFailure,
-	);
-
-	// The filter is part of the request, so flipping it asks again for this chart alone, and an
-	// answer for the view the reader has just left never lands.
-	const throughputPbc = useMetricsQuery(
-		"getThroughputPbc",
-		{ ...selectedWindow, view: throughputPbcView },
-		({ ownerId, from, to, view }) =>
-			view === undefined
-				? metricsService.getThroughputPbc(ownerId, dayOf(from), dayOf(to))
-				: metricsService.getThroughputPbc(
-						ownerId,
-						dayOf(from),
-						dayOf(to),
-						view,
-					),
-		isAsked("throughputPbc"),
-		processBehaviourFailure,
-	);
 	const queriesByFetchKey: Record<MetricsFetchKey, readonly QueryProgress[]> = {
-		totalWorkItemAge: [totalWorkItemAge.progress],
 		throughput: [throughput.progress],
 		inProgressItems: [inProgressItems.progress],
 		blockedItems: [blockedItems.progress],
@@ -509,17 +409,12 @@ export function useMetricsData<
 		cumulativeStateTime: [cumulativeStateTime.progress],
 		cumulativeStateTimeSelection: [cumulativeStateTimeSelection.progress],
 		cumulativeStateTimeScope: [cumulativeStateTimeScope.progress],
-		arrivals: [arrivals.progress],
 		blockedCountHistory: [blockedCountHistory.progress],
-		pbcCore: [wipPbc.progress, totalWorkItemAgePbc.progress],
 		featureSizeData: [sizePercentiles.progress, featuresForSizeChart.progress],
-		featureSizePbc: [featureSizePbc.progress],
 		featureSizeEstimation: [featureSizeEstimation.progress],
 		featureSizePercentilesInfo: [featureSizePercentilesInfo.progress],
 		estimationVsCycleTime: [estimationVsCycleTime.progress],
 		featuresWorkedOnInfo: [featuresWorkedOnInfo.progress],
-		pbcCharts: [cycleTimePbc.progress, arrivalsPbc.progress],
-		throughputPbc: [throughputPbc.progress],
 	};
 	const fetchStates: FetchKeyStates = Object.fromEntries(
 		Object.entries(queriesByFetchKey).map(([key, queries]) => {
@@ -554,23 +449,14 @@ export function useMetricsData<
 		sizePercentileValues: listOf(sizePercentiles),
 		allFeaturesForSizeChart: featuresForSizeChart.answer?.items ?? [],
 		hiddenFeaturesForSizeChart: featuresForSizeChart.answer?.hiddenCount ?? 0,
-		throughputPbcData: throughputPbc.answer,
-		wipPbcData: wipPbc.answer,
-		totalWorkItemAgePbcData: totalWorkItemAgePbc.answer,
-		cycleTimePbcData: cycleTimePbc.answer,
-		featureSizePbcData: featureSizePbc.answer,
 		estimationVsCycleTimeData: estimationVsCycleTime.answer,
 		featureSizeEstimationData: featureSizeEstimation.answer,
 		serviceLevelExpectation,
 		featureSizeTarget,
-		totalWorkItemAge: totalWorkItemAge.answer,
-		arrivalsData: arrivals.answer,
-		arrivalsPbcData: arrivalsPbc.answer,
 		featureSizePercentilesInfo: featureSizePercentilesInfo.answer,
 		featuresWorkedOnInfo: featuresWorkedOnInfo.answer,
 		flowEfficiencyInfo: flowEfficiency.answer,
 		blockedCountHistory: blockedCountHistory.answer,
 		fetchStates,
-		setThroughputPbcView,
 	};
 }

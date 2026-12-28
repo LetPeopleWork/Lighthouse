@@ -518,17 +518,14 @@ export class MetricsDateRange {
 	 * another category needs its own request to wait for, or the wait would time out on a
 	 * range that was in fact applied correctly.
 	 */
-	async applyAndWaitFor(
-		startDate: Date,
-		endDate: Date,
-		endpointFragment: string,
-	): Promise<void> {
+	async applyAndWaitFor(startDate: Date, endDate: Date): Promise<void> {
 		await this.openRange(
 			startDate,
 			endDate,
-			this.waitForMetricsRound(
-				endpointFragment,
-				`endDate=${formatLocalDate(endDate)}`,
+			this.waitForAnswer(
+				"PercentilesOverTime",
+				"from",
+				formatLocalDate(startDate),
 			),
 		);
 	}

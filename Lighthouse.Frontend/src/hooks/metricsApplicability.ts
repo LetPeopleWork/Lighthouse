@@ -5,15 +5,14 @@ import type {
 } from "../services/Api/MetricsService";
 import type { MetricsFetchKey } from "./metricsFetchKeys";
 
-// Feature sizes alone do not make a Portfolio: a Team has them too. The Feature Size process
-// behaviour chart and the size estimate are configured on a Portfolio only, so a Team is never
-// treated as one, even when its service happens to carry those methods.
+// Feature sizes alone do not make a Portfolio: a Team has them too. The size estimate is configured
+// on a Portfolio only, so a Team is never treated as one, even when its service happens to carry
+// that method.
 function isProjectMetricsService(
 	service: object,
 ): service is IProjectMetricsService {
 	return (
 		providesFeatureSize(service) &&
-		"getFeatureSizePbc" in service &&
 		"getFeatureSizeEstimation" in service &&
 		!isTeamOwnedMetricsService(service)
 	);
@@ -58,7 +57,6 @@ export function applicabilityFor(
 	const isPortfolioShaped = isProjectMetricsService(service);
 	const hasFeatureSizes = providesFeatureSize(service);
 	return {
-		totalWorkItemAge: true,
 		throughput: true,
 		inProgressItems: true,
 		blockedItems: true,
@@ -67,14 +65,9 @@ export function applicabilityFor(
 		cumulativeStateTime: true,
 		flowEfficiency: true,
 		estimationVsCycleTime: true,
-		arrivals: true,
 		blockedCountHistory: true,
-		pbcCore: true,
-		pbcCharts: true,
-		throughputPbc: true,
 		sleRisk: providesSleRisk(service),
 		featureSizeData: hasFeatureSizes,
-		featureSizePbc: isPortfolioShaped,
 		featureSizeEstimation: isPortfolioShaped,
 		featureSizePercentilesInfo: hasFeatureSizes,
 		featuresWorkedOnInfo: isTeamMetricsService(service),

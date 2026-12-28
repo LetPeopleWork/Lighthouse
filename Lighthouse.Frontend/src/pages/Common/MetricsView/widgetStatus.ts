@@ -94,12 +94,3 @@ export function fetchKeyStateOf(
 	if (!applicable) return notAskedFor;
 	return { status: statusOf(queries), hasData: queries.every(holdsAnAnswer) };
 }
-
-/** A chart that fetches its own series is ready once one has come back, whatever its length. */
-export function seriesStatusOf(
-	series: readonly unknown[] | null,
-	failed: boolean,
-): WidgetStatus {
-	if (series !== null) return "ready";
-	return failed ? "error" : "loading";
-}

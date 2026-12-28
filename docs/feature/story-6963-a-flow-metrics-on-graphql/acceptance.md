@@ -1745,6 +1745,516 @@ The bands of the pace per state are painted at wrong heights
 
 None.
 
+### S4
+
+##### Covers
+
+P1
+
+```text
+A leaf unit and an upper unit with sized items are asked for all six process behaviour charts with their items, both views, with a blackout day in the range
+```
+
+```text
+The same chart as REST, one row per item of the points with the state, dates and age or Cycle Time the REST list of the metric shows, an open item aged to the end of the range for work in progress and total age, feature size null on a leaf unit
+```
+
+```text
+Each chart shows the same values and a click on a point lists its items as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/ProcessBehaviourAndHistoryOverGraphQlTest\.cs
+
+Every\_process\_behaviour\_chart\_is\_what\_REST\_answers\_and\_brings\_one\_row\_for\_each\_item\_of\_its\_points
+
+```text
+a row differs from the list only in fields that are not compared, such as type, estimate, size or owning unit of a metric the sample holds no rows for
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+An upper unit without items is asked for the size chart
+```
+
+```text
+A chart with a status and no items, not null
+```
+
+```text
+A level that has the metric shows an empty chart, not a missing one
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/ProcessBehaviourAndHistoryOverGraphQlTest\.cs
+
+An\_upper\_unit\_without\_any\_sized\_item\_answers\_an\_empty\_size\_chart\_with\_its\_status
+
+```text
+the status given is not the one REST gives
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A leaf and an upper unit with days recorded before, in and after the range are asked for percentiles, limits and share within the SLE over time
+```
+
+```text
+Only the recorded days of the range, with the values the history gives, limits of feature size null on a leaf unit
+```
+
+```text
+The charts over time show the same values for the chosen range
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/ProcessBehaviourAndHistoryOverGraphQlTest\.cs
+
+The\_charts\_over\_time\_are\_what\_REST\_answers
+
+```text
+a history of a metric or horizon with nothing recorded is answered differently
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The share within the SLE over time is asked for a horizon that is not kept
+```
+
+```text
+The request is refused as invalid-request
+```
+
+```text
+A refused horizon is not read as a history with nothing in it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/ProcessBehaviourAndHistoryOverGraphQlTest\.cs
+
+A\_horizon\_the\_share\_within\_the\_SLE\_is\_not\_kept\_for\_is\_an\_invalid\_request
+
+```text
+the refusal carries another text than REST
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Both units are asked for the charts, the rows behind throughput and feature size, and the histories
+```
+
+```text
+The committed sample
+```
+
+```text
+The frontend is tested with answers the server gives
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/ProcessBehaviourAndHistoryOverGraphQlTest\.cs
+
+The\_charts\_and\_histories\_are\_the\_sample\_the\_frontend\_is\_tested\_with
+
+```text
+no frontend test reads the sample yet
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+P5
+
+```text
+One process behaviour chart is opened for a leaf and an upper unit with only a unit, a range and a metric, and a point is clicked
+```
+
+```text
+Its values and lines, exactly the items of that point, and questions about that unit, range and metric alone
+```
+
+```text
+A page or report can show one of these charts by itself and list the items of a point
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/ProcessBehaviourOutsideTheTab\.test\.tsx
+
+draws the chart of \%s and lists the items of a point from a unit\, a range and a metric alone
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+The chart is opened for the size metric of an upper unit
+```
+
+```text
+The values of that metric, and only that metric is asked
+```
+
+```text
+The chart shows the metric it was given
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/ProcessBehaviourOutsideTheTab\.test\.tsx
+
+asks about the metric it is given
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+The answer marks one day as a blackout day
+```
+
+```text
+The chart marks blackout days
+```
+
+```text
+Blackout days stay visible
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/ProcessBehaviourOutsideTheTab\.test\.tsx
+
+marks the blackout days of the answer
+
+```text
+the mark is drawn on another day than the one the answer names
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+P4
+
+```text
+The first answer is held, fails, and the days change
+```
+
+```text
+A spinner, then the could-not-load message, then the chart of the new days
+```
+
+```text
+Loading and failure look as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/ProcessBehaviourOutsideTheTab\.test\.tsx
+
+shows a spinner\, then says it could not be loaded\, and asks again once the days change
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+P7
+
+```text
+The tab of a leaf and of an upper unit is opened and its categories visited
+```
+
+```text
+Each answer asked once, nothing over REST, Feature size asked only for the upper unit
+```
+
+```text
+A level asks only for what it has and nothing is asked twice
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabProcessBehaviour\.test\.tsx
+
+asks a unit on level \%i once for each answer its charts need\, and nothing over REST
+
+```text
+the points of a metric are asked once with and once without its items even where one question would do
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+A point is clicked on the throughput chart of a leaf unit and on the size chart of an upper unit
+```
+
+```text
+The list holds exactly the items of that point
+```
+
+```text
+A click on a point finds its items as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabProcessBehaviour\.test\.tsx
+
+on level \%i lists exactly the items of the clicked point of \%s
+
+```text
+arrivals, work in progress, total age or Cycle Time points list items of another metric; the sample holds no item rows for them, the schema tests compare them with REST
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+The filtered view of the throughput chart is chosen
+```
+
+```text
+The filtered values are shown and arrivals are neither filtered nor asked again
+```
+
+```text
+The filter changes the throughput chart only
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabProcessBehaviour\.test\.tsx
+
+asks the filtered view of the throughput chart alone when it is chosen
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+The horizon or metric of a chart over time is changed twice while answers are held, and the passed-over answer arrives late
+```
+
+```text
+The chart stays loading until the answer of the current choice arrives, then shows it
+```
+
+```text
+An earlier choice is never shown as the current one
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabProcessBehaviour\.test\.tsx
+
+never shows an earlier choice of \%s as ready while the chosen one is on its way
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+The range changes twice and the answer of the passed-over range arrives late
+```
+
+```text
+Charts stay loading and then show the current range
+```
+
+```text
+Numbers of another range are never shown as current
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabProcessBehaviour\.test\.tsx
+
+never shows an answer of an earlier range under the current one
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+P6
+
+```text
+One answer fails, for each chart of this group with its own read
+```
+
+```text
+That chart says it could not be loaded and a neighbour is ready
+```
+
+```text
+One failed chart never holds up another
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabProcessBehaviour\.test\.tsx
+
+on \%s of a unit on level \%i a failed answer to \%s is said by \%s and not by \%s
+
+```text
+a failed limits read for total age leaves the total age over time chart saying ready
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The REST addresses of the process behaviour charts and the size chart list are asked for a leaf and an upper unit
+```
+
+```text
+The same charts and sizes as before the change
+```
+
+```text
+A client of the REST addresses sees no difference
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/ProcessBehaviourAndHistoryOverGraphQlTest\.cs
+
+The\_REST\_addresses\_of\_the\_process\_behaviour\_charts\_answer\_as\_before
+
+```text
+a REST address of the charts over time answers differently from the history behind it
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows
@@ -2039,4 +2549,178 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+O-numbers (probe graphql-flow-metrics-show numbers, Alex, 2026-11-29..2026-12-28): for Team Zenith (level 1, number 1) REST throughput workItemsPerUnitOfTime total 29 and GraphQL throughput total 29 with per-day itemIds; checked days 3..10 and 15..26 match item ids by number. Same probe run shows REST and GraphQL printed side by side for three levels; the observed throughput part matches.
+```
+
+```text
+O-answers-compare (probe metrics-answers-compare 5de7e2fdf, base 5de7e2fdf vs candidate 4c9508f29): 366 REST responses and 3 snapshot tables IDENTICAL between the commit before the feature and the candidate, window 2026-07-20..2026-10-17, teams 1 4 5, portfolios 1 4 5.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+O-numbers (probe graphql-flow-metrics-show numbers, Alex, 2026-11-29..2026-12-28): for Team Zenith (level 1, number 1) REST throughput workItemsPerUnitOfTime total 29 and GraphQL throughput total 29 with per-day itemIds; checked days 3..10 and 15..26 match item ids by number. Same probe run shows REST and GraphQL printed side by side for three levels; the observed throughput part matches.
+```
+
+```text
+O-answers-compare (probe metrics-answers-compare 5de7e2fdf, base 5de7e2fdf vs candidate 4c9508f29): 366 REST responses and 3 snapshot tables IDENTICAL between the commit before the feature and the candidate, window 2026-07-20..2026-10-17, teams 1 4 5, portfolios 1 4 5.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+O-numbers (probe graphql-flow-metrics-show numbers, Alex, 2026-11-29..2026-12-28): for Team Zenith (level 1, number 1) REST throughput workItemsPerUnitOfTime total 29 and GraphQL throughput total 29 with per-day itemIds; checked days 3..10 and 15..26 match item ids by number. Same probe run shows REST and GraphQL printed side by side for three levels; the observed throughput part matches.
+```
+
+```text
+O-backend (probe backend-tests FlowMetricsOverGraphQl, project's own tests): 46 of 46 passed, incl. not-allowed without numbers for absent and present units, REST-equal Cycle Times and WIP/predictability for two ranges, process behaviour REST addresses answer as before for leaf and upper units, the sample charts and histories, unmarked-field test, two metrics of one unit at the same time, Features list read at once. Test names only; no failing test in the set.
+```
+
+```text
+O-answers-compare (probe metrics-answers-compare 5de7e2fdf, base 5de7e2fdf vs candidate 4c9508f29): 366 REST responses and 3 snapshot tables IDENTICAL between the commit before the feature and the candidate, window 2026-07-20..2026-10-17, teams 1 4 5, portfolios 1 4 5.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+O-numbers (probe graphql-flow-metrics-show numbers, Alex, 2026-11-29..2026-12-28): for Team Zenith (level 1, number 1) REST throughput workItemsPerUnitOfTime total 29 and GraphQL throughput total 29 with per-day itemIds; checked days 3..10 and 15..26 match item ids by number. Same probe run shows REST and GraphQL printed side by side for three levels; the observed throughput part matches.
+```
+
+```text
+O-other-levels (probe graphql-flow-metrics-show other-levels): leaf level 1 number 1: processBehaviour size chart null and processBehaviourOverTime size null; throughput over time returns daily averages 2026-12-14..2026-12-28; closed items list with cycle-time percentiles. Upper unit: size chart status INSUFFICIENT_DATA with points [] and empty over-time list; range long before first item gives BASELINE_INVALID, empty lists, no error. Empty closed-item range returns items [] percentiles [].
+```
+
+```text
+O-backend (probe backend-tests FlowMetricsOverGraphQl, project's own tests): 46 of 46 passed, incl. not-allowed without numbers for absent and present units, REST-equal Cycle Times and WIP/predictability for two ranges, process behaviour REST addresses answer as before for leaf and upper units, the sample charts and histories, unmarked-field test, two metrics of one unit at the same time, Features list read at once. Test names only; no failing test in the set.
+```
+
+```text
+O-answers-compare (probe metrics-answers-compare 5de7e2fdf, base 5de7e2fdf vs candidate 4c9508f29): 366 REST responses and 3 snapshot tables IDENTICAL between the commit before the feature and the candidate, window 2026-07-20..2026-10-17, teams 1 4 5, portfolios 1 4 5.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+O-refusals (probe graphql-flow-metrics-show refusals): Sam (reads only level 1 number 1) asking flowMetrics for stored level 1 number 2, level 2 number 3, level 3 number 5 and for nonexistent number 987654 on each level gets status 200, errors code not-allowed 'You are not allowed to read this unit.', data.unit null; each stored-vs-missing pair identical in status, body and headers. Alex (may read all) asking nonexistent 987654 on levels 1 and 2 gets code not-found 'No such unit.', data.unit null. Range from 2026-12-28 to 2026-11-29 asked by Alex on levels 1, 2, 3 for throughput, arrivals, cycleTimes, withinSle gets code invalid-request 'Start date must be before end date.', data.unit null, no numbers; from=to same day returns total 0 (not refused).
+```
+
+```text
+O-backend (probe backend-tests FlowMetricsOverGraphQl, project's own tests): 46 of 46 passed, incl. not-allowed without numbers for absent and present units, REST-equal Cycle Times and WIP/predictability for two ranges, process behaviour REST addresses answer as before for leaf and upper units, the sample charts and histories, unmarked-field test, two metrics of one unit at the same time, Features list read at once. Test names only; no failing test in the set.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+O-refusals (probe graphql-flow-metrics-show refusals): Sam (reads only level 1 number 1) asking flowMetrics for stored level 1 number 2, level 2 number 3, level 3 number 5 and for nonexistent number 987654 on each level gets status 200, errors code not-allowed 'You are not allowed to read this unit.', data.unit null; each stored-vs-missing pair identical in status, body and headers. Alex (may read all) asking nonexistent 987654 on levels 1 and 2 gets code not-found 'No such unit.', data.unit null. Range from 2026-12-28 to 2026-11-29 asked by Alex on levels 1, 2, 3 for throughput, arrivals, cycleTimes, withinSle gets code invalid-request 'Start date must be before end date.', data.unit null, no numbers; from=to same day returns total 0 (not refused).
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+O-refusals (probe graphql-flow-metrics-show refusals): Sam (reads only level 1 number 1) asking flowMetrics for stored level 1 number 2, level 2 number 3, level 3 number 5 and for nonexistent number 987654 on each level gets status 200, errors code not-allowed 'You are not allowed to read this unit.', data.unit null; each stored-vs-missing pair identical in status, body and headers. Alex (may read all) asking nonexistent 987654 on levels 1 and 2 gets code not-found 'No such unit.', data.unit null. Range from 2026-12-28 to 2026-11-29 asked by Alex on levels 1, 2, 3 for throughput, arrivals, cycleTimes, withinSle gets code invalid-request 'Start date must be before end date.', data.unit null, no numbers; from=to same day returns total 0 (not refused).
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+O-frontend-2 (second examination, same commit 4c9508f29; probe frontend-tests MetricsTab,OutsideTheTab alone, nothing else running): 9 files, 68 of 68 passed, 0 failed, 0 skipped. Including the on-tab and outside-the-tab could-not-load tests (process behaviour: each chart says it could not be loaded while the others still show; WIP, Throughput, Cycle Times outside the tab say so and ask again on a day change) and the late-answer tests (dims the older chart, never shows an answer of an earlier range, unit or choice as ready, on Throughput, WIP, Cycle Times and process behaviour, on and outside the tab). The earlier failing test MetricsTabCycleTimes 'asks each answer once' passed in 1106 ms, the first run had taken 5330 ms over the 5 s per-test limit.
+```
+
+### E9
+
+met
+
+#### Observations
+
+```text
+O-frontend-2 (second examination, same commit 4c9508f29; probe frontend-tests MetricsTab,OutsideTheTab alone, nothing else running): 9 files, 68 of 68 passed, 0 failed, 0 skipped. Including the on-tab and outside-the-tab could-not-load tests (process behaviour: each chart says it could not be loaded while the others still show; WIP, Throughput, Cycle Times outside the tab say so and ask again on a day change) and the late-answer tests (dims the older chart, never shows an answer of an earlier range, unit or choice as ready, on Throughput, WIP, Cycle Times and process behaviour, on and outside the tab). The earlier failing test MetricsTabCycleTimes 'asks each answer once' passed in 1106 ms, the first run had taken 5330 ms over the 5 s per-test limit.
+```
+
+### E10
+
+met
+
+#### Observations
+
+```text
+O-frontend (probe frontend-tests MetricsTab,OutsideTheTab, project's own page tests): 18 passed, 1 failed, 40 skipped ('test run was aborted by the user'). Passed outside the Metrics tab: throughput draws a bar per day for leaf and upper unit and opens items behind a bar; WIP draws from unit and range alone, shows spinner first, says could-not-load and asks again on day change, dims older chart and never shows a late answer; Cycle Time scatterplot draws from unit and range alone, sets item above limit apart; process behaviour draws leaf and upper and lists items of a point, asks only the metric given. FAILED: MetricsTabCycleTimes 'asks each answer once for all charts that need it, and nothing over REST' (failure message not captured). SKIPPED (not run): all on-tab failure tests (throughput, WIP, process behaviour charts could-not-load; late-answer and dimming tests on the tab).
+```
+
+### E11
+
+met
+
+#### Observations
+
+```text
+O-other-levels (probe graphql-flow-metrics-show other-levels): leaf level 1 number 1: processBehaviour size chart null and processBehaviourOverTime size null; throughput over time returns daily averages 2026-12-14..2026-12-28; closed items list with cycle-time percentiles. Upper unit: size chart status INSUFFICIENT_DATA with points [] and empty over-time list; range long before first item gives BASELINE_INVALID, empty lists, no error. Empty closed-item range returns items [] percentiles [].
+```
+
+### E12
+
+met
+
+#### Observations
+
+```text
+O-compression (probe graphql-flow-metrics-show compression, Alex): query flowMetrics throughput total items id name state -> content-encoding gzip and br when asked; identity none; flowMetricsOn itemsInProgress -> gzip and br; flowMetrics plus flowMetricsOn in one request -> gzip and br. Query with reports { reports } in the same request as flowMetrics -> content-encoding none under gzip, br and identity; reports alone -> none; flowMetrics plus reports __typename -> none. Mutation deleteReport (existing and nonexistent id) -> content-encoding none under all accept headers.
+```
+
+### E13
+
+met
+
+#### Observations
+
+```text
+O-compression (probe graphql-flow-metrics-show compression, Alex): query flowMetrics throughput total items id name state -> content-encoding gzip and br when asked; identity none; flowMetricsOn itemsInProgress -> gzip and br; flowMetrics plus flowMetricsOn in one request -> gzip and br. Query with reports { reports } in the same request as flowMetrics -> content-encoding none under gzip, br and identity; reports alone -> none; flowMetrics plus reports __typename -> none. Mutation deleteReport (existing and nonexistent id) -> content-encoding none under all accept headers.
+```
+
+### E14
+
+met
+
+#### Observations
+
+```text
+O-answers-compare (probe metrics-answers-compare 5de7e2fdf, base 5de7e2fdf vs candidate 4c9508f29): 366 REST responses and 3 snapshot tables IDENTICAL between the commit before the feature and the candidate, window 2026-07-20..2026-10-17, teams 1 4 5, portfolios 1 4 5.
+```
+
+```text
+O-backend (probe backend-tests FlowMetricsOverGraphQl, project's own tests): 46 of 46 passed, incl. not-allowed without numbers for absent and present units, REST-equal Cycle Times and WIP/predictability for two ranges, process behaviour REST addresses answer as before for leaf and upper units, the sample charts and histories, unmarked-field test, two metrics of one unit at the same time, Features list read at once. Test names only; no failing test in the set.
+```

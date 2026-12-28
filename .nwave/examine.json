@@ -143,6 +143,11 @@
       "timeout": 600
     },
     {
+      "name": "graphql-flow-metrics-show",
+      "path": "Scripts/examine/bin/graphql-flow-metrics-show",
+      "timeout": 600
+    },
+    {
       "name": "report-work-show",
       "path": "Scripts/examine/bin/report-work-show",
       "timeout": 1800

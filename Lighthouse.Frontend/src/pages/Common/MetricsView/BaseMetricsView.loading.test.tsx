@@ -457,12 +457,8 @@ const everyOwnerAndCategory = (["team", "portfolio"] as const).flatMap(
 		),
 );
 
-const fetchesForItself = new Set(["percentilesOverTime", "pbcOverTime"]);
-
 const chartsThePageFeedsOn = (category: CategoryKey, owner: Owner) =>
-	framedBeforeAnyData(category, owner).filter(
-		(key) => !fetchesForItself.has(key),
-	);
+	framedBeforeAnyData(category, owner);
 
 function expectEveryChartToRead(
 	widgetKeys: readonly string[],
@@ -850,25 +846,6 @@ describe("Cumulative Time per State narrowed by the reader, across a window chan
 });
 
 describe("filters inside a chart", () => {
-	it("switching the Throughput process behaviour chart's filter dims only that chart", async () => {
-		openTheDashboard("team", "predictability");
-		await everythingHasLoaded();
-
-		fireEvent.click(
-			within(frameOf("throughputPbc")).getByLabelText(
-				"Use filtered Throughput",
-			),
-		);
-
-		expect(statusOf("throughputPbc")).toBe("loading");
-		expectEveryChartToRead(
-			framedBeforeAnyData("predictability", "team").filter(
-				(key) => key !== "throughputPbc",
-			),
-			"ready",
-		);
-	});
-
 	it("switching the Throughput run chart's filter puts only that chart into loading", async () => {
 		openTheDashboard("team", "flow-metrics");
 		await everythingHasLoaded();
@@ -917,17 +894,6 @@ describe.each(chartsThatFetchForThemselves)(
 			expect(
 				within(frameOf(widgetKey)).getByText(COULD_NOT_LOAD_MESSAGE),
 			).toBeInTheDocument();
-		});
-
-		it("still says it couldn't be loaded while a stepped window waits to be committed", async () => {
-			openTheDashboard("team", "predictability");
-			await act(async () => held.fail({ method }));
-			await everythingHasLoaded();
-
-			fireEvent.click(theButton("Previous 7 days"));
-
-			expect(screen.getByTestId("step-waiting")).toHaveTextContent(/^true$/);
-			expect(statusOf(widgetKey)).toBe("error");
 		});
 	},
 );
