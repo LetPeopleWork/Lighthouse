@@ -48,6 +48,20 @@ type ComparisonDetail {
   previousValue: String!
 }
 
+type CycleTimeOutliers {
+  "In days. Null when the baseline gives no limit, and then no item is an outlier."
+  limit: Float
+  itemIds: [Int!]!
+}
+
+"One Cycle Time of a unit. When the unit does not have the one asked for, the lists are empty and there is no limit."
+type CycleTimes {
+  items: [FlowItem!]! @cost(weight: "10")
+  percentiles: [PercentileValue!]! @cost(weight: "10")
+  comparison: PercentileComparison! @cost(weight: "10")
+  outliers: CycleTimeOutliers! @cost(weight: "10")
+}
+
 type DayOfItems {
   itemIds: [Int!]!
 }
@@ -77,6 +91,8 @@ type FlowItem {
   currentStateEnteredDay: LocalDate
   cycleTime: Int!
   workItemAge: Int!
+  "Only the items of cycleTimes carry them. Empty in every other list, and for an item that reached no end state of a named Cycle Time."
+  namedCycleTimes: [NamedCycleTime!]! @cost(weight: "0")
   "Null when the unit keeps no estimates."
   estimate: ItemEstimate
   tags: [String!]!
@@ -106,12 +122,16 @@ type FlowMetrics {
   predictability(view: ThroughputView! = UNFILTERED): PredictabilityScore!
     @cost(weight: "10")
   predictabilityComparison: PredictabilityComparison! @cost(weight: "10")
+  cycleTimes(definitionId: Int): CycleTimes! @cost(weight: "0")
+  withinSle: WithinSleShare! @cost(weight: "10")
+  ageInStatePercentiles: [StateAgePercentiles!]! @cost(weight: "10")
 }
 
 "The flow metrics of a unit on one day. A metric that is null does not exist on the level of the unit. An empty list means there was nothing on that day."
 type FlowMetricsOnDay {
   itemsInProgress: [FlowItem!]! @cost(weight: "10")
   totalWorkItemAge: Int! @cost(weight: "10")
+  workItemAgePercentiles: [PercentileValue!]! @cost(weight: "10")
 }
 
 type ForecastDate {
@@ -162,6 +182,12 @@ type MetricTotal {
   comparison: MetricComparison!
 }
 
+type NamedCycleTime {
+  definitionId: Int!
+  days: Int!
+  endDate: DateTime!
+}
+
 type OccurrenceCount {
   value: Int!
   count: Int!
@@ -172,6 +198,11 @@ type OutlookReason {
   count: Int!
   names: [String!]!
   level: Int
+}
+
+type PercentileComparison {
+  percentiles: [PercentileValue!]!
+  comparison: MetricComparison!
 }
 
 type PercentileValue {
@@ -339,6 +370,11 @@ type StaleReason {
   stateName: String
 }
 
+type StateAgePercentiles {
+  state: String!
+  percentiles: [PercentileValue!]!
+}
+
 type ThenAndNow {
   thenWindow: ReportWindow!
   nowWindow: ReportWindow!
@@ -360,6 +396,19 @@ type Unit {
 
 type UnitReports {
   reports: [ReportSummary!]!
+}
+
+type WithinSleShare {
+  verdict: WithinSleVerdict!
+  closedCount: Int!
+  withinCount: Int!
+  slePercentile: Int
+  sleDays: Int
+  "Null unless the verdict is MEASURED."
+  sharePercent: Float
+  "How many finished items it takes to measure a share."
+  minimumClosed: Int!
+  comparison: MetricComparison!
 }
 
 input NewReport {
@@ -474,6 +523,12 @@ enum TrendDirection {
   UP
   DOWN
   FLAT
+}
+
+enum WithinSleVerdict {
+  NO_SLE
+  TOO_FEW
+  MEASURED
 }
 
 "The `DateTime` scalar type represents a date and time with time zone offset information."

@@ -75,6 +75,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
             => schema
                 .AddType<FlowMetricsType>()
                 .AddType<FlowMetricsOnDayType>()
+                .AddType<CycleTimesType>()
                 .AddType<ItemsPerDayType>()
                 .AddType<FlowItemType>()
                 .AddObjectType<FlowItemEstimate>(estimate => estimate.Name("ItemEstimate"))
@@ -83,6 +84,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
                 .AddTypeExtension<ArrivalsFields>()
                 .AddTypeExtension<WorkInProgressFields>()
                 .AddTypeExtension<PredictabilityFields>()
+                .AddTypeExtension<CycleTimeFields>()
+                .AddTypeExtension<CycleTimesOfDefinitionFields>()
+                .AddTypeExtension<WithinSleFields>()
+                .AddTypeExtension<AgePercentileFields>()
                 .AddTypeExtension<UnitFlowMetricsOnDayField>()
                 .AddTypeExtension<ItemsInProgressFields>();
     }

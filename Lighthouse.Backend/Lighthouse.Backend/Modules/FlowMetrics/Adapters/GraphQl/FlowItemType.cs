@@ -31,6 +31,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl
             descriptor.Field(item => item.CurrentStateEnteredDay);
             descriptor.Field(item => item.CycleTime);
             descriptor.Field(item => item.WorkItemAge);
+            descriptor.Field("namedCycleTimes").ResolveWith<FlowItemType>(_ => NamedCycleTimesOf(default!)).Cost(0)
+                .Description("Only the items of cycleTimes carry them. Empty in every other list, and for an item that reached no end state of a named Cycle Time.");
             descriptor.Field(item => item.Estimate).Description("Null when the unit keeps no estimates.");
             descriptor.Field(item => item.Tags);
             descriptor.Field("additionalFieldValues").ResolveWith<FlowItemType>(_ => AdditionalFieldValuesOf(default!)).Cost(0);
@@ -60,8 +62,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl
         public static IEnumerable<AdditionalFieldAnswer> AdditionalFieldValuesOf([Parent] FlowItem item)
             => item.AdditionalFieldValues.Select(field => new AdditionalFieldAnswer(field.Key, field.Value));
 
+        [SafeToCompress]
+        public static IEnumerable<NamedCycleTimeAnswer> NamedCycleTimesOf([Parent] FlowItem item)
+            => item.NamedCycleTimes.Select(named => new NamedCycleTimeAnswer(named.DefinitionId, named.Days, InstantOf(named.EndDate)));
+
+        private static DateTimeOffset? InstantOf(DateTime? stored) => stored is { } moment ? InstantOf(moment) : null;
+
         // Stored instants are in UTC but do not always say so, and one that does not would be read as the server's local time.
-        private static DateTimeOffset? InstantOf(DateTime? stored)
-            => stored is { } moment ? new DateTimeOffset(DateTime.SpecifyKind(moment, DateTimeKind.Utc)) : null;
+        private static DateTimeOffset InstantOf(DateTime moment) => new(DateTime.SpecifyKind(moment, DateTimeKind.Utc));
     }
 }
