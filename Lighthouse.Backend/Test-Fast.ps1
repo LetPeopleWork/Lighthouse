@@ -20,8 +20,9 @@ Verified under pwsh on Linux only. Windows is unverified.
 Skip the build and run the tests of the last Debug build, as a plain dotnet build leaves it.
 
 .PARAMETER Changed
-Run the tests of the files that are not committed yet: staged, unstaged and untracked. When only tests changed,
-these are the changed test classes or their folder. In every other case it is the whole fast set.
+Run the tests of the files that are not committed yet: staged, unstaged and untracked. These are the changed test
+classes or their folder. Production code, a test helper used outside its folder and anything not known here run the
+whole fast set. Documents, frontend and end-to-end files run no test.
 
 .PARAMETER Since
 With -Changed: take everything that changed since the current branch left this commit.

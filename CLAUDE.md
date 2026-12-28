@@ -383,9 +383,10 @@ A change is **not done** until every gate below passes locally. CI enforces them
   script; use the script rather than cutting a filter down by hand, because `JiraWriteBackTest` and
   `AzureDevOpsWriteBackTest` write to a real tracker in their set-up for any test selected from them.
   Verified under `pwsh` on Linux only; Windows is unverified.
-  While working, use `-Changed` (`-Since <commit>` for a whole branch): when only tests changed it runs the changed test
-  classes or their folder, in every other case the whole fast set. `-Changed -WhatIf` prints the choice and runs nothing. A
-  chosen run leaves out the architecture rules.
+  While working, use `-Changed` (`-Since <commit>` for a whole branch): it runs the changed test classes or
+  their folder. Production code, a test helper used outside its folder and anything it cannot place run the whole fast set.
+  Documents, frontend and end-to-end files run no test. `-Changed -WhatIf` prints the choice and runs nothing. A chosen run
+  leaves out the architecture rules.
 
 ### Coverage (opt-in, both stacks)
 

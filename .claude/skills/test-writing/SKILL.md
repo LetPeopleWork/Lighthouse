@@ -43,7 +43,8 @@ The full gates run once at the end of a slice and before every push.
 A clean fast loop never replaces them.
 
 On the backend, `Lighthouse.Backend/Test-Fast.ps1 -Changed` narrows the run to what you edited: the changed test classes or their
-folder when only tests changed, the whole fast set in every other case. Ask with `-Changed -WhatIf` first; it prints the choice and
+folder. Production code, a test helper used outside its folder and anything it cannot place run the whole fast set; documents,
+frontend and end-to-end files run no test. Ask with `-Changed -WhatIf` first; it prints the choice and
 runs nothing. A run of the whole fast set or of `Architecture` takes the heavy-run lock, a run of a few classes does not. A chosen
 run leaves out the architecture rules, so run them before the slice ends.
 
