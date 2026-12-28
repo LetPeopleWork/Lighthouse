@@ -49,9 +49,9 @@
 "test": "The_blocked_items_of_a_day_are_what_REST_answers_with_ages_as_of_today",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs"
 },
-"expected": "F339",
-"stimulus": "F338",
-"user_result": "F340"
+"expected": "F397",
+"stimulus": "F396",
+"user_result": "F398"
 },
 {
 "covers": [
@@ -117,19 +117,6 @@
 "expected": "F351",
 "stimulus": "F353",
 "user_result": "F354"
-},
-{
-"covers": [
-"P1"
-],
-"disposition": {
-"kind": "Tested",
-"test": "The_blocked_items_of_a_day_are_what_REST_answers_with_ages_as_of_today",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs"
-},
-"expected": "F356",
-"stimulus": "F355",
-"user_result": "F357"
 },
 {
 "covers": [
@@ -279,6 +266,59 @@
 "expected": "F393",
 "stimulus": "F392",
 "user_result": "F394"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_unit_number_that_is_not_on_the_named_level_is_not_found_without_a_number",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs"
+},
+"expected": "F400",
+"stimulus": "F399",
+"user_result": "F401"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "colours the time of a waiting state apart",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/TimeAndBlockedOutsideTheTab.test.tsx"
+},
+"expected": "F403",
+"stimulus": "F402",
+"user_result": "F404"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F408",
+"test": "rates the blocked history by how long the oldest item has been blocked",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx"
+},
+"expected": "F406",
+"stimulus": "F405",
+"user_result": "F407"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "keeps the trend of the blocked items away until the counts of the current range are there",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx"
+},
+"expected": "F410",
+"stimulus": "F409",
+"user_result": "F411"
 }
 ]
 },
@@ -286,7 +326,7 @@
 "C": 1,
 "D": 4,
 "E": 17,
-"F": 395,
+"F": 411,
 "K": 6,
 "L": 2,
 "P": 11,
@@ -2705,8 +2745,6 @@
 "F335": "Ask flow efficiency of a unit with no waiting states",
 "F336": "Not set up, as REST says",
 "F337": "The tile asks to be set up",
-"F338": "Ask the blocked items of a past day",
-"F339": "The items blocked then, blocked since as REST says, ages as of today",
 "F34": "Adds fields only.",
 "F340": "The list behind a bar is as before",
 "F341": "Ask the blocked items of a day before anything was blocked",
@@ -2724,9 +2762,6 @@
 "F352": "No numbers for no state",
 "F353": "Ask with a start after the end",
 "F354": "No numbers for an inverted range",
-"F355": "Ask the blocked items of today on a leaf and an upper unit",
-"F356": "The items blocked now with blocked since and age as REST says",
-"F357": "The blocked tile shows the same list as before",
 "F358": "Draw the four charts of a leaf and an upper unit from a unit and a range",
 "F359": "Each shows its numbers, each answer asked once, no list and no REST metrics request",
 "F36": "Schema answer of a unit for one range or day, and the refusal code",
@@ -2769,9 +2804,25 @@
 "F393": "The metrics addresses are marked deprecated",
 "F394": "Readers of the API see the addresses are on their way out",
 "F395": "The marks come with the last slice of part B; in this slice the unchanged REST answers are compared with GraphQL by the parity rows",
+"F396": "Ask the blocked items of today and of a past day on a leaf and an upper unit",
+"F397": "The items blocked then or now, blocked since as REST says, ages as of today",
+"F398": "The blocked tile and the list behind a bar are as before",
+"F399": "Ask time and blocked counts of a unit number only the other level has",
 "F4": "Someone who may not read a unit gets 'not allowed' and no numbers for these metrics over GraphQL, whether or not the unit exists. Someone who may read gets 'not found' for a unit number that does not exist on the named level",
 "F40": "Same numbers, same item ids in the same order where REST orders them, same null or empty; field names and date spelling may differ.",
+"F400": "Not found and no number",
+"F401": "No numbers of another unit",
+"F402": "Draw time per state of a unit with a waiting state outside the tab",
+"F403": "The waiting state is drawn in the waiting colour",
+"F404": "Waiting time still stands out",
+"F405": "Open the tab of a unit whose oldest blocked item passed the limit",
+"F406": "The blocked history is rated red",
+"F407": "The age rating of the blocked history is as before",
+"F408": "the age is off by some days but still past the limit",
+"F409": "Change the range and hold the counts of the new one",
 "F41": "For one unit, range and choice a new GraphQL answer equals the REST answer field by field.",
+"F410": "The blocked number stays, the trend is away until the counts of the current range arrive, then compares them",
+"F411": "A trend of an earlier range never stands beside a current number",
 "F42": "a leaf unit",
 "F43": "an upper unit",
 "F44": "a range with no items",

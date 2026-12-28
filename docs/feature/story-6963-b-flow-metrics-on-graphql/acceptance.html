@@ -243,13 +243,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>Ask the blocked items of a past day
+<pre><code>Ask the blocked items of today and of a past day on a leaf and an upper unit
 </code></pre>
 
-<pre><code>The items blocked then, blocked since as REST says, ages as of today
+<pre><code>The items blocked then or now, blocked since as REST says, ages as of today
 </code></pre>
 
-<pre><code>The list behind a bar is as before
+<pre><code>The blocked tile and the list behind a bar are as before
 </code></pre>
 
 <h5>Disposition</h5>
@@ -394,33 +394,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs</p>
 
 <p>A_range_that_starts_after_its_end_is_an_invalid_request_for_time_and_blocked_counts</p>
-
-<p>None.</p>
-
-<h6>Obligations</h6>
-
-<p>None.</p>
-
-<h5>Covers</h5>
-
-<p>P1</p>
-
-<pre><code>Ask the blocked items of today on a leaf and an upper unit
-</code></pre>
-
-<pre><code>The items blocked now with blocked since and age as REST says
-</code></pre>
-
-<pre><code>The blocked tile shows the same list as before
-</code></pre>
-
-<h5>Disposition</h5>
-
-<p>Tested</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs</p>
-
-<p>The_blocked_items_of_a_day_are_what_REST_answers_with_ages_as_of_today</p>
 
 <p>None.</p>
 
@@ -725,6 +698,115 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 </code></pre>
 
 <p>architect</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Ask time and blocked counts of a unit number only the other level has
+</code></pre>
+
+<pre><code>Not found and no number
+</code></pre>
+
+<pre><code>No numbers of another unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/TimeAndBlockedOverGraphQlTest.cs</p>
+
+<p>A_unit_number_that_is_not_on_the_named_level_is_not_found_without_a_number</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Draw time per state of a unit with a waiting state outside the tab
+</code></pre>
+
+<pre><code>The waiting state is drawn in the waiting colour
+</code></pre>
+
+<pre><code>Waiting time still stands out
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/TimeAndBlockedOutsideTheTab.test.tsx</p>
+
+<p>colours the time of a waiting state apart</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open the tab of a unit whose oldest blocked item passed the limit
+</code></pre>
+
+<pre><code>The blocked history is rated red
+</code></pre>
+
+<pre><code>The age rating of the blocked history is as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx</p>
+
+<p>rates the blocked history by how long the oldest item has been blocked</p>
+
+<pre><code>the age is off by some days but still past the limit
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Change the range and hold the counts of the new one
+</code></pre>
+
+<pre><code>The blocked number stays, the trend is away until the counts of the current range arrive, then compares them
+</code></pre>
+
+<pre><code>A trend of an earlier range never stands beside a current number
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx</p>
+
+<p>keeps the trend of the blocked items away until the counts of the current range are there</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h2>Expectations</h2>
 

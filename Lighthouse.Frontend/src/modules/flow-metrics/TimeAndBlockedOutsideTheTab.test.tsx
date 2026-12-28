@@ -2,14 +2,6 @@ import { ThemeProvider } from "@mui/material/styles";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { InternalAxiosRequestConfig } from "axios";
-import {
-	type DocumentNode,
-	type FieldNode,
-	Kind,
-	parse,
-	type SelectionNode,
-	valueFromASTUntyped,
-} from "graphql";
 import type { ComponentType } from "react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,8 +11,13 @@ import {
 	getApiServices,
 } from "../../services/Api/ApiServiceContext";
 import { actAndSettle } from "../../tests/actAndSettle";
+import {
+	answerTo,
+	askedIn,
+	type Question,
+	questionIn,
+} from "../../tests/timeAndBlockedServer";
 import { lightTheme } from "../../utils/theme/appThemes";
-import sample from "./samples/time-and-blocked-answers.json";
 
 /**
  * The charts of where time goes, where there is no Metrics tab around them: each is given which unit and which days, and finds
@@ -42,40 +39,7 @@ vi.mock("../../hooks/useLicenseRestrictions", () => ({
 // A browser draws only where there is room, and there is none here, so a bar chart says its bars and offers each to click.
 vi.mock("@mui/x-charts", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@mui/x-charts")>()),
-	BarChart: ({
-		dataset,
-		xAxis,
-		series,
-		onItemClick,
-	}: {
-		dataset?: { label: string; value: number }[];
-		xAxis?: { data?: string[] }[];
-		series: { data?: (number | null)[] }[];
-		onItemClick?: (event: unknown, bar: { dataIndex: number }) => void;
-	}) => {
-		const labels = dataset?.map(({ label }) => label) ?? xAxis?.[0]?.data ?? [];
-		const heightOf = (index: number) =>
-			dataset?.[index].value ??
-			series.reduce((sum, { data }) => sum + (data?.[index] ?? 0), 0);
-		return (
-			<>
-				<p data-testid="bars">
-					{labels
-						.map((label, index) => `${label}=${+heightOf(index).toFixed(2)}`)
-						.join(",")}
-				</p>
-				{labels.map((label, dataIndex) => (
-					<button
-						type="button"
-						key={label}
-						onClick={() => onItemClick?.(null, { dataIndex })}
-					>
-						{`Open the ${label} bar`}
-					</button>
-				))}
-			</>
-		);
-	},
+	BarChart: (await import("../../tests/SpokenBarChart")).SpokenBarChart,
 }));
 
 type Days = { readonly from: string; readonly to: string };
@@ -115,104 +79,9 @@ const NINE_DAYS_BEFORE: Days = { from: "2026-09-13", to: "2026-09-21" };
 const BLOCKED_BARS =
 	"2026-09-21=1,2026-09-22=1,2026-09-23=1,2026-09-24=2,2026-09-25=2,2026-09-26=2,2026-09-27=2,2026-09-28=2,2026-09-29=1,2026-09-30=1";
 
-type Values = Record<string, unknown>;
-
-const isField = (node: SelectionNode): node is FieldNode =>
-	node.kind === Kind.FIELD;
-
-/** The fields a question asks for at one place, with those of its fragments. */
-const fieldsAt = (
-	nodes: readonly SelectionNode[],
-	document: DocumentNode,
-): FieldNode[] =>
-	nodes.flatMap((node) => {
-		if (isField(node)) return [node];
-		const fragment =
-			node.kind === Kind.INLINE_FRAGMENT
-				? node
-				: document.definitions.find(
-						(definition) =>
-							definition.kind === Kind.FRAGMENT_DEFINITION &&
-							definition.name.value === node.name.value,
-					);
-		return fragment && "selectionSet" in fragment && fragment.selectionSet
-			? fieldsAt(fragment.selectionSet.selections, document)
-			: [];
-	});
-
-const argumentsOf = (field: FieldNode, variables: Values): Values =>
-	Object.fromEntries(
-		(field.arguments ?? []).map(({ name, value }) => [
-			name.value,
-			valueFromASTUntyped(value, variables),
-		]),
-	);
-
-type Question = {
-	readonly document: DocumentNode;
-	readonly variables: Values;
-};
-
-const below = (field: FieldNode, document: DocumentNode) =>
-	fieldsAt(field.selectionSet?.selections ?? [], document);
-const topFieldsOf = (document: DocumentNode): FieldNode[] =>
-	document.definitions.flatMap((definition) =>
-		definition.kind === Kind.OPERATION_DEFINITION
-			? fieldsAt(definition.selectionSet.selections, document)
-			: [],
-	);
-
-/** Each thing asked for, with the choices of the range or day and its own. */
-const askedIn = ({ document, variables }: Question) =>
-	topFieldsOf(document)
-		.flatMap((unit) => below(unit, document))
-		.flatMap((metrics) =>
-			below(metrics, document).map((field) => ({
-				name: field.name.value,
-				choices: {
-					...argumentsOf(metrics, variables),
-					...argumentsOf(field, variables),
-				} as Values,
-			})),
-		);
-
-/** Only what was asked for, under the names it was asked by, as the server answers. */
-const askedOf = (
-	source: unknown,
-	fields: readonly FieldNode[],
-	question: Question,
-): unknown => {
-	if (Array.isArray(source))
-		return source.map((entry) => askedOf(entry, fields, question));
-	if (source === null || typeof source !== "object") return source;
-	const names = [
-		...new Set(fields.map(({ alias, name }) => (alias ?? name).value)),
-	];
-	return Object.fromEntries(
-		names.map((name) => {
-			const same = fields.filter(
-				(field) => (field.alias ?? field.name).value === name,
-			);
-			const [first] = same;
-			const { itemIds } = argumentsOf(first, question.variables);
-			const chosen =
-				first.name.value === "timeInState" &&
-				(itemIds as number[] | undefined)?.length;
-			const key = chosen ? "timeInStateChosen" : first.name.value;
-			const inside = same.flatMap((field) => below(field, question.document));
-			return [name, askedOf((source as Values)[key], inside, question)];
-		}),
-	);
-};
-
 const isAQuestion = ({ url }: InternalAxiosRequestConfig) =>
 	url?.endsWith("/graphql");
-const questionIn = (config: InternalAxiosRequestConfig): Question => {
-	const { query, variables } = JSON.parse(config.data);
-	return { document: parse(query), variables };
-};
 
-/** The server knows the two units of the samples, and answers for the one that is asked. */
 const theServerAnswers = (
 	reply: (question: Question) => Promise<void> = async () => {},
 ) =>
@@ -221,14 +90,7 @@ const theServerAnswers = (
 			if (isAQuestion(config)) {
 				const question = questionIn(config);
 				await reply(question);
-				const { document, variables } = question;
-				const unit =
-					variables.level === LEAF_UNIT.level
-						? sample.leafUnit
-						: sample.upperUnit;
-				return {
-					data: askedOf({ unit }, topFieldsOf(document), question),
-				};
+				return answerTo(question);
 			}
 			if (config.url?.endsWith("/blackout-periods")) return [];
 			const id = Number(
@@ -288,6 +150,15 @@ const shows = async (name: ChartName, testId: string, text: string) =>
 		normalizeWhitespace: false,
 	});
 
+/** What each chart of the leaf unit says once it has its answer. */
+const ITS_NUMBERS: Record<ChartName, [testId: string, text: string]> = {
+	BlockedTile: ["blocked-overview-count", "2"],
+	BlockedOverTimeChart: ["bars", BLOCKED_BARS],
+	TimePerStateChart: ["bars", "In Progress=7.04,Review=9.56"],
+	FlowEfficiencyTile: ["flow-efficiency-percent", "42%"],
+};
+const showsItsNumbers = (name: ChartName) => shows(name, ...ITS_NUMBERS[name]);
+
 const questions = () =>
 	server.mock.calls
 		.filter(([config]) => isAQuestion(config))
@@ -325,26 +196,39 @@ describe("The charts of where time goes outside the Metrics tab", () => {
 			await shows("BlockedOverTimeChart", "bars", BLOCKED_BARS);
 			await shows("TimePerStateChart", "bars", "In Progress=7.04,Review=9.56");
 			await shows("FlowEfficiencyTile", "flow-efficiency-percent", "42%");
-			for (const question of questions()) {
-				expect(question.variables).toMatchObject({ ...unit });
-			}
 			expect(asked("timePerState")).toEqual([
-				expect.objectContaining(NINE_DAYS),
+				expect.objectContaining({ ...unit, ...NINE_DAYS }),
 			]);
 			expect(asked("flowEfficiency")).toEqual([
-				expect.objectContaining(NINE_DAYS),
+				expect.objectContaining({ ...unit, ...NINE_DAYS }),
 			]);
 			expect(asked("blockedCounts")).toEqual([
-				expect.objectContaining({ from: DAY_BEFORE_THEM, to: NINE_DAYS.to }),
+				expect.objectContaining({
+					...unit,
+					from: DAY_BEFORE_THEM,
+					to: NINE_DAYS.to,
+				}),
 			]);
 			expect(asked("blockedItems")).toEqual([
-				expect.objectContaining({ day: NINE_DAYS.to }),
+				expect.objectContaining({ ...unit, day: NINE_DAYS.to }),
 			]);
 			expect(asked("timeInState")).toEqual([]);
 			expect(asked("timePerStateCandidates")).toEqual([]);
 			expect(metricsAddressesAsked()).toEqual([]);
 		},
 	);
+
+	it("colours the time of a waiting state apart", async () => {
+		theServerAnswers();
+
+		openTheCharts(LEAF_UNIT, ["TimePerStateChart"]);
+
+		await shows(
+			"TimePerStateChart",
+			"bar-colours",
+			`In Progress=${lightTheme.palette.primary.main},Review=${lightTheme.palette.error.main}`,
+		);
+	});
 
 	it.each([
 		["a leaf unit", LEAF_UNIT, ["Refund a payment", "Pay by invoice"], ""],
@@ -376,8 +260,8 @@ describe("The charts of where time goes outside the Metrics tab", () => {
 			expect(list).toHaveTextContent("Over Time — 2026-09-24");
 			expect(list.textContent?.includes("showing")).toBe(note !== "");
 			expect(list.textContent?.includes(note)).toBe(true);
-			expect(asked("blockedItems").map(({ day }) => day)).toContain(
-				"2026-09-24",
+			expect(asked("blockedItems")).toContainEqual(
+				expect.objectContaining({ ...unit, day: "2026-09-24" }),
 			);
 		},
 	);
@@ -410,7 +294,11 @@ describe("The charts of where time goes outside the Metrics tab", () => {
 				),
 			).toHaveTextContent(/^1$/);
 			expect(asked("timeInState")).toEqual([
-				expect.objectContaining({ ...NINE_DAYS, state: "In Progress" }),
+				expect.objectContaining({
+					...unit,
+					...NINE_DAYS,
+					state: "In Progress",
+				}),
 			]);
 		},
 	);
@@ -450,6 +338,7 @@ describe("The charts of where time goes outside the Metrics tab", () => {
 				theChart(neighbour).queryByText(COULD_NOT_LOAD_MESSAGE),
 			).toBeNull();
 			expect(theChart(neighbour).queryByRole("progressbar")).toBeNull();
+			await showsItsNumbers(neighbour);
 
 			theServerAnswers();
 			show(NINE_DAYS_BEFORE);
@@ -458,6 +347,7 @@ describe("The charts of where time goes outside the Metrics tab", () => {
 				expect(theChart(name).queryByText(COULD_NOT_LOAD_MESSAGE)).toBeNull();
 				expect(theChart(name).queryByRole("progressbar")).toBeNull();
 			});
+			await showsItsNumbers(name);
 		},
 	);
 });

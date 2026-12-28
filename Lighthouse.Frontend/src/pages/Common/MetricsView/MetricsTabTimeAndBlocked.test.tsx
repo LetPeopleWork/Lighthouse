@@ -10,14 +10,6 @@ import {
 } from "@testing-library/react";
 import type { InternalAxiosRequestConfig } from "axios";
 import { format, subDays } from "date-fns";
-import {
-	type DocumentNode,
-	type FieldNode,
-	Kind,
-	parse,
-	type SelectionNode,
-	valueFromASTUntyped,
-} from "graphql";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -31,6 +23,13 @@ import {
 } from "../../../services/Api/ApiServiceContext";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { actAndSettle } from "../../../tests/actAndSettle";
+import {
+	type Answers,
+	type Question as Asked,
+	answerTo,
+	askedIn,
+	questionIn,
+} from "../../../tests/timeAndBlockedServer";
 import { lightTheme } from "../../../utils/theme/appThemes";
 import { BaseMetricsView } from "./BaseMetricsView";
 import type { CategoryKey } from "./categoryMetadata";
@@ -57,40 +56,7 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 // A browser draws only where there is room, and there is none here, so a bar chart says its bars and offers each to click.
 vi.mock("@mui/x-charts", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@mui/x-charts")>()),
-	BarChart: ({
-		dataset,
-		xAxis,
-		series,
-		onItemClick,
-	}: {
-		dataset?: { label: string; value: number }[];
-		xAxis?: { data?: string[] }[];
-		series: { data?: (number | null)[] }[];
-		onItemClick?: (event: unknown, bar: { dataIndex: number }) => void;
-	}) => {
-		const labels = dataset?.map(({ label }) => label) ?? xAxis?.[0]?.data ?? [];
-		const heightOf = (index: number) =>
-			dataset?.[index].value ??
-			series.reduce((sum, { data }) => sum + (data?.[index] ?? 0), 0);
-		return (
-			<>
-				<p data-testid="bars">
-					{labels
-						.map((label, index) => `${label}=${+heightOf(index).toFixed(2)}`)
-						.join(",")}
-				</p>
-				{labels.map((label, dataIndex) => (
-					<button
-						type="button"
-						key={label}
-						onClick={() => onItemClick?.(null, { dataIndex })}
-					>
-						{`Open the ${label} bar`}
-					</button>
-				))}
-			</>
-		);
-	},
+	BarChart: (await import("../../../tests/SpokenBarChart")).SpokenBarChart,
 }));
 
 vi.mock("./DashboardHeader", () => ({
@@ -123,11 +89,7 @@ vi.mock("./Dashboard", () => ({
 		items.map((item) => <div key={item.id}>{item.node}</div>),
 }));
 
-type Values = Record<string, unknown>;
-
-type Question = {
-	readonly document: DocumentNode;
-	readonly variables: Values;
+type Question = Asked & {
 	readonly answer: {
 		readonly resolve: (value: unknown) => void;
 		readonly reject: (reason: Error) => void;
@@ -135,102 +97,7 @@ type Question = {
 	settled: boolean;
 };
 
-const isField = (node: SelectionNode): node is FieldNode =>
-	node.kind === Kind.FIELD;
-
-/** The fields a question asks for at one place, with those of its fragments. */
-const fieldsAt = (
-	nodes: readonly SelectionNode[],
-	document: DocumentNode,
-): FieldNode[] =>
-	nodes.flatMap((node) => {
-		if (isField(node)) return [node];
-		const fragment =
-			node.kind === Kind.INLINE_FRAGMENT
-				? node
-				: document.definitions.find(
-						(definition) =>
-							definition.kind === Kind.FRAGMENT_DEFINITION &&
-							definition.name.value === node.name.value,
-					);
-		return fragment && "selectionSet" in fragment && fragment.selectionSet
-			? fieldsAt(fragment.selectionSet.selections, document)
-			: [];
-	});
-
-const argumentsOf = (field: FieldNode, variables: Values): Values =>
-	Object.fromEntries(
-		(field.arguments ?? []).map(({ name, value }) => [
-			name.value,
-			valueFromASTUntyped(value, variables),
-		]),
-	);
-
-const below = (field: FieldNode, document: DocumentNode) =>
-	fieldsAt(field.selectionSet?.selections ?? [], document);
-const topFieldsOf = (document: DocumentNode): FieldNode[] =>
-	document.definitions.flatMap((definition) =>
-		definition.kind === Kind.OPERATION_DEFINITION
-			? fieldsAt(definition.selectionSet.selections, document)
-			: [],
-	);
-
-/** Each thing asked for, with the choices of the range or day and its own. */
-const askedIn = ({
-	document,
-	variables,
-}: Pick<Question, "document" | "variables">) =>
-	topFieldsOf(document)
-		.flatMap((unit) => below(unit, document))
-		.flatMap((metrics) =>
-			below(metrics, document).map((field) => ({
-				name: field.name.value,
-				choices: {
-					...argumentsOf(metrics, variables),
-					...argumentsOf(field, variables),
-				} as Values,
-			})),
-		);
-
-/** The name under which the samples hold what a field asks for, given its choices. */
-const keyOf = (field: FieldNode, variables: Values) => {
-	const { itemIds, definitionId } = argumentsOf(field, variables);
-	const chosen = (itemIds as number[] | undefined)?.length;
-	if (field.name.value === "timePerState" && definitionId)
-		return "timePerStateToReview";
-	const isNarrowable = ["timePerState", "timeInState"].includes(
-		field.name.value,
-	);
-	return isNarrowable && chosen
-		? `${field.name.value}Chosen`
-		: field.name.value;
-};
-
-/** Only what was asked for, under the names it was asked by, as the server answers. */
-const askedOf = (
-	source: unknown,
-	fields: readonly FieldNode[],
-	question: Pick<Question, "document" | "variables">,
-): unknown => {
-	if (Array.isArray(source))
-		return source.map((entry) => askedOf(entry, fields, question));
-	if (source === null || typeof source !== "object") return source;
-	const names = [
-		...new Set(fields.map(({ alias, name }) => (alias ?? name).value)),
-	];
-	return Object.fromEntries(
-		names.map((name) => {
-			const same = fields.filter(
-				(field) => (field.alias ?? field.name).value === name,
-			);
-			const key = keyOf(same[0], question.variables);
-			const inside = same.flatMap((field) => below(field, question.document));
-			return [name, askedOf((source as Values)[key], inside, question)];
-		}),
-	);
-};
-
-type Answers = { readonly flowMetrics: Values; readonly flowMetricsOn: Values };
+const LEAF = { level: 1, number: 7 };
 
 const answersWith = (percent: number): Answers => ({
 	...sample.leafUnit,
@@ -257,12 +124,10 @@ const theServerTakes = async (config: InternalAxiosRequestConfig) => {
 		config,
 	});
 	if (config.url?.endsWith("/graphql")) {
-		const { query, variables } = JSON.parse(config.data);
 		return respond(
 			await new Promise((resolve, reject) =>
 				questions.push({
-					document: parse(query),
-					variables,
+					...questionIn(config),
 					answer: { resolve, reject },
 					settled: false,
 				}),
@@ -340,12 +205,7 @@ const theServerAnswers = async ({
 				question.answer.reject(new Error("the server is gone"));
 				continue;
 			}
-			const unit =
-				answers ??
-				(question.variables.level === 1 ? sample.leafUnit : sample.upperUnit);
-			question.answer.resolve({
-				data: askedOf({ unit }, topFieldsOf(question.document), question),
-			});
+			question.answer.resolve(answerTo(question, answers));
 		}
 	});
 	return waiting.length;
@@ -375,6 +235,8 @@ function openTheTab(category: CategoryKey, level = 1) {
 							defaultDateRange={30}
 							doingStates={["In Progress", "Review"]}
 							waitStates={["Review"]}
+							hasBlockedConfig={true}
+							blockedStalenessThresholdDays={10}
 							cycleTimeDefinitions={[
 								{ id: 4, name: "To Review", isValid: true } as never,
 							]}
@@ -465,6 +327,18 @@ const ALL_ITEMS = "In Progress=7.04,Review=9.56";
 const CHOSEN_ITEM = "In Progress=5.04,Review=4.71";
 const UP_TO_REVIEW = "In Progress=7.04";
 
+/** What each widget of the leaf unit says once it has its answer. */
+const ITS_NUMBERS = {
+	blockedOverview: () =>
+		expect(
+			within(frameOf("blockedOverview")).getByTestId("blocked-overview-count"),
+		).toHaveTextContent("2"),
+	flowEfficiency: () => expect(efficiency()).toBe("42%"),
+	blockedCountHistory: () =>
+		expect(barsOf("blockedCountHistory")).toContain("2026-09-24=2"),
+	stateTimeCumulative: () => expect(drawnStates()).toBe(ALL_ITEMS),
+};
+
 beforeEach(() => {
 	localStorage.clear();
 	questions = [];
@@ -476,11 +350,12 @@ beforeEach(() => {
 
 describe("The charts of where time goes on the Metrics tab", () => {
 	it.each([
-		[1, "2"],
-		[3, "1"],
+		[1, 7, "2"],
+		[3, 12, "1"],
 	] as const)(
 		"asks a unit on level %i once for each answer, no list before it is opened, and nothing over REST",
-		async (level, blocked) => {
+		async (level, number, blocked) => {
+			const unit = { level, number };
 			openTheTab("flow-overview", level);
 			await isAsked("blockedItems");
 			await isAsked("flowEfficiency");
@@ -499,24 +374,38 @@ describe("The charts of where time goes on the Metrics tab", () => {
 			await isReadyOnce("blockedCountHistory");
 
 			expect(drawnStates()).toBe(ALL_ITEMS);
+			expect(
+				within(frameOf("stateTimeCumulative")).getByTestId("bar-colours"),
+			).toHaveTextContent(
+				`In Progress=${lightTheme.palette.primary.main},Review=${lightTheme.palette.error.main}`,
+			);
 			expect(barsOf("blockedCountHistory")).toContain("2026-09-24=2");
 			expect(asked("blockedItems")).toEqual([
-				expect.objectContaining({ day: daysAgo(0) }),
+				expect.objectContaining({ ...unit, day: daysAgo(0) }),
 			]);
 			expect(asked("blockedCounts")).toEqual([
-				expect.objectContaining({ from: daysAgo(31), to: daysAgo(0) }),
+				expect.objectContaining({
+					...unit,
+					from: daysAgo(31),
+					to: daysAgo(0),
+				}),
 			]);
 			expect(asked("flowEfficiency")).toEqual([
-				expect.objectContaining({ from: daysAgo(30), to: daysAgo(0) }),
+				expect.objectContaining({
+					...unit,
+					from: daysAgo(30),
+					to: daysAgo(0),
+				}),
 			]);
 			expect(asked("timePerState")).toEqual([
-				expect.objectContaining({ from: daysAgo(30), to: daysAgo(0) }),
+				expect.objectContaining({
+					...unit,
+					from: daysAgo(30),
+					to: daysAgo(0),
+				}),
 			]);
 			expect(asked("timeInState")).toEqual([]);
 			expect(asked("timePerStateCandidates")).toEqual([]);
-			for (const { variables } of questions) {
-				expect(variables).toMatchObject({ level });
-			}
 			expect(movedOverRest()).toEqual([]);
 		},
 	);
@@ -530,12 +419,18 @@ describe("The charts of where time goes on the Metrics tab", () => {
 		openThePicker();
 		await isAsked("timePerStateCandidates");
 		await theServerAnswers();
+		expect(asked("timePerStateCandidates")).toEqual([
+			expect.objectContaining(LEAF),
+		]);
 		await pickTheItem("Pay by card");
 		await isAsked("timePerState", 2);
 		expect(statusOf("stateTimeCumulative")).toBe("loading");
 		await isReadyOnce("stateTimeCumulative");
 		expect(drawnStates()).toBe(CHOSEN_ITEM);
-		expect(asked("timePerState").at(-1)).toMatchObject({ itemIds: [10071] });
+		expect(asked("timePerState").at(-1)).toMatchObject({
+			...LEAF,
+			itemIds: [10071],
+		});
 		expect(asked("timeInState")).toEqual([]);
 
 		openTheBar("stateTimeCumulative", "In Progress");
@@ -547,7 +442,11 @@ describe("The charts of where time goes on the Metrics tab", () => {
 		expect(within(list).queryByText("Refund a payment")).toBeNull();
 		expect(list).toHaveTextContent("Work Items contributing to In Progress");
 		expect(asked("timeInState")).toEqual([
-			expect.objectContaining({ state: "In Progress", itemIds: [10071] }),
+			expect.objectContaining({
+				...LEAF,
+				state: "In Progress",
+				itemIds: [10071],
+			}),
 		]);
 		expect(movedOverRest()).toEqual([]);
 	});
@@ -567,8 +466,58 @@ describe("The charts of where time goes on the Metrics tab", () => {
 			),
 		).toBeVisible();
 		expect(asked("timeInState")).toEqual([
-			expect.objectContaining({ state: "Review" }),
+			expect.objectContaining({ ...LEAF, state: "Review" }),
 		]);
+	});
+
+	it("rates the blocked history by how long the oldest item has been blocked", async () => {
+		const fifteenDaysAgo = subDays(new Date(), 15).toISOString();
+		const [first] = sample.leafUnit.flowMetricsOn.blockedItems;
+		openTheTab("flow-metrics");
+		await isAsked("blockedItems");
+
+		await isReadyOnce("blockedCountHistory", {
+			answers: {
+				...answersWith(2),
+				flowMetricsOn: {
+					blockedItems: [{ ...first, blockedSince: fifteenDaysAgo }],
+				},
+			},
+		});
+
+		expect(
+			screen.getByTestId("widget-rag-blockedCountHistory"),
+		).toHaveTextContent("red");
+	});
+
+	it("keeps the trend of the blocked items away until the counts of the current range are there", async () => {
+		const counted = (boundary: number, then: number, now: number): Answers => ({
+			...answersWith(now),
+			flowMetrics: {
+				...answersWith(now).flowMetrics,
+				blockedCounts: [
+					{ recordedAt: daysAgo(boundary), blockedCount: then },
+					{ recordedAt: daysAgo(0), blockedCount: now },
+				],
+			},
+		});
+		const trend = () => screen.queryByTestId("widget-trend-blockedOverview");
+		const count = () =>
+			within(frameOf("blockedOverview")).getByTestId("blocked-overview-count");
+		openTheTab("flow-overview");
+		await isAsked("blockedCounts");
+		await isReadyOnce("blockedOverview", { answers: counted(31, 1, 5) });
+		expect(trend()).not.toBeNull();
+
+		press("Last 14 days");
+		await isAsked("blockedCounts", 2);
+
+		expect(count()).toHaveTextContent("2");
+		expect(trend()).toBeNull();
+		await isReadyOnce("blockedOverview", { answers: counted(15, 9, 7) });
+		fireEvent.mouseOver(trend() as HTMLElement);
+		const told = await screen.findByRole("tooltip");
+		expect(told).toHaveTextContent(`${daysAgo(0)}7${daysAgo(15)}9`);
 	});
 
 	it("never shows an earlier choice of Cycle Time as ready while the chosen one is on its way", async () => {
@@ -579,7 +528,10 @@ describe("The charts of where time goes on the Metrics tab", () => {
 		await chooseTheCycleTime("To Review");
 		await isAsked("timePerState", 2);
 
-		expect(asked("timePerState").at(-1)).toMatchObject({ definitionId: 4 });
+		expect(asked("timePerState").at(-1)).toMatchObject({
+			...LEAF,
+			definitionId: 4,
+		});
 		expect(statusOf("stateTimeCumulative")).toBe("loading");
 		expect(drawnStates()).toBe(ALL_ITEMS);
 		await isReadyOnce("stateTimeCumulative");
@@ -646,6 +598,7 @@ describe("The charts of where time goes on the Metrics tab", () => {
 				await within(frameOf(failed)).findByText(COULD_NOT_LOAD_MESSAGE),
 			).toBeVisible();
 			await isReadyOnce(shown, { failing });
+			ITS_NUMBERS[shown]();
 			expect(movedOverRest()).toEqual([]);
 		},
 	);

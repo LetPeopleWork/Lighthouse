@@ -99,15 +99,15 @@ None.
 P1
 
 ```text
-Ask the blocked items of a past day
+Ask the blocked items of today and of a past day on a leaf and an upper unit
 ```
 
 ```text
-The items blocked then, blocked since as REST says, ages as of today
+The items blocked then or now, blocked since as REST says, ages as of today
 ```
 
 ```text
-The list behind a bar is as before
+The blocked tile and the list behind a bar are as before
 ```
 
 ##### Disposition
@@ -267,36 +267,6 @@ Tested
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/TimeAndBlockedOverGraphQlTest\.cs
 
 A\_range\_that\_starts\_after\_its\_end\_is\_an\_invalid\_request\_for\_time\_and\_blocked\_counts
-
-None.
-
-###### Obligations
-
-None.
-
-##### Covers
-
-P1
-
-```text
-Ask the blocked items of today on a leaf and an upper unit
-```
-
-```text
-The items blocked now with blocked since and age as REST says
-```
-
-```text
-The blocked tile shows the same list as before
-```
-
-##### Disposition
-
-Tested
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/TimeAndBlockedOverGraphQlTest\.cs
-
-The\_blocked\_items\_of\_a\_day\_are\_what\_REST\_answers\_with\_ages\_as\_of\_today
 
 None.
 
@@ -641,6 +611,128 @@ The marks come with the last slice of part B; in this slice the unchanged REST a
 ```
 
 architect
+
+##### Covers
+
+P2
+
+```text
+Ask time and blocked counts of a unit number only the other level has
+```
+
+```text
+Not found and no number
+```
+
+```text
+No numbers of another unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/TimeAndBlockedOverGraphQlTest\.cs
+
+A\_unit\_number\_that\_is\_not\_on\_the\_named\_level\_is\_not\_found\_without\_a\_number
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Draw time per state of a unit with a waiting state outside the tab
+```
+
+```text
+The waiting state is drawn in the waiting colour
+```
+
+```text
+Waiting time still stands out
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/TimeAndBlockedOutsideTheTab\.test\.tsx
+
+colours the time of a waiting state apart
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Open the tab of a unit whose oldest blocked item passed the limit
+```
+
+```text
+The blocked history is rated red
+```
+
+```text
+The age rating of the blocked history is as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabTimeAndBlocked\.test\.tsx
+
+rates the blocked history by how long the oldest item has been blocked
+
+```text
+the age is off by some days but still past the limit
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Change the range and hold the counts of the new one
+```
+
+```text
+The blocked number stays, the trend is away until the counts of the current range arrive, then compares them
+```
+
+```text
+A trend of an earlier range never stands beside a current number
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabTimeAndBlocked\.test\.tsx
+
+keeps the trend of the blocked items away until the counts of the current range are there
+
+None.
+
+###### Obligations
+
+None.
 
 ## Expectations
 

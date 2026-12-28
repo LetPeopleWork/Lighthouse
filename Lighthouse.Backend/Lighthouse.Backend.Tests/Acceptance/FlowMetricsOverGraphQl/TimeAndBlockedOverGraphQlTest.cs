@@ -188,6 +188,24 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             }
         }
 
+        [TestCase(1, UpperUnitNumber)]
+        [TestCase(3, LeafUnitNumber)]
+        public async Task A_unit_number_that_is_not_on_the_named_level_is_not_found_without_a_number(int level, int number)
+        {
+            await GivenMetricsCanBeAsked();
+            await GivenTheUnit(1, LeafUnitNumber);
+            await GivenTheUnit(3, UpperUnitNumber);
+            var asked = $"{{ unit(level: {level}, number: {number}) {{ {RangeField(FirstDay, LastDay, $"timePerState {{ {StateFields} }} blockedCounts {{ recordedAt blockedCount }}")} }} }}";
+
+            var answer = await WhenAsked(Alex, asked);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(CodesIn(answer), Is.EqualTo("not-found"), $"WHAT: Alex asked for time and blocked counts of unit {number} of level {level}, which only the other level has, and was answered {Short(answer)}. WHY: the numbers of another unit, or zeros, would mislead. HOW: keep the fields below the unit of the named level.");
+                Assert.That(answer, Does.Not.Contain("totalDays\":").And.Not.Contain("blockedCount\":"));
+            }
+        }
+
         private DateOnly Today()
         {
             using var scope = TheHarness.NewScope();
