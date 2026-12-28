@@ -46,16 +46,19 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         /// <summary>
         /// The items closed between two days, each with every named Cycle Time it has a value for. With a definition,
         /// the items that reached the end state of that named Cycle Time in the range instead, closed or not. Each row
-        /// comes with its item, for a caller that answers more about it than a row holds.
+        /// comes with its item, for a caller that answers more about it than a row holds. With ids, rows are made for those
+        /// items only, because a row costs a judgement of its item.
         /// </summary>
-        public IReadOnlyList<(WorkItemBase Item, FlowItem Row)> Closed(UnitOnItsConnection unit, DateTime startDate, DateTime endDate, int? definitionId = null)
+        public IReadOnlyList<(WorkItemBase Item, FlowItem Row)> Closed(UnitOnItsConnection unit, DateTime startDate, DateTime endDate, int? definitionId = null, IReadOnlySet<int>? onlyIds = null)
         {
             var closed = UnitItems.OnTheLevelOf<IEnumerable<(WorkItemBase Item, IReadOnlyList<NamedCycleTimeValue> Named)>>(
                 unit.Unit,
                 leafUnit => leafUnitItems.CycleTimeData(leafUnit, startDate, endDate, definitionId).Select(entry => ((WorkItemBase)entry.WorkItem, entry.NamedCycleTimes)),
                 upperUnit => upperUnitItems.CycleTimeData(upperUnit, startDate, endDate, definitionId).Select(entry => ((WorkItemBase)entry.Feature, entry.NamedCycleTimes)));
 
-            return [.. closed.Select(entry => (entry.Item, flowItems.RowOf(unit, entry.Item).WithNamedCycleTimes(entry.Named)))];
+            var listed = onlyIds is null ? closed : closed.Where(entry => onlyIds.Contains(entry.Item.Id));
+
+            return [.. listed.Select(entry => (entry.Item, flowItems.RowOf(unit, entry.Item).WithNamedCycleTimes(entry.Named)))];
         }
 
         private IReadOnlyDictionary<int, StateAsOf> StatesOn(DateTime asOfDate, Unit unit, IReadOnlyList<BlockedItemReading> readings)

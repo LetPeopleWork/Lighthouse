@@ -10,13 +10,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl
         string? EstimationUnit,
         bool UseNonNumericEstimation,
         IReadOnlyList<string> CategoryValues,
-        IReadOnlyList<FeatureEstimationAnswer> FeatureEstimations)
+        IReadOnlyList<FeatureEstimationDataPoint> FeatureEstimations)
     {
         public static SizeAgainstEstimateAnswer Of(FeatureSizeEstimationResponse estimation) => new(
             estimation.Status.ToSchema(),
             estimation.EstimationUnit,
             estimation.UseNonNumericEstimation,
             estimation.CategoryValues,
-            [.. estimation.FeatureEstimations.Select(entry => new FeatureEstimationAnswer(entry.FeatureId, entry.EstimationNumericValue, entry.EstimationDisplayValue))]);
+            estimation.FeatureEstimations);
     }
 }
