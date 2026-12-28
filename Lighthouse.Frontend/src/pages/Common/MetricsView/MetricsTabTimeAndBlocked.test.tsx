@@ -8,6 +8,7 @@ import {
 	waitFor,
 	within,
 } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { InternalAxiosRequestConfig } from "axios";
 import { format, subDays } from "date-fns";
 import type { ReactNode } from "react";
@@ -148,11 +149,15 @@ const theServerTakes = async (config: InternalAxiosRequestConfig) => {
 	});
 };
 
-/** The charts that have not moved ask over REST; here their answers never come. */
-const restThatNeverAnswers = () =>
+/**
+ * The charts that have not moved ask over REST; here their answers never come. The tab tells a unit on level 1 from an upper
+ * one by whether its service can list the Features in progress.
+ */
+const restThatNeverAnswers = (level: number) =>
 	new Proxy(
 		{},
 		{
+			has: (_, method) => method === "getFeaturesInProgress" && level === 1,
 			get: (_, method) =>
 				method === "then"
 					? undefined
@@ -230,7 +235,7 @@ function openTheTab(category: CategoryKey, level = 1) {
 					<ApiServiceContext.Provider value={getApiServices()}>
 						<BaseMetricsView
 							{...whichUnit}
-							metricsService={restThatNeverAnswers()}
+							metricsService={restThatNeverAnswers(level)}
 							title="Work Items"
 							defaultDateRange={30}
 							doingStates={["In Progress", "Review"]}
@@ -300,12 +305,13 @@ const chooseTheCycleTime = async (name: string) => {
 	fireEvent.mouseDown(screen.getByLabelText("Cycle time scope"));
 	fireEvent.click(await screen.findByRole("option", { name }));
 };
-const openThePicker = () => {
+const openThePicker = async () => {
 	const picker = screen.getByRole("combobox", {
 		name: "Select contributing Work Items",
 	});
-	act(() => picker.focus());
-	fireEvent.mouseDown(picker);
+	await userEvent.click(picker);
+	// Open with nothing to offer yet: the candidates are asked for only now.
+	expect(screen.getByText("No options")).toBeInTheDocument();
 };
 const pickTheItem = async (title: string) =>
 	fireEvent.click(
@@ -416,7 +422,7 @@ describe("The charts of where time goes on the Metrics tab", () => {
 		await isReadyOnce("stateTimeCumulative");
 		expect(asked("timePerStateCandidates")).toEqual([]);
 
-		openThePicker();
+		await openThePicker();
 		await isAsked("timePerStateCandidates");
 		await theServerAnswers();
 		expect(asked("timePerStateCandidates")).toEqual([
