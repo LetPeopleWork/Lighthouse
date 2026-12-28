@@ -66,7 +66,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         [Test]
         public void HowMany_FixedThroughputAndSimulatedDays_ReturnsCorrectForecast()
         {
-            var subject = CreateHowManyWithRealThroughput();
+            var subject = CreateHowManyWithPinnedDraws();
             var throughput = RunChartDataGenerator.GenerateThroughput([2, 0, 0, 5, 1, 3, 2, 4, 0, 0, 1, 1, 2, 4, 0, 0, 0, 1, 0, 1, 2, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0]);
 
             var forecast = subject.HowMany(throughput, 10);
@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             createdItemsMock.Setup(x => x.Of(team, workItemTypes, startDate, endDate)).Returns(itemCreationRunChart);
 
-            var subject = CreateHowManyWithRealThroughput();
+            var subject = CreateHowManyWithPinnedDraws();
             var itemCreationForecast = subject.PredictWorkItemCreation(team, workItemTypes, startDate, endDate, daysToForecast);
 
             using (Assert.EnterMultipleScope())
@@ -138,10 +138,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         private static HowManySimulation CreateHowManyWithPersistentThroughput(TimeProvider timeProvider)
             => ForecastServiceParts.AHowManySimulation(Mock.Of<ILeafUnitCreatedItems>(), new ForecastSimulation(new DrawsTheSameNumberEveryTime(), ForecastSimulationLimits.Default), timeProvider);
 
-        private HowManySimulation CreateHowManyWithRealThroughput()
-            => ForecastServiceParts.AHowManySimulation(createdItemsMock.Object, new ForecastSimulation(new DrawsAfreshEveryTime(), ForecastSimulationLimits.Default), TimeProvider.System);
-
-        private static HowManySimulation CreateHowManyWithPinnedDraws()
-            => ForecastServiceParts.AHowManySimulation(Mock.Of<ILeafUnitCreatedItems>(), new ForecastSimulation(new DrawsFromAPinnedStartingNumber(TheSeedOfTheRealDataForecast), ForecastSimulationLimits.Default), TimeProvider.System);
+        private HowManySimulation CreateHowManyWithPinnedDraws()
+            => ForecastServiceParts.AHowManySimulation(createdItemsMock.Object, new ForecastSimulation(new DrawsFromAPinnedStartingNumber(TheSeedOfTheRealDataForecast), ForecastSimulationLimits.Default), TimeProvider.System);
     }
 }
