@@ -336,6 +336,7 @@ Wins over what stands above.
 | V4 | The rule that hides the names of units a reader may not know (`UnitsOpenToReaderLookup`, `UnitsOpenToReader`, `OutlookReasonDto`) must belong to a module and does not stay in `API`. It moves in this Story. Answers O1 and replaces D16 of the design record, which left it in `API` | 2026-12-27 |
 | V5 | The review of the whole of part A runs on `sonnet`, not on `haiku`. Both reviews of A2 on `haiku` left many questions unjudged | 2026-12-27 |
 | V6 | The AFK run goes on through part B: after part A is green, its own nwdes feature is created and B1 to B3 are delivered, then it holds | 2026-12-28 |
+| V7 | Refactor, review and mutation run stay per slice. The full gates, E2E, the push and the CI run come in four batches: A3; A4 with the final gates of part A; B1 with B2; B3 with the final gates of part B. Changes the push half of V1 | 2026-12-28 |
 
 **Check against the merged code of #6378 (2026-12-27).** The 79 reads and the services this design names are there under these names. Corrections:
 

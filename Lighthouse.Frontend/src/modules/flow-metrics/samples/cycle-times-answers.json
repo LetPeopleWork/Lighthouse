@@ -1,0 +1,1456 @@
+{
+	"leafUnit": {
+		"flowMetrics": {
+			"cycleTimes": {
+				"items": [
+					{
+						"id": 10071,
+						"referenceId": "PAY-10071",
+						"name": "Pay by card",
+						"type": "User Story",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": "https://tracker.example/PAY-10071",
+						"parentReferenceId": "PAY-1",
+						"isFeature": false,
+						"isBlocked": false,
+						"startedDate": "2026-09-18T08:00:00Z",
+						"closedDate": "2026-09-23T09:00:00Z",
+						"currentStateEnteredAt": null,
+						"startedDay": "2026-09-18",
+						"closedDay": "2026-09-23",
+						"currentStateEnteredDay": null,
+						"cycleTime": 6,
+						"workItemAge": 0,
+						"estimate": {
+							"value": 5,
+							"displayValue": "5",
+							"unit": "Points"
+						},
+						"size": null,
+						"owningUnitName": null,
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-09-19T08:00:00Z"
+							}
+						],
+						"forecasts": null
+					},
+					{
+						"id": 10072,
+						"referenceId": "PAY-10072",
+						"name": "Card number is cut off",
+						"type": "Bug",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": null,
+						"parentReferenceId": "PAY-1",
+						"isFeature": false,
+						"isBlocked": false,
+						"startedDate": "2026-09-22T08:00:00Z",
+						"closedDate": "2026-09-23T14:00:00Z",
+						"currentStateEnteredAt": null,
+						"startedDay": "2026-09-22",
+						"closedDay": "2026-09-23",
+						"currentStateEnteredDay": null,
+						"cycleTime": 2,
+						"workItemAge": 0,
+						"estimate": {
+							"value": null,
+							"displayValue": null,
+							"unit": "Points"
+						},
+						"size": null,
+						"owningUnitName": null,
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-09-23T08:00:00Z"
+							}
+						],
+						"forecasts": null
+					},
+					{
+						"id": 10073,
+						"referenceId": "PAY-10073",
+						"name": "Refund a payment",
+						"type": "User Story",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": "https://tracker.example/PAY-10073",
+						"parentReferenceId": "PAY-1",
+						"isFeature": false,
+						"isBlocked": false,
+						"startedDate": "2026-09-23T08:00:00Z",
+						"closedDate": "2026-09-28T22:30:00Z",
+						"currentStateEnteredAt": null,
+						"startedDay": "2026-09-23",
+						"closedDay": "2026-09-29",
+						"currentStateEnteredDay": null,
+						"cycleTime": 7,
+						"workItemAge": 0,
+						"estimate": {
+							"value": 8,
+							"displayValue": "8",
+							"unit": "Points"
+						},
+						"size": null,
+						"owningUnitName": null,
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-09-24T08:00:00Z"
+							}
+						],
+						"forecasts": null
+					},
+					{
+						"id": 10076,
+						"referenceId": "PAY-10076",
+						"name": "Show the receipt",
+						"type": "User Story",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": "https://tracker.example/PAY-10076",
+						"parentReferenceId": "PAY-1",
+						"isFeature": false,
+						"isBlocked": false,
+						"startedDate": "2026-09-22T08:00:00Z",
+						"closedDate": "2026-09-24T09:00:00Z",
+						"currentStateEnteredAt": null,
+						"startedDay": "2026-09-22",
+						"closedDay": "2026-09-24",
+						"currentStateEnteredDay": null,
+						"cycleTime": 3,
+						"workItemAge": 0,
+						"estimate": {
+							"value": null,
+							"displayValue": null,
+							"unit": "Points"
+						},
+						"size": null,
+						"owningUnitName": null,
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-09-23T08:00:00Z"
+							}
+						],
+						"forecasts": null
+					},
+					{
+						"id": 10077,
+						"referenceId": "PAY-10077",
+						"name": "Pay in instalments",
+						"type": "User Story",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": "https://tracker.example/PAY-10077",
+						"parentReferenceId": "PAY-1",
+						"isFeature": false,
+						"isBlocked": false,
+						"startedDate": "2026-09-22T09:00:00Z",
+						"closedDate": "2026-09-25T09:00:00Z",
+						"currentStateEnteredAt": null,
+						"startedDay": "2026-09-22",
+						"closedDay": "2026-09-25",
+						"currentStateEnteredDay": null,
+						"cycleTime": 4,
+						"workItemAge": 0,
+						"estimate": {
+							"value": null,
+							"displayValue": null,
+							"unit": "Points"
+						},
+						"size": null,
+						"owningUnitName": null,
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-09-23T09:00:00Z"
+							}
+						],
+						"forecasts": null
+					},
+					{
+						"id": 10078,
+						"referenceId": "PAY-10078",
+						"name": "Pay in another currency",
+						"type": "User Story",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": "https://tracker.example/PAY-10078",
+						"parentReferenceId": "PAY-1",
+						"isFeature": false,
+						"isBlocked": false,
+						"startedDate": "2026-08-10T08:00:00Z",
+						"closedDate": "2026-09-30T09:00:00Z",
+						"currentStateEnteredAt": null,
+						"startedDay": "2026-08-10",
+						"closedDay": "2026-09-30",
+						"currentStateEnteredDay": null,
+						"cycleTime": 52,
+						"workItemAge": 0,
+						"estimate": {
+							"value": null,
+							"displayValue": null,
+							"unit": "Points"
+						},
+						"size": null,
+						"owningUnitName": null,
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-08-11T08:00:00Z"
+							}
+						],
+						"forecasts": null
+					}
+				],
+				"percentiles": [
+					{
+						"percentile": 50,
+						"value": 4
+					},
+					{
+						"percentile": 70,
+						"value": 6
+					},
+					{
+						"percentile": 85,
+						"value": 7
+					},
+					{
+						"percentile": 95,
+						"value": 7
+					}
+				],
+				"comparison": {
+					"percentiles": [
+						{
+							"percentile": 50,
+							"value": 4
+						},
+						{
+							"percentile": 70,
+							"value": 6
+						},
+						{
+							"percentile": 85,
+							"value": 7
+						},
+						{
+							"percentile": 95,
+							"value": 7
+						}
+					],
+					"comparison": {
+						"direction": "UP",
+						"metricLabel": "Cycle Time Percentiles",
+						"currentLabel": "2026-09-21 – 2026-09-30",
+						"currentValue": null,
+						"previousLabel": "2026-09-11 – 2026-09-20",
+						"previousValue": null,
+						"percentageDelta": null,
+						"detailRows": [
+							{
+								"label": "50th",
+								"currentValue": "4",
+								"previousValue": "3"
+							},
+							{
+								"label": "70th",
+								"currentValue": "6",
+								"previousValue": "3"
+							},
+							{
+								"label": "85th",
+								"currentValue": "7",
+								"previousValue": "4"
+							},
+							{
+								"label": "95th",
+								"currentValue": "7",
+								"previousValue": "4"
+							}
+						]
+					}
+				},
+				"outliers": {
+					"limit": 14.175,
+					"itemIds": [
+						10078
+					]
+				}
+			},
+			"cycleTimesToReview": {
+				"items": [
+					{
+						"id": 10072,
+						"referenceId": "PAY-10072",
+						"name": "Card number is cut off",
+						"type": "Bug",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": null,
+						"parentReferenceId": "PAY-1",
+						"isFeature": false,
+						"isBlocked": false,
+						"startedDate": "2026-09-22T08:00:00Z",
+						"closedDate": "2026-09-23T14:00:00Z",
+						"currentStateEnteredAt": "2026-09-23T14:00:00Z",
+						"startedDay": "2026-09-22",
+						"closedDay": "2026-09-23",
+						"currentStateEnteredDay": "2026-09-23",
+						"cycleTime": 2,
+						"workItemAge": 0,
+						"estimate": {
+							"value": null,
+							"displayValue": null,
+							"unit": "Points"
+						},
+						"size": null,
+						"owningUnitName": null,
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-09-23T08:00:00Z"
+							}
+						],
+						"forecasts": null
+					},
+					{
+						"id": 10076,
+						"referenceId": "PAY-10076",
+						"name": "Show the receipt",
+						"type": "User Story",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": "https://tracker.example/PAY-10076",
+						"parentReferenceId": "PAY-1",
+						"isFeature": false,
+						"isBlocked": false,
+						"startedDate": "2026-09-22T08:00:00Z",
+						"closedDate": "2026-09-24T09:00:00Z",
+						"currentStateEnteredAt": "2026-09-24T09:00:00Z",
+						"startedDay": "2026-09-22",
+						"closedDay": "2026-09-24",
+						"currentStateEnteredDay": "2026-09-24",
+						"cycleTime": 3,
+						"workItemAge": 0,
+						"estimate": {
+							"value": null,
+							"displayValue": null,
+							"unit": "Points"
+						},
+						"size": null,
+						"owningUnitName": null,
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-09-23T08:00:00Z"
+							}
+						],
+						"forecasts": null
+					},
+					{
+						"id": 10077,
+						"referenceId": "PAY-10077",
+						"name": "Pay in instalments",
+						"type": "User Story",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": "https://tracker.example/PAY-10077",
+						"parentReferenceId": "PAY-1",
+						"isFeature": false,
+						"isBlocked": false,
+						"startedDate": "2026-09-22T09:00:00Z",
+						"closedDate": "2026-09-25T09:00:00Z",
+						"currentStateEnteredAt": "2026-09-25T09:00:00Z",
+						"startedDay": "2026-09-22",
+						"closedDay": "2026-09-25",
+						"currentStateEnteredDay": "2026-09-25",
+						"cycleTime": 4,
+						"workItemAge": 0,
+						"estimate": {
+							"value": null,
+							"displayValue": null,
+							"unit": "Points"
+						},
+						"size": null,
+						"owningUnitName": null,
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-09-23T09:00:00Z"
+							}
+						],
+						"forecasts": null
+					},
+					{
+						"id": 10073,
+						"referenceId": "PAY-10073",
+						"name": "Refund a payment",
+						"type": "User Story",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": "https://tracker.example/PAY-10073",
+						"parentReferenceId": "PAY-1",
+						"isFeature": false,
+						"isBlocked": false,
+						"startedDate": "2026-09-23T08:00:00Z",
+						"closedDate": "2026-09-28T22:30:00Z",
+						"currentStateEnteredAt": "2026-09-28T22:30:00Z",
+						"startedDay": "2026-09-23",
+						"closedDay": "2026-09-29",
+						"currentStateEnteredDay": "2026-09-29",
+						"cycleTime": 7,
+						"workItemAge": 0,
+						"estimate": {
+							"value": 8,
+							"displayValue": "8",
+							"unit": "Points"
+						},
+						"size": null,
+						"owningUnitName": null,
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-09-24T08:00:00Z"
+							}
+						],
+						"forecasts": null
+					},
+					{
+						"id": 10074,
+						"referenceId": "PAY-10074",
+						"name": "Pay by invoice",
+						"type": "User Story",
+						"state": "Review",
+						"stateCategory": "DOING",
+						"url": "https://tracker.example/PAY-10074",
+						"parentReferenceId": "",
+						"isFeature": false,
+						"isBlocked": true,
+						"startedDate": "2026-09-25T07:00:00Z",
+						"closedDate": null,
+						"currentStateEnteredAt": "2026-09-29T08:00:00Z",
+						"startedDay": "2026-09-25",
+						"closedDay": null,
+						"currentStateEnteredDay": "2026-09-29",
+						"cycleTime": 0,
+						"workItemAge": 8,
+						"estimate": {
+							"value": 3,
+							"displayValue": "3",
+							"unit": "Points"
+						},
+						"size": null,
+						"owningUnitName": null,
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 5,
+								"endDate": "2026-09-29T08:00:00Z"
+							}
+						],
+						"forecasts": null
+					}
+				],
+				"percentiles": [
+					{
+						"percentile": 50,
+						"value": 2
+					},
+					{
+						"percentile": 70,
+						"value": 2
+					},
+					{
+						"percentile": 85,
+						"value": 2
+					},
+					{
+						"percentile": 95,
+						"value": 2
+					}
+				],
+				"comparison": {
+					"percentiles": [
+						{
+							"percentile": 50,
+							"value": 2
+						},
+						{
+							"percentile": 70,
+							"value": 2
+						},
+						{
+							"percentile": 85,
+							"value": 2
+						},
+						{
+							"percentile": 95,
+							"value": 2
+						}
+					],
+					"comparison": {
+						"direction": "FLAT",
+						"metricLabel": "Cycle Time Percentiles",
+						"currentLabel": "2026-09-21 – 2026-09-30",
+						"currentValue": null,
+						"previousLabel": "2026-09-11 – 2026-09-20",
+						"previousValue": null,
+						"percentageDelta": null,
+						"detailRows": [
+							{
+								"label": "50th",
+								"currentValue": "2",
+								"previousValue": "2"
+							},
+							{
+								"label": "70th",
+								"currentValue": "2",
+								"previousValue": "2"
+							},
+							{
+								"label": "85th",
+								"currentValue": "2",
+								"previousValue": "2"
+							},
+							{
+								"label": "95th",
+								"currentValue": "2",
+								"previousValue": "2"
+							}
+						]
+					}
+				},
+				"outliers": {
+					"limit": 2,
+					"itemIds": [
+						10074
+					]
+				}
+			},
+			"withinSle": {
+				"verdict": "MEASURED",
+				"closedCount": 6,
+				"withinCount": 3,
+				"slePercentile": 85,
+				"sleDays": 5,
+				"sharePercent": 50,
+				"minimumClosed": 5,
+				"comparison": {
+					"direction": "DOWN",
+					"metricLabel": "Within SLE",
+					"currentLabel": "2026-09-21 – 2026-09-30",
+					"currentValue": "50%",
+					"previousLabel": "2026-09-11 – 2026-09-20",
+					"previousValue": "80%",
+					"percentageDelta": "-30.0 pts",
+					"detailRows": []
+				}
+			},
+			"ageInStatePercentiles": [
+				{
+					"state": "In Progress",
+					"percentiles": [
+						{
+							"percentile": 50,
+							"value": 2
+						},
+						{
+							"percentile": 70,
+							"value": 2
+						},
+						{
+							"percentile": 85,
+							"value": 2
+						},
+						{
+							"percentile": 95,
+							"value": 2
+						}
+					]
+				},
+				{
+					"state": "Review",
+					"percentiles": [
+						{
+							"percentile": 50,
+							"value": 4
+						},
+						{
+							"percentile": 70,
+							"value": 6
+						},
+						{
+							"percentile": 85,
+							"value": 7
+						},
+						{
+							"percentile": 95,
+							"value": 7
+						}
+					]
+				}
+			]
+		},
+		"flowMetricsOn": {
+			"workItemAgePercentiles": [
+				{
+					"percentile": 50,
+					"value": 1
+				},
+				{
+					"percentile": 70,
+					"value": 3
+				},
+				{
+					"percentile": 85,
+					"value": 3
+				},
+				{
+					"percentile": 95,
+					"value": 3
+				}
+			]
+		}
+	},
+	"upperUnit": {
+		"flowMetrics": {
+			"cycleTimes": {
+				"items": [
+					{
+						"id": 30121,
+						"referenceId": "PAY-30121",
+						"name": "Pay by card",
+						"type": "Epic",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": "https://tracker.example/PAY-30121",
+						"parentReferenceId": "PAY-1",
+						"isFeature": true,
+						"isBlocked": false,
+						"startedDate": "2026-09-18T08:00:00Z",
+						"closedDate": "2026-09-23T09:00:00Z",
+						"currentStateEnteredAt": "2026-09-23T09:00:00Z",
+						"startedDay": "2026-09-18",
+						"closedDay": "2026-09-23",
+						"currentStateEnteredDay": "2026-09-23",
+						"cycleTime": 6,
+						"workItemAge": 0,
+						"estimate": {
+							"value": 5,
+							"displayValue": "5",
+							"unit": "Points"
+						},
+						"size": 5,
+						"owningUnitName": "Payments",
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-09-19T08:00:00Z"
+							}
+						],
+						"forecasts": {
+							"dates": [
+								{
+									"percentile": 50
+								},
+								{
+									"percentile": 70
+								},
+								{
+									"percentile": 85
+								},
+								{
+									"percentile": 95
+								}
+							],
+							"unitsWithoutForecast": [],
+							"outlookReasons": []
+						}
+					},
+					{
+						"id": 30122,
+						"referenceId": "PAY-30122",
+						"name": "Card number is cut off",
+						"type": "Bug",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": null,
+						"parentReferenceId": "PAY-1",
+						"isFeature": true,
+						"isBlocked": false,
+						"startedDate": "2026-09-22T08:00:00Z",
+						"closedDate": "2026-09-23T14:00:00Z",
+						"currentStateEnteredAt": "2026-09-23T14:00:00Z",
+						"startedDay": "2026-09-22",
+						"closedDay": "2026-09-23",
+						"currentStateEnteredDay": "2026-09-23",
+						"cycleTime": 2,
+						"workItemAge": 0,
+						"estimate": {
+							"value": null,
+							"displayValue": null,
+							"unit": "Points"
+						},
+						"size": 6,
+						"owningUnitName": "",
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-09-23T08:00:00Z"
+							}
+						],
+						"forecasts": {
+							"dates": [
+								{
+									"percentile": 50
+								},
+								{
+									"percentile": 70
+								},
+								{
+									"percentile": 85
+								},
+								{
+									"percentile": 95
+								}
+							],
+							"unitsWithoutForecast": [],
+							"outlookReasons": []
+						}
+					},
+					{
+						"id": 30123,
+						"referenceId": "PAY-30123",
+						"name": "Refund a payment",
+						"type": "Epic",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": "https://tracker.example/PAY-30123",
+						"parentReferenceId": "PAY-1",
+						"isFeature": true,
+						"isBlocked": false,
+						"startedDate": "2026-09-23T08:00:00Z",
+						"closedDate": "2026-09-28T22:30:00Z",
+						"currentStateEnteredAt": "2026-09-28T22:30:00Z",
+						"startedDay": "2026-09-23",
+						"closedDay": "2026-09-29",
+						"currentStateEnteredDay": "2026-09-29",
+						"cycleTime": 7,
+						"workItemAge": 0,
+						"estimate": {
+							"value": 8,
+							"displayValue": "8",
+							"unit": "Points"
+						},
+						"size": 0,
+						"owningUnitName": "",
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-09-24T08:00:00Z"
+							}
+						],
+						"forecasts": {
+							"dates": [
+								{
+									"percentile": 50
+								},
+								{
+									"percentile": 70
+								},
+								{
+									"percentile": 85
+								},
+								{
+									"percentile": 95
+								}
+							],
+							"unitsWithoutForecast": [],
+							"outlookReasons": []
+						}
+					},
+					{
+						"id": 30126,
+						"referenceId": "PAY-30126",
+						"name": "Show the receipt",
+						"type": "Epic",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": "https://tracker.example/PAY-30126",
+						"parentReferenceId": "PAY-1",
+						"isFeature": true,
+						"isBlocked": false,
+						"startedDate": "2026-09-22T08:00:00Z",
+						"closedDate": "2026-09-24T09:00:00Z",
+						"currentStateEnteredAt": "2026-09-24T09:00:00Z",
+						"startedDay": "2026-09-22",
+						"closedDay": "2026-09-24",
+						"currentStateEnteredDay": "2026-09-24",
+						"cycleTime": 3,
+						"workItemAge": 0,
+						"estimate": {
+							"value": null,
+							"displayValue": null,
+							"unit": "Points"
+						},
+						"size": 0,
+						"owningUnitName": "",
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-09-23T08:00:00Z"
+							}
+						],
+						"forecasts": {
+							"dates": [
+								{
+									"percentile": 50
+								},
+								{
+									"percentile": 70
+								},
+								{
+									"percentile": 85
+								},
+								{
+									"percentile": 95
+								}
+							],
+							"unitsWithoutForecast": [],
+							"outlookReasons": []
+						}
+					},
+					{
+						"id": 30127,
+						"referenceId": "PAY-30127",
+						"name": "Pay in instalments",
+						"type": "Epic",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": "https://tracker.example/PAY-30127",
+						"parentReferenceId": "PAY-1",
+						"isFeature": true,
+						"isBlocked": false,
+						"startedDate": "2026-09-22T09:00:00Z",
+						"closedDate": "2026-09-25T09:00:00Z",
+						"currentStateEnteredAt": "2026-09-25T09:00:00Z",
+						"startedDay": "2026-09-22",
+						"closedDay": "2026-09-25",
+						"currentStateEnteredDay": "2026-09-25",
+						"cycleTime": 4,
+						"workItemAge": 0,
+						"estimate": {
+							"value": null,
+							"displayValue": null,
+							"unit": "Points"
+						},
+						"size": 0,
+						"owningUnitName": "",
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-09-23T09:00:00Z"
+							}
+						],
+						"forecasts": {
+							"dates": [
+								{
+									"percentile": 50
+								},
+								{
+									"percentile": 70
+								},
+								{
+									"percentile": 85
+								},
+								{
+									"percentile": 95
+								}
+							],
+							"unitsWithoutForecast": [],
+							"outlookReasons": []
+						}
+					},
+					{
+						"id": 30128,
+						"referenceId": "PAY-30128",
+						"name": "Pay in another currency",
+						"type": "Epic",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": "https://tracker.example/PAY-30128",
+						"parentReferenceId": "PAY-1",
+						"isFeature": true,
+						"isBlocked": false,
+						"startedDate": "2026-08-10T08:00:00Z",
+						"closedDate": "2026-09-30T09:00:00Z",
+						"currentStateEnteredAt": "2026-09-30T09:00:00Z",
+						"startedDay": "2026-08-10",
+						"closedDay": "2026-09-30",
+						"currentStateEnteredDay": "2026-09-30",
+						"cycleTime": 52,
+						"workItemAge": 0,
+						"estimate": {
+							"value": null,
+							"displayValue": null,
+							"unit": "Points"
+						},
+						"size": 0,
+						"owningUnitName": "",
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-08-11T08:00:00Z"
+							}
+						],
+						"forecasts": {
+							"dates": [
+								{
+									"percentile": 50
+								},
+								{
+									"percentile": 70
+								},
+								{
+									"percentile": 85
+								},
+								{
+									"percentile": 95
+								}
+							],
+							"unitsWithoutForecast": [],
+							"outlookReasons": []
+						}
+					}
+				],
+				"percentiles": [
+					{
+						"percentile": 50,
+						"value": 4
+					},
+					{
+						"percentile": 70,
+						"value": 6
+					},
+					{
+						"percentile": 85,
+						"value": 7
+					},
+					{
+						"percentile": 95,
+						"value": 7
+					}
+				],
+				"comparison": {
+					"percentiles": [
+						{
+							"percentile": 50,
+							"value": 4
+						},
+						{
+							"percentile": 70,
+							"value": 6
+						},
+						{
+							"percentile": 85,
+							"value": 7
+						},
+						{
+							"percentile": 95,
+							"value": 7
+						}
+					],
+					"comparison": {
+						"direction": "UP",
+						"metricLabel": "Cycle Time Percentiles",
+						"currentLabel": "2026-09-21 – 2026-09-30",
+						"currentValue": null,
+						"previousLabel": "2026-09-11 – 2026-09-20",
+						"previousValue": null,
+						"percentageDelta": null,
+						"detailRows": [
+							{
+								"label": "50th",
+								"currentValue": "4",
+								"previousValue": "3"
+							},
+							{
+								"label": "70th",
+								"currentValue": "6",
+								"previousValue": "3"
+							},
+							{
+								"label": "85th",
+								"currentValue": "7",
+								"previousValue": "4"
+							},
+							{
+								"label": "95th",
+								"currentValue": "7",
+								"previousValue": "4"
+							}
+						]
+					}
+				},
+				"outliers": {
+					"limit": 14.175,
+					"itemIds": [
+						30128
+					]
+				}
+			},
+			"cycleTimesToReview": {
+				"items": [
+					{
+						"id": 30122,
+						"referenceId": "PAY-30122",
+						"name": "Card number is cut off",
+						"type": "Bug",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": null,
+						"parentReferenceId": "PAY-1",
+						"isFeature": true,
+						"isBlocked": false,
+						"startedDate": "2026-09-22T08:00:00Z",
+						"closedDate": "2026-09-23T14:00:00Z",
+						"currentStateEnteredAt": "2026-09-23T14:00:00Z",
+						"startedDay": "2026-09-22",
+						"closedDay": "2026-09-23",
+						"currentStateEnteredDay": "2026-09-23",
+						"cycleTime": 2,
+						"workItemAge": 0,
+						"estimate": {
+							"value": null,
+							"displayValue": null,
+							"unit": "Points"
+						},
+						"size": 6,
+						"owningUnitName": "",
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-09-23T08:00:00Z"
+							}
+						],
+						"forecasts": {
+							"dates": [
+								{
+									"percentile": 50
+								},
+								{
+									"percentile": 70
+								},
+								{
+									"percentile": 85
+								},
+								{
+									"percentile": 95
+								}
+							],
+							"unitsWithoutForecast": [],
+							"outlookReasons": []
+						}
+					},
+					{
+						"id": 30126,
+						"referenceId": "PAY-30126",
+						"name": "Show the receipt",
+						"type": "Epic",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": "https://tracker.example/PAY-30126",
+						"parentReferenceId": "PAY-1",
+						"isFeature": true,
+						"isBlocked": false,
+						"startedDate": "2026-09-22T08:00:00Z",
+						"closedDate": "2026-09-24T09:00:00Z",
+						"currentStateEnteredAt": "2026-09-24T09:00:00Z",
+						"startedDay": "2026-09-22",
+						"closedDay": "2026-09-24",
+						"currentStateEnteredDay": "2026-09-24",
+						"cycleTime": 3,
+						"workItemAge": 0,
+						"estimate": {
+							"value": null,
+							"displayValue": null,
+							"unit": "Points"
+						},
+						"size": 0,
+						"owningUnitName": "",
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-09-23T08:00:00Z"
+							}
+						],
+						"forecasts": {
+							"dates": [
+								{
+									"percentile": 50
+								},
+								{
+									"percentile": 70
+								},
+								{
+									"percentile": 85
+								},
+								{
+									"percentile": 95
+								}
+							],
+							"unitsWithoutForecast": [],
+							"outlookReasons": []
+						}
+					},
+					{
+						"id": 30127,
+						"referenceId": "PAY-30127",
+						"name": "Pay in instalments",
+						"type": "Epic",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": "https://tracker.example/PAY-30127",
+						"parentReferenceId": "PAY-1",
+						"isFeature": true,
+						"isBlocked": false,
+						"startedDate": "2026-09-22T09:00:00Z",
+						"closedDate": "2026-09-25T09:00:00Z",
+						"currentStateEnteredAt": "2026-09-25T09:00:00Z",
+						"startedDay": "2026-09-22",
+						"closedDay": "2026-09-25",
+						"currentStateEnteredDay": "2026-09-25",
+						"cycleTime": 4,
+						"workItemAge": 0,
+						"estimate": {
+							"value": null,
+							"displayValue": null,
+							"unit": "Points"
+						},
+						"size": 0,
+						"owningUnitName": "",
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-09-23T09:00:00Z"
+							}
+						],
+						"forecasts": {
+							"dates": [
+								{
+									"percentile": 50
+								},
+								{
+									"percentile": 70
+								},
+								{
+									"percentile": 85
+								},
+								{
+									"percentile": 95
+								}
+							],
+							"unitsWithoutForecast": [],
+							"outlookReasons": []
+						}
+					},
+					{
+						"id": 30123,
+						"referenceId": "PAY-30123",
+						"name": "Refund a payment",
+						"type": "Epic",
+						"state": "Done",
+						"stateCategory": "DONE",
+						"url": "https://tracker.example/PAY-30123",
+						"parentReferenceId": "PAY-1",
+						"isFeature": true,
+						"isBlocked": false,
+						"startedDate": "2026-09-23T08:00:00Z",
+						"closedDate": "2026-09-28T22:30:00Z",
+						"currentStateEnteredAt": "2026-09-28T22:30:00Z",
+						"startedDay": "2026-09-23",
+						"closedDay": "2026-09-29",
+						"currentStateEnteredDay": "2026-09-29",
+						"cycleTime": 7,
+						"workItemAge": 0,
+						"estimate": {
+							"value": 8,
+							"displayValue": "8",
+							"unit": "Points"
+						},
+						"size": 0,
+						"owningUnitName": "",
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 2,
+								"endDate": "2026-09-24T08:00:00Z"
+							}
+						],
+						"forecasts": {
+							"dates": [
+								{
+									"percentile": 50
+								},
+								{
+									"percentile": 70
+								},
+								{
+									"percentile": 85
+								},
+								{
+									"percentile": 95
+								}
+							],
+							"unitsWithoutForecast": [],
+							"outlookReasons": []
+						}
+					},
+					{
+						"id": 30124,
+						"referenceId": "PAY-30124",
+						"name": "Pay by invoice",
+						"type": "Epic",
+						"state": "Review",
+						"stateCategory": "DOING",
+						"url": "https://tracker.example/PAY-30124",
+						"parentReferenceId": "",
+						"isFeature": true,
+						"isBlocked": true,
+						"startedDate": "2026-09-25T07:00:00Z",
+						"closedDate": null,
+						"currentStateEnteredAt": "2026-09-29T08:00:00Z",
+						"startedDay": "2026-09-25",
+						"closedDay": null,
+						"currentStateEnteredDay": "2026-09-29",
+						"cycleTime": 0,
+						"workItemAge": 8,
+						"estimate": {
+							"value": 3,
+							"displayValue": "3",
+							"unit": "Points"
+						},
+						"size": 0,
+						"owningUnitName": "",
+						"namedCycleTimes": [
+							{
+								"definitionId": 4,
+								"days": 5,
+								"endDate": "2026-09-29T08:00:00Z"
+							}
+						],
+						"forecasts": {
+							"dates": [
+								{
+									"percentile": 50
+								},
+								{
+									"percentile": 70
+								},
+								{
+									"percentile": 85
+								},
+								{
+									"percentile": 95
+								}
+							],
+							"unitsWithoutForecast": [],
+							"outlookReasons": [
+								{
+									"kind": "ITEM_HAS_NO_WORK_ITEMS",
+									"count": 1,
+									"names": [],
+									"level": 3
+								}
+							]
+						}
+					}
+				],
+				"percentiles": [
+					{
+						"percentile": 50,
+						"value": 2
+					},
+					{
+						"percentile": 70,
+						"value": 2
+					},
+					{
+						"percentile": 85,
+						"value": 2
+					},
+					{
+						"percentile": 95,
+						"value": 2
+					}
+				],
+				"comparison": {
+					"percentiles": [
+						{
+							"percentile": 50,
+							"value": 2
+						},
+						{
+							"percentile": 70,
+							"value": 2
+						},
+						{
+							"percentile": 85,
+							"value": 2
+						},
+						{
+							"percentile": 95,
+							"value": 2
+						}
+					],
+					"comparison": {
+						"direction": "FLAT",
+						"metricLabel": "Cycle Time Percentiles",
+						"currentLabel": "2026-09-21 – 2026-09-30",
+						"currentValue": null,
+						"previousLabel": "2026-09-11 – 2026-09-20",
+						"previousValue": null,
+						"percentageDelta": null,
+						"detailRows": [
+							{
+								"label": "50th",
+								"currentValue": "2",
+								"previousValue": "2"
+							},
+							{
+								"label": "70th",
+								"currentValue": "2",
+								"previousValue": "2"
+							},
+							{
+								"label": "85th",
+								"currentValue": "2",
+								"previousValue": "2"
+							},
+							{
+								"label": "95th",
+								"currentValue": "2",
+								"previousValue": "2"
+							}
+						]
+					}
+				},
+				"outliers": {
+					"limit": 2,
+					"itemIds": [
+						30124
+					]
+				}
+			},
+			"withinSle": {
+				"verdict": "NO_SLE",
+				"closedCount": 6,
+				"withinCount": 0,
+				"slePercentile": null,
+				"sleDays": null,
+				"sharePercent": null,
+				"minimumClosed": 5,
+				"comparison": {
+					"direction": "NONE",
+					"metricLabel": "Within SLE",
+					"currentLabel": null,
+					"currentValue": null,
+					"previousLabel": null,
+					"previousValue": null,
+					"percentageDelta": null,
+					"detailRows": []
+				}
+			},
+			"ageInStatePercentiles": [
+				{
+					"state": "In Progress",
+					"percentiles": [
+						{
+							"percentile": 50,
+							"value": 2
+						},
+						{
+							"percentile": 70,
+							"value": 2
+						},
+						{
+							"percentile": 85,
+							"value": 2
+						},
+						{
+							"percentile": 95,
+							"value": 2
+						}
+					]
+				},
+				{
+					"state": "Review",
+					"percentiles": [
+						{
+							"percentile": 50,
+							"value": 4
+						},
+						{
+							"percentile": 70,
+							"value": 6
+						},
+						{
+							"percentile": 85,
+							"value": 7
+						},
+						{
+							"percentile": 95,
+							"value": 7
+						}
+					]
+				}
+			]
+		},
+		"flowMetricsOn": {
+			"workItemAgePercentiles": [
+				{
+					"percentile": 50,
+					"value": 1
+				},
+				{
+					"percentile": 70,
+					"value": 3
+				},
+				{
+					"percentile": 85,
+					"value": 3
+				},
+				{
+					"percentile": 95,
+					"value": 3
+				}
+			]
+		}
+	}
+}

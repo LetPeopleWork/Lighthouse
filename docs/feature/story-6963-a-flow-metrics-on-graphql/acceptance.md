@@ -1247,6 +1247,472 @@ Nearest wrong behaviour caught: GraphQL differing from the unchanged REST answer
 
 None.
 
+### S3
+
+##### Covers
+
+P1
+
+P9
+
+```text
+The Cycle Times by default and for a named Cycle Time, the share within the SLE, the age per state and the age percentiles are asked for a leaf and an upper unit, for ten days that end before today, one day, and days without items
+```
+
+```text
+Every field equals what the REST addresses of the same unit answer
+```
+
+```text
+The same items, percentiles, outliers, share and ages on every level, whichever way they are asked
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/CycleTimesAndAgesOverGraphQlTest\.cs
+
+Cycle\_Times\_and\_ages\_are\_what\_REST\_answers
+
+```text
+GraphQL and REST are wrong in the same way; the committed sample then fails
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A Cycle Time the unit does not have is asked for, on a leaf and an upper unit
+```
+
+```text
+No error, no items, no percentiles, no limit and no outliers
+```
+
+```text
+A chart for a removed Cycle Time is empty, as today, and never shows the numbers of another one
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/CycleTimesAndAgesOverGraphQlTest\.cs
+
+A\_Cycle\_Time\_the\_unit\_does\_not\_have\_has\_no\_items\_no\_percentiles\_and\_no\_limit
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P9
+
+```text
+A reader of a leaf and an upper unit asks for all these answers, the ages for a day before today
+```
+
+```text
+Exactly the committed sample the frontend tests read
+```
+
+```text
+The charts are tested with answers the server really gives, and a past day shows the ages of that day
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/CycleTimesAndAgesOverGraphQlTest\.cs
+
+Somebody\_who\_may\_only\_read\_is\_answered\_the\_sample\_the\_charts\_are\_tested\_with
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+P1
+
+```text
+The scatterplot is opened with only a unit and a range
+```
+
+```text
+Its dots on their days, the percentile lines, the SLE line and the blackout day; only items, percentiles and outliers of that unit and range are asked for
+```
+
+```text
+The scatterplot works on any page
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/CycleTimesOutsideTheTab\.test\.tsx
+
+draws the closed items\, the percentiles\, the Service Level Expectation and the blackout days from a unit and a range alone
+
+```text
+The order of the lines or the place of the axis is wrong
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+The reader opens the list of outliers
+```
+
+```text
+The one item above the limit is listed under the limit in days, and no other
+```
+
+```text
+The reader finds the outliers outside the tab too
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/CycleTimesOutsideTheTab\.test\.tsx
+
+sets the item above the limit apart and lists it on demand
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+The reader chooses the named Cycle Time of the unit
+```
+
+```text
+The dots of that Cycle Time, without its outlier
+```
+
+```text
+A Cycle Time of the unit's own can be read outside the tab
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/CycleTimesOutsideTheTab\.test\.tsx
+
+offers the Cycle Times the unit defined and draws the one that is chosen
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+The scatterplot is opened while no answer has arrived
+```
+
+```text
+A spinner, no plot and no text that there is no data; then the plot
+```
+
+```text
+The reader is not told that there is nothing while it loads
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/CycleTimesOutsideTheTab\.test\.tsx
+
+shows only a spinner until the first answers arrive
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+P6
+
+```text
+The server fails, then the days change
+```
+
+```text
+The could-not-load message, then the plot of the new days
+```
+
+```text
+The reader knows it failed and a new range works
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/CycleTimesOutsideTheTab\.test\.tsx
+
+says that it could not be loaded\, and asks again once the days change
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+P6
+
+```text
+The blackout days cannot be read
+```
+
+```text
+The dots are drawn without blackout days and without a failure message
+```
+
+```text
+A missing detail does not hide the chart
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/CycleTimesOutsideTheTab\.test\.tsx
+
+still draws the items when the blackout days cannot be read
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+The days change twice; the answer for the first change arrives late
+```
+
+```text
+The older chart stays dimmed under a spinner until the answer for the last days arrives
+```
+
+```text
+The reader never takes other days for the ones chosen
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/CycleTimesOutsideTheTab\.test\.tsx
+
+dims the older chart while a new range is on its way and never shows a late answer
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The reader opens four groups of the tab and comes back to the first
+```
+
+```text
+Items, percentiles, comparison, outliers, share and age per state are asked once, the age percentiles once for the last day and once for the day before the range, none over REST
+```
+
+```text
+The tab asks no more than it needs and every chart shows one answer
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabCycleTimes\.test\.tsx
+
+asks each answer once for all charts that need it\, and nothing over REST
+
+```text
+A read that is not in the list is asked twice
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The reader chooses a named Cycle Time in the percentiles tile and then in the scatterplot
+```
+
+```text
+Only the four answers of that Cycle Time are asked, each once; the tile and the dots show it
+```
+
+```text
+Choosing a Cycle Time changes what belongs to it and nothing else
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabCycleTimes\.test\.tsx
+
+asks only what depends on a Cycle Time of the unit\'s own when it is chosen\, once for the tile and the chart
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+The range changes twice on the tab and the answer for the first change arrives late
+```
+
+```text
+The scatterplot is dimmed and loading with the older dots until its own answer arrives; the ages of the last day are asked once
+```
+
+```text
+The reader never takes other days for the ones chosen
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabCycleTimes\.test\.tsx
+
+dims the older dots while a new range is on its way\, never shows a late answer\, and does not ask about the last day again
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+The share within the SLE, or the age per state, cannot be loaded
+```
+
+```text
+Only the share, or only the aging chart, says it could not be loaded; the percentiles, or the scatterplot, stay ready
+```
+
+```text
+Only the affected chart reports the failure
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabCycleTimes\.test\.tsx
+
+on \%s only the chart that needs a failed answer to \%s says so
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The tab of a leaf unit with an SLE and of an upper unit without one is opened
+```
+
+```text
+The answered percentiles, ages and the share, or that no SLE is set; every question names the level of the unit
+```
+
+```text
+The tiles work the same on every level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabCycleTimes\.test\.tsx
+
+shows a unit on level \%i its own percentiles\, ages and share within the SLE
+
+None.
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

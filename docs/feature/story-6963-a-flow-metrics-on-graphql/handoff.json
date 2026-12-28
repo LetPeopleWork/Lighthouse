@@ -611,6 +611,217 @@
 "stimulus": "F797",
 "user_result": "F744"
 }
+],
+"S3": [
+{
+"covers": [
+"P1",
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F809",
+"test": "Cycle_Times_and_ages_are_what_REST_answers",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/CycleTimesAndAgesOverGraphQlTest.cs"
+},
+"expected": "F807",
+"stimulus": "F806",
+"user_result": "F808"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_Cycle_Time_the_unit_does_not_have_has_no_items_no_percentiles_and_no_limit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/CycleTimesAndAgesOverGraphQlTest.cs"
+},
+"expected": "F811",
+"stimulus": "F810",
+"user_result": "F812"
+},
+{
+"covers": [
+"P1",
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Somebody_who_may_only_read_is_answered_the_sample_the_charts_are_tested_with",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/CycleTimesAndAgesOverGraphQlTest.cs"
+},
+"expected": "F814",
+"stimulus": "F813",
+"user_result": "F815"
+},
+{
+"covers": [
+"P6",
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F819",
+"test": "draws the closed items, the percentiles, the Service Level Expectation and the blackout days from a unit and a range alone",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/CycleTimesOutsideTheTab.test.tsx"
+},
+"expected": "F817",
+"stimulus": "F816",
+"user_result": "F818"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "sets the item above the limit apart and lists it on demand",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/CycleTimesOutsideTheTab.test.tsx"
+},
+"expected": "F821",
+"stimulus": "F820",
+"user_result": "F822"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "offers the Cycle Times the unit defined and draws the one that is chosen",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/CycleTimesOutsideTheTab.test.tsx"
+},
+"expected": "F824",
+"stimulus": "F823",
+"user_result": "F825"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows only a spinner until the first answers arrive",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/CycleTimesOutsideTheTab.test.tsx"
+},
+"expected": "F827",
+"stimulus": "F826",
+"user_result": "F828"
+},
+{
+"covers": [
+"P4",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "says that it could not be loaded, and asks again once the days change",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/CycleTimesOutsideTheTab.test.tsx"
+},
+"expected": "F830",
+"stimulus": "F829",
+"user_result": "F831"
+},
+{
+"covers": [
+"P4",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "still draws the items when the blackout days cannot be read",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/CycleTimesOutsideTheTab.test.tsx"
+},
+"expected": "F833",
+"stimulus": "F832",
+"user_result": "F834"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F110"
+],
+"test": "dims the older chart while a new range is on its way and never shows a late answer",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/CycleTimesOutsideTheTab.test.tsx"
+},
+"expected": "F836",
+"stimulus": "F835",
+"user_result": "F837"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F841",
+"test": "asks each answer once for all charts that need it, and nothing over REST",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabCycleTimes.test.tsx"
+},
+"expected": "F839",
+"stimulus": "F838",
+"user_result": "F840"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "asks only what depends on a Cycle Time of the unit's own when it is chosen, once for the tile and the chart",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabCycleTimes.test.tsx"
+},
+"expected": "F843",
+"stimulus": "F842",
+"user_result": "F844"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F110"
+],
+"test": "dims the older dots while a new range is on its way, never shows a late answer, and does not ask about the last day again",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabCycleTimes.test.tsx"
+},
+"expected": "F846",
+"stimulus": "F845",
+"user_result": "F837"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "on %s only the chart that needs a failed answer to %s says so",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabCycleTimes.test.tsx"
+},
+"expected": "F848",
+"stimulus": "F847",
+"user_result": "F849"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows a unit on level %i its own percentiles, ages and share within the SLE",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabCycleTimes.test.tsx"
+},
+"expected": "F851",
+"stimulus": "F850",
+"user_result": "F852"
+}
 ]
 },
 "counters": {
@@ -618,7 +829,7 @@
 "C": 2,
 "D": 17,
 "E": 14,
-"F": 805,
+"F": 852,
 "K": 12,
 "L": 5,
 "P": 9,
@@ -8208,11 +8419,58 @@
 "F803": "A reader asks a leaf and an upper unit for work in progress with every field a list of items shows, both comparisons and predictability of a range",
 "F804": "The charts and their item lists show the same as before",
 "F805": "Nearest wrong behaviour caught: an item field, the order of simulation results or the filtered view differing from REST",
+"F806": "The Cycle Times by default and for a named Cycle Time, the share within the SLE, the age per state and the age percentiles are asked for a leaf and an upper unit, for ten days that end before today, one day, and days without items",
+"F807": "Every field equals what the REST addresses of the same unit answer",
+"F808": "The same items, percentiles, outliers, share and ages on every level, whichever way they are asked",
+"F809": "GraphQL and REST are wrong in the same way; the committed sample then fails",
 "F81": "Rebuilding days from ItemsPerDay gives the items the REST answer lists on each day",
+"F810": "A Cycle Time the unit does not have is asked for, on a leaf and an upper unit",
+"F811": "No error, no items, no percentiles, no limit and no outliers",
+"F812": "A chart for a removed Cycle Time is empty, as today, and never shows the numbers of another one",
+"F813": "A reader of a leaf and an upper unit asks for all these answers, the ages for a day before today",
+"F814": "Exactly the committed sample the frontend tests read",
+"F815": "The charts are tested with answers the server really gives, and a past day shows the ages of that day",
+"F816": "The scatterplot is opened with only a unit and a range",
+"F817": "Its dots on their days, the percentile lines, the SLE line and the blackout day; only items, percentiles and outliers of that unit and range are asked for",
+"F818": "The scatterplot works on any page",
+"F819": "The order of the lines or the place of the axis is wrong",
 "F82": "an item open on many days",
+"F820": "The reader opens the list of outliers",
+"F821": "The one item above the limit is listed under the limit in days, and no other",
+"F822": "The reader finds the outliers outside the tab too",
+"F823": "The reader chooses the named Cycle Time of the unit",
+"F824": "The dots of that Cycle Time, without its outlier",
+"F825": "A Cycle Time of the unit's own can be read outside the tab",
+"F826": "The scatterplot is opened while no answer has arrived",
+"F827": "A spinner, no plot and no text that there is no data; then the plot",
+"F828": "The reader is not told that there is nothing while it loads",
+"F829": "The server fails, then the days change",
 "F83": "a day without items",
+"F830": "The could-not-load message, then the plot of the new days",
+"F831": "The reader knows it failed and a new range works",
+"F832": "The blackout days cannot be read",
+"F833": "The dots are drawn without blackout days and without a failure message",
+"F834": "A missing detail does not hide the chart",
+"F835": "The days change twice; the answer for the first change arrives late",
+"F836": "The older chart stays dimmed under a spinner until the answer for the last days arrives",
+"F837": "The reader never takes other days for the ones chosen",
+"F838": "The reader opens four groups of the tab and comes back to the first",
+"F839": "Items, percentiles, comparison, outliers, share and age per state are asked once, the age percentiles once for the last day and once for the day before the range, none over REST",
 "F84": "a range of one day",
+"F840": "The tab asks no more than it needs and every chart shows one answer",
+"F841": "A read that is not in the list is asked twice",
+"F842": "The reader chooses a named Cycle Time in the percentiles tile and then in the scatterplot",
+"F843": "Only the four answers of that Cycle Time are asked, each once; the tile and the dots show it",
+"F844": "Choosing a Cycle Time changes what belongs to it and nothing else",
+"F845": "The range changes twice on the tab and the answer for the first change arrives late",
+"F846": "The scatterplot is dimmed and loading with the older dots until its own answer arrives; the ages of the last day are asked once",
+"F847": "The share within the SLE, or the age per state, cannot be loaded",
+"F848": "Only the share, or only the aging chart, says it could not be loaded; the percentiles, or the scatterplot, stay ready",
+"F849": "Only the affected chart reports the failure",
 "F85": "an item in no day is not listed",
+"F850": "The tab of a leaf unit with an SLE and of an upper unit without one is opened",
+"F851": "The answered percentiles, ages and the share, or that no SLE is set; every question names the level of the unit",
+"F852": "The tiles work the same on every level",
 "F86": "The mapping is one lookup by id; the cases are its branches.",
 "F87": "The total of ItemsPerDay is the number of ids over all days, not the number of listed items",
 "F88": "one item on three days counts three, as today",
