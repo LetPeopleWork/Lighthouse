@@ -1538,7 +1538,10 @@ namespace Lighthouse.Backend.Tests.API
             var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
             var blockedSince = new DateTime(2026, 7, 2, 9, 0, 0, DateTimeKind.Utc);
+            const int estimationField = 42;
+            team.OwningEstimation(new EstimationBundle(estimationField, "Points", false, []));
             var item = new WorkItem { Id = 21, Name = "Blocked", ReferenceId = "W-21", Team = team };
+            item.AdditionalFieldValues[estimationField] = "5";
             blockedHistoryMock.Setup(query => query.BlockedItemsAt(team, new DateOnly(2026, 7, 3))).Returns([new BlockedItemReading(item, true, blockedSince)]);
 
             var response = CreateSubject().GetBlockedItemsAtDate(1, new DateTime(2026, 7, 3, 15, 30, 0));
@@ -1551,6 +1554,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(items.Select(dto => dto.ReferenceId), Is.EqualTo(expectedReferences));
                 Assert.That(items.Single().IsBlocked, Is.True);
                 Assert.That(items.Single().BlockedSince, Is.EqualTo(blockedSince));
+                Assert.That(items.Single().Estimate, Is.EqualTo(new WorkItemEstimateDto(5, "5", "Points")));
                 Assert.That(items.Single().IsStale, Is.Null, "The blocked list does not judge staleness: a 'false' would tell a client the item is not stale.");
             }
         }

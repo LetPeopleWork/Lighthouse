@@ -201,3 +201,104 @@ The `displayTotal` assertion was also written after the last run and shown by a 
 - `Program.cs`, `OutlookReasonKind`, `IFlowItemKey`, `IUnitsOpenToReaderQuery`, `FlowMetricsOfDay` (declarations).
 - `AccessModule` and `ForecastingModule` (registrations), `DeliveriesController` (one renamed call), files with only a new import.
 - The GraphQL documents of the new reads, and what `src/tests` holds.
+
+## S3, Cycle Times, the share within the SLE and the age percentiles (2026-12-28)
+
+Run on 8dfa6d03f plus the tests named below.
+
+| Stack | First run | After the kill round |
+|---|---|---|
+| Backend (Stryker.NET), whole files | 76.97 % (401 of 521) | **85.03 % (443 of 521)** |
+| Backend, only the lines S3 changed | 85.00 % (17 of 20) | **95.00 % (19 of 20)** |
+| Frontend (StrykerJS) | 87.91 % (371 of 422) | **93.13 % (393 of 422)** |
+
+Times: backend 22 minutes, kill round 5 minutes. Frontend 37 minutes, kill round 6.5 minutes.
+
+Configs: `stryker.6963-S3.backend.json`, `stryker.6963-S3.killround.backend.json`, `stryker.6963-S3.frontend.json`,
+`stryker.6963-S3.killround.frontend.json`, `vitest.stryker.6963-S3.mutation.ts`.
+
+**How the scores are counted.** Killed over killed, survived and reached by no test; mutants that do not compile count for nothing. The
+second backend row counts only mutants that start on a line `git diff -M -U0 0a5873443 HEAD` adds. The kill round ran the two metrics
+controllers again on the backend, and seven files or ranges on the frontend. A mutant killed in either run counts as killed, because
+the narrowed backend run leaves out the acceptance tests that killed some of them in the first run. On the frontend all but one
+mutant are on changed lines (392 of 421).
+
+The tests of `NumberAskedFor`, the choice after a change of days, the older value beside a loading tile and the help link were written
+before the first run.
+
+### Backend, per file (after the kill round)
+
+| File | Killed, whole file | Killed, changed lines |
+|---|---|---|
+| `PortfolioMetricsController` | 136 of 155, was 107 | 2 of 2 |
+| `TeamMetricsController` | 120 of 142, was 107 | 2 of 2 |
+| `UnitMetrics` | 50 of 58 | 2 of 3 |
+| `FlowMetricsModule` | 27 of 49 | none |
+| `CycleTimeDefinition` | 5 of 8 | 5 of 5 |
+| `FeatureDto` | 21 of 23 | none |
+| `FeatureListRowDto` | 20 of 22 | none |
+| `FlowItemType` 40, `FlowItem` 8, `FlowItemReader` 4, `WorkItemDto` 4, `CycleTimesType` 2, `ItemListReader` 2, `CycleTimesOfDefinition`, `CycleTimesOfDefinitionFields`, `PredictabilityScore`, `RunChartWorkItemDto` 1 each | all | all |
+
+`AgePercentileFields`, `CycleTimeFields`, `ItemsInProgressFields`, `NamedCycleTimeAnswer`, `PercentileAnswer`, `PercentileComparison`,
+`StateAgePercentiles`, `WithinSleAnswer` and `WithinSleFields` gave no mutant that was tested. Their proof is
+`CycleTimesAndAgesOverGraphQlTest`, which compares every answer with what REST gives.
+
+### Mutants Stryker could not compile, broken by hand
+
+16 mutants on changed lines did not compile. The breaks below compile, and each round made tests fail.
+
+| Broken by hand | Test that fails |
+|---|---|
+| Over GraphQL a named Cycle Time answers the default percentiles, and no range has an outlier limit (both at once) | `CycleTimesAndAgesOverGraphQlTest` (7) |
+| Over REST a named Cycle Time answers the default percentiles | `CycleTimesAndAgesOverGraphQlTest` (2); no test of a controller alone notices |
+| A stored moment is answered as none | The samples and the comparison with REST of all three `FlowMetricsOverGraphQl` classes |
+| Time per state of a definition the unit does not have (the survivor in `UnitMetrics` 155) | `NamedMeasureByLevelTest`, on both levels |
+
+### Tests this led to
+
+| Test | What nothing noticed before |
+|---|---|
+| `CycleTimeDefinitionsTest`, `NumberAskedFor` | Zero or a negative number asked for a definition |
+| `UnitMetricsRequestValidationTest`, all routes | Metric routes of an upper unit, and some of a leaf unit, refused a range of one day or took days in the wrong order |
+| `GetBlockedItemsAtDate` in both controller tests | The items blocked on a past day lost their estimate |
+| `useCycleTimeCharts.test.ts` | The default tile kept the numbers of a named Cycle Time after the reader went back, or after the next choice failed; the list showed items of the range before; a rating without a Service Level Expectation or without Cycle Times; a scatterplot drawn without its percentiles; the choice survived a change of days |
+| `answerBeside.test.ts` | The older value left a tile that is itself still dimmed |
+| `useChartUnit.test.ts` | Named Cycle Times offered before the licence is known |
+| `blackoutPeriodsRead.test.ts` | A new read for the same service, which loses the older picture; a failed read marked a day |
+| `BaseMetricsView.test.tsx` | The stale rating without the unit's thresholds (the row was red either way, now amber); the rating of work distribution from linked items |
+| `widgetInfoMetadata.test.ts` | The help link of the Work Item Age percentiles |
+
+### Survivors that stay, backend
+
+| Where | Why |
+|---|---|
+| `UnitMetrics` 155 | Not real: `NamedMeasureByLevelTest` kills it, see above. It was not in the run |
+| Both controllers | Log lines and their texts, and lines S3 did not change: `TeamMetricsController` 111, 131, 176, 515, `PortfolioMetricsController` 525 |
+| `FlowMetricsModule` (22) | Registrations; the tests that build the whole container start a host and were not in the run |
+| `FeatureDto` 33, 34, `FeatureListRowDto` 29, 30, `UnitMetrics` 30, 98, 106, 157, 183, 203, `CycleTimeDefinition` 7, 9, 11 | Lines S3 did not change: null fallbacks, a log text, the smallest age, empty names |
+
+### Survivors that stay, frontend
+
+| Where | Why |
+|---|---|
+| Ten reads, `name` | A name inside a key. One empty name still differs from all others |
+| Four reads, `failureMessage` | Text in the console |
+| `flowItemFields` 70 | Text of a query document; the backend and the generated types check it |
+| `blackoutPeriodsRead` 20 | Equivalent: nothing is spread into the key either way |
+| `CycleTimeScatterPlotChart` 214 (3) | Only while the chart is dimmed or has failed: whether the default lines stay under the default dots |
+| `useAgingChart` 60, 73, 78, `useWorkItemAgePercentilesTile` 37, 56, `useCycleTimePercentilesTile` 125, `useCycleTimeScatterplot` 122 | The empty list is read only before the first answer |
+| `useWorkItemAgePercentilesTile` 27 | Only where the risk is not passed in; the tab always passes it |
+| `useChosenCycleTime` 53 | Equivalent: a read that is ready has an answer |
+| `useCycleTimePercentilesTile` 29 | Equivalent: the same reads twice, and doubles are dropped |
+| `useCycleTimePercentilesTile` 68 | Equivalent: nothing can fail where nothing can be chosen |
+| `useCycleTimeScatterplot` 102 | Equivalent: only "loading" and "error" change the combined status |
+
+### Not mutated
+
+- `Program.cs`, `index.ts`, type declarations, and what `src/tests` holds.
+- `widgetNodes`, `widgetFooters`, `widgetViewData`, `metricsApplicability`, `metricsFetchKeys`: code was only removed.
+
+### Outside mutation
+
+`FlowMetricsWiring` (test set-up) did not register `IWithinSleInfoQuery`, so the GraphQL tests outside Flow metrics could not build the
+schema. Added; `ReportSectionsOverGraphQlTest` failed before and passes after. `Test-Fast.ps1`: 18073 passed, 0 failed.

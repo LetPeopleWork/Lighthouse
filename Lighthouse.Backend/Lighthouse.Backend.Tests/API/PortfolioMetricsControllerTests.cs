@@ -1384,7 +1384,10 @@ namespace Lighthouse.Backend.Tests.API
         public void GetBlockedItemsAtDate_AsksTheHistoryAboutThePortfolioAndTheRequestedDay()
         {
             var blockedSince = new DateTime(2026, 7, 2, 9, 0, 0, DateTimeKind.Utc);
+            const int estimationField = 42;
+            project.OwningEstimation(new EstimationBundle(estimationField, "Points", false, []));
             var feature = new Feature { Id = 1, Name = "Blocked", ReferenceId = "F1" };
+            feature.AdditionalFieldValues[estimationField] = "5";
             blockedHistoryMock.Setup(x => x.BlockedItemsAt(project, new DateOnly(2026, 7, 3))).Returns([new BlockedItemReading(feature, true, blockedSince)]);
 
             var result = subject.GetBlockedItemsAtDate(1, new DateTime(2026, 7, 3, 15, 30, 0));
@@ -1397,6 +1400,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(items.Select(item => item.ReferenceId), Is.EqualTo(expectedReferences));
                 Assert.That(items.Single().IsBlocked, Is.True);
                 Assert.That(items.Single().BlockedSince, Is.EqualTo(blockedSince));
+                Assert.That(items.Single().Estimate, Is.EqualTo(new WorkItemEstimateDto(5, "5", "Points")));
             }
         }
 
