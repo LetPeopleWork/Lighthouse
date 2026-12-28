@@ -474,6 +474,158 @@ The design gives this to the examination command changed-tests-show with its var
 
 nw\-user\-examiner
 
+### S3
+
+##### Covers
+
+P8
+
+```text
+Read every workflow and action of the repository and take each step or job that runs a test-timing script or uploads a timings file, with the switch off, on, unset or another value
+```
+
+```text
+Off in any letter case skips it; any other value leaves its present condition: making and uploading timings also after failed tests, the budget check only after passed tests, the script job only for a backend or frontend change
+```
+
+```text
+Setting the variable to off stops all tracking of test times, and nothing else changes
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/test\-timings\-switch\.test\.mjs
+
+each tracking step and job is skipped when the timing switch is off and otherwise runs as before
+
+```text
+GitHub evaluates a condition differently from the reading done by the check
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Fill the switch and the frontend limit variable into the limit per frontend test
+```
+
+```text
+With the switch off the limit is off; otherwise it is what the limit variable says, unset included
+```
+
+```text
+With the tracking off no frontend test fails for being slow
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/test\-timings\-switch\.test\.mjs
+
+the limit per frontend test is off with the timing switch and otherwise follows its own variable
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Read each step that runs tests, each upload of the results of a run and each job that calls another workflow
+```
+
+```text
+None of them depends on the switch
+```
+
+```text
+With the tracking off all tests still run and a failed run keeps its results
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/test\-timings\-switch\.test\.mjs
+
+no test step\, no upload of test results and no calling job depends on the timing switch
+
+```text
+A step that runs tests through a command the check does not know as a test command depends on the switch
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Apply the same rules to made-up workflow texts holding steps and jobs that break them next to ones that keep them
+```
+
+```text
+Exactly the breaking ones are named by file and step or job
+```
+
+```text
+A tracking step added later without the switch is reported with its place
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/test\-timings\-switch\.test\.mjs
+
+a made\-up step or job that breaks the switch is named by file and step
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Set the repository variable to off on GitHub and push
+```
+
+```text
+GitHub skips the tracking steps and the script job and runs all tests
+```
+
+```text
+A real run shows no timings and all tests
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Only a real CI run shows how GitHub evaluates the conditions; no local port observes it
+```
+
+maintainer
+
 ## Expectations
 
 ### Rows

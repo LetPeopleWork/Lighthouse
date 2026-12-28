@@ -219,12 +219,81 @@
 "stimulus": "F249",
 "user_result": "F251"
 }
+],
+"S3": [
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F256",
+"test": "each tracking step and job is skipped when the timing switch is off and otherwise runs as before",
+"test_path": ".github/scripts/test-timings-switch.test.mjs"
+},
+"expected": "F254",
+"stimulus": "F253",
+"user_result": "F255"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "the limit per frontend test is off with the timing switch and otherwise follows its own variable",
+"test_path": ".github/scripts/test-timings-switch.test.mjs"
+},
+"expected": "F258",
+"stimulus": "F257",
+"user_result": "F259"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F263",
+"test": "no test step, no upload of test results and no calling job depends on the timing switch",
+"test_path": ".github/scripts/test-timings-switch.test.mjs"
+},
+"expected": "F261",
+"stimulus": "F260",
+"user_result": "F262"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "a made-up step or job that breaks the switch is named by file and step",
+"test_path": ".github/scripts/test-timings-switch.test.mjs"
+},
+"expected": "F265",
+"stimulus": "F264",
+"user_result": "F266"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "maintainer",
+"reason": "F270"
+},
+"expected": "F268",
+"stimulus": "F267",
+"user_result": "F269"
+}
 ]
 },
 "counters": {
 "D": 5,
 "E": 13,
-"F": 252,
+"F": 270,
 "K": 8,
 "P": 10,
 "S": 4,
@@ -1128,8 +1197,26 @@
 "F250": "Neither script exists, and nothing outside the old feature and evolution documents names them.",
 "F251": "Nobody starts an old script that can reach a real tracker.",
 "F252": "The design gives this to the examination command changed-tests-show with its variant for the old scripts, which is a production target of this slice. A test that pins missing file names would say where things live today.",
+"F253": "Read every workflow and action of the repository and take each step or job that runs a test-timing script or uploads a timings file, with the switch off, on, unset or another value",
+"F254": "Off in any letter case skips it; any other value leaves its present condition: making and uploading timings also after failed tests, the budget check only after passed tests, the script job only for a backend or frontend change",
+"F255": "Setting the variable to off stops all tracking of test times, and nothing else changes",
+"F256": "GitHub evaluates a condition differently from the reading done by the check",
+"F257": "Fill the switch and the frontend limit variable into the limit per frontend test",
+"F258": "With the switch off the limit is off; otherwise it is what the limit variable says, unset included",
+"F259": "With the tracking off no frontend test fails for being slow",
 "F26": "No production code changes. New tests start no web host and no container.",
+"F260": "Read each step that runs tests, each upload of the results of a run and each job that calls another workflow",
+"F261": "None of them depends on the switch",
+"F262": "With the tracking off all tests still run and a failed run keeps its results",
+"F263": "A step that runs tests through a command the check does not know as a test command depends on the switch",
+"F264": "Apply the same rules to made-up workflow texts holding steps and jobs that break them next to ones that keep them",
+"F265": "Exactly the breaking ones are named by file and step or job",
+"F266": "A tracking step added later without the switch is reported with its place",
+"F267": "Set the repository variable to off on GitHub and push",
+"F268": "GitHub skips the tracking steps and the script job and runs all tests",
+"F269": "A real run shows no timings and all tests",
 "F27": "The command never reaches a real tracker, a web host or a container: every dotnet test it starts carries the whole fast filter, whatever was chosen.",
+"F270": "Only a real CI run shows how GitHub evaluates the conditions; no local port observes it",
 "F28": "Not chosen by module: a changed production file runs the whole fast set, inside a module or outside.",
 "F29": "More than 100 filter terms run the whole fast set. 100 terms or fewer keep the choice.",
 "F3": "Test-Fast.ps1 -Changed takes the uncommitted changes, staged, unstaged and untracked; with -Since <commit> it takes the changes since the point where the branch left that commit.",

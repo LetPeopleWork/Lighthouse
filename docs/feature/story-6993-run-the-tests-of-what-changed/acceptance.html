@@ -568,6 +568,140 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>nw-user-examiner</p>
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Read every workflow and action of the repository and take each step or job that runs a test-timing script or uploads a timings file, with the switch off, on, unset or another value
+</code></pre>
+
+<pre><code>Off in any letter case skips it; any other value leaves its present condition: making and uploading timings also after failed tests, the budget check only after passed tests, the script job only for a backend or frontend change
+</code></pre>
+
+<pre><code>Setting the variable to off stops all tracking of test times, and nothing else changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/test-timings-switch.test.mjs</p>
+
+<p>each tracking step and job is skipped when the timing switch is off and otherwise runs as before</p>
+
+<pre><code>GitHub evaluates a condition differently from the reading done by the check
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Fill the switch and the frontend limit variable into the limit per frontend test
+</code></pre>
+
+<pre><code>With the switch off the limit is off; otherwise it is what the limit variable says, unset included
+</code></pre>
+
+<pre><code>With the tracking off no frontend test fails for being slow
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/test-timings-switch.test.mjs</p>
+
+<p>the limit per frontend test is off with the timing switch and otherwise follows its own variable</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Read each step that runs tests, each upload of the results of a run and each job that calls another workflow
+</code></pre>
+
+<pre><code>None of them depends on the switch
+</code></pre>
+
+<pre><code>With the tracking off all tests still run and a failed run keeps its results
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/test-timings-switch.test.mjs</p>
+
+<p>no test step, no upload of test results and no calling job depends on the timing switch</p>
+
+<pre><code>A step that runs tests through a command the check does not know as a test command depends on the switch
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Apply the same rules to made-up workflow texts holding steps and jobs that break them next to ones that keep them
+</code></pre>
+
+<pre><code>Exactly the breaking ones are named by file and step or job
+</code></pre>
+
+<pre><code>A tracking step added later without the switch is reported with its place
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/test-timings-switch.test.mjs</p>
+
+<p>a made-up step or job that breaks the switch is named by file and step</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Set the repository variable to off on GitHub and push
+</code></pre>
+
+<pre><code>GitHub skips the tracking steps and the script job and runs all tests
+</code></pre>
+
+<pre><code>A real run shows no timings and all tests
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Only a real CI run shows how GitHub evaluates the conditions; no local port observes it
+</code></pre>
+
+<p>maintainer</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
