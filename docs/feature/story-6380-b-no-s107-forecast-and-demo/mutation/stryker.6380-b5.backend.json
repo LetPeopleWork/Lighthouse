@@ -1,0 +1,30 @@
+{
+ "stryker-config": {
+  "project": "Lighthouse.Backend.csproj",
+  "solution": "../Lighthouse.sln",
+  "test-projects": [
+   "Lighthouse.Backend.Tests.csproj"
+  ],
+  "mutate": [
+   "**/Modules/Refinement/Application/RefinementViewQuery.cs",
+   "**/Modules/Refinement/Application/SizingLogQuery.cs"
+  ],
+  "thresholds": {
+   "high": 80,
+   "low": 70,
+   "break": 0
+  },
+  "coverage-analysis": "perTest",
+  "test-case-filter": "(FullyQualifiedName~.RefinementViewQueryTest|FullyQualifiedName~.SizingLogQueryTest|FullyQualifiedName~.RefinementControllerTest|FullyQualifiedName~.RefinementListAtThePortTest|FullyQualifiedName~.NeedOverOneCycleTest|FullyQualifiedName~.Slice10SleYardstickTest|FullyQualifiedName~.Slice12CommentsTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+  "reporters": [
+   "json",
+   "cleartext"
+  ],
+  "concurrency": 5,
+  "additional-timeout": 30000,
+  "verbosity": "info",
+  "ignore-methods": [
+   "*Log*"
+  ]
+ }
+}

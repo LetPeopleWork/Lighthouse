@@ -384,26 +384,29 @@ cat > "$pieces/compare-captures.sh" <<'EOF'
 # --compare-captures runs it on folders captured earlier.
 compare_captures() {
   local base_dir candidate_dir side side_dir file status failing different compared kind same differ
-  local fields fields_different fields_with_parent none a b counts n d w
+  local fields fields_different fields_with_parent none a b counts n d w expected
   for side_dir in "$1" "$2"; do
     [ -d "$side_dir" ] || { echo "VERDICT: FAILED, $side_dir is not a capture folder, so nothing was compared"; exit 1; }
   done
   base_dir="$(cd "$1" && pwd -P)"
   candidate_dir="$(cd "$2" && pwd -P)"
   # An error answer on both sides would match and hide that nothing was @DONE@, so every answer must be a 2xx.
+  # A comparison that sets not_found_kind expects 404, and nothing else, from the answers of that kind.
   failing=0
   for side in base candidate; do
     if [ "$side" = base ]; then side_dir="$base_dir"; else side_dir="$candidate_dir"; fi
     while IFS= read -r file; do
       status="$(grep -m1 -E '^  "status": ' "$file" | grep -oE '[0-9]+' || true)"
-      case "$status" in
-        2[0-9][0-9]) ;;
+      expected=2xx
+      if [ -n "${not_found_kind:-}" ] && [ "${file##*/}" = "$not_found_kind.json" ]; then expected=404; fi
+      case "$expected:$status" in
+        2xx:2[0-9][0-9] | 404:404) ;;
         *) echo "$side: ${file#"$side_dir/"} answered ${status:-no status}"; failing=$((failing + 1)) ;;
       esac
     done < <(find "$side_dir" -name '*.json' | sort)
   done
   if [ "$failing" -gt 0 ]; then
-    echo "VERDICT: FAILED, $failing captured @ANSWER@s are not a 2xx, so they say nothing about the @SUBJECT@"
+    echo "VERDICT: FAILED, $failing captured @ANSWER@s ${failed_because:-are not a 2xx}, so they say nothing about the @SUBJECT@"
     exit 1
   fi
 
@@ -441,6 +444,10 @@ compare_captures() {
   if [ "$compared" -eq 0 ]; then
     echo "VERDICT: FAILED, no @ANSWER@ was captured, so nothing was compared"
     exit 1
+  fi
+  # A comparison may define what else it must have compared before it can say IDENTICAL.
+  if declare -F refuse_a_hollow_comparison >/dev/null; then
+    refuse_a_hollow_comparison "$base_dir" "$candidate_dir"
   fi
   if [ "$different" -gt 0 ]; then
     echo "differences (first lines):"
@@ -1102,6 +1109,164 @@ fi
 EOF
 sed 's/@BASE@/e80d610cc/' "$pieces/compare.sh" >> "$out/platform-answers-compare"
 chmod +x "$out/platform-answers-compare"
+
+cat > "$pieces/refinement-requests.cs" <<'EOF'
+// The browser key of one of the demo voters, so the answers also show which votes and entries are the reader's own.
+const string VoterKey = "demo-voter-ana-lima-00000000000000000000000000000000000000000000";
+
+async Task<List<(string Name, string Path, object? Body)>> RequestsForWhatIsLoaded()
+{
+    var teamIds = (await Get("/api/v1/teams")).AsArray().Select(t => t!["id"]!.GetValue<int>()).Order().ToList();
+    var requests = new List<(string Name, string Path, object? Body)>();
+    foreach (var team in teamIds)
+    {
+        var view = $"/api/v1/teams/{team}/refinement";
+        requests.Add(($"team-{team}/view", view, null));
+        requests.Add(($"team-{team}/view-with-voter-key", view, VoterKey));
+        var listed = (await Get(view))["workItems"]!.AsArray()
+            .Select(item => item!["referenceId"]!.GetValue<string>()).Distinct().ToList();
+        foreach (var reference in listed)
+        {
+            var escaped = Uri.EscapeDataString(reference);
+            requests.Add(($"team-{team}/item-{escaped}/log", $"{view}/work-items/{escaped}/log", null));
+            requests.Add(($"team-{team}/item-{escaped}/log-with-voter-key", $"{view}/work-items/{escaped}/log", VoterKey));
+        }
+
+        // A finished item belongs to the unit and is in no state it refines, so it is a real item that is not listed.
+        var finished = (await Get($"/api/v1/teams/{team}/metrics/cycleTimeData?startDate={Day(-365)}&endDate={Day(0)}")).AsArray()
+            .Select(item => item!["referenceId"]!.GetValue<string>())
+            .Where(reference => !listed.Contains(reference))
+            .Order(StringComparer.Ordinal)
+            .FirstOrDefault();
+        if (finished is null)
+        {
+            Console.WriteLine($"captured a reference that does not exist as the off-list item of unit {team}, which has no finished item");
+        }
+        requests.Add(($"team-{team}/off-list-log", $"{view}/work-items/{Uri.EscapeDataString(finished ?? "NO-SUCH-ITEM")}/log", null));
+    }
+    return requests;
+}
+
+async Task<HttpResponseMessage> Send(string path, object? voterKey)
+{
+    using var request = new HttpRequestMessage(HttpMethod.Get, path);
+    if (voterKey is string key)
+    {
+        request.Headers.Add("X-Lighthouse-Voter-Key", key);
+    }
+    return await client.SendAsync(request);
+}
+
+// Demo votes are cast a number of days before the data was loaded, so the instant differs per run and the number of
+// days does not. A time written in any other form is left as it is, so that it shows as a difference.
+static JsonNode WithAgesForTimes(JsonNode node)
+{
+    switch (node)
+    {
+        case JsonObject obj:
+            foreach (var key in obj.Select(p => p.Key).ToList())
+            {
+                if (key == "recordedAt" && obj[key] is JsonValue value && value.TryGetValue<string>(out var written)
+                    && DateTime.TryParseExact(written, "yyyy-MM-dd'T'HH:mm:ss.fff'Z'", System.Globalization.CultureInfo.InvariantCulture,
+                        System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal, out var at))
+                {
+                    obj[key] = $"<{(int)Math.Floor((DateTime.UtcNow - at).TotalDays)} days before the capture>";
+                }
+                else if (obj[key] is { } child)
+                {
+                    WithAgesForTimes(child);
+                }
+            }
+            break;
+        case JsonArray array:
+            foreach (var item in array) { if (item is not null) { WithAgesForTimes(item); } }
+            break;
+    }
+    return node;
+}
+EOF
+{
+  cat "$pieces/project.cs"
+  cat <<'EOF'
+// Starts the backend of one revision in this process with its forecast draws started from one fixed number,
+// loads each demo scenario in turn, waits until its updates and forecasts have run, and writes the body of
+// every refinement answer: per unit its refinement view, per listed item its log, and the log asked for one
+// item that is not listed. Arguments: <output-folder> <work-folder> <seed> [licence-file]
+EOF
+  cat "$pieces/setup.cs"
+  sed 's/@ANSWERS@/refinement answers/' "$pieces/loop.cs"
+  cat "$pieces/refinement-requests.cs"
+  sed -e 's/var response = body is null ? .*;$/var response = await Send(path, body);/' \
+    -e 's/Normalised(parsed),$/Normalised(WithAgesForTimes(parsed)),/' "$pieces/round.cs"
+  cat <<'EOF'
+// The answer for an item that is not listed carries the id of the request it answers, which is new every time;
+// its value is blanked at any depth and so not compared.
+public static class MaskedKeys
+{
+    public static readonly string[] Names = ["traceId"];
+}
+EOF
+  cat "$pieces/pinned.cs"
+} > "$out/refinement-answers-capture.cs"
+
+cat > "$out/refinement-answers-compare" <<EOF
+#!/usr/bin/env bash
+# Captures the refinement answers on two git revisions, on the seeded demo data with the forecast's random numbers
+# pinned, and compares them. Each demo scenario is loaded in turn; per unit it reads the refinement view, without
+# and with the browser key of one demo voter, per item on its list the log, without and with that key, and the log
+# of one finished item that is not on the list. A unit without refinement settings is read as well.
+# Prints one line per kind of answer and a last VERDICT line; exit 0 and "IDENTICAL" mean every answer was
+# compared, matches, and answered on both sides with a 2xx status, except the logs of items that are not listed
+# (kind off-list-log), which must answer 404. Exit 1 and "DIFFERENT" mean at least one answer differs, and the
+# first lines of the differences name the changed answers. It fails when no answer was compared, when no log or
+# no off-list answer was compared, when the logs of either side hold no entry (so no demo vote was compared), or
+# when an answer has a status other than the one named above.
+# The values of the key traceId (in the 404 answers) are new on every request; they are blanked and so not
+# compared. The time a log entry was recorded (recordedAt) is compared as the whole number of days before the
+# capture, not as the instant. Everything else is compared, the dates of the next refinement and of the cycle
+# included.
+# Usage: refinement-answers-compare [base-revision [candidate-revision]]   (takes about 3 to 6 minutes)
+#   no arguments   refused: give the feature's own base, the parent of its first commit (no default base);
+#                  this is the before/after check
+#   one argument   is the base revision; the candidate is HEAD
+#   two arguments  are the base and the candidate revision
+# Given the same revision twice it shows the capture itself is repeatable.
+#        refinement-answers-compare --compare-captures BASE_FOLDER CANDIDATE_FOLDER
+#   compares two capture folders written earlier, without capturing; same report and exit codes
+set -euo pipefail
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+repo="$repo"
+driver="$out/refinement-answers-capture.cs"
+EOF
+sed -e 's/@ANSWER@/refinement answer/g' -e 's/@DONE@/read/' -e 's/@SUBJECT@/refinement/' \
+  "$pieces/compare-captures.sh" >> "$out/refinement-answers-compare"
+cat >> "$out/refinement-answers-compare" <<'EOF'
+not_found_kind=off-list-log
+failed_because="have an unexpected status (404 for off-list-log, a 2xx for every other)"
+refuse_a_hollow_comparison() {
+  local kind side_dir
+  for side_dir in "$1" "$2"; do
+    for kind in log off-list-log; do
+      if [ -z "$(find "$side_dir" -name "$kind.json" -print -quit)" ]; then
+        echo "VERDICT: FAILED, $side_dir holds no answer of the kind $kind"
+        exit 1
+      fi
+    done
+    if [ -z "$(find "$side_dir" -name 'log.json' -exec grep -l '"voterName":' {} +)" ]; then
+      echo "VERDICT: FAILED, no log in $side_dir holds an entry, so no demo vote was compared"
+      exit 1
+    fi
+  done
+}
+if [ "${1:-}" = --compare-captures ]; then
+  [ "$#" -eq 3 ] || { echo "Usage: refinement-answers-compare --compare-captures BASE_FOLDER CANDIDATE_FOLDER"; exit 2; }
+  compare_captures "$2" "$3"
+  exit 0
+fi
+EOF
+cat "$pieces/compare.sh" >> "$out/refinement-answers-compare"
+chmod +x "$out/refinement-answers-compare"
 
 cat > "$pieces/probe-runner.sh" <<'EOF'
 backend="$repo/Lighthouse.Backend"

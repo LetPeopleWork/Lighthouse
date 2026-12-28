@@ -1,0 +1,30 @@
+{
+ "stryker-config": {
+  "project": "Lighthouse.Backend.csproj",
+  "solution": "../Lighthouse.sln",
+  "test-projects": [
+   "Lighthouse.Backend.Tests.csproj"
+  ],
+  "mutate": [
+   "**/Modules/FlowMetrics/Application/DemoBlockedHistory.cs",
+   "**/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs"
+  ],
+  "thresholds": {
+   "high": 80,
+   "low": 70,
+   "break": 0
+  },
+  "coverage-analysis": "perTest",
+  "test-case-filter": "(FullyQualifiedName~.DemoHistoryOverOldSnapshotsTest|FullyQualifiedName~.DemoBlockedHistoryBackfillHandlerTests|FullyQualifiedName~.DemoBlockedHistoryAtThePortTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+  "reporters": [
+   "json",
+   "cleartext"
+  ],
+  "concurrency": 5,
+  "additional-timeout": 30000,
+  "verbosity": "info",
+  "ignore-methods": [
+   "*Log*"
+  ]
+ }
+}

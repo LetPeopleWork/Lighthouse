@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
     /// as numbers: a changed draw, a changed percentile reading or a changed input turns them red, whatever the
     /// code is called and wherever it lives.
     ///
-    /// The forecasts are asked of the forecast service as the product builds it, over a database of the
+    /// The forecasts are asked of the forecast service and the how-many simulation as the product builds them, over a database of the
     /// scenario's own, with no web host. The runs are few on purpose: with many runs, neighbouring results are
     /// mostly equal, and a percentile read one run too early or too late would go unseen.
     /// </summary>
@@ -170,7 +170,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
         private HowManyForecast WhenAskedHowManyWorkItemsFitIn(Throughput history, int days)
         {
             using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<IForecastService>().HowMany(history, days);
+            return scope.ServiceProvider.GetRequiredService<IHowManySimulation>().HowMany(history, days);
         }
 
         private async Task<WhenForecast> WhenAskedWhenWorkItemsAreDone(Team team, int remainingWorkItems)
@@ -230,7 +230,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             services.AddSingleton<ForecastSimulation>();
             services.AddDefaultSizeGuess();
             services.AddForecastFingerprint();
-            services.AddScoped<IForecastService, ForecastService>();
+            services.AddForecastService();
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>();
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore>(provider => provider.GetRequiredService<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>());
         }

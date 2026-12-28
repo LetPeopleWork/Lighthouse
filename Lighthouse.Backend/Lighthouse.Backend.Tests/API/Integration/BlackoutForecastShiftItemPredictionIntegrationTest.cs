@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
         private void StubHowManyEchoingTheDayCount()
         {
-            ForecastServiceMock
+            HowManySimulationMock
                 .Setup(s => s.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
                 .Returns((Throughput _, int days) =>
                 {

@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Application.Policies;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Background;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth;
@@ -19,7 +20,7 @@ namespace Lighthouse.Backend.Tests.Architecture.ConnectionPorts
     public class ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest
     {
         private const string TheFiveNamespaces =
-            @"^Lighthouse\.Backend\.Modules\.(TrackerIntegration\.Application\.(ConnectionHealth|OAuth)|Forecasting\.Adapters\.Background|FlowMetrics\.Application\.Policies)$";
+            @"^Lighthouse\.Backend\.Modules\.(TrackerIntegration\.Application\.(ConnectionHealth|OAuth)|Forecasting\.Adapters\.Background|FlowMetrics\.Application(\.Policies)?)$";
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(Team).Assembly));
 
@@ -43,6 +44,7 @@ namespace Lighthouse.Backend.Tests.Architecture.ConnectionPorts
         [TestCase(typeof(ForecastUpdater))]
         [TestCase(typeof(DemoBlockedHistoryBackfillHandler))]
         [TestCase(typeof(DemoPercentilesBackfillHandler))]
+        [TestCase(typeof(DemoBlockedHistory))]
         public void A_service_that_only_reads_connections_does_not_reach_them_through_a_repository(Type reader)
         {
             var dependents = SmallTablePortsRule.TypesDependingOnRepository(ProductionModule.Value, TheFiveNamespaces, typeof(WorkTrackingSystemConnection))

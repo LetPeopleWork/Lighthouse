@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
             services.AddScoped<IDemoDataFactory, DemoDataFactory>();
             services.AddLeafCapacity();
             services.AddDefaultSizeGuess();
-            services.AddScoped<IDemoDataService, DemoDataService>();
+            services.AddDemoData();
             services.AddScoped<IDemoLevels, Lighthouse.Backend.Tests.TestDoubles.DemoKeepsTheLevels>();
         }
     }

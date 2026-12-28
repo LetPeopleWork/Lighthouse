@@ -13,7 +13,6 @@ using Lighthouse.Backend.Modules.Forecasting.Domain;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Tests.API;
 using Lighthouse.Backend.Platform.Host;
-using Microsoft.Extensions.Logging;
 using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestDoubles;
@@ -243,9 +242,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
                 featureRepository.Holds(featureRepository.TheFeaturesAddedFor(portfolio.Id));
 
-                var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
-                    Mock.Of<ILogger<ForecastService>>(),
-                    Mock.Of<ILeafUnitCreatedItems>(),
+                var forecastService = ForecastServiceParts.AForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                     forecastThroughput.Object,
                     featureRepository.Object,
                     new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(featureRepository.Object),

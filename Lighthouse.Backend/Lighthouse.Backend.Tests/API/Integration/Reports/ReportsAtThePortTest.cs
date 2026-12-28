@@ -183,6 +183,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             var controller = new ForecastController(
                 updater.Object,
                 Mock.Of<IForecastService>(),
+                Mock.Of<IHowManySimulation>(),
                 scope.ServiceProvider.GetRequiredService<IUnitReader>(),
                 Mock.Of<IFeatureWorkReader>(),
                 Mock.Of<IUnitThroughput>(),

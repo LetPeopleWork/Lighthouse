@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Modules.Forecasting
     {
         public static IServiceCollection AddForecasting(this IServiceCollection serviceCollection)
         {
-            serviceCollection.AddScoped<IForecastService, ForecastService>();
+            serviceCollection.AddForecastService();
             serviceCollection.AddScoped<IForecastRealityCheckService, ForecastRealityCheckService>();
             serviceCollection.AddScoped<ItemForecastStore>();
             serviceCollection.AddScoped<IItemForecastReader>(sp => sp.GetRequiredService<ItemForecastStore>());
@@ -28,6 +28,7 @@ namespace Lighthouse.Backend.Modules.Forecasting
             serviceCollection.AddScoped<ForecastingAnswersToFlowMetrics>();
             serviceCollection.AddScoped<IWriteBackService, WriteBackService>();
             serviceCollection.AddScoped<IWriteBackTriggerService, WriteBackTriggerService>();
+            serviceCollection.AddScoped<WriteBackValueCalculator>();
             // One instance for the whole application: it is how the update queue tells the collector in a
             // scope which refresh round that scope is working for, and the queue itself lives that long.
             serviceCollection.AddSingleton<WriteBackRoundContext>();
@@ -43,6 +44,16 @@ namespace Lighthouse.Backend.Modules.Forecasting
                 .ReportingThreadsThatDidNotFinishTo(services.GetRequiredService<ILogger<ForecastLane>>()));
 
             return serviceCollection;
+        }
+
+        public static IServiceCollection AddForecastService(this IServiceCollection services)
+        {
+            services.AddScoped<IForecastService, ForecastService>();
+            services.AddScoped<IHowManySimulation, HowManySimulation>();
+            services.AddScoped<ForecastInputGatherer>();
+            services.AddScoped<SimulationRuns>();
+
+            return services;
         }
 
         public static IRequestExecutorBuilder AddForecastingToSchema(this IRequestExecutorBuilder schema)

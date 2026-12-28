@@ -3,6 +3,8 @@ using System.Globalization;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.WriteBack;
+using Microsoft.Extensions.Logging;
+using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 {
@@ -262,6 +264,46 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
                         updates.Count == 1 &&
                         updates[0].TargetFieldReference == "Custom.Forecast85" &&
                         updates[0].Value == "2026-03-24");
+        }
+
+        [Test]
+        public async Task ResolveForecastWriteBack_BrokenMappingBetweenTwoGoodOnes_WritesBothAndLogsTheSkippedOne()
+        {
+            var portfolio = CreatePortfolioWithFeatures();
+
+            portfolio.StoredOn.WriteBackMappingDefinitions.Add(
+                CreateMapping(WriteBackValueSource.ForecastPercentile85, WriteBackAppliesTo.Portfolio, "Custom.Before", WriteBackTargetValueType.Date));
+
+            var broken = CreateMapping(WriteBackValueSource.ForecastedStartPercentile85, WriteBackAppliesTo.Portfolio, "Custom.Broken", WriteBackTargetValueType.FormattedText, "dd 'of MMM");
+            broken.Id = 42;
+            portfolio.StoredOn.WriteBackMappingDefinitions.Add(broken);
+
+            portfolio.StoredOn.WriteBackMappingDefinitions.Add(
+                CreateMapping(WriteBackValueSource.ForecastPercentile85, WriteBackAppliesTo.Portfolio, "Custom.After", WriteBackTargetValueType.Date));
+
+            var team = new Team { Id = 1, Name = "Team 1" };
+            Hold(portfolio, CreateFeatureExpectedToStartIn("F-40", team, workingDaysUntilStart: 6, daysAt85: 14));
+
+            var subject = CreateSubject();
+
+            var plan = await ForecastWriteBackOf(subject, portfolio);
+
+            AssertPlanned(plan, updates =>
+                        updates.Count == 2 &&
+                        updates[0].TargetFieldReference == "Custom.Before" &&
+                        updates[0].Value == "2026-03-24" &&
+                        updates[1].TargetFieldReference == "Custom.After" &&
+                        updates[1].Value == "2026-03-24");
+
+            loggerMock.Verify(
+                logger => logger.Log(
+                    LogLevel.Error,
+                    It.IsAny<EventId>(),
+                    It.Is<It.IsAnyType>((state, _) => state.ToString()!.Contains("mapping 42 (ForecastedStartPercentile85 -> Custom.Broken)")),
+                    It.IsAny<Exception>(),
+                    It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
+                Times.Once,
+                "The skipped mapping must be logged as an error that names it.");
         }
 
         private static Feature AStartedFeature(string referenceId, Team team, DateTime startedOn)

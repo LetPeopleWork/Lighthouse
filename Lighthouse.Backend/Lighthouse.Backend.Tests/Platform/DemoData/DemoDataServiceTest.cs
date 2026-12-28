@@ -492,7 +492,17 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
 
         private DemoDataService CreateSubject(ILighthouseClock? clock = null)
         {
-            return new DemoDataService(unitReaderMock.Object, unitStoreMock.Object, connectionReaderMock.Object, connectionStoreMock.Object, deliveryRepoMock.Object, deliveryMetricSnapshotRepoMock.Object, demoDataFactoryMock.Object, clock ?? new FakeLighthouseClock(DateTimeOffset.UtcNow), sizingLogMock.Object, Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.ILeafCapacityStore>(), Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IDefaultSizeGuessStore>(), new RefinementSettingsHeldInMemory(), new DemoKeepsTheLevels());
+            var instanceClock = clock ?? new FakeLighthouseClock(DateTimeOffset.UtcNow);
+            var levels = new DemoKeepsTheLevels();
+
+            return new DemoDataService(
+                connectionStoreMock.Object,
+                demoDataFactoryMock.Object,
+                new DemoScenarios(),
+                new DemoDataClearance(unitReaderMock.Object, unitStoreMock.Object, connectionReaderMock.Object, connectionStoreMock.Object, levels),
+                new DemoUnits(unitStoreMock.Object, demoDataFactoryMock.Object, Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.ILeafCapacityStore>(), Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IDefaultSizeGuessStore>(), new RefinementSettingsHeldInMemory(), levels),
+                new DemoDeliveries(deliveryRepoMock.Object, deliveryMetricSnapshotRepoMock.Object, instanceClock),
+                new DemoVotes(sizingLogMock.Object, instanceClock));
         }
     }
 }

@@ -84,7 +84,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
                 "delivered is read once per horizon - any more and the actual is being read once per check");
         }
 
-        private static void TheProductionSweepRunsOnce(Team team, UnitThroughput throughput, IForecastService forecasts)
+        private static void TheProductionSweepRunsOnce(Team team, UnitThroughput throughput, IHowManySimulation forecasts)
         {
             var sweep = new ForecastRealityCheckService(forecasts, throughput, MetricsServiceBuilder.NoBlackoutPeriods(), TestToday.Clock);
 
@@ -129,9 +129,9 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
         private static UnitThroughput BuildThroughput(LighthouseAppContext context)
             => new MetricsServiceBuilder { WorkItems = new WorkItemRepository(context, Mock.Of<ILogger<WorkItemRepository>>()) }.ForThroughput();
 
-        private static IForecastService ForecastsThatNeverSimulate()
+        private static IHowManySimulation ForecastsThatNeverSimulate()
         {
-            var forecasts = new Mock<IForecastService>();
+            var forecasts = new Mock<IHowManySimulation>();
             forecasts
                 .Setup(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
                 .Returns((Throughput _, int days) => new HowManyForecast(new Dictionary<int, int> { [1] = 100 }, days, TestToday.FrozenNow.UtcDateTime));

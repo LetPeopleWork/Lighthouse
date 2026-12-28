@@ -212,9 +212,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 .Setup(metrics => metrics.StatusOf(It.IsAny<Team>(), It.IsAny<Func<DateOnly, ForecastWindow>>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(throughput, false, null));
 
-            return new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
-                NullLogger<ForecastService>.Instance,
-                Mock.Of<ILeafUnitCreatedItems>(),
+            return ForecastServiceParts.AForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 forecastThroughput.Object,
                 new FeatureRepository(context, FeatureOrderingTestHelper.FollowingTheTracker(), NullLogger<FeatureRepository>.Instance),
                 new Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore(context),

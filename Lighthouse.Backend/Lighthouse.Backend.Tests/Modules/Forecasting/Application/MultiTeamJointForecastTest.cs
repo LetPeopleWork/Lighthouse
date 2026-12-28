@@ -7,7 +7,6 @@ using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.API;
 using Lighthouse.Backend.Tests.TestDoubles;
-using Microsoft.Extensions.Logging;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Moq;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
@@ -76,7 +75,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private ForecastService CreateSubject(IDrawStreamFactory draws)
         {
-            return new ForecastService(LeafCapacityFromTheTeam.OfNoTeam, Mock.Of<ILogger<ForecastService>>(), Mock.Of<ILeafUnitCreatedItems>(), forecastThroughputMock.Object, featureRepositoryMock.Object, new ForecastsKeptOnTheFeatures(featureRepositoryMock.Object), Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(), new NothingWaitsForAnything(), new ForecastSimulation(draws, ForecastSimulationLimits.Default), TimeProvider.System, UnitsOfTheTeams.Of(teamsCreated));
+            return ForecastServiceParts.AForecastService(LeafCapacityFromTheTeam.OfNoTeam, forecastThroughputMock.Object, featureRepositoryMock.Object, new ForecastsKeptOnTheFeatures(featureRepositoryMock.Object), Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(), new NothingWaitsForAnything(), new ForecastSimulation(draws, ForecastSimulationLimits.Default), TimeProvider.System, UnitsOfTheTeams.Of(teamsCreated));
         }
 
         private readonly List<Team> teamsCreated = [];

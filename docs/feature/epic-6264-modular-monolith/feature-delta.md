@@ -349,8 +349,8 @@ Conventions for every Story: `@infrastructure` · `job_id: infrastructure-only` 
 - infrastructure_rationale: an S107 suppression marks a class doing too much. Removing it by splitting, never by bundling parameters, is the SRP payoff.
 - Elevator Pitch. **Before**: 9 non-API types carry `#pragma warning disable S107`. **After**: `grep -rn "disable S107" Lighthouse.Backend/Lighthouse.Backend --include=*.cs` lists only API types (handled by S12). **Decision enabled**: Sonar's S107 can be held at zero.
 - AC:
-  - [ ] Verified list at start (2026-10-22): WorkItemService, TeamMetricsService, ForecastRunPlan, OAuthService, ConnectionHealthService, DemoDataService, WorkTrackingAuthStrategyFactory, BlockedCountSnapshotRecordingHandler, DemoBlockedHistoryBackfillHandler. (**StubOAuthProvider in the brief is wrong**: its pragma is S1075, not S107.)
-  - [ ] Each suppression removed by splitting. No `[FromServices]`, no parameter objects.
+  - [x] Verified list at start (2026-10-22): WorkItemService, TeamMetricsService, ForecastRunPlan, OAuthService, ConnectionHealthService, DemoDataService, WorkTrackingAuthStrategyFactory, BlockedCountSnapshotRecordingHandler, DemoBlockedHistoryBackfillHandler. (**StubOAuthProvider in the brief is wrong**: its pragma is S1075, not S107.)
+  - [x] Each suppression removed by splitting. No `[FromServices]`, no parameter objects.
 
 #### S08 — Aggregates and invariants
 
@@ -994,6 +994,15 @@ item changes the plan for the others.
   - Open for the maintainer: whether ADR-291 rows 8 and 10 (the throughput window, the rule sets) ever move.
   - Lesson: removing a navigation hides its cost in the reader. Count the calls of every new read, per round, in the slice that adds it.
   - Lesson: pin the biggest risk before changing it. #6785's pin found a defect that shipped code already had.
+
+### 2026-12-28 — S07d #6380 Remove the remaining S107 suppressions on services — Delivered
+- Records: `docs/evolution/story-6380-a-no-s107-access-and-connections/evolution.md` and `docs/evolution/story-6380-b-no-s107-forecast-and-demo/evolution.md`.
+- Ratchet: the files that silence S107 are down to **7**, all of them API files. No service is among them.
+- KPIs re-measured: KPI 12, per slice of part B 93.3 % to 100 %.
+- Changes the plan: nothing. S107 on controllers, endpoint files and DTOs goes with the GraphQL move (Epic 6959).
+  - Lesson: run every `*GuardTest` class in a slice's focused runs. A guard over test classes found a wrong set-up only in the full fast run.
+  - Lesson: a forecast test on a fixed dataset needs fixed draws too; one missed its range by chance in about 1 run of 400.
+  - Lesson: write the oracle approvals of slices that share a list file so that they can be renewed; each slice and each merge of main makes them stale.
 
 ## Wave: DISCUSS / [REF] Split into improvement Epics (2026-11-03)
 

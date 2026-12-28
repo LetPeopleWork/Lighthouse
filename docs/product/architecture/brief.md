@@ -3154,7 +3154,7 @@ Feature: epic-5427-percentiles-over-time — record flow-metric percentiles and 
 
 **Two typed read endpoints on `MetricsController` (ADR-108)**: `GET .../metrics/percentiles-over-time?horizon={30|60|90}` → `{recordedAt, metricType, p50..p95}[]` (**amended slice-02:** an additive `&metricType={CycleTime|WorkItemAge}` selects the family, defaulting to `CycleTime`; selection is explicit rather than "omitted horizon ⇒ WIA", because an omitted horizon was already a legal cycle-time request) and `GET .../metrics/process-behavior-over-time?type={Throughput|WorkItemAge|Wip|CycleTime|Arrivals|FeatureSize}` → `{recordedAt, unpl, average, lnpl}[]`, both team + portfolio scope (D8; Feature-Size portfolio-only). Each widget gets an honestly-typed DTO matching its toggle (shipped labels: `[Age | 30 days | 60 days | 90 days]`; vs the PBC type toggle), mirroring the two-table + two-widget split; a polymorphic envelope (FE branches on `seriesType`) and a single all-series call (over-fetch, coupled lifecycles) were rejected. **Amended slice-03b:** both endpoints also take optional `&startDate=&endDate=` — a window on `RecordedAt`, inclusive at both ends, either bound omissible independently, omitting both = full history (so every previously-legal request keeps its meaning); an inverted pair with both bounds present is a 400 reusing the controllers' existing start-before-end message. Read-only driving ports; recording writes flow through the ADR-107 handlers' driven ports. Empty series on a zero-snapshot owner → the D6 honest empty-state, never a broken axis. Contract change is **additive** (2 new GET actions + 2 DTOs) ⇒ no CLI/MCP client version gate; reads inherit the existing `MetricsController` read gate ⇒ no RBAC change.
 
-**Demo data (ADR-109)**: `DemoPercentilesBackfillHandler` mirrors `DemoBlockedHistoryBackfillHandler` — backdates snapshot rows for **demo connections only** (idempotent, demo-gated) so `@screenshot`/demo E2Es render populated trending charts (DoD 7); real tenants stay forward-only and show the honest empty-state until days accrue. Backfilling real tenants would fabricate never-measured history (violates D5) — rejected.
+**Demo data (ADR-109)**: `DemoPercentilesBackfillHandler` mirrors `DemoBlockedHistoryBackfillHandler` and the `DemoBlockedHistory` it writes through — backdates snapshot rows for **demo connections only** (idempotent, demo-gated) so `@screenshot`/demo E2Es render populated trending charts (DoD 7); real tenants stay forward-only and show the honest empty-state until days accrue. Backfilling real tenants would fabricate never-measured history (violates D5) — rejected.
 
 **Frontend**: two new Predictability-category widgets registered in `categoryMetadata.ts` (team + portfolio, D8), reusing the existing point-in-time percentile chart, the `IPercentileValue[]` shape, the D7 red→green 50/70/85/95 ramp, and the UNPL/Average/LNPL PBC styling — over-time wrappers, not new visual language.
 
@@ -5877,7 +5877,7 @@ Full table in the feature delta. The rows worth repeating here:
 | Exactly one type decides whether a dependency is honoured | ArchUnitNET: one implementation of `IDependencyHonourPolicy`, and only it may depend on `DependencyCycleDetector`. **This is KPI-5** |
 | The forecast never constructs a verdict | ArchUnitNET: no type in `Services.Implementation.Forecast` may depend on `DependencyCycleDetector`, `IFeatureOrdering` or `ILicenseService` |
 | `SimulationResult` knows nothing about dependencies | ArchUnitNET: no dependency on `Models.Dependencies` |
-| Per-trial state cannot be shared between trials | ArchUnitNET: `TrialState` / `TrialReadiness` may not be a field of `ForecastService` or `SimulationResult` |
+| Per-trial state cannot be shared between trials | ArchUnitNET: only types of the forecast may depend on `TrialState` or `TrialRecordings`, and `SimulationResult` has no property a run can write to |
 | One writer of dependency references | Structural test over the write sites of `Feature.DependsOnReferences` |
 | Ingestion never touches a synced field | Gold test: a full refresh with dependency data leaves `ManualRank` and every `Update` field unchanged |
 | The word *blocked* does not enter this feature | Structural test over the new types and components, plus a rendered-string assertion on the warning texts |
@@ -8873,7 +8873,7 @@ The design's answer is to make the mistake **non-representable** rather than to 
 | I4 | **The printed denominator reports what was evaluated, never what was attempted.** | `scoresEvaluated = runsEvaluated × levelsPerRun`, with `runsAttempted` (16 or 20) carried separately for the "2 of the 16 could not run" copy. The denominator copy is a **template**, not a fixed string — §4.2 requires the artifact to state its denominator, not to state *sixteen*. |
 | I5 | **`cells` is always complete** — `sampledWindowDays.length × sampledHorizonDays.length` entries, **16 or 20**. An unevaluable cell is present with its reason, never omitted. | A missing cell reads as "that one was fine" — ADR-194's exact finding. |
 | I6 | **The response carries facts, never a rendered clause.** | Every user-facing string here contains a renameable term (Team, Work Item, throughput). Sentences are composed in the client from facts plus `useTerminology()`, per the `story-6055-activity-names-the-work` rule in this brief. |
-| I7 | **The forecast engine does not change.** | `IForecastService.HowMany` is called once per cell with different inputs and is otherwise untouched; existing forecast assertions must pass unmodified. |
+| I7 | **The forecast engine does not change.** | `IHowManySimulation.HowMany` (until Story 6380 on `IForecastService`) is called once per cell with different inputs and is otherwise untouched; existing forecast assertions must pass unmodified. |
 | I8 | **The sufficiency bar is composed with, not duplicated.** | `ForecastDataSufficiencyPolicy.HasEnoughData` is called per cell on that cell's own `RunChartData`. `MinimumActiveDays` is echoed into the response and never re-declared. The file is byte-unchanged. |
 | I9 | **The Team's own sampling window is always one of the windows swept.** | `sampledWindowDays = sort(standardWindowDays ∪ {ThroughputHistory})`, so "is your setting sound" is a membership test over cells that were actually run rather than an inference about an untested value. Sixteen cells on the standard ladder, twenty off it. Added 2026-09-22 by the maintainer's reversal of the original recommendation. The exceptions are a Team with no rolling window to add - it forecasts from fixed dates, or its stored window is zero days or fewer - which gets the standard sixteen and the standing `NotTested` (I2). |
 | I10 | **Every period is an exact run of days, and no check learns from a day it is scored on.** | Every date in a cell is a calendar day inside the stretch it bounds, first and last alike. For a horizon of H days and a window of W days ending on the instance's own day: scored `today − H + 1 .. today` (H days), learned from `today − H − W + 1 .. today − H` (W days, the count the live forecast reads for a W-day setting). The forecast covers the working days among the scored H. A Team finishing one Work Item every day therefore reads exactly `WithinBand` at every level. *(Added 2026-09-26, DES-19: the original formulas scored H + 1 days and learned from W + 1, one of them shared.)* |
@@ -9255,7 +9255,7 @@ Frontend NEW: `Refinement/*` tab components, `PresenterMode`, `SizingLogDialog`,
 
 HTTP: `GET /teams/{teamId}/refinement` (TeamRead), `GET …/refinement/work-items/{workItemId}/log` (TeamRead),
 `POST …/votes`, `POST …/comments`, `DELETE …/votes/mine` (TeamContribute); settings on the existing
-`PUT /teams/{teamId}` (TeamWrite). Driven: `ISizingLogRepository` (new, EF); reused `IForecastService.HowMany`,
+`PUT /teams/{teamId}` (TeamWrite). Driven: `ISizingLogRepository` (new, EF); reused `IHowManySimulation.HowMany`,
 `ITeamMetricsService`, `IBlackoutPeriodService`, `IRuleEvaluator<WorkItem>`, `IAuthModeResolver`,
 `ICurrentUserProfileService`, `IRbacAdministrationService`, `ILighthouseClock`.
 
@@ -10567,7 +10567,7 @@ C4Component
     Component(queue, "UpdateQueueService", "C#", "+ CancelAllAsync: drops follow-ups, holds; per-key stop")
     Component(notifier, "IUpdateCancellationNotifier", "In-process / Redis", "+ cancel-all message")
     Component(fUpd, "ForecastUpdater", "C#", "Hands the update token down")
-    Component(fSvc, "ForecastService", "C#", "Bounded Parallel.For, cancellable between runs")
+    Component(fSvc, "SimulationRuns", "C#", "Bounded Parallel.For, cancellable between runs")
     Component(model, "ForecastBase / AggregatedWhenForecast / DeliveryCompletionForecast", "Domain", "TotalTrials = all runs; aggregates carry N; ForecastPercentile read")
     Component(horizon, "ForecastHorizon", "Domain (new)", "5 years → 1,827 days")
     Component(dto, "WhenForecastDto / WhenDistributionPointDto", "DTO", "+ beyondHorizon, horizonYears")
@@ -10658,7 +10658,7 @@ Full design: `docs/feature/story-6354-skip-unchanged-forecasts/feature-delta.md`
 ### Key invariants introduced
 
 - **A Portfolio forecast is skipped only when a computed run would be handed the inputs the stored forecasts were
-  computed from.** `ForecastService` computes a pure `ForecastInputFingerprint` from the values it has already
+  computed from.** `ForecastInputGatherer` computes a pure `ForecastInputFingerprint` from the values it has already
   gathered: today (the instance day, a `DateOnly` from `ILighthouseClock.Today`), the limits, the Features in forecast
   order, the Teams of those Features and the remaining-work rows; per Team, the throughput as handed, the chip status
   and the Feature WIP; per Feature, `ForecastWaits.Of`. It compares that with `Portfolio.ForecastInputFingerprint`
@@ -10723,7 +10723,7 @@ live in that file's `Wave: DESIGN / [REF] C4` sections, not here. Upstream chang
 - **A forecast round's own frames run on the lane, not the request thread pool.** `ForecastUpdater.Update` hops once,
   `Task.Factory.StartNew(…, DenyChildAttach, lane.Scheduler).Unwrap()`, onto `ForecastLane`, a `TaskScheduler` over
   `MostRunsAtOnce` dedicated threads; its awaits resume on the lane, so round code uses no `ConfigureAwait(false)`.
-  `ForecastService.Simulate` starts on `TaskScheduler.Current` and is awaited, so a background round's simulation
+  `SimulationRuns.Simulate` (until Story 6380 in `ForecastService`) starts on `TaskScheduler.Current` and is awaited, so a background round's simulation
   workers are lane threads and a manual `When` forecast keeps the pool and its own half (ADR-248). The queue loop stays
   on the pool (suspended in an `await` during a round); EF and driver I/O continuations stay on the pool, accepted. The
   lane is disposed after the hosted services stop, joining its threads with a timeout. Whether the heartbeat stalls are
@@ -10775,7 +10775,7 @@ live in that file's `Wave: DESIGN / [REF] C4` sections, not here. Upstream chang
 
 - Lane: a behavioural probe over round frames (gather, simulation workers, save call site, publish record
   `IsThreadPoolThread == false`; a manual `When` stays on the pool), a `Simulate` scheduler test, a host-stop lifecycle
-  test, ArchUnitNET (`ForecastService` does not call `Task.Run`; only `ForecastUpdater` depends on `ForecastLane`; no
+  test, ArchUnitNET (`ForecastService` and the parts Story 6380 split from it do not call `Task.Run`; only `ForecastUpdater` depends on `ForecastLane`; no
   `ConfigureAwait(false)` in either), identity goldens on both providers.
 - Golden bodies for every unchanged endpoint; generated-graph verdict identity; list parity with `/features/ids`,
   `/features/references` and `featuresInProgress`; RBAC 403-versus-filtered scenarios on the new routes; SQL captured
@@ -11375,7 +11375,7 @@ Root `Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/`, inside the on
 | Layer (namespace under `Lighthouse.Backend.Modules.Forecasting`) | Files | What it holds |
 |---|---:|---|
 | `Domain` | 16 | `ForecastSimulation` and its trial types, the draw streams and their factory, `ForecastRunPlan`, `DayCounts`, `ForecastRunOutcome`, `ForecastDataSufficiencyPolicy`, `RealityCheckVerdictPolicy`. Pure; the kernel and the .NET base library only |
-| `Application` | 10 | `IForecastService` and `ForecastService` (with `ForecastInputs` and `ForecastInputFingerprint`), the reality-check service and port, the filter-rule service and port, `ForecastLane`, `IForecastUpdater`, and `ForecastingAnswersToFlowMetrics` |
+| `Application` | 10 | `IForecastService` and `ForecastService` (with `ForecastInputs` and `ForecastInputFingerprint`; since Story 6380 also `ForecastInputGatherer`, `SimulationRuns` and `HowManySimulation` behind `IHowManySimulation`), the reality-check service and port, the filter-rule service and port, `ForecastLane`, `IForecastUpdater`, and `ForecastingAnswersToFlowMetrics` |
 | `Application.Policies` | 4 | The forecast triggers: Team data refreshed, Team deleted, Feature rank changed, Feature ordering policy changed. Registration order unchanged |
 | `Adapters.Background` | 2 | `ForecastUpdater` and `ForecastInputsForgottenAtStartSeeder` |
 
@@ -11399,11 +11399,11 @@ questions; it now asks them through ports it owns, in its Application, named in 
 |---|---|---|
 | `IThroughputFilter` | `GetEffectiveRuleSet`, `Filter` | `ForecastFilterRuleService` (also `IForecastFilterRuleService`) |
 | `IForecastDataSufficiency` | `HasEnoughData` | `ForecastingAnswersToFlowMetrics`, calling `ForecastDataSufficiencyPolicy` |
-| `IHowManyForecaster` | `HowMany` | `ForecastingAnswersToFlowMetrics`, calling `IForecastService` |
+| `IHowManyForecaster` | `HowMany` | `ForecastingAnswersToFlowMetrics`, calling `IHowManySimulation` (until Story 6380 `IForecastService`) |
 
 `Program.cs` registers each implementing class once and forwards its interfaces to it, so the same scoped instance
-answers as before. `ForecastingAnswersToFlowMetrics` looks `IForecastService` up on first use, because constructor
-injection closes a cycle in the container (forecast service → team metrics service → this class). S07b keeps this lookup
+answers as before. `ForecastingAnswersToFlowMetrics` looks it up on first use, because, as long as it was `IForecastService`, constructor
+injection closed a cycle in the container (forecast service → team metrics service → this class). S07b keeps this lookup
 and hands the metrics services `IHowManyForecaster` through their constructors.
 
 Rejected: a domain event (all three are synchronous queries), moving the filter or sufficiency rules into Flow metrics

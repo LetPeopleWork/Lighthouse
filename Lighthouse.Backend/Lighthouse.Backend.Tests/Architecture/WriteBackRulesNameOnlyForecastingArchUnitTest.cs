@@ -306,7 +306,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                         $"{string.Join('.', "Lighthouse.Backend.Modules.Forecasting.Application", "WriteBackLookalike")}: left out",
                         $"{string.Join('.', "Lighthouse.Backend.Modules.Forecasting.Adapters.Background", "ForecastUpdater")}: left out",
                     ]).ToList()),
-                "ModuleRules.TheWriteBackRound must take in each of the eight round types by its full name in the WriteBack namespace of Forecasting's Application, " +
+                "ModuleRules.TheWriteBackRound must take in each of the nine round types by its full name in the WriteBack namespace of Forecasting's Application, " +
                 "and no other Forecasting type, not even one whose name only starts like the namespace. " +
                 "Why it matters: Promises, Access and Licensing refuse the round by this one pattern, so a gap lets a type join the round unseen and an excess refuses an edge they may make by right. " +
                 "How to fix: make the pattern ^Lighthouse\\.Backend\\.Modules\\.Forecasting\\.Application\\.WriteBack\\. and nothing else.");

@@ -46,14 +46,14 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         public void The_forecast_service_is_looked_up_once_however_many_questions_are_asked()
         {
             var provider = new Mock<IServiceProvider>();
-            provider.Setup(services => services.GetService(typeof(IForecastService))).Returns(Mock.Of<IForecastService>());
+            provider.Setup(services => services.GetService(typeof(IHowManySimulation))).Returns(Mock.Of<IHowManySimulation>());
             var answers = new ForecastingAnswersToFlowMetrics(provider.Object, Mock.Of<ILeafCapacityStore>());
             var throughput = new Throughput([[]]);
 
             answers.HowMany(throughput, 5);
             answers.HowMany(throughput, 5);
 
-            provider.Verify(services => services.GetService(typeof(IForecastService)), Times.Once);
+            provider.Verify(services => services.GetService(typeof(IHowManySimulation)), Times.Once);
         }
 
         private static ForecastingAnswersToFlowMetrics AnswersFor(LeafCapacityView capacity)

@@ -85,7 +85,7 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
         }
 
         // Features with nothing left to do are left out on purpose. A finished feature carries the
-        // day-0 marker ForecastService emits, which names no team, and the flag never gets set on it -
+        // day-0 marker SimulationRuns emits, which names no team, and the flag never gets set on it -
         // so counting it would report "not enough history" about a feature nobody ever asked about.
         private bool HasSufficientDataAcrossContributingFeatures()
         {

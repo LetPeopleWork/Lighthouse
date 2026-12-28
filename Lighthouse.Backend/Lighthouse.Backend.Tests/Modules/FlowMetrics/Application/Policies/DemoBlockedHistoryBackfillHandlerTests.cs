@@ -77,10 +77,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
                 unitReaderMock.Object,
                 connectionReaderMock.Object,
                 blockedItemServiceMock.Object,
-                new BackdatedBlockedSpells(transitionRepo, featureTransitionRepo),
-                snapshotRepo,
-                new FakeLighthouseClock(FixedInstant),
-                Mock.Of<ILogger<DemoBlockedHistoryBackfillHandler>>());
+                new DemoBlockedHistory(
+                    new BackdatedBlockedSpells(transitionRepo, featureTransitionRepo),
+                    snapshotRepo,
+                    new FakeLighthouseClock(FixedInstant),
+                    Mock.Of<ILogger<DemoBlockedHistory>>()));
         }
 
         private void ArrangeConnection(int connectionId, bool isDemo)
@@ -229,6 +230,82 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
                 Assert.That(context.WorkItemBlockedTransitions.ToList(), Is.Empty);
                 Assert.That(context.BlockedCountSnapshots.ToList(), Is.Empty);
             }
+        }
+
+        [Test]
+        public async Task A_demo_unit_without_a_blocked_item_gains_no_spell_and_no_count()
+        {
+            ArrangeConnection(1886, isDemo: true);
+            ArrangeTeam(7, 1886, []);
+
+            using var context = CreateContext();
+            var subject = CreateSubject(context);
+
+            await subject.HandleAsync(new TeamDataRefreshed(7), CancellationToken.None);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(context.WorkItemBlockedTransitions.ToList(), Is.Empty);
+                Assert.That(context.BlockedCountSnapshots.ToList(), Is.Empty);
+            }
+        }
+
+        [Test]
+        public async Task A_count_stored_today_is_corrected_and_stays_the_only_one_for_that_day()
+        {
+            ArrangeConnection(1886, isDemo: true);
+            ArrangeTeam(7, 1886, [CreateBlockedItem(101, FixedToday.AddDays(-20))]);
+
+            using var seedContext = CreateContext();
+            seedContext.BlockedCountSnapshots.Add(new BlockedCountSnapshot
+            {
+                OwnerId = 7,
+                OwnerType = OwnerType.Team,
+                RecordedAt = DateOnly.FromDateTime(FixedToday),
+                BlockedCount = 9,
+            });
+            await seedContext.SaveChangesAsync();
+
+            using var context = CreateContext();
+            var subject = CreateSubject(context);
+
+            await subject.HandleAsync(new TeamDataRefreshed(7), CancellationToken.None);
+
+            using var readContext = CreateContext();
+            var ofToday = readContext.BlockedCountSnapshots.AsEnumerable()
+                .Where(snapshot => snapshot.RecordedAt == DateOnly.FromDateTime(FixedToday))
+                .Select(snapshot => snapshot.BlockedCount);
+            Assert.That(string.Join(",", ofToday), Is.EqualTo("1"));
+        }
+
+        [TestCase("True", true, TestName = "The demo option switched on beside other options makes a demo unit")]
+        [TestCase(null, false, TestName = "Another option switched on does not make a demo unit")]
+        public async Task A_unit_is_a_demo_unit_by_the_demo_option_alone(string? demoOptionValue, bool isDemoUnit)
+        {
+            var connection = new WorkTrackingSystemConnection { Id = 1886, Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Csv };
+            connection.Options.Add(new WorkTrackingSystemConnectionOption
+            {
+                Key = "Another option",
+                Value = demoOptionValue == null ? bool.TrueString : bool.FalseString,
+            });
+            if (demoOptionValue != null)
+            {
+                connection.Options.Add(new WorkTrackingSystemConnectionOption
+                {
+                    Key = CsvWorkTrackingOptionNames.SynthesizeStateJourneyForDemo,
+                    Value = demoOptionValue,
+                });
+            }
+
+            connectionReaderMock.Setup(x => x.Find(1886)).Returns(connection);
+            ArrangeTeam(7, 1886, [CreateBlockedItem(101, FixedToday.AddDays(-20))]);
+
+            using var context = CreateContext();
+            var subject = CreateSubject(context);
+
+            await subject.HandleAsync(new TeamDataRefreshed(7), CancellationToken.None);
+
+            Assert.That(context.BlockedCountSnapshots.Any(), Is.EqualTo(isDemoUnit));
         }
 
         [Test]

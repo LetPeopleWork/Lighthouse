@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 .Setup(s => s.When(It.IsAny<Team>(), It.IsAny<int>(), It.IsAny<ThroughputFilterMode>()))
                 .ReturnsAsync(ForecastWithUniformWorkingDayDistribution());
 
-            ForecastServiceMock
+            HowManySimulationMock
                 .Setup(s => s.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
                 .Returns(new HowManyForecast());
         }

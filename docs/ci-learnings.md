@@ -54,6 +54,7 @@ mui-x:series-class ::: ts,tsx ::: MuiLineElement-series- ::: MUI-X 9 emits no pe
 docker:S6506 ::: Dockerfile ::: \bcurl\s+(?!.*--proto)- ::: S6506 — curl may follow a redirect to plain HTTP. Drop `-L` when the URL does not redirect, and write `--proto "=https"` (double quotes; Sonar still flagged the single-quoted form) on the same line as `curl`.
 typescript:S1874-tanstack ::: ts,tsx ::: \.(fetchQuery|prefetchQuery|ensureQueryData)\s*[<(] ::: S1874 — TanStack Query 5.108 deprecates `fetchQuery`, `prefetchQuery` and `ensureQueryData`. Call `queryClient.query(options)` (add `.catch(noop)` for a prefetch, `staleTime: 'static'` for ensure).
 pnpm:settings-in-package-json ::: json ::: ^\s*"pnpm"\s*:\s*\{ ::: pnpm settings (`overrides`, `onlyBuiltDependencies`, …) belong in `pnpm-workspace.yaml`. In `package.json` they break CI's `--frozen-lockfile` install.
+typescript:S5843 ::: ts,tsx ::: /(?:[^/|]*[^/|\s]\|(?=[^|\s])){15,} ::: S5843 — a regex with this many alternatives is over Sonar's complexity limit of 20. Put the words in a `Set` and look each word up.
 <!-- LEDGER-CHECKS:END -->
 
 ## Frontend

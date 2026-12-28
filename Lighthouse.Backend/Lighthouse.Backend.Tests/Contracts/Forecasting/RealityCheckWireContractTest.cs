@@ -61,7 +61,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Forecasting
         private static DateOnly TodayDay => RealityCheckForecastScript.TodayDay;
 
         /// <summary>
-        /// The host's forecast service reads this one script for the life of the host, so each scenario
+        /// The host's how-many simulation reads this one script for the life of the host, so each scenario
         /// starts by putting it back to what a new one says.
         /// </summary>
         private RealityCheckForecastScript Forecasts { get; } = new();

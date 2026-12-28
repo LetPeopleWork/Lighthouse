@@ -197,6 +197,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "WithinSleFamilies",
             "WithinSleSnapshotWriter",
             "WithinSleOverTimeSeriesQuery",
+            "DemoBlockedHistory",
         ];
 
         // The module's reactions to domain events. Each file declares exactly one handler, named like the file.

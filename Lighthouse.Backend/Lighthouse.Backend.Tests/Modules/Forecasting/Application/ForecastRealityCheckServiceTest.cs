@@ -53,7 +53,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private static readonly (int, int)[] EachLevelHeldInItsOwnNumberOfChecks = [(50, 4), (70, 8), (85, 12), (95, 16)];
 
-        private Mock<IForecastService> forecastService = null!;
+        private Mock<IHowManySimulation> howManySimulation = null!;
 
         private Mock<IUnitThroughput> unitThroughput = null!;
 
@@ -64,8 +64,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         [SetUp]
         public void SetUp()
         {
-            forecastService = new Mock<IForecastService>();
-            forecastService
+            howManySimulation = new Mock<IHowManySimulation>();
+            howManySimulation
                 .Setup(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
                 .Returns((Throughput _, int days) => AForecastOfTenTwelveFourteenSixteen(days));
 
@@ -194,7 +194,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             foreach (var horizon in HorizonDays)
             {
-                forecastService.Verify(
+                howManySimulation.Verify(
                     service => service.HowMany(It.IsAny<Throughput>(), horizon - OneBlackoutDayInsideEveryHorizon.Length),
                     Times.Exactly(StandardWindowDays.Length));
             }
@@ -219,7 +219,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             Run();
 
-            forecastService.Verify(
+            howManySimulation.Verify(
                 service => service.HowMany(It.IsAny<Throughput>(), forecastDays),
                 Times.Exactly(StandardWindowDays.Length));
         }
@@ -314,7 +314,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                forecastService.Verify(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()), Times.Never);
+                howManySimulation.Verify(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()), Times.Never);
                 Assert.That(result.Cells, Has.Count.EqualTo(16), "a check that cannot run is still reported");
                 Assert.That(result.Cells.Select(cell => cell.Sufficiency),
                     Is.All.EqualTo(new RealityCheckSufficiencyDto(false, SufficiencyReason.TooFewActiveDays, 4)));
@@ -325,7 +325,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         [Test]
         public void A_cell_whose_forecast_has_no_reading_is_named_degenerate_and_counts_for_nothing()
         {
-            forecastService
+            howManySimulation
                 .Setup(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
                 .Returns((Throughput _, int days) => new HowManyForecast([], days, TestToday.FrozenNow.UtcDateTime));
 
@@ -425,7 +425,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         private RealityCheckResultDto Run(ILighthouseClock clock, ThroughputFilterMode mode = Mode)
         {
             var subject = new ForecastRealityCheckService(
-                forecastService.Object,
+                howManySimulation.Object,
                 unitThroughput.Object,
                 blackoutPeriodService.Object,
                 clock);

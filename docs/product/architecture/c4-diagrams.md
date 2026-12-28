@@ -1609,7 +1609,7 @@ flowchart TB
     end
 
     subgraph EXIST["Existing ports (reused)"]
-        FS["IForecastService.HowMany"]
+        FS["IHowManySimulation.HowMany"]
         TMS["ITeamMetricsService<br/>throughput status · cycle-time percentiles"]
         BPS["IBlackoutPeriodService"]
         RE["IRuleEvaluator&lt;WorkItem&gt;"]
