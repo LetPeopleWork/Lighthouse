@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Lighthouse.Backend.API;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
@@ -33,6 +34,7 @@ using Lighthouse.Backend.Tests.Acceptance.OneStructure;
 using Lighthouse.Backend.Tests.API;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
@@ -65,6 +67,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
         private static readonly TimeSpan BetweenTwoRounds = TimeSpan.FromMinutes(15);
 
         private const int RoundsTheRefreshLogKeeps = 30;
+
+        private const int RunsBegunBeforeAForecastIsHeld = 5;
+
+        private static readonly TimeSpan TheLongestAScenarioWaits = TimeSpan.FromSeconds(30);
 
         private static readonly ForecastSimulationLimits AFewShortRuns = new(20, 60) { CoresSeen = 2 };
 
@@ -182,6 +188,40 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
 
         public ForecastOfARound TheUpperUnitRefreshes() => ARoundOf(upperUnit);
 
+        public async Task<ForecastOfARound> APersonAsksForANewForecast()
+        {
+            var recordedBefore = TheNextRoundBegins();
+
+            await AskForANewForecast();
+
+            return new ForecastOfARound(draws.RunsBegun, ForecastsRecordedAfter(recordedBefore));
+        }
+
+        /// <summary>
+        /// The leaf unit refreshes, and the person asks while the forecast that causes is part-way through its runs. Only a
+        /// forecast that computes can be held there, so the round needs a change to work on. Answers with every forecast
+        /// recorded once both are done, oldest first.
+        /// </summary>
+        public async Task<IReadOnlyList<RefreshLog>> APersonAsksForANewForecastWhileTheOneOfARoundRuns()
+        {
+            var recordedBefore = TheNextRoundBegins();
+            draws.HoldOnceRunsHaveBegun(RunsBegunBeforeAForecastIsHeld);
+            var round = Task.Factory.StartNew(() => Refresh(leafUnit), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+
+            try
+            {
+                Assert.That(draws.IsHeldWithin(TheLongestAScenarioWaits), Is.True, "The round's forecast never computed, so nobody asked for one while it ran.");
+                await AskForANewForecast();
+            }
+            finally
+            {
+                draws.LetItCarryOn();
+                await round;
+            }
+
+            return ForecastsRecordedAfter(recordedBefore);
+        }
+
         /// <summary>What the refresh log says about the latest refresh of the leaf unit itself.</summary>
         public RefreshLog TheLatestRefreshOfTheLeafUnit()
         {
@@ -200,18 +240,41 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
 
         private ForecastOfARound ARoundOf(params UnitId[] units)
         {
+            var recordedBefore = TheNextRoundBegins();
+
+            Refresh(units);
+
+            return new ForecastOfARound(draws.RunsBegun, ForecastsRecordedAfter(recordedBefore));
+        }
+
+        private int TheNextRoundBegins()
+        {
             time.Advance(BetweenTwoRounds);
             draws.Reset();
+
+            return ForecastsRecorded().Count;
+        }
+
+        private void Refresh(params UnitId[] units)
+        {
             using var scope = harness.NewScope();
-            var recordedBefore = ForecastsRecorded().Count;
 
             foreach (var unit in units)
             {
                 scope.ServiceProvider.GetRequiredService<IUnitRefresh>().TriggerUpdate(unit);
             }
-
-            return new ForecastOfARound(draws.RunsBegun, [.. ForecastsRecorded().Skip(recordedBefore)]);
         }
+
+        /// <summary>The action behind the button, called without its route: it decides itself what is forgotten and what is asked for.</summary>
+        private async Task AskForANewForecast()
+        {
+            using var scope = harness.NewScope();
+            var answer = await ActivatorUtilities.CreateInstance<ForecastController>(scope.ServiceProvider).UpdateForecastForProject(upperUnit.Number, CancellationToken.None);
+
+            Assert.That(answer, Is.InstanceOf<AcceptedResult>(), "The request for a new forecast was not accepted.");
+        }
+
+        private List<RefreshLog> ForecastsRecordedAfter(int recordedBefore) => [.. ForecastsRecorded().Skip(recordedBefore)];
 
         private List<RefreshLog> ForecastsRecorded()
         {

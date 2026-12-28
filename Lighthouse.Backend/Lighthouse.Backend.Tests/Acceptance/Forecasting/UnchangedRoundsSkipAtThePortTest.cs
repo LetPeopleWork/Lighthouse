@@ -138,6 +138,33 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             ThenTheForecastWasComputed(round, "The throughput the forecast is handed has one more day");
         }
 
+        /// <summary>Whoever asks for a new forecast by hand gets one drawn, though the stored one is current.</summary>
+        [Test]
+        public async Task A_forecast_a_person_asks_for_is_computed_though_nothing_changed()
+        {
+            GivenAQuietRoundSkippedTheForecast();
+
+            var asked = await rounds.APersonAsksForANewForecast();
+
+            ThenTheForecastWasComputed(asked, "A person asked for a new forecast");
+        }
+
+        /// <summary>
+        /// The forecast that is running read its inputs before the person asked. If it recorded them all the same, the one
+        /// the person is owed would find them unchanged and skip.
+        /// </summary>
+        [Test]
+        public async Task A_forecast_a_person_asks_for_while_another_runs_is_computed_after_it()
+        {
+            GivenAQuietRoundSkippedTheForecast();
+            rounds.OneOfTheLeafItemsLeavesTheQuery();
+
+            var recorded = await rounds.APersonAsksForANewForecastWhileTheOneOfARoundRuns();
+
+            Assert.That(recorded.Select(entry => (entry.Success, entry.Skipped)), Is.EqualTo(new[] { (true, false), (true, false) }),
+                "The forecast that was running and the one asked for meanwhile both have to compute, one after the other.");
+        }
+
         private static void ThenTheForecastWasComputed(ForecastOfARound round, string because)
             => Assert.That(round.WasComputed, Is.True, $"{because}, yet the stored forecast was taken for current: {round}");
 
