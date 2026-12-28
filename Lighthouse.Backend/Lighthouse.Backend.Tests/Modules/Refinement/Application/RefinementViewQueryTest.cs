@@ -154,7 +154,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         }
 
         [Test]
-        public void ATeamThatRefinesAndIsHandedNoConnectionHasNoView()
+        public void AUnitThatRefinesAndIsHandedNoConnectionHasNoView()
         {
             GivenTheTeamRefinesGr1();
 
