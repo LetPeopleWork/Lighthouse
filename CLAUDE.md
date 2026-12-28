@@ -270,7 +270,9 @@ Two standing principles worth keeping visible here because they're easy to skip 
   test names. If a slice is later split or added, say so and post the updated table.
 - **Inside a slice, work on the fast loop; the full gates run later.** Red, green and refactor use
   `pnpm test:fast --changed` (`pnpm test --changed` after a component edit) and
-  `Lighthouse.Backend/Test-Fast.ps1`, which builds first, plus the slice's oracle test, whatever its tier. The full
+  `Lighthouse.Backend/Test-Fast.ps1 -Changed`, which builds first, plus the slice's oracle test, whatever its tier. Ask
+  with `-Changed -WhatIf` first: a run of the whole fast set or of `Architecture` takes the heavy-run lock, a run of a few
+  classes does not. The full
   gates under "Quality Gates" run once at the end of a slice and before every push. A clean fast loop never
   replaces them.
   **Run the pre-push gates beside EXAMINE.** Once the whole-candidate review has accepted the candidate, start
@@ -381,6 +383,9 @@ A change is **not done** until every gate below passes locally. CI enforces them
   script; use the script rather than cutting a filter down by hand, because `JiraWriteBackTest` and
   `AzureDevOpsWriteBackTest` write to a real tracker in their set-up for any test selected from them.
   Verified under `pwsh` on Linux only; Windows is unverified.
+  While working, use `-Changed` (`-Since <commit>` for a whole branch): when only tests changed it runs the changed test
+  classes or their folder, in every other case the whole fast set. `-Changed -WhatIf` prints the choice and runs nothing. A
+  chosen run leaves out the architecture rules.
 
 ### Coverage (opt-in, both stacks)
 
@@ -422,7 +427,7 @@ It takes the lock `/storage/repos/Lighthouse/.nwave/heavy-run.lock` with `flock 
 checkout's `.nwave/afk.json` lists under `priority` go first (`/afk` asks for them on entry). A checkout without the
 script calls `flock -o <lock> <command>` itself. Never put one inside the other: the run would wait for itself.
 
-- **Heavy:** `Test-Fast.ps1`, the architecture tests, any backend filter with more than a few hundred tests, the full
+- **Heavy:** `Test-Fast.ps1` (with `-Changed` only when `-WhatIf` says the whole fast set or `Architecture`), the architecture tests, any backend filter with more than a few hundred tests, the full
   `dotnet test`, `pnpm test`, `pnpm test --changed`, `pnpm build`, Stryker and E2E on a throwaway instance.
 - **Not heavy:** a focused run of a few classes or files, and `dotnet build`.
 - The `-o` is required: without it the compiler server inherits the lock and keeps it long after the run.

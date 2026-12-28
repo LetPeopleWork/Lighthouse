@@ -152,7 +152,8 @@ modules become assemblies of their own.
 | Unknown commit, or no common history | Prints the commit, exit code 2, before the build |
 | `-Changed` with `-NoBuild` | Refused: the last build does not hold the edit, so a green answer would be about old code. |
 
-Exit code 0 always means: tests ran and passed. With `-WhatIf` it only means that the choice was printed.
+Exit code 0 means that tests ran and none failed; a chosen test marked `[Explicit]` is skipped. With `-WhatIf` it only means that the
+choice was printed.
 
 ### 2. From a file to its tests
 
@@ -336,8 +337,18 @@ may be higher.
 | Tests only, less than the whole set | 312 | 31 % | Median 0.7 s; 288 of them at most 20 s |
 | Whole fast set, or no fast test | 687 | 69 % | 1,339 s |
 
-One class takes 4 s wall from start to end without the build (measured), against 4 to 6 minutes. Per 1,000 changes that is about 20
-hours of waiting (estimate). The build comes on top in both cases. S2 replaces the estimate with real run times.
+Real run times through `Test-Fast.ps1 -Changed`, recorded in `evidence/s2-breaks.json`. The machine was busy with other work (load 26 to 32 on
+12 cores), so these are on the slow side.
+
+| Run | Tests | Until the tests start (choosing and build) | Test run |
+|---|---|---|---|
+| Break in a base class, one folder | 8 | 48 s | 14 s |
+| Break in one part of a partial class, one folder | 111 | 39 s | 4 s |
+| One changed test class, no break | 28 | 40 s | 9 s |
+| Whole fast set | TO-FILL | TO-FILL | TO-FILL |
+
+A tests-only run took 43 to 62 s from start to end, most of it the build. The last whole runs before this Story took 4 min 16 s to 5 min 56 s
+(DESIGN). The estimate of 4 s for one class was without the build and did not hold on a busy machine.
 
 ### Patterns and alternatives
 

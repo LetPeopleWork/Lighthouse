@@ -2600,6 +2600,7 @@ cat > "$out/changed-tests-show" <<EOF
 #   nothing-to-run         a real run, not a preview, when only a document changed
 #   no-match               a plain dotnet test with a filter that matches nothing (builds first, so it takes minutes)
 #   old-scripts            lists the files that still name the two removed scripts for choosing tests
+#   documents              the recorded run times, and what the project documents say about the command
 set -euo pipefail
 if [ "\$#" -eq 0 ] || [ "\$1" = "--help" ] || [ "\$1" = "-h" ]; then
   sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'

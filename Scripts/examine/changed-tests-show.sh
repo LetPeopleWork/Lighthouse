@@ -136,6 +136,24 @@ case "$ask" in
     expect "$old.sh is gone" test ! -e "$repo/Scripts/test-selection/$old.sh"
     expect "$old.ps1 is gone" test ! -e "$repo/Scripts/test-selection/$old.ps1"
     ;;
+  documents)
+    record="$repo/docs/feature/story-6993-run-the-tests-of-what-changed/evidence/s2-breaks.json"
+    echo "Recorded runs, from $record:"
+    python3 -I -c '
+import json, sys
+for name, run in json.load(open(sys.argv[1]))["runs"].items():
+    print("\n" + name + ": " + run["broke"])
+    print("  " + str(run["choice"]))
+    print("  " + str(run["summary"]))
+    print("  exit code %(exitCode)s; %(secondsUntilTestsStart)s s until the tests start, %(secondsOfTestRun)s s of test run; load %(loadBefore)s on %(cores)s cores" % run)
+' "$record"
+    for document in CLAUDE.md .claude/skills/test-writing/SKILL.md ARCHITECTURE.md; do
+      printf '\n== %s\n' "$document"
+      code=0
+      grep -n -B1 -A3 -e '-Changed' "$repo/$document" || code=$?
+      expect "$document describes -Changed" test "$code" = 0
+    done
+    ;;
   *)
     make_the_copy
     change "$@"

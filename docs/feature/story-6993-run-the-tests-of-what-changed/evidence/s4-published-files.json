@@ -1,7 +1,7 @@
 {
-  "recorded": "2026-12-28T22:27:16+01:00",
-  "commit": "9fe05d32a6765c5ac6de10e51da25c68c2de11c6",
-  "old_action_from": "9fe05d32a6765c5ac6de10e51da25c68c2de11c6",
+  "recorded": "2026-12-28T23:12:42+01:00",
+  "commit": "daf127d0be1e6ee8ecc98108401502fe87645ece",
+  "old_action_from": "1cb893bef0dc71de1e4d5c05e7a163a9f5f52437",
   "sdk": "11.0.101",
   "machine": "Linux x86_64",
   "frontend": "Not built. Its files (wwwroot) are missing in every copy, so this says nothing about them.",
@@ -52,23 +52,23 @@
       "commands": [
         {
           "command": "dotnet restore ./Lighthouse.Backend",
-          "seconds": 3.4
+          "seconds": 2.2
         },
         {
           "command": "dotnet build -c Release -p:Version=26.12.28.1 ./Lighthouse.Backend",
-          "seconds": 60.3
+          "seconds": 41.8
         },
         {
           "command": "dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:Version=26.12.28.1 -o ./artifacts/publish/win-x64 ./Lighthouse.Backend/Lighthouse.Backend",
-          "seconds": 14.5
+          "seconds": 9.0
         },
         {
           "command": "dotnet publish -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=26.12.28.1 -o ./artifacts/publish/linux-x64 ./Lighthouse.Backend/Lighthouse.Backend",
-          "seconds": 8.9
+          "seconds": 8.7
         },
         {
           "command": "dotnet publish -c Release -r osx-arm64 --self-contained -p:Version=26.12.28.1 -o ./artifacts/publish/osx-arm64 ./Lighthouse.Backend/Lighthouse.Backend",
-          "seconds": 7.7
+          "seconds": 8.6
         }
       ]
     },
@@ -83,15 +83,15 @@
         },
         {
           "command": "dotnet build -c Release -p:Version=26.12.28.1 ./Lighthouse.Backend/Lighthouse.Shipped.slnf",
-          "seconds": 12.6
+          "seconds": 13.4
         },
         {
           "command": "dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:Version=26.12.28.1 -o ./artifacts/publish/win-x64 ./Lighthouse.Backend/Lighthouse.Backend",
-          "seconds": 9.5
+          "seconds": 9.1
         },
         {
           "command": "dotnet publish -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=26.12.28.1 -o ./artifacts/publish/linux-x64 ./Lighthouse.Backend/Lighthouse.Backend",
-          "seconds": 7.5
+          "seconds": 7.7
         }
       ]
     },
@@ -102,15 +102,15 @@
       "commands": [
         {
           "command": "dotnet restore ./Lighthouse.Backend/Lighthouse.Shipped.slnf",
-          "seconds": 0.7
+          "seconds": 1.1
         },
         {
           "command": "dotnet build -c Release -p:Version=26.12.28.1 ./Lighthouse.Backend/Lighthouse.Shipped.slnf",
-          "seconds": 11.4
+          "seconds": 13.3
         },
         {
           "command": "dotnet publish -c Release -r osx-arm64 --self-contained -p:Version=26.12.28.1 -o ./artifacts/publish/osx-arm64 ./Lighthouse.Backend/Lighthouse.Backend",
-          "seconds": 14.8
+          "seconds": 8.4
         }
       ]
     }
