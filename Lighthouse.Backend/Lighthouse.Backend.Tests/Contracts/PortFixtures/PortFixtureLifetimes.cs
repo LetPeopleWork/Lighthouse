@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Tests.Contracts.PortFixtures
         [
             typeof(ILicenseService),
             typeof(IAppSettingService),
-            typeof(IForecastService),
+            typeof(IHowManySimulation),
             typeof(ILighthouseClock),
             typeof(TimeProvider),
             typeof(IDrawStreamFactory),

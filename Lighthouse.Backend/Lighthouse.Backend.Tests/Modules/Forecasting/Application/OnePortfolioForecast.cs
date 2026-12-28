@@ -8,7 +8,6 @@ using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.API;
 using Lighthouse.Backend.Tests.TestDoubles;
-using Microsoft.Extensions.Logging;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Moq;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
@@ -91,10 +90,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             => TheSimulation(draws, limits, new NothingWaitsForAnything()).When(team, remaining);
 
         private ForecastService TheSimulation(IDrawStreamFactory draws, ForecastSimulationLimits limits, IWhatTheForecastWaitsFor waits)
-            => new(
+            => ForecastServiceParts.AForecastService(
                 LeafCapacityFromTheTeam.OfNoTeam,
-                Mock.Of<ILogger<ForecastService>>(),
-                Mock.Of<ILeafUnitCreatedItems>(),
                 forecastThroughput.Object,
                 features.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(features.Object),

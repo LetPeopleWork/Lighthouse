@@ -106,12 +106,12 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
 
             var script = forecasts;
 
-            services.RemoveAll<IForecastService>();
-            services.AddScoped<ForecastService>();
+            services.RemoveAll<IHowManySimulation>();
+            services.AddScoped<HowManySimulation>();
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>();
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore>(provider => provider.GetRequiredService<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>());
-            services.AddScoped<IForecastService>(provider =>
-                new ForecastWithScriptedHorizons(provider.GetRequiredService<ForecastService>(), script));
+            services.AddScoped<IHowManySimulation>(provider =>
+                new ForecastWithScriptedHorizons(provider.GetRequiredService<HowManySimulation>(), script));
         }
 
         // --- Which day it is ---
@@ -656,19 +656,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
         }
 
         /// <summary>The shipped forecast engine, except that a horizon the scenario scripted gets the scripted forecast.</summary>
-        private sealed class ForecastWithScriptedHorizons(ForecastService shipped, NeedForecastScript script) : IForecastService
+        private sealed class ForecastWithScriptedHorizons(HowManySimulation shipped, NeedForecastScript script) : IHowManySimulation
         {
-            public Task<ForecastRunOutcome> UpdateForecastsForPortfolio(Portfolio portfolio, DateOnly instanceDay, CancellationToken cancellationToken = default)
-                => shipped.UpdateForecastsForPortfolio(portfolio, instanceDay, cancellationToken);
-
             public HowManyForecast HowMany(Throughput throughput, int days)
                 => script.ForecastFor(days) ?? shipped.HowMany(throughput, days);
 
             public HowManyForecast PredictWorkItemCreation(Team team, string[] workItemTypes, DateTime startDate, DateTime endDate, int daysToForecast)
                 => shipped.PredictWorkItemCreation(team, workItemTypes, startDate, endDate, daysToForecast);
-
-            public Task<WhenForecast> When(Team team, int remainingItems, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting)
-                => shipped.When(team, remainingItems, mode);
         }
     }
 }

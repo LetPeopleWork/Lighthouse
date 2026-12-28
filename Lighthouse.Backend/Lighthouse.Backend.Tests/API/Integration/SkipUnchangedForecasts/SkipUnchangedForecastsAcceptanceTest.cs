@@ -109,7 +109,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
             services.AddLeafCapacity();
             services.AddDefaultSizeGuess();
             services.AddForecastFingerprint();
-            services.AddScoped<IForecastService, ForecastService>();
+            services.AddForecastService();
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>();
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore>(provider => provider.GetRequiredService<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>());
 

@@ -60,7 +60,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         public void ThePromisesDomain_ReachesForecastingOnlyThroughThePublishedOutlookNeverTheItemReaderOrTheForecastService()
         {
             Types().That().ResideInNamespaceMatching(@"^Lighthouse\.Backend\.Modules\.Promises\.Domain(\.|$)")
-                .Should().NotDependOnAny(Types().That().Are(typeof(IItemForecastReader), typeof(IForecastService)))
+                .Should().NotDependOnAny(Types().That().Are(typeof(IItemForecastReader), typeof(IForecastService), typeof(IHowManySimulation)))
                 .Because("the Promises domain is handed outlooks and answers; reading stored forecasts or running one would make its date depend on more than the outlook.")
                 .Check(Architecture);
         }

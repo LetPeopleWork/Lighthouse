@@ -117,7 +117,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddSingleton<IDrawStreamFactory>(new DrawsFromAPinnedStartingNumber(7_310_492_118));
             services.AddSingleton(new ForecastSimulationLimits(200, ForecastSimulationLimits.Default.MostDaysOneSimulatedRunMayCover) { CoresSeen = 4 });
             services.AddSingleton<ForecastSimulation>();
-            services.AddScoped<IForecastService, ForecastService>();
+            services.AddForecastService();
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>();
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore>(provider => provider.GetRequiredService<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>());
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Contracts.IItemForecastReader>(provider => provider.GetRequiredService<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>());

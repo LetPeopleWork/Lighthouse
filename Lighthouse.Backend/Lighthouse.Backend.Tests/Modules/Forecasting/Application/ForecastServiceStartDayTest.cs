@@ -8,7 +8,6 @@ using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.API;
 using Lighthouse.Backend.Tests.TestDoubles;
-using Microsoft.Extensions.Logging;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Moq;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
@@ -316,9 +315,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             }
             featureRepository.Setup(x => x.FeaturesOfUpperUnit(portfolio.Id)).Returns([.. features]);
 
-            var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
-                Mock.Of<ILogger<ForecastService>>(),
-                Mock.Of<ILeafUnitCreatedItems>(),
+            var forecastService = ForecastServiceParts.AForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 forecastThroughput.Object,
                 featureRepository.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(featureRepository.Object),

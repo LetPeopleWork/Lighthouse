@@ -25,6 +25,10 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] ApplicationTypes =
         [
             "ForecastService",
+            "HowManySimulation",
+            "ForecastInputGatherer",
+            "GatheredForecastInputs",
+            "SimulationRuns",
             "DrawStreamFactory",
             "ForecastInputFingerprint",
             "ForecastInputs",
@@ -39,6 +43,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] PublishedTypes =
         [
             "IForecastService",
+            "IHowManySimulation",
             "IForecastFilterRuleService",
             "ForecastRunOutcome",
             "IForecastThroughput",
@@ -49,6 +54,10 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] ApplicationFiles =
         [
             "ForecastService.cs",
+            "HowManySimulation.cs",
+            "ForecastInputGatherer.cs",
+            "GatheredForecastInputs.cs",
+            "SimulationRuns.cs",
             "ForecastInputFingerprint.cs",
             "ForecastInputs.cs",
             "IForecastRealityCheckService.cs",

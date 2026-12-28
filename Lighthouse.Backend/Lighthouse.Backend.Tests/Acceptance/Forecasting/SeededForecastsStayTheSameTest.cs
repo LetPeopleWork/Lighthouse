@@ -170,7 +170,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
         private HowManyForecast WhenAskedHowManyWorkItemsFitIn(Throughput history, int days)
         {
             using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<IForecastService>().HowMany(history, days);
+            return scope.ServiceProvider.GetRequiredService<IHowManySimulation>().HowMany(history, days);
         }
 
         private async Task<WhenForecast> WhenAskedWhenWorkItemsAreDone(Team team, int remainingWorkItems)
@@ -230,7 +230,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             services.AddSingleton<ForecastSimulation>();
             services.AddDefaultSizeGuess();
             services.AddForecastFingerprint();
-            services.AddScoped<IForecastService, ForecastService>();
+            services.AddForecastService();
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>();
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore>(provider => provider.GetRequiredService<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>());
         }

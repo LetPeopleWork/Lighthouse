@@ -153,12 +153,12 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
 
             if (!AScenarioMayRunTheShippedEngine)
             {
-                services.AddScoped(_ => forecasts.Over(Mock.Of<IForecastService>(MockBehavior.Strict)));
+                services.AddScoped(_ => forecasts.Over(Mock.Of<IHowManySimulation>(MockBehavior.Strict)));
                 return;
             }
 
             RegisterTheShippedEngine(services);
-            services.AddScoped(provider => forecasts.Over(ActivatorUtilities.CreateInstance<ForecastService>(provider)));
+            services.AddScoped(provider => forecasts.Over(ActivatorUtilities.CreateInstance<HowManySimulation>(provider)));
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>();
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore>(provider => provider.GetRequiredService<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>());
         }

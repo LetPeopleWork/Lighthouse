@@ -11,7 +11,6 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.API;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
-using Microsoft.Extensions.Logging;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
@@ -73,10 +72,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         {
             unitReaderMock = Mock.Get(UnitsOfTheTeams.Of(teamsCreated));
 
-            return new ForecastService(
+            return ForecastServiceParts.AForecastService(
                 LeafCapacityFromTheTeam.OfNoTeam,
-                Mock.Of<ILogger<ForecastService>>(),
-                Mock.Of<ILeafUnitCreatedItems>(),
                 forecastThroughputMock.Object,
                 featureRepositoryMock.Object,
                 new ForecastsKeptOnTheFeatures(featureRepositoryMock.Object),

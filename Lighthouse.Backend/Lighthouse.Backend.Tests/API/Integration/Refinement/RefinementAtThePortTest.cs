@@ -320,7 +320,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             services.AddScoped<ISizingLogCommands, SizingLogCommands>();
 
             RegisterTheShippedEngine(services);
-            services.AddScoped<IForecastService>(provider => new ForecastWithScriptedHorizons(ActivatorUtilities.CreateInstance<ForecastService>(provider), forecasts));
+            services.AddScoped<IHowManySimulation>(provider => new ForecastWithScriptedHorizons(ActivatorUtilities.CreateInstance<HowManySimulation>(provider), forecasts));
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>();
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore>(provider => provider.GetRequiredService<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>());
         }
@@ -374,19 +374,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
         }
 
         /// <summary>The shipped forecast engine, except that a horizon the scenario scripted gets the scripted forecast.</summary>
-        private sealed class ForecastWithScriptedHorizons(ForecastService shipped, ScriptedForecasts script) : IForecastService
+        private sealed class ForecastWithScriptedHorizons(HowManySimulation shipped, ScriptedForecasts script) : IHowManySimulation
         {
-            public Task<ForecastRunOutcome> UpdateForecastsForPortfolio(Portfolio portfolio, DateOnly instanceDay, CancellationToken cancellationToken = default)
-                => shipped.UpdateForecastsForPortfolio(portfolio, instanceDay, cancellationToken);
-
             public HowManyForecast HowMany(Throughput throughput, int days)
                 => script.ForecastFor(days) ?? shipped.HowMany(throughput, days);
 
             public HowManyForecast PredictWorkItemCreation(Team team, string[] workItemTypes, DateTime startDate, DateTime endDate, int daysToForecast)
                 => shipped.PredictWorkItemCreation(team, workItemTypes, startDate, endDate, daysToForecast);
-
-            public Task<WhenForecast> When(Team team, int remainingItems, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting)
-                => shipped.When(team, remainingItems, mode);
         }
     }
 }

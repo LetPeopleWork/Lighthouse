@@ -118,7 +118,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
         /// The shipped forecast engine with one change: a check the scenario scripted gets the scripted
         /// forecast instead of a simulated one. Every other forecast the application makes runs as shipped.
         /// </summary>
-        public IForecastService Over(IForecastService shipped) => new ForecastWithScriptedChecks(shipped, this);
+        public IHowManySimulation Over(IHowManySimulation shipped) => new ForecastWithScriptedChecks(shipped, this);
 
         private HowManyForecast? ForecastFor(Throughput history, int days)
         {
@@ -170,19 +170,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
         private static void AddTrials(Dictionary<int, int> trials, int itemsCompleted, int count)
             => trials[itemsCompleted] = trials.GetValueOrDefault(itemsCompleted) + count;
 
-        private sealed class ForecastWithScriptedChecks(IForecastService shipped, RealityCheckForecastScript script) : IForecastService
+        private sealed class ForecastWithScriptedChecks(IHowManySimulation shipped, RealityCheckForecastScript script) : IHowManySimulation
         {
-            public Task<ForecastRunOutcome> UpdateForecastsForPortfolio(Portfolio portfolio, DateOnly instanceDay, CancellationToken cancellationToken = default)
-                => shipped.UpdateForecastsForPortfolio(portfolio, instanceDay, cancellationToken);
-
             public HowManyForecast HowMany(Throughput throughput, int days)
                 => script.ForecastFor(throughput, days) ?? shipped.HowMany(throughput, days);
 
             public HowManyForecast PredictWorkItemCreation(Team team, string[] workItemTypes, DateTime startDate, DateTime endDate, int daysToForecast)
                 => shipped.PredictWorkItemCreation(team, workItemTypes, startDate, endDate, daysToForecast);
-
-            public Task<WhenForecast> When(Team team, int remainingItems, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting)
-                => shipped.When(team, remainingItems, mode);
         }
     }
 }
