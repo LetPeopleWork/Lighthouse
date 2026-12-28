@@ -421,7 +421,9 @@ shorter by less than the sum. Only the runs after S3 will tell.
 | V3 | Rigor: `standard` for the freshness fix, `thorough` for the template and container work. The answer was given for a plan of two slices; S4 is read as `thorough` too. | 2026-12-28 |
 | V4 | One push, after S4. | 2026-12-28 |
 
-### Files left to Story 6380
+### Files left to other Stories
+
+Story 6963 moves `API/Integration/PercentilesOverTime/Slice03bDateRange*` (two files) off the web host; their base class is edited here.
 
 Story 6380 moves or deletes these test files at the same time. This Story does not edit them. While they still build their
 database from the model, the guard of S4 names them with that reason; whoever pushes second merges and removes the entries that are no longer needed.
@@ -434,3 +436,15 @@ database from the model, the guard of S4 names them with that reason; whoever pu
 - `Modules/WorkItems/Application/DemoDataStateEnteredSeamIntegrationTest.cs`
 
 Both Stories change `TestHostUseGuardTest.HostUsersStillToMove.cs` and `TestHostPerFixtureGuardTest.cs`.
+
+### What recording the design showed
+
+- The container classes are the same 47. Three web host files are gone (moved off the host by Story 6380), so 56 are left to change in S4.
+- 240 minutes also changes what is computed from it: the check period 75 becomes 60, and refresh-after 225 becomes 180 in
+  `LevelFreshnessServiceTest` and `AppSettingServiceTest`. `Every_level_holds_300_minutes_when_the_installation_is_new` is renamed to say 240;
+  the comparison of test names expects exactly this rename.
+- The migrated SQLite template carries the old refresh settings 60 and 180. A new installation then shows 240 whatever the default is. So
+  `OneFreshnessValueTest` gets one more row without earlier settings, as on Postgres.
+- S4 has a guard of its own, because the oracle of S3 is frozen by then. `EncryptionControllerTests` and `TelemetryTestHost` move from S4 to S3.
+- Two public commands are added for EXAMINE: `new-installation-freshness-show` (S1) and `test-suite-compare` (S2).
+- ADR-008 still says 300 for a new installation. It is corrected with S1.
