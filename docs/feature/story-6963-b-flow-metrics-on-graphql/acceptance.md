@@ -681,11 +681,11 @@ Open the tab of a unit whose oldest blocked item passed the limit
 ```
 
 ```text
-The blocked history is rated red
+The blocked history chart says Act
 ```
 
 ```text
-The age rating of the blocked history is as before
+The age rating of the blocked history chart is as before
 ```
 
 ##### Disposition
@@ -694,7 +694,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabTimeAndBlocked\.test\.tsx
 
-rates the blocked history by how long the oldest item has been blocked
+rates the blocked history chart by how long the oldest item has been blocked
 
 ```text
 the age is off by some days but still past the limit

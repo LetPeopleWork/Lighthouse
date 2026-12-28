@@ -300,12 +300,12 @@
 "disposition": {
 "kind": "Tested",
 "still_passes_if": "F408",
-"test": "rates the blocked history by how long the oldest item has been blocked",
+"test": "rates the blocked history chart by how long the oldest item has been blocked",
 "test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabTimeAndBlocked.test.tsx"
 },
-"expected": "F406",
+"expected": "F412",
 "stimulus": "F405",
-"user_result": "F407"
+"user_result": "F413"
 },
 {
 "covers": [
@@ -326,7 +326,7 @@
 "C": 1,
 "D": 4,
 "E": 17,
-"F": 411,
+"F": 413,
 "K": 6,
 "L": 2,
 "P": 11,
@@ -2816,13 +2816,13 @@
 "F403": "The waiting state is drawn in the waiting colour",
 "F404": "Waiting time still stands out",
 "F405": "Open the tab of a unit whose oldest blocked item passed the limit",
-"F406": "The blocked history is rated red",
-"F407": "The age rating of the blocked history is as before",
 "F408": "the age is off by some days but still past the limit",
 "F409": "Change the range and hold the counts of the new one",
 "F41": "For one unit, range and choice a new GraphQL answer equals the REST answer field by field.",
 "F410": "The blocked number stays, the trend is away until the counts of the current range arrive, then compares them",
 "F411": "A trend of an earlier range never stands beside a current number",
+"F412": "The blocked history chart says Act",
+"F413": "The age rating of the blocked history chart is as before",
 "F42": "a leaf unit",
 "F43": "an upper unit",
 "F44": "a range with no items",

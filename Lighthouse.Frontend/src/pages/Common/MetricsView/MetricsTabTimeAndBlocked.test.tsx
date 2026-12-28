@@ -470,7 +470,7 @@ describe("The charts of where time goes on the Metrics tab", () => {
 		]);
 	});
 
-	it("rates the blocked history by how long the oldest item has been blocked", async () => {
+	it("rates the blocked history chart by how long the oldest item has been blocked", async () => {
 		const fifteenDaysAgo = subDays(new Date(), 15).toISOString();
 		const [first] = sample.leafUnit.flowMetricsOn.blockedItems;
 		openTheTab("flow-metrics");
@@ -487,7 +487,7 @@ describe("The charts of where time goes on the Metrics tab", () => {
 
 		expect(
 			screen.getByTestId("widget-rag-blockedCountHistory"),
-		).toHaveTextContent("red");
+		).toHaveTextContent("Act");
 	});
 
 	it("keeps the trend of the blocked items away until the counts of the current range are there", async () => {
