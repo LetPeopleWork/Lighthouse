@@ -231,7 +231,7 @@
 "counters": {
 "D": 13,
 "E": 10,
-"F": 372,
+"F": 393,
 "K": 12,
 "L": 7,
 "P": 5,
@@ -1733,6 +1733,96 @@
 }
 }
 },
+"examination": {
+"E1": {
+"class": "observation_gap",
+"observations": [
+"F373",
+"F374"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F385",
+"coverage": "F388",
+"reason": "F387",
+"waived_at": "F386"
+}
+},
+"E10": {
+"class": "observation_gap",
+"observations": [
+"F380"
+],
+"verdict": "unmet"
+},
+"E2": {
+"observations": [
+"F373"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F375"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F376",
+"F373"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F375",
+"F377",
+"F378",
+"F379"
+],
+"verdict": "met"
+},
+"E6": {
+"class": "observation_gap",
+"observations": [
+"F373",
+"F374"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F385",
+"coverage": "F390",
+"reason": "F389",
+"waived_at": "F386"
+}
+},
+"E7": {
+"observations": [
+"F377"
+],
+"verdict": "met"
+},
+"E8": {
+"observations": [
+"F377"
+],
+"verdict": "met"
+},
+"E9": {
+"class": "observation_gap",
+"observations": [
+"F380"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F385",
+"coverage": "F393",
+"reason": "F392",
+"waived_at": "F391"
+}
+}
+},
 "expectations": {
 "rows": [
 {
@@ -1816,7 +1906,27 @@
 ],
 "text": "F43"
 }
-]
+],
+"waivers": {
+"E1": {
+"by": "F385",
+"coverage": "F388",
+"reason": "F387",
+"waived_at": "F386"
+},
+"E6": {
+"by": "F385",
+"coverage": "F390",
+"reason": "F389",
+"waived_at": "F386"
+},
+"E9": {
+"by": "F385",
+"coverage": "F393",
+"reason": "F392",
+"waived_at": "F391"
+}
+}
 },
 "facts": {
 "F1": "S07d Remove the remaining S107 suppressions on services. No non-API production type suppresses S107 (too many constructor parameters). Each one is removed by splitting, never by bundling. (Part B of two: write-back, the forecast service, the two demo data types and the refinement view. Part A: the factory for tracker sign-in, the forecast run plan, API keys, connection health and OAuth.)",
@@ -2072,8 +2182,25 @@
 "F370": "The set-up steps of the moved refinement list rows; the guard over the port tests lets no port class set up a unit itself.",
 "F371": "Slow tests, Slice02RefinementListTest. Of its fifteen rows on a web host ten are read at the port, two ask the controller directly and three are deleted; its two files are gone. To RefinementListAtThePortTest, on the base RefinementAtThePortTest with its set-up RefinementPortGivens, which gains AUnitWithAStateMapping, TheUnitSavesItsRefinementStates and RefinementStatesStoredFor, because PortGivensGuardTest lets a port class set up a unit only through it: backlog order; what each row names; a mapped state name; another case; an empty list; a unit nobody set up; items of another unit; a state taken out of Doing; opening changes nothing; three hundred items in backlog order. Deleted: equal ranks by id and numeric ranks (RefinementListTest).",
 "F372": "Fast tests. They are not repeated for this slice (maintainer, 2026-12-28, D12), an exception to D6 for S5 only. On 03b90f9b8 18147 of 18148 passed; the one failure was PortGivensGuardTest, because RefinementListAtThePortTest set up its unit itself. The fix changes tests only, the classes concerned run again, and the full dotnet test before the push covers the rest.",
+"F373": "Candidate-only test run (my own dotnet vstest on the built test assembly; filter WriteBackTriggerService, DemoData, DemoBlockedHistory, ForecastUpdater, live-tracker categories excluded): 278 of 278 passed. Includes ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers, ResolveForecastWriteBack_BrokenMappingBetweenTwoGoodOnes_WritesBothAndLogsTheSkippedOne, write-back value and not-written cases, LoadScenario_RemovesExistingTeams/Projects/WorkTrackingSystemConnections, ForecastUpdater Update_ShouldForecast_* and confirmed-unchanged cases. No tracker contacted; nothing run at base.",
+"F374": "No admitted command compares or shows values written back to a tracker, and none compares the state left by loading demo data over own user data between base and candidate. The admitted backend-tests probe printed only 'Test Run Failed.' (exit 0) twice for my filters, and nothing with --filter.",
+"F375": "forecast-answers-compare a1c42a9cc vs 93015fcb3: 147 answers over 10 demo scenarios, IDENTICAL (manual how-many, when-and-how-many, when-filtered, backtest, reality-check, item-creation, features, feature-list, deliveries). Masked: lastUpdated, creationTime, concurrencyToken.",
+"F376": "forecast-triggers-show on candidate only: Team refresh was followed by a Forecast row for the served Portfolio; a round on unchanged data was Skipped=true; after a host restart the first Forecast row was Skipped=false. No base-revision comparison; no other trigger or skip case shown.",
+"F377": "refinement-answers-compare a1c42a9cc vs 93015fcb3: 327 answers over 10 scenarios IDENTICAL: view 17 and view-with-voter-key 17, log 138 and log-with-voter-key 138, off-list-log 17 (item not on the list), traceId masked.",
+"F378": "refresh-answers-compare a1c42a9cc vs 93015fcb3: 403 answers over 10 loaded demo scenarios IDENTICAL: work items 211, feature list 26, blocked today/week ago/count history 26 each, in-progress, finished, dependencies, parent placement 2600.",
+"F379": "deliveries-answers-compare a1c42a9cc vs 93015fcb3: 48 answers over 10 demo scenarios IDENTICAL (deliveries 9, rules schema, sources, metrics history, delivery notes add/list/edit/delete).",
 "F38": "Only the units, settings and users exercised are seen; other combinations of votes, stages and rights are not.",
+"F380": "architecture-rules on the candidate: 3109 of 3109 passed, including EveryApplicationClass_TakesAtMostSixConstructorParameters and TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile. The output does not print the list, so it does not show which files are on it or which classes took over the work.",
+"F385": "Benjamin Huser-Berta (maintainer)",
+"F386": "2026-12-28T16:17:15Z",
+"F387": "Decided on 2026-12-28: no public command shows the written values of both revisions, so the gap is accepted for this behaviour-free split.",
+"F388": "The older write-back tests pass with unchanged assertions; only their set-up was adapted to the split. Added rows pin the day of each percentile that is written. No comparison of written values between the two revisions exists.",
+"F389": "Decided on 2026-12-28: the compare runs do not start with data of a user, so the removal cannot be compared from outside, and the gap is accepted.",
 "F39": "The log of one item shows the same as before, and still answers nothing for an item that is not on the unit's list.",
+"F390": "The three tests that a load removes the existing upper units, leaf units and connections pass with unchanged assertions, and DemoDataLoadsInItsOrderTest pins the order of the writes.",
+"F391": "2026-12-28T16:17:16Z",
+"F392": "Decided on 2026-12-28: a user cannot see which classes silence a rule, so the gap is accepted.",
+"F393": "The test over all production files that silence the rule on constructor parameters passes, and the whole-candidate review confirmed which classes took the work over.",
 "F4": "A forecast for the same data gives the same dates, numbers and probabilities as before, and it is worked out again in the same cases as before",
 "F40": "Only the listed and unlisted items tried are seen; the screen's rendering is not judged.",
 "F41": "None of the five types of this part, and no class that takes over their work, silences the rule about too many constructor parameters.",

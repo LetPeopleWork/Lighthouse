@@ -699,13 +699,213 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>Waivers</h3>
 
-<p>None.</p>
+<h4>E1</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-28T16:17:15Z
+</code></pre>
+
+<pre><code>Decided on 2026-12-28: no public command shows the written values of both revisions, so the gap is accepted for this behaviour-free split.
+</code></pre>
+
+<pre><code>The older write-back tests pass with unchanged assertions; only their set-up was adapted to the split. Added rows pin the day of each percentile that is written. No comparison of written values between the two revisions exists.
+</code></pre>
+
+<h4>E6</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-28T16:17:15Z
+</code></pre>
+
+<pre><code>Decided on 2026-12-28: the compare runs do not start with data of a user, so the removal cannot be compared from outside, and the gap is accepted.
+</code></pre>
+
+<pre><code>The three tests that a load removes the existing upper units, leaf units and connections pass with unchanged assertions, and DemoDataLoadsInItsOrderTest pins the order of the writes.
+</code></pre>
+
+<h4>E9</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-28T16:17:16Z
+</code></pre>
+
+<pre><code>Decided on 2026-12-28: a user cannot see which classes silence a rule, so the gap is accepted.
+</code></pre>
+
+<pre><code>The test over all production files that silence the rule on constructor parameters passes, and the whole-candidate review confirmed which classes took the work over.
+</code></pre>
 
 <h2>Charter</h2>
 
 <p>None.</p>
 
 <h2>Examination</h2>
+
+<h3>E1</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Candidate-only test run (my own dotnet vstest on the built test assembly; filter WriteBackTriggerService, DemoData, DemoBlockedHistory, ForecastUpdater, live-tracker categories excluded): 278 of 278 passed. Includes ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers, ResolveForecastWriteBack_BrokenMappingBetweenTwoGoodOnes_WritesBothAndLogsTheSkippedOne, write-back value and not-written cases, LoadScenario_RemovesExistingTeams/Projects/WorkTrackingSystemConnections, ForecastUpdater Update_ShouldForecast_* and confirmed-unchanged cases. No tracker contacted; nothing run at base.
+</code></pre>
+
+<pre><code>No admitted command compares or shows values written back to a tracker, and none compares the state left by loading demo data over own user data between base and candidate. The admitted backend-tests probe printed only &#x27;Test Run Failed.&#x27; (exit 0) twice for my filters, and nothing with --filter.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-28T16:17:15Z
+</code></pre>
+
+<pre><code>Decided on 2026-12-28: no public command shows the written values of both revisions, so the gap is accepted for this behaviour-free split.
+</code></pre>
+
+<pre><code>The older write-back tests pass with unchanged assertions; only their set-up was adapted to the split. Added rows pin the day of each percentile that is written. No comparison of written values between the two revisions exists.
+</code></pre>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Candidate-only test run (my own dotnet vstest on the built test assembly; filter WriteBackTriggerService, DemoData, DemoBlockedHistory, ForecastUpdater, live-tracker categories excluded): 278 of 278 passed. Includes ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers, ResolveForecastWriteBack_BrokenMappingBetweenTwoGoodOnes_WritesBothAndLogsTheSkippedOne, write-back value and not-written cases, LoadScenario_RemovesExistingTeams/Projects/WorkTrackingSystemConnections, ForecastUpdater Update_ShouldForecast_* and confirmed-unchanged cases. No tracker contacted; nothing run at base.
+</code></pre>
+
+<h3>E3</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>forecast-answers-compare a1c42a9cc vs 93015fcb3: 147 answers over 10 demo scenarios, IDENTICAL (manual how-many, when-and-how-many, when-filtered, backtest, reality-check, item-creation, features, feature-list, deliveries). Masked: lastUpdated, creationTime, concurrencyToken.
+</code></pre>
+
+<h3>E4</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>forecast-triggers-show on candidate only: Team refresh was followed by a Forecast row for the served Portfolio; a round on unchanged data was Skipped=true; after a host restart the first Forecast row was Skipped=false. No base-revision comparison; no other trigger or skip case shown.
+</code></pre>
+
+<pre><code>Candidate-only test run (my own dotnet vstest on the built test assembly; filter WriteBackTriggerService, DemoData, DemoBlockedHistory, ForecastUpdater, live-tracker categories excluded): 278 of 278 passed. Includes ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers, ResolveForecastWriteBack_BrokenMappingBetweenTwoGoodOnes_WritesBothAndLogsTheSkippedOne, write-back value and not-written cases, LoadScenario_RemovesExistingTeams/Projects/WorkTrackingSystemConnections, ForecastUpdater Update_ShouldForecast_* and confirmed-unchanged cases. No tracker contacted; nothing run at base.
+</code></pre>
+
+<h3>E5</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>forecast-answers-compare a1c42a9cc vs 93015fcb3: 147 answers over 10 demo scenarios, IDENTICAL (manual how-many, when-and-how-many, when-filtered, backtest, reality-check, item-creation, features, feature-list, deliveries). Masked: lastUpdated, creationTime, concurrencyToken.
+</code></pre>
+
+<pre><code>refinement-answers-compare a1c42a9cc vs 93015fcb3: 327 answers over 10 scenarios IDENTICAL: view 17 and view-with-voter-key 17, log 138 and log-with-voter-key 138, off-list-log 17 (item not on the list), traceId masked.
+</code></pre>
+
+<pre><code>refresh-answers-compare a1c42a9cc vs 93015fcb3: 403 answers over 10 loaded demo scenarios IDENTICAL: work items 211, feature list 26, blocked today/week ago/count history 26 each, in-progress, finished, dependencies, parent placement 2600.
+</code></pre>
+
+<pre><code>deliveries-answers-compare a1c42a9cc vs 93015fcb3: 48 answers over 10 demo scenarios IDENTICAL (deliveries 9, rules schema, sources, metrics history, delivery notes add/list/edit/delete).
+</code></pre>
+
+<h3>E6</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Candidate-only test run (my own dotnet vstest on the built test assembly; filter WriteBackTriggerService, DemoData, DemoBlockedHistory, ForecastUpdater, live-tracker categories excluded): 278 of 278 passed. Includes ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers, ResolveForecastWriteBack_BrokenMappingBetweenTwoGoodOnes_WritesBothAndLogsTheSkippedOne, write-back value and not-written cases, LoadScenario_RemovesExistingTeams/Projects/WorkTrackingSystemConnections, ForecastUpdater Update_ShouldForecast_* and confirmed-unchanged cases. No tracker contacted; nothing run at base.
+</code></pre>
+
+<pre><code>No admitted command compares or shows values written back to a tracker, and none compares the state left by loading demo data over own user data between base and candidate. The admitted backend-tests probe printed only &#x27;Test Run Failed.&#x27; (exit 0) twice for my filters, and nothing with --filter.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-28T16:17:15Z
+</code></pre>
+
+<pre><code>Decided on 2026-12-28: the compare runs do not start with data of a user, so the removal cannot be compared from outside, and the gap is accepted.
+</code></pre>
+
+<pre><code>The three tests that a load removes the existing upper units, leaf units and connections pass with unchanged assertions, and DemoDataLoadsInItsOrderTest pins the order of the writes.
+</code></pre>
+
+<h3>E7</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>refinement-answers-compare a1c42a9cc vs 93015fcb3: 327 answers over 10 scenarios IDENTICAL: view 17 and view-with-voter-key 17, log 138 and log-with-voter-key 138, off-list-log 17 (item not on the list), traceId masked.
+</code></pre>
+
+<h3>E8</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>refinement-answers-compare a1c42a9cc vs 93015fcb3: 327 answers over 10 scenarios IDENTICAL: view 17 and view-with-voter-key 17, log 138 and log-with-voter-key 138, off-list-log 17 (item not on the list), traceId masked.
+</code></pre>
+
+<h3>E9</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>architecture-rules on the candidate: 3109 of 3109 passed, including EveryApplicationClass_TakesAtMostSixConstructorParameters and TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile. The output does not print the list, so it does not show which files are on it or which classes took over the work.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-28T16:17:16Z
+</code></pre>
+
+<pre><code>Decided on 2026-12-28: a user cannot see which classes silence a rule, so the gap is accepted.
+</code></pre>
+
+<pre><code>The test over all production files that silence the rule on constructor parameters passes, and the whole-candidate review confirmed which classes took the work over.
+</code></pre>
+
+<h3>E10</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>architecture-rules on the candidate: 3109 of 3109 passed, including EveryApplicationClass_TakesAtMostSixConstructorParameters and TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile. The output does not print the list, so it does not show which files are on it or which classes took over the work.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
 
 <p>None.</p>
 
