@@ -1,5 +1,6 @@
 using HotChocolate.Execution.Configuration;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Background;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl;
@@ -8,8 +9,6 @@ using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 
-using Lighthouse.Backend.Models.Forecast;
-using Lighthouse.Backend.Models.Metrics;
 namespace Lighthouse.Backend.Modules.FlowMetrics
 {
     public static class FlowMetricsModule
