@@ -28,6 +28,7 @@ import processBehaviourSample from "../../../modules/flow-metrics/samples/proces
 import itemsInProgressSample from "../../../modules/flow-metrics/samples/work-in-progress-answers.json";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { actAndSettle } from "../../../tests/actAndSettle";
+import { countArrivedAnswers } from "../../../tests/arrivedAnswers";
 import { deferred } from "../../../tests/HeldMetricsService";
 import {
 	createMockApiServiceContext,
@@ -320,6 +321,7 @@ const partsOf = ({
 
 let questions: Question[];
 let queryClient: QueryClient;
+let answersArrived: () => number;
 
 const theServerTakesTheQuestion = async (
 	config: InternalAxiosRequestConfig,
@@ -482,12 +484,6 @@ const plotOf = (widgetKey: string) =>
 const seriesOf = (widgetKey: string) =>
 	within(frameOf(widgetKey)).getByTestId("series").textContent;
 
-const answersKept = () =>
-	queryClient
-		.getQueryCache()
-		.findAll()
-		.filter(({ state }) => state.status === "success").length;
-
 /** Lets whatever an arrived answer set off reach the screen. */
 const theScreenCatchesUp = () =>
 	act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
@@ -496,6 +492,7 @@ beforeEach(() => {
 	localStorage.clear();
 	questions = [];
 	queryClient = new QueryClient();
+	answersArrived = countArrivedAnswers(queryClient);
 	server.mockReset();
 	server.mockImplementation(theServerTakesTheQuestion);
 });
@@ -732,12 +729,12 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 			expect(statusOf(widgetKey)).toBe("loading");
 			chooseThird();
 			await isAsked(third);
-			const keptBefore = answersKept();
+			const arrivedBefore = answersArrived();
 			const late = await theServerAnswers({
 				about: second,
 				answers: answersOf("leafUnit", recorded(52)),
 			});
-			await waitFor(() => expect(answersKept()).toBe(keptBefore + late));
+			await waitFor(() => expect(answersArrived()).toBe(arrivedBefore + late));
 			await theScreenCatchesUp();
 
 			expect(statusOf(widgetKey)).toBe("loading");
@@ -774,12 +771,12 @@ describe("Process behaviour charts and charts over time on the Metrics tab", () 
 		press("Last 14 days");
 		await isAsked("processBehaviour:THROUGHPUT.items", 3);
 		await isAsked("percentilesOverTime:CYCLE_TIME:30", 3);
-		const keptBefore = answersKept();
+		const arrivedBefore = answersArrived();
 		const late = await theServerAnswers({
 			from: daysAgo(90),
 			answers: answering(52),
 		});
-		await waitFor(() => expect(answersKept()).toBe(keptBefore + late));
+		await waitFor(() => expect(answersArrived()).toBe(arrivedBefore + late));
 		await theScreenCatchesUp();
 
 		expect(statusOf("throughputPbc")).toBe("loading");

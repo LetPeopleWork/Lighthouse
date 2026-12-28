@@ -22,6 +22,7 @@ import {
 	getApiServices,
 } from "../../../services/Api/ApiServiceContext";
 import { actAndSettle } from "../../../tests/actAndSettle";
+import { countArrivedAnswers } from "../../../tests/arrivedAnswers";
 import {
 	type Answers,
 	type Question as Asked,
@@ -113,6 +114,7 @@ const answersWith = (percent: number): Answers => ({
 let questions: Question[];
 let restCalls: string[];
 let queryClient: QueryClient;
+let answersArrived: () => number;
 
 const theServerTakes = async (config: InternalAxiosRequestConfig) => {
 	const respond = (data: unknown) => ({
@@ -295,12 +297,6 @@ const pickTheItem = async (title: string) =>
 		await screen.findByRole("option", { name: new RegExp(title) }),
 	);
 
-const answersKept = () =>
-	queryClient
-		.getQueryCache()
-		.findAll()
-		.filter(({ state }) => state.status === "success").length;
-
 /** Lets whatever an arrived answer set off reach the screen. */
 const theScreenCatchesUp = () =>
 	act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
@@ -327,6 +323,7 @@ beforeEach(() => {
 	questions = [];
 	restCalls = [];
 	queryClient = new QueryClient();
+	answersArrived = countArrivedAnswers(queryClient);
 	server.mockReset();
 	server.mockImplementation(theServerTakes);
 });
@@ -531,12 +528,12 @@ describe("The charts of where time goes on the Metrics tab", () => {
 		expect(statusOf("flowEfficiency")).toBe("loading");
 		press("Last 14 days");
 		await isAsked("flowEfficiency", 3);
-		const keptBefore = answersKept();
+		const arrivedBefore = answersArrived();
 		const late = await theServerAnswers({
 			from: daysAgo(90),
 			answers: answersWith(52),
 		});
-		await waitFor(() => expect(answersKept()).toBe(keptBefore + late));
+		await waitFor(() => expect(answersArrived()).toBe(arrivedBefore + late));
 		await theScreenCatchesUp();
 
 		expect(late).toBeGreaterThan(0);

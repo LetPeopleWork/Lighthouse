@@ -27,6 +27,7 @@ import sample from "../../../modules/flow-metrics/samples/cycle-times-answers.js
 import itemsInProgressSample from "../../../modules/flow-metrics/samples/work-in-progress-answers.json";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { actAndSettle } from "../../../tests/actAndSettle";
+import { countArrivedAnswers } from "../../../tests/arrivedAnswers";
 import { deferred } from "../../../tests/HeldMetricsService";
 import {
 	createMockApiServiceContext,
@@ -262,6 +263,7 @@ const partsOf = ({
 
 let questions: Question[];
 let queryClient: QueryClient;
+let answersArrived: () => number;
 
 const theServerTakesTheQuestion = async (
 	config: InternalAxiosRequestConfig,
@@ -435,15 +437,6 @@ const chooseTheWayToReview = async (selector: string) => {
 	fireEvent.click(await screen.findByRole("option", { name: "To Review" }));
 };
 
-const answersKeptFrom = (from: string) =>
-	queryClient
-		.getQueryCache()
-		.findAll()
-		.filter(
-			({ queryKey, state }) =>
-				JSON.stringify(queryKey).includes(from) && state.status === "success",
-		).length;
-
 /** Lets whatever an arrived answer set off reach the screen. */
 const theScreenCatchesUp = () =>
 	act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
@@ -452,6 +445,7 @@ beforeEach(() => {
 	localStorage.clear();
 	questions = [];
 	queryClient = new QueryClient();
+	answersArrived = countArrivedAnswers(queryClient);
 	server.mockReset();
 	server.mockImplementation(theServerTakesTheQuestion);
 });
@@ -573,11 +567,12 @@ describe("Cycle Times and ages on the Metrics tab", () => {
 		});
 		press("Last 14 days");
 		await isAsked("cycleTimes.items", null, 3);
+		const arrivedBefore = answersArrived();
 		const late = await theServerAnswers({
 			from: daysAgo(90),
 			answers: onlyTheRefund,
 		});
-		await waitFor(() => expect(answersKeptFrom(daysAgo(90))).toBe(late));
+		await waitFor(() => expect(answersArrived()).toBe(arrivedBefore + late));
 		await theScreenCatchesUp();
 
 		expect(dots()).toContain(DOTS_OF_THE_SAMPLE);
