@@ -2707,15 +2707,15 @@ Trap, an item that is not on the unit's list: held by SizingLogQuery, whose LogO
 ```
 
 ```text
-Unit tests. RefinementViewQueryTest keeps its name. Its log rows move after the split is green, in a commit of their own, to SizingLogQueryTest. One stays: TheLogNamesWhoCurrentlyVotesEachAnswerAndAgreesWithTheRowsSplit (three cases) compares the voters in the log with the split of the row, so it needs both classes. One row is new there: ATeamThatRefinesAndIsHandedNoConnectionHasNoView. The law rests on the wire contract file, so it is not proven only by a file the slice changes.
-```
-
-```text
 Slow tests, Slice02RefinementListTest. Of its fifteen rows on a web host ten are read at the port, two ask the controller directly and three are deleted; its two files are gone. To RefinementListAtThePortTest, on the base RefinementAtThePortTest with its set-up RefinementPortGivens, which did not have to change: backlog order; what each row names; a mapped state name; another case; an empty list; a unit nobody set up; items of another unit; a state taken out of Doing; opening changes nothing; three hundred items in backlog order. Deleted: equal ranks by id and numeric ranks (RefinementListTest).
 ```
 
 ```text
 Slow tests, the rest of that class. To a new unit test RefinementControllerTest: a unit that does not exist is not found; no row carries an age or a category, read from the serialized RefinementViewDto. Deleted: a caller without a role, because Somebody_without_a_role_on_the_Team_can_neither_open_the_tab_nor_vote in Slice15VotesWithAnAccountTest asks for the same tab. The limit of two seconds on three hundred items is not copied, because Three_hundred_Work_Items_in_refinement_still_answer_with_a_verdict_within_two_seconds in Slice05NeedAndVerdictTest already proves it at the port, without a host, for a warm read of three hundred items (Slice05NeedAndVerdictSpecifications.cs, line 129); that test stays as it is, so nothing is lost. The log rows of Slice12CommentsTest already run at the port. A row is deleted only after a deliberate break shows that the named test fails.
+```
+
+```text
+Unit tests. RefinementViewQueryTest keeps its name. Its log rows move after the split is green, in a commit of their own, to SizingLogQueryTest. One stays: TheLogNamesWhoCurrentlyVotesEachAnswerAndAgreesWithTheRowsSplit (three cases) compares the voters in the log with the split of the row, so it needs both classes. One row is new there: AUnitThatRefinesAndIsHandedNoConnectionHasNoView. The law rests on the wire contract file, so it is not proven only by a file the slice changes.
 ```
 
 ##### Constraints
