@@ -479,7 +479,7 @@
 "obligations": [
 "T3"
 ],
-"still_passes_if": "F275",
+"still_passes_if": "F302",
 "test": "NoTestWithAWebHostBuildsItsDatabaseFromTheModelWithoutAReason",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WebHostStartsFromTheTemplateGuardTest.cs"
 },
@@ -560,11 +560,11 @@
 "obligations": [
 "T3"
 ],
-"test": "ADeletedDatabaseComesBackAsACleanCopyWhileAnEarlierScopeStillHoldsTheOldOne",
+"test": "ADeletedDatabaseComesBackAsACleanCopyAlsoWhenItsLogWasLeftBehind",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactoryTest.cs"
 },
 "expected": "F289",
-"stimulus": "F288",
+"stimulus": "F303",
 "user_result": "F290"
 },
 {
@@ -615,7 +615,7 @@
 "counters": {
 "D": 8,
 "E": 11,
-"F": 301,
+"F": 303,
 "K": 8,
 "P": 8,
 "S": 4,
@@ -1968,7 +1968,6 @@
 "F272": "Read every test file and look for one that uses the web host factory and also builds its database from the model",
 "F273": "No file is named, apart from the four with a written reason",
 "F274": "A developer sees at once which test with a web host still builds its database from the model, and how to change it",
-"F275": "A file that gets its web host only from a base class or helper, without naming the factory, asks for the model. On the default copy that request does nothing",
 "F276": "Compare the list of files with a reason with the files that really build from the model",
 "F277": "No entry is left that is no longer needed",
 "F278": "The list of exceptions can only get shorter",
@@ -1982,7 +1981,6 @@
 "F285": "Start a web host that says nothing about its database",
 "F286": "Its database has every table, index and default of the migrated template",
 "F287": "A new test with a web host gets the true database without a line for it",
-"F288": "Store something, delete the database while the first user still holds it open, and ask for the database again",
 "F289": "The new copy does not show what was stored in the deleted one",
 "F29": "Commands that start a container, and the wide web host command of S4, run through .claude/scripts/heavy-run.sh. Test-Fast.ps1 runs once at the end of each slice.",
 "F290": "A test never sees what the test before it stored",
@@ -1999,6 +1997,8 @@
 "F30": "New tests start no web host. A new container test exists only for a claim about Postgres itself. No nWave scenario tags. No new name after Team or Portfolio. Comments are rare, plain and cite no internal reference. LF line ends.",
 "F300": "The product behaves as before",
 "F301": "No test can observe which files a change touches; the review reads the difference",
+"F302": "A file that gets its web host only from a base class or helper, without naming the factory, builds from the model. EnsureCreated alone changes nothing on the default copy, but EnsureDeleted followed by EnsureCreated does build from the model. No such file exists today",
+"F303": "Store something, delete the database, leave its log file behind, and ask for the database again",
 "F31": "Tests that go through an older schema, go down a migration or test the start-up keep migrating by themselves.",
 "F32": "One deliberate break per slice, restored afterwards, proves the new tests can fail; for S3 a migration with a wrong default fails a store or schema test.",
 "F33": "It already owns build, race and copy; only how the schema is made, the name and the removal of old files change.",

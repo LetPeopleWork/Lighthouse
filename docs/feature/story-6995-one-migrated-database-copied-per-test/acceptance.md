@@ -1012,7 +1012,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WebHostStartsFrom
 NoTestWithAWebHostBuildsItsDatabaseFromTheModelWithoutAReason
 
 ```text
-A file that gets its web host only from a base class or helper, without naming the factory, asks for the model. On the default copy that request does nothing
+A file that gets its web host only from a base class or helper, without naming the factory, builds from the model. EnsureCreated alone changes nothing on the default copy, but EnsureDeleted followed by EnsureCreated does build from the model. No such file exists today
 ```
 
 ###### Obligations
@@ -1139,7 +1139,7 @@ None.
 P2
 
 ```text
-Store something, delete the database while the first user still holds it open, and ask for the database again
+Store something, delete the database, leave its log file behind, and ask for the database again
 ```
 
 ```text
@@ -1156,7 +1156,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/TestWebApplicationFactoryTest\.cs
 
-ADeletedDatabaseComesBackAsACleanCopyWhileAnEarlierScopeStillHoldsTheOldOne
+ADeletedDatabaseComesBackAsACleanCopyAlsoWhenItsLogWasLeftBehind
 
 None.
 

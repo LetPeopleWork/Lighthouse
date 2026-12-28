@@ -107,19 +107,28 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         }
 
         [Test]
-        public void ADeletedDatabaseComesBackAsACleanCopyWhileAnEarlierScopeStillHoldsTheOldOne()
+        public void ADeletedDatabaseComesBackAsACleanCopyAlsoWhenItsLogWasLeftBehind()
         {
             using var factory = new TestWebApplicationFactory<Program> { UseSchemaTemplate = true };
-            using var earlierScope = factory.Services.CreateScope();
-            var earlier = earlierScope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database;
-            earlier.OpenConnection();
-            earlier.ExecuteSqlRaw(CreateTheMark);
+            var log = $"{PathOfCurrentDatabase(factory)}-wal";
+            byte[] logOfTheDeletedDatabase = [];
+            RunInAScopeOf(factory, database =>
+            {
+                database.OpenConnection();
+                database.ExecuteSqlRaw(CreateTheMark);
+                logOfTheDeletedDatabase = ReadWhileInUse(log);
+            });
 
             RunInAScopeOf(factory, database => database.EnsureDeleted());
+            File.WriteAllBytes(log, logOfTheDeletedDatabase);
 
-            Assert.That(HasTheMark(factory), Is.False,
-                "The new copy shows what was stored in the deleted database. Deleting the database leaves its -wal and -shm files, and SQLite "
-                + "reads them as part of the next file at that path. Remove both before the template is copied there.");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(logOfTheDeletedDatabase, Is.Not.Empty, "The deleted database left no log, so this test would prove nothing.");
+                Assert.That(HasTheMark(factory), Is.False,
+                    "The new copy shows what was stored in the deleted database. A -wal file that stays behind is read by SQLite as part of the "
+                    + "next file at that path. Remove the -wal and -shm files before the template is copied there.");
+            }
         }
 
         [Test]
@@ -442,6 +451,14 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         {
             using var scope = factory.Services.CreateScope();
             action(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database);
+        }
+
+        private static byte[] ReadWhileInUse(string path)
+        {
+            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            var content = new byte[file.Length];
+            file.ReadExactly(content);
+            return content;
         }
 
         private static bool HasTheMark(WebApplicationFactory<Program> factory)
