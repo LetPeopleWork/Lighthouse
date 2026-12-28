@@ -143,6 +143,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ["WorkItemsApplicationLayoutArchUnitTest.DependenciesApplicationNamespace"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
             ["WorkItemsApplicationLayoutArchUnitTest.WorkItemsApplication"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
             ["RemainingWorkRefreshSplitArchUnitTest.Application"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
+            ["ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest.TheFiveNamespaces"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
             // A calling layer of another context: a published type there is no caller.
             ["LicensingModuleBoundariesArchUnitTest.AccessApplication"] = PatternDeclaration.Place(Namespace, ACallingLayer),
             // The shared kernel, which the events leave for the Contracts of the context that publishes them.

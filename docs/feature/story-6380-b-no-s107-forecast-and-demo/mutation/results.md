@@ -42,3 +42,23 @@ completions, because a forecast sorts its days when it is read; and the early re
 **Compile errors, never tested by the run:** the flags of the throughput on a forecast (3), the starts of an item the run could not forecast (2), a start at
 the grain of a leaf unit (1) and two methods without their body. All of these lines are pinned by rows of `ForecastServiceTest` and
 `ForecastServiceStartDayTest`, among them `AFeatureTheRunCannotForecast_HasItsStartDistributionsCleared`.
+
+## B3: the demo's blocked history
+
+Run 2026-12-28 at `a6c98b9a2`, config `stryker.6380-b3.backend.json`, 3 fast test classes, 4 min 17 s.
+
+| File | Killed | Not caught | Compile error |
+|---|---|---|---|
+| `DemoBlockedHistory.cs` | 25 | 3 | 1 |
+| `DemoBlockedHistoryBackfillHandler.cs` | 17 | 0 | 5 |
+| **All** | **42 (93.3 %)** | **3** | **6** |
+
+**Two real gaps, older than the split, closed after this run:** no test reached the return for a demo unit without a blocked item, nor the return after
+the count of today was corrected. Each has a row in `DemoBlockedHistoryBackfillHandlerTests` now, and taking the return out by hand fails it. The run was
+not repeated, so the score above does not count them.
+
+**Accepted:** a spell that starts exactly at the start of its item, `<` or `<=`: both set the same moment.
+
+**Compile errors, never tested by the run:** four of them are the check that a unit is a demo unit. Two rows cover it now (the demo option beside others,
+and another option switched on), shown by hand with `All` instead of `Any` and without the check on the option's name; without the check on its value an
+older row fails. The other two are a count turned into a sum and that check without its body, which cannot compile.

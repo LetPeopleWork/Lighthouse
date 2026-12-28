@@ -194,7 +194,7 @@
 "counters": {
 "D": 13,
 "E": 10,
-"F": 333,
+"F": 343,
 "K": 12,
 "L": 7,
 "P": 5,
@@ -1231,6 +1231,16 @@
 "change": "Extend",
 "path": "docs/product/architecture/brief.md",
 "reason": "F321"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/ReactionsFollowTheLevelOfTheirUnitTest.cs",
+"reason": "F342"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsPatternRoles.cs",
+"reason": "F343"
 }
 ],
 "verification": [
@@ -1975,6 +1985,8 @@
 "F332": "Maintainers find each step of loading demo data in a part of its own, with no silenced rule.",
 "F333": "The parameters are bundled into one object to get under the limit; review checks the declared constructors.",
 "F34": "Values that depend on the current day or on generated ids can only be compared relative to these; a scenario that is not loaded is not seen.",
+"F342": "Wires the handlers itself, so it registers DemoBlockedHistory, which the handler now takes.",
+"F343": "Declares the role of the pattern in ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest, which now covers FlowMetrics.Application.",
 "F35": "Loading demo data removes the same things first as before.",
 "F36": "Only what existed before the load in the exercised starting state can be seen to be removed or kept; the order of removal is not seen from outside.",
 "F37": "The refinement view of a unit shows the same as before.",
